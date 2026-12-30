@@ -417,6 +417,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện: vào Soạn thảo dù chưa mở Chương nào | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | P-E99 |
 | [P-F62](P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật: phần nào chưa có, gói thêm những gì, bật riêng cho Quyển thì dùng được | B | Đợt 3 (nối màn) | M | Thường | UI/UX, Hợp đồng | P-E04 |
 | [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng: thanh trên ghi chỗ đang viết, nút lệnh về hàng tab | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | — |
+| [P-F64](P-F64-chon-truong-khi-gop.md) | Hộp Gộp hồ sơ: chọn trường khi hai bên khác nhau | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-K22, P-E30 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-C35, P-A88 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -440,7 +441,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc đã làm ngoài Soạn thảo: dàn ý, tra tư liệu, viết trên giấy | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), UI/UX, Hợp đồng | P-F49 |
 | [P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) | Lần đăng: ghi đúng bản lúc đăng, sửa và bỏ được lần ghi nhầm, ghi nhiều Chương một lượt (lõi) | C | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3, N7), Hợp đồng | — |
 | [P-G23](P-G23-chi-muc-khong-lech-khi-mat-dien.md) | Mất điện xong mở lại, Tìm kiếm vẫn thấy đủ chữ đã lưu (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5) | — |
-| [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi được ngôn ngữ của một tài liệu (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-B50 |
+| [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi được ngôn ngữ của một tài liệu (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3), Hợp đồng | — |
 | [P-G25](P-G25-ban-dich-thuoc-chuong.md) | Bản dịch của một Chương thuộc về Chương đó, và đọc được Chương nào đã dịch, cần rà (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7), Hợp đồng | P-B50 |
 | [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) | Chỉ mục tìm lỗi thì để lại dấu, tự thử lại, không chặn mở kho | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N5, N6), Hợp đồng | — |
 | [P-G27](P-G27-nguon-tim-theo-cong-cu.md) | Tắt một công cụ thì Tìm kiếm không trả nội dung của công cụ đó (lõi) | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5) | P-B87 |
@@ -464,7 +465,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ bằng điều đã ghi trong hồ sơ, không chỉ bằng tên | D | Đợt 3 (7B) | M | Thường | Hợp đồng | P-B87, P-C35, P-K08 |
 | [P-K20](P-K20-nguon-cua-ho-so.md) | Hồ sơ nhớ được lấy từ đoạn nào của Chương nào | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-E45, P-K04, P-M93, P-K08 |
 | [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md) | Dữ kiện theo Chương nhớ được lấy từ đoạn nào (lõi) | D | Đợt 5 (10) | S | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-K20, P-E43 |
-| [P-K22](P-K22-gop-ho-so-giu-du-truong.md) | Gộp hai hồ sơ: trường một bên có thì bổ sung, hai bên khác nhau thì tác giả chọn (lõi) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N0) | P-K09, P-B67 |
+| [P-K22](P-K22-gop-ho-so-giu-du-truong.md) | Gộp hai hồ sơ: trường một bên có thì bổ sung, hai bên khác nhau thì tác giả chọn (lõi) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N0), Hợp đồng | P-K09, P-E30, P-B67 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang Truyện.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
@@ -34,6 +34,7 @@ Từ trang Truyện bấm «Hành trình viết»: vào Soạn thảo, đúng ta
 | 6 | Bấm một Chương từ «+» khi tab đang đứng một mình | Chương mở, tab còn |
 | 7 | Tải lại; Lùi, Tiến | về đúng tab; không khép phiên viết hai lần |
 | 8 | Công cụ tắt ở Truyện | liên kết ẩn như nay; địa chỉ cũ hiện câu «đang tắt» |
+| 9 | Hôm qua để ba tab; mở app rồi bấm «Hành trình viết» từ trang Truyện (sau P-E68) | nạp bố cục đã lưu rồi thêm tab vào, ba tab còn đủ. Chưa có bố cục, hoặc `ed.restore_tabs` tắt: tab mở một mình và **không ghi đè** bố cục cũ tới khi có một khung bản thảo được mở |
 
 ## Phạm vi sửa
 

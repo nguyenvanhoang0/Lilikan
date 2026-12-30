@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó.
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md), [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md), [P-G25](P-G25-ban-dich-thuoc-chuong.md); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
@@ -45,6 +45,8 @@ Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md),
 - `tr_draft_list` chỉ gọi khi mở hộp đánh dấu, bỏ bản gốc khỏi danh sách. Gắn cần ID phiên bản: đọc `ver_list` của bản thảo.
 - Bản thảo ở Thư viện lấy ID phạm vi từ `libShelfList().library_id`.
 - Các mục «Mở» và «Hộp» khác theo Hợp đồng của P-B50.
+- Đánh dấu đã rà, dấu cần rà là việc của P-F59: ca nào còn nhắc thì phiếu này chỉ làm tới chỗ gõ được bản dịch.
+- ⋯ của khung dịch có «Bỏ đánh dấu bản dịch» (`tr_source_clear` của P-G25), có Hoàn tác; bỏ xong thì Lưu trữ được như bản thảo.
 
 ## Miền hỗ trợ
 

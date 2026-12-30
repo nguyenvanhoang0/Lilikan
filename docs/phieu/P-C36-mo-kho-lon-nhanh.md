@@ -66,6 +66,7 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 - N1 thêm một hàm kiểm đủ nhận cờ hủy. `open_vault_index` nay gọi `index_is_corrupt` hai lần: đổi cả hai.
 - Worker của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã được đánh thức ngay khi mở kho (`src-tauri/src/vault.rs`), không phải sửa adapter. Kho chỉ đọc không có worker.
 - Sau `quick_check` ở `writer.rs` lúc dựng xong chỉ mục thì giữ.
+- Kho chỉ đọc mà chỉ mục chưa đủ: trạng thái theo ca 10 của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) (`stalled` đúng), màn không ghi «Đang cập nhật» mãi.
 
 ## Miền hỗ trợ
 

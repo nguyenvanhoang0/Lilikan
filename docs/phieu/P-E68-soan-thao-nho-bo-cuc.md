@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-F52. Công tắc ở Cài đặt do TL chọn thêm.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-F52. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1348 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md), [P-F52](P-F52-cot-cong-cu-nho-qua-lan-mo.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**14 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,6 +25,8 @@
 | 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 241 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
+| 13 | `app/src/app/App.svelte` | dòng 1148–1257 | 1148–1257 | 377 |
+| 14 | `app/src/app/App.svelte` | dòng 1046–1070 | 1046–1070 | 100 |
 
 ## Mục tiêu
 
@@ -35,7 +37,7 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 1. **Mở lại đúng như lúc đóng:** bản chính vẫn là bản chính, đúng một khung có quyền sửa và là khung đang sửa lúc đóng, dù đó là khung Phụ. Mở lại không ghi gì vào Doc, không mất chữ (Bất biến 2 và 5 của [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md)).
 2. Bố cục hỏng, cũ, hay trỏ Doc không còn thì bỏ **đúng khung đó**, các khung khác vẫn mở; không còn khung nào thì mở như hôm nay.
 3. Bố cục là thiết lập **trên máy**, theo kho; không vào gói sao lưu.
-4. **Điểm Viết tiếp chỉ cho vị trí con trỏ,** không đổi vai trò khung. Nó trỏ Doc ngoài bố cục (tắt ngang trước lượt ghi) thì mở Doc đó ở tab mới, không thay bản chính. Sau khi mở, bấm Viết tiếp hay mở một Chương thì theo điều tác giả vừa bấm.
+4. **Điểm Viết tiếp chỉ cho vị trí con trỏ,** không đổi vai trò khung. Nó trỏ Doc ngoài bố cục (tắt ngang trước lượt ghi) thì mở Doc đó ở tab mới, tab đó được chọn và **giữ quyền sửa** (tác giả vừa viết ở đó), không thay bản chính; đây là ngoại lệ duy nhất của Bất biến 1. Sau khi mở, bấm Viết tiếp hay mở một Chương thì theo điều tác giả vừa bấm.
 5. Ghi bố cục không chặn gõ, không tạo lượt lưu nội dung.
 
 ## Bảng ca
@@ -59,14 +61,14 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/`, `app/src/app/StudioPage.svelte`, `app/src/lib/workspace/`, `app/src/lib/bridge/`, `app/tests/`. Chỗ lưu: **một tệp theo máy ở ngoài kho, theo mã kho**. Không dùng `cfg_local_set`: nó ghi vào tệp bản làm việc, làm tăng mốc kho nên bản sao lưu bị coi là cũ và đẩy bớt thế hệ có ích; kho chỉ đọc thì không ghi được. Thêm `app/src/app/App.svelte`, `src-tauri/src/` và bộ thử, `lenh_nen_v0.toml` (hai lệnh `ed_layout_get`, `ed_layout_set`, phiếu cho phép), `tham_so_mac_dinh.toml` (một nhịp gộp ghi, phiếu cho phép), `app/src/lib/features/settings-writing/` (một công tắc), `app/src/lib/i18n/vi.json`, tệp sinh.
+`app/src/lib/features/studio-tabs/`, `app/src/app/StudioPage.svelte`, `app/src/lib/workspace/`, `app/src/lib/bridge/`, `app/tests/`. Chỗ lưu: **một tệp theo máy ở ngoài kho, theo mã kho**. Không dùng `cfg_local_set`: nó ghi vào tệp bản làm việc, làm tăng mốc kho nên bản sao lưu bị coi là cũ và đẩy bớt thế hệ có ích; kho chỉ đọc thì không ghi được. Thêm `app/src/app/App.svelte`, `src-tauri/src/` và bộ thử, `lenh_nen_v0.toml` (hai lệnh `ed_layout_get`, `ed_layout_set`, phiếu cho phép), `tham_so_mac_dinh.toml` (nhịp gộp ghi và cỡ tối đa của bố cục, phiếu cho phép), `app/src/lib/features/settings-general/` (hiện nhóm Soạn thảo với đúng một công tắc), `app/src/lib/i18n/vi.json`, tệp sinh.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch:** dạng lưu, lúc ghi, thứ tự lúc mở app.
-- Mỗi kho một tệp trong vùng dữ liệu của app, khóa theo `vault_id`, ghi tệp tạm rồi thay, theo khuôn sổ kho `vaults.json`. Lõi và adapter chỉ thấy một chuỗi JSON có số phiên bản, có giới hạn cỡ. Ghi nốt trong đường đóng cửa sổ; lượt ghi đang chờ không được rơi vào tệp của kho khác.
+- Mỗi kho một tệp trong vùng dữ liệu của app, khóa theo `vault_id`, ghi tệp tạm rồi thay, theo khuôn sổ kho `vaults.json`. Adapter chỉ thấy một chuỗi JSON có số phiên bản; quá cỡ thì không ghi, giữ bố cục trước, không báo lỗi cho tác giả. `vault_id` lấy từ phiên kho ở adapter, không từ kết quả mở kho (có thể trống); không có mã thì mở như hôm nay. Ghi nốt trong đường đóng cửa sổ; lượt ghi đang chờ không được rơi vào tệp của kho khác.
 - Nạp bố cục **trước** khi `StudioPage` dựng, không thì không gian mới một tab ghi đè. Lúc mở đọc `lib_doc_place_get` cho mọi khung.
-- Công tắc «Khôi phục tab khi mở lại» ở Cài đặt › Soạn thảo, theo A0. Lưu bố cục tác giả chọn, không lưu bố cục hiệu lực khi cửa sổ hẹp.
+- Công tắc «Khôi phục tab khi mở lại» ở Cài đặt › Soạn thảo, theo A0. Nhóm này nay đang ẩn; [P-E57](P-E57-cai-dat-soan-thao-that.md) cũng mở nó: phiếu nào gộp trước thì mở nhóm, phiếu sau thêm dòng của mình. Lưu bố cục tác giả chọn, không lưu bố cục hiệu lực khi cửa sổ hẹp.
 - Dạng lưu có số phiên bản và **chỗ cho khung không phải Doc** (loại màn, tham số), để P-E49 thêm mà không đổi dạng. Khung lạ ở bản này thì bỏ khung.
 - Khóa `ed.restore_tabs` («Khôi phục tab khi mở lại», mặc định bật) đã có trong danh mục: tắt thì mở như hôm nay.
 - Sửa ca 22 của P-B95 («mở lại app: một tab, một khung») theo phiếu này, nêu ở PR.

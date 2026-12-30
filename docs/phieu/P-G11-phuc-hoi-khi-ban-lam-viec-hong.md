@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10.
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -27,7 +27,7 @@
 2. **Chỉ dời khi bản dựng mới đã kiểm đạt.** Gói hỏng, hết chỗ, bấm hủy: kho cũ còn đúng chỗ cũ.
 3. Ngắt ở bất kỳ bước nào rồi mở lại: hoặc kho cũ như trước, hoặc kho mới dùng được; không bao giờ thiếu cả hai.
 4. Kho mở được và phép kiểm không thấy hỏng thì vẫn từ chối như nay (`conflict.state`): đường này không phải cách quay về bản cũ.
-5. Giữ mã kho, tên, thư mục kho và chỗ trong sổ; bản sao lưu nguồn chỉ đọc.
+5. Giữ mã kho, tên, thư mục kho, chỗ trong sổ và **thiết lập của máy** (chủ đề, cỡ chữ, nơi sao lưu); bản sao lưu nguồn chỉ đọc.
 
 ## Bảng ca
 
@@ -44,6 +44,8 @@
 | 7 | Gói của kho khác; gói một Truyện | báo khác kho, không phục hồi đè; dẫn sang tạo kho rồi Nhập gói |
 | 8 | Phục hồi lần hai sau khi bản mới lại hỏng | hai bản cũ cùng còn, không đè nhau |
 | 9 | Bản cũ còn đọc được một phần, có chữ mới hơn bản sao lưu | hộp nói rõ bản sao lưu lúc nào, chữ viết sau giờ đó nằm ở bản cũ đã cất |
+| 10 | Phục hồi, kể cả «Phục hồi toàn Thư viện…» sang kho mới, khi máy có thiết lập riêng | thiết lập hiển thị theo sang; nơi sao lưu riêng thì màn «Đã phục hồi» hỏi một dòng «Trước đây bạn sao lưu vào E:\Sao luu» với «Dùng tiếp», «Chọn nơi khác…». Nay mất hết và không nói (MD-139) |
+| 10b | Kho cũ hỏng, không đọc được thiết lập | lấy từ bản chép ở vùng dữ liệu của app; không có thì nói rõ đang dùng mặc định |
 
 ## Phạm vi sửa
 

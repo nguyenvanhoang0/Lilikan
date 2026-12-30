@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1535–1610 | 1535–1610 | 143 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1872–1912 | 1872–1912 | 73 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1625–1701 | 1625–1701 | 148 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1981–2021 | 1981–2021 | 73 |
 | 3 | `app/src/app/App.svelte` | dòng 452–475 | 452–475 | 121 |
 | 4 | `app/src/app/App.svelte` | dòng 2026–2036 | 2026–2036 | 29 |
 | 5 | `app/src/app/TitleBar.svelte` | dòng 1–45 | 1–45 | 266 |
