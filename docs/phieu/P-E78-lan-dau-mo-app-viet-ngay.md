@@ -111,7 +111,7 @@ Thiết kế lại màn kho trống.
 
 **Đổi kỳ vọng ca cũ:** `first_startup_never_shows_the_picker` (phiếu ghi); `startup_skips_the_picker_when_the_only_vault_was_never_opened` nay mở nốt kho đó (ca 7b), đổi tên theo.
 
-**Ngoài Phạm vi sửa:** mô tả `vault_open` ở `lenh_nen_v0.toml` (câu cũ thành sai); `library/vault-notices.ts` (trí nhớ `localStorage`); tệp mới `vault/first_run.rs`, `first-run.spec.js`.
+**Ngoài Phạm vi sửa:** mô tả `vault_open` ở `lenh_nen_v0.toml` (câu cũ thành sai) và tệp sinh `bridge/gen/commands.ts`; `library/vault-notices.ts` (trí nhớ `localStorage`); tệp mới `vault/first_run.rs`, `first-run.spec.js`.
 
 **Chỗ lệch bản sao** (canvas `1798614438-7b78`): dòng chỗ đặt kho, dòng cùng ổ, menu «Đã có truyện ở máy khác?» và lý do ở màn Chưa mở kho đều chưa có trong thiết kế. Nợ hình: `docs/phat-trien/no-hinh/P-E78.md`. Ảnh: `app/screenshots/P-E78/`.
 
