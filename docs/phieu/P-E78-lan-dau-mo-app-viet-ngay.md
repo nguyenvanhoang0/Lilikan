@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** màn đầu tiên người mới thấy.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 30/12 theo mô phỏng [#1509](https://github.com/nguyenvanhoang0/Lilikan/pull/1509). TL chốt 30/12 theo mô phỏng vòng 2 [#1516](https://github.com/nguyenvanhoang0/Lilikan/pull/1516).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 30/12 theo mô phỏng [#1509](https://github.com/nguyenvanhoang0/Lilikan/pull/1509). TL chốt 30/12 theo mô phỏng vòng 2 [#1516](https://github.com/nguyenvanhoang0/Lilikan/pull/1516). Chủ dự án chốt 30/12 22:42 theo [đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), câu 1: nhắc một lần ở Thư viện khi bản sao lưu cùng ổ.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1516 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -51,6 +51,9 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 | 7b | Kho vừa tạo, lần mở đầu bị lỗi, mở lại app | làm nốt đúng kho đó, không tạo «Lilikan 2» |
 | 7c | Tệp sổ kho mất, bản làm việc cũ còn trong `vaults/` | màn Chưa mở kho, không tạo kho trống |
 | 8 | Kho trống, tác giả bấm «Đã có truyện ở máy khác?» | «Mở kho…», «Phục hồi từ bản sao lưu…» |
+| 9 | Bản sao lưu nằm cùng ổ với bản đang viết, từ **ngày thứ ba** mở app với kho này | dòng nhắc sẵn có của Thư viện ghi «Bản sao lưu đang cùng ổ với bản đang viết: hỏng ổ là mất cả hai.», nút «Chọn nơi khác…», nút ẩn. Không hiện ở Soạn thảo hay thanh trạng thái |
+| 10 | Ẩn dòng nhắc; mở lại app; đổi nơi lưu sang ổ khác rồi về lại ổ cũ | không bao giờ hiện lại ở kho đó |
+| 11 | Đang có dòng nhắc khác: sao lưu lỗi, chưa có bản sao lưu, thư mục kho bị đồng bộ; chưa biết có cùng ổ hay không | dòng kia được ưu tiên; không hiện ca 9 |
 
 ## Phạm vi sửa
 
@@ -66,6 +69,7 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 - «Đã có truyện ở máy khác?» chỉ hiện khi kho trống, theo cùng nghĩa với [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md): chưa có Truyện, bản thảo, hồ sơ, ý tưởng, Timeline. P-E73 chưa gộp thì tạm dùng điều kiện `empty` sẵn có của `LibraryPage`, bên gộp sau nối. Mở kho khác từ đây thì kho trống vừa tạo ở lại, không bị xóa.
 - Chưa có trong bản thiết kế: ghi Chỗ lệch.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- **Ca 9 đến 11** (chủ dự án chốt 30/12 22:42): chỉ sửa giao diện, vì `same_drive` đã có ở kết quả liệt kê bản sao lưu và Cài đặt đang dùng. Số ngày đã mở và việc đã ẩn nhớ ở `localStorage`, theo từng kho; không đọc được thì coi là chưa đủ ngày. Câu ở Cài đặt giữ nguyên.
 
 ## Miền hỗ trợ
 
