@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
 - **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483). TL chốt 30/12 theo mô phỏng vòng 2 [#1492](https://github.com/nguyenvanhoang0/Lilikan/pull/1492).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
