@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Wiki, Ý tưởng, Timeline.
 - **Bản sửa của** Không có. Câu hỏi 1 của [đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). Chủ dự án chốt 30/12 14:09 theo đề xuất, thay Bất biến 4 (câu cuối) của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) và ca 6 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md). TL sửa 30/12 theo mô phỏng [#1431](https://github.com/nguyenvanhoang0/Lilikan/pull/1431). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1439](https://github.com/nguyenvanhoang0/Lilikan/pull/1439).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A32](P-A32-diem-noi-vong-doi-quyen.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
