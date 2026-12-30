@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** màn đầu tiên người mới thấy.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -24,7 +24,7 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 
 ## Bất biến
 
-1. Chỉ tự tạo khi **chưa từng** có kho nào trên máy này.
+1. Chỉ tự tạo khi **chưa từng** có kho nào trên máy này: sổ kho không có mục nào, kể cả mục đang dựng hay đang phục hồi, **và** thư mục `vaults/` trống. Khác đi thì về màn Chưa mở kho.
 2. Không tạo ở nơi đồng bộ (OneDrive, Dropbox), không tạo đè lên thư mục đã có nội dung.
 3. Người có truyện ở máy khác thấy lối vào ngay ở màn đầu, không phải tìm trong Cài đặt.
 4. Tạo không được thì về màn Chưa mở kho của [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), không vòng lặp, không màn trắng.
@@ -40,6 +40,8 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 | 5 | Không ghi được cả hai nơi | màn Chưa mở kho kèm lý do |
 | 6 | Bị ngắt giữa lúc tạo, mở lại | một kho, theo phục hồi của [P-B11](P-B11-phuc-hoi-tao-kho.md) |
 | 7 | Đã từng có kho, nay không mở được | không tự tạo kho mới |
+| 7b | Kho vừa tạo, lần mở đầu bị lỗi, mở lại app | làm nốt đúng kho đó, không tạo «Lilikan 2» |
+| 7c | Tệp sổ kho mất, bản làm việc cũ còn trong `vaults/` | màn Chưa mở kho, không tạo kho trống |
 | 8 | Kho trống, tác giả bấm «Đã có truyện ở máy khác?» | «Mở kho…», «Phục hồi từ bản sao lưu…» |
 
 ## Phạm vi sửa

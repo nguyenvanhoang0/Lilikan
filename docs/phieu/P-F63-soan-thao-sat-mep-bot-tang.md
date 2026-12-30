@@ -2,28 +2,29 @@
 
 - **Tạo lúc** 2026-12-30 11:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
-- **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483).
+- **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483). TL chốt 30/12 theo mô phỏng vòng 2 [#1492](https://github.com/nguyenvanhoang0/Lilikan/pull/1492).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1483 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1625–1701 | 1625–1701 | 247 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1981–2021 | 1981–2021 | 91 |
-| 3 | `app/src/app/App.svelte` | dòng 452–475 | 452–475 | 141 |
-| 4 | `app/src/app/App.svelte` | dòng 1996–2039 | 1996–2039 | 94 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 138 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 80 |
+| 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 49 |
+| 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 100 |
 | 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 684 |
 | 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 292 |
 | 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1386–1402 | 1386–1402 | 63 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 960–1030 | 960–1030 | 257 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 990–1059 | 990–1059 | 182 |
 | 10 | `app/src/app/DocTitle.svelte` | dòng 1–77 | 1–77 | 292 |
 | 11 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 664–676 | 664–676 | 53 |
 
 ## Mục tiêu
 
@@ -58,7 +59,7 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 - Dải khung vẫn là vùng kéo: chữ đường dẫn không bấm được.
 - Thanh trạng thái sát mép là việc chung với [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) (HD-74): phiếu nào gộp trước thì làm, phiếu sau bỏ phần đó.
 - [P-E87](P-E87-che-do-tap-trung.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) cũng sửa `StudioPage.svelte`: bên gộp sau lấy `main`. #1377, #1388 đã gộp.
-- Ô đổi tên đưa vào `PaperHead` bằng một snippet từ `DocPane`, vì `features/` không import `app/`. `DocTitle` ở đó là đoạn chữ thường, bỏ `id="studio-title"`: ID này thuộc tiêu đề ẩn của trang.
+- Ô đổi tên đưa vào `PaperHead` bằng một snippet từ `DocPane`, vì `features/` không import `app/`. `DocTitle` ở đó là đoạn chữ thường (truyền `tag="p"`, vì `EditableTitle` mặc định `h1`), bỏ `id="studio-title"`: ID này thuộc tiêu đề ẩn của trang.
 - **⋯ gộp:** «Ghi ý» đứng cuối menu, sau vạch ngăn. Tab của Tìm kiếm, Timeline thì không có nhóm tài liệu; khung bản cũ chỉ có Sao chép và Xuất.
 - `TitleBar.svelte`: phần đuôi đang không co, phải cho cắt bằng «…» (ca 4). A19 §2 ghi «cắt ở giữa»: ca 4 thắng, ghi Chỗ lệch.
 
