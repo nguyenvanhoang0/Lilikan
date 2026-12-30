@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md), [P-G25](P-G25-ban-dich-thuoc-chuong.md) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 28–70 | 28–70 | 940 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 80–112 | 80–112 | 904 |
 | 3 | `app/src/lib/features/translation/model.ts` | dòng 1–120 | 1–120 | 484 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 581–661 | 581–661 | 332 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 702–782 | 702–782 | 337 |
 | 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–61 | 1–61 | 369 |
 | 6 | `docs/phieu/P-B86-doi-chieu-ban-dich-o-khung-phu.md` | dòng 24–70 | 24–70 | 1.038 |
 
@@ -32,6 +32,7 @@ Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md),
 |---|---|---|
 | A | Bản gốc ghi sai ngôn ngữ | câu báo «Chương 12 đang ghi là Tiếng Việt. Đổi thành…» đổi tại chỗ bằng lệnh của P-G24, rồi tiếp tục |
 | B | Chương đã có bản dịch EN, tạo thêm EN | cho phép, hỏi «Mở bản đang có?» trước |
+| D | Truyện có 30 bản thảo chưa liên kết | hộp chọn vẫn gọn; từ nút mở tới «Mở cạnh bản gốc» không phải Tab qua từng bản thảo |
 | C | Bản vừa tạo mở qua hộp «không đủ chỗ» | vẫn nhận quyền sửa khi khung đã hiện |
 
 ## Phạm vi sửa
@@ -47,6 +48,8 @@ Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md),
 - Các mục «Mở» và «Hộp» khác theo Hợp đồng của P-B50.
 - Đánh dấu đã rà, dấu cần rà là việc của P-F59: ca nào còn nhắc thì phiếu này chỉ làm tới chỗ gõ được bản dịch.
 - ⋯ của khung dịch có «Bỏ đánh dấu bản dịch» (`tr_source_clear` của P-G25, áp cho cả tài liệu), có Hoàn tác (`tr_source_clear_undo`); bỏ xong thì Lưu trữ được như bản thảo.
+- **Tên ngôn ngữ** ở cả ba hộp dùng `vietnameseLanguageName` như Thuật ngữ; tên bản ngữ ở dòng phụ, ô lọc khớp cả hai: gõ «Nhật», «ja», «日本語» đều ra (HD-286).
+- **Hộp chọn** (HD-287, 288): mỗi bản một ô hai dòng như A26, trên là ngôn ngữ và phiên bản kèm nhãn, dưới là tên và trạng thái, tên dài cắt bằng «…». Hai bản trùng cả ngôn ngữ, số và tên thì thêm `first_line`. Hộp chỉ có **một** nút «Đánh dấu là bản dịch…», chọn bản thảo ở bước sau; không bày 30 thẻ bản thảo. Mở hộp thì focus vào bản đang chọn (HD-289).
 
 ## Miền hỗ trợ
 

@@ -2,22 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F38`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**11 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F38`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 142–184 | 142–184 | 112 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 73–137 | 73–137 | 209 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 622–659 | 622–659 | 130 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 522–723 | 522–723 | 433 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 145–185 | 145–185 | 111 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 284 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
+| 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 557–649 | 557–649 | 375 |
+| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
+| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
+| 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 235 |
+| 10 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 64–108 | 64–108 | 170 |
+| 11 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 178–203 | 178–203 | 39 |
 
 ## Mục tiêu
 
@@ -33,34 +39,48 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Bấm ở trang Ý tưởng của Truyện, kể cả ý Dùng chung; bấm ở trang của Thư viện | bản thảo trong Truyện đang đứng; bản thảo độc lập ở Thư viện |
+| 1 | Bấm khi đang lọc một Truyện; khi đang ở Thư viện hay «Tất cả» với ý chưa dùng ở Truyện nào | bản thảo trong Truyện đó; bản thảo ở nơi chứa của ý |
+| 1b | Đang ở Thư viện hay «Tất cả», ý Dùng chung đang dùng ở từ một Truyện | hộp chọn nơi viết: Thư viện hoặc một trong các Truyện đó |
 | 2 | Ý có tiêu đề; ý không có | tên bản thảo là tiêu đề; để trống tên, danh sách hiện dòng đầu như nay |
 | 3 | Ý nhiều đoạn; ở bộ thử lõi có thêm Đậm, Nghiêng | giữ đoạn và định dạng (màn chưa có cách tạo định dạng trong ý) |
-| 4 | Bấm lần hai | thêm một bản thảo mới; trang ý nêu ý đang dùng ở mấy bản thảo |
+| 4 | Bấm lần hai | thêm một bản thảo mới; dòng nơi dùng sẵn có của ý ghi «Dự định dùng: 2» |
 | 5 | Đang có bản thảo trống | không mở lại bản trống để đổ chữ vào |
 | 6 | Mất phản hồi, gửi lại cùng `op_id`; ngắt sau khi tạo Doc, sau khi ghi nơi dùng | một bản thảo, một nơi dùng; hoặc không có gì |
-| 7 | Kho chỉ đọc; ý đang Lưu trữ | mờ kèm lý do |
+| 7 | Kho chỉ đọc; ý đang Lưu trữ; tắt Ý tưởng ở nơi nhận; ý cũ chưa có tài liệu | mờ kèm lý do, cả ở ⋯; lõi trả `module.off`, `conflict.state` |
 | 8 | Mở rồi gõ ngay, Telex | chữ vào cuối bài, không mất từ đầu |
 | 9 | Hành trình viết sau đó | số tiếng gõ không gồm chữ đổ sẵn |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m01_idea/`, `crates/lilikan-core/src/foundation/n3_editor/` (một hàm) và bộ thử; `src-tauri/src/idea.rs`, `main.rs`; `lenh_nen_v0.toml` (một lệnh, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/ideas/`, `app/src/app/` (mở bản thảo vừa tạo), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m01_idea/`, `crates/lilikan-core/src/foundation/n3_editor/` (một hàm) và bộ thử; `src-tauri/src/idea.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/ideas/`, `app/src/app/DocPane.svelte`, `app/src/lib/workspace/` (yêu cầu đặt con trỏ một lần), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
-- Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, theo khuôn `create_idea_body`; không đưa nội dung vào bước khởi tạo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
-- Con trỏ ở cuối: một yêu cầu dùng một lần khi mở, `DocPane` đặt con trỏ rồi bỏ; không ghi điểm Viết tiếp giả.
+- Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`; phần thân **không** tự thêm Truyện vào danh sách dùng chung như `attach_idea_use` nay làm. `Req` { `op_id`, `idea_id`, `scope_id` }, `Res` { `context_id`, `doc_id`, `use_id` }; kiểm `op_id` **trước** khi tạo hay ghi Doc, để gửi lại sau khi tác giả đã gõ vẫn ra kết quả cũ; cùng `op_id` mà khác ý hay nơi nhận thì `conflict.state`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, loại `prose`: gọi `create_doc` rồi `write_doc`, ngôn ngữ mặc định theo nơi nhận. **Không** dùng `body.rs` (chỉ nhận `body`) và **không** tự sinh `op_id`: mã của Doc suy từ `op_id` của lệnh, nếu không ca 6 tạo hai bản thảo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
+- Con trỏ ở cuối: một yêu cầu dùng một lần khi mở, giữ ở `app/src/lib/workspace/` theo { `context_id`, `doc_id` }; màn Ý tưởng ghi rồi mở địa chỉ, `DocPane` lấy ra, đặt con trỏ rồi bỏ; không ghi điểm Viết tiếp giả.
 - Nút ở trang của ý và ở menu ⋯ của ý trong danh sách. Danh sách chưa có ⋯: phiếu này thêm.
+- Hộp ở ca 1b dùng lại `StoryDialog` của [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md); [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đang dời hộp đó ra `ui/overlay/`: bên gộp sau lấy `main`.
+- Đoạn ở bản thảo mới nhận ID đoạn **mới**: ý và bản thảo trùng ID đoạn thì phần gắn lại theo đoạn dán đoán sai.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** nhiều ý vào một bản thảo; thẻ duyệt nhanh.
 
+## Phần 2 · «Sao chép để dùng riêng…» cho cả ý của Truyện
+
+Ý ghi trong «Bến cũ» hóa ra hợp với Truyện khác. Nay mục «Sao chép để dùng riêng…» chỉ có ở ý Dùng chung, nên phải chép chữ bằng tay (MD-196).
+
+| # | Tình huống | Được |
+|---|---|---|
+| 10 | ⋯ của ý thuộc một Truyện | có «Sao chép để dùng riêng…»; hộp có «Thư viện» đứng đầu, rồi các Truyện khác; Truyện đang chứa ý không có trong danh sách |
+| 11 | Sao chép vào Thư viện, vào Truyện khác | một ý mới ở đó, ý cũ còn nguyên; thông báo «Đã sao chép ý vào …» như ý Dùng chung hôm nay, chưa có Hoàn tác: không cần thì Lưu trữ ý mới |
+
+Dùng đúng lệnh sao chép sẵn có, không sửa lõi. `VaultSharing.svelte` nay chỉ vẽ mục này cho ý Dùng chung và hỏi công cụ như một Truyện: Thư viện thì hỏi theo phạm vi Thư viện.
+
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -73,7 +93,7 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 ## Không làm
 
-Dùng chung, sao chép ý ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md)).
+Dùng chung và sao chép ý Dùng chung ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md)).
 
 ## Bàn giao
 

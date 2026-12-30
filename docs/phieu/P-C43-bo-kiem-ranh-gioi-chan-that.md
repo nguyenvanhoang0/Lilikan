@@ -1,0 +1,79 @@
+# P-C43 · Bộ kiểm ranh giới chặn được vi phạm thật; danh sách lệnh khớp hợp đồng; gom bốn chỗ mã chép đôi
+
+- **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
+- **Ảnh hưởng đến** CI, công cụ kiểm, `app/src/lib/`; [P-F71](P-F71-don-sau-dot-1478.md).
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây.
+
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** —
+
+## Mục lục đọc
+
+**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C43`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
+| 2 | `app/src/lib/features/ideas/pending-op.ts` | dòng 1–35 | 1–35 | 157 |
+| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
+| 4 | `app/src/lib/features/wiki-browse/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
+| 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
+| 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
+
+## Mục tiêu
+
+Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay cho mô-đun Wiki ghi vào bảng của Thư viện: CI đỏ và nói đúng dòng nào. Nay cả hai đều lọt với kết quả «Đạt 435 · Lỗi 0», nên luật một chủ ghi chỉ còn trông vào người duyệt.
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Import chéo giữa hai thư mục tính năng bằng đường dẫn tương đối không bị bắt | đổi mọi import về đường dẫn thật rồi mới xét. Chỗ đang có ghi thành danh sách ngoại lệ theo từng cặp (tệp, thư mục đích); thêm cặp mới là đỏ, sửa xong mà còn trong danh sách cũng đỏ |
+| 2 | Mô-đun Rust gọi nhau qua `super::super::` không bị bắt | bắt được, kể cả `use` gộp nhiều dòng |
+| 3 | Câu SQL ghi vào bảng của phần khác không bị bắt | so tên bảng trong `INSERT`, `UPDATE`, `DELETE`, `REPLACE` viết thẳng với `so_chu_so_huu.toml`, theo thư mục chứa tệp; bộ thử và codec phục hồi có luật riêng, ghi rõ trong tệp |
+| 4 | Lớp dùng chung (`bridge/`, `workspace/`) import ngược lên thư mục tính năng ở sáu chỗ, không công cụ nào báo | dời hàm, kiểu đó xuống `lib/text/` hay `lib/workspace/`; bộ kiểm cấm từ nay |
+| 5 | Không ai so danh sách lệnh đăng ký ở `main.rs` với `lenh_nen_v0.toml`: `vault_folder_show` đăng ký mà không có trong hợp đồng; vài lệnh có hàm gọi ở giao diện mà vỏ chưa đăng ký | phép so hai chiều, kèm danh sách «chưa làm» ghi mã phiếu nhận; `vault_folder_show` thêm vào hợp đồng |
+| 6 | Hai bản `PendingOp` đã khác nhau: bản chung cho Wiki ở `bridge/pending-op.ts` (P-E31) và bản của Ý tưởng: gửi lại nhận `notfound` thì Wiki cấp mã lượt mới, Ý tưởng giữ mã cũ | mọi màn dùng bản ở `bridge/`, `notfound` nghĩa là chưa ghi; bỏ bản của Ý tưởng; `toolset/change.svelte.ts` dùng luôn nếu không phải đổi hành vi, không thì ghi ở Bàn giao |
+| 7 | Vòng «đọc hết danh sách Truyện» chép ở sáu tệp, chỉ một nơi bỏ Truyện trùng khi Kệ đổi giữa hai trang | một hàm chung có bỏ trùng |
+| 8 | Hai tệp `leave-guard.ts` giống hệt nhau | một tệp ở `lib/shell/` |
+
+## Phạm vi sửa
+
+`tools/check_boundaries.py`, một tệp bộ thử mới `tools/test_check_boundaries.py`, một bộ kiểm lệnh ở `tools/`; `app/src/lib/` (`text/`, `workspace/`, `shell/`, `bridge/`, và **chỉ dòng import cùng tệp chép đôi** ở `features/ideas/`, `wiki-browse/`, `wiki-edit/`, `idea-capture/`, `transfer/`, `library/`, `versions/`, `studio-tabs/`), `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đã có sẵn, phiếu cho phép) và tệp sinh; `AGENTS.md` (một câu nếu cần). Không sửa mã Rust: gặp vi phạm thật trong Rust thì ghi ngoại lệ kèm lý do, báo TL.
+
+## Hợp đồng
+
+- Bộ thử của bộ kiểm **cài sẵn vi phạm** cho từng luật và đòi đỏ; thêm một ca «tệp sạch thì xanh».
+- Bộ kiểm chạy dưới 10 giây, không cần cài thêm gói, chạy trong job «Hợp đồng dữ liệu và giao tiếp» sẵn có.
+- Hàng 6: ca lõi của luật là gửi lại sau khi mất phản hồi, không ghi trùng và không kẹt ở mã cũ.
+- [P-E30](P-E30-noi-gop-ho-so-wiki.md) sẽ dùng lớp chung ở hàng 6. Các PR đang mở chạm `bridge/`: bên gộp sau lấy `main`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02; Linux và Windows.
+- **Ngoài miền:** gỡ 17 chỗ import chéo đang có; phân tích SQL ghép chuỗi lúc chạy.
+
+## Tiến độ
+
+- [ ] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
+- [ ] Hàng 1 đến 5
+- [ ] Hàng 6 đến 8
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa.
+- [ ] Bộ thử giao diện đạt, không đổi kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi hình hay hành vi của màn, trừ hàng 6.
+
+## Bàn giao
+
+Điền trước khi mở PR.
+
+## Bàn giao
+
+Điền trước khi mở PR.

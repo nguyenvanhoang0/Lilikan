@@ -10,7 +10,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import ProfileDialog from "./ProfileDialog.svelte";
   import type { ProfileWriter } from "./profile-writer";
 

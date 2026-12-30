@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**20 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F13`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F13`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,17 +20,17 @@
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 491 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 592–699 | 592–699 | 422 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 419 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 241 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 30–62 | 30–62 | 165 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 444–460 | 444–460 | 34 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 34 |
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 138 |
 | 15 | `app/src/lib/features/propositions/propositions.ts` | dòng 305–320 | 305–320 | 91 |
 | 16 | `app/src/lib/features/propositions/propositions.ts` | dòng 455–464 | 455–464 | 33 |
-| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 215–227 | 215–227 | 68 |
-| 18 | `app/src/lib/features/command-palette/palette.ts` | dòng 135–200 | 135–200 | 263 |
+| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 248–260 | 248–260 | 70 |
+| 18 | `app/src/lib/features/command-palette/palette.ts` | dòng 136–217 | 136–217 | 355 |
 | 19 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 24–45 | 24–45 | 71 |
 | 20 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 103–124 | 103–124 | 45 |
 

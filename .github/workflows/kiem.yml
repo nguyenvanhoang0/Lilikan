@@ -24,9 +24,13 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
+      pull-requests: read
     outputs:
       rust: ${{ steps.pv.outputs.rust }}
       giao_dien: ${{ steps.pv.outputs.giao_dien }}
+      rust_windows: ${{ steps.pv.outputs.rust_windows }}
+      giao_dien_windows: ${{ steps.pv.outputs.giao_dien_windows }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +38,7 @@ jobs:
       - id: pv
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bash tools/ci_scope.sh
 
   tai-lieu:
@@ -83,7 +88,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # Xếp loại lỗi thì chạy cả hai.
+        os: ${{ fromJSON(needs.pham-vi.outputs.rust_windows == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -280,20 +286,17 @@ jobs:
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
-    # Windows chia Playwright thành hai phần chạy song song. Các bước kiểm khác chỉ chạy ở phần 1.
-    name: Giao diện (${{ matrix.os }}${{ matrix.shard && format(', {0}', matrix.shard) }})
+    # Mỗi hệ điều hành chia Playwright thành hai phần chạy song song. Các bước kiểm khác chỉ chạy ở phần 1.
+    name: Giao diện (${{ matrix.os }}, ${{ matrix.shard }})
     needs: pham-vi
     if: ${{ !cancelled() && needs.pham-vi.outputs.giao_dien != 'false' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-          - os: windows-latest
-            shard: 1/2
-          - os: windows-latest
-            shard: 2/2
+        # Xếp loại lỗi thì chạy cả hai.
+        os: ${{ fromJSON(needs.pham-vi.outputs.giao_dien_windows == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -353,4 +356,4 @@ jobs:
       - name: Bộ thử Playwright
         if: steps.co.outputs.co == 'true'
         working-directory: app
-        run: pnpm test --browser=chromium ${{ matrix.shard && format('--shard={0}', matrix.shard) }}
+        run: pnpm test --browser=chromium --shard=${{ matrix.shard }}

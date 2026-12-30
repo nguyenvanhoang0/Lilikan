@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng, mọi hộp có ô nhập, vỏ app.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-23, MD-24, MD-28; TL đã đọc mã, đúng. **Làm sớm:** lỡ bấm Esc là mất cả đoạn đang ghi. Thêm ca 4b theo câu 2 của [#1249](https://github.com/nguyenvanhoang0/Lilikan/pull/1249) (TL 30/12). TL sửa 30/12 theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Phần 2 tách sang P-F55. TL chốt 30/12 theo mô phỏng vòng 2 [#1370](https://github.com/nguyenvanhoang0/Lilikan/pull/1370).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,8 +73,11 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa. Ở `pending-saves.spec.js` chỉ được đổi ca 6 của P-E60: lượt sau khi kho bận nay dùng lại `op_id` cũ, và đổi màn thì giữ chữ.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1384 đã duyệt Đạt).
 - [ ] **Người kiểm:** ca 1 bằng Telex trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1384 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +101,5 @@
 - **Chỗ lệch bản sao** A26 không vẽ hộp này ngoài trang Ý tưởng; dùng lại hộp có sẵn, thêm dòng «Đoạn ghi dở lúc trước».
 - **Còn mở** Ô Người kiểm. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
 - **Tiêu hao** 3 phiên; không có số đo hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1384 đã gộp vào `main` qua PR ghép #1500. Không còn câu.

@@ -4,7 +4,9 @@ use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{HANH, OTHER_PROFILE as X, PLACE as Y, STORY, TestDirectory, sample_vault};
+use super::{
+    HANH, OTHER_PROFILE as X, PLACE as Y, STORY, TestDirectory, clear_types, sample_vault,
+};
 use crate::{
     common::{
         breakpoint::{is_breakpoint, with_breakpoints},
@@ -39,6 +41,7 @@ const SECOND_OWNER: Uuid = Uuid::from_u128(0xb5);
 
 fn reference_fixture() -> (TestDirectory, Vault) {
     let (directory, vault) = sample_vault();
+    clear_types(&directory, Y);
     let conn = directory.workspace();
     conn.execute(
         "INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms)
@@ -178,7 +181,11 @@ fn merge_moves_exactly_the_logged_positions_and_emits_one_event() {
     expected["parts"] = json!({});
     expected["order"] = json!([]);
     expected["needs_review"] = json!([]);
-    assert_eq!(serde_json::from_str::<Value>(&log).unwrap(), expected);
+    let mut log = serde_json::from_str::<Value>(&log).unwrap();
+    // P-G32: nhật ký giữ thêm số đếm để gửi lại trả y như cũ.
+    let totals = log.as_object_mut().unwrap().remove("totals").unwrap();
+    assert_eq!(totals["counts"]["referring_fields"], 2);
+    assert_eq!(log, expected);
     assert_eq!(merge_profiles(&vault, op_id, X, Y, 6).unwrap(), merge_id);
     assert_eq!(merge_count(&conn), (1, 1, 1));
     let (source, payload): ([u8; 16], String) = conn

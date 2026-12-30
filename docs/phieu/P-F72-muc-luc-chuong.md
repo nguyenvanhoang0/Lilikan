@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md), MD-187. Đặc tả 03 dòng 31 và 09 dòng 350 xếp mức P0; phím Ctrl+Shift+O chốt 22/12 (A1.2 #97); chưa phiếu nào làm. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F15](P-F15-goi-ho-so-khi-dang-viet.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F15](P-F15-goi-ho-so-khi-dang-viet.md) đã gộp #1434); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F72`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F72`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–120 | 1–120 | 387 |
+| 1 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 499 |
 | 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 185 |
-| 3 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 447 |
+| 3 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 473 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 40–52 | 40–52 | 406 |
 
 ## Mục tiêu

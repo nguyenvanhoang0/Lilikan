@@ -1,7 +1,7 @@
 <!-- Một mục của hồ sơ (A23 §3 `.sc`): tiêu đề, ⋯, rồi bài viết hoặc các trường theo cách soạn.
      Mục chưa có gì thu thành một dòng có «+ thêm» (A15 §3 «Mục trống»). -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { DocContent } from "../../editor/create-editor";
   import { t } from "../../i18n/translate";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -28,14 +28,20 @@
     lang: string;
     readOnly: boolean;
     expanded: boolean;
+    // Nội dung mục do nơi dùng vẽ, thay cho bài, trường và mục viết tại chỗ của bản mẫu (phiếu P-E31).
+    content?: Snippet;
+    // Hai lệnh dời mục của ⋯; bỏ trống thì không có.
+    moves?: readonly MenuItem[];
+    onmove?: (command: string) => void;
     onexpand: () => void;
     onbody: (content: DocContent) => void;
     onvalue: (attributeId: string, value: string) => void;
     onitem: (item: SectionItem) => void;
-    onhide: (attribute: WikiAttribute) => void;
+    // Bỏ trống thì không có lệnh tương ứng.
+    onhide?: (attribute: WikiAttribute) => void;
     onshow: (attribute: WikiAttribute) => void;
-    onsplit: (item: TextItem) => void;
-    onquote: () => void;
+    onsplit?: (item: TextItem) => void;
+    onquote?: () => void;
     ondrop: () => void;
     onopen: (id: string) => void;
   }
@@ -50,6 +56,9 @@
     lang,
     readOnly,
     expanded,
+    content,
+    moves = [],
+    onmove,
     onexpand,
     onbody,
     onvalue,
@@ -79,10 +88,13 @@
   );
 
   const commands = $derived<MenuItem[]>([
-    ...(splittable
+    ...moves,
+    ...(splittable && onsplit
       ? [{ id: "split", label: t("wiki_edit.split.menu"), disabled: readOnly }]
       : []),
-    { id: "quote", label: t("wiki_edit.quote_menu"), disabled: readOnly },
+    ...(onquote
+      ? [{ id: "quote", label: t("wiki_edit.quote_menu"), disabled: readOnly }]
+      : []),
     {
       id: "drop",
       label: t("wiki_edit.remove_section"),
@@ -92,9 +104,10 @@
   ]);
 
   function run(command: string): void {
-    if (command === "split" && splittable) onsplit(splittable);
-    else if (command === "quote") onquote();
+    if (command === "split" && splittable) onsplit?.(splittable);
+    else if (command === "quote") onquote?.();
     else if (command === "drop") ondrop();
+    else onmove?.(command);
   }
 
   // Cuộn tới đầu mục và đưa focus vào tiêu đề, để Tab đi tiếp từ mục này.
@@ -159,7 +172,9 @@
       {@render dots()}
     </MenuButton>
   </header>
-  {#if expanded}
+  {#if expanded && content}
+    {@render content()}
+  {:else if expanded}
     {#if profile.mode === "draft"}
       <BodyEditor
         content={profile.bodies[code]}
@@ -212,19 +227,21 @@
                 </span>
               </div>
             {/if}
-            <MenuButton
-              label={t("wiki_edit.field_menu", { field: attribute.name })}
-              items={[
-                {
-                  id: "hide",
-                  label: t("wiki_edit.hide_field"),
-                  disabled: readOnly,
-                },
-              ]}
-              onselect={() => onhide(attribute)}
-            >
-              {@render dots()}
-            </MenuButton>
+            {#if onhide}
+              <MenuButton
+                label={t("wiki_edit.field_menu", { field: attribute.name })}
+                items={[
+                  {
+                    id: "hide",
+                    label: t("wiki_edit.hide_field"),
+                    disabled: readOnly,
+                  },
+                ]}
+                onselect={() => onhide(attribute)}
+              >
+                {@render dots()}
+              </MenuButton>
+            {/if}
           </div>
         {/each}
       </div>
@@ -293,8 +310,11 @@
   h2 {
     flex: 1;
     margin: 0;
-    font-size: var(--font-size-secondary);
+    font-size: var(--font-size-label);
     font-weight: var(--font-weight-strong);
+    letter-spacing: 0.04em;
+    line-height: var(--line-height-label);
+    text-transform: uppercase;
     color: var(--color-text-muted);
     outline-offset: var(--focus-ring-width);
   }

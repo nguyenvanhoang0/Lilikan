@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Wiki, Ý tưởng, Timeline.
 - **Bản sửa của** Không có. Câu hỏi 1 của [đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). Chủ dự án chốt 30/12 14:09 theo đề xuất, thay Bất biến 4 (câu cuối) của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) và ca 6 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md). TL sửa 30/12 theo mô phỏng [#1431](https://github.com/nguyenvanhoang0/Lilikan/pull/1431). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1439](https://github.com/nguyenvanhoang0/Lilikan/pull/1439).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A32](P-A32-diem-noi-vong-doi-quyen.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Quyển 2 có sáu Chương, hai hồ sơ riêng, ba ý, bốn cảnh dự kiế
 
 - [x] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1458 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +99,5 @@ Quyển 2 có sáu Chương, hai hồ sơ riêng, ba ý, bốn cảnh dự kiế
 - **Điểm nối:** lệnh gắn cảnh có sẵn vào bản văn sau này gọi `invalidate_volume_undo_placement`.
 - **Câu hỏi cho TL:** cảnh tạo từ vùng chọn của Chương trên `main` vẫn mang `planning_code = 'planned'`, nên khôi phục cũng trả nó về Quyển cùng Chương của nó. Tôi giữ vậy vì khớp Mục tiêu; đúng ý chứ?
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1458 đã gộp vào `main` qua PR ghép #1500. Cảnh từ vùng chọn được trả về cùng Chương: đúng ý. Mục Nên sửa sang P-F77.
