@@ -254,6 +254,9 @@ test("editing one marked word keeps the others; the same row or Escape clears", 
   await page.waitForTimeout(600);
   await expect(hits(page)).toHaveCount(4);
 
+  // Mở thêm dòng không phải bỏ qua, nên vẫn tô.
+  await button(section(page, "repeat"), "Xem thêm 1").click();
+  await expect(hits(page)).toHaveCount(4);
   await page.keyboard.press("Escape");
   await expect(hits(page)).toHaveCount(0);
 

@@ -92,9 +92,10 @@
     };
   });
 
-  // Điều vừa bỏ qua thì thôi tô.
+  // Điều vừa bỏ qua thì thôi tô. So bằng ID: đổi khác của sổ, như mở thêm dòng, không tính.
+  const dismissedIds = $derived(book.dismissed.map(({ id }) => id).join());
   $effect(() => {
-    void book.dismissed;
+    void dismissedIds;
     untrack(() => marker?.clear());
   });
 

@@ -58,8 +58,8 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -82,4 +82,16 @@ Luật kiểm tra ngoài các dòng ở Hợp đồng; chỉnh ngưỡng (đợt
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm: phần còn lại của `writing-checks/` (đang sửa chính nó), `studio-context.ts`, `scope-features.ts`, `StudioPage.svelte` phần khung và ray (chỗ nối), Bàn giao P-A78.
+- **Đã xong:** cột Kiểm tra ở ray của Soạn thảo, đọc khung đang sửa qua `ChecksHost`; bỏ qua và báo lại ghi vào kho, lỗi thì chỗ báo hiện lại kèm Thử lại cùng `op_id`; tên Wiki đọc tới hết trang; `ed.check_items` giữ thứ tự, mục ẩn và bốn loại báo; «Số tiếng» mở cột.
+- **Kiểm:** 7 ca đỏ ở `checks.test.js` trên mã cũ, nay xanh; 10 ca Soạn thảo thật và 1 ca tô chỗ ở `writing-checks.spec.js`. 20.000 tiếng: tính lại trung vị 47 ms, một phím trung vị 4,4 ms, lâu nhất 14,1 ms (Chromium, Linux). Người kiểm còn chờ.
+- **Ngoài phạm vi:** `tests/live-scenes.spec.js` đếm nút trên ray, 3 thành 4.
+- **Chỗ lệch bản sao:** bốn công tắc nằm trong «Sắp xếp và ẩn» của cột; dòng từ lặp có thêm một dòng chữ bên cạnh; không hiện «Dự kiến … tiếng» và số việc ở Cần xử lý vì phiếu không nêu nguồn.
+- **Còn mở:** «Gắn» tên chờ P-E45. Nợ hình: `docs/phat-trien/no-hinh/P-E27.md`.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Lệnh mở bài chưa trả ngôn ngữ của Doc, nên cột dùng ngôn ngữ mà vùng viết đang đặt (`pageLanguage()`). Đổi sang ngôn ngữ của Doc khi P-G24 gộp?
+2. Tiếng viết hoa trong tên **đã** có hồ sơ không làm chỗ viết hoa khác thành tên: có hồ sơ «Bến Gió» thì «Gió lên» vẫn tính là lặp. Đúng ý không?
+3. Hồ sơ được đọc lại khi mở cột, đổi Truyện và trở lại cửa sổ, vì chưa có tín hiệu «hồ sơ đổi». Đủ chưa?

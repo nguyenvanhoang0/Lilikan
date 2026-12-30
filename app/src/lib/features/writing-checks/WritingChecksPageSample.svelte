@@ -83,8 +83,11 @@
   });
 
   // Điều vừa bỏ qua thì thôi tô; kho chỉ đọc không gõ được nên không tự hết.
+  const dismissedIds = $derived(
+    sample.book.dismissed.map(({ id }) => id).join(),
+  );
   $effect(() => {
-    void sample.book.dismissed;
+    void dismissedIds;
     marker?.clear();
   });
 

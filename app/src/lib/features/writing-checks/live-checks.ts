@@ -159,6 +159,9 @@ export class LiveChecks {
     apply: (value: T) => void,
   ): Promise<void> {
     const turn = (this.#turns[part] += 1);
+    // Lỗi cũ có thể là của Truyện hay bài khác.
+    if (this.#state.errors[part] !== undefined)
+      this.#write({ errors: { ...this.#state.errors, [part]: undefined } });
     try {
       const value = await read();
       if (turn !== this.#turns[part]) return;
