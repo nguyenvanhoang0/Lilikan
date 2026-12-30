@@ -41,7 +41,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 |---|---|---|---|
 | M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
 | M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08); ô chọn sự kiện, giờ, đoạn văn khi ghi (phần màn của P-K01, P-K02); «Có gì đổi?» ở cột Duyệt Wiki sau khi viết xong Chương, sau P-E48 và P-E43 (MD-90) | 5–7 | P-M85, P-E43 |
-| M3 bước 2 | Quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) | 4–6 | P-E38, P-F24 |
+| M3 bước 2 | Nhắc khi quan hệ «phải cùng sống» mà một bên đã mất (`must_coexist` nay chỉ được lưu, MD-218), làm cùng quy tắc `moc.absent_appears`; quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) | 4–6 | P-E38, P-F24 |
 | M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
 | Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp; công tắc tắt và nút xóa tệp báo lỗi (MD-180) | 1–2 | P-F28 |
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
@@ -49,7 +49,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở «Lịch đăng» | 2–3 | P-F57 |
 | N6 bước 2 | Gợi ý công cụ đúng lúc (có «Để sau», «Bỏ gợi ý này»), mức kiểm tra trong Bộ công cụ, ô ghi lý do khi bỏ qua một việc (MD-164), «Lưu thành Bộ của tôi» (MD-138) | 2–3 | P-F62 |
 | N6 bước 3 | Đổi phím tắt (chủ dự án chốt để đợt 6, 30/12 14:09): hộp Gán phím (P-B77 đã dựng mẫu) và lệnh đọc, ghi `local_keybindings` (MD-142); giãn dòng, bề rộng cột chữ, phóng to cả giao diện (MD-141); độ dài Chương dự kiến riêng cho mỗi Truyện; ngưỡng riêng cho Kiểm tra trong lúc viết (MD-169) | 2–3 | P-F33, P-E57 |
-| M2 bước 3 | Phần trang soạn hồ sơ đang ẩn vì lõi chưa ghi được: trích dẫn (có «Bỏ trích dẫn» và Hoàn tác, không trích trùng, HD-160), mục nhỏ viết tại chỗ sửa và xóa được ở cả hai cách soạn (HD-159), Tách thành hồ sơ, Ẩn trường (mỗi loại một dòng đếm, HD-162) | 2–3 | P-E31, P-E53 |
+| M2 bước 3 | Bộ lọc «Chưa nhắc tới» ở danh sách Wiki, chỉ tính tên đã xác nhận (MD-205, sau P-E48); Phần trang soạn hồ sơ đang ẩn vì lõi chưa ghi được: trích dẫn (có «Bỏ trích dẫn» và Hoàn tác, không trích trùng, HD-160), mục nhỏ viết tại chỗ sửa và xóa được ở cả hai cách soạn (HD-159), Tách thành hồ sơ, Ẩn trường (mỗi loại một dòng đếm, HD-162) | 2–3 | P-E31, P-E53 |
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |

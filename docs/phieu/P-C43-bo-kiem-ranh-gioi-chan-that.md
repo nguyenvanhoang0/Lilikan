@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
 | 4 | `app/src/lib/features/wiki-browse/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
-| 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 557 |
+| 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
 
 ## Mục tiêu
 
