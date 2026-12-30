@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đóng app khi lưu lỗi, mở lại sau sự cố, mở kho lỗi.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1, 8, 9. TL sửa 30/12 theo mô phỏng [#1317](https://github.com/nguyenvanhoang0/Lilikan/pull/1317). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md)
 
 ## Mục lục đọc
