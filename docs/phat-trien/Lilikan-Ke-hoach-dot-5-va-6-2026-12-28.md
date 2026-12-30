@@ -47,6 +47,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
 | M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
 | M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở «Lịch đăng» | 2–3 | P-F57 |
+| M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt
@@ -65,3 +66,5 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
 13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
 14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
+15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
+16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.

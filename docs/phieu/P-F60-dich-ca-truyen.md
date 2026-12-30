@@ -1,0 +1,71 @@
+# P-F60 · Dịch cả Truyện: thấy Chương nào đã dịch, cần rà; tra và ghi thuật ngữ ngay chỗ đang dịch
+
+- **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
+- **Ảnh hưởng đến** Trang Truyện, Đối chiếu bản dịch, Thuật ngữ.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-129, MD-130. Năm lệnh thuật ngữ có sẵn.
+
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F60`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–120 | 1–120 | 570 |
+| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 110–126 | 110–126 | 266 |
+| 3 | `docs/phieu/P-E12-thuat-ngu-ban-dich.md` | dòng 24–60 | 24–60 | 467 |
+| 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 204–212 | 204–212 | 309 |
+
+## Mục tiêu
+
+Đổi tên một nhân vật ở bản gốc, chạm 12 trong 40 Chương: trang Truyện có cột «EN» chỉ đúng 12 Chương cần rà, bấm là mở hai khung. Đang dịch tới «mạn đò», bôi chữ, chuột phải: thấy «gunwale» đã dùng ở Chương trước, bấm là chèn; chưa có thì ghi luôn, không rời câu đang dịch.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Bật «Bản dịch song song»; Truyện có bản dịch | cột mã ngôn ngữ ở trang Truyện, trang Quyển: «—», «Chưa rà», «Đã rà», «Cần rà»; đọc bằng một lượt của P-G25 |
+| 2 | Nhiều ngôn ngữ | một cột cho mỗi ngôn ngữ đang có, quá hai thì chọn ở ô «Bản dịch» |
+| 3 | Lọc «Cần rà», «Chưa dịch»; bấm một ô | đúng Chương; mở hai khung ở bản dịch đó, chưa có thì mở hộp tạo |
+| 4 | Công cụ tắt, hay chưa có bản dịch nào | không có cột |
+| 5 | Bôi chữ ở **bản gốc**, chuột phải hoặc thanh nổi | đã có thuật ngữ: hiện cách dịch, ghi chú và «Chèn vào bản dịch» tại con trỏ của khung dịch; chưa có: «Thêm vào thuật ngữ…» với ô Gốc điền sẵn |
+| 6 | Chữ khớp nhiều thuật ngữ; khác hoa thường | liệt kê hết; theo luật khớp của lõi |
+| 7 | Không khung dịch nào đang mở; khung dịch chỉ đọc | có Sao chép, không có Chèn |
+| 8 | Chèn rồi Ctrl+Z | hoàn tác đúng một bước |
+| 9 | 1.000 Chương | trang Truyện mở không chậm hơn nay quá 100 ms |
+
+## Phạm vi sửa
+
+`app/src/lib/features/translation/`, `app/src/lib/features/library/`, `app/src/lib/features/structure/` (một cột), chỗ chung của thanh nổi và menu chuột phải ở `app/src/lib/editor/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Trang Truyện không import mô-đun bản dịch: cột đăng ký qua sổ màn như các tab.
+- Mục thêm ở đây theo luật duyệt thuật ngữ đang có; chủ dự án đang được hỏi có bỏ bước duyệt cho mục tự gõ không.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** tạo bản dịch cho cả Truyện một lượt; tự gợi ý thuật ngữ khi gõ.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 5 qua lệnh thật.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi bảng Thuật ngữ.
+
+## Bàn giao
+
+Điền trước khi mở PR.

@@ -42,6 +42,9 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 3 | [P-F55](../phieu/P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn Duyệt nhanh (thêm 30/12) | P-E04, P-E61 |
 | 3 | [P-F56](../phieu/P-F56-tien-do-dem-dung.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
 | 2 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng đúng bản (thêm 30/12) | P-G22 |
+| 3 | [P-F58](../phieu/P-F58-noi-mo-va-tao-ban-dich.md) | Mở, tạo bản dịch cạnh Chương (thêm 30/12) | P-B50, P-G24, P-G25 |
+| 4 | [P-F59](../phieu/P-F59-noi-ra-ban-dich.md) | Rà bản dịch, xem chỗ đã đổi (thêm 30/12) | P-F58, P-F46 |
+| 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |
 | 4 | [P-F51](../phieu/P-F51-muc-tieu-theo-ky.md) | Mục tiêu theo kỳ (thêm 30/12) | P-E99 |
 | 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
@@ -211,6 +214,8 @@ graph LR
 | 1 | [P-G20](../phieu/P-G20-phien-dang-viet-va-phien-gan-nhat.md) | Phiên đang viết, phiên gần nhất (lõi) (thêm 30/12) | — |
 | 1 | [P-G22](../phieu/P-G22-lan-dang-dung-ban-va-sua-duoc.md) | Lần đăng đúng bản, sửa được (lõi) (thêm 30/12) | — |
 | 1 | [P-G23](../phieu/P-G23-chi-muc-khong-lech-khi-mat-dien.md) | Chỉ mục không lệch khi mất điện (lõi) (thêm 30/12) | — |
+| 1 | [P-G24](../phieu/P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi ngôn ngữ tài liệu (lõi) (thêm 30/12) | — |
+| 2 | [P-G25](../phieu/P-G25-ban-dich-thuoc-chuong.md) | Bản dịch thuộc Chương (lõi) (thêm 30/12) | P-B50 |
 | 4 | [P-G21](../phieu/P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc ngoài Soạn thảo (thêm 30/12) | P-F49 |
 | 5 | [P-K21](../phieu/P-K21-nguon-cua-ban-ghi-theo-chuong.md) | Nguồn của dữ kiện theo Chương (lõi) (thêm 30/12) | P-K20, P-E43 |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu (lõi) (thêm 30/12) | P-B87 |
