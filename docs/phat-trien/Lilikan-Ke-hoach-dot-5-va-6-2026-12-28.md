@@ -71,3 +71,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
 15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
+17. Hoàn tác hay khôi phục một Quyển vừa cất có trả hồ sơ, ý, cảnh dự kiến về lại Quyển không (nay không, chốt 23/12 ở P-A60; xóa Quyển rồi hoàn tác thì có). TL đề xuất có; mục đã dời chỗ khác thì giữ chỗ mới.

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 12:45 (UTC+07:00)
 - **Ảnh hưởng đến** Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-146. TL đã đọc `export/snapshot.rs`: số ở tên tệp là thứ tự trong lượt xuất (`index + 1`), còn màn ghi «theo thứ tự trong Truyện».
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-146. TL đã đọc `export/snapshot.rs`: số ở tên tệp là thứ tự trong lượt xuất (`index + 1`), còn màn ghi «theo thứ tự trong Truyện». TL sửa 30/12 theo mô phỏng [#1408](https://github.com/nguyenvanhoang0/Lilikan/pull/1408). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1408 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-A94](P-A94-markdown-trong-noi-sao-luu.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**8 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G29`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,10 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 1–120 | 1–120 | 413 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–60 | 1–60 | 132 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 215–235 | 215–235 | 108 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 234–328 | 234–328 | 394 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 141–194 | 141–194 | 145 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 231 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 40–52 | 40–52 | 42 |
 
 ## Mục tiêu
 
@@ -33,21 +37,22 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu; Quyển 1 rồi Quyển 2 vào cùng thư mục | hai Quyển không xen nhau, không trùng số |
-| 2 | Chương chưa có tên | tệp `026-Chương 26.md`, dòng đầu «# Chương 26»; nay là dấu `#` trống |
+| 2 | Chương chưa có tên | tệp `026-Chương 26.md`, dòng đầu «# Chương 26»; nay là dấu `#` trống. Sao chép Markdown của một Chương cũng theo dòng này |
 | 3 | Đưa một Chương lên đầu rồi xuất lại cả Truyện vào thư mục cũ | tệp mới theo số mới; kết quả nêu tên các tệp của lượt trước nay thừa, không xóa |
-| 4 | Ngoại truyện | theo số của [P-F13](P-F13-ngoai-truyen-so-rieng.md); chưa có thì `NT-<tên>` |
-| 5 | Bản thảo ngoài Truyện | không có số, theo tên như nay |
-| 6 | Truyện trên 999 Chương; tên có ký tự Windows cấm; tên rất dài | bốn chữ số khi cần; theo luật làm sạch sẵn có |
-| 7 | Chương ở Lưu trữ có trong phạm vi | theo số đã cấp, có dấu trong kết quả như nay |
+| 4 | Ngoại truyện (loại đánh số riêng, `own_seq`); loại không số (`none`) | `NT-001-Đêm hội đèn.md`, chưa tên thì dòng đầu «# Ngoại truyện 1»; loại không số: `KS-<tên>.md` |
+| 5 | Hai tệp ra cùng tên (chưa đặt tên, tên dài bị cắt giống nhau) | thêm « (2)», « (3)» trước `.md` |
+| 6 | Truyện trên 999 Chương; tên có ký tự Windows cấm; tên rất dài | ít nhất ba chữ số, từ 1000 thì bốn; theo luật làm sạch sẵn có |
+| 7 | Xuất cả Lưu trữ, hai Chương ở Lưu trữ cùng chưa có tên | `LT-Chưa đặt tên.md`, `LT-Chưa đặt tên (2).md`: Chương ở Lưu trữ **không có số**, dùng số cũ là trùng; kết quả nêu số tệp từ Lưu trữ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử; trường «tệp thừa» ở kết quả xuất và tệp sinh; `app/src/lib/features/transfer/` (một câu báo, `vi.json`), `app/tests/`; sửa Bất biến 2 của P-A19 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/` (chỉ mở cách đánh số để dùng chung); `app/src/lib/features/transfer/` (một câu báo, `vi.json`), `app/tests/`; sửa Bất biến 2 của P-A19 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - Số Chương lấy cùng cách tính với trang Truyện, không tính lại ở đây.
-- Nhận ra «tệp của lượt trước» bằng dấu xuất đã có; không có dấu thì coi là tệp của tác giả, không nhắc.
+- **Tệp của lượt trước:** từ các việc xuất đã xong của kho này, cùng Truyện, cùng thư mục (`op_jobs`, `op_item_results`); tệp còn trên đĩa và dấu băm khớp thì là tệp thừa. Tác giả đã sửa tệp, hay tệp lạ, thì không nhắc. Không ghi thêm tệp nào vào thư mục.
+- Tệp thừa và số tệp từ Lưu trữ trả trong `receipt` (JSON sẵn có), cho cả Quyển, Truyện; không đổi kiểu của `vault_job_status`.
 - P-A94 dùng luật đặt tên này.
 
 ## Miền hỗ trợ
@@ -68,7 +73,7 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 
 ## Không làm
 
-Đổi nội dung Markdown.
+Đổi nội dung Markdown, trừ dòng tên trống ở ca 2 và 4; xuất bản thảo ngoài Truyện.
 
 ## Bàn giao
 

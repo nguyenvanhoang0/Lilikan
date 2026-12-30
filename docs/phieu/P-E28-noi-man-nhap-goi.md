@@ -53,6 +53,7 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 - **Một câu lý do sai của P-K08:** `m02_wiki/package/incoming.rs` có chỗ trả `in_use` khi lý do thật là `body_unlinked`: sửa ở đây, thêm một ca (phiếu cho phép chạm đúng chỗ này).
 - Hộp chọn tệp nhận cả `.lilikan` và `.zip` (MD-150). Mục bị khóa luôn kèm lý do. Có ca «viết rồi đặt tên ở máy kia»: nhận được cả chữ và tên khi P-G28 đã gộp; chưa gộp thì ghi ở Bàn giao.
+- Có dấu «Ngôn ngữ giữ như máy này», cạnh dấu về vị trí (P-G28).
 
 ## Miền hỗ trợ
 

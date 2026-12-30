@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, dán, xuất Markdown.
-- **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn. TL sửa 30/12 theo mô phỏng [#1396](https://github.com/nguyenvanhoang0/Lilikan/pull/1396).
+- **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn. TL sửa 30/12 theo mô phỏng [#1396](https://github.com/nguyenvanhoang0/Lilikan/pull/1396). TL chốt 30/12 theo mô phỏng vòng 2 [#1406](https://github.com/nguyenvanhoang0/Lilikan/pull/1406).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1396 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**9 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | 6 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 27–28 | 27–28 | 215 |
 | 7 | `app/src/lib/editor/format-items.ts` | dòng 1–60 | 1–60 | 282 |
 | 8 | `app/tests/editor.spec.js` | dòng 1215–1258 | 1215–1258 | 142 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 212–246 | 212–246 | 102 |
 
 ## Mục tiêu
 
@@ -53,9 +54,10 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 ## Hợp đồng
 
 - Ba gói `@tiptap/extension-underline`, `-strike`, `-link` cùng phiên bản với các gói Tiptap đang dùng.
-- **Mở liên kết:** `tauri-plugin-opener`, quyền chỉ cho `http`, `https`, `mailto`; kiểm cả ở giao diện lẫn quyền của Tauri.
+- **Mở liên kết:** `tauri-plugin-opener` và gói `@tauri-apps/plugin-opener` cùng bản, quyền chỉ cho `http`, `https`, `mailto`; kiểm cả ở giao diện lẫn quyền của Tauri.
 - **Markdown:** thứ tự bọc từ ngoài vào: liên kết, gạch chân, gạch ngang, đậm, nghiêng; thoát ký tự trong nhãn và địa chỉ; địa chỉ lạ thì bỏ liên kết, giữ chữ.
 - **Menu «Thêm»** là nút mới, luôn hiện, khác nút tràn ⋯ và khác «Chèn». Trên thanh định dạng có: Gạch chân, Gạch ngang, Liên kết…, Xóa định dạng. Mục danh sách, trích dẫn chưa lưu được thì không vẽ.
+- Thêm thư viện thì chạy `python3 tools/gen_licenses.py` rồi commit tệp sinh (P-C39).
 
 ## Miền hỗ trợ
 
@@ -70,7 +72,7 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; bộ thử dán của P-B25 đạt, riêng ca giữ chữ dán từ Word được đổi kỳ vọng để giữ liên kết, gạch chân, gạch ngang.
+- [ ] Mọi ca của Bảng ca; bộ thử dán của P-B25 đạt, riêng ca giữ chữ dán từ Word được đổi kỳ vọng để giữ liên kết, gạch chân, gạch ngang. Ca của P-B75 về số nút và bước mũi tên trên thanh định dạng cũng đổi theo nút «Thêm».
 - [ ] **Người kiểm:** dán từ Word trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
