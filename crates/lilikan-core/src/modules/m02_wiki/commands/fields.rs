@@ -1,7 +1,7 @@
 //! Lệnh ghi mục, giá trị theo hồ sơ và từ điển theo phạm vi.
 use super::super::{
     definition::{self, NewDefinition, ValueKind},
-    edit,
+    edit, invalid,
     section::{self, Change},
     value::{self, AttributeValue, WriteAttribute},
 };
@@ -301,7 +301,18 @@ pub fn wiki_attribute_set(
     )?;
     Ok(WikiAttributeSetRes {})
 }
-/// Yêu cầu tạo trường.
+/// Trường gợi ý của danh mục, phạm vi chưa có trường nào ứng với nó.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiFieldSuggestion {
+    /// Mã gợi ý, gửi lại ở `suggestion` khi tác giả chọn.
+    pub code: String,
+    /// Tên hiển thị.
+    pub name: String,
+    /// Mã mục mà gợi ý thuộc về.
+    pub section_code: String,
+}
+/// Yêu cầu tạo trường: từ một gợi ý, hoặc trường tự đặt có tên và kiểu.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiDefinitionCreateReq {
@@ -309,10 +320,15 @@ pub struct WikiDefinitionCreateReq {
     pub op_id: OpId,
     /// Phạm vi sở hữu.
     pub scope_id: Uuid,
-    /// Tên hiển thị.
-    pub name: String,
-    /// Kiểu trường.
-    pub kind: ValueKind,
+    /// Mã gợi ý. Có mã này thì không gửi `name`, `kind`, `unit`, `options`.
+    #[ts(optional)]
+    pub suggestion: Option<String>,
+    /// Tên hiển thị của trường tự đặt.
+    #[ts(optional)]
+    pub name: Option<String>,
+    /// Kiểu của trường tự đặt.
+    #[ts(optional)]
+    pub kind: Option<ValueKind>,
     /// Đơn vị.
     pub unit: Option<String>,
     /// Các tên tùy chọn ban đầu.
@@ -323,15 +339,32 @@ pub struct WikiDefinitionCreateReq {
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiDefinitionCreateRes {
-    /// Mã trường.
+    /// Mã trường mới, hoặc trường đã có ứng với gợi ý. Trường đã có có thể khác kiểu Chữ.
     pub attribute_code: String,
 }
-/// Tạo trường. Giữ nguyên lỗi của M2.
+/// Tạo trường tự đặt, hoặc trường của một gợi ý. Gợi ý đã có trường cùng mã hay cùng tên thì trả
+/// mã trường đó, đang ẩn thì `conflict.state`. Gửi thiếu hoặc gửi lẫn hai cách trả `input.invalid`.
+/// Giữ nguyên lỗi khác của M2.
 pub fn wiki_definition_create(
     vault: &Vault,
     req: WikiDefinitionCreateReq,
     now: UtcMs,
 ) -> Result<WikiDefinitionCreateRes, AppError> {
+    if let Some(suggestion) = &req.suggestion {
+        let mixed = [
+            ("name", req.name.is_some()),
+            ("kind", req.kind.is_some()),
+            ("unit", req.unit.is_some()),
+            ("options", !req.options.is_empty()),
+        ];
+        if let Some((field, _)) = mixed.into_iter().find(|(_, sent)| *sent) {
+            return Err(invalid(field));
+        }
+        let attribute_code = definition::create_suggested(vault, req.scope_id, suggestion, now)?;
+        return Ok(WikiDefinitionCreateRes { attribute_code });
+    }
+    let name = req.name.as_deref().ok_or_else(|| invalid("name"))?;
+    let kind = req.kind.ok_or_else(|| invalid("kind"))?;
     let attribute_code = edit::code(req.op_id.0);
     definition::create_custom(
         vault,
@@ -339,8 +372,8 @@ pub fn wiki_definition_create(
         req.op_id.0,
         &NewDefinition {
             code: &attribute_code,
-            name: &req.name,
-            kind: req.kind,
+            name,
+            kind,
             unit: req.unit.as_deref(),
             time_varying: false,
             sort: 0,
@@ -363,13 +396,16 @@ pub struct WikiDefinitionListReq {
 pub struct WikiDefinitionListRes {
     /// Danh sách trường.
     pub items: Vec<WikiDefinition>,
+    /// Gợi ý chưa tạo, theo thứ tự danh mục. Trống khi Wiki tắt.
+    pub suggestions: Vec<WikiFieldSuggestion>,
 }
-/// Liệt kê trường. Giữ nguyên lỗi của M2.
+/// Liệt kê trường và gợi ý, không ghi gì. Giữ nguyên lỗi của M2.
 pub fn wiki_definition_list(
     vault: &Vault,
     req: WikiDefinitionListReq,
 ) -> Result<WikiDefinitionListRes, AppError> {
-    let items = definition::list_definitions(vault, req.scope_id, true)?
+    let (definitions, suggestions) = definition::list_with_suggestions(vault, req.scope_id)?;
+    let items = definitions
         .into_iter()
         .map(|d| WikiDefinition {
             suggested_section: d.suggested_section().map(str::to_owned),
@@ -384,7 +420,15 @@ pub fn wiki_definition_list(
             sort: d.sort,
         })
         .collect();
-    Ok(WikiDefinitionListRes { items })
+    let suggestions = suggestions
+        .into_iter()
+        .map(|field| WikiFieldSuggestion {
+            code: field.code.clone(),
+            name: field.name.clone(),
+            section_code: field.section_code.clone(),
+        })
+        .collect();
+    Ok(WikiDefinitionListRes { items, suggestions })
 }
 /// Yêu cầu thêm tùy chọn.
 #[derive(Serialize, Deserialize, TS)]

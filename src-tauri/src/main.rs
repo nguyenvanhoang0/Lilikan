@@ -132,6 +132,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_list,
         wiki::wiki_profile_find,
         wiki::wiki_profile_rename,
+        wiki::wiki_profile_summary_set,
         wiki::wiki_profile_types_set,
         wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
