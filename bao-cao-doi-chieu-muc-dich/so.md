@@ -98,8 +98,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-88 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Dời Chương giao đồ thì món đồ không còn ai giữ ở các Chương sau, Cần xử lý không có việc nào | TL nhận: P-G13, P-F37 |
 | MD-89 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường đã có giá trị nền mà ghi thêm từ Chương 12 thì Chương 1–11 thành ô trống, phải nhập lại | TL nhận: P-G14, P-E43, P-E44 |
 | MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | TL nhận: Kế hoạch đợt 5 và 6 |
-| MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K20 |
-| MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | TL nhận: P-K18 |
+| MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K23 (nguồn; màn ở MD-236) |
+| MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | đã sửa 30/12: P-K18 (lõi) |
 | MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | chờ chủ dự án (câu 30/12 0515) |
 | MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | TL nhận: P-G16 |
 | MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | TL nhận: P-G16 |
@@ -239,6 +239,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | mở |
 | MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | chờ chủ dự án (câu 31/12 0413) |
 | MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | mở |
+| MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | mở |
+| MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | mở |
+| MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | mở |
+| MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | mở |
+| MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
