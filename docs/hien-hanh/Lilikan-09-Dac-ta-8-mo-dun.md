@@ -592,7 +592,7 @@ Bộ đếm phiên và bộ đếm chữ là dịch vụ nền: Soạn thảo ph
 | IDEA-05 | Sao chép ý tưởng chung để dùng riêng, tham chiếu và gắn hoặc gỡ ở một hay nhiều bản thảo | Cơ bản |
 | IDEA-06 | Đánh dấu vòng đời của ý tưởng và trạng thái sử dụng ở từng đích | Cơ bản |
 | IDEA-07 | Dùng lại bản gốc qua liên kết hoặc tạo bản sao độc lập để phát triển biến thể | Cơ bản |
-| IDEA-08 | Duyệt nhanh từng thẻ. Đánh dấu Giữ, Để sau hoặc Lưu trữ, tạm bỏ qua và hoàn tác lượt vừa chấm | Cơ bản, làm sau luồng danh sách |
+| IDEA-08 | Duyệt nhanh ngay trên danh sách ý (chủ dự án chốt 30/12 17:09, thay màn từng thẻ). Đánh dấu Giữ, Để sau hoặc Lưu trữ bằng G, S, A hay nút, và hoàn tác lượt vừa chấm | Cơ bản, làm sau luồng danh sách |
 | IDEA-09 | Chấm mức ưu tiên, lưu bộ lọc hoặc hàng đợi duyệt, xử lý nhiều ý cùng lúc | Nâng cao |
 | IDEA-10 | Gắn vào cảnh/đoạn, theo dõi đã gieo và đã thu hoạch trong truyện, xem lịch sử tái sử dụng | Nâng cao theo khả năng của các mô-đun liên quan |
 
@@ -646,17 +646,17 @@ Nếu chỉ đưa một phần ý vào Wiki, ghi phần đã đưa. Chi tiết p
 
 **Tag tự tạo.** Một ý tưởng có thể mang nhiều tag như **Hội thoại**, **Nhân vật**, **Thế giới**, **Cảnh**. Tác giả tự đặt tên theo cách mình làm việc. Đề xuất dùng chung danh mục tag trong thư viện để lọc xuyên truyện. Đổi tên tag cập nhật theo định danh. Gỡ tag khỏi một ý khác với bỏ tag khỏi danh mục. Đề xuất phát hiện tên trùng khi chỉ khác hoa/thường hoặc có khoảng trắng thừa. Giữ cách viết có dấu do tác giả chọn.
 
-**Duyệt nhanh bằng thẻ.** Khởi động từ danh sách đã lọc, mặc định ưu tiên ý **Mới**. Hàng đợi này nhận các lệnh xử lý ý tưởng. [Duyệt nhanh trong Studio](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao) dùng để chuyển mục trước/sau và giữ trạng thái đang có. Mỗi thẻ hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Thao tác chính dùng nút hoặc phím tắt.
+**Duyệt nhanh trên danh sách** (chủ dự án chốt 30/12 17:09: không còn màn từng thẻ). Danh sách ý ở bên trái, trọn ý đang chọn ở trang đọc bên phải, theo A1.2 #121. Nhóm **Mới ghi** đứng đầu và ghi số còn lại. Phím chỉ nhận khi focus ở danh sách, không nhận khi đang gõ chữ. [Duyệt nhanh trong Studio](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao) dùng để chuyển mục trước/sau và giữ trạng thái đang có. Trang đọc hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Mỗi phím đều có nút ở trang đọc.
 
 | Hành động | Thay đổi |
 |---|---|
-| **Giữ** | Đổi vòng đời sang Giữ và sang thẻ tiếp theo |
-| **Để sau** | Đổi vòng đời sang Để sau, có thể duyệt lại qua bộ lọc |
-| **Bỏ qua** | Sang thẻ khác trong lượt hiện tại, giữ nguyên trạng thái của thẻ |
-| **Lưu trữ** | Đưa ý ra khỏi hàng đợi mặc định, có thể mở lại từ mục Lưu trữ |
-| **Hoàn tác** | Khôi phục trạng thái vừa đổi và quay về đúng thẻ |
+| **Giữ** (G) | Đổi vòng đời sang Giữ, chọn ý kế trong nhóm **Mới ghi** |
+| **Để sau** (S) | Đổi vòng đời sang Để sau, chọn ý kế trong nhóm **Mới ghi** |
+| **Đọc ý khác** (↑ ↓) | Chuyển mục, không đổi trạng thái; thay cho Bỏ qua |
+| **Lưu trữ** (A) | Đưa ý ra khỏi danh sách, lấy lại được từ mục Lưu trữ |
+| **Hoàn tác** (Ctrl+Z) | Khôi phục trạng thái vừa đổi và chọn lại đúng ý đó |
 
-Hàng đợi giữ bộ lọc và thứ tự tại lúc bắt đầu. Trước khi hiện mỗi thẻ, đọc trạng thái mới nhất và bỏ qua thẻ đã mất hoặc đã ra khỏi phạm vi do chỉnh sửa ở nơi khác. Đóng phiên lưu vị trí để có thể tiếp tục. Khi hoàn tác một ý đã được chỉnh ở nơi khác sau lần duyệt, hiện thay đổi để tác giả quyết định trước khi ghi. Duyệt thẻ cập nhật vòng đời, còn lệnh **Đã dùng** nằm ở nơi có đích cụ thể. Chấm điểm hoặc mức ưu tiên là lựa chọn nâng cao nếu người dùng cần phân hạng bên trong nhóm **Giữ**.
+Chấm xong ý cuối của nhóm **Mới ghi** thì dừng và báo «Đã duyệt hết ý mới», không tự nhảy sang ý đã quyết. Muốn đổi một ý đã quyết thì tự chọn ý đó. Ý kế tính theo thứ tự đang hiện, bỏ qua ý đã mất hoặc đã ra khỏi phạm vi do chỉnh sửa ở nơi khác. Đóng app rồi mở lại thì về đúng ý đang xem. Khi hoàn tác một ý đã được chỉnh ở nơi khác sau lần duyệt, hiện thay đổi để tác giả quyết định trước khi ghi. Duyệt nhanh cập nhật vòng đời, còn lệnh **Đã dùng** nằm ở nơi có đích cụ thể. Chấm điểm hoặc mức ưu tiên là lựa chọn nâng cao nếu người dùng cần phân hạng bên trong nhóm **Giữ**.
 
 ### 5. Tái sử dụng và sao chép
 
@@ -988,14 +988,14 @@ Lịch và mốc thế giới là dữ liệu riêng, trỏ tới cảnh bằng 
 
 ## M6. Mệnh đề
 
-Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở tab Mệnh đề và đưa được vào Cần xử lý; cột Kiểm tra chỉ xem câu chữ và có dòng dẫn sang Cần xử lý (chủ dự án chốt 24/12, A1.2 #115, #118). Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
+Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Một lượt chứa nhiều sự việc theo thứ tự tác giả đặt, ví dụ Lan thấy hung thủ rồi nói dối mẹ ngay trong Chương đó. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở tab Mệnh đề và đưa được vào Cần xử lý; cột Kiểm tra chỉ xem câu chữ và có dòng dẫn sang Cần xử lý (chủ dự án chốt 24/12, A1.2 #115, #118). Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
 
 ### 1. Chức năng
 
 | Mã | Chức năng | Mức |
 |---|---|---|
 | MD-01 | Thêm mệnh đề: chọn cảnh bắt đầu (cả Chương nếu chưa chia cảnh), câu hỏi, một hoặc nhiều đáp án cuối, người tham gia | Cơ bản |
-| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, trong lượt có nhiều sự việc theo thứ tự (A1.2 #66), có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
+| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, trong lượt có nhiều sự việc theo thứ tự (A1.2 #66), đổi được thứ tự; mỗi sự việc giữ được câu đã nói, đúng chữ đã gõ, không ảnh hưởng bảng câu trả lời; có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
 | MD-03 | Danh sách mệnh đề đang mở và đã đóng, bộ lọc, mở đúng cảnh của lượt | Cơ bản |
 | MD-04 | Cảnh hoặc Chương bị xóa: lượt ở đó được làm nổi ở trang Mệnh đề để ẩn hoặc gắn cảnh khác; hộp xóa có tùy chọn ẩn luôn ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | WIKI-09 | Quản lý mệnh đề có ID riêng, bản chất, vỏ bọc, điều nhân vật biết/tin và phần độc giả đã được tiết lộ | Cơ bản cho mệnh đề có ID; bản chất, vỏ bọc, biết và tin theo mốc thuộc M7 |

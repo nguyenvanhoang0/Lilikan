@@ -511,3 +511,79 @@ fn story_progress_through_ipc() {
     assert_eq!(page["records"][0]["publication_id"], id);
     assert_eq!(page["chapters"][0]["doc_id"], chapter.revision["doc_id"]);
 }
+
+// Nghiệm thu P-G22, ca 3, 4, 6, 11: bốn lệnh sửa lần đăng qua IPC, rồi đóng và mở lại kho.
+#[test]
+fn corrections_through_ipc() {
+    let f = Fixture::new();
+    let target = f.target("Blog");
+    let chapters = [f.chapter(&target), f.chapter(&target)];
+    let read = || {
+        f.app
+            .call("pub_story_progress_get", json!({"context_id":f.context}))
+    };
+    let links = || -> Vec<Value> {
+        let page = read();
+        let records = page["records"].as_array().unwrap();
+        records
+            .iter()
+            .map(|r| r["published_link"].clone())
+            .collect()
+    };
+    let id = f.app.call(
+        "pub_record_add",
+        f.record_req(&chapters[0], json!([chapters[0].revision])),
+    )["publication_id"]
+        .clone();
+    let update = json!({"op_id":op(),"publication_id":id,"published_link":"https://example.com/2"});
+    for _ in 0..2 {
+        assert_eq!(f.app.call("pub_record_update", update.clone()), json!({}));
+    }
+    assert_eq!(links(), [json!("https://example.com/2")]);
+
+    let batch = op();
+    let day = utc_now_ms().unwrap() - DAY_MS;
+    let items: Vec<_> = chapters
+        .iter()
+        .map(|chapter| {
+            json!({"chapter_id":chapter.scope["chapter_id"],"revisions":[chapter.revision],
+                   "date":{"published_utc_ms":day,"tz_offset_min":420}})
+        })
+        .collect();
+    let many = json!({"op_id":batch,"context_id":f.context,"language_tag":"vi",
+                      "target_id":target,"items":items});
+    let blocked = f.app.call("pub_record_add_many", many.clone());
+    assert_eq!(blocked["kind"], "blocked");
+    assert_eq!(
+        blocked["chapters"][0]["chapter_id"],
+        chapters[0].scope["chapter_id"]
+    );
+
+    let single = json!({"kind":"publication","id":id});
+    let change = |cmd: &str, pick: &Value| {
+        let req = json!({"op_id":op(),"context_id":f.context,"pick":pick});
+        assert_eq!(f.app.call(cmd, req), json!({}), "{cmd}");
+    };
+    change("pub_record_void", &single);
+    assert!(links().is_empty());
+    for _ in 0..2 {
+        assert_eq!(
+            f.app.call("pub_record_add_many", many.clone()),
+            json!({"kind":"recorded","batch_id":batch})
+        );
+    }
+    assert_eq!(f.summary(&target)["published"], 2);
+    let whole = json!({"kind":"batch","id":batch});
+    change("pub_record_void", &whole);
+    assert_eq!(f.summary(&target)["published"], 0);
+    change("pub_record_restore", &single);
+    assert_eq!(links(), [json!("https://example.com/2")]);
+    assert_eq!(read()["chapters"][0]["published"], true);
+    assert_eq!(read()["chapters"][1]["published"], false);
+    let unknown = json!({"op_id":op(),"context_id":f.context,
+                         "pick":{"kind":"publication","id":op()}});
+    assert_eq!(
+        f.error("pub_record_void", unknown)["code"],
+        "notfound.object"
+    );
+}

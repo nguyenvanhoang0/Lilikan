@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 mod review;
+mod sharing;
 mod uses;
 
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {

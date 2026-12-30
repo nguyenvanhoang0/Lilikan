@@ -7,7 +7,10 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{self, BufRead, BufReader, Seek, SeekFrom},
     path::{Path, PathBuf},
-    sync::{Mutex, PoisonError},
+    sync::{
+        Mutex, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use rusqlite::{Connection, MAIN_DB, TransactionBehavior};
@@ -106,8 +109,12 @@ impl Drop for Writer {
     }
 }
 
+/// Lượt đọc, ghi, kiểm giữ quyền đọc của khóa bọc ngoài. Chỉ `publish` giữ quyền ghi, nên cờ đổi
+/// trong lúc giữ quyền đọc luôn nói về đúng tệp đang mở.
 pub(super) struct IndexAccess {
-    pub(super) available: bool,
+    available: AtomicBool,
+    /// Tệp đã qua phép kiểm đủ, gồm phần FTS5 tự kiểm. Lúc mở kho chỉ kiểm cấu trúc.
+    checked: AtomicBool,
     writer: Mutex<Option<Writer>>,
 }
 
@@ -125,9 +132,27 @@ impl Drop for StagedIndex {
 impl IndexAccess {
     pub(super) fn new(available: bool) -> Self {
         Self {
-            available,
+            available: AtomicBool::new(available),
+            checked: AtomicBool::new(false),
             writer: Mutex::new(None),
         }
+    }
+
+    pub(super) fn is_available(&self) -> bool {
+        self.available.load(Ordering::Acquire)
+    }
+
+    pub(super) fn is_checked(&self) -> bool {
+        self.checked.load(Ordering::Acquire)
+    }
+
+    pub(super) fn mark_checked(&self) {
+        self.checked.store(true, Ordering::Release);
+    }
+
+    /// Tệp hỏng: ngừng đọc, để lượt dựng kế tiếp thay tệp mà không mở lại tệp này.
+    pub(super) fn mark_corrupt(&self) {
+        self.available.store(false, Ordering::Release);
     }
 
     pub(super) fn write<T>(
@@ -151,7 +176,7 @@ impl IndexAccess {
         confirm: impl FnOnce(Option<&Connection>) -> Result<(), AppError>,
     ) -> Result<(), AppError> {
         let path = directory.join(DbFile::Index.name());
-        let available = self.available;
+        let available = self.is_available();
         let writer = self
             .writer
             .get_mut()
@@ -184,7 +209,9 @@ impl IndexAccess {
                 fs::rename(&staged.0, &path)
             }
         })?;
-        self.available = true;
+        // Ứng viên đã qua phép kiểm đủ trong `stage_index`.
+        self.available.store(true, Ordering::Release);
+        self.mark_checked();
         Ok(())
     }
 }

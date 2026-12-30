@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 458–486 | 458–486 | 96 |
+| 1 | `app/src/app/App.svelte` | dòng 589–634 | 589–634 | 164 |
 | 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 599 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–490 | 433–490 | 326 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 540–642 | 540–642 | 507 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 375–411 | 375–411 | 203 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1270–1303 | 1270–1303 | 171 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 326 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 510 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 269 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 169 |
 
 ## Mục tiêu
 
@@ -62,10 +62,13 @@
 | 8 | Lưu lỗi ở khung sắp bị thay | ở lại, báo như nay, kết quả chưa mở |
 | 9 | Chương của kết quả vừa bị xóa | báo lỗi ở khung phụ, Chương 80 không ảnh hưởng |
 | 10 | 1.100 px, Hai cột đang hiện thành một khung, còn một khung phụ, đóng bản chính | cạnh tiêu đề có «Viết tiếp», «Chọn Chương…» của P-F10; nay không có lối nào vì không có ô trống |
+| 11 | Đang viết Chương 80, mở tab mới, Mở nhanh gõ «12», Enter | Chương 12 mở **vào ô trống của tab mới**, chỉ đọc, như «Chọn Chương khác…»; Chương 80 ở tab cũ còn nguyên. Nay Chương 12 thay chỗ Chương 80, tab mới vẫn trống (MD-189). Dòng «Viết tiếp» vẫn về bản chính |
+| 12 | Đang viết giữa Chương 12, Ctrl+F «bến sông», tới chỗ thứ ba, Esc | con trỏ ở lại chỗ khớp như nay; dưới thanh định dạng có một dòng «← Về chỗ đang viết». Bấm, hoặc F6 tới rồi Enter: con trỏ và chỗ cuộn về đúng câu đang viết trước lúc tìm |
+| 13 | Sau ca 12: gõ một chữ, bấm chỗ khác trong bài, đổi tab; Ctrl+F lần nữa; chỗ cũ còn trong tầm nhìn; đoạn cũ đã bị thay hết | dòng đó mất; tìm tiếp thì vẫn nhớ chỗ **trước lượt tìm đầu**; không hiện; về đầu đoạn gần nhất còn lại |
 
 ## Phạm vi sửa
 
-`app/src/app/App.svelte`, `StudioPage.svelte`, `DocPane.svelte`, `app/src/lib/features/studio-tabs/`, `app/src/lib/features/search/` nếu cần, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/app/App.svelte`, `StudioPage.svelte`, `DocPane.svelte`, `app/src/lib/features/studio-tabs/`, `app/src/lib/editor/` (ca 12, 13), `app/src/lib/features/search/` nếu cần, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
@@ -74,6 +77,7 @@
 - Dấu «do Tìm kiếm mở» giữ trong không gian tab, theo khung, sống qua lượt Soạn thảo bị gỡ. `searchOpening` đi theo khung, không theo khung Chính.
 - Địa chỉ vẫn là bản chính; mở ở khung phụ không thêm mục lịch sử, Lùi về Tìm kiếm giữ kết quả.
 - M06 chưa vẽ: ghi Chỗ lệch.
+- **Ca 12, 13:** chủ dự án chốt 30/12 21:05 (câu 21). Chỗ cũ giữ bằng vị trí đi theo giao dịch của trình soạn, không ghi kho, không thành điểm Viết tiếp. Thêm `app/src/lib/editor/` vào Phạm vi. Chưa có trong bản thiết kế: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 

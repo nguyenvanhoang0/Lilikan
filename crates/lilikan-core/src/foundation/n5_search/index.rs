@@ -1,8 +1,8 @@
 //! Bên nhận sự kiện search và các giao dịch dựng chỉ mục N5.
 
 use std::num::NonZeroU32;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 use rusqlite::{Connection, OptionalExtension};
 
@@ -73,11 +73,25 @@ impl SearchIndex {
     }
 }
 
+/// Chỉ mục được dựng từ tập nguồn khác sổ đã chốt nên phải dựng lại một lần.
+/// Tách khỏi `IndexMeta::matches` để truy vấn vẫn trả từ thế hệ cũ trong lúc dựng.
+/// Kho chỉ đọc không dựng lại được, kho chưa chốt sổ thì chưa biết phải có nguồn nào: đều trả false.
+pub(super) fn sources_changed(vault: &Vault, meta: &IndexMeta) -> Result<bool, AppError> {
+    if vault.is_read_only() || vault.search_state().get().is_none() {
+        return Ok(false);
+    }
+    let index = SearchIndex::for_vault(vault)?;
+    let registered = index.state()?.projectors.source_set();
+    Ok(meta.projected_sources.as_deref() != Some(registered.as_str()))
+}
+
 #[derive(PartialEq, Eq)]
 pub(super) struct IndexMeta {
     pub(super) vault_id: [u8; 16],
     pub(super) generation: i64,
     pub(super) analyzer_version: i64,
+    /// Tập nguồn của lần dựng, theo `SearchProjectors::source_set`. None khi chưa biết.
+    pub(super) projected_sources: Option<String>,
 }
 
 impl IndexMeta {
@@ -96,15 +110,31 @@ pub(super) fn read_index_meta(conn: &Connection) -> Result<Option<IndexMeta>, Ap
     if !has_schema {
         return Ok(None);
     }
+    // Kho chỉ đọc bỏ qua migration nên có thể chưa có cột của index/0002.
+    let has_sources: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM pragma_table_info('search_meta')
+                        WHERE name = 'projected_sources')",
+        [],
+        |row| row.get(0),
+    )?;
+    let sources = if has_sources {
+        "projected_sources"
+    } else {
+        "NULL"
+    };
     Ok(conn
         .query_row(
-            "SELECT vault_id, generation, analyzer_version FROM search_meta WHERE singleton = 1",
+            &format!(
+                "SELECT vault_id, generation, analyzer_version, {sources}
+                 FROM search_meta WHERE singleton = 1"
+            ),
             [],
             |row| {
                 Ok(IndexMeta {
                     vault_id: row.get(0)?,
                     generation: row.get(1)?,
                     analyzer_version: row.get(2)?,
+                    projected_sources: row.get(3)?,
                 })
             },
         )
@@ -139,7 +169,7 @@ pub(super) fn event_head(conn: &Connection) -> Result<i64, AppError> {
     )?)
 }
 
-/// Xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
+/// Kiểm đủ tệp chỉ mục nếu lượt mở này chưa kiểm, rồi xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
 /// Dùng sổ đã chốt của kho và ghi Index ngoài hàng ghi Workspace.
 /// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
 pub fn update_search_index(
@@ -147,14 +177,14 @@ pub fn update_search_index(
     limit: NonZeroU32,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    update_batch(index, limit, now, &AtomicBool::new(false))
+    update_batch(index, limit, now, &Arc::new(AtomicBool::new(false)))
 }
 
 pub(super) fn update_batch(
     index: &SearchIndex,
     limit: NonZeroU32,
     now: UtcMs,
-    cancel: &AtomicBool,
+    cancel: &Arc<AtomicBool>,
 ) -> Result<(), AppError> {
     let search = index.state()?;
     // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
@@ -181,10 +211,16 @@ pub(super) fn update_batch(
     if state == Some("paused") {
         return Ok(());
     }
+    // Kiểm trước mọi lượt đọc hay thay tệp: thay tệp phải mở tệp cũ để xả WAL nếu cờ dùng được còn bật.
+    vault.check_index(cancel)?;
     let meta = vault.read_index(read_index_meta)?.flatten();
+    let rebuild_sources = match &meta {
+        Some(meta) => sources_changed(vault, meta)?,
+        None => false,
+    };
     let Some(meta) = meta
         .as_ref()
-        .filter(|meta| meta.matches(id) && state == Some("running"))
+        .filter(|meta| meta.matches(id) && state == Some("running") && !rebuild_sources)
     else {
         let (task, _) = search.rebuild.queue(vault)?;
         return super::rebuild::drive(index, &task, limit, now, cancel);

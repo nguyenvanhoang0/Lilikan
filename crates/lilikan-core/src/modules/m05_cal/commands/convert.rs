@@ -3,7 +3,7 @@ use super::*;
 use crate::modules::m05_cal::{
     Calendar, Position, from_world_min, load_calendar,
     marks::{in_range, is_calendar_active},
-    range, to_world_min,
+    to_world_min,
 };
 use std::collections::BTreeMap;
 
@@ -101,7 +101,7 @@ fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, Ap
             }
             let position = position
                 .into_iter()
-                .map(|(level, value)| Ok((level, whole(&value)?)))
+                .map(|(level, value)| Ok((level, whole(&value, "position")?)))
                 .collect::<Result<Position, AppError>>()?;
             Ok(CalConverted::World {
                 world_min: in_range(to_world_min(calendar, &position)?, "position")?,
@@ -115,7 +115,7 @@ fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, Ap
             // Kiểm số trước khi dựng chữ: chữ của số bị làm tròn cũng không dùng được.
             let position = from_world_min(calendar, minute)?
                 .into_iter()
-                .map(|(level, value)| Ok((level, safe(value)?)))
+                .map(|(level, value)| Ok((level, safe(value, "position")?)))
                 .collect::<Result<_, AppError>>()?;
             Ok(CalConverted::Position {
                 position,
@@ -125,18 +125,20 @@ fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, Ap
     }
 }
 
-/// Số nguyên trong trần. Số lẻ hoặc không phải số trả `invalid`, vượt trần trả `out_of_range`.
-fn whole(value: &Value) -> Result<i128, AppError> {
+/// Số nguyên trong trần. Số lẻ hoặc không phải số trả `invalid`, vượt trần trả `out_of_range`,
+/// đều tại `field`.
+pub(super) fn whole(value: &Value, field: &str) -> Result<i128, AppError> {
     let number = value
         .as_f64()
         .filter(|number| number.fract() == 0.)
-        .ok_or_else(|| invalid("position", "invalid"))?;
+        .ok_or_else(|| invalid(field, "invalid"))?;
     // Ép kiểu bão hòa nên số rất lớn vẫn vượt trần.
     let number = value.as_i64().map_or(number as i128, i128::from);
-    safe(number).map(i128::from)
+    safe(number, field).map(i128::from)
 }
 
-fn safe(value: i128) -> Result<i64, AppError> {
+fn safe(value: i128, field: &str) -> Result<i64, AppError> {
+    let range = || invalid(field, "out_of_range");
     if value.abs() > MAX_NUMBER {
         return Err(range());
     }

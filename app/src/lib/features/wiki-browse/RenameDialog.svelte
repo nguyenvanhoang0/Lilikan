@@ -5,7 +5,7 @@
   import { t } from "../../i18n/translate";
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import ProfileDialog from "./ProfileDialog.svelte";
   import type { ProfileWriter } from "./profile-writer";
 

@@ -4,7 +4,7 @@ use super::{wire::*, *};
 use crate::foundation::n1_vault::object_registry::create_object;
 use rusqlite::{params, params_from_iter, types::Value as Sql};
 
-fn sql_value(record: &Value, field: &str) -> Result<Sql, AppError> {
+pub(super) fn sql_value(record: &Value, field: &str) -> Result<Sql, AppError> {
     let value = &record[field];
     Ok(match value {
         Value::Null => Sql::Null,
@@ -12,12 +12,12 @@ fn sql_value(record: &Value, field: &str) -> Result<Sql, AppError> {
             Some(n) if !field.ends_with("_world_min") => Sql::Integer(n),
             _ => Sql::Real(number.as_f64().ok_or_else(|| bad(field))?),
         },
-        _ if field.ends_with("_id") => Sql::Blob(id(record, field)?.as_bytes().to_vec()),
+        _ if is_uuid_field(field) => Sql::Blob(id(record, field)?.as_bytes().to_vec()),
         _ => Sql::Text(value.as_str().ok_or_else(|| bad(field))?.to_owned()),
     })
 }
 
-fn insert(
+pub(super) fn insert(
     tx: &Transaction<'_>,
     table: &str,
     keys: &[(&str, Uuid)],
@@ -44,7 +44,7 @@ fn insert(
 }
 
 // Hàng cha đang được trỏ tới nên chỉ sửa tại chỗ. Phạm vi và ngữ cảnh là danh tính, không đổi.
-fn update(
+pub(super) fn update(
     tx: &Transaction<'_>,
     table: &str,
     keys: [(&str, Uuid); 2],
@@ -79,7 +79,7 @@ fn clear(tx: &Transaction<'_>, table: &str, keys: [(&str, Uuid); 2]) -> Result<(
     Ok(())
 }
 
-fn register(tx: &Transaction<'_>, record: &Value, kind: &str) -> Result<(), AppError> {
+pub(super) fn register(tx: &Transaction<'_>, record: &Value, kind: &str) -> Result<(), AppError> {
     let object = id(record, "id")?;
     let scope = id(record, "owner_scope_id")?;
     let same = tx
@@ -127,6 +127,14 @@ fn demote(record: &mut Value) {
     record["builtin_code"] = Value::Null;
 }
 
+/// Đầu ngoài gói về lại trường chính, như hàng trong kho.
+pub(super) fn rejoin(row: &mut Value, end: &End) {
+    if !row[end.outside].is_null() {
+        row[end.id] = row[end.outside].take();
+        row[end.state] = Value::Null;
+    }
+}
+
 /// Đưa về dạng của `capture::read_*`: hai đầu ở trường chính, chỉ giữ nhật ký mà loại cũ
 /// còn được đúng lượt đó giữ trong kho này. Phép đổi ID khoảng chỉ áp cho quan hệ được chép.
 fn expected(
@@ -136,13 +144,11 @@ fn expected(
 ) -> Result<Value, AppError> {
     let mut row = record.clone();
     if row["kind"] != RELATION_KIND {
+        progress::expected(&mut row, context)?;
         return Ok(row);
     }
-    for end in ENDS {
-        if !row[end.outside].is_null() {
-            row[end.id] = row[end.outside].take();
-            row[end.state] = Value::Null;
-        }
+    for end in &ENDS {
+        rejoin(&mut row, end);
     }
     let relation = id(&row, "id")?;
     if context.is_some_and(|ctx| ctx.copy_origin(relation).is_some())
@@ -251,7 +257,7 @@ pub(super) fn write(
             }
         }
     }
-    Ok(())
+    progress::write(tx, records, replacements, context)
 }
 
 /// Thêm khoảng ở cảnh còn thiếu, đúng chỗ của nó trong gói, và trả số khoảng đã thêm. Khoảng
@@ -308,7 +314,7 @@ pub(super) fn write_scene_spans(
     Ok(added)
 }
 
-fn differs(record: &Value) -> AppError {
+pub(super) fn differs(record: &Value) -> AppError {
     AppError::new("io.unreadable")
         .with_detail(format!("Stored relation data differs: {}", record["id"]))
 }
@@ -321,10 +327,10 @@ fn drop_scene_spans(row: &mut Value) {
 
 fn read_stored(db: &Connection, row: &Value) -> Result<Option<Value>, AppError> {
     let key = id(row, "id")?;
-    if row["kind"] == TYPE_KIND {
-        capture::read_type(db, key)
-    } else {
-        capture::read_relation(db, key)
+    match row["kind"].as_str() {
+        Some(TYPE_KIND) => capture::read_type(db, key),
+        Some(RELATION_KIND) => capture::read_relation(db, key),
+        _ => progress::read(db, row),
     }
 }
 
@@ -358,6 +364,7 @@ pub(super) fn verify(
         if context.is_some() {
             drop_scene_spans(&mut row);
             drop_scene_spans(&mut stored);
+            progress::settle(&mut row, &mut stored)?;
         }
         if !same(row, stored, context.is_some()) {
             return Err(differs(record));

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2.
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 587–787 | 587–787 | 663 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 293–333 | 293–333 | 154 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 421 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 600–790 | 600–790 | 648 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 301–341 | 301–341 | 154 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 419 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 143 |
 
@@ -34,6 +34,8 @@
 | 5 | Từ trùng; 50 từ hay gặp ở kho mười Truyện | bỏ từ trùng, dừng khi không còn ý nào; dưới 1 giây |
 | 6 | Trang thứ hai của kết quả; vừa sửa một ý khi đang xem | không sót, không lặp: thứ tự vẫn theo giờ sửa |
 | 7 | Lọc thẻ, vòng đời, Chương cùng lúc; mọi Truyện; lượt duyệt ý | cùng một luật, cùng tập kết quả |
+| 7b | Ô «Nơi dùng», lựa chọn mới «Chưa sử dụng» đứng ngay sau «Mọi nơi dùng» | xét **trong nơi đang đứng**: ở Thư viện thì mọi nơi dùng, ở một Truyện thì chỉ nơi dùng thuộc Truyện đó, đang lọc theo một Chương hay cảnh thì ý gắn ở đó mà chưa «Đã dùng» ở đó. Ý ghi lúc viết (gắn sẵn «Tham khảo») vẫn ra. «Chưa gắn» giữ như nay (MD-197) |
+| 7c | Ý Dùng chung đã dùng ở Truyện A, tìm ở Truyện B | ra; tìm ở Truyện A thì không |
 | 8 | Chỉ mục đang cập nhật | màn ghi «Đang cập nhật tìm kiếm…», không ghi «Không có mục khớp» |
 
 ## Phạm vi sửa
@@ -47,6 +49,7 @@
 - `IdeaListRes` thêm trạng thái chỉ mục. Khóa bỏ dấu đúng `bo_dau.py` phiên bản 1.
 - Ý Dùng chung mà Truyện đang dùng cũng tìm ra bằng nhiều từ rời, cùng luật với [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) ca 8b; thêm một ca.
 - Dùng kiểu lọc theo danh sách Doc của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md).
+- Ca 7b: thêm một giá trị lọc cạnh `none` ở `idea_list` (09 dòng 645, 16 dòng 159). A26 chưa vẽ lựa chọn này: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 

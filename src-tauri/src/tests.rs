@@ -68,6 +68,7 @@ pub(crate) mod module_hooks;
 mod missing_folder;
 mod package_jobs;
 mod search;
+mod search_sources;
 mod timeline;
 mod vault_discovery;
 mod wiki;
@@ -1255,8 +1256,8 @@ fn undo_volume_restore_ipc() {
                "expected_rev":opened["revision_id"],"save_kind":"auto","content":content}),
     );
 
-    // Cảnh và ý tưởng về Truyện, không theo Quyển lần nào nữa.
-    let released = || {
+    // Cảnh và ý tưởng về Truyện khi Quyển vào Lưu trữ, và theo Quyển về khi khôi phục (P-G33).
+    let placed = |in_volume: bool| {
         let timeline =
             app.call("tl_timeline_list", json!({"context_id":c}))["timelines"][0]["timeline_id"]
                 .clone();
@@ -1264,16 +1265,21 @@ fn undo_volume_restore_ipc() {
             "tl_view_get",
             json!({"context_id":c,"timeline_id":timeline}),
         );
-        assert_eq!(view["unallocated"][0]["scene_id"], scene);
+        let group = if in_volume {
+            &view["volumes"][0]["planned_scenes"]
+        } else {
+            &view["unallocated"]
+        };
+        assert_eq!(group[0]["scene_id"], scene, "{view}");
         let vault = app.state().session().unwrap().vault.clone();
         assert_eq!(
             idea_volume(&vault, id(&idea), id::<ContextId>(&c)).unwrap(),
-            None
+            in_volume.then(|| id::<VolumeId>(&b))
         );
     };
     let undo = json!({"op_id":op(),"object_id":b,"undo_of_op_id":r});
     app.call("vault_archive", undo.clone());
-    released();
+    placed(false);
     let rows = app.call("vault_archive_list", json!({"limit":24}));
     let mut ids: Vec<Value> = rows["items"]
         .as_array()
@@ -1291,7 +1297,7 @@ fn undo_volume_restore_ipc() {
     app.call("vault_archive", undo);
 
     restore();
-    released();
+    placed(true);
     let drafts = app.call(
         "lib_draft_list",
         json!({"context_id":c,"volume_id":b,"offset":0,"limit":10}),

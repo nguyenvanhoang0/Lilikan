@@ -7,6 +7,8 @@ mod capture;
 mod load;
 mod records;
 mod storage;
+#[cfg(test)]
+mod tests;
 
 use std::collections::BTreeSet;
 

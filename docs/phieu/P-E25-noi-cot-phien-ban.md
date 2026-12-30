@@ -132,4 +132,4 @@
 1. Phiên bản trên màn không còn là bản chính, cũng không phải bản đang viết: đã chọn không ghi, báo `conflict.stale`, mở lại bản đang viết. Giữ?
 2. Mọi phiên đã tự lưu xong trước khi khép đều không có mốc cuối phiên (`Autosave.flush` không gửi gì khi hết chữ mới), trái A13 «cuối mỗi phiên có sửa». Phiếu này chỉ sửa ở Khôi phục. Mở phiếu sửa cho mọi lượt khép phiên?
 
-**Đóng phiếu (TL, 30/12):** PR #1262 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) giữ; (2) giao [P-F44](P-F44-khep-phien-luon-co-moc.md). Ba mục Nên sửa giao [P-F47](P-F47-ban-chinh-mot-nghia.md).
+**Đóng phiếu (TL, 30/12):** PR #1262 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) giữ; (2) giao [P-F44](P-F44-khep-phien-luon-co-moc.md). Ba mục Nên sửa giao [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md).

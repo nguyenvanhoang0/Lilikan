@@ -2,35 +2,35 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**18 mục · khoảng 8.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 8.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1434–1486 | 1434–1486 | 2.113 |
 | 2 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–137 | 1–137 | 393 |
-| 4 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 782 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 511 |
+| 4 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 29–63 | 29–63 | 754 |
 | 5 | `app/src/lib/features/relations/RelationsTab.svelte` | dòng 40–190 | 40–190 | 440 |
 | 6 | `app/src/lib/features/relations/RelationMap.svelte` | dòng 1–140 | 1–140 | 532 |
 | 7 | `app/src/lib/features/relations/map.ts` | dòng 1–120 | 1–120 | 526 |
 | 8 | `app/src/lib/features/relations/sample.ts` | dòng 1–320 | 1–320 | 1.166 |
 | 9 | `app/tests/relations.spec.js` | dòng 142–169 | 142–169 | 102 |
 | 10 | `app/tests/relations.spec.js` | dòng 333–397 | 333–397 | 277 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 54–61 | 54–61 | 32 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 192–216 | 192–216 | 113 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 32 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 113 |
 | 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 114 |
-| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 7–33 | 7–33 | 101 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 11–37 | 11–37 | 101 |
 | 15 | `app/tests/relations.spec.js` | dòng 75–85 | 75–85 | 49 |
 | 16 | `app/src/lib/features/relations/RelationList.svelte` | dòng 31–83 | 31–83 | 114 |
 | 17 | `app/src/lib/features/relations/relations.ts` | dòng 158–185 | 158–185 | 167 |
-| 18 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 203–228 | 203–228 | 662 |
+| 18 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 203–228 | 203–228 | 691 |
 
 ## Mục tiêu
 
@@ -57,7 +57,7 @@
 ## Hợp đồng
 
 - Dùng khung, ô chọn mốc, dữ liệu và cách nhận hàm xử lý qua props của [P-E37](P-E37-man-quan-he-cua-ho-so.md).
-- **Gia đình theo cùng ô chọn mốc** với danh sách: chọn Chương trước đám cưới thì chưa có cạnh vợ chồng; mỗi cạnh ghi khoảng. Xưng hô có hai từ («bác hoặc chú») thì ghi vì sao: «chưa biết ai lớn hơn».
+- **Gia đình theo cùng ô chọn mốc** với danh sách: chọn Chương trước đám cưới thì chưa có cạnh vợ chồng; mỗi cạnh ghi khoảng. Xưng hô có nhiều từ thì ghi **đúng** điều đang thiếu, hai câu riêng: «chưa biết ai lớn hơn» («bác hoặc chú»), «chưa ghi giới tính của Bà Tư» (kèm chỗ chọn ngay tại đó). Có một ca cho mỗi câu (MD-214).
 - Lỗi mẫu «đã đủ số» của P-E37 đổi sang ca cha **ruột** thứ ba; cha nuôi thêm được ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md)).
 - Bốn cách xem: cây gia đình, thang bậc, cây kỹ năng, cây nơi chốn (kèm ai đang ở đó).
 - Xưng hô, bậc tại mốc, kỹ năng còn thiếu là dữ liệu tính sẵn trong mẫu, **mang mã** như `Term`, `Role`, chữ để ở `vi.json`; không viết lại luật.
@@ -73,7 +73,7 @@
 | Kỹ năng | mọi lần học, mất; không ghi «còn thiếu» | đúng cảnh |
 | Nơi chốn, ai ở đó | mọi khoảng | theo Chương chứa cảnh |
 
-- **Chọn cách xem bằng dropdown** «Cách xem» (sáu mục). Địa điểm chỉ có Danh sách, Mạng, Nơi chốn; Vật phẩm, Tổ chức chỉ có Danh sách, Mạng. Câu trống nằm trong từng cách xem: hồ sơ chưa có quan hệ vẫn xem được bậc.
+- **Chọn cách xem bằng dropdown** «Cách xem» (sáu mục). Địa điểm chỉ có Danh sách, Mạng, Nơi chốn; Vật phẩm, Tổ chức có Danh sách, Mạng. **Cấp bậc** luôn có ở Nhân vật, và hiện thêm ở hồ sơ có loại mà ít nhất một hệ áp cho, như hệ «Phẩm cấp đan dược» của Vật phẩm; **Kỹ năng** hiện ở Nhân vật và Sinh vật (MD-215). Câu trống nằm trong từng cách xem: hồ sơ chưa có quan hệ vẫn xem được bậc.
 - Kỹ năng có đủ: chưa học (đủ điều kiện hoặc còn thiếu), đã học, đã học khi còn thiếu, đã mất.
 - Cạnh `certain` sai vẽ cùng dấu với thái độ «Chưa rõ ở mốc này»; cạnh đã kết thúc có chữ. Cờ «đã kết thúc» tên `former`, như `Kin.former`. Tên trường lấy đúng ở [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md).
 - **Dữ liệu thêm vào `sample.ts`:** một anh em trai của cha Hạnh, chưa rõ tuổi, là con **ruột** của Ông Sáu (Cha Hạnh là con nuôi, nên đường đi kèm dấu nuôi); vợ người đó, cưới từ «Cầu Bến Gió»; một người «đang ở» Bến Gió tới «Bên kia mùa nước lớn». Không thêm quan hệ trực tiếp cho Hạnh (nhiều ca đếm đúng năm dòng). `check()` đếm cha mẹ **ruột**. Đặt tên cho ba người mới. `first` giữ bậc và kỹ năng của Hạnh. `many` giữ đúng 300 quan hệ: đổi hai quan hệ thành cha, mẹ của Hạnh, phần còn lại của cây nối qua hai người đó.
@@ -84,6 +84,7 @@
   - thái độ «Chưa rõ ở mốc này» không vẽ như chắc chắn có, dùng dấu khác đường đứt đang mang nghĩa «không có thái độ»;
   - chia hai phía thái độ theo `relation.source_id`, không theo `incoming`;
   - thêm chú giải dưới sơ đồ, tiêu đề tầng và họ ở danh sách; mở sơ đồ ở «Vừa khung» nhưng không nhỏ hơn 0,6, quá mức đó thì đặt hồ sơ đang mở vào giữa; «Phóng to» lần đầu không lệch tâm.
+- Thêm vợ chồng thứ hai cùng lúc: thêm được, có câu nhắc; chỉ cha mẹ ruột thứ ba mới báo đã đủ (chủ dự án chốt 30/12).
 
 ## Miền hỗ trợ
 

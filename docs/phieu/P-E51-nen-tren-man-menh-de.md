@@ -1,19 +1,22 @@
-# P-E51 · Ghi và xem lượt «Nền» trên màn Mệnh đề
+# P-E51 · Mệnh đề: lượt «Nền» trên màn; dời Chương làm đổi ai biết, ai nói dối thì có một việc
 
 - **Tạo lúc** 2026-12-29 03:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Mệnh đề; lệnh Mệnh đề ([P-E41](P-E41-lenh-tauri-menh-de.md)).
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc.
+- **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** —
 
 ## Mục lục đọc
 
-**1 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 25–64 | 25–64 | 611 |
+| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 33–76 | 33–76 | 830 |
+| 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–145 | 1–145 | 405 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 100–140 | 100–140 | 184 |
 
 ## Mục tiêu
 
@@ -21,7 +24,7 @@ Trên kho thật, tác giả thêm lượt «Trước truyện» cho Ông Sáu �
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh Mệnh đề) và kiểu Req, Res của `m06_prop/`; `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh bằng `gen_ts.py` và `cargo test`; tệp nợ hình của phiếu. Thêm đúng một lệnh `prop_start_set` (hàm có ở P-K03) vào `lenh_nen_v0.toml`; không sửa luật ở lõi.
+`src-tauri/src/` (tệp lệnh Mệnh đề) và kiểu Req, Res của `m06_prop/`; `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh bằng `gen_ts.py` và `cargo test`; tệp nợ hình của phiếu. Thêm đúng một lệnh `prop_start_set` (hàm có ở P-K03) vào `lenh_nen_v0.toml`; không sửa luật ở lõi. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -37,16 +40,60 @@ Trên kho thật, tác giả thêm lượt «Trước truyện» cho Ông Sáu �
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** nhiều mốc trước truyện; giờ của Nền.
 
+## Phần 2 · Dời Chương làm đổi ai biết, ai nói dối thì có một việc ở Cần xử lý (lõi) (từ P-G12 cũ)
+
+### Mục tiêu
+
+Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả kéo Chương 24 lên trước Chương 22 để dồn nhịp: Cần xử lý có một dòng «Dời Chương làm đổi 2 mệnh đề», bấm thì mở đúng cột. Nay bảng tự đổi «Nói dối» thành «Nói bừa mà sai», Lan từ «Biết» thành «Tin sai», mà không có gì dẫn tác giả tới xem.
+
+### Bất biến
+
+1. Không chặn lượt dời, không sửa lượt nào.
+2. Chỉ xét mệnh đề có lượt ở Chương hay cảnh bị động tới; không có thì không đọc mạch kể.
+3. Chỉ báo khi **nhãn đổi**: câu trả lời cuối của một người, hoặc loại lời nói. Đổi thứ tự mà nhãn như cũ thì im.
+4. Một lượt dời tối đa **một** việc mỗi Truyện, gộp các mệnh đề. Dời về chỗ cũ thì việc tự đóng; đã bỏ qua thì không mở lại khi lý do như cũ.
+5. Cùng giao dịch với lượt dời.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; rồi Hoàn tác lượt dời | một việc; việc đóng |
+| 2 | Đảo hai cảnh trong một Chương | như ca 1 |
+| 3 | Dời Chương không có lượt nào; dời mà nhãn không đổi | không việc |
+| 4 | Dời hai lần liền, lần hai đổi thêm một mệnh đề | một việc, danh sách mới |
+| 5 | Tác giả bỏ qua, dời thêm một chỗ mà nhãn như lần trước | vẫn bỏ qua |
+| 6 | Mệnh đề đã đóng, ở Lưu trữ; `wiki.prop` tắt | đã đóng vẫn xét; hai ca kia không |
+| 7 | Lượt mất cảnh vì Lưu trữ Chương | theo P-M70 như nay, không báo hai lần |
+| 8 | 1.000 mệnh đề, 200 bị động tới | số câu SQL không theo số Chương; ghi số đo |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs` (hàm mở, đóng loại việc mới, ghi lý do trong PR); `danh_muc_ma.toml` (một loại việc, phiếu cho phép); `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch). Không migration.
+
+### Hợp đồng
+
+- Theo khuôn P-M69. Bảng trước khi dời phải đọc **trước** khi N2 ghi: nêu ở kế hoạch cách lấy, và lưu nhãn gốc ở `payload`. **So với nhãn nào:** việc đang mở hay đã bỏ qua thì so với nhãn gốc ở `payload`; việc đã xong thì so với nhãn ngay trước lượt dời mới. Tác giả sửa lượt hay đáp án của mệnh đề nào thì mệnh đề đó rời khỏi việc.
+- Mở từ Cần xử lý thì tới mệnh đề đầu tiên trong danh sách, cột có nhãn đổi, bằng lối mở `prop_proposition` của [P-E42](P-E42-noi-man-menh-de.md).
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương.
+- **Ngoài miền:** xem trước khi đang kéo.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
 - [ ] Phần chính
+- [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu qua lệnh thật, bằng chuột và chỉ bằng bàn phím; mở lại app vẫn còn.
 - [ ] Thêm Chương mới lên đầu Truyện: cột «Trước truyện» vẫn đầu bảng.
+- [ ] Phần 2: Mọi ca của Bảng ca, đỏ trước khi sửa trừ ca 3, 7.
+- [ ] Phần 2: Bộ thử của P-M69, P-M70 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 

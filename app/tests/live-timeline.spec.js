@@ -153,6 +153,7 @@ test("a story without a timeline shows chapters and makes one with its first sce
   await open(page, {
     faults: [
       { command: "tlTimelineAllList", callNumber: 1, patch: { timelines: [] } },
+      { command: "tlNarrativeList", callNumber: 1, patch: { planned: [] } },
     ],
   });
   await expect(chapter(page)).toHaveCount(15);
@@ -451,6 +452,12 @@ test("the story page hides the link while the feature is off", async ({
     faults: [
       {
         command: "cfgScopeGet",
+        patch: { features: { "tl.lin": { value: false } } },
+      },
+      // Lõi tính Quyển theo Truyện; cầu mẫu thì luôn mở sẵn ở Quyển chưa chỉnh.
+      {
+        command: "cfgScopeGet",
+        callNumber: 2,
         patch: { features: { "tl.lin": { value: false } } },
       },
     ],

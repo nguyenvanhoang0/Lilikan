@@ -2,23 +2,28 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 2 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-39, và [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-72.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 2 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-39, và [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-72. TL sửa 30/12 theo [đối chiếu mục đích 15:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1512-kiem-tra.md). TL sửa 30/12 theo mô phỏng [#1460](https://github.com/nguyenvanhoang0/Lilikan/pull/1460). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1470](https://github.com/nguyenvanhoang0/Lilikan/pull/1470).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1470 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp) ([P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) đã gộp #1123) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E27`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**11 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E27`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 1–90 | 1–90 | 324 |
-| 2 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 1–40 | 1–40 | 201 |
+| 2 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 40–120 | 40–120 | 237 |
 | 3 | `app/src/lib/features/writing-checks/check-book.ts` | dòng 1–60 | 1–60 | 225 |
 | 4 | `app/src/lib/features/writing-checks/wiki.ts` | dòng 1–40 | 1–40 | 165 |
-| 5 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 96–112 | 96–112 | 67 |
-| 6 | `app/src/lib/features/writing-checks/names.ts` | dòng 1–90 | 1–90 | 431 |
+| 5 | `app/src/lib/features/writing-checks/names.ts` | dòng 1–90 | 1–90 | 431 |
+| 6 | `app/src/lib/features/writing-checks/sentences.ts` | dòng 1–34 | 1–34 | 163 |
+| 7 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–100 | 40–100 | 308 |
+| 8 | `app/src/lib/features/writing-checks/check-book.ts` | dòng 60–120 | 60–120 | 210 |
+| 9 | `app/src/lib/features/tool-rail/context.ts` | dòng 1–29 | 1–29 | 236 |
+| 10 | `app/src/app/StudioStatus.svelte` | dòng 240–257 | 240–257 | 56 |
+| 11 | `app/src/lib/features/writing-checks/checks.test.js` | dòng 227–243 | 227–243 | 91 |
 
 ## Mục tiêu
 
@@ -26,7 +31,7 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/writing-checks/`, chỗ gắn cột ở `features/tool-rail/`, `app/src/lib/bridge/`, `app/tests/writing-checks.spec.js`, `app/src/app/StudioStatus.svelte` (nối mục Số tiếng). Không sửa lõi.
+`app/src/lib/features/writing-checks/`, chỗ gắn cột ở `features/tool-rail/`, `app/src/lib/bridge/`, `app/tests/writing-checks.spec.js`, `app/src/app/StudioStatus.svelte` (nối mục Số tiếng), `app/src/app/StudioPage.svelte` (đưa bản văn của khung đang sửa vào cột, nối «Số tiếng»), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa máy). Không sửa lõi.
 
 ## Hợp đồng
 
@@ -36,6 +41,15 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 - Kho chỉ đọc: «Bỏ qua» và «Gắn» mờ, cùng câu giải thích (chốt 28/12 08:12).
 - «Gắn» tên vào hồ sơ cần lệnh liên kết tên ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)); chưa có thì không hiện nút.
 - Điều đã bỏ qua đọc, ghi qua lệnh của [P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md), thay phần giữ trong bộ nhớ của `CheckBook`. «Bỏ qua», «Báo lại» chỉ báo xong **sau khi lệnh trả về**, lỗi thì chỗ đó hiện lại kèm Thử lại; thứ tự và mục ẩn vẫn là thiết lập máy.
+- **Hết câu:** sau dấu lửng hay dấu chấm mà chữ kế tiếp viết thường thì chưa hết câu, cả với `!` và `?` («“Không!” cô nói.» là một câu; «“Đi đâu?” Cô hỏi.» vẫn là hai); thêm TP., PGS., GS. và một chữ hoa đứng một mình («H.»). Đổi số ở ca «Khoan… đã?!» của `checks.test.js`.
+- **Từ lặp:** dòng phụ ghi tiếng đó kèm chữ bên cạnh ở từng chỗ («thành phố · trở thành · thành thật»), để biết là lặp thật hay không mà khỏi bấm.
+- **Tên chưa có hồ sơ:** tiếng có viết hoa ở giữa câu trong Chương thì coi là tên, chỗ viết hoa không tính là lặp. Ở phiếu này chỉ cần thế: chữ đứng đầu câu hay sau dấu mở ngoặc kép không tính là «giữa câu», câu viết hoa toàn bộ thì bỏ qua. Danh sách từ xưng hô và gợi ý hồ sơ là việc của P-E48.
+- **Tô các chỗ lặp:** sửa một chữ thì chỉ chữ đó hết tô, các chữ khác giữ tô và dời theo bản văn. Hết tô khi bấm dòng khác, bấm lại dòng đó hoặc Esc.
+- **Tắt từng loại báo:** bốn công tắc như A0 vẽ ở Cài đặt › Soạn thảo, đặt ngay trong menu của cột Kiểm tra. Bốn loại: «Từ lặp gần nhau», «Cụm từ lặp lại», «Câu và đoạn dài», «Câu liền nhau mở đầu giống nhau». Mã của bốn loại: `word_repeat`, `phrase_repeat`, `long`, `same_start`, khác hẳn mã của bốn mục (`totals`, `repeat`, `length`, `wiki`). Tắt một loại thì số trung bình ở cùng mục vẫn hiện. Một khóa máy `ed.check_items`, kiểu chuỗi, giữ thứ tự của các **mục** rồi tới các **loại**, thứ bị tắt ghi dấu trừ: `totals,repeat,length,wiki,-long`. Mã vắng thì coi là **bật** và đứng cuối, để loại thêm sau này không tự bị ẩn; mã lạ bỏ qua (phiếu cho phép thêm vào `danh_muc_ma.toml`, kèm tệp sinh). Cột Kiểm tra bật sẵn và **không** đọc mức của hai quy tắc `ed.repeat_words`, `ed.long_sentence` (A1.2 #115).
+- Số chỗ báo **không** hiện trên nút của cột công cụ, chỉ hiện trong mục Kiểm tra (chốt 24/12 23:42).
+- Đoạn dài chỉ ghi «đoạn 9 · dài hơn 200 tiếng», bỏ lời khuyên tách đôi.
+- Bản văn đang sửa đưa vào cột qua một ngữ cảnh ở `tool-rail/context.ts`, theo khuôn của cột Ghi chú; `writing-checks/` không import Soạn thảo.
+- Hồ sơ mở bằng màn `wiki-profile`. #1410, #1413, #1424, #1425, #1434, #1435 đang sửa Soạn thảo hay cột công cụ: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -52,6 +66,9 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 
 - [ ] Truyện 600 hồ sơ: tên của hồ sơ thứ 600 vào Từ khóa Wiki, không bị báo là từ lặp. Bỏ qua khi `db.busy`: có báo lỗi, mở lại app vẫn đúng.
 - [ ] Hồ sơ «Mai», «Ông Sáu» (tên khác «Sáu»): «Sáng mai… Mai kia… Ngày mai, mai mốt…» cho 1 chỗ và «mai» vẫn bị báo lặp; «Sáu giờ sáng, sáu chiếc ghe» chỉ còn chỗ viết hoa. Ca đỏ trước ở `checks.test.js`.
+- [ ] «“Tôi… tôi… tôi không biết,” cô nói.» không báo ba câu mở đầu giống nhau; một câu 54 tiếng có dấu lửng ở giữa vẫn bị báo dài; «Cô H. bước vào. Bà T. ngẩng lên.» là hai câu.
+- [ ] Đoạn 120 tiếng nhắc «Hạnh» bốn lần, chưa có hồ sơ: không báo lặp «Hạnh». Bấm «gió × 5», sửa chữ đầu: bốn chữ kia còn tô.
+- [ ] Tắt loại «Câu và đoạn dài», đóng app mở lại: vẫn tắt, số trung bình vẫn hiện.
 - [ ] «Số tiếng» trên thanh trạng thái mở cột Kiểm tra.
 - [ ] Đi hết Mục tiêu, đang ghép Telex không nháy kết quả.
 - [ ] Chuyển khung, chuyển Chương: kết quả theo đúng Doc.
@@ -61,7 +78,7 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 
 ## Không làm
 
-Luật kiểm tra mới; sửa chữ thay tác giả.
+Luật kiểm tra ngoài các dòng ở Hợp đồng; chỉnh ngưỡng (đợt 6); sửa chữ thay tác giả.
 
 ## Bàn giao
 

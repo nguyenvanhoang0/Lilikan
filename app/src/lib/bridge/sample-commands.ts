@@ -103,6 +103,7 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki } from "./sample-wiki";
+import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -162,6 +163,7 @@ interface SampleState {
   goals?: JourGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
+  wikiFields?: Record<string, SampleFieldBook>;
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
@@ -911,15 +913,15 @@ export function sampleCommands(
     const chapter = state.chapters.find((item) => item.chapter_id === id);
     const doc = state.docs[id];
     const scene = timelineBook().scenes.find((item) => item.scene_id === id);
+    const contextId = (doc ?? scene)?.context_id;
     const home = state.stories.find((item) =>
       chapter
         ? item.story.story_id === chapter.story_id
-        : item.context_id === (doc ?? scene)?.context_id,
+        : item.context_id === contextId,
     );
-    // Bản thảo không thuộc Truyện cũng gắn được, như lõi.
-    if (!home && doc?.context_id !== SAMPLE_WORKSPACE.library_context_id)
-      return undefined;
-    if (!(chapter ?? doc ?? scene)) return undefined;
+    // Nháp rời ở Thư viện không thuộc Truyện nào (phiếu P-F12).
+    const loose = contextId === SAMPLE_WORKSPACE.library_context_id;
+    if (!(home || loose) || !(chapter ?? doc ?? scene)) return undefined;
     const archived = (chapter ?? doc ?? scene)?.archived === true;
     return {
       target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
@@ -1499,13 +1501,10 @@ export function sampleCommands(
         },
       });
     },
-    vaultBackupAuto: async () => {
-      const { value } = await backup.commands.cfgLocalGet({
-        key: "backup.destination",
-        target: null,
-      });
-      return { no_destination: value === "" && state.stories.length > 0 };
-    },
+    vaultBackupAuto: () =>
+      Promise.resolve({
+        no_destination: !backup.hasDestination() && state.stories.length > 0,
+      }),
     libShelfList: (req) =>
       libraryRead(() => {
         const filter = (req.title_filter ?? "")

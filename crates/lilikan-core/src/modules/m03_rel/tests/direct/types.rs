@@ -106,6 +106,8 @@ fn seeds_once() {
         "sợ",
         "nghi ngờ",
         "ganh tị",
+        "bạn của",
+        "anh chị em của",
     ];
     expected.sort();
     assert_eq!(

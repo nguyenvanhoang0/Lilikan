@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290). Vòng 2 [#1300](https://github.com/nguyenvanhoang0/Lilikan/pull/1300): TL chốt nốt; TL dời số dòng khi P-K03 gộp.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md)
 
 ## Mục lục đọc
@@ -70,16 +70,17 @@ Tác giả thêm mệnh đề «Ai đốt ghe của ông Sáu?» và ghi chú «
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp, theo lam-tu-dong.md §4; bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 7 đỏ trước khi sửa trên mã đã thêm cột mà chưa nối.
-- [ ] Bộ thử M6 sẵn có đạt; `kiem_tra.py` đạt.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 7 đỏ trước khi sửa trên mã đã thêm cột mà chưa nối.
+- [x] Bộ thử M6 sẵn có đạt; `kiem_tra.py` đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1385 đã duyệt Đạt.
 
 ## Không làm
 
@@ -87,4 +88,16 @@ Giao diện; lệnh Tauri ([P-E41](P-E41-lenh-tauri-menh-de.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9, và báo cáo mô phỏng hai vòng. Đọc thêm: `0005_nen_truoc_chuong_dau.sql` (bảng hiện hành, mục 3 trỏ bản cũ); `package/record.rs` phần đầu (khuôn «chỉ ghi khi có»); bộ thử gói của P-M86; Bàn giao của P-K03.
+- **Đã xong:** migration `0006_ghi_chu_menh_de.sql` thêm cột `note`; trường `note` ở `CreateProposition`, `Proposition`; hàm `edit_note`; phép so lượt gửi lại; bản ghi gói.
+- **Điểm nối cho [P-E41](P-E41-lenh-tauri-menh-de.md):** `create_proposition` nhận `note` (rỗng là không có), `edit_note(v, ctx, id, note)`, đọc ở `Proposition.note`. Lõi không chặn và không cắt độ dài.
+- **Gói:** `note` chỉ ghi khi khác rỗng, `codec_version` giữ 1. Thiếu trường là trống; `null` hay sai kiểu là `io.unreadable` trước khi ghi. App cũ gặp gói **có** ghi chú thì báo không đọc được, không bỏ ghi chú lặng lẽ (suy từ `deny_unknown_fields`, chưa chạy app cũ thật).
+- **Ca đỏ:** chạy trên mã đã thêm cột và trường mà chưa nối: ca 1, 3, 4, 5, 7, 9, 10, 11 đỏ. Ca 2, 6, 8 là hồi quy. Ca 8 (`null`) và ca 10 (khóa rỗng) thử thêm bằng một lỗi cố ý tạm thời, đều đỏ đúng chỗ.
+- **Ngoài phạm vi:** `app/src/lib/samples/workspace.json` thêm `"note": ""` cho hai mệnh đề mẫu. Bộ thử `P-D07 round-four tables match the SQLite columns…` so dữ liệu mẫu với cột thật nên thêm cột là đỏ; P-K03 cũng gặp. Phiếu sau thêm cột ở bảng `prop_*` nên ghi sẵn tệp này vào Phạm vi sửa.
+- **Kiểm:** fmt, clippy, DDL (2466), hợp đồng (795), mọi `tools/check_*` đạt. `cargo test` đạt cả lõi và `src-tauri`, trừ ba ca `p_c13_round_*` của N5 đỏ vì máy này chạy bằng root; chạy lại ba ca đó bằng người dùng thường thì xanh. `app/`: check, lint, prettier, 603 ca Node đạt; Playwright để CI.
+- **Còn mở:** lệnh Tauri ([P-E41](P-E41-lenh-tauri-menh-de.md)), ô nhập ([P-E42](P-E42-noi-man-menh-de.md)).
+- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
+
+**Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1385 đã gộp vào `main` qua PR ghép #1415. Không còn câu hỏi. [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) thêm cột cùng kiểu: kê `app/src/lib/samples/workspace.json` ở Phạm vi sửa.

@@ -2,30 +2,33 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1540 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E95`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E95`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 20–344 | 20–344 | 971 |
-| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 16–27 | 16–27 | 194 |
+| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 16–27 | 16–27 | 215 |
 | 3 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 75–95 | 75–95 | 468 |
+| 4 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 22–166 | 22–166 | 480 |
+| 5 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 195–235 | 195–235 | 78 |
+| 6 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 260–280 | 260–280 | 56 |
 
 ## Mục tiêu
 
-20:00 viết xong cảnh chia tay, 20:30 bôi nhầm cả cảnh rồi xóa, tới 21:00 mới thấy thiếu. Mở cột Phiên bản › «Các mốc» › «Hôm nay»: có mốc 20:20, mở ra còn đủ cảnh, chép lại hoặc khôi phục. Nay hoàn tác chỉ tới khoảng 100 nhịp gõ, và khi dọn lịch sử thì chỉ giữ 12 lần tự lưu sau cùng, tức khoảng hai phút.
+20:00 viết xong cảnh chia tay, 20:30 bôi nhầm cả cảnh rồi xóa, tới 21:00 mới thấy thiếu. Mở cột Phiên bản › «Các mốc» › «24 giờ qua»: có mốc 20:20, mở ra còn đủ cảnh, chép lại hoặc khôi phục. Nay hoàn tác chỉ tới khoảng 100 nhịp gõ, và khi dọn lịch sử thì chỉ giữ 12 lần tự lưu sau cùng, tức khoảng hai phút.
 
 ## Bất biến
 
 1. Trong 24 giờ gần nhất, mỗi 10 phút có viết thì giữ **bản sau cùng** của 10 phút đó; cộng 12 lần tự lưu mới nhất như nay.
 2. Mốc cuối phiên, mốc có tham chiếu nghiệp vụ, phiên bản: luật giữ không đổi.
-3. Ngân sách dung lượng vẫn là trần; vượt trần thì bỏ mốc 10 phút cũ nhất trước mốc phiên.
+3. Ngân sách dung lượng vẫn là trần; vượt trần thì bỏ theo thứ tự: mốc 10 phút cũ nhất, rồi mốc phiên cũ nhất, sau cùng mới tới 12 lần tự lưu mới nhất.
 4. Khôi phục từ mốc trong ngày đi đúng đường khôi phục của [P-E25](P-E25-noi-cot-phien-ban.md): bản ngay trước lúc khôi phục còn nguyên.
 
 ## Bảng ca
@@ -35,10 +38,13 @@
 | 1 | Ca ở Mục tiêu | có mốc trước lúc xóa |
 | 2 | 60 lần tự lưu có cảnh, 30 lần sau khi xóa, rồi dọn | còn ít nhất một bản có cảnh |
 | 3 | Viết liên tục 8 giờ | tối đa 6 mốc mỗi giờ, cộng 12 bản mới nhất |
+| 3b | Vượt trần dung lượng, có mốc phiên cũ hơn mốc 10 phút | bỏ mốc 10 phút trước, mốc phiên còn |
 | 4 | Mốc quá 24 giờ | dọn theo luật ngày, tuần như nay |
 | 5 | Đồng hồ máy lùi | không mất bản mới nhất, không giữ dồn |
 | 6 | Hai phiên bản của một Doc cùng viết trong ngày | mỗi phiên bản tính riêng |
 | 7 | Mở mốc vừa bị dọn | `notfound.object`, đọc lại danh sách |
+| 8 | Xóa nhầm lúc 23:50, mở lúc 0:20 | mốc 23:40 còn trong «24 giờ qua», ghi «hôm qua» |
+| 9 | Viết 8 giờ, chưa dọn lần nào | tối đa 48 dòng, không phải hàng trăm |
 
 ## Phạm vi sửa
 
@@ -47,7 +53,12 @@
 ## Hợp đồng
 
 - Tham số `[lich_su] moc_trong_ngay_moi = 10` phút, `thu`, nguồn «TL 29/12, P-E95».
-- «Hôm nay» là một nhóm đóng sẵn trong «Các mốc», tách khỏi mốc cuối phiên, ghi giờ và số tiếng chênh với bản đang viết.
+- **«24 giờ qua»** là một nhóm đóng sẵn trong «Các mốc», tách khỏi mốc cuối phiên, ghi giờ và số tiếng chênh với bản đang viết; mốc của hôm trước ghi thêm «hôm qua».
+- **Số tiếng chênh** không có sẵn trong kho: nhóm hiện giờ trước, rồi màn đọc lần lượt từng mốc **đang thấy** bằng đường mở mốc sẵn có và đếm bằng bộ đếm tiếng của app; đọc xong mốc nào điền mốc đó, đóng nhóm thì thôi đọc. Không thêm cột, không giải nén trong `ver_list`.
+- Mốc 10 phút là một **revision**, không phải `CheckpointInfo`: thêm lời gọi mở nhận revision, không dựng mốc giả. Chưa có trong bản thiết kế: dựng theo kiểu nhóm sẵn có của cột Phiên bản, ghi nợ hình.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- #1511 sửa `list.rs`; #1365, #1486 sửa bảng tham số: bên gộp sau lấy `main`.
+- **Danh sách tự gom:** app chưa chạy lượt dọn nào nên kho còn mọi lần tự lưu. `ver_list` trả thêm một danh sách riêng cho 24 giờ qua, gom ở lõi bằng **đúng hàm** của lượt dọn; danh sách `revisions` cũ giữ nguyên; 12 lần tự lưu cuối được giữ nhưng không kê ra.
 - Phiếu này **không** nối lượt dọn vào app; ai nối sau thì theo luật mới.
 
 ## Miền hỗ trợ
@@ -57,10 +68,10 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
+
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.

@@ -42,7 +42,7 @@ fn every_item() -> Value {
 
 impl Case {
     /// Hai quan hệ lệch khoảng, một bậc trùng mốc, một câu hỏi hai bên cùng là đáp án.
-    fn reviewed(skill: bool) -> Self {
+    pub(super) fn reviewed(skill: bool) -> Self {
         let f = Case::new();
         for key in ["wiki.stat", "wiki.prop"] {
             f.feature(key, true);
@@ -59,6 +59,7 @@ impl Case {
                 op_id: OpId(PROPOSITION),
                 context_id: f.c,
                 question: "Ai lấy ấn?".into(),
+                note: String::new(),
                 answers: vec!["Không ai cả".into()],
                 participants: vec![],
                 start: NarrativePlace::Chapter(f.ch[0]),

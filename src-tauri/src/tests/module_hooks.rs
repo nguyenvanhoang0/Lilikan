@@ -38,7 +38,9 @@ use super::*;
 use crate::{state::utc_now_ms, vault::recheck_stories};
 
 mod calendar;
+mod places;
 mod recheck;
+mod settled;
 mod source;
 
 thread_local! {
@@ -76,6 +78,7 @@ impl VolumeLifecycleHook for Probe {
             VolumeLifecycleAction::Delete => "delete",
             VolumeLifecycleAction::Archive => "archive",
             VolumeLifecycleAction::UndoDelete { .. } => "undo_delete",
+            VolumeLifecycleAction::Restore { .. } => "restore",
         };
         Self::record(tx, format!("volume {action} {}", operation.volume_id.0))?;
         Ok(vec![])
@@ -251,6 +254,7 @@ impl Case {
             }],
             answer: None,
             implication: None,
+            quote: String::new(),
         };
         let proposition = self.proposition(self.chapters[0], None);
         self.turn(proposition, &turn(2, Some(self.scenes[1])));
@@ -279,6 +283,7 @@ impl Case {
             op_id: OpId::new(),
             context_id: self.context,
             question: format!("Ai đốt nhà {}?", op()),
+            note: String::new(),
             start: narrative_place(chapter, scene),
             answers: vec!["Lão Lục".into()],
             participants: vec![],
@@ -470,7 +475,10 @@ fn every_archive_and_restore_is_reported_once() {
     let restored = c.restore(c.volume);
     assert_eq!(
         c.twice("vault_restore", restored.clone()),
-        [narrative("restored", inside)]
+        [
+            format!("volume restore {}", c.volume),
+            narrative("restored", inside),
+        ]
     );
     let mut undo = c.archive(c.volume);
     undo["undo_of_op_id"] = restored["op_id"].clone();
@@ -554,6 +562,7 @@ fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
         }],
         answer: None,
         implication: None,
+        quote: String::new(),
     };
     c.turn(proposition, &content);
     calls();

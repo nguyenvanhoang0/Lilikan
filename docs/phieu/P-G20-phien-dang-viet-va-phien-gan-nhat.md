@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-108, MD-109, phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 9. TL sửa 30/12 theo mô phỏng [#1391](https://github.com/nguyenvanhoang0/Lilikan/pull/1391).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-108, MD-109, phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 9. TL sửa 30/12 theo mô phỏng [#1391](https://github.com/nguyenvanhoang0/Lilikan/pull/1391). TL chốt 30/12 theo mô phỏng vòng 2 [#1403](https://github.com/nguyenvanhoang0/Lilikan/pull/1403).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1391 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1403 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@
 | 4 | `src-tauri/src/journal.rs` | dòng 40–120 | 40–120 | 392 |
 | 5 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 18–70 | 18–70 | 141 |
 | 6 | `src-tauri/src/journal/worker.rs` | dòng 90–165 | 90–165 | 434 |
+| 7 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 120–168 | 120–168 | 126 |
 
 ## Mục tiêu
 
@@ -46,14 +47,14 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m08_journey/` và bộ thử; `src-tauri/src/journey.rs` và bộ thử; mô tả `jour_session_list`, `jour_output_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới; N6 chỉ khi thiếu cách đọc phiên đang mở, nêu ở kế hoạch. Thêm `app/src/lib/features/journey/` (chỉ như Hợp đồng).
+`crates/lilikan-core/src/modules/m08_journey/` và bộ thử; `src-tauri/src/journey.rs` và bộ thử; mô tả `jour_session_list`, `jour_output_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới; N6 chỉ khi thiếu cách đọc phiên đang mở, nêu ở kế hoạch. Thêm `app/src/lib/features/journey/` (chỉ như Hợp đồng). Thêm `app/src/lib/bridge/sample-commands.ts` (cầu mẫu của `jour_session_list`, vừa đủ cho kiểm kiểu và bộ thử xanh; #1296, #1364 cũng chạm).
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** nêu phiên đang mở đã nằm ở bảng nào, còn gì chỉ ở bộ nhớ của bộ ghi.
+- Ghi ở thân PR: phiên đang mở đã nằm ở bảng nào, còn gì chỉ ở bộ nhớ của bộ ghi.
 - Hàng của phiên đang mở có cờ riêng; màn không cho sửa, xóa.
-- Tắt ghi hoạt động khi phiên đang mở là việc của [P-F50](P-F50-tat-ghi-hoat-dong-viet.md): phiên khép tại lúc tắt.
-- **Hợp đồng `jour_session_list`** (phiếu cho phép đổi): giờ kết thúc có thể trống, cờ phiên đang mở, tổng phút của phiên, danh sách từng Doc, ngày của phiên gần nhất trước và sau kỳ; bộ lọc `standalone` là **mọi** bản thảo độc lập, thêm Quyển. Kê tên trường trong kế hoạch.
+- Tắt ghi hoạt động khi phiên đang mở là việc của [P-F51](P-F51-muc-tieu-theo-ky.md): phiên khép tại lúc tắt.
+- **Hợp đồng `jour_session_list`** (phiếu cho phép đổi): giờ kết thúc có thể trống, cờ phiên đang mở, tổng phút của phiên, danh sách từng Doc, ngày của phiên gần nhất trước và sau kỳ; bộ lọc `standalone` là **mọi** bản thảo độc lập, thêm Quyển. Kê tên trường ở thân PR.
 - Kiểu sinh lại làm gãy `app/src/lib/features/journey/` (`labels.ts` đọc giờ kết thúc bắt buộc): sửa ở đó vừa đủ cho kiểm kiểu và bộ thử xanh, phần hiện do P-F49 làm.
 - Đọc gộp theo kỳ, không một câu SQL cho mỗi phiên; không thêm chỉ mục, đo ở bản phát hành.
 

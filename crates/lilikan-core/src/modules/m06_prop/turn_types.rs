@@ -149,12 +149,15 @@ pub struct TurnContent {
     pub kind: TurnKind,
     /// Chỗ ở cảnh luôn kèm Chương.
     pub place: NarrativePlace,
-    /// Trống khi tạo thì đứng cuối mệnh đề, trống khi sửa thì giữ số cũ.
+    /// Trống khi tạo thì đứng cuối mệnh đề. Trống khi sửa thì giữ số cũ, đổi chỗ thì đứng cuối
+    /// chỗ mới.
     pub sort: Option<i64>,
     pub from: Vec<TurnSubject>,
     pub to: Vec<Recipient>,
     pub answer: Option<SpokenAnswer>,
     pub implication: Option<Implication>,
+    /// Câu đã nói, giữ đúng chữ đã gõ. Không vào bảng câu trả lời.
+    pub quote: String,
 }
 
 /// Đáp án ở đúng phiên bản lượt đã ghi, không phải phiên bản mới nhất.
@@ -183,7 +186,15 @@ pub struct Turn {
     pub answer_negated: bool,
     /// ID mệnh đề được ngụ ý và đáp án của nó.
     pub implication: Option<(Uuid, RecordedAnswer)>,
+    pub quote: String,
     pub hidden: bool,
     pub orphan: String,
     pub orphan_hidden: bool,
+}
+
+impl Turn {
+    /// Đang đứng đúng chỗ này. Còn cảnh thì chỉ so cảnh, như [`NarrativePlace::same`].
+    pub(super) fn stands_at(&self, place: NarrativePlace) -> bool {
+        self.scene == place.scene() && (self.scene.is_some() || self.chapter == place.chapter())
+    }
 }

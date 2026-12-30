@@ -167,3 +167,112 @@ pub struct TrSourceListReq {
 pub struct TrSourceListRes {
     pub versions: Vec<VersionSource>,
 }
+
+/// Yêu cầu tạo bản dịch từ một mốc của bản gốc. `op_id` thành ID của Doc dịch.
+#[derive(Clone, Debug, Deserialize, TS)]
+#[ts(export, rename = "TrTranslationCreateReq")]
+pub struct CreateTranslationReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub source_doc_id: DocId,
+    pub source_revision_id: Uuid,
+    pub language_tag: String,
+    pub title: String,
+}
+
+/// Doc dịch vừa tạo, phiên bản đầu và liên kết nguồn của nó.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrTranslationCreateRes {
+    pub doc_id: DocId,
+    pub version_id: Uuid,
+    pub source_binding_id: Uuid,
+}
+
+/// Một bản dịch của Doc gốc ở phiên bản đang viết. `source_saved_utc_ms` là giờ lưu của mốc nguồn mà
+/// trạng thái đang so, trống khi mốc không còn.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct Translation {
+    pub doc_id: DocId,
+    pub title: String,
+    pub first_line: String,
+    pub language_tag: String,
+    pub version: SourceVersion,
+    pub revision_id: Uuid,
+    pub source: ActiveSource,
+    pub source_saved_utc_ms: Option<UtcMs>,
+}
+
+/// Ngữ cảnh và Doc gốc cần xem bản dịch.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrTranslationListReq {
+    pub context_id: ContextId,
+    pub source_doc_id: DocId,
+}
+
+/// Ngôn ngữ của Doc gốc và các bản dịch của nó, xếp theo ngôn ngữ, tên, ID.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrTranslationListRes {
+    pub source_language_tag: String,
+    pub translations: Vec<Translation>,
+}
+
+/// Bản thảo chưa gắn nguồn, chọn được ở «Đánh dấu là bản dịch».
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct UnlinkedDraft {
+    pub doc_id: DocId,
+    pub title: String,
+    pub first_line: String,
+    pub language_tag: String,
+}
+
+/// Ngữ cảnh cần tìm Bản thảo chưa gắn nguồn.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrDraftListReq {
+    pub context_id: ContextId,
+}
+
+/// Bản thảo sửa gần nhất đứng trước.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct TrDraftListRes {
+    pub drafts: Vec<UnlinkedDraft>,
+}
+
+/// Yêu cầu IPC ghi lượt rà. `translated_doc_id` để phiên kho nhớ Doc vừa đổi cho lượt sao lưu tự động.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrReviewRecordReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub translated_doc_id: DocId,
+    pub translated_version_id: Uuid,
+    pub source_revision_id: Uuid,
+    pub translated_revision_id: Uuid,
+}
+
+/// ID lượt rà, dùng để hoàn tác.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct TrReviewRecordRes {
+    pub review_id: Uuid,
+}
+
+/// Lượt rà cần hoàn tác. `review_id` đã chỉ đúng một lượt nên không có `op_id`.
+#[derive(Deserialize, TS)]
+#[ts(export)]
+pub struct TrReviewUndoReq {
+    pub review_id: Uuid,
+}
+
+/// Lượt rà đã được hoàn tác.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct TrReviewUndoRes {
+    pub review_id: Uuid,
+}

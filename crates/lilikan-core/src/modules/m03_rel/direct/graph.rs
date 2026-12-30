@@ -1,6 +1,7 @@
 //! M3 · Kiểm trên từng lát thời gian có chung các cạnh đang hiệu lực.
 
 use super::*;
+use crate::contracts::rel::v1::counts_toward_limit;
 use std::collections::{HashMap, HashSet};
 
 pub(super) struct Rules {
@@ -11,12 +12,20 @@ pub(super) struct Rules {
     pub side: Option<String>,
     pub from: Vec<String>,
     pub to: Vec<String>,
+    code: Option<String>,
+}
+
+impl Rules {
+    /// Quan hệ mang biến thể này có chiếm một chỗ trong số tối đa không.
+    pub fn counts(&self, variant: Option<&str>) -> bool {
+        counts_toward_limit(self.code.as_deref(), variant)
+    }
 }
 
 pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, AppError> {
     tx.query_row(
         "SELECT directed, half_edge, acyclic, max_count, max_side, from_types,
-            to_types FROM rel_types t JOIN objects o ON o.object_id=t.type_id WHERE
+            to_types, builtin_code FROM rel_types t JOIN objects o ON o.object_id=t.type_id WHERE
             type_id=?1 AND scope_id=?2 AND lifecycle='active' AND presence='present'",
         params![id.as_bytes(), scope.as_bytes()],
         |r| {
@@ -37,6 +46,7 @@ pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, Ap
                 side: r.get(4)?,
                 from: labels(5)?,
                 to: labels(6)?,
+                code: r.get(7)?,
             })
         },
     )
@@ -44,18 +54,26 @@ pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, Ap
     .ok_or_else(|| invalid("type_id"))
 }
 
-type Edge = (Uuid, Uuid);
+#[derive(Clone, Copy)]
+struct Edge {
+    source: Uuid,
+    target: Uuid,
+    counted: bool,
+}
 
 fn check_active(
     candidate: Edge,
     rules: &Rules,
     active: impl Iterator<Item = Edge>,
 ) -> Result<(), AppError> {
-    let (a, b) = candidate;
+    let (a, b) = (candidate.source, candidate.target);
     let mut count = [0_i64; 2];
     let mut paths: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
-    for (x, y) in active {
-        if !rules.directed {
+    for edge in active {
+        let (x, y) = (edge.source, edge.target);
+        if !edge.counted {
+            // Không chiếm chỗ, nhưng vẫn phải đi qua khi tìm vòng.
+        } else if !rules.directed {
             count[0] += i64::from(x == a || y == a);
             count[1] += i64::from(x == b || y == b);
         } else {
@@ -69,9 +87,10 @@ fn check_active(
             }
         }
     }
-    if rules
-        .limit
-        .is_some_and(|max| count.iter().any(|n| *n >= max))
+    if candidate.counted
+        && rules
+            .limit
+            .is_some_and(|max| count.iter().any(|n| *n >= max))
     {
         return Err(invalid_fields([("type_id", "max_count_exceeded")]));
     }
@@ -146,20 +165,31 @@ pub(super) fn validate(
         }
     }
     let mut stmt = tx.prepare(
-        "SELECT relation_id, source_id, target_id FROM rel_relations JOIN objects ON
+        "SELECT relation_id, source_id, target_id, variant FROM rel_relations JOIN objects ON
             object_id=relation_id WHERE context_id=?1 AND type_id=?2 AND relation_id<>?3
             AND lifecycle='active' AND presence='present'",
     )?;
     let mut edges = HashMap::new();
     for item in stmt.query_map(
         params![r.context.as_bytes(), r.type_id.as_bytes(), r.id.as_bytes()],
-        |row| Ok((uuid(row, 0)?, (uuid(row, 1)?, uuid(row, 2)?))),
+        |row| {
+            let variant: Option<String> = row.get(3)?;
+            Ok((
+                uuid(row, 0)?,
+                Edge {
+                    source: uuid(row, 1)?,
+                    target: uuid(row, 2)?,
+                    counted: rules.counts(variant.as_deref()),
+                },
+            ))
+        },
     )? {
         let (id, edge) = item?;
-        if !rules.directed && (edge == (r.source, r.target) || edge == (r.target, r.source)) {
+        let ends = (edge.source, edge.target);
+        if !rules.directed && (ends == (r.source, r.target) || ends == (r.target, r.source)) {
             return Ok(Some(id));
         }
-        if rules.half && edge == (r.source, r.target) {
+        if rules.half && ends == (r.source, r.target) {
             return Err(invalid("target_id"));
         }
         edges.insert(id, edge);
@@ -182,7 +212,11 @@ pub(super) fn validate(
         }
     }
     periods.insert(r.id, r.spans.clone());
-    let candidate = (r.source, r.target);
+    let candidate = Edge {
+        source: r.source,
+        target: r.target,
+        counted: rules.counts(r.variant.as_deref()),
+    };
     // Không có khoảng thì luôn hiện diện, kể cả khi cạnh kia có biên chưa biết.
     let always: Vec<_> = edges
         .iter()

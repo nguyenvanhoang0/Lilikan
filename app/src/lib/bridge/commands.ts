@@ -75,6 +75,9 @@ import {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -121,6 +124,17 @@ import {
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
+  wikiProfileSummarySet,
+  wikiSectionAdd,
+  wikiSectionCreate,
+  wikiSectionMove,
+  wikiSectionRename,
+  wikiSectionHiddenSet,
+  wikiAttributeSet,
+  wikiDefinitionList,
+  wikiDefinitionCreate,
+  wikiOptionList,
+  wikiOptionAdd,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -164,6 +178,17 @@ export interface WritingCommands {
   readonly wikiAliasAdd: typeof wikiAliasAdd;
   readonly wikiAliasEdit: typeof wikiAliasEdit;
   readonly wikiAliasRemove: typeof wikiAliasRemove;
+  readonly wikiProfileSummarySet: typeof wikiProfileSummarySet;
+  readonly wikiSectionAdd: typeof wikiSectionAdd;
+  readonly wikiSectionCreate: typeof wikiSectionCreate;
+  readonly wikiSectionMove: typeof wikiSectionMove;
+  readonly wikiSectionRename: typeof wikiSectionRename;
+  readonly wikiSectionHiddenSet: typeof wikiSectionHiddenSet;
+  readonly wikiAttributeSet: typeof wikiAttributeSet;
+  readonly wikiDefinitionList: typeof wikiDefinitionList;
+  readonly wikiDefinitionCreate: typeof wikiDefinitionCreate;
+  readonly wikiOptionList: typeof wikiOptionList;
+  readonly wikiOptionAdd: typeof wikiOptionAdd;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
@@ -184,6 +209,9 @@ export interface WritingCommands {
   readonly ideaUseSet: typeof ideaUseSet;
   readonly ideaUseDetach: typeof ideaUseDetach;
   readonly ideaUseRestore: typeof ideaUseRestore;
+  readonly ideaShare: typeof ideaShare;
+  readonly ideaUnshare: typeof ideaUnshare;
+  readonly ideaCopy: typeof ideaCopy;
   readonly ideaTagRename: typeof ideaTagRename;
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
@@ -289,6 +317,17 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
+  wikiProfileSummarySet,
+  wikiSectionAdd,
+  wikiSectionCreate,
+  wikiSectionMove,
+  wikiSectionRename,
+  wikiSectionHiddenSet,
+  wikiAttributeSet,
+  wikiDefinitionList,
+  wikiDefinitionCreate,
+  wikiOptionList,
+  wikiOptionAdd,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -309,6 +348,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,

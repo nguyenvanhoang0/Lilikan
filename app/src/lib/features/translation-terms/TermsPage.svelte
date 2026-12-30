@@ -44,6 +44,10 @@
     readOnly: boolean;
     initialQuery?: string;
     onback: () => void;
+    // Trong tab của Soạn thảo: tên đã ở dải tab nên không có đầu trang (A1.2 #119).
+    embedded?: boolean;
+    // Mở Bộ công cụ của Truyện để bật lại; bản mẫu không có trang đó.
+    ontoolset?: () => void;
     // Mở trang hồ sơ Wiki; bản mẫu không có trang đó nên không có lệnh «Mở hồ sơ».
     onopenprofile?: (profileId: string) => void;
     // Lõi báo tính năng đã tắt: bỏ kết quả đã nhớ để trang Truyện ẩn lối vào.
@@ -56,6 +60,8 @@
     readOnly,
     initialQuery = "",
     onback,
+    embedded = false,
+    ontoolset,
     onopenprofile,
     onoff,
   }: Props = $props();
@@ -434,19 +440,21 @@
 <section
   class="page"
   bind:this={root}
-  aria-labelledby="translation-terms-title"
+  aria-label={t("translation_terms.title")}
 >
-  <header>
-    <div>
-      <p class="crumb">
-        {title
-          ? t("translation_terms.crumb", { story: title })
-          : t("translation_terms.module")}
-      </p>
-      <h1 id="translation-terms-title">{t("translation_terms.title")}</h1>
-    </div>
-    <Button label={t("translation_terms.back")} onclick={onback} />
-  </header>
+  {#if !embedded}
+    <header>
+      <div>
+        <p class="crumb">
+          {title
+            ? t("translation_terms.crumb", { story: title })
+            : t("translation_terms.module")}
+        </p>
+        <h1>{t("translation_terms.title")}</h1>
+      </div>
+      <Button label={t("translation_terms.back")} onclick={onback} />
+    </header>
+  {/if}
 
   {#if !view}
     {#if error}
@@ -484,6 +492,12 @@
       <div class="notice" role="status" data-terms-off>
         <b>{t("translation_terms.off.title")}</b>
         <span>{t("translation_terms.off.hint")}</span>
+        {#if ontoolset}
+          <Button
+            label={t("translation_terms.off.toolset")}
+            onclick={ontoolset}
+          />
+        {/if}
       </div>
     {/if}
     {#if readOnly}<ViewStateNotice state="read_only" />{/if}

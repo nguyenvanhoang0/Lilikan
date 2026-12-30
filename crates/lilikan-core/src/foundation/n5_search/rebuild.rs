@@ -23,7 +23,7 @@ use crate::{
 use super::{
     SearchIndex,
     analyzer::ANALYZER_VERSION,
-    index::{CONSUMER, consumer_state, event_head, read_index_meta, vault_id},
+    index::{CONSUMER, consumer_state, event_head, read_index_meta, sources_changed, vault_id},
 };
 
 const JOB_KIND: &str = "search_index_rebuild";
@@ -120,7 +120,7 @@ pub fn start_search_rebuild(
         let active = Arc::clone(&task);
         let spawn = thread::Builder::new().name(JOB_KIND.into()).spawn(move || {
             let search = worker.state()?;
-            let cancel = AtomicBool::new(false);
+            let cancel = Arc::new(AtomicBool::new(false));
             {
                 let _lock = search.update.lock().unwrap_or_else(PoisonError::into_inner);
                 drive(&worker, &active, limit, now, &cancel)?;
@@ -136,7 +136,7 @@ pub fn start_search_rebuild(
     Ok(task.id)
 }
 
-/// Khởi động dựng sau khi bản làm việc đã đăng ký. Trả None nếu đã có Index hợp lệ.
+/// Khởi động dựng sau khi bản làm việc đã đăng ký. Trả None nếu Index hợp lệ và đủ nguồn đã chốt.
 /// Kho chưa có ID trả `conflict.state`.
 pub fn start_search_after_restore(
     index: &SearchIndex,
@@ -147,10 +147,9 @@ pub fn start_search_after_restore(
     let id = vault
         .read(DbFile::Workspace, vault_id)?
         .ok_or_else(|| AppError::new("conflict.state").with_detail("Missing vault identity"))?;
-    if vault
-        .read_index(read_index_meta)?
-        .flatten()
-        .is_some_and(|meta| meta.matches(id))
+    if let Some(meta) = vault.read_index(read_index_meta)?.flatten()
+        && meta.matches(id)
+        && !sources_changed(vault, &meta)?
     {
         return Ok(None);
     }
@@ -227,9 +226,9 @@ fn rebuild(
             projectors.write_snapshot(source, staged, generation, limit, report, &check_cancel)?;
             check_cancel()?;
             staged.execute(
-                "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms)
-                 VALUES (1, ?1, ?2, ?3, ?4)",
-                params![id, generation, ANALYZER_VERSION, now],
+                "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms, projected_sources)
+                 VALUES (1, ?1, ?2, ?3, ?4, ?5)",
+                params![id, generation, ANALYZER_VERSION, now, projectors.source_set()],
             )?;
             Ok(())
         })?;

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt. TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-161 đến HD-163.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K18](P-K18-tom-tat-va-truong-goi-y.md) đã gộp #1345); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
-| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
+| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.392 |
+| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 482 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 116–126 | 116–126 | 466 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
@@ -57,19 +57,21 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
-- [ ] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
-- [ ] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
-- [ ] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
-- [ ] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
+- [x] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
+- [x] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
+- [x] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
+- [x] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
+- [x] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1398 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -77,4 +79,29 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 10/10 mục phiếu, báo cáo #1079 và #1089. Đọc thêm: `section.rs`, `value.rs`, `definition.rs`, `summary.rs` của M2 (luật ghi cho cầu mẫu và lượt gửi lại); `wiki-browse/` (lối vào, xếp lượt ghi); `pending-saves.ts`.
+- **Đã xong** Màn thật `wiki-edit?id=<id>&section=<mã mục>` (`register.ts`), nút «Soạn» ở trang hồ sơ; bản mẫu thành `wiki-edit-sample`. `EditSession` xếp hàng lượt ghi, hiện trước thay đổi của mục; `EditCell` giữ chữ đang gõ tách khỏi bản đã lưu. Rời trang đi qua cổng `registerPendingSave`, chỉ hỏi khi còn ô chưa lưu được. `PendingOp` chuyển từ `wiki-browse/` sang `bridge/` để hai thư mục Wiki dùng chung.
+- **Kiểm** Ca mới `app/tests/wiki-edit-live.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1398. Đổi kỳ vọng `wiki-edit.spec.js` (dòng mục đã bỏ gộp, đường dẫn mẫu).
+- **Sửa vòng 1** (báo cáo 30/12 08:48). Bất biến: thứ tự trường trong kho đúng như trên trang.
+  - B1: `EditSession.#place` gửi vị trí của ô, đếm cả hàng ẩn và không đọc được; sau lượt thêm hay xóa hàng thì đọc lại trước khi tính. Vì vậy lượt gửi lại cùng `op_id` của trường mới có thể khác lượt đầu ở `position`. Cầu mẫu xếp trường đúng như `edit::reorder`.
+  - Nên sửa: đóng hộp tạo trường hay lựa chọn khi chưa lưu thì đọc lại danh sách; hai lựa chọn chỉ khác dấu được nêu tên; mục chỉ có bài tính là có nội dung.
+  - Tám ca mới, đều đỏ trên mã cũ. Chưa làm gợi ý về «Hồ sơ đã xóa» (câu 5).
+- **Sửa vòng 2** (báo cáo 30/12 12:34), chỉ sửa bộ thử. B2: hộp mất trước khi focus tới ô mới, ca thử gõ hay mở menu sớm thì đỏ ngẫu nhiên. `newField` giờ chờ ô mới nhận focus; ca `a subsection that times out…` chờ tiêu đề mục nhỏ. Tạm kéo chậm focus 400 ms thì ba ca đỏ, sau sửa đều xanh.
+- **Chỗ lệch bản sao** (A15, A23, canvas `1798520565-0dc5`)
+  - Là một trang riêng, chưa phải tab của Soạn thảo (P-E49).
+  - Ẩn: Trích dẫn, mục viết tại chỗ và Tách, Ẩn trường, trường «từ Quan hệ», trường tự tính, «Nhãn khác».
+  - «Thêm hoặc bỏ mục» là một danh sách, không chia «Dùng chung» và «Theo nhãn»: `wiki_profile_get` không trả mục thuộc nhóm nào.
+  - Dời mục chỉ có ở ⋯, chưa có kéo ⠿ và Alt+↑ ↓.
+  - Dòng mục đã bỏ ở cuối trang, không ở chỗ cũ của mục.
+- **Nợ hình** `no-hinh/P-E31.md`; ảnh ở `app/screenshots/P-E31/`.
+- **Điểm nối** P-E53: đổi cách soạn mặc định ở `edit-session.svelte.ts` (`projectProfile(…, "fields")`), vẽ bài thay câu `wiki_edit.live.no_body` ở `LiveSection.svelte`.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Câu hỏi cho TL**
+  1. Muốn chia nhóm mục như A15 thì `wiki_profile_get` cần trả thêm mục nào dùng chung. Làm ở phiếu lõi nào?
+  2. Số gõ kiểu «1.500» bị từ chối vì có thể là 1500 hoặc 1,5. Giữ không?
+  3. Trường đã có ở một mục thì «+ Trường» của mục khác không liệt kê nữa, để một hồ sơ không có hai giá trị cho cùng trường. Đúng ý không?
+  4. Trang đọc còn ghi cứng «Tình trạng tại mốc», trang soạn đã theo cờ `wiki.time`; hai trang khớp nhau khi P-F15 gộp.
+  5. Trường «Hồ sơ khác» còn giữ một hồ sơ đã xóa thì thêm hồ sơ mới bị lõi từ chối, câu báo chưa bảo bỏ «Hồ sơ đã xóa» trước. Thêm câu báo riêng, hay để lõi nhận lại đích cũ?
+
+**Đóng phiếu (TL, 30/12):** PR #1398 đã gộp vào `main` qua PR ghép #1543. Bốn câu ở Bàn giao đã trả lời ở PR.

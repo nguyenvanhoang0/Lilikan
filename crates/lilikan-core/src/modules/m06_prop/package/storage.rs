@@ -97,7 +97,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
     let mut stmt = db.prepare_cached(&format!(
         "SELECT p.proposition_id, c.scope_id, p.context_id, o.lifecycle='archived', p.question,
                 p.start_chapter_id, p.start_scene_id, p.start_scene_kind, p.status,
-                p.closed_reason, p.created_utc_ms, p.start_before_story
+                p.closed_reason, p.created_utc_ms, p.start_before_story, p.note
          FROM prop_propositions p JOIN contexts c USING(context_id)
          JOIN objects o ON o.object_id=p.proposition_id {filter} ORDER BY p.proposition_id"
     ))?;
@@ -118,6 +118,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
             closed_reason: r.get(9)?,
             created_utc_ms: r.get(10)?,
             start_before_story: r.get(11)?,
+            note: r.get(12)?,
             ..Record::new(id, uuid(r, 1)?, uuid(r, 2)?)
         });
     }
@@ -192,7 +193,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
         "t.turn_id, t.chapter_id, t.scene_id, t.scene_kind, t.sort, t.implication,
          t.leans_answer_id, t.leans_version, t.hidden, t.orphan_code, t.orphan_hidden,
          t.turn_kind, t.answer_negated, t.implied_proposition_id, t.implied_answer_id,
-         t.implied_answer_version, t.before_story",
+         t.implied_answer_version, t.before_story, t.quote",
         "prop_turns",
         "ORDER BY t.rowid",
     )?;
@@ -218,6 +219,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
             implied_answer_id: optional(r, 15)?,
             implied_answer_version: r.get(16)?,
             before_story: r.get(17)?,
+            quote: r.get(18)?,
             people: vec![],
         });
     }
@@ -383,13 +385,13 @@ fn proposition(tx: &Transaction, record: &Record, replace: bool) -> Result<(), A
         if replace {
             "UPDATE prop_propositions SET question=?3, start_chapter_id=?4, start_scene_id=?5,
                     start_scene_kind=?6, status=?7, closed_reason=?8, created_utc_ms=?9,
-                    start_before_story=?10
+                    start_before_story=?10, note=?11
              WHERE context_id=?1 AND proposition_id=?2"
         } else {
             "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
                     start_scene_id, start_scene_kind, status, closed_reason, created_utc_ms,
-                    start_before_story)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+                    start_before_story, note)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
         },
         params![
             ctx,
@@ -401,7 +403,8 @@ fn proposition(tx: &Transaction, record: &Record, replace: bool) -> Result<(), A
             record.status,
             record.closed_reason,
             record.created_utc_ms,
-            record.start_before_story
+            record.start_before_story,
+            record.note
         ],
     )?;
     if written != 1 {
@@ -505,9 +508,9 @@ fn turns(tx: &Transaction, record: &Record) -> Result<(), AppError> {
         "INSERT INTO prop_turns(turn_id, context_id, proposition_id, chapter_id, scene_id,
                 scene_kind, sort, implication, leans_answer_id, leans_version, hidden,
                 orphan_code, orphan_hidden, turn_kind, answer_negated, implied_proposition_id,
-                implied_answer_id, implied_answer_version, before_story)
+                implied_answer_id, implied_answer_version, before_story, quote)
          VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18,
-                ?19)",
+                ?19, ?20)",
     )?;
     let mut person = tx.prepare_cached(
         "INSERT INTO prop_turn_people(turn_id, subject_id, subject_kind, is_reader, role_code,
@@ -534,7 +537,8 @@ fn turns(tx: &Transaction, record: &Record) -> Result<(), AppError> {
             bytes(t.implied_proposition_id),
             bytes(t.implied_answer_id),
             t.implied_answer_version,
-            t.before_story
+            t.before_story,
+            t.quote
         ])?;
         for p in &t.people {
             person.execute(params![
