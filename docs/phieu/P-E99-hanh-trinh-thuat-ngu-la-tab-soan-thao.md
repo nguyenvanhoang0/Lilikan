@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
 | 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 616–634 | 616–634 | 49 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1043–1052 | 1043–1052 | 32 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1043–1052 | 1043–1052 | 37 |
 | 4 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 29 |
 | 5 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 140 |
-| 6 | `app/src/lib/workspace/studio-context.ts` | dòng 22–45 | 22–45 | 167 |
+| 6 | `app/src/lib/workspace/studio-context.ts` | dòng 22–45 | 22–45 | 179 |
 | 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 313–324 | 313–324 | 270 |
 | 8 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 

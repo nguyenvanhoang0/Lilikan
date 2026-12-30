@@ -35,7 +35,7 @@
 | 20 | `src-tauri/src/backup/manual.rs` | dòng 28–113 | 28–113 | 248 |
 | 21 | `app/src/lib/bridge/sample-backup.ts` | dòng 80–90 | 80–90 | 30 |
 | 22 | `app/src/lib/bridge/sample-backup.ts` | dòng 155–250 | 155–250 | 295 |
-| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 20 |
+| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 19 |
 | 24 | `app/tests/backup-settings.spec.js` | dòng 296–330 | 296–330 | 122 |
 | 25 | `app/tests/backup-settings.spec.js` | dòng 764–880 | 764–880 | 385 |
 

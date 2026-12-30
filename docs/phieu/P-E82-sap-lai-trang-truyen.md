@@ -25,7 +25,7 @@
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 987–994 | 987–994 | 57 |
+| 12 | `app/src/app/App.svelte` | dòng 987–994 | 987–994 | 62 |
 
 ## Mục tiêu
 

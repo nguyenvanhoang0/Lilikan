@@ -21,8 +21,8 @@
 | 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 91 |
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
 | 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 565–578 | 565–578 | 40 |
-| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 135 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 565–578 | 565–578 | 46 |
+| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 139 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 185–222 | 185–222 | 171 |
 | 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–31 | 22–31 | 38 |
 | 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |

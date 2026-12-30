@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–135 | 50–135 | 397 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 44 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 96 |
-| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1474–1537 | 1474–1537 | 178 |
+| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1474–1537 | 1474–1537 | 182 |
 | 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 185 |
 | 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–47 | 15–47 | 93 |
 | 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 162–196 | 162–196 | 99 |

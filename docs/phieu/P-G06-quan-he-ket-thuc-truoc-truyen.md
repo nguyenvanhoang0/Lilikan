@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 30–110 | 30–110 | 247 |
 | 5 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 24–75 | 24–75 | 918 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 65–122 | 65–122 | 206 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 250–385 | 250–385 | 449 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 250–385 | 250–385 | 437 |
 
 ## Mục tiêu
 

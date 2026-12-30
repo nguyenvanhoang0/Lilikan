@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 256 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 526 |
 | 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 165 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 87 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 81 |
 
 ## Mục tiêu
 

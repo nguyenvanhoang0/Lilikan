@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 286 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 278–375 | 278–375 | 381 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 278–375 | 278–375 | 386 |
 | 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
-| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 923 |
+| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 913 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
-| 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 774–804 | 774–804 | 69 |
-| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 137 |
+| 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 774–804 | 774–804 | 68 |
+| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 141 |
 | 8 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
 
 ## Mục tiêu

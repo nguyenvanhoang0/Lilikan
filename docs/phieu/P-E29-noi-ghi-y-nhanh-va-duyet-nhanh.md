@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,10 @@
 | 2 | `app/src/lib/features/idea-capture/IdeaPanel.svelte` | dòng 25–52 | 25–52 | 88 |
 | 3 | `app/src/lib/features/idea-capture/IdeaQuickSample.svelte` | dòng 20–125 | 20–125 | 393 |
 | 4 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
-| 5 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–67 | 1–67 | 250 |
-| 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 317 |
-| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 328 |
-| 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 375 |
+| 5 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–67 | 1–67 | 269 |
+| 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 354 |
+| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 340 |
+| 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 370 |
 | 9 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 60–90 | 60–90 | 675 |
 
 ## Mục tiêu

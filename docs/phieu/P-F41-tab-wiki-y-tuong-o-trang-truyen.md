@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 346 |
 | 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 43–60 | 43–60 | 101 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 285–325 | 285–325 | 164 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 462–525 | 462–525 | 122 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 285–325 | 285–325 | 138 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 462–525 | 462–525 | 121 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 

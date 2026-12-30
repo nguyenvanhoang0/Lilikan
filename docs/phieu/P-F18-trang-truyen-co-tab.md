@@ -17,12 +17,12 @@
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
 | 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 359 |
-| 5 | `app/src/app/App.svelte` | dòng 915–929 | 915–929 | 82 |
+| 5 | `app/src/app/App.svelte` | dòng 915–929 | 915–929 | 78 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 | 8 | `app/src/lib/ui/basic/Tabs.svelte` | dòng 43–80 | 43–80 | 117 |
 | 9 | `app/src/app/App.svelte` | dòng 336–364 | 336–364 | 154 |
-| 10 | `app/src/app/App.svelte` | dòng 803–842 | 803–842 | 153 |
+| 10 | `app/src/app/App.svelte` | dòng 803–842 | 803–842 | 152 |
 | 11 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 530–545 | 530–545 | 79 |
 | 12 | `app/src/lib/features/review-queue/ReviewQueue.svelte` | dòng 79–182 | 79–182 | 373 |
 
