@@ -106,6 +106,12 @@ import {
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiProfileCreate,
+  wikiProfileRename,
+  wikiProfileTypesSet,
+  wikiAliasAdd,
+  wikiAliasEdit,
+  wikiAliasRemove,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -143,6 +149,12 @@ export interface WritingCommands {
   readonly vaultRestore: typeof vaultRestore;
   readonly wikiProfileArchive: typeof wikiProfileArchive;
   readonly wikiProfileRestore: typeof wikiProfileRestore;
+  readonly wikiProfileCreate: typeof wikiProfileCreate;
+  readonly wikiProfileRename: typeof wikiProfileRename;
+  readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
+  readonly wikiAliasAdd: typeof wikiAliasAdd;
+  readonly wikiAliasEdit: typeof wikiAliasEdit;
+  readonly wikiAliasRemove: typeof wikiAliasRemove;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
@@ -253,6 +265,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiProfileCreate,
+  wikiProfileRename,
+  wikiProfileTypesSet,
+  wikiAliasAdd,
+  wikiAliasEdit,
+  wikiAliasRemove,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,

@@ -1,5 +1,7 @@
 // Cùng hình dạng IPC với kho thật. Bộ thử có thể cấp trang hồ sơ riêng trong kho mẫu.
 import { SAMPLE_WORKSPACE as workspace } from "../samples/workspace";
+import { foldVi } from "../text/fold-vi";
+import type { WritingCommands } from "./commands";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../types/gen/WikiProfileListReq";
 import type { Story } from "../types/gen/Story";
@@ -59,44 +61,234 @@ function seed(): WikiProfileGetRes[] {
   );
 }
 
-export function sampleWiki(
-  input: WikiProfileGetRes[] | undefined,
-  stories: Story[],
-  empty: boolean,
-) {
-  const profiles = input ?? (empty ? [] : seed());
+type Commands = Pick<
+  WritingCommands,
+  | "wikiProfileFind"
+  | "wikiProfileCreate"
+  | "wikiProfileRename"
+  | "wikiProfileTypesSet"
+  | "wikiAliasAdd"
+  | "wikiAliasEdit"
+  | "wikiAliasRemove"
+  | "wikiProfileArchive"
+  | "wikiProfileRestore"
+>;
+
+interface Host {
+  // Bộ hồ sơ đang lưu, để thay đổi còn lại sau khi tải lại trang.
+  readonly state: { wiki?: WikiProfileGetRes[] };
+  readonly empty: boolean;
+  readonly wikiOff: boolean;
+  readonly stories: () => Story[];
+  readonly read: <T>(run: () => T) => Promise<T>;
+  // Kiểm quyền ghi, trả lại kết quả cũ khi gặp lại `op_id`.
+  readonly write: <T>(opId: string, run: () => T) => Promise<T>;
+  readonly fail: typeof import("./sample-commands").fail;
+}
+
+export function sampleWiki(host: Host) {
+  const { state, read, write, fail } = host;
   const redirects = new Map(
     workspace.wiki_redirects.map((r) => [r.from_profile_id, r.to_profile_id]),
   );
-  const catalog = new Map(
-    profiles.flatMap((p) => p.types.map((t) => [t.code, t] as const)),
-  );
-  const active = profiles.filter(
-    (p) => !p.archived && !p.redirected_from && !redirects.has(p.id),
-  );
+  const book = () => (state.wiki ??= host.empty ? [] : seed());
+  const kept = (p: WikiProfileGetRes) =>
+    !p.redirected_from && !redirects.has(p.id);
+  const inScope = (p: WikiProfileGetRes, scope_id: string) =>
+    p.scope_id === scope_id || p.shared;
+
+  // Hồ sơ nhận lượt ghi, theo thứ tự kiểm của `editable_head`.
+  function editable(id: string): WikiProfileGetRes {
+    const target = redirects.get(id) ?? id;
+    const found =
+      book().find((p) => p.id === target && kept(p)) ??
+      book().find((p) => p.redirected_from?.id === target);
+    const head = found?.redirected_from
+      ? book().find((p) => p.id === found.id && kept(p))
+      : found;
+    if (!head) return fail("notfound.object");
+    if (host.wikiOff) fail("module.off");
+    return head;
+  }
+  function active(id: string): WikiProfileGetRes {
+    const head = editable(id);
+    if (head.archived) fail("notfound.archived");
+    return head;
+  }
+  function finish(p: WikiProfileGetRes): void {
+    p.updated_utc_ms = Date.now();
+    p.other_names = [
+      ...p.aliases.map(({ text }) => ({ text, merged: false })),
+      ...p.other_names.filter(({ merged }) => merged),
+    ];
+  }
+  function alias(p: WikiProfileGetRes, text: string): string {
+    const id = crypto.randomUUID();
+    p.aliases.push({ id, text, language_tag: "vi" });
+    return id;
+  }
+
+  const commands: Commands = {
+    wikiProfileFind: ({ scope_id, text, limit }) =>
+      read(() => {
+        if (host.wikiOff) fail("contract.provider_off");
+        const matches = book()
+          .filter((p) => kept(p) && !p.archived && inScope(p, scope_id))
+          .flatMap((p) => {
+            const names = [
+              { text: p.title, role: "primary" as const },
+              ...p.other_names.map((n) => ({
+                text: n.text,
+                role: "alias" as const,
+              })),
+            ]
+              .filter((n) => foldVi(n.text) === foldVi(text))
+              .map((n) => ({
+                profile_id: p.id,
+                matched_text: n.text,
+                role: n.role,
+                exact: n.text.toLowerCase() === text.toLowerCase(),
+              }));
+            const best = names.find((n) => n.exact) ?? names[0];
+            return best ? [best] : [];
+          })
+          .sort((a, b) => Number(b.exact) - Number(a.exact));
+        return { matches: matches.slice(0, limit) };
+      }),
+    wikiProfileCreate: ({ op_id, scope_id, title, type_codes }) =>
+      write(op_id, () => {
+        const shared = scope_id === workspace.library_id;
+        if (!shared && !host.stories().some((s) => s.story_id === scope_id))
+          fail("notfound.object");
+        if (host.wikiOff) fail("module.off");
+        if (
+          !title.trim() ||
+          type_codes.some(
+            (code) => !sampleBuiltinTypes.some((type) => type.code === code),
+          )
+        )
+          fail("input.invalid");
+        // Lõi lấy `op_id` làm ID hồ sơ.
+        book().push({
+          id: op_id,
+          scope_id,
+          title,
+          summary: null,
+          updated_utc_ms: Date.now(),
+          shared,
+          aliases: [],
+          other_names: [],
+          archived: false,
+          type_codes,
+          types: sampleBuiltinTypes,
+          sections: [],
+          suggestions: [],
+          redirected_from: null,
+        });
+        return { profile_id: op_id };
+      }),
+    // Lõi so tên khi đổi tên bằng đúng chữ, giữ tên cũ làm bí danh.
+    wikiProfileRename: ({ op_id, profile_id, title }) =>
+      write(op_id, () => {
+        const p = active(profile_id);
+        if (p.title === title) return {};
+        const old = p.title;
+        p.aliases = p.aliases.filter(({ text }) => text !== title);
+        if (!p.aliases.some(({ text }) => text === old)) alias(p, old);
+        p.title = title;
+        finish(p);
+        return {};
+      }),
+    wikiProfileTypesSet: ({ op_id, profile_id, type_codes }) =>
+      write(op_id, () => {
+        const p = active(profile_id);
+        p.type_codes = type_codes;
+        finish(p);
+        return {};
+      }),
+    wikiAliasAdd: ({ op_id, profile_id, text }) =>
+      write(op_id, () => {
+        const p = active(profile_id);
+        if (!text.trim()) fail("input.invalid");
+        if (foldVi(text) === foldVi(p.title)) return { name_id: null };
+        const same = p.aliases.find((a) => foldVi(a.text) === foldVi(text));
+        if (same) return { name_id: same.id };
+        const name_id = alias(p, text);
+        finish(p);
+        return { name_id };
+      }),
+    wikiAliasEdit: ({ op_id, profile_id, name_id, text }) =>
+      write(op_id, () => {
+        const p = active(profile_id);
+        const found = p.aliases.find(({ id }) => id === name_id);
+        if (!found) return fail("notfound.object");
+        if (!text.trim()) fail("input.invalid");
+        const key = foldVi(text);
+        if (
+          key === foldVi(p.title) ||
+          p.aliases.some((a) => a !== found && foldVi(a.text) === key)
+        )
+          fail("conflict.state");
+        found.text = text;
+        finish(p);
+        return {};
+      }),
+    wikiAliasRemove: ({ op_id, profile_id, name_id }) =>
+      write(op_id, () => {
+        const p = active(profile_id);
+        p.aliases = p.aliases.filter(({ id }) => id !== name_id);
+        finish(p);
+        return {};
+      }),
+    wikiProfileArchive: ({ op_id, profile_id }) =>
+      write(op_id, () => {
+        const p = editable(profile_id);
+        if (p.archived) fail("conflict.state");
+        p.archived = true;
+        return {};
+      }),
+    wikiProfileRestore: ({ op_id, profile_id }) =>
+      write(op_id, () => {
+        const p = editable(profile_id);
+        if (!p.archived) fail("conflict.state");
+        p.archived = false;
+        return {};
+      }),
+  };
+
   return {
+    commands,
     get(id: string) {
-      const old = profiles.find((p) => p.redirected_from?.id === id);
-      if (old) return old;
+      const old = book().find((p) => p.redirected_from?.id === id);
+      if (old) {
+        const current = book().find((p) => p.id === old.id && kept(p));
+        return { ...(current ?? old), redirected_from: old.redirected_from };
+      }
       const target = redirects.get(id);
-      const found = profiles.find((p) => p.id === (target ?? id));
+      const found = book().find((p) => p.id === (target ?? id));
       if (!found) return;
       return target
         ? {
             ...found,
             redirected_from: {
               id,
-              title: profiles.find((p) => p.id === id)?.title ?? null,
+              title: book().find((p) => p.id === id)?.title ?? null,
             },
           }
         : found;
     },
     list({ after, limit, scope_id, types }: WikiProfileListReq) {
-      const rows = active.filter(
+      const catalog = new Map(
+        book().flatMap((p) => p.types.map((t) => [t.code, t] as const)),
+      );
+      const rows = book().filter(
         (p) =>
-          (!scope_id || p.scope_id === scope_id || p.shared) &&
+          !p.archived &&
+          kept(p) &&
+          (!scope_id || inScope(p, scope_id)) &&
           (!types?.length || p.type_codes.some((code) => types.includes(code))),
       );
+      const stories = host.stories();
       const start = Number(after ?? 0);
       const end = start + (limit ?? rows.length);
       return {
@@ -126,7 +318,11 @@ export function sampleWiki(
                 : (stories.find((s) => s.story_id === scope_id)?.title ?? null),
             }),
           ),
-        ...(after ? {} : { types: [...catalog.values()] }),
+        ...(after
+          ? {}
+          : {
+              types: catalog.size ? [...catalog.values()] : sampleBuiltinTypes,
+            }),
         ...(end < rows.length ? { next: String(end) } : {}),
       };
     },
