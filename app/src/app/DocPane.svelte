@@ -586,7 +586,8 @@
     }
     const resuming = startupPlaced ? null : startup;
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
-    const kept = resuming === null && res.resume === null;
+    // Khung phụ chỉ đọc không cuộn tới chỗ viết cũ.
+    const middle = resuming !== null || (res.resume !== null && res.can_edit);
     const caret = resuming
       ? resuming.caret
       : res.resume === null
@@ -595,8 +596,8 @@
     const placement: CaretPlacement | null =
       searchOpening || caret === null
         ? null
-        : placeCaret(tiptap, caret, kept ? "nearest" : "middle");
-    if (head === null && (searchOpening || (placement && !kept)))
+        : placeCaret(tiptap, caret, middle ? "middle" : "nearest");
+    if (head === null && (searchOpening || (placement && middle)))
       centered = {
         position: tiptap.state.selection.head,
         top: frameBody()?.scrollTop ?? 0,
