@@ -190,7 +190,7 @@ fn run_queries(workspace: &Workspace, queries: &[Query], docs: &[LoadedDoc], sta
                     scope: SearchScope::Doc(doc.target.context_id, doc.target.doc_id),
                     limit: BATCH_LIMIT,
                     doc_kinds: None,
-                    source_parts: None,
+                    sources: None,
                 },
             )
             .unwrap()
@@ -300,7 +300,7 @@ fn opens_all_d04_sample_query_destinations() {
             scope: SearchScope::Doc(moved.target.context_id, moved.target.doc_id),
             limit: BATCH_LIMIT,
             doc_kinds: None,
-            source_parts: None,
+            sources: None,
         },
     )
     .unwrap()

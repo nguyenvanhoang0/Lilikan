@@ -8,7 +8,7 @@
 
 Đo ở lõi Rust, bản `--release`, trên máy ảo Linux. Đây chưa phải laptop Windows 8 GB dùng làm máy chuẩn.
 
-- **Tìm từ hay gặp vượt mục tiêu 200 ms rất xa.** Ở 20 triệu từ, «và» mất khoảng 7,5 giây trong Truyện 3.000 Chương và khoảng 44 giây khi cả 20.000 Chương nằm trong một Truyện. Ở 2 triệu từ đã mất khoảng 0,5 giây.
+- **Tìm từ hay gặp vượt mục tiêu 200 ms rất xa** (đã sửa ở P-C35, xem [Tìm kiếm sau P-C35](#tìm-kiếm-sau-p-c35)). Ở 20 triệu từ, «và» mất khoảng 7,5 giây trong Truyện 3.000 Chương và khoảng 44 giây khi cả 20.000 Chương nằm trong một Truyện. Ở 2 triệu từ đã mất khoảng 0,5 giây.
 - **Cụm hiếm và từ không có kết quả đạt mục tiêu**, p95 dưới 75 ms ở mọi cỡ.
 - **Riêng phần mở kho ở lõi đã mất khoảng 3,5 giây ở 20 triệu từ**, trong khi mục tiêu cả lượt mở nguội là 2 giây. Mở Chương gần nhất chỉ thêm vài mili giây.
 - **Sao lưu cả Thư viện mất khoảng 3 đến 4 phút** ở 20 triệu từ, và 19 giây ở 2 triệu từ. Chưa có mục tiêu cho phép này.
@@ -16,7 +16,7 @@
 
 Nhận định sau chỉ rút từ đọc mã, chưa đo riêng:
 
-- `search_query` duyệt và đối chiếu mọi đoạn khớp để đếm trước khi trả kết quả, nên thời gian tăng theo số đoạn khớp.
+- `search_query` duyệt và đối chiếu mọi đoạn khớp để đếm trước khi trả kết quả, nên thời gian tăng theo số đoạn khớp. (P-C35 đã đo và bỏ cách này.)
 
 Nguyên nhân mở kho chậm đã đo ở [P-C36](../phieu/P-C36-mo-kho-lon-nhanh.md): gần trọn thời gian là `PRAGMA quick_check` trên tệp chỉ mục, và khoảng 93% của phép đó là FTS5 tự kiểm chỉ mục từ, không phải đọc tệp. Hai hàng «Mở kho» trong bảng dưới đo **trước** khi sửa.
 
@@ -76,6 +76,31 @@ Số đoạn khớp trong Truyện được tìm:
 - Đóng kho giữa phép kiểm ở cỡ lớn: dừng sau nhiều nhất 15 ms ở năm thời điểm thử (0; 20; 200; 1.000; 2.500 ms), hạn là 500 ms.
 - Chưa đo cỡ «một Truyện», chưa đo trên Windows và chưa đo khi bộ đệm tệp nguội.
 
+## Tìm kiếm sau P-C35
+
+Đo cho [P-C35](../phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md) ngày 30/12, trước và sau khi sửa trên cùng một máy ảo Linux 4 nhân, Intel Xeon 2.10GHz, 16.087 MB RAM. Kho là kho mẫu ở dưới, thêm vào Truyện lớn nhất một Quyển 10 Chương và 200 ý. Mỗi ô ghi p50 / p95 tính bằng ms; dưới 100 lượt trong nửa phút thì không gọi là p95, ghi «—». Mục tiêu p95 ≤ 200 ms, riêng một Truyện 20.000 Chương là dưới 1 giây.
+
+| Tìm, đã làm nóng | Vừa, trước | Vừa, sau | Mười Truyện, trước | Mười Truyện, sau | Một Truyện, sau |
+|---|---|---|---|---|---|
+| «và» cả Truyện | 639 / — | 53 / 55 | 8.110 / — | 159 / 164 | 566 / — |
+| «và» lọc Chương và Nháp | 589 / — | 54 / 57 | 8.076 / — | 162 / 174 | 425 / — |
+| «và» lọc Chương | 606 / — | 53 / 54 | 8.057 / — | 161 / 167 | 418 / — |
+| «và» lọc Nháp, không đoạn nào khớp | 81 / 93 | 15 / 19 | 984 / — | 76 / 92 | 147 / 157 |
+| «và» trong Quyển 10 Chương | 88 / 100 | 25 / 28 | 819 / — | 96 / 101 | 224 / 328 |
+| «và» ở ô tìm Ý tưởng | 581 / — | 41 / 44 | 5.032 / — | 132 / 138 | 247 / 399 |
+| «va» cả Truyện | 619 / — | 57 / 64 | 12.031 / — | 174 / 181 | 450 / — |
+| «va» lọc Chương và Nháp | 609 / — | 59 / 63 | 8.842 / — | 177 / 186 | 433 / — |
+| «va» lọc Chương | 613 / — | 56 / 59 | 8.791 / — | 176 / **210** | 463 / — |
+| «va» lọc Nháp, không đoạn nào khớp | 76 / 95 | 15 / 15 | 992 / — | 78 / 85 | 150 / 159 |
+| «va» trong Quyển 10 Chương | 84 / 146 | 26 / 27 | 775 / — | 108 / 110 | 212 / 221 |
+| «va» ở ô tìm Ý tưởng | 585 / — | 43 / 67 | 5.099 / — | 142 / 145 | 250 / 257 |
+| Cụm hiếm cả Truyện | 8,9 / 10,5 | 9,1 / 9,4 | 26 / 42 | 21 / 22 | 88 / 91 |
+| Từ không có cả Truyện | 7,3 / 9,1 | 7,2 / 11,3 | 10,5 / 12,8 | 9,4 / 10,4 | 44 / 46 |
+
+- **Máy đo dao động.** Cột «Mười Truyện, sau» là lượt đo thứ hai. Ở lượt đầu, ba nhóm «và» đạt 175 đến 187 ms, nhưng ba nhóm «va» lên p50 201 đến 346 ms, lớn nhất 359 ms; ngay trong một nhóm, p50 là 201 còn p95 là 327 ms. «va» ở ô tìm Ý tưởng lượt đầu là 155 / 229 ms.
+- **Biên còn mỏng** ở kho lớn mười Truyện. Khoảng hai phần ba thời gian là FTS5 dò và chấm điểm mọi đoạn khớp của cả kho rồi mới bỏ đoạn của Truyện khác. Muốn nhanh hơn nữa phải đổi dạng chỉ mục.
+- Dòng một Truyện, trước khi sửa: lấy số của P-C28 ở bảng trên, khoảng 44 giây; chưa đo lại trên máy này.
+
 ## Gói Toàn Thư viện tự động
 
 Đo cho [P-A92](../phieu/P-A92-tu-sao-luu-ca-thu-vien.md) ngày 29/12, chỉ ở cỡ vừa (2 triệu từ), máy ảo Linux 4 nhân, Intel Xeon 2.10GHz.
@@ -109,6 +134,9 @@ cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact large_ten_stories
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact large_single_story
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact automatic_library_two_million_words
+cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact search_two_million_words
+cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact search_twenty_million_words_ten_stories
+cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact search_twenty_million_words_single_story
 ```
 
 Trên máy đo ở trên, cỡ vừa mất 5 phút, mười Truyện 42 phút, một Truyện 50 phút; phép đo gói tự động mất 2 phút. Có thêm cỡ `small` để thử nhanh bộ đo. Kho nằm trong thư mục tạm và tự xóa khi xong; đổi ổ bằng biến `TMPDIR`, trên Windows là `TEMP`. Nếu bấm Ctrl+C giữa chừng thì phải tự xóa thư mục `lilikan-large-…`.

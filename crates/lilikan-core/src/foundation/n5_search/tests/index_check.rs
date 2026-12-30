@@ -136,7 +136,7 @@ fn query(workspace: &Workspace) -> Result<usize, AppError> {
             scope: SearchScope::Context(workspace.context),
             limit: BATCH_LIMIT,
             doc_kinds: None,
-            source_parts: None,
+            sources: None,
         },
     )?;
     Ok(found.hits.len())

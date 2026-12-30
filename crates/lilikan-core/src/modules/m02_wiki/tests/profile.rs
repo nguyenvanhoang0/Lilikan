@@ -596,7 +596,7 @@ fn hits_in(vault: &Vault, context: ContextId, text: &str) -> Vec<Uuid> {
             scope: SearchScope::Context(context),
             limit: NonZeroU32::new(20).unwrap(),
             doc_kinds: None,
-            source_parts: None,
+            sources: None,
         },
     )
     .unwrap()
