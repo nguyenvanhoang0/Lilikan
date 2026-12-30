@@ -264,6 +264,7 @@ const EVERYTHING = {
   canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
+  hasStory: true,
 };
 
 test("the app lists exactly the commands that have something to run", () => {
@@ -295,6 +296,7 @@ test("a command follows the button that is only there in some situations", () =>
     ["canExport", "document.export_markdown"],
     ["canMakeMain", "side_frame.make_main"],
     ["canSwap", "side_frame.swap"],
+    ["hasStory", "story.toolset"],
   ]) {
     const listed = studio.studioCommands([], { ...EVERYTHING, [need]: false });
     assert.ok(!listed.some((command) => command.code === code), code);

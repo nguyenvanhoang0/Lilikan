@@ -3,6 +3,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import { inStudioTab } from "../../shell/tab-host";
   import type { StoryId } from "../../types/gen/StoryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import TermsPage from "./TermsPage.svelte";
@@ -11,6 +12,7 @@
   let { params, onback }: FeatureViewProps = $props();
 
   const app = appCommands();
+  const embedded = inStudioTab();
   const commands: TermCommands = {
     ...app,
     storyTitle: async (story_id) =>
@@ -25,6 +27,13 @@
       {commands}
       {story}
       {onback}
+      {embedded}
+      ontoolset={() =>
+        app.navigate({
+          page: "feature",
+          id: "toolset",
+          params: new URLSearchParams({ story }),
+        })}
       readOnly={app.readOnly()}
       onopenprofile={(id: string) =>
         app.navigate({

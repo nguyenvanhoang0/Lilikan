@@ -42,6 +42,7 @@
   "command_palette.command.side_frame.make_main": "Đặt làm chính",
   "command_palette.command.side_frame.return_to_tab": "Ghép về tab",
   "command_palette.command.side_frame.swap": "Đổi chỗ",
+  "command_palette.command.story.toolset": "Mở Bộ công cụ của Truyện này",
   "command_palette.command.tab.close": "Đóng tab",
   "command_palette.command.tab.new_editor": "Tab soạn thảo mới",
   "command_palette.command.tab.propositions": "Mệnh đề",

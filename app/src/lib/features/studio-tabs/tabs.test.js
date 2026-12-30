@@ -84,6 +84,26 @@ test("closing_tab_activates_neighbour_only_when_active", () => {
   assert.equal(m.closeTab(space, second).activeId, third);
 });
 
+test("view_has_one_tab_per_story_and_writing_is_found_again", () => {
+  const start = m.placeDoc(m.createWorkspace(), draft("x"));
+  const first = m.openView(start, "journey", "story-a");
+  const second = m.openView(first, "journey", "story-b");
+  assert.deepEqual(
+    second.tabs.map(({ viewId, storyId }) => [viewId, storyId]),
+    [
+      [null, null],
+      ["journey", "story-a"],
+      ["journey", "story-b"],
+    ],
+  );
+  const again = m.openView(second, "journey", "story-a");
+  assert.equal(again.tabs.length, 3);
+  assert.equal(again.activeId, first.activeId);
+  const back = m.showWriting(again);
+  assert.equal(back.tabs.length, 3);
+  assert.equal(back.activeId, start.activeId);
+});
+
 test("view_opens_once_and_switches_when_already_open", () => {
   const space = m.openView(m.createWorkspace(), "timeline");
   const back = m.activateTab(space, space.tabs[0].id);

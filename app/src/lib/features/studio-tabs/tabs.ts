@@ -3,6 +3,7 @@
 // Hai điều luôn đúng sau mọi thao tác: tối đa một khung Chính trong cả không gian; quyền sửa là một
 // trường duy nhất (`editFrameId`) nên không thể có hai khung cùng sửa được.
 import type { ContextId } from "../../types/gen/ContextId";
+import type { StoryId } from "../../types/gen/StoryId";
 import {
   CELL_COUNT,
   LAYOUT_IDS,
@@ -70,6 +71,8 @@ export interface StudioTab {
   readonly number: number | null;
   // Màn chiếm cả tab (Timeline, Tìm kiếm…); null là tab chứa khung.
   readonly viewId: string | null;
+  // Truyện của màn, giữ suốt đời tab (phiếu P-E99); null khi màn không theo Truyện nào.
+  readonly storyId: StoryId | null;
   readonly layout: LayoutId;
   readonly frames: readonly Frame[];
   // Chỉ có tỷ lệ của bố cục đã kéo; thiếu nghĩa là tỷ lệ đầu.
@@ -104,6 +107,7 @@ function emptyTab(id: string, number: number | null): StudioTab {
     customName: null,
     number,
     viewId: null,
+    storyId: null,
     layout: "col2",
     frames: [],
     ratios: {},
@@ -212,12 +216,32 @@ export function openTab(space: Workspace): Workspace {
   };
 }
 
-// Mỗi màn một tab: đang mở thì chuyển tới.
-export function openView(space: Workspace, viewId: string): Workspace {
-  const opened = space.tabs.find((tab) => tab.viewId === viewId);
+// Mỗi cặp màn và Truyện một tab: đang mở thì chuyển tới.
+export function openView(
+  space: Workspace,
+  viewId: string,
+  storyId: StoryId | null = null,
+): Workspace {
+  const opened = space.tabs.find(
+    (tab) => tab.viewId === viewId && tab.storyId === storyId,
+  );
   if (opened) return { ...space, activeId: opened.id };
   const next = openTab(space);
-  return patchTab(next, next.activeId, { viewId, layout: "one", number: null });
+  return patchTab(next, next.activeId, {
+    viewId,
+    storyId,
+    layout: "one",
+    number: null,
+  });
+}
+
+// Về tab có khung đang sửa, không khung nào đang sửa thì tab có bản chính, rồi tab có khung bất kỳ.
+export function showWriting(space: Workspace): Workspace {
+  const place =
+    (space.editFrameId === null ? null : findFrame(space, space.editFrameId)) ??
+    findMain(space);
+  const tab = place?.tab ?? space.tabs.find(({ frames }) => frames.length > 0);
+  return tab ? { ...space, activeId: tab.id } : space;
 }
 
 export function activateTab(space: Workspace, tabId: string): Workspace {
