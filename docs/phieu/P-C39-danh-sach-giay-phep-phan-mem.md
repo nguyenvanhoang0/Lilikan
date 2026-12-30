@@ -71,7 +71,7 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
   - `tools/check_licenses.py` so dấu vết, soát lại giấy phép và văn bản của từng mục, kèm 14 ca tự thử. Nâng số phiên bản của chính Lilikan không làm đỏ.
   - Màn: danh sách là một điểm dừng Tab, mũi tên để đi, Enter mở toàn văn, «Về danh sách» trả focus về đúng mục.
 - **Đổi thư viện từ nay** phải chạy `python3 tools/gen_licenses.py` rồi commit tệp sinh; câu báo lỗi ghi sẵn lệnh. Hiện chưa PR mở nào đổi thư viện.
-- **Kiểm** năm ca mới ở `live-settings.spec.js` đỏ trên mã cũ. Phép kiểm đỏ khi bớt một mục và khi chuyển `tempfile` sang nhóm chạy thật trên tệp thật. Mở hộp 60–120 ms trên Linux; ca đo lấy lần nhanh nhất trong ba lần. KIEM_DAY_DU Playwright chỉ chạy ba tệp liên quan, bằng Chromium có sẵn của máy.
+- **Kiểm** năm ca mới ở `live-settings.spec.js` đỏ trên mã cũ. Phép kiểm đỏ khi bớt một mục và khi chuyển `tempfile` sang nhóm chạy thật trên tệp thật. Mở hộp 60–120 ms trên Linux; ca đo lấy lần nhanh nhất trong ba lần. Bộ kiểm ở `AGENTS.md` xanh; ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng tài khoản thường. Playwright chỉ chạy ba tệp liên quan, bằng Chromium có sẵn của máy.
 - **Chỗ lệch bản sao** A22 chỉ có hộp giấy phép phông; danh sách và nút «Về danh sách» dựng theo Hợp đồng. Liên kết mã nguồn MPL là chữ chép được, vì app chưa có lệnh mở trình duyệt.
 - **Còn mở** phần hình ở [nợ hình](../phat-trien/no-hinh/P-C39.md).
 - **Tiêu hao** một phiên; không đo được hạn mức.
