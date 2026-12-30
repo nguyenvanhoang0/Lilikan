@@ -136,7 +136,10 @@ fn p_b87_old_index_rebuilds_once_for_added_sources() {
     workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
     let notes = notes();
     let index = bind(&workspace, &notes, false);
-    assert_eq!(search_status(workspace.vault()).unwrap(), built);
+    // P-C36: chỉ còn phép kiểm tệp của lượt mở này.
+    let reopened = search_status(workspace.vault()).unwrap();
+    assert!(reopened.updating);
+    assert_eq!(reopened.generation, built.generation);
     assert_eq!(
         start_search_after_restore(&index, BATCH_LIMIT, NOW).unwrap(),
         None

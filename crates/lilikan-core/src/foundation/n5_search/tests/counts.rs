@@ -1,4 +1,7 @@
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{
+    num::NonZeroU32,
+    sync::{Arc, atomic::AtomicBool},
+};
 
 use rusqlite::params;
 use serde_json::json;
@@ -169,7 +172,7 @@ impl SearchFixture {
             self.workspace.search(),
             BATCH_LIMIT,
             NOW,
-            &AtomicBool::new(false),
+            &Arc::new(AtomicBool::new(false)),
         )
         .unwrap();
     }

@@ -25,7 +25,9 @@ use crate::foundation::{
 use super::{
     analyzer::{fold_accents, has_accents, keep_accents},
     doc::read_segment,
-    index::{DOC_PART, consumer_state, event_head, read_index_meta, sources_changed, vault_id},
+    index::{
+        DOC_PART, IndexMeta, consumer_state, event_head, read_index_meta, sources_changed, vault_id,
+    },
     positions::match_range,
 };
 
@@ -132,37 +134,48 @@ pub struct SearchStatus {
     pub analyzer_version: Option<i64>,
 }
 
-/// Đọc trạng thái dựng và độ trễ con trỏ. Lỗi đọc dùng mã của Vault.
+/// Đọc trạng thái dựng, độ trễ con trỏ và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
 pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
+    let (pending, meta) = read_progress(vault)?;
+    Ok(SearchStatus {
+        updating: pending,
+        generation: meta.as_ref().map(|meta| meta.generation),
+        analyzer_version: meta.as_ref().map(|meta| meta.analyzer_version),
+    })
+}
+
+/// Bên nhận còn việc mà `update_batch` làm được. Vòng bắt kịp dừng theo phép hỏi này, không theo
+/// `SearchStatus::updating`: giá trị kia để màn đọc, đổi nghĩa thì không được kéo theo vòng lặp.
+pub(super) fn has_pending_work(vault: &Vault) -> Result<bool, AppError> {
+    Ok(read_progress(vault)?.0)
+}
+
+/// Còn việc hay không và thế hệ đang dùng, đọc trên một ảnh chụp Workspace.
+fn read_progress(vault: &Vault) -> Result<(bool, Option<IndexMeta>), AppError> {
     vault.read(DbFile::Workspace, |workspace| {
         let Some(id) = vault_id(workspace)? else {
-            return Ok(SearchStatus {
-                updating: false,
-                generation: None,
-                analyzer_version: None,
-            });
+            return Ok((false, None));
         };
         let consumer = consumer_state(workspace)?;
+        // Hỏi trước khi đọc thế hệ: phép kiểm báo hỏng xen giữa thì vẫn tính là còn việc.
+        let needs_check = vault.index_needs_check();
         let meta = vault.read_index(read_index_meta)?.flatten();
         let event_head = event_head(workspace)?;
         let rebuild_sources = match &meta {
             Some(meta) => sources_changed(vault, meta)?,
             None => false,
         };
-        let updating = super::rebuild::rebuild_is_active(vault)?
+        let pending = super::rebuild::rebuild_is_active(vault)?
             || !consumer
                 .as_ref()
                 .is_some_and(|(state, _)| state == "paused")
-                && (rebuild_sources
+                && (needs_check
+                    || rebuild_sources
                     || !meta.as_ref().is_some_and(|meta| meta.matches(id))
                     || !consumer
                         .as_ref()
                         .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
-        Ok(SearchStatus {
-            updating,
-            generation: meta.as_ref().map(|meta| meta.generation),
-            analyzer_version: meta.as_ref().map(|meta| meta.analyzer_version),
-        })
+        Ok((pending, meta))
     })
 }
 

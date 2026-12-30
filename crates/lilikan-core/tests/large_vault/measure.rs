@@ -2,7 +2,6 @@
 
 use std::{
     fs,
-    num::NonZeroU32,
     sync::atomic::{AtomicBool, Ordering},
     thread,
     time::{Duration, Instant},
@@ -16,7 +15,7 @@ use lilikan_core::{
             package::{CodecRegistry, PackageScope},
         },
         n3_editor::{EdResumeGetReq, ResumeScope},
-        n5_search::{SearchCounts, run_search_index},
+        n5_search::SearchCounts,
     },
 };
 use serde_json::Value;
@@ -26,7 +25,7 @@ use super::{
     corpus::{Size, Tally, paragraph},
     report::{Group, Groups},
     setting,
-    vault::{Audit, LargeVault, NOW, StoryPlan, folder_bytes},
+    vault::{Audit, LargeVault, StoryPlan, folder_bytes},
     words::{ABSENT_WORD, RARE_PHRASE, SAVE_MARK},
 };
 
@@ -242,12 +241,7 @@ fn save_and_catch_up(large: &LargeVault, size: &Size, plan: &Plan, groups: &mut 
         large.edit(target, mark)
     });
 
-    let batch = u32::try_from(setting("tim", "lo_cap_nhat_chi_muc")).unwrap();
-    let catch_up = || {
-        let cancel = AtomicBool::new(false);
-        let batch = NonZeroU32::new(batch).unwrap();
-        timed(|| run_search_index(large.search(), batch, NOW, &cancel).unwrap()).0
-    };
+    let catch_up = || timed(|| large.catch_up()).0;
     let caught_up = catch_up();
     let marked: u64 = large
         .stories

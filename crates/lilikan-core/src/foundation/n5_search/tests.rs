@@ -33,6 +33,7 @@ use super::{
 
 mod cancel_targets;
 mod counts;
+mod index_check;
 mod projectors;
 mod rebuild_faults;
 mod rebuild_jobs;

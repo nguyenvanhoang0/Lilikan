@@ -1,6 +1,6 @@
 use std::{
     num::NonZeroU32,
-    sync::{Mutex, atomic::AtomicBool, mpsc},
+    sync::{Arc, Mutex, atomic::AtomicBool, mpsc},
     time::{Duration, Instant},
 };
 
@@ -118,7 +118,7 @@ fn bind(vault: &Vault) -> SearchIndex {
 }
 
 fn catch_up(index: &SearchIndex) {
-    run_search_index(index, LIMIT, NOW, &AtomicBool::new(false)).unwrap();
+    run_search_index(index, LIMIT, NOW, &Arc::default()).unwrap();
 }
 
 // Nghiệm thu P-M16: ghi nội dung, hiện dòng đầu và giữ tiêu đề rỗng trong bảng.
