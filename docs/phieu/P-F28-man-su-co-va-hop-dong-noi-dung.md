@@ -80,7 +80,7 @@
 - [x] Chín hàng đạt; hàng 1, 3, 4, 6, 7 có ca đỏ trước khi sửa.
 - [x] Được đổi kỳ vọng ở `vault-gate.spec.js`, `page-scroll.spec.js`, `window-frame.spec.js` (tên nút «Mở kho», tiêu đề, vị trí nút), `incident.spec.js` (các ca từ Thư viện chờ Soạn thảo), `writing-flow.spec.js` (tên hộp). Kể tên ở Bàn giao.
 - [ ] **Người kiểm:** trên Windows, cửa sổ Sự cố kéo được, đúng chủ đề; «Mở thư mục báo lỗi» mở đúng chỗ.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Tại máy đã đạt, trừ ba ca chỉ đỏ khi chạy bằng root, xem thân PR; CI chờ sau khi đẩy.)
 
 ## Không làm
 
@@ -98,6 +98,7 @@ PR #1535. Đã đọc 16/16. Đọc thêm: `state.rs`, `configuration/local.rs` 
 - **Bộ thử:** 17 ca `P-F28` ở Playwright, 6 ca `f28_` ở Rust; bảng hàng → ca ở thân PR.
 - **Ca cũ đổi kỳ vọng:** các tệp phiếu cho phép: `vault-gate`, `page-scroll`, `window-frame`, `incident`, `writing-flow`. Ngoài danh sách, vì tìm hộp Soạn thảo theo tiêu đề cũ hoặc thứ tự nút cũ: `save-retry.spec.js` (case 9), `pending-saves.spec.js` (case 10). Bộ thử Rust chỉ đổi đường dẫn tệp chẩn đoán.
 - **Chỗ lệch bản sao:** ba nút không vừa một hàng ở hộp 420 px. Màn «Chưa mở được kho» chưa có trên A19, dựng theo khung 4b, 4c. Khung tạm, bản sao A19 `1798614438-7b78`; nợ hình ở `docs/phat-trien/no-hinh/P-F28.md`.
+- **Đã lấy `main`** có đợt #1500; giữ cả luật của P-F18 (địa chỉ có tab của trang Truyện) ở `staysPut`.
 - **Người kiểm:** chưa làm. Kéo cửa sổ, màu nền và Explorer chỉ có trên Windows.
 
 **Câu hỏi cho TL**
