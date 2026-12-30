@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm, mở kho.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G17](P-G17-don-worker-tim-va-sao-luu.md) theo mô phỏng [#1372](https://github.com/nguyenvanhoang0/Lilikan/pull/1372): ca «`updating` sai khi lượt chỉ mục lỗi» trái điều chủ dự án chọn 19/12 ở P-B54, và làm ngay vòng bắt kịp dừng hẳn. TL chốt 30/12 theo mô phỏng vòng 2 [#1380](https://github.com/nguyenvanhoang0/Lilikan/pull/1380). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
