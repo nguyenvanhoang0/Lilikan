@@ -157,7 +157,7 @@
   bind:scope
   {tags}
   {scopes}
-  {library}
+  library={library ?? undefined}
   writable={enabled && !loading && !api.readOnly()}
   {loading}
   {problem}
