@@ -95,20 +95,25 @@ Gắn lại bằng tay ([P-G38](P-G38-gan-lai-va-bo-gan-canh.md)).
 
 ## Bàn giao
 
-- **Đã đọc** 8/8 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, báo cáo #1430 và #1441. Đọc thêm: `parts.rs`, `splitting.rs` (nơi trỏ lần gắn), `extensions.ts` (ID đoạn khi tách, nối), DDL N3 và M4.
+- **Đã đọc** 8/8 mục phiếu, 12/12 bước bắt đầu, 6/6 bước sửa góp ý, báo cáo #1430, #1441 và duyệt vòng 1.
 - **Đã xong** Cảnh giữ chỗ theo hai đầu; mất thật thì một việc, chữ trở lại thì việc tự đóng. Không migration, không lệnh.
 - **Cách làm** So theo từ trong đoạn (phần đầu, phần cuối trước), nên thay một tên khắp đoạn vẫn giữ ranh giới. Đoạn bị tách hay nối: `scan/flow.rs`, không biết cảnh, [P-G01](P-G01-ghi-chu-gan-doan.md) dùng lại được. Vai khai ở `AnchorSaveHook::span_roles`, mặc định trống.
 - **Bất biến 7** Lần gắn do lượt lưu tạo được cập nhật tại chỗ. Lần tác giả tự gắn, lần còn bảng khác trỏ tới và lần co mất đoạn thì tạo lần mới.
 - **Ca đỏ** 20 ca đỏ trên mã cũ, gồm ca 1, 2, 4, 5, 7, đều qua `ed_doc_save`. Ba ca xanh sẵn: không lấy chữ của cảnh khác, cảnh đã bỏ gắn không về, số lần đọc bản cũ.
-- **Kỳ vọng đổi** P-A47: ca 4; đuôi ca 2 (mất đoạn đầu thì co, theo ca 6). P-M72: ca 4 (mất một đầu thì co) và bất biến 2 (hai đoạn đổi chỗ: giữ một đoạn thay vì mất). Đổi dữ liệu, không đổi điều kiểm: `narrative_list.rs`, `exchange/kept_doc.rs` (sửa giữa cảnh nay không còn là mất). Ca 5 của P-A47 và các ca P-A79 giữ kỳ vọng, chạy bằng điểm nối thử không khai vai hai đầu.
-- **Ngoài phạm vi** Kỳ vọng của bốn ca ở `src-tauri/src/tests/` (`version.rs` ba, `idea.rs` một) vì chúng kiểm luật cũ: chữ thêm đầu đoạn thuộc cảnh mở ở đầu đoạn; số lần gắn không tăng; khôi phục mốc thì cảnh trở lại.
-- **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 cảnh, trung vị 7 lượt): gõ 17 ms, luật cũ 36 ms; dời cả 500 cảnh 22 ms, luật cũ 101 ms. Chưa đo Windows.
+- **Kỳ vọng đổi** P-A47: ca 4, đuôi ca 2. P-M72: ca 4, bất biến 2. Lý do ở thân PR.
+- **Ngoài phạm vi** Kỳ vọng của bốn ca ở `src-tauri/src/tests/` (`version.rs` ba, `idea.rs` một), vì chúng kiểm luật cũ.
+- **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 cảnh, trung vị 7 lượt): gõ 32 ms, luật cũ 60 ms; dời cả 500 cảnh 40 ms, luật cũ 181 ms. Bản sửa vòng 1 không chậm hơn commit trước (33 và 42 ms trên cùng máy). Chưa đo Windows.
 - **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux; ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. CI chưa chạy.
-- **Tiêu hao** 1 phiên; không đo được % hạn mức.
+- **Tiêu hao** 2 phiên (làm, sửa vòng 1); không đo được % hạn mức.
+- **Sửa vòng 1** (báo cáo duyệt 30/12 trên `5038799`), 9 ca trong `anchor_save/spans.rs` đỏ trên mã cũ (`cargo test -p lilikan-core --lib -- anchor_save::spans`), nay xanh:
+  - **B1:** cảnh trước dừng ở chỗ xuống đoạn; cảnh trở lại không chui vào cảnh mà nó vốn đứng ngoài. `undoing_a_join_keeps_neighbouring_scenes_apart`, `undoing_a_join_over_a_deleted_scene_keeps_all_three_apart`, `a_returning_scene_enters_only_a_scene_that_held_it`, `a_border_at_the_start_of_a_paragraph_stays_when_it_splits`.
+  - **B2:** cảnh trở lại xét mọi lần gắn trước, dừng ở lần tác giả tự gắn, nhận vùng rộng nhất. Chữ viết sau khi gắn không còn nguyên văn trong lịch sử, nên dời thêm từ bản của lần gắn đó khi ID đoạn quay lại hoặc còn ít nhất nửa số chữ. `undoing_past_the_last_edit_returns_the_whole_scene`, `a_scene_deleted_in_steps_returns_with_its_full_range`, `emptying_a_shared_paragraph_and_undoing_restores_every_scene`, `restoring_an_earlier_revision_moves_loses_and_returns_scenes` (kỳ vọng «vẫn chờ» đổi thành trở lại).
+  - **Nên sửa:** chữ gõ dính vào từ đầu, từ cuối của cảnh là sửa từ đó. `letters_added_to_the_first_or_last_word_stay_in_the_scene`.
+  - Khi đoạn đầu hay đoạn cuối bị xóa trống, hoặc cảnh lồng bên trong bị mất, có thêm một lần gắn: tăng theo lần xóa, không theo lượt lưu.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp)
 
-1. Cảnh hết ở giữa đoạn, tác giả xóa vài chữ cuối, app lưu, rồi Ctrl+Z: chữ trở lại đứng ngoài cảnh, vì ca 3 không nhận chữ thêm ngay sau cảnh. Giữ vậy không?
+1. Cảnh hết ở giữa đoạn, tác giả xóa vài chữ cuối, app lưu, rồi Ctrl+Z: chữ trở lại đứng ngoài cảnh, vì ca 3 không nhận chữ thêm ngay sau cảnh. Tương tự, xóa chữ vắt qua ranh giới hai cảnh rồi Ctrl+Z: chữ về thuộc cảnh trước (ca 9). Vòng 1 chưa đổi hai điều này. Giữ vậy không?
 2. Xóa hết chữ của cảnh mà còn đoạn trống: tính là mất (ca 7). Lưu xong mới gõ lại nội dung mới thì cảnh vẫn chờ gắn.
 3. Chữ lặp làm hai cách xóa ra cùng một bản: chọn cách không làm mất cảnh, khi có cách đó.
 4. `MAX_WORD_EDITS` = 512 là chặn chi phí so trong mã, không đưa vào `tham_so_mac_dinh.toml`.

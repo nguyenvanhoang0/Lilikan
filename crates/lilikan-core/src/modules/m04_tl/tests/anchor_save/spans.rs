@@ -140,6 +140,30 @@ impl Scenes {
         self.send(texts).unwrap();
     }
 
+    /// Khôi phục mốc cũ rồi so chỗ của các cảnh với dấu trong `after`.
+    #[track_caller]
+    fn restore(&mut self, source: Uuid, after: Paragraphs<'_>) {
+        let request = VerRestoreReq {
+            expected_rev: self.revision,
+            ..self.f.restore_request(source)
+        };
+        self.revision = ver_restore(&self.f.editor, request, NOW)
+            .unwrap()
+            .revision_id;
+        self.texts = unmark(after).0;
+        self.assert_shown(after);
+    }
+
+    #[track_caller]
+    fn assert_shown(&self, after: Paragraphs<'_>) {
+        let expected: Vec<_> = after
+            .iter()
+            .map(|(id, text)| ((*id).to_owned(), (*text).to_owned()))
+            .collect();
+        assert_eq!(self.shown(), expected);
+        self.assert_parts_follow();
+    }
+
     fn binding(&self, scene: usize) -> AnchorBinding {
         self.f
             .read(|conn| anchor::read_current(conn, self.anchors[scene - 1]))
@@ -249,12 +273,20 @@ fn follows(before: Paragraphs<'_>, after: Paragraphs<'_>) {
 #[track_caller]
 fn move_to(scenes: &mut Scenes, after: Paragraphs<'_>) {
     scenes.send(unmark(after).0).unwrap();
-    let expected: Vec<_> = after
-        .iter()
-        .map(|(id, text)| ((*id).to_owned(), (*text).to_owned()))
-        .collect();
-    assert_eq!(scenes.shown(), expected);
-    scenes.assert_parts_follow();
+    scenes.assert_shown(after);
+}
+
+/// Lưu lần lượt từng bước. Mọi cảnh có dấu ở bước đầu phải còn chỗ, hoặc có đúng một việc đang mở.
+#[track_caller]
+fn walk(steps: &[Paragraphs<'_>]) -> Scenes {
+    let mut scenes = Scenes::new(steps[0]);
+    let all = unmark(steps[0]).1.len();
+    for after in &steps[1..] {
+        move_to(&mut scenes, after);
+        let missing = (all - unmark(after).1.len()) as i64;
+        assert_eq!(scenes.tallies()[1..], [missing, missing], "{after:?}");
+    }
+    scenes
 }
 
 const SIX: Paragraphs<'_> = &[
@@ -769,7 +801,8 @@ fn a_binding_used_elsewhere_is_not_rewritten() {
     assert_eq!(kept, Some(used));
 }
 
-// Nghiệm thu P-G36 ca 11: khôi phục mốc cũ như lượt lưu, cả lúc mất lẫn lúc trở lại.
+// Nghiệm thu P-G36 ca 11: khôi phục mốc cũ như lượt lưu, cả lúc mất lẫn lúc trở lại, dù cảnh đã được
+// sửa sau mốc đó.
 #[test]
 fn restoring_an_earlier_revision_moves_loses_and_returns_scenes() {
     let first: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
@@ -781,31 +814,16 @@ fn restoring_an_earlier_revision_moves_loses_and_returns_scenes() {
     );
     move_to(&mut scenes, &[("z", "Hết.")]);
     assert_eq!(scenes.open_issues(), 1);
-    let gone = scenes.revision;
-    let restore = |scenes: &mut Scenes, source, texts: Paragraphs<'_>| {
-        let request = VerRestoreReq {
-            expected_rev: scenes.revision,
-            ..scenes.f.restore_request(source)
-        };
-        scenes.revision = ver_restore(&scenes.f.editor, request, NOW)
-            .unwrap()
-            .revision_id;
-        scenes.texts = unmark(texts).0;
-    };
-    // Bản đầu khác nguyên văn lúc mất, nên cảnh chờ; hoàn tác về bản có đúng chữ thì cảnh trở lại.
-    restore(&mut scenes, start, first);
-    assert_eq!(scenes.open_issues(), 1);
+    scenes.restore(start, first);
+    assert_eq!(scenes.tallies()[1..], [0, 0]);
 
     let mut scenes = Scenes::new(first);
     let start = scenes.revision;
     let blank = scenes.f.blank;
-    restore(&mut scenes, blank, &[]);
+    scenes.restore(blank, &[]);
     assert_eq!(scenes.open_issues(), 1);
-    restore(&mut scenes, start, first);
-    assert_eq!(scenes.open_issues(), 0);
-    assert_eq!(scenes.shown()[0].1, "1(Một.");
-    scenes.assert_parts_follow();
-    assert_ne!(gone, start);
+    scenes.restore(start, first);
+    assert_eq!(scenes.tallies()[1..], [0, 0]);
 }
 
 // Nghiệm thu P-G36 ca 11: đầu làm việc sang phiên bản khác, cảnh so với bản nó đang gắn.
@@ -1021,4 +1039,255 @@ fn saves_with_500_scenes() {
         eprintln!("50 lost scenes: {:?}", clock.elapsed());
     }
     assert_eq!(scenes.open_issues(), 50);
+}
+
+// Duyệt vòng 1 #1462, B1 (Bất biến 4): nối đoạn của hai cảnh rồi hoàn tác, mỗi cảnh về đúng đoạn của nó.
+#[test]
+fn undoing_a_join_keeps_neighbouring_scenes_apart() {
+    const TWO: Paragraphs<'_> = &[("a", "1(Một.)1"), ("c", "2(Hai.)2"), ("z", "Hết.")];
+    const JOINED: Paragraphs<'_> = &[("a", "1(Một.)12(Hai.)2"), ("z", "Hết.")];
+    walk(&[TWO, JOINED, TWO, JOINED, TWO]);
+    // Sửa ở chỗ nối trước khi hoàn tác.
+    walk(&[
+        TWO,
+        JOINED,
+        &[("a", "1(Một!)12(Hai.)2"), ("z", "Hết.")],
+        TWO,
+    ]);
+    walk(&[
+        TWO,
+        JOINED,
+        &[("a", "1(Một. Thêm.)12(Hai.)2"), ("z", "Hết.")],
+        TWO,
+    ]);
+    // Tách ngay tại ranh giới, có hoặc không gõ thêm. Đoạn mới giữa hai cảnh không thuộc cảnh nào (ca 3).
+    let shared: Paragraphs<'_> = &[("a", "1(Một. )12(Hai người.)2")];
+    for after in [
+        &[("a", "1(Một. )1"), ("x", "2(Hai người.)2")][..],
+        &[("a", "1(Một.)1"), ("x", "2(Hai người.)2")],
+        &[("a", "1(Một. Thêm.)1"), ("x", "2(Hai người.)2")],
+        &[("a", "1(Một. )1"), ("x", "Mới. 2(Hai người.)2")],
+        &[("a", "1(Một. )1"), ("x", "Mới."), ("y", "2(Hai người.)2")],
+        &[("a", "1(Một. )1"), ("x", ""), ("y", "2(Hai người.)2")],
+    ] {
+        follows(shared, after);
+    }
+}
+
+// Duyệt vòng 1 #1462, B1 (Bất biến 4): xóa cảnh giữa, nối hai cảnh còn lại rồi hoàn tác.
+#[test]
+fn undoing_a_join_over_a_deleted_scene_keeps_all_three_apart() {
+    const THREE: Paragraphs<'_> = &[
+        ("a", "1(Một.)1"),
+        ("c", "2(Hai.)2"),
+        ("d", "3(Ba.)3"),
+        ("z", "Hết."),
+    ];
+    const TWO: Paragraphs<'_> = &[("a", "1(Một.)1"), ("d", "3(Ba.)3"), ("z", "Hết.")];
+    const JOINED: Paragraphs<'_> = &[("a", "1(Một.)13(Ba.)3"), ("z", "Hết.")];
+    walk(&[THREE, TWO, JOINED, TWO, THREE]);
+    walk(&[THREE, TWO, JOINED, THREE]);
+    walk(&[
+        THREE,
+        TWO,
+        JOINED,
+        &[("a", "1(Một!)13(Ba.)3"), ("z", "Hết.")],
+        THREE,
+    ]);
+    let mut scenes = Scenes::new(THREE);
+    let start = scenes.revision;
+    move_to(&mut scenes, TWO);
+    move_to(&mut scenes, JOINED);
+    scenes.restore(start, THREE);
+    assert_eq!(scenes.tallies()[1..], [0, 0]);
+}
+
+// Duyệt vòng 1 #1462, B1 (Bất biến 4): cảnh trở lại không chui vào giữa cảnh mà trước đó nó đứng ngoài;
+// cảnh vốn lồng trong cảnh khác thì vẫn về chỗ lồng.
+#[test]
+fn a_returning_scene_enters_only_a_scene_that_held_it() {
+    let mut scenes = Scenes::new(&[]);
+    scenes.save(&[("a", "Một."), ("c", "Hai."), ("b", "Ba.")]);
+    let between = scenes.revision;
+    scenes.save(&[("a", "Một."), ("b", "Ba."), ("c", "Hai.")]);
+    scenes.attach("scene_prose", ("a", 0), ("b", 3));
+    scenes.attach("scene_prose", ("c", 0), ("c", 4));
+    move_to(&mut scenes, &[("a", "1(Một."), ("b", "Ba.)1")]);
+    scenes.restore(between, &[("a", "1(Một."), ("c", "Hai."), ("b", "Ba.)1")]);
+    assert_eq!(scenes.open_issues(), 1);
+
+    const NESTED: Paragraphs<'_> = &[("a", "1(Một."), ("c", "2(Hai.)2"), ("b", "Ba.)1")];
+    const OUTER: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Ba.)1")];
+    walk(&[NESTED, OUTER, NESTED]);
+    // Chữ của cảnh trong gõ sau khi gắn.
+    const GROWN: Paragraphs<'_> = &[("a", "1(Một."), ("c", "2(Hai rưỡi.)2"), ("b", "Ba.)1")];
+    walk(&[NESTED, GROWN, OUTER, GROWN]);
+}
+
+// Duyệt vòng 1 #1462, B2 (Bất biến 3): cảnh đã sửa rồi mất, hoàn tác nhiều bước trong một lượt lưu.
+#[test]
+fn undoing_past_the_last_edit_returns_the_whole_scene() {
+    const FULL: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
+    const EDITED: Paragraphs<'_> = &[("a", "1(Một rưỡi."), ("b", "Hai.)1"), ("z", "Hết.")];
+    const GONE: Paragraphs<'_> = &[("z", "Hết.")];
+    // Xóa cả vùng chọn để lại đoạn đầu trống.
+    const EMPTIED: Paragraphs<'_> = &[("a", ""), ("z", "Hết.")];
+    for gone in [GONE, EMPTIED] {
+        walk(&[FULL, EDITED, gone, FULL]);
+        walk(&[FULL, EDITED, gone, EDITED, FULL]);
+        // Chữ viết sau khi gắn, nên không lần gắn nào còn giữ đúng nguyên văn trở lại.
+        walk(&[
+            &[("a", "1(Mưa."), ("b", "Gió.)1"), ("z", "Hết.")],
+            FULL,
+            EDITED,
+            gone,
+            FULL,
+        ]);
+    }
+    // Cảnh đã trở lại một lần rồi lại mất.
+    walk(&[FULL, EDITED, GONE, EDITED, GONE, FULL]);
+    // Cảnh nằm trong một đoạn, giữa chữ khác.
+    for gone in ["Gió.  Hết.", "Gió. Hết."] {
+        walk(&[
+            &[("a", "Gió. 1(Mưa.)1 Hết.")],
+            &[("a", "Gió. 1(Sáu nhìn bến.)1 Hết.")],
+            &[("a", "Gió. 1(Sáu nhìn bến xa.)1 Hết.")],
+            &[("a", gone)],
+            &[("a", "Gió. 1(Sáu nhìn bến.)1 Hết.")],
+        ]);
+    }
+}
+
+// Duyệt vòng 1 #1462, B2 (Bất biến 3): cảnh bị xóa dần qua hai lượt lưu, rồi chữ về một lượt hay từng đoạn.
+#[test]
+fn a_scene_deleted_in_steps_returns_with_its_full_range() {
+    const FULL: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
+    const FIRST: Paragraphs<'_> = &[("a", "1(Một.)1"), ("z", "Hết.")];
+    const LAST: Paragraphs<'_> = &[("b", "1(Hai.)1"), ("z", "Hết.")];
+    const GONE: Paragraphs<'_> = &[("z", "Hết.")];
+    for part in [FIRST, LAST] {
+        walk(&[FULL, part, GONE, FULL]);
+        walk(&[FULL, part, GONE, part, FULL]);
+    }
+    // Sửa, xóa dần, rồi hoàn tác qua cả lượt sửa.
+    const EDITED: Paragraphs<'_> = &[("a", "1(Một rưỡi."), ("b", "Hai.)1"), ("z", "Hết.")];
+    const EDITED_FIRST: Paragraphs<'_> = &[("a", "1(Một rưỡi.)1"), ("z", "Hết.")];
+    let written: Paragraphs<'_> = &[("a", "1(Mưa."), ("b", "Gió.)1"), ("z", "Hết.")];
+    walk(&[written, FULL, EDITED, EDITED_FIRST, GONE, FULL]);
+    walk(&[
+        written,
+        FULL,
+        EDITED,
+        EDITED_FIRST,
+        GONE,
+        EDITED_FIRST,
+        FULL,
+    ]);
+    // Cảnh chưa mất hẳn: đoạn cuối về cùng lượt với một chỗ sửa khác.
+    walk(&[written, FULL, EDITED, EDITED_FIRST, FULL]);
+
+    // Một đoạn, xóa dần từ cuối.
+    let whole: Paragraphs<'_> = &[("a", "1(Một hai ba.)1")];
+    let start: Paragraphs<'_> = &[("a", "1(Một)1")];
+    let empty: Paragraphs<'_> = &[("a", "")];
+    walk(&[whole, start, empty, whole]);
+    walk(&[whole, start, empty, start, whole]);
+    walk(&[&[("a", "1(Mưa.)1")], whole, start, empty, whole]);
+    walk(&[
+        &[("a", "Gió. 1(Một hai ba.)1 Hết.")],
+        &[("a", "Gió. 1(Một)1 Hết.")],
+        &[("a", "Gió.  Hết.")],
+        &[("a", "Gió. 1(Một hai ba.)1 Hết.")],
+    ]);
+}
+
+// Ca kề của B2: chữ mới gõ vào chỗ cảnh vừa mất không phải chữ trở lại; vùng tác giả tự gắn lại là ý mới
+// nhất, không lùi qua đó.
+#[test]
+fn new_text_or_a_new_manual_range_does_not_bring_back_the_old_one() {
+    walk(&[
+        &[("a", "1(Một hai ba.)1")],
+        &[("a", "1(Một hai.)1")],
+        &[("a", "")],
+        &[("a", "Trời sáng.")],
+    ]);
+    let full: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
+    let mut scenes = Scenes::new(full);
+    let by_hand = range(scenes.revision, ("a", 0), ("a", 4));
+    let anchor_id = scenes.anchors[0];
+    scenes
+        .f
+        .fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let attachment = Attachment::Relinked;
+            let number = anchor::relink(tx, anchor_id, "m04_tl", &by_hand, attachment, NOW + 1)?;
+            tx.execute("UPDATE tl_scene_parts SET prose_binding_no = ?1", [number])?;
+            Ok(())
+        })
+        .unwrap();
+    let narrowed: Paragraphs<'_> = &[("a", "1(Một.)1"), ("b", "Hai."), ("z", "Hết.")];
+    scenes.assert_shown(narrowed);
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    move_to(&mut scenes, narrowed);
+}
+
+// Duyệt vòng 1 #1462, Nên sửa: chữ gõ dính vào từ đầu hay từ cuối của cảnh là sửa chính từ đó.
+#[test]
+fn letters_added_to_the_first_or_last_word_stay_in_the_scene() {
+    for (before, after) in [
+        ("Gió. 1(ói nhìn.)1 Hết.", "Gió. 1(nói nhìn.)1 Hết."),
+        ("Gió. 1(ói nhìn.)1 Hết.", "Gió. Rồi 1(nói nhìn.)1 Hết."),
+        ("Gió. 1(Sáu nhì)1. Hết.", "Gió. 1(Sáu nhìn)1. Hết."),
+        ("Gió. 1(Sáu nhì)1. Hết.", "Gió. 1(Sáu nhìn)1 bến. Hết."),
+        ("Gió. 1(Sáu.)1 Hết.", "Gió. Rồi 1(Sáu.)1 Hết."),
+    ] {
+        follows(&[("a", before)], &[("a", after)]);
+    }
+}
+
+// Ca kề của B1, B2: xóa trống một đoạn mà các cảnh dùng chung rồi hoàn tác. Cảnh qua nhiều đoạn chỉ mất
+// một phần, không được nuốt chỗ của cảnh vừa trở lại.
+#[test]
+fn emptying_a_shared_paragraph_and_undoing_restores_every_scene() {
+    walk(&[
+        &[("a", "1(Một.)12(Hai.)23(Ba."), ("b", "Bốn.)3")],
+        &[("a", "3("), ("b", "Bốn.)3")],
+        &[("a", "1(Một.)12(Hai.)23(Ba."), ("b", "Bốn.)3")],
+    ]);
+    walk(&[
+        &[
+            ("a", "1(Một."),
+            ("b", "Hai.)12(Ba.)23(Bốn.)3"),
+            ("z", "Hết."),
+        ],
+        &[("a", "1(Một."), ("b", ")1"), ("z", "Hết.")],
+        &[
+            ("a", "1(Một."),
+            ("b", "Hai.)12(Ba.)23(Bốn.)3"),
+            ("z", "Hết."),
+        ],
+    ]);
+    // Hai cảnh cùng chỉ còn một nửa.
+    walk(&[
+        &[("a", "1(Một."), ("b", "Hai.)12(Ba."), ("c", "Bốn.)2")],
+        &[("a", "1(Một."), ("b", ")12("), ("c", "Bốn.)2")],
+        &[("a", "1(Một."), ("b", "Hai.)12(Ba."), ("c", "Bốn.)2")],
+    ]);
+}
+
+// Ca kề của B1: hai cảnh giáp nhau ở đầu một đoạn, nối đoạn dưới lên rồi hoàn tác.
+#[test]
+fn a_border_at_the_start_of_a_paragraph_stays_when_it_splits() {
+    let apart: Paragraphs<'_> = &[("a", "1(Một."), ("b", ")12("), ("c", "Ba bốn.)2")];
+    let full: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)12(Ba."), ("c", "Ba bốn.)2")];
+    walk(&[
+        full,
+        apart,
+        &[("a", "1(Một."), ("b", ")12(Ba bốn.)2")],
+        &[("a", "1(Một."), ("b", ")1"), ("n", "2(Ba bốn.)2")],
+        &[("a", "1(Một."), ("b", ")12(Ba bốn.)2")],
+        apart,
+        full,
+    ]);
 }

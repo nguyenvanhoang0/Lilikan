@@ -8,6 +8,7 @@ use std::{
 
 use super::{
     Text,
+    edit::is_word,
     hunks::{Hunk, hunks, word_chars},
 };
 
@@ -43,6 +44,21 @@ impl Flat {
 
     pub(super) fn paragraph(&self, index: usize) -> Range<usize> {
         self.paragraphs[index].1.clone()
+    }
+
+    pub(super) fn id(&self, index: usize) -> &str {
+        &self.paragraphs[index].0
+    }
+
+    pub(super) fn ids(&self) -> impl Iterator<Item = &str> {
+        self.paragraphs.iter().map(|(id, _)| id.as_str())
+    }
+
+    /// Đoạn chứa vị trí này không có chữ.
+    pub(super) fn is_blank_at(&self, position: usize) -> bool {
+        self.chars[self.paragraph(self.paragraph_at(position))]
+            .iter()
+            .all(|c| c.is_whitespace())
     }
 
     pub(super) fn index_of(&self, id: &str) -> Option<usize> {
@@ -186,17 +202,6 @@ impl<'a> Alignment<'a> {
         }
     }
 
-    /// Bản mới có đoạn mà bản cũ không có.
-    pub(super) fn has_fresh_paragraph(&self) -> bool {
-        self.taken.contains(&false)
-    }
-
-    pub(super) fn is_fresh(&self, id: &str) -> bool {
-        self.new
-            .index_of(id)
-            .is_some_and(|index| !self.taken[index])
-    }
-
     /// Vùng mới của `span`, và vùng có phải bỏ đoạn đầu hay đoạn cuối đã mất không. `None` khi không
     /// còn đoạn nào. `on_compare` chạy trước mỗi lần so một đoạn.
     pub(super) fn follow<E>(
@@ -276,9 +281,9 @@ impl<'a> Alignment<'a> {
     }
 
     fn position(&self, host: usize, at: usize, side: Side) -> usize {
-        self.flows
-            .get(&host)
-            .map_or(0, |flow| flow.position(at, side, self.old, &self.marks))
+        self.flows.get(&host).map_or(0, |flow| {
+            flow.position(at, side, self.old, self.new, &self.marks)
+        })
     }
 
     /// So một đoạn, rồi xét chữ thiếu có sang các đoạn mới ngay dưới (tách), chữ thừa có từ các đoạn
@@ -494,14 +499,19 @@ impl<'a> Alignment<'a> {
 
 impl Flow {
     /// Vị trí mới của một mép vùng. Mép ở đầu hay cuối đoạn bám mép đoạn; chữ thêm đúng chỗ hai vùng
-    /// giáp nhau thuộc vùng trước; chữ thêm sát ngoài một vùng đứng riêng thì không thuộc vùng đó.
-    fn position(&self, at: usize, side: Side, old: &Flat, marks: &Marks) -> usize {
+    /// giáp nhau thuộc vùng trước, tới chỗ xuống đoạn đầu tiên; chữ thêm sát ngoài một vùng đứng riêng
+    /// thì không thuộc vùng đó, trừ chữ dính vào từ đầu hay từ cuối của vùng.
+    fn position(&self, at: usize, side: Side, old: &Flat, new: &Flat, marks: &Marks) -> usize {
         // Đoạn trống có hai mép trùng nhau: vùng mở ở đó nhận chữ mới, trừ khi vùng trước cũng hết ở đó.
         if at == self.old.end && (side == Side::End || at != self.old.start || marks.joins(at)) {
             return self.new.end;
         }
         if at == self.old.start {
-            return self.first;
+            // Đoạn bị tách ngay ở đầu: vùng mở ở đó theo chữ xuống đoạn dưới, vùng hết ở đó thì ở lại.
+            return match side {
+                Side::Start => self.first,
+                Side::End => self.new.start,
+            };
         }
         let next = self.hunks.partition_point(|hunk| hunk.old.end < at);
         let Some(hunk) = self.hunks.get(next).filter(|hunk| hunk.old.start <= at) else {
@@ -511,13 +521,31 @@ impl Flow {
             };
         };
         if hunk.old.is_empty() {
+            let added = &new.chars[hunk.new.clone()];
+            let before_break = added.iter().position(|&c| c == '\n');
             return match side {
-                Side::End if !marks.joins(at) => hunk.new.start,
-                _ => hunk.new.end,
+                Side::End if marks.joins(at) => {
+                    hunk.new.start + before_break.unwrap_or(added.len())
+                }
+                Side::Start if marks.joins(at) => hunk.new.end,
+                Side::End => hunk.new.start + letters_joining(old.chars[at - 1], added.iter()),
+                Side::Start => hunk.new.end - letters_joining(old.chars[at], added.iter().rev()),
             };
         }
+        // Chỗ xuống đoạn ở cuối khúc thay là ranh giới với vùng sau, không thuộc vùng hết ở đây.
+        let last_end = || {
+            let breaks = new.chars[hunk.new.clone()]
+                .iter()
+                .rev()
+                .take_while(|&&c| c == '\n' && old.chars[at - 1] != '\n')
+                .count();
+            hunk.new.end - breaks
+        };
         if at == hunk.old.end {
-            return hunk.new.end;
+            return match side {
+                Side::Start => hunk.new.end,
+                Side::End => last_end(),
+            };
         }
         if at == hunk.old.start {
             // Hai đoạn vừa nối: chữ gõ tại chỗ nối thuộc vùng trước như khi hai vùng cùng đoạn.
@@ -531,12 +559,21 @@ impl Flow {
             };
         }
         let after_another = marks.ends.range(hunk.old.start + 1..=at).next().is_some();
-        if side == Side::End || after_another {
-            hunk.new.end
-        } else {
-            hunk.new.start
+        match side {
+            Side::End => last_end(),
+            Side::Start if after_another => hunk.new.end,
+            Side::Start => hunk.new.start,
         }
     }
+}
+
+/// Số chữ thêm dính liền với chữ cái `edge` ở mép vùng, tính từ mép ra. Cả khúc thêm là một mảnh của từ
+/// thì vẫn dính.
+fn letters_joining<'c>(edge: char, added: impl Iterator<Item = &'c char>) -> usize {
+    if !is_word(edge) {
+        return 0;
+    }
+    added.take_while(|&&c| is_word(c)).count()
 }
 
 fn old_text(found: &[Hunk]) -> usize {

@@ -47,12 +47,15 @@ pub struct AnchorSaveNotice<'a> {
     pub now: UtcMs,
 }
 
-/// Neo đã mất trước lượt lưu, có chữ trích vừa trở về đúng vùng của lần gắn `lost`.
+/// Neo đã mất trước lượt lưu, có chữ vừa trở về đúng vùng của lần gắn `lost`. Vai vùng hai đầu còn xét
+/// các lần gắn trước nữa, và chỗ duy nhất có nguyên văn.
 pub struct ReturningAnchor {
     pub anchor_id: Uuid,
     pub lost: AnchorBinding,
     /// Chỗ sẽ gắn trong bản vừa lưu.
     pub range: AnchorRange,
+    /// Chữ ở `range`, là nguyên văn của lần gắn mới.
+    excerpt: Option<String>,
     /// Neo khác của cùng phần sở hữu đang giữ, hoặc cùng đòi, chỗ này. Chỉ có ở vai vùng hai đầu.
     pub rivals: Vec<Uuid>,
     /// Chữ vừa về đúng chỗ cũ, nên vùng kề đã lan sang thì nhường lại.
@@ -196,6 +199,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                     range.revision_id = revision_id;
                     returning.entry(owner).or_default().push(ReturningAnchor {
                         anchor_id,
+                        excerpt: original.boundary_excerpt.clone(),
                         lost: original,
                         range,
                         rivals: Vec::new(),
@@ -268,10 +272,11 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
             anchor_id,
             lost,
             range,
+            excerpt,
             ..
         } in found
         {
-            let excerpt = lost.boundary_excerpt.as_deref();
+            let excerpt = excerpt.as_deref();
             let binding_no = relink_found(tx, anchor_id, &lost, &range, excerpt, now)?;
             hook.apply(
                 tx,
@@ -304,7 +309,7 @@ fn write_spans(
             span::Change::Move {
                 range,
                 excerpt,
-                shrunk,
+                keeps_previous,
             } => {
                 let references = match &references {
                     Some(known) => known,
@@ -312,7 +317,7 @@ fn write_spans(
                         references.insert(rebind::References::read(tx, hook.followed_tables())?)
                     }
                 };
-                if !shrunk
+                if !keeps_previous
                     && rebind::update_in_place(
                         tx, references, *anchor_id, binding, &range, &excerpt, now,
                     )?
