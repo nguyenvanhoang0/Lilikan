@@ -120,7 +120,7 @@ pub fn start_search_rebuild(
         let active = Arc::clone(&task);
         let spawn = thread::Builder::new().name(JOB_KIND.into()).spawn(move || {
             let search = worker.state()?;
-            let cancel = AtomicBool::new(false);
+            let cancel = Arc::new(AtomicBool::new(false));
             {
                 let _lock = search.update.lock().unwrap_or_else(PoisonError::into_inner);
                 drive(&worker, &active, limit, now, &cancel)?;

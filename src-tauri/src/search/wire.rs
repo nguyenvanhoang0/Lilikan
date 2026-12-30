@@ -8,7 +8,7 @@ use lilikan_core::{
         n3_editor::EdDocOpenRes,
         n5_search::{
             ResolvedSearchTarget, SearchCounts, SearchDocKind, SearchHit,
-            SearchQueryReq as CoreQuery, SearchScope as CoreScope, SearchStatus,
+            SearchQueryReq as CoreQuery, SearchScope as CoreScope, SearchSources, SearchStatus,
             SearchTargetPosition as CorePosition, SearchTargetStatus as CoreStatus,
             SearchTargetVersion as CoreVersion,
         },
@@ -67,7 +67,10 @@ impl SearchQueryReq {
             scope: self.scope.into(),
             limit: self.limit,
             doc_kinds: self.doc_kinds,
-            source_parts: self.source_parts,
+            sources: self.source_parts.map(|parts| SearchSources {
+                parts,
+                docs: Vec::new(),
+            }),
         })
     }
 }
@@ -131,6 +134,8 @@ impl From<SearchResultHit> for SearchHit {
 pub(crate) struct SearchQueryRes {
     pub(super) hits: Vec<SearchResultHit>,
     pub(super) counts: SearchCounts,
+    /// Số đoạn khớp nhiều hơn `counts.segments`; khi đó số Chương và số nháp khớp chưa đếm.
+    pub(super) counts_capped: bool,
 }
 
 /// Lệnh đọc trạng thái dùng kho hiện hành.

@@ -1,8 +1,8 @@
 //! Bên nhận sự kiện search và các giao dịch dựng chỉ mục N5.
 
 use std::num::NonZeroU32;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 use rusqlite::{Connection, OptionalExtension};
 
@@ -169,7 +169,7 @@ pub(super) fn event_head(conn: &Connection) -> Result<i64, AppError> {
     )?)
 }
 
-/// Xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
+/// Kiểm đủ tệp chỉ mục nếu lượt mở này chưa kiểm, rồi xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
 /// Dùng sổ đã chốt của kho và ghi Index ngoài hàng ghi Workspace.
 /// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
 pub fn update_search_index(
@@ -177,14 +177,14 @@ pub fn update_search_index(
     limit: NonZeroU32,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    update_batch(index, limit, now, &AtomicBool::new(false))
+    update_batch(index, limit, now, &Arc::new(AtomicBool::new(false)))
 }
 
 pub(super) fn update_batch(
     index: &SearchIndex,
     limit: NonZeroU32,
     now: UtcMs,
-    cancel: &AtomicBool,
+    cancel: &Arc<AtomicBool>,
 ) -> Result<(), AppError> {
     let search = index.state()?;
     // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
@@ -211,6 +211,8 @@ pub(super) fn update_batch(
     if state == Some("paused") {
         return Ok(());
     }
+    // Kiểm trước mọi lượt đọc hay thay tệp: thay tệp phải mở tệp cũ để xả WAL nếu cờ dùng được còn bật.
+    vault.check_index(cancel)?;
     let meta = vault.read_index(read_index_meta)?.flatten();
     let rebuild_sources = match &meta {
         Some(meta) => sources_changed(vault, meta)?,
