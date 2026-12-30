@@ -1,15 +1,15 @@
-# P-F20 · Dải báo khi mở lại biết tự hết, thanh trạng thái không bị tên dài đẩy mất số tiếng
+# P-F20 · Dải báo khi mở lại biết tự hết, thanh trạng thái không bị tên dài đẩy mất số tiếng; Chương đã vào Lưu trữ thì có nút mở
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40; nên nhận sau khi #1259 gộp.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40; nên nhận sau khi #1259 gộp. TL nhập P-F40 vào phiếu này 31/12 (chủ dự án 30/12 16:50: gom phiếu nhỏ).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1331 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1331 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**15 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
 | 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 177 |
+| 14 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 1–140 | 1–140 | 636 |
+| 15 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 42 |
 
 ## Mục tiêu
 
@@ -44,7 +46,7 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/resume/`, `app/src/app/` (`StudioPage`, `StudioStatus`, `LiveResumeCard`), `app/src/lib/features/ideas/VaultIdeas.svelte` (hàng 7), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/resume/`, `app/src/app/` (`StudioPage`, `StudioStatus`, `LiveResumeCard`), `app/src/lib/features/ideas/VaultIdeas.svelte` (hàng 7), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Phần này không Rust. Cộng phạm vi của Phần 2.
 
 ## Hợp đồng
 
@@ -57,6 +59,22 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** thanh trạng thái ở trang khác, cỡ và chỗ đứng của thanh (HD-71, HD-76, chờ chủ dự án).
 
+## Phần 2 · Dải nói Chương đang viết đã vào Lưu trữ có nút «Xem trong Lưu trữ» (từ P-F40 cũ)
+
+Chương đang viết hôm qua đã vào Lưu trữ. Mở lại app: dải nói vậy và có «Xem trong Lưu trữ»; bấm thì trang Lưu trữ mở, hàng của đúng Chương đó được tô và cuộn tới. Nay dải không có nút.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 8 | Ca trên; Chương nằm ở trang thứ hai của Lưu trữ | như trên, tới đúng trang |
+| 9 | Bản thảo vào Lưu trữ; cả Quyển vào Lưu trữ | tô bản thảo; tô Quyển chứa nó |
+| 10 | Phiên bản đang viết vào Lưu trữ | không có nút: trang Lưu trữ chưa có hàng cho phiên bản |
+| 11 | Mục vừa được khôi phục trước khi bấm | mở Lưu trữ, báo «Mục này đã được lấy lại» |
+| 12 | Kho chỉ đọc | vẫn mở xem được |
+
+- Phạm vi thêm: `crates/lilikan-core/src/foundation/n3_editor/resume.rs` và bộ thử; `src-tauri/src/` (lệnh `ed_resume_get`), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/app/StudioPage.svelte`, `app/src/lib/features/resume/`, `app/src/lib/features/archive/` (cuộn, tới trang), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh.
+- `ed_resume_get` trả thêm mục đã mất: loại và ID **của hàng trong Lưu trữ** (Chương trả ID Chương, không phải ID Doc). `point` giữ như nay.
+- Ca «dải không có nút» ở `resume.spec.js` đổi theo ca 8.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
@@ -65,7 +83,8 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 
 ## Nghiệm thu
 
-- [ ] Sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
+- [ ] Phần 2: ca 8 đến 12, ca 8 qua lệnh thật.
+- [ ] Phần 1: sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
 - [ ] Bộ thử của P-B76, P-E26 đạt, trừ ca «folds from the end» đổi theo hàng 3, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
