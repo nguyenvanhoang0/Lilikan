@@ -2,19 +2,21 @@
 
 mod files;
 mod markdown;
+mod naming;
 mod snapshot;
 
 use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 use uuid::Uuid;
 
 use self::{
     files::{Destination, inspect_destination, markdown_hash, occupied, output_directory, publish},
     markdown::to_markdown,
-    snapshot::{Item, Manifest, Selection, invalid_snapshot, release_content},
+    naming::chapter_labels,
+    snapshot::{Item, Manifest, Selection, invalid_snapshot, leftover_files, release_content},
 };
 use super::{
     jobs::{JobBatch, JobRequest, JobStatus},
@@ -98,7 +100,7 @@ impl Vault {
                 checked = true;
             }
             if index == manifest.item_count {
-                let receipt = chapter_receipt(tx, job_id, &manifest)?;
+                let receipt = export_receipt(tx, job_id, &manifest)?;
                 return Ok(JobBatch::Done {
                     item_count: 0,
                     receipt,
@@ -122,9 +124,7 @@ impl Vault {
             }
             if index + 1 == manifest.item_count {
                 release_content(tx, job_id)?;
-                // Việc xuất một Chương ghi nguyên tên tệp đã làm sạch/rút gọn trong receipt (P-B51, TL 22/12).
-                let receipt = matches!(manifest.selection.scope, ExportScope::Chapter(_))
-                    .then(|| json!({ "file_name": item.file_name }));
+                let receipt = export_receipt(tx, job_id, &manifest)?;
                 Ok(JobBatch::Done {
                     item_count: 1,
                     receipt,
@@ -186,7 +186,14 @@ impl Vault {
                 None => (doc_title, None, None, None),
             };
             let content = read_content(conn, &revision.content_key)?;
-            let markdown = to_markdown(&title, content)?;
+            // Chương chưa tên có cùng dòng đầu với tệp xuất (P-G29, ca 2).
+            let heading = match chapter_id {
+                Some(id) => chapter_labels(conn, context_id)?
+                    .into_iter()
+                    .find_map(|(chapter, label)| (chapter == id).then(|| label.heading())),
+                None => None,
+            };
+            let markdown = to_markdown(heading.as_deref().unwrap_or(&title), content)?;
             Ok(ChapterMarkdown {
                 markdown,
                 revision_id: revision.revision_id,
@@ -210,16 +217,26 @@ pub struct ChapterMarkdown {
     pub include_archived: Option<bool>,
 }
 
-fn chapter_receipt(
+/// Biên nhận của lượt đã xong. Khóa trống thì không ghi; không có khóa nào thì trả `None`.
+fn export_receipt(
     conn: &Connection,
     job_id: Uuid,
     manifest: &Manifest,
 ) -> Result<Option<Value>, AppError> {
-    if !matches!(manifest.selection.scope, ExportScope::Chapter(_)) || manifest.item_count != 1 {
-        return Ok(None);
+    let mut receipt = serde_json::Map::new();
+    if matches!(manifest.selection.scope, ExportScope::Chapter(_)) && manifest.item_count == 1 {
+        // Việc xuất một Chương ghi nguyên tên tệp đã làm sạch hay rút gọn (P-B51, TL 22/12).
+        let item = Item::load(conn, job_id, 0)?;
+        receipt.insert("file_name".into(), item.file_name.into());
     }
-    let item = Item::load(conn, job_id, 0)?;
-    Ok(Some(json!({ "file_name": item.file_name })))
+    let leftovers = leftover_files(conn, job_id, manifest)?;
+    if !leftovers.is_empty() {
+        receipt.insert("leftover_files".into(), leftovers.into());
+    }
+    if manifest.archived_count > 0 {
+        receipt.insert("archived_count".into(), manifest.archived_count.into());
+    }
+    Ok((!receipt.is_empty()).then_some(Value::Object(receipt)))
 }
 
 fn main_chapter_for_doc(
