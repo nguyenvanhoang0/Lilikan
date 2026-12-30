@@ -19,6 +19,7 @@
     errorText,
     isWikiOff,
     profileHref,
+    replaceWithProfile,
     publishProfile,
     scopeOf,
     session,
@@ -183,13 +184,7 @@
     void publishProfile(commands, id);
     showToast({ message: t("wiki_browse.new.created", { title: created }) });
     if (left) return;
-    // Thay địa chỉ và giữ đường về của trang này, để Quay lại không về trang trống.
-    const { history, location } = globalThis;
-    const oldURL = location.href;
-    history.replaceState(history.state, "", profileHref(id));
-    globalThis.dispatchEvent(
-      new HashChangeEvent("hashchange", { oldURL, newURL: location.href }),
-    );
+    replaceWithProfile(id);
   }
 
   // Nơi vừa bấm chuột; bấm vào chữ của ô nhãn thì focus không cho biết đích.

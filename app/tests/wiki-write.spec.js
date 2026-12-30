@@ -526,6 +526,7 @@ test("offers no write in a read-only vault", async ({ page }) => {
     "Đổi tên…",
     "Nhãn…",
     "Tên khác…",
+    "Gộp với hồ sơ khác…",
     "Lưu trữ…",
   ]);
   for (const item of await page.getByRole("menuitem").all())

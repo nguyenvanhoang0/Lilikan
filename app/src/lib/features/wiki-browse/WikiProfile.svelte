@@ -1,7 +1,7 @@
 <!-- Trang đọc một hồ sơ Wiki theo tám nhóm (phiếu P-B65; thẻ mục `.sc` của A23 §3, hàng trường `.hs-it` của A9).
      Thanh mốc và Góc nhìn thuộc đợt 4 nên chưa vẽ; mỗi trường có một giá trị. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
@@ -47,6 +47,8 @@
     editHref?: string;
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
+    // Dòng của kho thật nằm giữa tên hồ sơ và các nhóm (phiếu P-E30).
+    lines?: Snippet;
     onretry: () => void;
   }
 
@@ -68,6 +70,7 @@
     editHref,
     oncommand,
     onadd,
+    lines,
     onretry,
   }: Props = $props();
 
@@ -80,6 +83,10 @@
     if (activeElement === null || activeElement.contains(heading))
       heading.focus({ preventScroll: true });
   });
+  export function focusHeading(): void {
+    heading?.focus({ preventScroll: true });
+  }
+
   const uid = $props.id();
   const readOnly = $derived(situation === "read_only");
   const openQuotes = new SvelteSet<string>();
@@ -253,6 +260,7 @@
     </header>
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
+    {@render lines?.()}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>
         <svelte:element

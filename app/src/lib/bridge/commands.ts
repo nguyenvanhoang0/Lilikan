@@ -118,6 +118,10 @@ import {
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiMergePreview,
+  wikiMergeList,
+  wikiProfileMerge,
+  wikiMergeUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -172,6 +176,10 @@ export interface WritingCommands {
   readonly vaultRestore: typeof vaultRestore;
   readonly wikiProfileArchive: typeof wikiProfileArchive;
   readonly wikiProfileRestore: typeof wikiProfileRestore;
+  readonly wikiMergePreview: typeof wikiMergePreview;
+  readonly wikiMergeList: typeof wikiMergeList;
+  readonly wikiProfileMerge: typeof wikiProfileMerge;
+  readonly wikiMergeUndo: typeof wikiMergeUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
@@ -311,6 +319,10 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiMergePreview,
+  wikiMergeList,
+  wikiProfileMerge,
+  wikiMergeUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,

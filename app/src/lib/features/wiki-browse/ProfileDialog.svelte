@@ -5,6 +5,7 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import { showToast } from "../../shell/toast";
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
   import type { Announce } from "./profile-writer";
@@ -17,8 +18,11 @@
     close: string;
     disabled?: boolean;
     busy?: boolean;
-    // Trả việc cần làm khi hộp đã đóng hẳn, ví dụ hiện thông báo.
-    onsubmit?: () => Promise<Announce | void>;
+    size?: "medium" | "preview";
+    // Câu báo khi lượt ghi lỗi mà hộp đã bị gỡ cùng màn, vì lúc đó không còn chỗ hiện lỗi. Đã qua t().
+    leftMessage?: string;
+    // Trả việc cần làm khi hộp đã đóng hẳn, ví dụ hiện thông báo; `false` là chưa xong, hộp ở lại.
+    onsubmit?: () => Promise<Announce | void | false>;
     // Hộp đã đóng hẳn và focus đã về nơi mở. `unsure`: lượt ghi cuối lỗi nên màn cần đọc lại.
     onclosed: (unsure: boolean) => void;
     children: Snippet;
@@ -30,6 +34,8 @@
     close,
     disabled = false,
     busy = false,
+    size = "medium",
+    leftMessage,
     onsubmit,
     onclosed,
     children,
@@ -40,16 +46,46 @@
   let error = $state.raw<unknown>();
   let after: Announce | void;
   let root: HTMLDivElement;
+  let left = false;
+
+  // Rời trang giữa lúc ghi thì hộp mất trước khi có kết quả; vẫn báo, đúng một lần (phiếu P-E30).
+  function announce(): void {
+    const run = after;
+    after = undefined;
+    run?.();
+  }
+
+  // Nơi dùng đổi việc sẽ gửi thì lỗi của lượt cũ không còn đúng.
+  export function clearError(): void {
+    error = undefined;
+  }
+
+  export function focusCancel(): void {
+    root.querySelector<HTMLElement>("footer button:not(.primary)")?.focus();
+  }
+
+  const intoView = (node: HTMLElement) =>
+    node.scrollIntoView({ block: "nearest" });
 
   export async function submit(): Promise<void> {
     if (disabled || pending || !onsubmit) return;
     pending = true;
     try {
-      after = await onsubmit();
+      const result = await onsubmit();
       error = undefined;
+      if (result === false) return;
+      after = result;
       open = false;
+      if (left) announce();
     } catch (reason) {
       error = reason;
+      if (left && leftMessage)
+        showToast({
+          message: t("wiki_browse.dialog.left_error", {
+            message: leftMessage,
+            reason: errorText(reason),
+          }),
+        });
     } finally {
       pending = false;
     }
@@ -59,19 +95,21 @@
     // `Dialog` đưa focus vào nút × trước; hộp có ô nhập thì bắt đầu ở ô đó, không thì ở nút an toàn.
     void tick().then(() => {
       const field = root.querySelector<HTMLInputElement>(".content input");
-      const target =
-        field ?? root.querySelector<HTMLElement>("footer button:not(.primary)");
-      target?.focus();
+      if (field) field.focus();
+      else focusCancel();
       if (field?.type === "text") field.select();
     });
     // Chờ `Dialog` trả focus xong rồi mới gỡ hộp.
     const onClose = () =>
       void globalThis.setTimeout(() => {
         onclosed(error !== undefined);
-        after?.();
+        announce();
       });
     root.addEventListener("close", onClose, true);
-    return () => root.removeEventListener("close", onClose, true);
+    return () => {
+      left = true;
+      root.removeEventListener("close", onClose, true);
+    };
   });
 </script>
 
@@ -84,11 +122,13 @@
 {/snippet}
 
 <div bind:this={root}>
-  <Dialog bind:open {title} size="medium" busy={pending || busy}>
+  <Dialog bind:open {title} {size} busy={pending || busy}>
     <div class="content">
       {@render children()}
       {#if error}
-        <NoticeBand tone="error" message={errorText(error)} actions={retry} />
+        <div {@attach intoView}>
+          <NoticeBand tone="error" message={errorText(error)} actions={retry} />
+        </div>
       {/if}
     </div>
     {#snippet footer()}

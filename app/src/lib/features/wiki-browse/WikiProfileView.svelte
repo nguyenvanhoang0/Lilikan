@@ -7,6 +7,9 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
+  import { ProfileMerger } from "./merge";
+  import MergeDialog from "./MergeDialog.svelte";
+  import MergeLog from "./MergeLog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
   import RenameDialog from "./RenameDialog.svelte";
@@ -18,6 +21,7 @@
     editHref as editHrefOf,
     profileHref,
     readProfile,
+    replaceWithProfile,
     scopeOf,
     session,
     type ReadProfile,
@@ -46,12 +50,14 @@
   let timed = $state(false);
   // Liên kết vừa bấm ở khung bên biến mất cùng hồ sơ cũ nên tiêu đề mới nhận focus. Khung mới mở thì focus vẫn ở bài.
   let followed = $state(false);
-  let dialog = $state<"rename" | "names" | "types" | "archive">();
+  let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
+  let screen = $state<{ focusHeading(): void }>();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
   const page = $derived(read && pageOf(read.profile, read.storyTitle));
   // Ghi theo ID lõi trả, không theo ID ở địa chỉ.
   const writer = $derived(read && new ProfileWriter(commands, read.profile));
+  const merger = $derived(read && new ProfileMerger(commands, read.profile));
 
   const story = $derived(beside?.story ?? null);
   // Hồ sơ Dùng chung đọc cạnh bài thì theo Truyện đang viết, mở thành trang thì theo Thư viện.
@@ -158,6 +164,16 @@
         label: t(`wiki_browse.command.${command}`),
         disabled: blocked || archived,
       })),
+      // Hồ sơ ở Lưu trữ thì khôi phục trước đã (ca 14).
+      ...(archived
+        ? []
+        : [
+            {
+              id: "merge",
+              label: t("wiki_browse.command.merge"),
+              disabled: blocked,
+            },
+          ]),
       {
         id: archived ? "restore" : "archive",
         label: t(`wiki_browse.command.${archived ? "restore" : "archive"}`),
@@ -181,8 +197,20 @@
   }
 </script>
 
+{#snippet lines()}
+  {#if read && merger}
+    <MergeLog
+      profile={read.profile}
+      {merger}
+      disabled={commands.readOnly() || wikiOff}
+      onundone={() => screen?.focusHeading()}
+    />
+  {/if}
+{/snippet}
+
 {#key id}
   <WikiProfile
+    bind:this={screen}
     result={page?.result ?? { kind: "not_found" }}
     types={page?.types ?? []}
     sections={page?.sections ?? []}
@@ -210,18 +238,30 @@
     note={wikiOff ? t("loi.module.off") : undefined}
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}
+    lines={beside ? undefined : lines}
     onretry={retry}
     error={hidden ? undefined : error}
   />
 {/key}
 
-{#if read && writer}
+{#if read && writer && merger}
   {#if dialog === "rename"}
     <RenameDialog title={read.profile.title} {writer} onclosed={closed} />
   {:else if dialog === "names"}
     <NamesDialog profile={read.profile} {writer} onclosed={closed} />
   {:else if dialog === "types"}
     <TypesDialog profile={read.profile} {writer} onclosed={closed} />
+  {:else if dialog === "merge"}
+    <MergeDialog
+      profile={read.profile}
+      {merger}
+      onmovedto={replaceWithProfile}
+      onclosed={(unsure: boolean) => {
+        dialog = undefined;
+        // Hồ sơ đang mở có thể đã gộp đi, nên đọc lại cả trang.
+        if (unsure) retry();
+      }}
+    />
   {:else if dialog === "archive"}
     <ArchiveDialog title={read.profile.title} {writer} onclosed={closed} />
   {/if}

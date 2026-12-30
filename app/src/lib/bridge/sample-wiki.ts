@@ -10,6 +10,11 @@ import {
   suggestedSections,
   type SampleFieldBook,
 } from "./sample-wiki-fields";
+import {
+  sampleWikiMerge,
+  type SampleWikiMerge,
+  type SampleWikiUses,
+} from "./sample-wiki-merge";
 
 // Bảy loại trong [wiki_type] của danh_muc_ma.toml.
 export const sampleBuiltinTypes = [
@@ -85,6 +90,9 @@ interface Host {
     wiki?: WikiProfileGetRes[];
     // Trường và tùy chọn theo phạm vi (phiếu P-E31).
     wikiFields?: Record<string, SampleFieldBook>;
+    // Chỗ dùng và lượt gộp chưa hoàn tác (phiếu P-E30).
+    wikiUses?: SampleWikiUses;
+    wikiMerges?: SampleWikiMerge[];
   };
   readonly empty: boolean;
   readonly wikiOff: boolean;
@@ -97,9 +105,21 @@ interface Host {
 
 export function sampleWiki(host: Host) {
   const { state, read, write, fail } = host;
-  const redirects = new Map(
+  const seeded = new Map(
     workspace.wiki_redirects.map((r) => [r.from_profile_id, r.to_profile_id]),
   );
+  const step = (id: string): string | undefined =>
+    seeded.get(id) ??
+    state.wikiMerges?.find((m) => m.source_id === id)?.destination_id;
+  const redirects = {
+    has: (id: string) => step(id) !== undefined,
+    // Hồ sơ cuối chuỗi, vì một hồ sơ đã nhận gộp còn gộp tiếp được.
+    get(id: string): string | undefined {
+      let head = step(id);
+      for (let next = head; next !== undefined; next = step(next)) head = next;
+      return head;
+    },
+  };
   const book = () => (state.wiki ??= host.empty ? [] : seed());
   const kept = (p: WikiProfileGetRes) =>
     !p.redirected_from && !redirects.has(p.id);
@@ -276,8 +296,18 @@ export function sampleWiki(host: Host) {
     fail,
   });
 
+  const merging = sampleWikiMerge({
+    state,
+    wikiOff: host.wikiOff,
+    profile: (id) => book().find((p) => p.id === id && !p.redirected_from),
+    head: (id) => redirects.get(id) ?? id,
+    read,
+    write,
+    fail,
+  });
+
   return {
-    commands: { ...commands, ...fields },
+    commands: { ...commands, ...fields, ...merging },
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {
