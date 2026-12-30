@@ -438,12 +438,12 @@ const PE14_TOKENS = {
     warningBg: "#f8edd3",
   },
   dark: {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },
   "sys-dark": {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },

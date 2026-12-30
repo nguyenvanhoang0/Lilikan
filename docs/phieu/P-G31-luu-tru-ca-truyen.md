@@ -1,0 +1,76 @@
+# P-G31 · Lưu trữ cả một Truyện và lấy lại nguyên vẹn (lõi và lệnh)
+
+- **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
+- **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận.
+
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md)
+
+## Mục lục đọc
+
+**3 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 1–391 | 1–391 | 1.479 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 118–297 | 118–297 | 650 |
+| 3 | `docs/phieu/P-A74-lenh-luu-tru-va-khoi-phuc.md` | dòng 30–115 | 30–115 | 1.459 |
+
+## Mục tiêu
+
+Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đưa khỏi Kệ được, và ngày nào muốn viết tiếp thì lấy lại đúng như lúc cất. Nay lõi trả `input.invalid`, Truyện nằm trên Kệ mãi.
+
+## Bất biến
+
+1. Không xóa gì. Khôi phục trả đúng trạng thái lúc cất, kể cả mục **đã** ở Lưu trữ từ trước: chúng vẫn ở Lưu trữ.
+2. Truyện đã cất không hiện ở Kệ, Tìm kiếm, Mở nhanh, Cần xử lý, Viết tiếp, danh sách chọn Truyện; Sản lượng và Hành trình viết vẫn giữ số đã viết.
+3. Một lượt cất, một lượt khôi phục; ngắt giữa chừng thì hoặc như trước, hoặc đã xong.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Cất Truyện có Quyển, Chương, bản thảo, ý, hồ sơ, Timeline, mệnh đề; khôi phục | đủ như cũ, cùng thứ tự; Hoàn tác ngay cũng vậy |
+| 2 | Truyện có ba Chương đã ở Lưu trữ từ trước | khôi phục Truyện xong ba Chương đó vẫn ở Lưu trữ |
+| 3 | Khôi phục riêng một Chương khi Truyện còn ở Lưu trữ | từ chối, nêu Truyện |
+| 4 | Doc của Truyện đang mở để sửa, còn chữ chưa lưu | từ chối theo luật quyền sửa sẵn có, nêu Doc |
+| 5 | Hồ sơ Dùng chung được Truyện nhận | hồ sơ gốc không đổi |
+| 6 | Điểm Viết tiếp, mục tiêu viết, bố cục Soạn thảo trỏ vào Truyện | Viết tiếp sang điểm kế; mục tiêu của Truyện tạm không tính; mở lại app không báo lỗi |
+| 7 | Tạo Truyện mới cùng tên | được |
+| 8 | Sao lưu, phục hồi, nhập gói khi Truyện đang ở Lưu trữ | đi theo, vẫn ở Lưu trữ |
+| 9 | Gửi lại cùng `op_id`; kho chỉ đọc | một kết quả; từ chối theo luật sẵn có |
+| 10 | Truyện 3.000 Chương | dưới 1 giây ở bản phát hành |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/`, `n2_library/`, `n5_search/`, `n6_framework/` (chỉ chỗ lọc) và bộ thử; chỗ lọc Truyện ở các mô-đun khi ca 1 hoặc 6 cần; `src-tauri/src/`; mô tả `vault_archive`, `vault_archive_preview`, `vault_restore`, `vault_archive_list` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới.
+
+## Hợp đồng
+
+- Mở rộng đúng các lệnh Lưu trữ đã có thêm loại `story`. Bản xem trước trả số Quyển, Chương, bản thảo, ý, hồ sơ.
+- Cất Truyện là đổi trạng thái của **Truyện**, nơi đọc lọc theo đó; không đi đổi trạng thái từng mục, để giữ Bất biến 1. Chỗ nào nay chỉ xét trạng thái của chính mục thì kê ở thân PR.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-04, MHT-05.
+- **Ngoài miền:** xóa vĩnh viễn; sửa Truyện khi đang ở Lưu trữ.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; có một ca quét mọi lệnh `query` nhận Truyện hoặc trả danh sách Truyện.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện: mục ở ⋯ của Truyện do [P-E82](P-E82-sap-lai-trang-truyen.md) thêm.
+
+## Bàn giao
+
+Điền trước khi mở PR.

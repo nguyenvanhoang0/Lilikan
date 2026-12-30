@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
-- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm.
+- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1266 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) (P-E15 đã gộp #1167); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
@@ -55,7 +55,7 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 - «Chương mới» và «+ Bản thảo» thành nút phụ. Đường mở «Viết tiếp» dùng chung với [P-E26](P-E26-noi-viet-tiep.md), không viết bản thứ hai.
 - **Không hiện điều app chưa biết:** bỏ dòng «Thể loại · Chưa chọn» và «Chưa có số chữ» khi lõi trả trống. Có số thì ghi «tiếng», không «chữ».
 - Bìa 184 × 276 px ở trang Truyện và trang Quyển; thêm «Sửa lần cuối» theo lịch máy, nguồn ở mục «Đã biết».
-- **Menu ⋯** cạnh nút chính: Đổi tên, Đổi ảnh bìa…, Xuất Markdown… (mở thẻ xuất với Truyện chọn sẵn). Bộ công cụ… và gói Truyện chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp. «Lưu trữ Truyện» chưa có lệnh ở lõi: không hiện. Kho chỉ đọc: mục ghi mờ kèm lý do.
+- **Menu ⋯** cạnh nút chính: Đổi tên, Đổi ảnh bìa…, Xuất Markdown… (mở thẻ xuất với Truyện chọn sẵn). Bộ công cụ… và gói Truyện chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp. «Lưu trữ Truyện» có khi [P-G31](P-G31-luu-tru-ca-truyen.md) đã gộp, cả ở ⋯ của thẻ trên Kệ; chưa gộp thì không hiện. Kho chỉ đọc: mục ghi mờ kèm lý do.
 - Kiểu Lưới không đổi.
 
 ## Miền hỗ trợ

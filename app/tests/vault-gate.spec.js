@@ -996,8 +996,8 @@ const PE14_VAULT_THEMES = [
   { name: "giay_am", theme: "giay_am", colorScheme: "light", soft: "#3d453a" },
   { name: "nga", theme: "nga", colorScheme: "light", soft: "#3d4f43" },
   { name: "dong_co", theme: "dong_co", colorScheme: "light", soft: "#3a4a41" },
-  { name: "dark", theme: "dark", colorScheme: "light", soft: "#cbd6ce" },
-  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#cbd6ce" },
+  { name: "dark", theme: "dark", colorScheme: "light", soft: "#bfcbc2" },
+  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#bfcbc2" },
 ];
 
 async function resolveVaultColor(page, value) {

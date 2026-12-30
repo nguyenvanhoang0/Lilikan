@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -49,8 +49,9 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 
 - **Phiên đầu chỉ nộp kế hoạch,** nêu lượt tạo Chương, bản thảo đọc `lang.default` ở đâu và mọi khóa sẽ ghi được qua lệnh này.
 - Lượt đọc là `cfg_scope_get`, đã trả giá trị hiệu lực và nguồn.
-- Phép kiểm dạng thẻ ngôn ngữ giống [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); phiếu nào gộp trước thì đặt hàm ở N3, phiếu sau dùng lại.
+- Phép kiểm dạng thẻ ngôn ngữ giống [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); đặt hàm ở `common/`, phiếu sau dùng lại (đặt ở N3 thì thành phụ thuộc vòng: N3 đang đọc thiết lập từ N6).
 - Màn đặt là một ô ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
+- Ý tưởng và bài hồ sơ tạo sau cũng theo ngôn ngữ này, vì cùng đọc `lang.default`; có một ca cho mỗi loại.
 
 ## Miền hỗ trợ
 

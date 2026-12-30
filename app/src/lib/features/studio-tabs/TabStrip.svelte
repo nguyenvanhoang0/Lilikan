@@ -22,6 +22,7 @@
   } from "./layout";
   import LayoutIcon from "./LayoutIcon.svelte";
   import { tabHoldsMain, type StudioTab, type Workspace } from "./tabs";
+  import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {
     space: Workspace;
@@ -283,7 +284,7 @@
             title={t("studio_tabs.tab.close_named", { tab: name })}
             onclick={() => onclose(tab.id)}
           >
-            ×
+            <LineGlyph shape="close" size={9} />
           </button>
         </div>
       {/each}
@@ -294,7 +295,7 @@
         label={t("studio_tabs.menu.open")}
         onselect={onopen}
       >
-        ＋
+        <LineGlyph shape="plus" />
       </MenuButton>
     </span>
   </div>
@@ -469,6 +470,8 @@
 
   .close {
     flex: none;
+    display: grid;
+    place-items: center;
     width: var(--space-5);
     height: var(--space-5);
     margin-right: var(--space-1);

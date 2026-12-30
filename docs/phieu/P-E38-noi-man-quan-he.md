@@ -36,6 +36,7 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Ô «Đến» có thêm **«Trước truyện»** ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
 - **Mở hồ sơ từ một Chương** (Soạn thảo, khung bên, tên trong bài) thì ô mốc đặt sẵn Chương đó, kèm «Xem mọi lúc»; mở từ Wiki thì «Mọi lúc».
 - Hộp sửa có ô «Ghi chú» không bắt buộc («vì sao»), hiện dưới dòng quan hệ.
+- Thêm vợ chồng hay sư phụ thứ hai cùng lúc: ghi được ngay, dưới ô có câu nhắc «Lan cũng đang là vợ của Sơn từ Chương 30», không hộp hỏi (chủ dự án chốt 30/12). Quan hệ nhận nuôi đã kết thúc vẫn hiện, ghi «đã kết thúc».
 
 ## Miền hỗ trợ
 

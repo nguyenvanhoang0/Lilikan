@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–178 | 138–178 | 92 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 292–310 | 292–310 | 55 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–178 | 138–178 | 99 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 292–310 | 292–310 | 53 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 152 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
 | 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
@@ -23,7 +23,7 @@
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
 | 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
 | 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
-| 11 | `app/src/lib/ui/token/tokens.css` | dòng 321–414 | 321–414 | 321 |
+| 11 | `app/src/lib/ui/token/tokens.css` | dòng 321–414 | 321–414 | 322 |
 | 12 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
 | 13 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
 | 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 93 |

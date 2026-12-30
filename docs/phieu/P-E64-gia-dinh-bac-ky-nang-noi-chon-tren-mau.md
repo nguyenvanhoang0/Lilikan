@@ -84,6 +84,7 @@
   - thái độ «Chưa rõ ở mốc này» không vẽ như chắc chắn có, dùng dấu khác đường đứt đang mang nghĩa «không có thái độ»;
   - chia hai phía thái độ theo `relation.source_id`, không theo `incoming`;
   - thêm chú giải dưới sơ đồ, tiêu đề tầng và họ ở danh sách; mở sơ đồ ở «Vừa khung» nhưng không nhỏ hơn 0,6, quá mức đó thì đặt hồ sơ đang mở vào giữa; «Phóng to» lần đầu không lệch tâm.
+- Thêm vợ chồng thứ hai cùng lúc: thêm được, có câu nhắc; chỉ cha mẹ ruột thứ ba mới báo đã đủ (chủ dự án chốt 30/12).
 
 ## Miền hỗ trợ
 
