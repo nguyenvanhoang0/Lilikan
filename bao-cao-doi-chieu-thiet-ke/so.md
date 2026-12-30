@@ -241,10 +241,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | TL nhận: P-F49 |
 | HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-E79 |
 | HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
-| HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | mở |
-| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | mở |
-| HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | mở |
-| HD-237 | 🟡 | Tiến độ và Ghi lần đăng | Hộp «Thêm nơi đăng»: Enter không thêm, lỗi là chữ đen, «Thêm» là nút phụ; thiết kế chưa vẽ hộp này | mở |
-| HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | mở |
-| HD-239 | 🟡 | Tiến độ và Ghi lần đăng | Tên Chương dài: danh sách chọn rộng 765 px, tràn khỏi hộp 560 px (`Dropdown` dùng chung; thiết kế tối đa 420 px) | mở |
-| HD-240 | 🟡 | Tiến độ và Ghi lần đăng | Nhãn «Đã đăng · chưa gắn bản» ở Giấy ấm đạt 4,45 : 1, dưới 4,5 | mở |
+| HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | TL nhận: P-F57 |
+| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-E79 |
+| HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | TL nhận: P-F57 |
+| HD-237 | 🟡 | Tiến độ và Ghi lần đăng | Hộp «Thêm nơi đăng»: Enter không thêm, lỗi là chữ đen, «Thêm» là nút phụ; thiết kế chưa vẽ hộp này | TL nhận: P-F57, P-T25 (hình) |
+| HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | TL nhận: P-F57, P-T25 (hình) |
+| HD-239 | 🟡 | Tiến độ và Ghi lần đăng | Tên Chương dài: danh sách chọn rộng 765 px, tràn khỏi hộp 560 px (`Dropdown` dùng chung; thiết kế tối đa 420 px) | TL nhận: P-F42 |
+| HD-240 | 🟡 | Tiến độ và Ghi lần đăng | Nhãn «Đã đăng · chưa gắn bản» ở Giấy ấm đạt 4,45 : 1, dưới 4,5 | TL nhận: P-F57 |
+| HD-241 | 🟠 | Cần xử lý | Ghi lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn; focus đã sang việc khác, Enter tiếp thì mở nhầm; Truyện ở Lưu trữ thì focus về `body` | mở |
+| HD-242 | 🟠 | Cần xử lý | A26 bản 30/12 vẽ «Tìm việc», hai điều đang lệch, «Câu liên quan»; P-F67, P-G37 chưa nói lấy dữ liệu từ đâu | mở |
+| HD-243 | 🟡 | Cần xử lý | Công cụ tắt: dải không nêu tên công cụ, không có chỗ bật lại; mọi việc bị ẩn vẫn ghi «Không còn việc nào cần xử lý.» | mở |
+| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | mở |
+| HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | mở |
+| HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | mở |
