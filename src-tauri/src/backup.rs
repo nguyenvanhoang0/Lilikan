@@ -4,7 +4,7 @@ pub(crate) mod automatic;
 pub(crate) mod manual;
 pub(crate) use manual::VaultBackupGeneration;
 
-use std::{num::NonZeroU32, path::Path};
+use std::{num::NonZeroU32, path::Path, time::Instant};
 
 use lilikan_core::{
     common::{error::AppError, id::OpId},
@@ -21,6 +21,7 @@ use lilikan_core::{
             storage::Vault,
         },
         n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
+        n6_framework::diagnostics::{SampleKind, SampleReporter},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -124,33 +125,61 @@ pub(crate) fn vault_backup_restore(
     // Lượt đầu trả ID ngay. Khi gửi lại, có thể đã có chẩn đoán từ lần hoàn tất trước.
     let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
+    let reporter = state.sample_reporter();
     state.jobs.start(
         job_id,
         identity,
         None,
         false,
         || Ok(()),
-        move |_| {
-            let registry = RegistryRestore(&data);
-            // Việc này đã được đánh dấu đang chạy trước khi tới đây.
-            registry.release(|id| jobs.is_running(id))?;
-            let result = run_restore(&data, &source, &destination, &jobs, job_id);
-            if result.is_err() {
-                // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
-                let _ = registry.release(|id| id != job_id && jobs.is_running(id));
-            }
-            result
-        },
+        move |_| restore(&data, &source, &destination, &jobs, job_id, &reporter),
     )?;
     Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
 }
 
+/// Một lượt phục hồi. Lỗi để lại một dòng chẩn đoán (P-G41), trừ khi kho đã về đủ mà chỉ chỉ mục tìm
+/// chưa dựng được.
+fn restore(
+    data: &Path,
+    source: &Path,
+    destination: &Path,
+    jobs: &Jobs,
+    job_id: Uuid,
+    reporter: &SampleReporter,
+) -> Result<JobStatus, AppError> {
+    let started = Instant::now();
+    let mut published = false;
+    let registry = RegistryRestore(data);
+    // Việc này đã được đánh dấu đang chạy trước khi tới đây.
+    let result = registry.release(|id| jobs.is_running(id)).and_then(|()| {
+        let result = run_restore(data, source, destination, jobs, job_id, &mut published);
+        if result.is_err() {
+            // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
+            let _ = registry.release(|id| id != job_id && jobs.is_running(id));
+        }
+        result
+    });
+    if let Err(error) = &result
+        && !published
+    {
+        reporter.failed(
+            SampleKind::RestoreFailed,
+            &error.code,
+            started,
+            Instant::now(),
+        );
+    }
+    result
+}
+
+/// Bật `published` khi kho mới đã đăng ký, trước khi dựng chỉ mục tìm.
 fn run_restore(
     data: &Path,
     source: &Path,
     destination: &Path,
     jobs: &Jobs,
     job_id: Uuid,
+    published: &mut bool,
 ) -> Result<JobStatus, AppError> {
     let registry = RegistryRestore(data);
     let (restored, search_job_id) = restore_then_search(
@@ -162,6 +191,7 @@ fn run_restore(
         },
         &registry,
         |vault_id| {
+            *published = true;
             let workspace = registry.workspace(vault_id);
             let vault = Vault::open(&workspace)?;
             let index = match SearchIndex::for_vault(&vault) {

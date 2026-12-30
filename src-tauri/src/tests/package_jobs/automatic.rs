@@ -23,6 +23,7 @@ use lilikan_core::{
             storage::DbFile,
         },
         n3_editor::{DocKind, EdDocCreateReq},
+        n6_framework::diagnostics::Recorder,
     },
 };
 use rusqlite::Connection;
@@ -31,6 +32,7 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod diagnostics;
 mod failure;
 mod library;
 mod recovery;
@@ -132,8 +134,12 @@ struct Chapter {
 
 impl Desk {
     fn open(root: &Path, folder: &str) -> Self {
+        Self::recorded(root, folder, None)
+    }
+
+    fn recorded(root: &Path, folder: &str, recorder: Option<Recorder>) -> Self {
         let codec = Arc::new(HeldCapture::default());
-        let mut state = AppState::new(root.join("data"), Box::new(|| None), None);
+        let mut state = AppState::new(root.join("data"), Box::new(|| None), recorder);
         state.backup_codec = Some(codec.clone());
         let desk = Self {
             app: Harness::start(state),

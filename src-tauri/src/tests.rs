@@ -79,6 +79,9 @@ mod wiki_defaults;
 mod wiki_volumes;
 pub(crate) use package_jobs::finish;
 
+// Lưu, sao lưu, phục hồi lỗi để lại một dòng chẩn đoán (P-G41).
+mod save_outages;
+
 #[cfg(windows)]
 mod reopen;
 
@@ -174,6 +177,65 @@ impl Harness {
             json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true }),
         )
     }
+}
+
+/// Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca cần nó chạy trong tiến trình con.
+/// `test` là đường dẫn đầy đủ của ca.
+pub(crate) fn with_recorder(test: &str, body: impl FnOnce(&Path, Recorder)) {
+    const CHILD: &str = "LILIKAN_G41_TEST_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let root = tempfile::tempdir().unwrap();
+        let recorder = Recorder::start(
+            &root.path().join("machine"),
+            Instant::now(),
+            true,
+            RunKind::Cold,
+            "test",
+            NonZeroUsize::new(64).unwrap(),
+        );
+        body(root.path(), recorder.unwrap());
+        return;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test])
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && report.contains("1 passed"),
+        "{report}\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// `(loại, mã, mili giây)` của các dòng P-G41 trong nhật ký ở `root`, theo thứ tự ghi. Gọi sau khi bộ ghi đã đóng.
+pub(crate) fn failure_lines(root: &Path) -> Vec<(String, String, u64)> {
+    let db = rusqlite::Connection::open(root.join("machine/diagnostics.sqlite3")).unwrap();
+    let mut rows = db
+        .prepare(
+            "SELECT sample_kind, result_code, value_ms FROM diag_samples
+             WHERE sample_kind IN
+                ('save_recovered', 'save_unrecovered', 'backup_failed', 'restore_failed')
+             ORDER BY rowid",
+        )
+        .unwrap();
+    rows.query_map([], |row| {
+        let millis: i64 = row.get(2)?;
+        Ok((row.get(0)?, row.get(1)?, millis.try_into().unwrap()))
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+/// Loại và mã của `failure_lines`, cho ca không xét thời gian.
+pub(crate) fn failure_codes(root: &Path) -> Vec<(String, String)> {
+    let lines = failure_lines(root);
+    lines
+        .into_iter()
+        .map(|(kind, code, _)| (kind, code))
+        .collect()
 }
 
 fn op() -> String {

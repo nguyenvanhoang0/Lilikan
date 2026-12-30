@@ -1,6 +1,9 @@
 //! Cầu IPC A16. Bên lõi giữ hàng đợi, chụp dữ liệu và xác thực thế hệ đã công bố.
 
-use std::path::{Component, Path, PathBuf, Prefix};
+use std::{
+    path::{Component, Path, PathBuf, Prefix},
+    time::Instant,
+};
 
 use chrono::{Local, Offset};
 use lilikan_core::foundation::n6_framework::configuration::{
@@ -87,6 +90,7 @@ pub(crate) fn vault_backup_now<R: Runtime>(
             Ok(())
         },
         move |cancel| {
+            let started = Instant::now();
             // Trước mọi bước vào hàng của lõi, để lượt tự chụp Toàn Thư viện đang chạy dừng ngay.
             let _turn = automatic.begin_manual();
             let clock = SystemClock::default();
@@ -117,17 +121,26 @@ pub(crate) fn vault_backup_now<R: Runtime>(
                     }
                     backup.run(job_id, request, &codecs, cancel)
                 });
-            // Chỉ nhớ lỗi ở nơi lưu đang dùng, để nơi khác mà tác giả đang thử vẫn được kiểm như trước.
+            let active = active_destination(&vault).unwrap_or_default();
+            let current = active
+                .path
+                .as_deref()
+                .filter(|saved| Path::new(saved) == destination);
             // Thư mục kho mất giữa lượt là tạm dừng, không phải lỗi của nơi lưu (P-E75).
-            if let Ok(active) = active_destination(&vault)
-                && !(result.is_err() && active.is_paused())
-                && let Some(saved) = active.path
-                && Path::new(&saved) == destination
+            let paused = result.is_err() && current.is_some() && active.is_paused();
+            if let Err(error) = &result
+                && !paused
+            {
+                automatic.report_failure(started, error);
+            }
+            // Chỉ nhớ lỗi ở nơi lưu đang dùng, để nơi khác mà tác giả đang thử vẫn được kiểm như trước.
+            if let Some(saved) = current
+                && !paused
             {
                 if result.is_ok() {
                     automatic.manual_succeeded();
                 }
-                automatic.settle(scope, &saved, &result);
+                automatic.settle(scope, saved, &result);
             }
             notify_changed(&app);
             result?;

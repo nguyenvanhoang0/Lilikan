@@ -8,6 +8,7 @@ use std::{
         Arc, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
+    time::Instant,
 };
 
 use lilikan_core::{
@@ -19,6 +20,7 @@ use lilikan_core::{
             storage::Vault,
         },
         n3_editor::{DocTarget, Editor},
+        n6_framework::diagnostics::{SampleKind, SampleReporter},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -91,6 +93,7 @@ struct Shared {
     cancel: AtomicBool,
     /// Dừng riêng lượt Toàn Thư viện. Chỉ đổi khi giữ `progress`, để không mất lệnh dừng gửi đúng lúc bắt đầu.
     cancel_library: AtomicBool,
+    reporter: SampleReporter,
 }
 
 /// Lượt sao lưu tay đang chờ hoặc đang chạy.
@@ -107,6 +110,23 @@ impl Drop for ManualTurn {
 pub(crate) struct AutomaticBackup(Arc<Shared>);
 
 impl AutomaticBackup {
+    pub(crate) fn new(reporter: SampleReporter) -> Self {
+        Self(Arc::new(Shared {
+            reporter,
+            ..Shared::default()
+        }))
+    }
+
+    /// Để lại một dòng chẩn đoán cho lượt vừa lỗi, tay hay tự động (P-G41).
+    pub(super) fn report_failure(&self, started: Instant, error: &AppError) {
+        self.0.reporter.failed(
+            SampleKind::BackupFailed,
+            &error.code,
+            started,
+            Instant::now(),
+        );
+    }
+
     /// Ghi nhận Doc vừa lưu bền. Phạm vi suy khi rời Studio, vì Doc có thể được dời trước lúc đó.
     pub(crate) fn note_saved(&self, target: DocTarget) {
         let mut progress = lock(&self.0.progress);
@@ -191,8 +211,7 @@ impl AutomaticBackup {
             Err(error) if error.code == "op.cancelled" => {}
             Err(error) => {
                 progress.failures.retain(|failure| failure.scope != scope);
-                // Phạm vi đã xóa hoặc đã dời thì không còn gì để sao lưu.
-                if !error.code.starts_with("notfound.") {
+                if !is_gone(error) {
                     progress.failures.push(Failure {
                         scope,
                         destination: destination.to_owned(),
@@ -333,12 +352,13 @@ impl AutomaticBackup {
                 // Thanh trạng thái cần biết là vừa tạm dừng (P-E90).
                 return notify();
             };
+            let started = Instant::now();
             let result = self.back_up(vault, codec, &destination, scope, policy, &self.0.cancel);
             // Nơi lưu là thư mục kho và vừa mất giữa lượt: phạm vi chờ thư mục trở lại, không tính là lỗi.
             if result.is_err() && is_paused(vault) {
                 return self.pause(scope, policy);
             }
-            self.settle(scope, &destination, &result);
+            self.finish_turn(started, scope, &destination, &result);
             notify();
         }
     }
@@ -364,6 +384,7 @@ impl AutomaticBackup {
                 return;
             }
         }
+        let started = Instant::now();
         let due =
             Backup::new(vault, &SystemClock::default()).library_is_due(Path::new(&destination));
         let result = match due {
@@ -390,8 +411,24 @@ impl AutomaticBackup {
         {
             lock(&self.0.progress).library.failed_at = Some(destination.clone());
         }
-        self.settle(SCOPE, &destination, &result);
+        self.finish_turn(started, SCOPE, &destination, &result);
         notify();
+    }
+
+    /// Chốt một lượt tự động: nhớ kết quả cho thẻ sao lưu và để lại dòng chẩn đoán nếu lỗi.
+    fn finish_turn(
+        &self,
+        started: Instant,
+        scope: PackageScope,
+        destination: &str,
+        result: &Result<bool, AppError>,
+    ) {
+        if let Err(error) = result
+            && !is_gone(error)
+        {
+            self.report_failure(started, error);
+        }
+        self.settle(scope, destination, result);
     }
 
     /// Không bắt đầu khi phiên kho đã kết thúc hoặc có lượt tay đang chờ.
@@ -524,6 +561,11 @@ impl AutomaticBackup {
         }
         Ok(res)
     }
+}
+
+/// Phạm vi đã xóa hoặc đã dời thì không còn gì để sao lưu.
+fn is_gone(error: &AppError) -> bool {
+    error.code.starts_with("notfound.")
 }
 
 /// Lỗi của phạm vi `failed` có hiện ở dòng `listed` của thẻ sao lưu không. Thẻ không có dòng riêng cho bản
