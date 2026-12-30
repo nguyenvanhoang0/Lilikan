@@ -90,9 +90,10 @@
 - **Ca 6** `StoryProgress` báo cờ thêm một lần khi tác giả bấm «Tiếp tục»; trang Truyện rời tab lúc đó.
 - **Ca 9** Trang Truyện hỏi `tl.lin` ở từng Quyển khi Truyện tắt. Trang Quyển và màn Timeline vẫn thuộc P-F62.
 - **Bộ thử đã đổi** `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`: địa chỉ, liên kết thành tab, khung `data-feature-frame` thành nội dung tab, tiêu đề cấp 2, bỏ nút «Về Truyện». Riêng `live-review` bỏ phép đo tiêu đề 28 px, và chỉ đếm lượt đọc Chương có nêu ngữ cảnh vì trang Truyện bọc ngoài cũng đọc danh sách này. `cover`, `story-volumes`, `live-timeline`: thêm cuộn tới bìa, hai điểm dừng Tab, và tắt Timeline ở cả Quyển (cầu mẫu không cho Quyển theo Truyện như lõi). Màn mẫu giữ đầu trang cũ nên `progress.spec.js`, `review-queue.spec.js` không đổi.
-- **Kiểm** 19 ca `story-tabs.spec.js` đỏ trên mã cũ; ca 5 bằng chuột và phím đỏ lần nữa trước khi sửa `Tabs`, vì tab đổi trước khi cổng trả lời. Bộ Rust, bộ giao diện, bộ Node, kiểu, lint, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt trên Linux; ba ca `p_c13` chỉ đạt bằng tài khoản thường, đỏ bằng root.
+- **Kiểm** 19 ca `story-tabs.spec.js` đỏ trên mã cũ; ca 5 bằng chuột và phím đỏ lần nữa trước khi sửa `Tabs`. Bộ Rust, bộ giao diện, bộ Node, kiểu, lint, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt trên Linux; ba ca `p_c13` chỉ đạt bằng tài khoản thường, đỏ bằng root.
+- **Sửa vòng 1** Trang Truyện chỉ thay địa chỉ khi địa chỉ lúc đó còn là của chính nó; trước đó nó ghi đè mục lịch sử của màn mở ngay sau, làm `feature-views.spec.js` đỏ. Năm ca «7 · qua…», bốn đỏ trên `8375f507`.
 - **Chỗ lệch bản sao** B2 có biểu tượng và số đếm ở tab; mã chưa có, vì dùng lại dải tab của Thư viện. Cỡ tab chép ở `StoryPage`: tách thành phần chung làm `LibraryGroups.svelte` ngắn đi, khiến mục lục của P-E73 và P-E91 trỏ ra ngoài tệp.
 - **Còn mở** Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-F18.md). Kế: P-F41.
-- **Tiêu hao** không đo được hạn mức; một phiên; ngữ cảnh ước quá mốc 150k ở phần kiểm và bàn giao.
+- **Tiêu hao** không đo được hạn mức; hai phiên, phiên đầu ước quá 150k.
 
-**Câu hỏi cho TL** Địa chỉ `?tab=` là tên do người làm chọn vì phiếu và đặc tả chưa nêu. Giữ được không?
+**Câu hỏi cho TL** Không còn; TL giữ tên `?tab=` (30/12).

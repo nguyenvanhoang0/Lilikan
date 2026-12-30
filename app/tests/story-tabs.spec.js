@@ -281,6 +281,68 @@ test("P-F18 · 7 · địa chỉ trỏ tab của công cụ đang tắt, và tab
   }
 });
 
+// Hai lần đổi địa chỉ trong cùng một tác vụ: sự kiện của Truyện tới khi địa chỉ đã sang nơi khác.
+const hop = (page, ...addresses) =>
+  page.evaluate((list) => {
+    for (const next of list) location.hash = next;
+  }, addresses);
+
+test("P-F18 · 7 · qua Truyện rồi sang màn khác ngay: Quay lại về đúng Truyện", async ({
+  page,
+}) => {
+  const back = button(page, "Quay lại");
+  // Màn mẫu phải nạp xong trước, nếu không địa chỉ của nó còn chờ sổ đăng ký.
+  await page.goto("/#/p/demo-library");
+  await expect(back).toBeVisible();
+  for (const [passed, address] of [
+    [home, home],
+    [at("progress"), at("progress")],
+    [`#/p/progress?story=${story}`, at("progress")],
+  ]) {
+    await page.goto("/#/library");
+    await expect(
+      page.getByRole("heading", { name: "Thư viện", level: 1 }),
+    ).toBeVisible();
+    await hop(page, passed, "#/p/demo-library");
+    await expect(back).toBeVisible();
+    expect(await hash(page)).toBe("#/p/demo-library");
+    await back.click();
+    await expect.poll(() => hash(page)).toBe(address);
+    await expect(strip(page)).toBeVisible();
+  }
+});
+
+for (const [name, address] of [
+  ["Thư viện", "#/library"],
+  ["Cài đặt", "#/settings"],
+  ["Tìm kiếm", "#/search"],
+])
+  test(`P-F18 · 7 · qua Truyện rồi sang ${name} ngay: địa chỉ khớp màn đang hiện`, async ({
+    page,
+  }) => {
+    for (const passed of [home, `#/p/progress?story=${story}`]) {
+      await page.goto("/#/p/demo-library");
+      await expect(button(page, "Quay lại")).toBeVisible();
+      await hop(page, passed, address);
+      await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+      await frames(page);
+      expect(await hash(page)).toBe(address);
+    }
+  });
+
+test("P-F18 · 7 · qua hai tab ngay: đứng ở tab sau, Lùi từng tab một", async ({
+  page,
+}) => {
+  await page.goto("/" + home);
+  await shows(page, CHAPTERS, home);
+  await hop(page, at("review-queue"), at("progress"));
+  await shows(page, PROGRESS, at("progress"));
+  await page.goBack();
+  await shows(page, REVIEW, at("review-queue"));
+  await page.goBack();
+  await shows(page, CHAPTERS, home);
+});
+
 test("P-F18 · 7b · cờ về chậm: giữ tab của địa chỉ, không dựng lại; đổi tab không đọc lại cờ", async ({
   page,
 }) => {

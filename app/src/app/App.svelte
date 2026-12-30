@@ -999,13 +999,20 @@
     const returning = trail.some(({ page }) => page === next.page);
     trail = trailTo(next).map(settle);
     const opener = trail[0] ?? { page: "library" };
-    // Trang Truyện: địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó.
-    if (
-      next.page === "feature" ||
-      next.page === "studio" ||
-      next.page === "story"
-    )
+    if (next.page === "feature" || next.page === "studio")
       replaceRoute(next, trail);
+    else if (next.page === "story") {
+      // Địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó. Địa chỉ đã
+      // sang nơi khác khi sự kiện này mới tới thì mục đó là của nơi khác, không ghi đè.
+      const { hash } = globalThis.location;
+      const here = parseRoute(hash);
+      if (
+        here.page === "story" &&
+        here.storyId === next.storyId &&
+        hash !== routeHref(next)
+      )
+        replaceRoute(next);
+    }
     if (next.page === "settings" && route.page !== "settings") {
       settingsReturn = opener;
       settingsReturnLabel =
