@@ -293,9 +293,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-283 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Hàng hồ sơ: chấm một màu, không nói đoạn nào | TL nhận: P-F79 |
 | HD-284 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Viền nút chỉ 1,27 đến 1,61 : 1; Tương phản cao mất thanh tiến độ và chấm | TL nhận: P-F79 |
 | HD-285 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Tên dòng 12,5 px gần bằng dòng phụ 12 px; thiết kế 13,5 px | TL nhận: P-F79 |
-| HD-286 | 🟠 | Đối chiếu bản dịch (mẫu) | Danh sách ngôn ngữ ghi tên bản ngữ («日本語»): gõ «Nhật», «Tiếng Anh» không ra; màn Thuật ngữ ghi tên tiếng Việt | mở |
-| HD-287 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn: tên phiên bản bị cắt từ tên bản dịch khoảng 32 ký tự, mất hẳn ở 37; hai bản cùng ngôn ngữ giống hệt nhau | mở |
-| HD-288 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn bày mọi bản thảo chưa liên kết (30 bản cuộn 2.850 px); trái P-F58 dòng 45, phiếu chưa nói hộp đổi thế nào | mở |
-| HD-289 | 🟡 | Đối chiếu bản dịch (mẫu) | Hộp chọn, hộp xác nhận mở với focus ở nút × (Enter là hủy); Hoàn tác, «Thử lại» xong focus về `body` | mở |
-| HD-290 | 🟡 | Đối chiếu bản dịch (mẫu) | Nhãn «Cần rà» nhạt 1,21 : 1, chỉ khác «Đã rà» ở màu nền; nút rà chưa là nút chính, × còn viền | mở |
-| HD-291 | 🟡 | Đối chiếu bản dịch (mẫu) | Tương phản cao: mọi hộp mất dấu × (`Dialog` dùng chung); P-F42 chưa kể | mở |
+| HD-286 | 🟠 | Đối chiếu bản dịch (mẫu) | Danh sách ngôn ngữ ghi tên bản ngữ («日本語»): gõ «Nhật», «Tiếng Anh» không ra; màn Thuật ngữ ghi tên tiếng Việt | TL nhận: P-F58 |
+| HD-287 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn: tên phiên bản bị cắt từ tên bản dịch khoảng 32 ký tự, mất hẳn ở 37; hai bản cùng ngôn ngữ giống hệt nhau | TL nhận: P-F58 |
+| HD-288 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn bày mọi bản thảo chưa liên kết (30 bản cuộn 2.850 px); trái P-F58 dòng 45, phiếu chưa nói hộp đổi thế nào | TL nhận: P-F58 |
+| HD-289 | 🟡 | Đối chiếu bản dịch (mẫu) | Hộp chọn, hộp xác nhận mở với focus ở nút × (Enter là hủy); Hoàn tác, «Thử lại» xong focus về `body` | TL nhận: P-F58, P-F59 |
+| HD-290 | 🟡 | Đối chiếu bản dịch (mẫu) | Nhãn «Cần rà» nhạt 1,21 : 1, chỉ khác «Đã rà» ở màu nền; nút rà chưa là nút chính, × còn viền | TL nhận: P-F59 |
+| HD-291 | 🟡 | Đối chiếu bản dịch (mẫu) | Tương phản cao: mọi hộp mất dấu × (`Dialog` dùng chung); P-F42 chưa kể | TL nhận: P-F42 (hàng 2d) |
+| HD-292 | 🟠 | Thành phần chung | Tương phản cao: `Dropdown` đánh ✓ ở mọi mục, bấm ↑ ↓ không thấy đang ở mục nào; nên vào P-F42 | mở |
+| HD-293 | 🟡 | Thành phần chung | Tương phản cao: tab nào cũng gạch chân; nút tới giới hạn trông như bấm được; nên vào P-F42 | mở |
+| HD-294 | 🟠 | Thành phần chung | Rê chuột lên nút, danh sách chọn, tab, nút đoạn, số trang không đổi gì; `Picker` thì có; chưa có phiếu | mở |
+| HD-295 | 🟡 | Thành phần chung | Thẻ lựa chọn: vòng tròn và viền thẻ chưa chọn chỉ 1,28 đến 1,61 : 1; P-F42 mới kể `TextField` | mở |
+| HD-296 | 🟡 | Thành phần chung | Menu: gõ «d» không tới «Đổi tên», «Đóng tab»; `Dropdown` đã bỏ dấu (P-B09), menu thì chưa | mở |
+| HD-297 | 🟡 | Thành phần chung | «Gỡ quan hệ» là nút xanh, F8 vẽ nút nguy hiểm; `Button` không có kiểu này nên mỗi hộp tự tô | mở |
+| HD-298 | 🟡 | Thành phần chung | Số trang dùng vòng focus 1 px của trình duyệt, khác nút ‹ › ngay cạnh; nên vào P-F54 | mở |
