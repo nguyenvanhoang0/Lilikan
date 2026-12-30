@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cửa sổ chính, khởi động.
 - **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo mô phỏng [#1507](https://github.com/nguyenvanhoang0/Lilikan/pull/1507). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1515](https://github.com/nguyenvanhoang0/Lilikan/pull/1515).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
