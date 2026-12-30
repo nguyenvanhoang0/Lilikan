@@ -277,9 +277,7 @@ use lilikan_core::{
     },
 };
 
-/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện, nên mệnh đề chỉ thêm ở Cần xử lý.
-const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] =
-    &[&IdeaReviewNames, &WikiReviewNames, &TimelineReviewNames];
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện.
 pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
     &IdeaReviewNames,
     &WikiReviewNames,
@@ -572,7 +570,7 @@ pub(crate) fn vault_archive_list(
     state: State<'_, AppState>,
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
-    n2_library::vault_archive_list(&state.session()?.vault, req, ARCHIVE_NAMES)
+    n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
 }
 #[tauri::command]
 pub(crate) fn vault_archive_preview(

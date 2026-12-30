@@ -14,6 +14,7 @@ mod journal;
 mod journey;
 mod library;
 mod module_hooks;
+mod proposition;
 mod publishing;
 mod search;
 mod state;
@@ -203,6 +204,34 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         calendar::cal_event_conflict_get,
         calendar::cal_origin_get,
         calendar::cal_origin_set,
+        proposition::prop_list,
+        proposition::prop_get,
+        proposition::prop_create,
+        proposition::prop_question_set,
+        proposition::prop_note_set,
+        proposition::prop_archive,
+        proposition::prop_restore,
+        proposition::prop_answer_add,
+        proposition::prop_answer_revise,
+        proposition::prop_answer_final_set,
+        proposition::prop_answer_remove,
+        proposition::prop_participant_add,
+        proposition::prop_participant_remove,
+        proposition::prop_turn_list,
+        proposition::prop_turn_create,
+        proposition::prop_turn_update,
+        proposition::prop_turn_remove,
+        proposition::prop_turn_restore,
+        proposition::prop_turn_hidden_set,
+        proposition::prop_orphan_hidden_set,
+        proposition::prop_turn_order_set,
+        proposition::prop_table_get,
+        proposition::prop_closing_get,
+        proposition::prop_closing_suggest,
+        proposition::prop_close,
+        proposition::prop_reopen,
+        proposition::prop_closing_keep,
+        proposition::prop_closing_restore,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,

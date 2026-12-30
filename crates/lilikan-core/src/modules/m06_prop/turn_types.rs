@@ -193,6 +193,20 @@ pub struct Turn {
 }
 
 impl Turn {
+    /// Chỗ theo ba cột của lượt. Trống khi bên đọc đã bỏ cảnh vì Timeline tắt và lượt cũ không
+    /// có Chương.
+    pub(super) fn place(&self) -> Option<NarrativePlace> {
+        match (self.before_story, self.chapter, self.scene) {
+            (true, _, _) => Some(NarrativePlace::BeforeStory),
+            (false, chapter_id, Some(scene_id)) => Some(NarrativePlace::Scene {
+                chapter_id,
+                scene_id,
+            }),
+            (false, Some(chapter), None) => Some(NarrativePlace::Chapter(chapter)),
+            (false, None, None) => None,
+        }
+    }
+
     /// Đang đứng đúng chỗ này. Còn cảnh thì chỉ so cảnh, như [`NarrativePlace::same`].
     pub(super) fn stands_at(&self, place: NarrativePlace) -> bool {
         self.scene == place.scene() && (self.scene.is_some() || self.chapter == place.chapter())

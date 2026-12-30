@@ -409,8 +409,29 @@ fn asked_position(
     map: &ClosingMap,
     story: StoryId,
     start: NarrativePlace,
-    (chapter, scene): (Option<ChapterId>, Option<Uuid>),
+    at: (Option<ChapterId>, Option<Uuid>),
 ) -> Result<Option<Position>, AppError> {
+    let Some((limit, field)) = asked_limit(tx, map, story, at)? else {
+        return Ok(None);
+    };
+    if map
+        .order
+        .position_of(start)
+        .is_some_and(|start| limit < start)
+    {
+        return Err(invalid(field));
+    }
+    Ok(Some(limit))
+}
+
+/// Phần của [`asked_position`] không phụ thuộc mệnh đề, kèm trường để báo lỗi.
+/// Danh sách hỏi một lần cho mọi mệnh đề.
+pub(super) fn asked_limit(
+    tx: &Transaction,
+    map: &ClosingMap,
+    story: StoryId,
+    (chapter, scene): (Option<ChapterId>, Option<Uuid>),
+) -> Result<Option<(Position, &'static str)>, AppError> {
     if scene.is_some() && map.order.scenes.is_none() {
         return Err(AppError::new("module.off").with_detail("tl.lin"));
     }
@@ -431,12 +452,7 @@ fn asked_position(
         }
     };
     map.limit(Some(at), scene)
-        .filter(|limit| {
-            map.order
-                .position_of(start)
-                .is_none_or(|start| start <= *limit)
-        })
-        .map(Some)
+        .map(|limit| Some((limit, field)))
         .ok_or_else(|| invalid(field))
 }
 
@@ -537,8 +553,40 @@ pub fn close_proposition(
     options: ClosingOptions,
     now: UtcMs,
 ) -> Result<Option<ClosingRecord>, AppError> {
+    close(v, timeline, (ctx, id), at, kind, options, now).map(|change| change.previous)
+}
+
+/// Bản ghi trước và sau một thao tác đóng, mở, giữ đóng hay Hoàn tác, đọc trong cùng giao dịch ghi.
+pub(super) struct ClosingChange {
+    pub previous: Option<ClosingRecord>,
+    pub current: Option<ClosingRecord>,
+}
+
+fn changed(
+    v: &Vault,
+    (ctx, id): (ContextId, Uuid),
+    write: impl FnOnce(&Transaction, StoryId, Option<ClosingRecord>) -> Result<(), AppError>,
+) -> Result<ClosingChange, AppError> {
     change(v, ctx, id, |tx, story| {
         let previous = stored_record(tx, ctx, id)?;
+        write(tx, story, previous.clone())?;
+        Ok(ClosingChange {
+            previous,
+            current: stored_record(tx, ctx, id)?,
+        })
+    })
+}
+
+pub(super) fn close(
+    v: &Vault,
+    timeline: &impl for<'a> timeline::TimelineProvider<Transaction<'a>>,
+    (ctx, id): (ContextId, Uuid),
+    at: ClosingPlace,
+    kind: ClosingKind,
+    options: ClosingOptions,
+    now: UtcMs,
+) -> Result<ClosingChange, AppError> {
+    changed(v, (ctx, id), |tx, story, previous| {
         let map = ClosingMap::load(tx, timeline, ctx)?;
         let board = board_at(tx, &map, story, (ctx, id), previous.as_ref(), at)?;
         if matches!(kind, ClosingKind::Resolved | ClosingKind::Partial)
@@ -556,12 +604,11 @@ pub fn close_proposition(
         if let Some(ClosingRecord::Placed(old)) = &previous {
             next.closed_at = old.closed_at;
             if old.same(&next) {
-                return Ok(previous);
+                return Ok(());
             }
             next.closed_at = now;
         }
-        save_record(tx, ctx, id, Some(&ClosingRecord::Placed(next)))?;
-        Ok(previous)
+        save_record(tx, ctx, id, Some(&ClosingRecord::Placed(next)))
     })
 }
 
@@ -572,19 +619,23 @@ pub fn reopen_proposition(
     ctx: ContextId,
     id: Uuid,
 ) -> Result<Option<ClosingRecord>, AppError> {
-    change(v, ctx, id, |tx, _| {
-        let previous = stored_record(tx, ctx, id)?;
-        save_record(tx, ctx, id, None)?;
-        Ok(previous)
-    })
+    reopen(v, ctx, id).map(|change| change.previous)
+}
+
+pub(super) fn reopen(v: &Vault, ctx: ContextId, id: Uuid) -> Result<ClosingChange, AppError> {
+    changed(v, (ctx, id), |tx, _, _| save_record(tx, ctx, id, None))
 }
 
 /// Giữ đóng sau khi đáp án cuối đổi: chỉ thay tập đáp án cuối đã lưu bằng tập hiện nay.
 /// Trả bản ghi trước đó. Đóng không có chỗ thì không có gì để thay. Đang mở trả `conflict.state`.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn keep_closed(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Option<ClosingRecord>, AppError> {
-    change(v, ctx, id, |tx, _| {
-        let previous = stored_record(tx, ctx, id)?.ok_or_else(|| conflict(id))?;
+    keep(v, ctx, id).map(|change| change.previous)
+}
+
+pub(super) fn keep(v: &Vault, ctx: ContextId, id: Uuid) -> Result<ClosingChange, AppError> {
+    changed(v, (ctx, id), |tx, _, previous| {
+        let previous = previous.ok_or_else(|| conflict(id))?;
         if let ClosingRecord::Placed(closing) = &previous {
             let finals = read_one(tx, ctx, id)?
                 .answers
@@ -598,12 +649,13 @@ pub fn keep_closed(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Option<Closing
             };
             save_record(tx, ctx, id, Some(&ClosingRecord::Placed(next)))?;
         }
-        Ok(Some(previous))
+        Ok(())
     })
 }
 
 /// Hoàn tác một lần đóng, mở lại hay giữ đóng: đặt lại nguyên `previous`, không kiểm gợi ý.
 /// `seen` là trạng thái bên gọi thấy sau thao tác đó, hiện trạng khác thì trả `conflict.state`.
+/// Hiện trạng đã bằng `previous` là lượt gửi lại, thành công và không ghi gì.
 /// Chương đi theo cảnh nếu cảnh đã dời trong lúc đó.
 /// Không đóng được ở «Nền»: `previous` thiếu cả Chương lẫn cảnh trả `input.invalid`, trường `at`.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
@@ -615,18 +667,33 @@ pub fn restore_closing(
     previous: Option<ClosingRecord>,
     seen: Option<ClosingRecord>,
 ) -> Result<(), AppError> {
+    restore(v, timeline, (ctx, id), previous, seen).map(|_| ())
+}
+
+pub(super) fn restore(
+    v: &Vault,
+    timeline: &impl for<'a> timeline::TimelineProvider<Transaction<'a>>,
+    (ctx, id): (ContextId, Uuid),
+    previous: Option<ClosingRecord>,
+    seen: Option<ClosingRecord>,
+) -> Result<ClosingChange, AppError> {
     if let Some(ClosingRecord::Placed(closing)) = &previous
         && closing.chapter.is_none()
         && closing.scene.is_none()
     {
         return Err(invalid("at"));
     }
-    change(v, ctx, id, |tx, _| {
-        let unchanged = match (stored_record(tx, ctx, id)?, &seen) {
-            (Some(ClosingRecord::Placed(now)), Some(ClosingRecord::Placed(seen))) => now.same(seen),
-            (now, seen) => now == *seen,
+    changed(v, (ctx, id), |tx, _, now| {
+        let is_now = |other: &Option<ClosingRecord>| match (&now, other) {
+            (Some(ClosingRecord::Placed(now)), Some(ClosingRecord::Placed(other))) => {
+                now.same(other)
+            }
+            (now, other) => now == other,
         };
-        if !unchanged {
+        if is_now(&previous) {
+            return Ok(());
+        }
+        if !is_now(&seen) {
             return Err(conflict(id));
         }
         let mut target = previous;

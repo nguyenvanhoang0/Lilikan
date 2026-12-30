@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Mệnh đề.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12). Chủ dự án chốt 29/12 19:11: giữ ghi chú của mệnh đề ([P-K16](P-K16-ghi-chu-cua-menh-de.md)). TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73, MD-75, MD-79. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 7.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) đã gộp #1498); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
@@ -56,22 +56,22 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đổi đáp án cuối từ A sang B trong một lượt; lỗi thì A vẫn là đáp án cuối. Xóa lượt mất cảnh: việc ở Cần xử lý đóng.
-- [ ] Gửi lại lượt tạo trọn bộ có ba đáp án và lượt đầu: cùng kết quả, đáp án đúng thứ tự gõ.
-- [ ] `prop_list` 1.000 mệnh đề: đọc mạch kể một lần, ghi thời gian.
-- [ ] Đọc danh sách, bảng, điểm đóng ở kho chỉ đọc.
-- [ ] Đóng, mất kết quả, gửi lại, rồi Hoàn tác: mệnh đề mở lại thật. Gửi lại từng lệnh mở lại, giữ đóng, Hoàn tác: cùng kết quả, không lỗi.
-- [ ] Việc «mất cảnh» ở Cần xử lý và mệnh đề ở Lưu trữ đều có tên.
-- [ ] Mỗi lệnh một ca qua IPC thật; gửi lại `op_id`; Wiki tắt, Timeline tắt.
-- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án. Lượt đầu sai: không có mệnh đề nào.
-- [ ] Xóa, Lưu trữ cảnh qua IPC thật: lượt của cảnh thành lượt mất cảnh; khôi phục thì về.
-- [ ] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
+- [x] Đổi đáp án cuối từ A sang B trong một lượt; lỗi thì A vẫn là đáp án cuối. Xóa lượt mất cảnh: việc ở Cần xử lý đóng.
+- [x] Gửi lại lượt tạo trọn bộ có ba đáp án và lượt đầu: cùng kết quả, đáp án đúng thứ tự gõ.
+- [x] `prop_list` 1.000 mệnh đề: đọc mạch kể một lần, ghi thời gian.
+- [x] Đọc danh sách, bảng, điểm đóng ở kho chỉ đọc.
+- [x] Đóng, mất kết quả, gửi lại, rồi Hoàn tác: mệnh đề mở lại thật. Gửi lại từng lệnh mở lại, giữ đóng, Hoàn tác: cùng kết quả, không lỗi.
+- [x] Việc «mất cảnh» ở Cần xử lý và mệnh đề ở Lưu trữ đều có tên.
+- [x] Mỗi lệnh một ca qua IPC thật; gửi lại `op_id`; Wiki tắt, Timeline tắt.
+- [x] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án. Lượt đầu sai: không có mệnh đề nào.
+- [x] Xóa, Lưu trữ cảnh qua IPC thật: lượt của cảnh thành lượt mất cảnh; khôi phục thì về.
+- [x] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -80,4 +80,19 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9, và báo cáo mô phỏng vòng 2. Đọc thêm phần còn lại của `m06_prop/` (phiếu sửa nhiều hàm ở đó), `n2_library/review.rs` (đóng việc mất cảnh), P-E42 (bên dùng).
+- **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Lõi mới: `create_full_proposition`, `set_final_answers`, `remove_answer`, `remove_turn`, `restore_turn`, `list_summaries`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có từ trước). Tài liệu 11, dòng M6.
+- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` vẫn hiện, không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, nên màn giữ lượt từ danh sách để Hoàn tác. `prop_turn_order_set` chỉ nhận ID, chỗ lấy theo việc đầu. Ô của bảng chỉ mang `shown` khi khác `held`.
+- **Ca đỏ:** trả ba chỗ sửa về mã cũ thì bốn ca đỏ đúng lỗi: hai ca thứ tự (`reordering_one_scene…`, `reordering_recounts…`), ca dời lượt khi tắt Timeline, ca Hoàn tác hai lần. Hai đột biến ở phần mới (đáp án cùng giờ tạo; đóng việc mất cảnh bằng mã `none`) làm đỏ ba ca nữa. Hàm và lệnh mới không có mã cũ để chạy đỏ.
+- **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`, theo mục «Thứ tự khi tắt Timeline».
+- **Đo (bản debug, Linux):** `list_summaries` 1.000 mệnh đề, 2.000 lượt: 320 ms, đọc mạch kể một lần. `prop_table_get` 102 cột, 200 lượt qua IPC: 245 ms, JSON 1,44 MB.
+- **Kiểm:** @@KIEM@@
+- **Còn mở:** CI; màn (P-E42).
+- **Tiêu hao:** một phiên, vượt mốc 150k token ngữ cảnh; không đo được phần trăm hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Timeline tắt thì `prop_turn_list` để trống cảnh, nên màn không biết việc nào cùng cảnh để đổi thứ tự; gửi cả Chương thì `conflict.state`. Đề xuất: P-E42 ẩn nút đổi thứ tự lúc đó.
+2. Bỏ được cả đáp án cuối cùng còn lại, vì phiếu chỉ cấm khi có lượt dùng, dù lúc tạo phải có ít nhất một. Giữ vậy không?
+3. Gửi lại `prop_create` mà bỏ `first_turn` thì vẫn thành công: không phân biệt được với lượt tác giả thêm sau, vì phiếu không cho dựng sổ biên nhận.
+4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`; phiếu chỉ nói dấu và phép lọc tính tại đó.

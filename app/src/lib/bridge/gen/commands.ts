@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ef20ae7cfdbabf048727abb81851e20cb84dd567fc8d77428b36e9c7c258605c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 19117f1516b04bee48e8443a38d896e37355ef3167d93ad6d0a83558c3901462
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d13c1dc6be41fbf1a677ad4efcc0ae77fc67ff75acba8708278309173319ed69
 
 import { invoke } from "@tauri-apps/api/core";
@@ -259,6 +259,62 @@ import type { LibVolumeDeleteUndoReq } from "../../types/gen/LibVolumeDeleteUndo
 import type { LibVolumeDeleteUndoRes } from "../../types/gen/LibVolumeDeleteUndoRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
+import type { PropAnswerAddReq } from "../../types/gen/PropAnswerAddReq";
+import type { PropAnswerAddRes } from "../../types/gen/PropAnswerAddRes";
+import type { PropAnswerFinalSetReq } from "../../types/gen/PropAnswerFinalSetReq";
+import type { PropAnswerFinalSetRes } from "../../types/gen/PropAnswerFinalSetRes";
+import type { PropAnswerRemoveReq } from "../../types/gen/PropAnswerRemoveReq";
+import type { PropAnswerRemoveRes } from "../../types/gen/PropAnswerRemoveRes";
+import type { PropAnswerReviseReq } from "../../types/gen/PropAnswerReviseReq";
+import type { PropAnswerReviseRes } from "../../types/gen/PropAnswerReviseRes";
+import type { PropArchiveReq } from "../../types/gen/PropArchiveReq";
+import type { PropArchiveRes } from "../../types/gen/PropArchiveRes";
+import type { PropCloseReq } from "../../types/gen/PropCloseReq";
+import type { PropCloseRes } from "../../types/gen/PropCloseRes";
+import type { PropClosingGetReq } from "../../types/gen/PropClosingGetReq";
+import type { PropClosingGetRes } from "../../types/gen/PropClosingGetRes";
+import type { PropClosingKeepReq } from "../../types/gen/PropClosingKeepReq";
+import type { PropClosingKeepRes } from "../../types/gen/PropClosingKeepRes";
+import type { PropClosingRestoreReq } from "../../types/gen/PropClosingRestoreReq";
+import type { PropClosingRestoreRes } from "../../types/gen/PropClosingRestoreRes";
+import type { PropClosingSuggestReq } from "../../types/gen/PropClosingSuggestReq";
+import type { PropClosingSuggestRes } from "../../types/gen/PropClosingSuggestRes";
+import type { PropCreateReq } from "../../types/gen/PropCreateReq";
+import type { PropCreateRes } from "../../types/gen/PropCreateRes";
+import type { PropGetReq } from "../../types/gen/PropGetReq";
+import type { PropGetRes } from "../../types/gen/PropGetRes";
+import type { PropListReq } from "../../types/gen/PropListReq";
+import type { PropListRes } from "../../types/gen/PropListRes";
+import type { PropNoteSetReq } from "../../types/gen/PropNoteSetReq";
+import type { PropNoteSetRes } from "../../types/gen/PropNoteSetRes";
+import type { PropOrphanHiddenSetReq } from "../../types/gen/PropOrphanHiddenSetReq";
+import type { PropOrphanHiddenSetRes } from "../../types/gen/PropOrphanHiddenSetRes";
+import type { PropParticipantAddReq } from "../../types/gen/PropParticipantAddReq";
+import type { PropParticipantAddRes } from "../../types/gen/PropParticipantAddRes";
+import type { PropParticipantRemoveReq } from "../../types/gen/PropParticipantRemoveReq";
+import type { PropParticipantRemoveRes } from "../../types/gen/PropParticipantRemoveRes";
+import type { PropQuestionSetReq } from "../../types/gen/PropQuestionSetReq";
+import type { PropQuestionSetRes } from "../../types/gen/PropQuestionSetRes";
+import type { PropReopenReq } from "../../types/gen/PropReopenReq";
+import type { PropReopenRes } from "../../types/gen/PropReopenRes";
+import type { PropRestoreReq } from "../../types/gen/PropRestoreReq";
+import type { PropRestoreRes } from "../../types/gen/PropRestoreRes";
+import type { PropTableGetReq } from "../../types/gen/PropTableGetReq";
+import type { PropTableGetRes } from "../../types/gen/PropTableGetRes";
+import type { PropTurnCreateReq } from "../../types/gen/PropTurnCreateReq";
+import type { PropTurnCreateRes } from "../../types/gen/PropTurnCreateRes";
+import type { PropTurnHiddenSetReq } from "../../types/gen/PropTurnHiddenSetReq";
+import type { PropTurnHiddenSetRes } from "../../types/gen/PropTurnHiddenSetRes";
+import type { PropTurnListReq } from "../../types/gen/PropTurnListReq";
+import type { PropTurnListRes } from "../../types/gen/PropTurnListRes";
+import type { PropTurnOrderSetReq } from "../../types/gen/PropTurnOrderSetReq";
+import type { PropTurnOrderSetRes } from "../../types/gen/PropTurnOrderSetRes";
+import type { PropTurnRemoveReq } from "../../types/gen/PropTurnRemoveReq";
+import type { PropTurnRemoveRes } from "../../types/gen/PropTurnRemoveRes";
+import type { PropTurnRestoreReq } from "../../types/gen/PropTurnRestoreReq";
+import type { PropTurnRestoreRes } from "../../types/gen/PropTurnRestoreRes";
+import type { PropTurnUpdateReq } from "../../types/gen/PropTurnUpdateReq";
+import type { PropTurnUpdateRes } from "../../types/gen/PropTurnUpdateRes";
 import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
 import type { PubProgressGetRes } from "../../types/gen/PubProgressGetRes";
 import type { PubReadinessConfirmReq } from "../../types/gen/PubReadinessConfirmReq";
@@ -1051,6 +1107,118 @@ export function libVolumeDeleteUndo(req: LibVolumeDeleteUndoReq): Promise<LibVol
 
 export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
   return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
+}
+
+export function propAnswerAdd(req: PropAnswerAddReq): Promise<PropAnswerAddRes> {
+  return invoke<PropAnswerAddRes>("prop_answer_add", { req }).catch(throwAppError);
+}
+
+export function propAnswerFinalSet(req: PropAnswerFinalSetReq): Promise<PropAnswerFinalSetRes> {
+  return invoke<PropAnswerFinalSetRes>("prop_answer_final_set", { req }).catch(throwAppError);
+}
+
+export function propAnswerRemove(req: PropAnswerRemoveReq): Promise<PropAnswerRemoveRes> {
+  return invoke<PropAnswerRemoveRes>("prop_answer_remove", { req }).catch(throwAppError);
+}
+
+export function propAnswerRevise(req: PropAnswerReviseReq): Promise<PropAnswerReviseRes> {
+  return invoke<PropAnswerReviseRes>("prop_answer_revise", { req }).catch(throwAppError);
+}
+
+export function propArchive(req: PropArchiveReq): Promise<PropArchiveRes> {
+  return invoke<PropArchiveRes>("prop_archive", { req }).catch(throwAppError);
+}
+
+export function propClose(req: PropCloseReq): Promise<PropCloseRes> {
+  return invoke<PropCloseRes>("prop_close", { req }).catch(throwAppError);
+}
+
+export function propClosingGet(req: PropClosingGetReq): Promise<PropClosingGetRes> {
+  return invoke<PropClosingGetRes>("prop_closing_get", { req }).catch(throwAppError);
+}
+
+export function propClosingKeep(req: PropClosingKeepReq): Promise<PropClosingKeepRes> {
+  return invoke<PropClosingKeepRes>("prop_closing_keep", { req }).catch(throwAppError);
+}
+
+export function propClosingRestore(req: PropClosingRestoreReq): Promise<PropClosingRestoreRes> {
+  return invoke<PropClosingRestoreRes>("prop_closing_restore", { req }).catch(throwAppError);
+}
+
+export function propClosingSuggest(req: PropClosingSuggestReq): Promise<PropClosingSuggestRes> {
+  return invoke<PropClosingSuggestRes>("prop_closing_suggest", { req }).catch(throwAppError);
+}
+
+export function propCreate(req: PropCreateReq): Promise<PropCreateRes> {
+  return invoke<PropCreateRes>("prop_create", { req }).catch(throwAppError);
+}
+
+export function propGet(req: PropGetReq): Promise<PropGetRes> {
+  return invoke<PropGetRes>("prop_get", { req }).catch(throwAppError);
+}
+
+export function propList(req: PropListReq): Promise<PropListRes> {
+  return invoke<PropListRes>("prop_list", { req }).catch(throwAppError);
+}
+
+export function propNoteSet(req: PropNoteSetReq): Promise<PropNoteSetRes> {
+  return invoke<PropNoteSetRes>("prop_note_set", { req }).catch(throwAppError);
+}
+
+export function propOrphanHiddenSet(req: PropOrphanHiddenSetReq): Promise<PropOrphanHiddenSetRes> {
+  return invoke<PropOrphanHiddenSetRes>("prop_orphan_hidden_set", { req }).catch(throwAppError);
+}
+
+export function propParticipantAdd(req: PropParticipantAddReq): Promise<PropParticipantAddRes> {
+  return invoke<PropParticipantAddRes>("prop_participant_add", { req }).catch(throwAppError);
+}
+
+export function propParticipantRemove(req: PropParticipantRemoveReq): Promise<PropParticipantRemoveRes> {
+  return invoke<PropParticipantRemoveRes>("prop_participant_remove", { req }).catch(throwAppError);
+}
+
+export function propQuestionSet(req: PropQuestionSetReq): Promise<PropQuestionSetRes> {
+  return invoke<PropQuestionSetRes>("prop_question_set", { req }).catch(throwAppError);
+}
+
+export function propReopen(req: PropReopenReq): Promise<PropReopenRes> {
+  return invoke<PropReopenRes>("prop_reopen", { req }).catch(throwAppError);
+}
+
+export function propRestore(req: PropRestoreReq): Promise<PropRestoreRes> {
+  return invoke<PropRestoreRes>("prop_restore", { req }).catch(throwAppError);
+}
+
+export function propTableGet(req: PropTableGetReq): Promise<PropTableGetRes> {
+  return invoke<PropTableGetRes>("prop_table_get", { req }).catch(throwAppError);
+}
+
+export function propTurnCreate(req: PropTurnCreateReq): Promise<PropTurnCreateRes> {
+  return invoke<PropTurnCreateRes>("prop_turn_create", { req }).catch(throwAppError);
+}
+
+export function propTurnHiddenSet(req: PropTurnHiddenSetReq): Promise<PropTurnHiddenSetRes> {
+  return invoke<PropTurnHiddenSetRes>("prop_turn_hidden_set", { req }).catch(throwAppError);
+}
+
+export function propTurnList(req: PropTurnListReq): Promise<PropTurnListRes> {
+  return invoke<PropTurnListRes>("prop_turn_list", { req }).catch(throwAppError);
+}
+
+export function propTurnOrderSet(req: PropTurnOrderSetReq): Promise<PropTurnOrderSetRes> {
+  return invoke<PropTurnOrderSetRes>("prop_turn_order_set", { req }).catch(throwAppError);
+}
+
+export function propTurnRemove(req: PropTurnRemoveReq): Promise<PropTurnRemoveRes> {
+  return invoke<PropTurnRemoveRes>("prop_turn_remove", { req }).catch(throwAppError);
+}
+
+export function propTurnRestore(req: PropTurnRestoreReq): Promise<PropTurnRestoreRes> {
+  return invoke<PropTurnRestoreRes>("prop_turn_restore", { req }).catch(throwAppError);
+}
+
+export function propTurnUpdate(req: PropTurnUpdateReq): Promise<PropTurnUpdateRes> {
+  return invoke<PropTurnUpdateRes>("prop_turn_update", { req }).catch(throwAppError);
 }
 
 export function pubProgressGet(req: PubProgressGetReq): Promise<PubProgressGetRes> {
