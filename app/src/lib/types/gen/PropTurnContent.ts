@@ -19,7 +19,7 @@ kind: PropTurnKind,
  */
 place: PropPlace, 
 /**
- * Số thứ tự. Trống thì lõi tự xếp.
+ * Số thứ tự. Trống thì lõi tự xếp; Hoàn tác một lần dời thì gửi lại số cũ kèm chỗ cũ.
  */
 sort?: number, 
 /**

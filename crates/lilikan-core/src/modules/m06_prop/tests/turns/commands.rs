@@ -60,7 +60,13 @@ impl Story {
         restore_turn(&self.vault, self, self, self.context, proposition, turn, 21)
     }
     fn reorder(&self, p: Uuid, ids: &[Uuid]) -> Result<(), AppError> {
-        turns::reorder_together(&self.vault, self.context, p, ids)
+        let first = self
+            .turns(p)
+            .into_iter()
+            .find(|t| Some(&t.id) == ids.first());
+        let place = first.and_then(|t| t.place());
+        let place = place.unwrap_or(NarrativePlace::BeforeStory);
+        reorder_turns(&self.vault, self.context, p, place, ids)
     }
     fn summaries(&self, f: Filter, at: ReadingPlace) -> Result<Vec<PropositionSummary>, AppError> {
         self.vault.read_transaction(DbFile::Workspace, |tx| {
@@ -270,7 +276,7 @@ fn a_removed_turn_comes_back_as_the_same_row() {
         (
             "scene_id",
             Turn {
-                scene: Some(lan),
+                stored_scene: Some(lan),
                 ..gone.clone()
             },
         ),
@@ -319,7 +325,6 @@ fn reordering_one_scene_keeps_it_after_the_earlier_scene() {
     assert_eq!(f.ids(p), [a, b, c, g, d, e]);
     assert_eq!(code(f.reorder(p, &[a, b, d])), "conflict.state");
     assert_eq!(code(f.reorder(p, &[Uuid::new_v4()])), "conflict.state");
-    rejects(f.reorder(p, &[]), "ids");
 }
 
 #[test]

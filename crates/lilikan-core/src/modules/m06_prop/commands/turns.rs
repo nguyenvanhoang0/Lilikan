@@ -39,7 +39,7 @@ pub struct PropTurnContent {
     pub kind: PropTurnKind,
     /// Chỗ.
     pub place: PropPlace,
-    /// Số thứ tự. Trống thì lõi tự xếp.
+    /// Số thứ tự. Trống thì lõi tự xếp; Hoàn tác một lần dời thì gửi lại số cũ kèm chỗ cũ.
     #[ts(optional)]
     pub sort: Option<i64>,
     /// Người nói.
@@ -115,8 +115,11 @@ pub struct PropTurn {
     pub turn_id: Uuid,
     /// Loại lượt.
     pub kind: PropTurnKind,
-    /// Chỗ. Ở danh sách, cảnh để trống khi Timeline tắt.
+    /// Chỗ để hiện. Cảnh để trống khi Timeline tắt.
     pub place: PropPlace,
+    /// Chỗ đang lưu, có cả khi Timeline tắt. Chỉ để gửi lại khi đặt thứ tự, sửa hay Hoàn tác,
+    /// không hiện tên cảnh từ đây.
+    pub stored_place: PropPlace,
     /// Số thứ tự trong mệnh đề.
     pub sort: i64,
     /// Người nói.
@@ -168,6 +171,11 @@ impl From<prop::Turn> for PropTurn {
                 chapter_id: t.chapter,
                 scene_id: t.scene,
             },
+            stored_place: PropPlace {
+                before_story: t.before_story,
+                chapter_id: t.chapter,
+                scene_id: t.stored_scene,
+            },
             sort: t.sort,
             from: t.from.into_iter().map(Into::into).collect(),
             to: t
@@ -198,9 +206,10 @@ impl From<PropTurn> for prop::Turn {
         Self {
             id: t.turn_id,
             kind: t.kind.into(),
-            chapter: t.place.chapter_id,
-            scene: t.place.scene_id,
-            before_story: t.place.before_story,
+            chapter: t.stored_place.chapter_id,
+            scene: t.stored_place.scene_id,
+            stored_scene: t.stored_place.scene_id,
+            before_story: t.stored_place.before_story,
             sort: t.sort,
             from: t.from.into_iter().map(Into::into).collect(),
             to: t.to.into_iter().map(Into::into).collect(),
@@ -486,6 +495,8 @@ pub struct PropTurnOrderSetReq {
     pub context_id: ContextId,
     /// ID mệnh đề.
     pub proposition_id: Uuid,
+    /// Chỗ, lấy từ `stored_place` của các việc.
+    pub place: PropPlace,
     /// Mọi việc ở chỗ đó, gồm việc đang tắt, theo thứ tự mới.
     pub turn_ids: Vec<Uuid>,
 }
@@ -498,14 +509,20 @@ pub struct PropTurnOrderSetRes {
     pub proposition_id: Uuid,
 }
 
-/// Đặt thứ tự các việc trong một chỗ. Chỗ là chỗ đang lưu của việc đầu, nên dùng được cả khi
-/// Timeline tắt. Thiếu, thừa hoặc có việc ở chỗ khác trả `conflict.state`; trùng ID hoặc rỗng trả
-/// `input.invalid` (`ids`). Lỗi khác như `reorder_turns`.
+/// Đặt thứ tự các việc trong một chỗ, được cả khi Timeline tắt. Chỗ sai dạng trả `input.invalid`
+/// (`location`). Lỗi khác như `reorder_turns`.
 pub fn prop_turn_order_set(
     vault: &Vault,
     req: PropTurnOrderSetReq,
 ) -> Result<PropTurnOrderSetRes, AppError> {
-    prop::turns::reorder_together(vault, req.context_id, req.proposition_id, &req.turn_ids)?;
+    let place = req.place.parse("location")?;
+    prop::reorder_turns(
+        vault,
+        req.context_id,
+        req.proposition_id,
+        place,
+        &req.turn_ids,
+    )?;
     Ok(PropTurnOrderSetRes {
         proposition_id: req.proposition_id,
     })

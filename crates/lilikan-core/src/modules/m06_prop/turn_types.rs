@@ -177,6 +177,8 @@ pub struct Turn {
     pub chapter: Option<ChapterId>,
     /// Trống khi Timeline tắt dù kho vẫn giữ cảnh.
     pub scene: Option<Uuid>,
+    /// Cảnh như đã lưu, có cả khi Timeline tắt. Chỉ để gửi lại đúng chỗ, không để hiện.
+    pub stored_scene: Option<Uuid>,
     /// Lượt ở «Nền». Phân biệt với lượt chỉ lưu cảnh khi Timeline tắt.
     pub before_story: bool,
     pub sort: i64,
@@ -193,10 +195,9 @@ pub struct Turn {
 }
 
 impl Turn {
-    /// Chỗ theo ba cột của lượt. Trống khi bên đọc đã bỏ cảnh vì Timeline tắt và lượt cũ không
-    /// có Chương.
+    /// Chỗ đang lưu theo ba cột của lượt, không phụ thuộc Timeline. Trống là dữ liệu sai.
     pub(super) fn place(&self) -> Option<NarrativePlace> {
-        match (self.before_story, self.chapter, self.scene) {
+        match (self.before_story, self.chapter, self.stored_scene) {
             (true, _, _) => Some(NarrativePlace::BeforeStory),
             (false, chapter_id, Some(scene_id)) => Some(NarrativePlace::Scene {
                 chapter_id,

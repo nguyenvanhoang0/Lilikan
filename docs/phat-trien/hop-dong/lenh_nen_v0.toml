@@ -202,14 +202,14 @@ prop_answer_final_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt cả tậ
 prop_answer_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ đáp án không lượt nào nhắc tới qua remove_answer; đang dùng thì conflict.state (dùng: E42; P-E41)" }
 prop_participant_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm một người ở một vai qua add_participant (dùng: E42; P-E41)" }
 prop_participant_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ một vai của một người qua remove_participant (dùng: E42; P-E41)" }
-prop_turn_list = { loai = "query", buoc = 7, mo_ta = "Mọi lượt theo thứ tự kể qua list_turns, gồm lượt đang tắt và mất cảnh (dùng: E42; P-E41)" }
+prop_turn_list = { loai = "query", buoc = 7, mo_ta = "Mọi lượt theo thứ tự kể qua list_turns, gồm lượt đang tắt và mất cảnh; stored_place là chỗ đang lưu, có cả khi Timeline tắt, chỉ để gửi lại (dùng: E42; P-E41)" }
 prop_turn_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lượt qua create_turn; op_id là ID lượt; một chỗ nhận nhiều việc (dùng: E42; P-E41)" }
-prop_turn_update = { loai = "mutation", buoc = 7, mo_ta = "Ghi lại đủ bộ trường của lượt qua update_turn (dùng: E42; P-E41)" }
+prop_turn_update = { loai = "mutation", buoc = 7, mo_ta = "Ghi lại đủ bộ trường của lượt qua update_turn; sort tùy chọn, Hoàn tác một lần dời gửi cả chỗ cũ lẫn sort cũ (dùng: E42; P-E41)" }
 prop_turn_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa hẳn lượt và đóng việc mất cảnh qua remove_turn; Res trả trọn lượt để Hoàn tác, trống khi gửi lại (dùng: E42; P-E41)" }
 prop_turn_restore = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại nguyên hàng của lượt đã xóa qua restore_turn, chỉ để Hoàn tác (dùng: E42; P-E41)" }
 prop_turn_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Tắt hoặc bật lượt qua set_turn_hidden (dùng: E42; P-E41)" }
 prop_orphan_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc hiện lượt mất cảnh qua set_orphan_hidden (dùng: E42; P-E41)" }
-prop_turn_order_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt thứ tự mọi việc trong một chỗ; chỗ lấy theo việc đầu của danh sách (dùng: E42; P-E41)" }
+prop_turn_order_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt thứ tự mọi việc trong một chỗ qua reorder_turns; chỗ lấy từ stored_place (dùng: E42; P-E41)" }
 prop_table_get = { loai = "query", buoc = 7, mo_ta = "Bảng câu trả lời theo người và theo bước kể qua answer_table (dùng: E42; P-E41)" }
 prop_closing_get = { loai = "query", buoc = 7, mo_ta = "Trạng thái đóng qua closing_state: chỗ, kiểu, lượt không tính, lý do cần mở lại; null khi đang mở (dùng: E42; P-E41)" }
 prop_closing_suggest = { loai = "query", buoc = 7, mo_ta = "Gợi ý đóng tại một chỗ qua suggest_closing, không ghi gì (dùng: E42; P-E41)" }

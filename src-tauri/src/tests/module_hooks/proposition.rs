@@ -291,11 +291,112 @@ fn turns_change_and_come_back() {
     assert_eq!(d.turn(&turn), before);
     // Hai việc nữa cùng cảnh, đổi thứ tự.
     let more: Vec<_> = (0..2).map(|_| d.say(d.at(2, Some(1)))).collect();
+    let place = d.turn(&turn)["stored_place"].clone();
     let order = json!([more[1], turn, more[0]]);
-    d.set("prop_turn_order_set", json!({"turn_ids":order}));
+    d.set(
+        "prop_turn_order_set",
+        json!({"place":place,"turn_ids":order}),
+    );
     assert_eq!(json!(d.ids()[1..]), order);
-    let short = json!({"proposition_id":d.pot,"turn_ids":[turn]});
+    let short = json!({"proposition_id":d.pot,"place":place,"turn_ids":[turn]});
     assert_eq!(d.code("prop_turn_order_set", short), "conflict.state");
+}
+
+/// Chương 2 có hai cảnh liền nhau, mỗi cảnh ba việc theo thứ tự tạo.
+fn two_scenes() -> (Desk, [Value; 2], Vec<Value>) {
+    let d = Desk::new();
+    let doc = d.c.doc(d.c.chapters[1]);
+    let mut second = d.c.scene_request(&doc, &d.c.revision(&doc));
+    second["start"] = json!({"paragraph_id":"p-viet","offset":3});
+    second["end"] = json!({"paragraph_id":"p-viet","offset":5});
+    let second = d.c.app.call("tl_scene_create_from_text", second)["scene_id"].clone();
+    let first = d.at(1, Some(0));
+    let mut later = first.clone();
+    later["scene_id"] = second;
+    let mut ids = d.ids();
+    for (place, count) in [(&first, 2), (&later, 3)] {
+        for _ in 0..count {
+            ids.push(d.say(place.clone()));
+        }
+    }
+    assert_eq!(d.ids(), ids);
+    (d, [first, later], ids)
+}
+impl Desk {
+    /// Dời lượt như màn gửi: đủ bộ trường, chỗ mới, có hoặc không có `sort`.
+    fn move_to(&self, turn: &Value, place: &Value, sort: Option<&Value>) {
+        let old = self.turn(turn);
+        let mut content = self.lie(place.clone());
+        if old["kind"] == "witness" {
+            for key in ["kind", "from", "to", "quote"] {
+                content[key] = old[key].clone();
+            }
+            content["answer"] = Value::Null;
+        }
+        if let Some(sort) = sort {
+            content["sort"] = sort.clone();
+        }
+        self.set("prop_turn_update", json!({"turn_id":turn,"turn":content}));
+    }
+    /// Thứ tự khi Timeline bật, rồi khi tắt.
+    fn both_orders(&self) -> [Vec<Value>; 2] {
+        let on = self.ids();
+        self.c.switch("tl.lin", false);
+        let off = self.ids();
+        self.c.switch("tl.lin", true);
+        [on, off]
+    }
+}
+
+// Quyết định TL 31/12, điểm 1.
+#[test]
+fn the_stored_place_reorders_while_the_timeline_is_off() {
+    let (d, [_, later], ids) = two_scenes();
+    d.c.switch("tl.lin", false);
+    let turn = d.turn(&ids[3]);
+    assert_eq!(turn["place"]["scene_id"], Value::Null);
+    assert_eq!(turn["stored_place"], later);
+    assert_eq!(turn["sort"], 4);
+    let order = json!([ids[5], ids[3], ids[4]]);
+    let request = json!({"place":turn["stored_place"],"turn_ids":order});
+    d.set("prop_turn_order_set", request);
+    assert_eq!(json!(d.ids()[3..]), order);
+    assert_eq!(d.ids()[..3], ids[..3]);
+}
+
+// Quyết định TL 31/12, điểm 2: Hoàn tác một lần dời, ở mọi vị trí và cả hai chiều.
+#[test]
+fn undoing_a_move_returns_to_the_same_position() {
+    let (d, [first, later], ids) = two_scenes();
+    for (i, turn) in ids.iter().enumerate() {
+        let (from, to) = if i < 3 {
+            (&first, &later)
+        } else {
+            (&later, &first)
+        };
+        let sort = d.turn(turn)["sort"].clone();
+        d.move_to(turn, to, None);
+        let mut moved = ids.clone();
+        moved.remove(i);
+        moved.insert(if i < 3 { 5 } else { 3 }, turn.clone());
+        assert_eq!(d.both_orders(), [moved.clone(), moved], "move {i}");
+        d.move_to(turn, from, Some(&sort));
+        assert_eq!(d.both_orders(), [ids.clone(), ids.clone()], "undo {i}");
+    }
+}
+
+// Quyết định TL 31/12, điểm 3.
+#[test]
+fn a_turn_moved_into_a_scene_stays_there_when_the_timeline_goes_off() {
+    let (d, [first, _], ids) = two_scenes();
+    // Hai việc: việc đầu chỉ trùng số với cảnh sau, việc thứ hai chắc chắn vượt qua.
+    let guests = [(); 2].map(|()| d.say(d.at(2, Some(1))));
+    let mut expected = ids;
+    for (i, guest) in guests.into_iter().enumerate() {
+        d.move_to(&guest, &first, None);
+        expected.insert(3 + i, guest);
+    }
+    assert_eq!(d.both_orders(), [expected.clone(), expected]);
 }
 
 #[test]
@@ -427,7 +528,10 @@ fn writes(d: &Desk) -> Vec<(&'static str, Value)> {
             "prop_orphan_hidden_set",
             json!({"turn_id":turn,"hidden":true}),
         ),
-        ("prop_turn_order_set", json!({"turn_ids":[turn]})),
+        (
+            "prop_turn_order_set",
+            json!({"place":d.turn(&turn)["stored_place"],"turn_ids":[turn]}),
+        ),
         (
             "prop_close",
             json!({"at":at,"kind":"left_open","options":options}),

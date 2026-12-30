@@ -19,9 +19,14 @@ turn_id: string,
  */
 kind: PropTurnKind, 
 /**
- * Chỗ. Ở danh sách, cảnh để trống khi Timeline tắt.
+ * Chỗ để hiện. Cảnh để trống khi Timeline tắt.
  */
 place: PropPlace, 
+/**
+ * Chỗ đang lưu, có cả khi Timeline tắt. Chỉ để gửi lại khi đặt thứ tự, sửa hay Hoàn tác,
+ * không hiện tên cảnh từ đây.
+ */
+stored_place: PropPlace, 
 /**
  * Số thứ tự trong mệnh đề.
  */
