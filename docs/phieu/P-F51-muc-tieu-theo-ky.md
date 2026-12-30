@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14.
+- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
@@ -92,7 +92,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Bản đầu không ghi ngày bắt đầu tắt: mỗi lần mở kho tạo một khoảng tắt mới, lấy khoảng cuối sẽ ra ngày mở app.
 - **Bật riêng** khi Thư viện tắt: cần phiếu lõi sửa cách đọc khoảng tắt, để sau.
 - Dùng lệnh đọc, ghi thiết lập sẵn có; công tắc theo [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md).
-- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó.
+- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó, và nói app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
 - **Xóa toàn bộ nhật ký:** chờ chủ dự án (Kế hoạch đợt 5 và 6, mục 4). Xuất nhật ký để sau bản đầu.
 
 ### Miền hỗ trợ

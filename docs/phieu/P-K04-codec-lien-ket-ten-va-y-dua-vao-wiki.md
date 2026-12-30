@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau. TL sửa 30/12 theo câu 6 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M94](P-M94-dua-y-tuong-vao-wiki.md) đã gộp #1114) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
 
 ## Mục lục đọc
@@ -92,7 +92,9 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1386 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1386 đã duyệt Đạt.
 
 ## Không làm
 
@@ -119,3 +121,5 @@ Lệnh, giao diện.
 1. Lấy Chương đã đổi, mà ở cùng (neo, lần gắn) hai bên quyết định khác nhau: phiếu nói cả «nạp liên kết có đúng cặp» lẫn «liên kết của máy giữ nguyên». Đã chọn bản gói thắng ở đúng cặp đó, mọi liên kết khác của máy giữ nguyên. Đúng ý không?
 2. «Kho mẫu đợt 4» là bộ thử nào?
 3. Lỗi N1 nêu trên giao P-A86 hay tách phiếu riêng?
+
+**Đóng phiếu (TL, 30/12):** PR #1386 đã gộp vào `main` qua PR ghép #1446. Ba câu đã trả lời ở PR.

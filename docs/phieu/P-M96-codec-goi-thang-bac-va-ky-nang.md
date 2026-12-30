@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL sửa theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162) 29/12. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 6. TL sửa theo mô phỏng [#1192](https://github.com/nguyenvanhoang0/Lilikan/pull/1192) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
@@ -88,7 +88,9 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1399 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1399 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +116,5 @@ Lệnh Tauri; giao diện.
 2. Kỹ năng còn là điều kiện của kỹ năng ở lại cũng tính là «còn được dùng», như `remove_skill`.
 3. Từ lúc sao lưu, máy đã gộp Hạnh sang người khác, rồi «Lấy» Hạnh từ gói cũ: lần giữ mang ID đó đang ở người kia. Đã chọn `conflict.state`, không đổi hàng nào của M3. Lấy cả hai người cũng bị Wiki từ chối vì hồ sơ đã gộp khác.
 4. Kỹ năng gắn thẳng hồ sơ Thư viện (M3 cho phép, không cần tham chiếu Dùng chung): sao lưu riêng Truyện khai hồ sơ đó ở ngoài gói, không từ chối như đầu quan hệ.
+
+**Đóng phiếu (TL, 30/12):** PR #1399 đã gộp vào `main` qua PR ghép #1446. Câu «kho mẫu đợt 4»: coi là đạt bằng các bộ thử codec sẵn có.
