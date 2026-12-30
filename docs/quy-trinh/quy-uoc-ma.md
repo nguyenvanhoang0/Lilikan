@@ -49,6 +49,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 | Dữ kiện theo mốc | `facts` | | Hành trình viết | `journey`; mục Sản lượng `output` |
 | Tiến độ, đăng kỳ | `publishing` | | Đối chiếu bản dịch | `translation` |
 | Tác giả | `author` | | Phần nền / mô-đun | `foundation` / `module` |
+| «Nền», trước Chương đầu | `before_story` | | Chỗ trong truyện | `narrative_place` |
 
 ## 2. Định dạng
 

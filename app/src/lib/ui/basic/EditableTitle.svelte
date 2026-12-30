@@ -75,8 +75,8 @@
 
   async function close() {
     // Chỉ trả focus khi ô còn giữ focus; tác giả đã sang chỗ khác thì không kéo về.
-    const refocus =
-      input !== undefined && input === input.ownerDocument.activeElement;
+    // Rời trang khi đang lưu thì ô đã bị gỡ và `bind:this` là `null`.
+    const refocus = input ? input === input.ownerDocument.activeElement : false;
     // Đặt trước khi gỡ ô: `blur` phát lúc gỡ không được lưu.
     editing = false;
     error = null;

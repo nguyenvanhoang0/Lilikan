@@ -60,6 +60,8 @@ async function start(page, scenario = "khop", beside = false) {
         transformCallback: () => 1,
         async invoke(command, args) {
           window.searchIpc.push({ command, req: args?.req });
+          const replaced = window.searchReply?.(command, args?.req);
+          if (replaced) return replaced;
           const story = { story_id: storyId, title: "Truyện thử" };
           const volume = { volume_id: volumeId, title: "Quyển 1" };
           switch (command) {
@@ -256,6 +258,14 @@ async function start(page, scenario = "khop", beside = false) {
               return resolution;
             }
             case "ed_doc_save":
+              if (window.searchSaveFails) {
+                throw {
+                  code: "io.disk_full",
+                  retry: false,
+                  detail: null,
+                  fields: null,
+                };
+              }
               return { revision_id: revisionId };
             case "ed_doc_open":
               return {
@@ -331,6 +341,15 @@ const calls = (page, command) =>
 const search = async (page) => {
   await queryBox(page).fill("ông Sáu");
 };
+
+// Ô «Trong» là Dropdown từ P-E13: mở bằng nút, chọn theo phần đầu của tên mục.
+async function pickScope(page, name) {
+  await page.getByRole("combobox", { name: "Trong", exact: true }).click();
+  await page
+    .getByRole("listbox", { name: "Trong" })
+    .getByRole("option", { name })
+    .click();
+}
 
 test("P-B29 reads the real index status through Tauri", async ({ page }) => {
   await start(page);
@@ -489,6 +508,167 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
   ]);
 });
 
+for (const [name, stops] of [
+  ["the chapter itself", ["1"]],
+  ["another chapter and back", ["2", "1"]],
+])
+  test(`P-B96 quick open of ${name} leaves the old search revision`, async ({
+    page,
+  }) => {
+    await start(page, "old", true);
+    await search(page);
+    await preview(page)
+      .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+      .click();
+    await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+    for (const chapter of stops) {
+      await page.keyboard.press("Control+p");
+      await page.keyboard.type(chapter);
+      const first = page.locator("dialog[open] [role=option]").first();
+      await expect(first).toContainText(`Chương ${chapter}`);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".tiptap")).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+    }
+    await expect(page).toHaveURL(new RegExp(`#/studio/${contextId}/${docId}$`));
+    await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+  });
+
+// Mốc cũ của Chương 1 ở khung Chính, Chương 2 ở khung Phụ. Mở nhanh không được để chữ cũ mất dòng báo (duyệt vòng 1).
+async function oldBeside(page) {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await start(page, "old", true);
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Mở Chương 2/ }).click();
+  const first = page.locator("[data-frame]").first();
+  const second = page.locator("[data-frame]").nth(1);
+  await expect(second.locator(".tiptap")).toBeVisible();
+  return { first, second };
+}
+
+async function quickOpenChapter(page, number) {
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type(String(number));
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText(`Chương ${number}`);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+}
+
+async function showsOldRevision(frame) {
+  await expect(frame.locator(".tiptap")).toHaveText(text);
+  await expect(frame.getByText("Đang mở mốc cũ")).toBeVisible();
+  await expect(
+    frame.getByRole("button", { name: "Mở bản chính hiện tại", exact: true }),
+  ).toBeVisible();
+}
+
+test("P-E84 Ctrl+Enter on the chapter of an old revision only goes to its frame", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await second.locator("[data-frame-body]").focus();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type("1");
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText("Chương 1");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(first.locator("[data-frame-body]")).toBeFocused();
+  await showsOldRevision(first);
+  await expect(page.locator("[data-frame]")).toHaveCount(2);
+});
+
+for (const sideEdits of [true, false])
+  test(`P-B96 quick open of an old revision beside ${sideEdits ? "an edited" : "a read-only"} frame reads the current text`, async ({
+    page,
+  }) => {
+    const { first, second } = await oldBeside(page);
+    if (sideEdits) {
+      await second
+        .getByRole("button", { name: "Sửa ở đây", exact: true })
+        .click();
+      await expect(second.locator(".tiptap")).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+    }
+    await showsOldRevision(first);
+    await quickOpenChapter(page, 1);
+    await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+    await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+    await expect(first.locator(".tiptap")).toHaveAttribute(
+      "contenteditable",
+      String(!sideEdits),
+    );
+    expect((await calls(page, "ed_doc_open")).at(-1)?.req).toMatchObject({
+      doc_id: docId,
+      is_main_pane: !sideEdits,
+    });
+  });
+
+test("P-B96 quick open of the other frame leaves the old revision as it is, until its own chapter is chosen", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await quickOpenChapter(page, 2);
+  await expect(second.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page).toHaveURL(
+    new RegExp(`#/studio/${contextId}/${otherDraftId}$`),
+  );
+  await showsOldRevision(first);
+
+  await quickOpenChapter(page, 1);
+  await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+  await expect(first.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+});
+
+test("P-B96 a failed save keeps the old revision with its notice", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await quickOpenChapter(page, 2);
+  await expect(second.locator(".tiptap")).toBeFocused();
+  await page.evaluate(() => {
+    window.searchSaveFails = true;
+  });
+  await page.keyboard.type("Chưa lưu");
+  await quickOpenChapter(page, 1);
+  await expect(second.getByRole("alert")).toBeVisible();
+  await expect(second.locator(".tiptap")).toContainText("Chưa lưu");
+  await showsOldRevision(first);
+});
+
+test("P-B96 leaving an old revision through the address never keeps its text without the notice", async ({
+  page,
+}) => {
+  const { first } = await oldBeside(page);
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, `#/studio/${contextId}/${otherDraftId}`);
+  await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+  await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+});
+
 test("P-B95 case 21: a side frame takes the right from an old revision, and opening the tip changes only the main frame", async ({
   page,
 }) => {
@@ -586,7 +766,7 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
 }) => {
   await start(page);
   await search(page);
-  await page.getByRole("combobox", { name: "Trong" }).selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(
     page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
   ).toBeVisible();
@@ -607,7 +787,7 @@ test("R2 searches the current independent draft before offering the Library scop
   await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
   const drafts = page.locator("[data-search-result]");
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
   await preview(page)
     .getByRole("button", { name: "Mở ở đoạn này", exact: true })
@@ -631,7 +811,7 @@ test("R2 searches the current independent draft before offering the Library scop
         (await calls(page, "search_query")).slice(queryCount)[0]?.req.scope,
     )
     .toEqual(currentScope);
-  await expect(scope.locator("option:checked")).toHaveText("Nháp");
+  await expect(scope).toHaveText("Nháp");
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   await expect(
     page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
@@ -639,13 +819,13 @@ test("R2 searches the current independent draft before offering the Library scop
   expect(await calls(page, "lib_story_get")).toHaveLength(storyCalls);
   expect(await calls(page, "lib_chapter_list")).toHaveLength(chapterCalls);
 
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
   expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual({
     kind: "context",
     context_id: libraryContext,
   });
-  await scope.selectOption({ label: "Nháp" });
+  await pickScope(page, /^Nháp$/);
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual(
     currentScope,
@@ -660,14 +840,18 @@ test("R1 finds the active Story, Volume and Chapter beyond the first shelf page"
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
-  await expect(scope).toHaveValue("story");
-  await expect(scope.locator("option")).toHaveText([
-    "Truyện · Truyện thử",
-    "Quyển · Quyển 1",
-    "Chương · Chương 1",
-    "Thư viện · Bản thảo độc lập",
+  await expect(scope).toHaveText("Truyện · Truyện thử");
+  await scope.click();
+  await expect(
+    page.getByRole("listbox", { name: "Trong" }).getByRole("option"),
+  ).toHaveText([
+    /^\s*Truyện · Truyện thử/,
+    /^\s*Quyển · Quyển 1/,
+    /^\s*Chương · Chương 1/,
+    /^\s*Thư viện · Bản thảo độc lập/,
   ]);
-  await scope.selectOption("doc");
+  await scope.press("Escape");
+  await pickScope(page, /^Chương ·/);
   await expect
     .poll(() => calls(page, "search_query"))
     .toContainEqual({
@@ -749,4 +933,270 @@ test("R1 searches the published index while updating and refreshes when caught u
   await expect
     .poll(async () => (await calls(page, "search_query")).length)
     .toBeGreaterThan(before);
+});
+
+// Kết quả nhiều Quyển, tên tùy ý; Quyển không có tên là Chương ngoài Quyển (phiếu P-E13).
+async function startVolumes(
+  page,
+  titles,
+  storyTitle = "Truyện thử",
+  drafts = 0,
+) {
+  await page.addInitScript(
+    ({
+      hit,
+      titles,
+      storyTitle,
+      storyId,
+      contextId,
+      libraryContext,
+      drafts,
+    }) => {
+      const chapters = titles.flatMap((title, volume) =>
+        [0, 1, 2].map((offset) => ({
+          doc_id: `10000000-0000-0000-0000-${String(volume * 3 + offset).padStart(12, "0")}`,
+          title: `Chương ${volume * 3 + offset + 1}`,
+          chapter_no: volume * 3 + offset + 1,
+          position_no: volume * 3 + offset + 1,
+          volume_id: title === null ? null : `volume-${volume}`,
+          volume_title: title,
+        })),
+      );
+      window.searchReply = (command) => {
+        const story = { story_id: storyId, title: storyTitle };
+        if (command === "lib_shelf_list")
+          return {
+            stories: [story],
+            total_stories: 1,
+            library_context_id: libraryContext,
+          };
+        if (command === "lib_story_get")
+          return {
+            story,
+            context_id: contextId,
+            volumes: titles.flatMap((title, volume) =>
+              title === null ? [] : [{ volume_id: `volume-${volume}`, title }],
+            ),
+            chapter_count: chapters.length,
+          };
+        if (command === "lib_chapter_list") return { chapters };
+        if (command === "search_query")
+          return {
+            hits: [
+              ...chapters.map((chapter) => ({
+                ...hit,
+                source_id: chapter.doc_id,
+                chapter_title: chapter.title,
+                volume_title: chapter.volume_title,
+              })),
+              ...Array.from({ length: drafts }, (_, index) => ({
+                ...hit,
+                source_id: `20000000-0000-0000-0000-${String(index).padStart(12, "0")}`,
+                title: `Nháp ${index + 1}`,
+                chapter_title: null,
+                volume_title: null,
+              })),
+            ],
+            counts: {
+              segments: chapters.length + drafts,
+              chapters_matched: chapters.length,
+              chapters_in_scope: chapters.length,
+              drafts_matched: drafts,
+            },
+          };
+        return undefined;
+      };
+    },
+    {
+      hit,
+      titles,
+      storyTitle,
+      storyId,
+      contextId,
+      libraryContext,
+      drafts,
+    },
+  );
+  await start(page);
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+}
+
+const longTitle = "Quyển rất dài ".repeat(15).slice(0, 200);
+for (const [name, titles, storyTitle] of [
+  ["one volume", ["Quyển 1"]],
+  ["twelve volumes", Array.from({ length: 12 }, (_, i) => `Quyển ${i + 1}`)],
+  ["chapters outside volumes", [null, "Quyển 1", null]],
+  ["200 character names", [longTitle, `${longTitle}2`], longTitle],
+]) {
+  for (const width of [1440, 840, 360])
+    test(`P-E13 density strip fits ${name} at ${width} pixels`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await startVolumes(page, titles, storyTitle);
+      const density = page.locator("[data-search-density]");
+      const labels = density.locator(".volume-label");
+      await expect(labels).toHaveText(
+        titles.map((title) => (title ?? "Ngoài Quyển").trim()),
+      );
+      await expect(labels.last()).toHaveAttribute(
+        "title",
+        titles.at(-1) ?? "Ngoài Quyển",
+      );
+      const outer = await density.boundingBox();
+      const groups = density.locator(".density-volume");
+      const boxes = await groups.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { left, right } = node.getBoundingClientRect();
+          return { left, right };
+        }),
+      );
+      expect(boxes[0].left).toBeGreaterThanOrEqual(outer.x);
+      expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
+      // Khe 4 px giữa hai Quyển; mọi nhãn nằm gọn dưới các cột của Quyển mình.
+      for (let index = 1; index < boxes.length; index += 1)
+        expect(boxes[index].left - boxes[index - 1].right).toBeCloseTo(4, 1);
+      expect(
+        await labels.evaluateAll((nodes) =>
+          nodes.every(
+            (node) =>
+              node.getBoundingClientRect().right <=
+                node.parentElement.getBoundingClientRect().right + 0.1 &&
+              getComputedStyle(node).textOverflow === "ellipsis",
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        await page.locator("html").evaluate((node) => node.scrollWidth),
+      ).toBe(width);
+      expect(
+        await page
+          .locator("[data-search-page]")
+          .evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBe(0);
+    });
+}
+
+// Cấp Đoạn: dải vẫn cho biết Chương đang xem (duyệt vòng 1 #1178).
+test("P-E13 density strip follows the chapter of the selected segment", async ({
+  page,
+}) => {
+  await startVolumes(page, ["Quyển 1", "Quyển 2"], "Truyện thử", 1);
+  await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
+  const density = page.locator("[data-search-density]");
+  const pressed = density.locator('.density-bar[aria-pressed="true"]');
+  const results = page.locator("[data-search-result]");
+  await expect(results).toHaveCount(7);
+  for (const chapter of [1, 5, 6]) {
+    await results.filter({ hasText: `Chương ${chapter}` }).click();
+    await expect(
+      preview(page).getByRole("heading", { name: `Chương ${chapter}` }),
+    ).toBeVisible();
+    await expect(density.locator(".viewed")).toHaveText(
+      `Đang xem: Chương ${chapter}`,
+    );
+    await expect(pressed).toHaveCount(1);
+    await expect(pressed).toHaveAccessibleName(
+      new RegExp(`^Chương ${chapter} `),
+    );
+    await expect(pressed).toHaveAttribute("tabindex", "0");
+  }
+  // Nháp không có cột trên dải.
+  await results.filter({ hasText: "Nháp 1" }).click();
+  await expect(density.locator(".viewed")).toBeEmpty();
+  await expect(pressed).toHaveCount(0);
+  // Từ Chương 5, mũi tên phải sang Chương 6 chứ không về đầu dải.
+  await results.filter({ hasText: "Chương 5" }).click();
+  await pressed.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 6");
+  await expect(pressed).toBeFocused();
+});
+
+test("P-E13 omits totals that only cover the hits read so far", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  const density = page.locator("[data-search-density]");
+  await expect(density).toContainText("7 / 40 Chương có khớp");
+  await expect(density).not.toContainText("nhiều nhất");
+  const list = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  await expect(
+    list.getByRole("button", { name: "Bản thảo", exact: true }),
+  ).toContainText("120 đoạn");
+  await expect(
+    list.getByRole("button", { name: "Quyển 1", exact: true }),
+  ).not.toContainText("mục");
+  // Xem nhanh của Quyển cũng không ghi số tính từ phần đã đọc.
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await page
+    .locator("[data-search-result]")
+    .filter({ hasText: "Quyển 1" })
+    .click();
+  await expect(
+    preview(page).getByRole("heading", { name: "Quyển 1" }),
+  ).toBeVisible();
+  await expect(
+    preview(page).getByRole("button", { name: "Xem các Chương" }),
+  ).toBeVisible();
+  await expect(preview(page).locator("dt")).toHaveCount(0);
+});
+
+test("P-E13 counts drafts apart from chapters outside volumes", async ({
+  page,
+}) => {
+  await startVolumes(page, [null], "Truyện thử", 2);
+  const list = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  await expect(
+    list.getByRole("button", { name: "Ngoài Quyển", exact: true }),
+  ).toContainText("3 mục · 3 đoạn");
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await list
+    .locator("[data-search-result]")
+    .filter({ hasText: "Ngoài Quyển" })
+    .click();
+  const facts = preview(page);
+  await expect(facts.locator("dt")).toHaveText([
+    "Chương có khớp",
+    "Đoạn khớp",
+    "Nhiều nhất",
+    "Nháp",
+  ]);
+  await expect(facts.locator("dd").first()).toHaveText("3 / 3");
+  await expect(facts.locator("dd").last()).toHaveText("2");
+});
+
+test("P-E13 volume preview leaves out the chapter ratio when only drafts match", async ({
+  page,
+}) => {
+  await startVolumes(page, [], "Truyện thử", 2);
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await page.locator("[data-search-result]").click();
+  await expect(preview(page).locator("dt")).toHaveText([
+    "Đoạn khớp",
+    "Nhiều nhất",
+    "Nháp",
+  ]);
+});
+
+test("P-E13 volume note stays on one line beside a 200 character name", async ({
+  page,
+}) => {
+  await startVolumes(page, [longTitle]);
+  const note = page
+    .getByRole("region", { name: "Kết quả tìm", exact: true })
+    .locator(".volume small");
+  await expect(note).toHaveText("3 mục · 3 đoạn");
+  expect(
+    await note.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return new Set(
+        Array.from(range.getClientRects(), ({ top }) => Math.round(top)),
+      ).size;
+    }),
+  ).toBe(1);
 });

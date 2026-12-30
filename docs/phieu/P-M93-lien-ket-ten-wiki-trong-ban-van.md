@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vùng viết (gạch dưới tên, đợt 5); số chỗ dùng ở [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md); gói ngữ cảnh của M10 ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md)).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), vòng 2 [#1036](https://github.com/nguyenvanhoang0/Lilikan/pull/1036); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này. Mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144), câu 6 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) đã gộp) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112); **Mở khóa** codec và lệnh liên kết tên Wiki (dự kiến)
 
 ## Mục lục đọc
@@ -35,7 +35,7 @@
 2. **Mỗi chỗ một neo.** Neo do N3 tạo trên revision đang xem, chủ `m02_wiki`, vai `wiki_name`. Bản văn đã sang revision khác: `conflict.stale`, không ghi; Wiki tự so `expected_rev` với đầu làm việc, vì `anchor::create` nhận cả bản cũ còn đọc được.
 3. **Quyết định theo lần gắn của neo.** Có hai loại: xác nhận (phải có hồ sơ), từ chối (không gắn hồ sơ nào: «không phải ai trong số này»). Đọc lấy quyết định mới nhất có số lần gắn không vượt lần hiện hành, đúng như `linked_profiles`.
 4. **Đổi quyết định** ở cùng lần gắn thì sửa hàng đang có (bảng chỉ cho một hàng mỗi lần gắn); đã sang lần gắn mới thì thêm hàng. Ví dụ: xác nhận ở lần 1, chữ dời làm neo sang lần 2, đổi đích → hàng mới ở lần 2.
-5. **Đi theo khi sửa chữ.** Lưu bản văn thì neo tìm lại chỗ theo N3. N3 báo mất hay mơ hồ đều ghi neo thành `lost`; khi đó liên kết không tính, chỉ hiện ở phần «mất chỗ» của danh sách. Không tự gắn lại. Neo được gắn lại (qua `relink`) thì quyết định cũ dùng tiếp.
+5. **Đi theo khi sửa chữ.** Lưu bản văn thì neo tìm lại chỗ theo N3. N3 báo mất hay mơ hồ đều ghi neo thành `lost`; khi đó liên kết không tính, chỉ hiện ở phần «mất chỗ» của danh sách. Không tự gắn lại. Neo được gắn lại (qua `relink`) thì quyết định cũ dùng tiếp. Từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md): lượt lưu đưa đúng chữ về đúng chỗ cũ thì tự gắn lại, theo luật của phiếu đó.
 6. **Không chồng nhau**, chỉ xét neo vai `wiki_name`; hai vùng kề nhau được. Vùng mới giao với một liên kết đang xác nhận: `conflict.state`. Trùng khít với vùng đã từ chối: dùng lại neo đó.
 7. **Vùng hợp lệ** nằm trong một đoạn, có ít nhất một chữ hoặc số sau khi bỏ khoảng trắng hai đầu. Không đòi chữ phải trùng tên hồ sơ: «ông lão chèo đò» trỏ tới Ông Sáu được. Trùng tên hoặc bí danh thì lưu thêm `name_id`: đọc `wiki_names` của chính hồ sơ đích, so cùng khóa bỏ dấu, ưu tiên khớp cả dấu, rồi tên chính trước bí danh. Tên chỉ có ở `title` thì để trống.
 8. **Hồ sơ đích** thuộc Truyện đó hoặc Thư viện, đang dùng; lưu ID hiện hành sau gộp. Hồ sơ vào Lưu trữ sau đó: liên kết giữ nguyên.
@@ -94,16 +94,17 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: bảng quyết định × lần gắn)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Quyết định, đọc danh sách, điểm nối khi lưu
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, theo lam-tu-dong.md mục 4; bảng ca → bộ thử ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Quyết định, đọc danh sách, điểm nối khi lưu
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 3, 4, 9 đi qua đường lưu thật của N3.
-- [ ] Các ca `linked_profiles` của P-M33 và ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 3, 4, 9 đi qua đường lưu thật của N3.
+- [x] Các ca `linked_profiles` của P-M33 và ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1182 đã duyệt Đạt.
 
 ## Không làm
 
@@ -111,4 +112,16 @@ Codec và lệnh Tauri; vẽ gạch dưới trong vùng viết; ứng viên tên
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, báo cáo mô phỏng #1036. Đọc thêm: `anchor.rs` từ dòng 238 (kiểm vùng, chữ trích), `adoption.rs`, `names.rs`, `lifecycle.rs` (khuôn M2, chuyển hướng), `shared_refs.rs` (điều kiện của quan hệ dùng chung), `m04_tl/parts.rs` (khuôn lùi một lượt lỗi).
+- **Đã xong** `text_links.rs` (`decide_text_link`, `decide_text_link_in` nhận `&Transaction`, `relink_text_link`, `list_text_links`), `text_links/reader.rs`, migration `0006_tu_choi_lien_ket_khong_ho_so.sql`. `WikiAnchorSave` đã có từ P-M94, dùng lại nguyên. Không sửa N3.
+- **Sửa ngoài tệp mới** `lifecycle/purge.rs`: xóa vĩnh viễn hồ sơ đang là đích thì xóa cả quyết định cũ hơn của neo, nếu không đích đã bị thay sẽ sống lại. Bộ thử P-M33 và phạm vi: chỉ đổi cách dựng hàng từ chối (bỏ hồ sơ, theo `CHECK` mới), kỳ vọng giữ nguyên.
+- **Ca đỏ** Mọi hàm đều mới, nên gỡ từng phép kiểm rồi chạy lại: 20/20 lần gỡ làm đỏ đúng ca của nó.
+- **Số đo ca 16** (bản debug, Linux, 20.000 chữ, 500 liên kết): 10 chỗ mỗi đoạn, lưu 31 ms, đọc 7 ms; cả 500 ở một đoạn và gõ ở đầu đoạn, lưu 1,6 s, đọc 6 ms. Phần lưu là N3 dò neo. Chưa đo bản release hay Windows. Số câu SQL khi đọc bằng nhau với 2 và 40 liên kết.
+- **Điểm nối** P-K05 gọi `decide_text_link_in`; lượt lỗi tự lùi phần của nó, bên gọi đi tiếp được. P-E45 đăng ký `WikiAnchorSave`; trước đó lưu trong app chưa kéo neo theo. P-K04 chép `profile_id` trống ở hàng từ chối. Lỗi nêu `target`, `place`, `anchor_id`, `profile_id`, `decision`, `start`, `end`.
+- **Câu hỏi cho TL** (đã chọn cách hẹp)
+  1. Gắn lại neo mất vào đúng chỗ đang bị từ chối: trả `conflict.state`, vì mỗi chỗ một neo. Muốn dùng thì đổi quyết định của chỗ đó.
+  2. Hồ sơ Dùng chung khi Thư viện tắt Wiki mà Truyện bật: vẫn xác nhận được, chỉ xét công tắc của Truyện.
+  3. `clear` với một vùng mới: `input.invalid`, trường `decision`.
+- **Tiêu hao** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1182 đã gộp vào `main` qua PR ghép #1238. TL trả lời: giữ cả ba. Chặn ghi ở Chương Lưu trữ làm ở [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md).

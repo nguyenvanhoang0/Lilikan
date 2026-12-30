@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E63`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E63`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/events.rs` | dòng 74–190 | 74–190 | 470 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/events.rs` | dòng 74–191 | 74–191 | 480 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 46–82 | 46–82 | 201 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 214–275 | 214–275 | 230 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 245–340 | 245–340 | 374 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 18–96 | 18–96 | 303 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–110 | 7–110 | 495 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–111 | 7–111 | 508 |
 | 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 30–36 | 30–36 | 1.143 |
 
 ## Mục tiêu

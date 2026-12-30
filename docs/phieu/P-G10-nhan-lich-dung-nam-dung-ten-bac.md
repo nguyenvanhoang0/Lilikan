@@ -1,0 +1,83 @@
+# P-G10 · Nhãn lịch: chỉ tới bậc đã biết, đúng năm và đúng tên bậc (lõi)
+
+- **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
+- **Ảnh hưởng đến** Lịch, giờ của cảnh.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12.
+
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G10`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 1–125 | 1–125 | 564 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 183–220 | 183–220 | 111 |
+| 3 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 60–65 | 60–65 | 27 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 320–335 | 320–335 | 37 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–140 | 74–140 | 266 |
+| 6 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 582 |
+
+## Mục tiêu
+
+Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», không phải «Chủ nhật, 01/01/0812 · 00:00». Đổi tên bậc «tháng» thành «trăng» thì mọi nhãn đọc «trăng Tám». Rằm tháng Tám của năm 1 và năm 61 không còn chung một nhãn.
+
+## Bất biến
+
+1. Nhãn chỉ nói bậc tác giả đã nhập; bậc trống không hiện số 0 hay số 1.
+2. Hai mốc khác nhau về năm thì nhãn khác nhau.
+3. Tên bậc lấy từ tên hiện hành, không lấy chữ cứng của mẫu.
+4. Không ghi lại kho: lịch cũ mang mẫu nhãn cũ vẫn đọc ra nhãn mới.
+5. Bên gọi không gửi bậc nhỏ nhất thì nhãn như nay, trừ các sửa ở Bảng ca.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Gregory, chỉ năm; năm và tháng; đủ ngày, không giờ | «năm 812»; «tháng 3 năm 812»; ngày, không có giờ |
+| 2 | Thời gian thế giới, chỉ có ngày 278 | «ngày 278» |
+| 2b | Biết tới giờ, chưa biết phút; mẫu có mùa, tuần mà chưa biết ngày | «ngày 278 · 4 giờ»; không ghi mùa, tuần |
+| 3 | Âm dương: 15 tháng Tám năm 1, năm 61, năm 121 | «ngày 15 tháng Tám năm 61 (Giáp Tý)»; can chi của ngày chỉ ở dạng đầy đủ |
+| 4 | Đổi tên bậc «tháng» thành «trăng», «năm» thành «mùa lúa» | tên **còn đúng bằng tên của mẫu** ở vị trí đó thì thay phần đầu: «trăng Tám»; tên tác giả tự đặt («tháng Cô Hồn») giữ nguyên |
+| 5 | Âm dương đổi thành 13, rồi 16 tháng một năm (số nguyên) | không có «tháng nhuận»; «tháng 13», «tháng 14» |
+| 6 | Năm nhuận thật (12 rồi 13 tháng theo luật) | như nay |
+| 7 | Năm 0; năm −299; khứ hồi cho năm 1 và năm 300 trước mốc | «năm 1 trước mốc»; «năm 300 trước mốc»; nhập lại ra đúng số. Năm n trước mốc là số 1 − n; không bao giờ hiện «năm 0» |
+| 8 | Lịch đã tạo trong kho và trong gói cũ | nhãn mới, kho không đổi byte nào |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m05_cal/` (`label`, `reader`, `templates.json`) và bộ thử; `contracts/calendar.rs`, `contracts/fixture.rs`; mô tả đọc, JSON Schema, bản giả của `lich.v1` ở `docs/phat-trien/hop-dong/` (phiếu cho phép); đặc tả 30/11 §2 (một câu); tệp sinh. Không migration, không lệnh mới.
+
+## Hợp đồng
+
+- Yêu cầu dựng nhãn thêm hai trường tùy chọn: bậc nhỏ nhất cần hiện và dạng (`day`: đầy đủ, hoặc ngắn). Thiếu cả hai thì như nay.
+- Nút «Trước năm 1» của [P-E40](P-E40-noi-man-lich.md) dùng cùng phép đổi số năm ở ca 7: để thành một hàm.
+- Nhãn tới màn qua `cal_convert` của [P-E39](P-E39-lenh-tauri-lich.md) (không có lệnh riêng): lệnh đó nhận bậc nhỏ nhất và dạng cho từng mốc. Cho phép sửa `src-tauri/src/calendar.rs`, bộ thử của nó và mô tả ở `lenh_nen_v0.toml`.
+- **Dạng ngắn:** bỏ năm khi hai mốc cạnh nhau cùng năm, bỏ thứ và can chi: «15 tháng Tám», «ngày 278 · 4 giờ». Kế hoạch nêu dạng ngắn cho từng mẫu lịch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; bốn mẫu lịch.
+- **Ngoài miền:** sửa danh sách tên tháng, mùa ([P-F31](P-F31-doi-ten-thang-them-bot-thang.md)); nhãn của sự kiện chỉ biết tới năm (chờ chủ dự án).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1 đến 5, 7 đỏ trước khi sửa.
+- [ ] Bộ thử nhãn của P-M98 đổi kỳ vọng theo Bảng ca, kể tên ở Bàn giao.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Màn ([P-E40](P-E40-noi-man-lich.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

@@ -302,7 +302,7 @@ for (const [shape, number, ratio] of [
           top,
           right,
           bottom,
-          scrolls: [viewer, document.documentElement].some(
+          scrolls: [viewer, document.querySelector("[data-scroll-pane]")].some(
             (node) =>
               node.scrollWidth > node.clientWidth ||
               (node === viewer && node.scrollHeight > node.clientHeight),

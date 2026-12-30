@@ -1,0 +1,80 @@
+# P-F11 · «Ghi ý»: gõ được ngay, lỡ đóng không mất chữ, mở được từ mọi màn
+
+- **Tạo lúc** 2026-12-29 21:50 (UTC+07:00)
+- **Ảnh hưởng đến** trang Ý tưởng, mọi hộp có ô nhập, vỏ app.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-23, MD-24, MD-28; TL đã đọc mã, đúng. **Làm sớm:** lỡ bấm Esc là mất cả đoạn đang ghi. Thêm ca 4b theo câu 2 của [#1249](https://github.com/nguyenvanhoang0/Lilikan/pull/1249) (TL 30/12). TL sửa 30/12 theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Phần 2 tách sang P-F55.
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1362 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 286 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 278–375 | 278–375 | 381 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
+| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 923 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
+| 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 774–804 | 774–804 | 69 |
+| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 96 |
+| 8 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
+
+## Mục tiêu
+
+Ý vừa đến, bấm «Ghi ý» rồi gõ luôn: chữ vào ô ngay từ chữ đầu, Ctrl+Enter là lưu. Lỡ bấm Esc thì mở lại hộp, đoạn đang ghi còn nguyên. Đang ở Timeline bấm Ctrl+Shift+I cũng ghi được, «Nơi chứa» chọn sẵn Truyện đó. Nay focus nằm ở nút ×, dấu cách đóng luôn hộp, và đóng là mất chữ.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Mở «Ghi ý», gõ ngay «Hạnh giấu», cả bằng Telex | đủ chữ trong ô |
+| 2 | Esc, × khi có chữ; mở lại | chữ và «Nơi chứa» còn; hộp ghi «Đoạn ghi dở lúc trước» |
+| 3 | Nút «Hủy» | bỏ chữ |
+| 4 | Lưu xong; lưu lỗi | ô trống ở lần mở sau; chữ còn, gửi lại cùng `op_id` |
+| 4a | Hết hạn chờ, Esc, mở lại | chữ khóa, chỉ có «Thử lại» với `op_id` cũ; đúng một ý |
+| 4b | Mất phản hồi, gửi lại, lần này kho bận, gửi lại nữa | vẫn đúng một ý. Chỗ lỗi là biến `creating` ở `VaultIdeas.svelte:309-337`; `ideas/pending-op.ts` và `idea-editor.svelte.ts:140` cùng họ lỗi, sửa kèm |
+| 5 | Còn đoạn ghi dở mà đóng cửa sổ, đổi kho | đóng cửa sổ: **lưu thành ý** qua cổng chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md), lưu không được mới hỏi. Đổi kho: không hỏi, quay lại kho cũ thì còn |
+| 6 | Ctrl+Shift+I ở Wiki, Timeline, Kệ, trang Truyện, Cài đặt | hộp «Ghi ý»; lưu xong ở nguyên trang, focus về chỗ cũ |
+| 7 | Ctrl+Shift+I ở vùng viết | để cho [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md): phiếu này không gán ở đó |
+| 8 | Ý tưởng tắt; kho chỉ đọc; đang có hộp khác mở | không mở, có câu báo; không báo khi có hộp khác |
+| 9 | Mọi hộp khác có ô nhập (đặt tên thẻ, tạo Truyện…) | focus vào trường đầu tiên; trước ô chữ có dropdown (`NewTimelineDialog`) thì vào dropdown đó. Hộp chỉ có nút thì như nay; hộp đang tự đặt focus giữ nguyên |
+
+## Phạm vi sửa
+
+`app/src/lib/ui/overlay/`, `app/src/lib/features/ideas/`, `app/src/lib/workspace/` (kho chữ dở dùng chung), `app/src/app/App.svelte`, `app/src/lib/features/settings-general/shortcuts.ts` (chỉ đọc phím mặc định), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+
+## Hợp đồng
+
+- Đoạn ghi dở giữ **trong phiên**, một đoạn cho mỗi kho; không ghi ra đĩa.
+- Đổi chỗ đặt focus ở `ModalFocus` một lần cho mọi hộp; liệt kê ở Bàn giao các hộp đổi hành vi.
+- **Làm sau P-E29 và dùng lại `IdeaCapture`** của phiếu đó (giữ chữ, giữ `op_id`, cổng đóng). Hai thư mục tính năng không import nhau, nên dời phần chung sang `lib/workspace/`. Chữ dở của hộp này và của ô ghi ý ở con trỏ là **hai** đoạn riêng, vì Esc ở hai chỗ có nghĩa ngược nhau.
+- Phím lấy mặc định từ `shortcuts.ts`; nghe phím tác giả đã đổi là việc của phiếu Cài đặt.
+- Bấm ra ngoài không đóng hộp, như nay.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** ô ghi ý một dòng cạnh con trỏ (P-E29, giữ luật «Esc là bỏ»); phím khi app không ở trước.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa.
+- [ ] **Người kiểm:** ca 1 bằng Telex trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi hình trang Ý tưởng.
+
+## Bàn giao
+
+Điền trước khi mở PR.

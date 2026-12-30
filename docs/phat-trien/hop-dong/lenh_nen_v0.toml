@@ -65,32 +65,38 @@ ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ 
 ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính" }
 ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc thành bản làm việc" }
 ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
+ver_revision_get = { loai = "query", buoc = 3, mo_ta = "Nội dung một mốc, cho khung chỉ đọc" }
 search_query = { loai = "query", buoc = 6, mo_ta = "Tìm có dấu hoặc không dấu theo bo_dau.py; lọc nguồn mô-đun đang tắt. Req nhận doc_kinds ([n5.search] doc_kind, lọc trước khi cắt giới hạn); Res trả thêm counts: segments, chapters_matched, chapters_in_scope, drafts_matched, tính trên toàn phạm vi chứ không trên phần đã cắt (TL 18/12, P-C18; dùng: B27, B29)" }
 search_target_resolve = { loai = "query", buoc = 6, mo_ta = "Giải đích mở của một kết quả Doc qua resolve_search_target (P-C15): bản chính hoặc mốc của hit, đoạn, offset UTF-16 và [n5.search] target_status (TL 18/12; dùng: B29)" }
 tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi nguồn của một phiên bản dịch qua set_source (P-M25); đổi nguồn cần confirmed. Req có op_id, context_id, translated_doc_id, translated_version_id, source (revision hoặc external), confirmed; trả source_binding_id (dùng: P-B45, TL 19/12)" }
 tr_source_list = { loai = "query", buoc = 7, mo_ta = "Danh sách phiên bản của một Doc dịch kèm nguồn hiện hành và trạng thái current, needs_review, source_missing qua list_sources (P-M25; dùng: P-B45, TL 19/12)" }
 tr_review_record = { loai = "mutation", buoc = 7, mo_ta = "Ghi một lượt rà bản dịch với mốc của bản gốc và bản dịch qua record_review (P-M74); op_id là ID lượt rà (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
 tr_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác lượt rà mới nhất qua undo_review (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
-tr_translation_list = { loai = "query", buoc = 7, mo_ta = "Bản dịch của một Doc gốc qua list_translations: mỗi Doc dịch một dòng ở phiên bản đang viết, kèm nguồn, trạng thái và giờ lưu của mốc nguồn đang so; bỏ Doc ở Lưu trữ (dùng: P-B50)" }
+tr_translation_list = { loai = "query", buoc = 7, mo_ta = "Ngôn ngữ và các bản dịch của một Doc gốc qua list_translations: mỗi Doc dịch một dòng ở phiên bản đang viết, kèm nguồn, trạng thái và giờ lưu của mốc nguồn đang so; bỏ Doc ở Lưu trữ (dùng: P-B50)" }
 tr_draft_list = { loai = "query", buoc = 7, mo_ta = "Bản thảo của ngữ cảnh, ở mọi Quyển, mà phiên bản đang viết chưa có nguồn hiệu lực, qua list_unlinked_drafts; sửa gần nhất trước (dùng: P-B50)" }
 tr_translation_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Doc dịch cùng Quyển với bản gốc và gắn nguồn trong một giao dịch qua create_translation; op_id là doc_id, gửi lại trả kết quả cũ dù nguồn nay đã đổi (dùng: P-B50)" }
+tr_term_list = { loai = "query", buoc = 7, mo_ta = "Bảng thuật ngữ của một cặp ngôn ngữ trong Truyện, kèm mọi cặp có thuật ngữ hoặc bản dịch đang liên kết và số mục theo trạng thái; đọc được khi lang.term hoặc Wiki tắt (P-M30; dùng: P-E12)" }
+tr_term_save = { loai = "mutation", buoc = 7, mo_ta = "Thêm hoặc sửa một thuật ngữ ở Đề xuất qua save_term (P-M30); thêm mới thì op_id là ID thuật ngữ, gửi lại khác nội dung trả conflict.state (dùng: P-E12)" }
+tr_term_status_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt trạng thái pending, approved hoặc rejected của một thuật ngữ; đặt lại cùng trạng thái là thành công (dùng: P-E12)" }
+tr_term_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ thuật ngữ còn ở Đề xuất, chỉ cho Hoàn tác ngay sau khi thêm; mục đã duyệt hoặc từ chối trả conflict.state (dùng: P-E12)" }
+tr_term_missing_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang dùng của Truyện chưa có thuật ngữ ở cặp này và chưa có tên bản dịch ở ngôn ngữ đích, tối đa 200 dòng kèm tổng số (dùng: P-E12)" }
 idea_create = { loai = "mutation", buoc = 7, mo_ta = "Ghi nhanh ý tưởng qua create_idea (P-M16); op_id là ID ý mới, gửi lại trả cùng ID (dùng: B41, TL 20/12)" }
 idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea theo expected_rev, expected_title; trả revision_id mới, revision cũ trả conflict.stale (dùng: B41, TL 20/12, sửa 21/12)" }
 idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses) (dùng: B41, TL 20/12)" }
-idea_list = { loai = "query", buoc = 7, mo_ta = "Danh sách ý theo phạm vi (trống là mọi Truyện và Thư viện) và bộ lọc (list_ideas); có chữ tìm thì qua search_ideas (dùng: B41, B46, TL 20/12, sửa 25/12)" }
+idea_list = { loai = "query", buoc = 7, mo_ta = "Danh sách ý theo phạm vi (trống là mọi Truyện và Thư viện) và bộ lọc (list_ideas); có chữ tìm thì qua search_ideas; target_id chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh đó, loại dùng xét trên đúng đích (dùng: B41, B46, E29, TL 20/12, sửa 25/12, 29/12)" }
 idea_lifecycle_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi vòng đời Mới, Giữ, Để sau qua set_idea_lifecycle; kiểm idea.review (dùng: B41, TL 20/12)" }
 idea_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ ý qua archive_idea (dùng: B41, TL 20/12)" }
 idea_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục ý từ Lưu trữ qua restore_idea (dùng: B41, TL 20/12)" }
 idea_tag_list = { loai = "query", buoc = 7, mo_ta = "Thẻ của một phạm vi qua list_tags (dùng: B41, TL 20/12)" }
 idea_tag_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo thẻ qua create_tag; tên trùng sau chuẩn hóa trả thẻ sẵn có (dùng: B41, TL 20/12)" }
 idea_tag_link = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc gỡ một thẻ khỏi ý qua link_tag (linked true hoặc false) (dùng: B41, TL 20/12)" }
-idea_tag_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên thẻ qua rename_tag (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_tag_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ thẻ khỏi phạm vi và mọi ý đang gắn qua remove_tag (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_list = { loai = "query", buoc = 7, mo_ta = "Nơi dùng của một ý qua list_idea_uses (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản thảo, Chương hoặc cảnh dưới dạng Tham khảo qua attach_idea_use (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
+idea_tag_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên thẻ qua rename_tag (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_tag_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ thẻ khỏi phạm vi và mọi ý đang gắn qua remove_tag (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_list = { loai = "query", buoc = 7, mo_ta = "Nơi dùng của một ý qua list_idea_uses (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản thảo, Chương hoặc cảnh dưới dạng Tham khảo qua attach_idea_use (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_review_open = { loai = "query", buoc = 7, mo_ta = "Lượt duyệt đang dở của phạm vi qua view_review, trống được: thẻ đang dừng, vị trí, bước hoàn tác gần nhất; không ghi vị trí, kho chỉ đọc vẫn đọc được (dùng: E29; P-E52, TL 29/12)" }
 idea_review_begin = { loai = "mutation", buoc = 7, mo_ta = "Mở lượt duyệt mới, thay lượt trước của phạm vi, qua begin_review; kiểm idea.review; trả ready hoặc index_pending (gọi lại cùng op_id) (dùng: E29; P-E52, TL 29/12)" }
 idea_review_next = { loai = "mutation", buoc = 7, mo_ta = "Thẻ kế qua next_card, bỏ qua ý đã mất hoặc ra khỏi bộ lọc; trả card, done hoặc index_pending kèm vị trí, tổng (dùng: E29; P-E52, TL 29/12)" }
@@ -103,6 +109,7 @@ wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ the
 wiki_profile_find = { loai = "query", buoc = 7, mo_ta = "Tra hồ sơ theo tên và bí danh, khớp cả dạng không dấu; đọc qua find_by_name của wiki.v1 (dùng: B42, TL 21/12, lựa chọn D2)" }
 wiki_profile_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên chính, giữ ID, qua rename_profile (dùng: B42, TL 20/12)" }
 wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập loại của hồ sơ qua set_profile_types (dùng: B42, TL 20/12)" }
+wiki_profile_volume_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hồ sơ vào một Quyển của Truyện, hoặc gỡ khi volume_id trống, qua place_profile; Res có previous_volume_id để hoàn tác (dùng: M87, phiếu nối Wiki ở trang Quyển, dự kiến)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }
 wiki_profile_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục hồ sơ qua restore_profile (dùng: B42, TL 20/12)" }
 wiki_alias_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm bí danh qua add_alias; trùng tên chính sau bỏ dấu trả null, bí danh tương đương đã có trả ID bí danh đó (dùng: B42, TL 20/12, sửa 21/12)" }
@@ -118,7 +125,7 @@ wiki_definition_list = { loai = "query", buoc = 7, mo_ta = "Trường của mộ
 wiki_definition_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo trường tự đặt kèm các tùy chọn đầu tiên qua create_definition (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_option_list = { loai = "query", buoc = 7, mo_ta = "Tùy chọn còn chọn được của một trường qua list_selectable_options (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_option_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm tùy chọn cho một trường qua add_option (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
-wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
+wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review, mỗi mục gồm kind (relation, proposition, rank_holding, skill_learned, unknown) và id, xếp theo ID trong từng mô-đun (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_merge_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác một lượt gộp qua undo_merge_with_hooks; dữ liệu đã đổi sau gộp trả conflict.state, giữ nguyên cả lượt (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
@@ -139,6 +146,22 @@ tl_arc_member_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ cảnh hoặ
 tl_arc_list = { loai = "query", buoc = 7, mo_ta = "Arc có thành viên đang dùng thuộc một Quyển qua list_volume_arcs (P-M49); đọc được khi Timeline tắt (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ Arc qua archive_arc, giữ thành viên (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục Arc qua restore_arc (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
+cal_list = { loai = "query", buoc = 7, mo_ta = "Mọi lịch của một Truyện kèm tên, mẫu, giờ tạo, đang dùng hay ở Lưu trữ; đọc được khi tl.cal tắt (dùng: E39; E40, TL 29/12)" }
+cal_get = { loai = "query", buoc = 7, mo_ta = "Trọn một lịch qua load_calendar: bậc, tên gọi, mẫu, neo; parts là bản chụp để hoàn tác dựng lại; tl.cal tắt trả module.off (dùng: E39; E40, TL 29/12)" }
+cal_template_list = { loai = "query", buoc = 7, mo_ta = "Bốn mẫu lịch Cơ bản đi cùng ứng dụng, không đọc kho (dùng: E39; E40, TL 29/12)" }
+cal_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lịch từ mẫu qua create_calendar; op_id là ID lịch; Truyện đang có lịch trả conflict.state kèm ID lịch đó ở detail (dùng: E39; E40, TL 29/12)" }
+cal_update = { loai = "mutation", buoc = 7, mo_ta = "Một thay đổi Cơ bản qua edit_basic: tên lịch, tên bậc, số đơn vị, bảng độ dài, nhuận, neo (dùng: E39; E40, TL 29/12)" }
+cal_rebuild = { loai = "mutation", buoc = 7, mo_ta = "Dựng lại bậc và tên gọi từ mẫu qua rebuild_from_template, giữ tên lịch, neo và giờ của cảnh (dùng: E39; E40, TL 29/12)" }
+cal_rebuild_undo = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại parts chụp trước khi dựng lại; bậc hay tên gọi đã sửa sau khi dựng trả conflict.state (dùng: E39; E40, TL 29/12)" }
+cal_removal_preview = { loai = "query", buoc = 7, mo_ta = "Số cảnh hiện theo lịch và dấu seen qua preview_calendar_removal (dùng: E39; E40, TL 29/12)" }
+cal_remove = { loai = "mutation", buoc = 7, mo_ta = "Đưa lịch vào Lưu trữ qua remove_calendar, ẩn liên kết ở cảnh; seen cũ trả conflict.stale (dùng: E39; E40, TL 29/12)" }
+cal_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục lịch qua restore_calendar; Truyện đang có lịch khác trả conflict.state (dùng: E39; E40, TL 29/12)" }
+cal_convert = { loai = "query", buoc = 7, mo_ta = "Quy đổi hai chiều tối đa 500 mốc giữa phút thế giới và vị trí theo lịch, kèm chữ; mỗi mốc một kết quả hoặc một lý do lỗi (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_list = { loai = "query", buoc = 7, mo_ta = "Giờ của 1 đến 500 cảnh qua scene_times, kèm hàng đang lưu để hoàn tác; đọc được khi hai công tắc tắt (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc thay giờ của cảnh qua set_scene_time; trả hàng sau lượt ghi để làm seen (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_clear = { loai = "mutation", buoc = 7, mo_ta = "Xóa giờ của cảnh qua set_scene_time (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_restore = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác giờ của cảnh qua restore_scene_time: đặt lại nguyên hàng previous, không quy đổi lại; khác seen trả conflict.stale (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_preview = { loai = "query", buoc = 7, mo_ta = "Giờ cuối sẽ suy ra nếu gắn giờ đầu này, qua preview_scene_end (dùng: E39; E40, TL 29/12)" }
 jour_session_list = { loai = "query", buoc = 7, mo_ta = "Phiên viết đã khép theo khoảng ngày và phạm vi qua Journey::list_sessions (dùng: B44, TL 20/12)" }
 jour_note_list = { loai = "query", buoc = 7, mo_ta = "Ghi chú của một phiên qua list_session_notes (dùng: B44, TL 20/12)" }
 jour_note_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm ghi chú phiên qua add_session_note; gửi lại cùng op_id không tạo ghi chú thứ hai (dùng: B44, TL 20/12)" }
@@ -164,7 +187,7 @@ jour_goal_pin_list = { loai = "query", buoc = 7, mo_ta = "Mục tiêu đã ghim 
 jour_goal_pin_add = { loai = "mutation", buoc = 7, mo_ta = "Ghim mục tiêu qua pin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ ghim mục tiêu qua unpin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_sort = { loai = "mutation", buoc = 7, mo_ta = "Đổi thứ tự ghim: nhận toàn bộ danh sách ghim theo thứ tự mới, ghi qua set_goal_pin_sort trong một giao dịch (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
-jour_output_get = { loai = "query", buoc = 7, mo_ta = "Sản lượng từng ngày (tiếng gõ, phút, phiên, độ phủ) và tổng của khoảng tối đa 366 ngày theo cả Thư viện, Truyện, Quyển hoặc bản thảo độc lập, qua output_by_day (dùng: E34, TL 29/12)" }
+jour_output_get = { loai = "query", buoc = 7, mo_ta = "Sản lượng từng ngày (tiếng gõ, phút, phiên, độ phủ) và tổng của khoảng tối đa 366 ngày theo cả Thư viện, Truyện, Quyển hoặc bản thảo độc lập, qua output_by_day; include_wiki tính thêm chữ và thời gian viết ở hồ sơ Wiki (dùng: E34, TL 29/12)" }
 pub_target_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo đích đăng qua create_target; op_id là ID đích (dùng: B55, TL 20/12)" }
 pub_target_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên đích qua rename_target (dùng: B55, TL 20/12)" }
 pub_target_default_get = { loai = "query", buoc = 7, mo_ta = "Đích mặc định của Truyện qua default_target, null nếu chưa có (dùng: B55, TL 20/12)" }

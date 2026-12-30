@@ -2,6 +2,7 @@
 
 mod activity;
 mod backup;
+mod calendar;
 mod configuration;
 mod diagnostics;
 mod editor;
@@ -12,6 +13,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod module_hooks;
 mod publishing;
 mod search;
 mod state;
@@ -132,6 +134,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_find,
         wiki::wiki_profile_rename,
         wiki::wiki_profile_types_set,
+        wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
         wiki::wiki_alias_add,
@@ -141,7 +144,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,
         timeline::tl_timeline_list,
+        timeline::tl_chapter_scenes_get,
         timeline::tl_scene_create,
+        timeline::tl_scene_create_from_text,
         timeline::tl_scene_update,
         timeline::tl_scene_move,
         timeline::tl_scene_archive,
@@ -153,6 +158,22 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_arc_save,
         timeline::tl_arc_archive,
         timeline::tl_arc_restore,
+        calendar::cal_list,
+        calendar::cal_get,
+        calendar::cal_template_list,
+        calendar::cal_create,
+        calendar::cal_update,
+        calendar::cal_rebuild,
+        calendar::cal_rebuild_undo,
+        calendar::cal_removal_preview,
+        calendar::cal_remove,
+        calendar::cal_restore,
+        calendar::cal_convert,
+        calendar::cal_scene_time_list,
+        calendar::cal_scene_time_set,
+        calendar::cal_scene_time_clear,
+        calendar::cal_scene_time_restore,
+        calendar::cal_scene_time_preview,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -197,6 +218,11 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         translation::tr_translation_create,
         translation::tr_review_record,
         translation::tr_review_undo,
+        translation::tr_term_list,
+        translation::tr_term_save,
+        translation::tr_term_status_set,
+        translation::tr_term_remove,
+        translation::tr_term_missing_list,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,
@@ -238,6 +264,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         version::ver_set_main,
         version::ver_restore,
         version::ver_compare,
+        version::ver_revision_get,
         search::search_query,
         search::search_status,
         search::search_target_resolve,

@@ -750,3 +750,5 @@ fn a75_backup_with_original_and_copy_restores() {
     let restored = Fixture::from_package_with(&package, vault_id, &restore_codecs()).unwrap();
     assert_eq!(dump(&restored), dump(&c.f));
 }
+
+mod idea_scenes;

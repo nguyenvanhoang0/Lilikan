@@ -3,12 +3,18 @@ use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::{AppError, FieldError},
     foundation::n3_editor::DocTarget,
-    modules::m10_tr::{
-        CreateTranslationReq, RecordReviewReq, SetSourceReq, TrDraftListReq, TrDraftListRes,
-        TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes, TrSourceListReq,
-        TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrTranslationCreateRes,
-        TrTranslationListReq, TrTranslationListRes, create_translation, list_sources,
-        list_translations, list_unlinked_drafts, record_review, set_source, undo_review,
+    modules::{
+        m02_wiki::WikiReadProvider,
+        m10_tr::{
+            self, CreateTranslationReq, RecordReviewReq, SetSourceReq, TrDraftListReq,
+            TrDraftListRes, TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes,
+            TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrTermListReq,
+            TrTermListRes, TrTermMissingListReq, TrTermMissingListRes, TrTermRemoveReq,
+            TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes, TrTermStatusSetReq, TrTermStatusSetRes,
+            TrTranslationCreateRes, TrTranslationListReq, TrTranslationListRes, create_translation,
+            list_sources, list_translations, list_unlinked_drafts, record_review, set_source,
+            undo_review,
+        },
     },
 };
 use serde_json::Value;
@@ -74,8 +80,7 @@ pub(crate) fn tr_translation_list(
     req: TrTranslationListReq,
 ) -> Result<TrTranslationListRes, AppError> {
     let session = state.session()?;
-    let translations = list_translations(&session.vault, req.context_id, req.source_doc_id)?;
-    Ok(TrTranslationListRes { translations })
+    list_translations(&session.vault, req.context_id, req.source_doc_id)
 }
 
 /// Bản thảo chưa gắn nguồn của ngữ cảnh.
@@ -140,4 +145,44 @@ pub(crate) fn tr_review_undo(
     Ok(TrReviewUndoRes {
         review_id: req.review_id,
     })
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_list(
+    state: State<'_, AppState>,
+    req: TrTermListReq,
+) -> Result<TrTermListRes, AppError> {
+    m10_tr::tr_term_list(&state.session()?.vault, &WikiReadProvider, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_save(
+    state: State<'_, AppState>,
+    req: TrTermSaveReq,
+) -> Result<TrTermSaveRes, AppError> {
+    m10_tr::tr_term_save(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_status_set(
+    state: State<'_, AppState>,
+    req: TrTermStatusSetReq,
+) -> Result<TrTermStatusSetRes, AppError> {
+    m10_tr::tr_term_status_set(&state.session()?.vault, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_remove(
+    state: State<'_, AppState>,
+    req: TrTermRemoveReq,
+) -> Result<TrTermRemoveRes, AppError> {
+    m10_tr::tr_term_remove(&state.session()?.vault, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_missing_list(
+    state: State<'_, AppState>,
+    req: TrTermMissingListReq,
+) -> Result<TrTermMissingListRes, AppError> {
+    m10_tr::tr_term_missing_list(&state.session()?.vault, &WikiReadProvider, &req)
 }

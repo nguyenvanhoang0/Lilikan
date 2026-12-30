@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, scrollPageTo } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
 
 // Tạo và soạn hồ sơ Wiki trên dữ liệu mẫu (phiếu P-B66).
@@ -50,14 +51,14 @@ async function box(locator) {
 const fitsWidth = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth <=
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth <=
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("creates a profile without a form, asking first when the name is taken", async ({
   page,
 }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await expect(title(page)).toHaveText("Hồ sơ mới");
   await expect(page.getByText(/^Trang trống\. Mở Mục Wiki ▾/)).toBeVisible();
   await expect(page.getByRole("radiogroup")).toHaveCount(0);
@@ -113,7 +114,7 @@ test("creates a profile without a form, asking first when the name is taken", as
 test("leaving the name box lists the profile, and a listed name is taken", async ({
   page,
 }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await nameBox(page).fill("  Bà Tư ");
   // Một lần bấm vừa làm ô tên mất focus vừa mở được menu.
   await wikiMenu(page).click();
@@ -123,7 +124,7 @@ test("leaving the name box lists the profile, and a listed name is taken", async
 
   await page.goto("/#/p/wiki-edit");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
-  await page.goto("/#/p/wiki-new");
+  await page.goto("/#/p/wiki-new-sample");
   await expect(nameBox(page)).toHaveValue("");
   await nameBox(page).fill("ba tu");
   await expect(page.getByText("Đã có hồ sơ tên «Bà Tư».")).toBeVisible();
@@ -134,7 +135,7 @@ test("leaving the name box lists the profile, and a listed name is taken", async
   // Rời trang khi con trỏ còn trong ô tên: chưa xác nhận nên không tạo.
   await page.goto("/#/p/wiki-edit");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
-  await page.goto("/#/p/wiki-new");
+  await page.goto("/#/p/wiki-new-sample");
   await nameBox(page).fill("Cô Út");
   await page.goto("/#/p/wiki-edit");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
@@ -153,7 +154,7 @@ test("leaving the name box lists the profile, and a listed name is taken", async
 });
 
 test("only a move inside the page confirms the name", async ({ page }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await nameBox(page).fill("Bà Tư");
   // Đổi cửa sổ: ô vẫn là phần tử đang chọn của trang khi nhận blur.
   await nameBox(page).evaluate((input) =>
@@ -179,7 +180,7 @@ test("only a move inside the page confirms the name", async ({ page }) => {
 test("matches names without accents, aliases and merged names", async ({
   page,
 }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   for (const [typed, message] of [
     [" ong sau ", "Đã có hồ sơ tên «Ông Sáu» (Nhân vật)."],
     ["Ông lái đò", "«Ông lái đò» là tên khác của hồ sơ «Ông Sáu» (Nhân vật)."],
@@ -217,7 +218,7 @@ test("an exact match wins over one that only differs in accents", async ({
 test("asks before dropping a new page that already has content", async ({
   page,
 }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await tick(page, "Gắn nhãn…", "Nhân vật");
   await nameBox(page).fill("Ông Sáu");
   await button(page, "Mở hồ sơ đó").click();
@@ -243,7 +244,7 @@ test("leaving the route asks only when the new page has content", async ({
       location.hash = next;
     }, hash);
   await open(page);
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await expect(title(page)).toHaveText("Hồ sơ mới");
   await tick(page, "Thêm hoặc bỏ mục…", "Tổng quan");
   await card(page, "Tổng quan")
@@ -253,7 +254,7 @@ test("leaving the route asks only when the new page has content", async ({
 
   await away("#/p/wiki-browse");
   await expect(dialog(page)).toContainText("Bỏ trang hồ sơ mới?");
-  await expect(page).toHaveURL(/#\/p\/wiki-new$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-new-sample$/);
   await button(page, "Ở lại").click();
   await expect(dialog(page)).toBeHidden();
   await expect(body(page, "Tổng quan")).toHaveText("Đoạn đã viết");
@@ -264,7 +265,7 @@ test("leaving the route asks only when the new page has content", async ({
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(body(page, "Tổng quan")).toHaveText("Đoạn đã viết");
-  await expect(page).toHaveURL(/#\/p\/wiki-new$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-new-sample$/);
 
   // Hai lượt đổi địa chỉ liền nhau: ở lại đúng trang, đồng ý thì tới đích sau cùng.
   await page.evaluate(() => {
@@ -272,17 +273,17 @@ test("leaving the route asks only when the new page has content", async ({
     location.hash = "#/p/wiki-edit";
   });
   await expect(dialog(page)).toBeVisible();
-  await expect(page).toHaveURL(/#\/p\/wiki-new$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-new-sample$/);
   await button(page, "Bỏ trang mới").click();
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
   await expect(page).toHaveURL(/#\/p\/wiki-edit$/);
 
   // Trang chỉ có tên thì rời ngay; hồ sơ đã vào danh sách cũng vậy.
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await nameBox(page).fill("Cô Út");
   await away("#/p/wiki-edit");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await tick(page, "Gắn nhãn…", "Nhân vật");
   await nameBox(page).fill("Cô Út");
   await nameBox(page).press("Enter");
@@ -292,7 +293,7 @@ test("leaving the route asks only when the new page has content", async ({
 });
 
 test("the first label comes first", async ({ page }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await tick(page, "Gắn nhãn…", "Vật phẩm", "Nhân vật");
   await expect(page.locator(".types")).toContainText(
     "Loại: Vật phẩm, Nhân vật",
@@ -338,7 +339,7 @@ test("focus moves on when the pressed button goes away", async ({ page }) => {
   ).toBeFocused();
   await page.keyboard.press("Escape");
 
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await nameBox(page).fill("Ông Sáu");
   await button(page, "Vẫn tạo hồ sơ mới").press("Enter");
   await expect(nameBox(page)).toBeFocused();
@@ -608,7 +609,7 @@ test.describe("situations", () => {
   });
 
   test("a new page in a read-only vault takes no name", async ({ page }) => {
-    await open(page, "wiki-new?state=read_only");
+    await open(page, "wiki-new-sample?state=read_only");
     await expect(nameBox(page)).not.toBeEditable();
   });
 
@@ -654,7 +655,7 @@ test.describe("situations", () => {
 test("Enter while composing neither names the page nor picks a profile", async ({
   page,
 }) => {
-  await open(page, "wiki-new");
+  await open(page, "wiki-new-sample");
   await nameBox(page).fill("Bà Tư");
   await nameBox(page).dispatchEvent("keydown", {
     key: "Enter",
@@ -792,7 +793,7 @@ test.describe("geometry", () => {
     }
     // Dòng đang gõ nằm sau thanh thì gõ một chữ là hiện ra.
     await page.keyboard.press("Control+Home");
-    await page.evaluate(() => scrollBy(0, 140));
+    await scrollPageTo(page, (await pageTop(page)) + 140);
     await page.keyboard.type("a");
     await expect
       .poll(async () => (await caretTop()) - (await barBottom()))

@@ -1,0 +1,73 @@
+# P-F58 · Mở bản dịch cạnh Chương, tạo và đánh dấu bản dịch, trên kho thật
+
+- **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md), [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md), [P-G25](P-G25-ban-dich-thuoc-chuong.md); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 28–70 | 28–70 | 940 |
+| 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 80–112 | 80–112 | 887 |
+| 3 | `app/src/lib/features/translation/model.ts` | dòng 1–120 | 1–120 | 484 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 560–640 | 560–640 | 339 |
+| 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–60 | 1–60 | 372 |
+| 6 | `docs/phieu/P-B86-doi-chieu-ban-dich-o-khung-phu.md` | dòng 24–70 | 24–70 | 1.038 |
+
+## Mục tiêu
+
+Đang viết Chương 12, ⋯ › «Đối chiếu bản dịch…», «Tạo bản dịch…», chọn Tiếng Anh: khung thứ hai mở cạnh bên, gõ được ngay. Có sẵn bản tiếng Anh dán ở một bản thảo thì «Đánh dấu là bản dịch…»; app tưởng nó là tiếng Việt thì sửa ngay tại câu báo.
+
+## Bảng ca
+
+Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), thêm:
+
+| # | Tình huống | Được |
+|---|---|---|
+| A | Bản gốc ghi sai ngôn ngữ | câu báo «Chương 12 đang ghi là Tiếng Việt. Đổi thành…» đổi tại chỗ bằng lệnh của P-G24, rồi tiếp tục |
+| B | Chương đã có bản dịch EN, tạo thêm EN | cho phép, hỏi «Mở bản đang có?» trước |
+| C | Bản vừa tạo mở qua hộp «không đủ chỗ» | vẫn nhận quyền sửa khi khung đã hiện |
+
+## Phạm vi sửa
+
+`app/src/lib/features/translation/`, `app/src/app/StudioPage.svelte`, `app/src/app/DocPane.svelte` (báo ra khi lưu xong), `app/src/lib/features/studio-tabs/` (chỗ mở khung), `app/src/lib/bridge/` và cầu mẫu, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- **Cầu và mẫu:** thêm bảy lệnh `tr_*` và `ver_list` vào `WritingCommands`; bản mẫu cần tham số bật `lang.pair` và ngôn ngữ của Doc. Bỏ `reviewed`, dùng `source.review`. `Original.versions` xếp bản đang viết ở cuối.
+- **Mở:** `activateTab` tab của bản chính, rồi `StudioTabs.requestFrame`; bản vừa tạo thì xin `takeEdit` **sau** khi khung đã có. Bản dịch đang mở ở tab khác thì `handover.close(closeFrame)` trước; cùng tab thì chỉ hiện ra.
+- `tr_draft_list` chỉ gọi khi mở hộp đánh dấu, bỏ bản gốc khỏi danh sách. Gắn cần ID phiên bản: đọc `ver_list` của bản thảo.
+- Bản thảo ở Thư viện lấy ID phạm vi từ `libShelfList().library_id`.
+- Các mục «Mở» và «Hộp» khác theo Hợp đồng của P-B50.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Cửa sổ từ 840 px.
+- **Ngoài miền:** như P-B50.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca tạo và gắn chạy qua lệnh thật.
+- [ ] Màn mẫu `#/p/translation` vẫn chạy.
+- [ ] **Người kiểm:** tạo và gõ bản dịch bằng Telex, bằng bàn phím Anh, trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Dòng trạng thái, rà, Hoàn tác (P-F59).
+
+## Bàn giao
+
+Điền trước khi mở PR.

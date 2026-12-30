@@ -14,6 +14,10 @@
     open?: boolean;
     compact?: boolean;
     searchable?: boolean;
+    // Chữ thay cho danh sách tên khi mọi lựa chọn đang được chọn, đã qua t() (phiếu P-E13).
+    allLabel?: string;
+    // `mark`: mục đang chọn chỉ có dấu ✓, không có dải nền (B5, phiếu P-E13).
+    selectedStyle?: "fill" | "mark";
   }
 
   type Props = SharedProps &
@@ -34,6 +38,8 @@
     open = $bindable(false),
     compact = false,
     searchable = true,
+    allLabel,
+    selectedStyle = "fill",
     value = $bindable(),
     ...mode
   }: Props = $props();
@@ -113,6 +119,8 @@
       (name) => name !== undefined,
     );
     if (!names.length && compact) return t("ui.overlay.picker.none");
+    if (allLabel && names.length && names.length === optionLabels.size)
+      return allLabel;
     if (!names.length)
       return t(
         mode.multiple
@@ -287,6 +295,7 @@
           {@const checked = selected.has(option.value)}
           <button
             class="row"
+            class:plain={selectedStyle === "mark"}
             type="button"
             role={compact ? "checkbox" : "option"}
             aria-selected={compact ? undefined : checked}
@@ -370,7 +379,7 @@
     max-width: min(100%, var(--picker-trigger-max-width));
     height: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     color: var(--color-text);
@@ -393,6 +402,7 @@
   }
 
   .compact .label {
+    max-width: none;
     color: var(--color-text);
     font-weight: var(--font-weight-strong);
   }
@@ -458,6 +468,8 @@
     min-width: 0;
     width: var(--picker-menu-width);
     padding: var(--picker-menu-padding);
+    /* Chỉ menu của Picker mang viền điều khiển; `Floating` giữ viền chung cho các menu khác. */
+    border-color: var(--color-control-line);
   }
 
   .filter {
@@ -467,7 +479,7 @@
     margin: var(--focus-ring-width) var(--focus-ring-width)
       var(--picker-menu-padding);
     padding: 0 calc(var(--space-2) + var(--focus-ring-width));
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-bg);
     color: var(--color-text);
@@ -513,8 +525,8 @@
   }
 
   .row:hover,
-  .row[aria-selected="true"],
-  .row[aria-checked="true"] {
+  .row:not(.plain)[aria-selected="true"],
+  .row:not(.plain)[aria-checked="true"] {
     background: var(--color-selected);
   }
 
@@ -525,7 +537,7 @@
     place-items: center;
     width: calc(var(--space-4) + var(--focus-ring-width));
     height: calc(var(--space-4) + var(--focus-ring-width));
-    border: var(--selected-ring-width) solid var(--color-text-muted);
+    border: var(--selected-ring-width) solid var(--color-control-line);
     border-radius: calc(var(--space-1) + var(--border-width));
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-strong);

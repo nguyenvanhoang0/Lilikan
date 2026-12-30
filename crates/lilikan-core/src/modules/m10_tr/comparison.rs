@@ -4,8 +4,8 @@ use rusqlite::{Connection, Row, params};
 use uuid::Uuid;
 
 use super::{
-    ActiveSource, SourceReference, SourceReview, SourceStatus, SourceVersion, Translation,
-    UnlinkedDraft, VersionSource, require_translation, review::require_open,
+    ActiveSource, SourceReference, SourceReview, SourceStatus, SourceVersion, TrTranslationListRes,
+    Translation, UnlinkedDraft, VersionSource, require_translation, review::require_open,
 };
 use crate::{
     common::{
@@ -71,13 +71,13 @@ pub fn list_sources(
     })
 }
 
-/// Bản dịch của một Doc gốc: mỗi Doc dịch một dòng, lấy phiên bản đang viết. Xếp theo ngôn ngữ, tên, ID;
+/// Ngôn ngữ và các bản dịch của một Doc gốc: mỗi Doc dịch một dòng, lấy phiên bản đang viết. Xếp theo ngôn ngữ, tên, ID;
 /// bỏ Doc ở Lưu trữ. Đọc được cả khi tính năng tắt. Doc gốc thiếu hoặc đã lưu trữ trả `notfound.*`.
 pub fn list_translations(
     vault: &Vault,
     context_id: ContextId,
     source_doc_id: DocId,
-) -> Result<Vec<Translation>, AppError> {
+) -> Result<TrTranslationListRes, AppError> {
     vault.read(DbFile::Workspace, |conn| {
         read_translations(conn, context_id, source_doc_id)
     })
@@ -87,8 +87,13 @@ pub(super) fn read_translations(
     conn: &Connection,
     context_id: ContextId,
     source_doc_id: DocId,
-) -> Result<Vec<Translation>, AppError> {
+) -> Result<TrTranslationListRes, AppError> {
     require_translation(conn, context_id, source_doc_id)?;
+    let source_language_tag = conn.query_row(
+        "SELECT language_tag FROM docs WHERE doc_id = ?1",
+        [source_doc_id.to_bytes()],
+        |row| row.get(0),
+    )?;
     let mut statement = conn.prepare(&format!(
             "SELECT {BINDING_COLUMNS}, d.doc_id, d.title, d.language_tag, dv.version_no, dv.label,
                     translated_tip.revision_id, compared.saved_utc_ms
@@ -128,7 +133,10 @@ pub(super) fn read_translations(
     for item in &mut translations {
         item.first_line = lines.remove(&item.revision_id).unwrap_or_default();
     }
-    Ok(translations)
+    Ok(TrTranslationListRes {
+        source_language_tag,
+        translations,
+    })
 }
 
 /// Bản thảo đang dùng của ngữ cảnh, ở mọi Quyển, mà phiên bản đang viết chưa có nguồn hiệu lực. Sửa gần

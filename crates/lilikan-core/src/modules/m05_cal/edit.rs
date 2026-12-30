@@ -72,12 +72,14 @@ pub(super) fn validate(data: &Template, anchor: f64) -> Result<()> {
     Ok(())
 }
 /// Ghi một lượt sửa hợp lệ, không phát sự kiện nếu dữ liệu giữ nguyên. Sai bậc hoặc số trả
-/// input.invalid, lịch ở Lưu trữ trả notfound.archived.
+/// input.invalid, lịch ở Lưu trữ trả notfound.archived. Tên cắt khoảng trắng hai đầu, trống trả
+/// input.invalid, required.
 pub fn edit_basic(t: &Transaction, id: Uuid, edit: BasicEdit, now: UtcMs) -> Result<()> {
     let mut c = load_calendar(t, id)?;
     calendar_in_use(t, c.scope, id)?;
     let key = match edit {
         BasicEdit::Rename(name) => {
+            let name = required_name(name)?;
             if name == c.name {
                 return Ok(());
             }
@@ -108,7 +110,7 @@ pub fn edit_basic(t: &Transaction, id: Uuid, edit: BasicEdit, now: UtcMs) -> Res
         let l = c.data.levels.get_mut(k).ok_or_else(bad)?;
         let before = (l.name.clone(), spec_json(&l.spec)?);
         match (edit, &mut l.spec) {
-            (BasicEdit::RenameLevel(_, name), _) => l.name = name.into(),
+            (BasicEdit::RenameLevel(_, name), _) => l.name = required_name(name)?.into(),
             (BasicEdit::SetEvenN(_, v), Spec::Even { n, .. }) => *n = v,
             (BasicEdit::SetLeap(_, v), Spec::Even { leap, .. }) => {
                 *leap = match v {
@@ -152,6 +154,58 @@ pub fn rebuild_from_template(t: &Transaction, id: Uuid, code: &str, now: UtcMs) 
     if c.code == code && c.data == data {
         return Ok(());
     }
+    replace_parts(t, id, code, &data)?;
+    event(t, c.scope, id, now)
+}
+/// Đặt lại mẫu, bậc và tên gọi chụp trước khi dựng lại từ mẫu `built`, giữ tên lịch và neo hiện
+/// tại. Đã đúng bản chụp thì không ghi. Lịch không còn đúng bằng mẫu `built` trả `conflict.state`,
+/// bản chụp sai trả `input.invalid`, lịch ở Lưu trữ trả `notfound.archived`.
+pub(super) fn undo_rebuild(
+    t: &Transaction,
+    id: Uuid,
+    built: &str,
+    code: &str,
+    mut previous: Template,
+    now: UtcMs,
+) -> Result<()> {
+    let c = load_calendar(t, id)?;
+    calendar_in_use(t, c.scope, id)?;
+    previous.names.sort_by(|a, b| a.id.cmp(&b.id));
+    if c.code == code && c.data == previous {
+        return Ok(());
+    }
+    let mut rebuilt = template(built)?;
+    rebuilt.names.sort_by(|a, b| a.id.cmp(&b.id));
+    if c.code != built || c.data != rebuilt {
+        return Err(AppError::new("conflict.state").with_detail(id.to_string()));
+    }
+    template(code)?;
+    check_links(&previous)?;
+    validate(&previous, c.anchor)?;
+    replace_parts(t, id, code, &previous)?;
+    event(t, c.scope, id, now)
+}
+/// Bản chụp từ ngoài vào chưa qua khóa ngoại của kho, nên kiểm bậc được trỏ tới trước khi ghi.
+fn check_links(data: &Template) -> Result<()> {
+    let known = |id: &String| data.levels.contains_key(id);
+    let links = |l: &Level| {
+        l.parent.iter().all(known)
+            && match &l.spec {
+                Spec::One { .. } | Spec::Sub { .. } => true,
+                Spec::Even { from, .. } => known(from),
+                Spec::Table { from, within, .. } => known(from) && known(within),
+            }
+    };
+    if !data.rate.is_finite()
+        || data.rate <= 0.
+        || !data.levels.values().all(links)
+        || !data.names.iter().all(|n| known(&n.level))
+    {
+        return Err(invalid("previous", "invalid"));
+    }
+    Ok(())
+}
+fn replace_parts(t: &Transaction, id: Uuid, code: &str, data: &Template) -> Result<()> {
     t.execute(
         "DELETE FROM cal_namings WHERE calendar_id=?",
         [id.as_bytes()],
@@ -161,6 +215,5 @@ pub fn rebuild_from_template(t: &Transaction, id: Uuid, code: &str, now: UtcMs) 
         [id.as_bytes()],
     )?;
     t.execute("UPDATE cal_calendars SET template_code=?,world_min_per_unit=?,display=? WHERE calendar_id=?",params![code,data.rate,data.display.to_string(),id.as_bytes()])?;
-    insert_parts(t, id, &data)?;
-    event(t, c.scope, id, now)
+    insert_parts(t, id, data)
 }

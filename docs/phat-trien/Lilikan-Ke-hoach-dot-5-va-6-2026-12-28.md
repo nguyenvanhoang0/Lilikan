@@ -40,8 +40,14 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | Nhóm | Nội dung | Phiếu ước lượng | Chờ |
 |---|---|---|---|
 | M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
-| M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08) | 5–7 | P-M85, P-E43 |
-| M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
+| M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08); ô chọn sự kiện, giờ, đoạn văn khi ghi (phần màn của P-K01, P-K02); «Có gì đổi?» ở cột Duyệt Wiki sau khi viết xong Chương, sau P-E48 và P-E43 (MD-90) | 5–7 | P-M85, P-E43 |
+| M3 bước 2 | Quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» | 4–6 | P-E38, P-F24 |
+| M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở `tl.multi` | 3–4 | P-F26, P-F27 |
+| Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp | 1–2 | P-F28 |
+| M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
+| M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
+| M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở «Lịch đăng» | 2–3 | P-F57 |
+| M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt
@@ -51,3 +57,14 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).
 5. Xóa vĩnh viễn ở Lưu trữ: có trong bản đầu hay không.
+6. Bộ danh sách của Thư viện, Cài đặt của Truyện, màu theo vai trò (P-B78, mới có bản mẫu; HD-123): có trong bản đầu hay không. TL đề xuất để đợt 6; có thì cần phiếu lõi (cột màu của nhãn loại, cờ ẩn của loại cảnh, chỗ ghi Truyện đang tham chiếu) rồi phiếu nối.
+7. Đang viết lại dở (v2 mới có vài câu) thì bản nào được xuất, tìm, đếm chữ. TL đề xuất giữ chốt 02/12 (bản có chữ mới nhất), thêm ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» ở hộp Tạo phiên bản.
+8. Lưu một phiên bản có tên cho cả Truyện, ví dụ «Nháp 1». TL đề xuất có, sau bản đầu.
+9. Ý tưởng mức Nâng cao (IDEA-09): «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên, gợi ý tên trong ý: sau bản đầu (HD-139).
+10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). TL đề xuất có.
+11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F50). TL đề xuất có, hỏi lại trước khi xóa.
+12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
+13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
+14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
+15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
+16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.

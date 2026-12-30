@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12).
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 31–220 | 31–220 | 587 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 246–350 | 246–350 | 418 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 31–263 | 31–263 | 714 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 289–393 | 289–393 | 418 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 237–256 | 237–256 | 52 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 360–369 | 360–369 | 41 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 60–134 | 60–134 | 247 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 166–240 | 166–240 | 247 |
 | 6 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
 
 ## Mục tiêu
@@ -30,9 +30,10 @@
 2. **Mục chỉ có bài ở hồ sơ nguồn:** bài chuyển sang mục cùng mã của hồ sơ đích; đích chưa có mục đó thì thêm mục trong cùng lượt.
 3. **Mục lớn mà cả hai có bài:** bài nguồn thành một mục nhỏ dưới mục đó, tên «Từ hồ sơ <tên nguồn>», trùng tên dưới cùng cha thì thêm số.
 4. **Mục nhỏ mà cả hai có bài** (hai bản sao của một hồ sơ Dùng chung có mã mục nhỏ giống nhau): Wiki chỉ có hai cấp mục, nên mục mới đặt **cùng cấp**, dưới cùng mục lớn, ngay sau mục trùng.
-5. **Mục nhỏ chỉ có ở nguồn:** giữ mã; thiếu mục lớn thì thêm mục lớn trước; trùng tên dưới cùng cha thì thêm số; giữ cờ ẩn.
-6. **Bài rỗng:** một bên rỗng thì dùng bài có chữ, không thêm mục nhỏ.
-7. **Hoàn tác** gỡ mục đã thêm, trả từng bài về đúng hồ sơ, đúng mục, cả bài rỗng của đích. **Bài đã sửa sau khi gộp vẫn hoàn tác được,** về hồ sơ cũ kèm phần vừa sửa, không mất chữ; luật từ chối của trường (dữ liệu khác đã đổi) giữ như nay.
+5. **Cờ ẩn:** không đổi cờ của mục sẵn có ở đích. Đích chưa có mục thì thêm mục mang cờ của nguồn. Nguồn đang ẩn mà đích đang hiện mục cùng mã: bài nguồn thành mục nhỏ «Từ hồ sơ …» **ở trạng thái ẩn**, kể cả khi đích chưa có bài.
+6. **Mục nhỏ chỉ có ở nguồn:** giữ mã; thiếu mục lớn thì thêm mục lớn trước; trùng tên dưới cùng cha thì thêm số; giữ cờ ẩn.
+7. **Bài rỗng:** một bên rỗng thì dùng bài có chữ, không thêm mục nhỏ.
+8. **Hoàn tác** gỡ mục đã thêm **nếu mục đó không có gì mới**; nay đã có trường, mục nhỏ hay bài mới thì chỉ trả bài cũ về nguồn và giữ mục ở đích (trường, mục nhỏ chỉ giữ mã mục, gỡ mục là chúng không còn hiện ở đâu). Trả từng bài về đúng hồ sơ, đúng mục, cả bài rỗng của đích. **Bài đã sửa sau khi gộp vẫn hoàn tác được,** về hồ sơ cũ kèm phần vừa sửa, không mất chữ; luật từ chối của trường (dữ liệu khác đã đổi) giữ như nay.
 
 ## Bảng ca
 
@@ -43,11 +44,12 @@
 | 3 | Hai hồ sơ có cùng mã mục nhỏ, đều có bài | mục mới cùng cấp, ngay sau; đủ hai bài |
 | 4 | Dưới mục đó đã có «Từ hồ sơ Sáu lái đò» | tên thêm số |
 | 5 | Bài đích rỗng; bài nguồn rỗng | dùng bài có chữ; hoàn tác trả đúng con trỏ cũ |
-| 6 | Mục nguồn đang ẩn có bài | bài sang, mục vẫn ẩn |
+| 6 | Mục nguồn đang ẩn có bài: đích chưa có mục; đích hiện mục đó, chưa có bài; trùng ở mục nhỏ | thêm mục ẩn; thành mục nhỏ ẩn, mục của đích vẫn hiện; mục mới cùng cấp, ẩn |
 | 7 | Thêm 20 tiếng vào bài đã chuyển, sửa cả bài vốn của đích, rồi hoàn tác | bài về hồ sơ nguồn kèm 20 tiếng; bài của đích giữ phần sửa của nó |
 | 8 | Gộp, Sao chép cả Truyện, hoàn tác ở bản sao | như ca 1 trên bản sao, bản gốc không đổi |
 | 9 | Gộp nối tiếp A vào B, B vào C, hoàn tác từ lượt mới nhất | mỗi lượt trả đúng |
 | 10 | Lỗi giữa chừng | kho không đổi |
+| 11 | Sau khi gộp, thêm một trường vào mục đã thêm; thêm mục nhỏ có bài; rồi hoàn tác | bài cũ về nguồn, mục ở lại đích với phần mới |
 
 ## Phạm vi sửa
 

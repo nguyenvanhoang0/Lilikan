@@ -32,3 +32,11 @@ export function createdText({ created_utc_ms }: DocVersionInfo): string {
     time: CLOCK.format(date),
   });
 }
+
+export function momentText(utcMs: number): string {
+  const date = new Date(utcMs);
+  return t("versions.marks.time", {
+    date: DAY.format(date),
+    time: CLOCK.format(date),
+  });
+}

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; màn Bộ công cụ.
 - **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng. Sửa 26/12 (TL) theo mô phỏng #908, chủ dự án đồng ý 08:30: một nguồn để biết lượt sau đã chạm dòng nào, dấu cấu hình, đặt lại trong bộ, kiểu trả về. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
@@ -104,20 +104,38 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đổi, xem trước, hoàn tác; lệnh đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ (không nộp riêng, lam-tu-dong.md mục 4; bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Đổi, xem trước, hoàn tác; lệnh đọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt.
-- [ ] Ca ngẫu nhiên: 200 chuỗi thao tác, mỗi thao tác xem trước bằng đúng kết quả áp; hoàn tác ngược cả chuỗi về trạng thái đầu (không so bộ đếm mặc định, giờ và lịch sử bộ).
+- [x] Mọi ca của Bảng ca đạt.
+- [x] Ca ngẫu nhiên: 200 chuỗi thao tác, mỗi thao tác xem trước bằng đúng kết quả áp; hoàn tác ngược cả chuỗi về trạng thái đầu (không so bộ đếm mặc định, giờ và lịch sử bộ).
 - [ ] Bộ thử cấu hình hiện có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1157 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1157 đã duyệt Đạt.
 
 ## Không làm
 
 Lệnh Tauri và giao diện ([P-E04](P-E04-noi-bo-cong-cu.md)).
 
 ## Bàn giao
+
+- **Đã đọc:** 20/20. Đọc thêm trọn `kit.rs`, `scope.rs`, `module.rs`, `received.rs` vì phiếu sửa phần này; `toolset.ts` (`applyEdit`) để giữ đúng cách tính của màn mẫu.
+- **Đã xong:** `change_tools` (xem trước, áp, hoàn tác) và `read_tools`. Xem trước và áp cùng gọi `ToolScope::edited` trên một bản `ToolRows`; `selections_at` nhận bản nháp đó thay cho dòng đã lưu. Tệp: `tools.rs` (kiểu và ca dùng), `tool_edit.rs` (tính dòng mới), `tool_history.rs` (lượt trong sự kiện), `tool_rows.rs` (nạp, so, ghi). Bất biến 7 nằm ở `selections_at`, nên `cfg_kit_apply` ở Truyện cũng theo.
+- **Kiểm:** đủ bộ lệnh `AGENTS.md`; kết quả từng lệnh ở thân PR. 22 lỗi cài thử, lỗi nào cũng bị ít nhất một ca của Bảng ca bắt.
+- **Bộ thử cũ:** `review_c02_feature_sources_resolve_in_order_at_each_scope` dựng Truyện chưa có bản chụp, áp `none`, rồi chờ thấy tính năng của Thư viện; trái Bất biến 7. Bỏ dòng dựng áp `none` ở Truyện, **không đổi kỳ vọng nào**.
+- **Kiểu TS:** `ChangeToolsReq`, `ChangeToolsRes`, `ReadToolsRes` không xuất, vì `check_generated_ts.py` chỉ nhận `*Req`, `*Res` có lệnh Tauri. P-E04 đặt kiểu theo tên lệnh; sáu kiểu thành phần đã xuất.
+- **Còn mở:** [P-E04](P-E04-noi-bo-cong-cu.md) nối lệnh. Chạm #1111 ở `mod.rs`, `scope.rs`, `tests.rs`: bên gộp sau lấy `main`.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Đổi hay hoàn tác ở Truyện làm một **Quyển** có lựa chọn riêng thiếu mô-đun gốc (Quyển bật riêng Quan hệ, Truyện đổi sang Viết tự do): không chặn và không ghi dòng nào ở Quyển, chỉ nêu ở `missing_dependencies` của Quyển đó. Có cần chặn không?
+2. Bật mô-đun khi tác giả đã tắt mô-đun gốc: bỏ dấu tắt trước; mô-đun gốc bật lại được nhờ bộ thì không ghim thêm phần Cơ bản (như màn mẫu). Đúng ý không?
+3. Truyện cũ chưa có bản chụp nhưng đã áp bộ: dấu vẫn tính dòng Thư viện theo đúng chữ của Hợp đồng, nên đổi mặc định Thư viện buộc xem trước lại dù kết quả không đổi. Giữ vậy không?
+
+**Đóng phiếu (TL, 29/12):** PR #1157 đã gộp vào `main` qua PR ghép #1185. TL trả lời: câu 1 không chặn, [P-E04](P-E04-noi-bo-cong-cu.md) nêu công cụ còn thiếu ở đúng Quyển đó; câu 2 đúng ý; câu 3 giữ. Hai mục Nên sửa làm ở [P-C37](P-C37-hoan-tac-cong-cu-hai-ca-bien.md).

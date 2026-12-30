@@ -440,7 +440,7 @@ for (const width of [1100, 1440]) {
       await open(page, query);
       await button(screen(page), "Xem tại mốc").click();
       const report = await screen(page).evaluate((node) => {
-        const root = node.ownerDocument.documentElement;
+        const root = node.closest("[data-scroll-pane]");
         return {
           overflow: root.scrollWidth - root.clientWidth,
           small: [...node.querySelectorAll("button, input")]

@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M84`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M84`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–240 | 42–240 | 1.043 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–240 | 42–240 | 1.097 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 26–262 | 26–262 | 727 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/capture.rs` | dòng 35–75 | 35–75 | 144 |
@@ -22,11 +22,11 @@
 | 7 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 12–75 | 12–75 | 455 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 49–130 | 49–130 | 262 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 249–285 | 249–285 | 161 |
-| 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
+| 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 105 |
 | 11 | `docs/phat-trien/sqlite/workspace/m03_rel/0002_ho_17_khac.sql` | dòng 1–9 | 1–9 | 78 |
 | 12 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 1–50 | 1–50 | 292 |
 | 13 | `docs/phat-trien/sqlite/workspace/m03_rel/0004_type_changes.sql` | dòng 1–17 | 1–17 | 113 |
-| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–91 | 1–91 | 285 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–91 | 1–91 | 288 |
 
 ## Mục tiêu
 

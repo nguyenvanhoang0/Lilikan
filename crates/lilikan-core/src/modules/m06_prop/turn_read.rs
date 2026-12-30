@@ -1,9 +1,16 @@
 //! Đọc lượt và thứ tự kể của mệnh đề (phiếu P-M41 Bất biến 5, 6).
 use super::*;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+
+/// Mã mất chỗ đứng theo `[m06.prop] orphan_code`.
+pub(super) const ORPHAN_CODES: [&str; 4] =
+    ["none", "scene_deleted", "scene_moved", "chapter_archived"];
 
 /// Thứ hạng Chương rồi chỉ số đơn vị kể.
 pub(super) type Position = (usize, u64);
+
+/// Vị trí của Nền. Thứ hạng Chương tính từ 1 nên không chỗ nào khác đứng trước hay bằng.
+pub(super) const BEFORE_STORY: Position = (0, 0);
 
 /// Thứ tự kể dùng chung cho đọc và cho phép kiểm điểm bắt đầu.
 pub(super) struct NarrativeOrder {
@@ -26,8 +33,8 @@ impl NarrativeOrder {
              ORDER BY sort_key, chapter_id",
             )?
             .query_map([context_id.to_bytes()], |r| uuid(r, 0).map(ChapterId))?
-            .enumerate()
-            .map(|(rank, chapter)| Ok((chapter?, rank)))
+            .zip(1..)
+            .map(|(chapter, rank)| Ok((chapter?, rank)))
             .collect::<Result<_, AppError>>()?;
         let scenes = match timeline.narrative_units(
             tx,
@@ -75,6 +82,34 @@ impl NarrativeOrder {
         let (chapter, index) = self.placed(scene).or_else(|| Some((chapter?, 0)))?;
         self.chapters.get(&chapter).map(|&rank| (rank, index))
     }
+
+    /// Như [`Self::position`], thêm Nền.
+    pub(super) fn position_of(&self, place: NarrativePlace) -> Option<Position> {
+        if place.is_before_story() {
+            return Some(BEFORE_STORY);
+        }
+        self.position(place.chapter(), place.scene())
+    }
+
+    /// Vị trí để so hai chỗ đã lưu. Khác [`Self::position_of`]: chỗ ở Chương không còn dùng, và
+    /// cảnh không có chỗ kể khi Timeline bật, thì không có vị trí thay vì lùi về Chương.
+    pub(super) fn standing(
+        &self,
+        place: NarrativePlace,
+        active: &HashSet<ChapterId>,
+    ) -> Option<Position> {
+        if place.is_before_story() {
+            return Some(BEFORE_STORY);
+        }
+        if place.scene().is_some() && self.scenes.is_some() {
+            self.placed(place.scene())?;
+        }
+        let chapter = self.current_chapter(place.chapter(), place.scene())?;
+        active
+            .contains(&chapter)
+            .then(|| self.position_of(place))
+            .flatten()
+    }
 }
 
 /// Hàng của lượt theo đúng cột đã lưu, chưa đổi theo trạng thái Timeline.
@@ -93,7 +128,7 @@ fn read_turns(
         "SELECT t.turn_id, t.context_id, t.proposition_id, t.turn_kind, t.chapter_id, t.scene_id,
              t.sort, t.leans_answer_id, t.leans_version, a.answer_text, t.answer_negated,
              t.implied_proposition_id, t.implied_answer_id, t.implied_answer_version,
-             i.answer_text, t.hidden, t.orphan_code, t.orphan_hidden
+             i.answer_text, t.hidden, t.orphan_code, t.orphan_hidden, t.before_story
              FROM prop_turns t
              LEFT JOIN prop_answers a ON a.context_id=t.context_id
              AND a.proposition_id=t.proposition_id
@@ -130,10 +165,7 @@ fn read_turns(
         let implied = recorded(optional(12)?, 13, 14)?;
         // P-M70 bỏ CHECK liệt kê để tập mã có thể tăng theo danh mục.
         let orphan: String = r.get(16)?;
-        if !matches!(
-            orphan.as_str(),
-            "none" | "chapter_archived" | "scene_deleted" | "scene_moved"
-        ) {
+        if !ORPHAN_CODES.contains(&orphan.as_str()) {
             return Err(AppError::new("db.integrity"));
         }
         let mut turn = Turn {
@@ -141,6 +173,7 @@ fn read_turns(
             kind: TurnKind::from_code(&r.get::<_, String>(3)?)?,
             chapter: optional(4)?.map(ChapterId),
             scene: optional(5)?,
+            before_story: r.get(18)?,
             sort: r.get(6)?,
             from: vec![],
             to: vec![],
@@ -196,29 +229,23 @@ pub(super) fn owned_turn(
         .ok_or_else(|| AppError::new("notfound.object"))
 }
 
-/// Chương và cảnh bắt đầu. Mệnh đề có thể chỉ lưu cảnh, không lưu Chương.
+/// Chỗ bắt đầu đã lưu. Mệnh đề có thể chỉ lưu cảnh, không lưu Chương.
 /// Không có mệnh đề trong ngữ cảnh trả `notfound.object`.
 pub(super) fn start_of(
     c: &Connection,
     ctx: ContextId,
     proposition: Uuid,
-) -> Result<(Option<ChapterId>, Option<Uuid>), AppError> {
+) -> Result<NarrativePlace, AppError> {
     c.query_row(
-        "SELECT start_chapter_id, start_scene_id
+        "SELECT start_before_story, start_chapter_id, start_scene_id
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
         params![ctx.to_bytes(), proposition.as_bytes()],
-        |r| {
-            Ok((
-                r.get::<_, Option<[u8; 16]>>(0)?
-                    .map(|id| ChapterId(Uuid::from_bytes(id))),
-                r.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes),
-            ))
-        },
+        |r| Ok(NarrativePlace::read(r, 0)),
     )
     .optional()?
-    .ok_or_else(|| AppError::new("notfound.object"))
+    .ok_or_else(|| AppError::new("notfound.object"))?
 }
 
 /// Đọc mọi lượt, gồm lượt đang tắt, theo thứ tự kể rồi `sort` rồi ID. Không ghi gì.
@@ -242,7 +269,11 @@ pub fn list_turns<'a>(
     .map(|stored| stored.turn)
     .collect();
     turns.sort_by_cached_key(|turn| {
-        let position = order.position(turn.chapter, turn.scene);
+        let position = if turn.before_story {
+            Some(BEFORE_STORY)
+        } else {
+            order.position(turn.chapter, turn.scene)
+        };
         // Chỗ không còn trong ngữ cảnh đứng cuối.
         (position.is_none(), position, turn.sort, turn.id)
     });

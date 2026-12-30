@@ -39,7 +39,7 @@ Chữ ký lệnh phía TypeScript sinh từ `hop-dong/lenh_nen_v0.toml` bằng m
 **Lệnh đọc ghi lịch sử mở cục bộ (quyết định 06/12, sau duyệt P-A09).** `ed_doc_open` vẫn là lệnh đọc, không có `op_id`. Lượt mở ở khung chính được ghi kèm vào lịch sử mở cục bộ (`local_doc_opens`); đây là dữ liệu tiện ích trên máy, không cần chống trùng: gửi lại cùng yêu cầu có thể đếm thêm một lần. Thứ tự Mở gần nhất xếp theo thứ tự ghi bền, không theo giờ UTC (MHT-04).
 
 **Mở kho và vòng lưu ở adapter (quyết định 07/12, sau duyệt P-B05).**
-- Khởi động không chỉ định kho thì adapter mở kho mở thành công gần nhất trên máy (theo `open_seq` của sổ đăng ký kho, MHT-05); không mở được, kể cả khi thư mục kho không còn (`folder_exists = false`), thì hiện hộp chọn.
+- Khởi động không chỉ định kho thì adapter mở kho mở thành công gần nhất trên máy (theo `open_seq` của sổ đăng ký kho, MHT-05). Thư mục kho vắng thì vẫn trả `opened` với `folder_exists = false`, để tác giả viết tiếp trên bản làm việc; bản làm việc không mở được thì trả đúng mã lỗi. Đã từng mở một kho thì không tự bật hộp chọn (chủ dự án đổi 29/12, [P-E76](../phieu/P-E76-thu-muc-kho-vang-van-viet-duoc.md)). Chưa từng mở kho nào thì hiện hộp chọn, tới khi [P-E71](../phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md) bỏ hộp chọn đó và [P-E78](../phieu/P-E78-lan-dau-mo-app-viet-ngay.md) tạo sẵn kho.
 - Kiểu IPC của `vault_open` trả `{ status: "opened", ... }` hoặc `{ status: "cancelled" }` khi tác giả bấm Hủy hộp chọn. Hủy là kết quả bình thường, giao diện về trạng thái trước khi mở, không hiện lỗi.
 - Vòng lưu (không phải bridge) đặt hạn chờ kết quả mỗi lượt `[luu] cho_ket_qua_toi_da`. Quá hạn coi như chưa có kết quả, gửi lại nguyên nội dung cùng `op_id`, tính vào `gui_lai_toi_da`; phản hồi muộn của lượt trước được lõi chống trùng. Kết quả thành công đầu tiên của bất kỳ lượt nào cùng `op_id`, kể cả lượt đã quá hạn, được nhận và dừng gửi lại (07/12, vòng 5 P-B05). Hết `gui_lai_toi_da` mà không lượt nào có kết quả thì vòng lưu báo `op.timeout`. Việc chờ kết quả gắn với yêu cầu, không với từng lượt gửi: từ lượt gửi đầu tới khi thành công hoặc hết lượt, lỗi có thể thử (`retry = true`) hay quá hạn của một lượt không bỏ kết quả của lượt khác cùng `op_id`; các nhánh chờ được giải phóng khi yêu cầu kết thúc (07/12 chiều, sau duyệt vòng 5 P-B05). `flush("session_end")` chờ tối đa hạn này mỗi lần thử.
 
@@ -109,7 +109,7 @@ Mô-đun có bên phụ thuộc công bố hợp đồng đọc (09 · Hợp đ�
 |---|---|---|---|
 | `wiki.v1` | M2 | `profile_get`, `find_by_name`, `profiles_list`, `resolve` | M3, M6, M7, M10, M4, N5, N3 |
 | `timeline.v1` | M4 | `narrative_units`, `scene_get`, `presence` | M5, M6, M7, M1, N5, M2 |
-| `lich.v1` | M5 | `lines`, `scene_times`, `events_in_range`, `format` | M3, M7, M4, N5 |
+| `lich.v1` | M5 | `lines`, `scene_times`, `events_in_range`, `events_get`, `format` | M3, M7, M4, N5 |
 
 Quy tắc chung:
 
@@ -123,7 +123,7 @@ Hành vi chốt trong v1:
 
 - `find_by_name` so khớp toàn chuỗi bằng `bo_dau` (không dấu), `exact` cho biết khớp đúng dấu; tiêu đề hồ sơ tính là tên vai `primary`; chỉ tên đã xác nhận.
 - `narrative_units`: Chương theo `sort_key` trong nhánh; cảnh theo vị trí chữ của neo Bản văn phần đầu; Chương chưa chia cảnh là một đơn vị; cảnh chưa có bản văn đứng sau, theo `plan_sort_key` (quyết định 26/11).
-- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh kế tiếp trên cùng dòng (`end_inferred = true`); vẫn trống thì `null` và Lịch gửi việc `scene_missing_time`. Lịch đã bỏ thì `calendar_id = null`, giá trị gốc giữ.
+- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh liền sau theo thứ tự kể (`end_inferred = true`), chỉ khi cảnh đó đã gắn giờ đầu, cùng dòng, không sớm hơn (hồi tưởng) và cách không quá `gap_threshold_min` của Truyện; không thì `null` và Lịch gửi việc `scene_missing_time`. Lịch đã bỏ thì `calendar_id = null`, `calendar_link_hidden = true`, giá trị gốc giữ.
 
 ## 7. Bộ kiểm `kiem_hop_dong.py`
 

@@ -1,6 +1,16 @@
 //! Nghiệm thu P-A57. Codec giả lưu nguyên JSON để kiểm cả liên kết và ID sau mở lại.
 use super::*;
-use crate::foundation::n1_vault::{object_registry::create_object, rebuild::*};
+use crate::{
+    common::id::ContextId,
+    foundation::{
+        n1_vault::{
+            archive::{ArchiveOperation, archive},
+            object_registry::create_object,
+            rebuild::*,
+        },
+        n3_editor::{DocKind, EdDocCreateReq, create_doc},
+    },
+};
 use rusqlite::Transaction;
 
 const A: Uuid = Uuid::from_u128(101);
@@ -17,6 +27,7 @@ struct Codec {
     missing_parent: bool,
     required: bool,
     legacy: bool,
+    owns_docs: bool,
 }
 
 impl PackageCodec for Codec {
@@ -53,13 +64,23 @@ impl RestoreCodec for Codec {
                 ("peer_id", "link"),
                 ("links[].items[].peer_id", "link"),
                 ("wrong_id", "story"),
+                ("shared_id", "story"),
                 ("local_id", "link"),
             ]
         }
     }
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
-        if self.required {
+        if self.owns_docs {
+            &[("bodies[].doc_id", "doc")]
+        } else if self.required {
             &[("local_id", "link")]
+        } else {
+            &[]
+        }
+    }
+    fn owned_documents(&self, r: &Value) -> &'static [&'static str] {
+        if self.owns_docs && r["kind"] == ROOT {
+            &["bodies[].doc_id"]
         } else {
             &[]
         }
@@ -114,6 +135,10 @@ impl Case {
     fn new(block: bool) -> Self {
         let source = Fixture::new();
         let story = story(&source);
+        Self::capture(source, story, block, &[])
+    }
+    /// `docs` là các Doc mà gốc B sở hữu.
+    fn capture(source: Fixture, story: Uuid, block: bool, docs: &[Uuid]) -> Self {
         let mut rows = vec![];
         if block {
             rows.push(json!({"id":A,"kind":ROOT,"owner_scope_id":story}));
@@ -124,16 +149,21 @@ impl Case {
             rows.push(json!({"id":key,"kind":"link","parent_id":B,"peer_id":peer,"old_id":X}));
         }
         for row in &mut rows {
+            if row["id"] == json!(B) && !docs.is_empty() {
+                row["bodies"] = docs.iter().map(|doc| json!({"doc_id":doc})).collect();
+            }
             row["codec_version"] = json!(1);
             if !row["peer_id"].is_null() {
                 row["links"] =
                     json!([{"items":[{"peer_id":row["peer_id"]},{"peer_id":LOCAL},{"peer_id":B}]}]);
                 row["local_id"] = json!(LOCAL);
                 row["wrong_id"] = json!(B);
+                row["shared_id"] = json!(X);
             }
         }
         let codec = Codec {
             rows,
+            owns_docs: !docs.is_empty(),
             ..Default::default()
         };
         let mut w = CodecRegistry::default();
@@ -326,6 +356,96 @@ fn sibling() {
     assert_eq!(after.iter().filter(|r| r["kind"] == "blocked").count(), 1);
 }
 
+fn drafts<const N: usize>(source: &Fixture, story: Uuid) -> [Uuid; N] {
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            let context_id = tx.query_row(
+                "SELECT context_id FROM contexts WHERE scope_id=?1 AND parent_context_id IS NULL",
+                [story.as_bytes()],
+                |r| r.get(0).map(Uuid::from_bytes),
+            )?;
+            let mut docs = [Uuid::nil(); N];
+            for doc in &mut docs {
+                let request = EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id: ContextId(context_id),
+                    volume_id: None,
+                    title: String::new(),
+                    doc_kind: DocKind::Body,
+                    language_tag: "vi".into(),
+                };
+                *doc = create_doc(tx, request)?.doc_id.0;
+            }
+            Ok(docs)
+        })
+        .unwrap()
+}
+
+fn doc_count(t: &Fixture) -> i64 {
+    t.vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row("SELECT count(*) FROM docs", [], |r| r.get(0))?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-K11, Hợp đồng: một bản ghi sở hữu nhiều Doc nằm trong mảng.
+#[test]
+fn owned_documents_follow_the_copy() {
+    let source = Fixture::new();
+    let story = story(&source);
+    let docs = drafts::<2>(&source, story);
+    let c = Case::capture(source, story, false, &docs);
+    let t = c.target();
+    let (before, count) = (rows(&t), doc_count(&t));
+    let mut req = request(B);
+    req.decisions.insert(docs[0], ImportDecision::KeepLocal);
+    c.run(&t, Uuid::new_v4(), &req).unwrap();
+    assert_eq!(doc_count(&t), count + 2);
+    let after = rows(&t);
+    assert!(before.iter().all(|r| after.contains(r)));
+    let owned = after
+        .iter()
+        .filter(|r| r["kind"] == ROOT)
+        .flat_map(|r| r["bodies"].as_array().unwrap())
+        .map(|body| id(&body["doc_id"]))
+        .collect::<BTreeSet<_>>();
+    assert_eq!(owned.len(), 4);
+}
+
+// P-K11: Doc đi theo vẫn chịu luật tách nhóm Lưu trữ, xem trước phải báo cùng kết quả.
+#[test]
+fn owned_document_in_an_archive_group_restricts_the_copy() {
+    let source = Fixture::new();
+    let story = story(&source);
+    let [doc, root] = drafts::<2>(&source, story);
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            let request = ArchiveOperation {
+                op_id: OpId::new(),
+                root_object_id: root,
+                reason: None,
+                now: 5,
+            };
+            archive(tx, &request, &[doc])
+        })
+        .unwrap();
+    let c = Case::capture(source, story, false, &[doc]);
+    let t = c.target();
+    let restricted = c.preview(&t).unwrap().copy_restrictions;
+    assert_eq!(
+        restricted
+            .iter()
+            .map(|r| (r.source_id, r.parent_id))
+            .collect::<BTreeSet<_>>(),
+        BTreeSet::from([(B, root), (doc, root)])
+    );
+    let error = c.run(&t, Uuid::new_v4(), &request(B)).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+}
+
 struct Registry;
 impl RestoreRegistry for Registry {
     fn lookup(&self, _: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
@@ -374,8 +494,11 @@ fn non_copy() {
 }
 
 fn copied(c: &Case, key: Uuid) -> (Vec<Value>, Uuid, Uuid, Uuid) {
-    let t = c.target();
-    let before = rows(&t);
+    copied_into(c, &c.target(), key)
+}
+
+fn copied_into(c: &Case, t: &Fixture, key: Uuid) -> (Vec<Value>, Uuid, Uuid, Uuid) {
+    let before = rows(t);
     let job = Uuid::new_v4();
     let req = request(key);
     let staged = stage_import_package(t.vault(), &c.path, job, &c.readers()).unwrap();
@@ -383,7 +506,7 @@ fn copied(c: &Case, key: Uuid) -> (Vec<Value>, Uuid, Uuid, Uuid) {
         crate::foundation::n1_vault::import::resume::ImportProof::new(t.vault(), &staged, &req)
             .unwrap();
     vault_import(t.vault(), staged, &c.readers(), &req).unwrap();
-    let after = rows(&t);
+    let after = rows(t);
     assert!(before.iter().all(|r| after.contains(r)));
     let new = after
         .into_iter()
@@ -455,6 +578,30 @@ fn wrong_kind() {
     {
         assert_eq!(r["wrong_id"], json!(B));
         assert_eq!(r["local_id"], json!(LOCAL));
+    }
+}
+
+// Nghiệm thu P-C33 dòng 1 (P-A57 ca 9): X là liên kết ở gói nhưng là Truyện ở máy.
+// Bản sao của liên kết X không được kéo theo tham chiếu tới Truyện trùng ID.
+#[test]
+fn copy_keeps_reference_to_local_object_of_other_kind() {
+    let c = Case::new(false);
+    let t = c.target();
+    let local = crate::foundation::n2_library::create_story_fixture(
+        t.vault(),
+        LibStoryCreateReq { op_id: OpId(X) },
+        1,
+    )
+    .unwrap();
+    assert_eq!(local.story_id.0, X);
+    let before = snapshot(&t);
+    let (new, _, copy, _) = copied_into(&c, &t, B);
+    assert_ne!(copy, X);
+    assert!(new.iter().any(|r| r["id"] == json!(copy)));
+    assert!(new.iter().all(|r| r["shared_id"] == json!(X)), "{new:?}");
+    let after = snapshot(&t);
+    for table in ["objects", "stories"] {
+        assert!(before[table].iter().all(|r| after[table].contains(r)));
     }
 }
 

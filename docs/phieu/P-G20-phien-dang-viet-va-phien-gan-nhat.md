@@ -1,0 +1,79 @@
+# P-G20 · Hành trình viết đọc được phiên đang mở, phiên gần nhất và số tiếng từng bài (lõi)
+
+- **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
+- **Ảnh hưởng đến** Hành trình viết.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-108, MD-109, phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 9.
+
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md)
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 453 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 395–470 | 395–470 | 347 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 490–660 | 490–660 | 651 |
+| 4 | `src-tauri/src/journal.rs` | dòng 40–120 | 40–120 | 392 |
+
+## Mục tiêu
+
+Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết: có hàng «Đang viết · từ 19:10 · 98 phút», Sản lượng ghi 992 tiếng, 98 phút, 1 phiên. Nay ra 992 tiếng, 0 phút, 0 phiên, vì mọi chỗ đọc chỉ lấy phiên đã khép.
+
+## Bất biến
+
+1. Đọc không khép phiên, không ghi gì, không làm chậm lượt gõ.
+2. Phiên đang mở khép lại thì số chỉ đi tiếp: không đếm hai lần, không tụt. Ngoại lệ: app sập thì phút của phiên thành «Chưa có dữ liệu», như nay.
+3. Mục tiêu viết giữ đúng số như nay.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; rồi đóng app, mở lại | như Mục tiêu; một phiên đã khép, cùng số tiếng |
+| 2 | Phiên đang mở có lô chưa ghi xuống kho | số phút trễ không quá một nhịp ghi; ghi nhịp đó ở mô tả lệnh |
+| 3 | Phiên đang mở qua nửa đêm | chia đúng hai ngày như phiên đã khép |
+| 4 | Không có phiên nào trong kỳ, trước đó có | trả ngày của phiên gần nhất trước kỳ và sau kỳ, theo phạm vi đang chọn; nhật ký trống thì để trống |
+| 5 | Phiên có 30 giây ở bài A, 98 phút ở bài B | trả số tiếng, phút **và phạm vi lúc viết** (Truyện, Quyển, hay bản thảo độc lập) của từng Doc; B đứng trước. Hết hạn giữ quãng chi tiết thì chỉ trả tiếng, phút để trống, xếp theo tiếng |
+| 6 | Bộ lọc nhận đúng bốn phạm vi của `jour_output_get`: Tất cả, Truyện, Quyển, mọi bản thảo độc lập | mọi phiên **có sửa** bài trong phạm vi, không chỉ phiên bắt đầu ở đó |
+| 6b | Phiên 5 phút ở Truyện A, 90 phút ở Truyện B; lọc theo A | hàng ghi 5 phút: phút **trong phạm vi đang chọn**, kèm tổng của cả phiên ở trường riêng |
+| 7 | App sập giữa phiên | như nay: khép ước tính ở lần mở sau |
+| 8 | Nhật ký ba năm | dưới 100 ms ở bản phát hành |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m08_journey/` và bộ thử; `src-tauri/src/journey.rs` và bộ thử; mô tả `jour_session_list`, `jour_output_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới; N6 chỉ khi thiếu cách đọc phiên đang mở, nêu ở kế hoạch.
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch,** nêu phiên đang mở đã nằm ở bảng nào, còn gì chỉ ở bộ nhớ của bộ ghi.
+- Hàng của phiên đang mở có cờ riêng; màn không cho sửa, xóa.
+- Tắt ghi hoạt động khi phiên đang mở là việc của [P-F50](P-F50-tat-ghi-hoat-dong-viet.md): phiên khép tại lúc tắt.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-04, MHT-05.
+- **Ngoài miền:** số ở mục tiêu viết; phiên của hồ sơ Wiki.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật.
+- [ ] Bộ thử của P-M95, P-C31, P-C32 đạt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Màn (P-F49).
+
+## Bàn giao
+
+Điền trước khi mở PR.

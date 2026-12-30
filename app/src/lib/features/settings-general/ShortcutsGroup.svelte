@@ -39,7 +39,9 @@
             "italic",
             "find",
             "replace",
+            "quick_open",
             "settings",
+            "command_palette",
           ].includes(command.id),
         )
       : COMMANDS,

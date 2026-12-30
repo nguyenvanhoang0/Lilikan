@@ -72,10 +72,19 @@ export interface ExportResult {
   readonly truncated: boolean;
 }
 
+// Lỗi quanh một việc còn chạy (phiếu P-E56), khác `error` là lỗi của chính việc: chỉ `phase` mới nói việc đã hỏng.
+export interface JobTrouble {
+  // Đã thôi hỏi tiến độ, chờ tác giả bấm «Kiểm tra lại».
+  readonly checkError?: AppError | null;
+  // Lệnh hủy gần nhất không thành.
+  readonly cancelError?: AppError | null;
+}
+
 export type TransferJob = Pick<
   VaultJobStatusRes,
   "phase" | "item_count" | "error"
-> & { readonly title: string };
+> &
+  JobTrouble & { readonly title: string };
 
 export type TransferError = ErrorAdvice;
 
@@ -146,6 +155,22 @@ export function nothingNew(preview: ImportPreview): boolean {
 // Việc còn chạy thì chỉ có thể hủy, chưa đóng thẻ được.
 export function jobActive(job: TransferJob | null): boolean {
   return job?.phase === "queued" || job?.phase === "running";
+}
+
+// Câu của lệnh hủy vừa bấm đứng trước câu của lượt hỏi tiến độ.
+export function jobTrouble(job: JobTrouble): AppError | null {
+  return job.cancelError ?? job.checkError ?? null;
+}
+
+// Số lượt hỏi tiến độ bận liền nhau thì thôi tự hỏi (phiếu P-E56, ca 1).
+const BUSY_READS_LIMIT = 10;
+
+// Lượt hỏi tiến độ vừa lỗi có tự hỏi lại không; `busyReads` tính cả lượt này.
+export function readsAgain(error: AppError, busyReads: number): boolean {
+  return (
+    (error.code === "db.busy" || error.code === "op.timeout") &&
+    busyReads < BUSY_READS_LIMIT
+  );
 }
 
 // Tệp trùng tên ở thư mục đích: hỏi trước khi thay, không phải một dòng của bảng lỗi.

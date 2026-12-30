@@ -16,6 +16,8 @@ use lilikan_core::{
     modules::m10_tr::{self, SetSourceReq, SourceReference},
 };
 
+mod terms;
+
 struct Pair {
     app: Harness,
     vault: Vault,
@@ -336,8 +338,18 @@ fn creates_reviews_and_undoes_a_translation() {
     // Nghiệm thu P-B50 ca 1, 4, 6, 11: năm lệnh ở đường thành công và lỗi trạng thái của lõi.
     let root = tempfile::tempdir().unwrap();
     let p = Pair::new(root.path());
+    let source_language = || {
+        p.app.call(
+            "tr_translation_list",
+            json!({"context_id":p.context,"source_doc_id":p.vi}),
+        )["source_language_tag"]
+            .clone()
+    };
+    // Ngôn ngữ bản gốc có ngay cả khi chưa có bản dịch nào.
+    assert_eq!(source_language(), "vi");
     let req = p.creation();
     let made = p.app.call("tr_translation_create", req.clone());
+    assert_eq!(source_language(), "vi");
     assert_eq!(made["doc_id"], req["op_id"]);
     assert_eq!(p.app.call("tr_translation_create", req.clone()), made);
     let rows = p.translations();
@@ -468,4 +480,56 @@ fn remembers_created_linked_and_reviewed_docs_for_the_automatic_backup() {
     p.app
         .call("tr_review_record", p.review(&made, &p.translations()[0]));
     assert_eq!(pending(), [target(&made["doc_id"])]);
+}
+
+#[test]
+fn a_reopened_read_only_vault_lists_but_rejects_changes() {
+    // Nghiệm thu P-B50 ca 1, 17: mở lại kho còn nguyên trạng thái; kho chỉ đọc vẫn trả hai danh sách.
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let made = p.app.call("tr_translation_create", p.creation());
+    let review = p
+        .app
+        .call("tr_review_record", p.review(&made, &p.translations()[0]));
+    let queries = [
+        (
+            "tr_translation_list",
+            json!({"context_id":p.context,"source_doc_id":p.vi}),
+        ),
+        ("tr_draft_list", json!({"context_id":p.context})),
+    ];
+    let before = queries
+        .clone()
+        .map(|(command, req)| p.app.call(command, req));
+    let row = &before[0]["translations"][0];
+    assert_eq!(row["source"]["review"]["review_id"], review["review_id"]);
+    let changes = [
+        ("tr_translation_create", p.creation()),
+        ("tr_source_set", p.request()),
+        ("tr_review_record", p.review(&made, row)),
+        ("tr_review_undo", review),
+    ];
+    p.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_capabilities
+                    (capability_key, owner_part, format_version, need_to_write,
+                     first_app_version, added_utc_ms)
+                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let Pair { app, vault, .. } = p;
+    drop(vault);
+    app._app.state::<AppState>().close_vault();
+    app.open_vault();
+    let session = app._app.state::<AppState>().session().unwrap();
+    assert!(session.vault.is_read_only());
+    assert_eq!(queries.map(|(command, req)| app.call(command, req)), before);
+    for (command, req) in changes {
+        let error = app.invoke(command, req).unwrap_err();
+        assert_eq!(error["code"], "vault.read_only", "{command}: {error}");
+    }
 }

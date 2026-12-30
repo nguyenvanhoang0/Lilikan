@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `moc.v1`, codec M7.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M98](P-M98-lich-v1-tren-du-lieu-that.md); **Mở khóa** M7 bước 2 (đợt 6)
+- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168); **Mở khóa** M7 bước 2 (đợt 6)
 
 ## Mục lục đọc
 
@@ -38,6 +38,7 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Tra tại cảnh chưa có giờ | không rõ |
+| 2b | Tra tại cảnh chỉ ghi «ngày 276», cùng ngày với trận lụt ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md)) | không rõ, vì chưa biết trước hay sau trong ngày |
 | 3 | Dời sự kiện muộn hơn giờ của cảnh 10.1 | cảnh 10.1 thành chưa thủng |
 | 4 | Sự kiện chỉ có thứ tự trước, sau, không có phút | không rõ, nêu lý do |
 | 5 | Sự kiện vào Lưu trữ | dữ kiện vào Cần gắn lại |

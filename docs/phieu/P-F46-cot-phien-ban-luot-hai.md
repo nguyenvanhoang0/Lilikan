@@ -1,0 +1,76 @@
+# P-F46 · Bản cũ: mở lại đúng bản đã đăng, viết bản mới từ đây, so một mốc, đóng thì về Chương, đổi tên
+
+- **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
+- **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E25](P-E25-noi-cot-phien-ban.md), [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+
+## Mục lục đọc
+
+**7 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F46`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
+| 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 579 |
+| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 275 |
+| 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–140 | 1–140 | 547 |
+| 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 395–465 | 395–465 | 194 |
+| 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 34 |
+| 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
+
+## Mục tiêu
+
+Độc giả báo Chương 12 trên blog có câu sai. Ở Tiến độ bấm «Mở bản v1»: khung chỉ đọc hiện đúng chữ đã đăng, tên khung «v1 · đã đăng 01/12». Bấm «So sánh với bản đang viết» để thấy đã sửa chưa; đóng lại thì về đúng Chương đang viết. Nay «Mở bản v1» chỉ bung ra câu «Mở bản v1 để đọc lại…» và nút «Quay lại».
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; «Mở bản đã lưu» ở Kho sẵn sàng | mở đúng `revision_id` của lần đăng hay mục đó; bỏ câu cũ |
+| 2 | Bản đã đăng nay ở Lưu trữ, không còn đọc được; ngôn ngữ khác | nói rõ, không mở nhầm bản khác |
+| 3 | Cột Phiên bản: phiên bản có lần đăng | dòng «Đã đăng 01/12», bấm thì mở như ca 1; nhiều lần đăng thì hiện lần gần nhất và số lần |
+| 4 | Đang đọc v1 hay một mốc | có «Viết bản mới từ đây…», mở hộp Tạo với nguồn là bản đang đọc; bản chính không bị ghim |
+| 5 | Đang đọc một mốc | có «So sánh với bản đang viết» |
+| 6 | 1.440 px, cột Phiên bản đang mở, vùng viết không đủ hai khung | bản cũ và So sánh mở ở tab mới, không hỏi trước; đóng khung thì đóng luôn tab, về Chương, focus ở hàng phiên bản |
+| 7 | 1.920 px | như nay, ở khung phụ |
+| 8 | Đoạn «Sửa» dài 150 tiếng đổi một chữ | tô đậm đúng phần chữ khác ở hai bên; vẫn «một chỗ là một đoạn»; trình đọc màn hình đọc được chữ bớt, chữ thêm; đoạn khác gần hết thì không tô vụn |
+| 9 | F2 hay ⋯ › «Đổi tên…» ở hàng phiên bản, cả v1 | sửa tại chỗ; vừa tạo xong có Hoàn tác, gõ chữ rồi thì thôi |
+| 10 | Kho chỉ đọc | đọc, so sánh được; nút ghi mờ kèm lý do |
+
+## Phạm vi sửa
+
+`app/src/lib/features/versions/`, `app/src/lib/features/progress/`, `app/src/app/` (mở khung chỉ đọc, đóng tab), `app/src/lib/features/studio-tabs/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Dùng khung chỉ đọc và lệnh so sánh của [P-E25](P-E25-noi-cot-phien-ban.md); `ver_create` đã nhận `source_revision_id`; đổi tên, hoàn tác tạo dùng lệnh của [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md).
+- Chữ khác nhau tính ở giao diện từ `before`, `after`; theo tiếng, không theo ký tự.
+- Mô-đun không import nhau: Tiến độ mở bản cũ qua đường mở chung của app, không gọi `versions/`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** nhánh; phiên bản của bản dịch.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 6 qua lệnh thật.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Ghi đã gửi cho ai (P-F48).
+
+## Bàn giao
+
+Điền trước khi mở PR.

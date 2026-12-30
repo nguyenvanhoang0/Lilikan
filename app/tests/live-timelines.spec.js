@@ -205,3 +205,35 @@ test("standalone timelines come before the ones of a story", async ({
     "Mùa gió chướng",
   ]);
 });
+test("P-E56 case 13 a locked choice uses the disabled system color in high contrast", async ({
+  page: p,
+}) => {
+  await p.emulateMedia({ forcedColors: "active" });
+  await open(p, { enabled: false });
+  await btn(p, "+ Timeline").click();
+  await expect(independent(p)).toBeDisabled();
+  const colors = await independent(p).evaluate((input) => {
+    const probe = document.createElement("span");
+    probe.style.color = "GrayText";
+    input.parentElement.append(probe);
+    const gray = getComputedStyle(probe).color;
+    probe.remove();
+    const label = input.nextElementSibling;
+    const locked = getComputedStyle(label).color;
+    // Vừa bị khóa vừa đang chọn vẫn là màu khóa.
+    input.checked = true;
+    return { gray, locked, chosen: getComputedStyle(label).color };
+  });
+  expect(colors.locked).toBe(colors.gray);
+  expect(colors.chosen).toBe(colors.gray);
+});
+// Phiếu P-E70, hàng 8.
+test("P-E70 a library without stories starts on a standalone timeline", async ({
+  page: p,
+}) => {
+  await open(p, { timelines: [], stories: [] });
+  await btn(p, "+ Timeline").click();
+  await expect(independent(p)).toBeChecked();
+  await field(p).fill("Lịch sử Bến Gió");
+  await expect(btn(p, "Tạo")).toBeEnabled();
+});

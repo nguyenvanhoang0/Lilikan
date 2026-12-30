@@ -25,7 +25,7 @@ pub mod timeline;
 pub mod wiki;
 
 /// Cận số nguyên dùng chung cho hợp đồng đọc (Hợp đồng giao tiếp §3, MHT-01).
-const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
+pub(crate) const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
 
 fn as_safe_integer(number: &serde_json::Number) -> Option<i64> {
     let value = number.as_i64()?;
@@ -39,6 +39,7 @@ use std::ops::RangeInclusive;
 
 // Đối chiếu với từng TOML trong bộ thử hợp đồng.
 pub(crate) const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
+pub(crate) const ATTRIBUTE_CODE_BATCH_SIZE: RangeInclusive<usize> = 1..=200;
 
 fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
     let mut error = AppError::new("input.invalid").with_detail(detail);
@@ -49,9 +50,18 @@ fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
     error
 }
 
-/// Kiểm cận lô trước khi bỏ ID trùng, dùng chung cho bản thật và bản giả.
+/// Kiểm lô ID trước khi bỏ ID trùng, dùng chung cho bản thật và bản giả.
 pub(crate) fn validate_id_batch(field: &str, count: usize) -> Result<(), AppError> {
-    if ID_BATCH_SIZE.contains(&count) {
+    validate_batch(field, count, &ID_BATCH_SIZE)
+}
+
+/// Kiểm số mục của lô theo cận của phương thức, tính cả mục trùng.
+pub(crate) fn validate_batch(
+    field: &str,
+    count: usize,
+    size: &RangeInclusive<usize>,
+) -> Result<(), AppError> {
+    if size.contains(&count) {
         return Ok(());
     }
 
@@ -60,9 +70,9 @@ pub(crate) fn validate_id_batch(field: &str, count: usize) -> Result<(), AppErro
         field,
         reason,
         format!(
-            "{field} must contain {} to {} IDs",
-            ID_BATCH_SIZE.start(),
-            ID_BATCH_SIZE.end()
+            "{field} must contain {} to {} items",
+            size.start(),
+            size.end()
         ),
     ))
 }

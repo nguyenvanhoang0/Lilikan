@@ -24,8 +24,7 @@ pub struct CreateProposition {
     pub op_id: OpId,
     pub context_id: ContextId,
     pub question: String,
-    pub start_chapter_id: Option<ChapterId>,
-    pub start_scene_id: Option<Uuid>,
+    pub start: NarrativePlace,
     pub answers: Vec<String>,
     pub participants: Vec<(Uuid, String)>,
 }
@@ -50,6 +49,8 @@ pub struct Proposition {
     /// Chương đã lưu. Trống khi mệnh đề chỉ lưu cảnh và cảnh không ở Chương nào.
     pub chapter: Option<ChapterId>,
     pub scene: Option<Uuid>,
+    /// Bắt đầu ở «Nền». Khi đó `chapter` và `scene` trống.
+    pub before_story: bool,
     pub closed: bool,
     pub answers: Vec<Answer>,
     pub participants: Vec<(Uuid, String)>,
@@ -76,6 +77,10 @@ pub struct Filter {
     /// ở bảng câu trả lời của mệnh đề thì không khớp.
     pub standing: Option<(TurnSubject, Standing)>,
 }
+mod narrative_place;
+pub use narrative_place::NarrativePlace;
+mod start;
+pub use start::set_proposition_start;
 mod validation;
 use validation::*;
 
@@ -92,6 +97,9 @@ pub use reader::PropositionReader;
 
 mod merge;
 pub use merge::PropositionMerge;
+
+mod package;
+pub use package::PropositionPackageCodec;
 
 mod turn_types;
 use turn_types::ReactionRule;
@@ -194,8 +202,7 @@ pub fn create_proposition(
             let mut expected = r.answers.clone();
             expected.sort();
             if p.question != r.question
-                || p.chapter != r.start_chapter_id
-                || p.scene != r.start_scene_id
+                || turn_read::start_of(tx, ctx, id)? != r.start
                 || texts != expected
                 || roles != p.participants
             {
@@ -204,22 +211,23 @@ pub fn create_proposition(
             return Ok(id);
         }
         unique(tx, ctx, id, &r.question)?;
-        let chapter = start(tx, timeline, story, r)?;
+        check_start(tx, timeline, story, ctx, r.start)?;
         if r.answers.is_empty() {
             return Err(invalid("answer_text"));
         }
         create_object(tx, id, "prop_proposition", Some(story.0), now)?;
         tx.execute(
             "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
-                 start_scene_id, start_scene_kind, created_utc_ms)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                 start_scene_id, start_scene_kind, start_before_story, created_utc_ms)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
             params![
                 ctx.to_bytes(),
                 id.as_bytes(),
                 r.question,
-                chapter.to_bytes(),
-                r.start_scene_id.map(|s| s.into_bytes()),
-                r.start_scene_id.map(|_| "tl_scene"),
+                r.start.chapter().map(|c| c.to_bytes()),
+                r.start.scene().map(Uuid::into_bytes),
+                r.start.scene().map(|_| "tl_scene"),
+                r.start.is_before_story(),
                 now
             ],
         )?;

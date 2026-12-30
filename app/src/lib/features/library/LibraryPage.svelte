@@ -3,7 +3,7 @@
      tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
@@ -25,6 +25,7 @@
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
+  import { pageScroller } from "../../shell/scroll-pane";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { PAGE_SIZE_CHOICES } from "./page-size";
@@ -47,6 +48,8 @@
     moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
     readOnly: boolean;
+    // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
+    resumeCard?: Snippet;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
@@ -70,6 +73,7 @@
     moveDraft,
     creatingDraft,
     readOnly,
+    resumeCard,
     groups,
     onready,
     needsBackup = false,
@@ -188,16 +192,12 @@
     const link = cards?.querySelector<HTMLElement>(
       `[data-story-id="${CSS.escape(target.storyId)}"]`,
     );
-    const view = link?.ownerDocument.defaultView;
-    if (!link || !view) return;
+    if (!link) return;
     link.focus({ preventScroll: true });
-    view.scrollBy({
+    pageScroller(link).scrollBy({
       top: link.getBoundingClientRect().top - target.viewportTop,
     });
-    const rect = link.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > view.innerHeight) {
-      link.scrollIntoView({ block: "nearest" });
-    }
+    link.scrollIntoView({ block: "nearest" });
   }
 
   async function createStory() {
@@ -282,6 +282,7 @@
       </EmptyState>
     </div>
   {:else}
+    {@render resumeCard?.()}
     <section class="group" aria-labelledby="library-stories">
       <h2 id="library-stories">
         {t("library.shelf.stories", { count: shelf.total_stories })}
@@ -388,15 +389,17 @@
         first={drafts}
         {docHref}
         note={t("library.draft.outside_story")}
-        action={{
-          label: t("library.move.open"),
-          locked: readOnly,
-          run: ({ doc_id, title }: Draft, index: number) =>
-            moveDraft(
-              { target: { context_id, doc_id }, title },
-              (moved: boolean) => draftsChanged(moved, index),
-            ),
-        }}
+        actions={[
+          {
+            label: t("library.move.open"),
+            locked: readOnly,
+            run: ({ doc_id, title }: Draft, index: number) =>
+              moveDraft(
+                { target: { context_id, doc_id }, title },
+                (moved: boolean) => draftsChanged(moved, index),
+              ),
+          },
+        ]}
       />
     {/key}
   {/if}
@@ -508,7 +511,8 @@
   }
 
   .card:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-control-line);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .card:focus-visible {

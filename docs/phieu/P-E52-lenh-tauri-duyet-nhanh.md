@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Duyệt nhanh ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2 (TL 29/12): lõi có từ P-M26, chưa có lệnh. TL sửa theo mô phỏng [#1064](https://github.com/nguyenvanhoang0/Lilikan/pull/1064) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 11. Vòng 2 [#1074](https://github.com/nguyenvanhoang0/Lilikan/pull/1074).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M26](P-M26-y-tuong-duyet-the.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -60,6 +60,7 @@ Cửa sổ thật mở lượt duyệt 12 ý «Mới» của «Mùa gió chướ
 - [x] Mỗi lệnh một ca; gửi lại `op_id`; hoàn tác thường và `force`; ý bị xóa giữa lượt; tính năng tắt.
 - [x] Các ca của P-M26 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1138 đã duyệt Đạt.
 
 ## Không làm
 
@@ -77,3 +78,5 @@ Giao diện; đổi cách chốt danh sách.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** `last_step.title` là tiêu đề lưu trong kho như `idea_get`, nên ý không đặt tiêu đề cho chuỗi rỗng. Màn cần dòng đầu nội dung (như `display_title` của danh sách) thì đổi ở đây hay để P-E29 đọc thêm `idea_get`? Đang chọn giữ tiêu đề lưu.
+
+**Đóng phiếu (TL, 29/12):** PR #1138 đã gộp vào `main` qua PR ghép #1177. TL trả lời: giữ tiêu đề lưu; màn đọc thêm `idea_get` khi trống ([P-E61](P-E61-duyet-nhanh-that.md)).

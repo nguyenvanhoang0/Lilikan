@@ -1,7 +1,8 @@
-//! Lệnh phiên bản trên phiên hiện tại (P-B56).
+//! Lệnh phiên bản trên phiên hiện tại (P-B56), và lệnh đọc một mốc cho khung chỉ đọc (P-E25).
 use lilikan_core::{
     common::error::AppError,
     foundation::{
+        n1_vault::storage::DbFile,
         n3_editor::DocTarget,
         n4_versions::{
             self, VerCompareReq, VerCompareRes, VerCreateReq, VerCreateRes, VerListReq, VerListRes,
@@ -9,9 +10,28 @@ use lilikan_core::{
         },
     },
 };
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tauri::State;
+use uuid::Uuid;
 
 use crate::state::{AppState, utc_now_ms};
+
+/// Mốc cần đọc, trong Doc và ngữ cảnh của khung.
+#[derive(Debug, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VerRevisionGetReq {
+    #[serde(flatten)]
+    target: DocTarget,
+    revision_id: Uuid,
+}
+
+/// Nội dung nguyên vẹn của một mốc.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VerRevisionGetRes {
+    content: Value,
+}
 
 #[tauri::command]
 pub(crate) fn ver_list(
@@ -98,4 +118,20 @@ pub(crate) fn ver_compare(
     req: VerCompareReq,
 ) -> Result<VerCompareRes, AppError> {
     n4_versions::ver_compare(&state.session()?.vault, req)
+}
+
+/// Đọc một mốc để xem trước. Không nhận quyền sửa, không tính là lượt mở Doc, không dời điểm Viết tiếp.
+#[tauri::command]
+pub(crate) fn ver_revision_get(
+    state: State<'_, AppState>,
+    req: VerRevisionGetReq,
+) -> Result<VerRevisionGetRes, AppError> {
+    let session = state.session()?;
+    let DocTarget { context_id, doc_id } = req.target;
+    // `revision_content` không xét Doc đã lưu trữ; đọc đầu Doc trước để lỗi trùng với năm lệnh kia.
+    n4_versions::ver_list(&session.vault, VerListReq { context_id, doc_id })?;
+    let content = session.vault.read(DbFile::Workspace, |conn| {
+        n4_versions::revision_content(conn, context_id, doc_id, req.revision_id)
+    })?;
+    Ok(VerRevisionGetRes { content })
 }

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý; nhãn tiến độ và ngày sửa của Chương.
 - **Bản sửa của** Không có. Hai mục Nên sửa còn lại của duyệt PR #915 và #865, TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 3. TL sửa theo mô phỏng [#1134](https://github.com/nguyenvanhoang0/Lilikan/pull/1134).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -67,6 +67,7 @@ Chương 12 lưu lần cuối với 2.400 tiếng. Sau khi lượt dọn lịch 
 - [x] Mọi ca của Bảng ca đạt; ca 1, 4, 6 đỏ trước khi sửa.
 - [x] Số câu SQL của `latest_main_writes` và của danh sách Cần xử lý không tăng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1154 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,3 +96,5 @@ Giao diện; nối lượt dọn lịch sử.
 - **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho chủ dự án:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1154 đã gộp vào `main` qua PR ghép #1177.

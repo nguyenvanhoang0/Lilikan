@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
 | 2 | `docs/phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md` | dòng 30–85 | 30–85 | 1.032 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 239–308 | 239–308 | 266 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 239–311 | 239–311 | 277 |
 
 ## Mục tiêu
 
@@ -37,7 +37,7 @@ Tác giả để «Lan» lại sau ở Chương 20 và đã duyệt Chương 19.
 | 4 | Sao chép cả Truyện | khóa dấu và revision trỏ vào bản sao |
 | 5 | Revision đã duyệt không còn trong gói vì đã dọn lịch sử | nêu ở kế hoạch; không vỡ khóa ngoại |
 | 6 | Gói cũ không có phần này | nhập như trước |
-| 7 | Hồ sơ của dấu đã gộp | trỏ hồ sơ hiện hành |
+| 7 | Hồ sơ của dấu đã gộp | giữ ID gốc trong khóa; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) đi theo chuyển hướng lúc đọc |
 
 ## Phạm vi sửa
 

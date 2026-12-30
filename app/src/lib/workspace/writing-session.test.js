@@ -10,6 +10,7 @@ let server;
 let session;
 let diagnostics;
 let runtime;
+let gate;
 
 before(async () => {
   server = await createServer({
@@ -20,6 +21,7 @@ before(async () => {
   session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
   diagnostics = await server.ssrLoadModule("/src/lib/workspace/diagnostics.ts");
   runtime = await server.ssrLoadModule("/src/lib/bridge/runtime.ts");
+  gate = await server.ssrLoadModule("/src/lib/workspace/pending-saves.ts");
 });
 
 after(() => server.close());
@@ -1282,10 +1284,176 @@ test("Studio requests continue writing only for startup resume", async () => {
       target: {},
       commands: { edDocOpen: (req) => req },
       MAIN_PANE_ID: "main",
-      WORKSPACE_KEY: session.WORKSPACE_KEY,
+      workspace_key: session.WORKSPACE_KEY,
     });
     assert.equal(request.continue_writing, expected);
     assert.equal(request.is_main_pane, claim);
     assert.equal(request.pane_id, claim ? "main" : "f1");
   }
+});
+
+// Nghiệm thu P-E60: cổng lưu chung của mọi màn. `answers` là kết quả của từng lượt gọi, lượt sau cùng lặp lại.
+function screen(t, ...answers) {
+  const seen = [];
+  const unregister = gate.registerPendingSave((closing) => {
+    seen.push(closing);
+    return Promise.resolve(answers.length > 1 ? answers.shift() : answers[0]);
+  });
+  t.after(unregister);
+  return { seen, unregister };
+}
+function questions(t) {
+  const asked = { screens: 0, resumed: 0 };
+  t.after(session.onScreensAsked(() => (asked.screens += 1)));
+  t.after(session.onCloseCancelled(() => (asked.resumed += 1)));
+  t.after(() => session.cancelWindowClose());
+  return asked;
+}
+
+test("P-E60 case 5 and 8: every registered screen is asked once, a removed one never", async (t) => {
+  questions(t);
+  const saved = screen(t, "done");
+  const failing = screen(t, "blocked", "done");
+  const gone = screen(t, "blocked");
+  gone.unregister();
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(session.isWindowClosing(), false);
+  assert.deepEqual([saved.seen, failing.seen, gone.seen], [[true], [true], []]);
+  // Gỡ một màn không gỡ hàm của màn khác.
+  failing.unregister();
+  assert.equal(await session.requestWindowClose(), true);
+  assert.deepEqual(saved.seen, [true, true]);
+});
+
+test("P-E60 one blocked wins over ask, ask over done, a throwing screen is asked about", async (t) => {
+  const first = screen(t, "ask");
+  const second = screen(t, "blocked");
+  assert.equal(await gate.sendPendingSaves(true), "blocked");
+  second.unregister();
+  screen(t, "done");
+  assert.equal(await gate.sendPendingSaves(true), "ask");
+  first.unregister();
+  t.after(gate.registerPendingSave(() => Promise.reject(new Error("lost"))));
+  assert.equal(await gate.sendPendingSaves(), "blocked");
+  assert.equal(await gate.sendPendingSaves(true), "ask");
+});
+
+test("P-E60 case 13: with no screen registered the gate has nothing to wait for", async (t) => {
+  assert.equal(gate.hasPendingSaves(), false);
+  assert.equal(await gate.sendPendingSaves(true), "done");
+  const { unregister } = screen(t, "done");
+  assert.equal(gate.hasPendingSaves(), true);
+  unregister();
+  assert.equal(gate.hasPendingSaves(), false);
+});
+
+test("P-E60 screens are asked before the writing session is touched", async (t) => {
+  questions(t);
+  const recorder = recordingCommands();
+  const { writing, editable } = open(recorder.commands);
+  writing.change(content("chưa lưu"));
+  screen(t, "blocked", "done");
+  assert.equal(await session.requestWindowClose(), false);
+  assert.deepEqual(recorder.saves, []);
+  assert.equal(session.hasActiveSession(), true);
+  assert.equal(editable.at(-1), true);
+  assert.equal(await session.requestWindowClose(), true);
+  assert.equal(recorder.saves.length, 1);
+});
+
+test("P-E60 case 10: dropping the writing keeps it when another screen refuses", async (t) => {
+  const asked = questions(t);
+  const recorder = recordingCommands();
+  recorder.fail.save.push(busy);
+  const { writing, editable } = open(recorder.commands);
+  writing.change(content("chưa lưu"));
+  screen(t, "done", "done", "blocked", "done");
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(editable.at(-1), false);
+  assert.equal(await session.discardAndClose(), false);
+  assert.equal(session.isWindowClosing(), false);
+  assert.equal(writing.hasUnsaved, true);
+  assert.equal(session.hasActiveSession(), true);
+  assert.equal(editable.at(-1), true);
+  assert.equal(asked.resumed, 1);
+  // Chọn bỏ lần nữa khi màn khác đã xong thì đóng, không gửi bản văn.
+  const sent = recorder.saves.length;
+  assert.equal(await session.discardAndClose(), true);
+  assert.equal(session.hasActiveSession(), false);
+  assert.equal(recorder.saves.length, sent);
+});
+
+test("P-E60 case 12: a close request while the shared question is open only brings it back", async (t) => {
+  const asked = questions(t);
+  const { seen } = screen(t, "ask");
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(session.isWindowClosing(), true);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked.screens, 2);
+  assert.equal(seen.length, 1);
+  session.cancelWindowClose();
+  assert.equal(session.isWindowClosing(), false);
+  assert.equal(asked.resumed, 1);
+  assert.equal(await session.discardScreensAndClose(), false);
+});
+
+test("P-E60 dropping the other screens still ends the writing session, without asking them again", async (t) => {
+  questions(t);
+  const recorder = recordingCommands();
+  recorder.fail.save.push(busy);
+  const { writing, editable } = open(recorder.commands);
+  writing.change(content("chưa lưu"));
+  const { seen } = screen(t, "ask");
+  assert.equal(await session.requestWindowClose(), false);
+  assert.deepEqual(recorder.saves, []);
+  // Phiên viết lưu lỗi: ở lại theo luật của Soạn thảo.
+  assert.equal(await session.discardScreensAndClose(), false);
+  assert.equal(session.isWindowClosing(), false);
+  assert.equal(editable.at(-1), true);
+  // Lượt sau hỏi lại cả hai; bỏ ở hộp Soạn thảo thì không hỏi lại các màn đã bỏ.
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.discardScreensAndClose(), false);
+  assert.equal(session.isWindowClosing(), true);
+  assert.equal(await session.discardAndClose(), true);
+  assert.equal(seen.length, 2);
+});
+
+test("P-E60 dropping the writing first, then the other screens, closes in one go", async (t) => {
+  const asked = questions(t);
+  const recorder = recordingCommands();
+  recorder.fail.save.push(busy);
+  const { writing } = open(recorder.commands);
+  writing.change(content("chưa lưu"));
+  screen(t, "done", "done", "ask");
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.discardAndClose(), false);
+  assert.equal(asked.screens, 1);
+  assert.equal(session.hasActiveSession(), true);
+  const sent = recorder.saves.length;
+  assert.equal(await session.discardScreensAndClose(), true);
+  assert.equal(session.hasActiveSession(), false);
+  assert.equal(recorder.saves.length, sent);
+});
+
+test("P-E60 a close cancelled while a screen is saving never reaches the session", async (t) => {
+  questions(t);
+  const recorder = recordingCommands();
+  const { writing } = open(recorder.commands);
+  writing.change(content("chưa lưu"));
+  let release = () => undefined;
+  t.after(
+    gate.registerPendingSave(
+      () => new Promise((resolve) => (release = () => resolve("done"))),
+    ),
+  );
+  const pending = session.requestWindowClose();
+  await tick();
+  session.cancelWindowClose();
+  release();
+  assert.equal(await pending, false);
+  assert.deepEqual(recorder.saves, []);
+  assert.equal(session.hasActiveSession(), true);
+  writing.dispose();
 });

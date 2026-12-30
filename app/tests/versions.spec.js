@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Cột Phiên bản, trang so sánh và đặt bản chính (phiếu P-B82), trên màn mẫu `#/p/versions`.
+// Cột Phiên bản, trang so sánh và đặt bản chính (phiếu P-B82), trên màn mẫu `#/p/versions-sample`.
 
-const PAGE = "/#/p/versions";
+const PAGE = "/#/p/versions-sample";
 const BRIDGE_V1 = "00000000-0000-0000-0000-000000000015";
 const row = (scope, name) =>
   scope.locator("[data-version]").filter({
@@ -65,7 +65,7 @@ test("the goal: create, write, walk the differences, set as main, undo", async (
     row(list, "v1").getByText("Bản chính", { exact: true }),
   ).toBeVisible();
 
-  await go(page, "#/p/versions?case=written");
+  await go(page, "#/p/versions-sample?case=written");
   await button(row(list, "v1"), "So sánh").click();
   await expect(position(page)).toHaveText("1 / 6");
   await expect(previous(page)).toBeDisabled();
@@ -125,7 +125,7 @@ test("undo returns to automatic: v1 without new text, v2 once v2 has some", asyn
   await expect(row(list, "v1")).toContainText("Đang viết");
 
   await createVersion(page);
-  await go(page, "#/p/versions?state=first&case=written");
+  await go(page, "#/p/versions-sample?state=first&case=written");
   await expect(row(list, "v3")).toContainText("Bản chính (tự động)");
   await setMain(page, "v3");
   await expect(row(list, "v3")).not.toContainText("(tự động)");
@@ -163,7 +163,7 @@ test("the lower number is always on the left", async ({ page }) => {
   await page.goto(PAGE);
   await createVersion(page);
   await createVersion(page);
-  await go(page, "#/p/versions?case=written");
+  await go(page, "#/p/versions-sample?case=written");
   await setMain(page, "v2");
   const headings = page.locator("[data-feature-frame] h2");
 
@@ -193,7 +193,7 @@ test("compare from the row of the version being written is off", async ({
 const openWritten = async (page) => {
   await page.goto(PAGE);
   await createVersion(page);
-  await go(page, "#/p/versions?case=written");
+  await go(page, "#/p/versions-sample?case=written");
   await button(row(column(page), "v1"), "So sánh").click();
   await expect(position(page)).toHaveText("1 / 6");
   await page.evaluate(() => document.fonts.ready);
@@ -212,7 +212,7 @@ for (const width of [1440, 1100]) {
     const overflow = () =>
       page.evaluate(() => {
         const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-          document.documentElement;
+          document.querySelector("[data-scroll-pane]");
         return [scrollWidth - clientWidth, scrollHeight - clientHeight];
       });
     expect(await overflow()).toEqual([0, 0]);
@@ -271,7 +271,7 @@ test("each step scrolls again, also when two places share a paragraph", async ({
       });
   });
   await createVersion(page);
-  await go(page, "#/p/versions?case=written");
+  await go(page, "#/p/versions-sample?case=written");
   await button(row(column(page), "v1"), "So sánh").click();
   for (let step = 1; step < 7; step += 1) await next(page).click();
   await expect(position(page)).toHaveText("7 / 8");
@@ -325,7 +325,7 @@ test("setting a version that is gone as main changes nothing", async ({
 test("an unknown version in the address is reported and can be closed", async ({
   page,
 }) => {
-  await page.goto("/#/p/version-compare?before=none&after=none");
+  await page.goto("/#/p/version-compare-sample?before=none&after=none");
   await expect(page.getByText("Không còn mốc này.")).toBeVisible();
   await button(page, "Đóng so sánh").click();
   await expect(page).toHaveURL(/#\/library$/);
@@ -351,7 +351,7 @@ test("leaving the comparison for another page does not pull focus later", async 
   await openWritten(page);
   await go(page, "#/library");
   await expect(position(page)).toHaveCount(0);
-  await go(page, "#/p/versions");
+  await go(page, "#/p/versions-sample");
   await expect(row(column(page), "v2")).toBeVisible();
   await expect(button(row(column(page), "v1"), "So sánh")).not.toBeFocused();
 });
@@ -361,10 +361,10 @@ test("each situation says its own sentence", async ({ page }) => {
   await expect(column(page)).toContainText(
     "Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.",
   );
-  await go(page, "#/p/versions?state=loading");
+  await go(page, "#/p/versions-sample?state=loading");
   await expect(column(page).getByRole("status")).toContainText("Đang tải");
   await expect(column(page).locator("[data-version]")).toHaveCount(0);
-  await go(page, "#/p/versions?state=many");
+  await go(page, "#/p/versions-sample?state=many");
   await expect(column(page).locator("[data-version]")).toHaveCount(60);
   await expect(column(page).locator("[data-version] b").first()).toHaveText(
     "v60",
@@ -380,7 +380,7 @@ for (const [state, sentence] of [
     await createVersion(page);
     await setMain(page, "v2");
     await expect(button(toast(page), "Hoàn tác")).toBeVisible();
-    await go(page, `#/p/versions?state=${state}`);
+    await go(page, `#/p/versions-sample?state=${state}`);
     const list = column(page);
     await expect(list.getByRole("status").first()).toContainText(sentence);
     await expect(toast(page)).toHaveCount(0);
@@ -400,19 +400,19 @@ for (const state of ["read_only", "busy"]) {
     const create = dialog(page, "Lưu phiên bản");
     const field = create.getByRole("textbox", { name: "Tên phiên bản" });
     await field.fill("Viết lại");
-    await go(page, `#/p/versions?state=${state}`);
+    await go(page, `#/p/versions-sample?state=${state}`);
     await expect(button(create, "Lưu phiên bản")).toBeDisabled();
     await field.press("Enter");
     // Hộp còn mở và giữ tên đã gõ: kho ghi lại được thì lưu tiếp.
     await expect(field).toHaveValue("Viết lại");
     await expect(list.locator("[data-version]")).toHaveCount(2);
-    await go(page, "#/p/versions");
+    await go(page, "#/p/versions-sample");
     await field.press("Enter");
     await expect(row(list, "v3")).toContainText("Viết lại");
 
     await button(row(list, "v2"), "Đặt làm bản chính…").click();
     const set = dialog(page, "Đặt v2 làm bản chính");
-    await go(page, `#/p/versions?state=${state}`);
+    await go(page, `#/p/versions-sample?state=${state}`);
     await expect(button(set, "Đặt làm bản chính")).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(set).toHaveCount(0);

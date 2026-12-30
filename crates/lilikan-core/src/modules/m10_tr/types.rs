@@ -212,10 +212,11 @@ pub struct TrTranslationListReq {
     pub source_doc_id: DocId,
 }
 
-/// Bản dịch xếp theo ngôn ngữ, tên, ID.
-#[derive(Serialize, TS)]
+/// Ngôn ngữ của Doc gốc và các bản dịch của nó, xếp theo ngôn ngữ, tên, ID.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct TrTranslationListRes {
+    pub source_language_tag: String,
     pub translations: Vec<Translation>,
 }
 

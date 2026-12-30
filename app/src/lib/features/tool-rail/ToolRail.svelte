@@ -1,12 +1,12 @@
 <!--
-  Ray và cột công cụ của Soạn thảo (phiếu P-B64; A0 `.tcol`, `.tpanel`, `.tray`). Ray đọc mọi màn `place: "tool"`
-  trong sổ đăng ký, nên bảng mới chỉ cần đăng ký là có nút. Mỗi lúc một bảng mở.
+  Ray và cột công cụ của Soạn thảo (phiếu P-B64; A0 `.tcol`, `.tpanel`, `.tray`). Nơi dùng đưa vào các màn
+  `place: "tool"` của sổ đăng ký, nên bảng mới chỉ cần đăng ký là có nút. Mỗi lúc một bảng mở.
   Đặt trong một khung `display: flex` cùng vùng viết; cột tự đứng ở phía đối diện thanh điều hướng.
 -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
-  import { featureViews, type FeatureView } from "../../shell/registry";
+  import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
@@ -23,13 +23,13 @@
     dragColumn,
     footprint,
     RAIL_WIDTH,
-    railTools,
     visibleTools,
     type Side,
   } from "./rail";
   import RailButton from "./RailButton.svelte";
 
   interface Props {
+    tools: readonly FeatureView[];
     // Phía của thanh điều hướng dọc; cột nằm phía đối diện.
     navSide?: Side;
     // Chuyển nguyên cho bảng đang mở.
@@ -38,10 +38,9 @@
     onfootprint?: (width: number) => void;
   }
 
-  let { navSide = "left", params, onfootprint }: Props = $props();
+  let { tools, navSide = "left", params, onfootprint }: Props = $props();
 
   const id = $props.id();
-  const tools = railTools(featureViews("tool"));
   let arrangement = $state.raw(DEFAULT_ARRANGEMENT);
   let openId = $state<string>();
   // Công cụ mở gần nhất, để phím thu / giãn mở lại đúng bảng.
@@ -74,6 +73,11 @@
   function openTool(toolId: string): void {
     openId = toolId;
     lastId = toolId;
+  }
+
+  // Mở một bảng từ nơi khác, như thanh trạng thái (P-E25). Bảng tác giả đã ẩn thì thôi.
+  export function show(toolId: string): void {
+    if (shown.some(({ id }) => id === toolId)) openTool(toolId);
   }
 
   function closePanel(): void {

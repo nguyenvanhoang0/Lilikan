@@ -39,6 +39,9 @@ use uuid::Uuid;
 #[path = "import_package/reconciliation.rs"]
 mod reconciliation;
 
+#[path = "import_package/incoming.rs"]
+mod incoming;
+
 #[path = "import_package/wiki.rs"]
 mod wiki;
 

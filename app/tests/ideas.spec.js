@@ -59,7 +59,8 @@ async function detach(page, target) {
 const sidewaysScroll = (page) =>
   page.evaluate(
     () =>
-      globalThis.document.documentElement.scrollWidth - globalThis.innerWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("filters, attaches, detaches and restores a use with its state", async ({
@@ -343,7 +344,7 @@ test("suggests a Wiki name without writing when the idea is read", async ({
   const plus = await create.locator("svg").boundingBox();
   expect([plus.width, plus.height]).toEqual([16, 16]);
   await create.click();
-  await expect(page).toHaveURL(/#\/p\/wiki-new/);
+  await expect(page).toHaveURL(/#\/p\/wiki-new-sample/);
 });
 
 // Hoàn tác bằng bàn phím: nút trong thông báo mất cùng thông báo, focus phải ở lại cột chi tiết.

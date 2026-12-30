@@ -43,6 +43,14 @@ fn id(row: &Value, key: &str) -> Uuid {
     serde_json::from_value(row[key].clone()).unwrap()
 }
 impl RestoreCodec for Wire {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        _: &Value,
+        _: &[Value],
+    ) -> Result<crate::foundation::n1_vault::package::IncomingSupport, AppError> {
+        Ok(crate::foundation::n1_vault::package::IncomingSupport::Allowed)
+    }
     fn name(&self) -> &str {
         "wiki"
     }
@@ -461,6 +469,55 @@ fn reads_legacy_profile() {
             .iter()
             .any(|r| r["kind"] == "object" && r["object_id"] == json!(P))
     );
+}
+// Gói Truyện có trước P-A54, chép nguyên byte từ mẫu D03: hồ sơ đứng riêng, không có dòng sổ.
+// Mã băm cũng ghi cứng, để bộ ghi và bộ đọc cùng đổi thì ca vẫn thấy gói cũ hỏng.
+const LEGACY_FILES: [(&str, &str); 3] = [
+    (
+        "manifest.json",
+        r#"{"format_version":2,"min_reader_format_version":2,"package_id":"66587c41-95b0-4240-8e35-000000000503",
+"kind":"story","scope":{"kind":"story","id":"00000000-0000-0000-0000-000000000010"},
+"created_utc_ms":2,"snapshot_commit_seq":2,"policy_version":1,"config_version":1,"history_level":"full",
+"external_endpoints":[],"module_codecs":{"wiki":"records/modules/wiki"},"files":[
+{"path":"records/core/000001.jsonl","kind":"records","bytes":1271,"sha256":"657e3bf973cf7d06d178854df706717282e319ecdf997ff70bca24dd389a2f2a"},
+{"path":"records/modules/wiki/000001.jsonl","kind":"records","bytes":224,"sha256":"84649cdad12c1d09c3f2fd2be14e0e346724a6b7cf2688f6129a223a45c35713","codec":"wiki"}]}"#,
+    ),
+    (
+        "records/core/000001.jsonl",
+        r#"{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000001","kind":"library"}
+{"codec_version":1,"created_utc_ms":1,"kind":"scope","scope_id":"00000000-0000-0000-0000-000000000001","scope_kind":"library"}
+{"codec_version":1,"context_kind":"library","created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000002","kind":"context","name":null,"scope_id":"00000000-0000-0000-0000-000000000001"}
+{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000010","kind":"story","title":"Mùa gió chướng","updated_utc_ms":1}
+{"codec_version":1,"created_utc_ms":1,"kind":"scope","scope_id":"00000000-0000-0000-0000-000000000010","scope_kind":"story"}
+{"codec_version":1,"context_kind":"main","created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000011","kind":"context","name":"Nhánh chính","scope_id":"00000000-0000-0000-0000-000000000010"}
+{"builtin":1,"codec_version":1,"counts_in_order":1,"kind":"chapter_kind","kind_id":"main","name":"Chương","numbering":"main_seq","sort":0,"story_id":"00000000-0000-0000-0000-000000000010"}
+{"builtin":1,"codec_version":1,"counts_in_order":1,"kind":"chapter_kind","kind_id":"side","name":"Ngoại truyện","numbering":"main_seq","sort":0,"story_id":"00000000-0000-0000-0000-000000000010"}
+"#,
+    ),
+    (
+        "records/modules/wiki/000001.jsonl",
+        r#"{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000021","kind":"wiki_profile","owner_scope_id":"00000000-0000-0000-0000-000000000010","profile_type":"character","title":"Hạnh","updated_utc_ms":1}
+"#,
+    ),
+];
+
+// Nghiệm thu P-C33 dòng 5 (P-A54 ca 8): gói cũ ghi cố định, không qua bộ ghi hôm nay.
+#[test]
+fn reads_frozen_legacy_package() {
+    let f = Fixture::new();
+    let path = f.destination.join("legacy");
+    for (name, text) in LEGACY_FILES {
+        let file = path.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, text).unwrap();
+    }
+    let (v, _) = open_vault(&f, "target");
+    import(&v, &path, None).unwrap();
+    let id = Uuid::from_u128(0x21);
+    assert_eq!(state(&v), [(id, "Hạnh".into(), 0)]);
+    let ledger = v.read_object(id).unwrap().unwrap();
+    assert_eq!(ledger.kind, "wiki_profile");
+    assert_eq!(ledger.owner_scope_id, Some(Uuid::from_u128(0x10)));
 }
 // Nghiệm thu P-A54 ca 9, hồi quy xanh trên mã cũ.
 #[test]

@@ -185,6 +185,10 @@ enum Event {
 #[doc(hidden)]
 pub enum RecorderCheckpoint {
     BeforeReceive,
+    /// Đã lấy sự kiện đầu của lô khỏi hàng đợi, chưa dọn WAL.
+    BatchReceived,
+    /// Đã dọn WAL, sắp gọi `BEGIN IMMEDIATE` của lô.
+    BeforeBegin,
     BeforeOutcomeCommit,
 }
 

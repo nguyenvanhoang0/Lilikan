@@ -1,4 +1,4 @@
-<!-- Danh sách Chương nhúng được, cùng hai hộp Dời, Thứ tự kể và thông báo Hoàn tác (phiếu P-B79, P-E02). Trang mẫu và
+<!-- Danh sách Chương nhúng được, cùng hai hộp Dời, Thứ tự kể và thông báo Hoàn tác (phiếu P-B79, P-E02, P-F06). Trang mẫu và
      trang thật dùng chung; việc ghi do `onmove` làm. -->
 <script lang="ts">
   import { onMount, tick, type Snippet } from "svelte";
@@ -9,10 +9,11 @@
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import ChapterRows from "./ChapterRows.svelte";
-  import { chapterLabel, rangeText, savedText } from "./labels";
+  import { afterText, chapterLabel, rangeText, savedText } from "./labels";
   import MoveDialog from "./MoveDialog.svelte";
   import OrderDialog from "./OrderDialog.svelte";
   import type { ChapterNumbers } from "./renumber";
+  import { outsideEntries, volumeEntries } from "./story-order";
   import {
     applyStage,
     currentMark,
@@ -52,8 +53,8 @@
     label: string;
     empty: string;
     readOnly: boolean;
-    // Lên, Xuống và kéo thả.
-    ordering?: boolean;
+    // Vì sao các lệnh sửa mờ khi `readOnly`, đã qua t().
+    lockReason?: string | undefined;
     pubEnabled?: boolean;
     name?: Snippet<[StructureChapter]> | undefined;
     onopen: (chapter: StructureChapter) => void;
@@ -63,6 +64,8 @@
     onmove: (request: MoveRequest) => Promise<MoveOutcome>;
     // Hộp đã đóng, dù có ghi hay không.
     onclosed?: (() => void) | undefined;
+    // Không truyền thì menu không có «Lưu trữ».
+    onarchive?: ((chapter: StructureChapter) => void) | undefined;
     // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn. Ném lỗi thì báo chưa đổi.
     // Trả hàm hoàn tác của lõi, gắn với Truyện lúc bấm; không trả thì ghép từ `undoStage` như bản mẫu.
     onstage?:
@@ -82,7 +85,7 @@
     label,
     empty,
     readOnly,
-    ordering = true,
+    lockReason = t("structure.row.read_only"),
     pubEnabled = false,
     name,
     onopen,
@@ -90,6 +93,7 @@
     onpreview,
     onmove,
     onclosed,
+    onarchive,
     onstage,
     onleft,
   }: Props = $props();
@@ -100,8 +104,10 @@
   const chapters = $derived(
     structure.chapters.filter((item) => item.volume_id === volumeId),
   );
-  const volume = $derived(
-    structure.volumes.find((item) => item.volume_id === volumeId) ?? null,
+  const entries = $derived(
+    volumeId === null
+      ? outsideEntries(structure.chapters)
+      : volumeEntries(structure.chapters, volumeId),
   );
   const mainNumbers = $derived.by(() => {
     const main = structure.kinds
@@ -112,6 +118,22 @@
       return main.includes(item.kind_id) && number !== null ? [number] : [];
     });
   });
+
+  // Chỗ đứng của một nhóm Chương ngoài Quyển trong thứ tự kể.
+  function groupText(after: StructureChapter | null): string {
+    if (after === null) return t("structure.place.story_first");
+    const { kinds } = structure;
+    const label = chapterLabel(
+      kinds,
+      after,
+      numbers.get(after.chapter_id) ?? null,
+    );
+    return afterText(
+      structure,
+      after,
+      t("structure.chapter.full", { label, title: after.title }),
+    );
+  }
 
   // Hoàn tác vẫn chạy khi đã rời màn, chỉ không còn chỗ để đưa focus tới.
   let mounted = true;
@@ -129,7 +151,7 @@
   }
 
   // Focus theo Chương ở chỗ mới; Chương đã rời danh sách thì về tiêu đề khối.
-  async function focusChapter(chapterId: ChapterId): Promise<void> {
+  export async function focusChapter(chapterId: ChapterId): Promise<void> {
     await tick();
     if (mounted && !list?.focusChapter(chapterId)) onleft();
   }
@@ -248,7 +270,7 @@
 {#if chapters.length === 0}
   <p class="hint">{empty}</p>
 {:else}
-  {#if ordering && mainNumbers.length > 0}
+  {#if volumeId !== null && mainNumbers.length > 0}
     <p class="hint">
       {t(onstage ? "structure.page.hint" : "structure.page.hint_order", {
         range: rangeText(mainNumbers),
@@ -258,19 +280,28 @@
   <ChapterRows
     bind:this={list}
     {label}
-    {chapters}
+    {entries}
     {numbers}
     kinds={structure.kinds}
     {pubEnabled}
     {readOnly}
+    {lockReason}
+    edgeReasons={volumeId === null
+      ? {
+          start: t("structure.row.at_start"),
+          end: t("structure.row.at_end"),
+        }
+      : undefined}
+    groupText={volumeId === null && structure.volumes.length > 0
+      ? groupText
+      : undefined}
     {name}
     {onopen}
     {onopenaside}
+    {onarchive}
     onmove={(chapter: StructureChapter) => void open({ kind: "move", chapter })}
-    onorder={ordering
-      ? (chapter: StructureChapter, side: Side, other: StructureChapter) =>
-          void open({ kind: "order", chapter, side, other })
-      : undefined}
+    onorder={(chapter: StructureChapter, side: Side, other: StructureChapter) =>
+      void open({ kind: "order", chapter, side, other })}
     onstage={onstage
       ? (chapter: StructureChapter, stage: Stage) =>
           void setStage(chapter, stage)
@@ -290,11 +321,11 @@
       change: { volume: string; from: string; to: string },
     ) => moved(chapter, outcome, change)}
   />
-{:else if box?.kind === "order" && volume}
+{:else if box?.kind === "order"}
   {@const { chapter, side, other } = box}
   <OrderDialog
     {structure}
-    {volume}
+    {volumeId}
     {chapter}
     {side}
     {other}

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, scrollPageTo } from "./support/page-scroll.js";
 import {
   applicableGroups,
   filterRows,
@@ -369,10 +370,8 @@ test("the title bar sticks while a profile scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 360 });
   await openProfile(page, SAU);
   const heading = page.getByRole("heading", { level: 1 });
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(100);
+  await scrollPageTo(page, 100_000);
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
   await expect(heading).toBeInViewport({ ratio: 1 });
 });
 
@@ -394,8 +393,8 @@ test("profile density and target sizes stay within budget", async ({
           })
           .map((node) => node.outerHTML),
         overflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       };
     });
   await page.setViewportSize({ width: 1440, height: 900 });

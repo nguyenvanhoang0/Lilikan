@@ -544,3 +544,71 @@ test("replace_never_takes_main_or_edited_frame", () => {
   const editing = m.takeEdit(space, frameOf(space, "b").id);
   assert.equal(m.replaceableFrame(editing, "t1"), null);
 });
+
+test("untitled_numbers_take_the_smallest_free_one_and_stay", () => {
+  const numbers = (space) => space.tabs.map((tab) => tab.number);
+  // Tab mang tên tài liệu không giữ số; tab đầu tiên tác giả mở là «Tab mới».
+  let space = m.createDocWorkspace(draft("a"));
+  for (let count = 0; count < 3; count += 1) space = m.openTab(space);
+  assert.deepEqual(numbers(space), [null, 1, 2, 3]);
+  space = m.closeTab(space, space.tabs[2].id);
+  assert.deepEqual(numbers(space), [null, 1, 3]);
+  space = m.openView(space, "timeline");
+  assert.deepEqual(numbers(space), [null, 1, 3, null]);
+  // Tab tài liệu mất khung cuối thành tab trống: nhận số còn trống, không trùng tab nào.
+  space = m.closeFrame(space, m.findMain(space).frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null]);
+  // Có tài liệu rồi lại trống thì vẫn số cũ.
+  space = m.openFrame(space, space.tabs[1].id, draft("b"));
+  space = m.openTab(space);
+  space = m.closeFrame(space, m.findDoc(space, "b").frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null, 4]);
+});
+
+// Khung mốc (phiếu P-E25, Bảng ca 10).
+const mark = (docId, revisionId, compareWith = null) => ({
+  ...draft(docId),
+  role: "doc",
+  contextId: "c1",
+  snapshot: { revisionId, compareWith, name: "v1" },
+});
+const MARK_AREA = { width: 2000, height: 900 };
+
+test("a mark opens beside the frame of the same document, one frame per mark", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const main = m.findMain(space).frame.id;
+  const plan = (snapshot) => m.planFrame(space, "d1", MARK_AREA, snapshot).kind;
+  assert.equal(m.planFrame(space, "d1", MARK_AREA).kind, "reveal");
+  const first = mark("d1", "r1");
+  assert.equal(plan(first.snapshot), "open");
+  space = assertInvariants(m.openFrameInNewTab(space, first));
+  assert.equal(plan(first.snapshot), "reveal");
+  assert.equal(plan(mark("d1", "r2").snapshot), "open");
+  assert.equal(plan(mark("d1", "r1", "r2").snapshot), "open");
+  assert.equal(m.findDoc(space, "d1").frame.id, main);
+});
+
+test("a mark never takes the edit right or the place of its document", () => {
+  let space = m.createDocWorkspace({ ...draft("d2"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  const id = m.findDoc(space, "d1", { revisionId: "r1", compareWith: null })
+    .frame.id;
+  assert.equal(m.takeEdit(space, id), space);
+  assert.equal(m.setMain(space, id), space);
+  // Mở chính Doc đó thì thay bài ở khung Chính, không nhảy tới khung mốc.
+  space = m.placeDoc(space, { ...draft("d1"), contextId: "c1" });
+  assertInvariants(space);
+  assert.equal(m.findMain(space).frame.docId, "d1");
+  assert.equal(m.findMain(space).frame.snapshot, undefined);
+});
+
+test("moving a document moves its frame and all its marks", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  space = m.openFrameInNewTab(space, mark("d9", "r9"));
+  const contexts = (now) =>
+    now.tabs.flatMap((tab) => tab.frames.map((frame) => frame.contextId));
+  const moved = m.rehomeDoc(space, { doc_id: "d1", context_id: "c2" });
+  assert.deepEqual(contexts(moved), ["c2", "c2", "c1"]);
+  assert.equal(m.rehomeDoc(moved, { doc_id: "d1", context_id: "c2" }), moved);
+});

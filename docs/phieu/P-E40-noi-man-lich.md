@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Cần xử lý.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 7 (TL 29/12).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 7 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-70 đến MD-72. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 3.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) đã gộp #1060); **Mở khóa** —
+- **Cần có trước** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md), [P-E39](P-E39-lenh-tauri-lich.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) đã gộp #1060); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 900 |
 | 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–61 | 28–61 | 903 |
-| 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–121 | 9–121 | 707 |
+| 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–113 | 9–113 | 652 |
 
 ## Mục tiêu
 
@@ -23,7 +23,7 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 
 ## Phạm vi sửa
 
-`app/src/lib/features/calendar/`, `features/world-time/`, `features/timeline/` (hai mục menu), `features/review-queue/` (một liên kết), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
+`app/src/lib/features/calendar/`, `features/world-time/`, `features/timeline/` (hai mục menu), `features/review-queue/` (một liên kết), `features/tool-rail/`, `features/scene-forms/` (giờ của cảnh ở cột), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
 
 ## Hợp đồng
 
@@ -33,6 +33,11 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 - Lý do của cảnh: `not_written` hiện câu của `planned`; lý do trống khi Timeline tắt thì hiện câu của `timeline_off` và không gọi xem trước ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md), câu 1).
 - Hiện theo hai công tắc: chỉ `tl.world` thì không có gì của lịch.
 - ⋯ của Timeline có Lịch…, của cảnh có Gắn thời gian….
+- **Chỉ đòi bậc lớn nhất:** ghi «năm 812» hay «ngày 278» là đủ; ô còn trống ghi «chưa rõ». Trục vẽ mốc không có giờ thành dải cả ngày, nhãn chỉ tới bậc đã nhập ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md)).
+- **Cạnh bản văn:** cột Timeline hiện giờ đầu dưới tên cảnh khi có; ⋯ của cảnh trong cột có «Gắn thời gian…», mở cùng hộp. Dấu Thiếu giờ ở cột chờ chủ dự án.
+- Lý do `next_unclear`: «Cảnh sau chỉ ghi tới ngày nên chưa lấy được giờ cuối», không phải việc phải làm. Độ chính xác của mốc đọc từ độ dài lõi trả.
+- **Nhớ cách ghi:** Truyện có lịch đang dùng thì trục mở theo lịch đó. Hộp giữ mặc định «Thời gian thế giới» cho lần đầu, sau đó nhớ cách ghi vừa dùng; Cuối theo cách ghi của Đầu.
+- Ô Năm theo lịch có nút «Trước năm 1» (lõi nhận năm âm).
 - **Truyện có hai lịch** chỉ khi nhập gói từ máy khác: Bộ lịch hiện cả hai, có câu mời bỏ bớt một, và cảnh ghi theo lịch của nó. Không vẽ gì thêm khi chỉ có một.
 - Bỏ lịch: hộp nêu số cảnh từ `cal_removal_preview`; bỏ xong có Hoàn tác, và Bộ lịch có dòng «Lịch đã bỏ · Khôi phục» (trang Lưu trữ chưa có loại này). Truyện đã có lịch khác thì nút Khôi phục nêu lý do, không gửi.
 
@@ -50,6 +55,7 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu qua lệnh thật.
+- [ ] Cảnh 4 lúc 4:40, cảnh 5 cùng ngày không giờ: cảnh 5 đứng sau, không đỏ. Đang viết, xem và gắn giờ cảnh ở cột, không rời bản văn.
 - [ ] Sửa lịch khi trục đang mở: nhãn đổi, chấm không dời.
 - [ ] 3.000 cảnh: kéo, phóng không giật thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

@@ -229,6 +229,8 @@ for (const [place, url] of [
     const row = page.getByRole("listitem").filter({ has: link });
     const button = pencil(page, CHAPTER.title);
     await expect.poll(() => opacity(button)).toBe("0");
+    // Rê chuột không được tự cuộn trang giữa hai lần đo.
+    await row.scrollIntoViewIfNeeded();
     const before = await box(row);
     await link.hover();
     await expect.poll(() => opacity(button)).toBe("1");
@@ -704,11 +706,34 @@ test("B57-2 the Studio field stays usable when the name is empty", async ({
     .poll(() =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       ),
     )
     .toBeLessThanOrEqual(0);
   const input = await box(field(page));
   expect(input.x + input.width).toBeLessThanOrEqual(360);
+});
+
+test("P-E56 case 12 leaving the page while a name is being saved raises no error", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page, STORY_URL);
+  await ipc(page).hold("libStoryUpdate", 1);
+  await nameButton(page).click();
+  await page.keyboard.type("Tên mới");
+  await page.keyboard.press("Enter");
+  await expect(field(page)).toHaveAttribute("aria-busy", "true");
+  await page.evaluate(() => {
+    location.hash = "#/library";
+  });
+  await expect(heading(page)).toHaveText("Thư viện");
+  await ipc(page).release("libStoryUpdate", 1);
+  await expect
+    .poll(async () => (await ipc(page).calls()).every(({ done }) => done))
+    .toBe(true);
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+  expect(errors).toEqual([]);
 });

@@ -115,26 +115,36 @@ fn people<'a>(
     Ok(People { from, to })
 }
 
-/// Trả cảnh cần lưu và mạch đã kiểm để sửa lượt không đọc mạch lần hai.
+/// Trả chỗ cần lưu và mạch đã kiểm để sửa lượt không đọc mạch lần hai.
 fn location<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
     story: StoryId,
-    start: (Option<ChapterId>, Option<Uuid>),
+    start: NarrativePlace,
     context_id: ContextId,
     previous: Option<&Turn>,
     r: &TurnContent,
-) -> Result<(Option<Uuid>, NarrativeOrder), AppError> {
+) -> Result<(NarrativePlace, NarrativeOrder), AppError> {
     let order = NarrativeOrder::load(tx, timeline, context_id)?;
+    if r.place.is_before_story() {
+        // Mệnh đề chỉ lưu cảnh không có mốc để so khi Timeline tắt, nhưng vẫn sau Nền.
+        return if start.is_before_story() {
+            Ok((r.place, order))
+        } else {
+            Err(invalid("location"))
+        };
+    }
+    let chapter_id = r.place.chapter().ok_or_else(|| invalid("chapter_id"))?;
+    let scene_id = r.place.scene();
     // Timeline tắt chỉ nhận lại đúng cảnh đang lưu (Quyết định TL 23/12).
     if order.scenes.is_none()
-        && r.scene_id.is_some()
-        && r.scene_id != previous.and_then(|old| old.scene)
+        && scene_id.is_some()
+        && scene_id != previous.and_then(|old| old.scene)
     {
         return Err(AppError::new("module.off").with_detail("tl.lin"));
     }
-    chapter_in_story(tx, story, r.chapter_id, "chapter_id")?;
-    if let (Some(scene), Some(scenes)) = (r.scene_id, &order.scenes) {
+    chapter_in_story(tx, story, chapter_id, "chapter_id")?;
+    if let (Some(scene), Some(scenes)) = (scene_id, &order.scenes) {
         // `scene_get` trả cả cảnh đã Lưu trữ nên trạng thái đọc ở sổ đối tượng.
         active(tx, story, scene, "tl_scene", "scene_id")?;
         let found = timeline.scene_get(
@@ -152,45 +162,54 @@ fn location<'a>(
             return Err(invalid("scene_id"));
         }
         let (placed, _) = scenes.get(&scene).ok_or_else(|| invalid("scene_id"))?;
-        if placed.is_some_and(|chapter| chapter != r.chapter_id) {
+        if placed.is_some_and(|chapter| chapter != chapter_id) {
             return Err(invalid("chapter_id"));
         }
     }
     let position = order
-        .position(Some(r.chapter_id), r.scene_id)
+        .position_of(r.place)
         .ok_or_else(|| invalid("chapter_id"))?;
     // Chương bắt đầu đã rời ngữ cảnh, hoặc mệnh đề chỉ lưu cảnh mà Timeline tắt, thì không còn
     // mốc để so.
     if order
-        .position(start.0, start.1)
+        .position_of(start)
         .is_some_and(|start| position < start)
     {
-        return Err(invalid(if r.scene_id.is_some() && order.scenes.is_some() {
+        return Err(invalid(if scene_id.is_some() && order.scenes.is_some() {
             "scene_id"
         } else {
             "chapter_id"
         }));
     }
     if order.scenes.is_some() {
-        return Ok((r.scene_id, order));
+        return Ok((r.place, order));
     }
     // Timeline tắt: sửa trong cùng Chương giữ cảnh đã lưu để bật lại thì lượt về đúng chỗ
     // (Bất biến 6), đổi Chương thì cảnh cũ không còn đúng nên bỏ.
     let scene = previous
-        .filter(|old| old.chapter == Some(r.chapter_id))
+        .filter(|old| old.chapter == Some(chapter_id))
         .and_then(|old| old.scene);
-    Ok((scene, order))
+    let place = match scene {
+        Some(scene_id) => NarrativePlace::Scene {
+            chapter_id: Some(chapter_id),
+            scene_id,
+        },
+        None => NarrativePlace::Chapter(chapter_id),
+    };
+    Ok((place, order))
 }
 
 /// Mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ có một lượt của mệnh đề (MD-02).
 /// Lượt đang tắt vẫn giữ chỗ. So cảnh đã lưu, nên hai cảnh cùng Chương vẫn khác chỗ khi
-/// Timeline tắt.
+/// Timeline tắt. Nền là ngoại lệ: nhận nhiều lượt (P-K03 Bất biến 4).
 fn vacant(
     c: &Connection,
     (ctx, proposition, id): (ContextId, Uuid, Uuid),
-    chapter: ChapterId,
-    scene: Option<Uuid>,
+    place: NarrativePlace,
 ) -> Result<(), AppError> {
+    if place.is_before_story() {
+        return Ok(());
+    }
     let taken = c.query_row(
         "SELECT EXISTS(SELECT 1
              FROM prop_turns
@@ -203,13 +222,13 @@ fn vacant(
             ctx.to_bytes(),
             proposition.as_bytes(),
             id.as_bytes(),
-            chapter.to_bytes(),
-            scene.map(Uuid::into_bytes),
+            place.chapter().map(|c| c.to_bytes()),
+            place.scene().map(Uuid::into_bytes),
         ],
         |r| r.get::<_, bool>(0),
     )?;
     if taken {
-        return Err(invalid(if scene.is_some() {
+        return Err(invalid(if place.scene().is_some() {
             "scene_id"
         } else {
             "chapter_id"
@@ -277,8 +296,9 @@ fn same_fields(turn: &Turn, r: &TurnContent) -> bool {
             answer_id: answer.id,
         });
     turn.kind == r.kind
-        && turn.chapter == Some(r.chapter_id)
-        && turn.scene == r.scene_id
+        && turn.before_story == r.place.is_before_story()
+        && turn.chapter == r.place.chapter()
+        && turn.scene == r.place.scene()
         && answer == r.answer
         && implication == r.implication
 }
@@ -295,7 +315,7 @@ fn save<'a>(
 ) -> Result<NarrativeOrder, AppError> {
     check_fields(r)?;
     let start = start_of(tx, ctx, proposition)?;
-    let (scene, order) = location(tx, timeline, story, start, ctx, previous, r)?;
+    let (place, order) = location(tx, timeline, story, start, ctx, previous, r)?;
     let people = people(tx, wiki, story, r)?;
     // Lượt giữ câu đã nói: chọn lại cùng đáp án không nhảy sang phiên bản mới.
     let answer_version = r
@@ -340,15 +360,16 @@ fn save<'a>(
         Some(sort) => sort,
         None => automatic_sort(tx, ctx, proposition, id)?,
     };
-    vacant(tx, (ctx, proposition, id), r.chapter_id, scene)?;
+    vacant(tx, (ctx, proposition, id), place)?;
     tx.execute(
         "INSERT INTO prop_turns(turn_id, context_id, proposition_id, turn_kind, chapter_id, scene_id,
                  scene_kind, sort, leans_answer_id, leans_version, answer_negated,
-                 implied_proposition_id, implied_answer_id, implied_answer_version)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+                 implied_proposition_id, implied_answer_id, implied_answer_version, before_story)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
              ON CONFLICT(turn_id) DO UPDATE SET turn_kind=excluded.turn_kind,
                  chapter_id=excluded.chapter_id, scene_id=excluded.scene_id,
-                 scene_kind=excluded.scene_kind, sort=excluded.sort,
+                 scene_kind=excluded.scene_kind, before_story=excluded.before_story,
+                 sort=excluded.sort,
                  leans_answer_id=excluded.leans_answer_id, leans_version=excluded.leans_version,
                  answer_negated=excluded.answer_negated,
                  implied_proposition_id=excluded.implied_proposition_id,
@@ -359,9 +380,9 @@ fn save<'a>(
             ctx.to_bytes(),
             proposition.as_bytes(),
             r.kind.code(),
-            r.chapter_id.to_bytes(),
-            scene.map(Uuid::into_bytes),
-            scene.map(|_| "tl_scene"),
+            place.chapter().map(|c| c.to_bytes()),
+            place.scene().map(Uuid::into_bytes),
+            place.scene().map(|_| "tl_scene"),
             sort,
             r.answer.map(|a| a.answer_id.into_bytes()),
             answer_version,
@@ -369,6 +390,7 @@ fn save<'a>(
             r.implication.map(|i| i.proposition_id.into_bytes()),
             r.implication.map(|i| i.answer_id.into_bytes()),
             implied_version,
+            place.is_before_story(),
         ],
     )?;
     tx.execute(
@@ -405,7 +427,8 @@ fn save<'a>(
 /// Gửi lại cùng nội dung trả ID cũ, khác nội dung trả `conflict.state` kèm ID.
 /// Gửi lại mà bỏ `sort` có thể trả `conflict.state` nếu lượt tạo trước đã bị đổi `sort`.
 /// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Cảnh, hoặc Chương khi không gửi
-/// cảnh, đã có lượt khác của mệnh đề cũng vậy. Gửi cảnh khi Timeline tắt trả
+/// cảnh, đã có lượt khác của mệnh đề cũng vậy. Lượt ở «Nền» chỉ nhận khi mệnh đề bắt đầu ở
+/// «Nền», không thì trả `input.invalid`, trường `location`. Gửi cảnh khi Timeline tắt trả
 /// `module.off` (`tl.lin`). Tắt tính năng trả `module.off`, mệnh đề đã Lưu trữ trả
 /// `conflict.state`, không có mệnh đề trả `notfound.object`.
 pub fn create_turn(

@@ -1,0 +1,68 @@
+# P-F08 · Chọn nhiều bản thảo để đưa vào Truyện một lượt, và xếp bản thảo theo thứ tự của mình
+
+- **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
+- **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm.
+
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md), [P-T25](P-T25-danh-sach-va-trang-doc.md); **Mở khóa** —
+- **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–114 | 1–114 | 399 |
+| 2 | `docs/phieu/P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md` | dòng 25–60 | 25–60 | 1.073 |
+| 3 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–80 | 1–80 | 293 |
+
+## Mục tiêu
+
+Ở Thư viện, đánh dấu 35 nháp, bấm «Đưa vào Truyện…», chọn Quyển 1: xong một lượt, có Hoàn tác. Ở trang Quyển, xếp «Theo thứ tự của tôi» và kéo nháp lên xuống. Đưa nhầm Quyển thì ⋯ › «Dời…».
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Đang «Hiện thêm» tới 40 dòng, đưa một bản đi | danh sách giữ 39 dòng, focus ở dòng kế |
+| 3 | Lượt sau | nơi nhận nhớ Truyện, Quyển vừa chọn trong phiên |
+| 4 | Một bản đang mở để viết | không ghi gì, nêu tên bản đó, còn nguyên các dấu chọn |
+| 5 | Xếp «Sửa gần nhất» | không kéo, không Lên, Xuống |
+| 6 | Kho chỉ đọc; chỉ dùng bàn phím | mờ kèm lý do; đủ lối |
+
+## Phạm vi sửa
+
+`app/src/lib/features/library/`, `app/src/app/StudioPage.svelte` (mục «Dời…» của bản thảo), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Hộp chọn nơi nhận dùng lại hộp của P-B60; cách đánh dấu nhiều dòng dùng lại của hộp Gom Chương.
+- Tab Bản thảo ở trang Quyển do [P-E91](P-E91-sap-lai-trang-quyen.md) dựng: phiếu nào gộp sau thì chuyển.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** tạo nhiều Chương từ nhiều bản thảo.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh ở lõi.
+
+## Bàn giao
+
+Điền trước khi mở PR.

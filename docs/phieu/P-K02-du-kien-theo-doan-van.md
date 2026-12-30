@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 1–110 | 1–110 | 709 |
 | 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–237 | 20–237 | 670 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–237 | 20–237 | 669 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
 
 ## Mục tiêu
@@ -26,7 +26,8 @@
 
 1. So hai chỗ trong cùng Chương bằng vị trí trong bản văn hiện hành, không bằng lúc ghi.
 2. Neo mất: dữ kiện vào Cần gắn lại; trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
-3. Tra ở mức Chương là tra lúc **bắt đầu** Chương, như [P-M47](P-M47-trang-thai-theo-moc.md): dữ kiện bắt đầu giữa Chương 12 chưa có hiệu lực ở Chương 12, có hiệu lực từ Chương 13.
+3. **Một chỗ, một neo:** ghi dữ kiện mới từ giữa Chương cũng đóng dữ kiện trước ở đúng chỗ đó. Biên cuối của dữ kiện trước và biên đầu của dữ kiện sau dùng **chung một neo**; gắn lại một lần thì cả hai theo. Biên cuối mất chỗ cũng coi là đầu Chương, «không chắc». Đọc bằng lần gắn hiện hành, không bằng `binding_no` lúc ghi.
+4. Tra ở mức Chương là tra lúc **bắt đầu** Chương, như [P-M47](P-M47-trang-thai-theo-moc.md): dữ kiện bắt đầu giữa Chương 12 chưa có hiệu lực ở Chương 12, có hiệu lực từ Chương 13.
 
 ## Bảng ca
 
@@ -38,7 +39,8 @@
 | 4 | Tra tại Chương 12, không nêu cảnh; tra tại Chương 13 | «đủ ngón»; «cụt hai ngón» |
 | 5 | Đặt phiên bản khác làm bản chính | neo tìm lại theo N3; mất thì như ca 2 |
 | 6 | Dời Chương 12 ra sau Chương 14 | theo thứ tự kể mới |
-| 7 | Timeline tắt | so theo Chương |
+| 7 | Timeline tắt, lưu Chương, rồi bật lại | tra trả `module.off`, `tl.lin`, như Bất biến 11 của P-M47; neo vẫn đi theo chữ khi lưu; bật lại tra ra như cũ |
+| 8 | Xóa đoạn 7, gắn lại vào đoạn 9, tra cảnh trước và sau đoạn 9 | «đủ ngón» rồi «cụt hai ngón», không chồng, không hở |
 
 ## Phạm vi sửa
 

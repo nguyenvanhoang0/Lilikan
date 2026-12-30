@@ -2,6 +2,6 @@
 import type { Translation } from "./Translation";
 
 /**
- * Bản dịch xếp theo ngôn ngữ, tên, ID.
+ * Ngôn ngữ của Doc gốc và các bản dịch của nó, xếp theo ngôn ngữ, tên, ID.
  */
-export type TrTranslationListRes = { translations: Array<Translation>, };
+export type TrTranslationListRes = { source_language_tag: string, translations: Array<Translation>, };

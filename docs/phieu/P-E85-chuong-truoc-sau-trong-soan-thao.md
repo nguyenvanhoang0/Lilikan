@@ -1,0 +1,71 @@
+# P-E85 · Viết xong một Chương thì sang Chương kế ngay trong Soạn thảo
+
+- **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo.
+
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E85`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/StudioPage.svelte` | dòng 521–553 | 521–553 | 100 |
+| 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 109 |
+| 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 203 |
+
+## Mục tiêu
+
+Viết xong Chương 3, cuộn tới cuối bài có «Chương mới»: bấm là sang Chương 4 trống, gõ được ngay. Người đọc rà từ Chương 1 bấm «Chương sau» ở cuối mỗi Chương. Nay phải ra trang Truyện, kéo xuống, bấm rồi vào lại.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Cuối Chương 3 là Chương cuối | «Chương mới»: tạo Chương 4 cùng Quyển với Chương 3, mở ở khung Chính, con trỏ sẵn |
+| 2 | Chương 3 không phải Chương cuối | «Chương sau · Chương 4», và «Chương trước» |
+| 3 | Chương 3 cuối Quyển 1, còn Quyển 2 | «Chương sau» là Chương đầu Quyển 2 |
+| 4 | Còn chữ chưa lưu; lưu lỗi | lưu xong mới sang; lỗi thì ở lại, chữ còn |
+| 5 | Bấm «Chương mới» hai lần nhanh, mất phản hồi rồi thử lại | một Chương |
+| 6 | Chỉ sang Chương khác để đọc | điểm Viết tiếp không đổi |
+| 7 | Bản thảo ngoài mạch; kho chỉ đọc | không có hàng này; có Trước, Sau, không có «Chương mới» |
+| 8 | Chương kế vừa bị dời hay Lưu trữ ở nơi khác | đọc lại thứ tự lúc bấm, sang đúng Chương đang có |
+
+## Phạm vi sửa
+
+`app/src/app/StudioPage.svelte`, `DocPane.svelte` (chân giấy), `app/src/lib/features/command-palette/` (hai lệnh Chương trước, Chương sau, Chương mới), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+
+## Hợp đồng
+
+- Hàng này nằm **dưới** chữ cuối bài, trong vùng cuộn, không chiếm chỗ khi đang viết giữa bài; không đè thanh trạng thái.
+- Tạo Chương dùng đúng đường của trang Truyện, giữ `op_id` khi thử lại.
+- Không gán phím mặc định mới: lệnh có ở Bảng lệnh, tác giả tự gán.
+- Thiết kế chưa vẽ hàng này: ghi Chỗ lệch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** Trước, Sau theo bộ lọc của danh sách nguồn; Wiki và Ý tưởng.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đọc liền nhiều Chương trong một trang cuộn.
+
+## Bàn giao
+
+Điền trước khi mở PR.

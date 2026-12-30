@@ -59,6 +59,39 @@ fn transfer() {
         }
     }
 }
+// Nghiệm thu P-C33 dòng 24 (P-M80 ca 8): ID của v1 lớn hơn v2 và cùng giờ đăng, nên chỉ giờ ghi
+// mang theo gói mới cho biết v2 đăng sau. Bản sẵn sàng nằm giữa v1, v2 và chưa từng đăng: nếu v1
+// thành lần mới nhất thì nó hiện lại ở Bản cập nhật chờ đăng. Bản đã đăng thì luôn bị loại.
+#[test]
+fn restore_keeps_the_second_revision_as_published() {
+    let (f, t, ch, v1) = sample();
+    let s = f.scope(ch, t, "vi");
+    add(&f, s, 2, 12, 420, 20, Some(v1)).unwrap();
+    let ready = f.save(v1.doc_id, "ready");
+    confirm_readiness(&f.vault, s, ready, 21).unwrap();
+    let v2 = f.save(v1.doc_id, "v2");
+    add(&f, s, 1, 12, 420, 22, Some(v2)).unwrap();
+    let out = TempDir::new();
+    let restored = restore_with_pub(&export(&f, &out), &out.0);
+    let revisions: Vec<_> = list_publications(&restored, s)
+        .unwrap()
+        .into_iter()
+        .map(|p| p.revisions.unwrap())
+        .collect();
+    assert_eq!(revisions, [[v2], [v1]]);
+    let marker = restored
+        .read(DbFile::Workspace, |db| {
+            current_progress(db, s.context_id, s.chapter_id, s.language_tag)
+        })
+        .unwrap()
+        .into_iter()
+        .find(|m| m.stage_code == "published")
+        .unwrap();
+    assert_eq!(marker.revision_id, Some(v2.revision_id));
+    let summary = summarize_progress(&restored, f.context_id, "vi", t).unwrap();
+    assert_eq!(summary.published, 1);
+    assert!(summary.pending_updates.is_empty());
+}
 // Nghiệm thu P-M80, ca 9: gói v1 thiếu khóa nhập hai lần không cần quyết định.
 #[test]
 fn old_package() {

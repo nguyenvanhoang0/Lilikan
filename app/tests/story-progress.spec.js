@@ -1,6 +1,7 @@
 // Nghiệm thu P-E09 trên đường lệnh của app.
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const story = "00000000-0000-0000-0000-000000000010";
 const route = "/#/p/progress?story=" + story;
@@ -45,9 +46,7 @@ test("P-E09 · lối vào, tải lại và Hoàn tác", async ({ page }) => {
   await button(page, "Hoàn tác").click();
   expect(await close(page)).toBe(true);
   expect(await writes(page)).toEqual([]);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(840);
+  expect(await pageWidth(page)).toBeLessThanOrEqual(840);
 });
 const storyLinks = (page) =>
   page.locator('.actions a[href*="?story="]').allTextContents();
@@ -158,8 +157,8 @@ for (const second of [false, true])
     // Không rời màn khi việc đầu chưa rõ kết quả. Đổi kho phải dùng cùng cổng.
     expect(
       await page.evaluate(async () => {
-        const gate = await import("/src/lib/workspace/pending-progress.ts");
-        return gate.sendPendingProgress();
+        const gate = await import("/src/lib/workspace/pending-saves.ts");
+        return (await gate.sendPendingSaves()) === "done";
       }),
     ).toBe(false);
     await page.evaluate(() => {
@@ -221,12 +220,13 @@ test("P-E09 · đổi Truyện và đổi kho đợi cả hai việc", async ({ 
   await record(page, "https://example.com/B");
   await expect.poll(() => hook.held()).toHaveLength(1);
   await page.evaluate(() => {
-    globalThis.vaultGate =
-      import("/src/lib/workspace/pending-progress.ts").then(async (m) => {
-        const ok = await m.sendPendingProgress();
+    globalThis.vaultGate = import("/src/lib/workspace/pending-saves.ts").then(
+      async (m) => {
+        const ok = (await m.sendPendingSaves()) === "done";
         globalThis.vaultChanged = ok;
         return ok;
-      });
+      },
+    );
     location.hash = "#/story/00000000-0000-0000-0000-000000000010";
   });
   await hook.release("pubRecordAdd", 1);
@@ -283,10 +283,11 @@ test("P-E09 · hai đích, một lựa chọn khi ghi", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" }).click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
   const flush = () =>
-    page.evaluate(async () =>
-      (
-        await import("/src/lib/workspace/pending-progress.ts")
-      ).sendPendingProgress(),
+    page.evaluate(
+      async () =>
+        (await (
+          await import("/src/lib/workspace/pending-saves.ts")
+        ).sendPendingSaves()) === "done",
     );
   expect(await flush()).toBe(true);
   const revoke = (await ipc(page).calls()).find(

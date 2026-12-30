@@ -249,6 +249,14 @@ impl PackageCodec for ProbeCodec {
 }
 
 impl RestoreCodec for ProbeCodec {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        _: &Value,
+        _: &[Value],
+    ) -> Result<crate::foundation::n1_vault::package::IncomingSupport, AppError> {
+        Ok(crate::foundation::n1_vault::package::IncomingSupport::Allowed)
+    }
     fn name(&self) -> &str {
         "m04_tl"
     }

@@ -115,6 +115,30 @@ pub struct ExternalObject {
     pub purged: bool,
 }
 
+/// Codec trả lời một bản ghi có lấy được bản gói không.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum IncomingSupport {
+    Allowed,
+    /// Codec chưa cài đường thay cho loại này.
+    Unsupported,
+    /// Riêng bản ghi này không lấy được: khóa lý do cho màn nhập, chi tiết để chẩn đoán.
+    Blocked {
+        reason_key: &'static str,
+        detail: String,
+    },
+}
+
+impl IncomingSupport {
+    /// Lấy được khi loại bản ghi thuộc phần codec đã cài.
+    pub fn for_kind(supported: bool) -> Self {
+        if supported {
+            Self::Allowed
+        } else {
+            Self::Unsupported
+        }
+    }
+}
+
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
@@ -125,9 +149,16 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
         Ok(Default::default())
     }
-    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
-    fn supports_incoming(&self, _kind: &str) -> bool {
-        false
+    /// Bản ghi này lấy được bản gói không. `group` là mọi bản ghi cùng codec trong gói;
+    /// cả hai theo ID nguồn. Chỉ đọc. Xem trước dùng để mờ lựa chọn, đường nhập gọi lại
+    /// trước lô đầu nên kết quả chỉ phụ thuộc kho và gói. Lỗi đọc kho truyền nguyên.
+    fn supports_incoming(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+        _group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::Unsupported)
     }
 
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
@@ -161,6 +192,14 @@ pub trait RestoreCodec: Send + Sync {
         &[]
     }
 
+    /// Đường dẫn tới ID các Doc mà bản ghi sở hữu, cùng cú pháp với `reference_targets`.
+    /// Bản ghi được Sao chép thì N1 chép các Doc này trong cùng lượt, kể cả khi Doc đang
+    /// chọn Giữ, để hai bản ghi không trỏ chung một Doc. Đường dẫn vẫn phải khai ở
+    /// `reference_targets` với loại `doc` để ID trong bản sao đổi theo.
+    fn owned_documents(&self, _record: &Value) -> &'static [&'static str] {
+        &[]
+    }
+
     /// Tên trường chứa UUID cha và loại của cha trong sổ đối tượng.
     /// Chỉ khai cho bản ghi con không có dòng sổ riêng.
     fn import_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
@@ -191,6 +230,35 @@ pub trait RestoreCodec: Send + Sync {
     /// Liệt kê đầu mút ngoài gói cần dòng giữ chỗ. Dữ liệu sai trả `io.unreadable`.
     fn external_objects(&self, _record: &Value) -> Result<Vec<ExternalObject>, AppError> {
         Ok(Vec::new())
+    }
+
+    /// Đích (loại, ID) phải có bản ghi cùng loại trong gói mà `reference_targets` không
+    /// khai được, vì loại đích nằm trong từng dòng. Đích đã khai ở `external_objects` thì
+    /// không trả. N1 kiểm trước khi ghi bất kỳ dòng nào, thiếu thì trả `io.unreadable`.
+    fn required_targets(&self, _record: &Value) -> Result<Vec<(String, Uuid)>, AppError> {
+        Ok(Vec::new())
+    }
+
+    /// Khóa biên nhận của bước `load_links` khi nhập. Không khai thì N1 không gọi bước đó
+    /// ở đường nhập.
+    fn links_receipt_key(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// Nạp liên kết sang mô-đun khác, sau khi mọi mô-đun của gói đã nạp. Dùng cho khóa ngoại
+    /// tới đối tượng của mô-đun có thể nạp sau. `load` và `load_import` không ghi phần này.
+    /// Khi nhập chỉ nhận bản ghi đã được nhận trong việc này, kể cả ở lượt bị ngắt trước đó;
+    /// phục hồi nhận mọi bản ghi và không có ngữ cảnh. Liên kết đã có thì bỏ qua, trừ bản ghi
+    /// chọn Lấy bản gói (`takes_incoming` theo ID đích): liên kết của nó được sửa theo gói.
+    /// Tự hậu kiểm rồi trả số liên kết đã đổi: thêm, sửa, gỡ đều tính. Số 0 nghĩa là kho
+    /// không đổi, N1 không ghi biên nhận.
+    fn load_links(
+        &self,
+        _workspace: &rusqlite::Transaction<'_>,
+        _records: &[Value],
+        _context: Option<&crate::foundation::n1_vault::import::ImportLoadContext>,
+    ) -> Result<usize, AppError> {
+        Ok(0)
     }
 
     /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
@@ -305,5 +373,42 @@ impl<'a> RestoreCodecRegistry<'a> {
 
     pub(in crate::foundation::n1_vault) fn get(&self, name: &str) -> Option<&dyn RestoreCodec> {
         self.codecs.get(name).copied()
+    }
+
+    /// Kiểm mọi đích ở `required_targets` có bản ghi trong gói. Gọi trước khi ghi: đường nhập
+    /// chốt riêng từng lô nên phát hiện muộn sẽ để lại một phần dữ liệu trong kho.
+    pub(in crate::foundation::n1_vault) fn check_required_targets(
+        &self,
+        core: &[Value],
+        modules: &BTreeMap<String, Vec<Value>>,
+    ) -> Result<(), AppError> {
+        let mut required = Vec::new();
+        for (name, records) in modules {
+            let Some(codec) = self.get(name) else {
+                continue;
+            };
+            for record in records {
+                required.extend(codec.required_targets(record)?);
+            }
+        }
+        if required.is_empty() {
+            return Ok(());
+        }
+        let present: BTreeSet<(&str, Uuid)> = core
+            .iter()
+            .chain(modules.values().flatten())
+            .filter_map(|record| {
+                let id = Uuid::parse_str(record["id"].as_str()?).ok()?;
+                Some((record["kind"].as_str()?, id))
+            })
+            .collect();
+        for (kind, id) in &required {
+            if !present.contains(&(kind.as_str(), *id)) {
+                return Err(AppError::new("io.unreadable").with_detail(format!(
+                    "Missing required target in the package: {kind} {id}"
+                )));
+            }
+        }
+        Ok(())
     }
 }

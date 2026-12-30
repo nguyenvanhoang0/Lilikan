@@ -3,9 +3,10 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import type { PaletteCommand } from "./commands";
+  import { writeBlock, type PaletteCommand } from "./commands";
   import { chapterLabel, rowText } from "./labels";
   import {
     buildIndex,
@@ -23,11 +24,20 @@
     mode: PaletteMode;
     source: PaletteSource;
     loading?: boolean;
-    // Kho chỉ đọc: lệnh ghi mờ đi, có lý do và không chạy.
+    // Lệnh ghi không chạy được thì mờ đi và có lý do.
     readOnly?: boolean;
+    paneEditable?: boolean;
+    focusEditable?: boolean;
+    // Màn đích của `@` và `#` đã có: dòng gợi ý mới nhắc tới chúng.
+    wikiPrefixes?: boolean;
+    // Lỗi đọc danh sách; phần đã đọc được và lệnh vẫn dùng được.
+    error?: unknown;
+    onretry?: () => void;
     initialQuery?: string;
     // Gọi sau khi khung đã đóng và focus đã về chỗ cũ.
     onopen: (item: PaletteItem) => void;
+    // Ctrl+Enter: mở ở khung phụ (P-E84). Không có thì Ctrl+Enter như Enter và không có dòng gợi ý.
+    onopenbeside?: (item: PaletteItem) => void;
     onrun: (command: PaletteCommand) => void;
     onclose: () => void;
   }
@@ -37,8 +47,14 @@
     source,
     loading = false,
     readOnly = false,
+    paneEditable = true,
+    focusEditable = true,
+    wikiPrefixes = true,
+    error = null,
+    onretry,
     initialQuery = "",
     onopen,
+    onopenbeside,
     onrun,
     onclose,
   }: Props = $props();
@@ -61,10 +77,19 @@
 
   let query = $state(untrack(() => initialQuery));
   let active = $state(0);
+  let enterWaiting = $state<"open" | "beside" | null>(null);
 
   const index = $derived(buildIndex(source, chapterLabel));
   const parsed = $derived(parseQuery(mode, query));
-  const groups = $derived(loading ? [] : searchPalette(index, parsed));
+  // Lệnh có sẵn nên dùng được ngay; còn lại chờ đọc xong.
+  const groups = $derived(
+    searchPalette(index, parsed).filter(
+      ({ code }) => !loading || code === "command",
+    ),
+  );
+  const listsDocs = $derived(
+    parsed.scope === "all" || parsed.scope === "quick",
+  );
   const rows = $derived(groups.flatMap((group) => group.rows));
   // Vị trí dòng đầu của từng nhóm trong danh sách phẳng mà mũi tên đi qua.
   const starts = $derived(
@@ -81,6 +106,12 @@
   );
 
   const label = $derived(t(`command_palette.title.${mode}`));
+  const foot = $derived.by(() => {
+    if (wikiPrefixes) return t("command_palette.foot");
+    return mode === "quick" && onopenbeside
+      ? t("command_palette.foot_beside")
+      : t("command_palette.foot_plain");
+  });
 
   // Bộ gõ sửa dấu của cùng một chữ («sau» → «sáu») không đổi kết quả, nên dòng đang chọn phải đứng yên.
   const searchKey = $derived(`${mode}/${parsed.scope}/${parsed.text}`);
@@ -98,6 +129,17 @@
     if (mode === shownMode) return;
     shownMode = mode;
     query = "";
+    enterWaiting = null;
+  });
+
+  // Enter bấm khi danh sách còn đang đọc: đọc xong thì mở dòng đầu, trừ khi chữ trong ô đã đổi hoặc có nguồn lỗi.
+  $effect(() => {
+    if (loading || enterWaiting === null) return;
+    const beside = enterWaiting === "beside";
+    untrack(() => {
+      enterWaiting = null;
+      if (error === null) choose(rows[active], beside);
+    });
   });
 
   // Khung canh theo vùng giữa chứ không theo cửa sổ. `<dialog>` nằm ở lớp trên cùng nên không canh theo cha được,
@@ -150,12 +192,19 @@
   }
 
   const blocked = (row: PaletteRow) =>
-    readOnly && row.kind === "command" && row.command.writes;
+    row.kind === "command"
+      ? writeBlock(row.command, {
+          readOnlyVault: readOnly,
+          paneEditable,
+          focusEditable,
+        })
+      : null;
 
-  function choose(row: PaletteRow | undefined): void {
+  function choose(row: PaletteRow | undefined, beside = false): void {
     if (!row || blocked(row)) return;
     close();
     if (row.kind === "command") onrun(row.command);
+    else if (beside && onopenbeside) onopenbeside(row);
     else onopen(row);
   }
 
@@ -172,19 +221,35 @@
         move(event.key === "ArrowDown" ? 1 : -1);
         break;
       case "Enter":
+        // Enter trên nút Thử lại là của nút.
+        if (event.target !== input) return;
         event.preventDefault();
         // Giữ phím Enter từ thao tác trước không được chạy luôn dòng đầu.
-        if (!event.repeat) choose(rows[active]);
+        if (event.repeat) return;
+        if (loading && rows.length === 0)
+          enterWaiting = event.ctrlKey ? "beside" : "open";
+        else choose(rows[active], event.ctrlKey);
         break;
       case "Escape":
         event.preventDefault();
         close();
         break;
       case "Tab":
-        // Ô tìm là chỗ dừng Tab duy nhất của khung.
+        // Ô tìm là chỗ dừng Tab duy nhất của khung, trừ khi có nút Thử lại.
         event.preventDefault();
+        if (event.target === input) retryButton()?.focus();
+        else input?.focus();
         break;
     }
+  }
+
+  const retryButton = () =>
+    dialog?.querySelector<HTMLElement>("[data-load-error] button");
+
+  function retry(): void {
+    // Nút biến mất khi bắt đầu đọc lại.
+    input?.focus();
+    onretry?.();
   }
 
   function move(step: 1 | -1): void {
@@ -238,6 +303,7 @@
     <input
       bind:this={input}
       bind:value={query}
+      oninput={() => (enterWaiting = null)}
       type="text"
       role="combobox"
       autocomplete="off"
@@ -249,7 +315,11 @@
       aria-activedescendant={rows.length > 0
         ? `${id}-row-${active}`
         : undefined}
-      placeholder={t(`command_palette.placeholder.${mode}`)}
+      placeholder={t(
+        mode === "commands" && !wikiPrefixes
+          ? "command_palette.placeholder.commands_plain"
+          : `command_palette.placeholder.${mode}`,
+      )}
     />
     <span class="scope">{t(`command_palette.scope.${parsed.scope}`)}</span>
   </div>
@@ -276,12 +346,12 @@
               type="button"
               role="option"
               class="row"
-              class:off
+              class:off={off !== null}
               id={`${id}-row-${at}`}
               data-row={at}
               tabindex="-1"
               aria-selected={at === active}
-              aria-disabled={off || undefined}
+              aria-disabled={off !== null || undefined}
               onmousedown={(event) => event.preventDefault()}
               onclick={() => choose(row)}
             >
@@ -293,7 +363,7 @@
                 <small>{text.detail}</small>
               </span>
               {#if off}
-                <span class="reason">{t("command_palette.read_only")}</span>
+                <span class="reason">{t(`command_palette.${off}`)}</span>
               {:else if text.shortcut}
                 <kbd>{text.shortcut}</kbd>
               {/if}
@@ -309,8 +379,12 @@
         </div>
       {/each}
     </div>
-    {#if loading}
+    {#if loading && listsDocs}
       <div class="note"><LoadingState /></div>
+    {:else if error !== null && listsDocs}
+      <div class="note" data-load-error>
+        <ErrorState {error} onretry={onretry && retry} />
+      </div>
     {:else if rows.length === 0}
       <p class="note" role="status">
         {t(
@@ -322,7 +396,7 @@
     {/if}
   </div>
 
-  <p class="foot">{t("command_palette.foot")}</p>
+  <p class="foot">{foot}</p>
 </dialog>
 
 <style>

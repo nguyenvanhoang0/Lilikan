@@ -8,7 +8,7 @@ use crate::{
     common::error::AppError,
     foundation::n3_editor::EdDocCreateRes,
     modules::m10_tr::{
-        TrTranslationCreateRes, UnlinkedDraft,
+        TrTranslationCreateRes, Translation, UnlinkedDraft,
         comparison::{read_translations, read_unlinked_drafts},
     },
 };
@@ -65,6 +65,12 @@ fn unlinked(f: &Fixture) -> Vec<UnlinkedDraft> {
     list_unlinked_drafts(&f.vault, f.context_id).unwrap()
 }
 
+fn translations(f: &Fixture) -> Vec<Translation> {
+    list_translations(&f.vault, f.context_id, f.vi_doc)
+        .unwrap()
+        .translations
+}
+
 fn put_away(f: &Fixture, object: Uuid) {
     f.vault
         .write(DbFile::Workspace, |tx| {
@@ -98,7 +104,7 @@ fn creates_a_new_doc_beside_an_empty_untitled_draft() {
     assert_eq!(made.doc_id.0, req.op_id.0);
     assert_ne!(made.doc_id, empty);
     assert_eq!(f.open(empty).revision_id, before);
-    let rows = list_translations(&f.vault, f.context_id, f.vi_doc).unwrap();
+    let rows = translations(&f);
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].doc_id, made.doc_id);
     assert_eq!(rows[0].language_tag, "en");
@@ -250,11 +256,7 @@ fn lists_translations_with_the_compared_point_and_skips_archived_ones() {
     f.save(f.vi_doc, "Nguồn");
     let made = create(&f, &request(&f)).unwrap();
     f.save(made.doc_id, "First line of the draft");
-    let row = || {
-        list_translations(&f.vault, f.context_id, f.vi_doc)
-            .unwrap()
-            .remove(0)
-    };
+    let row = || translations(&f).remove(0);
     let bound = f.versions(f.vi_doc)[0].tip_revision_id;
     let saved = |revision: Uuid| {
         f.vault
@@ -296,11 +298,7 @@ fn lists_translations_with_the_compared_point_and_skips_archived_ones() {
 
     // Phiên bản dịch mới chưa gắn nguồn: khung mở bản đang viết nên Doc sang danh sách kia.
     let second = f.add_version(made.doc_id);
-    assert!(
-        list_translations(&f.vault, f.context_id, f.vi_doc)
-            .unwrap()
-            .is_empty()
-    );
+    assert!(translations(&f).is_empty());
     assert!(unlinked(&f).iter().any(|item| item.doc_id == made.doc_id));
     let request = SetSourceReq {
         translated_doc_id: made.doc_id,
@@ -310,15 +308,23 @@ fn lists_translations_with_the_compared_point_and_skips_archived_ones() {
     assert_eq!(row().version.version_id, second);
 
     put_away(&f, made.doc_id.0);
-    assert!(
-        list_translations(&f.vault, f.context_id, f.vi_doc)
-            .unwrap()
-            .is_empty()
-    );
+    assert!(translations(&f).is_empty());
     assert!(!unlinked(&f).iter().any(|item| item.doc_id == made.doc_id));
     put_away(&f, f.vi_doc.0);
     let error = list_translations(&f.vault, f.context_id, f.vi_doc).unwrap_err();
     assert_eq!(error.code, "notfound.archived");
+}
+
+// Ngôn ngữ trả về là của đúng Doc gốc được hỏi, cả khi Doc đó chưa có bản dịch và khi tính năng tắt.
+#[test]
+fn reports_the_language_of_the_original_even_without_translations() {
+    let f = Fixture::new();
+    f.set_level(ModuleLevel::Off);
+    for (doc, language) in [(f.vi_doc, "vi"), (f.en_doc, "en")] {
+        let listed = list_translations(&f.vault, f.context_id, doc).unwrap();
+        assert_eq!(listed.source_language_tag, language);
+        assert!(listed.translations.is_empty());
+    }
 }
 
 // Danh sách Bản thảo chưa gắn: mọi Quyển, không có Chương, sửa gần nhất trước, đọc được khi tắt.
@@ -406,7 +412,9 @@ fn list_queries_do_not_grow_with_the_number_of_docs() {
         }
     };
     let measure = || {
-        let translations = statements(&f, |conn| read_translations(conn, f.context_id, f.vi_doc));
+        let translations = statements(&f, |conn| {
+            Ok(read_translations(conn, f.context_id, f.vi_doc)?.translations)
+        });
         (
             translations,
             statements(&f, |conn| read_unlinked_drafts(conn, f.context_id)),

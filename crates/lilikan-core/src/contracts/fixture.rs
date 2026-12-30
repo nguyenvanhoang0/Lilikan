@@ -1,6 +1,6 @@
 //! Bên cung cấp mẫu dùng đúng các ca JSON của Hợp đồng giao tiếp §6.
 
-use super::{invalid_field, validate_id_batch};
+use super::{ATTRIBUTE_CODE_BATCH_SIZE, invalid_field, validate_batch, validate_id_batch};
 
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -184,6 +184,15 @@ impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
         validate_id_batch("idea_ids", request.idea_ids.len())?;
         self.wiki.find("idea_adoptions", &request)
     }
+
+    fn attribute_definitions(
+        &self,
+        _tx: &Tx,
+        request: wiki::AttributeDefinitionsRequest,
+    ) -> Result<wiki::AttributeDefinitionsResult, AppError> {
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        self.wiki.find("attribute_definitions", &request)
+    }
 }
 
 impl<Tx: ?Sized> timeline::TimelineProvider<Tx> for FixtureProvider {
@@ -237,6 +246,15 @@ impl<Tx: ?Sized> calendar::CalendarProvider<Tx> for FixtureProvider {
         request: calendar::EventsInRangeRequest,
     ) -> Result<Vec<calendar::WorldEvent>, AppError> {
         self.calendar.find("events_in_range", &request)
+    }
+
+    fn events_get(
+        &self,
+        _tx: &Tx,
+        request: calendar::EventsGetRequest,
+    ) -> Result<calendar::EventsGetResult, AppError> {
+        validate_id_batch("event_ids", request.event_ids.len())?;
+        self.calendar.find("events_get", &request)
     }
 
     fn format(

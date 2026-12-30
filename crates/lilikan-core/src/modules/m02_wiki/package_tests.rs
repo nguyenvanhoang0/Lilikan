@@ -50,6 +50,8 @@ use super::{
 mod archived;
 mod bodies;
 mod copies;
+mod incoming;
+mod placement;
 mod unlabeled;
 
 const H: Uuid = Uuid::from_u128(21);
@@ -274,6 +276,17 @@ impl Fixture {
         decision: Option<(Uuid, ImportDecision)>,
         job: Uuid,
     ) -> Result<Value, AppError> {
+        self.import_with(path, decision, job, false)
+    }
+
+    /// `allow_partial` cho nhập phần còn lại khi có mục khác nhau mà chưa chọn.
+    fn import_with(
+        &self,
+        path: &Path,
+        decision: Option<(Uuid, ImportDecision)>,
+        job: Uuid,
+        allow_partial: bool,
+    ) -> Result<Value, AppError> {
         let mut codecs = RestoreCodecRegistry::default();
         codecs.register(&WikiCodec)?;
         let staged = stage_import_package(&self.vault, path, job, &codecs)?;
@@ -283,7 +296,7 @@ impl Fixture {
             &codecs,
             &ImportRequest {
                 decisions: decision.into_iter().collect(),
-                allow_partial: false,
+                allow_partial,
             },
         )?;
         Ok(result.status.receipt.unwrap())
@@ -1306,7 +1319,7 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
         assert_eq!(item.using_stories.len(), 2);
         assert!(item.using_stories.iter().any(|s| s.id == a));
         assert!(item.using_stories.iter().any(|s| s.id == b));
-        assert!(!item.take_incoming_allowed);
+        assert!(item.take_incoming_allowed);
         assert!(
             preview
                 .matches
@@ -1314,8 +1327,9 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
                 .any(|m| m.id == H && m.using_stories.contains(&b))
         );
 
+        let choice = keep.then_some((H, ImportDecision::KeepLocal));
         let kept = source
-            .import(&path, keep.then_some(ImportDecision::KeepLocal))
+            .import_with(&path, choice, Uuid::new_v4(), true)
             .unwrap();
         let pending = kept["unresolved_items"].as_array().unwrap();
         assert_eq!(pending.len(), usize::from(!keep));
@@ -1652,6 +1666,57 @@ fn empty_merge_parts_survive_restore() {
         super::lifecycle::resolve_profile(&restored.vault, Y).unwrap(),
         H
     );
+}
+
+// Nghiệm thu P-K12: 5. Gói chỉ có Wiki mang nguyên danh sách cần xem, cả dạng cũ và dạng mới.
+#[test]
+fn review_list_survives_restore_in_both_forms() {
+    use super::lifecycle::{merge_profiles, merge_profiles_with_hooks, undo_merge};
+    let id = "00000000-0000-0000-0000-000000000012";
+    for (list, read) in [
+        (json!([id]), json!([{"kind": "unknown", "id": id}])),
+        (
+            json!([{"kind": "relation", "id": id}]),
+            json!([{"kind": "relation", "id": id}]),
+        ),
+    ] {
+        let (source, story, _) = source_with_ref(false, false, false);
+        let enable = |f: &Fixture| {
+            for scope in [
+                ScopeTarget::Library(LibraryId(f.library())),
+                ScopeTarget::Story(StoryId(story)),
+            ] {
+                super::tests::set_wiki_level(&f.vault, scope, ModuleLevel::Basic);
+            }
+        };
+        enable(&source);
+        let op = OpId::new();
+        merge_profiles(&source.vault, op, Y, H, 11).unwrap();
+        source.write(|tx| {
+            tx.execute(
+                "UPDATE wiki_merges SET moved_links=json_set(moved_links,'$.needs_review',json(?1))",
+                [list.to_string()],
+            )?;
+            Ok(())
+        });
+        let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+        enable(&restored);
+        let stored = restored.read(|db| {
+            db.query_row(
+                "SELECT json_extract(moved_links,'$.needs_review') FROM wiki_merges",
+                [],
+                |row| row.get::<_, String>(0),
+            )
+        });
+        assert_eq!(stored.parse::<Value>().unwrap(), list);
+        let again = merge_profiles_with_hooks(&restored.vault, op, Y, H, 12, &[]).unwrap();
+        assert_eq!(json!(again.needs_review), read);
+        undo_merge(&restored.vault, op.0, 13).unwrap();
+        assert_eq!(
+            super::lifecycle::resolve_profile(&restored.vault, Y).unwrap(),
+            Y
+        );
+    }
 }
 
 // Nghiệm thu P-M83: 8. Thứ tự nguồn trong gói ngược với thứ tự gộp.

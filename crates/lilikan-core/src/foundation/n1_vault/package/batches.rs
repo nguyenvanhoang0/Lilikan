@@ -41,6 +41,7 @@ pub(super) fn measure_batches(
     kind: PackageFileKind,
     records: impl IntoIterator<Item = Result<Value, AppError>>,
     limits: Limits,
+    observe: &mut Observer<'_>,
 ) -> Result<Vec<PackageFile>, AppError> {
     encode_batches(
         None,
@@ -49,7 +50,7 @@ pub(super) fn measure_batches(
         kind,
         records,
         limits,
-        (StagingIo(None), &mut |_| Ok(())),
+        (StagingIo(None), observe),
     )
 }
 
@@ -105,8 +106,9 @@ fn finish(
     if let Some(batch) = batch {
         let path = batch.path.clone();
         files.push(batch.finish(kind, codec, io)?);
-        if let Some(path) = path {
-            observe(Phase::AfterBatch(&path))?;
+        match path {
+            Some(path) => observe(Phase::AfterBatch(&path))?,
+            None => observe(Phase::AfterMeasuredBatch)?,
         }
     }
     Ok(())

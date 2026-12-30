@@ -2,9 +2,9 @@
 
 **Bộ hồ sơ ngày 17/11/2026** · Hợp nhất chín tài liệu cùng các quyết định trong cuộc trao đổi về lời hứa sản phẩm.
 
-> **Mở Lilikan là có thể viết ngay.**
+> **Một không gian sáng tác biết ghi nhớ.**
 
-**Định hướng chung** · Một không gian sáng tác biết ghi nhớ — *A Creative Space That Remembers*.
+**Yêu cầu của sản phẩm** · Mở Lilikan là có thể viết ngay. Đây là điều phải đo được, không dùng làm câu giới thiệu. Bản tiếng Anh của câu giới thiệu: *A Creative Space That Remembers*.
 
 Khi tác giả trở lại truyện đang viết, Lilikan đưa họ về bản thảo và đoạn đang dở. Khi ý tưởng vừa xuất hiện, tác giả có thể bắt đầu một bản thảo mới, rồi đặt tên hoặc đưa vào truyện sau. Khi cần nhớ lại một chi tiết, họ có thể tra cứu và trở về mạch viết. Đây là hướng thiết kế và kiểm chứng cho bản đầu.
 
@@ -12,7 +12,7 @@ Khi tác giả trở lại truyện đang viết, Lilikan đưa họ về bản 
 
 | Chủ đề | Trạng thái | Nội dung |
 |---|---|---|
-| Tên và lời hứa | **Đã chốt** | Tên dự án và sản phẩm là **Lilikan**, trước đây là Altair. Lời hứa mở đầu là **Mở Lilikan là có thể viết ngay**. |
+| Tên và câu giới thiệu | **Đã chốt** | Tên dự án và sản phẩm là **Lilikan**, trước đây là Altair. Câu giới thiệu là **Một không gian sáng tác biết ghi nhớ** (chủ dự án 30/12/2026, thay cho “Mở Lilikan là có thể viết ngay”). Mở app là viết được ngay vẫn là yêu cầu phải đạt. |
 | Bản thảo và quyền kiểm soát | **Đã chốt nguyên tắc tổ chức** | Doc có thể ở Thư viện, Truyện hoặc Quyển trước khi thành Chương. Quyển có năng lực sáng tác tương đương Truyện trong phạm vi Truyện cha. Tác giả chọn Dời/Cắt, Sao chép hoặc Liên kết trích dẫn. [Quyết định C01–C03](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) |
 | Wiki, Timeline và góp ý | **Định hướng có bài thử đề xuất** | Tra đúng chi tiết theo chương/cảnh khi tác giả cần. Timeline ghi quá trình, hồ sơ ghi kết quả. Gói chương kèm ngữ cảnh dùng cho beta, biên tập hoặc dịch là hướng mở rộng đã xem xét. |
 | Phạm vi bản đầu | **Chưa chia (02/12)** | Sáu phần nền và mười mô-đun ở [09 · Danh mục mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun) phát triển và chạy độc lập, trừ phụ thuộc đã khai báo. Phạm vi từng bản sẽ chia trên danh mục này; quy trình thử và bán theo [kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md). |

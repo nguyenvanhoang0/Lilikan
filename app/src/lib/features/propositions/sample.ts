@@ -10,6 +10,12 @@ import {
   type AnswerTable,
   type Board,
   type Cell,
+  type ClosingKind,
+  type ClosingOptions,
+  type ClosingPlace,
+  type ClosingRecord,
+  type ClosingState,
+  type ClosingSuggestion,
   type Person,
   type Proposition,
   type PropositionFields,
@@ -19,6 +25,7 @@ import {
   type TurnFields,
 } from "./propositions";
 import {
+  CLOSING_PROPOSITIONS,
   PEOPLE,
   POT,
   POT_DUNG,
@@ -31,7 +38,7 @@ import {
   THINGS,
   workspaceStory,
 } from "./sample-story";
-import { storedTable } from "./sample-tables";
+import { storedClosing, storedTable } from "./sample-tables";
 
 const MANY_PROPOSITIONS = 300;
 const MANY_PEOPLE = 40;
@@ -139,6 +146,7 @@ function crowdOf(): {
       ],
       turns,
       conflict_turn_id: null,
+      record: null,
     },
     table: {
       people: [...crowd.map(({ id }) => id), READER],
@@ -180,77 +188,228 @@ function manyState(): State {
   };
 }
 
-type SampleCase = "normal" | "first" | "many";
+type SampleCase = "normal" | "first" | "many" | "closing";
 
 const START: Record<SampleCase, () => State> = {
   normal: () => NORMAL,
   first: () => ({ ...NORMAL, propositions: [] }),
   many: manyState,
+  closing: () => ({
+    ...NORMAL,
+    propositions: [...CLOSING_PROPOSITIONS, ...NORMAL.propositions],
+  }),
 };
 
-function findTable(state: State, proposition: Proposition): AnswerTable {
-  const { proposition_id: id, answers, participants, turns } = proposition;
-  if (id === CROWD && state.crowd) return state.crowd;
-  let variant = "base";
-  let extra: Turn | undefined;
-  if (id === POT) {
-    const off = (turnId: string) =>
-      turns.some(({ turn_id, hidden }) => turn_id === turnId && hidden);
-    extra = turns.find(
-      (turn) =>
-        turn.turn_id.startsWith(ADDED_TURN) && sameTurn(turn, POT_EXTRA),
-    );
-    const changes = [
-      off(POT_PRETEND) && "no_pretend",
-      off(POT_EVIDENCE) && "no_evidence",
-      extra && "extra",
-      answers.some(
-        ({ answer_id, is_final }) => is_final && answer_id === POT_DUNG,
-      ) && "dung",
-    ].filter(Boolean);
-    if (changes.length) variant = changes.join("+");
+const SEEDS = new Map(
+  [...PROPOSITIONS, ...CLOSING_PROPOSITIONS].map((item) => [
+    item.proposition_id,
+    item,
+  ]),
+);
+const CLOSABLE = new Set([
+  POT,
+  ...CLOSING_PROPOSITIONS.map(({ proposition_id }) => proposition_id),
+]);
+// Mệnh đề đóng sẵn có bảng cho cả hai đáp án, để thử «đáp án cuối đã đổi».
+const RETHINKABLE = new Set(
+  CLOSING_PROPOSITIONS.filter(
+    ({ record }) => record !== null && record !== "unplaced",
+  ).map(({ proposition_id }) => proposition_id),
+);
+const DEFAULT_OPTIONS: ClosingOptions = {
+  count_reader: true,
+  count_lucky: true,
+};
+
+const finalsOf = ({ answers }: Proposition): readonly string[] =>
+  answers.filter(({ is_final }) => is_final).map(({ answer_id }) => answer_id);
+
+const sameSet = (left: readonly string[], right: readonly string[]) =>
+  left.length === right.length && left.every((id) => right.includes(id));
+
+// Tên bảng đã sinh cho trạng thái hiện tại của một mệnh đề.
+function variantOf(proposition: Proposition): {
+  readonly variant: string;
+  readonly extraId?: string;
+} {
+  const { proposition_id: id, answers, turns } = proposition;
+  if (id !== POT) {
+    const seed = SEEDS.get(id);
+    const changed =
+      seed && !sameSet(finalsOf(seed), finalsOf(proposition)) && "other";
+    return { variant: changed || "base" };
   }
+  const off = (turnId: string) =>
+    turns.some(({ turn_id, hidden }) => turn_id === turnId && hidden);
+  const extra = turns.find(
+    (turn) => turn.turn_id.startsWith(ADDED_TURN) && sameTurn(turn, POT_EXTRA),
+  );
+  const changes = [
+    off(POT_PRETEND) && "no_pretend",
+    off(POT_EVIDENCE) && "no_evidence",
+    extra && "extra",
+    answers.some(
+      ({ answer_id, is_final }) => is_final && answer_id === POT_DUNG,
+    ) && "dung",
+  ].filter(Boolean);
+  return { variant: changes.join("+") || "base", extraId: extra?.turn_id };
+}
+
+function findTable(state: State, proposition: Proposition): AnswerTable {
+  const { proposition_id: id, participants } = proposition;
+  if (id === CROWD && state.crowd) return state.crowd;
+  const { variant, extraId } = variantOf(proposition);
   return (
-    storedTable(state.sources.get(id) ?? id, variant, extra?.turn_id) ?? {
+    storedTable(state.sources.get(id) ?? id, variant, extraId) ?? {
       people: [...participants, READER],
       steps: [],
     }
   );
 }
 
-// Từ lượt chưa tính trở đi không còn bước nào đúng, nên bỏ hết thay vì đoán.
-function readTable(state: State, proposition: Proposition): AnswerTable {
-  const table = findTable(state, proposition);
-  const computed = new Set(table.steps.map(({ turn_id }) => turn_id));
-  const shown = proposition.turns.filter(({ hidden }) => !hidden);
-  const missing = shown.findIndex(({ turn_id }) => !computed.has(turn_id));
-  return missing < 0
-    ? table
-    : { ...table, steps: table.steps.slice(0, missing) };
+const sceneOrder = (id: string) =>
+  scenes.findIndex(({ scene_id }) => scene_id === id);
+
+// Vị trí cuối còn được tính. Cả Chương thì tới cảnh cuối của Chương; -1 khi chỗ đó không còn trong truyện.
+function placeOrder({ chapter_no, scene_id }: ClosingPlace): number {
+  return scene_id
+    ? sceneOrder(scene_id)
+    : scenes.findLastIndex((scene) => scene.chapter_no === chapter_no);
 }
 
-function readView(state: State, proposition: Proposition): PropositionView {
-  const pot = proposition.proposition_id === POT;
-  const added = proposition.turns.filter(({ turn_id }) =>
-    turn_id.startsWith(ADDED_TURN),
+// Lượt đang tính mà không có trong bảng đã sinh.
+function uncomputed({ turns }: Proposition, table: AnswerTable) {
+  const computed = new Set(table.steps.map(({ turn_id }) => turn_id));
+  return turns.filter(
+    ({ hidden, turn_id }) => !hidden && !computed.has(turn_id),
+  );
+}
+
+// Kết quả đã sinh ở một chỗ. Trống khi có lượt chưa tính ở chỗ đó hay trước đó.
+function closingAt(
+  state: State,
+  proposition: Proposition,
+  place: ClosingPlace,
+  options: ClosingOptions,
+) {
+  const limit = placeOrder(place);
+  const missing = uncomputed(proposition, findTable(state, proposition));
+  if (missing.some(({ scene_id }) => sceneOrder(scene_id) <= limit)) {
+    return undefined;
+  }
+  const { variant, extraId } = variantOf(proposition);
+  return storedClosing(
+    proposition.proposition_id,
+    variant,
+    place,
+    options,
+    extraId,
+  );
+}
+
+// Timeline tắt thì xét theo Chương đã lưu.
+const placeRead = (place: ClosingPlace, byChapter: boolean): ClosingPlace =>
+  byChapter ? { ...place, scene_id: null } : place;
+
+function readClosing(
+  state: State,
+  proposition: Proposition,
+  byChapter: boolean,
+): ClosingState | null {
+  const { record } = proposition;
+  if (record === null) return null;
+  if (record === "unplaced") {
+    return { record, ignored_turns: [], still_wrong: [], reopen: [] };
+  }
+  const place = placeRead(record.place, byChapter);
+  const limit = placeOrder(place);
+  const lost = limit < 0;
+  // Mất chỗ thì mọi lượt lại được tính, như đóng ở Chương cuối.
+  const row = closingAt(
+    state,
+    proposition,
+    lost
+      ? { chapter_no: scenes[scenes.length - 1].chapter_no, scene_id: null }
+      : place,
+    DEFAULT_OPTIONS,
+  );
+  // Lượt chưa tính không có trong bảng, chỉ xét được theo chỗ kể.
+  const later = lost
+    ? []
+    : proposition.turns
+        .filter(({ hidden }) => !hidden)
+        .filter(({ scene_id }) => sceneOrder(scene_id) > limit)
+        .map(({ turn_id }) => turn_id);
+  const missing = uncomputed(proposition, findTable(state, proposition));
+  return {
+    record,
+    ignored_turns: row && missing.length === 0 ? row.ignored_turns : later,
+    still_wrong: row?.still_wrong ?? [],
+    reopen: [
+      ...(sameSet(record.final_answers, finalsOf(proposition))
+        ? []
+        : (["final_changed"] as const)),
+      ...(lost ? (["place_lost"] as const) : []),
+    ],
+  };
+}
+
+// Từ lượt chưa tính trở đi không còn bước nào đúng, nên bỏ hết thay vì đoán. Lượt sau điểm kết thúc cũng bỏ.
+function readTable(
+  state: State,
+  proposition: Proposition,
+  closing: ClosingState | null,
+): AnswerTable {
+  const table = findTable(state, proposition);
+  const [first] = uncomputed(proposition, table);
+  const ignored = new Set<string | null>(closing?.ignored_turns);
+  const before = new Set<string | null>(
+    proposition.turns
+      .slice(0, first ? proposition.turns.indexOf(first) : undefined)
+      .map(({ turn_id }) => turn_id),
   );
   return {
+    ...table,
+    steps: table.steps.filter(({ turn_id }) =>
+      turn_id === null ? !first : before.has(turn_id) && !ignored.has(turn_id),
+    ),
+  };
+}
+
+function readView(
+  state: State,
+  proposition: Proposition,
+  byChapter: boolean,
+): PropositionView {
+  const { proposition_id: id, answers, turns } = proposition;
+  const pot = id === POT;
+  const added = turns.filter(({ turn_id }) => turn_id.startsWith(ADDED_TURN));
+  const closing = readClosing(state, proposition, byChapter);
+  return {
     ...proposition,
-    table: readTable(state, proposition),
+    table: readTable(state, proposition, closing),
     switchable: pot ? [POT_PRETEND, POT_EVIDENCE] : [],
-    final_choices: pot ? [POT_WORKER, POT_DUNG] : [],
+    final_choices: pot
+      ? [POT_WORKER, POT_DUNG]
+      : RETHINKABLE.has(id)
+        ? answers.map(({ answer_id }) => answer_id)
+        : [],
     removable: added.map(({ turn_id }) => turn_id),
     draft:
       pot && !added.some((turn) => sameTurn(turn, POT_EXTRA))
         ? POT_EXTRA
         : null,
+    closing,
+    closable: CLOSABLE.has(id),
   };
 }
+
+type Change = (proposition: Proposition) => Proposition;
 
 export class PropositionSampleStore {
   #state: State;
   #added = 0;
-  #board: Board | null = null;
+  #board: { readonly byChapter: boolean; readonly value: Board } | null = null;
   #notify: () => void = () => undefined;
   #subscribe = createSubscriber((update) => {
     this.#notify = update;
@@ -260,57 +419,97 @@ export class PropositionSampleStore {
     this.#state = START[name]();
   }
 
-  board(): Board {
+  // Timeline tắt thì chỗ đóng xét theo Chương.
+  board(byChapter = false): Board {
     this.#subscribe();
-    this.#board ??= {
-      people: this.#state.people,
-      scenes,
-      profiles,
-      propositions: this.#state.propositions.map((item) =>
-        readView(this.#state, item),
-      ),
-    };
-    return this.#board;
+    if (this.#board?.byChapter !== byChapter) {
+      this.#board = {
+        byChapter,
+        value: {
+          people: this.#state.people,
+          scenes,
+          profiles,
+          propositions: this.#state.propositions.map((item) =>
+            readView(this.#state, item, byChapter),
+          ),
+        },
+      };
+    }
+    return this.#board.value;
   }
 
-  // Trả về việc hoàn tác: đặt lại như trước. Chỉ dùng được cho thay đổi mới nhất, đúng như thông báo.
-  #apply(propositions: readonly Proposition[]): () => void {
-    const previous = this.#state;
-    const set = (state: State) => {
-      this.#state = state;
-      this.#board = null;
-      this.#notify();
-    };
-    set({ ...previous, propositions });
-    return () => set(previous);
-  }
-
-  #change(
+  // Gợi ý như khi chưa đóng. Trống khi bản mẫu chưa tính trạng thái này.
+  suggestClosing(
     id: string,
-    change: (proposition: Proposition) => Partial<Proposition>,
-  ): () => void {
-    return this.#apply(
-      this.#state.propositions.map((item) =>
-        item.proposition_id === id ? { ...item, ...change(item) } : item,
-      ),
+    place: ClosingPlace,
+    options: ClosingOptions,
+  ): ClosingSuggestion | null {
+    this.#subscribe();
+    const proposition = this.#find(id);
+    return (
+      (proposition &&
+        closingAt(this.#state, proposition, place, options)?.suggestion) ??
+      null
     );
   }
 
+  #find(id: string): Proposition | undefined {
+    return this.#state.propositions.find(
+      ({ proposition_id }) => proposition_id === id,
+    );
+  }
+
+  #apply(
+    change: (propositions: readonly Proposition[]) => readonly Proposition[],
+  ): void {
+    this.#state = {
+      ...this.#state,
+      propositions: change(this.#state.propositions),
+    };
+    this.#board = null;
+    this.#notify();
+  }
+
+  // Trả về việc hoàn tác. Mỗi việc chỉ gỡ đúng phần nó đã đổi, việc làm sau đó vẫn giữ.
+  #change(id: string, change: Change, undo: Change): () => void {
+    const run = (step: Change) =>
+      this.#apply((propositions) =>
+        propositions.map((item) =>
+          item.proposition_id === id ? step(item) : item,
+        ),
+      );
+    run(change);
+    return () => run(undo);
+  }
+
   setTurnHidden(id: string, turnId: string, hidden: boolean): () => void {
-    return this.#change(id, ({ turns }) => ({
-      turns: turns.map((turn) =>
-        turn.turn_id === turnId ? { ...turn, hidden } : turn,
-      ),
-    }));
+    const set =
+      (value: boolean): Change =>
+      (item) => ({
+        ...item,
+        turns: item.turns.map((turn) =>
+          turn.turn_id === turnId ? { ...turn, hidden: value } : turn,
+        ),
+      });
+    return this.#change(id, set(hidden), set(!hidden));
   }
 
   setFinal(id: string, answerId: string): () => void {
-    return this.#change(id, ({ answers }) => ({
-      answers: answers.map((answer) => ({
-        ...answer,
-        is_final: answer.answer_id === answerId,
-      })),
-    }));
+    const set =
+      (finals: readonly string[]): Change =>
+      (item) => ({
+        ...item,
+        answers: item.answers.map((answer) => ({
+          ...answer,
+          is_final: finals.includes(answer.answer_id),
+        })),
+      });
+    const before = this.#find(id);
+    return this.#change(
+      id,
+      set([answerId]),
+      set(before ? finalsOf(before) : []),
+    );
   }
 
   addTurn(id: string, fields: TurnFields) {
@@ -322,16 +521,70 @@ export class PropositionSampleStore {
     };
     return {
       id: turn.turn_id,
-      undo: this.#change(id, ({ turns }) => ({
-        turns: insertTurn(turns, turn, scenes),
-      })),
+      undo: this.#change(
+        id,
+        (item) => ({ ...item, turns: insertTurn(item.turns, turn, scenes) }),
+        withoutTurn(turn.turn_id),
+      ),
     };
   }
 
   removeTurn(id: string, turnId: string): () => void {
-    return this.#change(id, ({ turns }) => ({
-      turns: turns.filter(({ turn_id }) => turn_id !== turnId),
-    }));
+    const before = this.#find(id)?.turns ?? [];
+    const at = before.findIndex(({ turn_id }) => turn_id === turnId);
+    const later = before.slice(at + 1).map(({ turn_id }) => turn_id);
+    return this.#change(id, withoutTurn(turnId), (item) => {
+      // Trả về đúng chỗ cũ: trước lượt từng đứng ngay sau nó.
+      const next = item.turns.findIndex(({ turn_id }) =>
+        later.includes(turn_id),
+      );
+      return {
+        ...item,
+        turns: item.turns.toSpliced(
+          next < 0 ? item.turns.length : next,
+          0,
+          before[at],
+        ),
+      };
+    });
+  }
+
+  close(id: string, place: ClosingPlace, kind: ClosingKind): () => void {
+    const proposition = this.#find(id);
+    return this.#record(id, {
+      place,
+      kind,
+      final_answers: proposition ? finalsOf(proposition) : [],
+      closed_utc_ms: Date.now(),
+    });
+  }
+
+  reopen(id: string): () => void {
+    return this.#record(id, null);
+  }
+
+  // Chỉ thay tập đáp án cuối đã lưu bằng tập hiện nay.
+  keepClosed(id: string): () => void {
+    const proposition = this.#find(id);
+    const record = proposition?.record ?? null;
+    return this.#record(
+      id,
+      proposition && record !== null && record !== "unplaced"
+        ? { ...record, final_answers: finalsOf(proposition) }
+        : record,
+    );
+  }
+
+  // Hoàn tác trả nguyên bản ghi trước đó, như `restore_closing`.
+  #record(id: string, record: ClosingRecord | null): () => void {
+    const set =
+      (value: ClosingRecord | null): Change =>
+      (item) => ({
+        ...item,
+        status: value === null ? "open" : "closed",
+        record: value,
+      });
+    return this.#change(id, set(record), set(this.#find(id)?.record ?? null));
   }
 
   create(fields: PropositionFields) {
@@ -351,18 +604,37 @@ export class PropositionSampleStore {
       })),
       turns: [],
       conflict_turn_id: null,
+      record: null,
     };
+    this.#apply((propositions) => [proposition, ...propositions]);
     return {
       id,
-      undo: this.#apply([proposition, ...this.#state.propositions]),
+      undo: () =>
+        this.#apply((propositions) =>
+          propositions.filter(({ proposition_id }) => proposition_id !== id),
+        ),
     };
   }
 }
 
+const withoutTurn =
+  (turnId: string): Change =>
+  (item) => ({
+    ...item,
+    turns: item.turns.filter(({ turn_id }) => turn_id !== turnId),
+  });
+
 const stores: Partial<Record<SampleCase, PropositionSampleStore>> = {};
 
-export function sampleStore(situation: ViewState): PropositionSampleStore {
+export function sampleStore(
+  situation: ViewState,
+  closing: boolean,
+): PropositionSampleStore {
   const name: SampleCase =
-    situation === "first" || situation === "many" ? situation : "normal";
+    situation === "first" || situation === "many"
+      ? situation
+      : closing
+        ? "closing"
+        : "normal";
   return (stores[name] ??= new PropositionSampleStore(name));
 }

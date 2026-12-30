@@ -4,13 +4,20 @@
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
-  import { sendPendingProgress } from "../lib/workspace/pending-progress";
+  import {
+    hasPendingSaves,
+    sendPendingSaves,
+  } from "../lib/workspace/pending-saves";
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type { BackupSample } from "../lib/bridge/backup-commands";
-  import { isTauri } from "../lib/bridge/runtime";
+  import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
+  import {
+    LIVE_STATUS_ITEMS,
+    type StatusItemId,
+  } from "../lib/features/resume/status";
   import SettingsGeneral from "../lib/features/settings-general/SettingsGeneral.svelte";
   import {
     DEFAULT_APPEARANCE,
@@ -51,6 +58,8 @@
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
+  import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
@@ -67,15 +76,19 @@
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import { finishTitleEdits } from "../lib/ui/basic/title-edits";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
+  import { tabbables } from "../lib/ui/overlay/keyboard";
   import {
     isStartupLibrary,
     markReady,
     type StartupScreen,
   } from "../lib/workspace/diagnostics";
   import {
+    cancelWindowClose,
+    discardScreensAndClose,
     endActiveSession,
     findStartupResume,
     isWindowClosing,
+    onScreensAsked,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -86,6 +99,7 @@
     type IncidentNotice,
   } from "../lib/workspace/incident";
   import Navbar from "./Navbar.svelte";
+  import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
     navigate,
     parseRoute,
@@ -95,6 +109,8 @@
     savedTrail,
     type Route,
   } from "./router";
+  import LiveResumeCard from "./LiveResumeCard.svelte";
+  import type { LastBackup, StudioStatusOptions } from "./studio-status";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
@@ -107,7 +123,14 @@
     loadSampleViews,
     realFeatureViews,
   } from "../lib/shell/registry";
+  import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import {
+    focusPane,
+    releasePane,
+    rememberPress,
+    scrollByKey,
+  } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -228,6 +251,8 @@
   } | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
+  // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
+  let vaultPickError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
@@ -273,6 +298,8 @@
   );
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
+  // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.
+  let cardResume: StartupResume | null = null;
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
   let shelfPage = $state(1);
   let appearance = $state.raw(DEFAULT_APPEARANCE);
@@ -292,6 +319,7 @@
               : "settings_general.save_failed",
           ),
         }),
+      () => vaultReadOnly,
     ),
   );
   let group = $state<Group>(
@@ -305,6 +333,9 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
+  // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
+  let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
+  const archiveItem = (request: ArchiveRequest) => archiver?.archive(request);
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
@@ -380,7 +411,12 @@
       : inShell && inSearch
         ? [t("shell.nav.search")]
         : inShell && inSettings
-          ? [t("shell.nav.settings"), t(`settings_general.group.${group}`)]
+          ? [
+              t("shell.nav.settings"),
+              t(`settings_general.group.${group}`),
+              // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
+              ...(group === "data" ? [t("settings.backup.tab")] : []),
+            ]
           : [t("shell.frame.app_name")],
   );
 
@@ -676,6 +712,12 @@
   }
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
+  function windowKeys(event: KeyboardEvent) {
+    draftKey(event);
+    // Soạn thảo cuộn trong từng khung.
+    if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
+  }
+
   function draftKey(event: KeyboardEvent) {
     if (
       event.ctrlKey &&
@@ -857,12 +899,25 @@
     if (next.page === "studio") lastStudio = next;
     route = next;
     routeVersion += 1;
-    startupResume = null;
+    startupResume =
+      cardResume &&
+      samePlace(next, { page: "studio", target: cardResume.target })
+        ? cardResume
+        : null;
+    cardResume = null;
     draftRequest = null;
     draftError = null;
   }
 
-  // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
+  // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
+  async function leaveScreen(): Promise<boolean> {
+    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
+      return false;
+    return route.page === "studio" ? endActiveSession() : true;
+  }
+
+  // Rời Studio đi qua cổng kết phiên, rời màn khác đi qua cổng lưu chung: lưu xong mới đổi tuyến; lưu lỗi thì ở lại và
+  // trả địa chỉ cũ. Không màn nào đăng ký thì đổi ngay trong cùng lượt.
   // Cửa sổ đang đóng thì không nhận điều hướng nào (17 §5.2, bất biến 7).
   function followHash(event: HashChangeEvent) {
     const { hash } = new URL(event.newURL);
@@ -877,24 +932,43 @@
       replaceRoute(route, trail);
       return;
     }
-    if (
-      route.page !== "studio" &&
-      !(route.page === "feature" && route.id === "progress")
-    ) {
+    if (route.page !== "studio" && !hasPendingSaves()) {
       show(next);
       return;
     }
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void (
-      route.page === "feature" ? sendPendingProgress() : endActiveSession()
-    ).then((ended) => {
+    void leaveScreen().then((ended) => {
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
       else replaceRoute(route, trail);
     });
+  }
+
+  // Hộp hỏi chung khi đóng cửa sổ mà một màn ngoài Soạn thảo vẫn chưa lưu được (P-E60, bất biến 3).
+  // Hộp chỉ dựng từ lần hỏi đầu; sau đó giữ lại để khi đóng còn trả focus về ô đang gõ.
+  let dropDialogNeeded = $state(false);
+  let askingToDrop = $state(false);
+  let dropDescription = $state<HTMLParagraphElement>();
+
+  // Hộp đang mở thì yêu cầu đóng mới chỉ đưa focus về hộp, như hộp của Soạn thảo.
+  function askToDrop() {
+    const dialog = dropDescription?.closest("dialog");
+    if (!askingToDrop) dropDialogNeeded = askingToDrop = true;
+    else if (dialog && !dialog.contains(dialog.ownerDocument.activeElement))
+      (tabbables(dialog)[0] ?? dialog).focus();
+  }
+
+  function stayOpen() {
+    askingToDrop = false;
+    cancelWindowClose();
+  }
+
+  async function dropAndClose() {
+    askingToDrop = false;
+    if (await discardScreensAndClose()) await destroyWindow();
   }
 
   // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
@@ -924,6 +998,56 @@
       phase = "resume_failed";
     }
   }
+
+  // Bấm thẻ ở Thư viện: đọc lại điểm lúc bấm, vì điểm có thể đã đổi từ lúc thẻ hiện.
+  async function resumeFromCard(): Promise<boolean> {
+    const resume = await findStartupResume(commands, "manual");
+    if (resume === null) return false;
+    if (route.page !== "library") return true;
+    cardResume = resume;
+    navigate({ page: "studio", target: resume.target });
+    return true;
+  }
+
+  async function readLastBackup(): Promise<LastBackup | null> {
+    const backup = settingsBackup?.commands;
+    if (!backup) return null;
+    const { value: destination } = await backup.cfgLocalGet({
+      key: "backup.destination",
+      target: null,
+    });
+    if (destination === "") return null;
+    const { state, generations } = await backup.vaultBackupList({
+      scope: { kind: "library" },
+      destination,
+    });
+    return {
+      at: generations.length
+        ? Math.max(...generations.map((entry) => entry.published_utc_ms))
+        : null,
+      failed: state === "failed",
+    };
+  }
+
+  const studioStatus = $derived<StudioStatusOptions>({
+    enabled: appearance.statusItems,
+    ontoggle: (id: StatusItemId) =>
+      preferences.change({
+        ...appearance,
+        statusItems: {
+          ...appearance.statusItems,
+          [id]: !appearance.statusItems[id],
+        },
+      }),
+    readBackup: readLastBackup,
+    onreview: (story: StoryId) =>
+      navigate({
+        page: "feature",
+        id: "review-queue",
+        params: new URLSearchParams({ story }),
+      }),
+    onbackup: () => navigate({ page: "settings", data: true }),
+  });
 
   async function showVaultGate(
     screen: "closed" | "locked" | "missing",
@@ -973,12 +1097,13 @@
     action: symbol,
     landing: VaultLanding,
   ) {
-    if (!(await sendPendingProgress())) return;
+    if ((await sendPendingSaves()) !== "done") return;
     lastOpen = { request: req, landing };
     phase = "opening";
     startError = null;
     vaultTargets = null;
     vaultLookupError = null;
+    vaultPickError = null;
     workspaceOpened = false;
     try {
       await preferences.drain();
@@ -1059,6 +1184,15 @@
     });
   }
 
+  async function chooseAfterFailure() {
+    vaultPickError = null;
+    try {
+      await chooseVaultFolder();
+    } catch (received) {
+      vaultPickError = received;
+    }
+  }
+
   function reopen(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder });
   }
@@ -1078,6 +1212,41 @@
     }
   }
 
+  // Vùng cuộn dưới dải khung (phiếu P-E18).
+  let pane = $state<HTMLElement>();
+  let pageScroll = $state.raw<PageScroll>();
+
+  $effect(() => {
+    if (!pane || !inShell) return;
+    const memory = rememberPageScroll(pane);
+    pageScroll = memory;
+    return () => {
+      pageScroll = undefined;
+      memory.dispose();
+    };
+  });
+
+  $effect(() => {
+    void route;
+    pageScroll?.follow();
+  });
+
+  const pageKey = $derived(
+    route.page === "feature" ? route.id : routeHref(route),
+  );
+
+  $effect(() => {
+    void [pageKey, phase, vaultGate];
+    const target = pane;
+    if (!target) return;
+    // Soạn thảo cuộn trong từng khung và tự đặt focus vào vùng viết.
+    if (inStudio && inShell) {
+      if (target.ownerDocument.activeElement === target) target.blur();
+      return;
+    }
+    void tick().then(() => focusPane(target));
+  });
+
   onMount(() => {
     // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
     if (route.page === "feature" || route.page === "studio") {
@@ -1093,10 +1262,15 @@
       () => undefined,
     );
     void start();
+    return onScreensAsked(askToDrop);
   });
 </script>
 
-<svelte:window onhashchange={followHash} onkeydown={draftKey} />
+<svelte:window
+  onhashchange={followHash}
+  onkeydown={windowKeys}
+  onmousedowncapture={rememberPress}
+/>
 
 {#if !inShell}
   <div class="window">
@@ -1106,27 +1280,41 @@
         <div class="rail-slot">
           <Navbar {inLibrary} {libraryHref} vaultClosed />
         </div>
-        <VaultGate
-          screen={vaultGate}
-          folder={vaultGate === "closed"
-            ? vaultTargets?.last_opened?.folder_exists
-              ? vaultTargets.last_opened.vault_folder
-              : null
-            : (vaultTargets?.last_attempt?.vault_folder ?? null)}
-          {workspaceOpened}
-          hasDestination={gateHasDestination}
-          {backupSample}
-          openingVault={activeVaultAction !== null}
-          {vaultLookupError}
-          canRetry={retryFolder !== null}
-          choose={chooseVaultFolder}
-          {reopen}
-          retry={retryLocked}
-          continueWriting={() => void runVaultAction(continueStartup)}
-        />
+        <div
+          class="scroll-pane"
+          data-scroll-pane
+          onblur={releasePane}
+          bind:this={pane}
+        >
+          <VaultGate
+            screen={vaultGate}
+            folder={vaultGate === "closed"
+              ? vaultTargets?.last_opened?.folder_exists
+                ? vaultTargets.last_opened.vault_folder
+                : null
+              : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+            {workspaceOpened}
+            hasDestination={gateHasDestination}
+            {backupSample}
+            openingVault={activeVaultAction !== null}
+            {vaultLookupError}
+            canRetry={retryFolder !== null}
+            choose={chooseVaultFolder}
+            {reopen}
+            retry={retryLocked}
+            continueWriting={() => void runVaultAction(continueStartup)}
+          />
+        </div>
       </div>
     {:else}
-      {@render gate()}
+      <div
+        class="scroll-pane"
+        data-scroll-pane
+        onblur={releasePane}
+        bind:this={pane}
+      >
+        {@render gate()}
+      </div>
     {/if}
   </div>
 {:else}
@@ -1144,55 +1332,69 @@
         {inSettings}
       />
     </div>
-    <main
-      class="content"
-      class:search-content={inSearch}
-      class:settings={inSettings}
-      class:feature={inFeature}
-      class:studio={inStudio}
+    <div
+      class="scroll-pane"
+      data-scroll-pane
+      onblur={releasePane}
+      bind:this={pane}
     >
-      {#if draftError !== null}
-        <div class="draft-error" bind:this={draftErrorSlot}>
-          <ErrorState
-            error={draftError}
-            onretry={() => void newDraft(draftRequest?.home ?? null)}
+      <main
+        class="content"
+        class:search-content={inSearch}
+        class:settings={inSettings}
+        class:feature={inFeature}
+        class:studio={inStudio}
+      >
+        {#if draftError !== null}
+          <div class="draft-error" bind:this={draftErrorSlot}>
+            <ErrorState
+              error={draftError}
+              onretry={() => void newDraft(draftRequest?.home ?? null)}
+            />
+          </div>
+        {/if}
+        {#if !inSettings}{@render page()}{/if}
+        {#if inSettings}
+          <SettingsGeneral
+            visibleRows={[
+              "theme",
+              "scrollbar",
+              "page_size",
+              "status_items",
+              "frame_gap",
+            ]}
+            statusItems={LIVE_STATUS_ITEMS}
+            bind:group
+            bind:query={settingsQuery}
+            backLabel={settingsReturnLabel}
+            state={vaultReadOnly ? "read_only" : "normal"}
+            initialQuery=""
+            {appearance}
+            bindings={DEFAULT_BINDINGS}
+            licenses={[]}
+            onappearance={preferences.change}
+            onbindings={() => undefined}
+            onback={() => navigate(settingsReturn)}
           />
-        </div>
-      {/if}
-      {#if !inSettings}{@render page()}{/if}
-      {#if inSettings}
-        <SettingsGeneral
-          visibleRows={["theme", "scrollbar", "page_size"]}
-          bind:group
-          bind:query={settingsQuery}
-          backLabel={settingsReturnLabel}
-          state={vaultReadOnly ? "read_only" : "normal"}
-          initialQuery=""
-          {appearance}
-          bindings={DEFAULT_BINDINGS}
-          licenses={[]}
-          onappearance={preferences.change}
-          onbindings={() => undefined}
-          onback={() => navigate(settingsReturn)}
+        {/if}
+        <SettingsPage
+          grouped
+          active={dataActive}
+          sample={settingsBackup}
+          {vaultFolder}
+          returnLabel={settingsReturnLabel}
+          onreturn={() => navigate(settingsReturn)}
+          onopen={(folder: string) =>
+            void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+          onexport={() =>
+            navigate({
+              page: "feature",
+              id: "export-markdown",
+              params: new URLSearchParams(),
+            })}
         />
-      {/if}
-      <SettingsPage
-        grouped
-        active={dataActive}
-        sample={settingsBackup}
-        {vaultFolder}
-        returnLabel={settingsReturnLabel}
-        onreturn={() => navigate(settingsReturn)}
-        onopen={(folder: string) =>
-          void start({ op_id: newOpId(), vault_folder: folder }, "library")}
-        onexport={() =>
-          navigate({
-            page: "feature",
-            id: "export-markdown",
-            params: new URLSearchParams(),
-          })}
-      />
-    </main>
+      </main>
+    </div>
   </div>
 {/if}
 
@@ -1245,6 +1447,24 @@
   </Dialog>
 {/if}
 
+{#if dropDialogNeeded}
+  <Dialog
+    bind:open={askingToDrop}
+    title={t("studio.close.title")}
+    oncancel={stayOpen}
+  >
+    <p bind:this={dropDescription}>{t("studio.close.description")}</p>
+    {#snippet footer()}
+      <!-- Ở lại đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
+      <Button label={t("studio.close.stay")} onclick={stayOpen} />
+      <Button
+        label={t("studio.close.discard")}
+        onclick={() => void dropAndClose()}
+      />
+    {/snippet}
+  </Dialog>
+{/if}
+
 {#if toast}
   {#key toast}
     <Toast {...toast} ondismiss={() => dismissToast(toast)} />
@@ -1276,20 +1496,32 @@
     <main class="gate">
       <h1>{t("shell.startup.closed_title")}</h1>
       <ErrorState error={startError} />
-      <div>
+      <div class="gate-actions">
+        <Button
+          label={t("shell.vault.choose_other")}
+          busy={activeVaultAction !== null}
+          onclick={() => void chooseAfterFailure()}
+        />
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
+          busy={activeVaultAction !== null}
           onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
         />
       </div>
+      {#if vaultPickError !== null}<ErrorState error={vaultPickError} />{/if}
     </main>
   {/if}
 {/snippet}
 
 <!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
 {#snippet chapterList(block: ChapterBlock)}
-  <LiveChapters {library} features={scopeFeatures} {...block} />
+  <LiveChapters
+    {library}
+    features={scopeFeatures}
+    onarchive={archiveItem}
+    {...block}
+  />
 {/snippet}
 
 {#snippet page()}
@@ -1327,7 +1559,11 @@
       needsBackup={noDestination && !backupNoticeHidden}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
-    />
+    >
+      {#snippet resumeCard()}
+        <LiveResumeCard {commands} onresume={resumeFromCard} />
+      {/snippet}
+    </LibraryPage>
   {:else if route.page === "story"}
     {@const storyId = route.storyId}
     <StoryPage
@@ -1351,6 +1587,13 @@
       })}
       timelineEnabled={() =>
         scopeFeatures.isEnabled({ kind: "story", id: storyId }, "tl.lin")}
+      termsHref={routeHref({
+        page: "feature",
+        id: "translation-terms",
+        params: new URLSearchParams({ story: storyId }),
+      })}
+      termsEnabled={() =>
+        scopeFeatures.isEnabled({ kind: "story", id: storyId }, "lang.term")}
       {library}
       {storyId}
       {libraryHref}
@@ -1365,7 +1608,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key storyId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "volume"}
     <VolumePage
       {library}
@@ -1382,7 +1629,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key route.volumeId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "search"}
     <SearchPage
       commands={searchCommands}
@@ -1396,12 +1647,19 @@
       version={routeVersion}
       space={studioSpace}
       onspace={(next: Workspace) => (studioSpace = next)}
+      frameGap={appearance.frameGap}
+      onframegap={(frameGap: FrameGap) =>
+        preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
+      onopenview={(id: string) =>
+        navigate({ page: "feature", id, params: new URLSearchParams() })}
       {commands}
       pickExportFolder={pickExportFolder ?? pickVaultFolder}
       target={route.target}
       resume={startupResume}
       {searchOpening}
+      status={studioStatus}
+      features={scopeFeatures}
       oneditable={vaultUsable}
       onopenmain={openMainFromSnapshot}
       readOnly={vaultReadOnly}
@@ -1458,44 +1716,51 @@
     margin: 0;
   }
 
-  /* Dải khung 36 px (A19 mục 1) đứng trên cùng; trang cuộn dưới dải. 36 = 32 + 4. */
+  /* Dải khung 36 px (A19 mục 1) ở hàng trên, phần dưới đúng bằng chỗ còn lại: chỉ vùng trang cuộn nên thanh cuộn
+     bắt đầu dưới dải và ba nút khung không xê dịch (phiếu P-E18). 36 = 32 + 4. */
   .window,
   .shell {
     --frame-height: calc(var(--space-6) + var(--space-1));
-  }
 
-  .window > :global(.frame),
-  .shell > :global(.frame) {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: 100dvh;
   }
 
   .shell {
-    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    min-block-size: 100vh;
     background: var(--color-bg);
+  }
+
+  /* Rộng hết cột để thanh cuộn sát mép phải cửa sổ dù trang hẹp hơn. `relative`: phần tử `absolute` trong trang
+     thuộc vùng cuộn, không kéo dài `body`. */
+  .scroll-pane {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+
+  /* Focus ở đây chỉ để nhận phím cuộn, không phải một điều khiển. */
+  .scroll-pane:focus {
+    outline: none;
   }
 
   /* Thanh điều hướng đứng yên khi cuộn trang, Cài đặt luôn ở đáy cửa sổ (A1.1 §2); nằm ngay dưới dải khung. */
   .rail-slot {
-    position: sticky;
-    inset-block-start: var(--frame-height);
-    block-size: calc(100vh - var(--frame-height));
+    min-block-size: 0;
   }
 
   .recovery-gate {
     display: grid;
-    min-block-size: calc(100vh - var(--frame-height));
     background: var(--color-bg);
   }
 
   .vault-gate-layout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    min-block-size: calc(100vh - var(--frame-height));
+    grid-template-rows: minmax(0, 1fr);
     background: var(--color-bg);
   }
 
@@ -1504,7 +1769,6 @@
     flex-direction: column;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: calc(100vh - var(--frame-height));
     padding: var(--space-6);
     font-family: var(--font-ui);
     color: var(--color-text);
@@ -1521,6 +1785,12 @@
     margin: 0;
   }
 
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
   .draft-error {
     margin-block-end: var(--space-4);
   }
@@ -1535,6 +1805,8 @@
   }
 
   .content {
+    /* Vùng trang mà thẻ việc nền neo vào (`--job-inset-end` ở tokens.css). */
+    anchor-name: --page-area;
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--content-max-width);
@@ -1547,7 +1819,6 @@
       flex-direction: column;
       gap: var(--space-4);
       box-sizing: border-box;
-      min-block-size: calc(100vh - var(--frame-height));
       padding: var(--space-6);
       font-family: var(--font-ui);
       color: var(--color-text);
@@ -1574,7 +1845,7 @@
     display: flex;
     flex-direction: column;
     max-inline-size: none;
-    block-size: calc(100vh - var(--frame-height));
+    block-size: calc(100dvh - var(--frame-height));
     padding-block-end: 0;
   }
 
