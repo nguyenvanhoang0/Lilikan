@@ -387,6 +387,10 @@ import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCrea
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
 import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiIdeaAdoptReq } from "../../types/gen/WikiIdeaAdoptReq";
+import type { WikiIdeaAdoptRes } from "../../types/gen/WikiIdeaAdoptRes";
+import type { WikiIdeaAdoptionListReq } from "../../types/gen/WikiIdeaAdoptionListReq";
+import type { WikiIdeaAdoptionListRes } from "../../types/gen/WikiIdeaAdoptionListRes";
 import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
 import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
 import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
@@ -423,6 +427,12 @@ import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
 import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
 import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
 import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
+import type { WikiTextLinkDecideReq } from "../../types/gen/WikiTextLinkDecideReq";
+import type { WikiTextLinkDecideRes } from "../../types/gen/WikiTextLinkDecideRes";
+import type { WikiTextLinkListReq } from "../../types/gen/WikiTextLinkListReq";
+import type { WikiTextLinkListRes } from "../../types/gen/WikiTextLinkListRes";
+import type { WikiTextLinkRelinkReq } from "../../types/gen/WikiTextLinkRelinkReq";
+import type { WikiTextLinkRelinkRes } from "../../types/gen/WikiTextLinkRelinkRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -437,20 +447,10 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkDecideReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkDecideRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkListRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiTextLinkRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Ý tưởng, Kiểm tra.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1058](https://github.com/nguyenvanhoang0/Lilikan/pull/1058). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Vòng 2 [#1066](https://github.com/nguyenvanhoang0/Lilikan/pull/1066). TL đối chiếu lại tên hàm khi P-M93, P-M94 vào `main`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 6 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md), [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
 
 ## Mục lục đọc
@@ -48,19 +48,19 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Vùng chọn qua hai đoạn, có emoji, sát đầu và cuối nội dung: đọc lại đúng câu.
-- [ ] Ca ở Mục tiêu qua đường lưu thật của app.
-- [ ] Hai điểm nối (Timeline, Wiki) cùng chạy trong một giao dịch.
-- [ ] Xác nhận tên, rồi khôi phục phiên bản cũ: liên kết được dò lại.
-- [ ] Đưa một câu, sửa ý, gửi lại cùng `op_id`; đưa một câu, ý vào Lưu trữ, gửi lại: kết quả cũ. Ý chỉ có tiêu đề: đưa cả ý được, cả loại có Doc rỗng (tạo bằng app) lẫn loại cũ không có Doc.
-- [ ] Wiki tắt: ghi `module.off`; đọc liên kết `contract.provider_off`; đọc theo ý vẫn trả; lưu bản văn được.
-- [ ] Các ca `ed_doc_save` cũ đạt.
+- [x] Vùng chọn qua hai đoạn, có emoji, sát đầu và cuối nội dung: đọc lại đúng câu.
+- [x] Ca ở Mục tiêu qua đường lưu thật của app.
+- [x] Hai điểm nối (Timeline, Wiki) cùng chạy trong một giao dịch.
+- [x] Xác nhận tên, rồi khôi phục phiên bản cũ: liên kết được dò lại.
+- [x] Đưa một câu, sửa ý, gửi lại cùng `op_id`; đưa một câu, ý vào Lưu trữ, gửi lại: kết quả cũ. Ý chỉ có tiêu đề: đưa cả ý được, cả loại có Doc rỗng (tạo bằng app) lẫn loại cũ không có Doc.
+- [x] Wiki tắt: ghi `module.off`; đọc liên kết `contract.provider_off`; đọc theo ý vẫn trả; lưu bản văn được.
+- [x] Các ca `ed_doc_save` cũ đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -69,4 +69,21 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 7/7 mục phiếu, 12/12 mục `bat-dau`, 1/1 mục `ma-rust`, mô phỏng #1058, #1066. Đọc thêm: `text_links.rs`, `adoption.rs`, `anchor_save.rs` của M2 và `encode`, `decode` của Ý tưởng (viết lệnh trên đó); báo cáo duyệt #1182.
+- **Đã xong**
+  - Năm lệnh ở Hợp đồng. Kiểu và ca dùng ở `m02_wiki/commands/text_links.rs`, `adoption.rs`.
+  - `m01_idea/text_positions.rs`: đọc Doc của ý ở đúng mốc màn đã xem, đổi vị trí UTF-16 sang đoạn và ngược lại. Đọc theo mốc nên gửi lại sau khi ý đã sửa vẫn ra cùng một chỗ.
+  - Danh sách điểm nối chỉ còn ở `state.rs` (`anchor_hooks`), gồm Timeline và Wiki; tự lưu, sửa ý và khôi phục phiên bản cùng dùng.
+  - Quyết định và gắn lại trả `notfound.archived` khi Chương, bản thảo hoặc Truyện ở Lưu trữ.
+- **Điểm nối**
+  - P-E46: `selection` tính trên chuỗi `idea_get` trả. `wiki_idea_adoption_list` trả hồ sơ, không trả mục đã nhận (câu hỏi 2).
+  - P-E47: biên của liên kết tính theo Unicode scalar trong đoạn, như lệnh Timeline. Hoàn tác về hồ sơ vừa vào Lưu trữ dùng câu có sẵn của `notfound.archived`.
+- **Bộ thử** `src-tauri/src/tests/wiki/text_links.rs`, `adoption.rs`; một ca ở `m02_wiki/tests/text_links.rs`. Bảng ca ở thân PR.
+- **Lưu Chương 20.000 tiếng** (bản dựng gỡ lỗi, trung vị 20 lượt), một điểm nối → hai: không có liên kết 4,8 → 4,8 ms; 100 liên kết 4,7 → 10,0 ms. Bộ đo: `save_time_with_one_and_two_owners`.
+- **Còn mở** Ý có Doc rỗng: `idea_create`, `idea_update` không cho nội dung trống, nên bộ thử tạo bằng cách lưu thẳng Doc của ý.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Cất Chương chỉ đánh dấu Chương, không đánh dấu Doc, nên `ed_doc_save` vẫn lưu được vào Chương ở Lưu trữ; báo cáo #1182 ghi là lệnh lưu từ chối. Phiếu này chỉ chặn phần Wiki. Có mở phiếu chặn ở lệnh lưu không?
+2. P-E46 muốn bấm vào ý thì mở đúng mục, nhưng lượt đưa vào không lưu mục nào đã nhận. Bản đầu chỉ mở hồ sơ, hay thêm cột lưu mục?
