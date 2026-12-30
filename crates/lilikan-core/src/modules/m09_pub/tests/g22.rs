@@ -188,6 +188,9 @@ fn case_1_sessions_split_only_past_the_gap_and_cover_every_version() {
         list.into_iter().take(3).map(|s| s.0).collect()
     };
     assert_eq!(ids(&f), [4, 3, 2]);
+    // Bản đầu của buổi không đứng riêng ở bất kỳ chỗ nào trong danh sách (P-F71 hàng 9).
+    let all = saves(&f, scope.chapter_id);
+    assert!(all.iter().all(|(id, _)| *id != 1), "{all:?}");
     // Bản v1 vẫn chọn được sau khi viết tiếp ở v2, và số phiên bản đi theo từng bản.
     f.fork_version(
         PublishedRevision {
@@ -458,13 +461,16 @@ fn case_4_a_voided_only_publication_does_not_lock_the_label() {
     assert_eq!(chapter(&f, scope.chapter_id).published, Some(false));
 }
 
-#[test]
-fn case_4_marks_stacked_before_this_change_are_unwound() {
-    let (f, scope, v1) = setup();
-    let v2 = f.save(v1.doc_id, "v2");
-    let own = untargeted(&f, scope.chapter_id, v1, 10);
-    let ids = [(1, v1, 20), (2, v2, 30)].map(|(id, rev, now)| {
-        let id = f.append_publication(scope, id, None, "publish", now, Some(rev));
+/// Các lần đăng ghi trước P-G22: mỗi lần đặt mốc chồng lên mốc của lần trước.
+fn stacked<const N: usize>(
+    f: &Fixture,
+    scope: PublicationScope<'_>,
+    writes: [(PublishedRevision, i64); N],
+) -> [Uuid; N] {
+    let mut next = 0;
+    writes.map(|(rev, now)| {
+        next += 1;
+        let id = f.append_publication(scope, next, None, "publish", now, Some(rev));
         f.vault
             .write(DbFile::Workspace, |tx| {
                 tx.execute(
@@ -488,11 +494,80 @@ fn case_4_marks_stacked_before_this_change_are_unwound() {
             })
             .unwrap();
         id
-    });
+    })
+}
+
+#[test]
+fn case_4_marks_stacked_before_this_change_are_unwound() {
+    let (f, scope, v1) = setup();
+    let v2 = f.save(v1.doc_id, "v2");
+    let own = untargeted(&f, scope.chapter_id, v1, 10);
+    let ids = stacked(&f, scope, [(v1, 20), (v2, 30)]);
     void(&f, one(ids[0]), 40).unwrap();
     assert_eq!(mark(&f, scope.chapter_id).unwrap().1, Some(v2.revision_id));
     void(&f, one(ids[1]), 50).unwrap();
     assert_eq!(mark(&f, scope.chapter_id).unwrap().0, own);
+}
+
+// Nghiệm thu P-F71 hàng 8: sửa bản của lần nào trước khi bỏ thì mốc cũng trở lại đúng.
+#[test]
+fn stacked_marks_are_unwound_after_an_edited_revision() {
+    for edited in [0, 1] {
+        for authored in [true, false] {
+            let (f, scope, v1) = setup();
+            let v2 = f.save(v1.doc_id, "v2");
+            let v3 = f.save(v1.doc_id, "v3");
+            let own = authored.then(|| untargeted(&f, scope.chapter_id, v1, 10));
+            let ids = stacked(&f, scope, [(v1, 20), (v2, 30)]);
+            let change = PublicationEdit {
+                revisions: Some(&[v3]),
+                ..edit()
+            };
+            update_publication(&f.vault, ids[edited], &change, 40).unwrap();
+            let current = [v2, v3][edited];
+            assert_eq!(
+                mark(&f, scope.chapter_id).unwrap().1,
+                Some(current.revision_id)
+            );
+            // Gửi lại không đổi mốc.
+            let before = mark(&f, scope.chapter_id);
+            update_publication(&f.vault, ids[edited], &change, 41).unwrap();
+            assert_eq!(mark(&f, scope.chapter_id), before);
+            void(&f, one(ids[1]), 50).unwrap();
+            void(&f, one(ids[0]), 60).unwrap();
+            assert_eq!(mark(&f, scope.chapter_id).map(|row| row.0), own);
+        }
+    }
+}
+
+// Nghiệm thu P-F71 hàng 8: lần đăng cũ không có giờ ghi thì không phân biệt được với mốc tác giả tự đặt,
+// nên giữ nguyên mốc. Hồi quy, xanh trên mã cũ.
+#[test]
+fn marks_under_an_untimed_publication_are_kept() {
+    let forget_times = |f: &Fixture| {
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute("UPDATE pub_records SET recorded_utc_ms = NULL", [])?;
+                Ok(())
+            })
+            .unwrap();
+    };
+    // Mốc tác giả trùng bản với lần đăng.
+    let (f, scope, v1) = setup();
+    let own = untargeted(&f, scope.chapter_id, v1, 10);
+    let [only] = stacked(&f, scope, [(v1, 20)]);
+    forget_times(&f);
+    void(&f, one(only), 30).unwrap();
+    assert_eq!(mark(&f, scope.chapter_id).unwrap().0, own);
+
+    // Hai lần đăng chồng nhau: mốc của lần đầu còn lại, chấp nhận sót.
+    let (f, scope, v1) = setup();
+    let v2 = f.save(v1.doc_id, "v2");
+    let ids = stacked(&f, scope, [(v1, 20), (v2, 30)]);
+    forget_times(&f);
+    void(&f, one(ids[1]), 40).unwrap();
+    void(&f, one(ids[0]), 50).unwrap();
+    assert_eq!(mark(&f, scope.chapter_id).unwrap().1, Some(v1.revision_id));
 }
 
 #[test]

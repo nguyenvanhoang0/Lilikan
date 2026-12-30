@@ -466,6 +466,7 @@ interface SampleHook {
   callCounts?: Map<string, number>;
   // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
   settleBackup?: (run: SampleBackupRun) => void;
+  loseVaultFolder?: () => void;
 }
 
 function sampleHook(): SampleHook | null {
@@ -833,7 +834,10 @@ export function sampleCommands(
     })),
   );
   const hook = sampleHook();
-  if (hook) hook.settleBackup = (run) => backup.settle(run);
+  if (hook) {
+    hook.settleBackup = (run) => backup.settle(run);
+    hook.loseVaultFolder = () => backup.loseFolder();
+  }
   let hasVaultTarget = options.backup?.missing !== undefined;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget

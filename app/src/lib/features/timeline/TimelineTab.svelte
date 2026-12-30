@@ -14,13 +14,8 @@
   import ArcDialog from "./ArcDialog.svelte";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import ChapterMap from "./ChapterMap.svelte";
-  import {
-    chapterLabel,
-    errorText,
-    matchesQuery,
-    shownName,
-    writtenSceneLabel,
-  } from "./labels";
+  import { chapterLabel, errorText, matchesQuery, shownName } from "./labels";
+  import { writtenSceneLabel } from "../../text/scene-label";
   import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";
   import SceneRow from "./SceneRow.svelte";

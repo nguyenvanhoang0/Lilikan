@@ -329,6 +329,56 @@ test("a press in the text clears the mark while the scene column is closed", asy
 });
 
 // Ca 5: cảnh dự kiến; ca 8c: sửa tên cảnh đã viết.
+const go = (page, hash) =>
+  page.evaluate((to) => {
+    globalThis.location.hash = to;
+  }, hash);
+const doc = (no) => `#/studio/00000000-0000-0000-0000-000000000011/doc-${no}`;
+
+// Nghiệm thu P-F71 hàng 5: Chương của cảnh đã có trên đường quay lại, lối về vẫn là Timeline vừa đứng.
+test("a scene of the chapter being written leads back to the timeline at its place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await open(page, {
+    chapters: 60,
+    lines: 80,
+    written: [[40, "Gặp ông lái đò", 70]],
+  });
+  await go(page, `#/story/${STORY}`);
+  await expect(main(page)).toHaveCount(0);
+  await go(page, doc(40));
+  await expect(text(page)).toContainText("Chương 40, đoạn 1.");
+  await expect(page.getByRole("link", { name: "← Truyện" })).toBeVisible();
+  await go(page, TIMELINE);
+  await opener(chapter(page, 40)).scrollIntoViewIfNeeded();
+  await scene(page, "Gặp ông lái đò").scrollIntoViewIfNeeded();
+  const top = await paneTop(page);
+  expect(top).toBeGreaterThan(300);
+
+  await opener(scene(page, "Gặp ông lái đò")).click();
+  await expect(marks(page)).toHaveText("Chương 40, đoạn 70.");
+  await back(page).click();
+  await expect(main(page)).toBeVisible();
+  await expect.poll(() => paneTop(page)).toBeCloseTo(top, -1);
+  await button(page, "Quay lại").click();
+  await expect(page).toHaveURL(new RegExp(`#/story/${STORY}$`));
+});
+
+// Nghiệm thu P-F71 hàng 6.
+test("leaving the chapter clears the mark of the opened scene", async ({
+  page,
+}) => {
+  await open(page, TWO_CHAPTERS);
+  await opener(scene(page, "Gặp ông lái đò")).click();
+  await expect(marks(page)).toHaveCount(1);
+  await go(page, doc(13));
+  await expect(text(page)).toContainText("Chương 13, đoạn 1.");
+  await go(page, doc(12));
+  await expect(text(page)).toContainText("Chương 12, đoạn 1.");
+  await expect(marks(page)).toHaveCount(0);
+});
+
 test("a plan opens its dialog, and renaming a written scene keeps the rest", async ({
   page,
 }) => {

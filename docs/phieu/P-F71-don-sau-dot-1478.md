@@ -61,9 +61,9 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi: hàng 2, 4, 8, 9, 10
-- [ ] Màn: hàng 1, 3, 5, 6, 7, 11
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi: hàng 2, 4, 8, 9, 10
+- [x] Màn: hàng 1, 3, 5, 6, 7 (hàng 11 bỏ qua theo phiếu)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -77,4 +77,21 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10. Đọc thêm: `marks.rs`, `corrections.rs`, `scene-book.svelte.ts`, `sample-backup.ts` (chính là mã phiếu sửa); báo cáo mô phỏng #1530, #1553.
+- **Đã xong**
+  - Hàng 1: lỗi ngay hay lỗi lúc xong, khi đang theo thư mục kho thì đọc lại trước; thư mục mất thì «Chờ sao lưu» kèm dòng tạm chờ, còn lại vẫn giữ lý do lỗi.
+  - Hàng 2: `vault_folder_unavailable`; có lý do thì một dòng thay nút. `missing` mà đầu mục đã nói tạm dừng thì không nhắc lần hai.
+  - Hàng 3, 5, 6, 7: theo Bảng ca. `shownName` đi cùng hàm nhãn sang `lib/text/scene-label.ts`; `timeline/labels.ts` xuất lại vì `scene-forms` (ngoài phạm vi) còn dùng.
+  - Hàng 8: mốc chồng cũ được gỡ **trước khi** đổi bản của lần đăng, vì đổi rồi thì không còn nhận ra. Không có giờ ghi thì giữ mốc.
+  - Hàng 10: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét thứ tự ghi.
+  - Kho mẫu: thêm `loseVaultFolder` (rút ổ giữa chừng) và `backup-vault=no_folder|not_local`.
+- **Ca đỏ, hồi quy**: @@CASES@@
+- **Kiểm**: @@CHECKS@@
+- **Còn mở**
+  - Gói cũ có hai mốc trùng đúng một mili-giây: chưa chữa được (phiếu đã chốt).
+  - Lần đăng gắn bản sau khi ghi, trên mã trước P-G22: mốc mang giờ gắn, không khớp giờ ghi nên vẫn có thể sót.
+  - Phần hình: `docs/phat-trien/no-hinh/P-F71.md`.
+- **Chỗ lệch bản sao**: B4 không vẽ dòng lý do; dựng theo dòng «Nơi lưu cùng ổ…» sẵn có.
+- **Tiêu hao**: một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho chủ dự án:** Không có.

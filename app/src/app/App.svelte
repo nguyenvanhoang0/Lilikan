@@ -1046,10 +1046,12 @@
     if (next.page === "studio") {
       // Sang Doc khác từ Studio giữ nơi đã mở Doc trước; quay về từ Tìm kiếm, Cài đặt lấy lại đường cũ.
       if (route.page === "studio") return trail;
+      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó. Xét trước lượt cắt: cảnh có thể
+      // thuộc chính Chương vừa viết, đã nằm trên đường; chỉ bỏ mục cũ của Chương đó.
+      if (isTimeline(route))
+        return [route, ...trail.filter((place) => !samePlace(place, next))];
       const back = trail.findIndex((place) => samePlace(place, next));
       if (back >= 0) return trail.slice(back + 1);
-      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó.
-      if (isTimeline(route)) return [route, ...trail];
       return inLibrary ? [route] : [];
     }
     if (

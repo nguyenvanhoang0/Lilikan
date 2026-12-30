@@ -87,6 +87,30 @@ pub fn revoke_progress(
     }))
 }
 
+/// Mốc mà lần xác nhận này đã thay, trống khi nó không thay mốc nào.
+///
+/// Hàng bị thay mang giờ thu hồi bằng giờ xác nhận mới. Gói xếp hàng theo ID nên sau phục hồi hay nhập,
+/// `rowid` không còn là thứ tự ghi: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét `rowid`.
+pub(crate) fn replaced_progress(
+    conn: &Connection,
+    progress_id: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT old.progress_id FROM work_progress new JOIN work_progress old
+               ON old.context_id = new.context_id AND old.chapter_id = new.chapter_id
+              AND old.language_tag = new.language_tag AND old.stage_code = new.stage_code
+              AND old.revoked_utc_ms = new.confirmed_utc_ms
+              AND (old.confirmed_utc_ms < new.confirmed_utc_ms OR old.rowid < new.rowid)
+             WHERE new.progress_id = ?1 AND old.progress_id <> new.progress_id
+             ORDER BY old.confirmed_utc_ms > new.confirmed_utc_ms,
+                      old.confirmed_utc_ms DESC, old.rowid DESC LIMIT 1",
+            [progress_id.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?)
+}
+
 /// Hoàn tác một lần xác nhận trong giao dịch của bên gọi: thu hồi nó và trả hiệu lực cho đúng
 /// hàng nó đã thay, giữ ID, bản và giờ cũ. Không có hàng bị thay thì chỉ thu hồi.
 /// ID không có trả `notfound.object`; lần xác nhận đã thu hồi hoặc đã bị thay trả `conflict.state`.
@@ -102,19 +126,7 @@ pub fn undo_progress(tx: &Transaction<'_>, progress_id: Uuid, now: UtcMs) -> Res
     if !in_effect {
         return Err(AppError::new("conflict.state"));
     }
-    // Hàng bị thay mang giờ thu hồi bằng giờ xác nhận mới. Trùng mili-giây thì lấy hàng ghi
-    // ngay trước, theo rowid.
-    let replaced: Option<Uuid> = tx
-        .query_row(
-            "SELECT old.progress_id FROM work_progress new JOIN work_progress old
-               ON old.context_id = new.context_id AND old.chapter_id = new.chapter_id
-              AND old.language_tag = new.language_tag AND old.stage_code = new.stage_code
-              AND old.revoked_utc_ms = new.confirmed_utc_ms AND old.rowid < new.rowid
-             WHERE new.progress_id = ?1 ORDER BY old.rowid DESC LIMIT 1",
-            [progress_id.as_bytes()],
-            |row| row.get(0).map(Uuid::from_bytes),
-        )
-        .optional()?;
+    let replaced = replaced_progress(tx, progress_id)?;
     // Một câu lệnh cho cả hai hàng: bên gọi có thể xử lý lỗi và vẫn commit việc khác.
     tx.execute(
         "UPDATE work_progress SET revoked_utc_ms = CASE WHEN progress_id = ?1 THEN ?3 END

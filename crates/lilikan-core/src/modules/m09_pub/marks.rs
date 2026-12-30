@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::{PublicationScope, PublishedRevision, summary::ORDERED_PUBLICATIONS};
 use crate::{
     common::{UtcMs, error::AppError, id::DocId},
-    foundation::n2_library::{ConfirmProgress, confirm_progress, undo_progress},
+    foundation::n2_library::{ConfirmProgress, confirm_progress, replaced_progress, undo_progress},
 };
 
 /// Mốc Đã đăng hiện hành do M9 đặt. Đọc trước khi đổi lần đăng.
@@ -123,6 +123,30 @@ pub(super) fn confirm_latest_bound(
     Ok(())
 }
 
+/// Gỡ các mốc chồng từ trước P-G22 nằm dưới mốc hiện hành của M9. Gọi trước khi đổi bản của một lần
+/// đăng: `chained_mark` nhận ra mốc cũ qua bản của lần đăng, đổi bản rồi thì không còn nhận ra được.
+/// Không có mốc chồng thì giữ nguyên ID và giờ của mốc hiện hành.
+pub(super) fn unstack_marks(
+    tx: &Transaction<'_>,
+    scope: PublicationScope<'_>,
+    owned: Option<OwnedMark>,
+    now: UtcMs,
+) -> Result<Option<OwnedMark>, AppError> {
+    let Some(mark) = owned else {
+        return Ok(None);
+    };
+    let stacked = match replaced_progress(tx, mark.progress_id)? {
+        Some(replaced) => is_from_record(tx, scope, replaced)?,
+        None => false,
+    };
+    if !stacked {
+        return Ok(Some(mark));
+    }
+    let latest = latest_bound(tx, scope)?.map(|(_, revision)| revision);
+    replace_mark(tx, scope, Some(mark), latest, now)?;
+    owned_mark(tx, scope)
+}
+
 /// Tính lại mốc sau khi sửa, bỏ hoặc trả lại lần đăng. Mốc vốn đã đúng thì giữ nguyên ID và giờ.
 pub(super) fn refresh_mark(
     tx: &Transaction<'_>,
@@ -174,21 +198,32 @@ fn replace_mark(
 /// Trước P-G22 mỗi lần đăng đặt mốc chồng lên mốc của lần trước. Mốc vừa được trả lại mang đúng bản
 /// và đúng giờ ghi của một lần đăng thì là mốc của M9, phải gỡ tiếp.
 fn chained_mark(conn: &Connection, scope: PublicationScope<'_>) -> Result<Option<Uuid>, AppError> {
-    let Some((mark, confirmed)) = current_mark(conn, scope)? else {
+    let Some((mark, _)) = current_mark(conn, scope)? else {
         return Ok(None);
     };
-    let from_record: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM pub_records p JOIN pub_record_revisions r USING (publication_id)
-                        WHERE p.context_id = ?1 AND p.chapter_id = ?2 AND p.language_tag = ?3
-                          AND p.recorded_utc_ms = ?4 AND r.revision_id = ?5)",
+    Ok(is_from_record(conn, scope, mark.progress_id)?.then_some(mark.progress_id))
+}
+
+/// Mốc mang đúng bản và đúng giờ ghi của một lần đăng. Lần đăng cũ không có giờ ghi thì không khớp: kho
+/// không phân biệt được với mốc tác giả tự đặt, thà để sót còn hơn gỡ nhầm (P-F71).
+fn is_from_record(
+    conn: &Connection,
+    scope: PublicationScope<'_>,
+    progress_id: Uuid,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM work_progress m JOIN pub_records p
+                          ON p.recorded_utc_ms = m.confirmed_utc_ms
+                        JOIN pub_record_revisions r
+                          ON r.publication_id = p.publication_id AND r.revision_id = m.revision_id
+                        WHERE m.progress_id = ?1
+                          AND p.context_id = ?2 AND p.chapter_id = ?3 AND p.language_tag = ?4)",
         params![
+            progress_id.as_bytes(),
             scope.context_id.to_bytes(),
             scope.chapter_id.to_bytes(),
-            scope.language_tag,
-            confirmed,
-            mark.revision_id.as_bytes()
+            scope.language_tag
         ],
         |row| row.get(0),
-    )?;
-    Ok(from_record.then_some(mark.progress_id))
+    )?)
 }
