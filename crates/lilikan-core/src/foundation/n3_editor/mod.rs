@@ -25,6 +25,7 @@ pub use check_dismissals::{
     EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
     EdCheckDismissalRemoveRes,
 };
+pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;

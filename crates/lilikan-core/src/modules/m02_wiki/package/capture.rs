@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
 use super::{
+    super::lifecycle::displaced_in,
     PROFILE_KIND,
     placed::Candidates,
     records::{
@@ -125,6 +126,11 @@ pub(super) fn capture(
             if merges.insert(redirect.merge_id) {
                 let log = merge_for_redirect(db, id, redirect)?;
                 pending.insert(redirect.from_profile_id);
+                // Bài rỗng nhường chỗ chỉ còn nhật ký trỏ tới.
+                for doc in displaced_in(&log.moved_links)? {
+                    require_doc_head(db, doc)?;
+                    output.document_ids.insert(doc);
+                }
                 output.records.push(encode(MERGE, &log)?);
             }
         }
@@ -167,6 +173,16 @@ pub(super) fn capture(
     Ok(output)
 }
 
+fn require_doc_head(db: &Connection, doc: Uuid) -> Result<(), AppError> {
+    if !db
+        .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
+        .exists([doc.as_bytes()])?
+    {
+        return Err(unreadable("Wiki body document is missing its head"));
+    }
+    Ok(())
+}
+
 fn collect_dependencies(
     db: &Connection,
     details: &Details,
@@ -175,12 +191,7 @@ fn collect_dependencies(
     // Kể cả bài của mục đang ẩn: ẩn không bỏ chữ.
     let section_bodies = details.sections.iter().map(|item| item.body_doc_id);
     for doc in section_bodies.chain([details.body_doc_id]).flatten() {
-        if !db
-            .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
-            .exists([doc.as_bytes()])?
-        {
-            return Err(unreadable("Wiki body document is missing its head"));
-        }
+        require_doc_head(db, doc)?;
         output.document_ids.insert(doc);
     }
     if let Some(asset) = details.cover_asset_id {

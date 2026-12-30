@@ -80,9 +80,9 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4, viết mã ngay)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -101,4 +101,16 @@ Giao diện; lệnh xem trước ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm: `section/body.rs`, `edit.rs` (hàm dùng lại); `package/load.rs`, `incoming.rs`, `mod.rs` và `n1_vault/import/reconcile/copies.rs` (Doc nào đi theo bản sao); `n1_vault/archive.rs` (mục đi cùng một lượt Lưu trữ).
+- **Đã làm.** Gộp mang mọi bài có chữ sang đích, hoàn tác trả đúng mục cũ kể cả bài đã sửa. Phần chính ở `lifecycle/bodies.rs`. Nhật ký thêm `moved_bodies`, `added_sections`; không có bài chuyển thì không ghi khóa nào, nhật ký cũ hoàn tác như trước.
+- **Kết quả gộp** có thêm `hidden_bodies`: mã mục đang ẩn ở đích và số bài vốn hiện ở nguồn nay bị khuất. Gửi lại cùng lượt ra cùng kết quả. Lệnh và màn chưa dùng.
+- **Bài rỗng nhường chỗ** đi theo hồ sơ đích qua sao lưu, Lưu trữ, khôi phục, xóa vĩnh viễn, kể cả khi đích đã gộp tiếp vào hồ sơ khác. `purge.rs` không phải sửa: N1 xóa đúng các mục của lượt Lưu trữ.
+- **Chỉ chép hồ sơ nguồn lúc nhập gói:** bài vẫn ở đích gốc, nên hoàn tác ở bản sao không lấy bài nào.
+- **Ca cũ phải bỏ:** `merging_a_profile_with_a_body_is_refused` của P-K07, vì ca này chốt đúng chỗ từ chối mà phiếu yêu cầu bỏ.
+- **Ca đỏ:** 17 ca mới đều đỏ khi trả lại chỗ từ chối cũ. Vì mọi ca cùng đỏ ở một chỗ, đã gài thêm chín lỗi riêng, lỗi nào cũng bị bắt.
+- **Chỗ lệch:** danh mục mục không có «Ngoại hình» (đó là một trường), bộ thử dùng `status` thay. Hoàn tác giữ đúng thứ tự mục, nhưng số `position` có thể được đánh lại liền nhau.
+
+**Câu hỏi cho TL**
+
+1. Mục «Từ hồ sơ …» được tác giả **đổi tên** rồi mới hoàn tác: đang gỡ mục, vì Bất biến 8 chỉ kể trường, mục nhỏ, bài mới. Có muốn giữ mục lại không?
+2. Hồ sơ nguồn chỉ có chữ ở trường thì trường không sang đích, đúng như trước; để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
