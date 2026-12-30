@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ef20ae7cfdbabf048727abb81851e20cb84dd567fc8d77428b36e9c7c258605c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 95bdd9779500ff93df9b1358e799a5a7c0f674ec4097d5b3baaabb802ff80428
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d13c1dc6be41fbf1a677ad4efcc0ae77fc67ff75acba8708278309173319ed69
 
 import { invoke } from "@tauri-apps/api/core";
@@ -74,6 +74,8 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { CfgScopeSetReq } from "../../types/gen/CfgScopeSetReq";
+import type { CfgScopeSetRes } from "../../types/gen/CfgScopeSetRes";
 import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
 import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
 import type { CfgToolsGetReq } from "../../types/gen/CfgToolsGetReq";
@@ -675,6 +677,10 @@ export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function cfgScopeSet(req: CfgScopeSetReq): Promise<CfgScopeSetRes> {
+  return invoke<CfgScopeSetRes>("cfg_scope_set", { req }).catch(throwAppError);
 }
 
 export function cfgToolsChange(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
