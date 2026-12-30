@@ -12,9 +12,13 @@ import {
   arcsInScope,
   boardGroups,
   chapterRange,
+  groupsOf,
   memberChange,
   numberSpan,
+  placeOfScene,
+  placeScene,
   sortedArcs,
+  stepPosition,
 } from "./timeline.ts";
 
 const chapter = (no, volume_id, chapter_no = no) => ({
@@ -250,4 +254,78 @@ test("a number span needs neighbours that all have numbers", () => {
   assert.equal(span(), null);
   const unnumbered = board(book({}, { chapters: [chapter(1, "v1", null)] }));
   assert.equal(numberSpan(unnumbered, unnumbered.chapters), null);
+});
+
+// Bảng tối thiểu để xếp lại cảnh (phiếu P-F27): Quyển v1 có a, b; v2 trống; Chưa phân bổ có c, d, e.
+const outline = () => ({
+  volumes: [
+    { volume_id: "v1", planned_scenes: ["a", "b"].map((id) => scene(id)) },
+    { volume_id: "v2", planned_scenes: [] },
+  ],
+  chapters: [],
+  unallocated: ["c", "d", "e"].map((id) => scene(id)),
+});
+const orderIn = (board) => [
+  ...board.volumes.map(({ planned_scenes }) =>
+    planned_scenes.map(({ scene_id }) => scene_id).join(""),
+  ),
+  board.unallocated.map(({ scene_id }) => scene_id).join(""),
+];
+
+test("a step moves past one neighbour and stops at both ends", () => {
+  const board = outline();
+  const step = (id, by, shown) => {
+    const to = stepPosition(board, id, by, shown);
+    return to && orderIn(placeScene(board, id, to))[2];
+  };
+  assert.equal(step("c", -1), null);
+  assert.equal(step("c", 1), "dce");
+  assert.equal(step("d", 1), "ced");
+  assert.equal(step("e", 1), null);
+  assert.equal(step("e", -1), "ced");
+  // Đang lọc mà d khuất: qua hẳn dòng thấy được kế tiếp.
+  const shown = ({ scene_id }) => scene_id !== "d";
+  assert.equal(step("c", 1, shown), "dec");
+  assert.equal(step("e", -1, shown), "ecd");
+  assert.equal(stepPosition(board, "missing", 1), null);
+});
+
+test("moving a scene and sending it back restores every group", () => {
+  const board = outline();
+  for (const id of ["a", "b", "c", "d", "e"]) {
+    const back = placeOfScene(board, id);
+    const to = { volume_id: "v2", before_scene_id: null };
+    const moved = placeScene(board, id, to);
+    assert.equal(orderIn(moved)[1], id);
+    assert.deepEqual(orderIn(placeScene(moved, id, back)), orderIn(board));
+  }
+  assert.deepEqual(orderIn(board), ["ab", "", "cde"]);
+});
+
+test("a move whose anchor, volume or scene is gone gives nothing", () => {
+  const board = outline();
+  const to = (volume_id, before_scene_id) => ({ volume_id, before_scene_id });
+  assert.equal(placeScene(board, "a", to("v2", "c")), null);
+  assert.equal(placeScene(board, "a", to("v9", null)), null);
+  assert.equal(placeScene(board, "z", to(null, null)), null);
+  assert.equal(placeScene(board, "a", to("v1", "a")), null);
+});
+
+test("the arc filter keeps story order and the chapter of a member scene", () => {
+  const item = (id, scenes = []) => ({
+    chapter_id: id,
+    scenes: scenes.map((scene_id) => ({ scene_id })),
+  });
+  const groups = [
+    {
+      key: "one",
+      chapters: [item("c1"), item("c2", ["s1", "s2"]), item("c3")],
+      scenes: [scene("p1")],
+    },
+    { key: "two", chapters: [item("c4")], scenes: [] },
+  ];
+  const shown = groupsOf(groups, new Set(["c1", "s2"]));
+  assert.equal(shown.length, 1);
+  assert.deepEqual(shown[0].chapters, [item("c1"), item("c2", ["s2"])]);
+  assert.deepEqual(shown[0].scenes, []);
 });

@@ -492,6 +492,30 @@ test("10 ten quick steps down go out one by one and keep the page still", async 
   await expect(order(page, "Chưa phân bổ")).toHaveText(done);
 });
 
+test("500 planned scenes still move and fit a narrow window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await open(page, names(500));
+  const start = Date.now();
+  await choose(page, "Cảnh 500", "Lên");
+  await expect(order(page, "Chưa phân bổ").nth(498)).toHaveText("Cảnh 500");
+  test.info().annotations.push({
+    type: "measure",
+    description: `one step among 500 scenes ${String(Date.now() - start)} ms`,
+  });
+  await expect(more(page, "Cảnh 500")).toBeFocused();
+  await choose(page, "Cảnh 500", "Thuộc Arc…");
+  await expect(button(dialog(page), "Lưu")).toBeInViewport();
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
 test.describe("9b the Timeline column of the studio", () => {
   const column = (page) => page.locator("[data-tool-body]");
   const loose = (page) => column(page).locator("[data-unallocated]");

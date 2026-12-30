@@ -108,8 +108,8 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca (Phần 1)
+- [x] Phần chính
 - [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -127,4 +127,26 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Phần 1 xong, Phần 2 chưa bắt đầu.** Phiên dừng ở mốc cứng 150k token (phien-code.md §3). PR #1557 giữ nháp. Đã đọc 14/14.
+
+- **Dời cảnh** (`timeline/scene-moves.svelte.ts`): bảng đổi ngay lúc bấm, lõi nhận từng lượt. Chưa rõ kết quả thì đọc lại: cảnh đã tới nơi coi là xong, chưa tới thì báo rồi gửi lượt sau. Bị từ chối thì bỏ các lượt còn chờ, đọc lại, báo một câu.
+- **Hàm thuần** ở `timeline.ts`: `stepPosition`, `placeScene`, `placeOfScene`, `groupsOf`, `arcsOfScene`.
+- **Thuộc Arc…:** thêm, gỡ bằng `tl_arc_member_add`, `tl_arc_member_remove`; «Arc mới» bằng `tl_arc_save` để tạo Arc và gắn cảnh trong một giao dịch, thay cho `tl_arc_create`.
+- **Ca 9b:** `SceneBook` đọc thêm `tl_view_get` khi Chương thuộc một Quyển.
+- **Ngoài Phạm vi sửa:** `app/src/lib/bridge/commands.ts` và `sample-timelines.ts`, thêm ba lệnh có sẵn ở lõi để màn gọi được và để thử.
+- **Bộ thử:** `app/tests/outline.spec.js`, 19 ca. Trên mã cũ 16 ca đỏ; hồi quy, xanh sẵn: kho chỉ đọc, Chương ngoài Quyển. Ca 500 cảnh viết sau, chưa chạy trên mã cũ. Thêm 4 ca Node.
+
+**Làm tiếp Phần 2**
+
+- `sceneWriter.write` ở `LiveTimeline.svelte` vẫn đổi `op_id` khi nội dung đổi (ca 1, 2, 4, 8, 9, 10). `createSceneArc` cùng tệp đã làm đúng cách phiếu yêu cầu cho «Arc mới», dùng làm mẫu.
+- `undoable` nhận `{ after, say }`; `TimelineTab.reveal` đưa focus về cảnh. Dùng cho HD-174.
+- `create_timeline` ở lõi cũng không kiểm tên trống, nên chưa có «phép kiểm của `tl_timeline_create`» để dùng lại.
+
+**Chỗ lệch bản sao:** A25 chưa vẽ các lối của Phần 1; [nợ hình](../phat-trien/no-hinh/P-F27.md).
+
+**Câu hỏi cho TL**
+
+1. `tl_timeline_rename` kiểm tên thế nào khi `tl_timeline_create` không kiểm? Đề xuất: trống sau khi bỏ khoảng trắng thì `input.invalid`, chỉ ở lệnh mới.
+2. Dời xa phải bấm «Lên» nhiều lần. Có thêm phím tắt hay chọn vị trí trong «Chuyển tới…» không? Hiện chuyển tới thì đứng cuối nơi mới.
+3. Mười lượt dời liền nhau, Hoàn tác chỉ lùi lượt cuối. Đủ chưa?
+4. Timeline độc lập: nút ghi «Cảnh», hộp ghi «Cảnh mới», trong khi danh sách đếm «mục». Giữ vậy không?
