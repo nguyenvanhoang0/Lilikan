@@ -1,7 +1,8 @@
 use super::*;
 
 const AUTHOR_EDIT: &[u8] = "Tác giả sửa ngoài Lilikan".as_bytes();
-const SINGLE_CHAPTER: &str = "001-Gặp lại.md";
+const FIRST_CHAPTER: &str = "001-Gặp lại.md";
+const SINGLE_CHAPTER: &str = "003-Gặp lại.md";
 const SECOND_CHAPTER: &str = "002-Chương 2 Ra khơi.md";
 const THIRD_CHAPTER: &str = "003-Gặp lại.md";
 const STAGED: &str = "markdown_export.after_stage";
@@ -190,7 +191,7 @@ fn does_not_restore_a_missing_committed_file_before_checking_later_files() {
     .unwrap();
     assert_eq!(result.unwrap_err().code, "op.cancelled");
     assert_eq!(fixture.vault.job_status(job).unwrap().item_count, 1);
-    fs::remove_file(fixture.output.join(SINGLE_CHAPTER)).unwrap();
+    fs::remove_file(fixture.output.join(FIRST_CHAPTER)).unwrap();
     fs::write(fixture.output.join(THIRD_CHAPTER), AUTHOR_EDIT).unwrap();
 
     let (result, visits) = with_breakpoints(&[], || {
@@ -373,7 +374,7 @@ fn confirmed_retry_reuses_an_unchanged_uncommitted_publication() {
 #[test]
 fn confirmed_retry_preserves_a_new_file_and_does_not_publish_earlier_files() {
     let fixture = StoryFixture::new();
-    fs::write(fixture.output.join(SINGLE_CHAPTER), AUTHOR_EDIT).unwrap();
+    fs::write(fixture.output.join(FIRST_CHAPTER), AUTHOR_EDIT).unwrap();
     let job = enqueue_confirmed_export(&fixture, fixture.request());
     let cancel = AtomicBool::new(false);
     let boundary = "markdown_export.cancel_at_boundary";

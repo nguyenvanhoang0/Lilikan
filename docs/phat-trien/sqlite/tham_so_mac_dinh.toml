@@ -48,6 +48,10 @@ thu_lai_khoa_chia_se_tran = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu",
 giai_nen_byte_toi_da = { gia_tri = 8, don_vi = "GiB", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tổng byte sau giải nén của một gói nhập; vượt thì dừng ở bước kiểm, io.unreadable" }
 giai_nen_so_tep_toi_da = { gia_tri = 100000, don_vi = "tệp", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Số tệp tối đa trong một gói nhập" }
 giai_nen_ti_le_toi_da = { gia_tri = 20, don_vi = "lần", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tỷ lệ byte giải nén trên byte nén tối đa (20:1); chặn gói nén bất thường; chỉ áp cho gói ZIP (P-A28), gói thư mục không có byte nén" }
+# Giới hạn đọc tệp rời khi nhập bản thảo (TL 30/12, P-G34): chỉ đếm những phần thật sự đọc (chữ, kiểu, chú thích), không đếm ảnh
+tep_roi_byte_toi_da = { gia_tri = 1, don_vi = "GiB", trang_thai = "thu", nguon = "TL 30/12 (P-G34)", mo_ta = "Tổng byte sau giải nén của các phần thật sự đọc trong một tệp rời; vượt thì io.unreadable, reason = limit" }
+tep_roi_ti_le_toi_da = { gia_tri = 100, don_vi = "lần", trang_thai = "thu", nguon = "TL 30/12 (P-G34), số tạm", mo_ta = "Tỷ lệ byte giải nén trên byte nén của chính các phần thật sự đọc (100:1)" }
+tep_roi_so_chuong_toi_da = { gia_tri = 5000, don_vi = "chương", trang_thai = "thu", nguon = "TL 30/12 (P-G34)", mo_ta = "Số Chương tối đa tách được từ một lượt nhập tệp rời" }
 
 [cua_so]
 # Cửa sổ và sự cố giao diện (A19, P-B16, P-B17; chốt 09/12)
@@ -59,6 +63,10 @@ giao_dien_treo_toi_da = { gia_tri = 30000, don_vi = "ms", trang_thai = "thu", ng
 hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
 an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
 thong_bao_tu_an = { gia_tri = 8000, don_vi = "ms", trang_thai = "thu", nguon = "bản sao A20, TL 22/12 (P-B62, mô phỏng #565)", mo_ta = "Thông báo ngắn ở đáy cửa sổ (Toast, có thể kèm Hoàn tác) hiện bao lâu thì tự ẩn" }
+mo_lan_dau_rong = { gia_tri = 1280, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
+mo_lan_dau_cao = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề cao cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
+nho_nhat_rong = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng nhỏ nhất khi kéo cửa sổ chính, px lô-gic; không quá vùng làm việc của màn hình" }
+nho_nhat_cao = { gia_tri = 620, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề cao nhỏ nhất khi kéo cửa sổ chính, px lô-gic; không quá vùng làm việc của màn hình" }
 
 [phien]
 # Bộ ghi phiên (17 §6.6)

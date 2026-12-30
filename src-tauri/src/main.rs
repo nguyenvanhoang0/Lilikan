@@ -25,6 +25,7 @@ mod vault;
 mod version;
 mod wiki;
 mod window_recovery;
+mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
@@ -403,12 +404,22 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            app.manage(window_memory);
             window_recovery::create_main_window(app.handle())?;
+            // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
+            if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
+                window_state::restore(&window);
+                window.show()?;
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    app.run(window_recovery::run_event);
+    app.run(|app, event| {
+        window_state::run_event(app, &event);
+        window_recovery::run_event(app, event);
+    });
     Ok(())
 }

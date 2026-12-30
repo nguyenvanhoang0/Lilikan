@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 97d57eca63480a28ce01b496a496112b18dd9232b2516a0a85664d639fae88e0
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 5440edeec1ab28ef71ce9d9055760c8ad421c189864dcdde0bfc425cd64c2a7f
 
 export const PARAMS = {
   "chan_doan": {
@@ -13,6 +13,10 @@ export const PARAMS = {
     "giao_dien_treo_toi_da": 30000, // Đơn vị: ms
     "hien_dang_luu_khi_dong": 600, // Đơn vị: ms
     "hoi_giao_dien_toi_da": 3000, // Đơn vị: ms
+    "mo_lan_dau_cao": 800, // Đơn vị: px
+    "mo_lan_dau_rong": 1280, // Đơn vị: px
+    "nho_nhat_cao": 620, // Đơn vị: px
+    "nho_nhat_rong": 800, // Đơn vị: px
     "tai_lai_giao_dien_toi_da": 2, // Đơn vị: lần
     "thong_bao_tu_an": 8000, // Đơn vị: ms
     "tu_nap_lai_khi_khoi_dong": 5, // Đơn vị: lần
@@ -28,6 +32,9 @@ export const PARAMS = {
     "nhip_sao_luu_toan_thu_vien": 24, // Đơn vị: giờ
     "phien_ban_dinh_dang": 2, // Đơn vị: phiên bản
     "sao_luu_tu_dong_dong_thoi": 1, // Đơn vị: lượt
+    "tep_roi_byte_toi_da": 1, // Đơn vị: GiB
+    "tep_roi_so_chuong_toi_da": 5000, // Đơn vị: chương
+    "tep_roi_ti_le_toi_da": 100, // Đơn vị: lần
     "the_he_sao_luu": 5, // Đơn vị: thế hệ
     "the_he_toan_thu_vien": 2, // Đơn vị: thế hệ
     "thu_lai_khoa_chia_se_cach": 100, // Đơn vị: ms

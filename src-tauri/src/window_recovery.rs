@@ -48,7 +48,7 @@ pub(crate) use windows::{
     ReplacementControl, simulate_browser_failure, simulate_renderer_failure, unresponsive_visible,
 };
 
-const MAIN_WINDOW: &str = "main";
+pub(crate) const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
 const CLOSE_ACKNOWLEDGED: &str = "lilikan://close-acknowledged";
 const CLOSE_CANCELLED: &str = "lilikan://close-cancelled";

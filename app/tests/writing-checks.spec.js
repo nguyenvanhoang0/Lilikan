@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sampleIpc } from "./support/sample-ipc.js";
 
 // Kiểm tra trong lúc viết trên dữ liệu mẫu (phiếu P-B98).
 
@@ -205,7 +206,7 @@ test("nothing is recomputed while the input method is composing", async ({
   await expect(row(section(page, "repeat"), "“tre” × 5")).toBeVisible();
 });
 
-test("going there keeps focus and caret, adds no undo step, and typing clears it", async ({
+test("going there keeps focus and caret, adds no undo step, and typing elsewhere keeps the marks", async ({
   page,
 }) => {
   await open(page);
@@ -223,13 +224,52 @@ test("going there keeps focus and caret, adds no undo step, and typing clears it
   await editor(page).focus();
   await page.keyboard.insertText(" Thật.");
   await expect(paragraph(page, 2)).toContainText("Vắng tanh. Thật.");
-  await expect(hits(page)).toHaveCount(0);
+  await expect(hits(page).first()).toContainText("Nếu đêm ấy");
 
   await go(checks(page), "“nhìn” × 4").click();
   await expect(hits(page)).toHaveCount(4);
   await editor(page).focus();
   await page.keyboard.press("Control+z");
   await expect(paragraph(page, 2)).not.toContainText("Vắng tanh. Thật.");
+});
+
+test("editing one marked word keeps the others; the same row or Escape clears", async ({
+  page,
+}) => {
+  await open(page);
+  const wind = go(checks(page), "“gió” × 5");
+  await wind.click();
+  await expect(hits(page)).toHaveCount(5);
+  await expect(wind).toHaveAttribute("aria-pressed", "true");
+  // Gõ dính vào chữ đầu: chỉ chữ đó hết tô, các chữ khác dời theo.
+  await hits(page)
+    .first()
+    .evaluate((element) => {
+      const selection = element.ownerDocument.getSelection();
+      selection.selectAllChildren(element);
+      selection.collapseToEnd();
+    });
+  await page.keyboard.insertText("ng");
+  await expect(hits(page)).toHaveText(["gió", "gió", "gió", "gió"]);
+  await page.waitForTimeout(600);
+  await expect(hits(page)).toHaveCount(4);
+
+  // Mở thêm dòng không phải bỏ qua, nên vẫn tô.
+  await button(section(page, "repeat"), "Xem thêm 1").click();
+  await expect(hits(page)).toHaveCount(4);
+  await page.keyboard.press("Escape");
+  await expect(hits(page)).toHaveCount(0);
+
+  const look = go(checks(page), "“nhìn” × 4");
+  await look.click();
+  await expect(hits(page)).toHaveCount(4);
+  await look.click();
+  await expect(hits(page)).toHaveCount(0);
+  await expect(look).toHaveAttribute("aria-pressed", "false");
+  await look.click();
+  await page.keyboard.press("Escape");
+  await expect(hits(page)).toHaveCount(0);
+  await expect(look).toBeFocused();
 });
 
 test("a row clicked right after typing marks the current text", async ({
@@ -312,8 +352,8 @@ test("long sentences and paragraphs are dismissed on the spot", async ({
 test("wiki names: link with undo, dismiss, open and mark", async ({ page }) => {
   await open(page);
   const wiki = section(page, "wiki");
-  await expect(row(wiki, "Ông Sáu ×")).toContainText("Nhân vật");
-  const before = await row(wiki, "Ông Sáu ×").locator("b").textContent();
+  await expect(row(wiki, "Ông Sáu ·")).toContainText("Nhân vật");
+  const before = await row(wiki, "Ông Sáu ·").locator("b").textContent();
   await go(wiki, "“Sáu lái đò”").click();
   await expect(hits(page)).toHaveText(["Sáu lái đò"]);
   await button(wiki, "Gắn “Sáu lái đò” với Ông Sáu").click();
@@ -321,7 +361,7 @@ test("wiki names: link with undo, dismiss, open and mark", async ({ page }) => {
     "Đã liên kết “Sáu lái đò” với Ông Sáu.",
   );
   await expect(row(wiki, "→")).toHaveCount(0);
-  await expect(row(wiki, "Ông Sáu ×").locator("b")).not.toHaveText(before);
+  await expect(row(wiki, "Ông Sáu ·").locator("b")).not.toHaveText(before);
   await button(toast(page), "Hoàn tác").click();
   await expect(row(wiki, "→")).toHaveCount(1);
   await button(wiki, "Bỏ qua “Sáu lái đò”").click();
@@ -404,6 +444,9 @@ test.describe("situations", () => {
     await expect(
       button(checks(page), "Gắn “Sáu lái đò” với Ông Sáu"),
     ).toBeDisabled();
+    const skip = button(checks(page), "Bỏ qua “gió” × 5");
+    await expect(skip).toBeDisabled();
+    await expect(skip).toHaveAttribute("title", /Kho đang mở chỉ đọc/);
   });
 
   test("off hides the wiki section and names stay out of repeats", async ({
@@ -412,7 +455,11 @@ test.describe("situations", () => {
     await open(page, "state=off");
     expect(await sectionIds(page)).toEqual(["totals", "repeat", "length"]);
     await button(section(page, "repeat"), "Xem thêm 1").click();
-    await expect(row(checks(page), "hạnh")).toHaveCount(0);
+    await expect(rowTitles(page, "repeat")).toHaveCount(6);
+    // Dòng phụ có thể nhắc tên ở cạnh từ lặp, nên chỉ xét từ được báo.
+    await expect(
+      rowTitles(page, "repeat").filter({ hasText: "hạnh" }),
+    ).toHaveCount(0);
   });
 
   test("many: 20,000 words keep up with typing", async ({ page }) => {
@@ -433,11 +480,11 @@ test("the last line opens the review queue", async ({ page }) => {
 
 test("the tool also sits on the rail", async ({ page }) => {
   await page.goto("/#/p/tool-rail");
-  await page.locator('[data-tool-button="writing-checks"]').click();
+  await page.locator('[data-tool-button="writing-checks-sample"]').click();
   await expect(row(checks(page), "“gió” × 5")).toBeVisible();
   await button(checks(page), "Bỏ qua Câu 47 tiếng ở đoạn 9").click();
   // Đóng cột rồi mở lại vẫn nhớ điều đã bỏ qua.
-  const tool = page.locator('[data-tool-button="writing-checks"]');
+  const tool = page.locator('[data-tool-button="writing-checks-sample"]');
   await tool.click();
   await expect(checks(page)).toHaveCount(0);
   await tool.click();
@@ -475,4 +522,297 @@ test("a frame from 460 px of content uses two columns", async ({ page }) => {
   expect(await columns()).toBe("auto");
   await open(page, "width=520");
   expect(await columns()).toBe("2");
+});
+
+// Trên Soạn thảo thật và bộ lệnh mẫu (phiếu P-E27).
+test.describe("in the studio", () => {
+  const SAMPLE_KEY = "lilikan.sample";
+  const PATCH_KEY = "lilikan.sample.patch";
+  const text = (scope) => scope.locator(".ProseMirror");
+  const tool = (page) => page.locator('[data-tool-button="writing-checks"]');
+  const studioFrame = (page, title) =>
+    page.locator("[data-frame]:not([inert])").filter({
+      has: page.locator("section > header .name", { hasText: title }),
+    });
+  const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
+  const sent = async (page, command) =>
+    (await ipcOf(page).calls()).filter((call) => call.command === command);
+  const SUDDEN =
+    "Trời bỗng tối. Đò bỗng nghiêng, nước bỗng dâng. Hạnh bỗng đứng dậy, đèn bỗng tắt.";
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(
+      ([from, to]) => {
+        const patched = sessionStorage.getItem(from);
+        if (patched !== null) sessionStorage.setItem(to, patched);
+        sessionStorage.removeItem(from);
+        globalThis.lilikanSample = { faults: [], held: [], calls: [] };
+      },
+      [PATCH_KEY, SAMPLE_KEY],
+    );
+  });
+
+  async function newChapter(page, title, lines) {
+    await button(page, "Chương mới").click();
+    await expect(text(page)).toBeFocused();
+    for (const [index, line] of lines.entries()) {
+      if (index > 0) await page.keyboard.press("Enter");
+      await page.keyboard.insertText(line);
+    }
+    await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+    await page.keyboard.type(title);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  }
+
+  async function openChecks(page, lines) {
+    await page.goto("/");
+    await button(page, "Truyện mới").click();
+    await newChapter(page, "Cầu", lines);
+    await tool(page).click();
+    await expect(section(page, "totals")).toBeVisible();
+  }
+
+  const saved = (page, value) =>
+    expect
+      .poll(() =>
+        page.evaluate(
+          ([key, part]) =>
+            (sessionStorage.getItem(key) ?? "").includes(
+              JSON.stringify(part).slice(1, -1),
+            ),
+          [SAMPLE_KEY, value],
+        ),
+      )
+      .toBe(true);
+
+  async function reopen(page) {
+    await page.reload();
+    await expect(text(page).first()).toBeVisible();
+    await tool(page).click();
+    await expect(section(page, "totals")).toBeVisible();
+  }
+
+  test("a repeated word: go there, dismiss, reopen the app, report again", async ({
+    page,
+  }) => {
+    await openChecks(page, [SUDDEN]);
+    const sudden = go(section(page, "repeat"), "“bỗng” × 5");
+    await expect(row(section(page, "repeat"), "“bỗng”")).toContainText(
+      "bỗng tối · bỗng nghiêng · bỗng dâng · bỗng đứng · bỗng tắt",
+    );
+    await sudden.click();
+    await expect(hits(page)).toHaveCount(5);
+    await expect(sudden).toBeFocused();
+    await dismiss(page, "“bỗng” × 5", "Chương này");
+    await expect(toast(page)).toContainText("Bỏ qua “bỗng” × 5");
+    await expect(row(section(page, "repeat"), "“bỗng”")).toHaveCount(0);
+    await saved(page, SUDDEN);
+
+    await reopen(page);
+    await expect(button(dismissed(page), "Đã bỏ qua · 1")).toBeVisible();
+    await expect(row(section(page, "repeat"), "“bỗng”")).toHaveCount(0);
+    await button(dismissed(page), "Đã bỏ qua · 1").click();
+    await button(dismissed(page), "Báo lại “bỗng” × 5").click();
+    await expect(sudden).toBeVisible();
+    await expect(toast(page)).toContainText("Báo lại “bỗng” × 5");
+  });
+
+  test("a refused dismissal comes back with Retry and keeps its op_id", async ({
+    page,
+  }) => {
+    await openChecks(page, [SUDDEN]);
+    await ipcOf(page).fail("edCheckDismissalAdd", 1, "db.busy");
+    await dismiss(page, "“bỗng” × 5", "Chương này");
+    const failure = page.locator("[data-check-failure]");
+    await expect(failure).toContainText("Chưa bỏ qua được “bỗng” × 5.");
+    await expect(row(section(page, "repeat"), "“bỗng” × 5")).toBeVisible();
+    await expect(dismissed(page)).toHaveCount(0);
+    await expect(toast(page)).toHaveCount(0);
+
+    await button(failure, "Thử lại").click();
+    await expect(toast(page)).toContainText("Bỏ qua “bỗng” × 5");
+    await expect(failure).toHaveCount(0);
+    const [first, second] = await sent(page, "edCheckDismissalAdd");
+    expect(second.req.op_id).toBe(first.req.op_id);
+    await saved(page, SUDDEN);
+    await reopen(page);
+    await expect(button(dismissed(page), "Đã bỏ qua · 1")).toBeVisible();
+  });
+
+  test("closing the column while a dismissal is written still says it once", async ({
+    page,
+  }) => {
+    await openChecks(page, [SUDDEN]);
+    await ipcOf(page).hold("edCheckDismissalAdd", 1);
+    await dismiss(page, "“bỗng” × 5", "Chương này");
+    await expect(row(section(page, "repeat"), "“bỗng”")).toHaveCount(0);
+    await expect(toast(page)).toHaveCount(0);
+    await tool(page).click();
+    await expect(checks(page)).toHaveCount(0);
+    await ipcOf(page).release("edCheckDismissalAdd", 1);
+    await expect(toast(page)).toHaveCount(1);
+    await expect(toast(page)).toContainText("Bỏ qua “bỗng” × 5");
+    await tool(page).click();
+    await expect(button(dismissed(page), "Đã bỏ qua · 1")).toBeVisible();
+  });
+
+  test("the 600th profile is a name, not a repeat, and opens its page", async ({
+    page,
+  }) => {
+    await openChecks(page, ["Nhớ Quyên. Đợi Quyên, gọi Quyên, tìm Quyên."]);
+    await saved(page, "Nhớ Quyên");
+    await page.evaluate(
+      ([from, to]) => {
+        const state = JSON.parse(sessionStorage.getItem(from));
+        const [story] = state.stories;
+        state.wiki = Array.from({ length: 600 }, (_, index) => ({
+          other_names: [],
+          id: `profile-${index + 1}`,
+          scope_id: story.story.story_id,
+          title: index === 599 ? "Quyên" : `Người ${index + 1}`,
+          archived: false,
+          aliases: [],
+          type_codes: [],
+          summary: null,
+          updated_utc_ms: 0,
+          shared: false,
+          redirected_from: null,
+          types: [],
+          sections: [],
+          suggestions: [],
+        }));
+        sessionStorage.setItem(to, JSON.stringify(state));
+      },
+      [SAMPLE_KEY, PATCH_KEY],
+    );
+    await reopen(page);
+    await expect(rowTitles(page, "wiki")).toHaveText([
+      "Quyên · 4 chỗ khớp tên",
+    ]);
+    await expect(rowTitles(page, "repeat")).toHaveCount(0);
+    expect(await sent(page, "wikiProfileList")).toHaveLength(2);
+    await button(section(page, "wiki"), "Mở hồ sơ Quyên").click();
+    await expect(page).toHaveURL(/wiki-profile\?id=profile-600/);
+  });
+
+  test("a report kind switched off stays off after reopening", async ({
+    page,
+  }) => {
+    const long = Array.from({ length: 45 }, (_, i) => `a${i}`).join(" ");
+    await openChecks(page, [`${long}.`]);
+    await expect(rowTitles(page, "length")).toHaveText(["Câu 45 tiếng"]);
+    await button(checks(page), "Sắp xếp và ẩn").click();
+    const kinds = page.locator("[data-check-kinds]");
+    await expect(kinds.getByRole("checkbox")).toHaveCount(4);
+    await kinds.getByRole("checkbox", { name: "Câu và đoạn dài" }).click();
+    await expect(rowTitles(page, "length")).toHaveCount(0);
+    await expect
+      .poll(async () => (await sent(page, "cfgLocalSet")).at(-1)?.req.value)
+      .toBe(
+        "totals,repeat,length,wiki,word_repeat,phrase_repeat,-long,same_start",
+      );
+    await saved(page, long);
+
+    await reopen(page);
+    await expect(section(page, "length")).toContainText("Câu trung bình");
+    await expect(rowTitles(page, "length")).toHaveCount(0);
+  });
+
+  test("the word count on the status bar opens the column", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await button(page, "Truyện mới").click();
+    await newChapter(page, "Cầu", [SUDDEN]);
+    await expect(checks(page)).toHaveCount(0);
+    await page.getByRole("button", { name: /tiếng/ }).last().click();
+    await expect(checks(page)).toBeVisible();
+  });
+
+  test("results follow the frame being edited and the chapter opened", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1900, height: 900 });
+    await page.goto("/");
+    await button(page, "Truyện mới").click();
+    await newChapter(page, "Thư", ["Mực phai, mực nhạt, mực khô."]);
+    await page.getByRole("link", { name: /^← / }).click();
+    await newChapter(page, "Cầu", [SUDDEN]);
+    await tool(page).click();
+    await expect(rowTitles(page, "repeat")).toHaveText(["“bỗng” × 5"]);
+    await dismiss(page, "“bỗng” × 5", "Chương này");
+    await expect(rowTitles(page, "repeat")).toHaveCount(0);
+
+    await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+    await page
+      .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+      .click();
+    await page
+      .locator("[data-panel]:not([inert]) .openers button", { hasText: "Thư" })
+      .first()
+      .click();
+    const letter = studioFrame(page, "Thư");
+    await expect(text(letter)).toContainText("Mực phai");
+    await button(letter, "Sửa ở đây").click();
+    await expect(rowTitles(page, "repeat")).toHaveText(["“mực” × 3"]);
+    // Điều đã bỏ qua của Chương kia không lẫn sang.
+    await expect(dismissed(page)).toHaveCount(0);
+  });
+
+  test("a read-only vault dims the commands, Wiki off hides its section", async ({
+    page,
+  }) => {
+    await openChecks(page, [SUDDEN]);
+    await saved(page, SUDDEN);
+    const address = new URL(page.url());
+    address.search = "?vault=read-only&wiki=off";
+    await page.goto(address.href);
+    await expect(text(page).first()).toContainText("bỗng");
+    await tool(page).click();
+    await expect(button(checks(page), "Bỏ qua “bỗng” × 5")).toBeDisabled();
+    expect(await sectionIds(page)).toEqual(["totals", "repeat", "length"]);
+  });
+
+  test("a failed read of the dismissals offers Retry", async ({ page }) => {
+    await page.goto("/");
+    await button(page, "Truyện mới").click();
+    await newChapter(page, "Cầu", [SUDDEN]);
+    await ipcOf(page).fail("edCheckDismissalList", 1, "db.busy");
+    await tool(page).click();
+    const retry = page.getByRole("button", { name: "Thử lại", exact: true });
+    await retry.click();
+    await expect(row(section(page, "repeat"), "“bỗng” × 5")).toBeVisible();
+    await expect(retry).toHaveCount(0);
+  });
+
+  test("20,000 words: typing stays quick with the column open", async ({
+    page,
+  }, info) => {
+    test.setTimeout(90_000);
+    const words = Array.from({ length: 200 }, (_, i) => `chữ${i}`);
+    const line = `Rồi ${words.join(" ")}.`;
+    await openChecks(
+      page,
+      Array.from({ length: 100 }, () => line),
+    );
+    await expect(section(page, "totals")).toContainText("20.100");
+    await text(page).focus();
+    const times = await page.evaluate(async () => {
+      const spent = [];
+      for (let turn = 0; turn < 30; turn += 1) {
+        const start = performance.now();
+        globalThis.document.execCommand("insertText", false, "a");
+        await new Promise((done) => requestAnimationFrame(() => done()));
+        spent.push(performance.now() - start);
+        await new Promise((done) => setTimeout(done, 60));
+      }
+      return spent.sort((a, b) => a - b);
+    });
+    const note = `median ${times[15].toFixed(1)} ms, max ${times[29].toFixed(1)} ms`;
+    info.annotations.push({ type: "typing", description: note });
+    console.log(note);
+    expect(times[15]).toBeLessThan(100);
+  });
 });

@@ -140,9 +140,9 @@ Sửa cách Vite tải lại trang.
   - **Ca 14:** loại mẫu `ui_recovery`; `cfg_diag_mark` nhận thêm kiểu `startup_failed`.
   - **Phần 2:** `webview2/environment.rs` dựng môi trường; `windows/environment.rs` gắn cho cả ba lối; `crash_dumps.rs` dọn bản chụp, hỏi WebView2 nơi để (`FailureReportFolderPath`) thay vì đoán đường dẫn.
 - **Ngoài Phạm vi sửa:** `Cargo.toml`, `Cargo.lock`, `webview2/Cargo.toml` thêm `windows` (đúng bản `webview2-com` đang dùng) để ép kiểu COM và đọc ngôn ngữ Windows; `licenses.json` sinh lại theo; một ca ở `src-tauri/src/tests/incident.rs`.
-- **Kiểm:** kết quả ở thân PR. Phần Windows ở máy này chỉ biên dịch chéo; các ca chạy thật trên WebView2 (P1) do CI Windows chạy. Còn chờ: **Người kiểm**.
+- **Kiểm:** kết quả ở thân PR. Phần Windows ở máy này chỉ biên dịch chéo; ca P1 chạy trên WebView2 thật ở CI Windows. Còn chờ: **Người kiểm**.
 - **P1 đọc lại được tới đâu:** WebView2 không cho hỏi `IsCustomCrashReportingEnabled` từ môi trường đã dựng. Ca thử đọc lại thuộc tính trên tùy chọn đã đưa, kiểm môi trường có `Environment11` (ra cùng bản với tùy chọn), rồi so từng cửa sổ thật có dùng đúng môi trường đó.
-- **Khi gộp:** #1486 cần đặt cỡ, chỗ đứng sau `create_main_window`, không tìm cửa sổ ngay sau `setup_desktop`. #1546 đổi tay cầm ghi mẫu: `UiRecovery` nối vào `SampleKind`.
+- **Khi gộp:** #1486 đã vào `main` và đã ghép: `create_main_window` dựng cửa sổ ẩn, `window_state::restore` đặt cỡ, chỗ đứng rồi mới hiện. #1546 đổi tay cầm ghi mẫu: `UiRecovery` nối vào `SampleKind`.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL**
