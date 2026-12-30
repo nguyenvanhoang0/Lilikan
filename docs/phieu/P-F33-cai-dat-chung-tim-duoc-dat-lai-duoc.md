@@ -35,7 +35,7 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 | 5 | Đổi rồi không biết mặc định là gì, không có đường về | dòng khác mặc định có nút ↺, tên «Đặt lại Chủ đề», chú giải «Mặc định: Theo hệ thống»; bấm xong focus ở lại dòng |
 | 6 | Esc không quay lại | Esc quay lại nơi mở khi không có hộp, menu, chú giải đang mở và ô tìm trống; ô tìm có chữ thì Esc xóa chữ như nay; đang ghép chữ thì Esc thuộc bộ gõ |
 | 7 | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất | cột nhóm đứng yên, chỉ nội dung cuộn, như nhóm Dữ liệu |
-| 8 | Chữ 16 px, đen tuyền; lề phải và cột phím lệch | cỡ và màu theo A22 (bảng ở HD-110) |
+| 8 | Chữ 16 px (phông và màu đã sửa ở #1388); lề phải và cột phím lệch | cỡ theo A22 (bảng ở HD-110) |
 | 9 | Bộ công cụ: thông báo có nút Hoàn tác đứng nguyên khi kho chuyển sang chỉ đọc (`ToolsetScreen.svelte`, duyệt P-E04) | gỡ nút, hoặc mờ kèm lý do |
 
 ## Phạm vi sửa

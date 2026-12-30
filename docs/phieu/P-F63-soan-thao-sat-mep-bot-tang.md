@@ -1,0 +1,82 @@
+# P-F63 · Soạn thảo sát mép, bớt một tầng: thanh trên ghi chỗ đang viết, nút lệnh về hàng tab
+
+- **Tạo lúc** 2026-12-30 11:40 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
+- **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab.
+
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** —
+
+## Mục lục đọc
+
+**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1535–1610 | 1535–1610 | 143 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1872–1912 | 1872–1912 | 73 |
+| 3 | `app/src/app/App.svelte` | dòng 452–475 | 452–475 | 121 |
+| 4 | `app/src/app/App.svelte` | dòng 2026–2036 | 2026–2036 | 29 |
+| 5 | `app/src/app/TitleBar.svelte` | dòng 1–45 | 1–45 | 266 |
+| 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–345 | 222–345 | 246 |
+| 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1386–1402 | 1386–1402 | 63 |
+
+## Mục tiêu
+
+Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió», ngay dưới là hàng tab, rồi thanh định dạng, rồi trang giấy. Trang giấy, cột công cụ chạm mép vùng trang. Nay thanh trên chỉ ghi «Lilikan», dưới nó là khoảng hở 32 px, một hàng «← Truyện · tên Chương · ⋯», rồi mới tới tab; hai bên cũng hở 32 px như có một lớp đệm.
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Lề 32 px ở trên, trái, phải của Soạn thảo; cột công cụ lơ lửng cách mép | hàng tab sát dải khung, vùng khung sát thanh điều hướng, cột công cụ sát mép phải; lề của chữ trong trang giấy không đổi |
+| 2 | Hàng đầu trang riêng | bỏ. Nút «←» (tên «Về Truyện» hay «Về Quyển», về đúng nơi như nay) đứng đầu hàng tab, có vạch ngăn; ⋯ «Lệnh của tài liệu» đứng cuối hàng tab |
+| 3 | Hai nút ⋯: của tài liệu và của tab | một nút, hai nhóm có tên: tài liệu, tab. Chuột phải trên tab vẫn chỉ ra nhóm tab |
+| 4 | Dải khung ghi «Lilikan» khi đang viết, ở trang Truyện, trang Quyển | «Truyện · Quyển · Chương 12 · tên»; ngoài Quyển thì bỏ phần đó; bản thảo thì «Truyện · tên» hay «Bản thảo · tên»; trang Truyện, trang Quyển ghi tên của chúng. Dài thì cắt giữa, giữ tên Chương |
+| 5 | Đổi tên Chương, Truyện; đổi tab, đổi khung đang sửa | dải khung và tên cửa sổ trên thanh tác vụ theo ngay; theo tài liệu của khung vừa viết |
+| 6 | Bấm tên ở đầu trang để đổi tên | đổi ở tên trên trang giấy, ở tab và ở ⋯, như đang có; không mất lối bằng bàn phím |
+| 7 | Dải báo chỉ đọc, «đang ở bản khác», lỗi đọc nằm giữa đầu trang và tab | nằm giữa hàng tab và khung viết, có lề 16 px; không có dải nào thì không để khe |
+| 8 | Cửa sổ 1.100 px và 840 px, 12 tab, tên dài | «←», bố cục, ⋯ luôn thấy; tab thừa vào nút gom như nay |
+| 9 | Chưa có bản chính; tab của Tìm kiếm, Timeline | dải khung ghi tên màn; «←» về nơi đã mở Soạn thảo |
+| 10 | Đang viết giữa Chương dài khi app đổi sang bố cục này; Liền khung và Có khe | con trỏ, chỗ cuộn đã lưu còn đúng; Có khe thì khe chỉ ở giữa các khung, không ở mép ngoài |
+
+## Phạm vi sửa
+
+`app/src/app/` (`App.svelte`, `StudioPage.svelte`, `TitleBar.svelte`, `DocTitle.svelte`), `app/src/lib/features/studio-tabs/`, `app/src/lib/features/tool-rail/` (chỉ lề), `app/src/lib/features/resume/` (lề của dải báo, thanh trạng thái), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Theo A0: khi có dải tab thì không có hàng `.wh`; `.tx-l` giữ nút về, `.tx-r` giữ bố cục và ⋯. Hàng tab cao 44 px.
+- **Không đưa tab lên dải khung:** chủ dự án chọn ba tầng, để dải khung còn chỗ kéo cửa sổ và ghi đường dẫn.
+- Tiêu đề cấp 1 của trang giữ cho trình đọc màn hình (ẩn khỏi mắt), vẫn là đích focus như nay.
+- Đường dẫn lấy từ kết quả đọc vị trí tài liệu đã có (`LibDocPlaceGetRes`), không thêm lệnh. Chưa đọc xong thì giữ chữ cũ, không nháy qua «Lilikan».
+- Dải khung vẫn là vùng kéo: chữ đường dẫn không bấm được.
+- Thanh trạng thái sát mép là việc chung với [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) (HD-74): phiếu nào gộp trước thì làm, phiếu sau bỏ phần đó.
+- [P-E87](P-E87-che-do-tap-trung.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) cũng sửa `StudioPage.svelte`: bên gộp sau lấy `main`. Nên nhận sau khi #1377 (P-F03) và #1388 (phông, màu, nút cửa sổ) đã gộp.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 840, 1.100 và 1.440 px; tỉ lệ 100, 125, 150 %; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** đưa tab lên dải khung; menu cửa sổ ở dải khung.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
+- [ ] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem trên Windows ở 125 %, kéo cửa sổ bằng dải khung.
+
+## Không làm
+
+Đổi trang giấy, thanh định dạng.
+
+## Bàn giao
+
+Điền trước khi mở PR.

@@ -47,6 +47,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
 | 3 | [P-F61](../phieu/P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện (thêm 30/12) | P-E99 |
 | 1 | [P-F62](../phieu/P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật (thêm 30/12) | P-E04 |
+| 1 | [P-F63](../phieu/P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng (thêm 30/12) | — |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |
 | 4 | [P-F51](../phieu/P-F51-muc-tieu-theo-ky.md) | Mục tiêu theo kỳ (thêm 30/12) | P-E99 |
 | 3 | [P-F52](../phieu/P-F52-cot-cong-cu-nho-qua-lan-mo.md) | Cột công cụ nhớ qua lần mở app (thêm 30/12) | P-E68, P-F14 |
