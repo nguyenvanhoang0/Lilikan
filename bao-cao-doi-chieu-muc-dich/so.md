@@ -24,9 +24,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | đã sửa 30/12: P-E93 |
 | MD-15 | 🟡 | Giữ bản thảo | Bộ tệp sao lưu toàn mã và JSON; không có Lilikan thì khó tìm, khó đọc truyện | TL nhận: P-A94 |
 | MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | TL nhận: P-A96 |
-| MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | TL nhận: P-F06 |
-| MD-18 | 🟠 | Cấu trúc Truyện | Đưa bản thảo vào nhầm Truyện hay Quyển thì không dời ra, không hoàn tác được; chưa có phiếu | TL nhận: P-A97, P-F08 |
-| MD-19 | 🟠 | Cấu trúc Truyện | Nhiều nháp phải đưa từng cái, 5 đến 8 lần bấm; bản thảo không sắp thứ tự được | TL nhận: P-A97, P-F08 |
+| MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | đã sửa 30/12: P-F06 |
+| MD-18 | 🟠 | Cấu trúc Truyện | Đưa bản thảo vào nhầm Truyện hay Quyển thì không dời ra, không hoàn tác được; chưa có phiếu | TL nhận: P-A97 (lõi, đã gộp), P-F08 |
+| MD-19 | 🟠 | Cấu trúc Truyện | Nhiều nháp phải đưa từng cái, 5 đến 8 lần bấm; bản thảo không sắp thứ tự được | TL nhận: P-A97 (lõi, đã gộp), P-F08 |
 | MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | TL nhận: P-A96, menu ở P-E91 |
 | MD-21 | 🟠 | Cấu trúc Truyện | Không đánh dấu được ngoại truyện nên số Chương chính bị nhảy; chưa có phiếu | TL nhận: P-F13 |
 | MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | TL nhận: P-E91 (dời nhiều Chương), P-A99, P-F05 Phần 2 (chia Chương); gộp Chương để sau bản đầu |
@@ -197,8 +197,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
 | MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | TL nhận: P-E68 |
 | MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | TL nhận: P-F39 |
-| MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | mở |
-| MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | mở |
+| MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | TL nhận: P-G43 |
+| MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | TL nhận: P-G43 |
+| MD-192 | 🟠 | Cấu trúc Truyện | Truyện đã chia Quyển mà bấm «Chương mới» ở trang Truyện thì Chương nằm ngoài mọi Quyển, không báo; thiết kế đặt vào cuối Quyển cuối | mở |
+| MD-193 | 🟠 | Cấu trúc Truyện | Hộp Dời chỉ sang «Sao chép ở bản thảo» mà app và lõi không có lệnh đó (LIB-07, Cơ bản); chưa phiếu, chưa đợt nào nhận | mở |
+| MD-194 | 🟠 | Cấu trúc Truyện | Cắt một cảnh đã viết sang Chương khác thì cảnh thành «Cần gắn lại», liên kết tên mất hết; nên thêm một dòng vào P-A99 trước khi có người nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -252,7 +255,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | Có, 30/12 14:09: P-G33 |
 | 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | Chốt 30/12 15:41: vẫn là việc khi bật Thời gian thế giới hoặc Lịch, chỉ tính cảnh viết từ lúc bật: P-G39, P-E40 |
 | 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | TL trả lời 30/12 15:38: theo chốt 24/12, không hiện trên nút (P-E27) |
-| 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | chưa |
-| 30/12 1710 | Có chặn WebView2 gửi báo cáo sập tới Microsoft không (nay theo lựa chọn chẩn đoán của Windows) | Có, trước bản beta; làm khó thì trang «Dữ liệu của bạn» phải nói thẳng | chưa |
-| 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | chưa |
+| 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | Có, chỉ là danh mục, 30/12 21:05: P-F70 |
+| 30/12 1710 | Có chặn WebView2 gửi báo cáo sập tới Microsoft không (nay theo lựa chọn chẩn đoán của Windows) | Có, trước bản beta; làm khó thì trang «Dữ liệu của bạn» phải nói thẳng | Có, chặn trước bản beta, 30/12 21:05: P-G42 Phần 2 |
+| 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | Có, theo đề xuất, 30/12 21:05: P-F39 |
 | 30/12 2018 | Bản sao lưu cùng ổ với bản đang viết thì có nhắc ngoài Cài đặt không (P-E75: chỉ nhắc ở Cài đặt) | Có, nhắc một lần ở Thư viện, ẩn được | chưa |
+| 30/12 2121 | Bản đầu có lệnh chuyển đoạn đã chọn sang Chương khác, mang theo cảnh và liên kết, không | Có, sau bản beta, trước bản bán đầu, ngay sau P-A99 | chưa |
