@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Dữ kiện theo mốc.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-50. TL sửa 30/12 theo mô phỏng [#1292](https://github.com/nguyenvanhoang0/Lilikan/pull/1292). Vòng 2 [#1302](https://github.com/nguyenvanhoang0/Lilikan/pull/1302): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4, 5.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1302 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1302 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)
 
 ## Mục lục đọc
