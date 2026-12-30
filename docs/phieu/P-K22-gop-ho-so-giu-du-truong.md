@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-E30](P-E30-noi-gop-ho-so-wiki.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp); **Mở khóa** [P-F64](P-F64-chon-truong-khi-gop.md)
+- **Cần có trước** [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp); **Mở khóa** [P-F64](P-F64-chon-truong-khi-gop.md)
 
 ## Mục lục đọc
 
@@ -35,8 +35,8 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 |---|---|---|
 | 1 | Ca ở Mục tiêu, chọn 61 | Nghề «Lái đò», Tuổi 61; hoàn tác trả hai hồ sơ như cũ |
 | 2 | Hai bên giống hệt nhau (sau khi bỏ khoảng trắng đầu cuối) | giữ một, không hỏi |
-| 3 | Trường nhận nhiều giá trị | gộp lại, bỏ trùng. Bí danh **không** chép: tên cũ đã đọc qua chuyển hướng |
-| 4 | Khác nhau, chọn «cả hai» ở trường chỉ nhận một giá trị | `input.invalid`; xem trước nói rõ trường nào chỉ chọn được một |
+| 3 | Trường **trỏ tới hồ sơ khác** (danh sách) | gộp lại, bỏ trùng, không hỏi. Bí danh **không** chép: tên cũ đã đọc qua chuyển hướng |
+| 4 | Khác nhau, chọn «Giữ cả hai» | có ở **mọi** trường khác nhau (F7): giá trị thứ hai thành trường riêng «Tuổi (từ Ông lái đò)» như ca 7. Định nghĩa trường không ghi một hay nhiều giá trị, nên không phân biệt |
 | 5 | Thiếu lựa chọn cho một trường khác nhau | từ chối, nêu các trường còn thiếu |
 | 6 | Trạng thái theo mốc (M7) | giữ như nay: khác mốc nối chuỗi, mâu thuẫn vào Cần đối chiếu ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md)); không bắt chọn lúc gộp |
 | 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung, hai bên khác nhau thì tác giả chọn |
@@ -49,11 +49,11 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử. Cột `field_choices`, `dropped` của `wiki_merges` đã có: không migration. `src-tauri/src/wiki.rs`: tham số lựa chọn của `wiki_profile_merge` và danh sách trường ở `wiki_merge_preview` (hai lệnh của P-E30).
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử. Cột `field_choices`, `dropped` của `wiki_merges` đã có: không migration. `src-tauri/src/wiki.rs`: tham số lựa chọn của `wiki_profile_merge` và danh sách trường ở `wiki_merge_preview` (hai lệnh của P-G32).
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch:** dạng của `field_choices` và `dropped`, bảng trường nào nhận một hay nhiều giá trị, cách ghép với bài viết của P-K09.
+- **Phiên đầu chỉ nộp kế hoạch:** dạng của `field_choices` và `dropped`, cách ghép với bài viết của P-K09.
 - Hàm gộp nhận danh sách lựa chọn theo mã trường; thêm một hàm **chỉ đọc** trả trường bổ sung, trường khác nhau để [P-E30](P-E30-noi-gop-ho-so-wiki.md) hiện ở xem trước.
 - Lõi dùng hàm đọc trường sẵn có, không tự đọc thẳng bảng.
 - **Gộp cùng đợt với P-F64** (bảng chọn): gộp một mình thì mọi cặp hồ sơ có trường khác nhau bị từ chối mà không có chỗ chọn.

@@ -52,13 +52,14 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m10_tr/`, `crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `crates/lilikan-core/src/modules/m09_pub/` chỉ chỗ từ chối ngôn ngữ; codec gói nếu thiếu vai; `src-tauri/src/translation.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh đọc `tr_story_status`, phiếu cho phép); tệp sinh. Migration chỉ khi ca 8 cần, tối đa một. Thêm `n5_search/query.rs` (ca 10b), `n3_editor/rename.rs` (ca 10c) và **một** lệnh `tr_source_clear` (có `op_id`, giữ lịch sử, Hoàn tác được; phiếu cho phép).
+`crates/lilikan-core/src/modules/m10_tr/`, `crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `crates/lilikan-core/src/modules/m09_pub/` chỉ chỗ từ chối ngôn ngữ; codec gói nếu thiếu vai; `src-tauri/src/translation.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh đọc `tr_story_status`, phiếu cho phép); tệp sinh. Không migration. Thêm `n5_search/query.rs` (ca 10b), `n3_editor/rename.rs` (ca 10c) và **một** lệnh `tr_source_clear` (có `op_id`, giữ lịch sử, Hoàn tác được; phiếu cho phép).
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch,** kèm bảng mọi chỗ đọc `chapter_docs` (gần 30 tệp) và chỗ nào nay ngầm coi mỗi Chương một Doc.
 - N2 là chủ ghi `chapter_docs`: M10 gọi ca dùng của N2 trong cùng giao dịch.
 - `lib_draft_list` chuyển sang hàm đọc dòng đầu theo lô mà P-B50 đã thêm ở N4, bỏ bản chép `first_text` (câu 4 ở [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175)).
+- Nhận ba việc còn lại của duyệt #1175: `create.rs` chọn lần gắn đầu theo `rowid`, không theo giờ (đồng hồ lùi là sai); ca «thiếu mốc nguồn thì `source_saved_utc_ms` trống»; ca «gửi lại từ ngữ cảnh khác thì `conflict.state`».
 
 ## Miền hỗ trợ
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, vùng viết, thanh trạng thái.
-- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md).
+- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)
@@ -38,7 +38,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-writing/` (bản thật của nhóm Soạn thảo), `app/src/lib/features/settings-general/live.ts`, `settings.ts`, `SettingsGeneral.svelte` (chỗ lọc nhóm ở cột trái và ô tìm) và chỗ truyền `write` ở `app/src/app/App.svelte`, `app/src/lib/features/versions/VersionPane.svelte`, `app/src/lib/editor/DocEditor.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/features/ideas/` (chỉ phông, cỡ của ô nội dung), `app/src/lib/ui/token/` nếu cần đổi biến chữ của vùng viết, `app/tests/settings-writing.spec.js`, `live-settings.spec.js`, tệp nợ hình của phiếu. Không sửa lõi, không thêm khóa. Thêm `app/src/lib/editor/create-editor.ts` (thuộc tính `spellcheck`), `app/src/lib/features/library/LibraryPage.svelte` (chỉ nút Bộ công cụ).
+`app/src/lib/features/settings-writing/` (bản thật của nhóm Soạn thảo), `app/src/lib/features/settings-general/live.ts`, `settings.ts`, `SettingsGeneral.svelte` (chỗ lọc nhóm ở cột trái và ô tìm) và chỗ truyền `write` ở `app/src/app/App.svelte`, `app/src/lib/features/versions/VersionPane.svelte`, `app/src/lib/editor/DocEditor.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/features/ideas/` (chỉ phông, cỡ của ô nội dung), `app/src/lib/ui/token/` nếu cần đổi biến chữ của vùng viết, `app/tests/settings-writing.spec.js`, `live-settings.spec.js`, tệp nợ hình của phiếu. `docs/phat-trien/sqlite/danh_muc_ma.toml` và tệp sinh: đúng một giá trị mới của `ed.font_size` (Rất lớn) và một khóa máy `ed.spellcheck`, phiếu cho phép. Không sửa lõi khác. Thêm `app/src/lib/editor/create-editor.ts` (thuộc tính `spellcheck`), `app/src/lib/features/library/LibraryPage.svelte` (chỉ nút Bộ công cụ).
 
 ## Hợp đồng
 
@@ -48,7 +48,7 @@
 - «Segoe UI» dùng đúng dãy của `--font-ui`; «Phông hệ thống» là `system-ui` rồi cùng dãy dự phòng. Cột chữ rộng theo cỡ như nay. Dòng dùng `SettingRow` của `settings-general` để ô tìm nhảy tới được. Kho chỉ đọc: khóa cả ba dòng.
 - Độ dài Chương dự kiến: ô số, 100 đến 50.000 tiếng, kèm câu «Dùng cho mục Độ dài chương dự kiến trên thanh trạng thái.» Số ngoài khoảng thì báo tại ô, không lưu. Bản sao A22 không vẽ ô này (P10b có): ghi Chỗ lệch.
 - Bản thật **chỉ hiện** khối Chữ và ô độ dài. Quy ước biên tập, Bộ danh sách của Thư viện, Bộ công cụ chưa có lõi hoặc thuộc phiếu khác: không hiện, không để nút chết. Màn mẫu giữ nguyên.
-- Nhóm Soạn thảo nay bị lọc khỏi ô tìm trong Cài đặt: cho tìm ra ba thiết lập này. Phông của khung Cài đặt sửa ở gốc app bởi #1388: không làm lại.
+- Nhóm Soạn thảo nay bị lọc khỏi ô tìm trong Cài đặt: cho tìm ra bốn thiết lập này. Phông của khung Cài đặt sửa ở gốc app bởi #1388: không làm lại.
 - **Chữ mẫu:** hai dòng tiếng Việt có dấu ngay dưới ô chọn, dùng đúng biến chữ của vùng viết (MD-144; A22 bỏ khối này: ghi Chỗ lệch).
 - **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **bật như nay** tới khi chủ dự án chốt (MD-140).
 - **Mặc định cho Truyện mới:** một nút «Mở danh sách công cụ…» tới `#/p/toolset?scope=new-story` ở nhóm này, theo A1.2 #88; nút ở đầu Thư viện dời vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
@@ -67,7 +67,7 @@
 ## Nghiệm thu
 
 - [ ] Một ý đang mở đổi phông, cỡ theo.
-- [ ] Ba cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
+- [ ] Bật, tắt gạch chân khi đang viết: chữ, con trỏ còn nguyên. Bốn cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
 - [ ] Đi hết Mục tiêu trên kho thật; mở lại app còn đúng.
 - [ ] Đổi biến khi vùng viết đang mở (không đi qua Cài đặt, vì mở Cài đặt thì trang Soạn thảo bị gỡ; giữ Hoàn tác qua Cài đặt là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md)): con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.
 - [ ] Hai khung cùng mở đổi cùng lúc, thử như ô trên. Tiêu đề ở Thư viện, trang Truyện giữ phông. Bấm đổi nhanh ba lần: giá trị cuối thắng.

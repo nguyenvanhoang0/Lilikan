@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E30](P-E30-noi-gop-ho-so-wiki.md) theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md), mục 8; thiết kế F7 mục 3 (HD-164).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E30](P-E30-noi-gop-ho-so-wiki.md) theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md), mục 8; thiết kế F7 mục 3 (HD-164). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K22](P-K22-gop-ho-so-giu-du-truong.md), [P-E30](P-E30-noi-gop-ho-so-wiki.md); **Mở khóa** —
@@ -24,7 +24,7 @@ Gộp «Ông lái đò» vào «Ông Sáu»: hộp kể Nghề sẽ được b�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nhận nhiều giá trị có thêm «Giữ cả hai» |
+| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nào cũng có thêm «Giữ cả hai» |
 | 2 | Còn trường chưa chọn | nút Gộp mờ, ghi «Còn 2 trường chưa chọn»; bấm thì tới trường đầu tiên chưa chọn |
 | 3 | «Đổi bên giữ lại» | lựa chọn giữ theo giá trị, không theo bên |
 | 4 | Không có trường nào khác nhau | không hiện nhóm này, gộp được ngay |
@@ -37,7 +37,7 @@ Gộp «Ông lái đò» vào «Ông Sáu»: hộp kể Nghề sẽ được b�
 
 ## Hợp đồng
 
-- Danh sách trường và luật một hay nhiều giá trị lấy từ `wiki_merge_preview`; giao diện không tự so.
+- Danh sách trường lấy từ `wiki_merge_preview`; giao diện không tự so.
 - Tóm tắt, ảnh đại diện nằm cùng nhóm này.
 
 ## Miền hỗ trợ
