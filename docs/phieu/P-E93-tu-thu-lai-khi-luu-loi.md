@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, tự lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-11 (mức đỏ, TL đã đọc mã xác nhận) và MD-14. **Làm sớm:** đang có thể mất chữ. TL sửa 30/12 theo mô phỏng [#1311](https://github.com/nguyenvanhoang0/Lilikan/pull/1311).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -78,14 +78,14 @@ Windows cập nhật làm ổ C đầy lúc 21:00, 21:05 lại có chỗ. Tác g
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 2b, 7, 8, 9 đỏ trước khi sửa; dùng đồng hồ giả, không chờ thật.
-- [ ] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ sẵn có đạt; ca nào đòi «dừng sau 3 lần» với lỗi `retry = true` thì đổi theo Bất biến 1, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 2b, 7, 8, 9 đỏ trước khi sửa; dùng đồng hồ giả, không chờ thật.
+- [x] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ sẵn có đạt; ca nào đòi «dừng sau 3 lần» với lỗi `retry = true` thì đổi theo Bất biến 1, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** làm đầy một ổ ảo trên Windows rồi giải phóng, xem chữ tự lưu lại.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -95,4 +95,18 @@ Windows cập nhật làm ổ C đầy lúc 21:00, 21:05 lại có chỗ. Tác g
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+PR #1324. Đã đọc 14/14. Đọc thêm: `FindBar.svelte` (vị trí dính, để dòng nguyên nhân không đè thanh tìm), `edit-handover.ts`, các bộ thử sẵn có.
+
+- **Kết quả:** lỗi `retry = true` không còn làm vòng lưu dừng. Lượt lỗi giữ `op_id` và nội dung, gửi lại sau 5, 10, 20, 40, rồi mỗi 60 giây; gõ thêm chỉ chờ theo sau. Quá hạn gửi ngay ba lượt rồi vào nhịp đó. `internal.bug` và lỗi khác như cũ. Bỏ phiên thì không gửi lại nữa.
+- **Câu trên màn:** báo từ lượt lỗi thứ hai, kèm giờ của lượt đầu, đứng yên tới khi lưu được hoặc dừng. Cổng kết phiên, sao chép và «Thử lại» báo ngay từ lượt đầu, vì tác giả đang chờ câu trả lời.
+- **Sao chép:** đang lỗi thì chữ thuần lấy thẳng từ trình soạn. Hộp đóng chép chữ của khung đang giữ phiên.
+- **Bộ thử:** 14 ca ở `autosave.test.js`, 10 ca ở `app/tests/save-retry.spec.js`; bảng ô → ca ở thân PR.
+- **Ca cũ đổi theo Bất biến 1:** `session_end flush resends a save left unanswered…` (thêm lượt thứ năm), `accepts a late success after a retryable error…` (lượt ba không còn ở 16,7 giây), `lost replies end in the error…` ở `resume.spec.js` (câu mới). `B13-1`, `B59-8 a failed leave…` (`drafts.spec.js`) và `case 11` (`studio-frames.spec.js`) chỉ nới hạn chờ từ 5 lên 10 giây, vì lượt thử lại nay cách 5 giây.
+- **Khung tạm:** bản sao A24, L3; nợ hình ở `docs/phat-trien/no-hinh/P-E93.md`.
+- **Người kiểm:** ổ ảo đầy trên Windows, chưa làm. Lõi ghi lại được sau khi ổ đầy rồi có chỗ chỉ mới kiểm với lỗi giả ở bộ lệnh mẫu.
+- **Sửa sau duyệt vòng 1:** nới hạn chờ hai ca trên (CI đỏ); thêm ca bấm «Đóng cửa sổ» sau khi app lưu xong phía sau hộp; lượt không có phản hồi cũng thôi gửi lại khi đã bỏ phiên (ca mới, đỏ trên mã cũ: 4 lượt gửi thay vì 1). Đã lấy `main`.
+
+**Câu hỏi cho TL** (TL trả lời 29/12: giữ cả hai)
+
+1. Hộp đóng đổi câu khi app vừa lưu xong lúc hộp còn mở: «Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.», nút «Đóng cửa sổ». P-F28 theo.
+2. «Thử lại» gửi ngay một lượt rồi theo tiếp dãy nhịp, không về 5 giây.

@@ -204,6 +204,10 @@
   let backLink = $state<HTMLAnchorElement>();
   // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
   let confirmClose = $state(false);
+  // Khung giữ phiên chưa lưu mà hộp đóng cửa sổ đang hỏi, có thể là khung bên.
+  let closingFrame = $state<string | null>(null);
+  let closeCopyNotice = $state<string | null>(null);
+  let closeCopyError = $state<string | null>(null);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
   let closeDescription = $state<HTMLParagraphElement>();
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
@@ -280,6 +284,11 @@
   const mainTarget = $derived(mainFrame ? targetOf(mainFrame) : null);
   const mainKey = $derived(mainTarget ? docKey(mainTarget) : "");
   const pane = $derived(mainFrame ? panes.get(mainFrame.id) : undefined);
+  const closingPane = $derived(
+    closingFrame === null ? undefined : panes.get(closingFrame),
+  );
+  // App tự lưu lại được trong lúc hộp đóng còn mở: hộp không nói là còn phần chưa lưu (P-E93).
+  const savedWhileAsking = $derived(closingPane?.saveState() === "saved");
   const editPane = $derived(
     current.editFrameId === null ? undefined : panes.get(current.editFrameId),
   );
@@ -1267,18 +1276,21 @@
         : onopenview(view.id),
   };
 
-  async function writeClipboard(text: string): Promise<boolean> {
+  async function putOnClipboard(text: string): Promise<boolean> {
     try {
-      if (typeof globalThis.navigator.clipboard?.writeText !== "function") {
-        copyError = t("studio.copy.clipboard_error");
+      if (typeof globalThis.navigator.clipboard?.writeText !== "function")
         return false;
-      }
       await globalThis.navigator.clipboard.writeText(text);
       return true;
     } catch {
-      copyError = t("studio.copy.clipboard_error");
       return false;
     }
+  }
+
+  async function writeClipboard(text: string): Promise<boolean> {
+    const done = await putOnClipboard(text);
+    if (!done) copyError = t("studio.copy.clipboard_error");
+    return done;
   }
 
   async function copyChapter(format: "markdown" | "plain") {
@@ -1286,12 +1298,25 @@
     if (!pane || !doc || opened === null || copyBusy) return;
     copyBusy = true;
     copyError = null;
-    copyNotice = pane.hasUnsaved() ? t("studio.copy.saving") : null;
+    const source = pane;
+    // Đang lỗi thì chữ thuần lấy thẳng từ màn, không chờ kho (P-E93).
+    const fromScreen = format === "plain" && source.saveError() !== null;
+    copyNotice =
+      source.hasUnsaved() && !fromScreen ? t("studio.copy.saving") : null;
     try {
-      const saved = await pane.savedBody();
+      const saved = fromScreen ? null : await source.savedBody();
       if (!alive || docKey(doc) !== mainKey) return;
       if (saved === null) {
         copyNotice = null;
+        if (source.saveError() === null) return;
+        if (format === "markdown") {
+          copyError = t("studio.copy.markdown_unsaved");
+          return;
+        }
+        const text = await source.screenText();
+        if (!alive || docKey(doc) !== mainKey || text === null) return;
+        if (await writeClipboard(text))
+          copyNotice = t("studio.copy.unsaved_done");
         return;
       }
       if (format === "markdown") {
@@ -1522,6 +1547,28 @@
     else dialog.focus();
   }
 
+  // Lần đóng trước đã phải ở lại vì lưu lỗi: hỏi, hoặc đưa focus về hộp đang mở.
+  function askToClose(frameId: string) {
+    closingFrame = frameId;
+    if (confirmClose) {
+      focusCloseDialog();
+      return;
+    }
+    closeCopyNotice = null;
+    closeCopyError = null;
+    confirmClose = true;
+  }
+
+  // Chữ của khung đang giữ phiên chưa lưu; hộp còn mở để tác giả chọn tiếp.
+  async function copyUnsaved() {
+    closeCopyNotice = null;
+    closeCopyError = null;
+    const text = await closingPane?.screenText();
+    if (text !== undefined && text !== null && (await putOnClipboard(text)))
+      closeCopyNotice = t("studio.copy.unsaved_done");
+    else closeCopyError = t("studio.copy.clipboard_error");
+  }
+
   // Tác giả chọn đóng và bỏ phần chưa lưu: các màn khác lưu trước, bỏ phiên sau cùng (P-E60), chốt mẫu SD-02 đang chờ
   // rồi hủy cửa sổ khi yêu cầu còn hiệu lực. Màn khác chưa lưu được thì bản văn còn nguyên và vùng viết mở lại.
   async function discard() {
@@ -1687,10 +1734,7 @@
                   if (key === mainKey) void loadChapterMeta(revisionId);
                 }}
                 onedited={() => (copyNotice = null)}
-                oncloseblocked={() => {
-                  if (confirmClose) focusCloseDialog();
-                  else confirmClose = true;
-                }}
+                oncloseblocked={() => askToClose(frame.id)}
               />
             {/key}{/if}
         {/snippet}
@@ -1860,11 +1904,27 @@
   title={t("studio.close.title")}
   oncancel={keepWriting}
 >
-  <p bind:this={closeDescription}>{t("studio.close.description")}</p>
+  <p bind:this={closeDescription}>
+    {savedWhileAsking
+      ? t("studio.close.description_saved")
+      : t("studio.close.description")}
+  </p>
+  {#if closeCopyNotice !== null}
+    <p class="notice" role="status">{closeCopyNotice}</p>
+  {/if}
+  {#if closeCopyError !== null}
+    <p class="copy-error" role="alert">{closeCopyError}</p>
+  {/if}
   {#snippet footer()}
     <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
     <Button label={t("studio.close.keep")} onclick={keepWriting} />
-    <Button label={t("studio.close.discard")} onclick={() => void discard()} />
+    <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
+    <Button
+      label={savedWhileAsking
+        ? t("studio.close.close")
+        : t("studio.close.discard")}
+      onclick={() => void discard()}
+    />
   {/snippet}
 </Dialog>
 

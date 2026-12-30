@@ -991,7 +991,9 @@ test.describe("the real studio and library", () => {
     await expect(save(page)).toContainText("Đang lưu…");
     for (let sent = 0; sent <= PARAMS.luu.gui_lai_toi_da; sent += 1)
       await page.clock.runFor(PARAMS.luu.cho_ket_qua_toi_da + 100);
-    await expect(save(page)).toContainText(SAVE_ERROR);
+    await expect(save(page)).toContainText(
+      /Chưa lưu được từ \d\d:\d\d\. Lilikan đang thử lại\./,
+    );
     await button(save(page), "Thử lại").click();
     await expect(save(page)).toContainText("Đã lưu trên máy");
     const saves = (await ipcOf(page).calls())
