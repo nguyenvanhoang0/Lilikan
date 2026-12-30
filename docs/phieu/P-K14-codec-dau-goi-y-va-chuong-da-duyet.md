@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144). P-M34 để hai bảng cho «phiếu codec sau», P-K04 không nhận. TL sửa 30/12 theo mô phỏng [#1482](https://github.com/nguyenvanhoang0/Lilikan/pull/1482). TL chốt 30/12 theo mô phỏng vòng 2 [#1491](https://github.com/nguyenvanhoang0/Lilikan/pull/1491).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)
 
 ## Mục lục đọc
