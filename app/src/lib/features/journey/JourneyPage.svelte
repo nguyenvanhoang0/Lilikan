@@ -58,8 +58,11 @@
       change: (period: JourneyPeriodKey) => void;
       loading: boolean;
       busy: boolean;
+      openToolset: () => void;
       showUndo: (request: ToastRequest) => void;
     };
+    // Trong tab của Soạn thảo: không có đầu trang, Esc do Soạn thảo lo (A1.2 #119).
+    embedded?: boolean;
     data: JourneyData;
     situation: ViewState;
     tab?: JourneyTab;
@@ -76,6 +79,7 @@
 
   let {
     live,
+    embedded = false,
     data,
     situation,
     tab = $bindable("sessions"),
@@ -147,14 +151,17 @@
   );
 
   export function focusHeading(): void {
-    heading?.focus();
+    (
+      heading ??
+      root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+    )?.focus();
   }
 
   async function retry() {
     onretry();
     await tick();
     // Nút vừa bấm biến mất cùng dải báo.
-    const page = heading?.ownerDocument;
+    const page = root?.ownerDocument;
     if (page && page.activeElement === page.body) focusHeading();
   }
 
@@ -189,6 +196,7 @@
   // Esc ở gốc trang quay lại vùng viết. Hộp, menu và form tự nhận Esc của mình; phím giữ lì không đóng tiếp trang sau
   // khi vừa đóng hộp.
   function onWindowKeydown(event: KeyboardEvent): void {
+    if (embedded) return;
     if (event.key !== "Escape" || event.defaultPrevented || event.repeat)
       return;
     if (isComposing(event)) return;
@@ -237,7 +245,7 @@
         description={t("journey.first.text")}
       >
         {#snippet actions()}<Button
-            label={t(live ? "journey.return" : "journey.back")}
+            label={t(live && !embedded ? "journey.return" : "journey.back")}
             onclick={onback}
           />{/snippet}
       </EmptyState>
@@ -317,23 +325,29 @@
 {/snippet}
 
 <div class="page" bind:this={root}>
-  <header>
-    <div>
-      <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
-      <h1 tabindex="-1" bind:this={heading}>{t("journey.title")}</h1>
-    </div>
-    <div class="navigation">
-      {#if live}{@render live.goalButton()}{/if}
-      <Button
-        label={t(live ? "journey.return" : "journey.back")}
-        onclick={onback}
-      >
-        {#snippet icon()}
-          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-        {/snippet}
-      </Button>
-    </div>
-  </header>
+  {#if embedded}
+    {#if live}
+      <div class="navigation end">{@render live.goalButton()}</div>
+    {/if}
+  {:else}
+    <header>
+      <div>
+        <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
+        <h1 tabindex="-1" bind:this={heading}>{t("journey.title")}</h1>
+      </div>
+      <div class="navigation">
+        {#if live}{@render live.goalButton()}{/if}
+        <Button
+          label={t(live ? "journey.return" : "journey.back")}
+          onclick={onback}
+        >
+          {#snippet icon()}
+            <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          {/snippet}
+        </Button>
+      </div>
+    </header>
+  {/if}
   <Tabs
     label={t("journey.views")}
     tabs={TABS.filter((id) => !live || id !== "progress").map((id) => ({
@@ -346,7 +360,9 @@
     {#snippet panel()}
       {#if situation === "off"}
         <p role="status">{t("loi.module.off")}</p>
-        {#if !live}
+        {#if live}
+          <Button label={t("journey.off.toolset")} onclick={live.openToolset} />
+        {:else}
           <EmptyState
             title={t("journey.off.title")}
             description={t("journey.off.text")}
@@ -415,6 +431,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .end {
+    justify-content: flex-end;
+    margin-block-end: var(--space-3);
   }
 
   header {

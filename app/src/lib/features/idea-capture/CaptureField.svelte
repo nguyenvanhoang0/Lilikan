@@ -7,13 +7,16 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Checkbox from "../../ui/basic/Checkbox.svelte";
-  import type { Captured, IdeaCapture } from "./capture.svelte";
-  import type { CapturePlace } from "./place";
+  import type {
+    Captured,
+    IdeaCapture,
+  } from "../../workspace/idea-capture.svelte";
+  import type { WritingCapturePlace } from "./place";
   import QuickIdea from "./QuickIdea.svelte";
 
   interface Props {
     capture: IdeaCapture;
-    place: CapturePlace | undefined;
+    place: WritingCapturePlace | undefined;
     disabled?: boolean;
     onsaved: (captured: Captured) => void;
     // Phần gắn vừa thử lại xong.
@@ -84,7 +87,7 @@
   {#if capture.error || capture.unlinked.length > 0}
     <div class="problem" role="alert">
       <span>
-        {#if capture.unlinked.length > 0}{t("idea_capture.live.unlinked")}{/if}
+        {#if capture.unlinked.length > 0}{t("workspace.idea.unlinked")}{/if}
         {capture.error}
       </span>
       <Button
@@ -97,7 +100,7 @@
   {#if place}
     <div class="link" data-capture-link>
       <Checkbox
-        label={t("idea_capture.live.attach_to", { target: place.label })}
+        label={t("idea_capture.live.attach_to", { target: place.target.label })}
         checked={capture.link}
         disabled={disabled || capture.sending}
         onchange={(checked: boolean) => (capture.link = checked)}

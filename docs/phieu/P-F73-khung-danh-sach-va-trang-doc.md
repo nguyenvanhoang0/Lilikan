@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Tiến độ, Cần xử lý, Thuật ngữ, trang Truyện và trang Quyển.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1520](https://github.com/nguyenvanhoang0/Lilikan/pull/1520).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1520 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F73`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**9 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F73`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,10 +20,12 @@
 | 5 | `app/src/lib/ui/basic/SelectableList.svelte` | dòng 1–130 | 1–130 | 368 |
 | 6 | `app/src/lib/features/scene-forms/TimelineList.svelte` | dòng 1–150 | 1–150 | 470 |
 | 7 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 291 |
+| 8 | `app/src/lib/ui/basic/roving.ts` | dòng 1–21 | 1–21 | 140 |
+| 9 | `app/tests/live-timelines.spec.js` | dòng 120–207 | 120–207 | 351 |
 
 ## Mục tiêu
 
-Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline theo hai nhóm «Thuộc Truyện», «Độc lập»; bấm «Mùa gió chướng» thì bên phải hiện ngay vài cảnh gần nhất; bấm đúp hoặc Enter mới mở. Các màn khác chỉ việc đưa dữ liệu vào khung này, không tự vẽ danh sách nữa.
+Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline theo hai nhóm «Thuộc Truyện», «Độc lập»; bấm «Mùa gió chướng» thì bên phải hiện ngay vài cảnh cuối; bấm đúp hoặc Enter mới mở. Các màn khác chỉ việc đưa dữ liệu vào khung này, không tự vẽ danh sách nữa.
 
 ## Bảng ca
 
@@ -49,9 +51,12 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 
 - Khung không biết gì về Timeline hay Truyện: nhận nhóm, mục, cách vẽ một dòng, cách vẽ trang đọc, việc chính, hàm lọc. Nút và ⋯ chỉ ở trang đọc; dòng chỉ có số, tên, một dữ kiện và chấm.
 - Cột trái rộng 380–520 px. Ngưỡng 860 px đo theo **vùng khung**, không theo cửa sổ.
-- Dùng lại `roving.ts` và cách chọn của `SelectableList`; phần nào `SelectableList` làm được thì không viết lại.
+- Dùng lại `nextIndex` của `roving.ts` và cách chọn một điểm dừng Tab của `SelectableList`, nhưng **không sửa** `SelectableList`: nó mở ngay khi bấm một lần, không có nhóm, vẽ hết mọi dòng, và các hộp khác đang dùng.
+- **Trình đọc màn hình:** danh sách là `role="listbox"`, mỗi nhóm `role="group"` có tên; đầu nhóm là nút riêng có `aria-expanded`, đứng ngoài các `option`. `aria-posinset`, `aria-setsize` tính trên **mọi mục đang hiện**, để ra «mục 5 trên 3.000».
+- Trang đọc đổi sau 150 ms đứng yên (hằng trong khung, không vào tệp tham số). Chiều cao dòng do nơi dùng truyền, cố định trong một danh sách. Nhóm gập, mục chọn, chỗ cuộn, chữ tìm nhớ trong bộ nhớ theo mã màn.
+- Nhóm «Thuộc Truyện» đứng trước «Độc lập». Ba ca ở `live-timelines.spec.js` trái với hình mới (bấm một lần là mở; đủ 1.000 phần tử; Độc lập đứng trước): đổi kỳ vọng, kể ở Bàn giao.
 - Có chỗ cho ô tìm, «Nhóm theo», nút thêm ở đầu cột trái; nơi dùng không cần thì bỏ trống.
-- **Trang đọc của Timeline:** tên, chủ, số cảnh, nút «Mở Timeline». Timeline của Truyện hiện ba cảnh **cuối trên trục**, cảnh chưa có giờ không tính; Timeline độc lập đếm mục và hiện ba mục cuối. Lệnh sẵn có không trả đủ thì chỉ hiện số cảnh, ghi Bàn giao.
+- **Trang đọc của Timeline:** tên, chủ, số cảnh, nút «Mở Timeline». Timeline của Truyện hiện ba cảnh **cuối theo thứ tự kể**, đọc bằng `tl_view_get`; không hiện giờ, vì lệnh đó không trả giờ. Timeline độc lập chỉ có số mục: chưa có lệnh liệt kê, không thêm lệnh ở đây. Lệnh sẵn có không trả đủ thì chỉ hiện số cảnh, ghi Bàn giao.
 - Chọn nhiều bằng Ctrl, Shift: chừa đường để thêm sau (kiểu dữ liệu của mục chọn là danh sách); [P-E91](P-E91-sap-lai-trang-quyen.md) Phần 3 làm, [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) dùng lại.
 - [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) (#1425) đang sửa `scene-forms/`: bên gộp sau lấy `main`.
 

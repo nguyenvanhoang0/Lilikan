@@ -41,8 +41,9 @@
       />
     </div>
   {/if}
-  {#if view.place === "tab"}
-    <!-- Dải giả, chỉ để thấy màn dưới một dải tab; dải thật ở P-B63. -->
+  {#if view.place === "tab" && !view.needsStory}
+    <!-- Dải giả, chỉ để thấy màn dưới một dải tab; dải thật ở P-B63. Màn theo Truyện mở bằng địa chỉ riêng vẫn có đầu
+         trang của nó. -->
     <div class="tab-strip" aria-hidden="true" data-feature-tabs>
       <span>{t(view.titleKey)}</span>
     </div>

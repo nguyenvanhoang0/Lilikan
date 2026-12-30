@@ -1,7 +1,8 @@
 // Lượt Duyệt nhanh và bộ lọc Phạm vi (phiếu P-B69).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filterByScope, ideaText, isQuickIdeaKey } from "./ideas.ts";
+import { ideaText } from "../../workspace/idea-text.ts";
+import { filterByScope, isQuickIdeaKey } from "./ideas.ts";
 import {
   actionForKey,
   currentCard,

@@ -8,6 +8,7 @@ export default [
     titleKey: "review_queue.title",
     order: 30,
     needsParams: true,
+    storyTab: true,
     component: ReviewView,
   },
 ] satisfies readonly FeatureView[];

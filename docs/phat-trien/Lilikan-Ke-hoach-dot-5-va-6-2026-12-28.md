@@ -53,6 +53,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |
+| Chuyển đoạn sang Chương khác | Đã viết [P-G45](../phieu/P-G45-chuyen-doan-sang-chuong-khac.md): cảnh, tên, ý, ghi chú đi theo đoạn. Sau beta và trước bản bán đầu (chủ dự án chốt 30/12 22:42) | 1 | P-A99, P-C30 |
+| Ý tưởng theo Quyển | Chọn Quyển khi ghi ý, lọc ý theo Quyển, tab Ý tưởng ở trang Quyển (TH dòng 115, 09 dòng 618). Lõi có sẵn từ P-M17, chưa có lệnh. Trước đó gắn tag là lối tạm (MD-198) | 1 | P-F41 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt
@@ -78,3 +80,5 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 19. **Đã chốt 30/12 21:05: có, chỉ là danh mục** (P-F70). Bản đầu có trang «Thư viện chức năng» ở Trợ giúp hay không: mọi chức năng, một câu, nơi mở, chỗ bật (KHUNG-06, chốt 02/12; MD-175). TL đề xuất có, chỉ là danh mục; đếm số lần dùng để đợt 6.
 20. **Đã chốt 30/12 21:05: chặn trước bản beta** (P-G42, Phần 2). Có chặn WebView2 gửi báo cáo sập tới Microsoft không (MD-179). Nay theo lựa chọn chẩn đoán của Windows trên máy; bản chụp lúc sập có thể lẫn chữ đang viết. TL đề xuất chặn trước bản beta; không chặn thì trang «Dữ liệu của bạn» phải nói thẳng.
 21. **Đã chốt 30/12 21:05: theo đề xuất** (P-F39, ca 12, 13). Tìm trong Chương đang viết xong thì có lối về câu đang viết không (19:14 30/12). Chốt 22/12 giữ con trỏ ở chỗ khớp khi bấm Esc. TL đề xuất giữ như vậy, thêm dòng «← Về chỗ đang viết» sau khi đóng thanh tìm, mất khi gõ hoặc bấm; dùng chung với P-F39.
+22. **Đã chốt 30/12 22:42: có, một lần** (P-E78, ca 9 đến 11). Bản sao lưu nằm cùng ổ với bản đang viết thì nhắc ở dòng nhắc của Thư viện từ ngày thứ ba, ẩn được và không hiện lại.
+23. **Đã chốt 30/12 22:42: có, sau beta** (P-G45). Lệnh «Chuyển đoạn đã chọn sang Chương khác», cảnh và liên kết đi theo (MD-194).

@@ -18,7 +18,9 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId},
     },
-    foundation::n4_versions::{ContentBlob, find_revision, read_working_revision, write_revision},
+    foundation::n4_versions::{
+        ContentBlob, find_revision, has_other_label, read_working_revision, write_revision,
+    },
 };
 
 use super::super::package::{
@@ -75,6 +77,9 @@ pub(super) struct Reconciliation<'a> {
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
     working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
+    version_docs: BTreeMap<Uuid, Uuid>,
+    /// Phiên bản mà gói ghi là đã bỏ, theo ID nguồn.
+    removed_versions: BTreeSet<Uuid>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     module_comparisons: BTreeMap<Uuid, ImportComparison>,
@@ -238,6 +243,16 @@ impl<'a> Reconciliation<'a> {
             reused_heads: BTreeMap::new(),
             working_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
+            version_docs: records
+                .iter()
+                .filter(|record| record["kind"] == "doc_version")
+                .filter_map(|record| Some((uuid(record, "id")?, uuid(record, "doc_id")?)))
+                .collect(),
+            removed_versions: records
+                .iter()
+                .filter(|record| is_removed_version(record))
+                .filter_map(|record| uuid(record, "object_id"))
+                .collect(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
             unfinished_objects: BTreeSet::new(),
@@ -1041,6 +1056,26 @@ impl<'a> Reconciliation<'a> {
                     .flatten()
             })
             .or_else(|| self.revision_address(record).map(|(doc, _)| doc))
+            .or_else(|| {
+                (record["kind"] == OBJECTS)
+                    .then(|| self.version_docs.get(&uuid(record, "object_id")?).copied())
+                    .flatten()
+            })
+    }
+
+    /// Phiên bản dùng được ở cả hai bên mà tên khác nhau, `target` là bản ghi đã đổi sang ID đích.
+    pub(super) fn has_other_label(
+        &self,
+        db: &Connection,
+        original: &Value,
+        target: &Value,
+    ) -> Result<bool, AppError> {
+        if original["kind"] != "doc_version"
+            || uuid(original, "id").is_some_and(|id| self.removed_versions.contains(&id))
+        {
+            return Ok(false);
+        }
+        has_other_label(db, require_uuid(target, "id")?, target["label"].as_str())
     }
 
     fn revision_address(&self, record: &Value) -> Option<(Uuid, Uuid)> {
@@ -1144,6 +1179,13 @@ fn moved_documents(
         }
     }
     Ok(moved)
+}
+
+/// Dòng sổ mang dấu đã bỏ của một phiên bản.
+pub(super) fn is_removed_version(record: &Value) -> bool {
+    record["kind"] == OBJECTS
+        && record["object_kind"] == "doc_version"
+        && record["lifecycle"] == "purged_stub"
 }
 
 fn missing_revision(revision: Uuid) -> AppError {
