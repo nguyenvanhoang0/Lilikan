@@ -39,7 +39,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 3 | [P-F49](../phieu/P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) | Hành trình viết sau khi nghỉ (thêm 30/12) | P-G20, P-E34 |
 | 2 | [P-F54](../phieu/P-F54-danh-sach-wiki-tim-lai-duoc.md) | Danh sách Wiki tìm lại được (thêm 30/12) | P-E05 |
 | 3 | [P-F55](../phieu/P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn Duyệt nhanh (thêm 30/12) | P-E04, P-E61 |
-| 3 | [P-F56](../phieu/P-F56-tien-do-dem-dung.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
+| 3 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
 | 2 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng đúng bản (thêm 30/12) | P-G22 |
 | 3 | [P-F58](../phieu/P-F58-noi-mo-va-tao-ban-dich.md) | Mở, tạo bản dịch cạnh Chương (thêm 30/12) | P-B50, P-G24, P-G25 |
 | 4 | [P-F59](../phieu/P-F59-noi-ra-ban-dich.md) | Rà bản dịch, xem chỗ đã đổi (thêm 30/12) | P-F58, P-F46 |
@@ -55,7 +55,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-G32](../phieu/P-G32-xem-truoc-va-gop-ho-so-lenh.md) | Xem trước, gộp hồ sơ qua lệnh (lõi) (thêm 30/12) | — |
 | 1 | [P-G34](../phieu/P-G34-doc-tep-word-va-tach-chuong.md) | Đọc Word, Markdown, văn bản và tách Chương (lõi) (thêm 30/12) | — |
 | 1 | [P-G36](../phieu/P-G36-canh-giu-cho-theo-hai-dau.md) | Cảnh giữ chỗ theo hai đầu (lõi), làm sớm (thêm 30/12) | — |
-| 2 | [P-G38](../phieu/P-G38-gan-lai-va-bo-gan-canh.md) | Gắn lại, bỏ gắn một cảnh (lõi và lệnh) (thêm 30/12) | P-G36 |
+| 2 | [P-F67](../phieu/P-F67-can-xu-ly-mo-dung-cho.md) | Gắn lại, bỏ gắn một cảnh (lõi và lệnh) (thêm 30/12) | P-G36 |
 | 1 | [P-G37](../phieu/P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) | Cần xử lý: việc đã xong không mở lại (lõi) (thêm 30/12) | — |
 | 2 | [P-F67](../phieu/P-F67-can-xu-ly-mo-dung-cho.md) | Cần xử lý: mở đúng chỗ, gắn lại cảnh (thêm 30/12) | P-G36, P-G37 |
 | 2 | [P-F68](../phieu/P-F68-wiki-x-timeline-khung-ben-va-keo.md) | Wiki × Timeline: khung bên, kéo, phạm vi Quyển (thêm 30/12) | — |
@@ -302,7 +302,7 @@ graph LR
 
 ## Phiếu đã nhập vào phiếu khác
 
-Mã cũ không dùng lại (29/12 21:30, 30/12 17:00).
+Mã cũ không dùng lại (29/12 21:30, 30/12 17:00, 18:00).
 
 | Mã cũ | Nay là một Phần của |
 |---|---|
@@ -339,3 +339,5 @@ Mã cũ không dùng lại (29/12 21:30, 30/12 17:00).
 | P-E59 | P-F27 |
 | P-G04 | P-E48 |
 | P-F50 | P-F51 |
+| P-G38 | P-F67 |
+| P-F56 | P-F57 |

@@ -75,6 +75,8 @@ pub struct BackupRequest<'a> {
     pub policy_version: u32,
     /// Phiên bản cấu hình mà bên gọi đã áp.
     pub config_version: u32,
+    /// Độ lệch múi giờ của máy lúc chụp, tính bằng phút. Lõi không tự đọc múi giờ.
+    pub tz_offset_min: i32,
     /// Đích có phụ thuộc dùng chung truyền bộ đọc; đích độc lập có thể để trống.
     pub shared_dependencies: Option<&'a DependencyStamp<'a>>,
 }

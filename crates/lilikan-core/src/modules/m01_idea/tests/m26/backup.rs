@@ -104,6 +104,7 @@ fn local_only() {
                 policy: BackupPolicy::Manual,
                 policy_version: 1,
                 config_version: 1,
+                tz_offset_min: 0,
                 shared_dependencies: None,
             },
             &writers,

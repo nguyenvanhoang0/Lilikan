@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -64,17 +64,38 @@
 - Trong miền: MHT-02, MHT-04, MHT-05, MHT-06; kho 3.000 Chương; đường dẫn có dấu tiếng Việt.
 - **Ngoài miền:** vá cơ sở dữ liệu hỏng; ghép chữ mới hơn từ bản cũ; dọn các bản đã cất.
 
+## Phần 2 · Lưu, sao lưu, phục hồi lỗi thì để lại một dòng để tìm nguyên nhân
+
+### Mục tiêu
+
+Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết»: mở tệp báo lỗi thấy đúng tối đó có ba đợt, mã lỗi gì, thử mấy lần, bao lâu thì hết. Nay không còn dấu nào (MD-182; 05 DL-03, DL-04, DL-09).
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Lưu lỗi, app tự thử lại rồi được; thử mãi không được | một dòng cho cả đợt: mã lỗi, số lần thử, thời gian, kết cục |
+| 2 | Sao lưu lỗi; phục hồi lỗi | một dòng mỗi lượt |
+| 3 | Không ghi được tệp báo lỗi | bỏ qua, không ảnh hưởng việc lưu |
+| 4 | Đọc lại tệp | không có chữ của truyện, tên Truyện hay đường dẫn |
+
+### Hợp đồng
+
+- Theo khuôn của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md): bộ ghi chẩn đoán của N6, mã trong `danh_muc_ma.toml` (phiếu cho phép). Phạm vi thêm: `src-tauri/src/editor.rs`, `backup/`, `n6_framework/diagnostics/`.
+
 ## Tiến độ
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
+- [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa; ca 5 ngắt ở từng bước.
 - [ ] **Người kiểm:** trên Windows, làm hỏng tệp của một kho thử rồi đi hết Mục tiêu.
+- [ ] Phần 2: mọi ca; ca 1 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

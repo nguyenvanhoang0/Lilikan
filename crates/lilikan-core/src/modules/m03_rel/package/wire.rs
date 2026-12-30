@@ -74,25 +74,42 @@ pub(super) struct End {
     pub kind: &'static str,
     pub outside: &'static str,
     pub state: &'static str,
+    /// Hồ sơ Thư viện ở đây luôn đi qua tham chiếu Dùng chung, nên phải có trong gói.
+    pub shared: bool,
 }
+/// Hồ sơ riêng của một kỹ năng (P-M96), ra ngoài gói theo đúng cách của đầu quan hệ.
+pub(super) const NODE_PROFILE: End = End {
+    id: "profile_id",
+    kind: "profile_kind",
+    outside: "outside_profile_id",
+    state: "outside_profile_state",
+    // M3 cho gắn thẳng hồ sơ Thư viện vào kỹ năng mà không cần tham chiếu Dùng chung.
+    shared: false,
+};
 pub(super) const ENDS: [End; 2] = [
     End {
         id: "source_id",
         kind: "source_kind",
         outside: "outside_source_id",
         state: "outside_source_state",
+        shared: true,
     },
     End {
         id: "target_id",
         kind: "target_kind",
         outside: "outside_target_id",
         state: "outside_target_state",
+        shared: true,
     },
 ];
 
 pub(super) fn targets(record: &Value) -> &'static [(&'static str, &'static str)] {
-    if record["kind"] == TYPE_KIND {
-        return &[("owner_scope_id", "scope"), ("scope_id", "scope")];
+    match record["kind"].as_str() {
+        Some(TYPE_KIND) => return &[("owner_scope_id", "scope"), ("scope_id", "scope")],
+        Some(kind @ (SYSTEM_KIND | TREE_KIND | HOLDER_KIND)) => {
+            return progress_wire::targets(kind);
+        }
+        _ => {}
     }
     &[
         ("owner_scope_id", "scope"),
@@ -110,6 +127,15 @@ pub(super) fn targets(record: &Value) -> &'static [(&'static str, &'static str)]
     ]
 }
 
+/// Mã bậc và mã kỹ năng cũng kết thúc bằng `_id` nhưng là chữ.
+pub(super) fn is_uuid_field(field: &str) -> bool {
+    field.ends_with("_id")
+        && !matches!(
+            field,
+            "rank_id" | "parent_rank_id" | "node_id" | "requires_node_id"
+        )
+}
+
 fn labels(value: &Value) -> bool {
     value
         .as_str()
@@ -119,27 +145,36 @@ fn labels(value: &Value) -> bool {
 fn column(field: &str, value: &Value) -> bool {
     let flag = value == 0 || value == 1;
     match field {
-        "inverse_name" | "builtin_code" | "variant" | "scope_note" | "note" | "old_variant" => {
-            value.is_null() || value.is_string()
-        }
+        "inverse_name" | "builtin_code" | "variant" | "scope_note" | "note" | "old_variant"
+        | "parent_rank_id" | "name_pattern" | "color" => value.is_null() || value.is_string(),
         "max_side" => value.is_null() || value == "source" || value == "target",
+        "sub_no" => value.is_null() || value.is_i64(),
+        "sort" => value.is_i64(),
+        "context_names" | "sub_spec" => {
+            value.is_null()
+                || value
+                    .as_str()
+                    .is_some_and(|text| serde_json::from_str::<Value>(text).is_ok())
+        }
+        "mode" => value == "all" || value == "any",
+        "profile_kind" => value.is_null() || value == PROFILE_KIND,
         "max_count" => value.is_null() || value.as_i64().is_some_and(|n| n >= 1),
         "min_age_gap" => value.is_null() || value.is_i64(),
         "variants" => value.is_null() || labels(value),
         "from_types" | "to_types" => labels(value),
         "family_no" => value.as_i64().is_some_and(|n| n >= 1),
         "directed" | "half_edge" | "important" | "must_coexist" | "acyclic" | "transitive"
-        | "builtin" | "secret" | "is_real" | "reversed" => flag,
+        | "builtin" | "secret" | "is_real" | "reversed" | "is_branch_root" | "lost" => flag,
         "created_utc_ms" | "updated_utc_ms" => value.is_i64(),
         "source_kind" | "target_kind" => value == PROFILE_KIND,
-        _ if field.ends_with("_id") => value
+        _ if is_uuid_field(field) => value
             .as_str()
             .is_some_and(|text| Uuid::parse_str(text).is_ok()),
         _ => value.is_string(),
     }
 }
 
-fn columns(record: &Value, fields: &[&str]) -> Result<(), AppError> {
+pub(super) fn columns(record: &Value, fields: &[&str]) -> Result<(), AppError> {
     for &field in fields {
         let value = record.get(field).ok_or_else(|| bad(field))?;
         if !column(field, value) {
@@ -175,22 +210,40 @@ fn bound(span: &Value, side: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Đầu ở trong gói nằm ở trường chính; ở ngoài thì trường chính trống và có trạng thái.
+pub(super) fn endpoint(row: &Value, end: &End, optional: bool) -> Result<(), AppError> {
+    let inside = row.get(end.id).ok_or_else(|| bad(end.id))?;
+    let outside = row.get(end.outside).ok_or_else(|| bad(end.outside))?;
+    let state = row.get(end.state).ok_or_else(|| bad(end.state))?;
+    let valid = if outside.is_null() {
+        state.is_null() && (id(row, end.id).is_ok() || (optional && inside.is_null()))
+    } else {
+        inside.is_null() && id(row, end.outside).is_ok() && (state == OUTSIDE || state == PURGED)
+    };
+    if valid { Ok(()) } else { Err(bad(end.id)) }
+}
+
 pub(super) fn validate(record: &Value) -> Result<(), AppError> {
     if record["codec_version"] != 1 {
         return Err(bad("codec_version"));
     }
-    columns(record, &["id", "owner_scope_id", "updated_utc_ms"])?;
-    if record["kind"] == TYPE_KIND {
-        columns(record, &TYPE_COLUMNS)?;
-        // Loại và chủ của nó trong sổ luôn cùng phạm vi.
+    columns(record, &["id"])?;
+    if record["kind"] == HOLDER_KIND {
+        return progress_wire::validate(record);
+    }
+    columns(record, &["owner_scope_id", "updated_utc_ms"])?;
+    if record["kind"] != RELATION_KIND {
+        if record["kind"] == TYPE_KIND {
+            columns(record, &TYPE_COLUMNS)?;
+        } else {
+            progress_wire::validate(record)?;
+        }
+        // Loại, hệ, cây và chủ của nó trong sổ luôn cùng phạm vi.
         return if id(record, "owner_scope_id")? == id(record, "scope_id")? {
             Ok(())
         } else {
             Err(bad("owner_scope_id"))
         };
-    }
-    if record["kind"] != RELATION_KIND {
-        return Err(bad("kind"));
     }
     for field in RELATION_COLUMNS {
         match field {
@@ -200,20 +253,8 @@ pub(super) fn validate(record: &Value) -> Result<(), AppError> {
             _ => columns(record, &[field])?,
         }
     }
-    for end in ENDS {
-        let inside = record.get(end.id).ok_or_else(|| bad(end.id))?;
-        let outside = record.get(end.outside).ok_or_else(|| bad(end.outside))?;
-        let state = record.get(end.state).ok_or_else(|| bad(end.state))?;
-        let valid = if outside.is_null() {
-            id(record, end.id).is_ok() && state.is_null()
-        } else {
-            inside.is_null()
-                && id(record, end.outside).is_ok()
-                && (state == OUTSIDE || state == PURGED)
-        };
-        if !valid {
-            return Err(bad(end.id));
-        }
+    for end in &ENDS {
+        endpoint(record, end, false)?;
     }
     let mut seen = BTreeSet::new();
     for span in items(record, "spans")? {

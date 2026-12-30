@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, cột Timeline, trang hồ sơ.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn).
+- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md), [P-G38](P-G38-gan-lai-va-bo-gan-canh.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**9 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,11 @@
 | 2 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–150 | 1–150 | 594 |
 | 3 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–80 | 1–80 | 330 |
 | 4 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–150 | 1–150 | 466 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 140–160 | 140–160 | 211 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 127–147 | 127–147 | 227 |
+| 6 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–113 | 1–113 | 381 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 360–374 | 360–374 | 65 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 100–145 | 100–145 | 140 |
+| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 135–141 | 135–141 | 265 |
 
 ## Mục tiêu
 
@@ -28,21 +32,22 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Cảnh mất chỗ | nút «Gắn lại…» mở hộp chọn đoạn đã dựng ở P-B81; xong thì hàng rời danh sách, có Hoàn tác. Cùng lối đó ở cảnh «Cần gắn lại» trong cột Timeline |
+| 2 | Cảnh mất chỗ | nút «Gắn lại…» mở hộp dựng từ hộp chọn đoạn của P-B81: bên trái là chữ cũ của cảnh (`tl_scene_lost_get` ở Phần 2), bên phải chọn **đoạn đầu và đoạn cuối**, đoạn nào còn thì chọn sẵn; một đoạn thì bấm một lần. Đổi được sang Chương khác. Xong thì hàng rời danh sách, có Hoàn tác. Cùng lối đó ở cảnh «Cần gắn lại» trong cột Timeline |
 | 3 | Việc của hồ sơ; của cảnh; của Chương, Quyển, bản thảo | mở trang hồ sơ; mở Timeline đúng cảnh; như nay |
 | 4 | Đích đã vào Lưu trữ | nút mở trang Lưu trữ |
-| 5 | Cảnh, ý chưa có tên | dòng đầu hoặc «Cảnh chưa đặt tên», không hiện tên Truyện |
+| 5 | Cảnh, ý chưa có tên | dòng đầu hoặc «Cảnh chưa đặt tên», không hiện tên Truyện; lõi chưa trả dòng đầu (P-G37) thì «Cảnh chưa đặt tên» |
 | 6 | Ô lọc Quyển (dropdown), kèm «Ngoài Quyển» | nhớ theo Truyện; số ở thanh trạng thái vẫn tính cả Truyện |
-| 7 | «Đánh dấu xong» và «Bỏ qua» | dòng phụ trong menu: «đã sửa xong» và «không cần sửa, đừng nhắc nữa» |
+| 7 | «Đánh dấu xong» và «Bỏ qua» | dòng phụ trong menu: «coi như xong, chỉ nhắc lại khi có thay đổi khác» và «không cần sửa, đừng nhắc nữa» |
 | 8 | Quay lại từ nơi đã mở | đúng hàng, đúng bộ lọc |
 | 9 | Kho chỉ đọc; công cụ tắt | mở được, nút ghi mờ kèm lý do |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/review-queue/`, `app/src/lib/features/scene-forms/` (lối vào ở cảnh), `app/src/lib/bridge/`, `app/src/app/` (nơi đến), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/review-queue/`, `app/src/lib/features/scene-forms/` (lối vào ở cảnh), `app/src/lib/bridge/`, `app/src/app/` (nơi đến), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Phần này không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
+- **Làm Phần 2 (lõi và lệnh) trước,** mỗi phần một commit.
 - Câu lý do ở `review-queue/vi.json`, theo mã của lõi; không hiện mã, không hiện ID.
 - Cảnh thiếu giờ do [P-E40](P-E40-noi-man-lich.md) nối, mệnh đề do [P-E42](P-E42-noi-man-menh-de.md): dùng chung bảng nơi đến ở đây.
 - [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) (#1425) đang sửa cột Timeline: bên gộp sau lấy `main`.
@@ -51,6 +56,53 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
 - **Ngoài miền:** ghi lý do khi bỏ qua; ghi chú của tác giả trong danh sách này.
+
+## Phần 2 · Gắn lại, bỏ gắn một cảnh từ vùng đang chọn, có Hoàn tác (lõi và lệnh) (từ P-G38 cũ)
+
+### Mục tiêu
+
+Cảnh «Bến sớm» báo «Cần gắn lại». Bôi hai đoạn đúng của nó, bấm «Gắn lại»: cảnh về đúng chỗ, việc biến khỏi Cần xử lý, tóm tắt, Arc và giờ của cảnh còn nguyên. Bấm nhầm thì Hoàn tác được. Lõi đã có hàm gắn lại nhưng chưa lệnh nào gọi tới, và hàm đó chưa đóng việc.
+
+### Bất biến
+
+1. Gắn lại, bỏ gắn chỉ đổi chỗ của cảnh trong bản văn; không đổi tên, tóm tắt, Arc, giờ, liên kết của cảnh.
+2. Gắn xong thì việc «Cần gắn lại» của cảnh đóng trong cùng giao dịch; Hoàn tác thì việc trở lại đúng như trước.
+3. Gắn chồng lên cảnh khác là **được**, vì tác giả tự chọn (Thiết kế hợp nhất §6.1); kết quả nói rõ chồng cảnh nào.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, một đoạn và nhiều đoạn (cảnh 30 đoạn) | như Mục tiêu, gắn đủ từ đoạn đầu tới đoạn cuối |
+| 1c | Cảnh có ba phần, chỉ phần giữa mất chỗ | chỉ phần đó được gắn lại, hai phần kia không đổi |
+| 1b | Đọc cho hộp gắn lại: cảnh mất cả hai đầu; cảnh có hai phần, chỉ mất một | trả đúng phần đang mất: vai, Chương, nguyên văn cũ, đoạn đầu và đoạn cuối nào còn trong bản hiện tại |
+| 2 | Bỏ gắn một cảnh đang gắn; một cảnh đang «Cần gắn lại» | cảnh không còn chỗ trong bản văn, không có việc nào; vẫn ở Timeline |
+| 2b | Gắn một cảnh **chưa có chỗ** (vừa bỏ gắn, hoặc còn dự kiến) vào vùng chọn | được, giữ tóm tắt, Arc, giờ; cảnh chưa có phần nào thì thêm phần |
+| 2c | Bỏ gắn, gõ thêm một đoạn phía trên, tự lưu, rồi Hoàn tác | về đúng đoạn cũ: dùng lần gắn hiện hành của neo |
+| 3 | Hoàn tác ca 1, ca 2 | chỗ cũ và việc cũ trở lại; giữa chừng cảnh đã được gắn chỗ khác thì `conflict.state` |
+| 4 | Vùng chọn chồng lên cảnh khác | gắn được, kết quả kèm tên cảnh bị chồng |
+| 5 | Bản văn đã đổi so với lúc chọn | `conflict.stale` |
+| 6 | Vùng ở Chương khác với chỗ cũ | gắn được, cảnh theo Chương mới như khi tạo cảnh từ vùng chọn |
+| 7 | Gửi lại cùng `op_id`; cùng `op_id` khác vùng | một lượt; `conflict.state` |
+| 8 | Kho chỉ đọc; Timeline tắt; cảnh ở Lưu trữ | theo luật sẵn có của lệnh cảnh |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m04_tl/` và bộ thử; `src-tauri/src/timeline.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh `tl_scene_lost_get`, `tl_scene_relink`, `tl_scene_unlink`, `tl_scene_relink_undo`, phiếu cho phép); tệp sinh. Không migration.
+
+### Hợp đồng
+
+- `tl_scene_lost_get` { `context_id`, `scene_id` }, chỉ đọc (ca 1b), kèm `revision_id` đang xem để gửi lại ở lượt gắn.
+- `tl_scene_relink` { `op_id`, `context_id`, `scene_id`, `scene_part_id?`, `role`, `revision_id`, vùng chọn } theo khuôn vùng của `tl_scene_create_from_text`; `tl_scene_unlink` { `op_id`, `context_id`, `scene_id`, `scene_part_id?`, `role` }. Cả hai trả cảnh sau khi đổi.
+- `tl_scene_relink_undo` { `op_id`, `target_op_id` } hoàn tác cả hai lệnh trên.
+- Hàm `parts::issues::relink` sẵn có chỉ nhận cùng Chương và từ chối phần không còn neo. Khác Chương (ca 6) hay chưa có chỗ (ca 2b): bỏ gắn rồi gọi `parts::attach` trong **một** giao dịch, giữ `scene_id`, tóm tắt, Arc, giờ. Hoàn tác trả về đúng trạng thái trước, kể cả «Cần gắn lại».
+- Dùng `parts::issues::relink`, `unlink` và `close_anchor_relink` sẵn có; bỏ gắn nay không để lại dấu nào, nên mỗi lượt ghi một sự kiện ở `core_events` theo khuôn lượt đổi công cụ của N6: `op_id`, phần, vai, chỗ trỏ trước và sau, việc đã đóng. Hoàn tác và phép nhận lượt gửi lại đọc từ đó.
+- `scene_part_id` trống khi cảnh chỉ có một phần đúng vai; có nhiều phần mà trống thì `input.invalid`.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06.
+- **Ngoài miền:** gắn nhiều cảnh một lượt; tự đoán chỗ.
 
 ## Tiến độ
 
@@ -61,6 +113,7 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1 và 2 đi được chỉ bằng bàn phím.
+- [ ] Phần 2: Mọi ca của Bảng ca, qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
