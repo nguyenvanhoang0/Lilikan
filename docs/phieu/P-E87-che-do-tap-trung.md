@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0. Vòng 2 [#1291](https://github.com/nguyenvanhoang0/Lilikan/pull/1291): TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
