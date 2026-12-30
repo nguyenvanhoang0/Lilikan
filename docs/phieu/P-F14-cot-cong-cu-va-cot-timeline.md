@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, cột Timeline.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7. TL sửa 30/12 theo mô phỏng [#1326](https://github.com/nguyenvanhoang0/Lilikan/pull/1326). Thêm hàng 12 theo [đối chiếu mục đích 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md) (TL 30/12).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B48](P-B48-noi-timeline-canh.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -76,8 +76,11 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 - [x] Mười hai hàng đạt (TL sửa số hàng 30/12 trên #1425); hàng 1, 2, 3, 6, 8, 11 có ca đỏ trước khi sửa.
 - [ ] Bộ thử của P-B48, P-B64, P-B71 đạt.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1425 đã duyệt Đạt).
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1425 đã duyệt Đạt.
 
 ## Không làm
 
@@ -117,3 +120,5 @@ Cả mười hai hàng đã làm. Đã đọc 12/12. Ca của từng hàng ở `
 **Còn mở:** Người kiểm xem hình trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F14.md`.
 
 **Tiêu hao:** 3 phiên. Phiên hai vượt mốc 150k token, làm tiếp vì phần đọc đã xong; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1425 đã gộp vào `main` qua PR ghép #1543. Ba câu ở Bàn giao đã trả lời ở PR.
