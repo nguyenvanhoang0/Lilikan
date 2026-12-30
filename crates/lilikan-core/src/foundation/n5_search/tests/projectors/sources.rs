@@ -164,6 +164,27 @@ fn p_b87_restore_start_rebuilds_an_index_missing_sources() {
     assert_eq!(stored_notes(&workspace, note), 1);
 }
 
+// Ca 0 kề (B2) · Dọn kho thử chờ luồng nền nhả Vault, để Windows xóa được tệp.
+#[test]
+fn p_b87_fixture_cleanup_waits_for_background_vault() {
+    let workspace = Workspace::new();
+    let directory = workspace.directory.clone();
+    let database = directory.join("workspace.sqlite3");
+    let held = workspace.vault().clone();
+    let (close, closing) = mpsc::channel();
+    let holder = thread::spawn(move || {
+        closing.recv_timeout(WAIT).unwrap();
+        thread::sleep(std::time::Duration::from_millis(100));
+        let kept = database.exists();
+        drop(held);
+        kept
+    });
+    close.send(()).unwrap();
+    drop(workspace);
+    assert!(holder.join().unwrap(), "fixture was removed while open");
+    assert!(!directory.exists());
+}
+
 // Ca 0d · Đang dựng lại vì đổi nguồn: bản văn vẫn tìm được từ thế hệ cũ.
 #[test]
 fn p_b87_document_search_keeps_working_during_source_rebuild() {

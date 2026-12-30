@@ -252,8 +252,8 @@ fn b87_restored_vault_indexes_wiki_profiles() {
     .unwrap();
     assert_eq!(profiles, 1);
 
+    // Bản sao lưu mang theo mức mô-đun. Đặt lại đúng mức cũ chỉ ghi sự kiện, không đánh thức worker.
     target.open_vault();
-    enable_modules(&target, &story);
     wait_for_index(&target);
     let result = search(&target, &context_of(&target, &story), "co ba", json!({}));
     assert_eq!(hits_of(&result, "wiki_profile"), [&profile]);
@@ -288,8 +288,7 @@ fn b87_import_into_open_vault_indexes_ideas_and_profiles() {
     );
     let done = finish(&target, job);
     assert_eq!(done["phase"], "done", "{done}");
-    // Bật mô-đun để cả hai nguồn đi qua chỉ mục, không qua lối đọc thẳng khi tắt.
-    enable_modules(&target, &story);
+    // Gói mang theo mức mô-đun, nên cả hai nguồn đi qua chỉ mục, không qua lối đọc thẳng khi tắt.
     wait_for_index(&target);
     assert_eq!(
         found_ideas(&target, &story, "kết truyện"),

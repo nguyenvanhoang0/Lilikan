@@ -96,6 +96,10 @@ Hiện nhóm Ý tưởng, Hồ sơ Wiki trên màn Tìm kiếm; nguồn tìm c�
 - **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check đạt; `search.spec.js`, `search-b29.spec.js` 92/92. `cargo test`: chỉ ba ca `p_c13_…read_only…`, `…denies_effective_index_write…` đỏ vì chạy bằng root, đạt bằng người dùng thường. Chưa chạy bộ Playwright còn lại và Windows.
 - **Chạm ngoài phạm vi** Bộ thử của N1 (`storage/tests.rs`, `tests/migrations.rs`) ghi cứng «index có một migration», nên thêm `index/0002` là đỏ; chỉ sửa số đếm và điều kiện chọn dòng sổ. `sqlite/README.md` (bảng khoảng số) và mô tả `search_query` ở `lenh_nen_v0.toml` ghi theo thay đổi này.
 - **Bộ thử cũ đổi kỳ vọng** `review_round_two_keeps_registry_…`: mở lại bằng sổ thiếu nguồn thì chỉ mục nay dựng lại theo sổ mới, trước đây giữ dòng cũ.
-- **Còn mở** CI ở commit cuối.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+- **Sửa sau duyệt vòng 1** Hai lỗi Chặn đều ở bộ thử, không đổi mã chạy thật.
+  - B1, `b87_restored_vault_…`: bỏ lượt bật lại mô-đun sau phục hồi, vì bản sao lưu đã mang đúng mức; đặt lại mức cũ ghi sự kiện mà không đánh thức worker. Chạy 32 lượt, 16 lượt cùng lúc: cũ 18 đỏ, mới 32 đạt. Ca nhập gói (ca 5) thừa cùng kiểu nên bỏ luôn, 32 lượt đạt.
+  - B2, `p_b87_restore_start_…`: dọn kho thử của N5 nay chờ mọi bên nhả Vault (khóa tiến trình của kho) rồi mới xóa. `p_b87_fixture_cleanup_…` đỏ 8/8 khi bỏ chỗ chờ, đạt 32/32 khi có.
+  - Nên sửa, `b54_worker_rests_…`: chưa đổi gì, theo dõi ở CI kế tiếp như báo cáo đề nghị.
+- **Còn mở** CI ở commit cuối, nhất là Windows.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức.
 - **Câu hỏi cho TL** Phiếu dặn «ca đỏ vì phần khác của lõi thì dừng». Người làm hiểu các ca N1 ở trên đỏ vì chính `index/0002` phiếu cho phép nên sửa tiếp, theo lệ của P-C31, P-C32. Nếu TL muốn khác thì báo ở PR.
