@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
@@ -65,6 +65,24 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 20 điều cùng lúc, 5.000 dữ kiện.
 - **Ngoài miền:** đọc Chương hồi tưởng theo giờ (P-K01; chờ chủ dự án); số lượng của đồ vật.
+
+## Phần 2 · Gỡ, sửa, cất Chương: bản ghi kề bên không bị bỏ quên (MD-232 đến 235)
+
+Ghi mới thì app tự kết thúc bản ghi trước. Gỡ, sửa hay cất một Chương thì không, nên một thao tác nhỏ để lại ô trống, mâu thuẫn giả hoặc «Chưa xác định» trên cả Truyện.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 11 | «mất tích» từ Chương 3, chưa rõ đến đâu; ghi «đã về làng» từ Chương 40 | Chương 40 trở đi là «đã về làng»; «mất tích» kết thúc trước Chương 40, nên Chương 4 đến 39 chắc chắn. Kết quả nêu bản ghi vừa được kết thúc. Bản ghi có **đầu** chưa rõ cũng theo luật này |
+| 12 | «khỏe» từ 1, «gãy tay» từ 3; cất Chương 3 | Chương 1, 2 «khỏe», từ Chương 4 «gãy tay»: mốc trỏ Chương ở Lưu trữ mà kho còn giữ chỗ thì tính là Chương kế còn lại, kèm dấu «không chắc» **chỉ ở hai bản ghi đó**. Hai việc vẫn vào Cần xử lý |
+| 12b | Như ca 12, ghi lại «gãy tay» từ Chương 4 | hết «không chắc» từ Chương 4 |
+| 13 | Đổi «giữ bến» từ Chương 52 thành từ Chương 30, chọn dời kèm | bản ghi trước kết thúc đúng chỗ mới, không có mâu thuẫn; một giao dịch, một Hoàn tác. Không chọn thì như nay |
+| 14 | Như ca 13 mà mốc mới vượt qua cả bản ghi trước | xem trước nêu các giá trị sẽ bị chồng; không tự gỡ bản ghi nào |
+| 15 | Gỡ «lành» (từ Chương 4) khi «gãy tay» vừa hết ở đó, chọn kéo dài | «gãy tay» chạy tiếp tới bản ghi kế; một Hoàn tác |
+| 15b | Gỡ mà không kéo dài | chỗ trống trả «chưa có bản ghi» kèm cờ «trống do gỡ», để màn không hiện giá trị nền ở đó |
+| 16 | Chuyển mốc của mọi bản ghi đang trỏ một Chương sang Chương khác | cả đầu lẫn cuối, một giao dịch, một Hoàn tác; trả số bản ghi đã chuyển |
+
+- Ca 11 đổi Bất biến 7 của P-M47, ca 12 đổi Bất biến 2: ghi câu mới ở phiếu đó, kể ca đổi kỳ vọng ở Bàn giao.
+- Ca 13, 15, 16 là hàm ở lõi; lệnh ở [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), màn ở [P-E44](P-E44-noi-wiki-x-timeline.md).
 
 ## Tiến độ
 

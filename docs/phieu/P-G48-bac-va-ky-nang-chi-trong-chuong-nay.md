@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 04:05 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ: hệ bậc, cây kỹ năng.
-- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) (MD-217): phần này không cần dữ kiện theo mốc nên không phải chờ. TL viết 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) (MD-217): phần này không cần dữ kiện theo mốc nên không phải chờ. TL viết 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
@@ -39,12 +39,14 @@ Hạnh lên bậc 3 từ Chương 5. Chương 9 hồi tưởng ngày mới nhậ
 | 2 | Tra tại một **cảnh** trong Chương 9 | như Chương 9 |
 | 3 | Hạnh lên bậc 3 đúng ở Chương 9, rồi ghi thêm «bậc 1 chỉ trong Chương 9» | nhận; Chương 9 đọc ra bậc 1, Chương 10 bậc 3 (nay `conflict.state` vì trùng mốc) |
 | 4 | Kỹ năng: «chưa biết» trong Chương 9 khi đang biết; «đang biết» trong Chương 3 khi chưa học | nhận cả hai; các Chương khác theo chuỗi thường |
+| 4b | Hạnh **học** Kiếm khí ở Chương 9, Chương đó có hàng «chưa biết Cầm kiếm» chỉ trong Chương 9; tra Chương 10 | không báo thiếu Cầm kiếm: điều kiện tại mốc học chỉ xét chuỗi thường; điều kiện tại Chương đang tra mới xét hàng có cờ |
+| 4c | Đọc kỹ năng ở Chương có hàng «chưa biết» | trả «chưa học» (`NotLearned`), không phải «đã mất» |
 | 5 | Hai hàng «chỉ trong Chương này» cùng người, cùng hệ hay cùng kỹ năng, cùng Chương | `conflict.state` |
 | 6 | Mốc của hàng đó là cảnh, là giờ thế giới | `input.invalid`: chỉ nhận Chương |
 | 7 | Viết thêm Chương mới ngay sau Chương 9; dời Chương 9 | Chương mới vẫn bậc 3; hàng đi theo Chương 9 |
-| 8 | Chương 9 vào Lưu trữ rồi khôi phục | theo luật mốc sẵn có của M3 |
+| 8 | Chương 9 vào Lưu trữ rồi khôi phục; tra Chương 10, 50 trong lúc đó | hàng có cờ bị **bỏ qua**, không làm lượt tra nào thành «chưa chắc»; khôi phục thì có hiệu lực lại. Hàng thường theo luật sẵn có |
 | 9 | Danh sách người giữ một bậc tại Chương 9 | tính theo hàng «chỉ trong Chương này» |
-| 10 | Sửa cả danh sách lần giữ khi danh sách có hàng này | giữ nguyên hàng không bị sửa |
+| 10 | Sửa một lần giữ thường ở Chương 9 khi cũng có hàng «chỉ trong Chương này» ở đó; và ngược lại | hàng kia giữ nguyên |
 | 11 | Gộp hai hồ sơ cùng có hàng ở Chương 9 | theo cách P-M57 xử lý trùng mốc; Hoàn tác gộp trả đủ |
 | 12 | Hoàn tác; gửi lại cùng `op_id`; sao lưu, phục hồi, nhập gói; gói cũ | gỡ một hàng; một kết quả; đủ; đọc như nay |
 

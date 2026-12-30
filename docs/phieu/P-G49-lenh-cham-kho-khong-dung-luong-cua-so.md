@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 05:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ Tauri, mọi màn gọi lệnh.
-- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1.
+- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1. TL sửa 31/12 theo duyệt [#1546](https://github.com/nguyenvanhoang0/Lilikan/pull/1546).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -42,6 +42,7 @@ Kho 20 triệu từ đang sao lưu, tác giả vẫn viết. Lượt tự lưu p
 | 5 | Đóng cửa sổ khi lượt ghi đang chờ hàng | như bộ thử sẵn có |
 | 6 | Lệnh mới khai `#[tauri::command]` thường mà không có chú thích | bộ kiểm ở `tools/` đỏ, nêu tên lệnh |
 | 7 | Hai lệnh cùng khóa phiên làm việc (`session.lock_grant()` và khóa khác) | không khóa chéo: kể thứ tự lấy khóa ở thân PR, có ca chạy 1.000 lượt xen kẽ |
+| 8 | Lượt lưu quá hạn 15 giây, giao diện gửi lại cùng `op_id` khi lượt đầu còn chạy | hai lượt chạy chồng nhau mà vẫn một kết quả, và **một** dòng `save_recovered` cho một đợt (`outages.rs`; nay chỉ đúng vì luồng chính chạy lần lượt) |
 
 ## Phạm vi sửa
 
