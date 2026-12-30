@@ -35,6 +35,13 @@ export interface SceneWriterHost {
   readonly reload: () => Promise<void>;
 }
 
+export interface UndoOptions {
+  // Chạy khi đã hoàn tác và đọc lại xong.
+  readonly after?: () => void;
+  // Câu báo khi hoàn tác lỗi; thiếu thì theo mã lỗi.
+  readonly say?: (cause: unknown) => string;
+}
+
 export interface SceneKey {
   readonly context_id: ContextId;
   readonly scene_id: string;
@@ -49,6 +56,7 @@ export interface SceneWriter {
   readonly undoable: (
     message: string,
     undo: (op: OpId) => Promise<unknown>,
+    options?: UndoOptions,
   ) => void;
   // Bỏ lượt chưa có kết quả.
   readonly forget: () => void;

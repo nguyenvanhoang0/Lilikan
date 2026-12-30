@@ -12,24 +12,87 @@
     // Tên hiện trong dòng, kèm số khi cảnh đã có bản văn.
     name: string;
     writable: boolean;
+    // Timeline độc lập không gọi cảnh nào là dự kiến (phiếu P-F27).
+    standalone: boolean;
     // Chữ cho biết cảnh thuộc Arc đang tô; rỗng khi không thuộc.
     mark: string;
     // Bấm tên cảnh; thiếu thì tên chỉ để đọc.
     onopen?: () => void;
     onedit: () => void;
     onarchive: () => void;
+    // Xếp lại cảnh dự kiến (phiếu P-F27). Thiếu cả nhóm thì menu không có các mục đó; thiếu riêng một hướng thì mục
+    // ấy mờ, vì cảnh đã ở đầu, ở cuối, hoặc không có nơi nào khác.
+    order?: {
+      readonly up?: () => void;
+      readonly down?: () => void;
+      // null là Timeline không có nơi nào để chuyển.
+      readonly move?: (() => void) | null;
+    };
+    onarcs?: () => void;
   }
 
-  let { scene, name, writable, mark, onopen, onedit, onarchive }: Props =
-    $props();
+  let {
+    scene,
+    name,
+    writable,
+    standalone,
+    mark,
+    onopen,
+    onedit,
+    onarchive,
+    order,
+    onarcs,
+  }: Props = $props();
 
   let row = $state<HTMLElement>();
 
   const label = $derived(
     t("timeline.scene.menu", { name: shownName(scene.title) }),
   );
+  const planned = $derived(!isWritten(scene) && !standalone);
+  const commands = $derived<Record<string, (() => void) | undefined>>({
+    edit: onedit,
+    up: order?.up,
+    down: order?.down,
+    move: order?.move ?? undefined,
+    arcs: onarcs,
+    archive: onarchive,
+  });
   const items = $derived([
     { id: "edit", label: t("timeline.scene.edit") },
+    ...(order
+      ? [
+          {
+            id: "up",
+            label: t("timeline.scene.up"),
+            disabled: !order.up,
+            separatorBefore: true,
+          },
+          {
+            id: "down",
+            label: t("timeline.scene.down"),
+            disabled: !order.down,
+          },
+        ]
+      : []),
+    ...(order && order.move !== null
+      ? [
+          {
+            id: "move",
+            label: t("timeline.scene.move"),
+            disabled: !order.move,
+          },
+        ]
+      : []),
+    ...(onarcs
+      ? [
+          {
+            id: "arcs",
+            label: t("timeline.scene.arcs"),
+            separatorBefore: !order,
+          },
+        ]
+      : []),
     {
       id: "archive",
       label: t("timeline.scene.archive"),
@@ -39,15 +102,14 @@
   ]);
 
   function select(id: string): void {
-    if (id === "edit") onedit();
-    else onarchive();
+    commands[id]?.();
   }
 </script>
 
 <li
   bind:this={row}
   class:marked={mark !== ""}
-  class:planned={!isWritten(scene)}
+  class:planned
   data-scene={scene.scene_id}
   tabindex="-1"
 >
@@ -60,9 +122,9 @@
     <span class="name">{@render content()}</span>
   {/if}
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
-  {#if !isWritten(scene)}
+  {#if planned}
     <span class="tag">{t("timeline.scene.planned")}</span>
-  {:else if scene.needs_reattach}
+  {:else if isWritten(scene) && scene.needs_reattach}
     <span class="tag">{t("timeline.scene.reattach")}</span>
   {/if}
   <MoreButton {label} {items} disabled={!writable} onselect={select} />

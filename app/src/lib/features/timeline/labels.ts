@@ -20,6 +20,14 @@ export function errorText(error: unknown): string {
   return t(isAppError(error) ? `loi.${error.code}` : "loi.internal.bug");
 }
 
+// Dời cảnh bị từ chối vì cảnh mốc đã đi nơi khác hoặc hết khe chèn (phiếu P-F27).
+export function moveError(error: unknown): string {
+  return isAppError(error) &&
+    ["input.invalid", "conflict.state"].includes(error.code)
+    ? t("timeline.toast.move_stale")
+    : errorText(error);
+}
+
 export function chapterLabel({ chapter_no, title }: BoardChapter): string {
   return chapter_no === null
     ? title

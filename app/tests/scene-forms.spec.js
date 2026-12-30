@@ -441,7 +441,7 @@ test.describe("timelines-sample", () => {
       await page.keyboard.press("Enter");
       await expect(dialog(page)).toBeHidden();
       await expect(row(page, name)).toContainText("Độc lập");
-      await expect(row(page, name)).toContainText("0 sự kiện");
+      await expect(row(page, name)).toContainText("0 mục");
     }
     await expect(rows(page)).toHaveCount(before + 2);
     await button(toast(page), "Hoàn tác").click();

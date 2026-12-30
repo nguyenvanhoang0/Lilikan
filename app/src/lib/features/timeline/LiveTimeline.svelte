@@ -5,7 +5,12 @@
   import { t } from "../../i18n/translate";
   import type { OpId } from "../../types/gen/OpId";
   import { errorText, shownName } from "./labels";
-  import type { SceneKey, SceneWriter, SceneWriterHost } from "./live";
+  import type {
+    SceneKey,
+    SceneWriter,
+    SceneWriterHost,
+    UndoOptions,
+  } from "./live";
   import type { SceneFields } from "./timeline";
 
   // Gửi lượt ghi kèm Hoàn tác, dùng chung với cột Timeline của Soạn thảo (phiếu P-F14).
@@ -41,6 +46,7 @@
     function undoable(
       message: string,
       undo: (op: OpId) => Promise<unknown>,
+      { after, say = errorText }: UndoOptions = {},
     ): void {
       const op = newOpId();
       const onundo = () => {
@@ -50,12 +56,13 @@
             (cause: unknown) => {
               onfailed?.(cause);
               notify({
-                message: errorText(cause),
+                message: say(cause),
                 ...(isAppError(cause) && cause.retry ? { onundo } : {}),
               });
             },
           )
-          .then(reload);
+          .then(reload)
+          .then(after);
       };
       notify({ message, onundo });
     }
@@ -104,6 +111,7 @@
     type ToastRequest,
   } from "../../shell/toast";
   import type { FeatureViewProps } from "../../shell/registry";
+  import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
   import {
@@ -112,7 +120,19 @@
     withPlace,
     type OpenTimeline,
   } from "./live";
-  import type { ArcChange, BoardChapter, TabPlace } from "./timeline";
+  import { SceneMoves } from "./scene-moves.svelte";
+  import {
+    arcsOfScene,
+    placeOfScene,
+    placeScene,
+    samePlace,
+    type ArcChange,
+    type BoardChapter,
+    type SceneArcs,
+    type TabPlace,
+  } from "./timeline";
+  import type { TlScenePosition } from "../../types/gen/TlScenePosition";
+  import type { VolumeId } from "../../types/gen/VolumeId";
   import TimelineTab from "./TimelineTab.svelte";
 
   interface Props extends FeatureViewProps {
@@ -125,6 +145,7 @@
   const place = untrack(() => readPlace(params));
 
   const app = appCommands();
+  let tab = $state<{ reveal: (sceneId: string) => void }>();
   let opened = $state.raw<OpenTimeline | null>();
   let error = $state("");
   let reads = 0;
@@ -189,9 +210,172 @@
     reload: () => (alive ? load() : Promise.resolve()),
   });
 
-  async function addScene(fields: SceneFields): Promise<string> {
-    const { context_id, timeline_id, timeline_name } = current();
-    const { scene_id } = await write(["scene", fields], (op_id) =>
+  // ---------- xếp lại cảnh dự kiến (phiếu P-F27) ----------
+
+  const moves = new SceneMoves({
+    send: ({ scene_id, to }) =>
+      app.tlSceneMove({
+        op_id: newOpId(),
+        context_id: current().context_id,
+        scene_id,
+        position: to,
+      }),
+    settle: ({ scene_id, to }) => {
+      const now = current();
+      // Lượt đọc bắt đầu trước khi lõi nhận lượt này sẽ về với thứ tự cũ.
+      reads += 1;
+      opened = {
+        ...now,
+        board: placeScene(now.board, scene_id, to) ?? now.board,
+      };
+    },
+    reread: async () => {
+      await load();
+      return alive && !error && opened ? opened.board : null;
+    },
+    onfailed: noticeOff,
+    notify,
+    reveal: (sceneId) => tab?.reveal(sceneId),
+  });
+  const board = $derived(opened ? moves.shown(opened.board) : null);
+
+  function placeName(volumeId: VolumeId | null): string {
+    return (
+      current().board.volumes.find(({ volume_id }) => volume_id === volumeId)
+        ?.title ?? t("timeline.unallocated")
+    );
+  }
+
+  function moveScene(
+    scene_id: string,
+    sceneName: string,
+    to: TlScenePosition,
+  ): void {
+    const back = board && placeOfScene(board, scene_id);
+    if (!back || samePlace(back, to)) return;
+    const name = shownName(sceneName);
+    moves.add({
+      scene_id,
+      to,
+      back,
+      message:
+        to.volume_id === back.volume_id
+          ? t("timeline.toast.scene_moved", { name })
+          : t("timeline.toast.scene_moved_to", {
+              name,
+              place: placeName(to.volume_id),
+            }),
+    });
+  }
+
+  // Arc mới của hộp «Thuộc Arc» mà lõi chưa trả lời: gửi lại đúng tên cũ trước, rồi mới đổi sang tên đang gõ.
+  let unsureArc:
+    | { readonly scene_id: string; readonly title: string; readonly op: OpId }
+    | undefined;
+
+  async function createSceneArc(
+    context_id: OpenTimeline["context_id"],
+    scene_id: string,
+    title: string | null,
+  ): Promise<string | null> {
+    if (unsureArc?.scene_id !== scene_id) unsureArc = undefined;
+    if (!unsureArc && title === null) return null;
+    const first = (unsureArc ??= {
+      scene_id,
+      title: title ?? "",
+      op: newOpId(),
+    });
+    let arc_id: string;
+    try {
+      ({ arc_id } = await app.tlArcSave({
+        op_id: first.op,
+        context_id,
+        arc_id: null,
+        title: first.title,
+        color: null,
+        add: [{ scene: scene_id }],
+        remove: [],
+      }));
+    } catch (cause) {
+      // Lõi từ chối hẳn thì không có Arc nào để sửa tiếp.
+      if (isAppError(cause) && !cause.retry) unsureArc = undefined;
+      throw cause;
+    }
+    if (title === null) {
+      await app.tlArcArchive({ op_id: newOpId(), context_id, arc_id });
+      arc_id = "";
+    } else if (title !== first.title) {
+      await app.tlArcSave({
+        op_id: newOpId(),
+        context_id,
+        arc_id,
+        title,
+        color: null,
+        add: [],
+        remove: [],
+      });
+    }
+    unsureArc = undefined;
+    return arc_id || null;
+  }
+
+  // Thêm Arc đã có hay gỡ Arc đã gỡ không phải lỗi, nên gửi lại được sau một lượt dở dang.
+  async function saveSceneArcs(
+    scene_id: string,
+    sceneName: string,
+    { wanted, before, title }: SceneArcs,
+  ): Promise<void> {
+    const { context_id } = current();
+    const target: TlArcTarget = { scene: scene_id };
+    const change = async (
+      from: readonly string[],
+      to: readonly string[],
+    ): Promise<void> => {
+      for (const arc_id of to.filter((id) => !from.includes(id)))
+        await app.tlArcMemberAdd({
+          op_id: newOpId(),
+          context_id,
+          arc_id,
+          target,
+        });
+      for (const arc_id of from.filter((id) => !to.includes(id)))
+        await app.tlArcMemberRemove({
+          op_id: newOpId(),
+          context_id,
+          arc_id,
+          target,
+        });
+    };
+    let created: string | null;
+    try {
+      await change(arcsOfScene(current().board, scene_id), wanted);
+      created = await createSceneArc(context_id, scene_id, title);
+    } catch (cause) {
+      noticeOff(cause);
+      // Phần đã ghi phải hiện ở hộp, để lượt sau tính từ đó.
+      await load();
+      throw cause;
+    }
+    let restored = false;
+    undoable(
+      t("timeline.toast.scene_arcs", { name: shownName(sceneName) }),
+      async (op_id) => {
+        await change(wanted, before);
+        if (created !== null && !restored)
+          await app.tlArcArchive({ op_id, context_id, arc_id: created });
+        restored = true;
+      },
+      { after: () => tab?.reveal(scene_id) },
+    );
+    await load();
+  }
+
+  async function addScene(
+    fields: SceneFields,
+    volume_id: VolumeId | null,
+  ): Promise<string> {
+    const { context_id, timeline_id, timeline_name, story_id } = current();
+    const { scene_id } = await write(["scene", fields, volume_id], (op_id) =>
       app.tlSceneCreate({
         op_id,
         context_id,
@@ -201,11 +385,17 @@
           ...(fields.summary === null ? {} : { summary: fields.summary }),
           ...(fields.type_code === null ? {} : { type_code: fields.type_code }),
         },
-        position: { volume_id: null, before_scene_id: null },
+        position: { volume_id, before_scene_id: null },
       }),
     );
-    undoable(t("timeline.toast.scene_added", { name: fields.title }), (op_id) =>
-      app.tlSceneArchive({ op_id, context_id, scene_id }),
+    undoable(
+      story_id === null
+        ? t("timeline.toast.scene_added_here", { name: fields.title })
+        : t("timeline.toast.scene_added", {
+            name: fields.title,
+            place: placeName(volume_id),
+          }),
+      (op_id) => app.tlSceneArchive({ op_id, context_id, scene_id }),
     );
     await load();
     return scene_id;
@@ -344,6 +534,7 @@
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandon(): void {
     forget();
+    unsureArc = undefined;
     void load();
   }
 </script>
@@ -362,7 +553,8 @@
 {/if}
 {#if opened !== undefined || !error}
   <TimelineTab
-    board={opened?.board ?? null}
+    bind:this={tab}
+    {board}
     {situation}
     readableWhenOff
     {place}
@@ -376,6 +568,8 @@
     onaddscene={addScene}
     onsavescene={saveScene}
     onarchivescene={archiveScene}
+    onmovescene={moveScene}
+    onscenearcs={saveSceneArcs}
     onsavearc={saveArc}
     onarchivearc={archiveArc}
     onabandon={abandon}

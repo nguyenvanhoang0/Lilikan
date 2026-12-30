@@ -3,6 +3,7 @@
   import { t } from "../../i18n/translate";
   import type { TlArc } from "../../types/gen/TlArc";
   import Button from "../../ui/basic/Button.svelte";
+  import Switch from "../../ui/basic/Switch.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { arcSummary, matchesQuery, shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
@@ -18,6 +19,9 @@
     // Chữ ở ô tìm; nơi dùng xóa khi Arc vừa lưu không khớp.
     query: string;
     writable: boolean;
+    // Danh sách chỉ hiện thành viên của Arc đang chọn (phiếu P-F27).
+    only: boolean;
+    ononly: (on: boolean) => void;
     onscope: (volumeId: string | null) => void;
     onselect: (arcId: string) => void;
     oncreate: () => void;
@@ -33,6 +37,8 @@
     selected,
     query = $bindable(),
     writable,
+    only,
+    ononly,
     onscope,
     onselect,
     oncreate,
@@ -123,6 +129,9 @@
       </li>
     {/each}
   </ul>
+  {#if current}
+    <Switch label={t("timeline.arc.only")} checked={only} onchange={ononly} />
+  {/if}
   <div class="foot">
     <span>
       {current

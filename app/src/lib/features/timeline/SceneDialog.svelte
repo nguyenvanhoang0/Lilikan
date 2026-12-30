@@ -1,4 +1,4 @@
-<!-- Hộp thêm cảnh dự kiến và sửa cảnh (phiếu P-B70, P-F14): Tên, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
+<!-- Hộp thêm cảnh dự kiến và sửa cảnh (phiếu P-B70, P-F14, P-F27): Tên, nơi đặt, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -7,6 +7,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import type { ChoiceOption } from "../../ui/overlay/choice";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { hasText, type SceneFields } from "./timeline";
 
@@ -20,7 +21,12 @@
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
     error: string;
-    onsave: (fields: SceneFields) => void;
+    // Nơi đặt cảnh mới (phiếu P-F27); thiếu thì hộp không có ô «Đặt ở».
+    // Tên hộp thêm cảnh khi nơi dùng gọi khác, đã qua t().
+    newTitle?: string;
+    places?: readonly ChoiceOption[];
+    place?: string;
+    onsave: (fields: SceneFields, place: string) => void;
   }
 
   let {
@@ -29,6 +35,9 @@
     types,
     busy,
     error,
+    newTitle = t("timeline.scene.new_title"),
+    places = [],
+    place = "",
     onsave,
   }: Props = $props();
 
@@ -40,6 +49,8 @@
 
   let typeCode = $state(untrack(() => scene?.type_code ?? NO_TYPE));
 
+  let chosenPlace = $state(untrack(() => place));
+
   const typeOptions = $derived([
     { value: NO_TYPE, label: t("timeline.scene.type_none") },
     ...types.map(({ type_code, name }) => ({ value: type_code, label: name })),
@@ -49,16 +60,20 @@
       ? [{ value: scene.type_code, label: t("timeline.scene.type_gone") }]
       : []),
   ]);
+  const heading = $derived(scene ? t("timeline.scene.edit_title") : newTitle);
   const ready = $derived(!busy && hasText(title));
 
   function submit(event?: Event): void {
     event?.preventDefault();
     if (!ready) return;
-    onsave({
-      title: title.trim(),
-      summary: hasText(summary) ? summary.trim() : null,
-      type_code: typeCode === NO_TYPE ? null : typeCode,
-    });
+    onsave(
+      {
+        title: title.trim(),
+        summary: hasText(summary) ? summary.trim() : null,
+        type_code: typeCode === NO_TYPE ? null : typeCode,
+      },
+      chosenPlace,
+    );
   }
 
   // Enter khi đang ghép chữ thuộc bộ gõ, không gửi hộp.
@@ -67,15 +82,21 @@
   }
 </script>
 
-<Dialog
-  {busy}
-  bind:open
-  title={t(scene ? "timeline.scene.edit_title" : "timeline.scene.new_title")}
-  size="medium"
->
+<Dialog {busy} bind:open title={heading} size="medium">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <form inert={busy} onsubmit={submit} {onkeydown}>
     <TextField label={t("timeline.scene.name")} bind:value={title} required />
+    {#if places.length > 0}
+      <div>
+        <span class="label">{t("timeline.scene.place")}</span>
+        <Dropdown
+          label={t("timeline.scene.place")}
+          variant="field"
+          options={places}
+          bind:value={chosenPlace}
+        />
+      </div>
+    {/if}
     {#if types.length > 0}
       <div>
         <span class="label">{t("timeline.scene.type")}</span>
