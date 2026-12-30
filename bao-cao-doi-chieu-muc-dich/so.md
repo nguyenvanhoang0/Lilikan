@@ -14,7 +14,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-04 | 🟡 | Mở app tới chữ đầu tiên | Chưa có Truyện mà hộp «Timeline mới» vẫn chọn sẵn «Thuộc Truyện» | đã sửa 30/12: P-E70 |
 | MD-05 | 🟠 | Viết hằng ngày | Sau khi mở kết quả Tìm kiếm, «Trở lại vùng viết» và Esc về Chương vừa tra, không về Chương đang viết | TL nhận: P-E81 |
 | MD-06 | 🟠 | Viết hằng ngày | «Trở lại vùng viết» tắt ở mọi trang trừ Tìm kiếm, báo «Chưa mở tài liệu nào» dù vừa viết xong | TL nhận: P-E81 |
-| MD-07 | 🟠 | Viết hằng ngày | Khung phụ chỉ mời Chương liền kề; đặt Chương ở xa bên cạnh phải đi vòng 7 lần bấm | TL nhận: P-E84 |
+| MD-07 | 🟠 | Viết hằng ngày | Khung phụ chỉ mời Chương liền kề; đặt Chương ở xa bên cạnh phải đi vòng 7 lần bấm | đã sửa 30/12: P-E84 |
 | MD-08 | 🟠 | Viết hằng ngày | Chưa có chế độ Đơn giản, Tập trung (ED-06, P0); chưa phiếu nào nhận | TL nhận: P-E87 |
 | MD-09 | 🟠 | Viết hằng ngày | Sang Chương kế hay tạo Chương mới phải rời Soạn thảo; mở lại app thì nút quay lại không về Truyện | TL nhận: P-E81 (nút quay lại), P-E85 |
 | MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | TL nhận: P-E81 |
@@ -192,8 +192,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | TL nhận: P-G11 Phần 2 |
 | MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | TL nhận: P-F70 Phần 3 |
 | MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | TL nhận: P-F28 |
-| MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | mở |
-| MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | mở |
+| MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | TL nhận: P-G40 |
+| MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | TL nhận: P-E73, P-E78 |
+| MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | mở |
+| MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | mở |
+| MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -249,3 +252,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | TL trả lời 30/12 15:38: theo chốt 24/12, không hiện trên nút (P-E27) |
 | 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | chưa |
 | 30/12 1710 | Có chặn WebView2 gửi báo cáo sập tới Microsoft không (nay theo lựa chọn chẩn đoán của Windows) | Có, trước bản beta; làm khó thì trang «Dữ liệu của bạn» phải nói thẳng | chưa |
+| 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | chưa |
