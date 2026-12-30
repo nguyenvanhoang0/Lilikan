@@ -254,12 +254,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | TL nhận: P-E79 |
 | HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | TL nhận: P-F67 |
 | HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | TL nhận: P-F67 |
-| HD-247 | 🟠 | Lưu trữ | Khôi phục lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn, không có thông báo nổi | mở |
-| HD-248 | 🟠 | Lưu trữ | Khôi phục cả Quyển không có Hoàn tác; P-A81 đã xong ở lõi mà chưa phiếu nào nối nút | mở |
-| HD-249 | 🟠 | Lưu trữ | Ctrl+Z ngoài vùng gõ và bảng Lịch sử cấu trúc (A1.2 #101, #119) chưa phiếu nào nhận; hết thông báo là hết đường hoàn tác | mở |
-| HD-250 | 🟡 | Lưu trữ | «Xóa» và phím Delete của Chương: P-E33 giao cho P-A95, P-A95 không có; nên sửa thiết kế, chỉ giữ «Lưu trữ» | mở |
-| HD-251 | 🟡 | Lưu trữ | Lưu trữ Chương không nêu mục đi kèm, khôi phục lại báo «và 2 mục đi kèm» (là chính chữ của Chương) | mở |
-| HD-252 | 🟡 | Lưu trữ | «Xem trong Lưu trữ» tô hàng nhưng focus ở khung trang, phải Tab qua ô tìm và hai ô lọc | mở |
-| HD-253 | 🟡 | Lưu trữ | Gõ «Quyển 4», loại, tên Truyện đều không ra; P-F65 bỏ ô lọc mà chưa nói ô tìm khớp loại, Truyện | mở |
-| HD-254 | 🟡 | Lưu trữ | Công cụ tắt: «vẫn còn trong kho» đứng ngay trên «Chưa có mục nào trong Lưu trữ.»; không chỉ chỗ bật lại | mở |
-| HD-255 | 🟡 | Lưu trữ | «Thử lại» đọc lỗi, hai nút «Bỏ lọc», khôi phục gặp kho chỉ đọc: focus về `body` | mở |
+| HD-247 | 🟠 | Lưu trữ | Khôi phục lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn, không có thông báo nổi | TL nhận: P-F65 |
+| HD-248 | 🟠 | Lưu trữ | Khôi phục cả Quyển không có Hoàn tác; P-A81 đã xong ở lõi mà chưa phiếu nào nối nút | TL nhận: P-F65 |
+| HD-249 | 🟠 | Lưu trữ | Ctrl+Z ngoài vùng gõ và bảng Lịch sử cấu trúc (A1.2 #101, #119) chưa phiếu nào nhận; hết thông báo là hết đường hoàn tác | TL nhận: P-F74 (Ctrl+Z trong phiên); bảng Lịch sử cấu trúc để bản thử thứ hai |
+| HD-250 | 🟡 | Lưu trữ | «Xóa» và phím Delete của Chương: P-E33 giao cho P-A95, P-A95 không có; nên sửa thiết kế, chỉ giữ «Lưu trữ» | TL nhận: P-A95 (Delete gọi Lưu trữ); không thêm «Xóa» ở ⋯ |
+| HD-251 | 🟡 | Lưu trữ | Lưu trữ Chương không nêu mục đi kèm, khôi phục lại báo «và 2 mục đi kèm» (là chính chữ của Chương) | TL nhận: P-F65 |
+| HD-252 | 🟡 | Lưu trữ | «Xem trong Lưu trữ» tô hàng nhưng focus ở khung trang, phải Tab qua ô tìm và hai ô lọc | TL nhận: P-F65 |
+| HD-253 | 🟡 | Lưu trữ | Gõ «Quyển 4», loại, tên Truyện đều không ra; P-F65 bỏ ô lọc mà chưa nói ô tìm khớp loại, Truyện | TL nhận: P-F65 |
+| HD-254 | 🟡 | Lưu trữ | Công cụ tắt: «vẫn còn trong kho» đứng ngay trên «Chưa có mục nào trong Lưu trữ.»; không chỉ chỗ bật lại | TL nhận: P-F65 |
+| HD-255 | 🟡 | Lưu trữ | «Thử lại» đọc lỗi, hai nút «Bỏ lọc», khôi phục gặp kho chỉ đọc: focus về `body` | TL nhận: P-F65 |
+| HD-256 | 🟠 | Nhập gói, Xuất Markdown | Truyện, Quyển không có Chương vẫn xuất được, báo «Đã xuất 0 tệp» và «Xong»; thử trên lõi cũng vậy | mở |
+| HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | mở |
+| HD-258 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang xuất: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 chỉ làm ô góc dưới cho sao lưu | mở |
+| HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | mở |
+| HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | mở |
+| HD-261 | 🟡 | Nhập gói, Xuất Markdown | Hủy, Đóng thì về đầu trang Dữ liệu, không về nút đã mở; tiêu đề cửa sổ chỉ là «Lilikan»; Esc không làm gì | mở |
+| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | mở |
+| HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | mở |
+| HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | mở |
+| HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | mở |
