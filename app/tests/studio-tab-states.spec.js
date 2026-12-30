@@ -262,9 +262,12 @@ test("row 3: a visible caret near the bottom is not pushed out of sight", async 
         .getBoundingClientRect();
       return caret.top >= area.top && caret.bottom <= area.bottom;
     });
+  // Ở lại đầu bài thì con trỏ đã khuất, nên khung phải cuộn. Chờ khung cuộn trước: chữ chưa kịp xuống dòng
+  // theo bề rộng mới thì con trỏ vẫn còn trong khung (P-F71, hàng 11).
+  await expect
+    .poll(() => body.evaluate((node) => node.scrollTop))
+    .toBeGreaterThan(0);
   await expect.poll(caretInside).toBe(true);
-  // Ở lại đầu bài thì con trỏ đã khuất, nên khung phải cuộn.
-  expect(await body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
   await body.evaluate((node) => (node.scrollTop = 0));
   expect(await caretInside()).toBe(false);
 });
