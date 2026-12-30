@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
@@ -32,17 +32,19 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 | 5 | Truyện tắt Timeline, Quyển 3 bật riêng: báo đã bật mà không có đường mở | trang Truyện hiện Timeline khi Truyện **hoặc** một Quyển đang bật; trang Quyển có liên kết theo mức của Quyển; mở bằng địa chỉ cũng được. Trong màn, Quyển đang tắt chỉ xem; phần Arc mờ kèm «Bật Timeline cho cả Truyện để dùng Arc», vì mọi lệnh Arc xét ở Truyện. Có ca ghi cảnh ở Quyển 3 (được), ở Quyển 1 và thêm Arc (mờ) |
 | 6 | Truyện đã bật sẵn tính năng nay mang dấu «chưa có» | giữ nguyên giá trị đã lưu; phiếu sau bỏ dấu thì tính năng chạy ngay |
 | 7 | Timeline tắt: Thư viện › Timeline vẫn mở được, chỉ có câu «Tính năng này đang tắt ở đây.» | «Timeline đang tắt ở Truyện này.» kèm nút mở Bộ công cụ đúng dòng Timeline; ⋯ của Timeline có «Bộ công cụ của Truyện…» (HD-171) |
+| 8 | Truyện mới đang theo «Kết hợp» thì chưa chọn được gói thể loại, phải tạo xong mới vào Bộ công cụ | hộp Truyện mới cho chọn gói **ngay** ở cả ba cách viết; chọn xong hiện dòng «Thêm …» như hàng 3 |
+| 9 | Ở phạm vi Quyển bật, tắt được Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc, mà bốn công cụ này chỉ chạy theo cả Truyện | bốn dòng đó khóa ở phạm vi Quyển, ghi «Theo cả Truyện» kèm lối mở Bộ công cụ của Truyện. Giá trị Quyển đã lưu trước đây: giữ trong kho, không dùng; lõi từ chối ghi mới bằng `input.invalid` |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (chỉ đọc dấu, ca thử); `app/src/app/App.svelte` (chỗ hiện liên kết theo tính năng); `app/src/lib/features/toolset/`, `app/src/lib/features/timeline/`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đọc dấu; từ chối bốn công cụ ở phạm vi Quyển; ca thử); `app/src/app/App.svelte` (chỗ hiện liên kết theo tính năng); `app/src/lib/features/toolset/`, hộp Truyện mới ở `app/src/lib/features/library/`, `app/src/lib/features/timeline/`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
 
 - **Ca kiểm danh mục mới:** một bảng «tính năng cần tính năng», kiểm ở **mọi** mức của cách viết và gói: `tl.world`, `tl.calx`, `tl.warp` cần `tl.cal`; `wiki.relx`, `wiki.place` cần `wiki.rel`; `lang.term` cần `lang.pair`; `jour.sched` cần `lib.pub`.
 - **Làm sớm:** lượt áp chỉ lưu tên gói, nên đổi nội dung gói sau khi có người dùng thì Truyện của họ đổi theo.
 - Phiếu nào làm xong tính năng thì bỏ dấu ở danh mục: thêm câu này vào chú thích đầu bảng tính năng.
-- **Chờ chủ dự án,** chưa làm: khóa bốn công cụ chỉ chạy theo cả Truyện (Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc) ở phạm vi Quyển; cho chọn gói ngay khi Truyện mới đang theo Kết hợp.
+- Hàng 8, 9: chủ dự án chốt 30/12 14:09; hàng 8 thay chốt 26/12.
 - [P-F18](P-F18-trang-truyen-co-tab.md), [P-E91](P-E91-sap-lai-trang-quyen.md) cũng sửa trang Truyện, trang Quyển: bên gộp sau lấy `main`.
 - Danh sách theo công cụ, không bật từng tính năng, giữ như A1.2 #109.
 
