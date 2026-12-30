@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Tiến độ, Cần xử lý, Thuật ngữ, trang Truyện và trang Quyển.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng.
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md)
@@ -51,8 +51,8 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 - Cột trái rộng 380–520 px. Ngưỡng 860 px đo theo **vùng khung**, không theo cửa sổ.
 - Dùng lại `roving.ts` và cách chọn của `SelectableList`; phần nào `SelectableList` làm được thì không viết lại.
 - Có chỗ cho ô tìm, «Nhóm theo», nút thêm ở đầu cột trái; nơi dùng không cần thì bỏ trống.
-- **Trang đọc của Timeline:** tên, chủ, số cảnh, vài cảnh gần nhất đọc bằng lệnh sẵn có của Timeline, nút «Mở Timeline». Lệnh sẵn có không trả đủ thì chỉ hiện số cảnh, ghi Bàn giao.
-- Chọn nhiều bằng Ctrl, Shift: chừa đường để thêm sau (kiểu dữ liệu của mục chọn là danh sách), chưa làm ở đây.
+- **Trang đọc của Timeline:** tên, chủ, số cảnh, nút «Mở Timeline». Timeline của Truyện hiện ba cảnh **cuối trên trục**, cảnh chưa có giờ không tính; Timeline độc lập đếm mục và hiện ba mục cuối. Lệnh sẵn có không trả đủ thì chỉ hiện số cảnh, ghi Bàn giao.
+- Chọn nhiều bằng Ctrl, Shift: chừa đường để thêm sau (kiểu dữ liệu của mục chọn là danh sách); [P-E91](P-E91-sap-lai-trang-quyen.md) Phần 3 làm, [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) dùng lại.
 - [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) (#1425) đang sửa `scene-forms/`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
