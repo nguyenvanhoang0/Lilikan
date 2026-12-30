@@ -152,12 +152,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
 | MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-E57 |
 | MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | TL nhận: P-E57 |
-| MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | mở |
-| MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | mở |
-| MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | mở |
-| MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | mở |
-| MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | mở |
-| MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | mở |
+| MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | TL nhận: P-G28 |
+| MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | TL nhận: P-G29 |
+| MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | TL nhận: P-F05 |
+| MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 1 |
+| MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | TL nhận: P-A90 |
+| MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | TL nhận: P-A90, P-E28 |
+| MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | mở |
+| MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | mở |
+| MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | mở |
+| MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | mở |
+| MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | mở |
+| MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -208,3 +214,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | chưa |
 | 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | chưa |
 | 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | chưa |
+| 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | chưa |
