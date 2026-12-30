@@ -81,8 +81,8 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 ## Tiến độ
 
 - [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
-- [ ] Chẩn đoán b34, b17 (đã có mốc bị thiếu, lúc xảy ra và dịch vụ nghi gây ra; chờ chuỗi tắt dịch vụ đó)
-- [ ] Sửa b34
+- [x] Chẩn đoán b34, b17: `StorSvc` trên máy ảo CI, tắt thì hết đỏ
+- [ ] Sửa b34 (chờ TL cho sửa `quiet-windows`)
 - [ ] 30 lượt, Bàn giao
 
 ## Nghiệm thu
@@ -99,37 +99,41 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 ## Bàn giao
 
-**Trạng thái: đang làm, chờ chuỗi 30 lượt tắt `StorSvc` ở #1286.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
+**Trạng thái: đang làm, chờ TL chốt hai câu dưới và chuỗi đối chứng `b656984e` ở #1286.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
 
-**Đã xong**
+**Đã xong:** `navigation.rs` phân loại ca 1–6, in `B89_NAVIGATION`; ca 7 của b33; job lặp theo `[đo Windows]` kèm tải máy (`B89_HOST`).
 
-- `navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ, in `B89_NAVIGATION`. Quá hạn thì in tiến trình con WebView2 và ngăn xếp trước khi dọn A.
-- Ca 7: thiếu `before_exit` thì thay mẫu, tối đa ba lần.
-- Job lặp theo `[đo Windows]`: ghim Rust 1.101.0, dùng cache của job `tauri`, ghi tải máy mỗi 5 giây (`host_load.ps1`, dòng `B89_HOST`).
+**Nguyên nhân: dịch vụ `StorSvc` (Storage Service) của Windows trên máy ảo CI.** Hai chuỗi 30 lượt ở #1286 chỉ khác bước tắt dịch vụ này:
 
-**Số đo**, 30 lượt ở #1286, commit `6bcff92f` (mở trang trống, gắn listener, rồi mới điều hướng): đỏ 8, xanh 22.
-
-- Dịch vụ `StorSvc` (Storage Service) của Windows chạy khoảng 40 giây, khi máy ảo đã bật 11–14 phút, ở 26 lượt. **Cả 8 lượt đỏ nằm trong 26 lượt này**; bốn lượt không có đều xanh.
-
-| | Trùng đoạn `StorSvc` | Không trùng |
+| | `StorSvc` bật, `6bcff92f` | Tắt, `c872d12f` |
 |---|---|---|
-| Lượt tải trang | 30 | 958 |
-| Tải trên 10 giây | 8 | 0 |
-| Trung vị; chậm nhất | 4,3; 21,7 giây | 1,2; 7,2 giây |
-| Hàng đợi đĩa, trung vị | 7 | 2 |
-| `b33_native_close_latency` đỏ | 3 trên 11 | 0 trên 19 |
+| Lượt đỏ | 8 trên 30 | **0 trên 30** |
+| Tải trang trên 10 giây | 8 trên 988 | 0 trên 990 |
+| Tải chậm nhất | 21,7 giây | 8,6 giây |
+| Riêng khi máy đã bật 670–780 giây | 8 trên 216 | 0 trên 288 |
+| `b33_native_close_latency` đỏ | 3 | 0 |
 
-- **Không riêng WebView2.** `b17_an_external_vault_holder_…` đỏ hai lần khi tiến trình con chưa tạo WebView; `timeline::backup_keeps_scenes_and_arcs` cũng đỏ trong đoạn này. Khớp với đĩa bận, và không ủng hộ giả thuyết Crashpad.
-- Ba lần b33 đỏ đều ở lúc chờ `READY` (25 giây), không phải đuôi thoát sau `before_exit`. Đuôi thoát không tái hiện trong 30 lượt.
-- Đây mới là tương quan. Chuỗi đang chạy ở commit `c872d12f` chỉ thêm bước tắt `StorSvc` để kiểm nhân quả.
+Khác biệt 8 và 0 khó do ngẫu nhiên (Fisher hai phía, p = 0,005). Ba lượt tải 7,6–8,6 giây còn lại ở lượt 13 trùng lúc Defender (`MsMpEng`) quét đĩa.
+
+**Mốc của cửa sổ thay**, mili giây từ lúc gọi điều hướng, chuỗi `6bcff92f`:
+
+| Mốc | Đỏ: lượt 30, `b89_05_late_mark_…` | Xanh: lượt 2, ca 5a |
+|---|---|---|
+| WebView2 bắt đầu | 1.558 | 119 |
+| WebView2 xin trang | **19.849** | 493 |
+| WebView2 kết thúc | 21.675 | 536 |
+| Trang sẵn sàng | 21.682 | 546 |
+
+Hạn của lượt đỏ là 16.569, nên lúc đó thiếu mốc xin trang. Cả 8 lượt trên 10 giây đều mất gần hết thời gian giữa mốc bắt đầu và mốc xin trang.
+
+Đuôi thoát sau `before_exit` của b33 không tái hiện trong cả hai chuỗi.
 
 **Bước kế**
 
-1. Đọc chuỗi `c872d12f`: xem `B89_STORSVC` có `Stopped`, `Disabled` cả trước và sau bộ thử không, rồi đếm lượt đỏ và lượt tải trên 10 giây.
-2. Hết đỏ thì xin TL chốt câu 1, 2. Còn đỏ thì `StorSvc` không phải nguyên nhân duy nhất: so lại `B89_HOST` với giờ ca đỏ.
-3. Chuỗi đối chứng dựng như sản phẩm chưa chạy.
+1. Đọc chuỗi `b656984e`: dựng cửa sổ như sản phẩm (`src-tauri` trùng #1275), vẫn tắt `StorSvc`. Chuỗi này không có mốc gốc của WebView2, chỉ đếm đỏ, xanh.
+2. TL đồng ý câu 1: thêm `'StorSvc'` vào danh sách dịch vụ ở `quiet-windows`, đẩy lên #1275, rồi chạy bộ kiểm và xin duyệt.
 
 **Câu hỏi cho TL**
 
-1. Nếu chuỗi mới hết đỏ: cho tắt `StorSvc` ở `.github/actions/quiet-windows` không? Tệp này ngoài Phạm vi sửa, mọi job Windows đều dùng. Đề xuất: có, vì không nới hạn nào và không đổi sản phẩm.
-2. Nguyên nhân ở máy ảo thì không viết được ca hồi quy trong bộ thử. Nhận hai chuỗi 30 lượt, có và không tắt dịch vụ, thay cho dòng Nghiệm thu đó không?
+1. Cho thêm `StorSvc` vào danh sách tắt ở `.github/actions/quiet-windows/action.yml` không? Tệp ngoài Phạm vi sửa, mọi job Windows đều dùng. Đề xuất: có, vì không nới hạn và không đổi sản phẩm.
+2. Nguyên nhân ở máy ảo nên không viết được ca hồi quy trong bộ thử. Nhận hai chuỗi trên thay cho dòng Nghiệm thu đó không? Đề xuất: có.
