@@ -84,6 +84,7 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
   - B1: `EditSession.#place` gửi vị trí của ô, đếm cả hàng ẩn và không đọc được; sau lượt thêm hay xóa hàng thì đọc lại trước khi tính. Vì vậy lượt gửi lại cùng `op_id` của trường mới có thể khác lượt đầu ở `position`. Cầu mẫu xếp trường đúng như `edit::reorder`.
   - Nên sửa: đóng hộp tạo trường hay lựa chọn khi chưa lưu thì đọc lại danh sách; hai lựa chọn chỉ khác dấu được nêu tên; mục chỉ có bài tính là có nội dung.
   - Tám ca mới, đều đỏ trên mã cũ. Chưa làm gợi ý về «Hồ sơ đã xóa» (câu 5).
+- **Sửa vòng 2** (báo cáo 30/12 12:34), chỉ sửa bộ thử. B2: hộp mất trước khi focus tới ô mới, ca thử gõ hay mở menu sớm thì đỏ ngẫu nhiên. `newField` giờ chờ ô mới nhận focus; ca `a subsection that times out…` chờ tiêu đề mục nhỏ. Tạm kéo chậm focus 400 ms thì ba ca đỏ, sau sửa đều xanh.
 - **Chỗ lệch bản sao** (A15, A23, canvas `1798520565-0dc5`)
   - Là một trang riêng, chưa phải tab của Soạn thảo (P-E49).
   - Ẩn: Trích dẫn, mục viết tại chỗ và Tách, Ẩn trường, trường «từ Quan hệ», trường tự tính, «Nhãn khác».

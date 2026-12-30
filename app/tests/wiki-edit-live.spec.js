@@ -156,6 +156,8 @@ async function newField(page, where, name, kind) {
   }
   await button(dialog(page), "Tạo trường").click();
   await expect(dialog(page)).toHaveCount(0);
+  // Hộp mất trước, focus vào ô mới sau: gõ hay mở menu sớm hơn thì phím lạc, menu đóng.
+  await expect(page.locator("[data-field] :focus")).toHaveCount(1);
 }
 
 async function newChild(page, code, name) {
@@ -507,6 +509,7 @@ test("a subsection that times out is created once", async ({ page }) => {
   await button(dialog(page), "Thêm").click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.locator("[data-child]")).toHaveCount(1);
+  await expect(child(page, "Bí mật").getByRole("heading")).toBeFocused();
   const [first, second] = await sent(ipc, "wikiSectionCreate");
   expect(second.req).toEqual(first.req);
   await newChild(page, "status", "bi mat");
