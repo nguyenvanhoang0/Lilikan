@@ -251,10 +251,7 @@ test("sentences end where the contract says", () => {
 });
 
 test("a stammer is one sentence, and an ellipsis does not split a long one", () => {
-  assert.deepEqual(
-    lengths(check(["“Tôi… tôi… tôi không biết,” cô nói."])),
-    [],
-  );
+  assert.deepEqual(lengths(check(["“Tôi… tôi… tôi không biết,” cô nói."])), []);
   assert.deepEqual(lengths(check([`${filler(27)}… ${filler(27)}.`])), [
     ["sentence", 54, 1],
   ]);
@@ -296,6 +293,15 @@ test("a name without a profile is not a repeat", () => {
   assert.deepEqual(
     start.repeats.map(({ text: word, count }) => [word, count]),
     [["tre", 3]],
+  );
+  // «Gió» trong tên đã có hồ sơ không làm «Gió» ở chỗ khác thành tên.
+  const bridge = named(
+    ["Qua Bến Gió. Gió lên, gió xuống, gió lặng."],
+    entry("Bến Gió"),
+  );
+  assert.deepEqual(
+    bridge.repeats.map(({ text: word, count }) => [word, count]),
+    [["gió", 3]],
   );
   // Câu viết hoa toàn bộ không cho biết tiếng nào là tên.
   assert.equal(check(["GIÓ LỚN GIÓ TO. Gió về."]).repeats.length, 1);

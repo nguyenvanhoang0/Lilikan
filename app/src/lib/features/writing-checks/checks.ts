@@ -3,7 +3,12 @@
 import { wordSpans } from "../../editor/word-count";
 import { FUNCTION_WORDS } from "./function-words";
 import type { CheckLanguage, CheckLimits } from "./limits";
-import { findNames, markUnknownNames, type NameMatch, type NamedText } from "./names";
+import {
+  findNames,
+  markUnknownNames,
+  type NameMatch,
+  type NamedText,
+} from "./names";
 import {
   densestCluster,
   PHRASE_COUNT,

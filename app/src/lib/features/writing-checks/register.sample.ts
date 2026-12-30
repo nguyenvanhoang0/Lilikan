@@ -1,11 +1,11 @@
-// Kiểm tra trong lúc viết trên dữ liệu mẫu (phiếu P-B98). Phiếu nối vào Soạn thảo thật chuyển sang `register.ts`.
+// Kiểm tra trong lúc viết trên dữ liệu mẫu (phiếu P-B98); màn trên bản văn thật ở `register.ts`.
 import type { FeatureView } from "../../shell/registry";
 import WritingChecksPageSample from "./WritingChecksPageSample.svelte";
 import WritingChecksSample from "./WritingChecksSample.svelte";
 
 export default [
   {
-    id: "writing-checks",
+    id: "writing-checks-sample",
     place: "tool",
     titleKey: "writing_checks.title",
     order: 40,

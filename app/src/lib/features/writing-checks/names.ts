@@ -96,7 +96,8 @@ export function markUnknownNames(
     if (own.every((token) => textOf(token) === textOf(token).toUpperCase()))
       continue;
     for (const [at, token] of own.entries()) {
-      if (at === 0 || !token.capital) continue;
+      // Tiếng trong tên đã có hồ sơ không nói gì về chỗ khác của nó: «Cầu Bến Gió» không làm «Gió lên» thành tên.
+      if (at === 0 || !token.capital || token.plain) continue;
       const between = token.paragraph.text.slice(own[at - 1].end, token.start);
       if (!AFTER_OPENING_QUOTE.test(between)) names.add(token.key);
     }
