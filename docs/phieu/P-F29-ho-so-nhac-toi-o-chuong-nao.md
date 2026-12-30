@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 11.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-F26](P-F26-timeline-canh-nam-dung-chuong.md); **Mở khóa** —
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dòng nhắc ở Thư viện, [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md).
 - **Bản sửa của** Không có. Gộp P-E72 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 2 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Thay Bất biến 5 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) và quyết định 18/12 «rỗng: hỏi khi sao lưu».
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-A94](P-A94-markdown-trong-noi-sao-luu.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md)
 
 ## Mục lục đọc
@@ -131,11 +131,15 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2, 4 đỏ trước khi sửa.
 - [ ] Chỉ các ca này được đổi kỳ vọng (đang khóa «rỗng thì hỏi»): `without_a_destination_nothing_runs_until_one_is_chosen`, `a_repeated_request_returns_the_first_result`, `catching_up_takes_over_what_was_written_before`, `remembers_only_a_valid_picked_destination`, hai ca P-B28 về nơi lưu rỗng, «the first backup keeps its reason…», ca 7 và 19 ở `backup-auto.spec.js`.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1412 đã duyệt Đạt).
 - [ ] Sáu ca của `backup-settings.spec.js` đi qua đường mở hộp chọn (ba ca «B6 …» về lượt sao lưu đầu, «B6 an implicit synced destination…», «offers a library backup from empty restore…», «closing the folder picker brings the reason back»): **giữ kỳ vọng**, chỉ đổi cách dựng bằng một tham số mẫu «kho ở nơi đồng bộ».
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1412 đã duyệt Đạt).
 - [ ] **Người kiểm:** ca 1, 4, 7 trên Windows thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Ba câu ở bảng hiện đúng ở hai màn; có và chưa có bản sao lưu.
 - [x] Phần 2: Không còn câu nào nói bản thảo nằm trong thư mục kho.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1412 đã duyệt Đạt.
 
 ## Không làm
 
@@ -170,3 +174,5 @@ Gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)); 
 
 1. `not_local` có cần câu riêng ở dòng nhắc không? Nay hiện «Chưa có bản sao lưu.».
 2. Mô tả `vault_backup_list` ở `lenh_nen_v0.toml` chưa nhắc ba trường mới. Tệp ngoài Phạm vi sửa nên để nguyên; TL cập nhật hay giao phiếu sau?
+
+**Đóng phiếu (TL, 30/12):** PR #1412 đã gộp vào `main` qua PR ghép #1478. Nơi lưu ở ổ mạng (`not_local`) giữ câu chung như đã làm. Năm mục Nên sửa sang P-F71; mô tả `vault_backup_list` vào PR danh mục kế.

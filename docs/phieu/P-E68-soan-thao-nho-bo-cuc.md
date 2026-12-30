@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-E49. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-E49. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378). TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
@@ -18,15 +18,15 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–153 | 1–153 | 754 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 468 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 292 |
-| 7 | `app/src/app/App.svelte` | dòng 1013–1048 | 1013–1048 | 191 |
+| 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 336 |
+| 7 | `app/src/app/App.svelte` | dòng 1013–1048 | 1013–1048 | 179 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 416–496 | 416–496 | 421 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 277–296 | 277–296 | 138 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 277–296 | 277–296 | 150 |
 | 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 241 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
-| 13 | `app/src/app/App.svelte` | dòng 1148–1257 | 1148–1257 | 377 |
-| 14 | `app/src/app/App.svelte` | dòng 1046–1070 | 1046–1070 | 100 |
+| 13 | `app/src/app/App.svelte` | dòng 1148–1257 | 1148–1257 | 422 |
+| 14 | `app/src/app/App.svelte` | dòng 1046–1070 | 1046–1070 | 79 |
 
 ## Mục tiêu
 
@@ -58,6 +58,7 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 | 9b | Kho chỉ đọc | nhớ và mở lại được bố cục |
 | 10 | Cửa sổ gặp sự cố rồi nạp lại | nạp bố cục, chỉ đọc nội dung khung đang thấy |
 | 11 | Tab ẩn chưa mở lần nào | tên tab đúng ngay |
+| 12 | Chương 12 ở khung bên đang đọc ở đoạn 11; ra Thư viện, Wiki, Cài đặt rồi về; đóng app mở lại | mỗi khung nhớ đoạn đầu tiên đang thấy (mã đoạn, độ lệch) và về đúng đoạn 11; đoạn không còn thì về đầu bài. Khung đang sửa vẫn theo con trỏ (MD-188) |
 
 ## Phạm vi sửa
 
