@@ -232,12 +232,19 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | TL nhận: P-F69 |
 | HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | TL nhận: P-F69 |
 | HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | TL nhận: P-F47 (giữ nhãn ở thanh trạng thái) |
-| HD-225 | 🟠 | Hành trình viết và Mục tiêu | Ngày «Chưa đo» ở Sản lượng bấm vào lại ghi «Ngày này không có phiên viết.»; danh sách Phiên không có hàng «Chưa đo» | mở |
-| HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | mở |
-| HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | mở |
-| HD-228 | 🟠 | Hành trình viết và Mục tiêu | Hàng phiên thiếu dòng phụ: 0 phút không nói vì sao; ở «Tất cả» không có tên Truyện; P-F49 chưa kể | mở |
-| HD-229 | 🟡 | Hành trình viết và Mục tiêu | Mục Tiến độ không có ở màn thật, chưa phiếu nào nhận; nên sửa thiết kế vì đã là tab trang Truyện | mở |
-| HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | mở |
-| HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | mở |
-| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | mở |
-| HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | mở |
+| HD-225 | 🟠 | Hành trình viết và Mục tiêu | Ngày «Chưa đo» ở Sản lượng bấm vào lại ghi «Ngày này không có phiên viết.»; danh sách Phiên không có hàng «Chưa đo» | TL nhận: P-F49 |
+| HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | TL nhận: P-F49 |
+| HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | TL nhận: P-F49 |
+| HD-228 | 🟠 | Hành trình viết và Mục tiêu | Hàng phiên thiếu dòng phụ: 0 phút không nói vì sao; ở «Tất cả» không có tên Truyện; P-F49 chưa kể | TL nhận: P-F49 |
+| HD-229 | 🟡 | Hành trình viết và Mục tiêu | Mục Tiến độ không có ở màn thật, chưa phiếu nào nhận; nên sửa thiết kế vì đã là tab trang Truyện | TL nhận: P-T25 (bỏ mục này ở A26, A27) |
+| HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | TL nhận: P-F42 |
+| HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | TL nhận: P-F49 |
+| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-E79 |
+| HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
+| HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | mở |
+| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | mở |
+| HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | mở |
+| HD-237 | 🟡 | Tiến độ và Ghi lần đăng | Hộp «Thêm nơi đăng»: Enter không thêm, lỗi là chữ đen, «Thêm» là nút phụ; thiết kế chưa vẽ hộp này | mở |
+| HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | mở |
+| HD-239 | 🟡 | Tiến độ và Ghi lần đăng | Tên Chương dài: danh sách chọn rộng 765 px, tràn khỏi hộp 560 px (`Dropdown` dùng chung; thiết kế tối đa 420 px) | mở |
+| HD-240 | 🟡 | Tiến độ và Ghi lần đăng | Nhãn «Đã đăng · chưa gắn bản» ở Giấy ấm đạt 4,45 : 1, dưới 4,5 | mở |
