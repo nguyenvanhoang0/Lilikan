@@ -174,7 +174,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | B | Đợt 3 (7B) | M | Thường | UI/UX | P-B65, P-M73, P-B91, P-B97 |
 | [P-B48](P-B48-noi-timeline-canh.md) | Nối Timeline: cảnh ở nơi đang viết | B | Đợt 3 (7C) | M | Thường | UI/UX | P-B95, P-M72, P-B43, P-B64, P-B71 |
 | [P-B49](P-B49-noi-hanh-trinh-viet.md) | Hành trình viết trên kho thật: Phiên và Cột mốc | B | Đợt 3 (7E) | M | Thường | UI/UX | P-C26, P-B72, P-B44, P-B97 |
-| [P-B50](P-B50-noi-doi-chieu-ban-dich.md) | Đối chiếu bản dịch trên kho thật | B | Đợt 3 (7F) | M | Cơ chế | UI/UX, Cơ chế (N3) | P-B95, P-B56, P-B45, P-B86, P-M74 |
+| [P-B50](P-B50-noi-doi-chieu-ban-dich.md) | Tạo, gắn và liệt kê bản dịch (lõi và lệnh) | B | Đợt 3 (7F) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-B95, P-B56, P-B45, P-B86, P-M74 |
 | [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-A39, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |

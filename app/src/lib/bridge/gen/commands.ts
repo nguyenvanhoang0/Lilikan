@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e860d9fee80b37c1fa7b758af881d46ca0d308d448aca82bc21a37e99626837f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ada7e89b98d4e6598b4368c58f5003066693200ec86b5b369b666d51d845ed64
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -295,6 +295,12 @@ import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
+import type { TrDraftListReq } from "../../types/gen/TrDraftListReq";
+import type { TrDraftListRes } from "../../types/gen/TrDraftListRes";
+import type { TrReviewRecordReq } from "../../types/gen/TrReviewRecordReq";
+import type { TrReviewRecordRes } from "../../types/gen/TrReviewRecordRes";
+import type { TrReviewUndoReq } from "../../types/gen/TrReviewUndoReq";
+import type { TrReviewUndoRes } from "../../types/gen/TrReviewUndoRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
@@ -309,6 +315,10 @@ import type { TrTermSaveReq } from "../../types/gen/TrTermSaveReq";
 import type { TrTermSaveRes } from "../../types/gen/TrTermSaveRes";
 import type { TrTermStatusSetReq } from "../../types/gen/TrTermStatusSetReq";
 import type { TrTermStatusSetRes } from "../../types/gen/TrTermStatusSetRes";
+import type { TrTranslationCreateReq } from "../../types/gen/TrTranslationCreateReq";
+import type { TrTranslationCreateRes } from "../../types/gen/TrTranslationCreateRes";
+import type { TrTranslationListReq } from "../../types/gen/TrTranslationListReq";
+import type { TrTranslationListRes } from "../../types/gen/TrTranslationListRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
@@ -419,10 +429,6 @@ type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -1071,6 +1077,10 @@ export function tlViewGet(req: TlViewGetReq): Promise<TlViewGetRes> {
   return invoke<TlViewGetRes>("tl_view_get", { req }).catch(throwAppError);
 }
 
+export function trDraftList(req: TrDraftListReq): Promise<TrDraftListRes> {
+  return invoke<TrDraftListRes>("tr_draft_list", { req }).catch(throwAppError);
+}
+
 export function trReviewRecord(req: TrReviewRecordReq): Promise<TrReviewRecordRes> {
   return invoke<TrReviewRecordRes>("tr_review_record", { req }).catch(throwAppError);
 }
@@ -1105,6 +1115,14 @@ export function trTermSave(req: TrTermSaveReq): Promise<TrTermSaveRes> {
 
 export function trTermStatusSet(req: TrTermStatusSetReq): Promise<TrTermStatusSetRes> {
   return invoke<TrTermStatusSetRes>("tr_term_status_set", { req }).catch(throwAppError);
+}
+
+export function trTranslationCreate(req: TrTranslationCreateReq): Promise<TrTranslationCreateRes> {
+  return invoke<TrTranslationCreateRes>("tr_translation_create", { req }).catch(throwAppError);
+}
+
+export function trTranslationList(req: TrTranslationListReq): Promise<TrTranslationListRes> {
+  return invoke<TrTranslationListRes>("tr_translation_list", { req }).catch(throwAppError);
 }
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
