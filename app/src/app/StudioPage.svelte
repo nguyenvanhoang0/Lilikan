@@ -1410,6 +1410,26 @@
     }
   }
 
+  // F2 khi con trỏ ở vùng viết của khung Chính, như phím ghi ở lệnh «Đổi tên» (phiếu P-F63). Khung khác không có ô tên.
+  function renameKeys(event: KeyboardEvent) {
+    if (
+      event.key !== "F2" ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      event.metaKey ||
+      isComposing(event) ||
+      !(event.target instanceof Element)
+    )
+      return;
+    const frameId = event.target
+      .closest(".ProseMirror")
+      ?.closest<HTMLElement>("[data-frame]")?.dataset.frame;
+    if (frameId === undefined || frameId !== mainFrame?.id) return;
+    event.preventDefault();
+    pane?.rename();
+  }
+
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
   // Tìm ở khung có focus, không có thì khung đang sửa rồi bản chính; thay chỉ chạy ở khung đang sửa (P-B95).
   function findKeys(event: KeyboardEvent) {
@@ -1911,7 +1931,13 @@
   }
 </script>
 
-<svelte:window onkeydown={findKeys} onkeydowncapture={paletteKeys} />
+<svelte:window
+  onkeydown={(event: KeyboardEvent) => {
+    findKeys(event);
+    renameKeys(event);
+  }}
+  onkeydowncapture={paletteKeys}
+/>
 
 <article class="studio" aria-labelledby="studio-title">
   <h1 id="studio-title">

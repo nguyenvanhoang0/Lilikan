@@ -394,3 +394,20 @@ test("case 6b: a frame of an old version only copies and exports, from its own t
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe("Chữ của Bến.");
 });
+
+test("case 6: F2 while writing opens the name of the main pane only", async ({
+  page,
+}) => {
+  await openStory(page, "Mười một", "Mười hai");
+  await editor(page).click();
+  await page.keyboard.press("F2");
+  await expect(nameField(page)).toBeFocused();
+  await expect(nameField(page)).toHaveValue("Mười hai");
+  await page.keyboard.press("Escape");
+  // Đang viết ở khung phụ thì F2 không đổi tên bài khác.
+  await openBeside(page, "Mười một");
+  await button(frame(page, "Mười một"), "Sửa ở đây").click();
+  await expect(paper(frame(page, "Mười một"))).toBeFocused();
+  await page.keyboard.press("F2");
+  await expect(nameField(page)).toHaveCount(0);
+});
