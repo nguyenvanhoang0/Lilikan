@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có dữ kiện theo mốc; lệnh và giao diện Wiki × Timeline 9-7 (dự kiến).
 - **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ. Sửa 28/12 (TL) theo mô phỏng #1004, chủ dự án đồng ý 28/12 21:11: chỗ kiểm `profile_kind`, dạng của `value`, kho đích có hàng chưa mang được, ID dạng 16 byte trong nhật ký gộp, liên kết tới việc Cần xử lý ở bản sao. Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** ; [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** 9-7 (Kế hoạch đợt 4), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K23](P-K23-nguon-cua-du-kien.md)
 
 ## Mục lục đọc
@@ -92,18 +92,19 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: mẫu JSON, cách thay chuỗi theo cha)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Chụp, kiểm, nạp
-- [ ] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: viết mã ngay theo `lam-tu-dong.md` §4
+- [x] Ca đỏ theo Bảng ca
+- [x] Chụp, kiểm, nạp
+- [x] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Nhập gói có dữ kiện ở Chương đang Lưu trữ: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) mở đúng một việc, gọi lần hai không ghi.
-- [ ] Mười bảy ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1.
-- [ ] Bộ thử codec của M1, M2, M3, M4, M9, M10 đạt, không sửa kỳ vọng.
-- [ ] 20.000 dữ kiện: ghi số đo sao lưu, phục hồi ở Bàn giao; số câu SQL lúc chụp không theo số hồ sơ.
+- [x] Nhập gói có dữ kiện ở Chương đang Lưu trữ: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) mở đúng một việc, gọi lần hai không ghi.
+- [x] Mười bảy ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1.
+- [x] Bộ thử codec của M1, M2, M3, M4, M9, M10 đạt, không sửa kỳ vọng.
+- [x] 20.000 dữ kiện: ghi số đo sao lưu, phục hồi ở Bàn giao; số câu SQL lúc chụp không theo số hồ sơ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Lệnh kiểm tại máy đã đạt, chờ CI.
 
 ## Không làm
 
@@ -111,4 +112,20 @@ Lệnh và giao diện 9-7; luật gộp giá trị quan hệ trùng ([P-M82](P-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 16/16. Đọc thêm: `package/` của M3, M6 (khuôn `external`, `remap_merge_part`), `import/apply.rs` của N1 (thứ tự ghi bằng chứng), `review.rs` của N2.
+- **Đã xong:** `m07_facts/package/` (`mod.rs` cài hai trait, `rows.rs` là cột, phép kiểm, đọc, ghi), `merge/remap.rs`, một dòng đăng ký ở `backup.rs`. Bộ thử ở `crates/lilikan-core/tests/fact_package/`, vì kho thử phải ghép M2, M3, M4, M7.
+- **Ca đỏ:** codec không chụp gì, như mã cũ, thì 20 ca đỏ. Các dòng bảo vệ được phá riêng từng dòng, dòng nào cũng có ca đỏ (bảng ở thân PR). Ca 14 là hồi quy.
+- **Khác lời phiếu:**
+  - `value` là chuỗi `"null"` thì **vẫn mang**; chỉ trường trống hoặc không phải chuỗi mới bị từ chối. P-M47 Bất biến 4 coi `null` là «tác giả chưa quyết», từ chối thì một bản ghi hợp lệ chặn sao lưu cả kho.
+  - `remap_merge_part` bỏ dòng mà chính bản ghi không được sao chép, như M3, M6; giữ lại thì hoàn tác ở bản sao sửa Truyện gốc. Các ID khác không đổi thì giữ.
+  - Bảng ngoài miền: lỗi nêu đủ mọi bảng có hàng, không dừng ở bảng đầu.
+- **Thêm ngoài Bảng ca:** thay chuỗi thì đóng việc Cần xử lý của dữ kiện bị bỏ, theo mẫu M6; nếu không việc đó mở mãi mà không trỏ vào đâu.
+- **Còn mở:** ca 17 dừng trước khi M7 xóa, nhưng các lô N1 đã chạy trước M7 trong cùng lượt nhập (như thân hồ sơ) thì đã ghi. Xem trước chưa mờ lựa chọn Lấy ở ca này.
+- **Số đo:** release, 4 nhân, 20.000 dữ kiện của 200 hồ sơ: sao lưu 467–510 ms, phục hồi 1,05–1,07 s, xem trước 478–492 ms, nhập thay cả 200 chuỗi 2,9 s; Truyện không có dữ kiện là 38, 288 và 7,5 ms. Số câu SQL lúc chụp ở 1 và 16 hồ sơ bằng nhau.
+- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*` và `cargo test` đạt, sau khi lấy `main` có #1500; riêng ba ca `p_c13_round_*` của N5 đỏ vì máy chạy bằng root, chạy lại bằng tài khoản thường thì xanh. Không sửa `app/`.
+- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Xác nhận cách mang `"null"` ở trên và sửa dòng Hợp đồng về `value`?
+2. Dữ kiện có `evidence_id` mà bằng chứng gắn vào đối tượng mô-đun (hồ sơ, quan hệ): phục hồi được, nhưng **nhập** thì N1 báo `io.unreadable`, vì N1 ghi loại bằng chứng ấy sau mọi mô-đun. Chưa mã nào ghi `evidence_id` và [P-K23](P-K23-nguon-cua-du-kien.md) để trống cột này. Có cần phiếu N1 không?
