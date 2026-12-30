@@ -131,15 +131,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-121 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nơi đăng chỉ thêm được một lần, gõ sai tên không sửa được, đổi nền tảng không ghi được nơi mới; lõi có sẵn lệnh | TL nhận: P-F57 |
 | MD-122 | 🟠 | Đăng kỳ, tiến độ từng Chương | Cùng một Chương, trang Quyển lấy nhãn gần nhất còn Tiến độ lấy mức cao nhất: «Đang viết» và «Đã biên tập» | TL nhận: P-F56, lõi P-G22 |
 | MD-123 | 🟠 | Đăng kỳ, tiến độ từng Chương | Lưu trữ Quyển hay Chương đã đăng thì lần đăng biến mất khỏi Tiến độ; kho vẫn giữ | TL nhận: P-F56, lõi P-G22 |
-| MD-124 | 🟠 | Đăng kỳ, tiến độ từng Chương | Từ Soạn thảo muốn ghi lần đăng phải bấm 7 lần và chọn lại Chương đang mở; P-F05 chưa nhắc mục này | mở |
+| MD-124 | 🟠 | Đăng kỳ, tiến độ từng Chương | Từ Soạn thảo muốn ghi lần đăng phải bấm 7 lần và chọn lại Chương đang mở; P-F05 chưa nhắc mục này | TL nhận: P-F05 |
 | MD-125 | 🟡 | Đăng kỳ, tiến độ từng Chương | Lịch đăng, gỡ và đăng lại không có trong bảng đợt nào, mà hộp đã nhắc tới ngày lịch | TL nhận: Kế hoạch đợt 6 |
-| MD-126 | 🔴 | Dịch và đối chiếu, thuật ngữ | Tài liệu nào cũng là «tiếng Việt» và không đổi được: không dịch được truyện tiếng Anh sang tiếng Việt, bản dịch dán sẵn không gắn được | mở |
-| MD-127 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch là bản thảo rời, không thuộc Chương: lẫn vào danh sách nháp, không đi theo Chương, không xuất và không ghi đăng được | mở |
-| MD-128 | 🟠 | Dịch và đối chiếu, thuật ngữ | Báo «Cần rà» nhưng không cho biết bản gốc đã đổi chỗ nào; lõi có đủ, chưa phiếu nào nhận | mở |
-| MD-129 | 🟠 | Dịch và đối chiếu, thuật ngữ | Dịch cả Truyện phải tạo từng Chương, không nơi nào cho biết Chương nào đã dịch, chưa dịch, cần rà | mở |
-| MD-130 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đang dịch không tra, không ghi được thuật ngữ tại chỗ; ghi một mục là 7 lần bấm rồi mới tìm đường về | mở |
-| MD-131 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch bỏ ghi chú của thuật ngữ, gói cho biên tập không kèm được bản dịch; P-E35 chưa nhắc | mở |
-| MD-132 | 🟡 | Dịch và đối chiếu, thuật ngữ | Rà theo cảnh, đoạn (NDO-05) không có trong bảng đợt nào | mở |
+| MD-126 | 🔴 | Dịch và đối chiếu, thuật ngữ | Tài liệu nào cũng là «tiếng Việt» và không đổi được: không dịch được truyện tiếng Anh sang tiếng Việt, bản dịch dán sẵn không gắn được | TL nhận: P-G24 |
+| MD-127 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch là bản thảo rời, không thuộc Chương: lẫn vào danh sách nháp, không đi theo Chương, không xuất và không ghi đăng được | TL nhận: P-G25 |
+| MD-128 | 🟠 | Dịch và đối chiếu, thuật ngữ | Báo «Cần rà» nhưng không cho biết bản gốc đã đổi chỗ nào; lõi có đủ, chưa phiếu nào nhận | TL nhận: P-F59 |
+| MD-129 | 🟠 | Dịch và đối chiếu, thuật ngữ | Dịch cả Truyện phải tạo từng Chương, không nơi nào cho biết Chương nào đã dịch, chưa dịch, cần rà | TL nhận: P-F60, lõi P-G25 |
+| MD-130 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đang dịch không tra, không ghi được thuật ngữ tại chỗ; ghi một mục là 7 lần bấm rồi mới tìm đường về | TL nhận: P-F60 |
+| MD-131 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch bỏ ghi chú của thuật ngữ, gói cho biên tập không kèm được bản dịch; P-E35 chưa nhắc | TL nhận: P-E35 |
+| MD-132 | 🟡 | Dịch và đối chiếu, thuật ngữ | Rà theo cảnh, đoạn (NDO-05) không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
+| MD-133 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Chọn gói hay bật «Nâng cao» làm sáng 13 trong 27 tính năng app chưa có, không nơi nào ghi «chưa có trong bản này» | mở |
+| MD-134 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói Tiên hiệp, Trinh thám, Đồng nhân, Đa tuyến bật Lịch mà không tạo được lịch; Viết tự do thêm Trinh thám thì không thêm được quan hệ | mở |
+| MD-135 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bật riêng Timeline, Quan hệ, Lịch… cho một Quyển: app báo đã bật nhưng không có đường mở, hoặc lõi vẫn từ chối | mở |
+| MD-136 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Không nơi nào nói «Nâng cao» của một công cụ, hay một gói, gồm những gì trước khi chọn | mở |
+| MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | mở |
+| MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -183,3 +189,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
 | 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
 | 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
+| 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | chưa |
+| 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | chưa |
