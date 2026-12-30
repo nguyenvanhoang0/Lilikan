@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md).
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), MD-190 (mức đỏ, TL đã đọc `check_restore` ở `restore.rs` xác nhận) và MD-191. TL sửa 30/12 theo mô phỏng [#1503](https://github.com/nguyenvanhoang0/Lilikan/pull/1503). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1519](https://github.com/nguyenvanhoang0/Lilikan/pull/1519).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1519 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1519 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -91,7 +91,7 @@ Tối qua lỡ xóa vĩnh viễn Chương 14. Sáng nay vào Cài đặt › D�
 - [x] Ca đỏ theo Bảng ca
 - [x] Lõi và lệnh: ca 1 đến 6, 11
 - [x] Màn: ca 7 đến 10, 12
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -119,7 +119,7 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 **Chỗ lệch bản sao:** P10 và A19 mục 4 chưa vẽ danh sách kho, dải, hai trường đặt chỗ; ghi ở [nợ hình](../phat-trien/no-hinh/P-G43.md).
 
-**Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Hai ca `backup/tests/catch_up/restored.rs` trước đây phục hồi vào đúng thư mục đó, nay đổi đích.
+**Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Hai ca `backup/tests/catch_up/restored.rs` trước đây phục hồi vào đúng thư mục đó, nay đổi đích; `n2_library/tests/empty_items/rebuild.rs` cũng vậy.
 
 **Ngoài Phạm vi sửa:** `package/reader.rs` (tách phần đọc kê khai), `backup/publications.rs` (đọc giờ công bố), `storage/probe.rs`: lõi N1, cần cho thứ tự kiểm đích và ca 5.
 
