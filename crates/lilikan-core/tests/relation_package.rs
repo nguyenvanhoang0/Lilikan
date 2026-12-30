@@ -10,7 +10,7 @@ use std::{
 use lilikan_core::{
     common::{error::AppError, id::*},
     foundation::{
-        n1_vault::{import::*, object_registry::create_object, package::*, rebuild::*, storage::*},
+        n1_vault::{import::*, package::*, rebuild::*, storage::*},
         n2_library::*,
         n6_framework::configuration::*,
     },
@@ -26,6 +26,8 @@ use uuid::Uuid;
 
 #[path = "relation_package/imports.rs"]
 mod imports;
+#[path = "relation_package/progress.rs"]
+mod progress;
 
 struct Dir(PathBuf);
 impl Drop for Dir {
@@ -582,31 +584,23 @@ fn refuses_tables_and_columns_it_does_not_carry() {
         [],
     );
     f.package();
-    // Kho chưa có lệnh ghi cấp bậc nên bộ thử dựng thẳng hàng.
-    let (system, holding) = (Uuid::new_v4(), Uuid::new_v4());
-    f.v.write(DbFile::Workspace, |tx| {
-        create_object(tx, system, "rel_rank_system", Some(f.story.0), 4)?;
-        tx.execute(
-            "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
-             VALUES(?1,?2,'Cảnh giới','[]',4)",
-            params![system.as_bytes(), f.story.0.as_bytes()],
-        )?;
-        tx.execute(
-            "INSERT INTO rel_rank_holdings(holding_id,context_id,system_id,holder_id,holder_kind,
-             from_mode) VALUES(?1,?2,?3,?4,'wiki_profile','unknown')",
-            params![
-                holding.as_bytes(),
-                f.context.to_bytes(),
-                system.as_bytes(),
-                f.p[0].as_bytes()
-            ],
-        )?;
-        Ok(())
-    })
-    .unwrap();
+    // Kho chưa có lệnh ghi mục tiêu nên bộ thử dựng thẳng hàng (đổi ở P-M96).
+    exec(
+        &f.v,
+        "INSERT INTO rel_goals(goal_id,context_id,holder_id,holder_kind,wanted_type_id,
+         wanted_target_id,wanted_target_kind,from_mode)
+         VALUES(?1,?2,?3,'wiki_profile',?4,?5,'wiki_profile','unknown')",
+        params![
+            Uuid::new_v4().as_bytes(),
+            f.context.to_bytes(),
+            f.p[0].as_bytes(),
+            f.ty("sư phụ của").as_bytes(),
+            f.p[1].as_bytes()
+        ],
+    );
     assert_eq!(
         reason(&refuse()),
-        ("io.unreadable", "rel_rank_holdings", "unsupported_table")
+        ("io.unreadable", "rel_goals", "unsupported_table")
     );
 }
 
