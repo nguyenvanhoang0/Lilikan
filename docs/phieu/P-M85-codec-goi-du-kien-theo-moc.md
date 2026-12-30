@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,10 +19,10 @@
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–336 | 207–336 | 328 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–466 | 163–466 | 895 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–466 | 163–466 | 924 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
-| 10 | `src-tauri/src/backup.rs` | dòng 36–82 | 36–82 | 183 |
+| 10 | `src-tauri/src/backup.rs` | dòng 36–82 | 36–82 | 189 |
 | 11 | `docs/phat-trien/sqlite/workspace/m07_moc/0003_giu_ban_ghi_da_go.sql` | dòng 1–5 | 1–5 | 52 |
 | 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 298–314 | 298–314 | 58 |
 | 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 399–423 | 399–423 | 111 |
@@ -75,7 +75,7 @@
 - Loại `moc_fact_state` (bảng `moc_fact_states`): `id` là `fact_id`, `profile_id`, các cột còn lại trừ `profile_kind`, `line_id` và cột của chế độ chưa mang. Cha `("profile_id", "wiki_profile")`.
 - Loại `moc_relation_state` (bảng `moc_relation_states`): `id` là `state_id`, `context_id`, `relation_id`, `value`, hai biên, `evidence_id`. Cha `("relation_id", "rel_relation")`.
 - `profile_kind` không ghi vào bản ghi: `capture` kiểm ở kho, khác `wiki_profile` thì `io.unreadable`; bản ghi lạ có khóa đó với giá trị khác thì `validate` cũng từ chối.
-- **`value` là chuỗi JSON gốc**, giữ từng ký tự như cột trong kho, vì hoàn tác gộp so nguyên chuỗi. Không phải chuỗi, không đọc được thành JSON, hoặc đọc ra `null`: `io.unreadable`.
+- **`value` là chuỗi JSON gốc**, giữ từng ký tự như cột trong kho, vì hoàn tác gộp so nguyên chuỗi. Trường trống, không phải chuỗi, hoặc không đọc được thành JSON: `io.unreadable`. Chuỗi `"null"` là «tác giả chưa quyết» (P-M47 Bất biến 4) nên vẫn mang (Quyết định TL 30/12, #1536).
 - `removed_utc_ms` (migration 0003) phải có trong bản ghi của `moc_fact_state`; bảng giá trị quan hệ không có cột này.
 - Cài `import_child_present` theo mẫu M9 cho cả hai loại, và `remap_merge_part` của [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) cho phần nhật ký gộp của M7. Mỗi dòng nhật ký là dữ kiện hoặc giá trị quan hệ, không có nhãn (`LogEntry`); ID ở `Boundary`, `evidence`, `line` là **mảng 16 số**, không phải chuỗi UUID, nên đổi qua kiểu Rust, không quét chuỗi. `ids` trả `None` thì giữ ID cũ. Riêng `review_id` luôn bỏ trống ở bản sao: việc Cần xử lý không đi theo gói, giữ lại thì hoàn tác ở bản sao chạm việc của Truyện gốc.
 - Hai loại khai cha ở cả `capture_parent` và `import_parent`, để N1 đưa dòng sổ của cha vào gói.
@@ -112,20 +112,17 @@ Lệnh và giao diện 9-7; luật gộp giá trị quan hệ trùng ([P-M82](P-
 
 ## Bàn giao
 
-- **Đã đọc:** 16/16. Đọc thêm: `package/` của M3, M6 (khuôn `external`, `remap_merge_part`), `import/apply.rs` của N1 (thứ tự ghi bằng chứng), `review.rs` của N2.
-- **Đã xong:** `m07_facts/package/` (`mod.rs` cài hai trait, `rows.rs` là cột, phép kiểm, đọc, ghi), `merge/remap.rs`, một dòng đăng ký ở `backup.rs`. Bộ thử ở `crates/lilikan-core/tests/fact_package/`, vì kho thử phải ghép M2, M3, M4, M7.
-- **Ca đỏ:** codec không chụp gì, như mã cũ, thì 20 ca đỏ. Các dòng bảo vệ được phá riêng từng dòng, dòng nào cũng có ca đỏ (bảng ở thân PR). Ca 14 là hồi quy.
-- **Khác lời phiếu:**
-  - `value` là chuỗi `"null"` thì **vẫn mang**; chỉ trường trống hoặc không phải chuỗi mới bị từ chối. P-M47 Bất biến 4 coi `null` là «tác giả chưa quyết», từ chối thì một bản ghi hợp lệ chặn sao lưu cả kho.
-  - `remap_merge_part` bỏ dòng mà chính bản ghi không được sao chép, như M3, M6; giữ lại thì hoàn tác ở bản sao sửa Truyện gốc. Các ID khác không đổi thì giữ.
-  - Bảng ngoài miền: lỗi nêu đủ mọi bảng có hàng, không dừng ở bảng đầu.
-- **Thêm ngoài Bảng ca:** thay chuỗi thì đóng việc Cần xử lý của dữ kiện bị bỏ, theo mẫu M6; nếu không việc đó mở mãi mà không trỏ vào đâu.
-- **Còn mở:** ca 17 dừng trước khi M7 xóa, nhưng các lô N1 đã chạy trước M7 trong cùng lượt nhập (như thân hồ sơ) thì đã ghi. Xem trước chưa mờ lựa chọn Lấy ở ca này.
-- **Số đo:** release, 4 nhân, 20.000 dữ kiện của 200 hồ sơ: sao lưu 467–510 ms, phục hồi 1,05–1,07 s, xem trước 478–492 ms, nhập thay cả 200 chuỗi 2,9 s; Truyện không có dữ kiện là 38, 288 và 7,5 ms. Số câu SQL lúc chụp ở 1 và 16 hồ sơ bằng nhau.
-- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*` và `cargo test` đạt, sau khi lấy `main` có #1500; riêng ba ca `p_c13_round_*` của N5 đỏ vì máy chạy bằng root, chạy lại bằng tài khoản thường thì xanh. Không sửa `app/`.
-- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
+- **Đã đọc:** 16/16. Đọc thêm: `package/` của M3, M6, `import/apply.rs` của N1, `review.rs` của N2.
+- **Đã xong:** `m07_facts/package/`, `merge/remap.rs`, một dòng đăng ký ở `backup.rs`. Bộ thử ở `crates/lilikan-core/tests/fact_package/`, vì kho thử phải ghép M2, M3, M4, M7.
+- **Ca đỏ:** codec không chụp gì, như mã cũ, thì 20 ca đỏ; phá riêng từng dòng bảo vệ, dòng nào cũng có ca đỏ (bảng ở thân PR).
+- **Sửa vòng 1:** gộp hồ sơ chuyển bản ghi sang cha khác mà giữ ID, nên lấy lại chuỗi của cha cũ vỡ với `db.integrity`. Nay `check_unclaimed` kiểm cả hai bảng trước khi M7 xóa: ID đang ở chuỗi không bị thay thì báo `conflict.state`, `fields` nêu cha trong gói, dạng như M3. Bốn ca `import::refuses_*` đỏ trên mã cũ (`cargo test -p lilikan-core --test fact_package import::`), gồm ca kề: bản đã gỡ, cha mới chưa có ở máy. `taking_both_parents_puts_moved_rows_back` là hồi quy.
+- **Khác lời phiếu:** `remap_merge_part` bỏ dòng mà chính bản ghi không được sao chép, như M3, M6. Bảng ngoài miền: lỗi nêu đủ mọi bảng có hàng.
+- **Thêm ngoài Bảng ca:** thay chuỗi thì đóng việc Cần xử lý của dữ kiện bị bỏ, theo mẫu M6.
+- **Còn mở:** ca 17 và lỗi `conflict.state` trên dừng trước khi M7 xóa, nhưng các lô chạy trước M7 trong cùng lượt nhập thì đã ghi. Xem trước chưa mờ lựa chọn Lấy.
+- **Số đo** (trước vòng sửa 1): release, 4 nhân, 20.000 dữ kiện của 200 hồ sơ: sao lưu 467–510 ms, phục hồi 1,05–1,07 s, xem trước 478–492 ms, nhập thay cả 200 chuỗi 2,9 s. Bản sửa thêm một câu tra theo khóa chính cho mỗi bản ghi khi nạp.
+- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*` và `cargo test` đạt trên `main` có #1473; riêng ba ca `p_c13_round_*` của N5 đỏ vì máy chạy bằng root, chạy lại bằng tài khoản thường thì xanh.
+- **Tiêu hao:** hai phiên; không đo được phần trăm hạn mức.
 
-**Câu hỏi cho TL:**
+**Câu hỏi cho TL:** ba câu vòng 1 đã có Quyết định TL 30/12. Còn một câu mới, ngoài phạm vi phiếu:
 
-1. Xác nhận cách mang `"null"` ở trên và sửa dòng Hợp đồng về `value`?
-2. Dữ kiện có `evidence_id` mà bằng chứng gắn vào đối tượng mô-đun (hồ sơ, quan hệ): phục hồi được, nhưng **nhập** thì N1 báo `io.unreadable`, vì N1 ghi loại bằng chứng ấy sau mọi mô-đun. Chưa mã nào ghi `evidence_id` và [P-K23](P-K23-nguon-cua-du-kien.md) để trống cột này. Có cần phiếu N1 không?
+1. Gói có một lượt gộp hồ sơ, nhập lần hai vào cùng kho và giữ bản máy cho mọi mục khác nhau: lượt nhập đã chốt xong nhưng N1 vẫn báo `db.integrity` «Invalid import commit evidence». Bản ghi `wiki_merge` của M2 được ghi nhận `take_incoming` dù kho không đổi. Cũng gặp khi nhập lại sau `conflict.state` ở trên, vì lô M2 đã ghi trước M7. Mã M2, N1 không thuộc phiếu này. Có mở phiếu sửa không?
