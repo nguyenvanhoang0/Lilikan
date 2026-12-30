@@ -481,9 +481,14 @@
     const { address, name, target } = writingPlace;
     if (route.page !== "studio" || !searchOpening || !address || !target)
       return null;
+    const href = docHref(address);
     return sameDoc(target, searchOpening.target)
       ? null
-      : { href: docHref(address), name: name?.short ?? null };
+      : {
+          href,
+          name: name?.short ?? null,
+          inPlace: href === routeHref(route),
+        };
   });
 
   // Hỏi lại khi sang trang khác và khi có tài liệu vừa vào hay ra khỏi Lưu trữ. Soạn thảo tự đọc tên tài liệu của nó.

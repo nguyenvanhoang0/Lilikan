@@ -142,8 +142,13 @@
     // Trang đã mở Doc; `null` là mở thẳng, khi đó Doc thuộc Truyện nào thì về Truyện đó.
     docOpener: { href: string; label: string } | null;
     storyHref: (storyId: StoryId) => string;
-    // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên.
-    writingBack: { href: string; name: string | null } | null;
+    // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên. `inPlace`: Chương
+    // đó đang ở khung sửa nên địa chỉ không đổi, bấm chỉ đưa focus về vùng viết.
+    writingBack: {
+      href: string;
+      name: string | null;
+      inPlace: boolean;
+    } | null;
     // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
     moveDraft: (draft: DraftRef) => void;
     draftToChapter: (
@@ -1657,7 +1662,19 @@
   <header class="bar">
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
     {#if backToWriting}
-      <a class="back" href={backToWriting.href} data-writing-back>
+      <a
+        class="back"
+        href={backToWriting.href}
+        data-writing-back
+        onmousedown={(event) => {
+          if (backToWriting.inPlace) event.preventDefault();
+        }}
+        onclick={(event) => {
+          if (!backToWriting.inPlace) return;
+          event.preventDefault();
+          focusWriting();
+        }}
+      >
         {backToWriting.name === null
           ? t("studio.page.back_writing_unnamed")
           : t("studio.page.back_writing", { doc: backToWriting.name })}

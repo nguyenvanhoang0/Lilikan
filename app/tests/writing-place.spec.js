@@ -408,6 +408,75 @@ test("case 8: the way back leaves once the found chapter is edited", async ({
   await expect(back).toHaveCount(0);
 });
 
+// Chương 3 đang được sửa ở khung phụ, khung Chính là kết quả Tìm kiếm: liên kết trùng địa chỉ đang mở.
+async function foundBesideColour(page) {
+  await writeColour(page);
+  await saved(page, "Mắt Hạnh");
+  await go(page, FOUND);
+  await expect(title(page)).toHaveText("Cầu Bến Gió");
+  await expect(editor(page)).toBeFocused();
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page
+    .locator("[data-panel]:not([inert]) .openers button", {
+      hasText: "Màu mắt",
+    })
+    .first()
+    .click();
+  await button(page, "Sửa ở đây").click();
+  await expect(editor(page)).toHaveText("Mắt Hạnh màu nâu.");
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("!");
+  await saved(page, "nâu.!");
+  await railLink(page, "Tìm kiếm").click();
+  await query(page).fill("ông Sáu");
+  await button(preview(page), "Mở ở đoạn này").click();
+  await expect.poll(() => hash(page)).toBe(FOUND);
+  await expect(title(page)).toHaveText("Cầu Bến Gió");
+}
+
+for (const way of ["click", "Enter"])
+  test(`case 8: with the chapter being written in the other frame, the way back gives the caret back (${way})`, async ({
+    page,
+  }) => {
+    await foundBesideColour(page);
+    const back = page.getByRole("link", { name: "← Về Chương 3 đang viết" });
+    if (way === "click") await back.click();
+    else {
+      await back.focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(editor(page)).toBeFocused();
+    await page.keyboard.type("ZZ");
+    await expect(editor(page)).toHaveText("Mắt Hạnh màu nâu.!ZZ");
+    expect(await hash(page)).toBe(FOUND);
+  });
+
+test("case 8: with the chapter being written in a hidden tab, the way back goes to it", async ({
+  page,
+}) => {
+  await foundBesideColour(page);
+  await page.keyboard.press("Control+t");
+  await expect(editor(page)).toHaveCount(0);
+  await page.getByRole("link", { name: "← Về Chương 3 đang viết" }).click();
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.type("ZZ");
+  await expect(editor(page)).toHaveText("Mắt Hạnh màu nâu.!ZZ");
+});
+
+test("case 1: with the chapter being written beside a search result, the entry returns to it from the Library", async ({
+  page,
+}) => {
+  await foundBesideColour(page);
+  await railLink(page, "Thư viện").click();
+  await write(page).click();
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.type("ZZ");
+  await expect(editor(page)).toHaveText("Mắt Hạnh màu nâu.!ZZ");
+});
+
 const relaunch = (page) =>
   page.evaluate(() => {
     history.replaceState(null, "", "/");
