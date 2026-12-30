@@ -27,7 +27,7 @@
 | 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 121 |
 | 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 107 |
 | 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 291 |
-| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 65 |
+| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 32 |
 | 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 87 |
 | 17 | `app/src/app/StudioPage.svelte` | dòng 1040–1113 | 1040–1113 | 276 |
 | 18 | `app/src/lib/workspace/studio-context.ts` | dòng 1–40 | 1–40 | 305 |

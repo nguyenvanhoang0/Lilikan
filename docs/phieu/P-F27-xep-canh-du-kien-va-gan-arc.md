@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 342 |
 | 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 214 |
 | 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 346 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 131–141 | 131–141 | 349 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 131–141 | 131–141 | 351 |
 
 ## Mục tiêu
 

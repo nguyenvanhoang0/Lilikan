@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 365–397 | 365–397 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 314–334 | 314–334 | 68 |
+| 12 | `src-tauri/src/main.rs` | dòng 314–334 | 314–334 | 44 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu

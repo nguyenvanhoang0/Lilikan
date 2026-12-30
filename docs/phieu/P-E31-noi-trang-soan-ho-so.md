@@ -16,13 +16,13 @@
 | 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 364 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 385 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 148–204 | 148–204 | 195 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 10–40 | 10–40 | 127 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 10–40 | 10–40 | 118 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 48–79 | 48–79 | 121 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 320–385 | 320–385 | 174 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 320–385 | 320–385 | 168 |
 
 ## Mục tiêu
 

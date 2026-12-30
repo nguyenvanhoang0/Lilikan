@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.149 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 22–82 | 22–82 | 248 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 141–258 | 141–258 | 349 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 387–516 | 387–516 | 480 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–177 | 58–177 | 421 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 141–258 | 141–258 | 339 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 387–516 | 387–516 | 502 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–177 | 58–177 | 426 |
 | 6 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–111 | 78–111 | 939 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 281–293 | 281–293 | 47 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 219–291 | 219–291 | 200 |

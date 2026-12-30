@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
 | 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–71 | 34–71 | 835 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–135 | 1–135 | 349 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–135 | 1–135 | 333 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–300 | 114–300 | 1.084 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 13–166 | 13–166 | 558 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 22–81 | 22–81 | 146 |
@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 188–195 | 188–195 | 32 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1198–1231 | 1198–1231 | 105 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 40 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 54 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 61 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 35–56 | 35–56 | 77 |
 | 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 259 |
 | 15 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 74–86 | 74–86 | 355 |

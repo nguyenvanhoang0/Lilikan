@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F54`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F54`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 787–830 | 787–830 | 268 |
+| 1 | `app/src/app/App.svelte` | dòng 787–830 | 787–830 | 158 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 95–260 | 95–260 | 359 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 407 |
-| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 60–130 | 60–130 | 219 |
-| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–81 | 1–81 | 203 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 60–130 | 60–130 | 207 |
+| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–81 | 1–81 | 216 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 249 |
 

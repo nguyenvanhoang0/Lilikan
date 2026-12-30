@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 923 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
 | 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 774–804 | 774–804 | 69 |
-| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 96 |
+| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 137 |
 | 8 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
 
 ## Mục tiêu

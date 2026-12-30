@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 326 |
-| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–60 | 1–60 | 206 |
+| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–60 | 1–60 | 198 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 4 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
 

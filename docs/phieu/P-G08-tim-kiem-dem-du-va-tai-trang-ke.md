@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–75 | 28–75 | 737 |
-| 2 | `app/src/lib/features/search/results.ts` | dòng 1–215 | 1–215 | 734 |
+| 2 | `app/src/lib/features/search/results.ts` | dòng 1–215 | 1–215 | 730 |
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 1–20 | 1–20 | 125 |
 
 ## Mục tiêu

@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 110–240 | 110–240 | 456 |
-| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 360–440 | 360–440 | 289 |
-| 3 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 590–760 | 590–760 | 280 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 110–240 | 110–240 | 442 |
+| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 360–440 | 360–440 | 225 |
+| 3 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 590–760 | 590–760 | 268 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 
 ## Mục tiêu

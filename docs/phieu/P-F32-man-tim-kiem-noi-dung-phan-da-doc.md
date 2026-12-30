@@ -13,19 +13,19 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 55–120 | 55–120 | 266 |
-| 2 | `app/src/lib/features/search/SearchPage.svelte` | dòng 205–260 | 205–260 | 179 |
-| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 335–415 | 335–415 | 195 |
-| 4 | `app/src/lib/features/search/SearchPage.svelte` | dòng 925–1010 | 925–1010 | 194 |
-| 5 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 315–366 | 315–366 | 92 |
-| 6 | `app/src/lib/features/search/results.ts` | dòng 100–215 | 100–215 | 424 |
-| 7 | `app/src/lib/bridge/tauri-search.ts` | dòng 150–200 | 150–200 | 192 |
+| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 55–120 | 55–120 | 282 |
+| 2 | `app/src/lib/features/search/SearchPage.svelte` | dòng 205–260 | 205–260 | 230 |
+| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 335–415 | 335–415 | 263 |
+| 4 | `app/src/lib/features/search/SearchPage.svelte` | dòng 925–1010 | 925–1010 | 168 |
+| 5 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 315–366 | 315–366 | 99 |
+| 6 | `app/src/lib/features/search/results.ts` | dòng 100–215 | 100–215 | 421 |
+| 7 | `app/src/lib/bridge/tauri-search.ts` | dòng 150–200 | 150–200 | 178 |
 | 8 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | dòng 20–110 | 20–110 | 1.472 |
-| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 179–192 | 179–192 | 77 |
-| 10 | `app/src/lib/features/search/SearchPage.svelte` | dòng 488–589 | 488–589 | 319 |
-| 11 | `app/src/lib/features/search/SearchResults.svelte` | dòng 122–166 | 122–166 | 98 |
-| 12 | `app/src/lib/features/search/SearchResults.svelte` | dòng 192–226 | 192–226 | 84 |
-| 13 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 196–223 | 196–223 | 59 |
+| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 179–192 | 179–192 | 66 |
+| 10 | `app/src/lib/features/search/SearchPage.svelte` | dòng 488–589 | 488–589 | 283 |
+| 11 | `app/src/lib/features/search/SearchResults.svelte` | dòng 122–166 | 122–166 | 107 |
+| 12 | `app/src/lib/features/search/SearchResults.svelte` | dòng 192–226 | 192–226 | 76 |
+| 13 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 196–223 | 196–223 | 84 |
 
 ## Mục tiêu
 

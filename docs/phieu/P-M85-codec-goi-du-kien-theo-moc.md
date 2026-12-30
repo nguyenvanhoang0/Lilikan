@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–466 | 163–466 | 895 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
-| 10 | `src-tauri/src/backup.rs` | dòng 34–66 | 34–66 | 113 |
+| 10 | `src-tauri/src/backup.rs` | dòng 34–66 | 34–66 | 116 |
 | 11 | `docs/phat-trien/sqlite/workspace/m07_moc/0003_giu_ban_ghi_da_go.sql` | dòng 1–5 | 1–5 | 52 |
 | 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 291–307 | 291–307 | 58 |
 | 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 392–416 | 392–416 | 111 |

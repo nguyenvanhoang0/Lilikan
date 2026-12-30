@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 167–207 | 167–207 | 214 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 75–125 | 75–125 | 162 |
-| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 265–297 | 265–297 | 57 |
+| 1 | `src-tauri/src/vault.rs` | dòng 167–207 | 167–207 | 165 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 75–125 | 75–125 | 151 |
+| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 265–297 | 265–297 | 68 |
 | 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 38–54 | 38–54 | 175 |
 
 ## Mục tiêu

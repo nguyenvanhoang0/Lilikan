@@ -22,8 +22,8 @@
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 514 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 85–116 | 85–116 | 185 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 154–166 | 154–166 | 33 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 189 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 171–191 | 171–191 | 65 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 194 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 171–191 | 171–191 | 83 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/adoption/reader.rs` | dòng 26–91 | 26–91 | 210 |
 | 13 | `src-tauri/src/state.rs` | dòng 290–300 | 290–300 | 32 |
 

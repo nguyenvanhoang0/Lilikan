@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–121 | 1–121 | 711 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 341 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–121 | 1–121 | 722 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 344 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
-| 9 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–297 | 222–297 | 142 |
+| 9 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–297 | 222–297 | 148 |
 | 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 452 |
 | 11 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 12 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |

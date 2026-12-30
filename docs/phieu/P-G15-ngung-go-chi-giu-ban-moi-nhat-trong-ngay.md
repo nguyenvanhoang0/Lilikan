@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G15`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G15`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 270–330 | 270–330 | 160 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 585–650 | 585–650 | 246 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 270–330 | 270–330 | 170 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 585–650 | 585–650 | 160 |
 | 3 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 30–62 | 30–62 | 890 |
 | 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–42 | 26–42 | 571 |
 

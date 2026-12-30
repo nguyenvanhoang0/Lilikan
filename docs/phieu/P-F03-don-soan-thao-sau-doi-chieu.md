@@ -31,7 +31,7 @@
 | 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 62 |
 | 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 202–225 | 202–225 | 59 |
 | 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 367 |
-| 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 41 |
+| 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 95 |
 | 20 | `app/tests/live-scenes.spec.js` | dòng 191–214 | 191–214 | 86 |
 | 21 | `app/tests/studio-palette.spec.js` | dòng 199–217 | 199–217 | 87 |
 

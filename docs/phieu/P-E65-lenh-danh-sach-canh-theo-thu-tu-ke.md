@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 620 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 648 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 22–41 | 22–41 | 50 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 226–449 | 226–449 | 747 |

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C36`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C36`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,11 +19,11 @@
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 133–162 | 133–162 | 108 |
 | 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 76–81 | 76–81 | 94 |
 | 6 | `src-tauri/src/search/worker.rs` | dòng 48–110 | 48–110 | 217 |
-| 7 | `src-tauri/src/vault.rs` | dòng 255–268 | 255–268 | 65 |
+| 7 | `src-tauri/src/vault.rs` | dòng 255–268 | 255–268 | 51 |
 | 8 | `src-tauri/src/state.rs` | dòng 266–276 | 266–276 | 27 |
 | 9 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 152–223 | 152–223 | 241 |
 | 10 | `crates/lilikan-core/src/foundation/n5_search/tests/workflows/rebuild.rs` | dòng 100–136 | 100–136 | 113 |
-| 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 225–242 | 225–242 | 37 |
+| 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 225–242 | 225–242 | 111 |
 
 ## Mục tiêu
 
