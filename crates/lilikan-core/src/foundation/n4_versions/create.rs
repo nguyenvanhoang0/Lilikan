@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use super::{
     Revision, find_revision, insert_revision, insert_tip, read_content,
+    rename::checked_label,
     storage::{optional_uuid_at, read_head, read_source, read_tip, uuid_at},
 };
 use crate::{
@@ -17,7 +18,7 @@ use crate::{
     },
     foundation::n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
-        object_registry::create_object,
+        object_registry::{Object, create_object, read_object},
         storage::{DbFile, Vault},
     },
 };
@@ -47,7 +48,13 @@ pub struct VerCreateRes {
 /// Đầu làm việc chuyển sang bản mới, bản chính theo lần ghi nội dung.
 /// Lỗi `notfound.*` báo nguồn hoặc đích không dùng được.
 /// Lỗi `conflict.stale` báo đầu làm việc đã đổi, `conflict.state` báo mã lượt xung đột.
-pub fn ver_create(vault: &Vault, req: VerCreateReq, now: UtcMs) -> Result<VerCreateRes, AppError> {
+/// Tên theo cùng luật với `ver_rename`, sai thì `input.invalid`.
+pub fn ver_create(
+    vault: &Vault,
+    mut req: VerCreateReq,
+    now: UtcMs,
+) -> Result<VerCreateRes, AppError> {
+    req.label = checked_label(req.label.as_deref())?;
     vault.write(DbFile::Workspace, |tx| {
         let head = read_head(tx, req.context_id, req.doc_id)?;
         let version_id = req.op_id.0;
@@ -148,11 +155,15 @@ fn find_created_version(
     let Some((doc_id, source, label, version_no)) = saved else {
         return Ok(None);
     };
-    if doc_id != req.doc_id.0 || source != Some(source_id) || label != req.label {
+    let object = read_object(tx, version_id)?
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing version object"))?;
+    // Phiên bản đã sửa sau lúc tạo thì tên hiện tại không còn là tên của lượt tạo (TL 30/12, P-G19).
+    let is_untouched = object.updated_utc_ms == object.created_utc_ms;
+    if doc_id != req.doc_id.0 || source != Some(source_id) || (is_untouched && label != req.label) {
         return Err(AppError::new("conflict.state")
             .with_detail("op_id already belongs to a different version request"));
     }
-    let revision_id = read_tip(tx, req.context_id, req.doc_id, version_id)?;
+    let revision_id = read_initial_revision(tx, req, &object)?;
     // Trong MHT-06 chưa có lần ghi khác vào đích, tip vẫn là revision sao từ nguồn.
     let is_initial = find_revision(tx, revision_id)?
         .is_some_and(|revision| revision.parent_revision_id == Some(source_id));
@@ -166,6 +177,29 @@ fn find_created_version(
         version_no,
         revision_id,
     }))
+}
+
+// Phiên bản đã hoàn tác không còn tip, nhưng vẫn giữ đúng một revision của lượt tạo.
+fn read_initial_revision(
+    tx: &Transaction<'_>,
+    req: &VerCreateReq,
+    object: &Object,
+) -> Result<Uuid, AppError> {
+    if object.lifecycle != "purged_stub" {
+        return read_tip(tx, req.context_id, req.doc_id, object.object_id);
+    }
+    tx.query_row(
+        "SELECT revision_id FROM doc_revisions
+         WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
+        params![
+            req.context_id.to_bytes(),
+            req.doc_id.to_bytes(),
+            object.object_id.as_bytes(),
+        ],
+        |row| uuid_at(row, 0),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 fn next_version_no(tx: &Transaction<'_>, doc_id: DocId) -> Result<i64, AppError> {

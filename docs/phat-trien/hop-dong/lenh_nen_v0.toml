@@ -52,7 +52,7 @@ lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau 
 lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
 lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương; hỏi cả Truyện thì có stamp, dấu thứ tự kể đọc cùng lượt cho lib_chapters_move (P-E11)" }
 lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo" }
-lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi và loại việc, phân trang; trang đầu kèm số đếm theo loại (dùng: A72, TL 25/12)" }
+lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi, loại việc và Quyển (hoặc ngoài Quyển), phân trang; trang đầu kèm số đếm theo loại; mỗi việc kèm Chương, Quyển, tên bản ghi và mã lý do khi có (dùng: A72, TL 25/12; P-G37)" }
 lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong, bỏ qua, mở lại một việc, hoặc hoàn tác về Nguồn đã đổi; gửi kèm trạng thái đang thấy (dùng: A72, TL 25/12)" }
 ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản làm việc, rev, quyền sửa, điểm Viết tiếp" }
 ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc với expected_rev; nhịp theo tham_so_mac_dinh [luu]" }
@@ -62,6 +62,8 @@ ed_resume_set = { loai = "mutation", buoc = 4, mo_ta = "Ghi điểm Viết tiế
 ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
 ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc" }
 ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
+ver_create_undo = { loai = "mutation", buoc = 3, mo_ta = "Hoàn tác tạo phiên bản khi chưa có chữ và chưa gì trỏ tới. Req có version_id, return_revision_id (mốc đang viết trước lúc tạo); trả mốc và phiên bản đang viết hiện tại (P-G19)" }
+ver_rename = { loai = "mutation", buoc = 3, mo_ta = "Đổi hoặc bỏ tên phiên bản. Req có version_id, expected_label (tên đang thấy), label; trả tên đã lưu (P-G19)" }
 ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính" }
 ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc thành bản làm việc" }
 ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
@@ -132,6 +134,11 @@ wiki_option_list = { loai = "query", buoc = 7, mo_ta = "Tùy chọn còn chọn 
 wiki_option_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm tùy chọn cho một trường qua add_option (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review, mỗi mục gồm kind (relation, proposition, rank_holding, skill_learned, unknown) và id, xếp theo ID trong từng mô-đun (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_merge_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác một lượt gộp qua undo_merge_with_hooks; dữ liệu đã đổi sau gộp trả conflict.state, giữ nguyên cả lượt (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
+wiki_text_link_list = { loai = "query", buoc = 10, mo_ta = "Các chỗ đã quyết định trong một bản văn của Truyện qua list_text_links: links theo vị trí (gồm chỗ đã từ chối), lost là chỗ đã mất kèm chữ trích; Wiki tắt trả contract.provider_off (dùng: P-E47; P-E45)" }
+wiki_text_link_decide = { loai = "mutation", buoc = 10, mo_ta = "Xác nhận, từ chối hoặc xóa quyết định của một chỗ qua decide_text_link; Res có previous để hoàn tác. Gửi lại lượt đã tạo liên kết với nội dung khác trả conflict.state, lượt sửa tại chỗ chỉ bảo đảm trạng thái cuối; bản văn hoặc hồ sơ ở Lưu trữ trả notfound.archived (dùng: P-E47; P-E45)" }
+wiki_text_link_relink = { loai = "mutation", buoc = 10, mo_ta = "Gắn chỗ đã mất vào vùng mới, giữ quyết định cũ, qua relink_text_link (dùng: P-E47; P-E45)" }
+wiki_idea_adopt = { loai = "mutation", buoc = 10, mo_ta = "Đưa cả ý hoặc một phần vào hồ sơ mới hay có sẵn, kèm trường và bí danh, qua adopt_idea. expected_rev là mốc idea_get đã trả, chỉ trống khi ý không có Doc; selection là vị trí UTF-16 trong nội dung idea_get trả (dùng: P-E46; P-E45)" }
+wiki_idea_adoption_list = { loai = "query", buoc = 10, mo_ta = "Các lượt đã đưa một ý vào Wiki: hồ sơ hiện hành, giờ, vùng chữ cùng dạng selection, câu trích, cờ mất chỗ; Wiki tắt vẫn trả, không kèm tên hồ sơ (dùng: P-E46; P-E45)" }
 tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển. Cảnh của Truyện đã có bản văn không nằm trong nhóm dự kiến, đọc qua tl_narrative_list; Timeline độc lập trả đủ cảnh (dùng: B43, TL 20/12, sửa 21/12, P-F26)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
 tl_timeline_all_list = { loai = "query", buoc = 7, mo_ta = "Mọi Timeline của Thư viện và của các Truyện đang dùng, kèm số cảnh và danh sách Truyện để tạo; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: E01, TL 25/12)" }

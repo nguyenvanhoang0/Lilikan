@@ -3,12 +3,14 @@
 mod compare;
 mod content;
 mod create;
+mod create_undo;
 mod empty_history;
 mod latest;
 mod list;
 mod main_version;
 pub(super) mod rebuild_rows;
 mod relocation;
+mod rename;
 mod restore;
 mod retention;
 mod session_saves;
@@ -17,10 +19,13 @@ mod write_order;
 
 pub use compare::*;
 pub use create::*;
+pub use create_undo::*;
 pub(super) use empty_history::has_empty_history;
 pub(crate) use latest::latest_main_writes;
 pub use list::*;
 pub use main_version::*;
+pub use rename::*;
+pub(super) use rename::{has_other_label, take_label};
 pub use restore::*;
 pub use retention::{HistoryCleanup, prune_history};
 pub(crate) use session_saves::session_saves;

@@ -21,6 +21,8 @@ export interface StudioActions {
   copyDocument(format: "markdown" | "plain"): void;
   exportMarkdown(): void;
   openView(view: FeatureView): void;
+  // Bộ công cụ của Truyện của khung vừa viết (phiếu P-E99).
+  openToolset(): void;
 }
 
 // Lệnh có nút chỉ hiện ở một số tình huống thì cũng chỉ hiện ở các tình huống đó.
@@ -31,6 +33,7 @@ export interface StudioSituation {
   readonly canQuickIdea: boolean;
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
+  readonly hasStory: boolean;
 }
 
 interface Wire {
@@ -94,6 +97,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "document.export_markdown": {
     run: (actions) => actions.exportMarkdown(),
     needs: "canExport",
+  },
+  "story.toolset": {
+    run: (actions) => actions.openToolset(),
+    needs: "hasStory",
   },
 };
 

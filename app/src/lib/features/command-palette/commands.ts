@@ -147,18 +147,19 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ["detach"],
     ["return_to_tab"],
   ]),
+  ...menu("story", { menuKey: "command_palette.menu.views" }, [["toolset"]]),
   ...menu("help", {}, [["feature_library"]]),
 ];
 
 // Mỗi màn đã đăng ký thành một lệnh «Mở <tên màn>». Nơi gọi chọn màn nào được đưa vào.
 export function viewCommands(views: readonly FeatureView[]): PaletteCommand[] {
-  return views.map(({ id, titleKey }) => ({
+  return views.map(({ id, titleKey, feature }) => ({
     code: `views.${id}`,
     labelKey: "command_palette.command.open_view",
     viewTitleKey: titleKey,
     menuKey: "command_palette.menu.views",
     writes: false,
-    feature: null,
+    feature: feature ?? null,
   }));
 }
 

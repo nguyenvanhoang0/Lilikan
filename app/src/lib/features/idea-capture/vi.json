@@ -25,8 +25,6 @@
   "idea_capture.live.open_full": "Mở ý đầy đủ",
   "idea_capture.live.retry": "Thử lại",
   "idea_capture.live.saved": "Đã ghi ý, gắn vào {target}.",
-  "idea_capture.live.unlinked": "Đã ghi ý, chưa gắn được.",
-  "idea_capture.live.unsaved": "Ý đang gõ chưa ghi được. {problem}",
   "idea_capture.off": "Ý tưởng đang tắt ở phạm vi này. Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.",
   "idea_capture.panel.attach": "Gắn vào Chương…",
   "idea_capture.panel.empty": "Chưa có ý gắn với Chương này.",

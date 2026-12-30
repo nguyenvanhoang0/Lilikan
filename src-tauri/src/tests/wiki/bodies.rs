@@ -1,7 +1,6 @@
 //! Nghiệm thu P-K08 qua IPC: tạo bài cho mục, gõ, mở lại.
 use super::super::{PANE_ID, text_content};
 use super::*;
-use lilikan_core::foundation::n1_vault::storage::DbFile;
 
 fn enable_library(a: &Harness) -> Uuid {
     let session = a.state().session().unwrap();
@@ -98,23 +97,7 @@ fn a_written_section_survives_reopening() {
 fn a_read_only_vault_refuses_a_new_body() {
     let (_root, a, s) = setup(ModuleLevel::Basic);
     let id = profile(&a, s);
-    a.state()
-        .session()
-        .unwrap()
-        .vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "INSERT INTO vault_capabilities
-                    (capability_key, owner_part, format_version, need_to_write,
-                     first_app_version, added_utc_ms)
-                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
-                [],
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    a.state().close_vault();
-    a.open_vault();
+    reopen_read_only(&a);
     let error = a
         .invoke("wiki_section_body_create", request(&id))
         .unwrap_err();

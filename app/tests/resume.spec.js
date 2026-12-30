@@ -1021,7 +1021,10 @@ test.describe("the real studio and library", () => {
     });
     await reopen(page);
     await button(bar(page), "Cần xử lý 3").click();
-    await expect(page).toHaveURL(/review-queue\?story=/);
+    await expect(page).toHaveURL(/#\/story\/[^/?]+\?tab=review-queue$/);
+    await expect(
+      page.getByRole("tab", { name: "Cần xử lý", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
   });
 
   test("turning the journey tool off leaves only the chapter length", async ({

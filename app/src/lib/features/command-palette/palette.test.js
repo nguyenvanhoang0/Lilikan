@@ -264,6 +264,7 @@ const EVERYTHING = {
   canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
+  hasStory: true,
 };
 
 test("the app lists exactly the commands that have something to run", () => {
@@ -295,6 +296,7 @@ test("a command follows the button that is only there in some situations", () =>
     ["canExport", "document.export_markdown"],
     ["canMakeMain", "side_frame.make_main"],
     ["canSwap", "side_frame.swap"],
+    ["hasStory", "story.toolset"],
   ]) {
     const listed = studio.studioCommands([], { ...EVERYTHING, [need]: false });
     assert.ok(!listed.some((command) => command.code === code), code);
@@ -465,4 +467,32 @@ test("recent documents and commands mix by last use, eight at most", () => {
     latest.map((row) => row.command?.code ?? row.id),
     ["tab.close", "d6", "d5", "d4", "layout.one", "d3", "d2", "d1"],
   );
+});
+
+test("profiles match every name, the exact one first", () => {
+  const profile = (title, ...names) => ({
+    kind: "profile",
+    id: title,
+    title,
+    other_names: names.map((text) => ({ text, merged: false })),
+  });
+  const profiles = [
+    profile("Con gái Ông Sáu"),
+    profile("Ông Sáu", "Sáu Đò"),
+    profile("Ông Sáu Lái"),
+    profile("Hạnh"),
+  ];
+  const titles = (typed) =>
+    find(typed, { profiles }).flatMap(({ rows }) =>
+      rows.map(({ title }) => title),
+    );
+  assert.deepEqual(titles("@ong sau"), [
+    "Ông Sáu",
+    "Ông Sáu Lái",
+    "Con gái Ông Sáu",
+  ]);
+  assert.deepEqual(titles("@SÁU đò"), ["Ông Sáu"]);
+  assert.equal(titles("@").length, 4);
+  // Chữ gõ không được khớp vắt qua hai tên.
+  assert.deepEqual(titles("@ong sau sau do"), []);
 });

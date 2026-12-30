@@ -214,7 +214,7 @@ test("shows visible children, resolved references and archived targets at 840px"
 }) => {
   await page.setViewportSize({ width: 840, height: 650 });
   await open(page, { url: profile(id(21)) });
-  const group = page.getByRole("region", { name: "Tình trạng tại mốc" });
+  const group = page.getByRole("region", { name: "Tình trạng" });
   await expect(group).toContainText("Chi tiết");
   await expect(page.getByText(/Mục ẩn|Ẩn trường|Ẩn mục/)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Mục khác" })).toContainText(
