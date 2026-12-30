@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cửa sổ chính.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), mục «Cần xem trên Windows»: `tauri.conf.json` không đặt cỡ, nên mặc định của Tauri là 800 × 600 và lần nào mở cũng vậy. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1443](https://github.com/nguyenvanhoang0/Lilikan/pull/1443).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Mô phỏng** #1443 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Mô phỏng** #1443 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/tauri.conf.json` | dòng 1–20 | 1–20 | 52 |
+| 1 | `src-tauri/tauri.conf.json` | dòng 1–20 | 1–20 | 54 |
 | 2 | `src-tauri/src/window_recovery/windows.rs` | dòng 1–60 | 1–60 | 167 |
 | 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 330–350 | 330–350 | 76 |
 | 4 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
@@ -65,13 +65,13 @@ Lần đầu mở app, cửa sổ đủ rộng để thấy thanh điều hướ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 6 đỏ trước khi sửa, thử bằng hàm thuần cùng phép kiểm `tauri.conf.json` và tham số (CI Linux không mở cửa sổ thật). Ca 2, 5, 7, 8 thử ở hàm thuần.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 6 đỏ trước khi sửa, thử bằng hàm thuần cùng phép kiểm `tauri.conf.json` và tham số (CI Linux không mở cửa sổ thật). Ca 2, 5, 7, 8 thử ở hàm thuần.
 - [ ] **Người kiểm:** ca 3, 4, 5, 9 trên máy Windows có hai màn hình.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -81,4 +81,21 @@ Bố cục khung trong Soạn thảo ([P-E68](P-E68-soan-thao-nho-bo-cuc.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+PR [#1486](https://github.com/nguyenvanhoang0/Lilikan/pull/1486). Đã đọc 10/10; đọc thêm mã Tauri, `tao` (cách đặt cỡ, phóng to, viền bóng trên Windows) vì không có API nào nói rõ thứ tự.
+
+**Kết quả.** Mô-đun mới `window_state`: `placement.rs` là phép tính thuần, `window_state.rs` nối Tauri và tệp `window-state.json`. `main.rs` áp cỡ rồi hiện; `recreate` nhớ trước khi hủy, áp lại trước `show()`; đóng cửa sổ và ngừng đổi 500 ms thì ghi.
+
+**Đã chọn, phiếu chưa nói:**
+
+- Chỗ đứng tính từ góc vùng làm việc của màn hình đã nhớ, là góc vùng vẽ (không tính viền bóng). Rút màn hình phụ thì sang màn hình chính ở vị trí tương ứng.
+- Cửa sổ cố ý để lấn mép vẫn đứng nguyên nếu còn nắm được dải tiêu đề (ít nhất một ô nút 46 px, A19); đổi tỉ lệ hay phải thu cỡ thì kéo hẳn vào trong.
+- Phóng to ở màn hình nào thì mở lại phóng to ở màn hình đó.
+- Dời sang màn hình thấp hơn thì mức nhỏ nhất tính lại theo màn hình ấy.
+
+**Kiểm.** 12 bộ thử `f23_*`; 7 đỏ khi `place`, `minimum` và `tauri.conf.json` trả hành vi cũ (800 × 600, không nhớ, không ẩn): ca 1 đến 6. Ca 7, 8 là phần mới, không có mã cũ để đỏ. App thật trong Xvfb (Linux, một màn hình): ca 1, 3, 4, 6 đúng. `clippy` đích `x86_64-pc-windows-gnu` sạch. `cargo test`: ba ca `p_c13_*` chỉ mục chỉ đọc đỏ vì phiên chạy bằng root, xanh khi chạy bằng người dùng thường.
+
+**Chưa kiểm, cần Windows:** ca 9 và ca 5 với hai màn hình khác tỉ lệ (Windows báo đổi tỉ lệ cho cửa sổ còn ẩn), nháy lúc mở phóng to.
+
+**Câu hỏi cho TL:** Không có.
+
+**Tiêu hao:** 1 phiên; không đọc được % hạn mức.
