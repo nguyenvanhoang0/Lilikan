@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn.
-- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
+- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,9 +19,9 @@
 | 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
 | 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 300–330 | 300–330 | 66 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 480 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 174 |
-| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 297 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 528 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 143 |
+| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 331 |
 | 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 
 ## Mục tiêu
@@ -40,11 +40,12 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 | 5 | Dải kho chỉ đọc, dải trùng tên nền hồng, giống dải lỗi | `--color-warning-bg`, `--color-warning`; đổi `ViewStateNotice` rồi mọi tệp còn pha `--color-warm` cho dải báo |
 | 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
 | 6b | Hộp có ô nhập mở ra với con trỏ ở nút × (HD-204, 211, 222, 230) | con trỏ ở ô nhập đầu tiên, bôi sẵn chữ cũ; hộp không có ô nhập giữ như nay. Sửa **một lần** ở `Dialog`; bên gộp sau #1384 lấy `main` |
+| 6c | Danh sách của `Dropdown` có tên 93 ký tự rộng 765 px, tràn khỏi hộp (HD-239) | rộng tối đa 420 px và không quá hộp; tên dài cắt bằng «…», có chú giải đủ tên |
 | 7 | Mục đã ẩn mờ 50 %, tên chỉ 2,92 : 1 | chữ `--color-text-muted`, bỏ độ mờ; «Đã ẩn» ở dòng phụ đủ phân biệt |
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/basic/` (`Switch`, `TextField`), `app/src/lib/ui/overlay/` (`Dialog`, hàng 6b), `app/src/lib/ui/token/`, `app/src/lib/shell/ViewStateNotice.svelte`, `app/src/lib/features/settings-writing/`, các tệp còn pha `--color-warm` cho dải báo (kể tên ở PR), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/ui/basic/` (`Switch`, `TextField`), `app/src/lib/ui/overlay/` (`Dialog`, hàng 6b; `Dropdown`, hàng 6c), `app/src/lib/ui/token/`, `app/src/lib/shell/ViewStateNotice.svelte`, `app/src/lib/features/settings-writing/`, các tệp còn pha `--color-warm` cho dải báo (kể tên ở PR), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -94,7 +95,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 ### Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 200 Truyện.
-- **Ngoài miền:** «Hoạt động trên máy», «Thống kê sử dụng», dựng lại chỉ mục, «Mở thư mục kho» (chưa có lệnh; không thuộc bản đầu, TL 30/12).
+- **Ngoài miền:** «Hoạt động trên máy này» ([P-F51](P-F51-muc-tieu-theo-ky.md) làm, đưa lại thanh tab), «Thống kê sử dụng», dựng lại chỉ mục, «Mở thư mục kho» (chưa có lệnh; không thuộc bản đầu, TL 30/12).
 
 ## Tiến độ
 

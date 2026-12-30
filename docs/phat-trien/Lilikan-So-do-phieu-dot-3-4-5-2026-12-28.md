@@ -186,7 +186,8 @@ graph LR
 | 2 | [P-G14](../phieu/P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Nhiều điều cùng lúc, chỉ trong Chương này (lõi) (thêm 30/12) | P-M85 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
-| 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện gắn đoạn văn: bắt đầu giữa Chương, nguồn (lõi) (gộp 30/12) | P-G36, P-M85, P-K20, P-E43 |
+| 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
+| 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
 | 4 | [P-E38](../phieu/P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | P-E36, P-E62, P-E64, P-E65, P-G06 |
 | 5 | [P-F24](../phieu/P-F24-nhap-he-bac-va-ky-nang.md) | Nhập hệ bậc và kỹ năng (thêm 30/12) | P-E62, P-E38 |
 | 6 | [P-F30](../phieu/P-F30-nhap-cay-ky-nang.md) | Nhập cây kỹ năng (thêm 30/12) | P-F24 |
@@ -329,7 +330,7 @@ Mã cũ không dùng lại (29/12 21:30, 30/12 17:00, 18:00).
 | P-C41 | P-F70 |
 | P-F47 | P-F69 |
 | P-G17 | P-E97 |
-| P-K21 | P-K02 |
+| P-K21 | P-K23 |
 | P-F64 | P-K22 |
 | P-G12 | P-E51 |
 | P-C37 | P-C40 |

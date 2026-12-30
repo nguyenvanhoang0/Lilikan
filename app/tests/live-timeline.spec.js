@@ -153,6 +153,7 @@ test("a story without a timeline shows chapters and makes one with its first sce
   await open(page, {
     faults: [
       { command: "tlTimelineAllList", callNumber: 1, patch: { timelines: [] } },
+      { command: "tlNarrativeList", callNumber: 1, patch: { planned: [] } },
     ],
   });
   await expect(chapter(page)).toHaveCount(15);

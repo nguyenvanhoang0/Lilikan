@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451). TL chốt 30/12 theo mô phỏng vòng 2 [#1467](https://github.com/nguyenvanhoang0/Lilikan/pull/1467).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1451 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
@@ -58,10 +58,11 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 - Bỏ phép cấm `vacant` ở Chương và cảnh, như [P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã bỏ cho «Nền». Kho không có chỉ mục duy nhất nên không cần dựng lại bảng.
 - Cột `quote TEXT NOT NULL DEFAULT ''` ở `prop_turns`, thêm bằng `ALTER TABLE`; trong gói chỉ ghi khi khác rỗng, `codec_version` giữ 1, đúng khuôn của [P-K16](P-K16-ghi-chu-cua-menh-de.md).
 - Đổi sang chỗ khác, hay gắn lại, mà không gửi `sort` thì việc đứng **cuối** chỗ mới; giữ nguyên chỗ thì giữ `sort`. Tính bằng số lớn nhất ở chỗ đích cộng một, trừ chính nó, **không** qua `automatic_sort`: hàm đó lọc theo thứ tự tạo, nên việc tạo sớm sẽ chen lên đầu. `create_turn` giữ `automatic_sort` như nay (nay `update_turn` giữ số cũ, nên việc chuyển vào sẽ chen lên đầu cảnh).
-- Hàm đặt thứ tự `reorder_turns(vault, context, proposition, place, ids)`: `place` là chỗ **đang lưu** (Nền, hoặc Chương kèm cảnh nếu có), không phụ thuộc Timeline bật hay tắt; `ids` là **mọi** việc ở chỗ đó, gồm việc đang ẩn, theo thứ tự mới. Ghi 1…n trong một giao dịch. Trùng ID: `input.invalid`; lệch với kho, kể cả gửi rỗng: `conflict.state`.
+- Hàm đặt thứ tự `reorder_turns(vault, context, proposition, place: NarrativePlace, ids) -> Result<(), AppError>`, kiểm `writable` như các hàm ghi khác, không cần `op_id` vì gửi lại cho cùng kết quả: `place` là chỗ **đang lưu** (Nền, hoặc Chương kèm cảnh nếu có), không phụ thuộc Timeline bật hay tắt; `ids` là **mọi** việc ở chỗ đó, gồm việc đang ẩn, theo thứ tự mới. Ghi 1…n trong một giao dịch. Trùng ID: `input.invalid`; lệch với kho: `conflict.state`; chỗ không có việc nào mà gửi rỗng thì được, không ghi gì. Hàng cũ chưa có Chương so bằng `IS`, không bằng `=`.
 - **Bốn** ca đổi kỳ vọng theo Bất biến 1: `a_scene_holds_one_turn_per_proposition`, `a_chapter_holds_one_turn_per_proposition`, ca `occupied` của việc mất cảnh, và hai dòng cuối của `several_turns_share_the_place_before_the_story` (`before_story.rs`).
 - Ở bảng câu trả lời, lượt ngụ ý từ mệnh đề khác vẫn đứng sau việc trực tiếp cùng cảnh: `sort` chỉ có nghĩa trong một mệnh đề.
 - `quote` không chặn, không cắt, như ghi chú của P-K16; đi qua `same_fields` (ca 10). «2.000 chữ» là ký tự.
+- #1411 (P-G07) chạm `workspace.json`, `module_hooks.rs`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

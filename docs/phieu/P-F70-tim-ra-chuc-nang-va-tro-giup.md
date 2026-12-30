@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 17:00 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, Trợ giúp, câu ở màn trống.
-- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
+- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1463 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -20,9 +20,9 @@
 | 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 232 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 160–170 | 160–170 | 60 |
 | 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 572 |
-| 8 | `src-tauri/src/main.rs` | dòng 321–366 | 321–366 | 139 |
+| 8 | `src-tauri/src/main.rs` | dòng 321–366 | 321–366 | 162 |
 | 9 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 115–136 | 115–136 | 75 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 115–136 | 115–136 | 70 |
 | 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 114 |
 
 ## Mục tiêu
@@ -51,7 +51,7 @@ Trước khi tắt máy muốn sao lưu, gõ Ctrl+Shift+P, «sao lưu», Enter: 
 ## Hợp đồng
 
 - Lệnh mới dẫn bằng địa chỉ màn sẵn có, không dựng màn thứ hai.
-- **«Dữ liệu của bạn»** ba câu: truyện nằm ở đâu; app ghi gì trên máy (giờ viết, tắt được; giờ mở app và lỗi, tự xóa sau 14 ngày, không có chữ của truyện); app có gửi gì đi không. Câu cuối chỉ viết điều đã đo (ca mạng ở [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); chưa đo thì bỏ câu đó, ghi ở Bàn giao.
+- **«Dữ liệu của bạn»** ba câu: truyện nằm ở đâu; app ghi gì trên máy (giờ viết, «tắt được» chỉ ghi khi [P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp; giờ mở app và lỗi, tự xóa sau 14 ngày, không có chữ của truyện); app có gửi gì đi không. Câu cuối chỉ viết điều đã đo (ca mạng ở [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); chưa đo thì bỏ câu đó; P-C30 thêm vào sau khi đo.
 - Nội dung sáu mục viết cho người không rành máy, đúng với app lúc gộp: tra lại đường bấm thật từng câu, ghi ở Bàn giao. [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) (#1412) đổi cách có nơi sao lưu đầu tiên: bên gộp sau sửa câu theo.
 - «Báo lỗi»: cách sao chép số phiên bản và chỗ gửi. Chỗ gửi chưa chốt thì chỉ nói phần đầu, ghi ở Bàn giao.
 - Trang «Thư viện chức năng» chờ chủ dự án (câu 19, [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)).
@@ -71,11 +71,11 @@ Người thử mở Cài đặt › Trợ giúp, thấy «Lilikan 0.1.0 · a1b2c
 
 ### Phạm vi sửa
 
-`app/src/app/Navbar.svelte`, `App.svelte` (mở Trợ giúp khi chưa có kho); `app/src/lib/features/settings-general/HelpGroup.svelte`, `vi.json` của thư mục, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/main.rs` và tệp lệnh; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh `app_info_get`, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`app/src/app/Navbar.svelte`, `App.svelte` (mở Trợ giúp khi chưa có kho); `app/src/lib/features/settings-general/HelpGroup.svelte`, `vi.json` của thư mục, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/main.rs` và tệp lệnh; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh `vault_app_info_get`, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ### Hợp đồng
 
-- `app_info_get` (đọc, không cần kho, Req rỗng) trả { `version`, `commit?` }; commit từ `LILIKAN_BUILD_COMMIT` lúc dựng, như P-C29 đã đặt.
+- `vault_app_info_get` (đọc, không cần kho, Req rỗng) trả { `version`, `commit?` }; commit từ `LILIKAN_BUILD_COMMIT` lúc dựng, như P-C29 đã đặt.
 - Một dòng: tên app, phiên bản, commit bảy ký tự; nút Sao chép dòng đó. Bản dựng trên máy người làm không có commit thì ghi «bản thử trên máy».
 - Hiện cả khi kho khóa hay mất mạng. **Kho chưa mở được thì nút «Trợ giúp» trên thanh điều hướng bấm được,** mở nhóm Trợ giúp ngay trên màn đó, có lối quay lại. Nay nút luôn mờ, đúng lúc tác giả cần nhất (MD-172). Cài đặt vẫn mờ kèm lý do như [P-F22](P-F22-thanh-dieu-huong-ro-dang-o-dau.md) (#1397): bên gộp sau lấy `main`.
 - Ca thử: lần đầu dùng, kho bị chương trình khác giữ, kho hỏng; mỗi ca mở Trợ giúp, sao chép dòng phiên bản, quay lại đúng màn.
@@ -99,7 +99,7 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 4. `tools/gen_licenses.py` nhận thêm tên tệp `THIRD_PARTY_LICENSES`, `THIRD-PARTY-NOTICES`, `NOTICES`; tệp trông như giấy phép mà bị bỏ qua thì in tên ra.
 5. `tools/check_licenses.py` so danh sách tệp kê khai với mọi `Cargo.toml`, `package.json` trong repo; thiếu thì đỏ.
 6. Bấm «Thử lại» bằng bàn phím xong, focus vào danh sách, không rơi về đầu trang.
-7. **Bộ gỡ cài** thêm một câu ở trang xác nhận: «Truyện của bạn vẫn ở lại máy này, trong thư mục …. Cài lại Lilikan là mở được. Muốn xóa hẳn thì tự xóa thư mục đó.» (MD-183). Đường dẫn là đường thật trên máy.
+7. **Bộ gỡ cài** thêm một câu ở trang xác nhận: «Bản đang viết vẫn ở lại máy này, trong thư mục …. Cài lại Lilikan là mở được. Bản sao lưu nằm ở nơi bạn đã chọn, bộ gỡ không đụng tới.» (MD-183). Đường dẫn là `$LOCALAPPDATA\${BUNDLEID}`, nơi giữ bản đang viết, **khác** `$INSTDIR`; đặt qua `MUI_UNCONFIRMPAGE_TEXT_TOP`. Đối chiếu [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) về nơi sao lưu.
 
 ### Phạm vi sửa
 
