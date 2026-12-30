@@ -9,28 +9,28 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 7.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F69`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 8.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F69`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–120 | 1–120 | 497 |
-| 2 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 27–260 | 27–260 | 594 |
-| 3 | `app/src/lib/features/versions/RevisionFrame.svelte` | dòng 1–178 | 1–178 | 595 |
-| 4 | `app/src/lib/features/versions/labels.ts` | dòng 1–42 | 1–42 | 155 |
-| 5 | `app/src/lib/features/versions/return-focus.ts` | dòng 1–23 | 1–23 | 130 |
-| 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 313 |
-| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 347 |
-| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 123 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 207 |
+| 1 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–120 | 1–120 | 509 |
+| 2 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 27–260 | 27–260 | 668 |
+| 3 | `app/src/lib/features/versions/RevisionFrame.svelte` | dòng 1–134 | 1–134 | 502 |
+| 4 | `app/src/lib/features/versions/labels.ts` | dòng 1–42 | 1–42 | 157 |
+| 5 | `app/src/lib/features/versions/return-focus.ts` | dòng 1–23 | 1–23 | 114 |
+| 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 325 |
+| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 353 |
+| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 147 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 243 |
 | 10 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 170–260 | 170–260 | 1.358 |
-| 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 671 |
-| 12 | `app/src/lib/features/studio-tabs/vi.json` | dòng 1–85 | 1–85 | 489 |
+| 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 676 |
+| 12 | `app/src/lib/features/studio-tabs/vi.json` | dòng 1–85 | 1–85 | 490 |
 | 13 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 36–50 | 36–50 | 252 |
 | 14 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
-| 15 | `app/src/lib/features/versions/vi.json` | dòng 1–64 | 1–64 | 369 |
-| 16 | `app/src/lib/features/versions/version-writer.ts` | dòng 247–267 | 247–267 | 142 |
-| 17 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–276 | 220–276 | 204 |
-| 18 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 48–56 | 48–56 | 89 |
+| 15 | `app/src/lib/features/versions/vi.json` | dòng 1–64 | 1–64 | 387 |
+| 16 | `app/src/lib/features/versions/version-writer.ts` | dòng 247–267 | 247–267 | 136 |
+| 17 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–276 | 220–276 | 264 |
+| 18 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 48–56 | 48–56 | 110 |
 
 ## Mục tiêu
 
@@ -111,9 +111,9 @@ v1 là bản chính, đang viết v2, mở thêm một tab: thanh trạng thái 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -130,4 +130,30 @@ So sánh ba bản.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 18/18. Khung tạm, bản sao canvas `1798614438-7b78`; nợ hình ở [P-F69](../phat-trien/no-hinh/P-F69.md).
+
+**Cách làm**
+
+- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Vào So sánh vẫn thiếu chỗ thì thu cột công cụ, rời thì trả lại. Lề hai bản hẹp còn 12 px, nhờ đó 1.100 px vẫn đủ 320 px.
+- Khung mốc là `side` nhưng `isWritable` chặn quyền sửa và khung Chính ở mọi lối, cả phím và Bảng lệnh.
+- Mỗi khung mốc nhớ nút đã mở (`opener`) để trả focus.
+- Hộp Tạo, Khôi phục đọc `writesTo`: bản đang hiện ở khung, tức bản sẽ được chép hay ghi.
+- Đọc danh sách trước khi khôi phục có hạn chờ; quá hạn thì báo và Thử lại.
+- Thanh trạng thái: mục Phiên bản vào ⋯ sau cùng.
+
+**Chạm ngoài Phạm vi**
+
+- `tool-rail/ToolRail.svelte`: thêm `fold`, `unfold` để thu cột (hàng 2).
+- `command-palette/vi.json`: tên lệnh theo hàng 6 của Phần 2.
+
+**Chỗ lệch bản sao**
+
+- A0, L3 dòng 42: «★ Bản chính: <tab>» và «Đặt làm chính» nay là «Khung Chính ở: <tab>» và «Đưa vào khung Chính».
+- A24 `.vcol`: nhãn đứng cùng dòng tên; bản chính tự chọn có thêm nút ⋯.
+- A24 «Chưa có mốc»: thêm câu cho lúc có một phiên bản đã có mốc, và cho kho chỉ đọc.
+
+**Câu hỏi cho TL**
+
+1. Tab mở riêng cho So sánh hay bản cũ nay đóng theo khung và về tab có bài, trừ tab đã đặt tên. Trước đó tác giả đứng ở tab trống. Phiếu không nói rõ; giữ vậy được không?
+2. Dải So sánh giữ «Đóng so sánh» theo A24, nên khung So sánh còn hai nút đóng (nút kia là × của khung). Hàng 4 chỉ nói khung bản cũ. Có bỏ một nút không?
+3. Vài chú thích ngoài Phạm vi (`App.svelte`, `edit-handover.ts`, `studio-context.ts`, `command-palette/`) vẫn gọi khung Chính là «bản chính». Để phiếu dọn sau?
