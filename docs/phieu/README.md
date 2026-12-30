@@ -252,7 +252,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C27](P-C27-truyen-trong-nhan-mac-dinh-moi.md) | Mở lại Truyện còn trống thì nhận mặc định hiện hành | C | Đợt 3 (bước 2) | S | Cơ chế | Cơ chế (N2, N6) | P-C24, P-A29 |
 | [P-C28](P-C28-bo-do-kho-lon.md) | Bộ kho lớn mẫu và bộ đo: tìm kiếm, mở kho, mở Chương trên 20 triệu từ | C | Đợt 5 (phát hành) | M | Thường | — | P-C13, P-D04 |
 | [P-C29](P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | C | Đợt 5 (phát hành) | M | Cơ chế | — | — |
-| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-G43, P-G42, P-G41, P-G40, P-G16, P-E78, P-F66, P-F70, P-G11, P-E97, P-E90, P-E87, P-A90, P-C36, P-C35, P-E28, P-C28, P-E20, P-E26, P-B52, P-C29, P-E76, P-B54, P-A92, P-E33, P-A87, P-E25, P-E71, P-E94, P-E93, P-C39, P-E75 |
+| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-G43, P-G42, P-G41, P-G40, P-G16, P-E78, P-F66, P-F70, P-G11, P-E97, P-E90, P-E87, P-A90, P-E28, P-C28, P-E20, P-E26, P-B52, P-C29, P-E76, P-B54, P-A92, P-E33, P-A87, P-E25, P-E71, P-E94, P-E93, P-C39, P-E75, P-C36, P-C35 |
 | [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ, không tính chữ dán | C | Đợt 3 (7D) | S | Cơ chế | Cơ chế (N6), Schema | P-C17, P-M29 |
 | [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký viết ghi riêng chữ gõ ở hồ sơ Wiki, Sản lượng đọc được hai cách | C | Đợt 3 (7D) | M | Cơ chế | Cơ chế (N6), Schema | P-K07, P-M95 |
 | [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu ở lõi | C | Đợt 3 (dọn bộ thử) | M | Thường | — | — |
