@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–249 | 92–249 | 479 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 63–180 | 63–180 | 400 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 783–805 | 783–805 | 58 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 783–805 | 783–805 | 55 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
 ## Mục tiêu

@@ -738,6 +738,8 @@ test.describe("the real studio and library", () => {
     await ipcOf(page).hold("edDocSave", saves + 1);
     await button(save(page), "Thử lại").click();
     await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
+    // Tiptap trả focus ở khung hình kế: chờ xong rồi mới chọn chỗ khác.
+    await expect(writing(page)).toBeFocused();
     const chosen = button(page, "Thao tác Chương");
     await chosen.focus();
     await ipcOf(page).release("edDocSave", saves + 1);

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh trạng thái, dòng nhắc ở Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-12 (mức đỏ). **Làm sớm:** sao lưu hỏng nhiều ngày mà app không nói. TL thêm ca 15, 16 ngày 30/12 từ Bàn giao của [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1265 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1265 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -13,20 +13,20 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1049–1094 | 1049–1094 | 126 |
-| 2 | `src-tauri/src/backup/automatic.rs` | dòng 49–150 | 49–150 | 529 |
-| 3 | `src-tauri/src/backup/automatic.rs` | dòng 300–362 | 300–362 | 240 |
-| 4 | `app/src/app/StudioStatus.svelte` | dòng 156–234 | 156–234 | 227 |
+| 1 | `app/src/app/App.svelte` | dòng 1049–1094 | 1049–1094 | 179 |
+| 2 | `src-tauri/src/backup/automatic.rs` | dòng 49–150 | 49–150 | 533 |
+| 3 | `src-tauri/src/backup/automatic.rs` | dòng 300–362 | 300–362 | 208 |
+| 4 | `app/src/app/StudioStatus.svelte` | dòng 156–234 | 156–234 | 255 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 227–252 | 227–252 | 42 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 76–82 | 76–82 | 163 |
-| 7 | `src-tauri/src/backup/manual.rs` | dòng 190–259 | 190–259 | 235 |
-| 8 | `src-tauri/src/backup/automatic.rs` | dòng 191–222 | 191–222 | 145 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | dòng 42–55 | 42–55 | 48 |
-| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 85–123 | 85–123 | 207 |
-| 11 | `app/src/lib/bridge/tauri-backup.ts` | dòng 105–124 | 105–124 | 85 |
-| 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 388–470 | 388–470 | 260 |
+| 7 | `src-tauri/src/backup/manual.rs` | dòng 190–259 | 190–259 | 237 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 191–222 | 191–222 | 123 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | dòng 42–55 | 42–55 | 63 |
+| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 85–123 | 85–123 | 206 |
+| 11 | `app/src/lib/bridge/tauri-backup.ts` | dòng 105–124 | 105–124 | 75 |
+| 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 388–470 | 388–470 | 258 |
 | 13 | `app/src/lib/features/settings/backup-text.ts` | dòng 93–131 | 93–131 | 184 |
-| 14 | `src-tauri/src/backup/manual.rs` | dòng 78–113 | 78–113 | 113 |
+| 14 | `src-tauri/src/backup/manual.rs` | dòng 78–113 | 78–113 | 118 |
 
 ## Mục tiêu
 
@@ -81,8 +81,11 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 5 đỏ trước khi sửa, ca 1 qua lõi thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1322 đã duyệt Đạt).
 - [ ] **Người kiểm:** rút ổ USB làm nơi lưu, rời trang viết.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1322 đã duyệt Đạt.
 
 ## Không làm
 
@@ -116,3 +119,5 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 **Chạm:** nhiều nhất là #1283 (cả ba tầng); rồi #1175 (`automatic.rs`), #1324, #1259, #1262, #1247, #1246, #1313 (thanh trạng thái, Thư viện, vỏ app), #1294, #1295, #1296, #1297, #1314, #1249 (tệp chung): bên gộp sau lấy `main`.
 
 **Tiêu hao:** một phiên; % hạn mức không đo được.
+
+**Đóng phiếu (TL, 30/12):** PR #1322 đã gộp vào `main` qua PR ghép #1368. TL trả lời: (1) giữ, nhớ cả lỗi bấm tay ở nơi lưu đang dùng; (2) không cần báo trước lượt kế tiếp. Hai mục Nên sửa giao [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md).

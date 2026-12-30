@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–153 | 1–153 | 754 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 468 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 282 |
+| 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 292 |
 | 7 | `app/src/app/App.svelte` | dòng 1013–1048 | 1013–1048 | 191 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 416–496 | 416–496 | 421 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 270–284 | 270–284 | 99 |

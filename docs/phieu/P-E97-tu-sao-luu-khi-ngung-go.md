@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–510 | 1–510 | 2.010 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–510 | 1–510 | 2.015 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
 | 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–44 | 26–44 | 620 |
 | 4 | `src-tauri/src/state.rs` | dòng 41–133 | 41–133 | 317 |
@@ -62,6 +62,8 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 - Giờ «Lần sao lưu» ở thanh trạng thái đổi ngay hay không là việc của [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md).
 - Sửa Timeline, hồ sơ, ý tưởng rồi ngừng ở màn đó: **ngoài phiếu**, vì tín hiệu ghi của P-B54 không nói Truyện nào vừa đổi. Lượt tạo bù khi mở app lần sau vẫn sao lưu phần này.
 - Cùng sửa `automatic.rs` với P-E75, P-E94, P-G17: bên gộp sau lấy `main`.
+
+- **Hai mục Nên sửa của P-E94** ([#1322](https://github.com/nguyenvanhoang0/Lilikan/pull/1322)), làm kèm vì cùng tệp: ca `moving_a_failed_draft_drops_its_failure` thêm phép kiểm lỗi đã hết **ngay sau** khi ổ có lại, trước lượt lưu kế (nay ca xanh cả khi bỏ mã); thẻ Thư viện ở Cài đặt không để lỗi cũ của một bản thảo che lỗi mới của chính Thư viện (`first_failure` ở `automatic.rs`, `SettingsPage.svelte`; phiếu cho phép).
 
 ## Miền hỗ trợ
 

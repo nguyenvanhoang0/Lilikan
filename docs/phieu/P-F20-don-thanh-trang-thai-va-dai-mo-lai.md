@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,15 +17,15 @@
 | 2 | `app/src/app/StudioPage.svelte` | dòng 1569–1603 | 1569–1603 | 72 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 207–312 | 207–312 | 228 |
-| 6 | `app/src/app/StudioStatus.svelte` | dòng 211–234 | 211–234 | 67 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 207–312 | 207–312 | 227 |
+| 6 | `app/src/app/StudioStatus.svelte` | dòng 211–234 | 211–234 | 53 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 88 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
-| 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 100–155 | 100–155 | 286 |
+| 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 100–155 | 100–155 | 280 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 117–149 | 117–149 | 111 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 324–349 | 324–349 | 128 |
-| 13 | `app/tests/resume.spec.js` | dòng 422–459 | 422–459 | 177 |
+| 13 | `app/tests/resume.spec.js` | dòng 422–459 | 422–459 | 178 |
 
 ## Mục tiêu
 

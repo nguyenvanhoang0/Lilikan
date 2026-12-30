@@ -19,9 +19,9 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 245–287 | 245–287 | 128 |
 | 5 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
 | 6 | `src-tauri/src/backup.rs` | dòng 197–340 | 197–340 | 350 |
-| 7 | `app/src/app/StudioStatus.svelte` | dòng 166–234 | 166–234 | 186 |
+| 7 | `app/src/app/StudioStatus.svelte` | dòng 166–234 | 166–234 | 219 |
 | 8 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 1–258 | 1–258 | 646 |
-| 9 | `app/src/lib/bridge/tauri-backup.ts` | dòng 47–163 | 47–163 | 420 |
+| 9 | `app/src/lib/bridge/tauri-backup.ts` | dòng 47–163 | 47–163 | 395 |
 
 ## Mục tiêu
 

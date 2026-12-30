@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F35`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F35`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 431 |
-| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 160 |
-| 3 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 280 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 480 |
+| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 174 |
+| 3 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 297 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 
 ## Mục tiêu

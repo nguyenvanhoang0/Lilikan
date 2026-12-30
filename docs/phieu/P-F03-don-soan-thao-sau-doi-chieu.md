@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@
 | 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 62 |
 | 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 207–230 | 207–230 | 59 |
 | 18 | `app/src/app/StudioPage.svelte` | dòng 1508–1653 | 1508–1653 | 375 |
-| 19 | `app/src/app/App.svelte` | dòng 391–402 | 391–402 | 47 |
+| 19 | `app/src/app/App.svelte` | dòng 391–402 | 391–402 | 98 |
 | 20 | `app/tests/live-scenes.spec.js` | dòng 191–214 | 191–214 | 86 |
 | 21 | `app/tests/studio-palette.spec.js` | dòng 199–217 | 199–217 | 87 |
 

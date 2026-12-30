@@ -19,7 +19,7 @@
 | 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 932 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
 | 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 69 |
-| 7 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 188 |
+| 7 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 207 |
 | 8 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
 
 ## Mục tiêu

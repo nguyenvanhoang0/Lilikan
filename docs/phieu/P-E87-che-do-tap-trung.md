@@ -17,13 +17,13 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 58–62 | 58–62 | 140 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
 | 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
-| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 66 |
+| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 64 |
 | 6 | `app/src/app/StudioPage.svelte` | dòng 1531–1643 | 1531–1643 | 215 |
-| 7 | `app/src/app/StudioStatus.svelte` | dòng 191–234 | 191–234 | 109 |
+| 7 | `app/src/app/StudioStatus.svelte` | dòng 191–234 | 191–234 | 120 |
 | 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 447 |
-| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 375 |
+| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 393 |
 | 10 | `app/src/app/DocPane.svelte` | dòng 682–705 | 682–705 | 55 |
-| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 173–277 | 173–277 | 208 |
+| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 173–277 | 173–277 | 207 |
 | 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 205–273 | 205–273 | 152 |
 | 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 440–489 | 440–489 | 235 |
 | 14 | `app/src/app/StudioPage.svelte` | dòng 1226–1276 | 1226–1276 | 183 |
