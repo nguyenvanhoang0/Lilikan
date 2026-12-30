@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
-| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
+| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.392 |
+| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 482 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 116–126 | 116–126 | 466 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
@@ -57,8 +57,8 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -77,4 +77,21 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 10/10 mục phiếu, báo cáo #1079 và #1089. Đọc thêm: `section.rs`, `value.rs`, `definition.rs`, `summary.rs` của M2 (luật ghi cho cầu mẫu và lượt gửi lại); `wiki-browse/` (lối vào, xếp lượt ghi); `pending-saves.ts`.
+- **Đã xong** Màn thật `wiki-edit?id=<id>&section=<mã mục>` (`register.ts`), nút «Soạn» ở trang hồ sơ; bản mẫu thành `wiki-edit-sample`. `EditSession` xếp hàng lượt ghi, hiện trước thay đổi của mục; `EditCell` giữ chữ đang gõ tách khỏi bản đã lưu. Rời trang đi qua cổng `registerPendingSave`, chỉ hỏi khi còn ô chưa lưu được. `PendingOp` chuyển từ `wiki-browse/` sang `bridge/` để hai thư mục Wiki dùng chung.
+- **Kiểm** Ca mới `app/tests/wiki-edit-live.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1398. Đổi kỳ vọng `wiki-edit.spec.js` (dòng mục đã bỏ gộp, đường dẫn mẫu).
+- **Chỗ lệch bản sao** (A15, A23, canvas `1798520565-0dc5`)
+  - Là một trang riêng, chưa phải tab của Soạn thảo (P-E49).
+  - Ẩn: Trích dẫn, mục viết tại chỗ và Tách, Ẩn trường, trường «từ Quan hệ», trường tự tính, «Nhãn khác».
+  - «Thêm hoặc bỏ mục» là một danh sách, không chia «Dùng chung» và «Theo nhãn»: `wiki_profile_get` không trả mục thuộc nhóm nào.
+  - Dời mục chỉ có ở ⋯, chưa có kéo ⠿ và Alt+↑ ↓.
+  - Dòng mục đã bỏ ở cuối trang, không ở chỗ cũ của mục.
+- **Nợ hình** `no-hinh/P-E31.md`; ảnh ở `app/screenshots/P-E31/`.
+- **Điểm nối** P-E53: đổi cách soạn mặc định ở `edit-session.svelte.ts` (`projectProfile(…, "fields")`), vẽ bài thay câu `wiki_edit.live.no_body` ở `LiveSection.svelte`.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Câu hỏi cho TL**
+  1. Muốn chia nhóm mục như A15 thì `wiki_profile_get` cần trả thêm mục nào dùng chung. Làm ở phiếu lõi nào?
+  2. Số gõ kiểu «1.500» bị từ chối vì có thể là 1500 hoặc 1,5. Giữ không?
+  3. Trường đã có ở một mục thì «+ Trường» của mục khác không liệt kê nữa, để một hồ sơ không có hai giá trị cho cùng trường. Đúng ý không?
+  4. Trang đọc còn ghi cứng «Tình trạng tại mốc», trang soạn đã theo cờ `wiki.time`; hai trang khớp nhau khi P-F15 gộp.

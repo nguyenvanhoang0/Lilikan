@@ -1,26 +1,29 @@
-<!-- Bộ chọn hồ sơ để trích dẫn. Đang ghép chữ Telex, VNI thì chưa lọc và Enter thuộc bộ gõ. -->
-<script lang="ts">
+<!-- Bộ chọn hồ sơ, để trích dẫn hoặc để điền trường tham chiếu. Đang ghép chữ Telex, VNI thì chưa lọc và Enter thuộc bộ gõ. -->
+<script lang="ts" generics="Profile extends PickableProfile">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import { foldVi } from "../../text/fold-vi";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import type { WikiProfile } from "./profile";
+  import type { PickableProfile } from "./profile";
 
   interface Props {
     open: boolean;
-    profiles: readonly WikiProfile[];
-    typeNames: (profile: WikiProfile) => string;
+    // Đã qua t(); bỏ trống thì là hộp trích dẫn.
+    title?: string;
+    profiles: readonly Profile[];
+    typeNames?: (profile: Profile) => string;
     // Chữ đã gõ sẵn trong ô tìm khi mở.
     initialQuery?: string;
-    onpick: (profile: WikiProfile) => void;
+    onpick: (profile: Profile) => void;
   }
 
   let {
     open = $bindable(),
+    title = t("wiki_edit.pick.title"),
     profiles,
-    typeNames,
+    typeNames = () => "",
     initialQuery = "",
     onpick,
   }: Props = $props();
@@ -33,8 +36,8 @@
 
   const visible = $derived.by(() => {
     const needle = foldVi(query.trim());
-    return profiles.filter(({ title, other_names }) =>
-      [title, ...other_names].some((name) => foldVi(name).includes(needle)),
+    return profiles.filter(({ title: main, other_names }) =>
+      [main, ...other_names].some((name) => foldVi(name).includes(needle)),
     );
   });
 
@@ -45,7 +48,7 @@
     void tick().then(() => host?.querySelector("input")?.focus());
   });
 
-  function pick(profile: WikiProfile | undefined): void {
+  function pick(profile: Profile | undefined): void {
     if (!profile) return;
     open = false;
     onpick(profile);
@@ -59,7 +62,7 @@
   }
 </script>
 
-<Dialog bind:open title={t("wiki_edit.pick.title")} size="medium">
+<Dialog bind:open {title} size="medium">
   <!-- Nghe phím và lượt ghép chữ nổi lên từ ô tìm; bản thân khung không nhận focus. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div

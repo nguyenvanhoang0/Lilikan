@@ -13,6 +13,7 @@
   import WikiProfile from "./WikiProfile.svelte";
   import {
     pageOf,
+    editHref as editHrefOf,
     profileHref,
     readProfile,
     scopeOf,
@@ -142,6 +143,9 @@
     {profileHref}
     {onback}
     {items}
+    editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
+      ? editHrefOf(read.profile.id)
+      : undefined}
     note={wikiOff ? t("loi.module.off") : undefined}
     focusTitle
     oncommand={run}

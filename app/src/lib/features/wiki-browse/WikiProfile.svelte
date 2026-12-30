@@ -35,6 +35,8 @@
     note?: string;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
     focusTitle?: boolean;
+    // Địa chỉ trang soạn; bỏ trống thì không có nút «Soạn» (phiếu P-E31).
+    editHref?: string;
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
     onretry: () => void;
@@ -51,6 +53,7 @@
     items,
     note,
     focusTitle = false,
+    editHref,
     oncommand,
     onadd,
     onretry,
@@ -186,6 +189,11 @@
         {result.row.title}
       </h1>
       <span class="types">{typeNames(types, result.row.types)}</span>
+      {#if editHref}
+        <a class="edit" href={editHref}>
+          {t("wiki_browse.profile.compose")}
+        </a>
+      {/if}
       {#if oncommand}<MenuButton
           items={commands}
           label={t("wiki_browse.command.label")}
@@ -338,6 +346,7 @@
   dd a:focus-visible,
   .disclosure:focus-visible,
   .open-kept:focus-visible,
+  .edit:focus-visible,
   .add button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
@@ -492,6 +501,24 @@
   .add button:disabled {
     cursor: default;
     opacity: 0.55;
+  }
+
+  .edit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .edit:hover {
+    background: var(--color-selected);
   }
 
   .open-kept {

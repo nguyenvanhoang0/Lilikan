@@ -30,7 +30,7 @@
     type ScopeChoices,
   } from "./new-profile";
   import NoticeBand from "./NoticeBand.svelte";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import TypeChecks from "./TypeChecks.svelte";
 
   let { onback }: FeatureViewProps = $props();
