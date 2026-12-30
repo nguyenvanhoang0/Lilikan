@@ -172,13 +172,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | TL nhận: P-G37, P-F67 |
 | MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | TL nhận: P-E44 (chữ), Kế hoạch đợt 6 (ô lý do) |
-| MD-165 | 🟠 | Kiểm tra trong lúc viết | Dấu lửng giữa câu bị coi là hết câu: «Tôi… tôi… tôi không biết» báo «3 câu liền mở đầu “Tôi”», câu dài thật bị bỏ sót; sửa trước P-E27 | mở |
-| MD-166 | 🟠 | Kiểm tra trong lúc viết | «Từ lặp» đếm từng tiếng: «thành phố, trở thành, thành thật» ra «“thành” × 3»; sửa trước P-E27 | mở |
-| MD-167 | 🟠 | Kiểm tra trong lúc viết | Chưa lập Wiki thì tên nhân vật đứng đầu danh sách từ lặp, phải bỏ qua từng tên; sửa trước P-E27 | mở |
-| MD-168 | 🟠 | Kiểm tra trong lúc viết | Sửa một chữ lặp là các chữ còn lại hết tô, phải quay lại cột bấm lại dòng đó | mở |
-| MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | mở |
-| MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | mở |
-| MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | mở |
+| MD-165 | 🟠 | Kiểm tra trong lúc viết | Dấu lửng giữa câu bị coi là hết câu: «Tôi… tôi… tôi không biết» báo «3 câu liền mở đầu “Tôi”», câu dài thật bị bỏ sót; sửa trước P-E27 | TL nhận: P-E27 |
+| MD-166 | 🟠 | Kiểm tra trong lúc viết | «Từ lặp» đếm từng tiếng: «thành phố, trở thành, thành thật» ra «“thành” × 3»; sửa trước P-E27 | TL nhận: P-E27 |
+| MD-167 | 🟠 | Kiểm tra trong lúc viết | Chưa lập Wiki thì tên nhân vật đứng đầu danh sách từ lặp, phải bỏ qua từng tên; sửa trước P-E27 | TL nhận: P-E27 |
+| MD-168 | 🟠 | Kiểm tra trong lúc viết | Sửa một chữ lặp là các chữ còn lại hết tô, phải quay lại cột bấm lại dòng đó | TL nhận: P-E27 |
+| MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | TL nhận: P-E27; ngưỡng riêng ở Kế hoạch đợt 6 |
+| MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 6 |
+| MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | TL nhận: P-E27 |
+| MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | mở |
+| MD-173 | 🟠 | Tự hiểu app | Bảng lệnh không có lối mở nào nhìn thấy được, chỉ mở bằng phím; A24 có nút và dòng ở ⋯, chưa phiếu nào nhận | mở |
+| MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | mở |
+| MD-175 | 🟠 | Tự hiểu app | Thư viện chức năng đã chốt 02/12 mà không phiếu, không đợt nào nhận | mở |
+| MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | mở |
+| MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | mở |
+| MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -230,5 +237,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | Có, bản nhỏ nhất, 30/12 14:09: P-G34, P-G35, P-F66 |
 | 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | Sau bản beta, trước bản bán đầu, 30/12 14:09: Kế hoạch đợt 6 |
 | 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | Có, 30/12 14:09: P-G33 |
-| 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | chưa |
-| 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | chưa |
+| 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | Chốt 30/12 15:41: vẫn là việc khi bật Thời gian thế giới hoặc Lịch, chỉ tính cảnh viết từ lúc bật: P-G39, P-E40 |
+| 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | TL trả lời 30/12 15:38: theo chốt 24/12, không hiện trên nút (P-E27) |
+| 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | chưa |
