@@ -484,6 +484,31 @@ fn timeline_shelf() {
     assert_eq!(list()["timelines"][0]["name"], "Gió");
 }
 
+// P-F27 Phần 2: đổi tên, gửi lại, tên trống, Timeline lạ, tính năng tắt.
+#[test]
+fn timeline_rename() {
+    let f = Fixture::new(ModuleLevel::Basic);
+    let id = op();
+    f.change("tl_timeline_create", json!({"op_id":id,"name":"Bờ xa"}));
+    let name = || f.app.call("tl_timeline_all_list", json!({}))["timelines"][0]["name"].clone();
+    let req = json!({"op_id":op(),"timeline_id":id,"name":"Bờ gần"});
+    f.change("tl_timeline_rename", req.clone());
+    f.change("tl_timeline_rename", req);
+    assert_eq!(name(), "Bờ gần");
+    let refused = |timeline: &Value, name: &str| {
+        f.fail(
+            "tl_timeline_rename",
+            json!({"timeline_id":timeline,"name":name}),
+        )["code"]
+            .clone()
+    };
+    assert_eq!(refused(&json!(id), " \t "), "input.invalid");
+    assert_eq!(refused(&json!(op()), "Khác"), "notfound.object");
+    f.level(ModuleLevel::Off);
+    assert_eq!(refused(&json!(id), "Tắt"), "module.off");
+    assert_eq!(name(), "Bờ gần");
+}
+
 // Nghiệm thu P-E01: lỗi đọc qua adapter khi chưa có kho.
 #[test]
 fn timeline_shelf_without_session() {

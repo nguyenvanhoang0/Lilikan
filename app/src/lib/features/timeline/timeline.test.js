@@ -8,12 +8,14 @@ import {
   updateScene,
 } from "./book.ts";
 import {
+  amendMembers,
   arcMembers,
   arcsInScope,
   boardGroups,
   chapterRange,
   groupsOf,
   memberChange,
+  mergeMembers,
   numberSpan,
   placeOfScene,
   placeScene,
@@ -328,4 +330,23 @@ test("the arc filter keeps story order and the chapter of a member scene", () =>
   assert.equal(shown.length, 1);
   assert.deepEqual(shown[0].chapters, [item("c1"), item("c2", ["s2"])]);
   assert.deepEqual(shown[0].scenes, []);
+});
+
+test("amended members start from what the lost turn wrote", () => {
+  const chapters = (...ids) => ids.map((chapter) => ({ chapter }));
+  // Lúc mở hộp Arc có a, b. Lượt cũ thêm c, d và gỡ a; tác giả muốn thêm d, e và gỡ b.
+  const from = { add: chapters("c", "d"), remove: chapters("a") };
+  const to = { add: chapters("d", "e"), remove: chapters("b") };
+  const next = amendMembers(from, to);
+  assert.deepEqual(next, {
+    add: chapters("e", "a"),
+    remove: chapters("c", "b"),
+  });
+  assert.deepEqual(
+    mergeMembers(
+      { added: from.add, removed: from.remove },
+      { added: next.add, removed: next.remove },
+    ),
+    { added: chapters("d", "e"), removed: chapters("b") },
+  );
 });

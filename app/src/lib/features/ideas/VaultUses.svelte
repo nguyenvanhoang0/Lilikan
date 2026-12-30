@@ -44,9 +44,28 @@
   let choice = $state.raw<{ useId: string; code: UseCode }>();
   let failure = $state.raw<{ problem: string; retry: () => void }>();
 
+  // Truyện đang bật Timeline trong các nơi dùng là cảnh; chưa đọc được thì coi như tắt.
+  let withTimeline = $state.raw<ReadonlySet<string>>(new Set());
+  $effect(() => {
+    const ids = [...new Set(items.flatMap(({ story_id }) => story_id ?? []))];
+    let live = true;
+    void Promise.all(
+      ids.map((id) =>
+        api.features
+          .isEnabled({ kind: "story", id }, "tl.lin")
+          .catch(() => false),
+      ),
+    ).then((on) => {
+      if (live) withTimeline = new Set(ids.filter((_, index) => on[index]));
+    });
+    return () => {
+      live = false;
+    };
+  });
+
   const uses = $derived(
     items.map((item) => {
-      const use = toUse(item, idea.scope_id);
+      const use = toUse(item, idea.scope_id, (id) => withTimeline.has(id));
       return choice?.useId === use.use_id
         ? { ...use, use_code: choice.code }
         : use;
@@ -145,6 +164,11 @@
     globalThis.location.hash = `#/studio/${target.join("/")}`;
   }
 
+  function openTimeline(storyId: string): void {
+    const query = new URLSearchParams({ story: storyId });
+    globalThis.location.hash = `#/p/timeline?${query.toString()}`;
+  }
+
   async function attach(
     { id: target_id, label: target }: AttachTarget,
     storyId: string,
@@ -195,6 +219,7 @@
     bind:heading
     onuse={set}
     onopen={open}
+    ontimeline={openTimeline}
     ondetach={detach}
   />
   {#if failure}

@@ -145,6 +145,7 @@ tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một T
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
 tl_timeline_all_list = { loai = "query", buoc = 7, mo_ta = "Mọi Timeline của Thư viện và của các Truyện đang dùng, kèm số cảnh và danh sách Truyện để tạo; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: E01, TL 25/12)" }
 tl_timeline_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Timeline độc lập hoặc Timeline của Truyện qua create_timeline (dùng: B48, TL 24/12)" }
+tl_timeline_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên Timeline qua rename_timeline; tên trống sau khi bỏ khoảng trắng trả input.invalid (dùng: P-F27, TL 31/12)" }
 tl_chapter_scenes_get = { loai = "query", buoc = 7, mo_ta = "Cảnh của Chương theo thứ tự đoạn và cảnh dự kiến của Quyển qua read_chapter_scenes; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: B48, lõi P-M72, TL 24/12)" }
 tl_narrative_list = { loai = "query", buoc = 7, mo_ta = "Mọi Chương và cảnh của Truyện theo thứ tự kể của narrative_units, kèm số cảnh «20.4», và cảnh dự kiến theo Quyển; Timeline tắt vẫn trả đủ, enabled tính ở Truyện, khác tl_chapter_scenes_get tính ở Quyển của Chương (dùng: P-E42, P-E38, P-F26; lệnh P-E65, TL 29/12)" }
 tl_scene_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh dự kiến qua create_scene; chưa có Timeline thì create_story_scene; op_id là ID cảnh (dùng: B43, TL 20/12)" }

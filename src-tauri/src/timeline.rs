@@ -17,7 +17,7 @@ use lilikan_core::{
         TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq, TlSceneMoveRes, TlSceneRestoreReq,
         TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlTimelineAllListReq,
         TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq,
-        TlTimelineListRes, TlViewGetReq, TlViewGetRes,
+        TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes, TlViewGetReq, TlViewGetRes,
     },
 };
 use tauri::State;
@@ -148,6 +148,14 @@ pub(crate) fn tl_timeline_create(
     req: TlTimelineCreateReq,
 ) -> Result<TlTimelineCreateRes, AppError> {
     commands::tl_timeline_create(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tl_timeline_rename(
+    state: State<'_, AppState>,
+    req: TlTimelineRenameReq,
+) -> Result<TlTimelineRenameRes, AppError> {
+    commands::tl_timeline_rename(&state.session()?.vault, req)
 }
 
 #[tauri::command]

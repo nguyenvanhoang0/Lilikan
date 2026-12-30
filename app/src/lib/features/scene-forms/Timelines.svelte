@@ -7,7 +7,7 @@
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
-  import type { OpId } from "../../types/gen/OpId";
+  import type { TimelineWrite } from "./scenes";
   import TimelineList from "./TimelineList.svelte";
 
   let { params }: FeatureViewProps = $props();
@@ -39,22 +39,38 @@
   }
   onMount(load);
 
-  async function create(name: string, storyId: string | null, op_id: OpId) {
+  async function create(
+    name: string,
+    storyId: string | null,
+    pending: TimelineWrite,
+  ) {
     const context_id =
       storyId === null
         ? data?.library_context_id
         : stories.find((s) => s.story_id === storyId)?.context_id;
     if (!context_id) throw new Error("Missing Timeline context");
-    const { timeline } = await app.tlTimelineCreate({
-      op_id,
-      context_id,
-      name,
+    const { timeline, own } = await pending.save(name, {
+      first: async (op_id, name) => {
+        const { timeline } = await app.tlTimelineCreate({
+          op_id,
+          context_id,
+          name,
+        });
+        return { timeline, own: timeline.timeline_id === op_id };
+      },
+      amend: async (op_id, name, { result }) => {
+        const { timeline, own } = result;
+        // Timeline của Truyện đã có từ trước thì giữ tên của nó.
+        if (!own) return result;
+        const { timeline_id } = timeline;
+        await app.tlTimelineRename({ op_id, context_id, timeline_id, name });
+        return { timeline: { ...timeline, name }, own };
+      },
     });
     showToast({
-      message:
-        timeline.timeline_id === op_id
-          ? t("scene_forms.toast.timeline", { name: timeline.name })
-          : t("scene_forms.timelines.new.has_timeline"),
+      message: own
+        ? t("scene_forms.toast.timeline", { name: timeline.name })
+        : t("scene_forms.timelines.new.has_timeline"),
     });
     // Timeline đã tạo xong: lượt đọc lại lỗi thì danh sách báo lỗi kèm Thử lại, không mời Tạo lần nữa.
     try {

@@ -2,6 +2,7 @@
 // Hàm thuần, không đọc bộ mẫu, để phiếu nối lệnh dùng lại.
 import type { ViewState } from "../../shell/view-state";
 import type { TlArc } from "../../types/gen/TlArc";
+import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
 import type { TlArcTarget } from "../../types/gen/TlArcTarget";
 import type { DocId } from "../../types/gen/DocId";
 import type { TlChapter } from "../../types/gen/TlChapter";
@@ -385,6 +386,44 @@ export function memberChange(
       ...members.scenes
         .filter(({ scene_id }) => removed.has(scene_id))
         .map(({ scene_id }) => ({ scene: scene_id })),
+    ],
+  };
+}
+
+type MemberChange = Pick<ArcChange, "add" | "remove">;
+
+const targetKey = (target: TlArcTarget): string =>
+  "chapter" in target ? target.chapter : target.scene;
+
+const without = (
+  targets: readonly TlArcTarget[],
+  others: readonly TlArcTarget[],
+): TlArcTarget[] => {
+  const known = new Set(others.map(targetKey));
+  return targets.filter((target) => !known.has(targetKey(target)));
+};
+
+// Lõi đã ghi `from` mà tác giả muốn `to`, cả hai tính từ cùng lúc mở hộp: phần còn phải thêm và gỡ (phiếu P-F27, Phần 2).
+export function amendMembers(from: MemberChange, to: MemberChange) {
+  return {
+    add: [...without(to.add, from.add), ...without(from.remove, to.remove)],
+    remove: [...without(from.add, to.add), ...without(to.remove, from.remove)],
+  } satisfies MemberChange;
+}
+
+// Hai lượt nối nhau gộp thành một thay đổi, để Hoàn tác về trước lượt đầu.
+export function mergeMembers(
+  first: Pick<TlArcSaveRes, "added" | "removed">,
+  next: Pick<TlArcSaveRes, "added" | "removed">,
+): Pick<TlArcSaveRes, "added" | "removed"> {
+  return {
+    added: [
+      ...without(first.added, next.removed),
+      ...without(next.added, first.removed),
+    ],
+    removed: [
+      ...without(first.removed, next.added),
+      ...without(next.removed, first.added),
     ],
   };
 }

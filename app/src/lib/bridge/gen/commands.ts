@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ef20ae7cfdbabf048727abb81851e20cb84dd567fc8d77428b36e9c7c258605c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c5d3f14fc974e2fea9624cc16de0cc2abe5b66983c971606b992bca436bcd5ca
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d13c1dc6be41fbf1a677ad4efcc0ae77fc67ff75acba8708278309173319ed69
 
 import { invoke } from "@tauri-apps/api/core";
@@ -331,6 +331,8 @@ import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
 import type { TlTimelineCreateRes } from "../../types/gen/TlTimelineCreateRes";
 import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
+import type { TlTimelineRenameReq } from "../../types/gen/TlTimelineRenameReq";
+import type { TlTimelineRenameRes } from "../../types/gen/TlTimelineRenameRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { TrDraftListReq } from "../../types/gen/TrDraftListReq";
@@ -1203,6 +1205,10 @@ export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCr
 
 export function tlTimelineList(req: TlTimelineListReq): Promise<TlTimelineListRes> {
   return invoke<TlTimelineListRes>("tl_timeline_list", { req }).catch(throwAppError);
+}
+
+export function tlTimelineRename(req: TlTimelineRenameReq): Promise<TlTimelineRenameRes> {
+  return invoke<TlTimelineRenameRes>("tl_timeline_rename", { req }).catch(throwAppError);
 }
 
 export function tlViewGet(req: TlViewGetReq): Promise<TlViewGetRes> {

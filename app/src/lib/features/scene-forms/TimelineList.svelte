@@ -8,9 +8,13 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import NewTimelineDialog from "./NewTimelineDialog.svelte";
-  import { canWrite, type StoryChoice, type TimelineItem } from "./scenes";
+  import {
+    canWrite,
+    type StoryChoice,
+    type TimelineItem,
+    type TimelineWrite,
+  } from "./scenes";
 
-  import type { OpId } from "../../types/gen/OpId";
   interface Props {
     independentEnabled?: boolean;
     timelines: readonly TimelineItem[];
@@ -21,7 +25,7 @@
     oncreate: (
       name: string,
       storyId: string | null,
-      op: OpId,
+      pending: TimelineWrite,
     ) => void | Promise<string | void>;
   }
 
@@ -68,9 +72,13 @@
     view?.requestAnimationFrame(() => target()?.focus());
   }
 
-  async function create(name: string, storyId: string | null, op: OpId) {
+  async function create(
+    name: string,
+    storyId: string | null,
+    pending: TimelineWrite,
+  ) {
     const first = timelines.length === 0;
-    const id = await oncreate(name, storyId, op);
+    const id = await oncreate(name, storyId, pending);
     if (id) {
       await open(id);
       return;

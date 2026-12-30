@@ -110,7 +110,8 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 - [x] Ca đỏ theo Bảng ca (Phần 1)
 - [x] Phần chính
-- [ ] Phần 2
+- [x] Phần 2: Bảng ca (10 ca), `tl_timeline_rename`, «Mở Timeline» ở nơi dùng là cảnh
+- [ ] Phần 2: HD-170, HD-174 đến HD-178; ba việc TL thêm 30/12; chọn «Đầu», «Cuối» ở «Chuyển tới…»
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -127,26 +128,28 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Bàn giao
 
-**Phần 1 xong, Phần 2 chưa bắt đầu.** Phiên dừng ở mốc cứng 150k token (phien-code.md §3). PR #1557 giữ nháp. Đã đọc 14/14.
+**Phần 1 và Bảng ca của Phần 2 xong. Còn nhóm HD và phần TL thêm.** Phiên 2 cũng dừng ở mốc cứng 150k token. PR #1557 giữ nháp. Đã đọc 14/14.
 
-- **Dời cảnh** (`timeline/scene-moves.svelte.ts`): bảng đổi ngay lúc bấm, lõi nhận từng lượt. Chưa rõ kết quả thì đọc lại: cảnh đã tới nơi coi là xong, chưa tới thì báo rồi gửi lượt sau. Bị từ chối thì bỏ các lượt còn chờ, đọc lại, báo một câu.
-- **Hàm thuần** ở `timeline.ts`: `stepPosition`, `placeScene`, `placeOfScene`, `groupsOf`, `arcsOfScene`.
-- **Thuộc Arc…:** thêm, gỡ bằng `tl_arc_member_add`, `tl_arc_member_remove`; «Arc mới» bằng `tl_arc_save` để tạo Arc và gắn cảnh trong một giao dịch, thay cho `tl_arc_create`.
-- **Ca 9b:** `SceneBook` đọc thêm `tl_view_get` khi Chương thuộc một Quyển.
-- **Ngoài Phạm vi sửa:** `app/src/lib/bridge/commands.ts` và `sample-timelines.ts`, thêm ba lệnh có sẵn ở lõi để màn gọi được và để thử.
-- **Bộ thử:** `app/tests/outline.spec.js`, 19 ca. Trên mã cũ 16 ca đỏ; hồi quy, xanh sẵn: kho chỉ đọc, Chương ngoài Quyển. Ca 500 cảnh viết sau, chưa chạy trên mã cũ. Thêm 4 ca Node.
+**Phần 1:** dời cảnh ở `timeline/scene-moves.svelte.ts`; hàm thuần ở `timeline.ts`; «Thuộc Arc…» gọi `tl_arc_member_add`, `tl_arc_member_remove`, «Arc mới» gọi `tl_arc_save`; cột Soạn thảo đọc thêm `tl_view_get`. Bộ thử `app/tests/outline.spec.js`.
 
-**Làm tiếp Phần 2**
+**Phần 2, Bảng ca**
 
-- `sceneWriter.write` ở `LiveTimeline.svelte` vẫn đổi `op_id` khi nội dung đổi (ca 1, 2, 4, 8, 9, 10). `createSceneArc` cùng tệp đã làm đúng cách phiếu yêu cầu cho «Arc mới», dùng làm mẫu.
-- `undoable` nhận `{ after, say }`; `TimelineTab.reveal` đưa focus về cảnh. Dùng cho HD-174.
-- `create_timeline` ở lõi cũng không kiểm tên trống, nên chưa có «phép kiểm của `tl_timeline_create`» để dùng lại.
+- `timeline/pending-write.ts` (`PendingWrite`) giữ lượt chưa rõ kết quả của một hộp: gửi lại đúng lượt cũ, rồi gửi nội dung mới thành lượt sửa, hoặc lượt tạo mới nếu lượt cũ bị từ chối. Cảnh, Arc và hộp Timeline mới dùng chung. «Thuộc Arc…» vẫn giữ cách riêng của Phần 1.
+- `amendMembers`, `mergeMembers` ở `timeline.ts` tính phần thêm, gỡ từ điều lượt cũ đã ghi, để Hoàn tác về trước lượt đầu.
+- `tl_timeline_rename` theo câu trả lời 1 của TL.
+- Đổi Truyện hay phạm vi trong hộp Timeline mới là một Timeline khác, không nối vào lượt cũ.
+- Bộ thử: `app/tests/unsure-writes.spec.js` (ca 1 đến 4, 8 đến 10), `ideas-uses.spec.js` (ca 5 đến 7, «Mở Timeline»), `timeline_rename` ở `src-tauri`. Trên mã cũ: ca 1 đến 6, 8, 9 đỏ. Ca 10 nằm chung ca 1, mã cũ đỏ trước bước Hoàn tác. Ca 7 và ca bỏ hộp rồi tạo Arc khác là hồi quy.
 
-**Chỗ lệch bản sao:** A25 chưa vẽ các lối của Phần 1; [nợ hình](../phat-trien/no-hinh/P-F27.md).
+**Ngoài Phạm vi sửa:** `bridge/commands.ts`, `sample-timelines.ts`, `sample-commands.ts`, để màn gọi được lệnh và cầu mẫu thử được chúng.
 
-**Câu hỏi cho TL**
+**Làm tiếp, chưa bắt đầu**
 
-1. `tl_timeline_rename` kiểm tên thế nào khi `tl_timeline_create` không kiểm? Đề xuất: trống sau khi bỏ khoảng trắng thì `input.invalid`, chỉ ở lệnh mới.
-2. Dời xa phải bấm «Lên» nhiều lần. Có thêm phím tắt hay chọn vị trí trong «Chuyển tới…» không? Hiện chuyển tới thì đứng cuối nơi mới.
-3. Mười lượt dời liền nhau, Hoàn tác chỉ lùi lượt cuối. Đủ chưa?
-4. Timeline độc lập: nút ghi «Cảnh», hộp ghi «Cảnh mới», trong khi danh sách đếm «mục». Giữ vậy không?
+1. HD-170, HD-174, HD-175, HD-176, HD-177, HD-178 ở «Thêm ở Timeline».
+2. Ba việc của [Quyết định TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1557): loại cảnh ở dòng phụ kèm ô lọc, «Thuộc Arc…» cho Chương, câu của hộp «Xóa cảnh».
+3. «Chuyển tới…» thêm chọn «Đầu», «Cuối», mặc định Cuối.
+
+Gợi ý: `ToastRequest` chưa có nút Thử lại (HD-170), tệp của nó ở `shell/`, ngoài phạm vi; `undoable` nhận `after` và `TimelineTab.reveal` đưa focus về cảnh (HD-174); khóa `library.story.volume_full` đã có (HD-175); `SceneArcsDialog` mới nhận ID cảnh.
+
+**Chỗ lệch bản sao:** A25 chưa vẽ các lối của phiếu; «Mở Timeline» mở Timeline của Truyện, chưa cuộn tới cảnh; [nợ hình](../phat-trien/no-hinh/P-F27.md).
+
+**Câu hỏi cho TL:** HD-170 cần thêm nút Thử lại vào thông báo chung ở `shell/`: có cho phiếu này sửa không?

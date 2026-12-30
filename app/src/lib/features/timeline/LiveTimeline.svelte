@@ -11,6 +11,7 @@
     SceneWriterHost,
     UndoOptions,
   } from "./live";
+  import { PendingWrite, type WriteSteps } from "./pending-write";
   import type { SceneFields } from "./timeline";
 
   // Gửi lượt ghi kèm Hoàn tác, dùng chung với cột Timeline của Soạn thảo (phiếu P-F14).
@@ -20,20 +21,22 @@
     notify,
     reload,
   }: SceneWriterHost): SceneWriter {
-    // Lượt ghi chưa có kết quả: cùng nội dung thì gửi lại cùng `op_id` (MHT-06).
-    let pending: { readonly key: string; readonly op: OpId } | undefined;
+    // Lượt ghi của hộp đang mở. Hộp nhắm đích khác là lượt khác, không nối vào lượt cũ.
+    let pending:
+      { readonly target: string; readonly write: unknown } | undefined;
 
-    // `resent` cho biết lõi có thể đã ghi ở lượt trước.
-    async function write<T>(
-      content: readonly unknown[],
-      run: (op: OpId, resent: boolean) => Promise<T>,
-    ): Promise<T> {
-      const key = JSON.stringify(content);
-      const resent = pending?.key === key;
-      const op = resent && pending ? pending.op : newOpId();
-      pending = { key, op };
+    async function write<C, R>(
+      target: string,
+      content: C,
+      steps: WriteSteps<C, R>,
+    ): Promise<R> {
+      if (pending?.target !== target)
+        pending = { target, write: new PendingWrite<C, R>() };
       try {
-        const result = await run(op, resent);
+        const result = await (pending.write as PendingWrite<C, R>).save(
+          content,
+          steps,
+        );
         pending = undefined;
         return result;
       } catch (cause) {
@@ -41,6 +44,14 @@
         throw cause;
       }
     }
+
+    // Lượt mà gửi lại hay sửa tiếp đều là cùng một lệnh ghi đè.
+    const overwrite = <C,>(
+      target: string,
+      content: C,
+      run: (op: OpId, content: C) => Promise<unknown>,
+    ): Promise<unknown> =>
+      write<C, unknown>(target, content, { first: run, amend: run });
 
     // Lỗi thử lại được thì giữ nút Hoàn tác và gửi lại cùng `op_id`.
     function undoable(
@@ -72,8 +83,8 @@
       fields: SceneFields,
       { title, summary, type_code }: SceneFields,
     ): Promise<void> {
-      await write([scene.scene_id, fields], (op_id) =>
-        app.tlSceneUpdate({ op_id, ...scene, ...fields }),
+      await overwrite(`scene:${scene.scene_id}`, fields, (op_id, content) =>
+        app.tlSceneUpdate({ op_id, ...scene, ...content }),
       );
       undoable(
         t("timeline.toast.scene_saved", { name: shownName(fields.title) }),
@@ -84,7 +95,7 @@
     }
 
     async function archiveScene(scene: SceneKey, name: string): Promise<void> {
-      await write(["archive", scene.scene_id], (op_id) =>
+      await overwrite(`archive:${scene.scene_id}`, null, (op_id) =>
         app.tlSceneArchive({ op_id, ...scene }),
       );
       undoable(t("timeline.toast.scene_archived", { name }), (op_id) =>
@@ -98,7 +109,7 @@
       pending = undefined;
     }
 
-    return { write, undoable, forget, saveScene, archiveScene };
+    return { write, overwrite, undoable, forget, saveScene, archiveScene };
   }
 </script>
 
@@ -111,6 +122,8 @@
     type ToastRequest,
   } from "../../shell/toast";
   import type { FeatureViewProps } from "../../shell/registry";
+  import type { TlArc } from "../../types/gen/TlArc";
+  import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
@@ -122,7 +135,9 @@
   } from "./live";
   import { SceneMoves } from "./scene-moves.svelte";
   import {
+    amendMembers,
     arcsOfScene,
+    mergeMembers,
     placeOfScene,
     placeScene,
     samePlace,
@@ -203,7 +218,7 @@
     if (alive) undoToast = showToast(request);
   }
 
-  const { write, undoable, forget, ...sceneWrites } = sceneWriter({
+  const { write, overwrite, undoable, forget, ...sceneWrites } = sceneWriter({
     app,
     onfailed: noticeOff,
     notify,
@@ -375,18 +390,41 @@
     volume_id: VolumeId | null,
   ): Promise<string> {
     const { context_id, timeline_id, timeline_name, story_id } = current();
-    const { scene_id } = await write(["scene", fields, volume_id], (op_id) =>
-      app.tlSceneCreate({
-        op_id,
-        context_id,
-        ...(timeline_id === null ? { timeline_name } : { timeline_id }),
-        fields: {
-          title: fields.title,
-          ...(fields.summary === null ? {} : { summary: fields.summary }),
-          ...(fields.type_code === null ? {} : { type_code: fields.type_code }),
+    const { scene_id } = await write(
+      "scene:new",
+      { fields, volume_id },
+      {
+        first: (op_id, { fields: { title, summary, type_code }, volume_id }) =>
+          app.tlSceneCreate({
+            op_id,
+            context_id,
+            ...(timeline_id === null ? { timeline_name } : { timeline_id }),
+            fields: {
+              title,
+              ...(summary === null ? {} : { summary }),
+              ...(type_code === null ? {} : { type_code }),
+            },
+            position: { volume_id, before_scene_id: null },
+          }),
+        // Đặt lại tên và nơi đều gửi lại được mà không đổi gì thêm.
+        amend: async (op_id, to, { content: from, result }) => {
+          const { scene_id } = result;
+          await app.tlSceneUpdate({
+            op_id,
+            context_id,
+            scene_id,
+            ...to.fields,
+          });
+          if (to.volume_id !== from.volume_id)
+            await app.tlSceneMove({
+              op_id: newOpId(),
+              context_id,
+              scene_id,
+              position: { volume_id: to.volume_id, before_scene_id: null },
+            });
+          return result;
         },
-        position: { volume_id, before_scene_id: null },
-      }),
+      },
     );
     undoable(
       story_id === null
@@ -437,24 +475,41 @@
     }
   }
 
-  async function saveArc(change: ArcChange): Promise<string> {
+  async function saveArc(
+    change: ArcChange,
+    before: TlArc | null,
+  ): Promise<string> {
     await ensureTimeline();
-    const { board, context_id } = current();
-    const before = board.arcs.find(({ arc_id }) => arc_id === change.arc_id);
-    const request = {
-      context_id,
-      arc_id: change.arc_id,
-      title: change.title,
-      color: change.color,
-      add: [...change.add],
-      remove: [...change.remove],
+    const { context_id } = current();
+    // Phần thật sự đổi của một lượt. Lượt gửi lại có thể không còn biết phần đã gỡ; phần gửi đi đều có ở lần đọc trước lúc lưu.
+    const send = async (
+      op_id: OpId,
+      request: ArcChange,
+      resent: boolean,
+    ): Promise<TlArcSaveRes> => {
+      const saved = await app.tlArcSave({
+        op_id,
+        context_id,
+        ...request,
+        add: [...request.add],
+        remove: [...request.remove],
+      });
+      return resent ? { ...saved, removed: [...request.remove] } : saved;
     };
     const { arc_id, added, removed } = await write(
-      ["arc", change],
-      async (op_id, resent) => {
-        const saved = await app.tlArcSave({ op_id, ...request });
-        // Lượt gửi lại có thể không còn biết phần đã gỡ; phần gửi đi đều có ở lần đọc trước lúc lưu.
-        return resent ? { ...saved, removed: request.remove } : saved;
+      `arc:${change.arc_id ?? "new"}`,
+      change,
+      {
+        first: send,
+        amend: async (op_id, to, { content: from, result }, resent) => {
+          const { arc_id } = result;
+          const next = await send(
+            op_id,
+            { ...to, arc_id, ...amendMembers(from, to) },
+            resent,
+          );
+          return { arc_id, ...mergeMembers(result, next) };
+        },
       },
     );
     const name = shownName(change.title);
@@ -481,7 +536,7 @@
 
   async function archiveArc(arc_id: string, name: string): Promise<void> {
     const { context_id } = current();
-    await write(["archive", arc_id], (op_id) =>
+    await overwrite(`archive:${arc_id}`, null, (op_id) =>
       app.tlArcArchive({ op_id, context_id, arc_id }),
     );
     undoable(t("timeline.toast.arc_archived", { name }), (op_id) =>

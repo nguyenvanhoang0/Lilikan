@@ -76,8 +76,11 @@
       name: string,
       change: SceneArcs,
     ) => void | Promise<void>;
-    // Trả về ID của Arc vừa lưu.
-    onsavearc: (change: ArcChange) => string | Promise<string>;
+    // Trả về ID của Arc vừa lưu. `before` là Arc lúc mở hộp, null khi tạo mới.
+    onsavearc: (
+      change: ArcChange,
+      before: TlArc | null,
+    ) => string | Promise<string>;
     onarchivearc: (arcId: string, name: string) => void | Promise<void>;
     // Mở Chương, hoặc Chương tại một cảnh đã có bản văn (phiếu P-F26); thiếu thì tên Chương chỉ để đọc.
     onopen?: (
@@ -461,7 +464,9 @@
       void focusAfterClose(() => sceneMenu(find("data-scene", added.value)));
       return;
     }
+    // Lượt trước lỗi thì lõi có thể đã ghi tên khác: vẫn gửi.
     const same =
+      !failure &&
       fields.title === scene.title &&
       fields.summary === scene.summary &&
       fields.type_code === scene.type_code;
@@ -479,10 +484,12 @@
   }
 
   async function saveArc(change: ArcChange): Promise<void> {
+    const before = editedArc;
     const same =
-      editedArc?.title === change.title &&
+      !failure &&
+      before?.title === change.title &&
       change.add.length + change.remove.length === 0;
-    const saved = same ? null : await attempt(() => onsavearc(change));
+    const saved = same ? null : await attempt(() => onsavearc(change, before));
     if (same || saved) arcDialogOpen = false;
     if (!saved) return;
     const id = saved.value;

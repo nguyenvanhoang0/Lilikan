@@ -2,6 +2,8 @@
 import type { ViewState } from "../../shell/view-state";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { TlPartPlace } from "../../types/gen/TlPartPlace";
+import type { TlTimeline } from "../../types/gen/TlTimeline";
+import type { PendingWrite } from "../timeline/pending-write";
 
 // Đoạn đếm từ 1, gồm cả hai đầu.
 export interface Passage {
@@ -58,6 +60,12 @@ export interface StoryChoice {
   readonly story_id: string;
   readonly title: string;
 }
+
+// Lượt tạo Timeline đang chờ của một lần mở hộp. `own` sai khi lõi trả Timeline Truyện đã có từ trước.
+export type TimelineWrite = PendingWrite<
+  string,
+  { readonly timeline: TlTimeline; readonly own: boolean }
+>;
 
 export interface TimelineItem {
   readonly story_title?: string | null;

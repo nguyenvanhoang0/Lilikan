@@ -1206,6 +1206,17 @@ export function sampleCommands(
       once(op_id, () => ({
         timeline: ensureTimeline(op_id, context_id, name),
       })),
+    tlTimelineRename: async ({ op_id, context_id, timeline_id, name }) =>
+      once(op_id, () => {
+        if (options.readOnly) fail("vault.read_only");
+        if (!name.trim()) fail("input.invalid");
+        const timeline =
+          timelines().find(
+            (t) => t.context_id === context_id && t.timeline_id === timeline_id,
+          ) ?? fail("notfound.object");
+        timeline.name = name;
+        return {};
+      }),
     ...terms,
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({

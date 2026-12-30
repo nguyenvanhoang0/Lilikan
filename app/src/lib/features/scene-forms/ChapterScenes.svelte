@@ -333,7 +333,9 @@
     const target = edited;
     if (!target) return;
     const { scene, scene_id, context_id } = target;
+    // Lượt trước lỗi thì lõi có thể đã ghi tên khác: vẫn gửi.
     const same =
+      !failure &&
       fields.title === scene.title &&
       fields.summary === scene.summary &&
       fields.type_code === scene.type_code;

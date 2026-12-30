@@ -11,6 +11,7 @@ import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { ToastRequest } from "../../shell/toast";
 import type { OpId } from "../../types/gen/OpId";
 import type { VolumeId } from "../../types/gen/VolumeId";
+import type { WriteSteps } from "./pending-write";
 import type { Board, BoardChapter, SceneFields, TabPlace } from "./timeline";
 
 export type TimelineSource = Pick<
@@ -48,11 +49,19 @@ export interface SceneKey {
 }
 
 export interface SceneWriter {
-  // Cùng nội dung thì gửi lại cùng `op_id`; `resent` cho biết lõi có thể đã ghi ở lượt trước.
-  readonly write: <T>(
-    content: readonly unknown[],
-    run: (op: OpId, resent: boolean) => Promise<T>,
-  ) => Promise<T>;
+  // Lượt trước chưa rõ kết quả thì được gửi lại nguyên vẹn trước khi nội dung mới thành một lượt sửa. `target` là hộp
+  // đang ghi: hộp khác thì không nối vào lượt cũ.
+  readonly write: <C, R>(
+    target: string,
+    content: C,
+    steps: WriteSteps<C, R>,
+  ) => Promise<R>;
+  // Lượt mà sửa tiếp cũng là chính lệnh ghi đè đó.
+  readonly overwrite: <C>(
+    target: string,
+    content: C,
+    run: (op: OpId, content: C) => Promise<unknown>,
+  ) => Promise<unknown>;
   readonly undoable: (
     message: string,
     undo: (op: OpId) => Promise<unknown>,

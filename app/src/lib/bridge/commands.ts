@@ -82,6 +82,7 @@ import {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
@@ -219,6 +220,7 @@ export interface WritingCommands {
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
+  readonly tlTimelineRename: typeof tlTimelineRename;
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
@@ -361,6 +363,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
