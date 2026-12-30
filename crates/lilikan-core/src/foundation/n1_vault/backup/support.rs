@@ -7,7 +7,7 @@ use std::{
     sync::LazyLock,
 };
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction};
 use uuid::Uuid;
 
 use crate::{
@@ -61,6 +61,16 @@ pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppEr
             scope,
         })
     })
+}
+
+/// Số Truyện đang hoạt động, không tính Lưu trữ.
+pub(super) fn active_story_count(tx: &Transaction<'_>) -> Result<u32, AppError> {
+    Ok(tx.query_row(
+        "SELECT count(*) FROM stories s JOIN objects o ON o.object_id=s.story_id
+         WHERE o.lifecycle='active'",
+        [],
+        |row| row.get(0),
+    )?)
 }
 
 pub(super) fn destination(io: StagingIo<'_>, path: &Path) -> Result<PathBuf, AppError> {

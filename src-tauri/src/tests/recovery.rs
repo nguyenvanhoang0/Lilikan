@@ -150,7 +150,8 @@ fn run_interrupted_case(first: CreateStep, second: Option<CreateStep>) {
     let folder = root.path().join("Kho A");
     std::fs::create_dir(&folder).unwrap();
     let op_id = op();
-    let req = json!({ "op_id": op_id, "vault_folder": folder.to_str().unwrap() });
+    let req =
+        json!({ "op_id": op_id, "vault_folder": folder.to_str().unwrap(), "create_new": true });
 
     interrupt(&data, &req, first, &case);
     let mut seen: BTreeSet<String> = assert_disk_after(&data, &op_id, first, &case)
@@ -207,7 +208,7 @@ fn unlisted_second_interruptions_are_unreachable() {
             let data = root.path().join("data");
             let folder = root.path().join("Kho A");
             std::fs::create_dir(&folder).unwrap();
-            let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap() });
+            let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap(), "create_new": true });
             interrupt(&data, &req, first, &case);
             let (result, hit) = attempt(&data, &req, Some(second));
             assert!(!hit, "{case}");
@@ -261,7 +262,7 @@ fn recovered_vault_does_not_become_the_recent_vault() {
     let data = root.path().join("data");
     let registered = register_vaults(root.path(), &data, &["Kho A"]);
     std::fs::create_dir(root.path().join("Kho B")).unwrap();
-    let req = json!({ "op_id": op(), "vault_folder": root.path().join("Kho B").to_str().unwrap() });
+    let req = json!({ "op_id": op(), "vault_folder": root.path().join("Kho B").to_str().unwrap(), "create_new": true });
     interrupt(&data, &req, Renamed, "C11");
     assert_startup_reopens_a(root.path(), &data, &registered[0].0);
 }
@@ -274,24 +275,25 @@ fn interrupted_first_open_does_not_become_the_recent_vault() {
     let data = root.path().join("data");
     let registered = register_vaults(root.path(), &data, &["Kho A"]);
     std::fs::create_dir(root.path().join("Kho B")).unwrap();
-    let req = json!({ "op_id": op(), "vault_folder": root.path().join("Kho B").to_str().unwrap() });
+    let req = json!({ "op_id": op(), "vault_folder": root.path().join("Kho B").to_str().unwrap(), "create_new": true });
     interrupt(&data, &req, CreateStep::WorkspaceOpened, "C1");
     assert_startup_reopens_a(root.path(), &data, &registered[0].0);
 }
 
 #[test]
 // Bất biến 3: kho chỉ mới được chốt lúc phục hồi, chưa từng mở thành công, không được tự mở lúc khởi
-// động; adapter hiện hộp chọn.
-fn startup_shows_the_picker_when_the_only_vault_was_never_opened() {
+// động. P-E71 ca 6 đổi kỳ vọng: coi như lần đầu dùng, không hiện hộp chọn.
+fn startup_skips_the_picker_when_the_only_vault_was_never_opened() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let folder = root.path().join("Kho A");
     std::fs::create_dir(&folder).unwrap();
-    let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap() });
+    let req =
+        json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap(), "create_new": true });
     interrupt(&data, &req, Renamed, "never opened");
 
     let (state, picks) = counting_picker(&data, None);
     let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
-    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
     assert!(matches!(opened, VaultOpenRes::Cancelled));
 }

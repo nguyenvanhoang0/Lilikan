@@ -33,6 +33,7 @@ use crate::foundation::n3_editor::{
 };
 
 mod catch_up;
+mod discovery;
 mod failures;
 mod interruption;
 mod library;

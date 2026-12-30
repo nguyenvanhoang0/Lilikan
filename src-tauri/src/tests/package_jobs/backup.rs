@@ -290,7 +290,7 @@ fn remembers_only_a_valid_picked_destination() {
     ));
     app.call(
         "vault_open",
-        json!({"op_id":Uuid::new_v4(),"vault_folder":folder}),
+        json!({"op_id":Uuid::new_v4(),"vault_folder":folder,"create_new":true}),
     );
     let session = app._app.state::<AppState>().session().unwrap();
     let saved = || {

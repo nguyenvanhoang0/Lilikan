@@ -1343,7 +1343,23 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultOpen: ({ vault_folder }) => {
+    vaultOpen: ({ vault_folder, create_new }) => {
+      if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
+        return Promise.resolve({ status: "cancelled" });
+      }
+      // Không có `?backup-found=` thì mọi thư mục coi như đã có trong sổ, như trước P-E71.
+      if (
+        options.backup?.found &&
+        vault_folder !== null &&
+        !backup.registered(vault_folder) &&
+        create_new !== true
+      ) {
+        return Promise.resolve({
+          status: "unknown",
+          vault_folder,
+          backup: backup.found(),
+        });
+      }
       if (
         options.backup?.missing === "no-workspace" &&
         !backup.folderAvailable() &&

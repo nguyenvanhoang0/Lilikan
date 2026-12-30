@@ -144,9 +144,9 @@ impl From<BackupState> for VaultBackupState {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-struct VaultBackupGeneration {
+pub(crate) struct VaultBackupGeneration {
     id: Uuid,
     directory: PathBuf,
     commit_seq: i64,

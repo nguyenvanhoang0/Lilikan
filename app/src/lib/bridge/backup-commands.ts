@@ -123,6 +123,6 @@ export interface BackupSample
   extends BackupSettingsSource, BackupRecoverySource {
   commands: BackupCommands;
   chooseFolder(
-    kind: "backup" | "restore" | "relink" | "rebuild",
+    kind: "backup" | "restore" | "relink" | "rebuild" | "vault",
   ): Promise<string | null>;
 }

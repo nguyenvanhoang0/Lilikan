@@ -12,9 +12,11 @@
     open: boolean;
     generations: readonly BackupGeneration[];
     restored: string | null;
-    backupDisabled: boolean;
+    // Mở từ màn Chưa mở kho (phiếu P-E71): chữ không nhắc tới kho đang mở, và không có lối sao lưu.
+    noVault?: boolean;
+    backupDisabled?: boolean;
     onrestore: (generation: BackupGeneration) => void;
-    onbackup: () => void;
+    onbackup?: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
   }
@@ -23,7 +25,8 @@
     open = $bindable(),
     generations,
     restored,
-    backupDisabled,
+    noVault = false,
+    backupDisabled = false,
     onrestore,
     onbackup,
     onopen,
@@ -111,7 +114,13 @@
       <dt>{t("settings.restore.result")}</dt>
       <dd>{t("settings.restore.result_description")}</dd>
     </dl>
-    <p>{t("settings.restore.safety")}</p>
+    <p>
+      {t(
+        noVault
+          ? "settings.restore.safety_no_vault"
+          : "settings.restore.safety",
+      )}
+    </p>
   {:else}
     <p>{t("settings.restore.choose_description")}</p>
     <div bind:this={selector}>
@@ -142,7 +151,7 @@
         disabled={backupDisabled}
         onclick={() => {
           close();
-          onbackup();
+          onbackup?.();
         }}
       />
     {:else if reviewing}
@@ -175,7 +184,13 @@
     size="medium"
     oncancel={onclose}
   >
-    <p>{t("settings.restore.complete_description")}</p>
+    <p>
+      {t(
+        noVault
+          ? "settings.restore.complete_no_vault"
+          : "settings.restore.complete_description",
+      )}
+    </p>
     <dl class="details">
       <dt>{t("settings.restore.new_folder")}</dt>
       <dd title={folder}>{middlePath(folder)}</dd>
