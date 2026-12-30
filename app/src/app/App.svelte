@@ -223,7 +223,7 @@
   let noDestination = $state(false);
   let vaultSynced = $state(false);
   let backupNoticeHidden = $state(false);
-  let gateHasDestination = $state(false);
+  let gateBackupPaused = $state(false);
 
   // Chỉ báo thời điểm, adapter tự chọn phạm vi. Lỗi không hiện ở đây: thẻ sao lưu của Cài đặt nói thay.
   function reportBackup(trigger: VaultBackupTrigger) {
@@ -260,9 +260,20 @@
     }
   }
 
-  async function readGateDestination(): Promise<boolean> {
-    const listing = await readActiveBackup();
-    return listing !== null && listing.destination !== null;
+  // Đọc lại mỗi khi cần nói về thư mục kho: ổ có thể rút hay cắm lại lúc app đang mở (P-E90).
+  async function checkFolder() {
+    const folder = vaultFolder;
+    const exists = await settingsBackup?.folderExists().catch(() => undefined);
+    if (exists !== undefined && folder === vaultFolder)
+      folderAvailable = exists;
+  }
+
+  // Vừa nối hoặc dựng lại thư mục kho: vẫn là kho đang mở, nên không đổi `vaultKey` và không rời màn đang đứng.
+  function folderConnected(folder: string) {
+    vaultFolder = folder;
+    folderAvailable = true;
+    openingReported = true;
+    reportBackup("opened");
   }
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
@@ -296,13 +307,16 @@
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
+  // Thư mục lúc mở kho, dùng để nhận ra đã sang kho khác. Nối lại thư mục giữa phiên không đổi giá trị này, nếu
+  // không thì hồ sơ hay ý đang viết dở sẽ bị coi là của kho trước (P-E90).
+  let vaultKey = $state<string | null>(null);
   // `vault_status.read_only` của lượt mở kho: khai báo trước `provideCommands` để màn đăng ký đọc được ngay (P-C26).
   // Trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57), mọi màn không cho tạo bản thảo (P-B59).
   let vaultReadOnly = $state(false);
   const scopeFeatures = untrack(() =>
     createScopeFeatures({
       cfgScopeGet: (req) => commands.cfgScopeGet(req),
-      vaultFolder: () => vaultFolder,
+      vaultFolder: () => vaultKey,
     }),
   );
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
@@ -312,20 +326,18 @@
       ...commands,
       pickFolder: pickExportFolder ?? pickVaultFolder,
       backupError: (error) => backupError(error),
-      vaultFolder: () => vaultFolder,
+      vaultFolder: () => vaultKey,
       readOnly: () => vaultReadOnly,
       features: scopeFeatures,
     }),
   );
   let folderAvailable = $state(true);
-  // Trong Tauri dùng cầu thật cho màn Cài đặt › Dữ liệu; giữ VaultGate trên cầu mẫu vì biên nhận relink/rebuild chưa trả vault_folder.
   const settingsBackup = untrack(
     () =>
       backupSample ??
       (isTauri()
         ? tauriBackup({
             folder: () => vaultFolder,
-            folderAvailable: () => folderAvailable,
           })
         : undefined),
   );
@@ -388,6 +400,11 @@
   const dataActive = $derived(
     route.page === "settings" && group === "data" && !settingsQuery.trim(),
   );
+
+  $effect(() => {
+    void backupChanges;
+    if (dataActive) untrack(() => void checkFolder());
+  });
 
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
@@ -1152,6 +1169,9 @@
         params: new URLSearchParams({ story }),
       }),
     onbackup: () => navigate({ page: "settings", data: true }),
+    recovery: settingsBackup,
+    vaultFolder,
+    onconnected: folderConnected,
   });
 
   async function showVaultGate(
@@ -1272,12 +1292,14 @@
         movedDocs.clear();
       }
       vaultFolder = opened.vault_status.vault_folder;
+      vaultKey = vaultFolder;
       openingReported = false;
       noDestination = false;
       backupNoticeHidden = false;
       backupFailure = null;
       if (!folderAvailable) {
-        gateHasDestination = await readGateDestination();
+        gateBackupPaused =
+          (await readActiveBackup())?.unavailable === "missing";
         if (activeVaultAction !== action) return;
         await showVaultGate("missing", action);
         return;
@@ -1462,6 +1484,9 @@
 
 <svelte:window
   onhashchange={followHash}
+  onfocus={() => {
+    if (dataActive) void checkFolder();
+  }}
   onkeydown={windowKeys}
   onmousedowncapture={rememberPress}
 />
@@ -1489,8 +1514,9 @@
                 : null
               : (vaultTargets?.last_attempt?.vault_folder ?? null)}
             {workspaceOpened}
-            hasDestination={gateHasDestination}
-            {backupSample}
+            backupPaused={gateBackupPaused}
+            recovery={settingsBackup}
+            onconnected={folderConnected}
             openingVault={activeVaultAction !== null || restoring}
             {vaultLookupError}
             canRetry={retryFolder !== null}
@@ -1581,6 +1607,8 @@
           active={dataActive}
           sample={settingsBackup}
           {vaultFolder}
+          {folderAvailable}
+          onconnected={folderConnected}
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={(folder: string) =>

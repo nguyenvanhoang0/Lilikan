@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import type { BackupRecoverySource } from "../lib/bridge/backup-commands";
   import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
@@ -12,9 +12,10 @@
     screen: "closed" | "locked" | "missing";
     folder: string | null;
     workspaceOpened: boolean;
-    // Kho đã chọn nơi lưu; chưa đọc được thì coi như chưa, để không nói quá về sao lưu (P-B61).
-    hasDestination: boolean;
-    backupSample?: BackupSample;
+    // Sao lưu đang tạm dừng vì nơi lưu là thư mục đang mất; chưa đọc được thì coi như không, để không nói quá (P-B61, P-E90).
+    backupPaused: boolean;
+    recovery?: BackupRecoverySource;
+    onconnected: (folder: string) => void;
     openingVault: boolean;
     vaultLookupError: unknown;
     canRetry: boolean;
@@ -32,8 +33,9 @@
     screen,
     folder,
     workspaceOpened,
-    hasDestination,
-    backupSample,
+    backupPaused,
+    recovery,
+    onconnected,
     openingVault,
     vaultLookupError,
     canRetry,
@@ -54,7 +56,7 @@
   let rebuild = $state(false);
   let recoveryBusy = $state(false);
   const canRecover = $derived(
-    screen === "missing" && workspaceOpened && backupSample !== undefined,
+    screen === "missing" && workspaceOpened && recovery !== undefined,
   );
   // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
   const canSwitch = $derived(screen === "missing" && workspaceOpened);
@@ -142,7 +144,7 @@
         {t(
           screen === "locked"
             ? "shell.vault.locked_hint"
-            : hasDestination
+            : backupPaused
               ? "shell.vault.missing_hint"
               : "shell.vault.missing_hint_no_backup",
         )}
@@ -224,7 +226,7 @@
     </span>
   </div>
 
-  {#if canRecover && backupSample}
+  {#if canRecover && recovery}
     <button
       class="link"
       type="button"
@@ -236,7 +238,8 @@
       {t("settings.recovery.rebuild")}
     </button>
     <VaultFolderRecovery
-      sample={backupSample}
+      sample={recovery}
+      {onconnected}
       bind:relink
       bind:rebuild
       bind:pending={recoveryBusy}

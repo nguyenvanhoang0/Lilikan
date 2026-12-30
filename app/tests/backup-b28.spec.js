@@ -191,7 +191,13 @@ async function startTauri(page, options = {}) {
                 follows_vault: !cfg.vaultSynced && state.destination === "",
                 same_drive: null,
                 unavailable:
-                  cfg.vaultSynced && state.destination === "" ? "synced" : null,
+                  state.destination !== ""
+                    ? null
+                    : cfg.vaultSynced
+                      ? "synced"
+                      : cfg.folderExists
+                        ? null
+                        : "missing",
                 failure: null,
               };
               if (
@@ -298,6 +304,28 @@ async function startTauri(page, options = {}) {
                   error: null,
                 }
               );
+            }
+            case "vault_status":
+              return {
+                folder_exists: cfg.folderExists,
+                read_only: false,
+                last_backup_utc_ms: null,
+              };
+            case "vault_backup_auto":
+              return { no_destination: false };
+            case "vault_folder_relink":
+            case "vault_rebuild_folder": {
+              cfg.folderExists = true;
+              state.jobs.set(args.req.op_id, {
+                phase: "done",
+                item_count: 0,
+                receipt: {
+                  vault_id: id3,
+                  vault_folder: args.req.vault_folder ?? args.req.destination,
+                },
+                error: null,
+              });
+              return { status: "accepted", job_id: args.req.op_id };
             }
             case "vault_job_cancel":
               return { cancelled: cfg.cancelReturns };
@@ -524,9 +552,8 @@ test("restores a vault via Tauri commands and opens the new vault folder from re
 test("pauses backups in Tauri when vault opened with missing folder", async ({
   page,
 }) => {
-  // P-B28: ở chế độ Tauri, folderAvailable đi theo vault_status của vault_open.
+  // P-B28: ở chế độ Tauri, thư mục kho đi theo vault_status của vault_open; nơi lưu là chính thư mục đó (P-E90).
   await startTauri(page, {
-    destination: "E:\\Sao lưu",
     folderExists: false,
     hash: "",
   });
@@ -543,6 +570,57 @@ test("pauses backups in Tauri when vault opened with missing folder", async ({
     button(row(page, "Toàn Thư viện"), "Sao lưu ngay"),
   ).toBeDisabled();
 });
+
+for (const kind of ["relink", "rebuild"]) {
+  test(`P-E90 ca 1, 5: ${kind} on the missing-folder screen calls the real command and reports the opening`, async ({
+    page,
+  }) => {
+    const folder = "E:\\Viết\\Kho dời sang";
+    await startTauri(page, {
+      folderExists: false,
+      pickerResult: folder,
+      hash: "",
+    });
+    if (kind === "relink") {
+      await button(page, "Chỉ chỗ mới…").click();
+    } else {
+      await button(page, "Dựng lại bộ tệp từ bản làm việc…").click();
+      await button(dialog(page), "Chọn…").click();
+      await button(dialog(page), "Dựng lại").click();
+    }
+    await expect(dialog(page)).toContainText(folder);
+    await expect
+      .poll(async () =>
+        (await ipcCalls(page, "vault_backup_auto")).map(
+          ({ args }) => args.req.trigger,
+        ),
+      )
+      .toEqual(["opened"]);
+    await button(dialog(page), "Xong").click();
+    const sent = await ipcCalls(
+      page,
+      kind === "relink" ? "vault_folder_relink" : "vault_rebuild_folder",
+    );
+    expect(sent.map(({ args }) => args.req)).toEqual([
+      kind === "relink"
+        ? { vault_folder: folder, op_id: expect.any(String) }
+        : {
+            destination: folder,
+            op_id: expect.any(String),
+            policy_version: 1,
+            config_version: 1,
+          },
+    ]);
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await page
+      .locator("[data-settings-general] nav button")
+      .filter({ hasText: "Dữ liệu" })
+      .click();
+    await expect(page.getByTitle(folder, { exact: true })).toBeVisible();
+    await expect(page.locator("[data-vault-missing]")).toHaveCount(0);
+    expect(await ipcCalls(page, "vault_backup_auto")).toHaveLength(1);
+  });
+}
 
 test("missing_codec, unsupported_table, and missing_record map to module names and close-only button", async ({
   page,

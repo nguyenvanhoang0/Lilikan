@@ -24,7 +24,7 @@ use serde_json::json;
 use tauri::{AppHandle, Runtime, State};
 use uuid::Uuid;
 
-use super::automatic::{folder_available, notify_changed};
+use super::automatic::notify_changed;
 use crate::{
     import_export::choose_path, jobs::JobSubmission, state::AppState,
     vault::package_scope::VaultPackageScope,
@@ -274,8 +274,7 @@ pub(crate) fn vault_backup_list(
         coverage: None,
         failure,
     };
-    let saved = active.path.as_ref();
-    let current = saved.filter(|_| !active.is_paused());
+    let current = active.path.as_ref().filter(|_| !active.is_paused());
     let Some(destination) = req.destination.as_ref().or(current) else {
         return Ok(listed(VaultBackupState::Pending, None));
     };
@@ -296,11 +295,9 @@ pub(crate) fn vault_backup_list(
     );
     // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
     let failed = session.automatic.has_failed(scope, destination);
-    let failure = match saved {
-        Some(saved) if folder_available(&session.vault)? => {
-            session.automatic.first_failure(&backup, saved)?
-        }
-        _ => None,
+    let failure = match current {
+        Some(current) => session.automatic.first_failure(&backup, current)?,
+        None => None,
     }
     .map(|(scope, title, error)| VaultBackupFailure {
         scope: scope.into(),
