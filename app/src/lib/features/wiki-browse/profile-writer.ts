@@ -14,7 +14,7 @@ import {
   session,
   type WikiSession,
 } from "./live";
-import { PendingOp } from "./pending-op";
+import { PendingOp } from "../../bridge/pending-op";
 
 const archiveHref = (id: string) =>
   "#/p/archive?" + new URLSearchParams({ focus: id }).toString();

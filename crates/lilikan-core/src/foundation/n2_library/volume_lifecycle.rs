@@ -16,6 +16,10 @@ pub enum VolumeLifecycleAction<'a> {
     UndoDelete {
         placements: &'a [PreviousVolumePlacement],
     },
+    /// Quyển vừa rời Lưu trữ. `placements` là mục lượt cất đó đã dời và chưa bị dời tiếp.
+    Restore {
+        placements: &'a [PreviousVolumePlacement],
+    },
 }
 
 /// Định danh Quyển, ngữ cảnh và lượt ghi đang chạy trong giao dịch N2.
@@ -66,15 +70,22 @@ pub(super) fn move_placements(
         VolumeLifecycleAction::Delete | VolumeLifecycleAction::Archive => {
             (Some(operation.volume_id), None)
         }
-        VolumeLifecycleAction::UndoDelete { .. } => (None, Some(operation.volume_id)),
+        VolumeLifecycleAction::UndoDelete { .. } | VolumeLifecycleAction::Restore { .. } => {
+            (None, Some(operation.volume_id))
+        }
     };
+    let mut after = json!({ "context_id": operation.context_id, "volume_id": to });
+    if matches!(operation.action, VolumeLifecycleAction::Archive) {
+        // Phân biệt với lượt cất cũ, vốn không biết mục nào đã dời tiếp. Lượt xóa giữ dạng không có khóa.
+        after["moved_again"] = json!(false);
+    }
     let mut changes = Vec::new();
     for hook in hooks {
         changes.extend(hook.apply(tx, operation)?.into_iter().map(|item| Change {
             object_id: item.object_id,
             kind: item.object_kind,
             before: Some(json!({ "context_id": operation.context_id, "volume_id": from })),
-            after: Some(json!({ "context_id": operation.context_id, "volume_id": to })),
+            after: Some(after.clone()),
             neighbors: None,
         }));
     }
@@ -83,6 +94,7 @@ pub(super) fn move_placements(
 
 /// Ghi nhận mục đã dời tiếp trong cùng giao dịch ghi vị trí của phần sở hữu.
 /// Vị trí trước–sau vẫn nằm trong lịch sử, kể cả khi mục trở lại Chưa phân bổ.
+/// Lượt cất Quyển cũng nhận dấu này, kể cả lượt cất sinh ra từ hoàn tác khôi phục.
 pub fn invalidate_volume_undo_placement(
     tx: &Transaction<'_>,
     context_id: ContextId,
@@ -92,13 +104,14 @@ pub fn invalidate_volume_undo_placement(
         "UPDATE structure_op_items SET after = json_set(after, '$.moved_again', json('true'))
          WHERE object_id = ?1 AND json_extract(after, '$.context_id') = ?2
            AND json_type(after, '$.volume_id') = 'null'
-           AND json_type(after, '$.moved_again') IS NULL
+           AND json_extract(after, '$.moved_again') IS NOT TRUE
            AND op_id IN (
                SELECT op.op_id FROM structure_ops op JOIN archive_ops receipt USING (op_id)
                JOIN structure_op_items first ON first.op_id = op.op_id AND first.item_no = 0
-               WHERE ((op.op_kind = 'group_move' AND receipt.op_kind = 'purge' AND first.object_kind = 'volume')
-                    OR (op.op_kind = 'move' AND receipt.op_kind = 'restore' AND first.object_kind = 'doc'))
-                 AND op.undo_of_op_id IS NULL
+               WHERE ((op.undo_of_op_id IS NULL
+                       AND ((op.op_kind = 'group_move' AND receipt.op_kind = 'purge' AND first.object_kind = 'volume')
+                         OR (op.op_kind = 'move' AND receipt.op_kind = 'restore' AND first.object_kind = 'doc')))
+                    OR (op.op_kind = 'volume_archive' AND receipt.op_kind = 'archive'))
                  AND receipt.done_utc_ms IS NOT NULL
                  AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = op.op_id)
            )",

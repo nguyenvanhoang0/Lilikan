@@ -12,7 +12,8 @@ use crate::{
     contracts::timeline::v1::NarrativeUnit,
     foundation::{
         n1_vault::archive::{ArchiveOperation, archive},
-        n2_library::{LifecycleReq, archive_chapter},
+        n2_library::{LifecycleReq, archive_chapter, restore_chapter},
+        n3_editor::{DocKind, DocTarget, EdDocCreateReq, Editor},
     },
 };
 
@@ -384,6 +385,154 @@ fn sample_vault_is_listed_read_only() {
     assert_eq!(chapter.scenes[0].scene_id, Uuid::from_u128(0x26));
     assert_eq!(labels(chapter), [("1.1", "Đêm trước khi đi", false)]);
     assert!(found.planned.is_empty());
+}
+
+/// Mọi cảnh dự kiến của bảng Timeline: từng Quyển rồi Chưa phân bổ.
+fn planned_of(view: &TimelineView) -> Vec<Uuid> {
+    view.volumes
+        .iter()
+        .flat_map(|volume| &volume.planned_scenes)
+        .chain(&view.unallocated)
+        .map(|scene| scene.scene_id)
+        .collect()
+}
+
+// Nghiệm thu P-F26 ca 1: 40 cảnh ở 25 Chương, tạo ngược thứ tự đoạn; mỗi cảnh hiện đúng một lần, dưới Chương của nó.
+#[test]
+fn forty_written_scenes_stay_under_their_chapters() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let key = f.timeline();
+    let mut expected = Vec::new();
+    for i in 0..25 {
+        let pair = [("Sau", "p3"), ("Trước", "p1")];
+        let scenes = if i < 15 { &pair[..] } else { &pair[1..] };
+        let (chapter, ids) = f.chapter_scenes(Some(volume), key, scenes);
+        expected.extend(ids.into_iter().rev().map(|id| (chapter, Some(id))));
+    }
+    assert_eq!(expected.len(), 40);
+    assert_eq!(units_of(&f.checked()), expected);
+    assert!(planned_of(&f.view(key)).is_empty());
+}
+
+// Nghiệm thu P-F26 ca 2, 3: chỉ cảnh chưa có bản văn là dự kiến; cảnh mất neo vẫn thuộc Chương.
+#[test]
+fn written_scenes_are_never_planned() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let key = f.timeline();
+    let plans = ["Dự kiến 1", "Dự kiến 2"].map(|name| f.planned_in(key, name, Some(volume)));
+    let (one, _) = f.chapter_scenes(Some(volume), key, &[("Một", "p1"), ("Hai", "p2")]);
+    f.chapter_scenes(None, key, &[("Ba", "p1")]);
+    let loose = f.scene(key, "Chưa phân bổ");
+    let expected = [plans[0], plans[1], loose];
+    assert_eq!(planned_of(&f.view(key)), expected);
+
+    save_paragraphs(&f, f.prose(one), &[("p2", "abcd"), ("p3", "wxyz")]);
+    let found = f.checked();
+    assert_eq!(
+        labels(&found.chapters[0]),
+        [("1.1", "Hai", false), ("1.2", "Một", true)]
+    );
+    assert_eq!(planned_ids(&found), expected);
+    assert_eq!(planned_of(&f.view(key)), expected);
+}
+
+// Nghiệm thu P-F26 ca 4: cảnh dự kiến vừa có bản văn thì rời nhóm dự kiến, giữ tên, tóm tắt, loại và Arc.
+#[test]
+fn a_planned_scene_moves_to_its_chapter_with_everything() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let key = f.timeline();
+    let scene = f.planned_in(key, "Gặp ông lái đò", Some(volume));
+    let details = SceneFields {
+        title: "Gặp ông lái đò",
+        summary: Some("Bến vắng lúc chiều"),
+        type_code: Some("dialogue"),
+    };
+    update_scene(&f.vault, f.context, scene, details).unwrap();
+    let arc = create_arc(&f.vault, f.context, OpId::new(), "Báo thù", None, NOW).unwrap();
+    let member = ArcTarget::Scene(scene);
+    add_arc_member(&f.vault, f.context, arc, OpId::new(), member).unwrap();
+    assert_eq!(planned_of(&f.view(key)), [scene]);
+
+    let chapter = f.chapter(Some(volume));
+    let target = f.prose(chapter);
+    let rev = f.save_text(target, &["p1"]);
+    f.link(scene, target, rev, "p1", 0, Prose);
+    assert!(planned_of(&f.view(key)).is_empty());
+    let found = f.checked();
+    assert!(found.planned.is_empty());
+    let [moved] = found.chapters[0].scenes.as_slice() else {
+        panic!("scene is not under its chapter");
+    };
+    assert_eq!(moved.scene_id, scene);
+    assert_eq!(moved.title, details.title);
+    assert_eq!(moved.summary.as_deref(), details.summary);
+    assert_eq!(moved.type_code.as_deref(), details.type_code);
+    assert_eq!(moved.arc_ids, [arc]);
+}
+
+// Nghiệm thu P-F26, Bất biến 1: cảnh của Chương đang ở Lưu trữ không rơi xuống nhóm dự kiến; lấy Chương lại thì hiện lại.
+#[test]
+fn scenes_leave_and_return_with_their_chapter() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let key = f.timeline();
+    let (chapter, scenes) = f.chapter_scenes(Some(volume), key, &[("Một", "p1")]);
+    let request = || LifecycleReq {
+        op_id: OpId::new(),
+        story_id: f.story,
+        context_id: Some(f.context),
+        id: chapter,
+    };
+    archive_chapter(&f.vault, request(), NOW, &[]).unwrap();
+    assert!(f.checked().chapters.is_empty());
+    assert!(planned_of(&f.view(key)).is_empty());
+    restore_chapter(&f.vault, request(), false, NOW, &[]).unwrap();
+    assert_eq!(units_of(&f.checked()), [(chapter, Some(scenes[0]))]);
+    assert!(planned_of(&f.view(key)).is_empty());
+}
+
+// Nghiệm thu P-F26, Bất biến 1 (hồi quy, xanh trên mã cũ): Timeline độc lập không có Chương nào để nhận cảnh đã có bản văn.
+#[test]
+fn a_standalone_timeline_keeps_its_written_scenes() {
+    let mut f = Fixture::new();
+    let (library, context) = f.run(|tx| {
+        tx.query_row(
+            "SELECT scope_id, context_id FROM contexts WHERE context_kind = 'library'",
+            [],
+            |row| {
+                Ok((
+                    LibraryId::from_bytes(row.get(0)?),
+                    ContextId::from_bytes(row.get(1)?),
+                ))
+            },
+        )
+        .unwrap()
+    });
+    enable(&f.vault, ScopeTarget::Library(library));
+    f.context = context;
+    let key = f.timeline();
+    let scene = f.scene(key, "Trận lụt năm Thìn");
+    let doc_id = Editor::new(f.vault.clone())
+        .ed_doc_create(EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id: context,
+            volume_id: None,
+            title: "Nháp".into(),
+            doc_kind: DocKind::Prose,
+            language_tag: "vi".into(),
+        })
+        .unwrap()
+        .doc_id;
+    let target = DocTarget {
+        doc_id,
+        context_id: context,
+    };
+    let rev = f.save_text(target, &["p1"]);
+    f.link(scene, target, rev, "p1", 0, Prose);
+    assert_eq!(planned_of(&f.view(key)), [scene]);
 }
 
 /// Số câu SQL và số lượt giải nén bản văn của một lần đọc.

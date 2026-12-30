@@ -2,23 +2,26 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451). TL chốt 30/12 theo mô phỏng vòng 2 [#1467](https://github.com/nguyenvanhoang0/Lilikan/pull/1467).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G09`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 80–279 | 80–279 | 711 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 320–483 | 320–483 | 591 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 60–140 | 60–140 | 308 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–305 | 119–305 | 666 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 307–525 | 307–525 | 827 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 60–149 | 60–149 | 331 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 261–286 | 261–286 | 71 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/tests/turns.rs` | dòng 1548–1637 | 1548–1637 | 329 |
 | 6 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 990–1003 | 990–1003 | 333 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 146–189 | 146–189 | 208 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 98–127 | 98–127 | 91 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/tests/turns/before_story.rs` | dòng 167–195 | 167–195 | 132 |
 
 ## Mục tiêu
 
@@ -38,7 +41,7 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 | 1 | Ca ở Mục tiêu, Chương chưa chia cảnh; rồi cùng ca ở một cảnh | ba việc, đúng thứ tự; Lan «Biết», lời của Lan «Nói dối» |
 | 2 | Ví dụ A8: hai việc ở cảnh 22.2 | ghi được, bảng khớp A8 |
 | 3 | Đổi thứ tự hai việc trong một cảnh | bảng tính lại; hai lượt đặt cùng `sort` thì vẫn ổn định |
-| 4 | Thêm một việc vào cảnh đã có ba việc | đứng cuối cảnh |
+| 4 | Thêm một việc vào cảnh đã có ba việc; dời một việc **tạo từ sớm** sang cảnh có việc tạo sau | đứng cuối cảnh |
 | 5 | Một việc đang ẩn ở cùng cảnh | không cản việc khác |
 | 6 | Dời, xóa, khôi phục cảnh có ba việc; gắn lại việc mất cảnh vào cảnh đã có việc | cả ba đi theo; gắn được, đứng cuối cảnh |
 | 7 | Đóng mệnh đề ở một cảnh có ba việc | cả ba đều tính trước chỗ đóng |
@@ -48,15 +51,18 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` (gồm phần gói) và bộ thử; **một** migration mới, số kế tiếp ở `docs/phat-trien/sqlite/workspace/m06_prop/`; `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` (hàng MD-02); `src-tauri/src/tests/module_hooks.rs` (chỉ thêm trường khi dựng dữ liệu). Không lệnh Tauri.
+`crates/lilikan-core/src/modules/m06_prop/` (gồm phần gói) và bộ thử; `crates/lilikan-core/tests/` (ba tệp dựng `TurnContent`); `app/src/lib/samples/workspace.json` (trường `quote`); **một** migration mới, số kế tiếp ở `docs/phat-trien/sqlite/workspace/m06_prop/`; `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` (đoạn mở đầu M6 và hàng MD-02); `src-tauri/src/tests/module_hooks.rs` (chỉ thêm trường khi dựng dữ liệu). Không lệnh Tauri.
 
 ## Hợp đồng
 
 - Bỏ phép cấm `vacant` ở Chương và cảnh, như [P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã bỏ cho «Nền». Kho không có chỉ mục duy nhất nên không cần dựng lại bảng.
 - Cột `quote TEXT NOT NULL DEFAULT ''` ở `prop_turns`, thêm bằng `ALTER TABLE`; trong gói chỉ ghi khi khác rỗng, `codec_version` giữ 1, đúng khuôn của [P-K16](P-K16-ghi-chu-cua-menh-de.md).
-- Đổi sang chỗ khác, hay gắn lại, mà không gửi `sort` thì việc đứng **cuối** chỗ mới; giữ nguyên chỗ thì giữ `sort` (nay `update_turn` giữ số cũ, nên việc chuyển vào sẽ chen lên đầu cảnh).
-- Hàm đặt thứ tự: nhận **cả danh sách** ID việc của một chỗ, gồm việc đang ẩn, theo thứ tự mới, ghi số mới cho cả danh sách, ghi trong một giao dịch; danh sách lệch với kho thì `conflict.state`.
-- Hai ca `a_scene_holds_one_turn_per_proposition`, `a_chapter_holds_one_turn_per_proposition` và ca `occupied` của việc mất cảnh đổi kỳ vọng theo Bất biến 1.
+- Đổi sang chỗ khác, hay gắn lại, mà không gửi `sort` thì việc đứng **cuối** chỗ mới; giữ nguyên chỗ thì giữ `sort`. Tính bằng số lớn nhất ở chỗ đích cộng một, trừ chính nó, **không** qua `automatic_sort`: hàm đó lọc theo thứ tự tạo, nên việc tạo sớm sẽ chen lên đầu. `create_turn` giữ `automatic_sort` như nay (nay `update_turn` giữ số cũ, nên việc chuyển vào sẽ chen lên đầu cảnh).
+- Hàm đặt thứ tự `reorder_turns(vault, context, proposition, place: NarrativePlace, ids) -> Result<(), AppError>`, kiểm `writable` như các hàm ghi khác, không cần `op_id` vì gửi lại cho cùng kết quả: `place` là chỗ **đang lưu** (Nền, hoặc Chương kèm cảnh nếu có), không phụ thuộc Timeline bật hay tắt; `ids` là **mọi** việc ở chỗ đó, gồm việc đang ẩn, theo thứ tự mới. Ghi 1…n trong một giao dịch. Trùng ID: `input.invalid`; lệch với kho: `conflict.state`; chỗ không có việc nào mà gửi rỗng thì được, không ghi gì. Hàng cũ chưa có Chương so bằng `IS`, không bằng `=`.
+- **Bốn** ca đổi kỳ vọng theo Bất biến 1: `a_scene_holds_one_turn_per_proposition`, `a_chapter_holds_one_turn_per_proposition`, ca `occupied` của việc mất cảnh, và hai dòng cuối của `several_turns_share_the_place_before_the_story` (`before_story.rs`).
+- Ở bảng câu trả lời, lượt ngụ ý từ mệnh đề khác vẫn đứng sau việc trực tiếp cùng cảnh: `sort` chỉ có nghĩa trong một mệnh đề.
+- `quote` không chặn, không cắt, như ghi chú của P-K16; đi qua `same_fields` (ca 10). «2.000 chữ» là ký tự.
+- #1411 (P-G07) chạm `workspace.json`, `module_hooks.rs`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -72,7 +78,7 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M41, P-M67, P-M70, P-M91, P-M92 đạt; ngoài ba ca nêu trên không đổi kỳ vọng nào.
+- [ ] Bộ thử của P-M41, P-M67, P-M70, P-M91, P-M92 đạt; ngoài bốn ca nêu trên không đổi kỳ vọng nào.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

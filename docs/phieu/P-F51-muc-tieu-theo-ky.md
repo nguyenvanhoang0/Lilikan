@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14.
+- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -40,17 +40,21 @@ Chỉ viết hai buổi cuối tuần: đặt «3.000 tiếng mỗi tuần», n�
 | 6 | Đặt xong, về viết | thông báo có «Hiện khi viết», bấm thì bật mục ở thanh trạng thái; mặc định vẫn tắt |
 | 7 | Mức Cơ bản | chỉ số tiếng mỗi ngày, như nay, **tới khi chủ dự án chốt** có thêm phút và tuần hay không |
 | 8 | Tắt ghi nhật ký; ngày «Chưa đo» | nói rõ, không ghi hụt |
+| 8b | Hành trình viết tắt ở Thư viện | thanh trạng thái không hiện mục tiêu; nút ở tab mở `#/p/toolset?scope=new-story`. `today-goal.ts` hỏi `jour.goal` ở Thư viện, như lõi |
+| 8c | Tắt riêng ở một Truyện, Thư viện vẫn bật | tab và thanh cùng hiện như thường |
 | 9 | Mất phản hồi, gửi lại; kho chỉ đọc | một mục tiêu; mờ kèm lý do |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/journey/`, `app/src/lib/features/resume/`, `app/src/app/today-goal.ts`, `app/src/app/pick-goal.ts` (mục ở thanh trạng thái), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/features/journey/`, `app/src/lib/features/resume/`, `app/src/app/today-goal.ts`, `app/src/app/pick-goal.ts` (mục ở thanh trạng thái), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/src/lib/features/settings-general/vi.json` (một câu ở Trợ giúp), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - Không câu chê, không màu đỏ, không đếm chuỗi bị đứt.
 - Mục tiêu đang có của tác giả giữ nguyên, hiện như một mục tiêu theo ngày.
 - Danh sách Phiên ở tab Hành trình viết đọc lại mỗi lần tab hiện ra, kể cả trong cùng ngày (câu hỏi 1 của #1413).
+- Tên mục là «Hoạt động trên máy này» như A22. Thêm mục này thì đưa thanh tab của nhóm Dữ liệu về và sửa dòng phụ ở cột trái, vì P-F42 đã bỏ khi chỉ còn một tab.
+- Tắt được nhật ký viết rồi thì câu ở «Dữ liệu của bạn» của [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md) thêm «tắt được»; P-F70 chưa gộp thì để P-F70 viết.
 
 ## Miền hỗ trợ
 
@@ -92,7 +96,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Bản đầu không ghi ngày bắt đầu tắt: mỗi lần mở kho tạo một khoảng tắt mới, lấy khoảng cuối sẽ ra ngày mở app.
 - **Bật riêng** khi Thư viện tắt: cần phiếu lõi sửa cách đọc khoảng tắt, để sau.
 - Dùng lệnh đọc, ghi thiết lập sẵn có; công tắc theo [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md).
-- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó.
+- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó, và nói app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
 - **Xóa toàn bộ nhật ký:** chờ chủ dự án (Kế hoạch đợt 5 và 6, mục 4). Xuất nhật ký để sau bản đầu.
 
 ### Miền hỗ trợ

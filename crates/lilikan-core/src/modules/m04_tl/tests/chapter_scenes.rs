@@ -245,10 +245,7 @@ fn chapter_scenes_follow_paragraphs_across_reopen() {
     assert_eq!(view.scenes[1].scene_id, new);
     // Cảnh mới vào cuối nhóm Quyển của Chương, nhưng đã có bản văn nên không còn là dự kiến.
     assert_eq!(scene_ids(&view.planned), [planned]);
-    assert_eq!(
-        scene_ids(&f.view(key).volumes[0].planned_scenes),
-        [planned, new]
-    );
+    assert_eq!(scene_ids(&f.view(key).volumes[0].planned_scenes), [planned]);
 
     let mut paragraphs = vec![("new", "Mưa bắt đầu rơi.")];
     paragraphs.extend(FIVE);

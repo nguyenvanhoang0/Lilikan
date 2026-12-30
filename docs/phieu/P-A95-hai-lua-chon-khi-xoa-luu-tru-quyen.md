@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Xóa Quyển, hộp Lưu trữ cả Quyển.
-- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất.
+- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) đã gộp #1458); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–330 | 150–330 | 666 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 170–300 | 170–300 | 412 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–200 | 1–200 | 694 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–304 | 171–304 | 447 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–201 | 1–201 | 700 |
 | 4 | `docs/phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md` | dòng 36–62 | 36–62 | 563 |
-| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 60–92 | 60–92 | 406 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 58–89 | 58–89 | 418 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 54–74 | 54–74 | 487 |
 | 7 | `app/src/lib/features/archive/UngroupDialog.svelte` | dòng 1–90 | 1–90 | 279 |
-| 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 77–92 | 77–92 | 246 |
+| 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 74–89 | 74–89 | 251 |
 | 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 45–54 | 45–54 | 275 |
 
 ## Mục tiêu
@@ -43,6 +43,8 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 | 2 | Bỏ trống cả hai | như trước phiếu này |
 | 3 | Lưu trữ kèm mục đi theo; Hoàn tác ngay; khôi phục từ trang Lưu trữ | về đúng Quyển, giữ liên kết, tên, thẻ |
 | 4 | Hồ sơ của Quyển đang được Chương ở Quyển khác nhắc tới | đi theo được; bản xem trước nêu số chỗ đang nhắc |
+| 4b | Quyển 3 có 30 cảnh đã viết và 1 cảnh chưa có bản văn | hộp ghi «1 cảnh dự kiến»: chỉ cảnh **chưa có bản văn** được đếm và đi theo, đúng điều kiện của `read_planned` |
+| 4c | Một Chương đã dời từ Quyển 3 sang Quyển 4, cất Quyển 3 có chọn «đi theo» | cảnh của Chương đó còn nguyên trên Timeline: cảnh đã có bản văn theo Chương của nó |
 | 5 | Nâng mức rồi Hoàn tác khi tác giả đã tự đổi mức | giữ mức tác giả đổi, nói rõ |
 | 6 | Hai công cụ cùng ở mức cao hơn | mỗi công cụ một ô |
 | 7 | Số ở bản xem trước đổi giữa lúc hộp mở và lúc bấm | đọc lại, hỏi lại, không ghi |
@@ -57,6 +59,9 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 - Hai lệnh sẵn có thêm trường tùy chọn: danh sách công cụ cần nâng mức; cờ cho mục đi theo. Bản xem trước (`vault_archive_preview`) trả số hồ sơ, ý tưởng, cảnh dự kiến và công cụ ở mức cao hơn.
 - Sửa kèm câu ở hộp Lưu trữ: bỏ vế «chuyển sang Neo cần gắn lại» ở `chapter_note_timeline`, `volume_note`, thay bằng «Cảnh trên Timeline giữ lại, khôi phục Chương thì trở về đúng chỗ.», nếu P-E33 (#1247) chưa sửa.
 - N2 không ghi bảng của M1, M2, M4: gọi ca dùng của chủ bảng trong cùng giao dịch.
+- Menu ⋯ của Chương **không** thêm «Xóa»: «Lưu trữ» cho cùng kết quả và nói rõ hơn; phím Delete ở hàng Chương mở cùng lượt Lưu trữ. A20 vẽ «Xóa»: ghi Chỗ lệch (HD-250).
+- Hộp Lưu trữ, xóa Quyển nêu số hồ sơ Wiki của Quyển sẽ về Truyện, khi có.
+- Câu ở hộp có hai bản: chưa chọn thì mục của Quyển chuyển lên Truyện, đã chọn thì đi theo Quyển.
 
 ## Miền hỗ trợ
 

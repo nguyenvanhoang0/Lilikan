@@ -5,21 +5,21 @@
 - **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-G29](P-G29-tep-xuat-mang-so-chuong.md); **Mở khóa** —
+- **Cần có trước** [P-G29](P-G29-tep-xuat-mang-so-chuong.md) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 562 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 303 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 637 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–249 | 92–249 | 479 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 510 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 63–180 | 63–180 | 400 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 783–805 | 783–805 | 55 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 426 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 117 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
 ## Mục tiêu

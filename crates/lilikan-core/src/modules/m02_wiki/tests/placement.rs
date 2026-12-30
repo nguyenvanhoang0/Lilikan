@@ -28,9 +28,11 @@ use crate::{
         },
         n2_library::{
             LibStoryCreateReq, LibVolumeCreateReq, LibVolumeDeleteReq, LibVolumeUpdateReq,
-            VolumeDeleteMode, VolumeLifecycleHook, lib_story_create, lib_volume_create,
-            lib_volume_delete_with_hooks, lib_volume_update, undo_volume_delete,
+            VaultArchiveReq, VaultRestoreReq, VolumeDeleteMode, VolumeLifecycleHook,
+            lib_story_create, lib_volume_create, lib_volume_delete_with_hooks, lib_volume_update,
+            undo_volume_delete, vault_archive, vault_restore,
         },
+        n3_editor::Editor,
         n6_framework::configuration::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
         },
@@ -228,6 +230,19 @@ impl Shelf {
             HOOKS,
         )
         .unwrap();
+        op_id
+    }
+
+    fn take_back(&self, volume: VolumeId) -> OpId {
+        let op_id = OpId::new();
+        let request = VaultRestoreReq {
+            op_id,
+            object_id: volume.0,
+            outside_volume: false,
+        };
+        for _ in 0..2 {
+            vault_restore(&self.vault, request, NOW, HOOKS, &[]).unwrap();
+        }
         op_id
     }
 
@@ -679,4 +694,57 @@ fn a_foreign_profile_stops_the_volume_operation() {
         "db.integrity"
     );
     assert_eq!(shelf.count("SELECT count(*) FROM wiki_placements"), 1);
+}
+
+// Nghiệm thu P-G33 ca 1, 2, 2b, 7: lấy lại Quyển thì hồ sơ về, trừ hồ sơ tác giả đã tự đặt chỗ.
+#[test]
+fn restoring_a_volume_returns_only_untouched_profiles() {
+    let shelf = Shelf::new();
+    let [one, two] = shelf.volumes;
+    let [market, wharf, moved, back] =
+        ["Chợ Nổi", "Bến đò", "Lão Lục", "Hạnh"].map(|title| shelf.create(title, Some(two)));
+    shelf.delete(two, VolumeDeleteMode::Archive);
+    archive_profile(&shelf.vault, &lifecycle(wharf)).unwrap();
+    shelf.place(moved, Some(one)).unwrap();
+    shelf.place(back, Some(one)).unwrap();
+    shelf.place(back, None).unwrap();
+    set_wiki_level(
+        &shelf.vault,
+        ScopeTarget::Story(shelf.story),
+        ModuleLevel::Off,
+    );
+    let shelf = shelf.reopen();
+    shelf.take_back(two);
+    assert_eq!(
+        [market, wharf, moved, back].map(|id| shelf.row(id)),
+        [Some(two.0), Some(two.0), Some(one.0), None]
+    );
+}
+
+// Nghiệm thu P-G33 ca 4, 4b: hồ sơ dời đi không chặn hoàn tác, mỗi lượt trả đúng tập của nó.
+#[test]
+fn each_round_returns_its_own_profiles() {
+    let shelf = Shelf::new();
+    let [one, two] = shelf.volumes;
+    let stays = shelf.create("Chợ Nổi", Some(two));
+    let leaves = shelf.create("Bến đò", Some(two));
+    let rows = |shelf: &Shelf| [stays, leaves].map(|id| shelf.row(id));
+    shelf.delete(two, VolumeDeleteMode::Archive);
+    let restored = shelf.take_back(two);
+    assert_eq!(rows(&shelf), [Some(two.0); 2]);
+    shelf.place(leaves, Some(one)).unwrap();
+    let request = VaultArchiveReq {
+        op_id: OpId::new(),
+        object_id: two.0,
+        undo_of_op_id: Some(restored),
+    };
+    let editor = Editor::new(shelf.vault.clone());
+    vault_archive(&shelf.vault, &editor, request, NOW, HOOKS, &[]).unwrap();
+    assert_eq!(rows(&shelf), [None, Some(one.0)]);
+    shelf.take_back(two);
+    assert_eq!(rows(&shelf), [Some(two.0), Some(one.0)]);
+    shelf.place(leaves, Some(two)).unwrap();
+    shelf.delete(two, VolumeDeleteMode::Archive);
+    shelf.take_back(two);
+    assert_eq!(rows(&shelf), [Some(two.0); 2]);
 }

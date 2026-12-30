@@ -11,13 +11,16 @@ import {
   loadSampleViews,
   previewsAvailable,
   sampleViewsReady,
+  storyTabViews,
 } from "../lib/shell/registry";
 
 export type Route =
   | { page: "library" }
   | { page: "search" }
   | { page: "settings"; data?: boolean }
-  | { page: "story"; storyId: StoryId }
+  // `tab`: màn đang mở trong hàng tab (phiếu P-F18), thiếu là «Quyển và Chương». `lenient`: tới bằng địa chỉ cũ
+  // `#/p/<id>?story=`, Truyện không còn thì về Thư viện thay vì hiện lỗi.
+  | { page: "story"; storyId: StoryId; tab?: string; lenient?: true }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
   | { page: "studio"; target: DocTarget }
   // Màn đăng ký theo thư mục (phiếu P-B62). `id` luôn có trong sổ của bản đang chạy.
@@ -56,6 +59,15 @@ export function parseRoute(hash: string): Route {
   if (path.startsWith(`${FEATURE_PATH}/`))
     return parseFeature(path.slice(FEATURE_PATH.length + 1));
 
+  // `encodeURIComponent` đổi `?` trong ID thành `%3F`, nên dấu `?` đầu tiên luôn mở phần tham số.
+  const mark = path.indexOf("?");
+  if (mark >= 0) {
+    const place = parseRoute(path.slice(0, mark));
+    if (place.page !== "story") return { page: "not_found" };
+    const tab = new URLSearchParams(path.slice(mark + 1)).get("tab");
+    return isStoryTab(tab) ? { ...place, tab } : place;
+  }
+
   let parts: string[];
   try {
     parts = path.split("/").map((part) => decodeURIComponent(part));
@@ -79,13 +91,22 @@ export function parseRoute(hash: string): Route {
   return { page: "not_found" };
 }
 
+function isStoryTab(id: string | null): id is string {
+  return storyTabViews().some((view) => view.id === id);
+}
+
 // `<id>?<tham số>`. Id chỉ gồm a–z, 0–9, gạch nối nên không cần giải mã; id lạ thì như trang không tồn tại.
 function parseFeature(address: string): Route {
   const mark = address.indexOf("?");
   const id = mark < 0 ? address : address.slice(0, mark);
   if (findFeatureView(id) === undefined) return { page: "not_found" };
-  const query = mark < 0 ? "" : address.slice(mark + 1);
-  return { page: "feature", id, params: new URLSearchParams(query) };
+  const params = new URLSearchParams(mark < 0 ? "" : address.slice(mark + 1));
+  if (!isStoryTab(id)) return { page: "feature", id, params };
+  // Màn đã thành tab của trang Truyện.
+  const storyId = params.get("story") as StoryId | null;
+  return storyId
+    ? { page: "story", storyId, tab: id, lenient: true }
+    : { page: "library" };
 }
 
 // Sang tuyến mới, có mục trong lịch sử để quay lại.
@@ -118,7 +139,7 @@ export function routeHref(route: Route): string {
     case "settings":
       return route.data ? "#/settings/data" : "#/settings";
     case "story":
-      return `#/story/${encodeURIComponent(route.storyId)}`;
+      return `#/story/${encodeURIComponent(route.storyId)}${route.tab === undefined ? "" : `?tab=${route.tab}`}`;
     case "volume":
       return `#/story/${encodeURIComponent(route.storyId)}/volume/${encodeURIComponent(route.volumeId)}`;
     case "studio":

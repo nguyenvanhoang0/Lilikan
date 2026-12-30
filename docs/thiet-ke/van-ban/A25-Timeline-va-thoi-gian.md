@@ -121,7 +121,13 @@ Màn
 (logo)
 Thư viện
 ## Timeline
+Mọi Timeline
 Timeline
+Danh sách
+Mở Timeline
+Timeline này còn trống. Mở ra để thêm cảnh hoặc sự kiện đầu tiên.
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Thư viện › Mùa gió chướng
 ## Mùa gió chướng
 Lịch đang dùng · Miệt vườn
@@ -142,7 +148,7 @@ Neo lệch«Đợi đò lúc trời tạnh» ghi theo Bậc nước, lịch mớ
 Cách xử lý
 Hủy
 Áp lịch mới
-«+ Timeline» mở hộp có Phạm vi: Thuộc Truyện (cần chọn Truyện) hoặc Độc lập (không lấy Chương, cảnh hay lịch của Truyện nào). Ở trang Truyện, chọn lịch khác mở bước Quy đổi và neo; Hủy giữ lịch cũ, áp có Hoàn tác.
+«+ Timeline» mở hộp có Phạm vi: Thuộc Truyện (cần chọn Truyện) hoặc Độc lập (không lấy Chương, cảnh hay lịch của Truyện nào). Chọn một Timeline để xem vài cảnh gần nhất bên phải. Ở trang Truyện, chọn lịch khác mở bước Quy đổi và neo; Hủy giữ lịch cũ, áp có Hoàn tác.
 ### 4 · Wiki × Timeline và bản ghi tại mốc
 Theo 09 M7 §2–3, A5 §4–6, F4 tab Wiki × Timeline. Bốn hồ sơ qua Chương 7–17.
 Wiki × Timeline xem và thử ở A5. Mục này không còn bản thử riêng (24/12).

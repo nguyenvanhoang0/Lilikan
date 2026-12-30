@@ -35,6 +35,9 @@
     waiting = $state(""),
     retryable = $state(false);
   let warned = false;
+  // Lõi đã từ chối vì công cụ tắt. Trang Truyện giữ tab này tới khi không còn gì chưa lưu, nên phải được báo lại
+  // lúc tác giả đã đọc câu lỗi (phiếu P-F18, ca 6).
+  let refused = false;
   let disposed = false;
   let loadingError = $state(false);
   const queue: (ReturnType<typeof prepare> & { done: () => void })[] = [];
@@ -133,8 +136,7 @@
           .map((w) => w.name)
           .join(", ");
         error = describe(problem);
-        if ((problem as AppError).code === "module.off")
-          app.features.invalidate();
+        noteRefusal(problem);
         return;
       }
       retryable = false;
@@ -145,6 +147,16 @@
         return;
       }
     }
+  }
+  function noteRefusal(problem: unknown) {
+    if ((problem as AppError).code !== "module.off") return;
+    refused = true;
+    app.features.invalidate();
+  }
+  function acknowledge() {
+    if (!refused || error || addError) return;
+    refused = false;
+    app.features.invalidate();
   }
   function start(manual = false) {
     running ??= run(manual).finally(() => {
@@ -188,7 +200,7 @@
       void load().then(() => {
         if (!loadingError && queue.length) void start(retryable);
       });
-    else void start(retryable);
+    else void start(retryable).then(acknowledge);
   }
   let creating: Promise<void> | undefined;
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
@@ -223,6 +235,7 @@
       await load();
     } catch (e) {
       addError = describe(e);
+      noteRefusal(e);
     } finally {
       saving = false;
     }
@@ -264,6 +277,7 @@
     onretry={retry}
     onstory={() => (globalThis.location.hash = "#/story/" + story)}
     onadd={() => (adding = true)}
+    embedded
   />
 {:else if error}{@render warning()}{:else}<LoadingState />{/if}
 <Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
@@ -281,6 +295,7 @@
       onclick={() => {
         adding = false;
         addError = "";
+        acknowledge();
       }}
     />
     <Button

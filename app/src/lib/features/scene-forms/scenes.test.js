@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  columnRows,
+  contentDoc,
   contentParagraphs,
   hasText,
   neighbourChapter,
   passageOf,
   placedParts,
+  rowPassages,
+  sceneGaps,
   sceneItems,
   sceneName,
   scenesOfChapter,
@@ -163,4 +167,76 @@ test("paragraphs of saved text are counted like the core does", () => {
     ],
   };
   assert.deepEqual(contentParagraphs(doc), ["h", "p"]);
+});
+
+const doc = (count, blank = []) => ({
+  ids: Array.from({ length: count }, (_, index) => `p${index + 1}`),
+  blank: blank.map((no) => `p${no}`),
+});
+const spans = (gaps) =>
+  gaps.map(({ passage }) => [passage.first, passage.last]);
+
+test("gaps are the written paragraphs that no scene holds", () => {
+  const whole = { ...scene("m", 2), parts: [{ first: 2, last: 2 }, "lost"] };
+  const cases = [
+    [[], doc(3), [[1, 3]]],
+    [[], doc(3, [1, 2, 3]), []],
+    [[], doc(0), []],
+    // Đoạn trống ở hai đầu dải bỏ đi, ở giữa thì giữ.
+    [[], doc(6, [1, 3, 6]), [[2, 5]]],
+    [
+      [scene("a", 2, 3)],
+      doc(5),
+      [
+        [1, 1],
+        [4, 5],
+      ],
+    ],
+    // Hai cảnh chồng nhau, sát nhau; cảnh dự kiến và phần mất chỗ không giữ đoạn nào.
+    [[scene("a", 1, 3), scene("b", 2, 4)], doc(4), []],
+    [[whole, scene("plan", null)], doc(2), [[1, 1]]],
+    // Dải trống giữa hai cảnh không thành hàng.
+    [[scene("a", 1), scene("b", 3)], doc(3, [2]), []],
+  ];
+  for (const [scenes, paragraphs, expected] of cases)
+    assert.deepEqual(spans(sceneGaps(scenes, paragraphs)), expected);
+});
+
+test("a gap stands before the first scene that starts after it", () => {
+  const list = [
+    scene("a", 2, 3),
+    scene("b", 5),
+    { ...scene("gone", 1), passage: "lost" },
+    scene("plan", null),
+  ];
+  const gaps = sceneGaps(list, doc(7));
+  const rows = columnRows(list, gaps).map((row) =>
+    row.kind === "scene" ? row.scene.scene_id : row.gap.gap_id,
+  );
+  assert.deepEqual(rows, [
+    "gap:p1",
+    "a",
+    "gap:p4",
+    "b",
+    "gap:p6",
+    "gone",
+    "plan",
+  ]);
+  assert.deepEqual(rowPassages("gap:p6", list, gaps), [{ first: 6, last: 7 }]);
+  assert.deepEqual(rowPassages("a", list, gaps), [{ first: 2, last: 3 }]);
+  assert.deepEqual(rowPassages("plan", list, gaps), []);
+  assert.deepEqual(rowPassages(null, list, gaps), []);
+});
+
+test("saved paragraphs with only spaces count as blank", () => {
+  const block = (id, ...texts) => ({
+    type: "paragraph",
+    attrs: { id },
+    content: texts.map((text) => ({ type: "text", text })),
+  });
+  const content = [block("a", "Gió"), block("b"), block("c", " ", "\u00a0")];
+  assert.deepEqual(contentDoc({ type: "doc", content }), {
+    ids: ["a", "b", "c"],
+    blank: ["b", "c"],
+  });
 });

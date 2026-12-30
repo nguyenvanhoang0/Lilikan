@@ -28,7 +28,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-F33](../phieu/P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) | Cài đặt chung tìm được, đặt lại được (thêm 30/12) | P-E57 |
 | 1 | [P-F42](../phieu/P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Thành phần chung; Cài đặt › Dữ liệu nói đúng trạng thái sao lưu (gộp 30/12) | — |
 | 2 | [P-F39](../phieu/P-F39-ket-qua-tim-mo-canh-chuong.md) | Kết quả Tìm kiếm mở cạnh Chương (thêm 30/12) | P-E81 |
-| 2 | [P-F40](../phieu/P-F40-dai-luu-tru-mo-dung-hang.md) | Dải Lưu trữ mở đúng hàng (thêm 30/12) | P-F20 |
 | 2 | [P-F41](../phieu/P-F41-tab-wiki-y-tuong-o-trang-truyen.md) | Trang Truyện: tab Wiki, Ý tưởng (thêm 30/12) | P-F18, P-E05, P-E29 |
 | 4 | [P-F43](../phieu/P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) | Tìm kiếm chọn Truyện, đoạn kề (thêm 30/12) | P-F32, P-G16 |
 | 2 | [P-F44](../phieu/P-F44-khep-phien-luon-co-moc.md) | Khép phiên luôn có mốc (thêm 30/12) | P-E25, P-E93 |
@@ -38,8 +37,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 4 | [P-F48](../phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md) | Ghi đã gửi bản nào cho ai (thêm 30/12) | P-F46 |
 | 3 | [P-F49](../phieu/P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) | Hành trình viết sau khi nghỉ (thêm 30/12) | P-G20, P-E34 |
 | 2 | [P-F54](../phieu/P-F54-danh-sach-wiki-tim-lai-duoc.md) | Danh sách Wiki tìm lại được (thêm 30/12) | P-E05 |
-| 3 | [P-F55](../phieu/P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn Duyệt nhanh (thêm 30/12) | P-E04, P-E61 |
-| 3 | [P-F56](../phieu/P-F56-tien-do-dem-dung.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
+| 3 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
 | 2 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng đúng bản (thêm 30/12) | P-G22 |
 | 3 | [P-F58](../phieu/P-F58-noi-mo-va-tao-ban-dich.md) | Mở, tạo bản dịch cạnh Chương (thêm 30/12) | P-B50, P-G24, P-G25 |
 | 4 | [P-F59](../phieu/P-F59-noi-ra-ban-dich.md) | Rà bản dịch, xem chỗ đã đổi (thêm 30/12) | P-F58, P-F46 |
@@ -55,7 +53,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-G32](../phieu/P-G32-xem-truoc-va-gop-ho-so-lenh.md) | Xem trước, gộp hồ sơ qua lệnh (lõi) (thêm 30/12) | — |
 | 1 | [P-G34](../phieu/P-G34-doc-tep-word-va-tach-chuong.md) | Đọc Word, Markdown, văn bản và tách Chương (lõi) (thêm 30/12) | — |
 | 1 | [P-G36](../phieu/P-G36-canh-giu-cho-theo-hai-dau.md) | Cảnh giữ chỗ theo hai đầu (lõi), làm sớm (thêm 30/12) | — |
-| 2 | [P-G38](../phieu/P-G38-gan-lai-va-bo-gan-canh.md) | Gắn lại, bỏ gắn một cảnh (lõi và lệnh) (thêm 30/12) | P-G36 |
+| 2 | [P-F67](../phieu/P-F67-can-xu-ly-mo-dung-cho.md) | Gắn lại, bỏ gắn một cảnh (lõi và lệnh) (thêm 30/12) | P-G36 |
 | 1 | [P-G37](../phieu/P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) | Cần xử lý: việc đã xong không mở lại (lõi) (thêm 30/12) | — |
 | 2 | [P-F67](../phieu/P-F67-can-xu-ly-mo-dung-cho.md) | Cần xử lý: mở đúng chỗ, gắn lại cảnh (thêm 30/12) | P-G36, P-G37 |
 | 2 | [P-F68](../phieu/P-F68-wiki-x-timeline-khung-ben-va-keo.md) | Wiki × Timeline: khung bên, kéo, phạm vi Quyển (thêm 30/12) | — |
@@ -186,7 +184,8 @@ graph LR
 | 2 | [P-G14](../phieu/P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Nhiều điều cùng lúc, chỉ trong Chương này (lõi) (thêm 30/12) | P-M85 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
-| 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện gắn đoạn văn: bắt đầu giữa Chương, nguồn (lõi) (gộp 30/12) | P-G36, P-M85, P-K20, P-E43 |
+| 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
+| 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
 | 4 | [P-E38](../phieu/P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | P-E36, P-E62, P-E64, P-E65, P-G06 |
 | 5 | [P-F24](../phieu/P-F24-nhap-he-bac-va-ky-nang.md) | Nhập hệ bậc và kỹ năng (thêm 30/12) | P-E62, P-E38 |
 | 6 | [P-F30](../phieu/P-F30-nhap-cay-ky-nang.md) | Nhập cây kỹ năng (thêm 30/12) | P-F24 |
@@ -302,7 +301,7 @@ graph LR
 
 ## Phiếu đã nhập vào phiếu khác
 
-Mã cũ không dùng lại (29/12 21:30, 30/12 17:00).
+Mã cũ không dùng lại (29/12 21:30, 30/12 17:00, 18:00).
 
 | Mã cũ | Nay là một Phần của |
 |---|---|
@@ -329,7 +328,7 @@ Mã cũ không dùng lại (29/12 21:30, 30/12 17:00).
 | P-C41 | P-F70 |
 | P-F47 | P-F69 |
 | P-G17 | P-E97 |
-| P-K21 | P-K02 |
+| P-K21 | P-K23 |
 | P-F64 | P-K22 |
 | P-G12 | P-E51 |
 | P-C37 | P-C40 |
@@ -339,3 +338,5 @@ Mã cũ không dùng lại (29/12 21:30, 30/12 17:00).
 | P-E59 | P-F27 |
 | P-G04 | P-E48 |
 | P-F50 | P-F51 |
+| P-G38 | P-F67 |
+| P-F56 | P-F57 |

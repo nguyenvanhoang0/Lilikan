@@ -149,6 +149,15 @@ impl ChildResults {
         self.0.entry(child.parent).or_default().push(child);
     }
 
+    /// Codec không nạp con này dù cha được Lấy.
+    pub(super) fn keep_local(&mut self, parent: Parent, key: &str) {
+        let children = self.0.get_mut(&parent).into_iter().flatten();
+        for child in children.filter(|child| child.key == key) {
+            child.result = "keep_local".to_owned();
+            child.target = None;
+        }
+    }
+
     pub(super) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

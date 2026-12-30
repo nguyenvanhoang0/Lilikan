@@ -10,9 +10,10 @@ use uuid::{Builder, Uuid};
 
 use super::{
     PROFILE_KIND,
+    placed::Candidates,
     records::{
-        CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record, Redirect,
-        RefState, ScopeKind, SectionCatalog, TypeCatalog, VERSION, unreadable,
+        ADOPTION, CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record,
+        Redirect, RefState, ScopeKind, SectionCatalog, TEXT_LINK, TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -53,6 +54,9 @@ pub(super) fn capture(
             pending.insert(id);
         }
     }
+
+    let placed = Candidates::read(db, selection)?;
+    pending.extend(placed.merged_into(db, selection)?);
 
     let mut output = ModuleRecords::default();
     let mut visited = BTreeSet::new();
@@ -147,6 +151,17 @@ pub(super) fn capture(
                 },
             )?);
         }
+    }
+    let placed = placed.settle(&visited, &mut endpoints);
+    for link in &placed.links {
+        output.records.push(encode(TEXT_LINK, link)?);
+    }
+    for adoption in &placed.adoptions {
+        // Doc của ý do codec Ý tưởng mang; khai lại để gói không bao giờ thiếu nguồn đã ghi.
+        let anchored = adoption.source_anchor.as_ref().map(|anchor| anchor.doc_id);
+        let docs = adoption.source_doc_id.into_iter().chain(anchored);
+        output.document_ids.extend(docs);
+        output.records.push(encode(ADOPTION, adoption)?);
     }
     output.external_endpoints = endpoints.into_iter().collect();
     Ok(output)

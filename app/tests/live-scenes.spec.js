@@ -423,6 +423,9 @@ test("a planned scene goes under the volume line and can be undone", async ({
   await openChapter(page);
   await tool(page).click();
   await addPlan(page).click();
+  // Tên mở sẵn để gõ (P-F14 hàng 4); Esc giữ tên tạm.
+  await expect(scenes(page).getByRole("textbox")).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(scenes(page)).toHaveText(/Cảnh dự kiến 1\s*Chưa có văn bản/);
   await expect(panel(page).locator("[data-planned-group]")).toHaveText(
     "Chưa phân bổ",

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch.
-- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md); thêm MD-128 của [đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md). TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md); thêm MD-128 của [đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md). TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F46](P-F46-cot-phien-ban-luot-hai.md); **Mở khóa** [P-F60](P-F60-dich-ca-truyen.md)
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 36–66 | 36–66 | 694 |
-| 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–118 | 100–118 | 248 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–200 | 138–200 | 143 |
+| 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–119 | 100–119 | 256 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–201 | 139–201 | 138 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 608 |
-| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–60 | 24–60 | 581 |
+| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–64 | 24–64 | 592 |
 
 ## Mục tiêu
 
@@ -46,6 +46,8 @@ Các ca 7 đến 13, 15, 21 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), thê
 - Bỏ câu «Chưa có cảnh tương ứng. Hai khung cuộn độc lập.» khi app chưa nối cảnh được.
 - Nhận cả phần rà của ca 1 và trọn ca 6 của Bảng ca P-B50.
 - Bản gốc đã có phiên bản mới hơn (dấu «nguồn đã có v2» của P-G25): «Xem chỗ đã đổi» so mốc cũ với bản **đang viết** của bản gốc. Có ca «tạo v2 rồi mới sửa».
+- Hộp «Đánh dấu đã rà» mở với focus ở nút chính, vì lượt rà hoàn tác được; Hoàn tác xong focus về nút «Đánh dấu đã rà»; «Thử lại» xong về dòng trạng thái (HD-289).
+- Nhãn «Cần rà» dùng `--color-warning-bg`, `--color-warning`, có viền mảnh để còn thấy ở Tương phản cao; nút rà là nút chính chỉ khi «Cần rà» (HD-290).
 
 ## Miền hỗ trợ
 

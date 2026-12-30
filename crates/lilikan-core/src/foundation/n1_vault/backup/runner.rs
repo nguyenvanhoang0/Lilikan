@@ -24,7 +24,7 @@ use crate::foundation::n1_vault::{
 
 use super::{
     Backup, BackupGeneration, BackupPolicy, BackupRequest, Boundary, Observe, dependency_stamp,
-    publications::{self, Generation, Publication, Source, Verified},
+    publications::{self, ContentDay, Generation, Publication, Source, Verified},
     support::{self, JournalSnapshot},
 };
 
@@ -131,6 +131,7 @@ impl Backup<'_> {
         let with_journal = support::include_journal(self.vault, req.scope)?;
         let mut stamp = None;
         let mut story_count = None;
+        let mut latest_saved = None;
         let mut plan = None;
         let captured = capture_for_backup(
             self.vault,
@@ -152,6 +153,7 @@ impl Backup<'_> {
             &mut |prepare| match prepare {
                 BackupPreparation::Snapshot(tx) => {
                     stamp = dependency_stamp(req, tx)?;
+                    latest_saved = support::latest_saved_utc_ms(tx, req.scope)?;
                     // Đếm trong đúng ảnh chụp của gói, để số nêu ra khớp nội dung phục hồi được.
                     if req.scope == PackageScope::Library {
                         story_count = Some(support::active_story_count(tx)?);
@@ -170,21 +172,27 @@ impl Backup<'_> {
                     } else {
                         None
                     };
+                    let published_utc_ms = self.vault.utc_now_ms()?;
+                    let content_day = (req.scope != PackageScope::Library).then(|| {
+                        let previous = inventory.verified.last().map(|item| &item.info);
+                        ContentDay::new(latest_saved, published_utc_ms, previous, req.tz_offset_min)
+                    });
                     let info = Publication {
                         generation,
                         policy: req.policy,
-                        published_utc_ms: self.vault.utc_now_ms()?,
+                        published_utc_ms,
                         manifest_hash: manifest_hash.to_owned(),
                         shared_deps_stamp: stamp.take(),
                         journal_hash: journal.as_ref().map(|snapshot| snapshot.hash.clone()),
                         story_count,
+                        content_day,
                     };
                     let bytes = bytes
                         .saturating_add(publications::metadata_bytes(&info)?)
                         .saturating_add(journal.as_ref().map_or(0, |snapshot| snapshot.bytes));
                     support::check_space(io, self.vault.directory(), &base, bytes, available)?;
                     check_cancelled(cancel)?;
-                    io.run(|| fs::create_dir_all(&root))?;
+                    support::create_root(io, &base, &root)?;
                     plan = Some((info, journal));
                     Ok(())
                 }

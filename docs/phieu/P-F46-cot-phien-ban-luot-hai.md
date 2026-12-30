@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md), [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Cần có trước** [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) đã gộp #1401); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 579 |
 | 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 275 |
 | 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 571 |
-| 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 395–465 | 395–465 | 194 |
+| 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 194 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 34 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
 

@@ -65,7 +65,7 @@
     };
   });
 
-  const ROUTE = "#/p/wiki-edit?";
+  const ROUTE = "#/p/wiki-edit-sample?";
 
   const hrefOf = (id: string, state: ViewState) =>
     `${ROUTE}${withViewState(new URLSearchParams({ profile: id }), state)}`;

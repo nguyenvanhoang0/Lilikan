@@ -4,4 +4,8 @@ import type { ChapterId } from "./ChapterId";
 /**
  * Mốc chờ đăng hoặc cập nhật.
  */
-export type StoryReady = { progress_id: string, chapter_id: ChapterId, target_id: string, revision_id: string, };
+export type StoryReady = { progress_id: string, chapter_id: ChapterId, target_id: string, revision_id: string, 
+/**
+ * Chương đã đăng ở đích này: mốc chờ là bản cập nhật, không phải Chương mới.
+ */
+is_update?: boolean, };

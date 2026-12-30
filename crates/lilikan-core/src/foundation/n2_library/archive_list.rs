@@ -86,7 +86,7 @@ const FILTER: &str =
 // đứng trước, cộng các mục cùng lượt đứng trước. Mục cùng lượt không tính theo `visible` vì Quyển của chúng cũng
 // đang ở Lưu trữ; lượt khác thì không đếm.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
-pub(super) const NUMBERS: &str = "WITH volume_numbers AS (
+pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
    OVER (PARTITION BY v.story_id ORDER BY v.sort_key,v.volume_id
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
@@ -128,7 +128,8 @@ pub(super) const ATTACHED: &str = "CASE WHEN o.kind='chapter' THEN (SELECT count
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_notes
    WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs cd JOIN doc_versions dv USING(doc_id)
-   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id) END";
+   JOIN objects dvo ON dvo.object_id=dv.version_id
+   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id AND dvo.lifecycle<>'purged_stub') END";
 const ORDER_FIELDS: &str = "coalesce(vn.num,cn.num),pn.num,
  CASE WHEN o.object_id=a.root_object_id THEN 0 WHEN o.kind='chapter' THEN 1 ELSE 2 END AS item_order,
  CASE WHEN o.object_id=a.root_object_id THEN '' ELSE coalesce(cp.sort_key,dp.sort_key,'') END AS position_key ";

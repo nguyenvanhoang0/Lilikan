@@ -1,13 +1,19 @@
 //! M3 chuyển đầu trước, rồi kiểm trên đồ thị cuối cùng, không phụ thuộc wiki.rel.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
+    MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
+    ReviewKind,
 };
-use crate::modules::m03_rel::{package::copied_span, skills::can_learn};
+use crate::modules::m03_rel::{
+    package::{copied_row, copied_span},
+    skills::can_learn,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+
+mod survey;
 
 /// Đọc nhãn hồ sơ qua Wiki ngay trong giao dịch của bên gọi.
 pub struct RelationMerge<'a>(pub &'a dyn for<'db> WikiProvider<Transaction<'db>>);
@@ -64,40 +70,6 @@ fn same_periods(a: &[Span], b: &[Span]) -> bool {
             .all(|s| y.iter().any(|t| s.start == t.start && s.end == t.end))
     };
     subset(a, b) && subset(b, a)
-}
-
-fn duplicate(
-    tx: &Transaction,
-    r: &Relation,
-    directed: bool,
-    moved: &BTreeSet<Uuid>,
-) -> Result<Option<Uuid>, AppError> {
-    let mut q = tx.prepare(
-        "SELECT relation_id FROM rel_relations JOIN objects ON object_id=relation_id
-         WHERE context_id=?1 AND type_id=?2 AND relation_id<>?3 AND presence='present' AND lifecycle='active'
-         AND ((source_id=?4 AND target_id=?5) OR (NOT ?6 AND source_id=?5 AND target_id=?4)) ORDER BY relation_id",
-    )?;
-    let mut fallback = None;
-    for id in q.query_map(
-        params![
-            r.context.as_bytes(),
-            r.type_id.as_bytes(),
-            r.id.as_bytes(),
-            r.source.as_bytes(),
-            r.target.as_bytes(),
-            directed
-        ],
-        |row| uuid(row, 0),
-    )? {
-        let id = id?;
-        if same_periods(&r.spans, &load(tx, r.context, id)?.spans) {
-            if !moved.contains(&id) {
-                return Ok(Some(id));
-            }
-            fallback.get_or_insert(id);
-        }
-    }
-    Ok(fallback)
 }
 
 fn endpoints(tx: &Transaction, r: &Relation, a: Uuid, b: Uuid) -> Result<(), AppError> {
@@ -168,6 +140,11 @@ pub(in crate::modules::m03_rel) fn remap_log(
         learned,
     } = parse_log(log)?;
     let moved = |id: Uuid| ids(id).unwrap_or(id);
+    let copied = |owner: Uuid, holder: Uuid, key: &str, row: Uuid| {
+        let (new_owner, new_holder) = (ids(owner), ids(holder));
+        (new_owner.is_some() || new_holder.is_some())
+            .then(|| copied_row(new_owner, new_holder.unwrap_or(holder), key, row))
+    };
     let bound = |b: Bound| match b {
         Bound::Chapter(id) => Bound::Chapter(moved(id)),
         Bound::Scene(id) => Bound::Scene(moved(id)),
@@ -201,7 +178,8 @@ pub(in crate::modules::m03_rel) fn remap_log(
     let holdings: Vec<_> = holdings
         .into_iter()
         .filter_map(|mut image| {
-            image.id = ids(image.id)?;
+            // N1 không biết ID lồng trong danh sách của người giữ, nên tính lại như lúc nạp.
+            image.id = copied(image.system, image.holder, "holding_id", image.id)?;
             image.context = moved(image.context);
             image.system = moved(image.system);
             image.holder = moved(image.holder);
@@ -213,7 +191,7 @@ pub(in crate::modules::m03_rel) fn remap_log(
     let learned: Vec<_> = learned
         .into_iter()
         .filter_map(|mut image| {
-            image.id = ids(image.id)?;
+            image.id = copied(image.tree, image.learner, "learn_id", image.id)?;
             image.context = moved(image.context);
             image.tree = moved(image.tree);
             image.learner = moved(image.learner);
@@ -374,6 +352,15 @@ impl ProfileMergeHook for RelationMerge<'_> {
     fn part(&self) -> &'static str {
         "m03_rel"
     }
+    fn survey(
+        &self,
+        tx: &Transaction,
+        source: Uuid,
+        destination: Uuid,
+        survey: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        self.survey_all(tx, source, destination, survey)
+    }
     fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
         let keys = tx
             .prepare(
@@ -407,8 +394,9 @@ impl ProfileMergeHook for RelationMerge<'_> {
         let learned = merge_learned(tx, op, learned, &types, &mut review)?;
         let mut changes = vec![];
         let mut archived_ids = BTreeSet::new();
-        let mut duplicates = vec![];
-        let moved = keys.iter().map(|(_, id, _)| *id).collect();
+        // Tính trước khi đổi đầu quan hệ nào, để xem trước và gộp dùng cùng một ảnh.
+        let duplicates = survey::fold(tx, op.source, op.destination)?.duplicates;
+        let folded: BTreeSet<_> = duplicates.iter().map(|d| (d.context, d.archived)).collect();
         for (context, id, was_archived) in keys {
             let mut r = load(tx, context, id)?;
             r.spans.sort_by_key(|s| s.id);
@@ -421,24 +409,8 @@ impl ProfileMergeHook for RelationMerge<'_> {
             }
             endpoints(tx, &r, r.source, r.target)?;
             if !was_archived {
-                let kept = if r.source == r.target {
-                    None
-                } else {
-                    duplicate(
-                        tx,
-                        &r,
-                        graph::rules(tx, op.scope_id, r.type_id)?.directed,
-                        &moved,
-                    )?
-                };
-                if let Some(kept) = kept {
-                    duplicates.push(RelationDuplicate {
-                        context,
-                        archived: id,
-                        kept,
-                    });
-                }
-                if (r.source == r.target || kept.is_some()) && archived_ids.insert(id) {
+                let ends = r.source == r.target || folded.contains(&(context, id));
+                if ends && archived_ids.insert(id) {
                     archive::archive(tx, &operation(op, id, "archive"), &[])?;
                 }
             }

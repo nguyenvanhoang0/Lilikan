@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Sao lưu.
 - **Bản sửa của** Không có. Câu 8 của mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332): mỗi Truyện giữ 5 bản, nên một tối nghỉ tay năm lần là mất hết bản của các ngày trước. TL chọn 30/12, chủ dự án đổi được. TL sửa 30/12 theo mô phỏng [#1349](https://github.com/nguyenvanhoang0/Lilikan/pull/1349). Ca 1c theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 1. TL chốt 30/12 theo mô phỏng vòng 2 [#1383](https://github.com/nguyenvanhoang0/Lilikan/pull/1383).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1383 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1383 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md)
 
 ## Mục lục đọc
@@ -72,15 +72,16 @@ Ba tối liền tác giả viết, mỗi tối nghỉ tay vài lần. Sang tối
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 1c, 2, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A16, P-B61, P-A92 đạt, không đổi kỳ vọng ca nào.
+- [x] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 1c, 2, 6 đỏ trước khi sửa.
+- [x] Bộ thử của P-A16, P-B61, P-A92 đạt, không đổi kỳ vọng ca nào.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1400 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,4 +89,19 @@ Ba tối liền tác giả viết, mỗi tối nghỉ tay vài lần. Sang tối
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ 10 ô Bảng ca, chờ duyệt. Đã đọc 11/11.
+- **Đã làm:** Truyện và mục Thư viện quá năm bản thì bỏ gói hỏng trước, rồi bản tự động có bản tự động kế tiếp cùng ngày, rồi bản cũ nhất. Mỗi bản ghi `content_day` (ngày, độ lệch, giờ lượt lưu mới nhất) vào `publication.json`. Bản cũ đổi tên sang `.pruned-…` rồi mới xóa; đang bị giữ thì để lại, lượt vẫn thành công. Luật chọn ở `publications/retention.rs`, bộ thử ở `tests/daily.rs`.
+- **Ca đỏ:** 1, 1c, 2, 3, 5, 5b, 6 đỏ trên luật cũ. 1b, 4 và gói hỏng trùng ngày là hồi quy, xanh trên mã cũ. 7 do bộ thử P-A92 giữ.
+- **Ngoài phạm vi:** `common/file_ops.rs` (chỉ bộ thử) thêm điểm tiêm lỗi xóa thư mục, vì không có thì không thử được ca 6 trên Linux.
+- **Đọc ngoài mục lục:** các tệp trong `n1_vault/backup/`, `package/snapshot.rs` (tập Doc của gói), để biết lượt lưu nào nằm trong ảnh chụp.
+- **Cách hiểu hẹp:**
+  - Bài của hồ sơ Dùng chung không tính là lượt lưu của Truyện, theo «chỉ đổi Wiki thì lấy giờ công bố».
+  - Bản mới nhất cũng chưa ghi ngày thì không coi bản nào là trùng, dọn như trước.
+  - Việc để lại bản đang bị giữ áp cho cả gói Toàn Thư viện; số gói giữ của P-A92 không đổi.
+- **Bộ kiểm:** đạt, trừ ba ca `p_c13_…` của N5 hỏng khi chạy bằng root; cùng tệp nhị phân chạy bằng tài khoản thường thì đạt.
+- **Chưa kiểm:** giữ tệp thật trên Windows; ca 6 dùng lỗi tiêm.
+- **Câu hỏi cho TL:** bốn ngày trước mỗi ngày một bản, hôm nay hai bản: Bất biến 2 bỏ bản đầu hôm nay, nên bản liền trước bản mới nhất là của hôm qua. Mã theo Bất biến 2. TL có muốn giữ bản kề ngay trước không?
+- **Bước kế:** [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md). Mục lục của phiếu khác trỏ số dòng `publications.rs`, `support.rs`, `runner.rs`, `manual.rs` cần TL dời.
+- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1400 đã gộp vào `main` qua PR ghép #1446. Làm theo Bất biến 2 là đúng, không cần luôn giữ bản kề ngay trước.

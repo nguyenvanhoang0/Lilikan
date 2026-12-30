@@ -1,5 +1,6 @@
 //! Adapter IPC Tìm kiếm của kho đang mở (P-B29).
 
+pub(crate) mod indexing;
 mod wire;
 pub(crate) mod worker;
 
@@ -23,7 +24,13 @@ pub(crate) async fn search_query(
 ) -> Result<SearchQueryRes, AppError> {
     let session = state.session()?;
     spawn_blocking(move || {
-        let result = req.with_query(|query| n5_search::search_query(&session.vault, query))?;
+        let result = req.with_query(|query| {
+            let text = query.query;
+            let result = n5_search::search_query(&session.vault, query);
+            // Trả kết quả của chỉ mục cũ, lượt thử lại chạy nền cho lần tìm sau.
+            session.retry_stalled_search(text);
+            result
+        })?;
         Ok(SearchQueryRes {
             hits: result.hits.into_iter().map(Into::into).collect(),
             counts: result.counts,
@@ -41,9 +48,13 @@ pub(crate) async fn search_status(
 ) -> Result<SearchStatusRes, AppError> {
     let SearchStatusReq {} = req;
     let session = state.session()?;
-    spawn_blocking(move || n5_search::search_status(&session.vault).map(SearchStatusRes::from))
-        .await
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
+    spawn_blocking(move || {
+        let status = n5_search::search_status(&session.vault)?;
+        let stalled = session.search_is_stalled(&status);
+        Ok(SearchStatusRes::new(status, stalled))
+    })
+    .await
+    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
 }
 
 /// Giải lại mốc và vị trí từ hit, giữ nguyên mã trạng thái và mã lỗi của P-C15.

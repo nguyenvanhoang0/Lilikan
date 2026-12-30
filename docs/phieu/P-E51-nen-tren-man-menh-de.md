@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 25–64 | 25–64 | 611 |
+| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 33–76 | 33–76 | 830 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–145 | 1–145 | 405 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 100–140 | 100–140 | 184 |

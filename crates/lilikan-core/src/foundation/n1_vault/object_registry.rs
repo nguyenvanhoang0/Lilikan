@@ -74,6 +74,44 @@ pub(in crate::foundation) fn reassign_owner_scope(
     Ok(())
 }
 
+/// Ghi giờ sửa của đối tượng đang dùng. Giờ mới luôn khác giờ tạo, kể cả khi sửa trong cùng mili giây,
+/// để bên gọi phân biệt được đối tượng đã sửa với đối tượng vừa tạo.
+pub(in crate::foundation) fn touch_object(
+    tx: &Transaction<'_>,
+    object_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let count = tx.execute(
+        "UPDATE objects SET updated_utc_ms = ?2 + (?2 = created_utc_ms)
+         WHERE object_id = ?1 AND lifecycle = 'active' AND presence = 'present'",
+        params![object_id.as_bytes(), now],
+    )?;
+    require_active_change(count, object_id)
+}
+
+/// Bỏ một đối tượng đang dùng mà không qua Lưu trữ, giữ dòng sổ làm dấu cho tham chiếu cũ.
+/// Bên gọi phải tự kiểm không còn gì trỏ tới. Đối tượng không còn dùng được trả `conflict.state`.
+pub(in crate::foundation) fn purge_unused_object(
+    tx: &Transaction<'_>,
+    object_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let count = tx.execute(
+        "UPDATE objects SET lifecycle = 'purged_stub', updated_utc_ms = ?2
+         WHERE object_id = ?1 AND lifecycle = 'active' AND presence = 'present'",
+        params![object_id.as_bytes(), now],
+    )?;
+    require_active_change(count, object_id)
+}
+
+fn require_active_change(count: usize, object_id: Uuid) -> Result<(), AppError> {
+    if count != 1 {
+        return Err(AppError::new("conflict.state")
+            .with_detail(format!("Object {object_id} is not active")));
+    }
+    Ok(())
+}
+
 /// Trạng thái cục bộ của bản ghi khớp ID khi xem trước.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImportLocalState {
