@@ -91,9 +91,10 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
   - Ca 10: đầu giấy hiện sau và đẩy chữ xuống, nên đặt giữa lần nữa nếu tác giả chưa cuộn, chưa dời con trỏ.
   - Ca 11: bấm chuột không lấy focus khỏi vùng viết; khung đang sửa ở tab khác thì tới tab đó.
   - Ca 8, sửa theo báo cáo duyệt vòng 1: Chương đang viết nằm ở khung sửa cạnh kết quả thì lối về trùng địa chỉ, nên cú bấm đưa focus về vùng viết như ca 11.
-- **Kiểm** 35 ca mới, 27 đỏ trên mã cũ, tám hồi quy; bốn ca hai khung thêm ở vòng 1. Cả bộ sau khi lấy `main` (có P-F22, P-F26): Playwright 2.549/2.550, ca `editor` về mã đoạn đỏ một lần, chạy lại ba lần đều xanh; Node xanh; Rust xanh, trừ ba ca `p_c13_*` chỉ đỏ khi chạy bằng root.
+  - Vòng 2 (B2) chỉ sửa bộ thử: bốn ca hai khung chờ lệnh focus của Tiptap xong rồi mới bấm Ctrl+End. Trước đó đỏ 2/32 lượt, nay xanh 64/64.
+- **Kiểm** 35 ca mới, 27 đỏ trên mã cũ, tám hồi quy. Sau khi lấy `main` lần hai (có P-F15): Playwright 2.623 ca xanh, 52 ca phải chạy lại vì máy chủ thử và đường dẫn trình duyệt của phiên; Node xanh; Rust xanh, trừ ba ca `p_c13_*` chỉ đỏ khi chạy bằng root.
 - **Đổi kỳ vọng ca cũ** F6 (`studio-frames`, `studio-selection`) dừng ở mục đang ở, nay là «Trở lại vùng viết»; mở thẳng vào Chương thì nút quay lại là «← Truyện» (`drafts` B59-8, `incident` 2d, `writing-flow` P-C10).
 - **Ngoài Phạm vi sửa** tệp mới nói trên, tệp [nợ hình](../phat-trien/no-hinh/P-E81.md), và `StudioPalette.svelte` (Mở nhanh báo riêng khi chọn dòng Viết tiếp, cho ca 12).
 - **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
-- **Tiêu hao** ba phiên; không đo được hạn mức.
+- **Tiêu hao** bốn phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** Không còn. TL đã chốt 30/12: Chương mở bằng Viết tiếp là đang viết (ca 7 sửa, ca 12 mới).
