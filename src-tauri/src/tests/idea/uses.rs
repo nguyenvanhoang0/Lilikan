@@ -2,16 +2,17 @@
 use super::*;
 use lilikan_core::{common::id::LibraryId, foundation::n1_vault::storage::DbFile};
 
-struct Uses {
+pub(super) struct Uses {
+    // Hủy Harness và đóng kho trước khi TempDir xóa dữ liệu.
+    pub(super) app: Harness,
     root: tempfile::TempDir,
-    app: Harness,
-    library: Uuid,
-    story: Uuid,
+    pub(super) library: Uuid,
+    pub(super) story: Uuid,
     context: Value,
 }
 
 impl Uses {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let (root, app, story) = setup(ModuleLevel::Adv);
         let shelf = app.call(
             "lib_shelf_list",
@@ -35,7 +36,7 @@ impl Uses {
     }
 
     // Đóng rồi mở lại cùng kho.
-    fn reopen(mut self) -> Self {
+    pub(super) fn reopen(mut self) -> Self {
         drop(self.app);
         self.app = Harness::with_picker(
             &self.root.path().join("data"),
@@ -45,7 +46,7 @@ impl Uses {
         self
     }
 
-    fn module(&self, target: ScopeTarget, code: &str, level: ModuleLevel) {
+    pub(super) fn module(&self, target: ScopeTarget, code: &str, level: ModuleLevel) {
         cfg_module_set(
             &self.app.state().session().unwrap().vault,
             CfgModuleSetReq {
@@ -61,7 +62,7 @@ impl Uses {
         .unwrap();
     }
 
-    fn story_module(&self, code: &str, level: ModuleLevel) {
+    pub(super) fn story_module(&self, code: &str, level: ModuleLevel) {
         self.module(ScopeTarget::Story(StoryId(self.story)), code, level);
     }
 
@@ -78,21 +79,21 @@ impl Uses {
         chapter
     }
 
-    fn attach(&self, idea: &Value, target: &Value) -> Value {
+    pub(super) fn attach(&self, idea: &Value, target: &Value) -> Value {
         self.app.call(
             "idea_use_attach",
             json!({"op_id":op(),"idea_id":idea,"target_id":target}),
         )
     }
 
-    fn uses(&self, idea: &Value) -> Vec<Value> {
+    pub(super) fn uses(&self, idea: &Value) -> Vec<Value> {
         self.app.call("idea_use_list", json!({"idea_id":idea}))["uses"]
             .as_array()
             .unwrap()
             .clone()
     }
 
-    fn fail(&self, cmd: &str, mut req: Value) -> Value {
+    pub(super) fn fail(&self, cmd: &str, mut req: Value) -> Value {
         req["op_id"] = json!(op());
         self.app.invoke(cmd, req).unwrap_err()["code"].clone()
     }

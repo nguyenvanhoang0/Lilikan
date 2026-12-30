@@ -4,7 +4,7 @@ use crate::{
     common::error::AppError,
     foundation::n1_vault::{
         import::{ImportComparison, ImportLoadContext},
-        package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+        package::{IncomingSupport, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
 };
 use rusqlite::{Connection, Transaction, types::ValueRef};
@@ -56,17 +56,22 @@ const TABLES: [Table; 5] = [
     Table {
         kind: "pub_record",
         name: "pub_records",
-        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound,recorded_utc_ms,tz_offset_min",
+        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound,recorded_utc_ms,tz_offset_min,voided_utc_ms,batch_id",
     },
 ];
-// Giữ nguyên dạng gói v1 cũ khi hai trường chưa có giá trị.
-const OPTIONAL_TIMES: [&str; 2] = ["recorded_utc_ms", "tz_offset_min"];
+// Giữ nguyên dạng gói v1 cũ khi các trường thêm sau chưa có giá trị.
+const OPTIONAL_FIELDS: [&str; 4] = [
+    "recorded_utc_ms",
+    "tz_offset_min",
+    "voided_utc_ms",
+    "batch_id",
+];
 
-fn normalize_times(row: &mut Value) {
+fn normalize_optional(row: &mut Value) {
     if row["kind"] == "pub_record"
         && let Some(fields) = row.as_object_mut()
     {
-        for key in OPTIONAL_TIMES {
+        for key in OPTIONAL_FIELDS {
             if fields.get(key).is_some_and(Value::is_null) {
                 fields.remove(key);
             }
@@ -118,7 +123,7 @@ impl Table {
                     })?
                     .collect::<Result<Vec<_>, _>>()?;
                 v["revisions"] = Value::Array(revisions);
-                normalize_times(&mut v);
+                normalize_optional(&mut v);
             }
             out.push(v);
         }
@@ -203,7 +208,7 @@ fn validate(v: &Value) -> Result<(), AppError> {
         return Err(invalid());
     }
     for key in t.fields() {
-        if OPTIONAL_TIMES.contains(&key) && v[key].is_null() {
+        if OPTIONAL_FIELDS.contains(&key) && v[key].is_null() {
             continue;
         }
         let x = v.get(key).ok_or_else(invalid)?;
@@ -224,7 +229,9 @@ fn validate(v: &Value) -> Result<(), AppError> {
             "id" => uuid(x).is_ok(),
             _ if key.ends_with("_id") => uuid(x).is_ok(),
             "is_default" | "unbound" => x == 0 || x == 1,
-            "published_utc_ms" | "created_utc_ms" | "recorded_utc_ms" => x.is_i64(),
+            "published_utc_ms" | "created_utc_ms" | "recorded_utc_ms" | "voided_utc_ms" => {
+                x.is_i64()
+            }
             "tz_offset_min" => x
                 .as_i64()
                 .and_then(|n| i32::try_from(n).ok())
@@ -271,8 +278,15 @@ impl RestoreCodec for PubPackageCodec {
         })
     }
 
-    fn supports_incoming(&self, kind: &str) -> bool {
-        TABLES.iter().any(|t| t.kind == kind)
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(
+            TABLES.iter().any(|t| record["kind"] == t.kind),
+        ))
     }
 
     fn parent_copy_block_reason(&self, record: &Value) -> Option<&'static str> {
@@ -386,7 +400,7 @@ fn matches_row(db: &Connection, row: &Value, keep_local: bool) -> Result<bool, A
         actual["owner_scope_id"] = actual["story_id"].clone();
     }
     let mut expected = row.clone();
-    normalize_times(&mut expected);
+    normalize_optional(&mut expected);
     if keep_local {
         expected["is_default"] = actual["is_default"].clone();
     }

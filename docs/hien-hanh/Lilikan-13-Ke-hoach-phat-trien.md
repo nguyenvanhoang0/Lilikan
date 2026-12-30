@@ -1,8 +1,8 @@
 # Lilikan · 13 · Kế hoạch phát triển
 
 **Kế hoạch sản phẩm và phát hành · 19/11/2026**  
-**Lời hứa đã chốt** — Mở Lilikan là có thể viết ngay.  
-**Định hướng sản phẩm** — Một không gian sáng tác biết ghi nhớ.
+**Câu giới thiệu đã chốt** — Một không gian sáng tác biết ghi nhớ.  
+**Yêu cầu phải đạt** — Mở Lilikan là có thể viết ngay.
 
 Kế hoạch đặt mục tiêu sản phẩm, cách thử với tác giả và các điều kiện phát hành. Áp dụng hợp đồng lưu trữ ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) và công nghệ bản Windows ở [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md). Thứ tự giao việc và điều kiện chuyển giai đoạn ở [14 · Phân rã công việc và thứ tự triển khai](Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md). Lịch, ngân sách, quy mô nhóm, giá và thị trường là phương án để kiểm chứng. Khi khởi động, kiểm kê repo, nguồn lực và các phiên bản dữ liệu cần hỗ trợ. Rà quyền phân phối và giao dịch trên bản cài và kênh thực tế theo hồ sơ 07.
 

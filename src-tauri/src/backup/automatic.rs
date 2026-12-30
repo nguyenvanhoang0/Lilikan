@@ -23,10 +23,10 @@ use lilikan_core::{
     },
 };
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, Emitter, Runtime, State};
 use uuid::Uuid;
 
-use super::manual::{saved_destination, with_backup_request, with_extra_codec};
+use super::manual::{active_destination, saved_destination, with_backup_request, with_extra_codec};
 use crate::state::{AppState, Session};
 
 /// Hai lúc giao diện báo. Tập này là hợp đồng của lệnh.
@@ -48,15 +48,15 @@ pub(crate) struct VaultBackupAutoReq {
 #[derive(Clone, Copy, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultBackupAutoRes {
-    /// Kho có nội dung để sao lưu nhưng tác giả chưa chọn nơi lưu.
+    /// Kho có nội dung để sao lưu nhưng không có nơi lưu nào dùng được, kể cả thư mục kho.
     no_destination: bool,
 }
 
-/// Lỗi của một lượt tự động, giữ tới khi phạm vi sao lưu được hoặc nơi lưu đổi.
+/// Lỗi của lượt gần nhất, giữ tới khi phạm vi sao lưu được, không còn, hoặc nơi lưu đổi.
 struct Failure {
     scope: PackageScope,
     destination: String,
-    code: String,
+    error: AppError,
 }
 
 #[derive(Default)]
@@ -68,6 +68,19 @@ struct Progress {
     waiting: VecDeque<(PackageScope, BackupPolicy)>,
     working: bool,
     failures: Vec<Failure>,
+    library: LibraryTurn,
+}
+
+/// Lượt Toàn Thư viện không vào `waiting`: luồng nền hỏi nhịp khi hàng đã hết việc (P-A92).
+#[derive(Default)]
+struct LibraryTurn {
+    running: bool,
+    /// Số lượt tay đang chờ hoặc đang chạy. Còn lượt tay thì không bắt đầu lượt tự chụp Thư viện.
+    manual: usize,
+    /// Nơi lưu đã chụp chỉ để so mà không ra gói mới. Doc lưu bền sau đó mới cho so lại trong phiên này.
+    compared_at: Option<String>,
+    /// Nơi lưu mà lượt gần nhất đã lỗi. Không tự thử lại ở đó cho tới khi một lượt tay thành công.
+    failed_at: Option<String>,
 }
 
 #[derive(Default)]
@@ -77,6 +90,17 @@ struct Shared {
     /// Kết quả theo `op_id`. Giữ suốt lượt tính để hai lần gửi trùng nhau chỉ tính một lần.
     answered: Mutex<HashMap<OpId, (VaultBackupTrigger, VaultBackupAutoRes)>>,
     cancel: AtomicBool,
+    /// Dừng riêng lượt Toàn Thư viện. Chỉ đổi khi giữ `progress`, để không mất lệnh dừng gửi đúng lúc bắt đầu.
+    cancel_library: AtomicBool,
+}
+
+/// Lượt sao lưu tay đang chờ hoặc đang chạy.
+pub(super) struct ManualTurn(AutomaticBackup);
+
+impl Drop for ManualTurn {
+    fn drop(&mut self) {
+        lock(&self.0.0.progress).library.manual -= 1;
+    }
 }
 
 /// Phần sao lưu tự động của một phiên kho. Luồng nền không giữ `Session`, chỉ giữ kho trong lúc chạy.
@@ -87,6 +111,7 @@ impl AutomaticBackup {
     /// Ghi nhận Doc vừa lưu bền. Phạm vi suy khi rời Studio, vì Doc có thể được dời trước lúc đó.
     pub(crate) fn note_saved(&self, target: DocTarget) {
         let mut progress = lock(&self.0.progress);
+        progress.library.compared_at = None;
         if !progress.written.contains(&target) {
             progress.written.push(target);
         }
@@ -95,6 +120,10 @@ impl AutomaticBackup {
     /// Doc vừa dời sang ngữ cảnh khác: đích cũ không còn chủ, để nguyên thì bị xếp nhầm là mục Thư viện (P-B60).
     pub(crate) fn note_moved(&self, from: DocTarget, to: DocTarget) {
         let mut progress = lock(&self.0.progress);
+        // Bản thảo đã thuộc Truyện: phạm vi riêng của nó không còn lượt nào để xóa lỗi.
+        progress
+            .failures
+            .retain(|failure| failure.scope != PackageScope::LibraryItem(from.doc_id.0));
         let count = progress.written.len();
         progress.written.retain(|target| *target != from);
         if progress.written.len() != count && !progress.written.contains(&to) {
@@ -104,8 +133,32 @@ impl AutomaticBackup {
 
     /// Phiên kho kết thúc: lượt đang chạy dừng ở biên kế, phần còn lại bỏ. Không chờ.
     pub(crate) fn cancel(&self) {
+        let mut progress = lock(&self.0.progress);
         self.0.cancel.store(true, Ordering::Release);
-        lock(&self.0.progress).waiting.clear();
+        self.0.cancel_library.store(true, Ordering::Release);
+        progress.waiting.clear();
+    }
+
+    /// Lượt tay sắp vào hàng của lõi: lượt tự chụp Toàn Thư viện dài nên phải nhường, lần báo sau làm lại.
+    pub(super) fn begin_manual(&self) -> ManualTurn {
+        let mut progress = lock(&self.0.progress);
+        progress.library.manual += 1;
+        if progress.library.running {
+            self.0.cancel_library.store(true, Ordering::Release);
+        }
+        drop(progress);
+        ManualTurn(self.clone())
+    }
+
+    /// Doc đã nhớ cho lượt sao lưu lúc rời Studio.
+    #[cfg(test)]
+    pub(crate) fn pending_targets(&self) -> Vec<DocTarget> {
+        lock(&self.0.progress).written.clone()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn forget_targets(&self) {
+        lock(&self.0.progress).written.clear();
     }
 
     /// Luồng nền đã dừng. Có thể còn phạm vi chờ thư mục kho hoặc nơi lưu trở lại.
@@ -114,18 +167,78 @@ impl AutomaticBackup {
         !lock(&self.0.progress).working
     }
 
-    /// Một lượt của phạm vi đã thành công, tay hay tự động.
-    pub(super) fn clear_failure(&self, scope: PackageScope) {
-        lock(&self.0.progress)
-            .failures
-            .retain(|failure| !shown_on(scope, failure.scope));
+    #[cfg(test)]
+    pub(crate) fn manual_is_waiting(&self) -> bool {
+        lock(&self.0.progress).library.manual > 0
+    }
+
+    /// Lượt tay thành công: nơi lưu dùng được, nên Toàn Thư viện được tự thử lại.
+    pub(super) fn manual_succeeded(&self) {
+        lock(&self.0.progress).library.failed_at = None;
+    }
+
+    /// Ghi kết quả một lượt, tay hay tự động. Lượt bị hủy không đổi điều đã biết về phạm vi.
+    pub(crate) fn settle<T>(
+        &self,
+        scope: PackageScope,
+        destination: &str,
+        result: &Result<T, AppError>,
+    ) {
+        let mut progress = lock(&self.0.progress);
+        match result {
+            Ok(_) => progress
+                .failures
+                .retain(|failure| !shown_on(scope, failure.scope)),
+            Err(error) if error.code == "op.cancelled" => {}
+            Err(error) => {
+                progress.failures.retain(|failure| failure.scope != scope);
+                // Phạm vi đã xóa hoặc đã dời thì không còn gì để sao lưu.
+                if !error.code.starts_with("notfound.") {
+                    progress.failures.push(Failure {
+                        scope,
+                        destination: destination.to_owned(),
+                        error: error.clone(),
+                    });
+                }
+            }
+        }
+    }
+
+    /// Lỗi đầu tiên ở nơi lưu đang dùng, kèm tên hiện tại của phạm vi. Phạm vi không còn thì bỏ lỗi của nó:
+    /// lượt đang chạy lúc bản thảo dời đi có thể ghi lỗi sau `note_moved`.
+    pub(super) fn first_failure(
+        &self,
+        backup: &Backup<'_>,
+        destination: &str,
+    ) -> Result<Option<(PackageScope, String, AppError)>, AppError> {
+        loop {
+            let first = lock(&self.0.progress)
+                .failures
+                .iter()
+                .find(|failure| failure.destination == destination)
+                .map(|failure| (failure.scope, failure.error.clone()));
+            let Some((scope, error)) = first else {
+                return Ok(None);
+            };
+            match backup.scope_title(scope) {
+                Ok(title) => return Ok(Some((scope, title, error))),
+                Err(gone) if gone.code.starts_with("notfound.") => lock(&self.0.progress)
+                    .failures
+                    .retain(|failure| failure.scope != scope),
+                Err(error) => return Err(error),
+            }
+        }
     }
 
     /// Nơi lưu vừa được ghi: lỗi ở nơi khác không còn đúng.
     pub(crate) fn destination_saved(&self, destination: &str) {
-        lock(&self.0.progress)
+        let mut progress = lock(&self.0.progress);
+        progress
             .failures
             .retain(|failure| failure.destination == destination);
+        if progress.library.failed_at.as_deref() != Some(destination) {
+            progress.library.failed_at = None;
+        }
     }
 
     pub(super) fn has_failed(&self, scope: PackageScope, destination: &str) -> bool {
@@ -135,15 +248,16 @@ impl AutomaticBackup {
             .any(|failure| shown_on(scope, failure.scope) && failure.destination == destination)
     }
 
-    /// Nơi lưu đang hỏng đúng theo lỗi mà một lượt tự động đã gặp.
-    pub(super) fn has_failed_with(&self, destination: &str, code: &str) -> bool {
+    /// Đã có lượt lỗi ở nơi lưu này, của phạm vi nào cũng tính.
+    pub(super) fn has_failed_at(&self, destination: &str) -> bool {
         lock(&self.0.progress)
             .failures
             .iter()
-            .any(|failure| failure.destination == destination && failure.code == code)
+            .any(|failure| failure.destination == destination)
     }
 
     /// Xếp phạm vi và cho biết cần mở luồng nền. Phạm vi vừa viết đi trước phần tạo bù còn chờ.
+    /// Hàng rỗng vẫn mở luồng, vì chỉ luồng nền mới hỏi nhịp của Toàn Thư viện.
     fn enqueue(&self, scopes: Vec<PackageScope>, policy: BackupPolicy) -> bool {
         let mut progress = lock(&self.0.progress);
         if matches!(policy, BackupPolicy::SessionEnd) {
@@ -160,22 +274,22 @@ impl AutomaticBackup {
                 }
             }
         }
-        if progress.working || progress.waiting.is_empty() {
-            return false;
-        }
-        progress.working = true;
-        true
+        !std::mem::replace(&mut progress.working, true)
     }
 
     fn next(&self) -> Option<(PackageScope, BackupPolicy)> {
         let mut progress = lock(&self.0.progress);
-        let next = if self.0.cancel.load(Ordering::Acquire) {
-            None
-        } else {
-            progress.waiting.pop_front()
-        };
-        progress.working = next.is_some();
-        next
+        if self.0.cancel.load(Ordering::Acquire) {
+            return None;
+        }
+        progress.waiting.pop_front()
+    }
+
+    /// Dừng luồng nền nếu hàng vẫn rỗng. Phạm vi xếp vào trong lúc hỏi nhịp không có luồng nào khác nhận.
+    fn stop(&self) -> bool {
+        let mut progress = lock(&self.0.progress);
+        progress.working = !self.0.cancel.load(Ordering::Acquire) && !progress.waiting.is_empty();
+        !progress.working
     }
 
     /// Thư mục kho hoặc nơi lưu không còn: trả phạm vi về đầu hàng và dừng luồng nền. Lần báo sau chạy tiếp.
@@ -190,8 +304,22 @@ impl AutomaticBackup {
     }
 
     /// Mỗi lúc chỉ gửi một phạm vi vào hàng của lõi, nên lượt tay chờ nhiều nhất một phạm vi.
-    fn work(&self, vault: &Vault, codec: Option<&dyn PackageCodec>) {
-        while let Some((scope, policy)) = self.next() {
+    /// Gọi `notify` sau mỗi phạm vi đã chạy.
+    fn work(
+        &self,
+        vault: &Vault,
+        codec: Option<&dyn PackageCodec>,
+        reported: BackupPolicy,
+        notify: &dyn Fn(),
+    ) {
+        loop {
+            let Some((scope, policy)) = self.next() else {
+                self.back_up_library(vault, codec, reported, notify);
+                if self.stop() {
+                    return;
+                }
+                continue;
+            };
             // Nơi lưu và thư mục kho có thể đổi giữa hai phạm vi.
             let Ok(Some(destination)) = saved_destination(vault) else {
                 return self.pause(scope, policy);
@@ -199,22 +327,94 @@ impl AutomaticBackup {
             if !folder_available(vault).unwrap_or(false) {
                 return self.pause(scope, policy);
             }
-            match self.back_up(vault, codec, &destination, scope, policy) {
-                Ok(()) => self.clear_failure(scope),
-                Err(error) if error.code == "op.cancelled" => {}
-                Err(error) => {
-                    let mut progress = lock(&self.0.progress);
-                    progress.failures.retain(|failure| failure.scope != scope);
-                    progress.failures.push(Failure {
-                        scope,
-                        destination,
-                        code: error.code.to_string(),
-                    });
-                }
+            let result = self.back_up(vault, codec, &destination, scope, policy, &self.0.cancel);
+            // Nơi lưu là thư mục kho và vừa mất giữa lượt: phạm vi chờ thư mục trở lại, không tính là lỗi.
+            if result.is_err() && is_paused(vault) {
+                return self.pause(scope, policy);
             }
+            self.settle(scope, &destination, &result);
+            notify();
         }
     }
 
+    /// Hàng đã hết việc: tạo gói Toàn Thư viện nếu tới nhịp. Nhịp đọc từ đĩa nên hỏi ngoài khóa `progress`.
+    fn back_up_library(
+        &self,
+        vault: &Vault,
+        codec: Option<&dyn PackageCodec>,
+        policy: BackupPolicy,
+        notify: &dyn Fn(),
+    ) {
+        const SCOPE: PackageScope = PackageScope::Library;
+        let Ok(Some(destination)) = saved_destination(vault) else {
+            return;
+        };
+        {
+            let progress = lock(&self.0.progress);
+            let here = Some(destination.as_str());
+            if progress.library.compared_at.as_deref() == here
+                || progress.library.failed_at.as_deref() == here
+            {
+                return;
+            }
+        }
+        if !folder_available(vault).unwrap_or(false) {
+            return;
+        }
+        let due =
+            Backup::new(vault, &SystemClock::default()).library_is_due(Path::new(&destination));
+        let result = match due {
+            Ok(false) => return,
+            Ok(true) => {
+                if !self.begin_library(&destination) {
+                    return;
+                }
+                let cancel = &self.0.cancel_library;
+                let result = self.back_up(vault, codec, &destination, SCOPE, policy, cancel);
+                self.end_library(matches!(result, Ok(false)));
+                result
+            }
+            // Truyện vừa lỗi ở chính nơi lưu này: thẻ đã báo, lần báo sau hỏi lại.
+            Err(_) if self.has_failed_at(&destination) => return,
+            Err(error) => Err(error),
+        };
+        if result.is_err() && is_paused(vault) {
+            return;
+        }
+        if result
+            .as_ref()
+            .is_err_and(|error| error.code != "op.cancelled")
+        {
+            lock(&self.0.progress).library.failed_at = Some(destination.clone());
+        }
+        self.settle(SCOPE, &destination, &result);
+        notify();
+    }
+
+    /// Không bắt đầu khi phiên kho đã kết thúc hoặc có lượt tay đang chờ.
+    fn begin_library(&self, destination: &str) -> bool {
+        let mut progress = lock(&self.0.progress);
+        if self.0.cancel.load(Ordering::Acquire) || progress.library.manual > 0 {
+            return false;
+        }
+        progress.library.running = true;
+        // Đặt trước khi chụp: Doc lưu xen giữa sẽ xóa dấu này, không bị kết quả của lượt đang chạy che mất.
+        progress.library.compared_at = Some(destination.to_owned());
+        true
+    }
+
+    /// `reused`: lượt chụp chỉ để so, dùng lại gói cũ.
+    fn end_library(&self, reused: bool) {
+        let mut progress = lock(&self.0.progress);
+        progress.library.running = false;
+        if !reused {
+            progress.library.compared_at = None;
+        }
+        let closed = self.0.cancel.load(Ordering::Acquire);
+        self.0.cancel_library.store(closed, Ordering::Release);
+    }
+
+    /// Trả về có thế hệ mới hay không: nội dung không đổi thì lõi dùng lại thế hệ cũ.
     fn back_up(
         &self,
         vault: &Vault,
@@ -222,15 +422,17 @@ impl AutomaticBackup {
         destination: &str,
         scope: PackageScope,
         policy: BackupPolicy,
-    ) -> Result<(), AppError> {
+        cancel: &AtomicBool,
+    ) -> Result<bool, AppError> {
+        let job_id = Uuid::new_v4();
         let clock = SystemClock::default();
         let backup = Backup::new(vault, &clock);
         let (codecs, _) = super::package_codecs()?;
         let codecs = with_extra_codec(codecs, codec)?;
-        with_backup_request(Path::new(destination), scope, policy, |request| {
-            backup.run(Uuid::new_v4(), request, &codecs, &self.0.cancel)
+        let generation = with_backup_request(Path::new(destination), scope, policy, |request| {
+            backup.run(job_id, request, &codecs, cancel)
         })?;
-        Ok(())
+        Ok(generation.id == job_id)
     }
 
     fn take_written(&self, editor: &Editor) -> Result<Vec<PackageScope>, AppError> {
@@ -280,7 +482,7 @@ impl AutomaticBackup {
         &self,
         session: &Session,
         trigger: VaultBackupTrigger,
-        spawn: impl FnOnce(),
+        spawn: impl FnOnce(BackupPolicy),
     ) -> Result<VaultBackupAutoRes, AppError> {
         let vault = &session.vault;
         let mut res = VaultBackupAutoRes {
@@ -298,10 +500,10 @@ impl AutomaticBackup {
         if !folder_available(vault)? {
             return Ok(res);
         }
-        let start = match trigger {
+        let (scopes, policy) = match trigger {
             VaultBackupTrigger::LeftStudio => {
                 let scopes = self.take_written(&session.editor)?;
-                self.enqueue(scopes, BackupPolicy::SessionEnd)
+                (scopes, BackupPolicy::SessionEnd)
             }
             VaultBackupTrigger::Opened => {
                 let scopes = if lock(&self.0.progress).caught_up {
@@ -310,11 +512,11 @@ impl AutomaticBackup {
                     self.take_all(candidates)?
                 };
                 // Đã tạo bù thì không thêm phạm vi, chỉ chạy tiếp phần đang chờ thư mục kho.
-                self.enqueue(scopes, BackupPolicy::CatchUp)
+                (scopes, BackupPolicy::CatchUp)
             }
         };
-        if start {
-            spawn();
+        if self.enqueue(scopes, policy) {
+            spawn(policy);
         }
         Ok(res)
     }
@@ -328,18 +530,29 @@ fn shown_on(listed: PackageScope, failed: PackageScope) -> bool {
 }
 
 /// Thư mục kho còn truy cập được. Mất thư mục thì sao lưu tạm dừng (MHT-05).
-fn folder_available(vault: &Vault) -> Result<bool, AppError> {
+pub(super) fn folder_available(vault: &Vault) -> Result<bool, AppError> {
     Ok(opening::vault_status(vault, VaultStatusReq::default())?.folder_exists)
+}
+
+fn is_paused(vault: &Vault) -> bool {
+    active_destination(vault).is_ok_and(|active| active.is_paused())
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Báo giao diện đọc lại `vault_backup_list` sau mỗi lượt, tay hay tự động. Không kèm dữ liệu.
+pub(super) fn notify_changed<R: Runtime>(app: &AppHandle<R>) {
+    // Cửa sổ có thể đã đóng; lần mở sau tự đọc.
+    let _ = app.emit("lilikan://backup-changed", ());
+}
+
 /// Nhận thời điểm do giao diện báo, xếp việc sao lưu nền rồi trả ngay. Lỗi của lượt nền chỉ hiện qua
 /// `vault_backup_list`.
 #[tauri::command(async)]
-pub(crate) fn vault_backup_auto(
+pub(crate) fn vault_backup_auto<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     req: VaultBackupAutoReq,
 ) -> Result<VaultBackupAutoRes, AppError> {
@@ -353,9 +566,11 @@ pub(crate) fn vault_backup_auto(
         return Ok(*res);
     }
     let codec = state.extra_codec();
-    let res = automatic.accept(&session, req.trigger, || {
+    let res = automatic.accept(&session, req.trigger, |reported| {
         let (automatic, vault) = (automatic.clone(), session.vault.clone());
-        tauri::async_runtime::spawn_blocking(move || automatic.work(&vault, codec.as_deref()));
+        tauri::async_runtime::spawn_blocking(move || {
+            automatic.work(&vault, codec.as_deref(), reported, &|| notify_changed(&app));
+        });
     })?;
     answered.insert(req.op_id, (req.trigger, res));
     Ok(res)

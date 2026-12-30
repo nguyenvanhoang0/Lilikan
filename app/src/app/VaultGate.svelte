@@ -18,7 +18,11 @@
     openingVault: boolean;
     vaultLookupError: unknown;
     canRetry: boolean;
-    choose: () => Promise<void>;
+    // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
+    neverOpened: boolean;
+    open: () => Promise<void>;
+    create: () => Promise<void>;
+    restore?: () => Promise<void>;
     reopen: (folder: string) => void;
     retry: () => void;
     continueWriting: () => void;
@@ -33,7 +37,10 @@
     openingVault,
     vaultLookupError,
     canRetry,
-    choose,
+    neverOpened,
+    open,
+    create,
+    restore,
     reopen,
     retry,
     continueWriting,
@@ -49,9 +56,11 @@
   const canRecover = $derived(
     screen === "missing" && workspaceOpened && backupSample !== undefined,
   );
+  // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
+  const canSwitch = $derived(screen === "missing" && workspaceOpened);
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
 
-  function focusPrimary() {
+  export function focusPrimary() {
     primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }
 
@@ -72,7 +81,7 @@
     const trigger = primary.querySelector("button");
     return runDesktop(async () => {
       try {
-        await choose();
+        await open();
       } finally {
         // Hủy hộp chọn giữ màn cũ. Màn mới tự nhận focus khi dựng.
         if (trigger?.isConnected) trigger.focus();
@@ -144,15 +153,15 @@
   <div class="actions" data-vault-actions>
     {#if screen === "closed"}
       <Button
-        label={t("shell.vault.create")}
+        label={t(neverOpened ? "shell.vault.open" : "shell.vault.create")}
         {busy}
-        onclick={() => void runDesktop(choose)}
+        onclick={() => void runDesktop(neverOpened ? open : create)}
       />
     {:else if screen === "locked"}
       <Button
         label={t("shell.vault.choose_other")}
         {busy}
-        onclick={() => void runDesktop(choose)}
+        onclick={() => void runDesktop(open)}
       />
     {:else if canRecover}
       <Button
@@ -163,13 +172,22 @@
     {:else if !workspaceOpened}
       <Button label={t("shell.vault.close_missing")} disabled />
     {/if}
+    {#if canSwitch}
+      <!-- Cắm lại ổ rồi thì vào thẳng, không phải đóng mở app (P-E76, ca 4). -->
+      <Button
+        label={t("shell.vault.retry")}
+        disabled={!canRetry}
+        {busy}
+        onclick={retry}
+      />
+    {/if}
     <span bind:this={primary}>
       {#if screen === "closed"}
         <Button
           variant="primary"
-          label={t("shell.vault.open")}
+          label={t(neverOpened ? "shell.vault.create" : "shell.vault.open")}
           {busy}
-          onclick={() => void runDesktop(choose)}
+          onclick={() => void runDesktop(neverOpened ? create : open)}
         />
       {:else if screen === "locked"}
         <Button
@@ -242,20 +260,43 @@
         {t("shell.vault.reopen")}
       </button>
     </p>
-  {:else if screen !== "closed" && folder !== null}
-    {@const target = folder}
-    {@const parent = screen === "missing"}
+  {:else if screen !== "closed" && (folder !== null || canSwitch)}
     <p class="footer secondary" bind:this={footer}>
-      <button
-        class="link"
-        type="button"
-        aria-disabled={busy}
-        onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
-      >
-        {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
-      </button>
-      {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
+      {#if folder !== null}
+        {@const target = folder}
+        {@const parent = screen === "missing"}
+        <button
+          class="link"
+          type="button"
+          aria-disabled={busy}
+          onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
+        >
+          {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
+        </button>
+        {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
+      {/if}
+      {#if canSwitch}
+        {#if folder !== null}·{/if}
+        <button
+          class="link"
+          type="button"
+          aria-disabled={busy}
+          onclick={() => void runDesktop(open)}
+        >
+          {t("shell.vault.choose_other")}
+        </button>
+      {/if}
     </p>
+  {/if}
+  {#if screen === "closed" && restore}
+    <button
+      class="link restore"
+      type="button"
+      disabled={busy}
+      onclick={() => void runDesktop(restore)}
+    >
+      {t("shell.vault.restore")}
+    </button>
   {/if}
   {#if vaultLookupError !== null}
     <ErrorState
@@ -338,6 +379,10 @@
     font-weight: var(--font-weight-strong);
     text-decoration: underline;
     cursor: pointer;
+  }
+
+  .restore {
+    margin-block-start: var(--space-3);
   }
 
   .link:focus-visible {

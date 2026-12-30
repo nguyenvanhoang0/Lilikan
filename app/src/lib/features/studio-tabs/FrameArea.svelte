@@ -8,6 +8,7 @@
   import { t } from "../../i18n/translate";
   import { nextIndex } from "../../ui/basic/roving";
   import DocFrame from "./DocFrame.svelte";
+  import type { MainReopener } from "./sources";
   import {
     GRIP_STEP,
     moveGrip,
@@ -24,11 +25,14 @@
     type StudioTab,
     type Workspace,
   } from "./tabs";
+  import type { DocPicker } from "./sources";
 
   interface Props {
     space: Workspace;
     tab: StudioTab;
     documents: readonly NewFrame[];
+    picker?: DocPicker;
+    reopen?: MainReopener;
     body: Snippet<[Frame, boolean, boolean]>;
     foot?: Snippet<[Frame]>;
     moving: string | null;
@@ -50,6 +54,8 @@
     space,
     tab,
     documents,
+    picker,
+    reopen,
     body,
     foot,
     moving,
@@ -87,7 +93,9 @@
   // Một Doc chỉ ở một khung (N6, ngoài miền phiếu này), nên bản đang mở không hiện ở ô trống.
   const openers = $derived.by(() => {
     const opened = new Set(
-      space.tabs.flatMap((item) => item.frames.map((frame) => frame.docId)),
+      space.tabs.flatMap((item) =>
+        item.frames.flatMap((frame) => (frame.snapshot ? [] : [frame.docId])),
+      ),
     );
     return documents
       .filter((doc) => !opened.has(doc.docId))
@@ -234,11 +242,31 @@
         <!-- F6 dừng được ở ô trống kể cả khi không còn bản nào để mở. -->
         <span tabindex="-1" data-frame-body>{t("studio_tabs.empty.text")}</span>
         <div class="openers">
-          {#each openers as doc (doc.docId)}
-            <button type="button" onclick={() => onopen(doc)}>
-              {t("studio_tabs.empty.open", { doc: doc.label })}
+          {#if reopen}
+            {#if reopen.resume}
+              <button type="button" onclick={reopen.resume.open}>
+                {t("studio_tabs.empty.resume", { doc: reopen.resume.name })}
+              </button>
+            {/if}
+            <button type="button" aria-haspopup="dialog" onclick={reopen.pick}>
+              {t("studio_tabs.empty.pick_main")}
             </button>
-          {/each}
+          {:else}
+            {#each openers as doc (doc.docId)}
+              <button type="button" onclick={() => onopen(doc)}>
+                {t("studio_tabs.empty.open", { doc: doc.label })}
+              </button>
+            {/each}
+            {#if picker}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onclick={picker.open}
+              >
+                {t(`studio_tabs.empty.pick_${picker.kind}`)}
+              </button>
+            {/if}
+          {/if}
         </div>
       </div>
     {/if}
@@ -342,7 +370,7 @@
     gap: var(--space-2);
     box-sizing: border-box;
     padding: var(--space-4);
-    border: var(--selected-ring-width) dashed var(--color-line);
+    border: var(--selected-ring-width) dashed var(--color-control-line);
     border-radius: var(--radius-control);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
@@ -365,7 +393,7 @@
   .openers button {
     min-height: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     color: var(--color-text);
@@ -448,7 +476,7 @@
     width: var(--splitter-width);
     height: var(--splitter-length);
     border-radius: var(--radius-pill);
-    background: var(--color-line);
+    background: var(--color-control-line);
   }
 
   .grip.rows span {

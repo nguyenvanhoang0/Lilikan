@@ -30,7 +30,10 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
 ));
 
 // Đếm mọi tệp migration của journal: sáu của dãy nen (P-C31 thêm 0006), năm của M8.
-const JOURNAL_MIGRATION_COUNT: i64 = 11;
+const JOURNAL_MIGRATION_COUNT: i64 = 12;
+
+// P-B87 thêm index/0002.
+const INDEX_MIGRATION_COUNT: i64 = 2;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
@@ -341,10 +344,10 @@ fn creates_workspace_files_and_loads_sample_data() {
                 match file {
                     DbFile::Workspace => assert_workspace_schema(conn),
                     DbFile::Journal => {
-                        // P-C20 thêm bảng tổng phiên theo phạm vi.
-                        assert_database_schema(conn, file, 17 + 1, JOURNAL_MIGRATION_COUNT)
+                        // P-C20 thêm bảng tổng phiên theo phạm vi, P-C32 thêm hai bảng của hồ sơ Wiki.
+                        assert_database_schema(conn, file, 19 + 1, JOURNAL_MIGRATION_COUNT)
                     }
-                    DbFile::Index => assert_database_schema(conn, file, 3, 1),
+                    DbFile::Index => assert_database_schema(conn, file, 3, INDEX_MIGRATION_COUNT),
                     _ => unreachable!("Only the vault databases are checked here"),
                 }
             })
@@ -506,7 +509,7 @@ fn resumes_after_third_file_migration_fails() {
             JOURNAL_MIGRATION_COUNT,
             JOURNAL_MIGRATION_COUNT,
         ),
-        (DbFile::Index, 1, 0),
+        (DbFile::Index, INDEX_MIGRATION_COUNT, 0),
     ] {
         let counts: (i64, i64) = vault
             .read(file, |conn| {

@@ -1,8 +1,9 @@
-<!-- Hộp «Thứ tự kể» cho Lên, Xuống và kéo thả trong một Quyển (phiếu P-B79; A21 mục 1). -->
+<!-- Hộp «Thứ tự kể» cho Lên, Xuống và kéo thả trong một Quyển hay giữa các Chương ngoài Quyển (phiếu P-B79, P-F06; A21 mục 1). -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
-  import { chapterLabel, volumeShort } from "./labels";
+  import type { VolumeId } from "../../types/gen/VolumeId";
+  import { chapterLabel, volumeLabel, volumeShort } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
   import { planMove } from "./renumber";
@@ -12,12 +13,12 @@
     MoveRequest,
     Structure,
     StructureChapter,
-    StructureVolume,
   } from "./structure";
 
   interface Props {
     structure: Structure;
-    volume: StructureVolume;
+    // `null`: Chương ở lại ngoài Quyển, dù `other` thuộc Quyển nào.
+    volumeId: VolumeId | null;
     chapter: StructureChapter;
     side: "before" | "after";
     other: StructureChapter;
@@ -29,7 +30,7 @@
 
   let {
     structure,
-    volume,
+    volumeId,
     chapter,
     side,
     other,
@@ -47,7 +48,7 @@
     planMove(
       seen,
       [chapter.chapter_id],
-      volume.volume_id,
+      volumeId,
       side === "before"
         ? { before: other.chapter_id }
         : { after: other.chapter_id },
@@ -62,7 +63,8 @@
   })}
   crumb={t("structure.crumb.three", {
     first: seen.story_title,
-    second: volumeShort(seen, volume.volume_id),
+    second:
+      volumeId === null ? volumeLabel(seen, null) : volumeShort(seen, volumeId),
     third: t("structure.order.crumb"),
   })}
   primary={t("structure.order.submit")}

@@ -9,35 +9,26 @@ use lilikan_core::{
             LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq, LibChaptersMoveRes,
             LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq, LibDocPlaceGetRes,
             LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
-            LibDraftToChapterReq, LibDraftToChapterRes, LibShelfListReq, LibShelfListRes,
+            LibDraftToChapterReq, LibDraftToChapterRes, LibDraftsMoveReq, LibDraftsMoveRes,
+            LibDraftsMoveUndoReq, LibDraftsMoveUndoRes, LibShelfListReq, LibShelfListRes,
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeUpdateReq, LibVolumeUpdateRes, NarrativeChangeHook, VaultArchiveListReq,
-            VaultArchiveListRes, VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq,
-            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes,
+            VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
+            VaultRestoreReq, VaultRestoreRes,
         },
         n3_editor::DocTarget,
-    },
-    modules::{
-        m01_idea::IdeaVolumeLifecycle, m02_wiki::WikiVolumeLifecycle,
-        m04_tl::TimelineVolumeLifecycle,
     },
 };
 use tauri::State;
 
 use crate::{
     editor::with_released_rights,
+    module_hooks::{NARRATIVE, VOLUME},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
-
-/// Phần giữ cảnh dự kiến, ý tưởng và hồ sơ Wiki trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
-pub(crate) const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[
-    &TimelineVolumeLifecycle,
-    &IdeaVolumeLifecycle,
-    &WikiVolumeLifecycle,
-];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -75,19 +66,17 @@ pub(crate) fn lib_volume_create(
     n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
-/// Mô-đun nghe thứ tự kể đổi. Như `lib_chapter_move`, chưa có mô-đun nào nối.
-const NARRATIVE_HOOKS: &[&dyn NarrativeChangeHook] = &[];
-
 #[tauri::command]
 pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
-    n2_library::lib_volume_delete_with_hooks(
+    n2_library::lib_volume_delete_with_narrative_hooks(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        VOLUME_HOOKS,
+        VOLUME,
+        NARRATIVE,
     )
 }
 
@@ -96,7 +85,7 @@ pub(crate) fn lib_volume_delete_undo(
     state: State<'_, AppState>,
     req: LibVolumeDeleteUndoReq,
 ) -> Result<LibVolumeDeleteUndoRes, AppError> {
-    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME_HOOKS)
+    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME)
 }
 
 #[tauri::command]
@@ -120,7 +109,7 @@ pub(crate) fn lib_chapter_move(
     state: State<'_, AppState>,
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
-    n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_chapter_move_with_hooks(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }
 
 #[tauri::command]
@@ -128,7 +117,7 @@ pub(crate) fn lib_chapters_move(
     state: State<'_, AppState>,
     req: LibChaptersMoveReq,
 ) -> Result<LibChaptersMoveRes, AppError> {
-    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE_HOOKS)
+    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }
 
 #[tauri::command]
@@ -140,8 +129,8 @@ pub(crate) fn lib_chapters_move_undo(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        NARRATIVE_HOOKS,
-        VOLUME_HOOKS,
+        NARRATIVE,
+        VOLUME,
     )
 }
 
@@ -206,7 +195,7 @@ pub(crate) fn lib_draft_move(
         context_id: req.from_context_id,
         doc_id: req.doc_id,
     };
-    let res = with_released_rights(&session, source, || {
+    let res = with_released_rights(&session, &[source], || {
         n2_library::lib_draft_move(&session.editor, req, now)
     })?;
     let context_id = res.context_id;
@@ -217,6 +206,51 @@ pub(crate) fn lib_draft_move(
             ..source
         },
     );
+    Ok(res)
+}
+
+/// Dời nhiều Bản thảo trong một lượt (P-A97). Rời Thư viện thì trả quyền của khung chính trước như dời một bản;
+/// dời trong cùng Truyện không đổi ngữ cảnh nên quyền sửa đang giữ vẫn dùng được.
+#[tauri::command]
+pub(crate) fn lib_drafts_move(
+    state: State<'_, AppState>,
+    req: LibDraftsMoveReq,
+) -> Result<LibDraftsMoveRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let sources = n2_library::drafts_leaving_library(&session.vault, &req)?;
+    let res = with_released_rights(&session, &sources, || {
+        n2_library::lib_drafts_move(&session.editor, req, now)
+    })?;
+    let context_id = res.context_id;
+    for source in sources {
+        session.automatic.note_moved(
+            source,
+            DocTarget {
+                context_id,
+                ..source
+            },
+        );
+    }
+    Ok(res)
+}
+
+/// Hoàn tác cả lượt dời nhiều Bản thảo (P-A97). Bản về lại Thư viện thì khung chính trả quyền trước, như lúc dời đi.
+#[tauri::command]
+pub(crate) fn lib_drafts_move_undo(
+    state: State<'_, AppState>,
+    req: LibDraftsMoveUndoReq,
+) -> Result<LibDraftsMoveUndoRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let returning = n2_library::drafts_returning_to_library(&session.vault, req.move_op_id)?;
+    let sources: Vec<_> = returning.iter().map(|(source, _)| *source).collect();
+    let res = with_released_rights(&session, &sources, || {
+        n2_library::lib_drafts_move_undo(&session.editor, req, now)
+    })?;
+    for (source, target) in returning {
+        session.automatic.note_moved(source, target);
+    }
     Ok(res)
 }
 
@@ -232,20 +266,44 @@ pub(crate) fn lib_draft_to_chapter(
 use lilikan_core::{
     foundation::n2_library::{
         LibReviewListReq, LibReviewListRes, LibReviewResolveReq, LibReviewResolveRes,
-        ReviewTargetNames,
+        ReviewItemPlaces, ReviewTargetNames,
     },
-    modules::{m01_idea::IdeaReviewNames, m02_wiki::WikiReviewNames, m04_tl::TimelineReviewNames},
+    modules::{
+        m01_idea::IdeaReviewNames,
+        m02_wiki::{WikiReadProvider, WikiReviewNames},
+        m04_tl::TimelineReviewNames,
+        m06_prop::{PropositionReviewNames, PropositionReviewPlaces},
+        m07_facts::FactReviewPlaces,
+    },
 };
 
-const REVIEW_NAMES: &[&dyn ReviewTargetNames] =
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện, nên mệnh đề chỉ thêm ở Cần xử lý.
+const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] =
     &[&IdeaReviewNames, &WikiReviewNames, &TimelineReviewNames];
+pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &PropositionReviewNames,
+];
+/// Mô-đun tính Chương, Quyển của việc. Việc thiếu giờ của M5 có đích là cảnh nên Timeline trả lời.
+pub(crate) const REVIEW_PLACES: &[&dyn ReviewItemPlaces] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &PropositionReviewPlaces(&TimelineReviewNames),
+    &FactReviewPlaces {
+        scenes: &TimelineReviewNames,
+        wiki: &WikiReadProvider,
+    },
+];
 
 #[tauri::command]
 pub(crate) fn lib_review_list(
     state: State<'_, AppState>,
     req: LibReviewListReq,
 ) -> Result<LibReviewListRes, AppError> {
-    n2_library::lib_review_list(&state.session()?.vault, req, REVIEW_NAMES)
+    n2_library::lib_review_list(&state.session()?.vault, req, REVIEW_NAMES, REVIEW_PLACES)
 }
 
 #[tauri::command]
@@ -253,7 +311,13 @@ pub(crate) fn lib_review_resolve(
     state: State<'_, AppState>,
     req: LibReviewResolveReq,
 ) -> Result<LibReviewResolveRes, AppError> {
-    n2_library::lib_review_resolve(&state.session()?.vault, req, utc_now_ms()?, REVIEW_NAMES)
+    n2_library::lib_review_resolve(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        REVIEW_NAMES,
+        REVIEW_PLACES,
+    )
 }
 
 #[cfg(test)]
@@ -508,14 +572,14 @@ pub(crate) fn vault_archive_list(
     state: State<'_, AppState>,
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
-    n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+    n2_library::vault_archive_list(&state.session()?.vault, req, ARCHIVE_NAMES)
 }
 #[tauri::command]
 pub(crate) fn vault_archive_preview(
     state: State<'_, AppState>,
     req: VaultArchivePreviewReq,
 ) -> Result<VaultArchivePreviewRes, AppError> {
-    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME_HOOKS)
+    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME)
 }
 #[tauri::command]
 pub(crate) fn vault_archive(
@@ -535,11 +599,12 @@ pub(crate) fn vault_archive(
             &session.editor,
             req,
             utc_now_ms()?,
-            VOLUME_HOOKS,
+            VOLUME,
+            NARRATIVE,
         )
     };
     match held {
-        Some(target) => with_released_rights(&session, target, archive),
+        Some(target) => with_released_rights(&session, &[target], archive),
         None => archive(),
     }
 }
@@ -548,5 +613,11 @@ pub(crate) fn vault_restore(
     state: State<'_, AppState>,
     req: VaultRestoreReq,
 ) -> Result<VaultRestoreRes, AppError> {
-    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::vault_restore(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        VOLUME,
+        NARRATIVE,
+    )
 }

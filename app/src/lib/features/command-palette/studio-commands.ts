@@ -16,10 +16,13 @@ export interface StudioActions {
   findReplace(): void;
   tabs(command: TabCommand): void;
   quickOpen(): void;
+  quickIdea(): void;
   renameDocument(): void;
   copyDocument(format: "markdown" | "plain"): void;
   exportMarkdown(): void;
   openView(view: FeatureView): void;
+  // Bộ công cụ của Truyện của khung vừa viết (phiếu P-E99).
+  openToolset(): void;
 }
 
 // Lệnh có nút chỉ hiện ở một số tình huống thì cũng chỉ hiện ở các tình huống đó.
@@ -27,8 +30,10 @@ export interface StudioSituation {
   readonly canRename: boolean;
   readonly canCopy: boolean;
   readonly canExport: boolean;
+  readonly canQuickIdea: boolean;
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
+  readonly hasStory: boolean;
 }
 
 interface Wire {
@@ -73,6 +78,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "side_frame.make_main": tabs("make_main", "canMakeMain"),
   "side_frame.swap": tabs("swap", "canSwap"),
   "document.quick_open": { run: (actions) => actions.quickOpen() },
+  "document.quick_idea": {
+    run: (actions) => actions.quickIdea(),
+    needs: "canQuickIdea",
+  },
   "document.rename": {
     run: (actions) => actions.renameDocument(),
     needs: "canRename",
@@ -88,6 +97,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "document.export_markdown": {
     run: (actions) => actions.exportMarkdown(),
     needs: "canExport",
+  },
+  "story.toolset": {
+    run: (actions) => actions.openToolset(),
+    needs: "hasStory",
   },
 };
 

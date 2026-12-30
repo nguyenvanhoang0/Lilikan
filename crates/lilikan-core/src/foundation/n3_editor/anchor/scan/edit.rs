@@ -42,6 +42,17 @@ impl ParagraphEdit {
             .is_some_and(|rest| rest.starts_with(excerpt))
     }
 
+    /// Lượt lưu này đưa chữ trích về đúng vị trí `start` hay không (P-G03). Chữ nằm trọn trong phần
+    /// cuối giữ nguyên là chữ cũ bị dời tới, không phải chữ trở về.
+    pub(super) fn brings_back(&self, start: usize, excerpt: &[char]) -> bool {
+        !self.holds(start, excerpt)
+            && start + self.suffix < self.after.len()
+            && self
+                .after
+                .get(start..)
+                .is_some_and(|rest| rest.starts_with(excerpt))
+    }
+
     /// Chọn chỗ trong bản mới cho neo đang ở `old` của bản cũ. Bên gọi đã kiểm `holds`.
     pub(super) fn place(&self, old: usize, excerpt: &[char]) -> Result<Spot, AnchorProblem> {
         let len = excerpt.len();

@@ -3,7 +3,7 @@
 use super::events::operation;
 use super::marks::{calendar_in_use, is_calendar_active};
 use super::*;
-use crate::{common::id::OpId, foundation::n1_vault::archive};
+use crate::foundation::n1_vault::archive;
 use sha2::{Digest, Sha256};
 
 /// Ảnh hưởng của việc bỏ một lịch.
@@ -85,7 +85,7 @@ fn changes_lifecycle(
 }
 
 /// Truyện chưa có lịch nào đang dùng, trái thì trả `conflict.state` kèm ID lịch đó.
-fn only_calendar(t: &Connection, story: Uuid) -> Result<()> {
+pub(super) fn only_calendar(t: &Connection, story: Uuid) -> Result<()> {
     let other = t
         .query_row(
             "SELECT c.calendar_id FROM cal_calendars c JOIN objects o ON o.object_id=c.calendar_id

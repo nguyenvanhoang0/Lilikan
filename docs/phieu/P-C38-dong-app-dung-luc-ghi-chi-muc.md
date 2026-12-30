@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** đóng app, chỉ mục tìm kiếm.
 - **Bản sửa của** Không có. TL viết 29/12, tách từ [P-B54](P-B54-vong-doi-worker-tim-kiem.md) theo số đo [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) 21:00: sáu trên bảy tình huống đạt; đóng giữa lô 200 Chương còn 545 ms vì lệnh commit của tệp chỉ mục mất 0,5 đến 1,1 giây ở mọi cỡ lô.
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** xong · **Nhận** —
+- **Cần có trước** — ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C38`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C38`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–215 | 1–215 | 721 |
-| 2 | `docs/phieu/P-B54-vong-doi-worker-tim-kiem.md` | dòng 30–71 | 30–71 | 401 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–215 | 1–215 | 722 |
+| 2 | `docs/phieu/P-B54-vong-doi-worker-tim-kiem.md` | dòng 30–71 | 30–71 | 614 |
 
 ## Mục tiêu
 
@@ -58,7 +58,9 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca, đo trên CI Windows đúng cách của P-B54.
+  TL đóng phiếu 30/12, không sửa mã: xem Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  TL đóng phiếu 30/12, không sửa mã: xem Bàn giao.
 
 ## Không làm
 
@@ -66,4 +68,9 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**TL đóng phiếu 30/12, không sửa mã,** theo mô phỏng [#1361](https://github.com/nguyenvanhoang0/Lilikan/pull/1361).
+
+- Cửa sổ đã đóng **trước** khi app chờ chỉ mục: khi đóng bình thường app hủy cửa sổ rồi mới gọi `close_vault`. 545 ms là thời gian nhả khóa kho, tác giả không thấy.
+- Phần lớn thời gian là SQLite chép WAL (checkpoint) sau commit, không phải FTS5: commit 36 đến 41 ms, tắt chép tự động còn 8 ms, nhưng phần chờ dời sang lúc đóng kết nối (48 đến 55 ms). Đo trên Linux.
+- Chỉ gặp khi nhiều Chương đang chờ và đóng đúng lúc commit. Cùng nguyên nhân với [P-A77](P-A77-dong-kho-nhanh-tren-windows.md), chủ dự án đã chốt không sửa.
+- Chỗ hở tìm được khi mô phỏng (mất điện làm Tìm kiếm thiếu mà vẫn báo đủ) sang [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md).

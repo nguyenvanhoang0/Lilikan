@@ -1,6 +1,6 @@
 //! N2 · Phân luồng theo sổ đối tượng. Chỉ lượt đặt ngoài Quyển cần lịch sử vị trí.
 use super::{
-    LifecycleReq, VolumeLifecycleHook, archive_chapter,
+    LifecycleReq, NarrativeChangeHook, VolumeLifecycleHook, archive_chapter,
     draft_placement::read_placement,
     invalidate_volume_undo_placement, restore_chapter, restore_volume,
     structure::{Change, record_changes},
@@ -87,13 +87,15 @@ fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppErro
 }
 /// Lưu trữ Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
 /// Quyển chỉ nhận khi hoàn tác lượt khôi phục; Lưu trữ Quyển vẫn đi qua `lib_volume_delete`.
-/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`.
+/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, `narrative` nghe mạch kể đổi.
+/// Lỗi của điểm nối quay lui cả lượt và trả nguyên.
 pub fn vault_archive(
     v: &Vault,
     editor: &Editor,
     req: VaultArchiveReq,
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<VaultArchiveRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "archive")?;
@@ -101,9 +103,9 @@ pub fn vault_archive(
         "chapter" => {
             let r = request(&o, req.op_id, ChapterId(id))?;
             if let Some(undo) = req.undo_of_op_id {
-                undo_restore_chapter(v, r, undo, now, &[])?
+                undo_restore_chapter(v, r, undo, now, narrative)?
             } else {
-                archive_chapter(v, r, now, &[])?
+                archive_chapter(v, r, now, narrative)?
             }
         }
         "volume" => {
@@ -111,7 +113,7 @@ pub fn vault_archive(
                 .undo_of_op_id
                 .ok_or_else(|| invalid_field("object_id"))?;
             let r = request(&o, req.op_id, VolumeId(id))?;
-            undo_restore_volume(v, r, undo, now, hooks, &[])?
+            undo_restore_volume(v, r, undo, now, hooks, narrative)?
         }
         "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
             let op = ArchiveOperation {
@@ -140,10 +142,14 @@ pub fn vault_archive(
     Ok(VaultArchiveRes {})
 }
 /// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài.
+/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, để mục đã lên Truyện về lại Quyển.
+/// Báo `narrative` khi có Chương trở lại mạch kể. Lỗi của điểm nối quay lui cả lượt.
 pub fn vault_restore(
     v: &Vault,
     req: VaultRestoreReq,
     now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<VaultRestoreRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "restore")?;
@@ -153,9 +159,15 @@ pub fn vault_restore(
             request(&o, req.op_id, ChapterId(id))?,
             req.outside_volume,
             now,
-            &[],
+            narrative,
         )?,
-        "volume" => restore_volume(v, request(&o, req.op_id, VolumeId(id))?, now, &[])?,
+        "volume" => restore_volume(
+            v,
+            request(&o, req.op_id, VolumeId(id))?,
+            now,
+            hooks,
+            narrative,
+        )?,
         "doc" => v.write(DbFile::Workspace, |tx| {
             let op = ArchiveOperation {
                 op_id: req.op_id,
@@ -263,6 +275,7 @@ pub(super) fn require_latest_restore(
 }
 
 // Kiểm trước khi phân loại bản thảo: Doc vừa chuyển thành Chương đã đổi vị trí.
+// Lượt dời nhiều bản có mục đầu là bản thảo; lượt xóa Quyển cũng ghi group_move nhưng không phải dời.
 // Lượt đặt ngoài Quyển cũng ghi move nhưng thuộc chính lượt khôi phục.
 // Với lượt dời độc lập, ưu tiên thứ tự sự kiện. Khi đã dọn sự kiện,
 // hai mốc thời gian bằng nhau không đủ để cho phép hoàn tác.
@@ -279,7 +292,10 @@ fn require_unchanged_restore(tx: &Transaction<'_>, doc: DocId, undo: OpId) -> Re
                 AND restored.event_kind='object.restored' AND json_extract(restored.payload,'$.op_id')=?3
               LEFT JOIN core_events moved ON moved.object_id=?2 AND moved.event_kind='structure.moved'
                 AND replace(json_extract(moved.payload,'$.op_id'),'-','')=lower(hex(s.op_id))
-              WHERE i.object_id=?2 AND i.object_kind='doc' AND s.op_kind='move'
+              WHERE i.object_id=?2 AND i.object_kind='doc'
+                AND (s.op_kind='move' OR (s.op_kind='group_move' AND EXISTS(
+                  SELECT 1 FROM structure_op_items first
+                  WHERE first.op_id=s.op_id AND first.item_no=0 AND first.object_kind='doc')))
                 AND NOT EXISTS(SELECT 1 FROM archive_ops r WHERE r.op_id=s.op_id AND r.op_kind='restore')
                 AND coalesce(moved.seq>restored.seq,s.recorded_utc_ms>=a.done_utc_ms)
             ))",
@@ -301,7 +317,8 @@ fn undo_position(
     let moved = tx
         .query_row(
             "SELECT json_extract(i.before,'$.volume_id'),json_extract(i.after,'$.sort_key'),
-                s.context_id,json_extract(i.after,'$.moved_again') IS TRUE
+                s.context_id,json_extract(i.after,'$.moved_again') IS TRUE,
+                json_extract(i.before,'$.sort_key')
          FROM structure_ops s JOIN structure_op_items i USING(op_id)
          WHERE s.op_id=?1 AND s.op_kind='move' AND i.object_id=?2",
             params![undo.to_bytes(), doc.to_bytes()],
@@ -311,19 +328,22 @@ fn undo_position(
                     r.get::<_, String>(1)?,
                     r.get::<_, [u8; 16]>(2)?,
                     r.get::<_, bool>(3)?,
+                    r.get::<_, String>(4)?,
                 ))
             },
         )
         .optional()?;
-    if let Some((volume, key, context, again)) = moved {
+    if let Some((volume, key, context, again, old_key)) = moved {
         if again || context != ctx.to_bytes() {
             return Err(conflict());
         }
         let volume = Uuid::parse_str(&volume).map_err(|_| conflict())?;
+        // Khóa ngoài Quyển có thể đã được cấp lại (P-A97), nên trả đúng khóa của dãy trong Quyển.
         let changed = tx.execute(
-            "UPDATE doc_placements SET volume_id=(SELECT volume_id FROM volumes WHERE volume_id=?1)
+            "UPDATE doc_placements
+             SET volume_id=(SELECT volume_id FROM volumes WHERE volume_id=?1),sort_key=?5
              WHERE context_id=?2 AND doc_id=?3 AND volume_id IS NULL AND sort_key=?4",
-            params![volume.as_bytes(), context, doc.to_bytes(), key],
+            params![volume.as_bytes(), context, doc.to_bytes(), key, old_key],
         )?;
         if changed != 1 {
             return Err(conflict());

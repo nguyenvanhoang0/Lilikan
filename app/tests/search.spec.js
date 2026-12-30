@@ -16,6 +16,15 @@ const results = (page) =>
 const preview = (page) =>
   page.getByRole("region", { name: "Xem nhanh", exact: true });
 
+// Ô «Trong» là Dropdown từ P-E13: mở bằng nút, chọn theo phần đầu của tên mục.
+async function pickScope(page, name) {
+  await page.getByRole("combobox", { name: "Trong", exact: true }).click();
+  await page
+    .getByRole("listbox", { name: "Trong" })
+    .getByRole("option", { name })
+    .click();
+}
+
 test("lists Wiki before chapters and groups aliases by profile id", async ({
   page,
 }) => {
@@ -352,29 +361,28 @@ test("ignores a late query response after a newer result has rendered", async ({
   await expect.poll(() => ipc.held()).toHaveLength(1);
   const [{ callNumber }] = await ipc.held();
   await input.fill("không tồn tại");
-  await expect(results(page)).toContainText("Không có kết quả");
+  await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
   await ipc.release("searchQuery", callNumber);
-  await expect(results(page)).toContainText("Không có kết quả");
+  await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
 });
 
 test("scopes results to a chapter or the library and filters draft kinds before counting", async ({
   page,
 }) => {
   await search(page);
-  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
-  await scope.selectOption("doc");
+  await pickScope(page, /^Chương ·/);
   await expect(
     page.getByText("Bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
   ).toBeVisible();
   await expect(results(page).locator("[data-search-result]")).toHaveCount(1);
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(results(page)).toContainText("Ghi chép về Bến Gió");
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
-  await scope.selectOption("volume");
+  await pickScope(page, /^Quyển ·/);
   await expect(
     page.getByText("Bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
   ).toBeVisible();
-  await scope.selectOption("story");
+  await pickScope(page, /^Truyện ·/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
@@ -420,10 +428,13 @@ test("measures the advanced toolbar, density and empty panel", async ({
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   const density = page.locator("[data-search-density]");
   await expect(density).toBeVisible();
-  const bar = await density.getByRole("button").first().boundingBox();
-  expect(bar.height).toBe(30);
-  expect(await density.getByRole("button").count()).toBe(20);
-  await density.getByRole("button").first().click();
+  // Một điều khiển cho cả dải: 20 Chương khớp trong 21 Chương của phạm vi (P-F32).
+  const bars = density.locator(".density-bar");
+  expect((await bars.first().boundingBox()).height).toBe(30);
+  await expect(density.getByRole("slider")).toHaveCount(1);
+  await expect(bars).toHaveCount(21);
+  await expect(density.locator("[data-chapter]")).toHaveCount(20);
+  await bars.first().click();
   await expect(preview(page)).toContainText("Cầu Bến Gió");
   await page.getByRole("button", { name: "Xóa truy vấn" }).click();
   const empty = page.locator("[data-search-empty]");
@@ -465,7 +476,7 @@ for (const [name, inspected, kept] of [
       await expect(results(page)).toContainText(kept);
       await expect(results(page)).not.toContainText(inspected);
     } else {
-      await expect(results(page)).toContainText("Không có kết quả");
+      await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
       await expect(results(page).locator("[data-search-result]")).toHaveCount(
         0,
       );
@@ -487,14 +498,14 @@ test("R1 density arrows select adjacent chapters and activation reveals the focu
 }) => {
   await search(page);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
-  const strip = page.locator("[data-search-density]");
-  const bars = strip.getByRole("button");
-  await bars.first().focus();
-  await bars.first().press("ArrowRight");
+  const strip = page.locator("[data-search-density]").getByRole("slider");
+  await strip.focus();
+  await strip.press("ArrowRight");
   await expect
     .soft(preview(page).getByRole("heading", { name: "Chương 8", exact: true }))
     .toBeVisible();
-  await expect.soft(bars.nth(1)).toBeFocused();
+  await expect.soft(strip).toBeFocused();
+  await expect.soft(strip).toHaveAttribute("aria-valuenow", "2");
   await page.keyboard.press("End");
   await expect
     .soft(
@@ -516,7 +527,7 @@ test("R1 density arrows select adjacent chapters and activation reveals the focu
   });
   await volume.click();
   await manuscript.click();
-  await bars.first().press("Enter");
+  await strip.press("Enter");
   const row = results(page)
     .locator("[data-search-result]")
     .filter({ hasText: "Cầu Bến Gió" });
@@ -553,16 +564,15 @@ test("R1 counts omit the chapter denominator in the Library and for draft-only f
   page,
 }) => {
   await search(page);
-  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
   const counts = page
     .locator("[data-search-column] p")
     .filter({ hasText: /Bản thảo · .* đoạn/ });
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect.soft(counts).toContainText("1 đoạn trong 1 nháp");
   await expect.soft(counts).not.toContainText("Chương");
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await expect(page.locator("[data-search-density]")).toHaveCount(0);
-  await scope.selectOption("story");
+  await pickScope(page, /^Truyện ·/);
   const dialog = await addCondition(page, "Loại bản thảo");
   const chapter = dialog.getByRole("checkbox", { name: "Chương", exact: true });
   const draft = dialog.getByRole("checkbox", { name: "Nháp", exact: true });
@@ -630,4 +640,428 @@ test("R1 volume chapter disclosure shows the first five and reveals the remainin
   await expect(
     preview(page).getByRole("heading", { name: "Chương 26", exact: true }),
   ).toBeVisible();
+});
+
+// Phiếu P-E13: hình của màn theo sổ nợ hình dòng 18–28.
+const THEMES = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"];
+const styles = (locator, ...names) =>
+  locator.evaluate(
+    (node, keys) =>
+      Object.fromEntries(keys.map((key) => [key, getComputedStyle(node)[key]])),
+    names,
+  );
+// Màu thật của một token hay màu hệ thống, đọc qua phần tử thử để không ghi mã màu ở đây.
+const color = (page, value) =>
+  page.evaluate((background) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = `forced-color-adjust: none; background: ${background}`;
+    const { backgroundColor } = getComputedStyle(probe);
+    probe.remove();
+    return backgroundColor;
+  }, value);
+const contrast = (first, second) => {
+  const [a, b] = [first, second].map((value) => {
+    const [red, green, blue] = value
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((part) => {
+        const channel = Number(part) / 255;
+        return channel <= 0.04045
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+  });
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+async function advanced(page) {
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await expect(page.locator("[data-search-density]")).toBeVisible();
+}
+
+test("P-E13 row 18: every control shows the 2 px focus ring", async ({
+  page,
+}) => {
+  await advanced(page);
+  await page.getByRole("searchbox", { name: "Truy vấn" }).focus();
+  const seen = [];
+  for (let step = 0; step < 80; step += 1) {
+    const ring = await page.evaluate(() => {
+      const node = document.activeElement;
+      if (!node?.closest("[data-search-page]")) return null;
+      // Nút đoạn: ô chọn trong suốt, vòng vẽ ở nhãn ngay sau nó.
+      const drawn = node.type === "radio" ? node.nextElementSibling : node;
+      const { outlineWidth, outlineStyle, outlineColor } =
+        getComputedStyle(drawn);
+      return {
+        name: node.ariaLabel ?? node.textContent.trim().slice(0, 40),
+        ring: `${outlineWidth} ${outlineStyle} ${outlineColor}`,
+      };
+    });
+    if (!ring) break;
+    seen.push(ring);
+    await page.keyboard.press("Tab");
+  }
+  expect(seen.length).toBeGreaterThan(20);
+  const expected = `2px solid ${await color(page, "var(--color-focus)")}`;
+  expect(seen.filter(({ ring }) => ring !== expected)).toEqual([]);
+});
+
+test("P-E13 row 18: the ring follows arrow keys through the results", async ({
+  page,
+}) => {
+  await search(page);
+  const rows = results(page).locator("[data-search-result]");
+  await rows.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.nth(1)).toBeFocused();
+  expect(await styles(rows.nth(1), "outlineWidth", "outlineStyle")).toEqual({
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+  });
+});
+
+test("P-E13 row 19: matches stay visible on the selected row in six themes", async ({
+  page,
+}) => {
+  await search(page);
+  const row = results(page).locator('[aria-pressed="true"]').first();
+  const excerpt = row.locator("mark");
+  const viewed = preview(page).locator("[data-current-segment] mark");
+  const other = preview(page).locator("p:not([data-current-segment]) mark");
+  const chosen = results(page).locator('[aria-current="true"] mark');
+  await expect(chosen).toBeVisible();
+  for (const theme of THEMES) {
+    await page
+      .locator("html")
+      .evaluate((node, value) => (node.dataset.chuDe = value), theme);
+    const find = await color(page, "var(--color-find)");
+    const current = await color(page, "var(--color-find-current)");
+    const seen = {};
+    for (const [name, mark] of Object.entries({
+      excerpt,
+      viewed: viewed.first(),
+      other: other.first(),
+      chosen,
+    }))
+      seen[name] = await styles(
+        mark,
+        "backgroundColor",
+        "color",
+        "borderTopLeftRadius",
+        "textDecorationLine",
+      );
+    expect(seen.excerpt.backgroundColor, theme).toBe(find);
+    expect(seen.other.backgroundColor, theme).toBe(find);
+    expect(seen.viewed.backgroundColor, theme).toBe(current);
+    expect(seen.chosen.backgroundColor, theme).toBe(current);
+    expect(find).not.toBe(
+      (await styles(row, "backgroundColor")).backgroundColor,
+    );
+    for (const mark of Object.values(seen)) {
+      expect(contrast(mark.color, mark.backgroundColor)).toBeGreaterThan(4.5);
+      expect(mark.borderTopLeftRadius).toBe("3px");
+      expect(mark.textDecorationLine).toBe("none");
+    }
+  }
+});
+
+test("P-E13 row 19: high contrast uses the system highlight colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await search(page);
+  const row = results(page).locator('[aria-pressed="true"]').first();
+  const { backgroundColor } = await styles(
+    row.locator("mark"),
+    "backgroundColor",
+  );
+  expect(backgroundColor).toBe(await color(page, "Mark"));
+  expect(backgroundColor).not.toBe(
+    (await styles(row, "backgroundColor")).backgroundColor,
+  );
+  expect(
+    await styles(
+      preview(page).locator("[data-current-segment] mark"),
+      "backgroundColor",
+    ),
+  ).toEqual({ backgroundColor: await color(page, "Highlight") });
+});
+
+test("P-E13 row 20: the scope dropdown works from the keyboard and returns focus", async ({
+  page,
+}) => {
+  await search(page);
+  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
+  expect((await scope.boundingBox()).height).toBe(32);
+  expect(await styles(scope, "borderTopColor")).toEqual({
+    borderTopColor: await color(page, "var(--color-control-line)"),
+  });
+  await scope.focus();
+  await page.keyboard.press("Enter");
+  const list = page.getByRole("listbox", { name: "Trong" });
+  await expect(list).toBeVisible();
+  await expect(list.getByRole("option").first()).toContainText(
+    "Truyện đang mở",
+  );
+  // Esc chỉ đóng danh sách, không rời trang.
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(scope).toBeFocused();
+  await expect(page.locator("[data-search-page]")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(scope).toBeFocused();
+  await expect(scope).toHaveText(/^\s*Quyển ·/);
+  await expect(
+    page.getByText("Bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
+  ).toBeVisible();
+});
+
+test("P-E13 row 21: the density strip names the story, volumes and viewed chapter", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await advanced(page);
+  const density = page.locator("[data-search-density]");
+  await expect(density.locator(".density-head")).toHaveText(
+    /^\s*Mùa gió chướng\s+Đoạn khớp theo Chương · 20 \/ 21 Chương có khớp · nhiều nhất 14 đoạn\s*$/,
+  );
+  await expect(density.locator(".viewed")).toHaveText("Đang xem: Cầu Bến Gió");
+  const bars = density.locator("[data-chapter]");
+  const paint = (bar) =>
+    bar.evaluate((node) => {
+      const { backgroundColor, opacity } = getComputedStyle(node, "::after");
+      return { backgroundColor, opacity };
+    });
+  expect(await paint(density.locator(".viewed-bar"))).toEqual({
+    backgroundColor: await color(page, "var(--color-find-current)"),
+    opacity: "1",
+  });
+  expect(await paint(bars.last())).toEqual({
+    backgroundColor: await color(page, "var(--color-accent)"),
+    opacity: "0.55",
+  });
+  await bars.last().click();
+  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
+  // Chọn hồ sơ: không còn Chương đang xem nhưng dải giữ nguyên chiều cao, danh sách không nhảy.
+  const { height } = await density.boundingBox();
+  await results(page).locator("[data-search-result]").first().click();
+  await expect(density.locator(".viewed")).toBeEmpty();
+  expect((await density.boundingBox()).height).toBe(height);
+});
+
+test("P-E13 rows 22 and 23: preview type, path and result rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await search(page);
+  const view = preview(page);
+  const viewed = view.locator("[data-current-segment]");
+  expect(
+    await styles(view.getByRole("heading"), "fontSize", "fontWeight"),
+  ).toEqual({ fontSize: "22px", fontWeight: "500" });
+  expect(
+    await styles(viewed, "fontSize", "lineHeight", "backgroundColor"),
+  ).toEqual({
+    fontSize: "16px",
+    lineHeight: "27.2px",
+    backgroundColor: await color(page, "var(--color-selected)"),
+  });
+  const paper = { backgroundColor: await color(page, "var(--color-paper)") };
+  expect(
+    await styles(view.locator("[data-preview-header]"), "backgroundColor"),
+  ).toEqual(paper);
+  expect(await styles(view.locator(".footer"), "backgroundColor")).toEqual(
+    paper,
+  );
+  await expect(view.locator(".path").first()).toHaveText(
+    /^Mùa gió chướng › Quyển \d+.* · Đoạn \d+$/,
+  );
+
+  const wiki = results(page).locator("[data-search-result]").first();
+  const chip = wiki.getByText("khớp tên", { exact: true });
+  const name = await wiki.locator("strong").boundingBox();
+  const label = await chip.boundingBox();
+  expect(label.x - name.x - name.width).toBe(8);
+  expect(await styles(chip, "backgroundColor", "fontWeight")).toEqual({
+    backgroundColor: await color(page, "var(--color-chip)"),
+    fontWeight: "600",
+  });
+  await expect(wiki.locator("strong mark")).toHaveText("Ông Sáu");
+  const excerpt = results(page).locator(".excerpt").last();
+  expect((await styles(excerpt, "color")).color).toBe(
+    await color(page, "var(--color-text-soft)"),
+  );
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("chú Sáu");
+  await expect(wiki).toContainText("khớp bí danh");
+  await expect(wiki.locator("strong mark")).toHaveCount(0);
+});
+
+test("P-E13 row 24: only numbers are bold, groups carry counts, page size sits with paging", async ({
+  page,
+}) => {
+  await advanced(page);
+  const counts = page.locator("[data-search-column] .counts");
+  await expect(counts.locator("strong")).toHaveText(
+    ["52", "20", "1"].map((value, index) => (index === 0 ? /^\d+$/ : value)),
+  );
+  await expect(
+    results(page).getByRole("button", { name: "Hồ sơ Wiki", exact: true }),
+  ).toContainText(/\d+ hồ sơ/);
+  await expect(
+    results(page).getByRole("button", { name: "Bản thảo", exact: true }),
+  ).toContainText(/\d+ đoạn/);
+  await expect(
+    results(page).getByRole("button", { name: "Quyển 2", exact: true }),
+  ).toContainText(/\d+ mục · \d+ đoạn/);
+  const size = page.getByRole("radiogroup", { name: "Mỗi trang" });
+  // 21 Chương: không quá 25 nên chưa cần đổi cỡ trang.
+  await expect(size).toHaveCount(0);
+  await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
+  const list = await results(page).boundingBox();
+  expect((await size.boundingBox()).y).toBeGreaterThanOrEqual(
+    list.y + list.height,
+  );
+  await size.getByRole("radio", { name: "100" }).check();
+  await expect(
+    page.getByRole("navigation", { name: "Phân trang kết quả Bản thảo" }),
+  ).toHaveCount(0);
+  await expect(size).toBeVisible();
+});
+
+test("P-E13 rows 25 and 28: header controls, status bar and empty frames", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await search(page);
+  const line = await color(page, "var(--color-control-line)");
+  const chip = await color(page, "var(--color-chip)");
+  const input = page.getByRole("searchbox", { name: "Truy vấn" });
+  expect(
+    await styles(input, "fontSize", "borderTopLeftRadius", "borderTopColor"),
+  ).toEqual({
+    fontSize: "16px",
+    borderTopLeftRadius: "12px",
+    borderTopColor: line,
+  });
+  const mode = page.getByText("Khớp có dấu · vì truy vấn có dấu");
+  expect((await mode.boundingBox()).height).toBe(28);
+  expect(await styles(mode, "backgroundColor", "color")).toEqual({
+    backgroundColor: chip,
+    color: await color(page, "var(--color-accent)"),
+  });
+  const level = page.getByRole("radiogroup", { name: "Mức" });
+  expect((await styles(level, "borderTopColor")).borderTopColor).toBe(line);
+  expect(
+    await styles(level.locator("label").last(), "borderLeftWidth"),
+  ).toEqual({ borderLeftWidth: "1px" });
+  expect(
+    await styles(
+      page.getByRole("button", { name: "← Trở lại vùng viết" }),
+      "textDecorationLine",
+      "borderTopWidth",
+    ),
+  ).toEqual({ textDecorationLine: "none", borderTopWidth: "0px" });
+
+  const bar = page.locator(".status-bar");
+  const shell = await page.locator("[data-search-page]").boundingBox();
+  const box = await bar.boundingBox();
+  expect(box.height).toBe(30);
+  expect(box.x).toBe(shell.x);
+  expect(box.width).toBe(shell.width);
+  expect((await styles(bar, "backgroundColor")).backgroundColor).toBe(
+    await color(page, "var(--color-bg-side)"),
+  );
+  await expect(bar.locator("i")).toHaveCount(1);
+  await expect(bar).not.toContainText("Mọi thay đổi đã lưu");
+  await input.fill("khongcogi");
+  expect(
+    await styles(page.locator(".no-hits"), "borderTopStyle", "borderTopColor"),
+  ).toEqual({ borderTopStyle: "dashed", borderTopColor: line });
+  await input.fill("");
+  expect(
+    (await styles(page.locator("[data-search-empty]"), "borderTopColor"))
+      .borderTopColor,
+  ).toBe(line);
+});
+
+test("P-E13 row 26: grouped condition menu and the short label for a full choice", async ({
+  page,
+}) => {
+  await advanced(page);
+  const add = page.getByRole("button", { name: /Thêm điều kiện/ });
+  expect((await styles(add, "borderTopColor")).borderTopColor).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  await add.click();
+  const menu = page.getByRole("menu");
+  await expect(menu.locator(".heading")).toHaveText(["Bản thảo", "Hồ sơ Wiki"]);
+  const type = menu.getByRole("menuitem", { name: "Nhãn hồ sơ", exact: true });
+  await expect(type).toHaveAccessibleDescription(
+    "Nhân vật, Địa điểm, Vật phẩm… và nhãn tự tạo",
+  );
+  await expect(
+    menu.getByRole("menuitem", { name: "Loại bản thảo", exact: true }),
+  ).toHaveAccessibleDescription("Chương, Nháp");
+  await page.keyboard.press("Escape");
+  const dialog = await addCondition(page, "Nhãn hồ sơ");
+  const trigger = page.getByRole("button", { name: /^Nhãn hồ sơ/ });
+  await expect(trigger).toContainText("tất cả");
+  expect(
+    await trigger
+      .locator(".label")
+      .evaluate((node) => node.scrollWidth - node.clientWidth),
+  ).toBe(0);
+  const first = dialog.getByRole("checkbox").first();
+  await page.mouse.move(0, 0);
+  expect((await styles(first, "backgroundColor")).backgroundColor).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  await first.click();
+  await expect(trigger).not.toContainText("tất cả");
+});
+
+test("P-E13 row 27: a volume previews as figures with a way to its chapters", async ({
+  page,
+}) => {
+  await advanced(page);
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await results(page)
+    .locator("[data-search-result]")
+    .filter({ hasText: /^Quyển 1 / })
+    .click();
+  const view = preview(page);
+  await expect(view.locator("dt")).toHaveText([
+    "Chương có khớp",
+    "Đoạn khớp",
+    "Nhiều nhất",
+  ]);
+  await expect(view.locator("dd").first()).toHaveText(/^11 \/ \d+$/);
+  await expect(view.locator("li")).toHaveCount(0);
+  await view.getByRole("button", { name: "Xem các Chương" }).click();
+  await expect(
+    page.getByRole("radio", { name: "Chương", exact: true }),
+  ).toBeChecked();
+  await expect(
+    results(page).locator('[data-search-result][aria-pressed="true"]'),
+  ).toBeFocused();
+});
+
+test("P-E13 row 28: the preview header keeps its padding at 360 pixels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await search(page);
+  const header = preview(page).locator("[data-preview-header]");
+  const top = (await header.boundingBox()).y;
+  const text = await header.locator("strong").boundingBox();
+  expect(text.y - top).toBeGreaterThanOrEqual(5);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  await expect(page.locator("[data-search-density]")).toBeVisible();
+  expect(await page.locator("html").evaluate((node) => node.scrollWidth)).toBe(
+    360,
+  );
 });

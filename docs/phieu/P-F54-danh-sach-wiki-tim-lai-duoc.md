@@ -1,0 +1,76 @@
+# P-F54 · Danh sách Wiki: quay lại đúng hồ sơ vừa đọc, xếp được, có «Bỏ lọc», sang trang thì về đầu
+
+- **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
+- **Ảnh hưởng đến** Wiki, đường quay lại.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
+
+## Mục lục đọc
+
+**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F54`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/App.svelte` | dòng 1033–1085 | 1033–1085 | 319 |
+| 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 95–260 | 95–260 | 359 |
+| 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 407 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–172 | 84–172 | 272 |
+| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
+| 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
+| 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 249 |
+
+## Mục tiêu
+
+Đọc hồ sơ Hạnh, bấm «Bến Gió» ở trường Người thân, rồi «Quay lại»: về lại Hạnh. Nay về thẳng Thư viện, phải tìm Hạnh lại từ đầu. Kho 300 hồ sơ: xếp «Sửa gần nhất» là thấy hồ sơ sửa hôm qua, không phải nhớ tên.
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Hạnh, sang Bến Gió, «Quay lại» về Thư viện | về Hạnh, đúng chỗ cuộn; đi vòng qua nhiều màn vẫn ra được nơi mở đầu tiên. Soát mọi màn có `id` hoặc `story` trong địa chỉ |
+| 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất» theo đúng **ngày hiện trên hàng**; nhớ khi quay lại |
+| 3 | «Số mục mỗi trang» đổi mà Wiki vẫn 24 | theo `lib.page_size`; danh sách Lưu trữ, Tiến độ, Cần xử lý cũng vậy nếu chỉ đổi một hằng, không thì ghi ở Bàn giao |
+| 4 | Không khớp: chỉ có câu, không nút | «Bỏ lọc» xóa chữ và hai bộ lọc, focus về ô tìm; đứng trước «+ Tạo hồ sơ». Esc trong ô tìm xóa chữ |
+| 5 | Sang trang vẫn ở cuối danh sách; tới trang cuối thì focus về `body` | đầu danh sách vào khung nhìn như Lưu trữ; nút vừa bấm bị khóa thì focus sang nút còn lại (sửa ở `Pagination`) |
+| 6 | Đọc lại lỗi khi đang ở giữa danh sách: «Thử lại» ở ngoài khung nhìn | giữ danh sách cũ, thông báo nổi có «Thử lại»; đọc xong focus về ô tìm; trang hồ sơ thì về tiêu đề |
+| 7 | Đang tải: mất ô tìm và bộ lọc | giữ thanh công cụ, 3 đến 5 hàng chờ, `aria-busy` |
+| 8 | Mọi hồ sơ cùng hình quyển sách | bảy hình theo loại, lấy ở A4, màu chữ chung; có cả cạnh tên ở trang hồ sơ. Nhiều loại thì lấy loại đứng đầu ở danh mục; loại lạ giữ hình quyển sách |
+| 9 | «Nguồn: Mùa gió chướng» trên trang hồ sơ | «Thuộc về: …», để «Nguồn» chỉ còn nghĩa căn cứ; bộ lọc giữ chữ «Nguồn» |
+| 10 | Ngày sửa xuống hai dòng; hàng khớp 12 tên khác cao 142 px; «Đang ở Lưu trữ» như nội dung | ngày một dòng; hai tên đầu rồi «+10»; dấu Lưu trữ là nhãn mờ, trang hồ sơ dùng dải báo |
+
+## Phạm vi sửa
+
+`app/src/lib/features/wiki-browse/`, `app/src/app/App.svelte` (đường quay lại, và truyền cỡ trang qua `app/src/lib/shell/`), `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/ui/` (bảy hình, ở chỗ biểu tượng đang có), hằng số trang của `archive`, `progress`, `review-queue`; `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Hàng 7: [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) Phần 2 giữ dữ liệu giữa các lần mở; phiếu nào gộp sau lấy `main`, không làm hai cách.
+- Hàng 5: các trang khác dùng `Pagination` được lợi theo; chạy lại bộ thử của chúng. [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã chốt cùng luật cho Kệ.
+- «Số nơi dùng», màu theo loại, «Đổi biểu tượng…» để sau.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Kho 5.000 hồ sơ.
+- **Ngoài miền:** nhớ cách xếp qua lần mở app.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi hàng của Bảng ca, có ca đỏ trước khi sửa cho hàng 1 đến 6.
+- [ ] **Người kiểm:** hàng 10 trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi khuôn hàng ([P-T25](P-T25-danh-sach-va-trang-doc.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

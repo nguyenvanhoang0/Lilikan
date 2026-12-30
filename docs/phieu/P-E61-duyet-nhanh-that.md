@@ -10,14 +10,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–165 | 1–165 | 474 |
-| 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–60 | 1–60 | 264 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 21–85 | 21–85 | 241 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 147–176 | 147–176 | 249 |
+| 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–59 | 1–59 | 263 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 18–84 | 18–84 | 286 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–163 | 134–163 | 265 |
 | 5 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
 
 ## Mục tiêu
@@ -48,6 +48,7 @@ Tối đến, ở trang Ý tưởng tác giả bấm «Duyệt nhanh» với b�
 ## Việc thêm khi viết lại
 
 - Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Truyện mới bật sẵn tính năng này (chủ dự án chốt 29/12 22:00, Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md)); mục này vẫn cần cho Truyện mà tác giả đã tắt.
+- Theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md): chấm lỗi thì thẻ ở nguyên, câu báo và «Thử lại» (cùng `op_id`) hiện ngay ở thẻ, focus ở lại thẻ (HD-141); viền bốn nút chấm dùng `--color-control-line` (HD-143); «Thử lại» xong focus về thẻ (HD-144); duyệt ý của Truyện thì đường dẫn ghi tên Truyện (HD-145).
 
 ## Tiến độ
 

@@ -1,10 +1,11 @@
-//! So sánh nội dung hai revision qua ID đoạn của editor.
+//! So sánh nội dung hai revision: ghép đoạn theo ID của editor, theo vị trí, rồi theo chữ.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Range};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
+use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
 use super::{
@@ -18,6 +19,9 @@ use crate::{
     },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
+
+// Bản sao [so_sanh] trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
+pub(super) const PARAGRAPH_PAIR_LIMIT: usize = 1_000_000;
 
 /// Hai mốc trong cùng Doc và ngữ cảnh, theo chiều trước → sau.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
@@ -191,6 +195,277 @@ fn longest_increasing_subsequence(matches: &[Option<usize>]) -> Vec<bool> {
     in_order
 }
 
+/// Bỏ phần khác nhau mắt không thấy: dạng tổ hợp dấu và khoảng trắng cuối đoạn.
+fn without_invisible_differences(paragraph: &Value) -> Value {
+    let mut paragraph = paragraph.clone();
+    let Some(inlines) = paragraph.get_mut("content").and_then(Value::as_array_mut) else {
+        return paragraph;
+    };
+    for inline in inlines.iter_mut() {
+        if let Some(text) = inline["text"].as_str() {
+            inline["text"] = text.nfc().collect::<String>().into();
+        }
+    }
+    while let Some(last) = inlines.last_mut() {
+        let Some(text) = last["text"].as_str() else {
+            break;
+        };
+        let visible = text.trim_end().to_owned();
+        if !visible.is_empty() {
+            last["text"] = visible.into();
+            break;
+        }
+        inlines.pop();
+    }
+    if inlines.is_empty()
+        && let Some(paragraph) = paragraph.as_object_mut()
+    {
+        paragraph.remove("content");
+    }
+    paragraph
+}
+
+/// Chữ của một đoạn còn thừa, đổi thành số để so nhanh. Chỉ so được trong cùng một `Wordings`.
+struct Wording {
+    position: usize,
+    text: usize,
+    words: Vec<usize>,
+}
+
+#[derive(Default)]
+struct Wordings {
+    texts: HashMap<String, usize>,
+    words: HashMap<String, usize>,
+}
+
+impl Wordings {
+    fn read(&mut self, position: usize, paragraph: &Value) -> Wording {
+        let text: String = paragraph["content"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|inline| inline["text"].as_str().unwrap_or("\n"))
+            .collect();
+        let text: String = text.nfc().collect();
+        let mut words: Vec<_> = text
+            .split_whitespace()
+            .map(|word| word.trim_matches(|sign: char| !sign.is_alphanumeric()))
+            .filter(|word| !word.is_empty())
+            .map(|word| {
+                let next = self.words.len();
+                *self.words.entry(word.to_lowercase()).or_insert(next)
+            })
+            .collect();
+        words.sort_unstable();
+        words.dedup();
+        let next = self.texts.len();
+        let text = *self.texts.entry(text.trim_end().to_owned()).or_insert(next);
+        Wording {
+            position,
+            text,
+            words,
+        }
+    }
+}
+
+/// Điểm của hai đoạn cùng tập tiếng; chữ giống hệt hơn đúng một điểm nên luôn đứng trên.
+const SAME_WORDS_SCORE: usize = 1_000_000;
+
+/// Hệ số Dice trên tập tiếng, quy ra số nguyên để cộng điểm không lệch theo thứ tự cộng.
+/// Chung chưa tới nửa số tiếng thì 0: viết lại hẳn, không ghép gượng.
+fn similarity(before: &Wording, after: &Wording, shared: usize) -> usize {
+    if before.text == after.text {
+        return SAME_WORDS_SCORE + 1;
+    }
+    let total = before.words.len() + after.words.len();
+    if shared == 0 || 4 * shared < total {
+        return 0;
+    }
+    2 * shared * SAME_WORDS_SCORE / total
+}
+
+#[derive(Clone, Copy)]
+enum Step {
+    Pair,
+    SkipBefore,
+    SkipAfter,
+}
+
+/// Dãy cặp không chéo có tổng điểm cao nhất; hòa điểm thì lấy cặp đứng trước.
+/// Chữ giống hệt và giống phần lớn chấm chung một lượt: ghép riêng chữ giống hệt trước thì
+/// một dấu ngăn thêm ở đầu kéo lệch mọi dấu ngăn sau và che mất các đoạn sửa ở giữa.
+fn best_pairs(before: &[Wording], after: &[Wording]) -> Vec<(usize, usize)> {
+    let mut after_by_word: HashMap<usize, Vec<usize>> = HashMap::new();
+    for (index, paragraph) in after.iter().enumerate() {
+        for &word in &paragraph.words {
+            after_by_word.entry(word).or_default().push(index);
+        }
+    }
+    let width = after.len();
+    let mut steps = vec![Step::SkipBefore; before.len() * width];
+    // Điểm tốt nhất của phần đuôi, chỉ giữ hai hàng.
+    let mut below = vec![0; width + 1];
+    let mut row = vec![0; width + 1];
+    let mut shared = vec![0; width];
+    for (old, paragraph) in before.iter().enumerate().rev() {
+        shared.fill(0);
+        for word in &paragraph.words {
+            for &index in after_by_word.get(word).into_iter().flatten() {
+                shared[index] += 1;
+            }
+        }
+        for new in (0..width).rev() {
+            let score = similarity(paragraph, &after[new], shared[new]);
+            let paired = score + below[new + 1];
+            let skipped = below[new].max(row[new + 1]);
+            (row[new], steps[old * width + new]) = if score > 0 && paired >= skipped {
+                (paired, Step::Pair)
+            } else if row[new + 1] == skipped {
+                (skipped, Step::SkipAfter)
+            } else {
+                (skipped, Step::SkipBefore)
+            };
+        }
+        std::mem::swap(&mut row, &mut below);
+    }
+    let mut pairs = Vec::new();
+    let (mut old, mut new) = (0, 0);
+    while old < before.len() && new < width {
+        match steps[old * width + new] {
+            Step::Pair => {
+                pairs.push((old, new));
+                old += 1;
+                new += 1;
+            }
+            Step::SkipBefore => old += 1,
+            Step::SkipAfter => new += 1,
+        }
+    }
+    pairs
+}
+
+/// Dãy cặp chữ giống hệt không chéo, tìm được mà không xét mọi cặp. Chữ chỉ có một ở mỗi bên
+/// thì chắc là cùng đoạn nên được ưu tiên; không có thì ghép chữ lặp theo thứ tự.
+fn same_text_pairs(before: &[Wording], after: &[Wording]) -> Vec<(usize, usize)> {
+    let mut places: HashMap<usize, (Vec<usize>, usize)> = HashMap::new();
+    for (index, paragraph) in before.iter().enumerate() {
+        places.entry(paragraph.text).or_default().0.push(index);
+    }
+    for paragraph in after {
+        places.entry(paragraph.text).or_default().1 += 1;
+    }
+    let is_unique = |paragraph: &Wording| {
+        places
+            .get(&paragraph.text)
+            .is_some_and(|(old, new)| old.len() == 1 && *new == 1)
+    };
+    let only_unique = after.iter().any(is_unique);
+    let mut seen: HashMap<usize, usize> = HashMap::new();
+    let matches: Vec<_> = after
+        .iter()
+        .map(|paragraph| {
+            if only_unique && !is_unique(paragraph) {
+                return None;
+            }
+            let turn = seen.entry(paragraph.text).or_default();
+            *turn += 1;
+            places.get(&paragraph.text)?.0.get(*turn - 1).copied()
+        })
+        .collect();
+    increasing_pairs(&matches)
+}
+
+/// Các cặp thuộc dãy dài nhất cùng tăng ở cả hai bên.
+fn increasing_pairs(matches: &[Option<usize>]) -> Vec<(usize, usize)> {
+    let in_order = longest_increasing_subsequence(matches);
+    matches
+        .iter()
+        .enumerate()
+        .filter(|&(after, _)| in_order[after])
+        .filter_map(|(after, before)| Some(((*before)?, after)))
+        .collect()
+}
+
+/// Các khoảng nằm giữa những cặp mốc, theo thứ tự.
+fn gaps_between(
+    pairs: &[(usize, usize)],
+    before: Range<usize>,
+    after: Range<usize>,
+) -> Vec<(Range<usize>, Range<usize>)> {
+    let (mut old_start, mut new_start) = (before.start, after.start);
+    pairs
+        .iter()
+        .copied()
+        .chain([(before.end, after.end)])
+        .map(|(old, new)| {
+            let gap = (old_start..old, new_start..new);
+            (old_start, new_start) = (old + 1, new + 1);
+            gap
+        })
+        .collect()
+}
+
+/// Ghép theo chữ trong một khoảng; trả cặp vị trí của đoạn trong bài.
+fn pair_gap_by_text(before: &[Wording], after: &[Wording]) -> Vec<(usize, usize)> {
+    let mut result = Vec::new();
+    let mut gaps = vec![(0..before.len(), 0..after.len())];
+    while let Some((old, new)) = gaps.pop() {
+        let (old_gap, new_gap) = (&before[old.clone()], &after[new.clone()]);
+        let within_limit = old_gap.len().saturating_mul(new_gap.len()) <= PARAGRAPH_PAIR_LIMIT;
+        let pairs = if within_limit {
+            best_pairs(old_gap, new_gap)
+        } else {
+            same_text_pairs(old_gap, new_gap)
+        };
+        let pairs: Vec<_> = pairs
+            .into_iter()
+            .map(|(left, right)| (old.start + left, new.start + right))
+            .collect();
+        // Quá trần thì các cặp giống hệt chia tiếp khoảng; không còn cặp nào thì dừng.
+        if !within_limit && !pairs.is_empty() {
+            gaps.extend(gaps_between(&pairs, old, new));
+        }
+        result.extend(
+            pairs
+                .into_iter()
+                .map(|(left, right)| (before[left].position, after[right].position)),
+        );
+    }
+    result
+}
+
+/// Ghép theo chữ các đoạn còn thừa ở cả hai bên, trong từng khoảng giữa các cặp mốc.
+fn pair_leftovers(
+    before: &[&Value],
+    after: &[&Value],
+    used_before: &[bool],
+    matches: &[Option<usize>],
+    fixed: &[Option<usize>],
+) -> Vec<(usize, usize)> {
+    // Cặp theo ID và cặp theo vị trí có thể chéo nhau, nên mốc phải cùng tăng ở cả hai bên.
+    gaps_between(&increasing_pairs(fixed), 0..before.len(), 0..after.len())
+        .into_iter()
+        .flat_map(|(old, new)| {
+            let mut wordings = Wordings::default();
+            let old: Vec<_> = old.filter(|&position| !used_before[position]).collect();
+            let new: Vec<_> = new
+                .filter(|&position| matches[position].is_none())
+                .collect();
+            if old.is_empty() || new.is_empty() {
+                return Vec::new();
+            }
+            let mut read = |positions: Vec<usize>, paragraphs: &[&Value]| -> Vec<_> {
+                positions
+                    .into_iter()
+                    .map(|position| wordings.read(position, paragraphs[position]))
+                    .collect()
+            };
+            let (old, new) = (read(old, before), read(new, after));
+            pair_gap_by_text(&old, &new)
+        })
+        .collect()
+}
+
 pub(super) fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompareRes {
     let mut before = Vec::new();
     let mut after = Vec::new();
@@ -214,6 +489,12 @@ pub(super) fn compare_paragraphs(before_content: &Value, after_content: &Value) 
         })
         .collect();
     let in_order = longest_increasing_subsequence(&matches);
+    // Mốc chia khoảng cho bước ghép theo chữ: đoạn đứng yên theo ID và đoạn khớp theo vị trí.
+    let mut fixed: Vec<_> = matches
+        .iter()
+        .zip(&in_order)
+        .map(|(matched, &stays)| matched.filter(|_| stays))
+        .collect();
     // Đoạn cũ có thể vừa được cấp ID khi mở. Chỉ khớp vị trí sau khi đã dành
     // các đoạn có ID trùng, để việc đổi thứ tự không lấy mất đoạn đã nhận diện.
     for (index, matched) in matches.iter_mut().enumerate() {
@@ -223,8 +504,16 @@ pub(super) fn compare_paragraphs(before_content: &Value, after_content: &Value) 
             && (paragraph_id(previous).is_none() || paragraph_id(after[index]).is_none())
         {
             *matched = Some(index);
+            fixed[index] = Some(index);
             used_before[index] = true;
         }
+    }
+    // Đoạn dán về mang ID mới: tìm theo chữ, chỉ trong các đoạn cả hai bước trên đều bỏ lại.
+    let mut by_text = vec![false; after.len()];
+    for (old, new) in pair_leftovers(&before, &after, &used_before, &matches, &fixed) {
+        matches[new] = Some(old);
+        used_before[old] = true;
+        by_text[new] = true;
     }
     let mut result = VerCompareRes::default();
     for (position, (paragraph, matched)) in after.into_iter().zip(matches).enumerate() {
@@ -235,10 +524,16 @@ pub(super) fn compare_paragraphs(before_content: &Value, after_content: &Value) 
         };
         let previous = before[before_position];
         let before = Some((before_position, previous));
-        let shared_id =
-            paragraph_id(previous).is_some_and(|id| paragraph_id(paragraph) == Some(id));
+        // Cặp ghép theo chữ không chéo nhau nên không «dời», kể cả khi hai đoạn trùng ID.
+        let shared_id = !by_text[position]
+            && paragraph_id(previous).is_some_and(|id| paragraph_id(paragraph) == Some(id));
         let moved = shared_id && !in_order[position];
-        let changed = !same_without_id(previous, paragraph);
+        let changed = !same_without_id(previous, paragraph)
+            && !(by_text[position]
+                && same_without_id(
+                    &without_invisible_differences(previous),
+                    &without_invisible_differences(paragraph),
+                ));
         if moved {
             result.moved.push(paragraph_change(before, after));
         }

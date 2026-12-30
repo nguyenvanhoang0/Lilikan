@@ -132,12 +132,21 @@ pub struct CountDetail {
     pub removed: i64,
 }
 
+/// Nơi giao dịch được ghi. Hai phần có bảng riêng để số của bản văn không đổi nghĩa (P-C32).
+#[derive(Clone, Copy)]
+pub enum EditPlace {
+    /// Bản văn, theo phạm vi tại thời điểm thao tác.
+    Text(Scope),
+    /// Bài viết của hồ sơ Wiki thuộc một Truyện, trống khi hồ sơ là Dùng chung.
+    Wiki(Option<StoryId>),
+}
+
 /// Một giao dịch văn bản đã chốt, với số từ thêm và bỏ theo quy tắc của bên gọi.
 pub struct Edit {
     /// Doc thực tế dùng để nhận diện thao tác liên tiếp.
     pub doc: DocId,
-    /// Phạm vi tại thời điểm thao tác.
-    pub scope: Scope,
+    /// Nơi ghi tại thời điểm thao tác.
+    pub place: EditPlace,
     /// ID phiên bản nếu đã có.
     pub version_id: Option<Uuid>,
     /// Loại giao dịch đã được bên gọi phân loại.
@@ -231,6 +240,8 @@ struct Session {
     target: Option<Target>,
     end_reason: Option<EndReason>,
     active_by_day: BTreeMap<i64, BTreeMap<Scope, i64>>,
+    /// Thời lượng ở hồ sơ Wiki, chỉ phiên sử dụng có. Khóa trống là hồ sơ Dùng chung.
+    wiki_by_day: BTreeMap<i64, BTreeMap<Option<StoryId>, i64>>,
 }
 
 impl Session {
@@ -243,6 +254,7 @@ impl Session {
             target,
             end_reason: None,
             active_by_day: BTreeMap::new(),
+            wiki_by_day: BTreeMap::new(),
         }
     }
 }
@@ -265,10 +277,27 @@ struct CountKey {
     kind: TransactionKind,
 }
 
+#[derive(Eq, PartialEq, Ord, PartialOrd)]
+struct WikiCountKey {
+    usage_id: Uuid,
+    day: i64,
+    story: Option<StoryId>,
+    doc: DocId,
+    version_id: Option<Uuid>,
+    kind: TransactionKind,
+}
+
 #[derive(Default)]
 struct Count {
     added: i64,
     removed: i64,
+}
+
+impl Count {
+    fn add(&mut self, edit: &Edit) {
+        self.added += i64::from(edit.added);
+        self.removed += i64::from(edit.removed);
+    }
 }
 
 struct GapWrite {
@@ -283,6 +312,7 @@ struct Batch {
     sessions: BTreeMap<Uuid, Session>,
     spans: BTreeMap<(Uuid, i64), Span>,
     counts: BTreeMap<CountKey, Count>,
+    wiki_counts: BTreeMap<WikiCountKey, Count>,
     gaps: BTreeMap<Uuid, GapWrite>,
 }
 
@@ -299,6 +329,53 @@ impl Batch {
             },
         );
     }
+}
+
+/// Hai thao tác liên tiếp đủ gần và cùng loại đo được, khi bên gọi đã thấy cùng đích.
+fn is_active_pair(
+    (start, old_kind): (Observation, TransactionKind),
+    (now, kind): (Observation, TransactionKind),
+) -> bool {
+    (0..=ACTIVE_GAP_MS).contains(&now.elapsed_since(start))
+        && now.tz_offset_min == start.tz_offset_min
+        && kind.measures_activity()
+        && old_kind.measures_activity()
+}
+
+/// Phần của một khoảng nằm trọn trong một ngày địa phương.
+struct DayPart {
+    start: Observation,
+    end_utc_ms: i64,
+    measured_ms: i64,
+}
+
+/// Chia khoảng ở biên lịch. Số đo của các phần luôn cộng lại đúng thời lượng đơn điệu.
+fn day_parts(start: Observation, end: Observation) -> Vec<DayPart> {
+    let mut parts = Vec::new();
+    let mut cursor = start;
+    let mut assigned = 0;
+    let elapsed = end.elapsed_since(start);
+    loop {
+        let midnight = (cursor.local_day() + 1) * DAY_MS - cursor.offset_ms();
+        let end_utc_ms = end.utc_ms.min(midnight);
+        let cumulative = apportioned_ms(start.utc_ms, end.utc_ms, end_utc_ms, elapsed);
+        parts.push(DayPart {
+            start: cursor,
+            end_utc_ms,
+            measured_ms: cumulative - assigned,
+        });
+        if end_utc_ms == end.utc_ms {
+            return parts;
+        }
+        cursor.utc_ms = end_utc_ms;
+        assigned = cumulative;
+    }
+}
+
+struct Usage {
+    session: Session,
+    /// Thao tác cuối ở hồ sơ Wiki, để đo cặp kế. Đích gồm Doc và Truyện của hồ sơ.
+    wiki_previous: Option<(Observation, (DocId, Option<StoryId>), TransactionKind)>,
 }
 
 struct Writing {
@@ -321,16 +398,13 @@ impl Writing {
         end: Observation,
         target: Target,
     ) {
-        let mut cursor = start;
-        let mut assigned = 0;
-        let elapsed = end.elapsed_since(start);
-        // Biên lịch chia ngày. Số đo của các phần luôn cộng lại đúng thời lượng đơn điệu.
-        loop {
+        for DayPart {
+            start: cursor,
+            end_utc_ms,
+            measured_ms,
+        } in day_parts(start, end)
+        {
             let day = cursor.local_day();
-            let midnight = (day + 1) * DAY_MS - cursor.offset_ms();
-            let end_utc_ms = end.utc_ms.min(midnight);
-            let cumulative = apportioned_ms(start.utc_ms, end.utc_ms, end_utc_ms, elapsed);
-            let measured_ms = cumulative - assigned;
             // Cộng theo phần vừa đo để khép phiên vẫn đủ số sau khi dọn quãng.
             *self
                 .session
@@ -361,11 +435,6 @@ impl Writing {
             };
             self.span = Some(span);
             batch.spans.insert((self.session.id, self.span_no), span);
-            if end_utc_ms == end.utc_ms {
-                break;
-            }
-            cursor.utc_ms = end_utc_ms;
-            assigned = cumulative;
         }
     }
 
@@ -378,12 +447,7 @@ impl Writing {
     ) -> Option<Duration> {
         let previous = self.previous.replace((now, target, kind));
         let interval = previous.filter(|&(start, old_target, old_kind)| {
-            let gap = now.elapsed_since(start);
-            (0..=ACTIVE_GAP_MS).contains(&gap)
-                && target == old_target
-                && now.tz_offset_min == start.tz_offset_min
-                && kind.measures_activity()
-                && old_kind.measures_activity()
+            target == old_target && is_active_pair((start, old_kind), (now, kind))
         });
         if let Some((start, _, old_kind)) = interval {
             let gap = now.elapsed_since(start);
@@ -431,7 +495,7 @@ pub struct SessionRecorder<'a> {
     vault: &'a Vault,
     last_signal: Option<Observation>,
     last_monotonic_ms: i64,
-    usage: Option<Session>,
+    usage: Option<Usage>,
     writing: Option<Writing>,
     open_gaps: BTreeMap<RecordingScope, OpenGap>,
     pending: Batch,
@@ -499,26 +563,93 @@ impl<'a> SessionRecorder<'a> {
         let usage = self.usage.get_or_insert_with(|| {
             let session = Session::new(now, None, None);
             self.pending.sessions.insert(session.id, session.clone());
-            session
+            Usage {
+                session,
+                wiki_previous: None,
+            }
         });
-        usage.last = now;
+        usage.session.last = now;
     }
 
     /// Cắt quãng khi đổi Doc và giữ phiên sử dụng nếu vẫn có hoạt động.
     pub fn observe_doc_change(&mut self, now: Observation) {
         self.observe_activity(now);
+        self.cut_pairs();
+    }
+
+    /// Thao tác kế không nối cặp đo với thao tác trước, ở cả bản văn và hồ sơ Wiki.
+    fn cut_pairs(&mut self) {
         if let Some(writing) = &mut self.writing {
             writing.cut_span();
         }
+        if let Some(usage) = &mut self.usage {
+            usage.wiki_previous = None;
+        }
     }
 
-    /// Ghi một giao dịch đã chốt. Trả thời lượng cặp gõ đủ điều kiện nếu có.
+    /// Ghi một giao dịch đã chốt. Trả thời lượng cặp gõ đủ điều kiện nếu có, chỉ ở bản văn.
     pub fn record_edit(&mut self, now: Observation, edit: Edit) -> Option<Duration> {
         self.observe_activity(now);
-        let usage_id = self.usage.as_ref()?.id;
+        match edit.place {
+            EditPlace::Text(scope) => self.record_text(now, scope, &edit),
+            EditPlace::Wiki(story) => {
+                self.record_wiki(now, story, &edit);
+                None
+            }
+        }
+    }
+
+    /// Hồ sơ Wiki chỉ ghi vào phiên sử dụng. Phiên viết đang mở giữ nguyên mốc cuối của nó, chỉ mất
+    /// cặp đang chờ, để phút ở hồ sơ không cộng vào Chương vừa rời.
+    fn record_wiki(&mut self, now: Observation, story: Option<StoryId>, edit: &Edit) {
+        if let Some(writing) = &mut self.writing {
+            writing.cut_span();
+        }
+        let Some(usage) = &mut self.usage else {
+            return;
+        };
+        let target = (edit.doc, story);
+        let mut add_active = |day, measured_ms| {
+            *usage
+                .session
+                .wiki_by_day
+                .entry(day)
+                .or_default()
+                .entry(story)
+                .or_default() += measured_ms;
+        };
+        // Ngày có lượt sửa vẫn có tổng bằng 0 nếu chưa có cặp thao tác.
+        add_active(now.local_day(), 0);
+        if let Some((start, old_target, old_kind)) =
+            usage.wiki_previous.replace((now, target, edit.kind))
+            && old_target == target
+            && is_active_pair((start, old_kind), (now, edit.kind))
+        {
+            for part in day_parts(start, now) {
+                add_active(part.start.local_day(), part.measured_ms);
+            }
+        }
+        self.pending
+            .wiki_counts
+            .entry(WikiCountKey {
+                usage_id: usage.session.id,
+                day: now.local_day(),
+                story,
+                doc: edit.doc,
+                version_id: edit.version_id,
+                kind: edit.kind,
+            })
+            .or_default()
+            .add(edit);
+    }
+
+    fn record_text(&mut self, now: Observation, scope: Scope, edit: &Edit) -> Option<Duration> {
+        let usage = self.usage.as_mut()?;
+        usage.wiki_previous = None;
+        let usage_id = usage.session.id;
         let target = Target {
             doc: edit.doc,
-            scope: edit.scope,
+            scope,
         };
         let mut typing_interval = None;
         if let Some(writing) = &mut self.writing {
@@ -545,8 +676,7 @@ impl<'a> SessionRecorder<'a> {
             .entry(now.local_day())
             .or_default();
         let doc = target.stored_doc();
-        let count = self
-            .pending
+        self.pending
             .counts
             .entry(CountKey {
                 session_id: writing.session.id,
@@ -556,9 +686,8 @@ impl<'a> SessionRecorder<'a> {
                 version_id: doc.and(edit.version_id),
                 kind: edit.kind,
             })
-            .or_default();
-        count.added += i64::from(edit.added);
-        count.removed += i64::from(edit.removed);
+            .or_default()
+            .add(edit);
         typing_interval
     }
 
@@ -568,11 +697,9 @@ impl<'a> SessionRecorder<'a> {
         if let Some(previous) = self.last_signal.replace(now) {
             if now.utc_ms < previous.utc_ms {
                 self.end_sessions(EndReason::Boundary(SessionBoundary::ClockChanged));
-            } else if now.tz_offset_min != previous.tz_offset_min
-                && let Some(writing) = self.writing.as_mut()
-            {
+            } else if now.tz_offset_min != previous.tz_offset_min {
                 // Phiên giữ ngày bắt đầu. Cặp gõ và độ lệch của quãng bắt đầu lại sau ranh giới.
-                writing.cut_span();
+                self.cut_pairs();
             }
         }
         if !now.recording_enabled {
@@ -580,7 +707,7 @@ impl<'a> SessionRecorder<'a> {
         } else if self
             .usage
             .as_ref()
-            .is_some_and(|usage| now.elapsed_since(usage.last) > USAGE_IDLE_MS)
+            .is_some_and(|usage| now.elapsed_since(usage.session.last) > USAGE_IDLE_MS)
         {
             self.end_sessions(EndReason::Idle);
         }
@@ -601,9 +728,10 @@ impl<'a> SessionRecorder<'a> {
 
     fn end_sessions(&mut self, reason: EndReason) {
         self.end_writing(reason);
-        if let Some(mut usage) = self.usage.take() {
-            usage.end_reason = Some(reason);
-            self.pending.sessions.insert(usage.id, usage);
+        if let Some(usage) = self.usage.take() {
+            let mut session = usage.session;
+            session.end_reason = Some(reason);
+            self.pending.sessions.insert(session.id, session);
         }
     }
 
@@ -637,6 +765,7 @@ impl<'a> SessionRecorder<'a> {
         if self.pending.sessions.is_empty()
             && self.pending.spans.is_empty()
             && self.pending.counts.is_empty()
+            && self.pending.wiki_counts.is_empty()
             && self.pending.gaps.is_empty()
         {
             return Ok(());

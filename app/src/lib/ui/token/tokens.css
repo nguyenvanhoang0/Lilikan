@@ -72,6 +72,9 @@
   --radius-control: 8px;
   --radius-panel: 14px;
   --radius-pill: 999px;
+  /* Chỗ khớp khi tìm (B5 `mark`) và dải trạng thái cuối trang (A0 `.sb`), phiếu P-E13. */
+  --radius-highlight: 3px;
+  --status-bar-height: 30px;
   --border-width: 1px;
   --focus-ring-width: 2px;
   --selected-ring-width: 1.5px;
@@ -89,6 +92,8 @@
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;
   --color-rail-hover-text: var(--color-rail-text);
+  /* Ba nút khung cửa sổ: đậm bằng chữ chính, không theo chữ mờ của thanh điều hướng. */
+  --color-frame-icon: var(--color-rail-hover-text);
 }
 
 /*
@@ -106,6 +111,7 @@
   --color-text-muted: #58655e;
   --color-line: rgb(32 48 42 / 0.16);
   --color-control-line: #77857d;
+  --color-chip: #dce8df;
   --color-accent: #325f4b;
   --color-on-accent: #ffffff;
   --color-warm: #a4572f;
@@ -117,6 +123,7 @@
   --color-error-text: #8a2a1d;
   --color-rail: #233d32;
   --color-rail-text: rgb(235 242 230 / 0.82);
+  --color-frame-icon: #ebf2e6;
   --color-rail-hover: rgb(235 242 230 / 0.1);
   --color-rail-active: rgb(210 231 201 / 0.22);
   --color-rail-active-text: #fff;
@@ -141,6 +148,7 @@
   --color-text-muted: #5c6558;
   --color-line: rgb(44 51 42 / 0.16);
   --color-control-line: #7a8274;
+  --color-chip: #dce6dd;
   --color-accent: #3c624f;
   --color-on-accent: #ffffff;
   --color-warm: #a4572f;
@@ -191,6 +199,7 @@
   --color-text-muted: #5f6f62;
   --color-line: rgb(50 74 57 / 0.15);
   --color-control-line: #7a887d;
+  --color-chip: #e0ebe2;
   --color-selected: #e9eee5;
   --color-rail: #efeada;
   --color-rail-text: #5c6c5f;
@@ -216,6 +225,7 @@
   --color-text-muted: #56655c;
   --color-line: rgb(36 49 43 / 0.15);
   --color-control-line: #76857b;
+  --color-chip: #d3e5d8;
   --color-selected: #dae8dd;
   --color-rail: #dee8d7;
   --color-rail-text: #56655c;
@@ -237,11 +247,12 @@
   --color-bg: #19231f;
   --color-bg-side: #141c18;
   --color-paper: #232f28;
-  --color-text: #e7efe8;
-  --color-text-soft: #cbd6ce;
+  --color-text: #d3ddd5;
+  --color-text-soft: #bfcbc2;
   --color-text-muted: #a9b8ad;
   --color-line: rgb(235 245 234 / 0.16);
   --color-control-line: #8c9c92;
+  --color-chip: #28402f;
   --color-accent: #abd2b8;
   --color-on-accent: #19231f;
   --color-warm: #e0ae8a;
@@ -253,6 +264,7 @@
   --color-error-text: #f4b3a6;
   --color-rail: #12231c;
   --color-rail-text: rgb(231 239 232 / 0.84);
+  --color-frame-icon: #e7efe8;
   --color-rail-hover: rgb(231 239 232 / 0.1);
   --color-rail-active: rgb(231 239 232 / 0.2);
   --color-rail-active-text: #fff;
@@ -277,11 +289,12 @@
     --color-bg: #19231f;
     --color-bg-side: #141c18;
     --color-paper: #232f28;
-    --color-text: #e7efe8;
-    --color-text-soft: #cbd6ce;
+    --color-text: #d3ddd5;
+    --color-text-soft: #bfcbc2;
     --color-text-muted: #a9b8ad;
     --color-line: rgb(235 245 234 / 0.16);
     --color-control-line: #8c9c92;
+    --color-chip: #28402f;
     --color-accent: #abd2b8;
     --color-on-accent: #19231f;
     --color-warm: #e0ae8a;
@@ -293,6 +306,7 @@
     --color-error-text: #f4b3a6;
     --color-rail: #12231c;
     --color-rail-text: rgb(231 239 232 / 0.84);
+    --color-frame-icon: #e7efe8;
     --color-rail-hover: rgb(231 239 232 / 0.1);
     --color-rail-active: rgb(231 239 232 / 0.2);
     --color-rail-active-text: #fff;
@@ -404,6 +418,7 @@
     --color-focus: Highlight;
     --color-bg-side: Canvas;
     --color-control-line: ButtonBorder;
+    --color-chip: Canvas;
     --color-error-text: CanvasText;
     --color-rail: Canvas;
     --color-rail-text: ButtonText;

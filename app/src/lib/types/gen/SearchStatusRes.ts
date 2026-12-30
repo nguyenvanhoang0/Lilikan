@@ -3,4 +3,8 @@
 /**
  * Trạng thái, thế hệ và phiên bản bộ phân tích của chỉ mục.
  */
-export type SearchStatusRes = { updating: boolean, generation: number | null, analyzer_version: number | null, };
+export type SearchStatusRes = { updating: boolean, 
+/**
+ * Lượt chỉ mục gần nhất lỗi hoặc không có luồng cập nhật: kết quả có thể thiếu chữ mới.
+ */
+stalled: boolean, generation: number | null, analyzer_version: number | null, };

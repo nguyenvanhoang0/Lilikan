@@ -151,3 +151,74 @@ fn chapter_scenes_report_a_missing_chapter() {
         .unwrap_err();
     assert_eq!(error["code"], "notfound.object", "{error}");
 }
+
+// Lưu trữ Chương thì cảnh đi theo Chương, không rơi xuống nhóm dự kiến; khôi phục thì cảnh về đúng đoạn cũ
+// (P-E33, đổi theo Bất biến 1 của P-F26).
+#[test]
+fn archiving_the_chapter_hides_its_scene_and_restoring_brings_the_place_back() {
+    let f = Chapter::new(ModuleLevel::Basic);
+    let request = f.request_for(&f.save("Sương xuống."));
+    f.fixture
+        .app
+        .call("tl_scene_create_from_text", request.clone());
+    let before = f.scenes();
+    let timeline = &before["timeline"]["timeline_id"];
+    let list = || {
+        // Bảng Timeline chỉ trả cảnh chưa có bản văn.
+        let view = view_of(&f.fixture.app, &f.fixture.context, timeline);
+        assert_eq!(view["unallocated"], json!([]));
+        f.fixture
+            .app
+            .call("tl_narrative_list", json!({"story_id":f.fixture.story}))
+    };
+    let shown = list();
+    assert_eq!(
+        shown["chapters"][0]["scenes"][0]["scene_id"],
+        request["op_id"]
+    );
+
+    f.fixture.app.call(
+        "vault_archive",
+        json!({"op_id":op(),"object_id":f.chapter_id}),
+    );
+    let archived = list();
+    assert_eq!(archived["chapters"], json!([]));
+    assert_eq!(archived["planned"], json!([]));
+
+    f.fixture.app.call(
+        "vault_restore",
+        json!({"op_id":op(),"object_id":f.chapter_id,"outside_volume":false}),
+    );
+    assert_eq!(f.scenes(), before);
+    assert_eq!(list(), shown);
+}
+
+// Nghiệm thu P-E65 qua IPC: đọc bằng ID Truyện, tắt Timeline vẫn trả đủ.
+#[test]
+fn narrative_list_returns_chapters_scenes_and_plans() {
+    let f = Chapter::new(ModuleLevel::Basic);
+    let request = f.request_for(&f.save("Sương xuống."));
+    f.fixture
+        .app
+        .call("tl_scene_create_from_text", request.clone());
+    let planned = f.fixture.scene("Dự kiến");
+    let list = || {
+        f.fixture
+            .app
+            .call("tl_narrative_list", json!({"story_id":f.fixture.story}))
+    };
+    let mut expected = json!({
+        "enabled":true,
+        "chapters":[{
+            "chapter_id":f.chapter_id, "kind_id":"main", "number":1, "title":"", "volume_id":null,
+            "scenes":[{"scene_id":request["op_id"],"number":"1.1","title":"Trả kiếm","summary":null,
+                "type_code":"action","arc_ids":[],"needs_reattach":false}],
+        }],
+        "planned":[{"scene_id":planned,"title":"Dự kiến","volume_id":null,"summary":null,
+            "type_code":null,"arc_ids":[]}],
+    });
+    assert_eq!(list(), expected);
+    f.fixture.level(ModuleLevel::Off);
+    expected["enabled"] = json!(false);
+    assert_eq!(list(), expected);
+}

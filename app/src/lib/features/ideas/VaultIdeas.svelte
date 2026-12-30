@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -8,34 +8,35 @@
   import type { IdeaSummary } from "../../types/gen/IdeaSummary";
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
   import type { IdeaTag } from "../../types/gen/IdeaTag";
-  import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
-  import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
   import type { Story } from "../../types/gen/Story";
   import type { LibraryId } from "../../types/gen/LibraryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import Dialog from "../../ui/overlay/Dialog.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import {
-    DEFAULT_PAGE_SIZE,
-    LIFECYCLE_FILTERS,
-    USE_FILTERS,
-    USE_CODES,
-  } from "./ideas";
+  import { DEFAULT_PAGE_SIZE, LIFECYCLE_FILTERS, USE_FILTERS } from "./ideas";
+  import CaptureDialog from "./CaptureDialog.svelte";
+  import { captureDesk, readScopes } from "./capture-desk.svelte";
   import { IdeaEditor, message } from "./idea-editor.svelte";
+  import { useSummaryLine } from "./labels";
   import TagNameDialog from "./TagNameDialog.svelte";
   import VaultTagManager from "./VaultTagManager.svelte";
   import VaultUses from "./VaultUses.svelte";
 
   import type { FeatureViewProps } from "../../shell/registry";
+  import {
+    registerPendingSave,
+    type SaveOutcome,
+  } from "../../workspace/pending-saves";
+  import type { Captured } from "../../workspace/idea-capture.svelte";
   import { guardIdeas } from "./leave";
   let root: HTMLDivElement;
   let embedded = $state(false);
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
   const api = appCommands();
+  const desk = captureDesk(api);
   const readonly = $derived(api.readOnly());
   let stories = $state.raw<Story[]>([]),
     library = $state<LibraryId | null>(null);
@@ -57,14 +58,12 @@
     quick = $state(false),
     places = $state.raw<IdeaUseItem[]>([]),
     managing = $state(false);
-  let capture = $state(false),
-    draft = $state(""),
-    destination = $state(""),
-    captureError = $state(""),
+  let captureDialog = $state<{ show(scope: string): Promise<void> }>(),
     naming = $state(false);
-  let creating = $state.raw<IdeaCreateReq>();
-  let composing = false,
-    searching = false,
+  let bodyField = $state<HTMLTextAreaElement>();
+  // Lần đóng cửa sổ trước đã phải ở lại vì trang này.
+  let refused = false;
+  let searching = false,
     delay: ReturnType<typeof globalThis.setTimeout>,
     generation = 0,
     selection = 0;
@@ -93,12 +92,6 @@
     value,
     label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
   }));
-  const summary = (counts: IdeaUseSummary) =>
-    USE_CODES.filter((k) => counts[k])
-      .map((k) =>
-        t("ideas.live.uses", { kind: t("ideas.use." + k), count: counts[k] }),
-      )
-      .join(" · ") || t("ideas.use.none");
   const writable = $derived(
     !readonly &&
       quick &&
@@ -118,19 +111,7 @@
   }
   async function init() {
     try {
-      const all: Story[] = [];
-      for (;;) {
-        const res = await api.libShelfList({
-          offset: all.length,
-          limit: null,
-          sort: "title_asc",
-          title_filter: null,
-        });
-        library = res.library_id;
-        all.push(...res.stories);
-        if (!res.stories.length || all.length >= res.total_stories) break;
-      }
-      stories = all;
+      ({ library, stories } = await readScopes(api));
       await load();
     } catch (error) {
       loading = false;
@@ -275,42 +256,46 @@
   }
   async function showCapture() {
     if (editor && !(await editor.flush())) return;
-    destination = scope || library || choices[0]?.value || "";
-    draft = "";
-    captureError = "";
-    creating = undefined;
-    capture = true;
+    await captureDialog?.show(scope);
   }
-  async function create() {
-    if (composing || busy || !draft.trim() || !destination) return;
-    busy = true;
-    const req = creating ?? {
-      scope_id: destination,
-      op_id: newOpId(),
-      body: draft,
+  function captured({ ideaId, place }: Captured) {
+    seen = desk.version;
+    life = use = "all";
+    tag = typed = text = "";
+    if (scope && place) scope = place.scope_id;
+    void Promise.all([load(), open(ideaId)]);
+  }
+  // Phím ghi ý ở vỏ lấy sẵn phạm vi đang lọc.
+  $effect(() => {
+    desk.scope = scope;
+    return () => {
+      desk.scope = "";
     };
-    creating = req;
-    try {
-      const { idea_id } = await api.ideaCreate(req);
-      capture = false;
-      creating = undefined;
-      life = use = "all";
-      tag = typed = text = "";
-      if (scope) scope = destination;
-      await Promise.all([load(), open(idea_id)]);
-    } catch (error) {
-      if (
-        isAppError(error) &&
-        error.code !== "op.timeout" &&
-        error.code !== "internal.bug"
-      )
-        creating = undefined;
-      if (isAppError(error) && error.code === "module.off")
-        api.features.invalidate();
-      captureError = message(error);
-    } finally {
-      busy = false;
+  });
+  // Ý ghi bằng phím ở vỏ khi trang đang mở: đọc lại danh sách.
+  let seen = desk.version;
+  $effect(() => {
+    if (desk.version === seen) return;
+    seen = desk.version;
+    untrack(() => void load(undefined, items.length));
+  });
+  // Cổng lưu chung khi đổi màn, đổi kho, đóng cửa sổ (P-E60): lưu ý đang mở. Chữ ở hộp «Ghi ý» có cổng riêng (P-F11).
+  async function drain(closing: boolean): Promise<SaveOutcome> {
+    const { activeElement } = globalThis.document;
+    const field = bodyField && bodyField === activeElement ? bodyField : null;
+    const edited = editor ? editor.settle(field ?? undefined) : true;
+    field?.blur();
+    if (await edited) {
+      refused = false;
+      return "done";
     }
+    // Ở lại: trả focus về ô đang gõ khi chưa nơi nào nhận.
+    await tick();
+    if (globalThis.document.activeElement === globalThis.document.body)
+      field?.focus();
+    if (closing && refused) return "ask";
+    if (closing) refused = true;
+    return "blocked";
   }
   async function change(
     id: string,
@@ -382,7 +367,11 @@
     );
   }
   onMount(() => {
-    void init();
+    // `?id=`: mở thẳng một ý, từ «Mở ý đầy đủ» ở cột Ý tưởng (phiếu P-E29).
+    const wanted = params.get("id");
+    void init().then(() => {
+      if (wanted && choices.length && !editor) void open(wanted);
+    });
     embedded = !!root.closest('[role="tabpanel"]');
     const release = guardIdeas(
       root,
@@ -398,10 +387,12 @@
         return true;
       },
     );
+    const unregister = registerPendingSave(drain);
     return () => {
       globalThis.clearTimeout(delay);
       generation++;
       selection++;
+      unregister();
       release();
     };
   });
@@ -549,14 +540,16 @@
               <span>
                 {[
                   ...row.tags.map((x) => x.name),
-                  row.story_title ?? t("ideas.live.library"),
+                  row.source === "shared"
+                    ? t("ideas.share.label")
+                    : (row.story_title ?? t("ideas.live.library")),
                 ].join(" · ")}
               </span>
               <span>
                 {t(
                   "ideas.lifecycle." +
                     (archived ? "archived" : row.lifecycle_code),
-                )} · {summary(row.use_summary)}
+                )} · {useSummaryLine(row.use_summary)}
               </span>
               <span class="open">
                 <Button
@@ -608,6 +601,13 @@
             {idea.title || idea.body.split("\n")[0]}
           </h2>
           <small>{choices.find((c) => c.value === idea.scope_id)?.label}</small>
+          {#if edit.data.copied_from}
+            <small data-idea-origin>
+              {edit.data.copied_from.title
+                ? t("ideas.copy.from", { title: edit.data.copied_from.title })
+                : t("ideas.copy.from_missing")}
+            </small>
+          {/if}
         </div>
         <Button
           label={t("ideas.detail.close")}
@@ -615,6 +615,7 @@
           onclick={() => void close()}
         />
       </div>
+      {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
       {#if !quick}<p>{t("loi.module.off")}</p>{/if}
       {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
@@ -622,6 +623,7 @@
         {t("ideas.detail.body")}
         <textarea
           rows="5"
+          bind:this={bodyField}
           readonly={readonly || idea.archived || !idea.revision_id || busy}
           value={edit.text}
           oncompositionstart={() => edit.begin()}
@@ -678,6 +680,7 @@
           {idea}
           title={idea.title || (idea.body.split("\n")[0] ?? "")}
           items={places}
+          usedIn={edit.data.used_in}
           stories={idea.scope_id === library
             ? stories.map((s) => ({ id: s.story_id, label: s.title }))
             : [
@@ -723,36 +726,7 @@
     await reload();
   }}
 />
-<Dialog bind:open={capture} title={t("ideas.list.capture")} {busy}>
-  <label>
-    {t("ideas.detail.body")}<textarea
-      rows="5"
-      bind:value={draft}
-      readonly={busy || !!creating}
-      oncompositionstart={() => (composing = true)}
-      oncompositionend={() => (composing = false)}></textarea>
-  </label>
-  <Dropdown
-    label={t("ideas.live.scope")}
-    value={destination}
-    options={choices}
-    disabled={busy || !!creating}
-    onchange={(v: string) => (destination = v)}
-  />
-  {#if captureError}<p role="alert">{captureError}</p>{/if}
-  {#snippet footer()}<Button
-      label={t("ideas.live.cancel")}
-      disabled={busy}
-      onclick={() => (capture = false)}
-    />
-    <Button
-      label={t(captureError ? "ideas.live.retry" : "ideas.list.capture")}
-      variant="primary"
-      disabled={!draft.trim() || !destination || readonly}
-      {busy}
-      onclick={() => void create()}
-    />{/snippet}
-</Dialog>
+<CaptureDialog bind:this={captureDialog} onsaved={captured} />
 
 <style>
   .page {

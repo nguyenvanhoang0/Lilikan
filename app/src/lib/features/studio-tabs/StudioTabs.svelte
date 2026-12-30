@@ -9,12 +9,21 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import { provideTabHost } from "../../shell/tab-host";
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
+  import type { FocusRegion } from "./focus-region";
   import FrameArea from "./FrameArea.svelte";
-  import type { LayoutId, LayoutRatios, Size } from "./layout";
+  import type { FrameGap, LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioPageEntry, StudioView, TabCommand } from "./sources";
+  import type {
+    DocPicker,
+    MainReopener,
+    StudioPageEntry,
+    StudioStories,
+    StudioView,
+    TabCommand,
+  } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -40,6 +49,7 @@
     setLayout,
     setMain,
     setRatios,
+    showWriting,
     stepTab,
     swapFrame,
     tabHoldsMain,
@@ -69,11 +79,23 @@
     moving?: string | null;
     // Tài liệu mở được vào ô trống.
     documents: readonly NewFrame[];
-    // Màn mở được thành tab, theo thứ tự hiện ở ＋.
+    // Nút chọn tài liệu khác ở ô trống; không có thì ô trống chỉ có `documents`.
+    picker?: DocPicker;
+    // Có khi không gian không còn bản chính: ô trống mở lại bản chính thay cho `documents`.
+    reopen?: MainReopener;
+    // Nơi dùng giữ khoảng cách khung ngoài không gian (P-F10); không có thì đổi thẳng trong không gian.
+    onframegap?: (frameGap: FrameGap) => void;
+    // Mọi màn mở được thành tab, theo thứ tự hiện ở ＋.
     views: readonly StudioView[];
+    // Màn không có ở ＋ lúc này; tab đang mở của nó vẫn hiện (phiếu P-E99).
+    unavailable?: ReadonlySet<string>;
+    stories?: StudioStories;
     pages?: readonly StudioPageEntry[];
     bareSingle?: boolean;
     readOnly?: boolean;
+    // Các vùng ngoài thành phần này mà F6 đi qua: trước dải tab và sau các khung, theo thứ tự.
+    regionsBefore?: readonly FocusRegion[];
+    regionsAfter?: readonly FocusRegion[];
   }
 
   let {
@@ -86,11 +108,20 @@
     foot,
     moving = null,
     documents,
+    picker,
+    reopen,
+    onframegap,
     views,
+    unavailable = new Set(),
+    stories = { current: null, titleOf: () => null },
     pages = [],
     bareSingle = false,
     readOnly = false,
+    regionsBefore = [],
+    regionsAfter = [],
   }: Props = $props();
+
+  provideTabHost();
 
   const NEW_TAB = "new";
 
@@ -108,6 +139,8 @@
   let root = $state<HTMLElement>();
   let strip = $state<{ rename(tabId: string): void }>();
   let panels = $state<HTMLElement>();
+  let areaWidth = $state(0);
+  let areaHeight = $state(0);
   // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
   let afterPrompt: (() => void) | null = null;
 
@@ -116,13 +149,14 @@
 
   const current = $derived(activeTab(space));
 
+  const offered = $derived(views.filter(({ id }) => !unavailable.has(id)));
   const openItems = $derived<readonly MenuItem[]>([
     {
       id: NEW_TAB,
       label: t("studio_tabs.menu.new_tab"),
       shortcut: t("studio_tabs.key.new_tab"),
     },
-    ...views.map((view, index) => ({
+    ...offered.map((view, index) => ({
       id: view.id,
       label: t(view.titleKey),
       heading: index === 0 ? t("studio_tabs.menu.full_space") : undefined,
@@ -137,8 +171,28 @@
   function tabName(tab: StudioTab): string {
     if (tab.customName !== null) return tab.customName;
     const page = [...views, ...pages].find(({ id }) => id === tab.viewId);
-    if (page) return t(page.titleKey);
-    return documentName(tab) ?? t("studio_tabs.tab.untitled");
+    if (page) {
+      const name = t(page.titleKey);
+      const story =
+        tab.storyId !== null &&
+        space.tabs.some((other) => other !== tab && other.viewId === tab.viewId)
+          ? stories.titleOf(tab.storyId)
+          : null;
+      return story === null
+        ? name
+        : t("studio_tabs.tab.view_of_story", { view: name, story });
+    }
+    const name = documentName(tab);
+    if (name !== null) return name;
+    return tab.number === null || tab.number === 1
+      ? t("studio_tabs.tab.untitled")
+      : t("studio_tabs.tab.untitled_number", { number: tab.number });
+  }
+
+  function toggleGap(): void {
+    const next = space.frameGap === "gap" ? "line" : "gap";
+    if (onframegap) onframegap(next);
+    else update(setFrameGap(space, next));
   }
 
   // ---------- tiêu điểm ----------
@@ -183,38 +237,54 @@
     )?.dataset.frame;
   }
 
-  // F6: dải tab → thanh định dạng → từng khung (T2, L3 §10). Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
+  // Vào vùng viết từ ngoài: khung đang sửa, không khung nào sửa được thì khung vừa xem.
+  export function focusWriting(viewedId: string | null): void {
+    const cells = visibleCells();
+    focusCell(
+      cells.find((cell) =>
+        cell.querySelector('.ProseMirror[contenteditable="true"]'),
+      ) ??
+        cells.find((cell) => cell.dataset.frame === viewedId) ??
+        cells[0],
+    );
+  }
+
+  // F6: thanh điều hướng → dải tab → thanh định dạng → từng khung → cột công cụ → thanh trạng thái (T2, L3 §10).
   function stepRegion(step: 1 | -1): void {
     const focused = root?.ownerDocument.activeElement ?? null;
-    const cells = visibleCells();
-    const bar = root?.querySelector<HTMLElement>("[data-toolbar]");
-    const heads = [
-      {
-        holds: false,
-        stop: '[data-tab-strip] [aria-selected="true"]',
-      },
-      ...(bar
+    const outer = ({ root: find, stop }: FocusRegion) => {
+      const region = find();
+      const target =
+        region && !region.closest("[inert]") ? stop(region) : undefined;
+      return region && target
         ? [
             {
-              holds: bar.contains(focused),
-              stop: '[data-toolbar] [tabindex="0"]',
+              holds: region.contains(focused),
+              enter: () => target.focus({ preventScroll: true }),
             },
           ]
-        : []),
+        : [];
+    };
+    const inner = (selector: string, stop: string) =>
+      outer({
+        root: () => root?.querySelector<HTMLElement>(selector),
+        stop: (region) => region.querySelector<HTMLElement>(stop),
+      });
+    const before = regionsBefore.flatMap(outer);
+    const regions = [
+      ...before,
+      ...inner("[data-tab-strip]", '[aria-selected="true"]'),
+      ...inner("[data-toolbar]", '[tabindex="0"]'),
+      ...visibleCells().map((cell) => ({
+        holds: cell.contains(focused),
+        enter: () => focusCell(cell),
+      })),
+      ...regionsAfter.flatMap(outer),
     ];
-    const cell = cells.findIndex((item) => item.contains(focused));
-    const at =
-      cell < 0
-        ? Math.max(
-            heads.findIndex(({ holds }) => holds),
-            0,
-          )
-        : heads.length + cell;
-    const count = heads.length + cells.length;
-    const next = (at + step + count) % count;
-    const head = heads[next];
-    if (head) root?.querySelector<HTMLElement>(head.stop)?.focus();
-    else focusCell(cells[next - heads.length]);
+    const held = regions.findIndex(({ holds }) => holds);
+    // Focus ở ngoài mọi vùng thì tính như ở dải tab.
+    const at = held < 0 ? before.length : held;
+    regions[(at + step + regions.length) % regions.length]?.enter();
   }
 
   function update(next: Workspace, focus?: () => void): void {
@@ -284,7 +354,7 @@
     const asked = prompt;
     if (!asked) return;
     if (asked.kind === "no_room") {
-      showDoc(openFrameInNewTab(space, asked.frame), asked.frame.docId);
+      showDoc(openFrameInNewTab(space, asked.frame), asked.frame);
       return;
     }
     prompt = null;
@@ -300,7 +370,7 @@
   function replaceSide(): void {
     if (prompt?.kind !== "no_room" || !replaceable) return;
     const { frame } = prompt;
-    showDoc(replaceFrame(space, replaceable.id, frame), frame.docId);
+    showDoc(replaceFrame(space, replaceable.id, frame), frame);
   }
 
   // Đổi chỗ dời khung trong cây DOM theo thứ tự đọc; trình duyệt bỏ vị trí cuộn và tiêu điểm của phần tử bị
@@ -319,8 +389,22 @@
   }
 
   function openPage(id: string): void {
-    update(id === NEW_TAB ? openTab(space) : openView(space, id), focusContent);
+    if (id === NEW_TAB) {
+      update(openTab(space), focusContent);
+      return;
+    }
+    const view = views.find((item) => item.id === id);
+    update(
+      openView(space, id, view?.needsStory ? stories.current : null),
+      focusContent,
+    );
   }
+
+  // Bảng lệnh mở màn như ＋ (phiếu P-E99).
+  export const showView = (id: string): void => openPage(id);
+
+  const viewParams = (tab: StudioTab) =>
+    new URLSearchParams(tab.storyId === null ? {} : { story: tab.storyId });
 
   // Đọc thẳng từ DOM: `ResizeObserver` báo chậm hơn cửa sổ một nhịp.
   const areaSize = (): Size => ({
@@ -328,21 +412,35 @@
     height: panels?.clientHeight ?? 0,
   });
 
-  function showDoc(next: Workspace, docId: string): void {
-    const opened = findDoc(next, docId)?.frame.id;
+  function showDoc(next: Workspace, doc: NewFrame): void {
+    const { docId, snapshot, screen } = doc;
+    const opened = findDoc(next, docId, snapshot, screen)?.frame.id;
     if (!opened) return;
-    settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
+    settle(revealFrame(next, opened, areaSize()), () => {
+      // Màn mở ra để đọc cạnh bài: đang đứng trong một khung còn thấy thì viết tiếp được ngay (P-F15).
+      if (!screen || !holdsFocus()) focusFrame(opened);
+    });
   }
 
-  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
+  function holdsFocus(): boolean {
+    const cell =
+      root?.ownerDocument.activeElement?.closest<HTMLElement>("[data-frame]");
+    return cell != null && cell.closest("[inert]") === null;
+  }
+
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99): Doc trong `documents`, khung mốc hoặc khung chứa màn. Không đủ
+  // chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
     doc: NewFrame,
     from: "control" | "address" = "control",
   ): void {
-    const { docId } = doc;
-    const plan = planFrame(space, docId, areaSize());
-    if (plan.kind === "ask") {
+    const { docId, snapshot, screen } = doc;
+    const plan = planFrame(space, docId, areaSize(), snapshot, screen);
+    // Hai cột so sánh không chen vào khung hẹp: hết chỗ thì sang tab mới, không hỏi (P-E25).
+    if (plan.kind === "ask" && doc.snapshot?.compareWith) {
+      showDoc(openFrameInNewTab(space, doc), doc);
+    } else if (plan.kind === "ask") {
       const { tabId, reason } = plan;
       ask(
         { kind: "no_room", tabId, frame: doc, reason },
@@ -350,11 +448,11 @@
       );
     } else if (plan.kind === "open") {
       const { tabId, layout } = plan;
-      showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), docId);
+      showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), doc);
     } else if (plan.kind === "new_tab") {
-      showDoc(openFrameInNewTab(space, doc), docId);
+      showDoc(openFrameInNewTab(space, doc), doc);
     } else {
-      showDoc(space, docId);
+      showDoc(space, doc);
     }
   }
 
@@ -443,8 +541,9 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    // Bộ gõ đang ghép chữ, hộp hỏi đang mở hoặc menu đang mở thì phím thuộc về chúng.
-    if (isComposing(event) || prompt) return;
+    // Bộ gõ đang ghép chữ, hộp hỏi đang mở hoặc menu đang mở thì phím thuộc về chúng. Hộp của một màn có thể không giữ
+    // focus, ví dụ khi nút vừa bấm mờ đi.
+    if (isComposing(event) || prompt || dialogOpen()) return;
     if (
       event.target instanceof Element &&
       event.target.closest('[role="menu"], dialog')
@@ -457,6 +556,38 @@
     // Giữ Ctrl+T hay Ctrl+W không được mở, đóng hàng loạt; chỉ chuyển tab và vùng mới lặp.
     if (event.repeat && event.key !== "Tab" && event.key !== "F6") return;
     run();
+  }
+
+  const dialogOpen = () =>
+    root?.ownerDocument.querySelector("dialog[open]") != null;
+
+  // Esc ở gốc một màn trả focus về tab của nó trên dải, không đóng tab (phiếu P-E99). Hộp, menu và form của màn tự nhận
+  // Esc trước; phím giữ lì sau khi đóng hộp không tính.
+  function onEscape(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat)
+      return;
+    if (isComposing(event) || prompt || current.viewId === null) return;
+    const { target } = event;
+    const page = root?.ownerDocument;
+    if (
+      dialogOpen() ||
+      page?.querySelector('[aria-haspopup][aria-expanded="true"]')
+    )
+      return;
+    // Esc trong ô tìm còn chữ là xóa chữ.
+    if (
+      target instanceof HTMLInputElement &&
+      target.type === "search" &&
+      target.value !== ""
+    )
+      return;
+    if (
+      target === page?.body ||
+      (target instanceof Element && panel()?.contains(target))
+    )
+      root
+        ?.querySelector<HTMLElement>('[data-tab-strip] [aria-selected="true"]')
+        ?.focus();
   }
 
   const replaceable = $derived(
@@ -517,12 +648,13 @@
   });
 </script>
 
-<svelte:window onkeydowncapture={onKeydown} />
+<svelte:window onkeydowncapture={onKeydown} onkeydown={onEscape} />
 
 <div class="studio" bind:this={root}>
   <TabStrip
     bind:this={strip}
     {space}
+    area={{ width: areaWidth, height: areaHeight }}
     {openItems}
     {tabName}
     {panelId}
@@ -534,15 +666,19 @@
       update(renameTab(space, tabId, name))}
     onlayout={(layout: LayoutId) =>
       update(setLayout(space, current.id, layout))}
-    ongap={() =>
-      update(setFrameGap(space, space.frameGap === "gap" ? "line" : "gap"))}
+    ongap={toggleGap}
   />
 
   {#if toolbar && current.viewId === null}
     <div class="toolbar" data-toolbar>{@render toolbar()}</div>
   {/if}
 
-  <div class="panels" bind:this={panels}>
+  <div
+    class="panels"
+    bind:this={panels}
+    bind:clientWidth={areaWidth}
+    bind:clientHeight={areaHeight}
+  >
     {#each space.tabs as tab (tab.id)}
       {@const shown = tab.id === space.activeId}
       <div
@@ -559,6 +695,8 @@
             {space}
             {tab}
             {documents}
+            {picker}
+            {reopen}
             {body}
             {foot}
             {moving}
@@ -585,8 +723,8 @@
           <div class="view" tabindex="-1" data-cell="0" role="group">
             {#if view}
               <view.component
-                params={new URLSearchParams()}
-                onback={() => requestCloseTab(tab.id)}
+                params={viewParams(tab)}
+                onback={() => update(showWriting(space), focusContent)}
               />
             {:else if page}
               <PagePlaceholder titleKey={page.titleKey} />

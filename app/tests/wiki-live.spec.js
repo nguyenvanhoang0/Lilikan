@@ -177,7 +177,7 @@ test("reads aliases, restores focus during refresh and reloads a direct link", a
   await search(page).fill("hat");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Mùa gió chướng");
-  await expect(button(page, "+ Tạo hồ sơ")).toHaveCount(0);
+  await expect(button(page, "+ Tạo hồ sơ")).toBeEnabled();
   const before = await rows(page).boundingBox();
   expect(
     await rows(page).evaluate((el) => getComputedStyle(el).columnGap),
@@ -214,7 +214,7 @@ test("shows visible children, resolved references and archived targets at 840px"
 }) => {
   await page.setViewportSize({ width: 840, height: 650 });
   await open(page, { url: profile(id(21)) });
-  const group = page.getByRole("region", { name: "Tình trạng tại mốc" });
+  const group = page.getByRole("region", { name: "Tình trạng" });
   await expect(group).toContainText("Chi tiết");
   await expect(page.getByText(/Mục ẩn|Ẩn trường|Ẩn mục/)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Mục khác" })).toContainText(
@@ -222,7 +222,7 @@ test("shows visible children, resolved references and archived targets at 840px"
   );
   await expect(page.getByText("Hồ sơ đã xóa", { exact: true })).toHaveCount(2);
   await expect(page.getByRole("link", { name: /Hồ sơ đã xóa/ })).toHaveCount(0);
-  await expect(button(page, "Lệnh của hồ sơ")).toHaveCount(0);
+  await expect(button(page, "Lệnh của hồ sơ")).toHaveCount(1);
   await expect(page.getByRole("group", { name: "Thêm nội dung" })).toHaveCount(
     0,
   );
@@ -276,10 +276,11 @@ test("keeps page one on error and retries", async ({ page }) => {
   await button(page, "Thử lại").click();
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
 });
-test("empty vault has no invitation", async ({ page }) => {
+test("empty vault invites the first profile", async ({ page }) => {
   await open(page, { profiles: [] });
   await expect(page.getByText("Chưa có hồ sơ nào.")).toBeVisible();
-  await expect(page.getByText(/Tạo hồ sơ/)).toHaveCount(0);
+  await button(page, "+ Tạo hồ sơ").click();
+  await expect(page).toHaveURL(/#\/p\/wiki-new$/);
 });
 test("retries a profile read in a read-only vault", async ({ page }) => {
   await open(page, {

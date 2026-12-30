@@ -39,14 +39,22 @@ pub(in super::super) fn bound(r: &Row, i: usize) -> rusqlite::Result<Bound> {
 }
 #[derive(Default)]
 pub(in super::super) struct Positions {
-    chapters: HashMap<Uuid, u64>,
+    /// Đơn vị đầu và cuối của Chương.
+    chapters: HashMap<Uuid, (u64, u64)>,
     scenes: HashMap<Uuid, u64>,
     off: bool,
 }
 impl Positions {
-    pub(in super::super) fn index(&self, b: &Bound) -> Option<u64> {
+    /// Đơn vị đầu và cuối, tính cả hai. Biên không xếp được trả None.
+    pub(in super::super) fn units(&self, b: &Bound) -> Option<(u64, u64)> {
         match b {
             Bound::Chapter(c) => self.chapters.get(c).copied(),
+            b => self.index(b).map(|i| (i, i)),
+        }
+    }
+    pub(in super::super) fn index(&self, b: &Bound) -> Option<u64> {
+        match b {
+            Bound::Chapter(c) => self.chapters.get(c).map(|(first, _)| *first),
             Bound::Scene(s) => self.scenes.get(s).copied(),
             _ => None,
         }
@@ -103,9 +111,10 @@ impl Ranks<'_, '_> {
                 Ok(units) => {
                     for u in units {
                         if let Some(c) = u.chapter_id {
-                            p.chapters.entry(c.0).or_insert(u.index.get());
+                            let i = u.index.get();
+                            p.chapters.entry(c.0).or_insert((i, i)).1 = i;
                             if let Some(s) = u.scene_id {
-                                p.scenes.insert(s, u.index.get());
+                                p.scenes.insert(s, i);
                             }
                         }
                     }
@@ -128,7 +137,8 @@ ORDER BY p.sort_key,p.chapter_id",
             .query_map([context.as_bytes()], |r| id(r, 0))?
             .enumerate()
         {
-            p.chapters.insert(c?, i as u64 + 1);
+            let i = i as u64 + 1;
+            p.chapters.insert(c?, (i, i));
         }
         Ok(p)
     }

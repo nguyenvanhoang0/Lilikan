@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), mô-đun nào ghi giá trị theo trường của Wiki.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1174](https://github.com/nguyenvanhoang0/Lilikan/pull/1174). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 2 (TL 29/12). TL sửa theo mô phỏng [#1220](https://github.com/nguyenvanhoang0/Lilikan/pull/1220) 29/12. TL sửa theo mô phỏng [#1230](https://github.com/nguyenvanhoang0/Lilikan/pull/1230) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Hợp đồng · **Mô phỏng** #1230 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Hợp đồng · **Mô phỏng** #1230 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -74,16 +74,17 @@ M7 ghi «tuổi của Hạnh là mười bảy» (chữ) cho một trường ki�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp, theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt.
-- [ ] Bộ thử hợp đồng của `wiki.v1`, M3, M6, M7, M10 đạt; hai bộ thử đang `panic!` với phương thức lạ được thêm nhánh, kỳ vọng khác giữ nguyên.
+- [x] Mọi ca của Bảng ca đạt.
+- [x] Bộ thử hợp đồng của `wiki.v1`, M3, M6, M7, M10 đạt; hai bộ thử đang `panic!` với phương thức lạ được thêm nhánh, kỳ vọng khác giữ nguyên.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1260 đã duyệt Đạt.
 
 ## Không làm
 
@@ -91,4 +92,14 @@ Kiểm kiểu ở M7 (P-E43); giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15. Đọc thêm: báo cáo mô phỏng #1230; `definition.rs` 293–395 (đổi kiểu có giữ tùy chọn không); `catalog.rs` 22–50 (tên trường có sẵn cho dữ liệu mẫu); hai bộ thử đếm câu SQL có sẵn, để làm theo.
+- **Đã xong** `wiki.v1` có `attribute_definitions`: hỏi 1 đến 200 mã, nhận kiểu, đơn vị, tùy chọn và cờ ẩn, đọc bằng hai câu SQL. Chỉ đọc từ điển của phạm vi được hỏi. Có kiểu Rust, JSON Schema, ba ca bản giả, hàm tham chiếu Python và từ điển mẫu `wiki_truong.sql`. Các phương thức và ca giả cũ giữ nguyên.
+- **Đỏ trước** Tám ca ở `tests/wiki_reader/attribute_definitions.rs` đều đỏ khi bên thật còn là thân tạm (mọi mã vào `missing`), vì mã cũ chưa có phương thức để gọi. Sau đó gài sáu lỗi vào mã đúng, lỗi nào cũng có ca đỏ: lấy thêm từ Thư viện, bỏ trường ẩn, tùy chọn lẫn phạm vi, sai thứ tự, trả tùy chọn của kiểu cũ, đọc từng mã.
+- **Kiểm** Trên cây đã lấy `main`: fmt, clippy, kiểu TS, mọi `check_*.py` đạt; `kiem_tra.py` 2457, `kiem_hop_dong.py` 770. Lõi 3611 ca đạt, Tauri 423 ca đạt. Ba ca `p_c13` về tệp chỉ đọc hỏng do chạy bằng root; người dùng thường thì đạt 21/21. App `check`, `lint`, `format:check` đạt. Không có ca Người kiểm.
+- **Cần biết khi gộp** Đã lấy `main` sau #1238 (có #1182, #1197); xung đột chỉ ở phần `use` của `wiki_reader.rs`. PR nào thêm bên cài `WikiProvider` mới thì phải thêm hàm này mới biên dịch được. Chữ chẩn đoán của lỗi cận lô đổi từ «IDs» thành «items» vì hàm nay dùng chung; mã lỗi và trường lỗi không đổi.
+- **Còn mở** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) dùng phương thức này để từ chối giá trị sai kiểu ở M7.
+- **Tiêu hao** Một phiên, không đo được % hạn mức.
+
+**Câu hỏi cho TL:** Trường đổi từ kiểu `option` sang kiểu khác vẫn giữ tùy chọn trong kho. Phiếu không nói hợp đồng có trả chúng không. Đã chọn trả danh sách trống, như danh sách chọn của M2, và ghi điều này vào mô tả hợp đồng. Có đúng ý không?
+
+**Đóng phiếu (TL, 30/12):** PR #1260 đã gộp vào `main` qua PR ghép #1298. TL trả lời: đúng ý, trả danh sách trống khi trường không còn là kiểu `option`.

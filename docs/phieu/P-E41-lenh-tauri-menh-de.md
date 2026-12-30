@@ -2,26 +2,26 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Mệnh đề.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12). Chủ dự án chốt 29/12 19:11: giữ ghi chú của mệnh đề ([P-K16](P-K16-ghi-chu-cua-menh-de.md)).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12). Chủ dự án chốt 29/12 19:11: giữ ghi chú của mệnh đề ([P-K16](P-K16-ghi-chu-cua-menh-de.md)). TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73, MD-75, MD-79. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 7.
 
 - **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K16](P-K16-ghi-chu-cua-menh-de.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+- **Cần có trước** [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–99 | 1–99 | 231 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.197 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 400–577 | 400–577 | 762 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–158 | 1–158 | 602 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 387–628 | 387–628 | 1.047 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 318–395 | 318–395 | 192 |
-| 7 | `src-tauri/src/library.rs` | dòng 224–259 | 224–259 | 77 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 254 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.273 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 781 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 608 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.074 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 324–401 | 324–401 | 192 |
+| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 161 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 221–256 | 221–256 | 146 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 154 |
 
 ## Mục tiêu
 
@@ -34,14 +34,15 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo** (`prop_create`, `prop_answer_add`, `prop_turn_create`): gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị** (câu hỏi, cờ, vai, đóng, mở): áp lại cùng giá trị là thành công, theo MHT-06; không dựng sổ biên nhận. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
-- Mệnh đề: `prop_list`, `prop_get`, `prop_create` (nhận `note`), `prop_question_set`, `prop_note_set` ([P-K16](P-K16-ghi-chu-cua-menh-de.md); `prop_get` trả `note`), `prop_archive`, `prop_restore`.
-- Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_participant_add`, `prop_participant_remove`.
-- Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_remove` (hàm lõi mới: xóa hẳn lượt và người trong lượt, đóng việc mất cảnh của nó; gửi lại là thành công), `prop_turn_restore` (hàm lõi mới, chỉ để Hoàn tác: `prop_turn_remove` trả **trọn** lượt đã xóa, lệnh này đặt lại nguyên hàng gồm cờ tắt, phiên bản đáp án, mất cảnh và người trong lượt; cùng ID cũ; chỗ đó đã có lượt khác thì `conflict.state`), `prop_turn_hidden_set`, `prop_orphan_hidden_set`.
+- Mệnh đề: `prop_list`, `prop_get`, `prop_create` (nhận `note`; lượt đầu nhận `quote`), `prop_question_set`, `prop_note_set` ([P-K16](P-K16-ghi-chu-cua-menh-de.md); `prop_get` trả `note`), `prop_archive`, `prop_restore`.
+- Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_answer_remove` (hàm lõi mới: chỉ bỏ khi không lượt nào, kể cả lượt tắt và ngụ ý từ mệnh đề khác, đang dùng; đang dùng thì `conflict.state`; gửi lại là thành công), `prop_participant_add`, `prop_participant_remove`.
+- Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_remove` (hàm lõi mới: xóa hẳn lượt và người trong lượt, đóng việc mất cảnh của nó; gửi lại là thành công), `prop_turn_restore` (hàm lõi mới, chỉ để Hoàn tác: `prop_turn_remove` trả **trọn** lượt đã xóa, lệnh này đặt lại nguyên hàng gồm cờ tắt, phiên bản đáp án, mất cảnh và người trong lượt; cùng ID cũ; chỗ đó có việc khác vẫn đặt lại được, theo `sort` cũ), `prop_turn_hidden_set`, `prop_orphan_hidden_set`, `prop_turn_order_set` (thứ tự các việc trong một chỗ, nhận cả danh sách ID). Lệnh tạo, sửa lượt nhận `quote`; mỗi cảnh, Chương nhận nhiều việc ([P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md)).
 - Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`, `prop_closing_restore` (Hoàn tác, theo `restore_closing` của P-M91). `prop_close` mang `at`, `kind`, `options`; gợi ý đóng là lệnh đọc riêng `prop_closing_suggest { proposition_id, place, count_reader, count_lucky }`, gọi `suggest_closing`; `prop_closing_get` ở mệnh đề đang mở thì trả trống, để màn đọc được trạng thái **trước** khi đóng.
 - **Hoàn tác đóng, mở, giữ đóng:** màn giữ trạng thái đọc được **trước** thao tác làm `previous`; `Res` trả trạng thái **sau** thao tác để làm `seen`. Không dùng «trước đó» của lượt gửi lại: đóng lại y hệt thì lõi trả bản ghi đang có, hoàn tác theo nó báo thành công mà mệnh đề vẫn đóng. Gửi lại chính lượt Hoàn tác: cho sửa `restore_closing`, hiện trạng đã bằng `previous` thì coi là xong, không `conflict.state`.
 - Lệnh đọc dùng đường đọc có giao dịch của [P-A84](P-A84-diem-noi-chung-cua-lenh.md), không mượn đường ghi.
 - `prop_answer_add` nhận **một trong hai**: chữ, hoặc `profile_id` (gọi `add_profile_answer`); gửi cả hai hoặc không gửi: `input.invalid`.
 - `prop_answer_final_set` nhận **cả tập** đáp án cuối, đổi trong một giao dịch: đặt từng cờ thì đổi A sang B là hai lượt ghi rời.
+- **`prop_list` nhận chỗ tính** `at` (một cảnh hoặc Chương; trống là cuối truyện): dấu của từng người và phép lọc «biết đúng», «tin sai» tính tại đó bằng `answers_at` (P-M92), theo A1.2 #50 «tính tại cảnh đang xem».
 - `prop_list` trả thêm người tham gia, **mọi người có trong lượt** (gồm người nhận), riêng người nói, số lượt, các Chương có lượt và lượt gần nhất của mỗi mệnh đề. Mạch kể đọc một lần cho cả danh sách, không gọi `list_turns` từng mệnh đề. Lọc «biết đúng», «tin sai» ở [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md); phiếu đó đã gộp thì `Req` của `prop_list` mang luôn `standing`.
 - **Tên mệnh đề** ở Cần xử lý và Lưu trữ: thêm một nguồn tên theo khuôn `IdeaReviewNames`.
 - **Điểm nối của mô-đun:** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã nối `PropositionPlaces` vào mọi lệnh dời, Lưu trữ, khôi phục và vào lượt xét lại sau khi nhập. Phiếu này chỉ thêm ca thử qua IPC. Không sửa N2, M4.

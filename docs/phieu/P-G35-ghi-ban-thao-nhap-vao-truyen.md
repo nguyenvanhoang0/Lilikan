@@ -1,0 +1,92 @@
+# P-G35 · Nhập bản thảo: xem trước và ghi các Chương vào Truyện (lõi và lệnh)
+
+- **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
+- **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
+
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G34](P-G34-doc-tep-word-va-tach-chuong.md); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 515 |
+| 2 | `src-tauri/src/import_export.rs` | dòng 60–180 | 60–180 | 277 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 608–676 | 608–676 | 264 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 406 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 38–52 | 38–52 | 683 |
+| 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
+
+## Mục tiêu
+
+Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truyện «Mùa gió chướng» có đủ 60 Chương theo thứ tự, mở Chương nào cũng viết tiếp được, tìm được chữ bên trong. Sản lượng hôm nay không nhảy lên 180.000 tiếng.
+
+## Bất biến
+
+1. **Trọn hoặc không.** Ngắt lúc nào rồi mở lại: hoặc chưa có gì, hoặc đủ mọi Chương đã chọn.
+2. Tệp rời luôn là nội dung **mới**: không sửa, không đè Chương nào đang có.
+3. Xem trước không ghi gì. Từ lúc xem trước tới lúc nhập mà tệp đã đổi: `conflict.stale`, xem lại.
+4. Chữ nhập vào không tính là chữ viết trong ngày: không vào Sản lượng, mục tiêu, phiên viết.
+5. Thứ tự và số Chương như trong bản xem trước.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, vào Truyện mới | như Mục tiêu; Truyện lấy tên tệp nếu không gõ tên |
+| 2 | Vào Truyện có sẵn, **thành một Quyển mới** (mặc định) | Quyển ở cuối; bỏ cả lượt bằng Lưu trữ Quyển đó |
+| 3 | Vào Truyện có sẵn, nối vào cuối ngoài Quyển; vào cuối một Quyển đang có | đúng chỗ; số các Chương sau nó tính lại |
+| 4 | Tệp có ba Quyển; đích là Truyện mới hay «Quyển mới» | mỗi đề mục cấp 1 một Quyển, đúng thứ tự; tùy chọn bỏ qua cấp Quyển |
+| 4b | Tệp có Quyển; đích là một Quyển đang có, hay cuối Truyện ngoài Quyển | bỏ cấp Quyển của tệp, nói ra ở bản xem trước |
+| 4c | «Phần đầu» | thành bản thảo của Truyện; tác giả đổi được thành Chương |
+| 4d | «Bỏ lượt nhập này», ngay sau khi nhập hoặc sau khi mở lại kho | đúng các Chương, Quyển, bản thảo của lượt vào Lưu trữ trong một lượt; đã sửa chữ hay thêm Chương vào đó thì `conflict.state` |
+| 5 | Ở bản xem trước: đổi tên, bỏ một Chương, gộp một Chương vào Chương trước | nhập đúng như đã chỉnh |
+| 6 | Trùng tên với Chương đang có | vẫn thêm mới, bản xem trước đánh dấu |
+| 7 | «Ngoại truyện» khi [P-F13](P-F13-ngoai-truyen-so-rieng.md) đã gộp; chưa gộp | đúng loại; là Chương thường, có kể ra |
+| 8 | Hủy giữa chừng; hết chỗ đĩa; tệp nguồn bị xóa lúc đang nhập | kho như trước, báo đúng lý do |
+| 9 | Gửi lại cùng `op_id` | một lượt |
+| 10 | Kho chỉ đọc; Truyện ở Lưu trữ | từ chối theo luật sẵn có |
+| 11 | Nhập xong, tìm một câu ở Chương 40; sao lưu rồi phục hồi | ra; đủ |
+| 12 | 3.000 Chương | ghi dưới 5 giây ở bản phát hành; trong lúc đó Chương đang mở ở khung khác vẫn gõ, lưu được |
+| 13 | Ngôn ngữ | theo ngôn ngữ mặc định của Truyện; Truyện mới thì theo lựa chọn ở hộp |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/`, `n2_library/`, `n3_editor/` (chỉ thêm đường tạo hàng loạt Chương kèm nội dung đầu, một chủ ghi) và bộ thử; `src-tauri/src/import_export.rs`, `jobs.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh `vault_file_import_preview`, `vault_file_import`, `vault_file_import_discard`, phiếu cho phép; sửa câu «v0 chưa nhận» ở `vault_import`); `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (một dòng ở §6); tệp sinh. Không migration: `import_receipts` đã có `docx`, `md`, `txt`.
+
+## Hợp đồng
+
+- `vault_file_import_preview`: nhận đường dẫn và cách tách; bỏ trống đường dẫn thì mở hộp của hệ điều hành để chọn một `.docx`, `.txt` hay nhiều `.md`, `.txt`; trả đường dẫn, dấu băm, các cách tách kèm số Chương, danh sách Quyển và Chương (tên, loại, số tiếng, tối đa 300 ký tự đầu), và báo cáo những gì không giữ được. Không trả toàn văn.
+- `vault_file_import`: nhận `op_id`, đường dẫn, dấu băm, cách tách, danh sách chỉnh, đích; chạy thành việc nền như `vault_export`, theo dõi bằng `vault_job_status`, biên nhận có ID Truyện, Quyển, Chương đầu tiên.
+- Đọc và nén nội dung **ngoài** giao dịch; ghi trong **một** giao dịch.
+- Nguồn gốc ghi ở `import_receipts`; loại giao dịch là `import`, đã có trong danh mục.
+- Mỗi Chương có một mốc đầu «Nhập từ Mua gio chuong.docx», không bị dọn.
+- `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.
+- Sửa dòng «Nhập tệp .docx, .md · đề xuất» ở đặc tả 02/12 §6 theo ba phiếu nhập tệp, bỏ chữ «đề xuất».
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06, MHT-07.
+- **Ngoài miền:** thay nội dung Chương đang có; nhập vào giữa Truyện.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 8 ngắt ở trước, giữa và sau lượt ghi.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

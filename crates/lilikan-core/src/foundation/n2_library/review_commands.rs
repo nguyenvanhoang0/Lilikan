@@ -1,10 +1,13 @@
 //! N2 đọc hàng việc và kiểm trạng thái trong giao dịch của kho.
-use super::update::invalid_field;
+use super::{
+    review_places::{self, ReviewItemPlaces, ReviewVolumeFilter},
+    update::invalid_field,
+};
 use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, OpId},
+        id::{ChapterId, ContextId, OpId, VolumeId},
     },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
@@ -31,6 +34,10 @@ pub struct LibReviewListReq {
     pub state: String,
     pub after: Option<ReviewCursor>,
     pub limit: i64,
+    /// Bỏ trống là mọi Quyển và ngoài Quyển. Số đếm theo loại cũng theo bộ lọc này.
+    #[serde(default)]
+    #[ts(optional)]
+    pub volume: Option<ReviewVolumeFilter>,
 }
 
 /// Việc kèm thông tin đích ở cùng ảnh chụp, kể cả khi không còn tên.
@@ -51,6 +58,31 @@ pub struct LibReviewItem {
     pub payload: serde_json::Value,
     pub created_utc_ms: UtcMs,
     pub resolved_utc_ms: Option<UtcMs>,
+    /// Chương của bản ghi gây ra việc, đọc theo chỗ hiện tại.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chapter_id: Option<ChapterId>,
+    /// Số chương, trống khi Chương không đánh số hoặc đã rời mạch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chapter_number: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chapter_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub volume_title: Option<String>,
+    /// Tên cảnh, tên thuộc tính tác giả tự đặt, hoặc mã thuộc tính có sẵn để màn ghép chữ.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub record_label: Option<String>,
+    /// Mã lý do của bên gửi, trống khi loại việc đã nói đủ.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub reason_code: Option<String>,
 }
 
 /// Tổng theo loại trước khi áp bộ lọc loại.
@@ -188,7 +220,7 @@ fn fill_titles(
 const VISIBLE: &str = " FROM review_queue q
  JOIN objects scope ON scope.object_id=q.scope_id AND scope.lifecycle='active' AND scope.presence='present' ";
 const FIELDS: &str = "SELECT q.item_id,q.item_kind,q.source_part,q.state,q.scope_id,coalesce(s.title,''),q.context_id,q.target_id,q.target_kind,
- coalesce(t.title,v.title,c.title,d.title,''),coalesce(o.lifecycle,'missing'),q.payload,q.created_utc_ms,q.resolved_utc_ms";
+ coalesce(t.title,v.title,c.title,d.title,''),coalesce(o.lifecycle,'missing'),q.payload,q.created_utc_ms,q.resolved_utc_ms,q.dedupe_key";
 const NAMES: &str = " LEFT JOIN stories s ON s.story_id=q.scope_id
  LEFT JOIN objects o ON o.object_id=q.target_id AND o.kind=q.target_kind AND o.presence='present' AND o.lifecycle!='purged_stub'
  LEFT JOIN stories t ON t.story_id=o.object_id AND o.kind='story'
@@ -197,7 +229,8 @@ const NAMES: &str = " LEFT JOIN stories s ON s.story_id=q.scope_id
  LEFT JOIN docs d ON d.doc_id=o.object_id AND o.kind='doc' ";
 const FILTER: &str = " WHERE q.state=?1 AND (?2 IS NULL OR q.scope_id=?2) ";
 
-fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<LibReviewItem> {
+/// Việc cùng khóa chống trùng. Chỗ của việc do `review_places` điền sau.
+fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<(LibReviewItem, String)> {
     let payload = r
         .get::<_, Option<String>>(11)?
         .map(|text| serde_json::from_str(&text))
@@ -206,7 +239,7 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<LibReviewItem> {
             rusqlite::Error::FromSqlConversionFailure(11, rusqlite::types::Type::Text, Box::new(e))
         })?
         .unwrap_or_default();
-    Ok(LibReviewItem {
+    let item = LibReviewItem {
         item_id: Uuid::from_bytes(r.get(0)?),
         item_kind: r.get(1)?,
         source_part: r.get(2)?,
@@ -221,7 +254,15 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<LibReviewItem> {
         payload,
         created_utc_ms: r.get(12)?,
         resolved_utc_ms: r.get(13)?,
-    })
+        chapter_id: None,
+        chapter_number: None,
+        chapter_title: None,
+        volume_id: None,
+        volume_title: None,
+        record_label: None,
+        reason_code: None,
+    };
+    Ok((item, r.get(14)?))
 }
 
 /// Đọc một trang và đếm theo phạm vi trong một giao dịch. Bộ lọc sai trả input.invalid.
@@ -229,6 +270,7 @@ pub fn lib_review_list(
     vault: &Vault,
     req: LibReviewListReq,
     sources: &[&dyn ReviewTargetNames],
+    places: &[&dyn ReviewItemPlaces],
 ) -> Result<LibReviewListRes, AppError> {
     if !(1..=200).contains(&req.limit) {
         return Err(invalid_field("limit"));
@@ -237,63 +279,89 @@ pub fn lib_review_list(
         return Err(invalid_field("state"));
     }
     vault.read(DbFile::Workspace, |conn| {
-        let scope = req.scope_id.map(Uuid::into_bytes);
-        let counts = if req.after.is_none() {
-            let sql = format!(
-                "SELECT q.item_kind,count(*){VISIBLE}{FILTER}
-                 GROUP BY q.item_kind ORDER BY q.item_kind"
-            );
-            conn.prepare(&sql)?
-                .query_map(params![req.state, scope], |r| {
-                    Ok(ReviewCount {
-                        item_kind: r.get(0)?,
-                        count: r.get(1)?,
-                    })
-                })?
-                .collect::<Result<Vec<_>, _>>()?
-        } else {
-            Vec::new()
-        };
-        // Đọc dư một hàng để trang cuối vừa đủ limit không có con trỏ giả.
+        read_review_page(conn, req, sources, places)
+    })
+}
+
+/// Phần đọc của `lib_review_list` trong giao dịch của bên gọi. Bên gọi đã kiểm bộ lọc.
+/// Số câu SQL theo số Truyện có việc ở trang, không theo số việc.
+pub fn read_review_page(
+    conn: &Connection,
+    req: LibReviewListReq,
+    sources: &[&dyn ReviewTargetNames],
+    places: &[&dyn ReviewItemPlaces],
+) -> Result<LibReviewListRes, AppError> {
+    let scope = req.scope_id.map(Uuid::into_bytes);
+    // Quyển của việc do mô-đun tính, nên lọc xong mới đếm và cắt trang.
+    let only = req
+        .volume
+        .map(|volume| {
+            let source = format!("{VISIBLE}{FILTER}");
+            let all = review_places::candidates(conn, &source, &req.state, scope)?;
+            review_places::matching(conn, &all, volume, places)
+        })
+        .transpose()?;
+    let counts = if req.after.is_none() {
         let sql = format!(
-            "{FIELDS}{VISIBLE}{NAMES}{FILTER}
+            "SELECT q.item_kind,count(*){VISIBLE}{FILTER}
+                 AND (?3 IS NULL OR q.item_id IN (SELECT unhex(value) FROM json_each(?3)))
+                 GROUP BY q.item_kind ORDER BY q.item_kind"
+        );
+        conn.prepare(&sql)?
+            .query_map(params![req.state, scope, only], |r| {
+                Ok(ReviewCount {
+                    item_kind: r.get(0)?,
+                    count: r.get(1)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?
+    } else {
+        Vec::new()
+    };
+    // Đọc dư một hàng để trang cuối vừa đủ limit không có con trỏ giả.
+    let sql = format!(
+        "{FIELDS}{VISIBLE}{NAMES}{FILTER}
              AND (?3 IS NULL OR q.item_kind IN (SELECT value FROM json_each(?3)))
              AND (?4 IS NULL OR q.created_utc_ms<?4 OR (q.created_utc_ms=?4 AND q.item_id>?5))
+             AND (?7 IS NULL OR q.item_id IN (SELECT unhex(value) FROM json_each(?7)))
              ORDER BY q.created_utc_ms DESC,q.item_id LIMIT ?6"
-        );
-        let kinds = req
-            .item_kinds
-            .filter(|k| !k.is_empty())
-            .map(|k| serde_json::json!(k).to_string());
-        let mut items = conn
-            .prepare(&sql)?
-            .query_map(
-                params![
-                    req.state,
-                    scope,
-                    kinds,
-                    req.after.as_ref().map(|a| a.created_utc_ms),
-                    req.after.map(|a| a.item_id.into_bytes()),
-                    req.limit + 1
-                ],
-                row,
-            )?
-            .collect::<Result<Vec<_>, _>>()?;
-        let next = if items.len() > req.limit as usize {
-            items.pop();
-            items.last().map(|i| ReviewCursor {
-                created_utc_ms: i.created_utc_ms,
-                item_id: i.item_id,
-            })
-        } else {
-            None
-        };
-        fill_titles(conn, &mut items, sources)?;
-        Ok(LibReviewListRes {
-            items,
-            next,
-            counts,
+    );
+    let kinds = req
+        .item_kinds
+        .filter(|k| !k.is_empty())
+        .map(|k| serde_json::json!(k).to_string());
+    let rows = conn
+        .prepare(&sql)?
+        .query_map(
+            params![
+                req.state,
+                scope,
+                kinds,
+                req.after.as_ref().map(|a| a.created_utc_ms),
+                req.after.map(|a| a.item_id.into_bytes()),
+                req.limit + 1,
+                only
+            ],
+            row,
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    let (mut items, mut keys): (Vec<_>, Vec<_>) = rows.into_iter().unzip();
+    let next = if items.len() > req.limit as usize {
+        items.pop();
+        keys.pop();
+        items.last().map(|i| ReviewCursor {
+            created_utc_ms: i.created_utc_ms,
+            item_id: i.item_id,
         })
+    } else {
+        None
+    };
+    fill_titles(conn, &mut items, sources)?;
+    review_places::fill(conn, &mut items, keys, places)?;
+    Ok(LibReviewListRes {
+        items,
+        next,
+        counts,
     })
 }
 
@@ -305,6 +373,7 @@ pub fn lib_review_resolve(
     req: LibReviewResolveReq,
     now: UtcMs,
     sources: &[&dyn ReviewTargetNames],
+    places: &[&dyn ReviewItemPlaces],
 ) -> Result<LibReviewResolveRes, AppError> {
     use rusqlite::OptionalExtension;
     vault.write(DbFile::Workspace, |tx| {
@@ -314,7 +383,7 @@ pub fn lib_review_resolve(
              JOIN objects scope ON scope.object_id=q.scope_id AND scope.presence='present'
              {NAMES} WHERE q.item_id=?1"
         );
-        let (mut item, lifecycle) = tx
+        let ((mut item, key), lifecycle) = tx
             .query_row(&sql, [req.item_id.as_bytes()], |r| {
                 Ok((row(r)?, r.get::<_, String>("scope_lifecycle")?))
             })
@@ -330,19 +399,22 @@ pub fn lib_review_resolve(
             if item.state != req.expected_state {
                 return Err(AppError::new("conflict.stale"));
             }
+            // Mở lại, hoàn tác lượt đánh dấu thì bỏ dấu ai đóng và giữ ngày cũ của việc.
             let resolved = match (item.state.as_str(), req.state.as_str()) {
                 ("open", "done" | "dismissed") | ("stale", "done") => Some(now),
                 ("done" | "dismissed", "open") | ("done", "stale") => None,
                 _ => return Err(invalid_field("state")),
             };
             tx.execute(
-                "UPDATE review_queue SET state=?1,resolved_utc_ms=?2 WHERE item_id=?3",
+                "UPDATE review_queue SET state=?1,resolved_utc_ms=?2,
+                     closed_by=iif(?2 IS NULL,NULL,'author') WHERE item_id=?3",
                 params![req.state, resolved, req.item_id.as_bytes()],
             )?;
             item.state = req.state;
             item.resolved_utc_ms = resolved;
         }
         fill_titles(tx, std::slice::from_mut(&mut item), sources)?;
+        review_places::fill(tx, std::slice::from_mut(&mut item), vec![key], places)?;
         Ok(LibReviewResolveRes { item })
     })
 }

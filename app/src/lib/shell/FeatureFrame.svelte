@@ -3,7 +3,11 @@
 <script lang="ts">
   import { t } from "../i18n/translate";
   import Dropdown from "../ui/overlay/Dropdown.svelte";
-  import { previewsAvailable, type FeatureView } from "./registry";
+  import {
+    previewsAvailable,
+    type FeatureView,
+    type FeatureViewProps,
+  } from "./registry";
   import { VIEW_STATES, viewState, withViewState } from "./view-state";
 
   interface Props {
@@ -11,11 +15,12 @@
     params: URLSearchParams;
     listHref: string;
     onback: () => void;
+    onopendoc?: FeatureViewProps["onopendoc"];
     // Đổi tham số của màn đang xem, không thêm mục lịch sử.
     onparams: (params: URLSearchParams) => void;
   }
 
-  let { view, params, listHref, onback, onparams }: Props = $props();
+  let { view, params, listHref, onback, onopendoc, onparams }: Props = $props();
 
   const stateOptions = VIEW_STATES.map((value) => ({
     value,
@@ -36,14 +41,15 @@
       />
     </div>
   {/if}
-  {#if view.place === "tab"}
-    <!-- Dải giả, chỉ để thấy màn dưới một dải tab; dải thật ở P-B63. -->
+  {#if view.place === "tab" && !view.needsStory}
+    <!-- Dải giả, chỉ để thấy màn dưới một dải tab; dải thật ở P-B63. Màn theo Truyện mở bằng địa chỉ riêng vẫn có đầu
+         trang của nó. -->
     <div class="tab-strip" aria-hidden="true" data-feature-tabs>
       <span>{t(view.titleKey)}</span>
     </div>
   {/if}
   <div class="view {view.place}" data-feature-frame={view.place}>
-    <view.component {params} {onback} />
+    <view.component {params} {onback} {onopendoc} />
   </div>
 </div>
 

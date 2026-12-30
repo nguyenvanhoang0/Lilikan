@@ -2,12 +2,12 @@
 
 use rusqlite::Transaction;
 
-use super::OWNER_PART;
+use super::{OWNER_PART, text_links};
 use crate::{
     common::error::AppError,
     foundation::n3_editor::{
         DocTarget,
-        anchor::{self, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice},
+        anchor::{self, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice, ReturningAnchor},
     },
 };
 
@@ -28,6 +28,19 @@ impl AnchorSaveHook for WikiAnchorSave {
             |row| row.get(0),
         )?;
         Ok(matches!(kind.as_str(), "main" | "library"))
+    }
+
+    fn returning_roles(&self) -> &'static [&'static str] {
+        &[text_links::NAME_ROLE]
+    }
+
+    fn choose_returning(
+        &self,
+        tx: &Transaction<'_>,
+        target: DocTarget,
+        returning: Vec<ReturningAnchor>,
+    ) -> Result<Vec<ReturningAnchor>, AppError> {
+        text_links::choose_returning(tx, target, returning)
     }
 
     fn apply(&self, tx: &Transaction<'_>, notice: &AnchorSaveNotice<'_>) -> Result<(), AppError> {

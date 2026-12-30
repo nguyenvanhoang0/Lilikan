@@ -239,5 +239,5 @@ export function compareHref(
   const state = viewState(from);
   if (state !== "normal") next.set("state", state);
   if (from.get("case") === "missing") next.set("case", "missing");
-  return `#/p/version-compare?${next.toString()}`;
+  return `#/p/version-compare-sample?${next.toString()}`;
 }

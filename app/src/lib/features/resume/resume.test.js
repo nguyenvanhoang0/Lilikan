@@ -153,8 +153,8 @@ const VALUES = {
   mainTab: "Cầu Bến Gió",
   backupAt: "11:44",
 };
-const shown = (extra, enabled = STATUS_ITEMS, backupError = false) =>
-  visibleItems(new Set(enabled), { ...VALUES, ...extra }, backupError);
+const shown = (extra, enabled = STATUS_ITEMS) =>
+  visibleItems(new Set(enabled), { ...VALUES, ...extra });
 const missing = (extra) =>
   STATUS_ITEMS.filter((id) => !shown(extra).includes(id));
 
@@ -171,9 +171,8 @@ test("hides an enabled item while it has nothing to say", () => {
   assert.deepEqual(shown({ writing: false }), ["last_backup"]);
 });
 
-test("keeps the default choice and replaces backup by its error", () => {
+test("keeps the default choice", () => {
   assert.deepEqual(shown({}, DEFAULT_STATUS_ITEMS), DEFAULT_STATUS_ITEMS);
-  assert.equal(shown({}, STATUS_ITEMS, true).includes("last_backup"), false);
 });
 
 test("has a label, a name and a tip for every item", () => {

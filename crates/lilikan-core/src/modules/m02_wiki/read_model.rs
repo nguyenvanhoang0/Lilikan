@@ -14,10 +14,14 @@ use super::{
     lifecycle::resolve_profile_in,
     placement::LIVE_PLACEMENTS,
     profile::read_types,
-    section::{read_sections, read_suggestions},
+    section::{owner_context, read_sections, read_suggestions},
+    summary::{read_body_lines, written},
     value::{AttributeValue, decode},
 };
-use crate::common::{UtcMs, error::AppError, id::VolumeId};
+use crate::{
+    common::{UtcMs, error::AppError, id::VolumeId},
+    foundation::n3_editor::DocTarget,
+};
 
 /// Tên khác tên chính của hồ sơ.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -83,6 +87,11 @@ pub struct WikiProfileSection {
     pub on_page: bool,
     /// Các trường của mục.
     pub fields: Vec<WikiProfileField>,
+    /// Bài viết của mục, đích mở được ngay bằng `ed_doc_open`; vắng khi chưa viết. Hồ sơ Dùng chung
+    /// dùng ngữ cảnh Thư viện, dù đang mở từ Truyện nào.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub body: Option<DocTarget>,
 }
 
 /// Một trường của hồ sơ và giá trị đã đọc.
@@ -157,18 +166,19 @@ pub(super) struct Overview {
     pub scope_id: Uuid,
     pub story_title: Option<String>,
     pub summary: Option<String>,
+    pub body_line: Option<String>,
     pub updated_utc_ms: UtcMs,
     pub shared: bool,
     pub volume_id: Option<VolumeId>,
 }
 
 /// Danh sách ID cho `ids` trong SQL, để mỗi phép đọc chạy một câu lệnh cho cả trang.
-fn id_list(ids: &[Uuid]) -> String {
+pub(super) fn id_list(ids: &[Uuid]) -> String {
     let ids: Vec<_> = ids.iter().map(|id| id.simple().to_string()).collect();
     serde_json::json!(ids).to_string()
 }
 
-/// Đọc tóm tắt, lần sửa cuối, nơi sở hữu và Quyển đang xếp của cả lô hồ sơ.
+/// Đọc tóm tắt (hoặc dòng đầu của bài khi chưa có tóm tắt), lần sửa cuối, nơi sở hữu và Quyển đang xếp của cả lô hồ sơ.
 pub(super) fn read_overviews(
     conn: &Connection,
     ids: &[Uuid],
@@ -191,13 +201,27 @@ pub(super) fn read_overviews(
                 scope_id: Uuid::from_bytes(row.get(4)?),
                 story_title: row.get(5)?,
                 summary: row.get(1)?,
+                body_line: None,
                 shared: row.get(2)?,
                 updated_utc_ms: row.get(3)?,
                 volume_id: row.get::<_, Option<_>>(6)?.map(VolumeId::from_bytes),
             },
         ))
     })?;
-    Ok(rows.collect::<Result<_, _>>()?)
+    let mut overviews: BTreeMap<_, Overview> = rows.collect::<Result<_, _>>()?;
+    let blank: Vec<_> = overviews
+        .iter()
+        .filter(|(_, overview)| written(overview.summary.as_deref()).is_none())
+        .map(|(id, _)| *id)
+        .collect();
+    if !blank.is_empty() {
+        for (id, line) in read_body_lines(conn, &blank)? {
+            if let Some(overview) = overviews.get_mut(&id) {
+                overview.body_line = Some(line);
+            }
+        }
+    }
+    Ok(overviews)
 }
 
 /// Đọc tên khác của cả lô hồ sơ. Trùng từng ký tự thì giữ một, dấu đã gộp thắng;
@@ -338,7 +362,14 @@ pub(super) fn read_page(
     scope_id: Uuid,
     profile_id: Uuid,
 ) -> Result<Vec<WikiProfileSection>, AppError> {
-    let mut sections: Vec<_> = read_sections(conn, scope_id, profile_id, true)?
+    let page = read_sections(conn, scope_id, profile_id, true)?;
+    // Mọi bài của một hồ sơ ở cùng ngữ cảnh, nên chỉ tra một lần và chỉ khi có bài.
+    let context = if page.iter().any(|section| section.body_doc_id.is_some()) {
+        Some(owner_context(conn, scope_id)?)
+    } else {
+        None
+    };
+    let mut sections: Vec<_> = page
         .into_iter()
         .map(|section| WikiProfileSection {
             code: section.code,
@@ -349,6 +380,9 @@ pub(super) fn read_page(
             hidden: section.hidden,
             on_page: true,
             fields: Vec::new(),
+            body: context
+                .zip(section.body_doc_id)
+                .map(|(context_id, doc_id)| DocTarget { context_id, doc_id }),
         })
         .collect();
     let mut off_page = BTreeMap::new();
@@ -371,6 +405,7 @@ pub(super) fn read_page(
                         hidden: false,
                         on_page: false,
                         fields: Vec::new(),
+                        body: None,
                     })
             }
         };

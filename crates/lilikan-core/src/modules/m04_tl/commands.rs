@@ -9,6 +9,7 @@ use crate::{
         error::AppError,
         id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
     },
+    contracts::scene_change::SceneChangeHook,
     foundation::n1_vault::storage::Vault,
 };
 use serde::{Deserialize, Serialize};
@@ -17,6 +18,8 @@ use uuid::Uuid;
 
 mod chapter_scenes;
 pub use chapter_scenes::*;
+mod narrative_list;
+pub use narrative_list::*;
 
 /// Loại Timeline.
 #[derive(Serialize, Deserialize, TS)]
@@ -445,9 +448,21 @@ pub struct TlSceneMoveReq {
 #[ts(export)]
 pub struct TlSceneMoveRes {}
 
-/// Dời cảnh dự kiến. Chuyển nguyên lỗi từ ca dùng cảnh.
-pub fn tl_scene_move(vault: &Vault, req: TlSceneMoveReq) -> Result<TlSceneMoveRes, AppError> {
-    super::move_scene(vault, req.context_id, req.scene_id, req.position.into())?;
+/// Dời cảnh dự kiến và báo `hooks` khi mạch kể đổi. Chuyển nguyên lỗi từ ca dùng cảnh.
+pub fn tl_scene_move(
+    vault: &Vault,
+    req: TlSceneMoveReq,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<TlSceneMoveRes, AppError> {
+    super::move_scene_with_hooks(
+        vault,
+        req.context_id,
+        req.scene_id,
+        req.position.into(),
+        now,
+        hooks,
+    )?;
     Ok(TlSceneMoveRes {})
 }
 
@@ -468,13 +483,14 @@ pub struct TlSceneArchiveReq {
 #[ts(export)]
 pub struct TlSceneArchiveRes {}
 
-/// Lưu trữ cảnh. Chuyển nguyên lỗi từ ca dùng cảnh.
+/// Lưu trữ cảnh và báo `hooks` khi mạch kể đổi. Chuyển nguyên lỗi từ ca dùng cảnh.
 pub fn tl_scene_archive(
     vault: &Vault,
     req: TlSceneArchiveReq,
     now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
 ) -> Result<TlSceneArchiveRes, AppError> {
-    super::archive_scene(vault, req.context_id, req.scene_id, req.op_id, now)?;
+    super::archive_scene_with_hooks(vault, req.context_id, req.scene_id, req.op_id, now, hooks)?;
     Ok(TlSceneArchiveRes {})
 }
 
@@ -495,13 +511,14 @@ pub struct TlSceneRestoreReq {
 #[ts(export)]
 pub struct TlSceneRestoreRes {}
 
-/// Khôi phục cảnh. Chuyển nguyên lỗi từ ca dùng cảnh.
+/// Khôi phục cảnh và báo `hooks` khi mạch kể đổi. Chuyển nguyên lỗi từ ca dùng cảnh.
 pub fn tl_scene_restore(
     vault: &Vault,
     req: TlSceneRestoreReq,
     now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
 ) -> Result<TlSceneRestoreRes, AppError> {
-    super::restore_scene(vault, req.context_id, req.scene_id, req.op_id, now)?;
+    super::restore_scene_with_hooks(vault, req.context_id, req.scene_id, req.op_id, now, hooks)?;
     Ok(TlSceneRestoreRes {})
 }
 

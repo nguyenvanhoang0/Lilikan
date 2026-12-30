@@ -11,6 +11,7 @@ mod cases;
 mod change_cases;
 mod history_cases;
 mod query_cases;
+mod recheck_cases;
 mod relation_cases;
 mod removal_cases;
 use rusqlite::params;
@@ -87,6 +88,13 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         _: IdeaAdoptionsRequest,
     ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
 }

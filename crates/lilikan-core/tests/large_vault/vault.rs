@@ -329,6 +329,7 @@ impl LargeVault {
             scope: SearchScope::Context(story.context_id),
             limit: APP_LIMIT,
             doc_kinds: None,
+            source_parts: None,
         };
         let started = Instant::now();
         let result = search_query(self.vault(), request).unwrap();

@@ -4,6 +4,8 @@ members = ["crates/lilikan-core", "src-tauri", "src-tauri/src/webview2"]
 exclude = ["vendor/tauri-plugin-single-instance"]
 
 [workspace.package]
+# Số phiên bản duy nhất: app, lõi, bộ cài và tệp chẩn đoán đều lấy ở đây.
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "UNLICENSED"

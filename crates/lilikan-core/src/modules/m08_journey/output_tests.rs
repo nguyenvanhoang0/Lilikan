@@ -1,7 +1,8 @@
 //! Ca nghiệm thu P-M95 trên kho thật: số đo từ bộ ghi N6, ngày và giờ đọc điều khiển được.
 
 use super::super::{
-    GoalScope, OutputAmounts, OutputDay, OutputDayStatus as Status, OutputReport, OutputScope,
+    GoalScope, OutputAmounts, OutputDay, OutputDayStatus as Status, OutputQuery, OutputReport,
+    OutputScope,
 };
 use super::goal_tests::{OTHER_STORY, STORY_SCOPE, VOLUME, seed_gap, seed_goal, seed_other_story};
 use super::{
@@ -11,7 +12,7 @@ use super::{
 };
 use crate::{
     common::id::VolumeId,
-    foundation::n6_framework::session_recorder::{Edit, TransactionKind},
+    foundation::n6_framework::session_recorder::{Edit, EditPlace, TransactionKind},
 };
 
 const HOUR_MS: i64 = 60 * MINUTE_MS;
@@ -23,8 +24,25 @@ const VOLUME_DOC: DocId = DocId(Uuid::from_u128(0x14));
 const OTHER_VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x112));
 const STORY_OUTPUT: OutputScope = OutputScope::Story(STORY);
 
+fn query<'a>(
+    scope: OutputScope,
+    from: &'a str,
+    to: &'a str,
+    tz_offset_min: i32,
+) -> OutputQuery<'a> {
+    OutputQuery {
+        scope,
+        include_wiki: false,
+        from,
+        to,
+        tz_offset_min,
+    }
+}
+
 fn read(journey: &Journey<'_>, scope: OutputScope, from: &str, to: &str) -> OutputReport {
-    journey.output_by_day(scope, from, to, 420, LATER).unwrap()
+    journey
+        .output_by_day(query(scope, from, to, 420), LATER)
+        .unwrap()
 }
 
 fn day(journey: &Journey<'_>, scope: OutputScope, day: &str) -> OutputDay {
@@ -39,6 +57,7 @@ fn amounts(words: i64, minutes: impl Into<Option<f64>>, sessions: i64) -> Output
         words: Some(words),
         minutes: minutes.into(),
         sessions: Some(sessions),
+        ..OutputAmounts::default()
     }
 }
 
@@ -146,7 +165,7 @@ fn counts_only_typed_words() {
             observation(at),
             Edit {
                 doc: DOC,
-                scope,
+                place: EditPlace::Text(scope),
                 version_id: None,
                 kind,
                 added,
@@ -232,7 +251,7 @@ fn today_is_unmeasured_when_recording_has_been_off_since_midnight() {
     let statuses =
         |now| {
             let report = journey
-                .output_by_day(OutputScope::Standalone, DAY, NEXT_DAY, 420, now)
+                .output_by_day(query(OutputScope::Standalone, DAY, NEXT_DAY, 420), now)
                 .unwrap();
             assert!(report.days.iter().all(
                 |day| day.status == Status::Measured || day.amounts == OutputAmounts::default()
@@ -251,13 +270,11 @@ fn today_is_unmeasured_when_recording_has_been_off_since_midnight() {
     );
 }
 
-// Nghiệm thu P-M95: hai khoảng nối nhau ở Truyện và Thư viện phủ trọn ngày; hở một phút thì không.
+// Nghiệm thu P-E34 phần 2 (đổi ca của P-M95): không có số nào thì hai khoảng nối nhau hay hở một phút
+// đều là chưa đo.
 #[test]
-fn adjoining_gaps_cover_the_whole_day() {
-    for (hole, expected) in [
-        (0, Status::Unmeasured),
-        (MINUTE_MS, Status::PartiallyMeasured),
-    ] {
+fn adjoining_gaps_without_amounts_leave_the_day_unmeasured() {
+    for hole in [0, MINUTE_MS] {
         let (_dir, vault) = open_vault();
         let journey = Journey::new(&vault, LIBRARY);
         let noon = DAY_START + 12 * HOUR_MS;
@@ -269,13 +286,193 @@ fn adjoining_gaps_cover_the_whole_day() {
             DAY_START - HOUR_MS,
             Some(noon),
         );
-        assert_eq!(day(&journey, STORY_OUTPUT, DAY).status, expected);
-        // Truyện là phạm vi con của Thư viện nên cả Thư viện chỉ thiếu một phần.
-        assert_eq!(
-            day(&journey, OutputScope::All, DAY).status,
-            Status::PartiallyMeasured
-        );
+        for scope in [STORY_OUTPUT, OutputScope::All] {
+            let day = day(&journey, scope, DAY);
+            assert_eq!(day.status, Status::Unmeasured, "{hole} {scope:?}");
+            assert_eq!(day.amounts, OutputAmounts::default());
+        }
     }
+}
+
+fn seed_manual(vault: &Vault, day: &str, minutes: i64) {
+    let story = STORY.0.simple();
+    journal(
+        vault,
+        &format!(
+            "INSERT INTO journey_manual_entries
+                 (entry_id, day, minutes, work_kind, scope_kind, scope_id, created_utc_ms)
+             VALUES (randomblob(16), '{day}', {minutes}, 'outline', 'story', X'{story}', 1);"
+        ),
+    );
+}
+
+// Nghiệm thu P-E34 phần 2, ca 1, 7: tắt ghi, chỉ mở app từ 21 đến 22 giờ. Ngày đó chưa đo và không
+// làm trống tổng của kỳ.
+#[test]
+fn a_day_with_recording_off_and_nothing_written_is_unmeasured() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    type_words(&vault, &[(DOC, Scope::Story(STORY), START, 300)]);
+    let evening = DAY_START + DAY_MS + 21 * HOUR_MS;
+    seed_gap(&vault, "story", STORY.0, evening, Some(evening + HOUR_MS));
+
+    let report = read(&journey, STORY_OUTPUT, DAY, "2026-12-22");
+    assert_eq!(report.days.len(), 7);
+    assert_eq!(report.days[0].amounts, amounts(300, 0.0, 1));
+    assert_eq!(report.days[1].status, Status::Unmeasured);
+    assert_eq!(report.days[1].amounts, OutputAmounts::default());
+    assert_eq!(report.total, amounts(300, 0.0, 1));
+}
+
+// Nghiệm thu P-E34 phần 2, ca 2, 3, 4, 5, 8: có số thì đo một phần, kể cả ngày tắt trọn mà có bản
+// ghi tay; khoảng tắt ở phạm vi con không làm ngày thành chưa đo.
+#[test]
+fn any_amount_keeps_a_day_with_a_gap_partially_measured() {
+    let nine = DAY_START + 9 * HOUR_MS;
+    let whole_day = (DAY_START, DAY_START + DAY_MS);
+    let one_hour = (nine, nine + HOUR_MS);
+    let partial = Status::PartiallyMeasured;
+    for (case, gap, typed, manual, status, expected) in [
+        (
+            2,
+            Some(("story", STORY.0, one_hour)),
+            300,
+            0,
+            partial,
+            amounts(300, 0.0, 1),
+        ),
+        (
+            3,
+            Some(("story", STORY.0, one_hour)),
+            0,
+            20,
+            partial,
+            amounts(0, 20.0, 0),
+        ),
+        (4, None, 0, 0, Status::Measured, amounts(0, 0.0, 0)),
+        (
+            5,
+            Some(("volume", VOLUME.0, one_hour)),
+            0,
+            0,
+            partial,
+            amounts(0, 0.0, 0),
+        ),
+        (
+            8,
+            Some(("story", STORY.0, whole_day)),
+            0,
+            60,
+            partial,
+            amounts(0, 60.0, 0),
+        ),
+    ] {
+        let (_dir, vault) = open_vault();
+        let journey = Journey::new(&vault, LIBRARY);
+        if let Some((kind, id, (start, end))) = gap {
+            seed_gap(&vault, kind, id, start, Some(end));
+        }
+        if typed > 0 {
+            let at = DAY_START + 8 * HOUR_MS;
+            type_words(&vault, &[(DOC, Scope::Story(STORY), at, typed)]);
+        }
+        if manual > 0 {
+            seed_manual(&vault, DAY, manual);
+        }
+        // `day` cũng kiểm tổng của kỳ một ngày bằng số của ngày đó.
+        let day = day(&journey, STORY_OUTPUT, DAY);
+        assert_eq!((day.status, day.amounts), (status, expected), "case {case}");
+    }
+}
+
+// Nghiệm thu P-E34 phần 2, ca 6: hôm nay tắt ghi từ 9 giờ, tới 15 giờ chưa có số.
+#[test]
+fn today_without_amounts_is_unmeasured_once_recording_is_off() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let nine = DAY_START + 9 * HOUR_MS;
+    seed_gap(&vault, "story", STORY.0, nine, None);
+    let at = |now| {
+        let report = journey
+            .output_by_day(query(STORY_OUTPUT, DAY, DAY, 420), now)
+            .unwrap();
+        (report.days[0].status, report.total)
+    };
+    assert_eq!(
+        at(DAY_START + 15 * HOUR_MS),
+        (Status::Unmeasured, OutputAmounts::default())
+    );
+    assert_eq!(at(nine - HOUR_MS), (Status::Measured, amounts(0, 0.0, 0)));
+}
+
+// Nghiệm thu P-E34 phần 2, ca 9: phiên chỉ dán có dòng phút bằng 0, không phải có số. Phiên dừng
+// ngang thiếu căn cứ phút thì vẫn là có số, dù cũng chỉ dán.
+#[test]
+fn a_pasted_session_is_not_an_amount_but_missing_minutes_are() {
+    for (interrupted, status) in [
+        (false, Status::Unmeasured),
+        (true, Status::PartiallyMeasured),
+    ] {
+        let (_dir, vault) = open_vault();
+        let journey = Journey::new(&vault, LIBRARY);
+        seed_gap(
+            &vault,
+            "story",
+            STORY.0,
+            DAY_START + 9 * HOUR_MS,
+            Some(DAY_START + 10 * HOUR_MS),
+        );
+        let mut recorder = SessionRecorder::open(&vault).unwrap();
+        recorder.record_edit(
+            observation(START),
+            Edit {
+                doc: DOC,
+                place: EditPlace::Text(Scope::Story(STORY)),
+                version_id: None,
+                kind: TransactionKind::Paste,
+                added: 10,
+                removed: 0,
+            },
+        );
+        if interrupted {
+            recorder.flush().unwrap();
+            drop(recorder);
+            // Mở lại thì phiên dừng ngang được khép mà không có phút.
+            drop(SessionRecorder::open(&vault).unwrap());
+        } else {
+            finish_session(&mut recorder);
+        }
+        let day = day(&journey, STORY_OUTPUT, DAY);
+        assert_eq!(day.status, status, "interrupted {interrupted}");
+        if interrupted {
+            assert_eq!(day.amounts, amounts(0, None, 0));
+        } else {
+            assert_eq!(day.amounts, OutputAmounts::default());
+        }
+    }
+}
+
+// Nghiệm thu P-E34 phần 2, ca 10: phút của Quyển luôn trống nên không tính là có số; bản ghi tay cũng
+// không tính. Có gõ thì đo một phần.
+#[test]
+fn empty_volume_minutes_are_not_an_amount() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    seed_volume_docs(&vault);
+    for start in [DAY_START, DAY_START + DAY_MS] {
+        let nine = start + 9 * HOUR_MS;
+        seed_gap(&vault, "story", STORY.0, nine, Some(nine + HOUR_MS));
+    }
+    seed_manual(&vault, DAY, 20);
+    let at = DAY_START + DAY_MS + 8 * HOUR_MS;
+    type_words(&vault, &[(VOLUME_DOC, Scope::Story(STORY), at, 40)]);
+
+    let report = read(&journey, OutputScope::Volume(VOLUME), DAY, NEXT_DAY);
+    assert_eq!(report.days[0].status, Status::Unmeasured);
+    assert_eq!(report.days[0].amounts, OutputAmounts::default());
+    assert_eq!(report.days[1].status, Status::PartiallyMeasured);
+    assert_eq!(report.days[1].amounts, amounts(40, None, 1));
+    assert_eq!(report.total, amounts(40, None, 1));
 }
 
 fn seed_volume_docs(vault: &Vault) -> (DocId, DocId) {
@@ -352,7 +549,7 @@ fn volumes_count_the_docs_they_hold_now() {
     assert_eq!(volume(OTHER_VOLUME), amounts(130, None, 1));
     let missing = VolumeId(Uuid::from_u128(0x999));
     let error = journey
-        .output_by_day(OutputScope::Volume(missing), DAY, DAY, 420, LATER)
+        .output_by_day(query(OutputScope::Volume(missing), DAY, DAY, 420), LATER)
         .unwrap_err();
     assert_eq!(error.code, "notfound.object");
 }
@@ -538,7 +735,7 @@ fn reading_zone_moves_today_but_not_recorded_days() {
             at,
             Edit {
                 doc: DOC,
-                scope: Scope::Story(STORY),
+                place: EditPlace::Text(Scope::Story(STORY)),
                 version_id: None,
                 kind: TransactionKind::Typing,
                 added,
@@ -555,7 +752,7 @@ fn reading_zone_moves_today_but_not_recorded_days() {
     );
     let read = |offset| {
         journey
-            .output_by_day(STORY_OUTPUT, DAY, NEXT_DAY, offset, START + HOUR_MS)
+            .output_by_day(query(STORY_OUTPUT, DAY, NEXT_DAY, offset), START + HOUR_MS)
             .unwrap()
             .days
             .iter()
@@ -587,7 +784,7 @@ fn checks_the_range_and_reads_while_the_module_is_off() {
         (DAY, "16/12/2026", "to"),
     ] {
         let error = journey
-            .output_by_day(STORY_OUTPUT, from, to, 420, LATER)
+            .output_by_day(query(STORY_OUTPUT, from, to, 420), LATER)
             .unwrap_err();
         assert_eq!(error.code, "input.invalid", "{from} {to}");
         assert_eq!(error.fields.unwrap()[0].field, field);
@@ -638,7 +835,7 @@ fn ten_thousand_sessions_use_a_fixed_number_of_queries() {
                     Some(|_| COUNT.set(COUNT.get() + 1)),
                 );
                 let clock = Instant::now();
-                let report = journey.read_output(conn, scope, from, to, 420, now)?;
+                let report = journey.read_output(conn, query(scope, from, to, 420), now)?;
                 let elapsed = clock.elapsed();
                 conn.trace_v2(TraceEventCodes::empty(), None);
                 Ok((COUNT.get(), elapsed, report))

@@ -19,6 +19,8 @@ mod use_links;
 pub use use_links::*;
 mod review;
 pub use review::*;
+mod sharing;
+pub use sharing::*;
 
 /// Thẻ của một phạm vi.
 #[derive(Serialize, Deserialize, TS)]
@@ -242,11 +244,15 @@ pub struct IdeaGetRes {
     pub tags: Vec<IdeaTag>,
     /// Số đích theo cách dùng.
     pub use_summary: IdeaUseSummary,
+    /// Ý nguồn khi đây là bản sao.
+    pub copied_from: Option<IdeaOrigin>,
+    /// Các Truyện đang dùng chung ý này, trừ Truyện ở Lưu trữ.
+    pub used_in: Vec<IdeaUsingStory>,
 }
 
 /// Đọc ý, thẻ và lượt dùng trong cùng một lượt đọc. Giữ nguyên lỗi từ M1.
 pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
+    vault.read_transaction(DbFile::Workspace, |conn| {
         let mut idea = ideas::read_record(conn, req.idea_id)?;
         let counts = uses::summarize_on(conn, req.idea_id)?;
         Ok(IdeaGetRes {
@@ -260,6 +266,8 @@ pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> 
                 planned: counts.planned,
                 used: counts.used,
             },
+            copied_from: sharing::copied_from(conn, req.idea_id)?,
+            used_in: sharing::used_in(conn, req.idea_id)?,
         })
     })
 }
@@ -274,7 +282,10 @@ pub struct IdeaListReq {
     /// Lọc vòng đời.
     #[ts(optional)]
     pub lifecycle_code: Option<String>,
-    /// Lọc lượt dùng, none là chưa dùng.
+    /// Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+    #[ts(optional)]
+    pub target_id: Option<Uuid>,
+    /// Lọc lượt dùng, none là chưa dùng. Có đích thì xét trên đúng đích đó.
     #[ts(optional)]
     pub use_code: Option<String>,
     /// Tên thẻ có dấu, không dùng cùng ID.

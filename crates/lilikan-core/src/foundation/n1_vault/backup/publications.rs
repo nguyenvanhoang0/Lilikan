@@ -1,7 +1,6 @@
 //! Chỉ dấu và độ phủ được tái tạo từ các thế hệ đã công bố.
 
 use std::{
-    collections::BTreeSet,
     fs::{self, File},
     io::{self, BufReader, Read},
     path::{Path, PathBuf},
@@ -16,18 +15,24 @@ use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
     package::{
         BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo, VerifiedPackage,
-        verify_backup_package,
+        check_reader_version, verify_backup_package,
     },
     storage::{DbFile, Vault},
 };
 
-use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus, support};
+use super::{
+    BackupCoverage, BackupPolicy, BackupState, BackupStatus,
+    discovery::{FoundGeneration, damaged},
+    support,
+};
 
 mod coverage;
+mod retention;
 use coverage::TEMP_COVERAGE;
+pub(super) use retention::ContentDay;
 
 const PUBLICATION: &str = "publication.json";
-const MANIFEST: &str = "manifest.json";
+pub(super) const MANIFEST: &str = "manifest.json";
 const CURRENT: &str = "current.json";
 const TEMP_CURRENT: &str = ".tmp-current";
 pub(super) const JOURNAL: &str = "journal.sqlite3";
@@ -68,6 +73,25 @@ pub(super) struct Publication {
     pub manifest_hash: String,
     pub shared_deps_stamp: Option<String>,
     pub journal_hash: Option<String>,
+    /// Số Truyện đang hoạt động trong ảnh chụp của gói Toàn Thư viện (P-E71). Gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub story_count: Option<u32>,
+    /// Ngày của bản, dùng khi dọn (P-G15). Gói Toàn Thư viện và gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_day: Option<ContentDay>,
+}
+
+/// Thế hệ trong một thư mục phạm vi, chỉ theo tên.
+#[derive(Default)]
+pub(super) struct GenerationFolders {
+    pub complete: Vec<(Generation, PathBuf)>,
+    /// Có vùng tạm của lượt sao lưu bị ngắt.
+    pub partial: bool,
+}
+
+pub(super) enum Peeked {
+    Readable(FoundGeneration),
+    Unreadable(AppError),
 }
 
 pub(super) struct Verified {
@@ -136,6 +160,8 @@ pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
         manifest_hash: read_hash(io, &stage.join(BACKUP_PACKAGE).join(MANIFEST))?,
         shared_deps_stamp: None,
         journal_hash: None,
+        story_count: Some(vault.read_transaction(DbFile::Workspace, support::active_story_count)?),
+        content_day: None,
     };
     io.run(|| fs::create_dir_all(&root))?;
     publish_generation(io, stage, &root, &info, || Ok(()))?;
@@ -225,8 +251,10 @@ pub(super) fn read_generations(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
     cleanup: bool,
+    before_verify: &mut dyn FnMut() -> Result<(), AppError>,
 ) -> Result<Inventory, AppError> {
-    scan(root, source, codecs, io, Scan::Recover { cleanup })
+    let mode = Scan::Recover { cleanup };
+    scan(root, source, codecs, io, mode, before_verify)
 }
 
 pub(super) fn latest_full_library(
@@ -235,7 +263,7 @@ pub(super) fn latest_full_library(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
 ) -> Result<Option<Verified>, AppError> {
-    let inventory = read_generations(root, source, codecs, io, false)?;
+    let inventory = read_generations(root, source, codecs, io, false, &mut || Ok(()))?;
     Ok(inventory
         .verified
         .into_iter()
@@ -266,7 +294,87 @@ pub(super) fn foreign_library_manifest(
     Ok(None)
 }
 
-fn uuid_directories(path: &Path, io: StagingIo<'_>) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
+/// Liệt kê thế hệ theo tên thư mục, không mở tệp nào.
+pub(super) fn generation_folders(
+    root: &Path,
+    io: StagingIo<'_>,
+) -> Result<GenerationFolders, AppError> {
+    io.run(|| {
+        let mut folders = GenerationFolders::default();
+        for entry in fs::read_dir(root)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else { continue };
+            if !entry.file_type()?.is_dir() {
+                continue;
+            }
+            if let Some(generation) = Generation::from_name(name) {
+                folders.complete.push((generation, entry.path()));
+            } else if name.starts_with(".tmp-") {
+                folders.partial = true;
+            }
+        }
+        Ok(folders)
+    })
+}
+
+/// Đọc `publication.json`, `manifest.json` và so mã băm của kê khai; không đọc nội dung gói.
+/// Lỗi của riêng một thế hệ là `Unreadable`, để thế hệ khác trong thư mục vẫn được xét.
+pub(super) fn peek_generation(
+    path: &Path,
+    generation: Generation,
+    vault_id: Uuid,
+    scope: PackageScope,
+    io: StagingIo<'_>,
+) -> Result<Peeked, AppError> {
+    match peek(path, generation, vault_id, scope, io) {
+        Ok(found) => Ok(Peeked::Readable(found)),
+        Err(error) if error.code == "internal.bug" => Err(error),
+        Err(error) => Ok(Peeked::Unreadable(error)),
+    }
+}
+
+fn peek(
+    path: &Path,
+    generation: Generation,
+    vault_id: Uuid,
+    scope: PackageScope,
+    io: StagingIo<'_>,
+) -> Result<FoundGeneration, AppError> {
+    let info = read_json::<Publication>(io, &path.join(PUBLICATION))?
+        .ok_or_else(|| damaged("Backup publication is missing or invalid"))?;
+    let manifest_path = path.join(BACKUP_PACKAGE).join(MANIFEST);
+    if !managed_metadata(io, &manifest_path)?.is_some_and(|meta| meta.is_file()) {
+        return Err(damaged("Backup manifest is missing"));
+    }
+    if info.generation != generation || read_hash(io, &manifest_path)? != info.manifest_hash {
+        return Err(damaged("Backup manifest does not match its publication"));
+    }
+    let mut bytes = Vec::new();
+    read_blocks(io, &manifest_path, |block| bytes.extend_from_slice(block))?;
+    // Xét phiên bản trước hình dạng: gói của bản app mới hơn có thể không đọc được theo kiểu hiện tại.
+    check_reader_version(&bytes)?;
+    let manifest: PackageManifest = serde_json::from_slice(&bytes)
+        .map_err(|error| damaged("Backup manifest is invalid").with_detail(error.to_string()))?;
+    if manifest.vault_id != Some(vault_id) || manifest.scope != scope {
+        return Err(damaged("Backup manifest belongs to another vault or scope"));
+    }
+    Ok(FoundGeneration {
+        generation: super::BackupGeneration {
+            id: generation.id,
+            directory: path.to_path_buf(),
+            commit_seq: manifest.snapshot_commit_seq,
+            published_utc_ms: info.published_utc_ms,
+            journal_included: info.journal_hash.is_some(),
+        },
+        story_count: info.story_count,
+    })
+}
+
+pub(super) fn uuid_directories(
+    path: &Path,
+    io: StagingIo<'_>,
+) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
     if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_dir()) {
         return Ok(Vec::new());
     }
@@ -293,26 +401,21 @@ pub(super) fn read_committed(
     source: Source,
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
-) -> Result<BackupStatus, AppError> {
-    let empty = || Inventory::default().status(source, BackupState::Running);
-    let root_exists = io.run(|| match root.symlink_metadata() {
-        Ok(metadata) => Ok(metadata.is_dir()),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error),
-    })?;
-    if !root_exists {
-        return Ok(empty());
+) -> Result<Inventory, AppError> {
+    if !directory_exists(io, root)? {
+        return Ok(Inventory::default());
     }
     let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
-        return Ok(empty());
+        return Ok(Inventory::default());
     };
-    let mut inventory = scan(root, source, codecs, io, Scan::CommittedThrough(current))?;
+    let mode = Scan::CommittedThrough(current);
+    let mut inventory = scan(root, source, codecs, io, mode, &mut || Ok(()))?;
     if !inventory
         .verified
         .iter()
         .any(|item| item.info.generation == current)
     {
-        return Ok(empty());
+        return Ok(Inventory::default());
     }
     inventory.verified = vault.read(DbFile::Workspace, |conn| {
         let mut confirmed = Vec::new();
@@ -326,7 +429,16 @@ pub(super) fn read_committed(
     if let Some(item) = inventory.verified.last_mut() {
         item.load_marker(vault, io, root)?;
     }
-    Ok(inventory.status(source, BackupState::Running))
+    Ok(inventory)
+}
+
+/// Phạm vi chưa có gói nào thì cả cây thư mục của nó còn thiếu, không chỉ thư mục cuối.
+fn directory_exists(io: StagingIo<'_>, path: &Path) -> Result<bool, AppError> {
+    io.run(|| match path.symlink_metadata() {
+        Ok(metadata) => Ok(metadata.is_dir()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -341,6 +453,7 @@ fn scan(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
     mode: Scan,
+    before_verify: &mut dyn FnMut() -> Result<(), AppError>,
 ) -> Result<Inventory, AppError> {
     let mut opened = io.run(|| match root.read_dir() {
         Ok(entries) => Ok(Some(entries)),
@@ -363,6 +476,7 @@ fn scan(
     })?;
     let mut inventory = Inventory::default();
     let mut temporary = Vec::new();
+    let mut leftovers = Vec::new();
     for entry in entries {
         let name = entry.file_name();
         let Some(name) = name.to_str() else {
@@ -376,6 +490,7 @@ fn scan(
             }
             inventory.max_number = inventory.max_number.max(generation.number);
             inventory.managed.push(generation);
+            before_verify()?;
             if let Some(verified) = verify(entry.path(), generation, source, codecs, io)? {
                 inventory.verified.push(verified);
             }
@@ -387,6 +502,11 @@ fn scan(
                 }))
         {
             temporary.push((entry.path(), io.run(|| entry.file_type())?));
+        } else if matches!(mode, Scan::Recover { cleanup: true })
+            && retention::is_leftover(name)
+            && entry.file_type().is_ok_and(|kind| kind.is_dir())
+        {
+            leftovers.push(entry.path());
         }
     }
     // Đợi xác thực tất cả ứng viên trước khi dọn. Một lượt chưa đọc được
@@ -405,6 +525,9 @@ fn scan(
         {
             io.run(|| fs::remove_file(&path))?;
         }
+    }
+    for path in leftovers {
+        retention::discard(&path);
     }
     inventory
         .verified
@@ -596,11 +719,88 @@ fn recorded(conn: &Connection, source: Source, verified: &Verified) -> Result<bo
     )?)
 }
 
+/// Giờ công bố của thế hệ mà chỉ dấu đang trỏ tới, không đọc kiểm gói. Thiếu tệp nào thì coi như chưa có.
+pub(super) fn current_publication_time(
+    io: StagingIo<'_>,
+    root: &Path,
+) -> Result<Option<i64>, AppError> {
+    if !directory_exists(io, root)? {
+        return Ok(None);
+    }
+    let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
+        return Ok(None);
+    };
+    let directory = root.join(current.name());
+    if !directory_exists(io, &directory)? {
+        return Ok(None);
+    }
+    let info = read_json::<Publication>(io, &directory.join(PUBLICATION))?;
+    Ok(info
+        .filter(|info| info.generation == current)
+        .map(|info| info.published_utc_ms))
+}
+
+/// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
+/// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
+pub(super) fn stale(
+    io: StagingIo<'_>,
+    root: &Path,
+    source: Source,
+    inventory: &Inventory,
+) -> Result<Vec<Generation>, AppError> {
+    let limits = support::limits()?;
+    if source.scope != PackageScope::Library {
+        return Ok(retention::beyond_daily(inventory, limits.retain));
+    }
+    let mut automatic = Vec::new();
+    let mut manual = Vec::new();
+    for &generation in &inventory.managed {
+        let verified = inventory
+            .verified
+            .iter()
+            .find(|item| item.info.generation == generation);
+        let policy = match verified {
+            Some(item) => Some(item.info.policy),
+            None => read_json::<Publication>(io, &root.join(generation.name()).join(PUBLICATION))?
+                .map(|info| info.policy),
+        };
+        // Gói hỏng không đọc được chính sách tính vào phần tự động.
+        if policy.is_none_or(BackupPolicy::automatic) {
+            automatic.push(generation);
+        } else {
+            manual.push(generation);
+        }
+    }
+    let mut stale = beyond(inventory, &automatic, limits.retain_automatic_library);
+    stale.extend(beyond(inventory, &manual, limits.retain));
+    Ok(stale)
+}
+
+/// Phần của `group` nằm ngoài `retain` chỗ. Gói lành mới nhất có ưu tiên; gói hỏng vẫn chiếm chỗ trong hạn
+/// mức, nhưng không thể đẩy gói lành ra ngoài.
+fn beyond(inventory: &Inventory, group: &[Generation], retain: usize) -> Vec<Generation> {
+    let is_verified = |generation: &&Generation| {
+        inventory
+            .verified
+            .iter()
+            .any(|item| item.info.generation == **generation)
+    };
+    let (verified, damaged): (Vec<_>, Vec<_>) = group.iter().rev().partition(is_verified);
+    verified
+        .into_iter()
+        .chain(damaged)
+        .skip(retain)
+        .copied()
+        .collect()
+}
+
+/// Dọn sau khi chỉ dấu mới đã đọc kiểm. Bản đang bị giữ thì để lại cho lượt sau và không trả lỗi, vì bản
+/// mới đã công bố. Chỉ trả lỗi khi chỉ dấu không còn trỏ vào bản mới nhất.
 pub(super) fn prune(
     io: StagingIo<'_>,
     root: &Path,
     inventory: &mut Inventory,
-    retain: usize,
+    stale: &[Generation],
 ) -> Result<(), AppError> {
     let Some(newest) = inventory.verified.last() else {
         return Ok(());
@@ -610,34 +810,29 @@ pub(super) fn prune(
             AppError::new("io.unreadable").with_detail("Backup pointer changed before pruning")
         );
     }
-    // Gói hợp lệ mới nhất và bản tốt liền trước có ưu tiên. Gói hỏng
-    // vẫn chiếm chỗ trong hạn mức, nhưng không thể đẩy bản tốt ra ngoài.
-    let keep_verified = inventory
-        .verified
-        .iter()
-        .rev()
-        .take(retain)
-        .map(|item| item.info.generation)
-        .collect::<BTreeSet<_>>();
-    let keep_other = inventory
-        .managed
-        .iter()
-        .rev()
-        .filter(|item| !keep_verified.contains(item))
-        .take(retain - keep_verified.len())
-        .copied()
-        .collect::<BTreeSet<_>>();
-    let keep = |generation: &Generation| {
-        keep_verified.contains(generation) || keep_other.contains(generation)
-    };
-    for stale in inventory.managed.iter().filter(|item| !keep(item)) {
-        io.run(|| fs::remove_dir_all(root.join(stale.name())))?;
+    let mut pruned = Vec::new();
+    for &generation in stale {
+        let leftover = root.join(retention::leftover_name(generation));
+        // Đổi tên trước, để thư mục xóa dở không bị đếm là gói hỏng.
+        if io
+            .rename(
+                "backup.rename_pruned",
+                &root.join(generation.name()),
+                &leftover,
+            )
+            .is_ok()
+        {
+            retention::discard(&leftover);
+            pruned.push(generation);
+        }
     }
-    inventory.managed.retain(keep);
+    inventory.managed.retain(|item| !pruned.contains(item));
     inventory
         .verified
-        .retain(|item| keep(&item.info.generation));
-    sync_directory(io, root)
+        .retain(|item| !pruned.contains(&item.info.generation));
+    // Mất điện trước khi thư mục kịp đồng bộ thì bản cũ hiện lại và được dọn ở lượt sau.
+    let _ = sync_directory(io, root);
+    Ok(())
 }
 
 pub(super) fn sync_tree(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> {

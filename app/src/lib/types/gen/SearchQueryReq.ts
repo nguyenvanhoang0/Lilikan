@@ -5,4 +5,8 @@ import type { SearchScope } from "./SearchScope";
 /**
  * Truy vấn, cùng giới hạn số hit trả về và bộ lọc loại bản thảo.
  */
-export type SearchQueryReq = { query: string, scope: SearchScope, limit: number, doc_kinds: Array<SearchDocKind> | null, };
+export type SearchQueryReq = { query: string, scope: SearchScope, limit: number, doc_kinds: Array<SearchDocKind> | null, 
+/**
+ * Vắng thì tìm mọi nguồn.
+ */
+source_parts: Array<string> | null, };

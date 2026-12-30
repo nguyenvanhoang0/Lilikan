@@ -47,6 +47,7 @@
   "translation_terms.no_match.title": "Không có thuật ngữ khớp.",
   "translation_terms.off.hint": "Ở mức Cơ bản, Thêm công cụ không có lối vào này. Thuật ngữ đã ghi vẫn giữ trong kho và vẫn vào các gói đã xuất.",
   "translation_terms.off.title": "Thuật ngữ bản dịch thuộc Đối chiếu bản dịch Nâng cao.",
+  "translation_terms.off.toolset": "Mở Bộ công cụ của Truyện này",
   "translation_terms.pair.label": "Cặp ngôn ngữ",
   "translation_terms.pair.value": "{source} → {target}",
   "translation_terms.profile.archived": "{title} · đã lưu trữ, không vào gói",
@@ -84,6 +85,7 @@
   "translation_terms.toast.saved_pending": "Đã lưu «{source}» → «{target}». Mục về Đề xuất để duyệt lại.",
   "translation_terms.toast.undone": "Đã hoàn tác.",
   "translation_terms.toast.undone_pending": "Đã trả nội dung cũ, nhưng mục đang ở Đề xuất. Cần duyệt lại.",
+  "translation_terms.toast.undone_unlinked": "Đã hoàn tác. Hồ sơ Wiki không còn nên mục này không gắn lại.",
   "translation_terms.toast.unlinked": "Đã bỏ gắn hồ sơ của «{source}». Thuật ngữ vẫn giữ.",
   "translation_terms.toast.unlinked_pending": "Đã bỏ gắn hồ sơ của «{source}». Mục về Đề xuất để duyệt lại.",
   "translation_terms.wiki_off": "Wiki đang tắt. Thuật ngữ vẫn dùng được; cột Hồ sơ Wiki và phần tên chưa có ẩn, mục đã gắn hồ sơ không vào gợi ý và gói cho tới khi bật lại."

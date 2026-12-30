@@ -3,12 +3,12 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import LiveTimeline from "./LiveTimeline.svelte";
 
-  let { params, onback }: FeatureViewProps = $props();
+  let { params, onback, onopendoc }: FeatureViewProps = $props();
 
   const story = $derived(params.get("story"));
   const timeline = $derived(params.get("timeline"));
 </script>
 
 {#key `${story}/${timeline}`}
-  <LiveTimeline {story} {timeline} {onback} />
+  <LiveTimeline {story} {timeline} {params} {onback} {onopendoc} />
 {/key}

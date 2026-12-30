@@ -1,4 +1,8 @@
-use super::*;
+use super::{
+    ranks::{Line, flag},
+    *,
+};
+use crate::common::id::ChapterId;
 use Gender::*;
 use Term::*;
 struct Family {
@@ -8,6 +12,13 @@ struct Family {
     age: [Option<i32>; 12],
     archived: Option<Uuid>,
     off: bool,
+    line: Line,
+}
+/// Hồ sơ kèm đời, và ID quan hệ: phần của cây mà P-M71 kiểm.
+#[derive(Debug, PartialEq)]
+struct Shape {
+    nodes: Vec<(Uuid, i32)>,
+    edges: Vec<Uuid>,
 }
 impl Family {
     fn new() -> Self {
@@ -29,6 +40,7 @@ impl Family {
             age: [None; 12],
             archived: None,
             off: false,
+            line: Line(Uuid::nil(), [Uuid::nil(); 2]),
         }
     }
     fn edge(&self, name: &str, a: usize, b: usize, variant: Option<&str>) -> Uuid {
@@ -85,17 +97,33 @@ impl Family {
         self.ids.iter().position(|&p| p == id).unwrap()
     }
     fn read(&self, e: usize) -> Result<Vec<Kin>, AppError> {
+        self.read_at(e, None)
+    }
+    /// `at` là số Chương, đếm từ 1.
+    fn read_at(&self, e: usize, at: Option<usize>) -> Result<Vec<Kin>, AppError> {
+        let at = at.map(|n| ChapterId(self.f.chapters[n - 1]));
         self.f.vault.write(DbFile::Workspace, |tx| {
-            kinship(tx, self, self.f.context, self.ids[e], |a, b| {
-                Some(self.age[self.index(a)]?.cmp(&self.age[self.index(b)]?))
-            })
+            let older = |a, b| Some(self.age[self.index(a)]?.cmp(&self.age[self.index(b)]?));
+            kinship(tx, self, &self.line, self.f.context, self.ids[e], at, older)
         })
     }
-    fn tree(&self, e: usize) -> FamilyTree {
+    fn tree(&self, e: usize) -> Shape {
+        let tree = self.tree_at(e, None);
+        Shape {
+            nodes: tree
+                .nodes
+                .iter()
+                .map(|n| (n.profile_id, n.generation))
+                .collect(),
+            edges: tree.edges.iter().map(|e| e.relation_id).collect(),
+        }
+    }
+    fn tree_at(&self, e: usize, at: Option<usize>) -> FamilyTree {
+        let at = at.map(|n| ChapterId(self.f.chapters[n - 1]));
         self.f
             .vault
             .write(DbFile::Workspace, |tx| {
-                family_tree(tx, self, self.f.context, self.ids[e])
+                family_tree(tx, self, &self.line, self.f.context, self.ids[e], at)
             })
             .unwrap()
     }
@@ -682,4 +710,12 @@ impl WikiProvider<Transaction<'_>> for Family {
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        unreachable!()
+    }
 }
+mod moments;

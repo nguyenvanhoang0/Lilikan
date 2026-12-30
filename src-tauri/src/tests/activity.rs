@@ -13,7 +13,7 @@ use lilikan_core::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection, cfg_module_set,
         },
         n6_framework::session_recorder::{
-            Edit, Observation, RecordingScope, Scope, SessionRecorder, TransactionKind,
+            Edit, EditPlace, Observation, RecordingScope, Scope, SessionRecorder, TransactionKind,
         },
     },
 };
@@ -32,6 +32,8 @@ use crate::{
     journal::{Mark, Signal, Timing, place_mark},
     state::utc_now_ms,
 };
+
+mod wiki;
 
 impl Harness {
     fn save_text(&self, target: &Value, revision: &Value, text: &str) -> Value {
@@ -164,7 +166,7 @@ fn five_keys_a_second_apart_make_one_typing_burst() {
             now,
             Edit {
                 doc,
-                scope: Scope::Standalone(doc),
+                place: EditPlace::Text(Scope::Standalone(doc)),
                 version_id: None,
                 kind: TransactionKind::Typing,
                 added: 1,
@@ -281,7 +283,7 @@ fn marks_older_than_the_save_and_the_tick_keep_their_own_times() {
     let doc = DocId::new();
     let edit = |kind, added| Edit {
         doc,
-        scope: Scope::Standalone(doc),
+        place: EditPlace::Text(Scope::Standalone(doc)),
         version_id: None,
         kind,
         added,
@@ -389,7 +391,7 @@ fn marks_after_the_clock_goes_back_keep_the_new_clock() {
         age_ms: 0,
         edit: Edit {
             doc,
-            scope: Scope::Standalone(doc),
+            place: EditPlace::Text(Scope::Standalone(doc)),
             version_id: None,
             kind: TransactionKind::Typing,
             added: 1,
@@ -530,7 +532,7 @@ pub(super) fn typing_mark(doc: DocId, age_ms: u32) -> Mark {
         age_ms,
         edit: Edit {
             doc,
-            scope: Scope::Standalone(doc),
+            place: EditPlace::Text(Scope::Standalone(doc)),
             version_id: None,
             kind: TransactionKind::Typing,
             added: 1,

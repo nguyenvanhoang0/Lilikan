@@ -16,11 +16,17 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
+pub use discovery::{
+    FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
+};
 pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
+pub use support::check_location;
 
 mod candidates;
+mod discovery;
+mod library;
 mod publications;
 mod queue;
 mod runner;
@@ -70,6 +76,8 @@ pub struct BackupRequest<'a> {
     pub policy_version: u32,
     /// Phiên bản cấu hình mà bên gọi đã áp.
     pub config_version: u32,
+    /// Độ lệch múi giờ của máy lúc chụp, tính bằng phút. Lõi không tự đọc múi giờ.
+    pub tz_offset_min: i32,
     /// Đích có phụ thuộc dùng chung truyền bộ đọc; đích độc lập có thể để trống.
     pub shared_dependencies: Option<&'a DependencyStamp<'a>>,
 }
@@ -154,7 +162,7 @@ impl<'a> Backup<'a> {
     }
 
     /// Xác thực và hòa giải thế hệ đã công bố của phạm vi.
-    /// Nếu lượt của phạm vi đang chạy, đọc kết quả đã chốt cùng biên với bước dọn.
+    /// Một lượt chụp đang chạy, của phạm vi này hay phạm vi khác, thì đọc kết quả đã chốt và không chờ lượt đó.
     pub fn status(
         &self,
         req: &BackupRequest<'_>,
@@ -163,28 +171,44 @@ impl<'a> Backup<'a> {
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
         let root = support::root(io, &support::destination(io, req.destination)?, source)?;
-        {
+        let Some(_turn) = self.queue.wait_to_read(req.scope) else {
             let publication = self.queue.publication(&root);
             let cached = publication.read().unwrap_or_else(PoisonError::into_inner);
             let running = lock(&self.queue.state).active == Some((req.scope, true));
-            if running {
-                return match cached.as_ref() {
-                    Some(status) => Ok(status.clone()),
-                    None => publications::read_committed(self.vault, &root, source, codecs, io),
-                };
+            if running && let Some(status) = cached.as_ref() {
+                return Ok(status.clone());
             }
-        }
-        let _turn = self.queue.wait(req.scope, false);
+            let inventory = publications::read_committed(self.vault, &root, source, codecs, io)?;
+            let state = if running {
+                BackupState::Running
+            } else {
+                self.settled_state(req, &inventory)?
+            };
+            return Ok(inventory.status(source, state));
+        };
         let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
+        Ok(inventory.status(source, self.settled_state(req, &inventory)?))
+    }
+
+    /// Tên hiện tại của Truyện hoặc bản thảo độc lập; Toàn Thư viện không có tên nên trả rỗng.
+    /// Trả `notfound.object` khi phạm vi đã xóa vĩnh viễn hoặc bản thảo đã dời vào Truyện.
+    pub fn scope_title(&self, scope: PackageScope) -> Result<String, AppError> {
+        support::scope_title(self.vault, scope)
+    }
+
+    fn settled_state(
+        &self,
+        req: &BackupRequest<'_>,
+        inventory: &Inventory,
+    ) -> Result<BackupState, AppError> {
         let failed = lock(&self.queue.state).failed.contains(&req.scope);
-        let state = if failed {
+        Ok(if failed {
             BackupState::Failed
         } else if self.is_covered(req, inventory.current())? {
             BackupState::UpToDate
         } else {
             BackupState::Pending
-        };
-        Ok(inventory.status(source, state))
+        })
     }
 
     /// Đọc kê khai thế hệ Toàn Thư viện mới nhất của kho ở đích đã chọn.
@@ -255,7 +279,10 @@ impl<'a> Backup<'a> {
         let publication = self.queue.publication(root);
         let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         let writable = !self.vault.is_read_only();
-        let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        let mut inventory =
+            publications::read_generations(root, source, codecs, io, writable, &mut || {
+                observe(Boundary::BeforeVerify)
+            })?;
         if let Some(current) = inventory.verified.last_mut() {
             current.load_marker(self.vault, io, root)?;
         }
@@ -282,10 +309,10 @@ impl<'a> Backup<'a> {
         if let Some(newest) = inventory.verified.last() {
             publications::update_pointer(root, io, newest.info.generation)?;
             publications::reconcile(self.vault, source, &inventory.verified)?;
-            let retain = support::limits()?.retain;
-            if inventory.managed.len() > retain {
+            let stale = publications::stale(io, root, source, inventory)?;
+            if !stale.is_empty() {
                 observe(Boundary::BeforePrune)?;
-                publications::prune(io, root, inventory, retain)?;
+                publications::prune(io, root, inventory, &stale)?;
             }
         }
         *cached = Some(inventory.status(source, BackupState::Running));
@@ -321,6 +348,7 @@ fn dependency_stamp(
 
 #[cfg_attr(not(test), allow(dead_code))]
 enum Boundary<'a> {
+    BeforeVerify,
     Capture(Phase<'a>),
     Comparing,
     BeforeCoverage,

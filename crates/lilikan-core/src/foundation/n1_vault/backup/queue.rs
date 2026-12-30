@@ -39,7 +39,8 @@ impl Queue {
             .clone()
     }
 
-    pub(super) fn wait(&self, scope: PackageScope, publish: bool) -> Turn<'_> {
+    /// Chờ tới lượt chụp.
+    pub(super) fn wait(&self, scope: PackageScope) -> Turn<'_> {
         let token = Uuid::new_v4();
         let mut state = lock(&self.state);
         state.waiting.push_back(token);
@@ -50,8 +51,30 @@ impl Queue {
             })
             .unwrap_or_else(PoisonError::into_inner);
         state.waiting.pop_front();
-        state.active = Some((scope, publish));
+        state.active = Some((scope, true));
+        // Lượt đọc còn chờ không phải đợi lượt chụp này: báo để nó đọc kết quả đã chốt.
+        self.changed.notify_all();
         Turn { queue: self, scope }
+    }
+
+    /// Chờ tới lượt đọc. Trả rỗng khi một lượt chụp đang giữ hàng, vì lượt đó có thể dài hàng chục giây.
+    pub(super) fn wait_to_read(&self, scope: PackageScope) -> Option<Turn<'_>> {
+        let token = Uuid::new_v4();
+        let mut state = lock(&self.state);
+        state.waiting.push_back(token);
+        let mut state = self
+            .changed
+            .wait_while(state, |state| match state.active {
+                Some((_, publishing)) => !publishing,
+                None => state.waiting.front() != Some(&token),
+            })
+            .unwrap_or_else(PoisonError::into_inner);
+        state.waiting.retain(|waiting| *waiting != token);
+        if state.active.is_some() {
+            return None;
+        }
+        state.active = Some((scope, false));
+        Some(Turn { queue: self, scope })
     }
 }
 

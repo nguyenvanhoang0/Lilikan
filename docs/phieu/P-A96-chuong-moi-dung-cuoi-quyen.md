@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương.
-- **Bản sửa của** Không có. Gộp P-A98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-16; TL đã đọc mã, đúng. **Làm sớm:** Chương mới đang nằm sau cả Quyển 2.
+- **Bản sửa của** Không có. Gộp P-A98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-16; TL đã đọc mã, đúng. **Làm sớm:** Chương mới đang nằm sau cả Quyển 2. TL sửa 30/12 theo mô phỏng vòng 2 [#1281](https://github.com/nguyenvanhoang0/Lilikan/pull/1281), chốt nốt.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1254 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1281 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md), [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,14 @@
 | 2 | `docs/phieu/P-A29-tao-hoac-mo-lai-muc-trong.md` | dòng 28–70 | 28–70 | 1.397 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 80–150 | 80–150 | 219 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 300–420 | 300–420 | 301 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 270–289 | 270–289 | 92 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 297–316 | 297–316 | 92 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–135 | 50–135 | 397 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 44 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 96 |
-| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1474–1537 | 1474–1537 | 194 |
+| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1655–1718 | 1655–1718 | 200 |
 | 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 185 |
+| 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–47 | 15–47 | 93 |
+| 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 166–200 | 166–200 | 100 |
 
 ## Mục tiêu
 
@@ -49,14 +51,15 @@ Quyển 1 có Chương 1, 2; Quyển 2 có Chương 3, 4. Thêm Chương cuối 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; mô tả `lib_chapter_create` ở `lenh_nen_v0.toml` (phiếu cho phép); một câu ở 17 §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/library/` (thông báo), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; mô tả `lib_chapter_create` ở `lenh_nen_v0.toml` (phiếu cho phép); ba câu ở 17 §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/library/` (thông báo), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - Tách phép tính «khóa ngay sau Chương X» ở `placement_key` (`drafts.rs`) thành hàm dùng chung; **mỗi lệnh tự chọn X**. Không dùng nguyên `placement_key`: khi không có Quyển, hàm đó đặt sau Chương ngoài Quyển cuối cùng, trái ca 4.
 - `lib_chapter_create` trả thêm số của Chương mới và số Chương khác bị đổi số, tính trong cùng giao dịch. Thông báo hiện ở trang viết, chỉ khi có Chương khác đổi số.
 - Tạo Chương **không** báo điểm nối: Chương mới chưa gắn gì nên không mô-đun nào đổi, như «Tạo Chương từ bản thảo» hôm nay.
-- Sửa câu «Thêm Chương luôn đặt Chương mới sau Chương cuối» ở 17 §6.10: thêm từ một Quyển thì sau Chương cuối **của Quyển đó** (chủ dự án duyệt hướng này 29/12).
+- Số trả về: số Chương mới có thể trống (loại không đánh số); `reused = true` thì số Chương đổi số là 0; gửi lại cùng `op_id` thì tính lại theo thứ tự hiện có.
+- Sửa **ba** câu ở 17 §6.10 theo «cuối Quyển được chọn; không chọn Quyển thì cuối mạch»: «chỉ nhận lại Chương trống khi nó là Chương cuối của mạch», «luôn đặt Chương mới sau Chương cuối», «Thêm tạo Chương mới ở cuối» (chủ dự án duyệt hướng này 29/12).
 - Không ca nào của P-A29 đổi kỳ vọng. Chỉ đổi `numbers_interleaved_chapters_before_filtering_by_volume` (`n2_library/tests.rs`, của P-A03): số thành 1, 2 và 3.
 
 ## Miền hỗ trợ
@@ -92,19 +95,20 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 
 ### Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `src-tauri/src/library.rs`; một lệnh mới ở `lenh_nen_v0.toml` (phiếu cho phép); `app/src/lib/bridge/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `src-tauri/src/library.rs`, `main.rs` (đăng ký lệnh); `app/src/lib/features/structure/`, `app/tests/live-structure.spec.js`; một lệnh mới ở `lenh_nen_v0.toml` (phiếu cho phép); `app/src/lib/bridge/`; tệp sinh. Không migration.
 
 ### Hợp đồng
 
 - Lệnh `lib_volume_move` nhận `op_id`, `story_id`, `volume_id`, `before_volume_id` (trống là cuối), trả danh sách mới; Hoàn tác là gọi lại với chỗ cũ. Lịch sử ghi `op_kind = move` với một hàng loại `volume`; lượt dời Chương cũng mang mã này nên phân biệt theo loại hàng.
-- Khóa mới không trùng khóa của Quyển đang Lưu trữ hay vừa xóa còn hoàn tác được; Hoàn tác xóa Quyển mà chỗ cũ đã bị chiếm thì đặt cạnh chỗ cũ.
-- Gom vào Quyển mới, **hoặc vào Quyển trống được mở lại:** đặt ngay trước Quyển đầu tiên trong danh sách có Chương đầu kể sau nhóm được gom; không có thì cuối. Bỏ qua Quyển trống. Hoàn tác lượt gom trả cả chỗ của Quyển.
-- Ca 6: N2 không đọc bảng mô-đun; dùng điểm hỏi sẵn có mà xóa Quyển đang dùng để biết «còn gì trong Quyển».
+- Khóa mới không trùng khóa của Quyển đang Lưu trữ; Hoàn tác xóa Quyển mà chỗ cũ đã bị chiếm thì đặt ngay trước, như `undo_move_chapters`.
+- Gom vào Quyển mới, **hoặc vào Quyển trống được mở lại:** đặt ngay trước Quyển đầu tiên trong danh sách có Chương đầu kể sau nhóm được gom; không có thì cuối. Bỏ qua Quyển trống. **Tính chỗ sau khi dời xong các Chương**, vì rút Chương khỏi Quyển khác có thể đổi Chương đầu của Quyển đó. Hoàn tác lượt gom trả cả chỗ của Quyển, chỉ khi khóa của Quyển còn đúng bằng khóa lượt gom đã đặt; khác thì để yên Quyển, Chương vẫn về.
+- **Hộp Dời, hộp Gom luôn có «+ Quyển mới»** và gửi `new`; lõi quyết mở lại hay tạo. Nay `volume-options.ts` ẩn mục này khi app tự đoán có Quyển trống, nên ca 6, 8 không tới được. Chọn thẳng Quyển trống trong danh sách thì giữ chỗ của nó. Đổi kỳ vọng ca ở `live-structure.spec.js` 700–720.
+- Ca 6: N2 không đọc bảng mô-đun; dùng điểm hỏi sẵn có mà xóa Quyển đang dùng để biết «còn gì trong Quyển»: thêm bản `_with_hooks` cho `lib_volume_create`, `move_chapters`, lấy danh sách ở `module_hooks.rs`, để không sửa bộ thử cũ.
 
 ### Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06.
-- **Ngoài miền:** dời Quyển kéo theo thứ tự Chương.
+- **Ngoài miền:** dời Quyển kéo theo thứ tự Chương. [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) (#1285) cùng sửa `features/structure/`: bên gộp sau lấy `main`.
 
 ## Tiến độ
 
@@ -115,7 +119,7 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 5, 6, 7 đỏ trước khi sửa.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 6 đỏ trước khi sửa.
+- [ ] Phần 2: Mọi ca của Bảng ca, ca 6 và 8 thử cả từ hộp trên app; ca 1, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

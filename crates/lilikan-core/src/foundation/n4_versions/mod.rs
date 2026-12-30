@@ -3,25 +3,32 @@
 mod compare;
 mod content;
 mod create;
+mod create_undo;
 mod empty_history;
 mod latest;
 mod list;
 mod main_version;
 pub(super) mod rebuild_rows;
 mod relocation;
+mod rename;
 mod restore;
 mod retention;
+mod session_saves;
 mod storage;
 mod write_order;
 
 pub use compare::*;
 pub use create::*;
+pub use create_undo::*;
 pub(super) use empty_history::has_empty_history;
 pub(crate) use latest::latest_main_writes;
 pub use list::*;
 pub use main_version::*;
+pub use rename::*;
+pub(super) use rename::{has_other_label, take_label};
 pub use restore::*;
 pub use retention::{HistoryCleanup, prune_history};
+pub(crate) use session_saves::session_saves;
 pub(super) use write_order::next_write_seq;
 pub(crate) use write_order::revision_write_order;
 
@@ -43,6 +50,7 @@ use crate::common::{
     id::{ContextId, DocId, OpId},
 };
 
+pub use content::first_lines;
 pub(super) use content::{ContentBlob, read_content};
 pub(super) use main_version::{
     inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,
@@ -318,4 +326,46 @@ pub fn revision_content(
     let revision = find_visible_revision(conn, context_id, doc_id, revision_id)?
         .ok_or_else(|| AppError::new("notfound.object"))?;
     content::read_content(conn, &revision.content_key)
+}
+
+// Dòng đầu chỉ để xem trước nên cắt ngắn như ở danh sách Bản thảo, đếm Unicode scalar.
+const FIRST_LINE_LENGTH: usize = 80;
+
+/// Dòng đầu tiên có chữ của bản văn, bỏ qua dòng và khối trống ở đầu. `None` khi không có chữ nào.
+pub fn first_written_line(content: &Value) -> Option<String> {
+    let mut line = String::new();
+    read_first_line(content, &mut line);
+    (!line.trim().is_empty()).then_some(line)
+}
+
+// Trả `true` khi đã đủ một dòng có chữ. Định dạng có thể chia một dòng thành nhiều nút.
+fn read_first_line(node: &Value, line: &mut String) -> bool {
+    let kind = node["type"].as_str();
+    if kind == Some("hardBreak") {
+        return end_line(line);
+    }
+    for ch in node["text"].as_str().unwrap_or_default().chars() {
+        let line_break = matches!(ch, '\r' | '\n');
+        if (line_break || line.chars().count() == FIRST_LINE_LENGTH) && end_line(line) {
+            return true;
+        }
+        if !line_break {
+            line.push(ch);
+        }
+    }
+    if let Some(children) = node["content"].as_array()
+        && children.iter().any(|child| read_first_line(child, line))
+    {
+        return true;
+    }
+    matches!(kind, Some("paragraph" | "heading" | "codeBlock")) && end_line(line)
+}
+
+// Dòng trống thì bỏ và đọc tiếp.
+fn end_line(line: &mut String) -> bool {
+    let written = !line.trim().is_empty();
+    if !written {
+        line.clear();
+    }
+    written
 }

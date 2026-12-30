@@ -1,9 +1,15 @@
-// Phần của thanh trạng thái mà vỏ app giữ (phiếu P-E26): mục đang bật và hai nơi bấm tới.
+// Phần của thanh trạng thái mà vỏ app giữ (phiếu P-E26): mục đang bật, giờ và lỗi sao lưu, hai nơi bấm tới.
+import type {
+  BackupFailure,
+  BackupScope,
+  BackupSettingsCommands,
+} from "../lib/bridge/backup-commands";
+import { t } from "../lib/i18n/translate";
 import type { StatusItemId } from "../lib/features/resume/status";
 import type { StoryId } from "../lib/types/gen/StoryId";
 
 export interface LastBackup {
-  // Giờ công bố của thế hệ gần nhất; `null` khi chưa có bản nào.
+  // Giờ công bố của thế hệ gần nhất; `null` khi chưa có bản nào hoặc nơi lưu không đọc được.
   readonly at: number | null;
   readonly failed: boolean;
 }
@@ -11,7 +17,49 @@ export interface LastBackup {
 export interface StudioStatusOptions {
   readonly enabled: Readonly<Record<StatusItemId, boolean>>;
   readonly ontoggle: (id: StatusItemId) => void;
-  readonly readBackup: () => Promise<LastBackup | null>;
+  // Phạm vi của tài liệu đang viết; `null` khi chưa biết thì chỉ đọc lỗi.
+  readonly readBackup: (
+    scope: BackupScope | null,
+  ) => Promise<LastBackup | null>;
+  // Tăng sau mỗi lượt sao lưu, tay hay tự động (phiếu P-E94).
+  readonly backupChanges: number;
   readonly onreview: (story: StoryId) => void;
   readonly onbackup: () => void;
+}
+
+// Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi không có nơi lưu nào dùng được.
+export async function readLastBackup(
+  commands: BackupSettingsCommands,
+  scope: BackupScope | null,
+): Promise<LastBackup | null> {
+  const scopes: BackupScope[] = [{ kind: "library" }];
+  if (scope) scopes.push(scope);
+  const listings = await Promise.all(
+    scopes.map((item) => commands.vaultBackupList({ scope: item })),
+  );
+  if (listings.every(({ destination }) => destination === null)) return null;
+  const times = listings.flatMap(({ generations }) =>
+    generations.map((entry) => entry.published_utc_ms),
+  );
+  return {
+    at: scope === null || times.length === 0 ? null : Math.max(...times),
+    failed: listings.some(({ failure }) => failure !== null),
+  };
+}
+
+export async function readBackupFailure(
+  commands: BackupSettingsCommands,
+): Promise<BackupFailure | null> {
+  const { failure } = await commands.vaultBackupList({
+    scope: { kind: "library" },
+  });
+  return failure;
+}
+
+export function failedName({ scope, title }: BackupFailure): string {
+  if (scope.kind === "library") return t("settings.backup.library");
+  if (title !== "") return title;
+  return scope.kind === "story"
+    ? t("library.story.untitled")
+    : t("studio.page.draft_untitled");
 }

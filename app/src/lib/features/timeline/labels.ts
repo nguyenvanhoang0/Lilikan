@@ -2,6 +2,8 @@
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import { foldVi } from "../../text/fold-vi";
+import type { TlNarrativeChapter } from "../../types/gen/TlNarrativeChapter";
+import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
 import {
   arcMembers,
   numberSpan,
@@ -22,6 +24,30 @@ export function chapterLabel({ chapter_no, title }: BoardChapter): string {
   return chapter_no === null
     ? title
     : t("timeline.chapter", { chapter: chapter_no, title });
+}
+
+// Loại Chương có dãy số riêng: «1.1» của nó trùng số với Chương chính.
+const SIDE_STORY = "side";
+
+// Tên cảnh đã có bản văn, kèm số trong Chương: «12.1 · Gặp ông lái đò». Ngoại truyện ghi rõ loại; Chương không có số
+// thì ghi tên Chương, vì riêng thứ tự cảnh không nói cảnh ở đâu.
+export function writtenSceneLabel(
+  chapter: Pick<TlNarrativeChapter, "kind_id" | "number" | "title">,
+  { number, title }: Pick<TlNarrativeScene, "number" | "title">,
+): string {
+  const name = shownName(title);
+  if (chapter.number === null)
+    return t("timeline.scene.numbered_in", {
+      chapter: chapter.title || t("library.chapter.untitled"),
+      number,
+      name,
+    });
+  return t(
+    chapter.kind_id === SIDE_STORY
+      ? "timeline.scene.numbered_side"
+      : "timeline.scene.numbered",
+    { number, name },
+  );
 }
 
 // Tìm Arc theo tên, không phân biệt hoa thường và dấu.
@@ -55,10 +81,18 @@ export function arcSummary(
   if (scenes.length > 0) {
     parts.push(t("timeline.arc.scenes", { count: scenes.length }));
   }
+  const shown = new Set<unknown>([...chapters, ...scenes]);
+  const crossed = new Set(
+    board.chapters
+      .filter(
+        (chapter) =>
+          shown.has(chapter) || chapter.scenes.some((s) => shown.has(s)),
+      )
+      .map(({ volume_id }) => volume_id),
+  );
   const volumes = board.volumes.filter(
     ({ volume_id, planned_scenes }) =>
-      chapters.some((chapter) => chapter.volume_id === volume_id) ||
-      planned_scenes.some((scene) => scenes.includes(scene)),
+      crossed.has(volume_id) || planned_scenes.some((s) => shown.has(s)),
   );
   if (volumes.length === 1) parts.push(volumes[0].title);
   if (volumes.length > 1) {

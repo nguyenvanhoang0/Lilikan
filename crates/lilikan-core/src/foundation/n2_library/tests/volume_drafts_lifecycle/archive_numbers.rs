@@ -27,7 +27,7 @@ fn archive_one(v: &Vault, id: ChapterId) {
         op_id: OpId::new(),
         undo_of_op_id: None,
     };
-    vault_archive(v, &Editor::new(v.clone()), req, NOW, &[]).unwrap();
+    vault_archive(v, &Editor::new(v.clone()), req, NOW, &[], &[]).unwrap();
 }
 
 fn restore_one(v: &Vault, id: Uuid) {
@@ -36,7 +36,7 @@ fn restore_one(v: &Vault, id: Uuid) {
         op_id: OpId::new(),
         outside_volume: false,
     };
-    vault_restore(v, req, NOW + 1).unwrap();
+    vault_restore(v, req, NOW + 1, &[], &[]).unwrap();
 }
 
 /// Quyển 1 có Chương 1 đến 3, Quyển 2 có Chương 4 đến 6.

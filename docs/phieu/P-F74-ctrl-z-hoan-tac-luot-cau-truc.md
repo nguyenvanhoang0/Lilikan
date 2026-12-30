@@ -1,0 +1,100 @@
+# P-F74 · Ngoài vùng gõ, Ctrl+Z hoàn tác lượt dời, lưu trữ, đổi tên vừa làm; Chương mới vào đúng Quyển
+
+- **Tạo lúc** 2026-12-30 21:10 (UTC+07:00)
+- **Ảnh hưởng đến** trang Truyện, trang Quyển, Lưu trữ, Thư viện.
+- **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F74`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 178–226 | 178–226 | 496 |
+| 2 | `app/src/lib/shell/toast.ts` | dòng 1–53 | 1–53 | 278 |
+| 3 | `app/src/lib/features/archive/vault-restore.ts` | dòng 95–130 | 95–130 | 130 |
+| 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 480–570 | 480–570 | 175 |
+
+## Mục tiêu
+
+Ở trang Quyển, lỡ dời Chương 9 lên đầu. Thông báo có «Hoàn tác» đã tắt sau 8 giây. Bấm Ctrl+Z: Chương 9 về đúng chỗ, thông báo nói vừa hoàn tác việc gì. Nay Ctrl+Z không làm gì, hết thông báo là phải tự dời về.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; lưu trữ, khôi phục, đổi tên, gom Quyển | như Mục tiêu, đúng lượt gần nhất của trang đang đứng |
+| 2 | Con trỏ ở vùng viết, ô nhập, ô tìm | Ctrl+Z là hoàn tác chữ, như nay |
+| 3 | Bấm Ctrl+Z hai lần | lần hai hoàn tác lượt trước đó của cùng trang, nếu còn |
+| 4 | Dời ở trang Quyển, sang trang Truyện của cùng Truyện, bấm Ctrl+Z | hoàn tác được: phạm vi là Truyện. Sang Truyện khác thì không |
+| 4b | Đổi sang kho khác rồi về | danh sách nhớ trống ở mỗi lần mở kho: hai kho có thể dùng chung ID Truyện ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md)) |
+| 4c | Gom ba Chương, dời một Chương trong đó, Ctrl+Z hai lần | cả hai lượt về đúng chỗ, lần hai không bị báo «đã sửa tiếp» |
+| 4d | Dời ở trang Quyển, đã sang trang Truyện | trang đang đứng tự đọc lại; focus ở lại trang này |
+| 5 | Lượt không còn hoàn tác được vì đã sửa tiếp | nói rõ lý do như nút «Hoàn tác» nay nói, không đổi gì |
+| 6 | Không còn lượt nào | câu ngắn «Không còn gì để hoàn tác ở đây.» |
+| 7 | Hộp thoại, menu đang mở; đang ghép chữ Telex; giữ phím lặp | không chạy; lặp phím chỉ tính một lần |
+| 8 | Đóng app rồi mở lại | không còn, như chủ dự án chốt; qua phiên là việc của Lịch sử cấu trúc |
+
+## Phạm vi sửa
+
+`app/src/lib/shell/` (một chỗ nhớ các lượt hoàn tác được của phiên, theo Truyện), các chỗ đang hiện nút «Hoàn tác» của lượt cấu trúc ở `app/src/lib/features/library/`, `structure/`, `archive/`; `app/src/app/App.svelte` (phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, không lệnh mới.
+
+## Hợp đồng
+
+- Dùng lại **đúng hàm** mà nút «Hoàn tác» ở thông báo đang gọi, không viết đường hoàn tác thứ hai; tách phần ghi kho khỏi phần cập nhật màn, vì hàm nay gắn với trang đã tạo ra nó.
+- **Đổi tên** nay không có Hoàn tác: nhớ tên cũ, hoàn tác bằng chính lệnh đổi tên, chỉ khi tên chưa bị đổi tiếp.
+- **Dời một Chương** nay hoàn tác bằng một lượt dời mới nên không trả đúng khóa thứ tự cũ (ca 4c): cho đi qua `lib_chapters_move` và `lib_chapters_move_undo`.
+- Hoàn tác «Tạo Chương từ bản thảo» chờ [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md). Nhớ tối đa 20 lượt mỗi Truyện trong bộ nhớ, không ghi kho.
+- Bấm «Hoàn tác» ở thông báo thì lượt đó cũng ra khỏi danh sách nhớ.
+- Hiện Ctrl+Z ở danh sách phím tắt và ở gợi ý của nút «Hoàn tác».
+- **Lịch sử cấu trúc** (hoàn tác qua phiên, bảng ở ⋯ của Truyện) để bản thử thứ hai, như A20 §5; không thuộc phiếu này.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** Ctrl+Y làm lại; hoàn tác ở Wiki, Timeline, Ý tưởng (mỗi màn có luật riêng).
+
+## Phần 2 · «Chương mới» ở trang Truyện vào đúng Quyển; hộp Dời không chỉ tới lệnh chưa có (MD-192, MD-193)
+
+### Mục tiêu
+
+Truyện có Quyển 1, Quyển 2, bấm «Chương mới» ở đầu trang Truyện: Chương nằm cuối Quyển 2. Nay Chương ra ngoài mọi Quyển, không báo gì; hai tuần sau xuất Quyển 2 thì thiếu mười Chương.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Truyện có Quyển đang dùng | nút ghi «Chương mới · Quyển 2», Chương ở cuối Quyển **cuối cùng**, thông báo «Đã tạo Chương 6 cuối Quyển 2» |
+| 2 | Truyện chưa có Quyển | như nay |
+| 3 | Quyển cuối đang ở Lưu trữ | dùng Quyển cuối đang dùng; không còn Quyển nào thì như ca 2 |
+| 4 | Muốn tạo Chương ngoài Quyển | nút «+ Chương ngoài Quyển» ở chính khối «Chương ngoài Quyển»; khối chưa có thì mục này nằm trong menu tạo của trang |
+| 5 | Kho chỉ đọc; tạo lỗi | như nút nay |
+| 6 | Hộp «Dời Chương» | «Chương chỉ dời trong Truyện này.», bỏ vế chỉ sang «Sao chép ở bản thảo» |
+
+### Hợp đồng
+
+- Chỉ sửa giao diện: `StoryPage.svelte` đang luôn gửi «không Quyển». Theo A0 («+ Chương» đặt cuối Quyển cuối cùng). Quyển chưa có tên vẫn ghi số.
+- #1296 ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md)) đang sửa cùng chỗ: bên gộp sau lấy `main`. [P-E82](P-E82-sap-lai-trang-truyen.md) đổi hình nút này sau, giữ nơi đến.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Phần 2
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Bảng Lịch sử cấu trúc.
+
+## Bàn giao
+
+Điền trước khi mở PR.

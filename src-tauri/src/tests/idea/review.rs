@@ -48,20 +48,32 @@ fn enable(a: &Harness, s: Uuid, feature: &str, on: bool) {
     .unwrap();
 }
 
-fn bind(a: &Harness) -> SearchIndex {
-    let mut sources = SearchProjectors::default();
-    sources.register(IdeaSearchProjector).unwrap();
-    SearchIndex::bind(&a.state().session().unwrap().vault, sources).unwrap()
-}
-
-fn catch_up(index: &SearchIndex) {
-    run_search_index(
-        index,
-        std::num::NonZeroU32::new(50).unwrap(),
-        utc_now_ms().unwrap(),
-        &std::sync::atomic::AtomicBool::new(false),
-    )
-    .unwrap();
+// P-B54: worker của phiên tự bắt kịp. Chiếm hàng ghi Index để giữ chỉ mục ở trạng thái chưa kịp,
+// nhả ra thì đợi worker bắt kịp thật.
+fn while_index_lags<T>(a: &Harness, run: impl FnOnce() -> T) -> T {
+    let session = a.state().session().unwrap();
+    crate::tests::search::drained(&session);
+    let vault = &session.vault;
+    let result = std::thread::scope(|scope| {
+        let (entered, holding) = std::sync::mpsc::channel();
+        let (release, held) = std::sync::mpsc::channel::<()>();
+        scope.spawn(move || {
+            vault
+                .write(DbFile::Index, |_| {
+                    entered.send(()).unwrap();
+                    // Hết chờ khi đầu gửi bị thả, kể cả lúc ca thử đỏ giữa chừng.
+                    let _ = held.recv();
+                    Ok(())
+                })
+                .unwrap();
+        });
+        holding.recv().unwrap();
+        let result = run();
+        drop(release);
+        result
+    });
+    crate::tests::search::drained(&session);
+    result
 }
 
 // Xóa vĩnh viễn chưa có lệnh, nên gọi thẳng ca dùng của N1.
@@ -241,27 +253,29 @@ fn an_idea_lost_during_review_keeps_the_session() {
 #[test]
 fn a_stale_search_index_is_not_the_end_of_the_cards() {
     let (_root, a, s) = setup(ModuleLevel::Adv);
-    let id = create(&a, s, "Hải đăng");
-    let index = bind(&a);
     let pending = json!({"kind":"index_pending"});
     let start = json!({"op_id":op(),"scope_id":s,"text":"Hải"});
-    assert_eq!(a.call("idea_review_begin", start.clone()), pending);
-    catch_up(&index);
+    let id = while_index_lags(&a, || {
+        let id = create(&a, s, "Hải đăng");
+        assert_eq!(a.call("idea_review_begin", start.clone()), pending);
+        id
+    });
     let r = a.call("idea_review_begin", start)["session_id"].clone();
     let idea = get(&a, &id)["idea"].clone();
-    a.call(
-        "idea_update",
-        json!({"op_id":op(),"idea_id":id,"expected_rev":idea["revision_id"],
-            "expected_title":"Hải đăng","title":"Hải đăng","body":"Gió"}),
-    );
-    let read = review(&a, s);
-    assert_eq!((&read["card"], &read["text"]), (&pending, &json!("Hải")));
     let step = json!({"op_id":op(),"session_id":r});
-    let waiting = a.call("idea_review_next", step.clone());
-    assert_eq!(waiting, json!({"card":pending,"position":0,"total":1}));
     let keep = json!({"op_id":op(),"session_id":r,"idea_id":id,"action":"keep"});
-    assert_eq!(a.call("idea_review_rate", keep.clone()), pending);
-    catch_up(&index);
+    while_index_lags(&a, || {
+        a.call(
+            "idea_update",
+            json!({"op_id":op(),"idea_id":id,"expected_rev":idea["revision_id"],
+                "expected_title":"Hải đăng","title":"Hải đăng","body":"Gió"}),
+        );
+        let read = review(&a, s);
+        assert_eq!((&read["card"], &read["text"]), (&pending, &json!("Hải")));
+        let waiting = a.call("idea_review_next", step.clone());
+        assert_eq!(waiting, json!({"card":pending,"position":0,"total":1}));
+        assert_eq!(a.call("idea_review_rate", keep.clone()), pending);
+    });
     assert_eq!(a.call("idea_review_next", step)["card"]["idea"]["id"], id);
     assert_eq!(a.call("idea_review_rate", keep), json!({"kind":"ready"}));
 }

@@ -92,6 +92,7 @@ fn backup(vault: &Vault, root: &Path, scope: PackageScope) -> Result<std::path::
                 policy: BackupPolicy::Manual,
                 policy_version: 1,
                 config_version: 1,
+                tz_offset_min: 0,
                 shared_dependencies: None,
             },
             &capture_codecs(),
@@ -380,6 +381,7 @@ fn external_usage_keeps_its_document_placeholder_until_import() {
 }
 
 mod capture;
+mod incoming;
 mod load;
 mod reconciliation;
 mod single_copy;

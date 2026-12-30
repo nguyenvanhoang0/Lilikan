@@ -25,7 +25,9 @@ pub use goal_list::{GoalItem, GoalPin, WaitingTarget};
 pub use goal_progress::{GoalDayProgress, GoalDayStatus, GoalProgress};
 pub use goals::{CreateGoal, GoalMeasure, GoalPeriod, GoalScope, GoalState};
 pub use milestones::{Milestone, MilestonePin, MilestoneScope};
-pub use output::{OutputAmounts, OutputDay, OutputDayStatus, OutputReport, OutputScope};
+pub use output::{
+    OutputAmounts, OutputDay, OutputDayStatus, OutputQuery, OutputReport, OutputScope,
+};
 pub use sessions::{SessionFilter, SessionNote, SessionTarget, WritingSession};
 
 #[cfg(test)]

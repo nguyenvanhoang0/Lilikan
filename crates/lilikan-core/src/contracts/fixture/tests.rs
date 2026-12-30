@@ -4,7 +4,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::*;
-use crate::contracts::ID_BATCH_SIZE;
+use crate::contracts::{ATTRIBUTE_CODE_BATCH_SIZE, ID_BATCH_SIZE};
 use calendar::CalendarProvider;
 use facts::FactsProvider;
 use prop::PropositionProvider;
@@ -80,6 +80,9 @@ fn wiki_results_match_every_schema_checked_fixture() {
             "resolve" => case.check_result(provider.resolve(&(), case.request())),
             "linked_profiles" => case.check_result(provider.linked_profiles(&(), case.request())),
             "idea_adoptions" => case.check_result(provider.idea_adoptions(&(), case.request())),
+            "attribute_definitions" => {
+                case.check_result(provider.attribute_definitions(&(), case.request()))
+            }
             method => panic!("Unknown Wiki fixture method: {method}"),
         }
     }
@@ -151,12 +154,17 @@ fn proposition_results_match_every_schema_checked_fixture() {
 
 #[test]
 fn proposition_start_kind_accepts_codes_of_later_versions() {
-    // Nghiệm thu P-M92: P-K03 sẽ thêm before_story, bên đọc cũ không được hỏng.
-    let kind: prop::StartKind = read_fixture_result(r#""before_story""#).unwrap();
-    assert_eq!(kind, prop::StartKind::Other("before_story".into()));
-    assert_eq!(serde_json::to_value(kind).unwrap(), "before_story");
-    let known: prop::StartKind = read_fixture_result(r#""unplaced""#).unwrap();
-    assert_eq!(known, prop::StartKind::Unplaced);
+    // Nghiệm thu P-M92: mã của phiên bản sau không làm hỏng bên đọc cũ.
+    let kind: prop::StartKind = read_fixture_result(r#""after_story""#).unwrap();
+    assert_eq!(kind, prop::StartKind::Other("after_story".into()));
+    assert_eq!(serde_json::to_value(kind).unwrap(), "after_story");
+    for (code, kind) in [
+        (r#""unplaced""#, prop::StartKind::Unplaced),
+        // P-K03 đã thêm.
+        (r#""before_story""#, prop::StartKind::BeforeStory),
+    ] {
+        assert_eq!(read_fixture_result::<prop::StartKind>(code).unwrap(), kind);
+    }
 }
 
 #[test]
@@ -256,6 +264,9 @@ fn read_limits_match_the_contract_definitions() {
     ] {
         assert_parameter_type(contract, method, field, &batch_type);
     }
+    let codes = ATTRIBUTE_CODE_BATCH_SIZE;
+    let codes = format!("string[] ({}–{})", codes.start(), codes.end());
+    assert_parameter_type(&wiki, "attribute_definitions", "codes", &codes);
     assert_parameter_type(
         &wiki,
         "find_by_name",
@@ -319,6 +330,28 @@ fn checks_three_id_batch_boundaries_before_looking_up_fixtures() {
             if expected_code == "input.invalid" {
                 assert_eq!(error.fields.unwrap()[0].field, field);
             }
+        }
+    }
+}
+
+#[test]
+fn checks_the_attribute_code_batch_before_looking_up_fixtures() {
+    // Nghiệm thu P-K13 ca 8: lô 0 hoặc 201 mã sai, lô 1 hoặc 200 mã được tra mẫu.
+    let fixtures = FixtureProvider::new().unwrap();
+    for (count, expected_code) in [
+        (0, "input.invalid"),
+        (1, "internal.bug"),
+        (200, "internal.bug"),
+        (201, "input.invalid"),
+    ] {
+        let request = wiki::AttributeDefinitionsRequest {
+            scope_id: Uuid::nil(),
+            codes: vec!["age".into(); count],
+        };
+        let error = fixtures.attribute_definitions(&(), request).unwrap_err();
+        assert_eq!(error.code, expected_code, "{count} codes");
+        if expected_code == "input.invalid" {
+            assert_eq!(error.fields.unwrap()[0].field, "codes");
         }
     }
 }

@@ -1,16 +1,20 @@
 import { scopeKey } from "./backup-commands";
 import type {
   BackupCommands,
+  BackupFailure,
   BackupGeneration,
   BackupJobStatus,
   BackupListing,
   BackupSample,
+  BackupScope,
   BackupSettings,
   BackupStory,
   JobSubmission,
 } from "./backup-commands";
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
+import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 
@@ -24,13 +28,28 @@ export interface BackupSampleOptions {
   failOnce?: boolean;
   picker?: string;
   missing?: "workspace" | "no-workspace";
+  // Thư mục kho ở nơi đồng bộ: chưa có nơi lưu nào dùng được (P-E75).
+  synced?: boolean;
+  // Nơi lưu cùng ổ với vùng dữ liệu của Lilikan.
+  sameDrive?: boolean;
+  // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
+  found?: VaultFolderBackup["kind"] | "registered";
 }
+
+const FOUND_KINDS = [
+  "library",
+  "registered",
+  "stories_only",
+  "unreadable",
+  "none",
+] as const;
 
 export function backupSampleOptions(
   params: URLSearchParams,
 ): BackupSampleOptions {
   const count = params.get("backup-generations");
   const missing = params.get("backup-missing");
+  const found = params.get("backup-found");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -43,6 +62,9 @@ export function backupSampleOptions(
       missing === "workspace" || missing === "no-workspace"
         ? missing
         : undefined,
+    synced: params.get("backup-vault") === "synced",
+    sameDrive: params.get("backup-same-drive") === "1",
+    found: FOUND_KINDS.find((kind) => kind === found),
   };
 }
 
@@ -63,7 +85,18 @@ const MISSING_BACKUP: BackupListing = {
   state: "pending",
   generations: [],
   coverage: null,
+  failure: null,
 };
+
+export interface SampleBackupRun {
+  readonly scope: BackupScope;
+  readonly title?: string;
+  // Giờ công bố của gói; chỉ dùng khi lượt thành công.
+  readonly at?: number;
+  readonly error?: AppError | null;
+  // Nơi lưu không còn đọc được: mất cả danh sách gói của mọi phạm vi.
+  readonly unreadable?: boolean;
+}
 
 interface SampleJob {
   status: BackupJobStatus;
@@ -88,15 +121,37 @@ export function sampleBackup(
   const jobs = new Map<string, SampleJob>();
   const submissions = new Map<OpId, JobSubmission>();
   const vaultBackups = new Map<string, VaultListings>();
+  // Như adapter: nhớ lỗi của lượt gần nhất theo phạm vi, ở nơi lưu đang dùng.
+  let failures: (BackupFailure & { destination: string })[] = [];
+  const watchers = new Set<() => void>();
   let activeFolder = INITIAL_VAULT;
   let folderAvailable = options.missing === undefined;
   vaultBackups.set(activeFolder, destinations);
 
   function connectFolder(folder: string) {
     vaultBackups.delete(activeFolder);
+    // Gói trong thư mục kho đi theo thư mục.
+    const inside = destinations.get(activeFolder);
+    destinations.delete(activeFolder);
+    if (inside) destinations.set(folder, inside);
     vaultBackups.set(folder, destinations);
     activeFolder = folder;
     folderAvailable = true;
+  }
+
+  function active(): {
+    path: string | null;
+    follows: boolean;
+    unavailable: VaultBackupUnavailable | null;
+  } {
+    const chosen = settings["backup.destination"];
+    if (chosen !== "")
+      return { path: chosen, follows: false, unavailable: null };
+    if (!folderAvailable)
+      return { path: activeFolder, follows: true, unavailable: "missing" };
+    if (options.synced)
+      return { path: null, follows: false, unavailable: "synced" };
+    return { path: activeFolder, follows: true, unavailable: null };
   }
   const fixtureTime = Date.UTC(2026, 11, 12, 4, 44);
   const failingStory = options.failOnce ? stories()[1]?.id : undefined;
@@ -108,6 +163,7 @@ export function sampleBackup(
     if (options.picker === "local-other" && kind === "backup")
       return "E:\\Sao lưu";
     if (options.picker === "other-vault") return "E:\\Viết\\Kho khác";
+    if (kind === "vault") return "E:\\Viết\\Kho chép sang";
     if (kind === "restore") return "E:\\Viết\\Kho phục hồi";
     if (kind === "relink") return "E:\\Viết\\Kho Lilikan";
     if (kind === "rebuild") return "E:\\Viết\\Kho Lilikan (dựng lại)";
@@ -120,22 +176,24 @@ export function sampleBackup(
     commit: number,
     published: number,
     id: string,
+    place = DEFAULT_DESTINATION,
   ): BackupGeneration {
     return {
       id,
-      directory: `${DEFAULT_DESTINATION}\\${id}`,
+      directory: `${place}\\${id}`,
       commit_seq: commit,
       journal_included: settings["journal.in_backup"],
       published_utc_ms: published,
     };
   }
 
-  function seed(count: number): BackupGeneration[] {
+  function seed(count: number, place?: string): BackupGeneration[] {
     return Array.from({ length: count }, (_, index) =>
       generation(
         412 - index * 57,
         fixtureTime - index * 86_400_000,
         `sample-generation-${index + 1}`,
+        place,
       ),
     );
   }
@@ -151,20 +209,34 @@ export function sampleBackup(
       coverage: first
         ? { generation_id: first.id, commit_seq: first.commit_seq }
         : null,
+      failure: null,
     };
   }
 
-  const initialListings = new Map<string, BackupListing>();
-  destinations.set(DEFAULT_DESTINATION, initialListings);
-  initialListings.set(
-    "library",
-    covered(
-      seed(options.generations ?? 3),
-      options.generations === 0 ? "pending" : "up_to_date",
-    ),
-  );
+  // Kết thúc một lượt: nhớ hoặc bỏ lỗi của phạm vi rồi báo.
+  function record(scope: BackupScope, title: string, failed: AppError | null) {
+    const destination = active().path ?? "";
+    failures = failures.filter(
+      (item) => scopeKey(item.scope) !== scopeKey(scope),
+    );
+    if (failed) failures.push({ scope, title, error: failed, destination });
+    for (const watcher of watchers) watcher();
+  }
+
+  // Kho mẫu đã có gói ở cả thư mục kho lẫn nơi mà hộp chọn trả về.
   const story = stories()[0];
-  if (story) initialListings.set(story.id, covered(seed(1), "pending"));
+  for (const place of [INITIAL_VAULT, DEFAULT_DESTINATION]) {
+    const listings = new Map<string, BackupListing>();
+    destinations.set(place, listings);
+    listings.set(
+      "library",
+      covered(
+        seed(options.generations ?? 3, place),
+        options.generations === 0 ? "pending" : "up_to_date",
+      ),
+    );
+    if (story) listings.set(story.id, covered(seed(1, place), "pending"));
+  }
 
   function queue(
     opId: OpId,
@@ -233,8 +305,22 @@ export function sampleBackup(
       return Promise.resolve({ value });
     },
     vaultBackupList({ scope, destination }) {
-      const listings = destinations.get(destination || DEFAULT_DESTINATION);
-      return Promise.resolve(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP);
+      const { path, follows, unavailable } = active();
+      const place = destination ?? (unavailable === null ? path : null);
+      const listings = place === null ? undefined : destinations.get(place);
+      const failure = folderAvailable
+        ? failures.find((item) => item.destination === path)
+        : undefined;
+      return Promise.resolve({
+        destination: path,
+        follows_vault: follows,
+        same_drive: path === null ? null : options.sameDrive === true,
+        unavailable,
+        ...(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP),
+        failure: failure
+          ? { scope: failure.scope, title: failure.title, error: failure.error }
+          : null,
+      });
     },
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
@@ -243,10 +329,11 @@ export function sampleBackup(
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
         throw error("conflict.state");
       }
-      const path = destination ?? (await folderPicker("backup"));
+      const known = destination ?? active().path;
+      const path = known ?? (await folderPicker("backup"));
       if (path === null) return { status: "cancelled" };
       checkDestination(path);
-      if (destination === undefined) {
+      if (known === null) {
         settings["backup.destination"] = path;
         saveSettings();
       }
@@ -258,6 +345,8 @@ export function sampleBackup(
       }
       const original = listings.get(key) ?? MISSING_BACKUP;
       listings.set(key, { ...original, state: "running" });
+      const title =
+        stories().find((item) => item.id === scopeKey(scope))?.title ?? "";
       const failure =
         key === failingStory && !failedOnce
           ? error("op.timeout", "share_violation")
@@ -268,6 +357,7 @@ export function sampleBackup(
         () => {
           if (failure) {
             listings.set(key, { ...original, state: "failed" });
+            record(scope, title, failure);
             return { error: failure };
           }
           const next = generation(
@@ -286,6 +376,7 @@ export function sampleBackup(
               "up_to_date",
             ),
           );
+          record(scope, title, null);
         },
         () => listings.set(key, { ...original, state: "pending" }),
       );
@@ -362,7 +453,68 @@ export function sampleBackup(
     chooseFolder: folderPicker,
     folder: () => activeFolder,
     folderAvailable: () => folderAvailable,
+    hasDestination: () => active().path !== null,
     stories,
+    registered: (folder: string) => vaultBackups.has(folder),
+    found(): VaultFolderBackup {
+      const kind = options.found ?? "none";
+      if (kind === "unreadable") {
+        return { kind, error: error("io.unreadable") };
+      }
+      if (kind === "none" || kind === "stories_only") return { kind };
+      return {
+        kind: "library",
+        generations: seed(options.generations ?? 3).map((entry) => ({
+          ...entry,
+          story_count: stories().length,
+        })),
+        newer_unreadable: false,
+        other_vaults: false,
+        registered_folder: kind === "registered" ? INITIAL_VAULT : null,
+      };
+    },
+    onchanged(handler: () => void) {
+      watchers.add(handler);
+      return () => void watchers.delete(handler);
+    },
+    // Cho bộ thử: kết thúc một lượt tự động ở nơi lưu đang dùng, vì cầu mẫu không tự sao lưu.
+    settle({
+      scope,
+      title = "",
+      at = Date.now(),
+      error: failed = null,
+      unreadable = false,
+    }: SampleBackupRun) {
+      const path = active().path ?? "";
+      const listings =
+        destinations.get(path) ?? new Map<string, BackupListing>();
+      const key = scopeKey(scope);
+      const original = listings.get(key) ?? MISSING_BACKUP;
+      if (unreadable) listings.clear();
+      if (failed)
+        listings.set(key, {
+          ...MISSING_BACKUP,
+          ...(unreadable ? {} : original),
+          state: "failed",
+        });
+      else
+        listings.set(
+          key,
+          covered(
+            [
+              generation(
+                (original.coverage?.commit_seq ?? 0) + 1,
+                at,
+                `automatic-${key}-${at}`,
+              ),
+              ...original.generations,
+            ],
+            "up_to_date",
+          ),
+        );
+      destinations.set(path, listings);
+      record(scope, title, failed);
+    },
     open(folder: string | null) {
       if (folder === null) return;
       const registered = vaultBackups.get(folder);

@@ -73,6 +73,7 @@ fn list(v: &Vault, context_id: ContextId, volume_id: Option<VolumeId>) -> Vec<Dr
             volume_id,
             offset: None,
             limit: None,
+            sort: None,
         },
     )
     .unwrap()
@@ -222,6 +223,7 @@ fn separates_places_and_kinds() {
             volume_id: None,
             offset: Some(1),
             limit: Some(1),
+            sort: None,
         },
     )
     .unwrap();
@@ -415,6 +417,7 @@ fn search_finds_chapter_title() {
                 query: "Hạnh",
                 limit,
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()

@@ -13,6 +13,7 @@ fn put(v: &Vault, e: &Editor, id: Uuid, op: OpId, undo: Option<OpId>) -> ResultO
         },
         10,
         &[],
+        &[],
     )
     .map(|_| ())
 }
@@ -25,6 +26,8 @@ pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
             outside_volume: outside,
         },
         12,
+        &[],
+        &[],
     )
     .map(|_| ())
 }
@@ -269,6 +272,7 @@ tx.execute(
                 query: "sôngbiển",
                 limit: 10.try_into().unwrap(),
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()

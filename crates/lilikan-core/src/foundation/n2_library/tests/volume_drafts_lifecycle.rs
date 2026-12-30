@@ -184,6 +184,7 @@ fn list_drafts(vault: &Vault, context_id: ContextId, volume_id: Option<VolumeId>
             volume_id,
             offset: None,
             limit: None,
+            sort: None,
         },
     )
     .unwrap()
@@ -468,6 +469,7 @@ fn case_01_archive_and_restore_keep_chapters_and_draft_across_reopen() {
         },
         21,
         &[],
+        &[],
     )
     .unwrap();
 
@@ -546,6 +548,7 @@ fn case_02_single_draft_delete_and_archive_without_narrative_hook() {
             id: vol_arch,
         },
         12,
+        &[],
         &[&hook],
     )
     .unwrap();
@@ -838,6 +841,7 @@ fn case_08_separately_archived_draft_stays_archived_through_volume_restore() {
             id: vol_3,
         },
         11,
+        &[],
         &[],
     )
     .unwrap();
@@ -1199,6 +1203,7 @@ fn case_14_backup_and_restore_archived_volume_with_draft() {
         },
         11,
         &[],
+        &[],
     )
     .unwrap();
     assert_eq!(
@@ -1246,6 +1251,7 @@ fn case_15_volume_without_drafts_regression() {
             id: volume_id,
         },
         13,
+        &[],
         &[],
     )
     .unwrap();
@@ -1452,4 +1458,5 @@ fn adjacent_undo_skips_purged_stub_draft_without_failing_volume_restore() {
 }
 mod archive_commands;
 mod archive_numbers;
+mod drafts_move;
 mod undo_volume;

@@ -40,20 +40,36 @@ pub enum OutputScope {
     Standalone,
 }
 
+/// Một lượt đọc Sản lượng.
+#[derive(Clone, Copy, Debug)]
+pub struct OutputQuery<'a> {
+    /// Phạm vi đọc.
+    pub scope: OutputScope,
+    /// Cộng thêm chữ và phút ở hồ sơ Wiki. Chỉ dùng được với cả Thư viện và Truyện.
+    pub include_wiki: bool,
+    /// Ngày đầu, dạng YYYY-MM-DD.
+    pub from: &'a str,
+    /// Ngày cuối, tính cả ngày này.
+    pub to: &'a str,
+    /// Độ lệch múi giờ để xác định hôm nay, tính bằng phút.
+    pub tz_offset_min: i32,
+}
+
 /// Độ phủ của phép đo trong một ngày, chỉ xét các khoảng tắt ghi.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputDayStatus {
     /// Không có khoảng tắt ghi, số 0 là đã đo và không viết.
     Measured,
-    /// Tắt ghi một phần ngày hoặc ở một phạm vi con, các số là phần đã đo.
+    /// Có khoảng tắt ghi mà ngày vẫn có số, hoặc chỉ một phạm vi con tắt ghi. Các số là phần đã đo.
     PartiallyMeasured,
-    /// Tắt ghi trọn ngày, các số đều rỗng.
+    /// Có khoảng tắt ghi ở phạm vi này hoặc phạm vi cha và ngày không có số nào, các số đều rỗng.
     Unmeasured,
     /// Ngày sau hôm nay, các số đều rỗng.
     Upcoming,
 }
 
-/// Ba số đo. Mỗi số rỗng riêng khi thiếu căn cứ.
+/// Các số đo. Mỗi số rỗng riêng khi thiếu căn cứ. Đọc gồm Wiki thì `words`, `minutes` là tổng của
+/// Truyện và Wiki, còn `sessions` vẫn chỉ là phiên viết Truyện.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct OutputAmounts {
     /// Tiếng thêm từ lượt gõ, không gồm dán, nhập và hoàn tác.
@@ -62,6 +78,10 @@ pub struct OutputAmounts {
     pub minutes: Option<f64>,
     /// Phiên đã khép có lượt gõ trong phạm vi, tính vào ngày bắt đầu phiên.
     pub sessions: Option<i64>,
+    /// Phần của `words` viết ở hồ sơ Wiki, rỗng khi lượt đọc không gồm Wiki.
+    pub wiki_words: Option<i64>,
+    /// Phần của `minutes` viết ở hồ sơ Wiki, rỗng khi lượt đọc không gồm Wiki hoặc thiếu căn cứ.
+    pub wiki_minutes: Option<f64>,
 }
 
 /// Sản lượng của một ngày địa phương.
@@ -85,24 +105,21 @@ pub struct OutputReport {
 }
 
 impl Journey<'_> {
-    /// Đọc Sản lượng từng ngày từ `from` đến hết `to`, kể cả lúc M8 tắt. `now` và
-    /// `tz_offset_min` chỉ xác định hôm nay; ngày của số đo giữ như N6 đã ghi.
+    /// Đọc Sản lượng từng ngày của khoảng, kể cả lúc M8 tắt. `now` và `tz_offset_min` chỉ xác định
+    /// hôm nay; ngày của số đo giữ như N6 đã ghi.
     ///
     /// Số phiên khác [`Journey::read_goal_progress`]: ở đây phiên tính cho mọi phạm vi có lượt gõ,
     /// còn Mục tiêu viết tính theo nơi phiên bắt đầu.
     ///
-    /// Trả `input.invalid` cho ngày sai, `to` trước `from` hoặc quá 366 ngày,
-    /// `notfound.object` khi không còn Quyển.
+    /// Trả `input.invalid` cho ngày sai, `to` trước `from`, quá 366 ngày, hoặc đọc gồm Wiki ở Quyển
+    /// và bản thảo độc lập; `notfound.object` khi không còn Quyển.
     pub fn output_by_day(
         &self,
-        scope: OutputScope,
-        from: &str,
-        to: &str,
-        tz_offset_min: i32,
+        query: OutputQuery<'_>,
         now: UtcMs,
     ) -> Result<OutputReport, AppError> {
         self.vault.read(DbFile::Journal, |journal| {
-            self.read_output(journal, scope, from, to, tz_offset_min, now)
+            self.read_output(journal, query, now)
         })
     }
 
@@ -110,12 +127,20 @@ impl Journey<'_> {
     pub(super) fn read_output(
         &self,
         journal: &Connection,
-        scope: OutputScope,
-        from: &str,
-        to: &str,
-        tz_offset_min: i32,
+        query: OutputQuery<'_>,
         now: UtcMs,
     ) -> Result<OutputReport, AppError> {
+        let OutputQuery {
+            scope,
+            include_wiki,
+            from,
+            to,
+            tz_offset_min,
+        } = query;
+        // Hồ sơ chỉ thuộc Truyện hoặc Thư viện: báo lỗi thay vì trả số trông như đã gồm Wiki.
+        if include_wiki && matches!(scope, OutputScope::Volume(_) | OutputScope::Standalone) {
+            return Err(invalid("include_wiki"));
+        }
         let days = calendar_days(journal, from, to)?;
         let range = DayRange {
             start: from.to_owned(),
@@ -129,6 +154,9 @@ impl Journey<'_> {
         } else {
             Some(self.output_minutes(journal, &range, scope, &place.volumes)?)
         };
+        let wiki = include_wiki
+            .then(|| wiki_amounts(journal, &range, scope))
+            .transpose()?;
         let gaps = match (days.first(), days.last()) {
             (Some(first), Some(last)) => tracking_gaps(
                 journal,
@@ -139,30 +167,45 @@ impl Journey<'_> {
             )?,
             _ => Vec::new(),
         };
-        let coverage = Coverage::new(&gaps);
+        let coverage = Coverage { gaps: &gaps };
 
         let days: Vec<_> = days
             .into_iter()
             .map(|day| {
-                let status = coverage.status(day.start_ms, local_now);
+                let words = typed.words.get(&day.date).copied().unwrap_or(0);
+                let minutes = minutes
+                    .as_ref()
+                    .and_then(|by_day| by_day.get(&day.date).copied().unwrap_or(Some(0.0)));
+                let wiki = wiki
+                    .as_ref()
+                    .map(|by_day| by_day.get(&day.date).copied().unwrap_or_default());
+                let amounts = OutputAmounts {
+                    words: Some(words + wiki.map_or(0, |wiki| wiki.words)),
+                    // Một bên thiếu căn cứ thì tổng cũng thiếu.
+                    minutes: match wiki {
+                        Some(wiki) => minutes.zip(wiki.minutes).map(|(story, wiki)| story + wiki),
+                        None => minutes,
+                    },
+                    wiki_words: wiki.map(|wiki| wiki.words),
+                    wiki_minutes: wiki.and_then(|wiki| wiki.minutes),
+                    sessions: Some(
+                        typed
+                            .sessions
+                            .get(&day.date)
+                            .map_or(0, |ids| ids.len() as i64),
+                    ),
+                };
+                let status = match coverage.status(day.start_ms, local_now) {
+                    OutputDayStatus::Unmeasured if has_amount(&amounts, scope) => {
+                        OutputDayStatus::PartiallyMeasured
+                    }
+                    status => status,
+                };
                 let amounts = match status {
                     OutputDayStatus::Unmeasured | OutputDayStatus::Upcoming => {
                         OutputAmounts::default()
                     }
-                    OutputDayStatus::Measured | OutputDayStatus::PartiallyMeasured => {
-                        OutputAmounts {
-                            words: Some(typed.words.get(&day.date).copied().unwrap_or(0)),
-                            minutes: minutes.as_ref().and_then(|by_day| {
-                                by_day.get(&day.date).copied().unwrap_or(Some(0.0))
-                            }),
-                            sessions: Some(
-                                typed
-                                    .sessions
-                                    .get(&day.date)
-                                    .map_or(0, |ids| ids.len() as i64),
-                            ),
-                        }
-                    }
+                    OutputDayStatus::Measured | OutputDayStatus::PartiallyMeasured => amounts,
                 };
                 OutputDay {
                     day: day.date,
@@ -413,53 +456,87 @@ fn measured_minutes(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// Khoảng tắt ghi đã gộp theo giờ địa phương lúc tắt.
-struct Coverage {
-    /// Khoảng ở chính phạm vi đang đọc hoặc phạm vi cha, không chồng nhau, theo thứ tự.
-    whole: Vec<(i64, i64)>,
-    /// Khoảng ở phạm vi con.
-    part: Vec<(i64, i64)>,
+/// Phần viết ở hồ sơ Wiki trong một ngày.
+#[derive(Clone, Copy)]
+struct WikiAmounts {
+    words: i64,
+    /// Rỗng khi có phiên sử dụng dừng ngang. Phiên đang mở chưa có phút, không phải thiếu căn cứ.
+    minutes: Option<f64>,
 }
 
-impl Coverage {
-    fn new(gaps: &[TrackingGap]) -> Self {
-        let merged = |reach| {
-            let mut spans: Vec<_> = gaps
-                .iter()
-                .filter(|gap| gap.reach == reach)
-                .map(|gap| (gap.local_start_ms, gap.local_end_ms))
-                .collect();
-            spans.sort_unstable();
-            let mut merged: Vec<(i64, i64)> = Vec::new();
-            for (start, end) in spans {
-                match merged.last_mut() {
-                    Some(last) if start <= last.1 => last.1 = last.1.max(end),
-                    _ => merged.push((start, end)),
-                }
-            }
-            merged
-        };
+impl Default for WikiAmounts {
+    fn default() -> Self {
         Self {
-            whole: merged(GapReach::Whole),
-            part: merged(GapReach::Part),
+            words: 0,
+            minutes: Some(0.0),
         }
     }
+}
 
+fn wiki_amounts(
+    journal: &Connection,
+    range: &DayRange,
+    scope: OutputScope,
+) -> Result<BTreeMap<String, WikiAmounts>, AppError> {
+    // Phạm vi trống là cả Thư viện, gồm hồ sơ Dùng chung.
+    let (_, story) = scope.parts();
+    let filter = params![range.start, range.end, story];
+    let mut amounts = BTreeMap::<String, WikiAmounts>::new();
+    let mut words = journal.prepare(
+        "SELECT day, SUM(added) FROM act_wiki_counts
+         WHERE day BETWEEN ?1 AND ?2 AND txn_kind = 'typing' AND (?3 IS NULL OR story_id = ?3)
+         GROUP BY day",
+    )?;
+    let mut rows = words.query(filter)?;
+    while let Some(row) = rows.next()? {
+        amounts.entry(row.get(0)?).or_default().words = row.get(1)?;
+    }
+    let mut minutes = journal.prepare(
+        "SELECT day, CASE WHEN COUNT(active_ms) = COUNT(*) THEN SUM(active_ms) / 60000.0 END
+         FROM act_wiki_day_totals
+         WHERE day BETWEEN ?1 AND ?2 AND (?3 IS NULL OR story_id = ?3)
+         GROUP BY day",
+    )?;
+    let mut rows = minutes.query(filter)?;
+    while let Some(row) = rows.next()? {
+        amounts.entry(row.get(0)?).or_default().minutes = row.get(1)?;
+    }
+    Ok(amounts)
+}
+
+/// Ngày có số nào không, để phân biệt chưa đo với đo một phần. Số 0 không phải là có số, vì phiên chỉ
+/// dán chữ cũng để lại dòng phút bằng 0. Phút thiếu căn cứ nghĩa là đã có phiên viết, trừ ở Quyển: phút
+/// ở đó luôn trống.
+fn has_amount(amounts: &OutputAmounts, scope: OutputScope) -> bool {
+    amounts.words.is_some_and(|words| words > 0)
+        || amounts.sessions.is_some_and(|sessions| sessions > 0)
+        || match amounts.minutes {
+            Some(minutes) => minutes > 0.0,
+            None => !matches!(scope, OutputScope::Volume(_)),
+        }
+}
+
+/// Khoảng tắt ghi theo giờ địa phương lúc tắt.
+struct Coverage<'a> {
+    gaps: &'a [TrackingGap],
+}
+
+impl Coverage<'_> {
+    /// Độ phủ khi ngày không có số nào. Khoảng ở phạm vi con chỉ làm ngày thiếu một phần.
     fn status(&self, start_ms: i64, local_now: i64) -> OutputDayStatus {
         if start_ms > local_now {
             return OutputDayStatus::Upcoming;
         }
-        // Hôm nay chỉ xét phần đã qua. Đúng 0 giờ thì chưa có phần nào để thiếu.
+        // Hôm nay chỉ xét phần đã qua.
         let end_ms = (start_ms + DAY_MS).min(local_now);
-        let touches = |&(start, end): &(i64, i64)| start < end_ms && end > start_ms;
-        if start_ms < end_ms
-            && self
-                .whole
-                .iter()
-                .any(|&(start, end)| start <= start_ms && end >= end_ms)
-        {
+        let touches = |reach| {
+            self.gaps.iter().any(|gap| {
+                gap.reach == reach && gap.local_start_ms < end_ms && gap.local_end_ms > start_ms
+            })
+        };
+        if touches(GapReach::Whole) {
             OutputDayStatus::Unmeasured
-        } else if self.whole.iter().chain(&self.part).any(touches) {
+        } else if touches(GapReach::Part) {
             OutputDayStatus::PartiallyMeasured
         } else {
             OutputDayStatus::Measured
@@ -486,5 +563,7 @@ fn total_amounts(days: &[OutputDay]) -> OutputAmounts {
         words: measured().map(|day| day.words).sum(),
         minutes: measured().map(|day| day.minutes).sum(),
         sessions: measured().map(|day| day.sessions).sum(),
+        wiki_words: measured().map(|day| day.wiki_words).sum(),
+        wiki_minutes: measured().map(|day| day.wiki_minutes).sum(),
     }
 }

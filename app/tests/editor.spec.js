@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { scrollPageTo } from "./support/page-scroll.js";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 
@@ -1924,6 +1925,23 @@ test("P-B74 typing right after a replaced match is its own undo step", async ({
   expect(await getText(page)).toBe("a-a-a");
 });
 
+// Nghiệm thu P-C34 ca 3: gõ sát chỗ khớp ĐẦU. Lượt thay ghi từ cuối lên, nên lịch sử chỉ coi chữ gõ sát chỗ đầu là
+// liền với lượt thay; gõ sát chỗ khớp cuối (ca trên) thì tự tách nhóm dù mã không khép nhóm.
+test("P-B74 typing after Replace all takes two undos to get back", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "a-a-a")));
+  await search(page, "a");
+  await placeCaret(page, 2);
+  expect(await finder(page, "replaceAll", "aa")).toBe(3);
+  await page.keyboard.insertText("?");
+  expect(await getText(page)).toBe("aa?-aa-aa");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("aa-aa-aa");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("a-a-a");
+});
+
 test("P-B74 case 19 the activity mark follows the replacement, not the last key", async ({
   page,
 }) => {
@@ -1940,8 +1958,78 @@ test("P-B74 case 19 the activity mark follows the replacement, not the last key"
     ),
   ).toEqual([
     ["delete", 0, 0],
-    ["typing", 1, 0],
+    ["paste", 1, 0],
     ["delete", 0, 2],
+  ]);
+});
+
+// P-E58 (17 §6.6, bất biến 2): lượt thay không phải chữ gõ, nên dấu là `paste`, thay bằng ô trống là `delete`.
+const HANH_300 = docOf(
+  ...Array.from({ length: 100 }, (_, i) =>
+    block(`h${i}`, "Hạnh gặp Hạnh rồi Hạnh về"),
+  ),
+);
+
+for (const [name, text, mark] of [
+  ["case 1 adding a word gives one paste mark", "Bé Hạnh", ["paste", 300, 0]],
+  [
+    "case 3 a word for a word still gives a paste mark",
+    "Liên",
+    ["paste", 0, 0],
+  ],
+  ["case 4 an empty replacement stays a delete mark", "", ["delete", 0, 300]],
+]) {
+  test(`P-E58 ${name} for 300 matches`, async ({ page }) => {
+    await mountEditor(page, HANH_300);
+    await search(page, "hạnh");
+    expect(await finder(page, "replaceAll", text)).toBe(300);
+    expect(await takeMarks(page)).toEqual([mark]);
+  });
+}
+
+test("P-E58 case 2 each single replacement gives its own paste mark", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "Hạnh gặp Hạnh rồi Hạnh về")));
+  await search(page, "hạnh");
+  for (let turn = 0; turn < 3; turn += 1) {
+    expect(await finder(page, "replaceCurrent", "Bé Hạnh")).toBe(1);
+    expect(await takeMarks(page)).toEqual([["paste", 1, 0]]);
+  }
+});
+
+test("P-E58 case 5 a replacement between a Backspace and typing keeps its own kind", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "Hạnh về xy")));
+  await search(page, "hạnh");
+  await placeCaret(page, 11);
+  await page.keyboard.press("Backspace");
+  expect(await finder(page, "replaceCurrent", "Bé Hạnh")).toBe(1);
+  await page.keyboard.type(" a");
+  expect(await getText(page)).toBe("Bé Hạnh về x a");
+  expect(await takeMarks(page)).toEqual([
+    ["delete", 0, 0],
+    ["paste", 1, 0],
+    ["typing", 0, 0],
+    ["typing", 1, 0],
+  ]);
+});
+
+test("P-E58 case 6 undoing and redoing a replacement give undo marks", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "Hạnh gặp Hạnh")));
+  await search(page, "hạnh");
+  expect(await finder(page, "replaceAll", "Bé Hạnh")).toBe(2);
+  await takeMarks(page);
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("Hạnh gặp Hạnh");
+  await page.keyboard.press("Control+y");
+  expect(await getText(page)).toBe("Bé Hạnh gặp Bé Hạnh");
+  expect(await takeMarks(page)).toEqual([
+    ["undo", 0, 2],
+    ["undo", 2, 0],
   ]);
 });
 
@@ -1976,7 +2064,7 @@ const GOAL = docOf(
 
 async function openChapter(page, content) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(writing(page)).toBeFocused();
   await writing(page).evaluate(
@@ -2062,6 +2150,62 @@ test("P-B74 case 9 the Enter that commits a composed query does not step", async
   await expect(findCount(page)).toHaveText(/^1 \/ 3 /);
   await page.keyboard.press("Enter");
   await expect(findCount(page)).toHaveText(/^2 \/ 3 /);
+});
+
+// Phiếu P-E70, phần 2, hàng 6: Enter còn giữ khi nút vừa mờ không được chèn đoạn vào bài.
+test("P-E70 holding Enter on the last replacement never reaches the text", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau đó")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  await replaceInput(page).fill("x");
+  await barButton(page, "Thay").focus();
+  await page.keyboard.down("Enter");
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await page.waitForTimeout(100);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.down("Enter");
+  expect(await writingText(page)).toBe("x đó");
+  await expect(writing(page)).not.toBeFocused();
+  await page.keyboard.up("Enter");
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("x đó");
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => writingText(page)).toBe("sau đó");
+});
+
+test("P-E70 holding Enter to confirm replacing all never reaches the text", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau sau")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  // Chữ thay còn chứa chữ tìm: nút mở hộp vẫn sáng sau khi thay.
+  await replaceInput(page).fill("sau x");
+  await barButton(page, "Thay tất cả…").click();
+  const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
+  await dialog.getByRole("button", { name: "Thay tất cả" }).focus();
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeHidden();
+  await page.waitForTimeout(100);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.down("Enter");
+  await expect(dialog).toBeHidden();
+  expect(await writingText(page)).toBe("sau x sau x");
+  await page.keyboard.up("Enter");
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("sau x sau x");
+});
+
+test("P-E70 replacing the last match with the mouse focuses the text at once", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau đó")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  await replaceInput(page).fill("x");
+  await barButton(page, "Thay").click();
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("x đó");
 });
 
 for (const name of ["Tìm trong tài liệu", "Thay bằng"]) {
@@ -2184,6 +2328,53 @@ test("P-B74 case 18 undo from the page after confirming keeps the letter typed j
   expect(await writingText(page)).toBe("aa-aa-aa!");
   await page.keyboard.press("Control+z");
   expect(await writingText(page)).toBe("a-a-a!");
+});
+
+// P-E58: đi hết đường trên màn thật, đọc lô `cfg_activity_mark` gửi xuống lõi. Lõi chỉ cộng `typing` vào chữ gõ.
+test("P-E58 replacing 300 matches then typing 50 words sends 50 typed words", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const sent = async () =>
+    (await ipc.calls())
+      .filter(({ command }) => command === "cfgActivityMark")
+      .flatMap(({ req }) => req.marks);
+  await openChapter(page, HANH_300);
+  // Lượt nạp Chương của bộ thử cũng thành dấu: chờ nó gửi xong rồi mới đếm.
+  await expect.poll(async () => (await sent()).length).toBeGreaterThan(0);
+  const before = (await sent()).length;
+
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("hạnh");
+  await replaceInput(page).fill("Bé Hạnh");
+  // Chữ thay còn chứa «Hạnh», nên lượt «Thay tất cả» sau đó vẫn thay đủ 300 chỗ.
+  await barButton(page, "Thay").click();
+  await barButton(page, "Thay tất cả…").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Thay tất cả" })
+    .click();
+  await expect(writing(page)).toBeFocused();
+  const end = await writing(page).evaluate(
+    (dom) => dom.editor.state.doc.content.size - 1,
+  );
+  await select(page, end);
+  await page.keyboard.type(" gió".repeat(50));
+
+  const fresh = async () => (await sent()).slice(before);
+  await expect
+    .poll(async () =>
+      (await fresh())
+        .filter(({ kind }) => kind === "typing")
+        .reduce((sum, { added }) => sum + added, 0),
+    )
+    .toBe(50);
+  const replaced = (await fresh()).filter(({ kind }) => kind !== "typing");
+  expect(replaced.map(({ kind, added }) => [kind, added])).toEqual([
+    ["paste", 1],
+    ["paste", 300],
+  ]);
 });
 
 test("P-B74 replacing one keeps focus on the button and its Ctrl+Z undoes the text", async ({

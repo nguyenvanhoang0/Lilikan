@@ -10,7 +10,7 @@ Phiếu web ngắn và không chạm mã của app, nên đi theo trang này tha
 
 1. **Xem đã ai nhận chưa.** Tìm PR đang mở có mã phiếu ở **cả hai** kho: `nguyenvanhoang0/Lilikan` và `nguyenvanhoang0/lilikan-`. Có rồi thì dừng, báo lại.
 2. **Kiểm quyền.** Phiếu viết mã (P-W01, P-W07 đến P-W13) cần quyền ghi ở kho `lilikan-`. Không đẩy được thì dừng, báo lại.
-3. **Đọc:** [README.md](README.md), [tai-nguyen/README.md](tai-nguyen/README.md), rồi tệp phiếu và mọi mục trong Mục lục đọc của phiếu.
+3. **Đọc:** [README.md](README.md), [giọng kể](https://github.com/nguyenvanhoang0/lilikan-/blob/main/thiet-ke/giong-ke.md), [tai-nguyen/README.md](tai-nguyen/README.md), rồi tệp phiếu và mọi mục trong Mục lục đọc của phiếu.
 4. **Mở PR nháp trước khi làm,** nhánh `lam/<mã>-<tên ngắn>`, tiêu đề `<mã> · <tên phiếu>`, thân PR ghi tài khoản và kế hoạch 5 đến 10 dòng.
    - P-W02 đến P-W06: ở kho `Lilikan`, chỉ chạm thư mục ghi trong phiếu, nằm trong `docs/web/`.
    - Phiếu khác: ở kho `lilikan-`.
@@ -33,6 +33,7 @@ Phiếu, tài nguyên và PR đều ở kho nguyenvanhoang0/Lilikan. Lấy main 
 Làm đúng docs/web/nhan-phieu.md từ bước 1, đọc docs/web/README.md, docs/web/tai-nguyen/README.md và tệp phiếu docs/phieu/P-W02-*.md trước khi làm.
 Tài nguyên (màu, phông, logo, truyện mẫu, tính năng được nói) đã có sẵn trong docs/web/ và docs/web/tai-nguyen/, dùng thẳng, không tự tìm hay tự nghĩ.
 Làm trọn phiếu trong phiên này: mở PR nháp, làm, tự kiểm bằng trình duyệt ở 1.440 và 390 px, điền Bàn giao, bỏ nháp và xin duyệt.
+Chữ trên trang viết theo thiet-ke/giong-ke.md ở kho nguyenvanhoang0/lilikan-: có cảm xúc, bắt đầu từ một khoảnh khắc của người viết, không liệt kê tính năng.
 Kết thúc bằng: liên kết PR, ô Nghiệm thu nào chưa đạt, câu hỏi cho TL nếu có.
 ```
 
@@ -47,6 +48,7 @@ Lấy main mới nhất của cả hai. Không có quyền đẩy ở kho web th
 Làm đúng docs/web/nhan-phieu.md từ bước 1, đọc docs/web/README.md, docs/web/tai-nguyen/README.md, tệp phiếu docs/phieu/P-W01-*.md ở kho Lilikan, và AGENTS.md ở kho web.
 Tài nguyên (màu, phông, logo) đã có sẵn trong docs/web/ và docs/web/tai-nguyen/, dùng thẳng, không tự tìm hay tự nghĩ.
 Làm trọn phiếu trong phiên này: mở PR nháp ở kho web, làm, tự kiểm bằng trình duyệt ở 1.440 và 390 px, điền Bàn giao, bỏ nháp và xin duyệt.
+Chữ trên trang theo thiet-ke/giong-ke.md ở kho web: có cảm xúc, không liệt kê tính năng.
 Kết thúc bằng: liên kết PR, ô Nghiệm thu nào chưa đạt, câu hỏi cho TL nếu có.
 ```
 
@@ -55,7 +57,7 @@ Kết thúc bằng: liên kết PR, ô Nghiệm thu nào chưa đạt, câu hỏ
 ```text
 Bạn duyệt PR của phiếu P-W02. PR của P-W02 đến P-W06 ở kho nguyenvanhoang0/Lilikan; PR của phiếu web khác ở kho nguyenvanhoang0/lilikan- (dấu gạch ngang ở cuối là một phần của tên). Bạn không phải phiên đã làm PR này.
 Đọc docs/web/README.md, docs/web/tai-nguyen/README.md và tệp phiếu docs/phieu/P-W02-*.md ở kho nguyenvanhoang0/Lilikan.
-Mở sản phẩm bằng trình duyệt thật ở 1.440 và 390 px, năm chủ đề, giảm chuyển động, tắt JavaScript. Kiểm từng ô Nghiệm thu và mục 4 đến 7 của README web, nhất là: không nói điều app chưa làm được, không gọi mạng, đủ tương phản.
+Mở sản phẩm bằng trình duyệt thật ở 1.440 và 390 px, năm chủ đề, giảm chuyển động, tắt JavaScript. Kiểm từng ô Nghiệm thu và mục 4 đến 7 của README web, nhất là: câu giới thiệu đúng từng chữ, chữ theo thiet-ke/giong-ke.md ở kho lilikan-, không nói điều app chưa làm được, không gọi mạng, đủ tương phản.
 Không sửa mã, không gộp. Đăng một Review: dòng đầu «Đạt» hoặc «Cần sửa» kèm commit đã duyệt, rồi các mục Chặn, Nên sửa kèm cách tái hiện.
 Phần đẹp hay xấu để chủ dự án chọn, chỉ nêu lỗi nhìn thấy được.
 ```

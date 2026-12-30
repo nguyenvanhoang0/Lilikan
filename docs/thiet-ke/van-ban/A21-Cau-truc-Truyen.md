@@ -3,7 +3,7 @@
 Lilikan · Cấu trúc Truyện
 Thư viện, Soạn thảo · cấu trúc Truyện, Quyển, Chương và ảnh
 ## Mọi thay đổi cấu trúc đi hai bước: chọn nơi đến, rồi thấy Chương nào đổi số trước khi ghi.
-Bảng làm lại T10 theo khuôn bảng A với bốn bản thử. Truyện «Mùa gió chướng» có Quyển 1 (Chương 1–6, đã đăng), Quyển 2 (Chương 7–31) và ba Chương ngoài Quyển. Dời, Gom, Tạo Chương từ bản thảo dùng chung khuôn hai bước và giữ số của bản đã đăng; nhãn trạng thái là nút riêng trên dòng; bìa chỉ đổi khi Lưu; lệnh dữ liệu đứng cuối menu Truyện và mở đúng hộp của B4.
+Bảng làm lại T10 theo khuôn bảng A với bốn bản thử. Truyện «Mùa gió chướng» có Quyển 1 (Chương 1–6, đã đăng), Quyển 2 (Chương 7–31) và ba Chương ngoài Quyển. Dời, Gom, Tạo Chương từ bản thảo dùng chung khuôn hai bước và giữ số của bản đã đăng; nhãn trạng thái là nút riêng ở trang đọc; bìa chỉ đổi khi Lưu; lệnh dữ liệu đứng cuối menu Truyện và mở đúng hộp của B4.
 Chủ đề
 Đặt lại
 ### 1 · Trang Quyển: nhãn, dời, thứ tự kể và ảnh bìa
@@ -14,15 +14,14 @@ Tình huống
 (logo)Thư viện · Mùa gió chướng · Quyển 2 — Lilikan
 (logo)
 Quyển 2Gió chướngĐổi ảnh bìa…
-Mùa gió chướng
-Quyển 2 · Mùa gió chướng
-## Gió chướng
-Viết tiếp · Chương 12
-Chương
+Thư viện › Mùa gió chướng
+## Quyển 2 · Gió chướng
 Tạo nháp trong Quyển
 Bản thảo 1
 Tiến độ 6/25
 Kho đang mở chỉ đọc. Bạn vẫn xem được Chương nhưng chưa dời, đổi nhãn hay đổi thứ tự được.
+Chương
+Danh sách
 Đăng và tiến độ ở tab Tiến độ
 Mở
 Mở ở khung Phụ
@@ -32,6 +31,8 @@ Lên
 Xuống
 Lưu trữ
 XóaDelete
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Hoàn tác
 Xem trong Lưu trữ
 1 · Nơi đến›2 · Xem trước
@@ -64,9 +65,9 @@ Chọn tệp…
 Chọn từ Kho ảnh…
 Hủy
 Lưu
-Bấm nhãn trên dòng để đổi trạng thái. ⋯ › Dời… mở hộp hai bước: chọn Quyển và vị trí, rồi xem số Chương đổi; chỉ bước 2 mới ghi. ⋯ › Lên, Xuống mở xem trước thứ tự kể. Bấm ảnh bìa để mở hộp bìa, chọn từ Kho ảnh rồi Lưu.
+Chọn một Chương ở danh sách; trang đọc có nhãn trạng thái, ⋯ và nút mở. ⋯ › Dời… mở hộp hai bước: chọn Quyển và vị trí, rồi xem số Chương đổi; chỉ bước 2 mới ghi. ⋯ › Lên, Xuống mở xem trước thứ tự kể. Bấm ảnh bìa để mở hộp bìa, chọn từ Kho ảnh rồi Lưu.
 ### 2 · Trang Truyện: gom Chương ngoài Quyển và lệnh dữ liệu
-Theo F5 N2, 16 §P02, B4 màn 2–6. Khối Chương ngoài Quyển có nút Gom ở đầu khối; ⋯ của Truyện mở Sao lưu, Xuất Markdown, Phục hồi với phạm vi là Truyện này.
+Theo F5 N2, 16 §P02, B4 màn 2–6. Nút Gom nằm trên mục lục và ở trang đọc của Chương ngoài Quyển; ⋯ của Truyện mở Sao lưu, Xuất Markdown, Phục hồi với phạm vi là Truyện này.
 Thư viện · Mùa gió chướng
 #### Trang Truyện · Gom và lệnh dữ liệu
 Tình huống
@@ -74,7 +75,6 @@ Tình huống
 (logo)
 Thư viện
 ## Mùa gió chướng
-Viết tiếp · Chương 12
 Đổi tên Truyện…
 Đổi ảnh bìa…
 Thể loại và nhãn…
@@ -83,9 +83,23 @@ Sao lưu ra gói…
 Xuất Markdown…
 Phục hồi…
 Lưu trữ Truyện
+Quyển và Chương 33
+Bản thảo 2
+Wiki 46
+Timeline 3
+Ý tưởng 4
+Ảnh 24
+Tiến độ 12/33
+Cần xử lý 7
 Kho đang mở chỉ đọc. Gom và các lệnh ghi tạm mờ đi.
+Mục lục
 Gom vào Quyển…
-Không còn Chương ngoài Quyển.
+Chương
+Danh sách
+Gom vào Quyển…
+Mở cạnh
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Hoàn tác
 Xem trong Lưu trữ
 1 · Chọn Chương và Quyển›2 · Xem trước
@@ -106,7 +120,7 @@ BảnBản chính
 Định dạngMarkdown · Word, EPUB, PDF chờ đợt phát hành
 Hủy
 Xuất
-Gom vào Quyển… ở đầu khối Chương ngoài Quyển mở hộp hai bước; thử gom vào Quyển 1 để thấy 25 Chương khác đổi số, vào Quyển 2 thì không số nào đổi. ⋯ của Truyện: nhóm Sao lưu ra gói…, Xuất Markdown…, Phục hồi… đứng cuối, trên Lưu trữ Truyện.
+Gom vào Quyển… trên mục lục mở hộp hai bước; thử gom vào Quyển 1 để thấy 25 Chương khác đổi số, vào Quyển 2 thì không số nào đổi. ⋯ của Truyện: nhóm Sao lưu ra gói…, Xuất Markdown…, Phục hồi… đứng cuối, trên Lưu trữ Truyện.
 ### 3 · Bản thảo: đưa vào Truyện và tạo Chương
 Theo Trang-thai §5. Bản thảo «Cảnh đoàn tụ (nháp)» đang ở Bản thảo độc lập. Đưa vào Truyện trước, rồi tạo Chương từ nó để thấy cả hai hộp.
 Soạn thảo · bản thảo
@@ -195,7 +209,7 @@ Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 Mục tiêu
 Mọi thay đổi cấu trúc thấy trước hệ quả: Chương nào đổi số, cái gì giữ, cái gì cần xem lại.
 Lối vào
-⋯ và chuột phải trên dòng, nhãn trên dòng, ảnh bìa, đầu khối Chương ngoài Quyển, ⋯ tài liệu, ⋯ Truyện, Thư viện › Ảnh.
+chuột phải trên dòng, nhãn và ⋯ ở trang đọc, ảnh bìa, Gom vào Quyển… trên mục lục, ⋯ tài liệu, ⋯ Truyện, Thư viện › Ảnh.
 Bố cục
 Không màn mới; các hộp rộng 520–560 px, hai bước có dòng bước ở đầu.
 Dữ liệu
@@ -214,7 +228,7 @@ Dời Chương sang Truyện khác; xuất Word, EPUB, PDF.
 Tám nguyên tắc cho mọi thay đổi cấu trúc trong Thư viện và Soạn thảo.
 Hai bước cho mọi lần dờiBước 1 chọn nơi đến, bước 2 xem số đổi; chỉ bước 2 ghi. Dời, Gom, Tạo Chương dùng chung khuôn.
 Số đã đăng không đổiChương đã đăng giữ số của bản đã đăng; mốc theo thứ tự kể vào Cần đối chiếu thay vì tự sửa.
-Nhãn là nút riêngBấm nhãn đổi trạng thái tại dòng, tách khỏi vùng mở Chương; ⋯ giữ các lệnh còn lại.
+Nhãn là nút riêngBấm nhãn ở trang đọc để đổi trạng thái; dòng trong danh sách chỉ có chấm; ⋯ giữ các lệnh còn lại.
 Thấy điểm đặt trước khi thảKéo hiện đường chèn và tên Chương kề; thả mở xem trước, thả ngoài đích không đổi gì.
 Bìa đổi khi LưuChọn tệp hay chọn từ Kho ảnh chỉ xem trước; bấm ảnh bìa là lối vào.
 Lỗi theo từng tệpMột tệp lỗi không bỏ ảnh đã thêm; «Chọn tệp khác…» chỉ thay tệp lỗi.
@@ -225,11 +239,11 @@ Số tính tới khi hộp hoặc menu hiện, cộng số để áp. Từ Bản
 
 | Lối vào | Đường đi, cách hiện | Thao tác |
 |---|---|---|
-| Dời Chương | Trang Quyển › ⋯ dòng › Dời…; Mục lục › ⋯ › Dời…; kéo sang Quyển đang thấy (hộp mở với Quyển điền sẵn) | 2 / 3 / 1 tới hộp, +2 áp |
+| Dời Chương | Trang Quyển › chọn Chương › ⋯ › Dời…; Mục lục › ⋯ › Dời…; kéo sang Quyển đang thấy (hộp mở với Quyển điền sẵn) | 2 / 3 / 1 tới hộp, +2 áp |
 | Gom Chương ngoài Quyển | Trang Truyện › Gom vào Quyển…; Mục lục › Chương ngoài Quyển | 3 từ Thư viện, 2 từ Quyển; +2 áp |
 | Đưa bản thảo vào Truyện | Soạn thảo › ⋯ tài liệu › Dời vào Truyện / Quyển… | 2 tới hộp, +1 áp |
 | Tạo Chương từ bản thảo | Soạn thảo › ⋯ tài liệu › Tạo Chương từ bản thảo… | 2 tới hộp, +2 áp |
-| Nhãn Chương | Bấm nhãn trên dòng › chọn | 2 tại Quyển, 3 từ vùng viết qua Mục lục |
+| Nhãn Chương | Chọn Chương › bấm nhãn › chọn | 2 tại Quyển, 3 từ vùng viết qua Mục lục |
 | Thứ tự kể | Kéo tới xem trước; ⋯ › Lên / Xuống | 1 + 1 / 2 + 1 |
 | Ảnh bìa | Bấm ảnh bìa ở trang Truyện, Quyển › chọn › Lưu | 3 |
 | Dùng ảnh làm bìa | Thư viện › Ảnh › chọn ảnh › Dùng làm bìa… › Lưu | 4 từ Thư viện, 2 từ ảnh đã chọn |
@@ -239,8 +253,8 @@ Số tính tới khi hộp hoặc menu hiện, cộng số để áp. Từ Bản
 
 | Chỗ trong A0 | Thay đổi | Bảng luồng |
 |---|---|---|
-| Thư viện › Truyện, khối Chương ngoài Quyển | Gom vào Quyển… đầu khối và hộp Gom hai bước. | F1, F2 s7, F5 N2 |
-| Trang Quyển và Mục lục, dòng Chương | Nhãn thành nút riêng có menu; ⋯ dòng có Dời…, Lên, Xuống; kéo có đường chèn. | F2 s9, s13; F4 trang Quyển |
+| Thư viện › Truyện, khối Chương ngoài Quyển | Gom vào Quyển… trên mục lục và hộp Gom hai bước. | F1, F2 s7, F5 N2 |
+| Trang Quyển và Mục lục, dòng Chương | Nhãn thành nút riêng có menu ở trang đọc; ⋯ có Dời…, Lên, Xuống; kéo có đường chèn. | F2 s9, s13; F4 trang Quyển |
 | Soạn thảo › ⋯ tài liệu | Tạo Chương từ bản thảo… và Dời vào Truyện / Quyển… mở hộp thay thông báo. | F2 s8, F5 N2 |
 | Trang Truyện, Quyển · ảnh bìa | Ảnh bìa là nút mở hộp bìa. | F2 s11 |
 | Thư viện › Ảnh | Hai thư mục, vùng thả, kết quả theo tệp, Dùng làm bìa…. | A1.2 #84, F5 N2 |
@@ -251,7 +265,7 @@ Theo thiet-ke-man §5.
 
 | Thành phần | Thao tác | Phản hồi | Phím, focus |
 |---|---|---|---|
-| Nhãn trên dòng | Bấm | Menu nhãn ngay dưới; chọn là áp, thông báo có Hoàn tác | Enter mở, ↑↓, Enter áp, Esc về nhãn |
+| Nhãn ở trang đọc | Bấm | Menu nhãn ngay dưới; chọn là áp, thông báo có Hoàn tác | Enter mở, ↑↓, Enter áp, Esc về nhãn |
 | ⋯ trên dòng | Bấm; chuột phải; Shift+F10 | Mở, Đổi tên…, Dời…, Lên, Xuống, Lưu trữ, Xóa | Esc về ⋯ |
 | Hộp Dời | Chọn Quyển, Vị trí, Tiếp, Dời Chương | Bước 2 nêu số mới và nhóm «N Chương khác đổi số» | Focus Quyển; Quay lại giữ lựa chọn |
 | Lên / Xuống | Bấm trong menu | Hộp thứ tự kể với hai dòng đổi | Áp xong focus theo ID ở chỗ mới |

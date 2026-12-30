@@ -242,8 +242,6 @@ fn say(
 ) {
     let content = TurnContent {
         kind: TurnKind::Say,
-        chapter_id,
-        scene_id: None,
         sort: None,
         from: vec![TurnSubject::Profile(from)],
         to: vec![Recipient {
@@ -255,6 +253,7 @@ fn say(
             negated: false,
         }),
         implication: None,
+        place: prop::NarrativePlace::Chapter(chapter_id),
     };
     prop::create_turn(
         vault,
@@ -410,10 +409,10 @@ fn a_range_crosses_volumes() {
             op_id: OpId::new(),
             context_id: CONTEXT,
             question: "Ai chèo đò?".into(),
-            start_chapter_id: Some(next),
-            start_scene_id: None,
+            note: String::new(),
             answers: vec!["Hạnh".into()],
             participants: vec![],
+            start: prop::NarrativePlace::Chapter(next),
         },
         6,
     )

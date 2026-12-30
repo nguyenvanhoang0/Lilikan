@@ -1,8 +1,15 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import Highlight from "./Highlight.svelte";
-  import { segmentNumber, type DocRow, type ResultRow } from "./results";
+  import {
+    nameRange,
+    segmentNumber,
+    type DocRow,
+    type ResultRow,
+    type VolumeRow,
+  } from "./results";
 
   interface Props {
     wiki: ResultRow[];
@@ -11,6 +18,12 @@
     segment: number;
     groupByVolume: boolean;
     chapterCounts: boolean;
+    // Tổng số đoạn khớp của Bản thảo; không có khi chưa tìm Bản thảo.
+    segments: number | undefined;
+    // Đã đọc hết đoạn khớp; chưa hết thì mọi số đếm từ phần đã đọc đều thiếu nên không ghi.
+    complete: boolean;
+    // Tổng của từng Quyển trên mọi trang; rỗng khi kết quả đọc về chưa đủ để đếm đúng.
+    volumeTotals: readonly VolumeRow[];
     onselect: (row: ResultRow, segment?: number) => void;
     onchapter: (key: string) => void;
     typeTitle: (code: string) => string;
@@ -23,10 +36,14 @@
     segment,
     groupByVolume,
     chapterCounts,
+    segments,
+    complete,
+    volumeTotals,
     onselect,
     onchapter,
     typeTitle,
   }: Props = $props();
+  const uid = $props.id();
   const FIRST_EXCERPTS = 5;
   const MORE_EXCERPTS = 10;
   let shown = $state(FIRST_EXCERPTS);
@@ -35,7 +52,7 @@
   const volumes = $derived.by(() => {
     const groups = new SvelteMap<
       string,
-      { title: string; rows: ResultRow[] }
+      { title: string; rows: ResultRow[]; total: VolumeRow | undefined }
     >();
     for (const row of drafts) {
       const hit = "hits" in row ? row.hits[0] : undefined;
@@ -46,7 +63,11 @@
         (hit?.kind === "draft"
           ? t("search.doc_kind.draft")
           : t("search.results.no_volume"));
-      const group = groups.get(id) ?? { title, rows: [] };
+      const group = groups.get(id) ?? {
+        title,
+        rows: [],
+        total: volumeTotals.find(({ key }) => key === id),
+      };
       group.rows.push(row);
       groups.set(id, group);
     }
@@ -67,6 +88,31 @@
         )?.[0]
       : undefined;
     closed = closed.filter((group) => group !== "drafts" && group !== volume);
+  }
+
+  // Khóa các dòng đang hiện theo thứ tự trên màn, trừ nhóm đang thu gọn.
+  export function visibleKeys(): string[] {
+    const shownDrafts = closed.includes("drafts")
+      ? []
+      : groupByVolume
+        ? volumes.flatMap(([key, group]) =>
+            closed.includes(key) ? [] : group.rows,
+          )
+        : drafts;
+    return [...(closed.includes("wiki") ? [] : wiki), ...shownDrafts].map(
+      ({ key }) => key,
+    );
+  }
+
+  // Hết phần còn lại thì nút «Hiện thêm» biến mất: focus tới dòng mới hiện đầu tiên.
+  function showMore(event: MouseEvent, from: number) {
+    const group = (event.currentTarget as HTMLElement).closest(".occurrences");
+    shown = from + MORE_EXCERPTS;
+    void tick().then(() => {
+      const { document } = globalThis;
+      if (document.activeElement === document.body)
+        group?.querySelectorAll<HTMLElement>(".occurrence")[from]?.focus();
+    });
   }
 
   function segmentTitle(hit: DocRow["hits"][number]) {
@@ -94,13 +140,17 @@
   >
     <span class="title">
       <strong>
-        {row.kind === "volume"
-          ? row.title || t("search.results.no_volume")
-          : row.title}
+        {#if row.kind === "wiki"}
+          <Highlight text={row.title} range={nameRange(row)} />
+        {:else if row.kind === "volume"}
+          {row.title || t("search.results.no_volume")}
+        {:else}
+          {row.title}
+        {/if}
       </strong>
       {#if row.kind === "wiki"}
         <span class="chip">{t(`search.results.match_${row.name.role}`)}</span>
-      {:else if row.kind === "chapter"}
+      {:else if row.kind === "chapter" && complete}
         <span class="count">
           {t("search.results.segments", { count: row.hits.length })}
         </span>
@@ -116,27 +166,32 @@
       </span>
       <span class="excerpt">{row.profile.summary}</span>
     {:else if row.kind === "volume"}
-      <span class="path">
-        {t(
-          chapterCounts
-            ? "search.results.volume_count"
-            : "search.results.volume_draft_count",
-          {
-            segments: row.count,
-            matched: row.chapters.filter(
-              (chapter) => chapter.hits[0].kind === "chapter",
-            ).length,
-            total: row.chaptersInScope,
-          },
-        )}
-      </span>
+      {#if complete}<span class="path">
+          {t(
+            chapterCounts
+              ? "search.results.volume_count"
+              : "search.results.volume_draft_count",
+            {
+              segments: row.count,
+              matched: row.chapters.filter(
+                (chapter) => chapter.hits[0].kind === "chapter",
+              ).length,
+              total: row.chaptersInScope,
+            },
+          )}
+        </span>{/if}
     {:else}
       {@const { hit, kind } = row.hits[0]}
-      <span class="path">
-        {hit.volume_title ?? t(`search.doc_kind.${kind}`)}
-      </span>
+      <!-- Đã đứng dưới tiêu đề Quyển thì không lặp tên Quyển. -->
+      {#if !groupByVolume || hit.volume_title === null}<span class="path">
+          {hit.volume_title ?? t(`search.doc_kind.${kind}`)}
+        </span>{/if}
       <span class="excerpt">
-        <Highlight text={hit.excerpt} range={hit.match_utf16} />
+        <Highlight
+          text={hit.excerpt}
+          range={hit.match_utf16}
+          current={active && row.kind === "segment"}
+        />
       </span>
     {/if}
   </button>
@@ -156,7 +211,11 @@
         >
           <small>{segmentTitle(hit)}</small>
           <span>
-            <Highlight text={hit.hit.excerpt} range={hit.hit.match_utf16} />
+            <Highlight
+              text={hit.hit.excerpt}
+              range={hit.hit.match_utf16}
+              current={index === segment}
+            />
           </span>
         </button>
       {/each}
@@ -164,9 +223,9 @@
         <button
           class="link"
           type="button"
-          onclick={() => (shown = Math.max(shown, segment + 1) + MORE_EXCERPTS)}
+          onclick={(event) => showMore(event, Math.max(shown, segment + 1))}
         >
-          {t("search.results.more", {
+          {t(complete ? "search.results.more" : "search.results.more_partial", {
             next: Math.min(
               MORE_EXCERPTS,
               row.hits.length - Math.max(shown, segment + 1),
@@ -190,21 +249,19 @@
           class="occurrence"
           onclick={() => onchapter(chapter.key)}
         >
-          <span>{chapter.title}</span><small>
-            {t("search.results.segments", { count: chapter.hits.length })}
-          </small>
+          <span>{chapter.title}</span>{#if complete}<small>
+              {t("search.results.segments", { count: chapter.hits.length })}
+            </small>{/if}
         </button>
       {/each}
       {#if row.chapters.length > shown}
         <button
           type="button"
           class="link"
-          onclick={() => (shown += MORE_EXCERPTS)}
+          onclick={(event) => showMore(event, shown)}
         >
           {t(
-            chapterCounts
-              ? "search.results.more_chapters"
-              : "search.results.more_drafts",
+            `search.results.more_${chapterCounts ? "chapters" : "drafts"}${complete ? "" : "_partial"}`,
             {
               next: Math.min(MORE_EXCERPTS, row.chapters.length - shown),
               remaining: row.chapters.length - shown,
@@ -222,11 +279,15 @@
       type="button"
       class="group-title"
       aria-expanded={!closed.includes("wiki")}
+      aria-describedby={`${uid}-wiki`}
       onclick={() => toggle("wiki")}
     >
       <span aria-hidden="true">{closed.includes("wiki") ? "▸" : "▾"}</span>{t(
         "search.source.wiki",
       )}
+      <small id={`${uid}-wiki`} aria-hidden="true">
+        {t("search.results.wiki_note", { count: wiki.length })}
+      </small>
     </button>
     {#if !closed.includes("wiki")}
       {#each wiki as row (row.key)}{@render result(row)}{/each}
@@ -239,24 +300,41 @@
       type="button"
       class="group-title"
       aria-expanded={!closed.includes("drafts")}
+      aria-describedby={segments === undefined ? undefined : `${uid}-drafts`}
       onclick={() => toggle("drafts")}
     >
       <span aria-hidden="true">{closed.includes("drafts") ? "▸" : "▾"}</span>{t(
         "search.source.drafts",
       )}
+      {#if segments !== undefined}
+        <small id={`${uid}-drafts`} aria-hidden="true">
+          {t("search.results.segments", { count: segments })}
+        </small>
+      {/if}
     </button>
     {#if !closed.includes("drafts")}
       {#if groupByVolume}
-        {#each volumes as [key, group] (key)}
+        {#each volumes as [key, group], index (key)}
           <button
             type="button"
             class="volume"
             aria-expanded={!closed.includes(key)}
+            aria-describedby={group.total
+              ? `${uid}-volume-${index}`
+              : undefined}
             onclick={() => toggle(key)}
           >
             <span aria-hidden="true">
               {closed.includes(key) ? "▸" : "▾"}
             </span>{group.title}
+            {#if group.total}
+              <small id={`${uid}-volume-${index}`} aria-hidden="true">
+                {t("search.results.volume_note", {
+                  items: group.total.chapters.length,
+                  segments: group.total.count,
+                })}
+              </small>
+            {/if}
           </button>
           {#if !closed.includes(key)}
             {#each group.rows as row (row.key)}{@render result(row)}{/each}
@@ -281,6 +359,11 @@
     text-align: start;
     cursor: pointer;
   }
+  /* Vòng nằm trong nút vì danh sách cuộn cắt phần ngoài. */
+  button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
   .group-title,
   .volume,
   .occurrence {
@@ -297,8 +380,20 @@
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
+  .group-title small,
+  .volume small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .volume small {
+    flex: none;
+  }
   .volume {
     padding: var(--space-1);
+    overflow-wrap: anywhere;
     border-block-end: var(--border-width) solid var(--color-line);
     font-weight: var(--font-weight-strong);
   }
@@ -315,7 +410,7 @@
   }
   .row:hover,
   .occurrence:hover {
-    background: var(--color-paper);
+    background: color-mix(in srgb, var(--color-text) 9%, transparent);
   }
   .row[aria-pressed="true"] {
     border-color: var(--color-accent);
@@ -325,8 +420,13 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-1);
+    gap: var(--space-1) var(--space-2);
+  }
+  .title strong {
+    min-inline-size: 0;
+  }
+  .title .count {
+    margin-inline-start: auto;
   }
   .count,
   .chip {
@@ -337,13 +437,19 @@
     font-size: var(--font-size-label);
   }
   .chip {
+    background: var(--color-chip);
     color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
   }
   .path,
   .excerpt,
   .occurrence {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
+  }
+  .excerpt,
+  .occurrence {
+    color: var(--color-text-soft);
   }
   .occurrences {
     margin: 0 0 var(--space-2) var(--space-3);

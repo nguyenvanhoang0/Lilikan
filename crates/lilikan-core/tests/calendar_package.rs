@@ -31,6 +31,8 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "calendar_package/large.rs"]
+mod large;
 #[path = "calendar_package/orders.rs"]
 mod orders;
 
@@ -183,7 +185,7 @@ impl Machine {
         });
     }
     fn calendar(&self, code: &str, anchor: f64) -> Uuid {
-        self.run(|tx| create_calendar(tx, self.story.0, code, "Lịch", anchor, 3))
+        self.run(|tx| create_calendar(tx, OpId::new(), self.story.0, code, "Lịch", anchor, 3))
     }
     fn event(&self, title: &str) -> Uuid {
         self.run(|tx| create_event(tx, OpId::new(), self.ctx, title, Some("tóm tắt"), 4))
@@ -767,4 +769,13 @@ fn origins_follow_story_decision() {
     assert!(origins(&b).is_empty());
     b.import(&package, &[(s.m.story.0, Take)]);
     assert_eq!(origins(&b), origins(&s.m));
+    // Nghiệm thu P-K17: ca 4, gói đã bỏ mốc gốc mà máy còn.
+    clear(&s.m);
+    let package = s.m.pack();
+    let ours = origins(&b);
+    assert_eq!(ours.len(), 1);
+    b.import(&package, &[(s.m.story.0, Keep)]);
+    assert_eq!(origins(&b), ours);
+    b.import(&package, &[(s.m.story.0, Take)]);
+    assert!(origins(&b).is_empty());
 }

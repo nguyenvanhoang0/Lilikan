@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
@@ -54,7 +55,7 @@ async function mockIncident(page) {
 }
 
 async function createChapter(page) {
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Bản thảo đã lưu");
@@ -437,12 +438,12 @@ const PE14_TOKENS = {
     warningBg: "#f8edd3",
   },
   dark: {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },
   "sys-dark": {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },
@@ -547,7 +548,7 @@ test("P-E14 styles reloaded banner button and body text identically in Studio an
 
   await applyTheme(page, "sang", "light");
   const studio = await readBanner(studioBanner);
-  const expectedLine = await resolveCssColor(page, "var(--color-line)");
+  const expectedLine = await resolveCssColor(page, "var(--color-control-line)");
   const expectedSoft = await resolveCssColor(page, "#3a4a42");
   const expectedText = await resolveCssColor(page, "var(--color-text)");
 
@@ -682,7 +683,10 @@ for (const [kind, query, secondaryLabel, hasLogs] of [
     const secondary = page.getByRole("button", { name: secondaryLabel });
     await expect(secondary).toBeVisible();
 
-    const expectedLine = await resolveCssColor(page, "var(--color-line)");
+    const expectedLine = await resolveCssColor(
+      page,
+      "var(--color-control-line)",
+    );
     const expectedSoft = await resolveCssColor(page, "#3a4a42");
     const expectedText = await resolveCssColor(page, "var(--color-text)");
     const expectedMuted = await resolveCssColor(
@@ -752,5 +756,45 @@ for (const [kind, query, secondaryLabel, hasLogs] of [
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(240);
     }
+  });
+}
+
+// Nút riêng của dải và cửa sổ Sự cố không dùng `Button`, nên đo riêng để hai loại không lệch nhau (phiếu P-E55).
+async function expectVisibleBorder(page, button) {
+  for (const { theme, colorScheme } of THEMES) {
+    await applyTheme(page, theme, colorScheme);
+    const measured = await borderContrast(button, SURFACES);
+    for (const [surface, ratio] of Object.entries(measured)) {
+      expect(
+        ratio,
+        `${theme}/${colorScheme} on ${surface}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  }
+}
+
+test("P-E55 keeps the banner details border at 3:1 in every theme", async ({
+  page,
+}) => {
+  await mockIncident(page);
+  await page.goto("/");
+  await setIncident(page, 1, "clean");
+  const details = banner(page, restored).locator("button.details");
+  await expect(details).toBeVisible();
+  await expectVisibleBorder(page, details);
+});
+
+for (const [kind, query] of [
+  ["crash", "/?incident=crash&count=2"],
+  ["unresponsive", "/?incident=unresponsive"],
+]) {
+  test(`P-E55 keeps the ${kind} window secondary border at 3:1 in every theme`, async ({
+    page,
+  }) => {
+    await captureIncidentActions(page);
+    await page.goto(query);
+    const secondary = page.locator("footer .secondary");
+    await expect(secondary).toBeVisible();
+    await expectVisibleBorder(page, secondary);
   });
 }

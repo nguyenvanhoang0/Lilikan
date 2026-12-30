@@ -74,7 +74,8 @@ pub(super) fn volume_items(
 
 /// Lượt `target` phải là lượt khôi phục mới nhất của Quyển, và Quyển còn đúng các mục, đúng thứ tự
 /// lượt đó để lại; không thì `conflict.state`. So thứ tự, không so khóa: dời đi rồi về đúng chỗ thì
-/// khóa đổi mà dãy vẫn như lúc vừa khôi phục.
+/// khóa đổi mà dãy vẫn như lúc vừa khôi phục. Hồ sơ, ý, cảnh dự kiến về cùng lượt đó không tính:
+/// chúng dời đi thì Quyển vẫn cất lại được.
 pub(super) fn require_unchanged_volume(
     tx: &Transaction<'_>,
     ctx: ContextId,
@@ -95,7 +96,8 @@ pub(super) fn require_unchanged_volume(
     }
     let mut stmt = tx.prepare(
         "SELECT object_kind,object_id,json_extract(after,'$.context_id')
-         FROM structure_op_items WHERE op_id=?1 AND item_no>0 ORDER BY item_no",
+         FROM structure_op_items WHERE op_id=?1 AND item_no>0
+           AND object_kind IN ('chapter','doc') ORDER BY item_no",
     )?;
     let restored = stmt
         .query_map([target.to_bytes()], |r| {

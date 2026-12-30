@@ -10,12 +10,10 @@
     BackupListing,
     BackupScope,
     BackupSettingsSource,
-    JobSubmission,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
-  import type { OpId } from "../../types/gen/OpId";
   import { PARAMS } from "../../types/gen/params";
   import BackgroundJob from "../../ui/basic/BackgroundJob.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -29,9 +27,9 @@
     backupError,
     failedState,
     middlePath,
-    unansweredSubmission,
     type BackupErrorAction,
   } from "./backup-text";
+  import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
 
   interface Props {
     active: boolean;
@@ -54,14 +52,7 @@
   }
 
   type Intent =
-    | { kind: "backup"; row: ScopeRow; destination: string }
-    | { kind: "restore"; directory: string; folder: string | null };
-
-  type Job = {
-    intent: Intent;
-    jobId: string | null;
-    status: BackupJobStatus;
-  };
+    { kind: "backup"; row: ScopeRow; destination: string } | RestoreIntent;
 
   let {
     active,
@@ -80,10 +71,17 @@
     state: "pending",
     generations: [],
     coverage: null,
+    failure: null,
   };
 
   let heading = $state<HTMLElement>();
+  // Nơi lưu đang dùng; rỗng khi không có nơi nào dùng được.
   let destination = $state("");
+  let followsVault = $state(false);
+  let sameDrive = $state(false);
+  let folderMissing = $state(false);
+  // Đã đọc xong danh sách ở `destination`.
+  let listed = $state(false);
   // Câu mở đầu nói về nơi lưu nên chờ đọc xong lần đầu.
   let destinationRead = $state(false);
   let journal = $state(true);
@@ -96,10 +94,10 @@
   let restoreOpen = $state(false);
   let restoreFolder = $state<string | null>(null);
   let restored = $state<string | null>(null);
-  let job = $state.raw<Job | null>(null);
+  const run = new JobRun<Intent>();
+  const job = $derived(run.job);
   let minimized = $state(false);
   let cancelling = $state(false);
-  let submitBusy = $state(false);
   // Lỗi của lượt sao lưu gần nhất theo phạm vi, còn cả khi đã đóng thẻ việc nền (phiếu P-E16). Ghi kèm nơi lưu
   // để lý do của ổ cũ không hiện cho ổ mới.
   const failures = new SvelteMap<
@@ -108,7 +106,6 @@
   >();
   // Lượt đầu tiên chọn nơi lưu ngay lúc chạy: nơi lưu chỉ biết sau lần đọc lại thiết lập.
   let firstFailure: { key: string; error: AppError } | null = null;
-  const unanswered = new SvelteMap<string, { intent: Intent; opId: OpId }>();
   let restoreButton = $state<HTMLElement>();
   let jobToggle = $state<HTMLButtonElement>();
 
@@ -129,19 +126,16 @@
   const failure = $derived.by(() => {
     if (backupState !== "failed") return undefined;
     const last = failures.get(scopeKey(statusRow.scope));
-    return last?.destination === destination ? last.error : undefined;
+    return last?.destination === destination
+      ? last.error
+      : ownFailure(statusRow);
   });
   const stateLabel = $derived(
     backupState === "failed"
       ? failedState(failure)
       : t(`settings.backup.state.${backupState}`),
   );
-  const polling = $derived(
-    job?.jobId &&
-      (job.status.phase === "queued" || job.status.phase === "running")
-      ? job.jobId
-      : null,
-  );
+  const polling = $derived(run.polling);
   const jobError = $derived(
     job?.status.error
       ? backupError(job.status.error, job.intent.kind === "restore")
@@ -153,9 +147,33 @@
       : t("settings.restore.title"),
   );
 
-  const backupPaused = $derived(sample?.folderAvailable() === false);
+  // Lõi trả lỗi đầu tiên của mọi phạm vi, nên chỉ nhận khi đúng dòng này. Bản thảo độc lập thuộc dòng Toàn Thư viện.
+  function ownFailure({ scope, listing }: ScopeRow): AppError | undefined {
+    if (!listing.failure) return undefined;
+    const failed = listing.failure.scope;
+    const own =
+      scopeKey(failed) === scopeKey(scope) ||
+      (scope.kind === "library" && failed.kind === "library_item");
+    return own ? listing.failure.error : undefined;
+  }
+
+  const backupPaused = $derived(
+    sample?.folderAvailable() === false || folderMissing,
+  );
+  // Câu nói bản sao lưu nằm đâu ở mục Kho. Đang đọc hoặc đọc lỗi thì không hiện.
+  const vaultNote = $derived.by(() => {
+    if (!listed) return null;
+    if (!followsVault)
+      return destination === "" ? null : "settings.vault.backup_elsewhere";
+    const empty = rows.every(
+      ({ listing }) =>
+        listing.state !== "failed" && listing.generations.length === 0,
+    );
+    return empty && !backupPaused ? "settings.vault.no_backup" : null;
+  });
+  const chosenDestination = $derived(destination !== "" && !followsVault);
   const backupDisabled = $derived(
-    backupPaused || loading || !!polling || submitBusy,
+    backupPaused || loading || !!polling || run.busy,
   );
 
   function markScope(scope: BackupScope, next: BackupListing["state"]) {
@@ -171,13 +189,30 @@
     errorOpen = true;
   }
 
+  function showDestination(location: string) {
+    if (location !== destination) {
+      rows = [];
+      listed = false;
+    }
+    destination = location;
+    if (firstFailure) {
+      failures.set(firstFailure.key, {
+        destination: location,
+        error: firstFailure.error,
+      });
+      firstFailure = null;
+    }
+    destinationRead = true;
+  }
+
   async function refresh(savedDestination?: string) {
     if (!backup || !sample || (loading && savedDestination === undefined))
       return;
     const id = ++refreshId;
     loading = true;
     try {
-      const [location, include] = await Promise.all([
+      // Nơi tác giả chọn; rỗng thì nơi lưu đang dùng nằm trong kết quả của lệnh liệt kê.
+      const [chosen, include] = await Promise.all([
         savedDestination ??
           backup
             .cfgLocalGet({ key: "backup.destination", target: null })
@@ -185,16 +220,10 @@
         backup.cfgLocalGet({ key: "journal.in_backup", target: null }),
       ]);
       if (id !== refreshId) return;
-      if (location !== destination) rows = [];
-      destination = location;
-      if (firstFailure) {
-        failures.set(firstFailure.key, {
-          destination: location,
-          error: firstFailure.error,
-        });
-        firstFailure = null;
+      if (chosen !== "") {
+        followsVault = false;
+        showDestination(chosen);
       }
-      destinationRead = true;
       journal = include.value;
       const storyList = sample.loadStories
         ? await sample.loadStories()
@@ -212,18 +241,28 @@
           ...row,
           listing: await backup.vaultBackupList({
             scope: row.scope,
-            destination: location,
+            ...(chosen === "" ? {} : { destination: chosen }),
           }),
         })),
       );
       if (id === refreshId) {
+        const active = listings[0]?.listing;
+        followsVault = active?.follows_vault === true;
+        sameDrive = active?.same_drive === true;
+        folderMissing = active?.unavailable === "missing";
+        showDestination(active?.destination ?? "");
+        listed = true;
         rows = listings;
-        // Kho không còn báo lỗi thì đã có lượt sao lưu khác (cuối phiên): bỏ lý do cũ.
-        for (const { scope, listing } of listings)
-          if (listing.state !== "failed") failures.delete(scopeKey(scope));
+        // Kho không còn báo lỗi, hoặc báo lý do mới hơn của chính dòng này: bỏ lý do cũ.
+        for (const row of listings)
+          if (row.listing.state !== "failed" || ownFailure(row))
+            failures.delete(scopeKey(row.scope));
       }
     } catch (reason) {
-      if (id === refreshId) showSettingsError(reason);
+      if (id === refreshId) {
+        listed = false;
+        showSettingsError(reason);
+      }
     } finally {
       if (id === refreshId) loading = false;
     }
@@ -236,12 +275,20 @@
     }
   });
 
-  async function changeDestination() {
+  // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho.
+  function followVault() {
+    void changeDestination(() => Promise.resolve(""));
+  }
+
+  async function changeDestination(
+    choose = () =>
+      sample?.chooseFolder("backup") ?? Promise.resolve<string | null>(null),
+  ) {
     if (!backup || !sample || settingBusy) return;
     errorOpen = false;
     settingBusy = true;
     try {
-      const path = await sample.chooseFolder("backup");
+      const path = await choose();
       if (path !== null) {
         const { value } = await backup.cfgLocalSet({
           key: "backup.destination",
@@ -254,7 +301,7 @@
           failures.clear();
         }
         firstFailure = null;
-        destination = value;
+        if (value !== "") destination = value;
         await refresh(value);
       }
     } catch (reason) {
@@ -291,20 +338,17 @@
   async function submit(request: Intent) {
     if (
       !backup ||
-      submitBusy ||
+      run.busy ||
       polling ||
-      (request.kind === "backup" &&
-        (loading || sample?.folderAvailable() === false))
+      (request.kind === "backup" && (loading || backupPaused))
     )
       return;
     const key =
       request.kind === "backup"
         ? scopeKey(request.row.scope)
         : request.directory;
-    const prior = unanswered.get(key);
-    const intent = prior?.intent ?? request;
-    const opId = prior?.opId ?? newOpId();
-    submitBusy = true;
+    const attempt = run.attempt(key, request);
+    const { intent } = attempt;
     minimized = false;
     const original =
       intent.kind === "backup"
@@ -317,64 +361,35 @@
       failures.delete(key);
       markScope(intent.row.scope, "running");
     }
-    try {
-      let result: JobSubmission;
-      if (intent.kind === "backup") {
-        result = await backup.vaultBackupNow({
-          scope: intent.row.scope,
-          ...(intent.destination === ""
-            ? {}
-            : { destination: intent.destination }),
-          op_id: opId,
-        });
-      } else {
-        result = await backup.vaultBackupRestore({
-          package_directory: intent.directory,
-          vault_folder: intent.folder,
-          op_id: opId,
-        });
+    const result = await run.submit(key, attempt, ({ intent, opId }) =>
+      intent.kind === "backup"
+        ? backup.vaultBackupNow({
+            scope: intent.row.scope,
+            ...(intent.destination === ""
+              ? {}
+              : { destination: intent.destination }),
+            op_id: opId,
+          })
+        : backup.vaultBackupRestore({
+            package_directory: intent.directory,
+            vault_folder: intent.folder,
+            op_id: opId,
+          }),
+    );
+    if (intent.kind !== "backup" || intent.destination !== destination) return;
+    if (result === "cancelled") {
+      // Đóng hộp chọn nơi lưu không phải một lượt sao lưu: trả lại cả lý do.
+      if (original) {
+        if (priorFailure) failures.set(key, priorFailure);
+        markScope(intent.row.scope, original);
       }
-      unanswered.delete(key);
-      if (result.status === "cancelled") {
-        if (
-          intent.kind === "backup" &&
-          original &&
-          intent.destination === destination
-        ) {
-          // Đóng hộp chọn nơi lưu không phải một lượt sao lưu: trả lại cả lý do.
-          if (priorFailure) failures.set(key, priorFailure);
-          markScope(intent.row.scope, original);
-        }
-        job = null;
-        return;
-      }
-      job = {
-        intent,
-        jobId: result.job_id,
-        status: { phase: "queued", item_count: 0, receipt: null, error: null },
-      };
-    } catch (reason) {
-      const error = asAppError(reason);
-      if (intent.kind === "backup" && intent.destination === destination) {
-        failures.set(key, { destination, error });
-        markScope(intent.row.scope, "failed");
-      }
-      if (unansweredSubmission(error)) {
-        unanswered.set(key, { intent, opId });
-      } else {
-        unanswered.delete(key);
-      }
-      job = {
-        intent,
-        jobId: null,
-        status: { phase: "failed", item_count: 0, receipt: null, error },
-      };
-    } finally {
-      submitBusy = false;
+    } else if (result !== "accepted") {
+      failures.set(key, { destination, error: result });
+      markScope(intent.row.scope, "failed");
     }
   }
 
-  function finish(current: Job, status: BackupJobStatus) {
+  function finish(current: Job<Intent>, status: BackupJobStatus) {
     if (current.intent.kind === "backup") {
       const key = scopeKey(current.intent.row.scope);
       if (status.phase === "failed" && current.intent.destination !== "") {
@@ -390,7 +405,7 @@
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
       restored = status.receipt.vault_folder;
-      job = null;
+      run.job = null;
     }
   }
 
@@ -398,35 +413,14 @@
     const jobId = polling;
     const commands = backup;
     if (jobId === null || !commands || minimized) return;
-    let stopped = false;
-    let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
-    async function poll(id: string) {
-      const current = job;
-      if (!commands || !current || current.jobId !== jobId) return;
-      let status: BackupJobStatus;
-      try {
-        status = await commands.vaultJobStatus({ job_id: id });
-      } catch (reason) {
-        // Lỗi đọc không kết luận việc đã hỏng; nút thử lại chỉ đọc lại job cũ.
-        if (!stopped) showSettingsError(reason);
-        return;
-      }
-      if (stopped || job?.jobId !== jobId) return;
-      job = { ...current, status };
-      if (status.phase === "queued" || status.phase === "running") {
-        timeout = globalThis.setTimeout(
-          () => void poll(id),
-          PARAMS.goi.chu_ky_hoi_tien_do,
-        );
-      } else {
-        finish(current, status);
-      }
-    }
-    untrack(() => void poll(jobId));
-    return () => {
-      stopped = true;
-      globalThis.clearTimeout(timeout);
-    };
+    return untrack(() =>
+      run.poll(
+        jobId,
+        (req) => commands.vaultJobStatus(req),
+        finish,
+        showSettingsError,
+      ),
+    );
   });
 
   async function cancelJob() {
@@ -447,19 +441,19 @@
     restoreOpen = true;
   }
 
-  async function chooseRestoreFolder(current: Job) {
-    if (!sample || submitBusy) return;
-    submitBusy = true;
+  async function chooseRestoreFolder(current: Job<Intent>) {
+    if (!sample || run.busy) return;
+    run.busy = true;
     try {
       const folder = await sample.chooseFolder("restore");
       if (folder !== null && job === current) {
-        job = null;
+        run.job = null;
         startRestore(folder);
       }
     } catch (reason) {
       showSettingsError(reason);
     } finally {
-      submitBusy = false;
+      run.busy = false;
     }
   }
 
@@ -476,11 +470,11 @@
       if (current.intent.kind === "restore") void chooseRestoreFolder(current);
       else void changeDestination();
     } else if (action === "review") {
-      job = null;
+      run.job = null;
       if (current.intent.kind === "restore") startRestore();
       else void refresh();
     } else {
-      job = null;
+      run.job = null;
     }
   }
 
@@ -594,11 +588,14 @@
                 t("settings.vault.description"),
                 path,
               )}
+              {#if vaultNote}
+                <p class="note" data-vault-note>{t(vaultNote)}</p>
+              {/if}
             </section>
             {#if sample}
               <section class="block" aria-label={t("settings.backup.title")}>
                 <h3>{t("settings.backup.title")}</h3>
-                {#if backupPaused}
+                {#if backupPaused && destinationRead}
                   <p role="status">
                     {t(
                       destination === ""
@@ -718,10 +715,21 @@
                     data-backup-destination
                     title={destination || undefined}
                   >
-                    {destination
-                      ? middlePath(destination)
-                      : t("settings.backup.ask_destination")}
+                    {#if followsVault}
+                      {t("settings.vault.folder")}
+                    {:else if destination}
+                      {middlePath(destination)}
+                    {:else if destinationRead}
+                      {t("settings.backup.ask_destination")}
+                    {/if}
                   </strong>
+                  {#if chosenDestination}
+                    <Button
+                      label={t("settings.backup.use_vault_folder")}
+                      disabled={settingBusy}
+                      onclick={followVault}
+                    />
+                  {/if}
                   <Button
                     label={t("settings.backup.change_destination")}
                     busy={settingBusy}
@@ -733,10 +741,27 @@
                   t("settings.backup.destination_description"),
                   location,
                 )}
+                {#if sameDrive && destination}
+                  <div class="setting-row" data-same-drive>
+                    <p>{t("settings.backup.same_drive")}</p>
+                    <div class="controls">
+                      <Button
+                        label={t("settings.backup.choose_other_drive")}
+                        disabled={settingBusy}
+                        onclick={() => void changeDestination()}
+                      />
+                    </div>
+                  </div>
+                {/if}
                 {#snippet generations()}
                   <strong>
                     {t("settings.backup.retention_count", {
                       count: PARAMS.goi.the_he_sao_luu,
+                    })}
+                    <br />
+                    {t("settings.backup.retention_library", {
+                      automatic: PARAMS.goi.the_he_toan_thu_vien,
+                      manual: PARAMS.goi.the_he_sao_luu,
                     })}
                   </strong>
                 {/snippet}
@@ -763,7 +788,7 @@
                   <span bind:this={restoreButton}>
                     <Button
                       label={t("settings.restore.entry")}
-                      disabled={loading || !!polling || submitBusy}
+                      disabled={loading || !!polling || run.busy}
                       onclick={() => startRestore()}
                     />
                   </span>
@@ -800,10 +825,10 @@
         <span>
           {t(settingBusy ? "settings.page.saving" : "settings.page.saved")}
         </span>
-        {#if destination || !journal}
+        {#if chosenDestination || !journal}
           <span>
             {t("settings.page.changed", {
-              count: Number(!!destination) + Number(!journal),
+              count: Number(chosenDestination) + Number(!journal),
             })}
           </span>
         {/if}
@@ -888,14 +913,14 @@
           <Button
             label={t("settings.common.close")}
             onclick={() => {
-              job = null;
+              run.job = null;
             }}
           />
           {#if jobError && jobError.action !== "close"}
             <Button
               variant="primary"
               label={jobError.label}
-              busy={submitBusy}
+              busy={run.busy}
               disabled={jobError.action === "retry" &&
                 job?.intent.kind === "backup" &&
                 backupPaused}
@@ -1085,6 +1110,13 @@
 
   .setting-row p {
     margin: calc(var(--space-1) / 2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .note {
+    margin: var(--space-2) 0 0 calc(var(--space-3) + var(--space-1) / 2);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

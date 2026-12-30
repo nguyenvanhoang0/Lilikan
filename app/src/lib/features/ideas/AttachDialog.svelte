@@ -18,20 +18,29 @@
     title: string;
     // Một Truyện thì cố định, không hiện ô chọn.
     stories: readonly IdeaScope[];
+    // Mục «Bản thảo ở Thư viện» trong `stories`, nếu có.
+    looseId?: string;
     attached: readonly { readonly target_id: string }[];
     load: (storyId: string) => Promise<readonly AttachTarget[]>;
     // Trả câu lỗi thì hộp ở lại. Trả hàm là đã xong: hàm chạy sau khi hộp đóng và trả focus, vì `Toast` nhớ phần
     // tử đang có focus lúc hiện.
-    onsubmit: (target: AttachTarget) => AttachOutcome | Promise<AttachOutcome>;
+    onsubmit: (
+      target: AttachTarget,
+      storyId: string,
+    ) => AttachOutcome | Promise<AttachOutcome>;
+    // Đích chọn sẵn lúc mở (phiếu P-E29); thiếu, hoặc đích đã gắn, thì chưa chọn gì.
+    initial?: { readonly storyId: string; readonly targetId: string };
   }
 
   let {
     open = $bindable(),
     title,
     stories,
+    looseId,
     attached,
     load,
     onsubmit,
+    initial,
   }: Props = $props();
 
   // Truyện dài có hàng nghìn Chương: vẽ từng đợt, ô tìm vẫn xét đủ.
@@ -51,7 +60,10 @@
 
   const taken = $derived(new Set(attached.map((use) => use.target_id)));
   const indexed = $derived(
-    targets.map((target) => ({ target, folded: foldVi(target.label) })),
+    targets.map((target) => ({
+      target,
+      folded: foldVi([target.label, target.preview ?? ""].join("\n")),
+    })),
   );
   const matches = $derived.by(() => {
     const needle = foldVi(query.trim());
@@ -81,7 +93,12 @@
     }
     // Chỉ đọc khi hộp vừa mở; ý đổi trong lúc hộp mở không được xóa lựa chọn.
     untrack(
-      () => void read(stories.length === 1 ? (stories[0]?.id ?? "") : ""),
+      () =>
+        void read(
+          stories.length === 1
+            ? (stories[0]?.id ?? "")
+            : (initial?.storyId ?? ""),
+        ),
     );
   });
 
@@ -95,7 +112,18 @@
     if (!id) return;
     try {
       const result = await load(id);
-      if (current === generation) targets = result;
+      if (current !== generation) return;
+      targets = result;
+      const at = result.findIndex(({ id }) => id === initial?.targetId);
+      const preset = result[at];
+      if (preset && !taken.has(preset.id)) {
+        chosen = preset.id;
+        shown = Math.max(STEP, at + 1);
+        await tick();
+        list
+          ?.querySelector('[aria-selected="true"]')
+          ?.scrollIntoView({ block: "nearest" });
+      }
     } catch (problem) {
       if (current === generation) loadError = message(problem);
     } finally {
@@ -128,7 +156,7 @@
     if (!sent || sending) return;
     sending = true;
     error = "";
-    const outcome = await onsubmit(sent);
+    const outcome = await onsubmit(sent, storyId);
     sending = false;
     if (typeof outcome === "string") {
       error = outcome;
@@ -175,7 +203,13 @@
         </div>
       {:else if visible.length === 0}
         <p>
-          {t(targets.length ? "ideas.attach.no_match" : "ideas.attach.empty")}
+          {t(
+            targets.length
+              ? "ideas.attach.no_match"
+              : storyId === looseId
+                ? "ideas.attach.empty_loose"
+                : "ideas.attach.empty",
+          )}
         </p>
       {:else}
         <div class="scroll">
@@ -193,7 +227,10 @@
                 onclick={() => choose(item)}
                 onkeydown={(event) => onKeydown(event, index)}
               >
-                <span>{item.label}</span>
+                <span>
+                  {item.label}
+                  {#if item.preview}<small>{item.preview}</small>{/if}
+                </span>
                 <small>
                   {t(`ideas.attach.kind.${item.kind}`)}
                   {#if taken.has(item.id)}· {t("ideas.attach.taken")}{/if}
@@ -269,6 +306,10 @@
   li span {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  li span small {
+    display: block;
   }
 
   li small {

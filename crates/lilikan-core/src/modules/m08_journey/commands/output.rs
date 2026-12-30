@@ -1,5 +1,5 @@
 //! Kiểu và lệnh IPC đọc Sản lượng theo ngày.
-use super::super::{OutputAmounts, OutputDayStatus, OutputScope};
+use super::super::{OutputAmounts, OutputDayStatus, OutputQuery, OutputScope};
 use super::*;
 use crate::common::id::VolumeId;
 
@@ -47,13 +47,22 @@ impl From<OutputDayStatus> for JourOutputDayStatus {
     }
 }
 
-/// Ba số đo, mỗi số trống riêng khi thiếu căn cứ.
+/// Các số đo, mỗi số trống riêng khi thiếu căn cứ. Đọc gồm Wiki thì `words`, `minutes` là tổng của
+/// Truyện và Wiki; `sessions` chỉ gồm phiên viết Truyện ở cả hai cách đọc.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourOutputAmounts {
     pub words: Option<i64>,
     pub minutes: Option<f64>,
     pub sessions: Option<i64>,
+    /// Phần của `words` ở hồ sơ Wiki, chỉ có khi đọc gồm Wiki.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub wiki_words: Option<i64>,
+    /// Phần của `minutes` ở hồ sơ Wiki, chỉ có khi đọc gồm Wiki và đủ căn cứ.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub wiki_minutes: Option<f64>,
 }
 
 impl From<OutputAmounts> for JourOutputAmounts {
@@ -62,6 +71,8 @@ impl From<OutputAmounts> for JourOutputAmounts {
             words: value.words,
             minutes: value.minutes,
             sessions: value.sessions,
+            wiki_words: value.wiki_words,
+            wiki_minutes: value.wiki_minutes,
         }
     }
 }
@@ -83,6 +94,9 @@ pub struct JourOutputGetReq {
     pub from: String,
     pub to: String,
     pub tz_offset_min: i32,
+    /// Cộng thêm chữ và phút ở hồ sơ Wiki, vắng là không. Quyển và bản thảo độc lập không nhận.
+    #[ts(optional)]
+    pub include_wiki: Option<bool>,
 }
 
 /// Kết quả đọc Sản lượng, tổng do lõi tính.
@@ -93,13 +107,21 @@ pub struct JourOutputGetRes {
     pub total: JourOutputAmounts,
 }
 
-/// Đọc Sản lượng tới mốc `now`. Giữ lỗi lõi, gồm input.invalid nếu khoảng ngày sai.
+/// Đọc Sản lượng tới mốc `now`. Giữ lỗi lõi, gồm input.invalid nếu khoảng ngày sai
+/// hoặc phạm vi không đọc gồm Wiki được.
 pub fn jour_output_get(
     j: &Journey<'_>,
     req: JourOutputGetReq,
     now: UtcMs,
 ) -> Result<JourOutputGetRes, AppError> {
-    let report = j.output_by_day(req.scope.into(), &req.from, &req.to, req.tz_offset_min, now)?;
+    let query = OutputQuery {
+        scope: req.scope.into(),
+        include_wiki: req.include_wiki.unwrap_or(false),
+        from: &req.from,
+        to: &req.to,
+        tz_offset_min: req.tz_offset_min,
+    };
+    let report = j.output_by_day(query, now)?;
     Ok(JourOutputGetRes {
         days: report
             .days

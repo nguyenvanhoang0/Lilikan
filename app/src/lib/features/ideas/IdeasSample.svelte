@@ -35,7 +35,7 @@
       }),
     onignorename: (ideaId) => store.ignoreName(ideaId),
     onrestorename: (ideaId) => store.restoreName(ideaId),
-    oncreateprofile: () => (globalThis.location.hash = "#/p/wiki-new"),
+    oncreateprofile: () => (globalThis.location.hash = "#/p/wiki-new-sample"),
   };
 </script>
 

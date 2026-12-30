@@ -1,5 +1,5 @@
 // Cầu mẫu P-B46 giữ ý trong cùng tab qua lần tải lại.
-import type { WritingCommands } from "./commands";
+import { newOpId, type WritingCommands } from "./commands";
 import type { IdeaGetRes } from "../types/gen/IdeaGetRes";
 import type { IdeaTag } from "../types/gen/IdeaTag";
 import type { IdeaUseItem } from "../types/gen/IdeaUseItem";
@@ -10,7 +10,10 @@ type Commands = Pick<
   WritingCommands,
   Extract<keyof WritingCommands, `idea${string}`>
 >;
-type RecordWithTime = IdeaGetRes & { updated: number };
+// Nguồn bản sao và Truyện đang dùng tính lại mỗi lần đọc.
+type RecordWithTime = Omit<IdeaGetRes, "copied_from" | "used_in"> & {
+  updated: number;
+};
 // Lượt đã gỡ vẫn giữ để Hoàn tác, như lõi.
 type SampleUse = {
   use_id: string;
@@ -25,6 +28,9 @@ type Data = {
   tags: Record<string, IdeaTag[]>;
   // Trống ở bản mẫu đã lưu trước P-E06.
   uses?: SampleUse[];
+  // Trống ở bản mẫu đã lưu trước P-F12.
+  shares?: { idea_id: string; story_id: string }[];
+  origins?: Record<string, string>;
 };
 export type SampleUseTarget = Omit<
   IdeaUseItem,
@@ -56,6 +62,21 @@ export function sampleIdeas(
     if (row.idea.archived) fail("notfound.archived");
     return row;
   }
+  const shares = (data.shares ??= []);
+  const origins = (data.origins ??= {});
+  const isShared = (idea_id: string, story_id: string) =>
+    shares.some((s) => s.idea_id === idea_id && s.story_id === story_id);
+  function share(idea_id: string, story_id: string) {
+    if (!isShared(idea_id, story_id)) shares.push({ idea_id, story_id });
+  }
+  // Gắn hay lấy lại nơi dùng ở Truyện thì ý Thư viện được dùng chung ở đó, như lõi (P-M61).
+  function shareWithTarget(idea_id: string, target_id: string) {
+    const story_id = findTarget(target_id)?.story_id;
+    if (story_id && find(idea_id).idea.scope_id === library)
+      share(idea_id, story_id);
+  }
+  const titleOf = ({ title, body }: IdeaGetRes["idea"]) =>
+    title || (body.split("\n")[0] ?? "");
   function saveUses(id: string) {
     const row = find(id);
     const count = (code: string) =>
@@ -99,7 +120,67 @@ export function sampleIdeas(
         return { idea_id: r.op_id };
       }),
     ideaGet: (r) =>
-      Promise.resolve().then(() => structuredClone(find(r.idea_id))),
+      Promise.resolve().then(() => {
+        const source = origins[r.idea_id];
+        const row = data.rows.find(({ idea }) => idea.id === source);
+        return {
+          ...structuredClone(find(r.idea_id)),
+          copied_from: source
+            ? { id: source, title: row ? titleOf(row.idea) : "" }
+            : null,
+          used_in: stories()
+            .filter((s) => isShared(r.idea_id, s.story_id))
+            .map((s) => ({ id: s.story_id, title: s.title })),
+        };
+      }),
+    ideaShare: (r) =>
+      Promise.resolve().then(() => {
+        if (find(r.idea_id).idea.scope_id !== library) fail("input.invalid");
+        if (find(r.idea_id).idea.archived) fail("conflict.state");
+        share(r.idea_id, r.story_id);
+        return save();
+      }),
+    ideaUnshare: (r) =>
+      Promise.resolve().then(() => {
+        find(r.idea_id);
+        const index = shares.findIndex(
+          (s) => s.idea_id === r.idea_id && s.story_id === r.story_id,
+        );
+        if (index >= 0) shares.splice(index, 1);
+        return save();
+      }),
+    ideaCopy: (r) =>
+      Promise.resolve().then(() => {
+        if (!data.rows.some((row) => row.idea.id === r.op_id)) {
+          const source = structuredClone(find(r.idea_id));
+          const own = (data.tags[r.scope_id] ??= []);
+          const tags = source.tags.map((tag) => {
+            const known = own.find(
+              (t) => normalize(t.name) === normalize(tag.name),
+            );
+            if (known) return known;
+            const added = { id: newOpId(), name: tag.name };
+            own.push(added);
+            return added;
+          });
+          Object.assign(source.idea, {
+            id: r.op_id,
+            scope_id: r.scope_id,
+            revision_id: r.op_id,
+            lifecycle_code: "new",
+            archived: false,
+          });
+          data.rows.unshift({
+            ...source,
+            tags,
+            use_summary: { used: 0, planned: 0, reference: 0 },
+            updated: Date.now(),
+          });
+          origins[r.op_id] = r.idea_id;
+          save();
+        }
+        return { idea_id: r.op_id };
+      }),
     ideaUpdate: (r) =>
       Promise.resolve().then(() => {
         const row = find(r.idea_id);
@@ -124,8 +205,17 @@ export function sampleIdeas(
         const scoped = data.rows.filter(
           ({ idea: i }) =>
             i.archived === r.archived &&
-            (!r.scope_id || i.scope_id === r.scope_id) &&
-            (i.scope_id === library || titles.has(i.scope_id)),
+            (!r.scope_id ||
+              i.scope_id === r.scope_id ||
+              isShared(i.id, r.scope_id)) &&
+            (i.scope_id === library || titles.has(i.scope_id)) &&
+            // Có đích thì loại dùng xét trên đúng đích đó, như lõi.
+            (!r.target_id ||
+              linkedUses(i.id).some(
+                (u) =>
+                  u.target_id === r.target_id &&
+                  (!r.use_code || u.use_code === r.use_code),
+              )),
         );
         const names = new Map(
           scoped.flatMap((row) =>
@@ -137,6 +227,7 @@ export function sampleIdeas(
             ({ idea: i, tags }) =>
               (!r.lifecycle_code || i.lifecycle_code === r.lifecycle_code) &&
               (!r.use_code ||
+                !!r.target_id ||
                 (r.use_code === "none"
                   ? !linkedUses(i.id).length
                   : linkedUses(i.id).some((u) => u.use_code === r.use_code))) &&
@@ -168,7 +259,10 @@ export function sampleIdeas(
             excerpt: Array.from(i.body).slice(0, 200).join(""),
             tags: structuredClone(tags),
             use_summary,
-            source: "owned" as const,
+            source:
+              r.scope_id && i.scope_id !== r.scope_id
+                ? ("shared" as const)
+                : ("owned" as const),
             updated_utc_ms: updated,
           }));
         const last = items.at(-1);
@@ -253,6 +347,7 @@ export function sampleIdeas(
       Promise.resolve().then(() => {
         writableIdea(r.idea_id);
         if (!findTarget(r.target_id)) fail("input.invalid");
+        shareWithTarget(r.idea_id, r.target_id);
         const known = linkedUses(r.idea_id).find(
           (use) => use.target_id === r.target_id,
         );
@@ -293,6 +388,7 @@ export function sampleIdeas(
         )
           fail("conflict.state");
         use.detached = false;
+        shareWithTarget(use.idea_id, use.target_id);
         return saveUses(use.idea_id);
       }),
     ideaLifecycleSet: (r) =>

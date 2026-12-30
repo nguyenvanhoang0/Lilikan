@@ -25,7 +25,7 @@ const volumeCards = (page) =>
 // Bộ lệnh mẫu chưa có lệnh tạo Quyển nên Quyển đặt thẳng vào trạng thái lưu trong sessionStorage.
 async function storyWithVolumes(page, titles, storyTitle = "Sông dài") {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -212,7 +212,7 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   const article = page.getByRole("article");
   await expect(article).toContainText("Truyện chưa có Quyển nào.");
   await expect(viewChoice(page)).toHaveCount(0);
@@ -312,6 +312,13 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   await page.getByRole("button", { name: "Chương mới" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
+  // Hàng tab của trang Truyện, rồi nội dung tab (phiếu P-F18).
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("tab", { name: "Quyển và Chương", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tabpanel")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Quyển mới" })).toBeFocused();
   await page.keyboard.press("Tab");

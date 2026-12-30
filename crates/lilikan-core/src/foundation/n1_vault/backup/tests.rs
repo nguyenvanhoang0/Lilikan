@@ -33,9 +33,13 @@ use crate::foundation::n3_editor::{
 };
 
 mod catch_up;
+mod daily;
+mod discovery;
 mod failures;
 mod interruption;
+mod library;
 mod publication_time;
+mod reading;
 mod workflow;
 
 struct Fixture {
@@ -187,6 +191,7 @@ fn manual(destination: &Path, scope: PackageScope) -> BackupRequest<'_> {
         policy: BackupPolicy::Manual,
         policy_version: 1,
         config_version: 1,
+        tz_offset_min: 0,
         shared_dependencies: None,
     }
 }

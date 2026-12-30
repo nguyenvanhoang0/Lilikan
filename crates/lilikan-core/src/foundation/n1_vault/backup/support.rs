@@ -7,7 +7,7 @@ use std::{
     sync::LazyLock,
 };
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction};
 use uuid::Uuid;
 
 use crate::{
@@ -63,6 +63,56 @@ pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppEr
     })
 }
 
+/// Số Truyện đang hoạt động, không tính Lưu trữ.
+pub(super) fn active_story_count(tx: &Transaction<'_>) -> Result<u32, AppError> {
+    Ok(tx.query_row(
+        "SELECT count(*) FROM stories s JOIN objects o ON o.object_id=s.story_id
+         WHERE o.lifecycle='active'",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+/// Giờ của lượt lưu mới nhất trong phạm vi, đọc trong ảnh chụp của gói. Bài của hồ sơ Dùng chung không
+/// tính: đổi Wiki thì bản lấy giờ công bố (P-G15). Toàn Thư viện giữ theo nhịp riêng nên trả rỗng.
+pub(super) fn latest_saved_utc_ms(
+    tx: &Transaction<'_>,
+    scope: PackageScope,
+) -> Result<Option<i64>, AppError> {
+    let (query, id) = match scope {
+        PackageScope::Library => return Ok(None),
+        PackageScope::Story(id) => (
+            "SELECT MAX(r.saved_utc_ms) FROM objects o JOIN doc_revisions r ON r.doc_id=o.object_id
+             WHERE o.owner_scope_id=?1 AND o.lifecycle <> 'purged_stub'",
+            id,
+        ),
+        PackageScope::LibraryItem(id) => (
+            "SELECT MAX(saved_utc_ms) FROM doc_revisions WHERE doc_id=?1",
+            id,
+        ),
+    };
+    Ok(tx.query_row(query, [id.as_bytes()], |row| row.get(0))?)
+}
+
+pub(super) fn scope_title(vault: &Vault, scope: PackageScope) -> Result<String, AppError> {
+    // Bản thảo đã dời vào Truyện thì không còn là phạm vi riêng, `source` từ chối.
+    source(vault, scope)?;
+    let (query, id) = match scope {
+        PackageScope::Library => return Ok(String::new()),
+        PackageScope::Story(id) => (
+            "SELECT s.title FROM stories s JOIN objects o ON o.object_id=s.story_id
+             WHERE s.story_id=?1 AND o.lifecycle <> 'purged_stub'",
+            id,
+        ),
+        PackageScope::LibraryItem(id) => ("SELECT title FROM docs WHERE doc_id=?1", id),
+    };
+    vault.read(DbFile::Workspace, |conn| {
+        conn.query_row(query, [id.as_bytes()], |row| row.get(0))
+            .optional()?
+            .ok_or_else(|| AppError::new("notfound.object"))
+    })
+}
+
 pub(super) fn destination(io: StagingIo<'_>, path: &Path) -> Result<PathBuf, AppError> {
     validate_location(path)?;
     let resolved = io.run(|| path.canonicalize())?;
@@ -73,6 +123,16 @@ pub(super) fn destination(io: StagingIo<'_>, path: &Path) -> Result<PathBuf, App
         );
     }
     Ok(resolved)
+}
+
+/// Thư mục có nằm ở chỗ nhận gói sao lưu không: không ở OneDrive, Dropbox và là ổ cục bộ (MHT-09).
+/// Lỗi nơi đồng bộ mang `reason_key` là `synced_destination`. Thư mục đang mất thì chỉ xét theo tên.
+pub fn check_location(path: &Path) -> Result<(), AppError> {
+    validate_location(path)?;
+    match path.canonicalize() {
+        Ok(resolved) => validate_location(&resolved),
+        Err(_) => Ok(()),
+    }
 }
 
 fn validate_location(path: &Path) -> Result<(), AppError> {
@@ -151,6 +211,9 @@ pub(super) fn root(io: StagingIo<'_>, base: &Path, source: Source) -> Result<Pat
 #[derive(Clone, Copy)]
 pub(super) struct Limits {
     pub retain: usize,
+    /// Gói Toàn Thư viện do lượt tự động tạo; gói tạo tay vẫn theo `retain`.
+    pub retain_automatic_library: usize,
+    pub library_interval_ms: i64,
     pub automatic_concurrency: usize,
 }
 
@@ -163,6 +226,10 @@ pub(super) fn limits() -> Result<Limits, AppError> {
     struct PackageDefaults {
         #[serde(rename = "the_he_sao_luu")]
         retention: Value,
+        #[serde(rename = "the_he_toan_thu_vien")]
+        automatic_library_retention: Value,
+        #[serde(rename = "nhip_sao_luu_toan_thu_vien")]
+        library_interval_hours: Value,
         #[serde(rename = "sao_luu_tu_dong_dong_thoi")]
         automatic_concurrency: Value,
     }
@@ -181,6 +248,13 @@ pub(super) fn limits() -> Result<Limits, AppError> {
             .goi;
         Ok(Limits {
             retain: config.retention.value.max(2),
+            retain_automatic_library: config.automatic_library_retention.value.max(2),
+            library_interval_ms: i64::try_from(config.library_interval_hours.value)
+                .ok()
+                .and_then(|hours| hours.checked_mul(60 * 60 * 1_000))
+                .ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Invalid library backup interval")
+                })?,
             automatic_concurrency: config.automatic_concurrency.value,
         })
     });
@@ -287,6 +361,23 @@ impl Drop for JournalSnapshot {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.path);
     }
+}
+
+/// Tạo thư mục của phạm vi trong nơi lưu, không bao giờ tạo lại chính nơi lưu: nơi đó mất giữa lượt thì phải
+/// là lỗi, không phải một thư mục rỗng thế chỗ thư mục của tác giả (P-E75).
+pub(super) fn create_root(io: StagingIo<'_>, base: &Path, root: &Path) -> Result<(), AppError> {
+    let inside = root.strip_prefix(base).map_err(|_| {
+        AppError::new("internal.bug").with_detail("Backup root is outside the destination")
+    })?;
+    let mut path = base.to_path_buf();
+    for part in inside.components() {
+        path.push(part);
+        io.run(|| match fs::create_dir(&path) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+            result => result,
+        })?;
+    }
+    Ok(())
 }
 
 pub(super) fn check_space(

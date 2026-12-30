@@ -15,7 +15,7 @@ use crate::{
     contracts::wiki::v1::{LinkedProfilesRequest, WikiProvider},
     foundation::{
         n1_vault::{
-            archive::ArchiveOperation,
+            archive::{ArchiveOperation, archive},
             storage::{DbFile, Vault, open_with_workspace_migrations_through},
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
@@ -394,6 +394,28 @@ fn stale_revision_writes_nothing() {
 }
 
 #[test]
+fn an_archived_draft_or_story_refuses_decisions() {
+    // Nghiệm thu P-E45: bản thảo cất cả Doc, Truyện cất phạm vi. Chương đi qua lệnh thật ở adapter.
+    for whole_story in [false, true] {
+        let case = Case::new();
+        let sau = case.profile("Ông Sáu");
+        let place = word(BODY, "Ông Sáu");
+        let root = if whole_story {
+            case.story
+        } else {
+            case.text.target.doc_id.0
+        };
+        case.vault
+            .write(DbFile::Workspace, |tx| {
+                archive(tx, &operation(root, 6), &[])
+            })
+            .unwrap();
+        assert_eq!(code(case.decide(&place, confirm(sau))), "notfound.archived");
+        case.assert_untouched();
+    }
+}
+
+#[test]
 fn typing_inside_the_name_loses_the_link() {
     // Nghiệm thu P-M93 ca 3: gõ trước và sau thì theo, gõ ngay trong tên thì mất.
     let mut case = Case::new();
@@ -417,7 +439,8 @@ fn typing_inside_the_name_loses_the_link() {
 
 #[test]
 fn relinking_a_lost_place_keeps_its_decision() {
-    // Nghiệm thu P-M93 ca 4, 17, 18, 23: chữ hiện lại không tự gắn; gắn lại dùng quyết định cũ.
+    // Nghiệm thu P-M93 ca 4, 17, 18, 23: gắn lại dùng quyết định cũ. Chữ hiện lại lệch chỗ cũ thì
+    // không tự gắn; đúng chỗ cũ thì theo P-G03.
     let mut case = Case::new();
     let (sau, tu) = (case.profile("Ông Sáu"), case.profile("Bà Tư"));
     let link = case.decide(&word(BODY, "Ông Sáu"), confirm(sau)).unwrap();
@@ -427,8 +450,10 @@ fn relinking_a_lost_place_keeps_its_decision() {
     );
     case.save(&["Bà Tư nhóm bếp."]);
     assert_eq!(case.linked(), []);
-    case.save(&[BODY]);
-    assert_eq!((case.places(), case.list().lost.len()), (vec![], 1));
+    for body in [&format!(" {BODY}"), BODY] {
+        case.save(&[body]);
+        assert_eq!((case.places(), case.list().lost.len()), (vec![], 1));
+    }
 
     // Đang mất thì không đổi được quyết định, kể cả hoàn tác.
     let rows = case.count("wiki_text_links");
@@ -1056,3 +1081,5 @@ fn saves_and_reads_500_links() {
     }
     std::fs::write(std::env::temp_dir().join("p-m93-timing.txt"), report).unwrap();
 }
+
+mod returning;

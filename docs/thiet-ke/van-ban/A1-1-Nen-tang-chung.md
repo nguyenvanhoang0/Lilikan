@@ -132,6 +132,7 @@ Mọi khối có tiêu đề và mọi hàng thẻ đều tắt mở được đ
 | Khung bên | Khung chi tiết, Tại mốc, xem trước, cột lọc: đóng hoặc gập thành dải 36 px có icon; vùng chính giãn ra chiếm chỗ. |
 | Đầu trang lớn | Đầu trang Truyện, Wiki, Hồ sơ (bìa, mô tả, số liệu): thu gọn thành một thanh tên + nút chính khi cuộn xuống, hoặc bằng nút; giữ chỗ cho chủ thể chính. |
 | Bóng đổ | Thẻ, trang giấy và khung nằm trong bố cục chỉ có viền 1 px, không đổ bóng. Bóng dành cho lớp nổi (menu, dropdown, thông báo, thanh nổi, hộp thoại, cửa sổ tách), bìa Truyện, bìa Quyển, ảnh và kiểu trình bày Bàn nổi (A1.2 #120). |
+| Danh sách | Danh sách có nội dung để đọc dùng khung «Danh sách và trang đọc»: cột 380–520 px bên trái, trang giấy bên phải. Dòng chỉ có số, tên, một dữ kiện và chấm trạng thái; nút và ⋯ chỉ ở trang đọc. Nhóm gập được thay cho nhiều ô lọc, cuộn liền, không phân trang. Bấm để xem, bấm đúp hoặc Enter để mở, ↑ ↓ chuyển mục. Dưới 860 px chỉ còn danh sách, chọn mục thì trang đọc thay chỗ (A1.2 #121). |
 | Thu gọn tất cả | Trang có từ 4 khối trở lên có “Thu gọn tất cả / Mở tất cả”. Phím: Ctrl+Shift+[ thu gọn khối đang focus, Ctrl+Shift+] mở. |
 | Nhớ trạng thái | Nhớ theo máy và theo nơi (trang Truyện khác trang Wiki); mỗi Truyện nhớ riêng. Đặt lại ở Cài đặt › Giao diện. Khối có lỗi mới hoặc dữ liệu cần xử lý tự mở lại một lần. |
 | Mặc định theo chủ thể | Khối gần chủ thể chính mở sẵn; khối phụ (giải thích, số liệu tổng, gợi ý, ca kiểm) thu gọn sẵn khi màn thấp hơn 900 px hoặc khi đã mở trang trên 3 lần. |

@@ -30,7 +30,9 @@ use super::{
         storage::{DbFile, Vault},
     },
     StagedImport, foreign, parents,
-    reconcile::{ImportRows, Reconciliation, apply_head, reject_moved_documents},
+    reconcile::{
+        ImportRows, Reconciliation, apply_head, is_removed_version, reject_moved_documents,
+    },
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
 };
@@ -41,7 +43,7 @@ use crate::{
             review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
         },
-        n4_versions::{next_write_seq, rebuild_rows::restore_blob},
+        n4_versions::{next_write_seq, rebuild_rows::restore_blob, take_label},
     },
 };
 
@@ -139,6 +141,7 @@ pub fn vault_import_with_cancel(
             codec.validate(record)?;
         }
     }
+    codecs.check_required_targets(&source.package.records, &source.module_records)?;
     vault.read(DbFile::Workspace, |db| {
         reject_moved_documents(db, &source.package.records, &request.decisions)
     })?;
@@ -179,6 +182,7 @@ pub fn vault_import_with_cancel(
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
+    let mut linked = false;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
         if !first {
@@ -276,6 +280,7 @@ pub fn vault_import_with_cancel(
                 }
                 import.reusable_child_groups.insert(parent);
             }
+            plan.check_incoming(tx, rows, codecs)?;
             import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
@@ -285,6 +290,14 @@ pub fn vault_import_with_cancel(
         }
         for (name, records) in batches.by_ref() {
             count = import.module(tx, codecs, name, records, now)?;
+            if let Some(count) = NonZeroU32::new(count) {
+                check_references(tx)?;
+                return Ok(JobBatch::More(count));
+            }
+        }
+        if !linked {
+            linked = true;
+            count = import.links(tx, codecs, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -527,9 +540,13 @@ impl<'a> ImportRun<'a> {
                 == Some(ImportLocalState::Purged);
         let purged_config_owner =
             !copied && records::is_config_kind(kind) && plan.is_purged_config_owner(original);
+        // Dấu đã bỏ nạp trước dòng chi tiết, nên phiên bản mới của gói đã mang dấu ở đây.
+        let loads_removed_version = kind == "doc_version" && comparison.state == Match::New;
         let mut changed = false;
-        let result = if state == Some(ImportLocalState::Purged)
+        let result = if (state == Some(ImportLocalState::Purged) && !loads_removed_version)
             || purged_doc
+            || (is_removed_version(original) && state == Some(ImportLocalState::Present))
+            || belongs_to_removed_version(tx, &record)?
             || asset_purged
             || purged_config_owner
             || (external_purged_stub && state == Some(ImportLocalState::Present))
@@ -644,6 +661,24 @@ impl<'a> ImportRun<'a> {
                 "reuse"
             } else {
                 IDENTITY_CONFLICT
+            }
+        } else if comparison.state == Match::Same
+            && !copied
+            && plan.has_other_label(tx, original, &record)?
+        {
+            let doc = require_uuid(original, "doc_id")?;
+            if plan.doc_decision(doc) == Some(ImportDecision::TakeIncoming) {
+                take_label(
+                    tx,
+                    require_uuid(&record, "id")?,
+                    record["label"].as_str(),
+                    self.staged.job_id,
+                    now,
+                )?;
+                changed = true;
+                "take_incoming"
+            } else {
+                "reuse"
             }
         } else if comparison.state == Match::Same {
             if !copied
@@ -877,6 +912,22 @@ pub(super) fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
         )));
     }
     Ok(())
+}
+
+/// Đầu và ghim nguồn của phiên bản đã bỏ trong kho. Hoàn tác đã gỡ hai dòng này nên gói cũ không được nạp lại.
+fn belongs_to_removed_version(tx: &Transaction<'_>, record: &Value) -> Result<bool, AppError> {
+    let field = match record["kind"].as_str() {
+        Some("doc_version_tip") => "version_id",
+        Some("doc_pin") if record["reason_code"] == "version_source" => "reason_ref",
+        _ => return Ok(false),
+    };
+    let Some(version) = uuid(record, field) else {
+        return Ok(false);
+    };
+    Ok(
+        read_object(tx, version)?.and_then(|local| local.import_state())
+            == Some(ImportLocalState::Purged),
+    )
 }
 
 fn record_order(kind: &str) -> u8 {

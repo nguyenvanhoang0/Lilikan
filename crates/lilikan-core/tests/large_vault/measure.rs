@@ -1,6 +1,12 @@
 //! Các phép đo của phiếu P-C28 trên một kho đã dựng.
 
-use std::{fs, num::NonZeroU32, sync::atomic::AtomicBool, time::Duration, time::Instant};
+use std::{
+    fs,
+    num::NonZeroU32,
+    sync::atomic::{AtomicBool, Ordering},
+    thread,
+    time::{Duration, Instant},
+};
 
 use lilikan_core::{
     common::clock::SystemClock,
@@ -265,6 +271,86 @@ fn save_and_catch_up(large: &LargeVault, size: &Size, plan: &Plan, groups: &mut 
     groups.push(Group::new(catch_up_name, vec![caught_up]));
 }
 
+/// Gói Toàn Thư viện tự động (P-A92): dung lượng, độ trễ lưu khi đang chụp, và thời gian từ lúc bật cờ hủy
+/// tới lúc lượt chụp trả lại quyền cho lượt tay. `cancel_after` là các lúc bật cờ, tính từ đầu lượt.
+pub fn automatic_library(large: &LargeVault, saves: usize, cancel_after: &[Duration]) -> Groups {
+    let destination = large.folder().join("automatic");
+    fs::create_dir(&destination).unwrap();
+    let vault = large.vault().clone();
+    let run = |cancel: &AtomicBool| {
+        let request = BackupRequest {
+            destination: &destination,
+            scope: PackageScope::Library,
+            policy: BackupPolicy::CatchUp,
+            policy_version: 1,
+            config_version: 1,
+            tz_offset_min: 0,
+            shared_dependencies: None,
+        };
+        let clock = SystemClock::default();
+        let codecs = CodecRegistry::default();
+        Backup::new(&vault, &clock).run(Uuid::new_v4(), &request, &codecs, cancel)
+    };
+    let never = AtomicBool::new(false);
+    let mut groups = Groups::default();
+
+    let (alone, first) = timed(|| run(&never).unwrap());
+    let megabytes = folder_bytes(&first.package_directory()) as f64 / 1e6;
+    groups.push(
+        Group::new("automatic library package", vec![alone])
+            .note(format!("package {megabytes:.1} MB")),
+    );
+
+    // Có thay đổi thì lượt sau mới chụp thật. Lưu rải đều trong lúc chụp, không dồn vào đoạn đầu.
+    let story = &large.stories[0];
+    large.edit(story.target(0), mark);
+    let pause = alone / u32::try_from(saves + 1).unwrap();
+    let mut during = 0;
+    let samples = thread::scope(|scope| {
+        let capture = scope.spawn(|| run(&never).unwrap());
+        let samples: Vec<_> = (0..saves)
+            .map(|index| {
+                let elapsed = large.edit(story.target(1 + index % (story.docs.len() - 1)), mark);
+                during += usize::from(!capture.is_finished());
+                thread::sleep(pause);
+                elapsed
+            })
+            .collect();
+        assert_ne!(capture.join().unwrap().id, first.id);
+        samples
+    });
+    groups.push(
+        Group::new("save during automatic library", samples)
+            .target(100)
+            .note(format!("{during} of {saves} while capturing")),
+    );
+
+    let mut stopped = 0;
+    let samples = cancel_after
+        .iter()
+        .map(|&after| {
+            let cancel = AtomicBool::new(false);
+            thread::scope(|scope| {
+                let capture = scope.spawn(|| run(&cancel));
+                thread::sleep(after);
+                let (elapsed, result) = timed(|| {
+                    cancel.store(true, Ordering::Release);
+                    capture.join().unwrap()
+                });
+                stopped += usize::from(result.is_err_and(|error| error.code == "op.cancelled"));
+                eprintln!("cancelled after {after:?}: returned in {elapsed:?}");
+                elapsed
+            })
+        })
+        .collect();
+    groups.push(
+        Group::new("cancel automatic library", samples)
+            .target(2_000)
+            .note(format!("{stopped} of {} cancelled", cancel_after.len())),
+    );
+    groups
+}
+
 fn back_up(large: &LargeVault, plan: &Plan, groups: &mut Groups) {
     let destination = large.folder().join("backup");
     let clock = SystemClock::default();
@@ -277,6 +363,7 @@ fn back_up(large: &LargeVault, plan: &Plan, groups: &mut Groups) {
             policy: BackupPolicy::FullLibrary,
             policy_version: 1,
             config_version: 1,
+            tz_offset_min: 0,
             shared_dependencies: None,
         };
         let codecs = CodecRegistry::default();

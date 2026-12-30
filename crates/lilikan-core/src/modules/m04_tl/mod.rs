@@ -129,6 +129,7 @@ fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), 
     }
 }
 
+mod review_places;
 #[cfg(test)]
 mod tests;
 

@@ -20,6 +20,13 @@
   } from "./palette";
   import { restoreSelection, saveSelection } from "./selection";
 
+  interface WikiState {
+    readonly loading: boolean;
+    readonly error: unknown;
+    readonly off: boolean;
+    readonly onretry?: () => void;
+  }
+
   interface Props {
     mode: PaletteMode;
     source: PaletteSource;
@@ -28,14 +35,16 @@
     readOnly?: boolean;
     paneEditable?: boolean;
     focusEditable?: boolean;
-    // Màn đích của `@` và `#` đã có: dòng gợi ý mới nhắc tới chúng.
-    wikiPrefixes?: boolean;
+    // Hồ sơ Wiki đọc riêng: đang đọc, lỗi hay tắt đều không chặn Chương và lệnh (phiếu P-F15).
+    wiki?: WikiState;
     // Lỗi đọc danh sách; phần đã đọc được và lệnh vẫn dùng được.
     error?: unknown;
     onretry?: () => void;
     initialQuery?: string;
     // Gọi sau khi khung đã đóng và focus đã về chỗ cũ.
     onopen: (item: PaletteItem) => void;
+    // Ctrl+Enter: mở ở khung phụ (P-E84). Không có thì Ctrl+Enter như Enter và không có dòng gợi ý.
+    onopenbeside?: (item: PaletteItem) => void;
     onrun: (command: PaletteCommand) => void;
     onclose: () => void;
   }
@@ -47,11 +56,12 @@
     readOnly = false,
     paneEditable = true,
     focusEditable = true,
-    wikiPrefixes = true,
+    wiki = { loading: false, error: null, off: false },
     error = null,
     onretry,
     initialQuery = "",
     onopen,
+    onopenbeside,
     onrun,
     onclose,
   }: Props = $props();
@@ -74,18 +84,28 @@
 
   let query = $state(untrack(() => initialQuery));
   let active = $state(0);
-  let enterWaiting = $state(false);
+  let enterWaiting = $state<"open" | "beside" | null>(null);
 
   const index = $derived(buildIndex(source, chapterLabel));
   const parsed = $derived(parseQuery(mode, query));
+  const listsDocs = $derived(
+    parsed.scope === "all" || parsed.scope === "quick",
+  );
+  // Hồ sơ đứng sau Chương nên ở phạm vi chung chờ Chương hiện trước, để dòng đang chọn không bị đẩy xuống.
+  const docsPending = $derived(loading && listsDocs);
+  const listsProfiles = $derived(
+    parsed.scope === "profile" ||
+      (parsed.scope === "all" && parsed.text !== "" && !docsPending),
+  );
+  const pending = $derived(docsPending || (listsProfiles && wiki.loading));
+  const failure = $derived(
+    listsDocs ? error : listsProfiles ? wiki.error : null,
+  );
   // Lệnh có sẵn nên dùng được ngay; còn lại chờ đọc xong.
   const groups = $derived(
     searchPalette(index, parsed).filter(
-      ({ code }) => !loading || code === "command",
+      ({ code }) => code === "command" || !docsPending,
     ),
-  );
-  const listsDocs = $derived(
-    parsed.scope === "all" || parsed.scope === "quick",
   );
   const rows = $derived(groups.flatMap((group) => group.rows));
   // Vị trí dòng đầu của từng nhóm trong danh sách phẳng mà mũi tên đi qua.
@@ -103,6 +123,11 @@
   );
 
   const label = $derived(t(`command_palette.title.${mode}`));
+  const foot = $derived.by(() => {
+    return mode === "quick" && onopenbeside
+      ? t("command_palette.foot_beside")
+      : t("command_palette.foot");
+  });
 
   // Bộ gõ sửa dấu của cùng một chữ («sau» → «sáu») không đổi kết quả, nên dòng đang chọn phải đứng yên.
   const searchKey = $derived(`${mode}/${parsed.scope}/${parsed.text}`);
@@ -120,15 +145,16 @@
     if (mode === shownMode) return;
     shownMode = mode;
     query = "";
-    enterWaiting = false;
+    enterWaiting = null;
   });
 
   // Enter bấm khi danh sách còn đang đọc: đọc xong thì mở dòng đầu, trừ khi chữ trong ô đã đổi hoặc có nguồn lỗi.
   $effect(() => {
-    if (loading || !enterWaiting) return;
+    if (enterWaiting === null || (pending && rows.length === 0)) return;
+    const beside = enterWaiting === "beside";
     untrack(() => {
-      enterWaiting = false;
-      if (error === null) choose(rows[active]);
+      enterWaiting = null;
+      if (failure === null) choose(rows[active], beside);
     });
   });
 
@@ -190,10 +216,11 @@
         })
       : null;
 
-  function choose(row: PaletteRow | undefined): void {
+  function choose(row: PaletteRow | undefined, beside = false): void {
     if (!row || blocked(row)) return;
     close();
     if (row.kind === "command") onrun(row.command);
+    else if (beside && onopenbeside) onopenbeside(row);
     else onopen(row);
   }
 
@@ -215,8 +242,9 @@
         event.preventDefault();
         // Giữ phím Enter từ thao tác trước không được chạy luôn dòng đầu.
         if (event.repeat) return;
-        if (loading && rows.length === 0) enterWaiting = true;
-        else choose(rows[active]);
+        if (pending && rows.length === 0)
+          enterWaiting = event.ctrlKey ? "beside" : "open";
+        else choose(rows[active], event.ctrlKey);
         break;
       case "Escape":
         event.preventDefault();
@@ -225,19 +253,25 @@
       case "Tab":
         // Ô tìm là chỗ dừng Tab duy nhất của khung, trừ khi có nút Thử lại.
         event.preventDefault();
-        if (event.target === input) retryButton()?.focus();
-        else input?.focus();
+        stepFocus(event.shiftKey ? -1 : 1);
         break;
     }
   }
 
-  const retryButton = () =>
-    dialog?.querySelector<HTMLElement>("[data-load-error] button");
+  function stepFocus(step: 1 | -1): void {
+    const stops = Array.from(
+      dialog?.querySelectorAll<HTMLElement>(
+        "[role=combobox], [data-load-error] button",
+      ) ?? [],
+    );
+    const at = stops.findIndex((stop) => stop.matches(":focus"));
+    stops.at((at + step) % stops.length)?.focus();
+  }
 
-  function retry(): void {
+  function retry(again: () => void): void {
     // Nút biến mất khi bắt đầu đọc lại.
     input?.focus();
-    onretry?.();
+    again();
   }
 
   function move(step: 1 | -1): void {
@@ -291,7 +325,7 @@
     <input
       bind:this={input}
       bind:value={query}
-      oninput={() => (enterWaiting = false)}
+      oninput={() => (enterWaiting = null)}
       type="text"
       role="combobox"
       autocomplete="off"
@@ -304,7 +338,7 @@
         ? `${id}-row-${active}`
         : undefined}
       placeholder={t(
-        mode === "commands" && !wikiPrefixes
+        mode === "commands" && wiki.off
           ? "command_palette.placeholder.commands_plain"
           : `command_palette.placeholder.${mode}`,
       )}
@@ -367,26 +401,40 @@
         </div>
       {/each}
     </div>
-    {#if loading && listsDocs}
+    {#if docsPending}
       <div class="note"><LoadingState /></div>
-    {:else if error !== null && listsDocs}
+    {:else if listsDocs && error !== null}
       <div class="note" data-load-error>
-        <ErrorState {error} onretry={onretry && retry} />
+        <ErrorState {error} onretry={onretry && (() => retry(onretry))} />
       </div>
-    {:else if rows.length === 0}
+    {/if}
+    {#if listsProfiles && wiki.loading}
+      <div class="note">
+        <LoadingState label={t("command_palette.profiles_loading")} />
+      </div>
+    {:else if listsProfiles && wiki.error !== null}
+      {@const again = wiki.onretry}
+      <div class="note" data-load-error>
+        <ErrorState
+          error={wiki.error}
+          onretry={again && (() => retry(again))}
+        />
+      </div>
+    {/if}
+    {#if rows.length === 0 && !pending && failure === null}
       <p class="note" role="status">
         {t(
-          nothingToOpen
-            ? "command_palette.no_chapter"
-            : "command_palette.no_match",
+          parsed.scope === "profile" && wiki.off
+            ? "command_palette.wiki_off"
+            : nothingToOpen
+              ? "command_palette.no_chapter"
+              : "command_palette.no_match",
         )}
       </p>
     {/if}
   </div>
 
-  <p class="foot">
-    {t(wikiPrefixes ? "command_palette.foot" : "command_palette.foot_plain")}
-  </p>
+  <p class="foot">{foot}</p>
 </dialog>
 
 <style>

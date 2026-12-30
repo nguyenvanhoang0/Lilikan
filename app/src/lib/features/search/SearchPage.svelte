@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type {
     DraftResults,
@@ -11,10 +11,12 @@
     WikiType,
   } from "../../bridge/search";
   import { t } from "../../i18n/translate";
+  import { PARAMS } from "../../types/gen/params";
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { isComposing, stepIndex } from "../../ui/overlay/keyboard";
   import ConditionChip from "./ConditionChip.svelte";
@@ -28,10 +30,15 @@
     SORTS,
     SOURCES,
     UNITS,
+    chapterHits,
+    densityBars,
+    densityVolumes,
     draftRows,
     groupChapters,
     groupWiki,
     matchMode,
+    readSegments,
+    withoutAccents,
     type Condition,
     type ResultRow,
     type SearchPreferences,
@@ -81,7 +88,15 @@
   let segment = $state(0);
   let input = $state<HTMLInputElement>();
   let resultList = $state<HTMLElement>();
-  let resultView = $state<{ revealChapter(key: string): void }>();
+  let resultView = $state<{
+    revealChapter(key: string): void;
+    visibleKeys(): string[];
+  }>();
+  let filterBar = $state<HTMLElement>();
+  // Lượt tìm đã cho ra danh sách đang hiện; khác lượt đang hỏi thì danh sách là của câu cũ.
+  let loadedKey = $state("");
+  let searching = $state(false);
+  let refocusEmpty = false;
 
   const query = $derived(preferences.query.trim());
   const advanced = $derived(preferences.level === "advanced");
@@ -90,7 +105,8 @@
     SORTS.filter(
       (sort) =>
         sort === "story" ||
-        (sort === "rank" ? unit !== "volume" : unit !== "segment"),
+        (!(partial && sort === "count") &&
+          (sort === "rank" ? unit !== "volume" : unit !== "segment")),
     ),
   );
   const sort = $derived(
@@ -173,6 +189,31 @@
       ? groupChapters(data.rows).filter((row) => row.hits[0].kind === "chapter")
       : [],
   );
+  // Lõi chỉ trả về một phần đoạn khớp khi quá nhiều; lúc đó không ghi số tính từ phần đã đọc.
+  // Chỗ duy nhất quyết định; danh sách, dải mật độ và xem nhanh nhận lại kết quả này (phiếu P-F32).
+  const segmentsRead = $derived(data ? readSegments(data) : 0);
+  const complete = $derived(
+    data !== null && segmentsRead >= data.counts.segments,
+  );
+  const partial = $derived(data !== null && !complete);
+  const densityGroups = $derived(
+    densityVolumes(densityBars(data?.chapters ?? [], density, complete)),
+  );
+  const volumeTotals = $derived(
+    data && complete
+      ? // Nháp có nhóm riêng trong danh sách, không tính vào «Ngoài Quyển».
+        draftRows(
+          { ...data, rows: data.rows.filter(({ kind }) => kind === "chapter") },
+          "volume",
+          "story",
+        ).filter((row) => row.kind === "volume")
+      : [],
+  );
+  const storyTitle = $derived(
+    scope?.kind === "library" || scope?.kind === "draft"
+      ? undefined
+      : scopes.find((option) => option.kind === "story")?.title,
+  );
   const maxDensity = $derived(
     Math.max(1, ...density.map((row) => row.hits.length)),
   );
@@ -185,13 +226,55 @@
   const selected = $derived(
     rows.find((row) => row.key === selectedKey) ?? visibleRows[0] ?? wiki[0],
   );
+  // Khóa của dòng cấp Đoạn có thêm mã đoạn, nên Chương đang xem lấy từ chính chỗ khớp.
+  const viewedChapter = $derived(
+    selected && "hits" in selected ? selected.hits[0].hit.source_id : undefined,
+  );
+  // Cấp Đoạn có mỗi đoạn một dòng, nên k / N và ← → đi theo các đoạn của Chương chứa nó.
+  const siblings = $derived(
+    !data || !selected || !("hits" in selected)
+      ? []
+      : unit === "segment"
+        ? chapterHits(data.rows, selected.hits[0].hit.source_id)
+        : selected.hits,
+  );
+  const segmentPosition = $derived(
+    unit === "segment" && selected && "hits" in selected
+      ? siblings.indexOf(selected.hits[0])
+      : segment,
+  );
+  const visibleKeys = $derived(resultView?.visibleKeys() ?? []);
+  const selectedIndex = $derived(visibleKeys.indexOf(selected?.key ?? ""));
+  const canSearch = $derived(
+    Boolean(
+      commands &&
+      scope &&
+      query &&
+      index &&
+      !index.rebuilding &&
+      index.index.generation !== null,
+    ),
+  );
+  const searchKey = $derived(
+    JSON.stringify([
+      query,
+      scope?.scope,
+      mode,
+      preferences.aliasProfile?.aliases,
+      searchesDrafts && docKinds,
+      searchesWiki && (activeFilters.wiki_type ?? []),
+    ]),
+  );
+  const pending = $derived(canSearch && !error && loadedKey !== searchKey);
   const emptyState = $derived(
     !commands
       ? "unavailable"
       : index?.rebuilding
         ? "rebuilding"
         : index?.index.generation === null
-          ? "missing"
+          ? index.index.updating
+            ? "building"
+            : "missing"
           : !index
             ? "loading"
             : !query
@@ -206,7 +289,9 @@
         : index.rebuilding
           ? "rebuilding"
           : index.index.generation === null
-            ? "missing"
+            ? index.index.updating
+              ? "building"
+              : "missing"
             : index.index.updating
               ? "updating"
               : "ready",
@@ -217,6 +302,38 @@
       types.find((item) => item.code === code)?.title ??
       t(`search.wiki_type.${code}`)
     );
+  }
+
+  // Số nằm giữa hai dấu ngăn để riêng phần số được in đậm; câu vẫn là một khóa dịch.
+  const NUMBER_MARK = "\u001f";
+  function countParts({ counts }: DraftResults) {
+    const bold = (value: number) => `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+    const text = t(
+      !chapterCounts
+        ? "search.results.counts_drafts"
+        : counts.drafts_matched
+          ? "search.results.counts_with_drafts"
+          : "search.results.counts",
+      {
+        segments: bold(counts.segments),
+        chapters_matched: bold(counts.chapters_matched),
+        chapters_in_scope: counts.chapters_in_scope,
+        drafts_matched: bold(counts.drafts_matched),
+      },
+    );
+    return text.split(NUMBER_MARK);
+  }
+
+  function barLabel(chapter: string, count: number) {
+    return complete
+      ? t("search.results.density_chapter", { chapter, count })
+      : chapter;
+  }
+
+  function switchLabel() {
+    return opposite === "folded"
+      ? t("search.match.switch_folded", { query: withoutAccents(query) })
+      : t("search.match.switch_accented");
   }
 
   function scopeTitle(option: ScopeOption) {
@@ -282,7 +399,12 @@
         )
           index = next;
         statusError = null;
-        if (next.rebuilding || next.index.updating)
+        // Chưa có chỉ mục thì đợi tiếp: việc dựng có thể bắt đầu sau khi màn mở, dựng xong thì tự tìm.
+        if (
+          next.rebuilding ||
+          next.index.updating ||
+          next.index.generation === null
+        )
           poll = globalThis.setTimeout(
             () => void readStatus(),
             SAMPLE_STATUS_INTERVAL_MS,
@@ -310,6 +432,7 @@
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
     const showWiki = searchesWiki;
+    const key = searchKey;
     error = null;
     if (
       !adapter ||
@@ -321,6 +444,7 @@
     ) {
       data = null;
       wiki = [];
+      loadedKey = "";
       return;
     }
     let current = true;
@@ -346,20 +470,69 @@
     ]).then(
       ([drafts, profiles]) => {
         if (!current) return;
+        const focusInList = resultList?.contains(
+          globalThis.document.activeElement,
+        );
+        // Trang và dòng chọn trong lúc chờ thuộc danh sách của câu cũ.
+        if (loadedKey && loadedKey !== key) resetPosition();
         data = drafts;
         wiki = profiles ? groupWiki(profiles) : [];
+        loadedKey = key;
+        if (focusInList) void restoreFocus(() => input);
       },
       (received: unknown) => {
         if (!current) return;
         error = received;
         data = null;
         wiki = [];
+        loadedKey = "";
       },
     );
     return () => {
       current = false;
     };
   });
+
+  $effect(() => {
+    if (!pending) {
+      searching = false;
+      return;
+    }
+    const timer = globalThis.setTimeout(
+      () => (searching = true),
+      PARAMS.tim.hien_dang_tim,
+    );
+    return () => globalThis.clearTimeout(timer);
+  });
+
+  // «Dựng chỉ mục», «Thử lại» biến mất khi trạng thái đổi, có thể sau lần bấm một lúc.
+  $effect(() => {
+    void statusError;
+    void error;
+    void emptyState;
+    if (refocusEmpty)
+      void restoreFocus(() => {
+        refocusEmpty = false;
+        return input;
+      });
+  });
+
+  // Vào màn là gõ được ngay; câu cũ chọn sẵn để gõ đè.
+  export function focusQuery() {
+    input?.focus();
+    input?.select();
+  }
+  onMount(focusQuery);
+
+  // Nút vừa bấm đã rời màn thì focus rơi về trang: đưa tới phần vừa đổi. Tác giả đã sang chỗ khác thì để yên.
+  async function restoreFocus(target: () => HTMLElement | null | undefined) {
+    await tick();
+    const { document } = globalThis;
+    if (document.activeElement === document.body) target()?.focus();
+  }
+
+  const addCondition = () =>
+    filterBar?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
 
   function resetPosition() {
     page = 1;
@@ -383,10 +556,12 @@
   function switchMode() {
     if (preferences.aliasProfile) {
       writeQuery(preferences.query);
+      void restoreFocus(() => input);
       return;
     }
     preferences.override = opposite;
     resetPosition();
+    void restoreFocus(() => input);
   }
 
   function updateFilter(key: Condition, value: string[]) {
@@ -400,16 +575,19 @@
     preferences.filters = remaining;
     editing = undefined;
     resetPosition();
+    void restoreFocus(addCondition);
   }
 
   function clearFilters() {
     preferences.filters = {};
     editing = undefined;
     resetPosition();
+    void restoreFocus(addCondition);
   }
 
   async function rebuild() {
     if (!commands?.searchIndexRebuild || busyRebuild) return;
+    refocusEmpty = true;
     busyRebuild = true;
     rebuildOp ??= newOpId();
     try {
@@ -428,15 +606,17 @@
     segment = nextSegment;
   }
 
+  function resultButton(key: string | undefined) {
+    const buttons = resultList?.querySelectorAll<HTMLButtonElement>(
+      "[data-search-result]",
+    );
+    return Array.from(buttons ?? []).find(
+      (button) => button.dataset.searchResult === key,
+    );
+  }
+
   function focusResult(key: string) {
-    void tick().then(() => {
-      const buttons = resultList?.querySelectorAll<HTMLButtonElement>(
-        "[data-search-result]",
-      );
-      Array.from(buttons ?? [])
-        .find((button) => button.dataset.searchResult === key)
-        ?.focus();
-    });
+    void tick().then(() => resultButton(key)?.focus());
   }
 
   function showChapter(key: string, focus = true) {
@@ -456,11 +636,13 @@
     });
   }
 
-  function densityKey(
-    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
-    index: number,
-  ) {
+  function densityKey(event: KeyboardEvent, viewed: number) {
     if (isComposing(event)) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      showChapter(density[Math.max(0, viewed)].key);
+      return;
+    }
     const key =
       event.key === "ArrowLeft"
         ? "ArrowUp"
@@ -469,18 +651,47 @@
           : event.key;
     if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
     event.preventDefault();
-    const next = stepIndex(density.length, index, key);
-    showChapter(density[next].key, false);
-    const bars = event.currentTarget.parentElement?.querySelectorAll("button");
-    bars?.[next]?.focus();
+    const next = Math.max(0, stepIndex(density.length, viewed, key));
+    if (next !== viewed) showChapter(density[next].key, false);
+  }
+
+  // Vạch chỉ rộng vài điểm ảnh, nên bấm đâu trên dải cũng tới Chương khớp gần nhất.
+  function densityClick(event: MouseEvent & { currentTarget: HTMLElement }) {
+    let nearest: string | undefined;
+    let shortest = Infinity;
+    for (const bar of event.currentTarget.querySelectorAll<HTMLElement>(
+      "[data-chapter]",
+    )) {
+      const { left, right } = bar.getBoundingClientRect();
+      const distance = Math.abs((left + right) / 2 - event.clientX);
+      if (distance < shortest) {
+        shortest = distance;
+        nearest = bar.dataset.chapter;
+      }
+    }
+    if (nearest) showChapter(nearest);
   }
 
   function stepSegment(delta: number) {
-    if (selected && "hits" in selected)
-      segment = Math.max(
-        0,
-        Math.min(segment + delta, selected.hits.length - 1),
-      );
+    const target = siblings[segmentPosition + delta];
+    if (!target) return;
+    if (unit !== "segment") {
+      segment += delta;
+      return;
+    }
+    const position = pageRows.findIndex(
+      (row) => "hits" in row && row.hits[0] === target,
+    );
+    if (position < 0) return;
+    const { key } = pageRows[position];
+    const focusInList = resultList?.contains(globalThis.document.activeElement);
+    page = Math.floor(position / size) + 1;
+    selectedKey = key;
+    void tick().then(() => {
+      const row = resultButton(key);
+      if (focusInList) row?.focus();
+      row?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function stepResult(delta: number, fromKey = selected?.key) {
@@ -560,6 +771,7 @@
         value,
         label: t(`search.level.${value}`),
       }))}
+      variant="joined"
       onchange={(value: SearchPreferences["level"]) => {
         preferences.level = value;
         editing = undefined;
@@ -567,7 +779,7 @@
       }}
     />
     {#if !embedded}
-      <button type="button" class="link back" onclick={onback}>
+      <button type="button" class="back" onclick={onback}>
         ← {t("search.back")}
       </button>
     {/if}
@@ -614,14 +826,22 @@
     {/if}
   </div>
   <div class="controls">
-    <label class="control">
+    <div class="control">
       <span>{t("search.scope.label")}</span>
-      <select
-        aria-label={t("search.scope.label")}
-        value={scope?.kind}
+      <Dropdown
+        label={t("search.scope.label")}
+        variant="field"
+        value={scope?.kind ?? ""}
         disabled={!scopes.length}
-        onchange={(event) => {
-          const { value } = event.currentTarget;
+        options={scopes.map((option) => ({
+          value: option.kind,
+          label: scopeTitle(option),
+          description:
+            option.kind === "draft"
+              ? undefined
+              : t(`search.scope.${option.kind}_detail`),
+        }))}
+        onchange={(value) => {
           const next = scopes.find((option) => option.kind === value);
           if (next) {
             preferences.scope = next.kind;
@@ -630,12 +850,8 @@
           editing = undefined;
           resetPosition();
         }}
-      >
-        {#each scopes as option (option.kind)}<option value={option.kind}>
-            {scopeTitle(option)}
-          </option>{/each}
-      </select>
-    </label>
+      />
+    </div>
     <div class="control">
       <span class="mode">
         {preferences.aliasProfile
@@ -646,11 +862,9 @@
       </span>
       {#if query && (preferences.aliasProfile || opposite === "folded")}
         <button type="button" class="link" onclick={switchMode}>
-          {t(
-            preferences.aliasProfile
-              ? "search.match.return_to_text"
-              : `search.match.switch_${opposite}`,
-          )}
+          {preferences.aliasProfile
+            ? t("search.match.return_to_text")
+            : switchLabel()}
         </button>
       {/if}
     </div>
@@ -660,7 +874,12 @@
   </div>
 
   {#if advanced}
-    <div class="filters" role="group" aria-label={t("search.filters.label")}>
+    <div
+      class="filters"
+      role="group"
+      bind:this={filterBar}
+      aria-label={t("search.filters.label")}
+    >
       <span>{t("search.filters.label")}</span>
       {#each activeConditions.filter( (key) => visibleConditions.includes(key) ) as key (key)}
         <ConditionChip
@@ -676,9 +895,21 @@
       {/each}
       <MenuButton
         label={t("search.filters.add")}
+        variant="ghost"
         items={visibleConditions.map((key) => ({
           id: key,
           label: t(`search.filters.${key}`),
+          // Hai nhóm của B5: điều kiện của Bản thảo, rồi điều kiện của Hồ sơ Wiki.
+          heading:
+            key === "source"
+              ? t("search.source.drafts")
+              : key === "wiki_type"
+                ? t("search.source.wiki")
+                : undefined,
+          detail:
+            key === "wiki_type"
+              ? t("search.filters.wiki_type_detail")
+              : options[key].map(({ label }) => label).join(", "),
           disabled: key in preferences.filters,
           shortcut:
             key in preferences.filters ? t("search.filters.added") : undefined,
@@ -711,6 +942,7 @@
             value,
             label: t(`search.unit.${value}`),
           }))}
+          variant="joined"
           onchange={(value: Unit) => {
             preferences.unit = value;
             resetPosition();
@@ -726,23 +958,9 @@
             value,
             label: t(`search.sort.${value}`),
           }))}
+          variant="joined"
           onchange={(value: Sort) => {
             preferences.sort = value;
-            resetPosition();
-          }}
-        />
-      </div>
-      <div class="control">
-        <span>{t("search.size")}</span>
-        <SegmentedControl
-          label={t("search.size")}
-          value={String(size)}
-          options={PAGE_SIZES.map((value) => ({
-            value: String(value),
-            label: String(value),
-          }))}
-          onchange={(value) => {
-            preferences.size = Number(value);
             resetPosition();
           }}
         />
@@ -757,6 +975,7 @@
         onclick={() => {
           preferences.level = "advanced";
           resetPosition();
+          void restoreFocus(addCondition);
         }}
       />
     </div>
@@ -772,6 +991,7 @@
         <Button
           label={t("search.retry")}
           onclick={() => {
+            refocusEmpty = true;
             if (statusError) loadedStatus += 1;
             else retry += 1;
           }}
@@ -787,18 +1007,33 @@
     {:else if emptyState}
       <div class="empty" data-search-empty role="status">
         <h2>{t(`search.empty.${emptyState}`)}</h2>
-        <p>{t(`search.empty.${emptyState}_detail`)}</p>
-        {#if emptyState === "rebuilding"}
-          <progress aria-label={t("search.index.rebuilding")}></progress>
+        <p>
+          {t(
+            emptyState === "missing" && !commands?.searchIndexRebuild
+              ? "search.empty.missing_auto_detail"
+              : `search.empty.${emptyState}_detail`,
+          )}
+        </p>
+        {#if emptyState === "rebuilding" || emptyState === "building"}
+          <progress aria-label={t(`search.index.${emptyState}`)}></progress>
           {#if !embedded}
             <Button label={t("search.back")} onclick={onback} />
           {/if}
-        {:else if emptyState === "missing" && commands?.searchIndexRebuild}
+        {:else if emptyState === "missing"}
+          {#if commands?.searchIndexRebuild}
+            <Button
+              variant="primary"
+              label={t("search.index.build")}
+              busy={busyRebuild}
+              onclick={() => void rebuild()}
+            />
+          {/if}
           <Button
-            variant="primary"
-            label={t("search.index.build")}
-            busy={busyRebuild}
-            onclick={() => void rebuild()}
+            label={t("search.retry")}
+            onclick={() => {
+              refocusEmpty = true;
+              loadedStatus += 1;
+            }}
           />
         {/if}
       </div>
@@ -829,18 +1064,17 @@
             <dd>{resultSummary}</dd>
           </div>
         </dl>
-        {#if data || wiki.length || !searchesDrafts}
+        {#if searching}
+          <p class="counts" role="status">
+            {t("search.results.searching", { query })}
+          </p>
+        {:else if data || wiki.length || !searchesDrafts}
           <p class="counts">
-            {#if data}<strong>
-                {t(
-                  !chapterCounts
-                    ? "search.results.counts_drafts"
-                    : data.counts.drafts_matched
-                      ? "search.results.counts_with_drafts"
-                      : "search.results.counts",
-                  { ...data.counts },
-                )}
-              </strong>{/if}
+            {#if data}<span>
+                {#each countParts(data) as part, index (index)}{#if index % 2}<strong>
+                      {part}
+                    </strong>{:else}{part}{/if}{/each}
+              </span>{/if}
             {#if wantsWiki && !storyId}
               <span>
                 {t("search.results.wiki_not_applicable", {
@@ -854,38 +1088,94 @@
             {/if}
           </p>
         {/if}
+        {#if data && partial && !searching}
+          <p class="partial" role="status">
+            {t("search.results.partial", {
+              shown: segmentsRead,
+              total: data.counts.segments,
+            })}
+          </p>
+        {/if}
         {#if advanced && density.length}
-          {@const current = Math.max(
-            0,
-            density.findIndex(({ key }) => key === selected?.key),
+          {@const current = density.findIndex(
+            ({ key }) => key === viewedChapter,
           )}
-          <div class="density" data-search-density>
-            <span>{t("search.results.density")}</span>
-            <div class="bars">
-              {#each density as chapter, index (chapter.key)}
-                <button
-                  type="button"
-                  class="density-bar"
-                  style:--share={chapter.hits.length / maxDensity}
-                  aria-label={t("search.results.density_chapter", {
-                    chapter: chapter.title,
-                    count: chapter.hits.length,
-                  })}
-                  title={t("search.results.density_chapter", {
-                    chapter: chapter.title,
-                    count: chapter.hits.length,
-                  })}
-                  tabindex={index === current ? 0 : -1}
-                  aria-pressed={selected?.key === chapter.key}
-                  onkeydown={(event) => densityKey(event, index)}
-                  onclick={() => showChapter(chapter.key)}
-                ></button>
+          {@const viewed = density.find(({ key }) => key === viewedChapter)}
+          <div class="density" class:stale={searching} data-search-density>
+            <p class="density-head">
+              {#if storyTitle}<strong title={storyTitle}>
+                  {storyTitle}
+                </strong>{/if}
+              <span>
+                {[
+                  t("search.results.density"),
+                  ...(data
+                    ? [
+                        t("search.results.density_matched", {
+                          matched: data.counts.chapters_matched,
+                          total: data.counts.chapters_in_scope,
+                        }),
+                      ]
+                    : []),
+                  ...(complete
+                    ? [t("search.results.density_most", { count: maxDensity })]
+                    : []),
+                ].join(" · ")}
+              </span>
+            </p>
+            <div
+              class="strip"
+              data-density-strip
+              role="slider"
+              tabindex="0"
+              aria-label={t("search.results.density")}
+              aria-valuemin={1}
+              aria-valuemax={density.length}
+              aria-valuenow={Math.max(0, current) + 1}
+              aria-valuetext={viewed
+                ? barLabel(viewed.title, viewed.hits.length)
+                : t("search.results.density_unviewed")}
+              onkeydown={(event) => densityKey(event, current)}
+              onclick={densityClick}
+            >
+              {#each densityGroups as volume, group (group)}
+                {@const title = volume.title || t("search.results.no_volume")}
+                <div
+                  class="density-volume"
+                  style:flex-grow={volume.bars.length}
+                >
+                  <div class="bars">
+                    {#each volume.bars as bar, offset (offset)}
+                      <span
+                        class="density-bar"
+                        class:unmatched={!bar.row}
+                        class:viewed-bar={bar.row && bar.row === viewed}
+                        style:--share={!bar.row
+                          ? 0
+                          : complete
+                            ? bar.row.hits.length / maxDensity
+                            : 1}
+                        data-chapter={bar.row?.key}
+                        title={barLabel(bar.title, bar.row?.hits.length ?? 0)}
+                      ></span>
+                    {/each}
+                  </div>
+                  <span class="volume-label" {title}>{title}</span>
+                </div>
               {/each}
             </div>
+            <!-- Dòng luôn có chỗ, để danh sách không nhảy khi chuyển sang hồ sơ hay Quyển. -->
+            <p class="viewed" title={viewed?.title}>
+              {viewed
+                ? t("search.results.density_current", { chapter: viewed.title })
+                : ""}
+            </p>
           </div>
         {/if}
         <section
           class="results"
+          class:stale={searching}
+          aria-busy={pending}
           aria-label={t("search.results.label")}
           bind:this={resultList}
         >
@@ -898,23 +1188,26 @@
               {segment}
               groupByVolume={unit === "chapter" && sort === "story"}
               {chapterCounts}
+              segments={data?.counts.segments}
+              {complete}
+              {volumeTotals}
               onselect={select}
               onchapter={showChapter}
               {typeTitle}
             />
-          {:else if data || !searchesDrafts}
+          {:else if !pending && (data || !searchesDrafts)}
             <div class="no-hits" role="status">
-              <strong>{t("search.results.none")}</strong>
-              <span>
-                {t("search.results.none_detail", {
-                  query,
-                  scope: scopeTitle(scope),
-                  count: advanced ? filterCount : 0,
-                })}
-              </span>
+              <strong>
+                {t(
+                  advanced && filterCount
+                    ? "search.results.none_conditions"
+                    : "search.results.none",
+                  { query, scope: scopeTitle(scope), count: filterCount },
+                )}
+              </strong>
               <div class="empty-actions">
                 {#if !preferences.aliasProfile && mode === "accented"}<Button
-                    label={t("search.match.switch_folded")}
+                    label={switchLabel()}
                     onclick={switchMode}
                   />{/if}
                 {#if advanced && activeConditions.length}<Button
@@ -925,18 +1218,45 @@
             </div>
           {/if}
         </section>
-        {#if pages > 1}
-          <Pagination
-            label={t("search.results.pagination")}
-            summary={t("search.results.page_range", {
-              first: (currentPage - 1) * size + 1,
-              last: Math.min(currentPage * size, pageRows.length),
-              total: pageRows.length,
-            })}
-            page={currentPage}
-            {pages}
-            onchange={goToPage}
-          />
+        {#if pages > 1 || (advanced && pageRows.length > PAGE_SIZES[0])}
+          <div class="pager" class:stale={searching}>
+            {#if pages > 1}
+              <Pagination
+                label={t("search.results.pagination")}
+                summary={t(
+                  complete
+                    ? "search.results.page_range"
+                    : "search.results.page_range_partial",
+                  {
+                    first: (currentPage - 1) * size + 1,
+                    last: Math.min(currentPage * size, pageRows.length),
+                    total: pageRows.length,
+                  },
+                )}
+                page={currentPage}
+                {pages}
+                onchange={goToPage}
+              />
+            {/if}
+            {#if advanced}
+              <div class="control size">
+                <span>{t("search.size")}</span>
+                <SegmentedControl
+                  label={t("search.size")}
+                  value={String(size)}
+                  options={PAGE_SIZES.map((value) => ({
+                    value: String(value),
+                    label: String(value),
+                  }))}
+                  variant="joined"
+                  onchange={(value) => {
+                    preferences.size = Number(value);
+                    resetPosition();
+                  }}
+                />
+              </div>
+            {/if}
+          </div>
         {/if}
       </div>
       <SearchPreview
@@ -944,6 +1264,16 @@
         row={selected}
         {segment}
         {chapterCounts}
+        {complete}
+        {storyTitle}
+        position={segmentPosition}
+        length={siblings.length}
+        first={!visibleKeys[selectedIndex - 1]}
+        last={!visibleKeys[selectedIndex + 1]}
+        locked={pending}
+        stale={searching}
+        onstay={() =>
+          void restoreFocus(() => resultButton(selected?.key) ?? input)}
         onsegment={stepSegment}
         onresult={stepResult}
         onmentions={useAliases}
@@ -960,21 +1290,23 @@
         scope: scope ? scopeTitle(scope) : t("search.title"),
       })}
     </span>
-    <span>{t(`search.index.${indexState}`)}</span>
+    <span class="index-state" data-state={indexState}>
+      <i aria-hidden="true"></i>{t(`search.index.${indexState}`)}
+    </span>
   </footer>
 </section>
 
 <style>
   .search-page {
     --search-gap: calc(var(--space-4) + var(--space-1) / 2);
+    --search-inset: calc(var(--space-5) + var(--space-1));
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     min-inline-size: 0;
     block-size: calc(100dvh - var(--frame-height));
     overflow: auto;
-    padding: calc(var(--space-4) + var(--space-1))
-      calc(var(--space-5) + var(--space-1)) 0;
+    padding: calc(var(--space-4) + var(--space-1)) var(--search-inset) 0;
     color: var(--color-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-body);
@@ -1020,11 +1352,12 @@
     inline-size: 100%;
     block-size: calc(var(--space-6) + var(--space-3) + var(--space-1) / 2);
     padding: 0 var(--space-7) 0 calc(var(--space-6) + var(--space-3));
-    border: var(--selected-ring-width) solid var(--color-line);
-    border-radius: var(--radius-panel);
+    border: var(--selected-ring-width) solid var(--color-control-line);
+    border-radius: var(--space-3);
     background: var(--color-paper);
     color: var(--color-text);
     font: inherit;
+    font-size: calc(var(--font-size-body) + var(--space-1) / 2);
   }
   .query input::-webkit-search-cancel-button {
     display: none;
@@ -1049,9 +1382,37 @@
   .mode {
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--color-selected);
-    color: var(--color-text);
+    background: var(--color-chip);
+    color: var(--color-accent);
     font-weight: var(--font-weight-strong);
+  }
+  .mode {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--control-height) - var(--space-1));
+  }
+  .query input:focus-visible,
+  .clear:focus-visible,
+  .link:focus-visible,
+  .back:focus-visible,
+  .strip:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+  .back {
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    cursor: pointer;
+  }
+  .back:hover {
+    background: var(--color-selected);
   }
   .clear {
     position: absolute;
@@ -1075,17 +1436,7 @@
   }
   .control {
     min-inline-size: 0;
-  }
-  select {
-    min-inline-size: 0;
     max-inline-size: 100%;
-    min-block-size: var(--control-height);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    padding-inline: var(--space-2);
-    background: var(--color-paper);
-    color: var(--color-text);
-    font: inherit;
   }
   .link {
     min-block-size: var(--space-5);
@@ -1109,13 +1460,22 @@
     border-radius: var(--radius-pill);
     background: var(--color-paper);
   }
-  .index i {
+  .index-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .index i,
+  .index-state i {
+    box-sizing: border-box;
+    flex: none;
     inline-size: var(--space-2);
     block-size: var(--space-2);
     border: var(--border-width) solid var(--color-accent);
     border-radius: var(--radius-pill);
   }
-  .index[data-state="ready"] i {
+  .index[data-state="ready"] i,
+  .index-state[data-state="ready"] i {
     background: var(--color-accent);
   }
   .filters,
@@ -1179,6 +1539,10 @@
     display: inline;
     margin: 0;
   }
+  .counts strong {
+    color: var(--color-text);
+    font-weight: var(--font-weight-strong);
+  }
   .counts {
     display: flex;
     flex-wrap: wrap;
@@ -1197,10 +1561,54 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
   }
+  .density-head,
+  .viewed {
+    margin: 0;
+  }
+  .density-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+  .density-head strong {
+    color: var(--color-text-soft);
+    font-weight: var(--font-weight-strong);
+  }
+  .density-head strong,
+  .volume-label,
+  .viewed {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .viewed {
+    min-block-size: var(--line-height-label);
+    line-height: var(--line-height-label);
+    color: var(--color-text-soft);
+  }
+  .strip {
+    display: flex;
+    gap: var(--space-1);
+    cursor: pointer;
+  }
+  .partial {
+    margin: 0;
+    padding-block-end: var(--space-2);
+    font-size: var(--font-size-secondary);
+  }
+  .stale {
+    opacity: 0.55;
+  }
+  .density-volume {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .volume-label {
+    display: block;
+  }
   .bars {
     display: flex;
     align-items: stretch;
-    gap: var(--border-width);
     block-size: calc(var(--control-height) - var(--space-1) / 2);
     margin-block-start: var(--space-1);
   }
@@ -1208,22 +1616,52 @@
     position: relative;
     flex: 1;
     min-inline-size: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
   }
+  /* Khe nằm trong vạch, nên hàng trăm Chương vẫn vừa dải. */
   .density-bar::after {
     content: "";
     position: absolute;
-    inset: auto 0 0;
+    inset: auto min(var(--border-width), 25%) 0 0;
     block-size: max(var(--space-1), calc(var(--share) * 100%));
     border-radius: var(--space-1) var(--space-1) 0 0;
     background: var(--color-accent);
+    opacity: 0.55;
+  }
+  .unmatched::after {
+    block-size: calc(var(--space-1) / 2);
+    border-radius: 0;
   }
   .density-bar:hover::after,
-  .density-bar[aria-pressed="true"]::after {
-    background: var(--color-warm);
+  .viewed-bar::after {
+    opacity: 1;
+  }
+  .viewed-bar::after {
+    background: var(--color-find-current);
+  }
+  @media (forced-colors: active) {
+    .density-bar::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+      opacity: 1;
+    }
+    .viewed-bar::after {
+      background: Highlight;
+    }
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+  .pager > :global(nav) {
+    flex: 1;
+  }
+  .size {
+    padding-block-start: var(--space-2);
   }
   .results {
     flex: 1;
@@ -1235,7 +1673,7 @@
   .empty,
   .no-hits {
     box-sizing: border-box;
-    border: var(--border-width) dashed var(--color-line);
+    border: var(--border-width) dashed var(--color-control-line);
     border-radius: var(--radius-panel);
     color: var(--color-text-muted);
     overflow-wrap: anywhere;
@@ -1279,9 +1717,15 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: var(--space-1) var(--space-2);
-    padding-block: var(--space-1);
+    box-sizing: border-box;
+    min-block-size: var(--status-bar-height);
+    margin-inline: calc(-1 * var(--search-inset));
+    padding: var(--space-1) var(--space-3);
     border-block-start: var(--border-width) solid var(--color-line);
+    background: var(--color-bg-side);
+    overflow-wrap: anywhere;
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
   }
@@ -1290,7 +1734,7 @@
     .search-page {
       block-size: auto;
       min-block-size: calc(100dvh - var(--frame-height));
-      padding-inline: var(--space-3);
+      --search-inset: var(--space-3);
     }
     .grid {
       grid-template-columns: minmax(0, 1fr);

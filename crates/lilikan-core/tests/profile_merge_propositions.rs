@@ -133,13 +133,13 @@ impl Case {
                 op_id: OpId::new(),
                 context_id: self.ctx,
                 question: question.into(),
-                start_chapter_id: Some(self.chapter),
-                start_scene_id: None,
+                note: String::new(),
                 answers: vec!["Không ai cả".into()],
                 participants: participants
                     .iter()
                     .map(|&(who, role)| (self.p[who], role.into()))
                     .collect(),
+                start: NarrativePlace::Chapter(self.chapter),
             },
             3,
         )
@@ -168,8 +168,6 @@ impl Case {
     ) -> TurnContent {
         TurnContent {
             kind,
-            chapter_id: self.chapter,
-            scene_id: None,
             sort: Some(1),
             from: from
                 .iter()
@@ -187,6 +185,7 @@ impl Case {
                 negated: false,
             }),
             implication: None,
+            place: NarrativePlace::Chapter(self.chapter),
         }
     }
 

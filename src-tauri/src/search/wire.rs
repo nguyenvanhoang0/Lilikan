@@ -56,6 +56,8 @@ pub(crate) struct SearchQueryReq {
     scope: SearchScope,
     limit: NonZeroU32,
     doc_kinds: Option<Vec<SearchDocKind>>,
+    /// Vắng thì tìm mọi nguồn.
+    source_parts: Option<Vec<String>>,
 }
 
 impl SearchQueryReq {
@@ -65,6 +67,7 @@ impl SearchQueryReq {
             scope: self.scope.into(),
             limit: self.limit,
             doc_kinds: self.doc_kinds,
+            source_parts: self.source_parts,
         })
     }
 }
@@ -140,14 +143,17 @@ pub(crate) struct SearchStatusReq {}
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct SearchStatusRes {
     updating: bool,
+    /// Lượt chỉ mục gần nhất lỗi hoặc không có luồng cập nhật: kết quả có thể thiếu chữ mới.
+    stalled: bool,
     generation: Option<i64>,
     analyzer_version: Option<i64>,
 }
 
-impl From<SearchStatus> for SearchStatusRes {
-    fn from(status: SearchStatus) -> Self {
+impl SearchStatusRes {
+    pub(super) fn new(status: SearchStatus, stalled: bool) -> Self {
         Self {
             updating: status.updating,
+            stalled,
             generation: status.generation,
             analyzer_version: status.analyzer_version,
         }

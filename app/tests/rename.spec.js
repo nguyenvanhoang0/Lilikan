@@ -63,7 +63,7 @@ test("B57-1 a new Story is renamed in place and keeps the saved name on the shel
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await expect(heading(page)).toHaveText("Truyện chưa đặt tên");
   await nameButton(page).click();
   await expect(field(page)).toBeFocused();
@@ -124,7 +124,7 @@ test("B57-1 the Studio renames a Chapter through the Chapter and updates the fin
   await page.keyboard.type("zzz");
   await expect(page.getByRole("search")).toContainText("Đêm lũ");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
   await expect(page.getByText("Xuất Markdown · Đêm lũ")).toBeVisible();
 
@@ -229,6 +229,8 @@ for (const [place, url] of [
     const row = page.getByRole("listitem").filter({ has: link });
     const button = pencil(page, CHAPTER.title);
     await expect.poll(() => opacity(button)).toBe("0");
+    // Rê chuột không được tự cuộn trang giữa hai lần đo.
+    await row.scrollIntoViewIfNeeded();
     const before = await box(row);
     await link.hover();
     await expect.poll(() => opacity(button)).toBe("1");

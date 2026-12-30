@@ -564,7 +564,7 @@ fn common_lengths<'a>(
     lengths
 }
 
-fn paragraph_text(paragraph: &Value) -> String {
+pub(super) fn paragraph_text(paragraph: &Value) -> String {
     paragraph["content"]
         .as_array()
         .into_iter()
@@ -581,6 +581,19 @@ fn decode(doc: &Value) -> String {
         .map(paragraph_text)
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// Tên hiện ở danh sách: tiêu đề, trống thì dòng đầu của nội dung.
+pub(super) fn display_title(title: String, body: &str) -> String {
+    if !title.is_empty() {
+        return title;
+    }
+    body.lines()
+        .next()
+        .unwrap_or_default()
+        .graphemes(true)
+        .take(DISPLAY_TITLE_LENGTH)
+        .collect()
 }
 
 // Lọc trên siêu dữ liệu trước khi mở Doc. Chỉ trang đầu cần tổng và tên thẻ.
@@ -653,12 +666,16 @@ pub(super) fn read_page(
        AND r.object_id=i.idea_id AND r.object_kind='idea'))
        AND o.presence='present' AND o.lifecycle=?2
        AND (?3 IS NULL OR (i.updated_utc_ms,i.idea_id)<(?3,?4))
+       AND (?5 IS NULL OR EXISTS (SELECT 1 FROM idea_uses t WHERE t.idea_id=i.idea_id
+         AND t.target_id=?5 AND t.detached_utc_ms IS NULL AND (?6 IS NULL OR t.use_code=?6)))
      ORDER BY i.updated_utc_ms DESC,i.idea_id DESC")?;
     let mut rows = stmt.query(params![
         req.scope_id.map(|s| *s.as_bytes()),
         if req.archived { "archived" } else { "active" },
         req.cursor.as_ref().map(|c| c.updated_utc_ms),
-        req.cursor.as_ref().map(|c| *c.id.as_bytes())
+        req.cursor.as_ref().map(|c| *c.id.as_bytes()),
+        req.target_id.map(|t| *t.as_bytes()),
+        req.use_code
     ])?;
     let mut items: Vec<ipc::IdeaSummary> = Vec::new();
     let mut total = 0;
@@ -680,6 +697,8 @@ pub(super) fn read_page(
             used: row.get(10)?,
         };
         let used = match req.use_code.as_deref() {
+            // Có đích thì câu truy vấn đã xét loại dùng; số đếm ở đây là tổng mọi đích.
+            _ if req.target_id.is_some() => true,
             None => true,
             Some("reference") => use_summary.reference > 0,
             Some("planned") => use_summary.planned > 0,
@@ -744,20 +763,10 @@ pub(super) fn read_page(
             String::new()
         };
         let title: String = row.get(1)?;
-        let display_title = if title.is_empty() {
-            body.lines()
-                .next()
-                .unwrap_or_default()
-                .graphemes(true)
-                .take(DISPLAY_TITLE_LENGTH)
-                .collect()
-        } else {
-            title
-        };
         items.push(ipc::IdeaSummary {
             id,
             scope_id,
-            display_title,
+            display_title: display_title(title, &body),
             story_title: row.get(6)?,
             updated_utc_ms: row.get(3)?,
             lifecycle_code,

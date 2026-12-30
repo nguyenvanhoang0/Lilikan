@@ -412,6 +412,109 @@ test("a dialog opened from another dialog returns focus to the outer button", as
   await expect(outerOther).toBeFocused();
 });
 
+// Dựng khung xem ảnh với một ảnh mà máy chủ chưa trả, cạnh nút mở và một nút khác.
+async function openPendingImage(page) {
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+  await page.route("**/pending-image.svg", async (route) => {
+    await answered;
+    // Khung đã đóng thì trình duyệt có thể đã bỏ lượt tải.
+    await route
+      .fulfill({
+        contentType: "image/svg+xml",
+        body: "<svg xmlns='http://www.w3.org/2000/svg' width='4000' height='1000'/>",
+      })
+      .catch(() => undefined);
+  });
+  await page.goto("/");
+  await loadOverlayRuntime(page);
+  await page.evaluate(async () => {
+    const { mount, flushSync, createRawSnippet } =
+      window.__overlayRuntime.svelte;
+    const { proxy } = window.__overlayRuntime.client;
+    const { default: ImageViewer } =
+      await import("/src/lib/ui/overlay/ImageViewer.svelte");
+    const host = document.createElement("div");
+    host.innerHTML =
+      '<button type="button" id="viewer-opener">Xem ảnh lớn</button><button type="button" id="viewer-other">Nút khác</button>';
+    document.body.append(host);
+    const props = proxy({
+      open: false,
+      label: "Ảnh lớn",
+      children: createRawSnippet(() => ({
+        render: () => '<img src="/pending-image.svg" alt="Ảnh đang tải">',
+      })),
+    });
+    host.querySelector("#viewer-opener").addEventListener("click", () => {
+      props.open = true;
+      flushSync();
+    });
+    mount(ImageViewer, { target: host, props });
+  });
+  const requested = page.waitForRequest("**/pending-image.svg");
+  await page.locator("#viewer-opener").click();
+  await requested;
+  await expect(page.getByRole("dialog", { name: "Ảnh lớn" })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.querySelector("dialog[open] img").complete,
+    ),
+  ).toBe(false);
+  return answer;
+}
+
+// Nghiệm thu P-C34 ca 4: ảnh lớn chưa tải xong thì khung vẫn đóng ngay, ảnh về sau không làm gì thêm.
+for (const [name, close] of [
+  ["Escape", (page) => page.keyboard.press("Escape")],
+  [
+    "the close button",
+    (page) =>
+      page
+        .getByRole("dialog", { name: "Ảnh lớn" })
+        .getByRole("button", { name: "Đóng" })
+        .click(),
+  ],
+]) {
+  test(`${name} closes the image viewer while its image is still loading`, async ({
+    page,
+  }) => {
+    const answer = await openPendingImage(page);
+    await close(page);
+    const image = page.locator('img[src="/pending-image.svg"]');
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(image).toHaveCount(0);
+    await expect(page.locator("#viewer-opener")).toBeFocused();
+    answer();
+    await page.unrouteAll({ behavior: "wait" });
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(image).toHaveCount(0);
+    await expect(page.locator("#viewer-opener")).toBeFocused();
+  });
+}
+
+// Nghiệm thu P-C34 ca 4: như trên, focus đã sang nút khác trước sự kiện `close` trễ thì ở lại nút đó (P-B94).
+test("a late close event of a loading image viewer leaves focus where it moved", async ({
+  page,
+}) => {
+  const answer = await openPendingImage(page);
+  const stayedOnOther = await page.evaluate(async () => {
+    const node = document.querySelector("dialog[open]");
+    const other = document.querySelector("#viewer-other");
+    const late = new Promise((done) =>
+      node.addEventListener("close", () => setTimeout(done), { once: true }),
+    );
+    node.querySelector(".bar button").click();
+    while (node.open) await Promise.resolve();
+    other.focus();
+    await late;
+    return document.activeElement === other;
+  });
+  expect(stayedOnOther).toBe(true);
+  answer();
+  await page.unrouteAll({ behavior: "wait" });
+  await expect(page.locator("#viewer-other")).toBeFocused();
+});
+
 // Dropdown trong dialog: Esc đầu đóng dropdown, Esc sau mới đóng dialog.
 test("Escape inside a dropdown in a dialog closes only the dropdown", async ({
   page,

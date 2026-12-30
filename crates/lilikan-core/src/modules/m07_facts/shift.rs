@@ -27,6 +27,28 @@ impl SceneChangeHook for FactsShift<'_> {
 
 type Groups = HashMap<(Uuid, String), HashSet<Uuid>>;
 
+/// Vì sao xét lại. Quyết định việc nào được mở, việc sẵn có thì luôn theo hiện trạng.
+#[derive(Clone, Copy)]
+enum Cause {
+    /// Tác giả sửa dữ kiện: không mở việc.
+    Edited,
+    /// Mạch kể đổi: mở mọi lý do.
+    Shifted,
+    /// Xét lại cả ngữ cảnh.
+    Rechecked,
+}
+impl Cause {
+    // Xét lại không biết mâu thuẫn do dời hay do tác giả tự ghi, nên không mở việc vì nó
+    // (P-M69 Bất biến 6). Việc tác giả đã đóng thì N2 giữ.
+    fn may_open(self, reason: &str) -> bool {
+        match self {
+            Self::Edited => false,
+            Self::Shifted => true,
+            Self::Rechecked => reason != "conflict",
+        }
+    }
+}
+
 // Lọc ngay trên cột biên, không giải mã giá trị của hồ sơ khác.
 fn collect(
     tx: &Transaction,
@@ -47,18 +69,51 @@ fn collect(
             storage::READABLE
         ))?;
         let args = std::iter::once(context.to_bytes()).chain(batch.iter().copied());
-        let mut rows = q.query(rusqlite::params_from_iter(args))?;
-        while let Some(r) = rows.next()? {
-            groups
-                .entry((Uuid::from_bytes(r.get(0)?), r.get(1)?))
-                .or_default()
-                .insert(Uuid::from_bytes(r.get(2)?));
-        }
+        group(q.query(rusqlite::params_from_iter(args))?, groups)?;
     }
     Ok(())
 }
 
+// Hàng gồm hồ sơ, thuộc tính, dữ kiện.
+fn group(mut rows: rusqlite::Rows<'_>, groups: &mut Groups) -> Result<(), AppError> {
+    while let Some(r) = rows.next()? {
+        groups
+            .entry((Uuid::from_bytes(r.get(0)?), r.get(1)?))
+            .or_default()
+            .insert(Uuid::from_bytes(r.get(2)?));
+    }
+    Ok(())
+}
+
+fn fact_id(text: &str) -> Result<Uuid, AppError> {
+    Uuid::parse_str(text).map_err(|_| AppError::new("internal.bug"))
+}
+
 impl FactsShift<'_> {
+    /// Xét lại mọi dữ kiện còn dùng của một ngữ cảnh khi không có lời báo, như sau khi nhập gói
+    /// hoặc bật lại công cụ. Chạy lại khi không có gì đổi thì không ghi.
+    /// Tắt `wiki.time` thì không làm gì. Lỗi đọc, ghi trả nguyên để bên gọi quay lui.
+    pub fn recalculate(
+        &self,
+        tx: &Transaction,
+        context: ContextId,
+        now: UtcMs,
+    ) -> Result<(), AppError> {
+        let scope = match readable_story(tx, context, None) {
+            Ok(s) => Uuid::from_bytes(s),
+            Err(e) if e.code == "module.off" => return Ok(()),
+            Err(e) => return Err(e),
+        };
+        let mut groups = Groups::new();
+        let mut q = tx.prepare_cached(&format!(
+            "SELECT profile_id,attribute_code,fact_id FROM moc_fact_states
+             WHERE context_id=?1 AND removed_utc_ms IS NULL AND {}",
+            storage::READABLE
+        ))?;
+        group(q.query([context.to_bytes()])?, &mut groups)?;
+        self.sync_groups(tx, (scope, context), groups, true, Cause::Rechecked, now)
+    }
+
     fn update(
         &self,
         tx: &Transaction,
@@ -94,6 +149,19 @@ impl FactsShift<'_> {
             .collect();
         collect(tx, context, "chapter", &chapter_ids, &mut groups)?;
         collect(tx, context, "scene", &ids, &mut groups)?;
+        self.sync_groups(tx, (scope, context), groups, enabled, Cause::Shifted, now)
+    }
+
+    // Đọc mạch kể đúng một lần cho mọi nhóm. Không có dữ kiện nào thì không đọc.
+    fn sync_groups(
+        &self,
+        tx: &Transaction,
+        (scope, context): (Uuid, ContextId),
+        groups: Groups,
+        enabled: bool,
+        cause: Cause,
+        now: UtcMs,
+    ) -> Result<(), AppError> {
         if groups.is_empty() {
             return Ok(());
         }
@@ -122,9 +190,9 @@ impl FactsShift<'_> {
                 now,
             };
             if ordered {
-                series.sync(&ids, true)?
+                series.sync(&ids, cause)?
             } else {
-                series.chapters_only(&ids)?
+                series.chapters_only(&ids, cause)?
             }
         }
         Ok(())
@@ -158,8 +226,9 @@ impl Reviews<'_, '_> {
             removed,
         )
     }
-    fn sync(&self, ids: &HashSet<Uuid>, shift: bool) -> Result<(), AppError> {
-        for item in history::ordered(self.view, self.rows(!shift)?) {
+    fn sync(&self, ids: &HashSet<Uuid>, cause: Cause) -> Result<(), AppError> {
+        let removed = matches!(cause, Cause::Edited);
+        for item in history::ordered(self.view, self.rows(removed)?) {
             if !ids.contains(&item.fact_id) {
                 continue;
             }
@@ -177,14 +246,18 @@ impl Reviews<'_, '_> {
             } else {
                 None
             };
-            self.review(item.fact_id)
-                .sync(self.tx, reason, self.now, shift)?;
+            self.settle(item.fact_id, reason, cause)?;
         }
         Ok(())
     }
 
+    fn settle(&self, fact: Uuid, reason: Option<&str>, cause: Cause) -> Result<(), AppError> {
+        let open = reason.is_some_and(|reason| cause.may_open(reason));
+        self.review(fact).sync(self.tx, reason, self.now, open)
+    }
+
     // Khi Timeline tắt chỉ N2 còn xác nhận được Chương hiện diện.
-    fn chapters_only(&self, ids: &HashSet<Uuid>) -> Result<(), AppError> {
+    fn chapters_only(&self, ids: &HashSet<Uuid>, cause: Cause) -> Result<(), AppError> {
         let mut q = self.tx.prepare_cached(
             "SELECT 1 FROM chapter_placements p JOIN chapters c ON c.chapter_id=p.chapter_id
              JOIN objects o ON o.object_id=c.chapter_id
@@ -210,7 +283,7 @@ impl Reviews<'_, '_> {
             if reason.is_none() && bounds.iter().any(|b| matches!(b, Bound::Scene(_))) {
                 continue;
             }
-            self.review(f.id).sync(self.tx, reason, self.now, true)?;
+            self.settle(f.id, reason, cause)?;
         }
         Ok(())
     }
@@ -218,10 +291,12 @@ impl Reviews<'_, '_> {
 
 impl Facts<'_, '_> {
     pub(super) fn refresh(&self, v: &View, now: UtcMs) -> Result<(), AppError> {
+        // Việc tác giả đã đánh dấu xong cũng phải biết nguyên nhân đã hết. Lượt gộp hồ sơ không
+        // đổi đích của việc đã xong, nên tìm nó theo dữ kiện.
         let mut query = self.tx.prepare_cached(
             "SELECT scope_id,json_extract(payload,'$.fact_id') FROM review_queue
-             WHERE source_part='m07_moc' AND context_id=? AND target_id=?
-               AND state IN ('open','dismissed') AND json_extract(payload,'$.attribute_code')=?",
+             WHERE source_part='m07_moc' AND context_id=? AND (target_id=? OR state='done')
+               AND closed_by IS NOT 'app' AND json_extract(payload,'$.attribute_code')=?",
         )?;
         let mut rows = query.query(params![
             self.context_id.to_bytes(),
@@ -232,10 +307,7 @@ impl Facts<'_, '_> {
         let mut scope = None;
         while let Some(row) = rows.next()? {
             scope = Some(Uuid::from_bytes(row.get(0)?));
-            ids.insert(
-                Uuid::parse_str(&row.get::<_, String>(1)?)
-                    .map_err(|_| AppError::new("internal.bug"))?,
-            );
+            ids.insert(fact_id(&row.get::<_, String>(1)?)?);
         }
         if let Some(scope) = scope {
             Reviews {
@@ -246,7 +318,7 @@ impl Facts<'_, '_> {
                 attribute: self.attribute_code,
                 now,
             }
-            .sync(&ids, false)?;
+            .sync(&ids, Cause::Edited)?;
         }
         Ok(())
     }

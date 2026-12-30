@@ -1,0 +1,108 @@
+# P-G19 · Phiên bản đổi tên được, tạo nhầm thì hoàn tác được (lõi và lệnh)
+
+- **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
+- **Ảnh hưởng đến** Phiên bản.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1379](https://github.com/nguyenvanhoang0/Lilikan/pull/1379).
+
+- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
+- **Cần có trước** —; **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
+
+## Mục lục đọc
+
+**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G19`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 1–183 | 1–183 | 600 |
+| 2 | `src-tauri/src/version.rs` | dòng 1–121 | 1–121 | 383 |
+| 3 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 43–92 | 43–92 | 202 |
+| 4 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 1–122 | 1–122 | 734 |
+| 5 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 40–66 | 40–66 | 192 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 197–270 | 197–270 | 234 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 652–715 | 652–715 | 189 |
+| 8 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 168–195 | 168–195 | 94 |
+
+## Mục tiêu
+
+Đặt tên «Bản gửi thi» cho v1, sửa «Sửa đoạn kêt» thành «Sửa đoạn kết». Bấm nhầm «Tạo phiên bản…» thì Hoàn tác: v3 biến mất, đang viết lại ở v2. Nay tên chỉ gõ được một lần lúc tạo, v1 không bao giờ có tên, v3 nhầm nằm đó mãi.
+
+## Bất biến
+
+1. Đổi tên không đổi chữ, mốc, bản chính, thứ tự hay giờ của phiên bản.
+2. Hoàn tác tạo chỉ chạy khi phiên bản đó **chưa có chữ nào được ghi** và chưa gì khác trỏ tới; trả đúng bản **đang viết** trước đó, không phải bản nguồn. Bản chính không đổi, vì tạo phiên bản không đụng bản chính.
+3. Số phiên bản đã dùng **không bao giờ** cấp lại: bỏ v3 thì bản kế là v4. Cấp lại thì gói cũ hay máy khác có thể mang hai v3 khác nhau.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 1b | Đang viết v2, tạo v3 từ một mốc cũ của v1, rồi Hoàn tác | về đầu của v2, không phải v1 |
+| 2 | Tên trống, toàn khoảng trắng | bỏ tên, về «v1» |
+| 2b | Tên quá 200 ký tự, có xuống dòng; cả ở `ver_create` | `input.invalid` |
+| 3 | Đổi tên khi nơi khác vừa đổi | so tên đã thấy, khác thì `conflict.stale`; áp lại cùng tên là thành công |
+| 4 | Hoàn tác tạo sau khi đã gõ, đã đặt làm bản chính, đã đăng, đã có bản dịch, đã gắn neo, ghi chú, cảnh, đã là nguồn của phiên bản khác | `conflict.state`, nêu lý do |
+| 5 | Hoàn tác tạo khi Chương đang mở để viết | quyền sửa và con trỏ về bản cũ, không mất chữ đang chờ lưu |
+| 6 | Gửi lại cùng `op_id`, cả khi v3 đã bỏ | kết quả cũ, không phải `notfound.object` |
+| 7 | Sao lưu, phục hồi, Sao chép Truyện, cả khi có phiên bản đã bỏ | tên đi theo; phiên bản đã bỏ không hiện lại |
+| 7b | Nhập gói vào kho đã có cùng phiên bản mà tên khác; nhập lại gói cũ vào chính kho vừa đổi tên | tên theo quyết định của Doc; không chọn thì giữ tên ở máy, **không** báo xung đột (mô phỏng: nay `conflict.state` ở mọi lựa chọn) |
+| 8 | Kho chỉ đọc | `vault.read_only` |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; tệp adapter của lệnh `ver_*` ở `src-tauri/src/`, `main.rs`; `crates/lilikan-core/src/foundation/n1_vault/import/` (`records.rs`, `items.rs`, `apply.rs`, `reconcile.rs`), `n1_vault/package/snapshot.rs`, `n1_vault/rebuild/` và bộ thử; các chỗ đếm phiên bản (`n2_library/archive_preview.rs`, `archive_list.rs`, `n4_versions/empty_history.rs`); `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai mã sự kiện `version.renamed`, `version.removed`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh `ver_rename`, `ver_create_undo`, phiếu cho phép); `app/src/lib/bridge/`; tệp sinh. Không migration: `doc_versions.label` đã có.
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch,** kê mọi bảng có thể trỏ một phiên bản và cách ca 4 nhận ra.
+- `ver_rename` nhận `expected_label`. `ver_create_undo` nhận `return_revision_id` do giao diện giữ từ trước lúc tạo; lõi kiểm đó còn là đầu của một phiên bản dùng được của Doc. Tác giả đã rời v3 thì giữ nguyên nơi đang viết.
+- Bỏ phiên bản là **ẩn**: giữ dòng `doc_versions`, đối tượng thành `purged_stub` (trigger `objects_no_delete` chặn xóa), gỡ ghim nguồn và tip. `ver_list` đã tự lọc.
+- **Gói mang cả dấu «đã bỏ»:** gói xuất dòng đối tượng `purged_stub` của phiên bản; phục hồi, nhập gói, Sao chép Truyện dựng lại đúng dấu đó. Nay gói bỏ dòng này nên phục hồi làm v3 đã bỏ sống lại. Không được giải quyết bằng cách bỏ v3 khỏi gói: số v3 sẽ bị cấp lại (Bất biến 3).
+- **Nhập gói khi khác tên:** không chọn hay giữ bản ở máy thì giữ tên, không coi là vướng; lấy bản gói thì cập nhật tên qua hàm của N4, một chủ ghi.
+- Chương từng tạo v2 rồi hoàn tác vẫn được coi là lịch sử trống khi các phiên bản còn lại trống.
+- Lỗi tên trả ở trường `label`.
+- Tên dùng `checked_title` và `[thu_vien].ten_toi_da`. Đã sao lưu có v3 rồi vẫn được hoàn tác.
+- Quyền sửa đang giữ trên v3 phải nhả, theo khuôn `ver_restore`.
+- Lưu trữ phiên bản không thuộc bản đầu.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06.
+- **Ngoài miền:** xóa phiên bản đã có chữ.
+
+## Tiến độ
+
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch): bình luận ở PR #1401
+- [x] Lõi `n4_versions/`, hai lệnh, danh mục, tệp sinh: ca 1, 1b, 2, 2b, 3, 5, 6, 8 và ca 4 trên bảng của lõi
+- [x] Ca 4 trên bảng thật của mô-đun (đăng, bản dịch, neo, ghi chú, cảnh)
+- [x] Gói, phục hồi, nhập gói, Sao chép Truyện: ca 7, 7b
+- [x] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [x] Mọi ca của Bảng ca; ca 5 qua lệnh thật.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1401 đã duyệt Đạt.
+
+## Không làm
+
+Nút trên màn (P-F46).
+
+## Bàn giao
+
+**Trạng thái:** đủ mọi ca của Bảng ca, chờ duyệt ở PR #1401. Đã đọc 8/8.
+
+- **Đã có:** `n4_versions/rename.rs`, `create_undo.rs`, hai lệnh `ver_rename`, `ver_create_undo`. Gói mang dấu «đã bỏ» của phiên bản; phục hồi, nhập gói và Sao chép Truyện dựng lại đúng dấu đó, số đã dùng không cấp lại.
+- **Nhập gói, một bên đã bỏ v3:** kho còn v3 thì giữ (TL 30/12); kho đã bỏ v3 thì gói cũ không nạp lại đầu và ghim nguồn của nó.
+- **Tên khác nhau** không còn là xung đột. Xem trước nêu Doc là khác và cho Lấy bản gói; chỉ khi chọn Lấy bản gói thì tên ở máy mới đổi, qua `take_label` của N4.
+- **Bộ thử:** `n4_versions/tests/rename_undo.rs`, `n1_vault/import/tests/removed_versions.rs`, lệnh thật ở `src-tauri/src/tests/version.rs`. Ca đỏ và ca hồi quy: bảng ở thân PR.
+- **Sửa lại điều bàn giao trước đã đoán:** trên mã cũ, danh sách phiên bản **không** hiện lại v3 sau phục hồi, vì v3 không còn đầu. Lỗi thật là mất dấu đã bỏ: v3 lại được tính khi đếm lúc lưu trữ, và Chương trống không còn là lịch sử trống. Bộ thử kiểm đúng hai chỗ này.
+- **Lý do từ chối hoàn tác** nằm ở `fields`, trường `version_id`: `has_content`, `main_version`, `referenced`. P-F46 dùng ba khóa này.
+- **Ngoài Phạm vi sửa:** `touch_object`, `purge_unused_object` ở `n1_vault/object_registry.rs`, vì chỉ N1 được ghi `objects`.
+- **Mở ngoài mục lục:** `import/{apply,reconcile,records,items,preview}.rs`, `package/snapshot.rs`, `rebuild/payload.rs`, vì phiếu sửa chính các tệp này.
+- **Giới hạn:** gói cũ mà v3 đã có thêm chữ, còn kho này đã bỏ v3: các mốc đó được nạp nhưng ẩn cùng v3. Chọn Lấy bản gói thì chữ của đầu trong gói vào phiên bản đang viết.
+- **Kiểm:** kết quả ở thân PR.
+- **TL đã trả lời** hai câu hỏi cũ (bình luận 30/12 ở #1401), mã làm đúng theo đó. Không có câu hỏi mới.
+- **Tiêu hao:** 3 phiên; ngữ cảnh cao nhất khoảng 210k ở phiên đầu (ước lượng); không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1401 đã gộp vào `main` qua PR ghép #1500. Không còn câu. Các mục Nên sửa sang P-F77.
