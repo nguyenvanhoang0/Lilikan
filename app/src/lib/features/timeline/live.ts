@@ -1,16 +1,22 @@
 // Đọc Timeline trên kho thật (phiếu P-E19): tìm Timeline theo Truyện hoặc theo ID, ghép số Chương và nhãn tên trống.
 import type { AppCommands } from "../../bridge/app-commands";
 import { t } from "../../i18n/translate";
+import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
+import type { DocId } from "../../types/gen/DocId";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
+import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
-import type { Board } from "./timeline";
+import type { VolumeId } from "../../types/gen/VolumeId";
+import type { Board, BoardChapter, TabPlace } from "./timeline";
 
 export type TimelineSource = Pick<
   AppCommands,
   | "features"
   | "libChapterList"
   | "libStoryGet"
+  | "tlNarrativeList"
   | "tlTimelineAllList"
   | "tlViewGet"
 >;
@@ -45,7 +51,8 @@ export async function readTimeline(
   if (contextId === undefined) return null;
   const storyId = story?.story_id ?? row?.story_id ?? null;
   const name = story?.title || t("library.story.untitled");
-  const [view, chapters, enabled] = await Promise.all([
+  // Cảnh của Truyện đọc theo mạch kể: `tl_view_get` chỉ trả cảnh chưa có bản văn (phiếu P-F26).
+  const [view, chapters, narrative, enabled] = await Promise.all([
     row
       ? app.tlViewGet({ context_id: contextId, timeline_id: row.timeline_id })
       : emptyView(app, contextId, storyId, name),
@@ -59,13 +66,15 @@ export async function readTimeline(
             volume_id: null,
           })
           .then((result) => result.chapters),
+    storyId === null ? null : app.tlNarrativeList({ story_id: storyId }),
     storyId === null
       ? list.enabled
       : app.features.isEnabled({ kind: "story", id: storyId }, "tl.lin"),
   ]);
-  const numbers = new Map(
-    chapters.map(({ chapter_id, chapter_no }) => [chapter_id, chapter_no]),
+  const docs = new Map(
+    chapters.map(({ chapter_id, doc_id }) => [chapter_id, doc_id]),
   );
+  const planned = plannedByVolume(view, narrative);
   return {
     context_id: contextId,
     story_id: storyId,
@@ -84,21 +93,86 @@ export async function readTimeline(
         title:
           volume.title ||
           t("library.story.volume_full_untitled", { number: index + 1 }),
+        planned_scenes: planned.get(volume.volume_id) ?? [],
       })),
-      chapters: (row
-        ? view.chapters
-        : chapters.map(({ chapter_id, volume_id, title }) => ({
-            chapter_id,
-            volume_id,
-            title,
-            arc_ids: [],
-          }))
-      ).map((chapter) => ({
-        ...chapter,
-        title: chapter.title || t("library.chapter.untitled"),
-        chapter_no: numbers.get(chapter.chapter_id) ?? null,
-      })),
+      unallocated: planned.get(null) ?? [],
+      chapters: narrative ? chaptersOf(view, narrative, docs) : [],
     },
+  };
+}
+
+// Cảnh dự kiến theo Quyển. Quyển không còn trong danh sách thì cảnh về Chưa phân bổ, để không cảnh nào mất.
+function plannedByVolume(
+  view: TlViewGetRes,
+  narrative: TlNarrativeListRes | null,
+): ReadonlyMap<VolumeId | null, TlPlannedScene[]> {
+  if (!narrative)
+    return new Map([
+      ...view.volumes.map(
+        ({ volume_id, planned_scenes }) => [volume_id, planned_scenes] as const,
+      ),
+      [null, view.unallocated] as const,
+    ]);
+  const known = new Set(view.volumes.map(({ volume_id }) => volume_id));
+  return Map.groupBy(narrative.planned, ({ volume_id }) =>
+    volume_id !== null && known.has(volume_id) ? volume_id : null,
+  );
+}
+
+function chaptersOf(
+  view: TlViewGetRes,
+  narrative: TlNarrativeListRes,
+  docs: ReadonlyMap<ChapterId, DocId | null>,
+): BoardChapter[] {
+  const arcs = new Map(
+    view.chapters.map(({ chapter_id, arc_ids }) => [chapter_id, arc_ids]),
+  );
+  return narrative.chapters.map(
+    ({ chapter_id, kind_id, volume_id, title, number, scenes }) => ({
+      chapter_id,
+      volume_id,
+      title: title || t("library.chapter.untitled"),
+      chapter_no: number,
+      kind_id,
+      doc_id: docs.get(chapter_id) ?? null,
+      arc_ids: arcs.get(chapter_id) ?? [],
+      scenes,
+    }),
+  );
+}
+
+// Chỗ đang xem đi trong địa chỉ của màn, nên Lùi và nút quay lại của Soạn thảo cùng về đúng chỗ.
+export function withPlace(
+  params: URLSearchParams,
+  { arcOpen, arc, volume, mapOpen, row, top }: TabPlace,
+): URLSearchParams {
+  const next = new URLSearchParams(params);
+  const values = {
+    arcs: arcOpen ? "1" : null,
+    arc,
+    volume,
+    map: mapOpen ? "1" : null,
+    row,
+    top: String(Math.round(top)),
+  };
+  for (const [name, value] of Object.entries(values)) {
+    if (value === null) next.delete(name);
+    else next.set(name, value);
+  }
+  return next;
+}
+
+export function readPlace(params: URLSearchParams): TabPlace | null {
+  const row = params.get("row");
+  const top = Number(params.get("top"));
+  if (row === null || !Number.isFinite(top)) return null;
+  return {
+    arcOpen: params.has("arcs"),
+    arc: params.get("arc"),
+    volume: params.get("volume"),
+    mapOpen: params.has("map"),
+    row,
+    top,
   };
 }
 

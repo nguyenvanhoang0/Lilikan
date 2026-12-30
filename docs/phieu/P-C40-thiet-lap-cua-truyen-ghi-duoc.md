@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 15–75 | 15–75 | 179 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 95–180 | 95–180 | 356 |
 | 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 279–291 | 279–291 | 251 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 208–215 | 208–215 | 212 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 208–215 | 208–215 | 313 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 225–285 | 225–285 | 220 |
 | 7 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 225–280 | 225–280 | 197 |
 

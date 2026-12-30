@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, nhãn Chương.
-- **Bản sửa của** Không có. Gộp P-G04 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ca duyệt lại lấy từ nghiệm thu bước 10 của [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (mục PK-03, TL 29/12). [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7, 8 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-37, MD-38, MD-42 đến MD-45. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 4, 5.
+- **Bản sửa của** Không có. Gộp P-G04 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ca duyệt lại lấy từ nghiệm thu bước 10 của [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (mục PK-03, TL 29/12). [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7, 8 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-37, MD-38, MD-42 đến MD-45. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 4, 5. TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E31](P-E31-noi-trang-soan-ho-so.md); **Mở khóa** —
@@ -32,6 +32,7 @@ Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận 
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- **Làm lõi của Phần 2 trước,** vì bước Hồ sơ mới đọc `new_names`. Mọi nút trong cột, gồm «Bỏ qua» và lấy lại, chỉ là chọn; «Ghi vào Wiki» mới ghi, một lượt. Hoàn tác trả lại cả dấu «Bỏ qua».
 - Hai bước đầu của A7: tên nhận ra, hồ sơ mới. Bước mệnh đề, giá trị theo mốc, vai trò trong cảnh chỉ hiện khi mô-đun đó bật **và** đã có lệnh; chưa có thì không vẽ, ghi vào «Chỗ lệch bản sao».
 - Chọn giữ trong màn tới lúc ghi; đóng cột thì hỏi nếu đã chọn. Ghi qua `wiki_candidate_decide` một lượt, gồm cả để sau và hồ sơ mới. Ở bước hồ sơ mới, tác giả bôi chữ trong bài rồi đặt tên, nhãn; hoặc nhận cụm mà Phần 2 gợi ý. Không có gì để duyệt và Truyện chưa có hồ sơ nào: «Chưa thấy tên nào của hồ sơ đã có. Bôi một tên trong bài để tạo hồ sơ.»
 - Vẽ gạch chấm cho ứng viên trong vùng viết, trên lớp của P-E47, từ `wiki_candidate_list`; chỗ `lowercase` không gạch.
@@ -54,7 +55,7 @@ Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận 
 
 ### Mục tiêu
 
-Tác giả viết mười Chương, chưa lập hồ sơ nào, bật Wiki rồi mở Duyệt Wiki ở Chương 10. Số chỗ đếm trong **Chương đang duyệt**. Bước «Hồ sơ mới» gợi ý «Chị Năm · 14 chỗ», «Hạnh · 9 chỗ». Bấm một cái là tạo hồ sơ và gắn các chỗ đó.
+Tác giả viết mười Chương, chưa lập hồ sơ nào, bật Wiki rồi mở Duyệt Wiki ở Chương 10. Số chỗ đếm trong **Chương đang duyệt**. Bước «Hồ sơ mới» gợi ý «Chị Năm · 14 chỗ», «Hạnh · 9 chỗ». Bấm một cái là **chọn** tạo hồ sơ và gắn các chỗ đó; ghi cùng lượt «Ghi vào Wiki» của phần chính.
 
 ### Bảng ca
 
@@ -64,7 +65,8 @@ Tác giả viết mười Chương, chưa lập hồ sơ nào, bật Wiki rồi 
 | 2 | «Hôm sau», «Rồi», «Nhưng» đứng đầu câu nhiều lần | không gợi ý: chỉ tính cụm viết hoa **giữa câu**; đã có thì chỗ đầu câu cộng vào số |
 | 2b | «chị Năm», «ông Sáu» giữa câu, tiếng đầu viết thường | ghép với từ xưng hô thành «Chị Năm», «Ông Sáu», cộng cả dạng viết hoa ở đầu câu |
 | 3 | «Chị Năm» và «Năm» | gợi ý cụm dài; cụm ngắn chỉ khi tự nó đủ số lần ở chỗ khác |
-| 4 | Trùng tên, tên khác của hồ sơ đã có, kể cả ở Lưu trữ | không gợi ý |
+| 4 | Trùng tên, tên khác của hồ sơ **đang dùng** | không gợi ý |
+| 4b | Trùng tên hồ sơ ở Lưu trữ; tạo «Chị Năm», Hoàn tác, mở lại | vẫn gợi ý «Chị Năm · 14 chỗ», nút «Lấy lại hồ sơ cũ» đứng trước «Tạo mới»; lấy lại, gắn 14 chỗ rồi Hoàn tác thì hồ sơ về Lưu trữ, 14 chỗ về chưa quyết định; hai hồ sơ cũ cùng tên thì hỏi chọn |
 | 5 | «Bỏ qua» một cụm ở Chương 10, duyệt Chương 11; rồi lấy lại | không hỏi lại trong cả Truyện; lấy lại thì có gợi ý lại; không tạo việc ở Cần xử lý |
 | 6 | Hai lần gặp; mười hai cụm đủ điều kiện | không gợi ý; tối đa mười cụm, nhiều chỗ nhất trước |
 | 7 | Tên người nước ngoài, có gạch nối; viết hoa cả câu («KHÔNG!») | nhận tên; bỏ câu viết hoa hết |
@@ -72,14 +74,14 @@ Tác giả viết mười Chương, chưa lập hồ sơ nào, bật Wiki rồi 
 
 ### Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `wiki_candidate_list`, hai loại quyết định của `wiki_candidate_decide`, phiếu cho phép); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (hai tham số ở Hợp đồng); tệp sinh. Không migration: «bỏ qua» dùng `wiki_suggestion_marks`.
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `wiki_candidate_list`, ba loại quyết định của `wiki_candidate_decide`, phiếu cho phép); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (hai tham số ở Hợp đồng); tệp sinh. Không migration: «bỏ qua» dùng `wiki_suggestion_marks`.
 
 ### Hợp đồng
 
 - Luật cố định, không AI, chỉ đọc. Tham số `ten_moi_so_lan = 3`, `ten_moi_toi_da = 10`, nhóm `[wiki]` (chưa có nhóm thì tạo; `thu`).
 - Trả qua `wiki_candidate_list`, phần riêng `new_names`: cụm chữ, số chỗ, các vùng. Tạo hồ sơ và gắn chỗ đi qua `wiki_candidate_decide` như bước Hồ sơ mới.
 - **Từ xưng hô:** danh sách ngắn cố định trong mã (ông, bà, chị, anh, em, cô, chú, bác, dì, cậu, mợ, thím, thầy, cụ, lão). Từ viết thường đứng ngay trước một tiếng viết hoa thì ghép thành một cụm. «Đầu câu» theo cùng luật với [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) Bất biến 4.
-- **Bỏ qua, lấy lại** là hai loại quyết định mới của `wiki_candidate_decide`. Dấu ghi ở Chương đang duyệt (`wiki_suggestion_marks` bắt buộc có `doc_id`), khóa là chữ đã chuẩn hóa, tiền tố khác `cand:`; lúc đọc thì xét mọi Chương của Truyện. Phần `new_names` trả kèm các cụm đã bỏ qua.
+- **Bỏ qua, lấy lại cụm, và «lấy lại hồ sơ rồi xác nhận các chỗ»** là ba loại quyết định mới của `wiki_candidate_decide`, cùng giao dịch với các mục khác. Kết quả trả thêm dấu bỏ qua và trạng thái hồ sơ **trước** lượt đó, để Hoàn tác đặt lại. Dấu ghi ở Chương đang duyệt (`wiki_suggestion_marks` bắt buộc có `doc_id`), khóa là chữ đã chuẩn hóa, tiền tố khác `cand:`; lúc đọc thì xét mọi Chương của Truyện. Phần `new_names` trả kèm các cụm đã bỏ qua.
 
 ### Miền hỗ trợ
 

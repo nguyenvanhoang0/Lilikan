@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). Phần «lưu lỗi thì để lại một dòng» tách ra P-G41 (báo cáo 18:30 mục 6). TL sửa 30/12 theo [đối chiếu mục đích 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -44,8 +44,9 @@
 | 7 | Gói của kho khác; gói một Truyện | báo khác kho, không phục hồi đè; dẫn sang tạo kho rồi Nhập gói |
 | 8 | Phục hồi lần hai sau khi bản mới lại hỏng | hai bản cũ cùng còn, không đè nhau |
 | 9 | Bản cũ còn đọc được một phần, có chữ mới hơn bản sao lưu | hộp nói rõ bản sao lưu lúc nào, chữ viết sau giờ đó nằm ở bản cũ đã cất |
-| 10 | Phục hồi, kể cả «Phục hồi toàn Thư viện…» sang kho mới, khi máy có thiết lập riêng | thiết lập hiển thị theo sang; nơi sao lưu riêng thì màn «Đã phục hồi» hỏi một dòng «Trước đây bạn sao lưu vào E:\Sao luu» với «Dùng tiếp», «Chọn nơi khác…». Nay mất hết và không nói (MD-139) |
-| 10b | Kho cũ hỏng, không đọc được thiết lập | lấy từ **một tệp chép mọi thiết lập của máy cho từng kho**, đặt cạnh sổ kho, chép lại mỗi khi thiết lập đổi (phiếu này làm; bản chép hiện có chỉ giữ chủ đề và thanh cuộn). Có ca «hỏng kho, nơi sao lưu riêng ở ổ E». Kho chưa có tệp thì nói rõ đang dùng mặc định. Phục hồi sang kho mới: lấy từ kho đang mở, không có thì mặc định |
+| 9b | Kho đang tốt, muốn dựng bản sao lưu thành kho thứ hai | không phải đường này: [P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) |
+| 10 | Phục hồi kho gốc **đã hỏng**, hoặc phục hồi trên máy chưa có kho đó, khi máy có thiết lập riêng (dựng bản sao cạnh kho đang tốt thì theo ca 10b của [P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md): không hỏi «Dùng tiếp») | thiết lập hiển thị theo sang; nơi sao lưu riêng thì màn «Đã phục hồi» hỏi một dòng «Trước đây bạn sao lưu vào E:\Sao luu» với «Dùng tiếp», «Chọn nơi khác…». Nay mất hết và không nói (MD-139) |
+| 10b | Kho cũ hỏng, không đọc được thiết lập | lấy từ **một tệp chép mọi thiết lập của máy cho từng kho**, đặt cạnh sổ kho, chép lại mỗi khi thiết lập đổi (phiếu này làm; bản chép hiện có chỉ giữ chủ đề và thanh cuộn). Có ca «hỏng kho, nơi sao lưu riêng ở ổ E». Kho chưa có tệp thì nói rõ đang dùng mặc định. Phục hồi sang kho mới: thiết lập **hiển thị** lấy từ kho đang mở, không có thì mặc định; nơi sao lưu thì không mang sang |
 
 ## Phạm vi sửa
 
@@ -64,38 +65,17 @@
 - Trong miền: MHT-02, MHT-04, MHT-05, MHT-06; kho 3.000 Chương; đường dẫn có dấu tiếng Việt.
 - **Ngoài miền:** vá cơ sở dữ liệu hỏng; ghép chữ mới hơn từ bản cũ; dọn các bản đã cất.
 
-## Phần 2 · Lưu, sao lưu, phục hồi lỗi thì để lại một dòng để tìm nguyên nhân
-
-### Mục tiêu
-
-Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết»: mở tệp báo lỗi thấy đúng tối đó có ba đợt, mã lỗi gì, thử mấy lần, bao lâu thì hết. Nay không còn dấu nào (MD-182; 05 DL-03, DL-04, DL-09).
-
-### Bảng ca
-
-| # | Tình huống | Được |
-|---|---|---|
-| 1 | Lưu lỗi, app tự thử lại rồi được; thử mãi không được | một dòng cho cả đợt: mã lỗi, số lần thử, thời gian, kết cục |
-| 2 | Sao lưu lỗi; phục hồi lỗi | một dòng mỗi lượt |
-| 3 | Không ghi được tệp báo lỗi | bỏ qua, không ảnh hưởng việc lưu |
-| 4 | Đọc lại tệp | không có chữ của truyện, tên Truyện hay đường dẫn |
-
-### Hợp đồng
-
-- Theo khuôn của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md): bộ ghi chẩn đoán của N6, mã trong `danh_muc_ma.toml` (phiếu cho phép). Phạm vi thêm: `src-tauri/src/editor.rs`, `backup/`, `n6_framework/diagnostics/`.
-
 ## Tiến độ
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
-- [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa; ca 5 ngắt ở từng bước.
 - [ ] **Người kiểm:** trên Windows, làm hỏng tệp của một kho thử rồi đi hết Mục tiêu.
-- [ ] Phần 2: mọi ca; ca 1 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

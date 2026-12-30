@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai). TL sửa 30/12 theo mô phỏng [#1453](https://github.com/nguyenvanhoang0/Lilikan/pull/1453).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai). TL sửa 30/12 theo mô phỏng [#1453](https://github.com/nguyenvanhoang0/Lilikan/pull/1453). TL chốt 30/12 theo mô phỏng vòng 2 [#1469](https://github.com/nguyenvanhoang0/Lilikan/pull/1469). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1453 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1469 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**12 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,11 +19,12 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 43–301 | 43–301 | 889 |
 | 5 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 24–75 | 24–75 | 918 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 69–122 | 69–122 | 233 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 342–477 | 342–477 | 434 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 342–483 | 342–483 | 450 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 61–95 | 61–95 | 114 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 19–42 | 19–42 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 21–66 | 21–66 | 139 |
 | 11 | `crates/lilikan-core/src/modules/m07_facts/relations.rs` | dòng 88–112 | 88–112 | 95 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 28–62 | 28–62 | 141 |
 
 ## Mục tiêu
 
@@ -49,7 +50,7 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 | 6c | «Đang ở» Bến Gió trước truyện | không hiện ở cây nơi chốn, kể cả khi không chọn mốc |
 | 6d | Gộp hai hồ sơ, một quan hệ «Trước truyện», một «Chưa rõ» | giữ cả hai (`same_periods` nay chỉ so hai đầu) |
 | 7 | Dữ kiện theo mốc (M7) hỏi quan hệ ở Chương 1 | không có hiệu lực, không báo «quá số lượng» |
-| 8 | Sơn đang có vợ là Lan, thêm vợ thứ hai cùng khoảng; đệ tử có sư phụ thứ hai | **ghi được**, kết quả kèm quan hệ đang trùng lúc để màn nhắc; nay trả `max_count_exceeded` (chủ dự án chốt 30/12 14:09: chỉ nhắc, không chặn) |
+| 8 | Sơn đang có vợ là Lan, thêm vợ thứ hai cùng khoảng; đệ tử có sư phụ thứ hai | **ghi được**, `overlapping_relations` trả quan hệ đang trùng lúc để màn nhắc; nay trả `max_count_exceeded` (chủ dự án chốt 30/12 14:09: chỉ nhắc, không chặn) |
 | 8b | Vợ kế từ Chương 40, vợ trước kết thúc ở Chương 30 | ghi được, không nhắc |
 | 8c | Cha ruột thứ ba; nơi chốn nằm trong hai nơi; vật có hai người giữ cùng lúc | vẫn chặn như nay |
 | 8d | Đổi biến thể, lấy lại, chuyển loại, gộp hồ sơ thành hai vợ | được, không báo lỗi; M7 vẫn đánh dấu «quá số lượng» để xem lại |
@@ -65,8 +66,8 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 - Trong mã: một dạng riêng của khoảng, không phải cặp «Chưa rõ, Chưa rõ» kèm cờ dễ quên.
 - `rel.v1` trả `before_story`; bên đọc cũ không gặp trường này thì vẫn chạy.
 - **Giới hạn chỉ nhắc:** một hàm thuần ở `contracts/rel.rs` trả «chặn» hay «nhắc» theo mã loại (`builtin_code`); chỉ `spouse`, `mentor` là nhắc. `max_count` trong kho giữ nguyên, không migration cho phần này. Nhắc chỉ khi hai khoảng chồng nhau, «Chưa rõ», và biên là cảnh khi Timeline tắt, tính là có thể chồng. «Trước truyện» không bao giờ nhắc.
-- **Trả lời nhắc bằng một hàm đọc riêng** `overlapping_relations(relation)`, trả ID các quan hệ đang trùng lúc; các hàm ghi giữ chữ ký như nay, nên không phải sửa mọi nơi gọi. Lệnh ở [P-E36](P-E36-lenh-tauri-quan-he.md) gọi nó ngay sau mọi lượt ghi (tạo, sửa khoảng, lấy lại, chuyển loại, gộp).
-- `graph.rs`: loại `parent` có lượt xét vòng riêng, tính cả cạnh «Trước truyện» (ca 6b). `before_story` trong `rel.v1` không bắt buộc, vắng là `false`.
+- **Trả lời nhắc bằng một hàm đọc riêng** `overlapping_relations(vault, wiki, timeline, context, relation)`, xếp biên cảnh bằng `Ranks` như `family::kinship`, trả ID các quan hệ đang trùng lúc; các hàm ghi giữ chữ ký như nay, nên không phải sửa mọi nơi gọi. Lệnh ở [P-E36](P-E36-lenh-tauri-quan-he.md) gọi nó sau các lượt ghi của mình (tạo, sửa khoảng, lấy lại, chuyển loại) và ở `rel_list`.
+- `graph.rs`: loại `parent` có lượt xét vòng riêng, tính cả cạnh «Trước truyện» và «Chưa rõ» (ca 6b). Đường chuyển loại đi qua `direct/removal/batch.rs`: áp cùng luật ở đó (ca 6b, 8d). `before_story` trong `rel.v1` không bắt buộc, vắng là `false`.
 - Bổ sung bộ thử của P-G05: ca «Yếu» không chặn «yêu» phải chèn «Yếu» **trước** lượt gieo đầu, nay câu kiểm đó không bao giờ đỏ (duyệt #1354).
 
 ## Miền hỗ trợ

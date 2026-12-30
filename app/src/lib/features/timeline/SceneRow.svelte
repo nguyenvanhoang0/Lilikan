@@ -1,21 +1,27 @@
-<!-- Một cảnh dự kiến trong danh sách (phiếu P-B70; A25 `.tsc`, viền đứt theo A0). Menu mở bằng ⋯, chuột phải, Shift+F10. -->
+<!-- Một cảnh trong danh sách (phiếu P-B70; A25 `.tsc`, cảnh dự kiến viền đứt theo A0). Menu mở bằng ⋯, chuột phải,
+     Shift+F10. Bấm tên thì mở Chương tại cảnh, hoặc hộp Sửa với cảnh dự kiến (phiếu P-F26). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
   import { shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
+  import { isWritten, type BoardScene } from "./timeline";
 
   interface Props {
-    scene: TlPlannedScene;
+    scene: BoardScene;
+    // Tên hiện trong dòng, kèm số khi cảnh đã có bản văn.
+    name: string;
     writable: boolean;
     // Chữ cho biết cảnh thuộc Arc đang tô; rỗng khi không thuộc.
     mark: string;
+    // Bấm tên cảnh; thiếu thì tên chỉ để đọc.
+    onopen?: () => void;
     onedit: () => void;
     onarchive: () => void;
   }
 
-  let { scene, writable, mark, onedit, onarchive }: Props = $props();
+  let { scene, name, writable, mark, onopen, onedit, onarchive }: Props =
+    $props();
 
   let row = $state<HTMLElement>();
 
@@ -41,18 +47,30 @@
 <li
   bind:this={row}
   class:marked={mark !== ""}
+  class:planned={!isWritten(scene)}
   data-scene={scene.scene_id}
   tabindex="-1"
 >
   <span class="dot" aria-hidden="true"></span>
-  <span class="name">
-    <b>{shownName(scene.title)}</b>
-    {#if scene.summary}<small>{scene.summary}</small>{/if}
-  </span>
+  {#if onopen}
+    <button type="button" class="name" data-open onclick={onopen}>
+      {@render content()}
+    </button>
+  {:else}
+    <span class="name">{@render content()}</span>
+  {/if}
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
-  <span class="tag">{t("timeline.scene.planned")}</span>
+  {#if !isWritten(scene)}
+    <span class="tag">{t("timeline.scene.planned")}</span>
+  {:else if scene.needs_reattach}
+    <span class="tag">{t("timeline.scene.reattach")}</span>
+  {/if}
   <MoreButton {label} {items} disabled={!writable} onselect={select} />
 </li>
+{#snippet content()}
+  <b>{name}</b>
+  {#if scene.summary}<small>{scene.summary}</small>{/if}
+{/snippet}
 <!-- Không ghi được thì cả menu mờ như bản sao, nên chuột phải và Shift+F10 cũng không mở. -->
 <ContextMenu
   target={writable ? row : undefined}
@@ -67,11 +85,15 @@
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
-    border: var(--border-width) dashed var(--color-text-muted);
+    border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  li.planned {
+    border: var(--border-width) dashed var(--color-text-muted);
   }
 
   li:focus-visible {
@@ -95,6 +117,24 @@
   .name {
     flex: 1;
     min-inline-size: 0;
+  }
+
+  button.name {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  button.name:hover b {
+    text-decoration: underline;
+  }
+
+  button.name:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   b,
