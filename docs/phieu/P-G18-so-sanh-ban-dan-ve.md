@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** So sánh phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-99. TL đã đọc `compare.rs`: ghép theo ID, theo vị trí chỉ khi một bên không có ID. TL sửa 30/12 theo mô phỏng [#1358](https://github.com/nguyenvanhoang0/Lilikan/pull/1358). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 3, 10. TL chốt 30/12 theo mô phỏng vòng 2 [#1374](https://github.com/nguyenvanhoang0/Lilikan/pull/1374).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
