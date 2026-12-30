@@ -60,7 +60,7 @@
     if (open && !wasOpen) {
       pending = undefined;
       error = "";
-      scope = "story";
+      scope = stories.length > 0 ? "story" : "independent";
       storyId = firstFree();
       name = "";
     }

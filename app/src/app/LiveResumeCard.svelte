@@ -2,11 +2,12 @@
      trạng thái đang tải riêng nên thẻ không chen thêm. -->
 <script lang="ts">
   import type { WritingCommands } from "../lib/bridge/commands";
-  import { draftStandIn } from "../lib/features/library/draft-text";
+  import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
   import type { CardPlace } from "../lib/features/resume/resume";
   import ResumeCard from "../lib/features/resume/ResumeCard.svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
+  import type { DocTarget } from "../lib/types/gen/DocTarget";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { WORKSPACE_KEY } from "../lib/workspace/writing-session";
 
@@ -19,6 +20,7 @@
     readonly place: CardPlace;
     readonly version: string;
     readonly savedAt?: string;
+    readonly standIn?: "no_point" | "lost_point";
   }
 
   let { commands, onresume }: Props = $props();
@@ -32,6 +34,24 @@
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
+
+  // Bản thảo chưa đặt tên lấy dòng đầu như danh sách bản thảo. Đọc như khung phụ nên không tính là một lần mở; đọc
+  // lỗi thì thẻ vẫn dùng được với chữ thay tên.
+  async function untitled(target: DocTarget): Promise<string> {
+    const line = await commands
+      .edDocOpen({
+        pane_id: "resume-card",
+        is_main_pane: false,
+        workspace_key: null,
+        continue_writing: false,
+        ...target,
+      })
+      .then(
+        ({ content }) => firstLine(content),
+        () => "",
+      );
+    return draftStandIn(line);
+  }
 
   async function read(): Promise<Point | null> {
     const res = await commands.edResumeGet({
@@ -56,7 +76,7 @@
       place = {
         kind: "draft",
         story: home.story_id === null ? null : story,
-        title: home.title || draftStandIn(""),
+        title: home.title || (await untitled(target)),
       };
     } else {
       const { chapters } = await commands.libChapterList({
@@ -83,6 +103,9 @@
       place,
       version: version ? versionName(version) : "",
       savedAt: saved && TIME.format(saved.saved_utc_ms),
+      ...(res.point_source === "main_pane"
+        ? { standIn: res.reason === null ? "no_point" : "lost_point" }
+        : {}),
     };
   }
 

@@ -466,6 +466,38 @@ test("marks of content the author discards are never sent", async () => {
   assert.deepEqual(sent, []);
 });
 
+// Phiếu P-E70, hàng 4 (hồi quy): định dạng rồi lưu lỗi không tự gửi lại được, gõ tiếp, tác giả bấm «Thử lại».
+test("a manual retry after a refused save sends every mark exactly once", async () => {
+  const { calls, save } = recordingSave([
+    appError("vault.read_only", false),
+    { revision_id: "r1" },
+    { revision_id: "r2" },
+  ]);
+  // Định dạng không thêm, không bớt chữ.
+  const bold = { kind: "typing", at: 1, added: 0, removed: 0 };
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push({ revision, marks }),
+  });
+  autosave.change({ type: "doc", n: 1 }, [bold]);
+  await assert.rejects(autosave.flush("auto"));
+  assert.deepEqual(sent, []);
+  autosave.change({ type: "doc", n: 2 }, [mark("typing", 2)]);
+  assert.equal(await autosave.retry(), "r2");
+  await autosave.flush("auto");
+  autosave.dispose();
+  assert.equal(calls.length, 3);
+  assert.equal(calls[1].op_id, calls[0].op_id);
+  assert.deepEqual(sent, [
+    { revision: "r1", marks: [bold] },
+    { revision: "r2", marks: [mark("typing", 2)] },
+  ]);
+});
+
 // Hợp đồng §2: lưu không đổi revision không gửi dấu.
 test("a save that keeps the revision sends no marks", async () => {
   const { save } = recordingSave([{ revision_id: "r0" }]);

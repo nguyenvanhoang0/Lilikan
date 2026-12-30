@@ -125,7 +125,12 @@
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
-  import { focusPane, releasePane } from "../lib/shell/scroll-pane";
+  import {
+    focusPane,
+    releasePane,
+    rememberPress,
+    scrollByKey,
+  } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -707,6 +712,12 @@
   }
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
+  function windowKeys(event: KeyboardEvent) {
+    draftKey(event);
+    // Soạn thảo cuộn trong từng khung.
+    if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
+  }
+
   function draftKey(event: KeyboardEvent) {
     if (
       event.ctrlKey &&
@@ -1255,7 +1266,11 @@
   });
 </script>
 
-<svelte:window onhashchange={followHash} onkeydown={draftKey} />
+<svelte:window
+  onhashchange={followHash}
+  onkeydown={windowKeys}
+  onmousedowncapture={rememberPress}
+/>
 
 {#if !inShell}
   <div class="window">

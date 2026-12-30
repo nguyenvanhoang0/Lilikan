@@ -84,6 +84,7 @@
   "translation_terms.toast.saved_pending": "Đã lưu «{source}» → «{target}». Mục về Đề xuất để duyệt lại.",
   "translation_terms.toast.undone": "Đã hoàn tác.",
   "translation_terms.toast.undone_pending": "Đã trả nội dung cũ, nhưng mục đang ở Đề xuất. Cần duyệt lại.",
+  "translation_terms.toast.undone_unlinked": "Đã hoàn tác. Hồ sơ Wiki không còn nên mục này không gắn lại.",
   "translation_terms.toast.unlinked": "Đã bỏ gắn hồ sơ của «{source}». Thuật ngữ vẫn giữ.",
   "translation_terms.toast.unlinked_pending": "Đã bỏ gắn hồ sơ của «{source}». Mục về Đề xuất để duyệt lại.",
   "translation_terms.wiki_off": "Wiki đang tắt. Thuật ngữ vẫn dùng được; cột Hồ sơ Wiki và phần tên chưa có ẩn, mục đã gắn hồ sơ không vào gợi ý và gói cho tới khi bật lại."
