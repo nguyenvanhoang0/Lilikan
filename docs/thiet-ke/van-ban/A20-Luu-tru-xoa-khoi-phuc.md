@@ -18,54 +18,51 @@ Mở lại kho để xem và sửa. Các mục vẫn nằm trong kho, chưa có 
 Mở lại kho
 Thư viện › Mùa gió chướng
 ## Quyển 2 · Gió chướng
-Viết tiếp · Chương 12
-Chương
 Lưu trữ
 Kho đang mở chỉ đọc. Lưu trữ và Xóa tạm mờ đi.
+Chương
+Danh sách
 Mở
 Mở ở khung Phụ
 Đổi tên…
 Dời…
 Lưu trữ
 XóaDelete
-Rê hoặc Tab vào dòng để thấy ⋯. Chuột phải và Shift+F10 mở cùng menu.
+Quyển chưa có Chương
+Bấm + Chương để viết Chương đầu tiên.
 Thư viện › Mùa gió chướng
 ## Quyển 3 · Ra cửa sông
 4 Chương · 1 bản thảo
-Viết tiếp · Chương 28
-Chương
 Đổi tên Quyển…
 Đổi ảnh bìa…
 Xuất Markdown…
 Lưu trữ cả Quyển…
 Xóa Quyển
-Ghi chép cửa sôngBản thảo của QuyểnNháp820 tiếng
+Chương
+Danh sách
+Quyển chưa có Chương
+Bấm + Chương để viết Chương đầu tiên.
 ## Thư viện
+Khôi phục đưa mục về chỗ cũ; Xóa vĩnh viễn chỉ có ở đây
 Quyển 2
-Danh sách đầy đủ · tìm, lọc, phân trang
 Truyện 7
 Wiki 46
 Timeline 28
 Ý tưởng 40
 Ảnh 24
-Mục đã xóa hoặc đã lưu trữ của mọi Truyện. Khôi phục đưa mục về chỗ cũ; Xóa vĩnh viễn chỉ có ở đây.
 Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa khôi phục hay xóa được.
 Kho đang bận nên chưa khôi phục được «Sáng chợ · 3». Thử lại sau giây lát.
 Thử lại
-Tìm trong Lưu trữ
-Không có lựa chọn khớp
-Bỏ lọc
-TênLoạiVị trí cũNgày lưu trữ
+Tìm theo tên, loại, Truyện
 Chưa có mục nào trong Lưu trữ.
 Mục bạn xóa hoặc lưu trữ ở Thư viện và Soạn thảo sẽ nằm ở đây, kèm vị trí cũ, cho tới khi bạn khôi phục.
 Không có mục khớp bộ lọc.
 Bỏ lọc
-TênLoạiVị trí cũNgày lưu trữThao tác
+Danh sách
 Xóa vĩnh viễn…
 Khôi phục
-Mục mỗi trang
-‹
-›
+Chưa chọn mục nào
+Mục đã xóa hoặc đã lưu trữ đọc lại được ở đây.
 Hoàn tác
 Xem trong Lưu trữ
 ✓Cho hồ sơ, ý tưởng, cảnh dự kiến đi theo QuyểnQuyển này có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến. Bỏ trống thì chúng ở lại, chuyển về cấp Truyện.
@@ -86,7 +83,7 @@ Quyển 4 · Nước rong, nơi Chương này nằm trước khi lưu trữ, cũ
 Hủy giữ mục trong Lưu trữ, focus về nút Khôi phục của hàng.
 Hủy
 Khôi phục
-Bấm ⋯ trên dòng Chương 12 (có 9 mục đi kèm) để thấy bước xem trước; Chương 11, 13, 14 đi thẳng ra thông báo có Hoàn tác. ⋯ của Quyển 3 có Lưu trữ cả Quyển… và Xóa Quyển; bật «Dữ liệu riêng của Quyển» để thấy ô chọn thêm trong hai hộp. Ở Lưu trữ: rê hoặc Tab vào hàng để thấy Xóa vĩnh viễn…; «Bến đợi» là ca chỗ cũ cũng đang ở Lưu trữ, «Chậu mai của ông Bảy» là Truyện phải gõ tên.
+Chọn Chương 12 rồi bấm ⋯ ở trang đọc (có 9 mục đi kèm) để thấy bước xem trước; Chương 11, 13, 14 đi thẳng ra thông báo có Hoàn tác. ⋯ của Quyển 3 có Lưu trữ cả Quyển… và Xóa Quyển; bật «Dữ liệu riêng của Quyển» để thấy ô chọn thêm trong hai hộp. Ở Lưu trữ: chọn một mục, trang đọc có Khôi phục và Xóa vĩnh viễn…; «Bến đợi» là ca chỗ cũ cũng đang ở Lưu trữ, «Chậu mai của ông Bảy» là Truyện phải gõ tên.
 ### 2 · Hồ sơ đang dùng: đổi tên, gộp, lưu trữ, xóa vĩnh viễn
 Theo 17 §6.9, A15 §1–2, KT-03. Hồ sơ «Ông Sáu» được dùng ở 30 chỗ trong bốn nhóm. Mọi lệnh có hoàn tác trừ Xóa vĩnh viễn; xóa xong, dòng kết quả mở đúng 30 việc của lượt đó ở Cần xử lý.
 Thư viện · Mùa gió chướng › Wiki
@@ -141,7 +138,7 @@ Hủy
 Đổi tên… có hai cách: Sửa tên (bật thay chữ ở 30 neo đã xác nhận, mở từng nhóm để xem vị trí) và Đổi tên từ mốc (bản văn giữ nguyên). ⋯ › Lưu trữ… xem trước bốn nhóm chỗ dùng; từ thông báo sang Lưu trữ, Xóa vĩnh viễn… nêu số việc sẽ vào Cần xử lý và mở đúng các việc đó ở Cần xử lý (A26 mục 1). Gộp với hồ sơ khác… thử ở F7 mục 3.
 ### 3 · Neo cần gắn lại
 Theo 17 §6.1, A12 §4, A11 §2. Khi Chương hay đoạn bị xóa, cảnh và mệnh đề neo vào đó không tự dời; chúng vào nhóm Neo cần gắn lại của Cần xử lý. Bộ chọn mở trong cửa sổ A11 với hai khung.
-Neo cần gắn lại là việc trong trang Cần xử lý, thử ở A26 mục 1 › hàng có nguồn «Gắn lại» (24/12).
+Neo cần gắn lại là việc trong trang Cần xử lý, thử ở A26 mục 1 › việc có nguồn «Gắn lại» (24/12).
 Khi nào cóChương hay đoạn bị xóa: cảnh, mệnh đề, bản ghi neo vào đó không tự dời, chúng thành việc Gắn lại.
 Bộ chọn hai khungTrái là đoạn gốc ở mốc cũ, phải là bản đang làm việc. Chọn một đoạn rồi Lưu lần gắn.
 Không đoán thayChương chỉ là ngữ cảnh để tìm; không tự gắn vào Chương hay đoạn gần nhất.
@@ -303,18 +300,18 @@ Menu ⋯, chuột phải và Shift+F10 mở cùng thứ tự; lệnh xóa đứn
 | Arc | A25 §1 | Lưu trữ › Khôi phục: Arc trở lại với đúng phạm vi Chương (KHO-06) | Chương đã dời: Arc giữ phạm vi theo ID Chương |
 | Vai trò tự đặt, bản ghi theo mốc | Mục 6; A5 | Không vào Lưu trữ. Vai trò: Hoàn tác trong phiên trả lại mục và các vùng đã chuyển. Bản ghi theo mốc đã gỡ vẫn ở Lịch sử thay đổi của hồ sơ (WIKI-08), lấy lại từ đó | Vai trò nhận đã bị xóa sau đó: các vùng về Chưa phân loại Cần chốt |
 
-Sau khi khôi phục, trang Lưu trữ giữ tìm, lọc và trang; focus sang hàng kế. Trang cuối rỗng thì về trang trước. Hoàn tác khôi phục chỉ hiện khi lượt đó đảo được.
+Sau khi khôi phục, trang Lưu trữ giữ ô tìm, cách nhóm và vị trí cuộn; mục kế được chọn. Hoàn tác khôi phục chỉ hiện khi lượt đó đảo được.
 #### Tình huống của màn này
 Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
-| Có mục | «50 mục», 24 mục mỗi trang (12, 24, 48 như Thư viện). | objects.lifecycle = archived |
-| Lần đầu | «Chưa có mục nào trong Lưu trữ.» kèm một câu giải thích; không có bộ lọc. | — |
-| Đang tải | Năm hàng chờ, giữ hàng tiêu đề cột. | — |
+| Có mục | «50 mục», cuộn liền, không phân trang; nhóm theo ngày, loại hoặc Truyện. | objects.lifecycle = archived |
+| Lần đầu | «Chưa có mục nào trong Lưu trữ.» kèm một câu giải thích. | — |
+| Đang tải | Năm hàng chờ ở danh sách. | — |
 | Kho chỉ đọc | Dải cảnh báo; Lưu trữ, Xóa, Khôi phục, Xóa vĩnh viễn, Đổi tên mờ đi. | vault.read_only |
 | Kho đang bận | Dải lỗi nêu mục chưa khôi phục được và Thử lại tại chỗ. | db.busy |
-| Wiki và Timeline tắt | Bỏ loại khỏi bộ lọc và hàng; mục vẫn còn trong kho. Hồ sơ hiện lối Mở Bộ công cụ. | module.off |
+| Wiki và Timeline tắt | Bỏ loại khỏi danh sách; mục vẫn còn trong kho. Hồ sơ hiện lối Mở Bộ công cụ. | module.off |
 | Ảnh hưởng đã đổi | Trong hộp xem trước: «… đã đổi. Xem lại ảnh hưởng trước khi …» và Xem trước lại; không ghi dở. | conflict.stale |
 
 Mục tiêu
@@ -354,10 +351,10 @@ Mỗi lần bấm, nhấp đôi, tổ hợp phím hoặc lần gõ vào một tr
 | Lưu trữ mục có mục đi kèm | ⋯ › Lưu trữ › hộp xem trước › nút chính | 3 |
 | Quyển | ⋯ của Quyển › Lưu trữ cả Quyển… / Xóa Quyển › nút chính | 2 Quyển trống · 3 có nội dung |
 | Hoàn tác ngay sau thao tác | Hoàn tác trên thông báo; Ctrl+Z ngoài vùng gõ | 1 |
-| Từ thông báo tới Lưu trữ | Xem trong Lưu trữ › Khôi phục trên hàng đã tô | 2 |
-| Khôi phục từ Thư viện | Thanh điều hướng › Thư viện › nhóm Lưu trữ › Khôi phục trên hàng đang thấy | 3 |
+| Từ thông báo tới Lưu trữ | Xem trong Lưu trữ › Khôi phục (mục đã chọn sẵn) | 2 |
+| Khôi phục từ Thư viện | Thanh điều hướng › Thư viện › nhóm Lưu trữ › chọn mục › Khôi phục | 3 |
 | Bảng lệnh | Ctrl+Shift+P › «Mở Lưu trữ» › Enter, rồi Khôi phục | 3 + 1 |
-| Xóa vĩnh viễn | Lưu trữ › rê hoặc Tab vào hàng › Xóa vĩnh viễn… › nút xóa (Truyện: gõ tên) | 2 · Truyện 3 |
+| Xóa vĩnh viễn | Lưu trữ › chọn mục › Xóa vĩnh viễn… › nút xóa (Truyện: gõ tên) | 2 · Truyện 3 |
 | Đổi tên hồ sơ | Hồ sơ › Đổi tên… › Tên mới › Lưu tên; bật thay chữ thêm 1 | 3–4 · từ mốc 5 |
 | Gộp hồ sơ | Hồ sơ › ⋯ › Gộp với hồ sơ khác… › chọn › Gộp hai hồ sơ | 4 |
 | Neo cần gắn lại | Cần xử lý › Gắn lại… › chọn đoạn › Lưu lần gắn | 3 (vượt 2 vì phải chọn vùng) |
@@ -383,8 +380,8 @@ Theo thiet-ke-man §5. Mỗi thành phần có thao tác, phản hồi và phím
 | ⋯ trên dòng | Bấm; chuột phải; Shift+F10 | Menu cùng thứ tự; mục không dùng được mờ đi kèm lý do | Mũi tên đi trong menu; Esc đóng, focus về ⋯ |
 | Lưu trữ / Xóa (mục đơn) | Bấm trong menu; Delete trên hàng | Dòng rời danh sách; thông báo 8 giây có Hoàn tác, Xem trong Lưu trữ | Focus hàng kế; thông báo không lấy focus |
 | Hộp xem trước | Mở khi có mục đi kèm | Nhóm và số; nút chính mang tổng | Focus Hủy; Enter không tự chọn nút |
-| Khôi phục trên hàng | Bấm | Mục về chỗ cũ; thông báo nêu nơi đến; cha thiếu thì mở hộp hỏi | Focus hàng kế; giữ lọc và trang |
-| Xóa vĩnh viễn… | Rê hoặc Tab vào hàng rồi bấm | Hộp nêu nhóm và tổng; Truyện phải gõ tên; hồ sơ nêu số việc vào Cần xử lý | Focus Hủy; nút xóa khóa tới khi gõ đúng |
+| Khôi phục ở trang đọc | Bấm | Mục về chỗ cũ; thông báo nêu nơi đến; cha thiếu thì mở hộp hỏi | Mục kế được chọn; giữ ô tìm và cách nhóm |
+| Xóa vĩnh viễn… | Chọn mục rồi bấm ở trang đọc | Hộp nêu nhóm và tổng; Truyện phải gõ tên; hồ sơ nêu số việc vào Cần xử lý | Focus Hủy; nút xóa khóa tới khi gõ đúng |
 | Thay chữ ở N vị trí | Bật ô trong hộp Đổi tên | Danh sách theo Quyển, gập sẵn | Space bật tắt; Enter trên nhóm mở |
 | Đoạn trong bộ chọn gắn lại | Bấm chọn | Tô đoạn; Lưu lần gắn mở khóa | Mũi tên đổi đoạn trong nhóm |
 | Dải mở lại phiên | Xem phần chưa lưu / Mở đối chiếu | Khung phải; Áp dụng thêm chữ, thanh trạng thái báo Chưa lưu | Viết tiếp đưa focus vào vùng viết |
@@ -398,7 +395,7 @@ Chạy được trên các bản thử ở mục 1, 2, 4–6; ca gắn lại neo
 |---|---|---|
 | Mục đơn | Mục 1 · ⋯ Chương 13 › Lưu trữ | Không có hộp; thông báo có Hoàn tác; Hoàn tác trả dòng về vị trí 13 |
 | Mục đi kèm | Mục 1 · ⋯ Chương 12 › Xóa | Hộp «Xóa Chương 12 … và 9 mục đi kèm?»; nút «Xóa 10 mục» |
-| Từ thông báo sang Lưu trữ | Sau khi lưu trữ, Xem trong Lưu trữ | Mở Lưu trữ, bỏ lọc, hàng vừa thêm đứng đầu và được tô |
+| Từ thông báo sang Lưu trữ | Sau khi lưu trữ, Xem trong Lưu trữ | Mở Lưu trữ, bỏ ô tìm, mục vừa thêm đứng đầu và được chọn |
 | Cha cũng ở Lưu trữ | Mục 1 · Lưu trữ › Khôi phục «Bến đợi» | Hộp hỏi khôi phục Quyển 4 trước hay đặt vào Chương ngoài Quyển |
 | Gõ tên Truyện | Xóa vĩnh viễn «Chậu mai của ông Bảy» | Nút xóa khóa tới khi gõ đúng tên (không phân biệt dấu khi so) |
 | Chỉ đọc | Tình huống › Kho chỉ đọc ở mục 1 và mục 2 | Mọi lệnh ghi mờ đi; vẫn mở menu và đọc được |
@@ -416,7 +413,7 @@ Chạy được trên các bản thử ở mục 1, 2, 4–6; ca gắn lại neo
 Đã chốt Xóa Quyển chỉ bỏ nhóm, theo F7 §1 và quyết định 02/12 (A1.2 #72, #118). Bỏ hai lựa chọn «về cuối Quyển trước» và «vào Lưu trữ»: chuyển Quyển dùng «Gom Chương vào Quyển…», cất cả nội dung dùng «Lưu trữ cả Quyển…». Quyển trống xóa ngay, có Hoàn tác. Bản thảo đi theo lệnh đã chọn: Xóa thì về Bản thảo của Truyện, Lưu trữ thì vào Lưu trữ cùng Quyển.
 Đã chốt Hai ô chọn theo đặc tả 02/12 §3, chốt 25/12: hộp Xóa có «Nâng … của Truyện lên Nâng cao» khi Quyển ở mức cao hơn Truyện; hộp Lưu trữ có «Cho hồ sơ, ý tưởng, cảnh dự kiến đi theo Quyển» khi Quyển có các mục đó. Cả hai bỏ trống sẵn, không có dữ liệu liên quan thì không hiện.
 #### Còn chờ chốt
-Cần chốt Hợp đồng danh sách đọc chung của Lưu trữ: tiêu đề theo loại, lọc, phân trang, tổng.
+Cần chốt Hợp đồng danh sách đọc chung của Lưu trữ: tiêu đề theo loại, tìm, nhóm, nạp khi cuộn, tổng.
 Cần chốt Trường ảnh chụp đường dẫn cũ cho các loại ngoài cấu trúc (Timeline, Thẻ Wiki, ghi chú, vai trò văn bản).
 Cần chốt Lệnh và quyền Xóa vĩnh viễn, dữ kiện đếm tác động, số việc theo từng bên sở hữu; phần còn lại cho tham chiếu lịch sử.
 Cần chốt Vòng đời Thẻ Wiki và quy tắc gắn lại khi trùng tên.

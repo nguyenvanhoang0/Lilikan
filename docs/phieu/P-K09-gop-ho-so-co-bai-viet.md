@@ -17,14 +17,14 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 289–393 | 289–393 | 418 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 237–256 | 237–256 | 52 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 360–369 | 360–369 | 41 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 166–240 | 166–240 | 247 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 166–240 | 166–240 | 256 |
 | 6 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 150–175 | 150–175 | 86 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 62–80 | 62–80 | 47 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 150–175 | 150–175 | 89 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 62–80 | 62–80 | 45 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 190–226 | 190–226 | 150 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/empty_drafts.rs` | dòng 1–36 | 1–36 | 134 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 118–128 | 118–128 | 24 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 350–366 | 350–366 | 71 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 118–128 | 118–128 | 26 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 350–366 | 350–366 | 47 |
 
 ## Mục tiêu
 

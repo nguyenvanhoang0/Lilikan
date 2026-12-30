@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use chrono::{Local, Offset};
 use lilikan_core::foundation::n6_framework::configuration::{
     CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set,
 };
@@ -337,6 +338,7 @@ pub(super) fn with_backup_request<T>(
         policy,
         policy_version: 1,
         config_version: 1,
+        tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
         shared_dependencies: Some(read_stamp),
     })
 }

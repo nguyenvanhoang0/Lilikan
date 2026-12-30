@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** —
+- **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–113 | 90–113 | 218 |
-| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 170–182 | 170–182 | 283 |
+| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 184–196 | 184–196 | 283 |
 | 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 476 |
 | 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 506 |
 | 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 279 |

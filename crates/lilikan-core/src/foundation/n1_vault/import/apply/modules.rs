@@ -229,7 +229,7 @@ impl ImportRun<'_> {
                     target,
                 });
             }
-            outcomes.push((key, result, target, kind, parent.is_some()));
+            outcomes.push((key, result, target, kind, parent));
         }
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
         let mut ledger_count = 0;
@@ -292,11 +292,16 @@ impl ImportRun<'_> {
                     }
                 }
                 to_load = kept;
-                for (key, result, target, kind, child) in &mut outcomes {
+                for (key, result, target, kind, parent) in &mut outcomes {
                     if target.is_some_and(|id| skipped.contains(&((*kind).to_owned(), id))) {
-                        if *child {
-                            return Err(AppError::new("internal.bug")
-                                .with_detail(format!("Codec skipped a child record: {key}")));
+                        if let Some(parent) = *parent {
+                            // Con chỉ được bỏ khi cha đang Lấy: phần con dựa vào có thể
+                            // không vào kho cùng cha. Cha mới hay bản sao thì luôn đủ.
+                            if !context.takes_incoming(plan.remap_object(parent.1)) {
+                                return Err(AppError::new("internal.bug")
+                                    .with_detail(format!("Codec skipped a child record: {key}")));
+                            }
+                            self.child_results.keep_local(parent, key);
                         }
                         (*result, *target) = ("keep_local", None);
                     }
