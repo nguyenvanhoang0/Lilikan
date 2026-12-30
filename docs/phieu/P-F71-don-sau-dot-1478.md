@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Timeline, Tiến độ, bộ thử.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo mô phỏng [#1530](https://github.com/nguyenvanhoang0/Lilikan/pull/1530).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1530 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**10 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,11 @@
 | 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 241 |
 | 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 212 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 160 |
-| 6 | `app/tests/studio-tab-states.spec.js` | dòng 238–275 | 238–275 | 187 |
+| 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 189 |
+| 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 58 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 163 |
+| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 163 |
+| 10 | `tools/check_boundaries.py` | dòng 60–80 | 60–80 | 113 |
 
 ## Mục tiêu
 
@@ -28,26 +32,27 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Thư mục kho mất khi Cài đặt đang mở, «Sao lưu ngay» ghi «Sao lưu lỗi», không có dòng tạm chờ | đọc lại trạng thái sau lượt lỗi khi đang theo thư mục kho: «Chờ sao lưu» kèm dòng tạm chờ |
-| 2 | Kho nằm trong OneDrive, bấm «Dùng thư mục kho» là hết nơi lưu mà không nói | `vault_backup_list` trả thêm lý do của chính thư mục kho; có lý do thì ẩn nút, nói vì sao |
+| 1 | Thư mục kho mất khi Cài đặt đang mở, «Sao lưu ngay» ghi «Sao lưu lỗi», không có dòng tạm chờ | đọc lại trạng thái sau lượt lỗi khi đang theo thư mục kho, ở **cả** lỗi trả ngay lẫn lỗi lúc xong: «Chờ sao lưu» kèm dòng tạm chờ |
+| 2 | Kho nằm trong OneDrive, bấm «Dùng thư mục kho» là hết nơi lưu mà không nói | `vault_backup_list` thêm `vault_folder_unavailable`: lý do của chính thư mục kho, tính cả khi đang dùng nơi khác; `unavailable` giữ nghĩa cũ. Có lý do thì ẩn nút, ghi một câu: `synced` «Kho đang ở trong thư mục đồng bộ nên không dùng làm nơi sao lưu được.», `not_local` «Kho không nằm ở ổ trên máy này nên không dùng làm nơi sao lưu được.»; `no_folder`, `missing` dùng câu sẵn có |
 | 3 | Bấm «Dùng thư mục kho» xong focus về `body` | về «Đổi nơi lưu…» |
-| 4 | Chưa có ca thử: sao lưu tay cả Thư viện mất thư mục kho giữa lượt; ổ đầy ở thư mục kho | hai ca lõi: chờ, không ghi lỗi; `io.disk_full` đúng lý do |
+| 4 | Chưa có ca thử: sao lưu tay cả Thư viện mất thư mục kho giữa lượt; ổ đầy ở thư mục kho | hai ca ở `src-tauri/src/tests/package_jobs/automatic/`: chờ, không ghi lỗi; `io.disk_full` đúng lý do |
 | 5 | Đang viết Chương 12, mở Timeline, bấm cảnh 12.1: lối về thành «← Truyện» | «← Timeline», về đúng chỗ cuộn |
 | 6 | Mở cảnh từ Timeline, sang Chương 13, quay lại Chương 12: chỗ tô kẹt, bấm vào bài không mất | rời bài thì bỏ tô |
-| 7 | `use-targets.ts` import `../timeline/labels` | hàm nhãn cảnh chuyển sang `app/src/lib/text/`; `tools/check_boundaries.py` xét cả đường dẫn tương đối, chỗ cũ còn sót thì liệt kê ngoại lệ |
-| 8 | Hai lần đăng ghi từ bản cũ, không có giờ ghi, bỏ cả hai: Chương vẫn «Đã đăng» | mốc trở lại đúng; thêm ca có sửa bản trước khi bỏ |
+| 7 | `use-targets.ts` import `../timeline/labels` | hàm nhãn cảnh chuyển sang `app/src/lib/text/`, khóa chữ `timeline.scene.*` giữ chỗ cũ; `tools/check_boundaries.py` xét cả đường dẫn tương đối, 17 chỗ còn lại ghi thành danh sách ngoại lệ theo từng cặp, thêm cặp mới là đỏ |
+| 8 | Hai lần đăng ghi từ bản cũ, không có giờ ghi (`recorded_utc_ms` trống), bỏ cả hai: Chương vẫn «Đã đăng» | mốc trở lại đúng; thêm ca có sửa bản trước khi bỏ. Lần đăng cũ khớp với mốc bằng giờ của **giao dịch đã tạo nó**; không tìm được giờ đó thì để nguyên mốc: thà sót còn hơn gỡ nhầm mốc tác giả đặt. Bộ thử phải để trống giờ ghi, không tự gán |
 | 9 | Ca «đúng 4 giờ vẫn là một buổi» không bắt được khi đổi `>` thành `>=` | đòi bản lưu thứ nhất vắng mặt trong danh sách đầy đủ |
-| 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước | `undo_progress` (và `lib_progress_undo`) tìm mốc bị thay bằng **giờ xác nhận** trước, trùng giờ mới xét thứ tự ghi; chữa được cả gói cũ, không đổi định dạng gói. Ca sao lưu, phục hồi, bỏ chạy với cả hai thứ tự ID |
+| 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước, vì gói xếp mốc theo ID | `undo_progress` (và `lib_progress_undo`) tìm mốc bị thay theo **giờ xác nhận** nhỏ hơn; trùng giờ mới xét thứ tự ghi. Chữa được cả gói cũ, không đổi định dạng gói. Ca sao lưu, phục hồi, bỏ chạy với cả hai thứ tự ID |
 | 11 | Đã xong ở #1500; bỏ qua | ca chập chờn thứ hai của tệp này nằm ở P-F77 hàng 8 |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings/`, `timeline/`, `ideas/use-targets.ts`, `app/src/lib/text/`, `app/src/app/` (`App.svelte`, `StudioPage.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`; `crates/lilikan-core/src/foundation/n1_vault/backup/`, `n2_library/` (hàng 10), `crates/lilikan-core/src/modules/m09_pub/`; `tools/check_boundaries.py`; mô tả `vault_backup_list` (ba trường của P-E75 và trường ở hàng 2), `search_status` (`stalled`) ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`app/src/lib/features/settings/`, `timeline/`, `ideas/use-targets.ts`, `app/src/lib/text/`, `app/src/app/` (`App.svelte`, `StudioPage.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/manual.rs`, `src-tauri/src/tests/package_jobs/automatic/`, `app/src/lib/bridge/` (hàng 2, 4), `crates/lilikan-core/src/foundation/n2_library/` (hàng 10), `crates/lilikan-core/src/modules/m09_pub/`; `tools/check_boundaries.py`; mô tả `vault_backup_list` (ba trường của P-E75 và trường ở hàng 2), `search_status` (`stalled`) ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
 
 - Mỗi hàng một ca thử, trừ hàng 7. Hàng nào vướng thì để lại, ghi ở Bàn giao, không giữ các hàng khác.
-- #1387, #1410, #1413, #1425, #1435 đang sửa Soạn thảo hay `App.svelte`: bên gộp sau lấy `main`.
+- Hàng 3: bọc nút bằng một thẻ rồi tìm nút bên trong; không sửa `Button.svelte`.
+- #1487 (`progress.rs`, `marks.rs`), #1410, #1435, #1521 (Soạn thảo), #1522 (Cài đặt): bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
