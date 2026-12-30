@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Trợ giúp, bộ cài.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-106. P-B77, P-E03 để danh sách này cho phiếu riêng. TL sửa 30/12 theo mô phỏng [#1320](https://github.com/nguyenvanhoang0/Lilikan/pull/1320). TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1341](https://github.com/nguyenvanhoang0/Lilikan/pull/1341).
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -47,16 +47,16 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
 
 ## Tiến độ
 
-- [ ] Lệnh sinh và phép kiểm
-- [ ] Màn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Lệnh sinh và phép kiểm
+- [x] Màn
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi gói trong hai tệp khóa đi vào bộ cài đều có trong danh sách. Bộ kiểm đỏ khi bớt một mục, và khi chuyển một thư viện từ nhóm thử sang nhóm chạy thật mà tệp khóa không đổi.
-- [ ] Ca riêng: `brotli` có cả MIT và BSD; `unicode-ident` có Unicode-3.0 cùng một vế còn lại; `tauri-plugin-single-instance` có mặt.
-- [ ] Được đổi ca «reads bundled notices after retry» ở `live-settings.spec.js`.
-- [ ] Mở hộp dưới 200 ms trên Linux; đi hết bằng bàn phím.
+- [x] Mọi gói trong hai tệp khóa đi vào bộ cài đều có trong danh sách. Bộ kiểm đỏ khi bớt một mục, và khi chuyển một thư viện từ nhóm thử sang nhóm chạy thật mà tệp khóa không đổi.
+- [x] Ca riêng: `brotli` có cả MIT và BSD; `unicode-ident` có Unicode-3.0 cùng một vế còn lại; `tauri-plugin-single-instance` có mặt.
+- [x] Được đổi ca «reads bundled notices after retry» ở `live-settings.spec.js`.
+- [x] Mở hộp dưới 200 ms trên Linux; đi hết bằng bàn phím.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -65,4 +65,17 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 7/7. Đọc thêm: báo cáo mô phỏng #1320, #1341; `SelectableList.svelte`, `modal.ts` (bàn phím, focus); `tauri.conf.json` (kiểu nén, cách cài WebView2).
+- **Đã xong**
+  - `tools/gen_licenses.py` sinh `app/public/licenses.json`: 362 mục (311 Rust, 47 JS, 4 ghi tay), 182 văn bản. 21 gói không kèm văn bản được đánh dấu. Chạy lại cho đúng tệp cũ.
+  - `tools/check_licenses.py` so dấu vết, soát lại giấy phép và văn bản của từng mục, kèm 14 ca tự thử. Nâng số phiên bản của chính Lilikan không làm đỏ.
+  - Màn: danh sách là một điểm dừng Tab, mũi tên để đi, Enter mở toàn văn, «Về danh sách» trả focus về đúng mục.
+- **Đổi thư viện từ nay** phải chạy `python3 tools/gen_licenses.py` rồi commit tệp sinh; câu báo lỗi ghi sẵn lệnh. Hiện chưa PR mở nào đổi thư viện.
+- **Kiểm** năm ca mới ở `live-settings.spec.js` đỏ trên mã cũ. Phép kiểm đỏ khi bớt một mục và khi chuyển `tempfile` sang nhóm chạy thật trên tệp thật. Mở hộp 60–120 ms trên Linux; ca đo lấy lần nhanh nhất trong ba lần. Bộ kiểm ở `AGENTS.md` xanh; ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng tài khoản thường. Playwright chỉ chạy ba tệp liên quan, bằng Chromium có sẵn của máy.
+- **Chỗ lệch bản sao** A22 chỉ có hộp giấy phép phông; danh sách và nút «Về danh sách» dựng theo Hợp đồng. Liên kết mã nguồn MPL là chữ chép được, vì app chưa có lệnh mở trình duyệt.
+- **Còn mở** phần hình ở [nợ hình](../phat-trien/no-hinh/P-C39.md).
+- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Câu hỏi cho TL**
+  1. `zstd-sys` có `zstd/COPYING` (GPL-2.0) vì zstd cho chọn BSD hoặc GPL. Phiếu bảo lấy mọi tệp ở thư mục con nên văn bản này đang hiện. Đề xuất bỏ.
+  2. Mục WebView2 mới có giấy phép của SDK. Bộ cài còn mang trình cài WebView2 Runtime theo điều khoản riêng của Microsoft. Có cần thêm không?
+  3. Bộ cài dùng phần bổ trợ `nsis_tauri_utils` của Tauri, không nằm trong tệp khóa. Đề xuất thêm một mục ghi tay.
