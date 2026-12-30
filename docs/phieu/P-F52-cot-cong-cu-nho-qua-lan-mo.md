@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–125 | 1–125 | 513 |
 | 2 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 30–90 | 30–90 | 916 |
-| 3 | `docs/phieu/P-F14-cot-cong-cu-va-cot-timeline.md` | dòng 24–75 | 24–75 | 858 |
+| 3 | `docs/phieu/P-F14-cot-cong-cu-va-cot-timeline.md` | dòng 24–75 | 24–75 | 920 |
 
 ## Mục tiêu
 

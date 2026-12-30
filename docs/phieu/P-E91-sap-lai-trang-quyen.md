@@ -43,6 +43,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 | 5 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ |
 | 6 | Lỗi đọc trang, bấm «Thử lại» bằng Enter, đọc được | focus về tên trang, ở cả trang Truyện |
 | 7 | Dòng Chương đang viết dở | có nền nhạt, đọc được bằng trình đọc màn hình |
+| 8 | Quyển bật riêng một công cụ mà Truyện tắt | liên kết theo mức của Quyển, như [P-F62](P-F62-bo-cong-cu-noi-that.md) |
 
 ## Phạm vi sửa
 

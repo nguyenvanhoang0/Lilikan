@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-118, MD-119, MD-122, MD-123.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-118, MD-119, MD-122, MD-123. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md), [P-F18](P-F18-trang-truyen-co-tab.md); **Mở khóa** —
@@ -42,6 +42,8 @@
 
 ## Hợp đồng
 
+- Mức của một Chương là mức **cao hơn** giữa nhãn hiện hành và lần đăng: Chương có lần đăng còn hiệu lực được tính là đã biên tập dù nhãn thấp hơn.
+- Trang Truyện, trang Quyển lấy nhãn và dấu từ cùng lượt đọc `pub_story_progress_get`, không tự ghép.
 - Đếm theo nhãn hiện hành **từ mức đó trở lên**; «đã đăng» đếm theo lần đăng, không theo nhãn. Một hàm dùng chung cho đầu trang và bộ thử.
 - Nhãn, dấu đã đăng, cờ bản cập nhật lấy từ lượt đọc của P-G22; giao diện không tự suy lại.
 

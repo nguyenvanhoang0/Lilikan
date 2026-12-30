@@ -1,0 +1,71 @@
+# P-F61 · Mở Hành trình viết, Thuật ngữ từ trang Truyện: vào Soạn thảo dù chưa mở Chương nào
+
+- **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, trang Truyện.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc.
+
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F61`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/router.ts` | dòng 1–90 | 1–90 | 598 |
+| 2 | `app/src/app/App.svelte` | dòng 915–955 | 915–955 | 199 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 100–130 | 100–130 | 187 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 265–300 | 265–300 | 269 |
+
+## Mục tiêu
+
+Từ trang Truyện bấm «Hành trình viết»: vào Soạn thảo, đúng tab đó, dải tab có «+» để về viết. Truyện chưa có Chương nào cũng mở được. Nay từ trang Truyện hai màn này là trang riêng, và Soạn thảo không mở được nếu chưa chọn Chương.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Mở từ trang Truyện khi Soạn thảo đang có Chương của Truyện đó | tab mở cạnh Chương |
+| 2 | Mở từ trang Truyện khi chưa mở Chương nào; Truyện trống | tab mở một mình, dải tab thật có «+»; không báo lỗi mở bài |
+| 3 | Đang viết Truyện A, mở từ trang Truyện B | tab của Truyện B; khung viết của A giữ nguyên |
+| 4 | Địa chỉ cũ `#/p/journey?story=…`, `#/p/translation-terms?story=…` | tab thật, không phải dải tab giả |
+| 5 | Địa chỉ cũ thiếu Truyện; Truyện không còn | về Thư viện, có câu báo |
+| 6 | Bấm một Chương từ «+» khi tab đang đứng một mình | Chương mở, tab còn |
+| 7 | Tải lại; Lùi, Tiến | về đúng tab; không khép phiên viết hai lần |
+| 8 | Công cụ tắt ở Truyện | liên kết ẩn như nay; địa chỉ cũ hiện câu «đang tắt» |
+
+## Phạm vi sửa
+
+`app/src/app/router.ts`, `App.svelte`, `StudioPage.svelte`; `app/src/lib/shell/`, `app/src/lib/features/studio-tabs/`, `app/src/lib/features/library/StoryPage.svelte` (chỉ hai liên kết), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Địa chỉ mới dạng `#/studio?view=journey&story=…`; `target` của Soạn thảo thành không bắt buộc. Mọi chỗ đọc `target` phải soát, kể tên ở Bàn giao.
+- Không gian chưa có Doc không mở phiên viết, không giữ quyền sửa Chương nào.
+- [P-E68](P-E68-soan-thao-nho-bo-cuc.md) nhớ bố cục: phiếu nào gộp sau lấy `main`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** Timeline ở trang Truyện ([P-F18](P-F18-trang-truyen-co-tab.md)).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 2, 4 đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** xem hình trên Windows.
+
+## Không làm
+
+Đổi nội dung hai màn.
+
+## Bàn giao
+
+Điền trước khi mở PR.

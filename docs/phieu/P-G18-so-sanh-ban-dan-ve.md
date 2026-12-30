@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** So sánh phiên bản.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-99. TL đã đọc `compare.rs`: ghép theo ID, theo vị trí chỉ khi một bên không có ID. TL sửa 30/12 theo mô phỏng [#1358](https://github.com/nguyenvanhoang0/Lilikan/pull/1358). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 3, 10.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-99. TL đã đọc `compare.rs`: ghép theo ID, theo vị trí chỉ khi một bên không có ID. TL sửa 30/12 theo mô phỏng [#1358](https://github.com/nguyenvanhoang0/Lilikan/pull/1358). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 3, 10. TL chốt 30/12 theo mô phỏng vòng 2 [#1374](https://github.com/nguyenvanhoang0/Lilikan/pull/1374).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1358 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -37,23 +37,26 @@ Chị Lam sửa 8 câu trong Chương 12 dài 90 đoạn bằng Word rồi gửi
 | 3 | Dán về, đảo hai đoạn | kề nhau: 1 thêm, 1 bớt; xa nhau: 2 thêm, 2 bớt. Không «dời»: chỉ ghép trong khoảng giữa hai đoạn đã ghép thì không có cặp chéo |
 | 4 | Một đoạn tách làm hai; hai đoạn nhập một | không kéo lệch các đoạn sau |
 | 5 | Nhiều đoạn giống hệt nhau («—», «Im lặng.») | ghép theo thứ tự, không chéo |
+| 5b | 90 đoạn, cứ ba đoạn có một «—»; bản dán thêm một «—» ở đầu và sửa 8 đoạn | 1 thêm, 8 «Sửa»; ghép chữ giống hệt trước rồi mới tới giống phần lớn thì ra 9 thêm, 8 bớt |
 | 6 | Viết lại hoàn toàn | thêm và bớt, không ghép gượng |
 | 7 | Dán từ Word: khoảng trắng, dấu nháy cong, chữ tổ hợp khác NFC | vẫn ghép được; nhóm theo Bất biến 3 |
 | 8 | Chương 20.000 tiếng, 600 đoạn, không đoạn nào chung ID | dưới 200 ms ở bản phát hành |
 | 8b | 3.000 đoạn không đoạn nào chung ID (miền của P-A76) | khoảng quá 1.000.000 cặp thì chỉ ghép chữ giống hệt; không treo (mô phỏng: 3,2 giây khi không có trần) |
 | 9 | Cùng gốc, bản sau dán lại nửa Chương | nửa giữ ID như nay, nửa kia ghép theo chữ |
-| 10 | Cùng gốc, dời đoạn 5 xuống cuối rồi dán lại đoạn 40 đến 60 | đoạn 5 vẫn «dời»; mốc chia khoảng là cặp **đứng yên** |
+| 10 | Cùng gốc, dời đoạn 5 xuống cuối rồi dán lại đoạn 40 đến 60 | đoạn 5 vẫn «dời»; mốc chia khoảng là cặp **đứng yên**: 1 «dời», 89 không đổi |
+| 10b | Bản cũ có đoạn chưa có ID, bản sau đảo đoạn và mang ID mới | không sập, mỗi đoạn đúng một nhóm |
 | 11 | Cùng gốc, xóa một đoạn rồi gõ lại gần như cũ | một «Sửa»; nay một thêm, một bớt |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n4_versions/compare.rs` và bộ thử; trần số cặp ở `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (phiếu cho phép); một dòng chú thích ở `compare.sample.ts` hay `compare.ts` của giao diện còn ghi «cùng kết quả với lõi». Không đổi `VerCompareRes`, không lệnh mới.
+`crates/lilikan-core/src/foundation/n4_versions/compare.rs` và bộ thử; trần số cặp ở `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (phiếu cho phép); tệp sinh `app/src/lib/types/gen/params.ts`; một dòng chú thích ở `compare.sample.ts` còn ghi «cùng kết quả với lõi». Không đổi `VerCompareRes`, không lệnh mới.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch,** nêu phép đo «giống phần lớn», ngưỡng, và độ phức tạp ở ca 8.
-- Thứ tự: ID, vị trí (chỉ khi một bên chưa có ID, như nay), chữ giống hệt, rồi giống phần lớn trong khoảng còn lại.
-- Gợi ý từ mô phỏng: hệ số Dice trên tập tiếng (đã về NFC, chữ thường, bỏ dấu câu ở biên), ngưỡng 0,5. Hòa điểm thì lấy cặp đứng trước; không duyệt `HashMap` để chọn cặp.
+- Thứ tự: ID, vị trí (chỉ khi một bên chưa có ID, như nay), rồi trong từng khoảng **một lượt chấm điểm chung**: chữ giống hệt được điểm cao nhất, giống phần lớn theo độ giống. Khoảng quá trần chỉ xét chữ giống hệt.
+- **Mốc chia khoảng:** cặp đứng yên theo ID và cặp ghép theo vị trí, chỉ giữ dãy **cùng tăng ở cả hai bên**; cặp bị loại khỏi mốc vẫn giữ nhóm như nay.
+- Gợi ý từ mô phỏng: hệ số Dice trên tập tiếng (đã về NFC, chữ thường, bỏ dấu câu ở biên), ngưỡng **từ 0,5 trở lên**. Hòa điểm thì lấy cặp đứng trước; không duyệt `HashMap` để chọn cặp.
 
 ## Miền hỗ trợ
 
@@ -69,7 +72,7 @@ Chị Lam sửa 8 câu trong Chương 12 dài 90 đoạn bằng Word rồi gửi
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đến 5, 9, 11 đỏ trước khi sửa; ca 6 xanh từ trước, là ca giữ.
+- [ ] Mọi ca của Bảng ca; ca 1 đến 5, 5b, 7, 9, 10, 11 đỏ trước khi sửa; ca 6 xanh từ trước, là ca giữ.
 - [ ] Bộ thử của P-A76, P-B82 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
