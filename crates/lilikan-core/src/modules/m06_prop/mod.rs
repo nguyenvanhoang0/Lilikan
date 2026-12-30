@@ -124,7 +124,7 @@ pub use turn_read::list_turns;
 mod places;
 pub use places::{PropositionPlaces, set_orphan_hidden};
 mod turns;
-pub use turns::{add_profile_answer, create_turn, set_turn_hidden, update_turn};
+pub use turns::{add_profile_answer, create_turn, reorder_turns, set_turn_hidden, update_turn};
 
 fn insert_answer(
     tx: &Transaction,

@@ -253,6 +253,7 @@ fn say(
             negated: false,
         }),
         implication: None,
+        quote: String::new(),
         place: prop::NarrativePlace::Chapter(chapter_id),
     };
     prop::create_turn(
