@@ -203,7 +203,7 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(editor(page)).toBeFocused();
   // Đã là Chương: menu không còn lệnh của bản thảo.
   await page.getByRole("button", { name: "Thao tác Chương" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(3);
+  await expect(page.getByRole("menuitem")).toHaveCount(4);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     "Mang ra ngoài",
   ]);

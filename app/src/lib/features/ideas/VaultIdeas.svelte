@@ -10,7 +10,6 @@
   import type { IdeaTag } from "../../types/gen/IdeaTag";
   import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
-  import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
   import type { Story } from "../../types/gen/Story";
   import type { LibraryId } from "../../types/gen/LibraryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -19,13 +18,9 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import {
-    DEFAULT_PAGE_SIZE,
-    LIFECYCLE_FILTERS,
-    USE_FILTERS,
-    USE_CODES,
-  } from "./ideas";
+  import { DEFAULT_PAGE_SIZE, LIFECYCLE_FILTERS, USE_FILTERS } from "./ideas";
   import { IdeaEditor, answered, message } from "./idea-editor.svelte";
+  import { useSummaryLine } from "./labels";
   import TagNameDialog from "./TagNameDialog.svelte";
   import VaultTagManager from "./VaultTagManager.svelte";
   import VaultUses from "./VaultUses.svelte";
@@ -38,7 +33,7 @@
   import { guardIdeas } from "./leave";
   let root: HTMLDivElement;
   let embedded = $state(false);
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
   const api = appCommands();
   const readonly = $derived(api.readOnly());
   let stories = $state.raw<Story[]>([]),
@@ -103,12 +98,6 @@
     value,
     label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
   }));
-  const summary = (counts: IdeaUseSummary) =>
-    USE_CODES.filter((k) => counts[k])
-      .map((k) =>
-        t("ideas.live.uses", { kind: t("ideas.use." + k), count: counts[k] }),
-      )
-      .join(" · ") || t("ideas.use.none");
   const writable = $derived(
     !readonly &&
       quick &&
@@ -427,7 +416,11 @@
     );
   }
   onMount(() => {
-    void init();
+    // `?id=`: mở thẳng một ý, từ «Mở ý đầy đủ» ở cột Ý tưởng (phiếu P-E29).
+    const wanted = params.get("id");
+    void init().then(() => {
+      if (wanted && choices.length && !editor) void open(wanted);
+    });
     embedded = !!root.closest('[role="tabpanel"]');
     const release = guardIdeas(
       root,
@@ -603,7 +596,7 @@
                 {t(
                   "ideas.lifecycle." +
                     (archived ? "archived" : row.lifecycle_code),
-                )} · {summary(row.use_summary)}
+                )} · {useSummaryLine(row.use_summary)}
               </span>
               <span class="open">
                 <Button

@@ -2,6 +2,7 @@
   "command_palette.command.document.export_markdown": "Xuất Markdown…",
   "command_palette.command.document.history": "Lịch sử",
   "command_palette.command.document.language": "Ngôn ngữ",
+  "command_palette.command.document.quick_idea": "Ghi ý nhanh",
   "command_palette.command.document.quick_open": "Mở nhanh",
   "command_palette.command.document.rename": "Đổi tên",
   "command_palette.command.document.versions": "Phiên bản…",
