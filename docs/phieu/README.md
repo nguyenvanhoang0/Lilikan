@@ -311,7 +311,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E37](P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ: danh sách, mạng quan hệ, thêm và gỡ | B | Đợt 4 (8A) | M | Thường | UI/UX | P-B62, P-D08 |
 | [P-E38](P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G06, P-E36, P-E62, P-E64, P-B47, P-E37, P-E65 |
 | [P-E39](P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch và giờ của cảnh | B | Đợt 4 (8B) | M | Thường | — | P-M46, P-M97, P-M99, P-A84 |
-| [P-E40](P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G10, P-G07, P-E10, P-E22, P-E19, P-E23, P-E39 |
+| [P-E40](P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G39, P-G10, P-G07, P-E10, P-E22, P-E19, P-E23, P-E39 |
 | [P-E41](P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | B | Đợt 4 (8C) | M | Thường | — | P-G09, P-M91, P-M40, P-M41, P-M67, P-M86, P-A84 |
 | [P-E42](P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | B | Đợt 4 (nối màn) | L | Thường | UI/UX | P-E41, P-E21, P-E20, P-B48, P-E50, P-E65 |
 | [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | B | Đợt 4 (9) | M | Thường | — | P-G14, P-M85, P-M47, P-M58, P-M63, P-K06, P-A84, P-K13 |
@@ -461,6 +461,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) | Sửa câu chữ trong cảnh không làm cảnh mất chỗ gắn (lõi) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3) | P-A47, P-G03 |
 | [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) | Cần xử lý: việc đã xong không tự mở lại, biết việc thuộc Chương nào và vì sao (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2), Hợp đồng | P-A72, P-M69, P-A84 |
 | [P-G38](P-G38-gan-lai-va-bo-gan-canh.md) | Gắn lại, bỏ gắn một cảnh từ vùng đang chọn, có Hoàn tác (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3), Hợp đồng | P-G36 |
+| [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) | Cảnh chưa ghi giờ: chỉ thành việc khi bật giờ, tính từ lúc bật; phần cũ quét bằng tay (lõi và lệnh) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N2, N6), Hợp đồng | P-G07, P-M89, P-E39 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |

@@ -183,6 +183,7 @@ graph LR
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-A84, P-G05, P-G06 |
 | 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-G07, P-G10 |
+| 1 | [P-G39](../phieu/P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) | Cảnh chưa ghi giờ: tính từ lúc bật, quét phần cũ (lõi) (thêm 30/12) | P-G07 |
 | 5 | [P-F31](../phieu/P-F31-doi-ten-thang-them-bot-thang.md) | Đổi tên tháng, thêm bớt tháng (thêm 30/12) | P-E40, P-G10 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E65 |
 | 5 | [P-F34](../phieu/P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề sửa được sau khi tạo (thêm 30/12) | P-E42, P-E38 |
