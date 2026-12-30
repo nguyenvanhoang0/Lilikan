@@ -85,7 +85,7 @@ pub fn idea_volume(
     })
 }
 
-/// Dời vị trí Ý tưởng trong lượt xóa, Lưu trữ hoặc hoàn tác xóa Quyển của N2.
+/// Dời vị trí Ý tưởng trong lượt xóa, Lưu trữ, khôi phục hoặc hoàn tác xóa Quyển của N2.
 /// Thay đổi vị trí và lịch sử cấu trúc thuộc cùng giao dịch.
 pub struct IdeaVolumeLifecycle;
 
@@ -119,7 +119,8 @@ impl VolumeLifecycleHook for IdeaVolumeLifecycle {
                 }
                 moved.sort_unstable();
             }
-            VolumeLifecycleAction::UndoDelete { placements } => {
+            VolumeLifecycleAction::UndoDelete { placements }
+            | VolumeLifecycleAction::Restore { placements } => {
                 let mut restore = tx.prepare(
                     "INSERT INTO idea_placements (context_id, idea_id, volume_id)
                      SELECT ?1, i.idea_id, ?3

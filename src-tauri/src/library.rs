@@ -583,5 +583,11 @@ pub(crate) fn vault_restore(
     state: State<'_, AppState>,
     req: VaultRestoreReq,
 ) -> Result<VaultRestoreRes, AppError> {
-    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
+    n2_library::vault_restore(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        VOLUME,
+        NARRATIVE,
+    )
 }

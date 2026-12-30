@@ -83,7 +83,7 @@ impl Fixture {
             context_id: None,
             id: self.volume,
         };
-        restore_volume(&self.vault, req, 20, &[]).unwrap();
+        restore_volume(&self.vault, req, 20, &[], &[]).unwrap();
         assert_eq!(self.lifecycle(self.volume.0), "active");
     }
 
