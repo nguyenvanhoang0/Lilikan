@@ -10,7 +10,7 @@ use quick_xml::events::BytesStart;
 use unicode_normalization::UnicodeNormalization;
 
 use super::{
-    super::legacy::is_legacy_font,
+    super::{legacy::is_legacy_font, limits::Budget},
     container::Container,
     xml::{Event, Xml, attribute, toggle, value},
 };
@@ -108,6 +108,7 @@ impl Styles {
     pub(super) fn read<R: Read + Seek>(
         container: &mut Container<R>,
         part: &str,
+        budget: &mut Budget,
     ) -> Result<Self, AppError> {
         let Some(reader) = container.part(part)? else {
             return Ok(Self::default());
@@ -163,7 +164,12 @@ impl Styles {
                     }
                     match element.local_name().as_ref() {
                         "rPr" => run_depth = 0,
-                        "style" => definitions.extend(current.take()),
+                        "style" => {
+                            if let Some((id, definition)) = current.take() {
+                                budget.spend(definition.cost() + id.len())?;
+                                definitions.insert(id, definition);
+                            }
+                        }
                         _ => {}
                     }
                 }
@@ -171,7 +177,7 @@ impl Styles {
                 _ => {}
             }
         }
-        let resolved = resolve_all(&definitions, defaults);
+        let resolved = resolve_all(&definitions, defaults, budget)?;
         let default_paragraph = default_id
             .and_then(|id| resolved.get(&id).cloned())
             .unwrap_or_else(|| {
@@ -220,6 +226,13 @@ impl Definition {
 }
 
 impl Definition {
+    fn cost(&self) -> usize {
+        size_of::<Self>()
+            + self.name.len()
+            + self.parent.as_deref().map_or(0, str::len)
+            + self.style.list.list.as_deref().map_or(0, str::len)
+    }
+
     fn resolve(&self, parent: &Style) -> Style {
         let own = &self.style;
         let mut run = own.run;
@@ -260,7 +273,8 @@ pub(super) fn outline_heading(outline: u8) -> Option<u8> {
 fn resolve_all(
     definitions: &BTreeMap<String, Definition>,
     defaults: RunStyle,
-) -> HashMap<String, Rc<Style>> {
+    budget: &mut Budget,
+) -> Result<HashMap<String, Rc<Style>>, AppError> {
     let root = Rc::new(Style {
         run: defaults,
         ..Style::default()
@@ -282,11 +296,15 @@ fn resolve_all(
             .unwrap_or(&root)
             .clone();
         for (id, definition) in chain.into_iter().rev() {
-            parent = Rc::new(definition.resolve(&parent));
+            let style = definition.resolve(&parent);
+            // Kiểu con chép số danh sách của kiểu cha, nên trần đọc chưa đủ chặn.
+            let list = style.list.list.as_deref().map_or(0, str::len);
+            budget.spend(size_of::<Style>() + id.len() + list)?;
+            parent = Rc::new(style);
             resolved.insert(id.clone(), parent.clone());
         }
     }
-    resolved
+    Ok(resolved)
 }
 
 const HEADING_NAMES: [&str; 11] = [

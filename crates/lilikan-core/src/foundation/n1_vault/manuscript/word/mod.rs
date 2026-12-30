@@ -41,15 +41,15 @@ pub(super) fn read(
             .map(|link| link.target.as_str())
     };
 
+    let mut budget = Budget::new(limits);
     let styles = match part("styles") {
-        Some(name) => Styles::read(&mut container, name)?,
+        Some(name) => Styles::read(&mut container, name, &mut budget)?,
         None => Styles::default(),
     };
     let mut numbering = match part("numbering") {
-        Some(name) => Numbering::read(&mut container, name)?,
+        Some(name) => Numbering::read(&mut container, name, &mut budget)?,
         None => Numbering::default(),
     };
-    let mut budget = Budget::new(limits);
     let mut notes = Notes::default();
     let Story {
         blocks,

@@ -42,7 +42,11 @@ pub(super) fn heading_label(text: &str) -> Option<Label<'_>> {
     match number(rest) {
         Some(number) => {
             let (title, separated) = strip_separator(number.rest);
-            (separated || title.is_empty() || starts_like_title(title)).then_some(Label {
+            let accepted = separated
+                || title.is_empty()
+                || starts_like_title(title)
+                || starts_with_ellipsis(title);
+            accepted.then_some(Label {
                 kind,
                 number: Some(number.value),
                 title,
@@ -77,8 +81,8 @@ pub(super) fn paragraph_label(text: &str, title_limit: usize) -> Option<Label<'_
         None => return None,
     };
     let (title, separated) = strip_separator(rest);
-    let sentence =
-        title.ends_with(['.', ',', ';']) && !title.ends_with("..") || title.contains(". ");
+    let sentence = title.ends_with(['.', ',', ';']) && !title.ends_with("..")
+        || title.trim_start_matches(['.', '…', ' ']).contains(". ");
     let colon = rest
         .trim_start_matches([' ', '\t'])
         .starts_with([':', '：', '\n']);
@@ -355,21 +359,47 @@ fn spelled(text: &str) -> Option<(u32, &str)> {
     }
 }
 
-// Dấu ngăn giữa số và tên; cả một dãy như «. –» cũng bỏ hết.
+const DASHES: [char; 3] = ['-', '–', '—'];
+
+// Bỏ một dấu ngăn giữa số và tên; dấu đứng sau nó thuộc về tên («Chương 8: -5 độ»). Số có
+// thể mang dấu chấm rồi mới tới dấu ngăn: «1. – Lũ». Ba chấm không phải dấu ngăn: dính vào
+// số là câu bỏ lửng («Chương 5... Anh ngừng»), đứng rời là đầu của tên.
 fn strip_separator(text: &str) -> (&str, bool) {
-    let trimmed = text.trim_start();
-    let title = trimmed
-        .trim_start_matches(|character: char| {
-            character.is_whitespace()
-                || matches!(
-                    character,
-                    ':' | '：' | '.' | '-' | '–' | '—' | '|' | '、' | '．'
-                )
-        })
-        .trim_end();
-    let separated = title.len() < trimmed.trim_end().len()
-        || text[..text.len() - trimmed.len()].contains(['\n', '\t']);
+    let trimmed = text.trim();
+    let space = &text[..text.len() - text.trim_start().len()];
+    if trimmed
+        .trim_start_matches(DASHES)
+        .trim_start_matches([':', '：', '.', '．', '…', '|', '、', ' '])
+        .is_empty()
+    {
+        return ("", !trimmed.is_empty() || space.contains(['\n', '\t']));
+    }
+    if starts_with_ellipsis(trimmed) {
+        return (trimmed, !space.is_empty());
+    }
+    let title = match trimmed.strip_prefix('.') {
+        Some(rest) => {
+            let rest = rest.trim_start();
+            match rest.strip_prefix(DASHES) {
+                Some(tail) if !tail.starts_with(char::is_whitespace) => rest,
+                _ => strip_mark(rest),
+            }
+        }
+        None => strip_mark(trimmed),
+    };
+    let separated = title.len() < trimmed.len() || space.contains(['\n', '\t']);
     (title, separated)
+}
+
+// Một dấu ngăn; `--` và `---` là cách gõ của một gạch dài.
+fn strip_mark(text: &str) -> &str {
+    text.strip_prefix([':', '：', '|', '、', '．'])
+        .unwrap_or_else(|| text.trim_start_matches(DASHES))
+        .trim_start()
+}
+
+fn starts_with_ellipsis(text: &str) -> bool {
+    text.starts_with("..") || text.starts_with('…')
 }
 
 fn starts_like_title(title: &str) -> bool {
@@ -492,6 +522,40 @@ mod tests {
             Some((LabelKind::Appendix, "Phụ lục bảng tên".into()))
         );
         assert_eq!(label("Chương 5 của đời anh"), None);
+    }
+
+    // Ca kề bên của ca 1, 2: chỉ bỏ dấu ngăn, không bỏ dấu thuộc về tên.
+    #[test]
+    fn strips_one_separator_only() {
+        for (text, title) in [
+            ("Chương 7: ...Và gió", "...Và gió"),
+            ("Chương 7: …Và gió", "…Và gió"),
+            ("Chương 7 ...Và gió", "...Và gió"),
+            ("Chương 7\n...Và gió", "...Và gió"),
+            ("Chương 8: -5 độ", "-5 độ"),
+            ("Chương 8. -5 độ", "-5 độ"),
+            ("Chương 9: – Ai đó?", "– Ai đó?"),
+            ("Chương 1. – Lũ", "Lũ"),
+            ("Chương 1.: Lũ", "Lũ"),
+            ("Chương 1 -- Lũ", "Lũ"),
+            ("Chương 1 – Lũ", "Lũ"),
+            ("Chương 1-Lũ", "Lũ"),
+            ("Chương 1. Lũ", "Lũ"),
+            ("Chương 1 | Lũ", "Lũ"),
+            ("Chương 1:", ""),
+            ("Chương 1 –", ""),
+            ("Chương 1...", ""),
+        ] {
+            let heading = heading_label(text).map(|label| label.title);
+            assert_eq!(heading, Some(title), "{text}");
+            let paragraph = paragraph(text).map(|(_, _, title)| title);
+            assert_eq!(paragraph.as_deref(), Some(title), "{text}");
+        }
+        assert_eq!(
+            heading_label("Ngoại truyện: ...Và gió").map(|label| label.title),
+            Some("...Và gió")
+        );
+        assert_eq!(paragraph("Chương 5... Anh ngừng đọc!"), None);
     }
 
     #[test]

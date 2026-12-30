@@ -70,26 +70,19 @@ mod tests {
     // Nghiệm thu P-G34, ca 1: số tiếng của Chương theo đúng quy tắc đếm của editor.
     #[test]
     fn matches_the_editor_cases() {
-        let cases: serde_json::Value = serde_json::from_str(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../app/src/lib/editor/word-count-cases.json"
-        )))
-        .unwrap();
-        assert_eq!(cases["rule_version"], 1);
-        for case in cases["cases"].as_array().unwrap() {
-            // Ca nào bắt đầu từ văn bản rỗng thì số tiếng thêm là số tiếng của cả văn bản.
-            if case["before"] == "" {
-                let after: String = unicode_normalization::UnicodeNormalization::nfc(
-                    case["after"].as_str().unwrap(),
-                )
-                .collect();
-                assert_eq!(
-                    count_words(&after),
-                    case["added"].as_u64().unwrap(),
-                    "{}",
-                    case["name"]
-                );
-            }
+        // Chép các ca bắt đầu từ văn bản rỗng ở `word-count-cases.json` của editor, quy tắc
+        // đếm bản 1. Không đọc thẳng tệp đó: CI chỉ chạy phần Rust khi tệp nguồn của nó đổi.
+        for (text, words) in [
+            ("Xin", 1),
+            ("Hà Nội, 2026", 2),
+            ("anh-em", 2),
+            ("l'eau", 1),
+            ("l’eau", 1),
+            ("Vie\u{323}\u{302}t", 1),
+            ("B52", 1),
+        ] {
+            let text: String = unicode_normalization::UnicodeNormalization::nfc(text).collect();
+            assert_eq!(count_words(&text), words, "{text}");
         }
         assert_eq!(count_words("Đêm ấy, gió về."), 4);
         assert_eq!(count_words("''a'' 'b"), 2);

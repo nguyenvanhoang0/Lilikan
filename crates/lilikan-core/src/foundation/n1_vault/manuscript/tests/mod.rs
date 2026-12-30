@@ -235,14 +235,13 @@ fn assert_covers_every_block(manuscript: &Manuscript, by: SplitBy) {
             places[title.block] += 1;
         }
     }
-    for (block, places) in manuscript.blocks.iter().zip(places) {
-        let volume = split.volumes.iter().any(|volume| {
-            volume
-                .title
-                .as_deref()
-                .is_some_and(|title| block.text().contains(title))
-                || split.report.count(Loss::NumberLabel) > 0
-        });
+    let volumes: Vec<usize> = super::split::points(manuscript, by, 200)
+        .iter()
+        .filter(|point| point.volume)
+        .map(|point| point.block)
+        .collect();
+    for (index, (block, places)) in manuscript.blocks.iter().zip(places).enumerate() {
+        let volume = volumes.contains(&index);
         assert!(
             places == 1 || (places == 0 && (block.text().trim().is_empty() || volume)),
             "{by:?}: {places} places for {block:?}"

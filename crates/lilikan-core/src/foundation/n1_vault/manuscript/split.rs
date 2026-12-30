@@ -116,7 +116,8 @@ pub(super) fn split_with_limits(
     let mut current: Option<Heading> = None;
     for point in &points {
         builder.close(manuscript, current.take(), start..point.block)?;
-        let heading = Heading::of(&manuscript.blocks[point.block], point.block, limits.title);
+        let block = &manuscript.blocks[point.block];
+        let heading = Heading::of(block, point.block, point.volume, limits.title);
         if point.volume {
             builder.volume(heading);
         } else {
@@ -286,12 +287,12 @@ fn file_order(stem: &str) -> (FileGroup, bool, Vec<u64>, String) {
     )
 }
 
-struct Point {
-    block: usize,
-    volume: bool,
+pub(super) struct Point {
+    pub block: usize,
+    pub volume: bool,
 }
 
-fn points(manuscript: &Manuscript, by: SplitBy, title_limit: usize) -> Vec<Point> {
+pub(super) fn points(manuscript: &Manuscript, by: SplitBy, title_limit: usize) -> Vec<Point> {
     let blocks = &manuscript.blocks;
     match by {
         SplitBy::Whole => Vec::new(),
@@ -370,7 +371,8 @@ fn chapter_lines(blocks: &[Block], title_limit: usize) -> Vec<Point> {
 }
 
 // Số dòng đầu thuộc mục lục gõ tay: các dòng nhãn liền nhau, giữa chúng không có chữ, và
-// nhãn đầu tiên còn gặp lại ở sau. Không gặp lại thì đó là các Chương chưa viết gì.
+// nhãn đầu tiên còn gặp lại ở sau. Không gặp lại thì đó là các Chương chưa viết gì, hoặc
+// mục lục mở đầu bằng dòng Quyển mà thân tệp không ghi.
 fn typed_contents(blocks: &[Block], lines: &[(usize, (LabelKind, Option<String>))]) -> usize {
     let Some((_, first)) = lines.first() else {
         return 0;
@@ -383,11 +385,25 @@ fn typed_contents(blocks: &[Block], lines: &[(usize, (LabelKind, Option<String>)
                 .all(|block| block.is_blank() || block.kind == BlockKind::PageBreak)
         })
         .count();
-    let Some(again) = lines.iter().skip(1).position(|(_, label)| label == first) else {
+    if let Some(again) = lines.iter().skip(1).position(|(_, label)| label == first) {
+        let length = run.min(again + 1);
+        return if length >= 2 { length } else { 0 };
+    }
+    let is_volume = |index: usize| lines[index].1.0 == LabelKind::Volume;
+    let Some(chapter) = (1..run).find(|index| !is_volume(*index)) else {
         return 0;
     };
-    let length = run.min(again + 1);
-    if length >= 2 { length } else { 0 }
+    // Gặp lại sau một dòng Quyển là số Chương đếm lại ở Quyển đó, không phải thân của mục lục.
+    let end = (run..lines.len())
+        .find(|index| is_volume(*index))
+        .unwrap_or(lines.len());
+    let again = (chapter + 1..end)
+        .find(|index| lines[*index].1 == lines[chapter].1 && !is_volume(index - 1));
+    // Mục lục có ít nhất hai Chương; ít hơn thì là một số Chương gõ lặp.
+    again
+        .map(|again| run.min(again))
+        .filter(|length| *length >= chapter + 2)
+        .unwrap_or(0)
 }
 
 // Các đoạn có chữ giữa hai lần ngắt trang.
@@ -412,7 +428,7 @@ struct Heading {
 }
 
 impl Heading {
-    fn of(block: &Block, index: usize, title_limit: usize) -> Self {
+    fn of(block: &Block, index: usize, volume: bool, title_limit: usize) -> Self {
         let is_heading = matches!(block.kind, BlockKind::Heading(_));
         let text = if is_heading {
             title_text(block)
@@ -424,6 +440,8 @@ impl Heading {
         } else {
             paragraph_label(&text, title_limit)
         };
+        // App chỉ tự ghi «Chương N», nên Chương tên «Phần hai» mà bỏ nhãn là mất tên.
+        let label = label.filter(|label| volume || label.kind != LabelKind::Volume);
         let kind = match label.as_ref().map(|label| label.kind) {
             Some(LabelKind::Side) => ChapterKind::Side,
             Some(LabelKind::Appendix) => ChapterKind::Appendix,
@@ -553,7 +571,7 @@ impl Builder {
             let titled = matches!(block.kind, BlockKind::Heading(_))
                 || line_label(block, self.limits.title)
                     .is_some_and(|(kind, _)| kind != LabelKind::Volume);
-            titled.then(|| Heading::of(block, index, self.limits.title))
+            titled.then(|| Heading::of(block, index, false, self.limits.title))
         });
         if let Some(heading) = &heading {
             blocks.start = heading.source.block + 1;

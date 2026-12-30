@@ -551,3 +551,158 @@ fn repeats_a_note_cited_twice() {
         assert_eq!(lines(&manuscript, &chapter), ["Chợ[1]", "[1] Cái Bè."]);
     }
 }
+
+// Bất biến 3: khoảng trắng đầu chú thích mang dạng gì cũng được cắt, không để lại nút chữ rỗng.
+#[test]
+fn trims_the_space_before_a_note_in_any_format() {
+    let piece = |format: &str, inner: &str| format!("<w:r><w:rPr>{format}</w:rPr>{inner}</w:r>");
+    let space = r#"<w:t xml:space="preserve"> </w:t>"#;
+    let text = "<w:t>Cái Bè.</w:t>";
+    let cite = r#"<w:p><w:r><w:t>Chợ</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>"#;
+    for (note, expected) in [
+        (piece("", space) + &piece("", text), "[1] Cái Bè."),
+        (piece("<w:i/>", space) + &piece("", text), "[1] Cái Bè."),
+        // LibreOffice đặt một tab rồi mới tới khoảng trắng.
+        (
+            piece("<w:i/>", &format!("<w:tab/>{space}")) + &piece("", text),
+            "[1] Cái Bè.",
+        ),
+        (
+            piece("<w:i/>", space) + &piece("<w:b/>", space) + &piece("", text),
+            "[1] Cái Bè.",
+        ),
+        (
+            piece("<w:i/>", space) + &piece("<w:b/>", text),
+            "[1] **Cái Bè.**",
+        ),
+        (
+            piece("<w:i/>", r#"<w:t xml:space="preserve"> Cái Bè.</w:t>"#),
+            "[1] *Cái Bè.*",
+        ),
+        (piece("", text) + &piece("<w:i/>", space), "[1] Cái Bè.* *"),
+    ] {
+        let note = format!(
+            r#"<w:footnote w:id="1"><w:p><w:r><w:footnoteRef/></w:r>{note}</w:p></w:footnote>"#
+        );
+        let manuscript = Docx::new(cite).notes("footnotes", &note).read().unwrap();
+        assert_eq!(whole(&manuscript), ["Chợ[1]", expected], "{note}");
+    }
+}
+
+// Ca kề bên của ca 6: đọc lại vì trường không đóng thì số danh sách đếm lại từ đầu.
+#[test]
+fn restarts_list_numbers_when_reading_again() {
+    let open =
+        r#"<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:t>Sau</w:t></w:r></w:p>"#;
+    let body = item(1, 0, "gạo") + &item(1, 0, "muối") + &item(3, 0, "đường") + open;
+    let manuscript = Docx::new(body).numbering(NUMBERING).read().unwrap();
+    assert_eq!(whole(&manuscript), ["1. gạo", "2. muối", "5. đường", "Sau"]);
+}
+
+// Bất biến 1: thiếu `xml:space` thì chỉ bỏ khoảng trắng của XML, không bỏ khoảng trắng không ngắt.
+#[test]
+fn keeps_no_break_spaces_at_the_edges() {
+    let body = "<w:p><w:r><w:t>10</w:t></w:r><w:r><w:t>\u{a0}</w:t></w:r><w:r><w:t>\n kg \t</w:t></w:r></w:p>";
+    assert_eq!(whole(&Docx::new(body).read().unwrap()), ["10\u{a0}kg"]);
+}
+
+// Ca kề bên của ca 7: chữ sau hộp chữ trong cùng một `w:r` giữ dạng của chính nó.
+#[test]
+fn text_after_a_box_keeps_its_own_marks() {
+    let body = r#"<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Trước</w:t><w:pict><v:shape><v:textbox><w:txbxContent><w:p><w:r><w:rPr><w:i/></w:rPr><w:t>hộp</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape></w:pict><w:t>sau</w:t></w:r></w:p>"#;
+    assert_eq!(
+        whole(&Docx::new(body).read().unwrap()),
+        ["**Trướcsau**", "*hộp*"]
+    );
+}
+
+// Nghiệm thu P-G34, ca 15: mục lục gõ tay có dòng «Quyển 1» mà thân tệp không có dòng đó.
+#[test]
+fn recognizes_typed_contents_that_start_with_a_volume() {
+    let story = ["Chương 1", "Mưa.", "Chương 2", "Nắng.", "Chương 3", "Gió."];
+    let contents = ["Quyển 1", "Chương 1", "Chương 2", "Chương 3"];
+    let two_volumes = ["Quyển 1", "Chương 1", "Chương 2", "Quyển 2", "Chương 3"];
+    for contents in [contents.as_slice(), &two_volumes] {
+        for preface in [None, Some("Lời nói đầu của tác giả.")] {
+            let front: Vec<_> = contents.iter().copied().chain(preface).collect();
+            let body: String = front.iter().chain(&story).map(|text| p(text)).collect();
+            let manuscript = Docx::new(body).read().unwrap();
+            let split = suggested(&manuscript);
+            assert!(split.volumes.is_empty());
+            assert_eq!(split.chapters.len(), 4);
+            assert!(split.chapters[0].front_matter);
+            assert_eq!(lines(&manuscript, &split.chapters[0]), front);
+        }
+    }
+    // Không phải mục lục: số Chương đếm lại ở mỗi Quyển, hoặc gõ lặp một số.
+    for (body, volumes, chapters) in [
+        (
+            [
+                "Quyển 1",
+                "Chương 1",
+                "Mưa.",
+                "Chương 2",
+                "Nắng.",
+                "Quyển 2",
+                "Chương 1",
+                "Gió.",
+            ]
+            .as_slice(),
+            2,
+            3,
+        ),
+        (
+            &[
+                "Quyển 1",
+                "Chương 1",
+                "Chương 2",
+                "Nắng.",
+                "Quyển 2",
+                "Chương 1",
+                "Gió.",
+                "Chương 2",
+            ],
+            2,
+            4,
+        ),
+        (
+            &[
+                "Quyển 1",
+                "Chương 1",
+                "Chương 2",
+                "Quyển 2",
+                "Chương 1",
+                "Chương 2",
+            ],
+            2,
+            4,
+        ),
+        (
+            &[
+                "Quyển 1",
+                "Chương 1",
+                "Chương 2",
+                "Nắng.",
+                "Quyển 2",
+                "Ngoại truyện",
+                "Mưa.",
+                "Chương 1",
+                "Gió.",
+            ],
+            2,
+            4,
+        ),
+        (&["Quyển 1", "Chương 1", "Mưa.", "Chương 1", "Nắng."], 1, 2),
+    ] {
+        let split = suggested(
+            &Docx::new(body.iter().map(|text| p(text)).collect::<String>())
+                .read()
+                .unwrap(),
+        );
+        assert_eq!(
+            (split.volumes.len(), split.chapters.len()),
+            (volumes, chapters),
+            "{body:?}"
+        );
+    }
+}

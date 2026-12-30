@@ -72,11 +72,13 @@ pub(super) fn read_story<R: Read + Seek>(
 ) -> Result<Option<Story>, AppError> {
     // Trường mở mà không đóng thì mọi chữ sau nó bị coi là mã trường hay mục lục. Gặp vậy
     // thì đọc lại và coi trường là chữ thường, để tệp hỏng nhẹ không mất chữ.
+    let progress = numbering.progress().clone();
     for follow_fields in [true, false] {
         let Some(reader) = container.part(part)? else {
             return Ok(None);
         };
         notes.0.clear();
+        numbering.resume(&progress);
         let mut parser = Parser::new(styles, numbering, budget, notes, follow_fields);
         let mut xml = Xml::new(reader, part);
         loop {
@@ -191,6 +193,8 @@ struct Shape {
     boxes: usize,
     pictures: u64,
     rule: bool,
+    // Dạng chữ của `w:r` chứa hộp, trả lại khi hộp đóng.
+    outer: Run,
 }
 
 struct Parser<'a> {
@@ -342,6 +346,7 @@ impl<'a> Parser<'a> {
 
     fn start_in_drawing(&mut self, name: &str, element: &BytesStart<'_>) -> Result<(), AppError> {
         let rule = matches!(name, "rect" | "line") && attribute(element, "hr")?.is_some();
+        let outer = self.run;
         let Some(shape) = self.shapes.last_mut() else {
             return Ok(());
         };
@@ -349,6 +354,7 @@ impl<'a> Parser<'a> {
             "pic" | "imagedata" => shape.pictures += 1,
             "txbxContent" | "txBody" => {
                 shape.in_text = true;
+                shape.outer = outer;
                 shape.boxes += 1;
                 self.add(Loss::TextBox);
                 self.flows.push(Flow::default());
@@ -524,8 +530,10 @@ impl<'a> Parser<'a> {
                 if let Some(shape) = self.shapes.last_mut()
                     && std::mem::take(&mut shape.in_text)
                 {
+                    let outer = shape.outer;
                     let blocks = self.close_flow()?;
                     self.flow().boxes.extend(blocks);
+                    self.run = outer;
                 }
             }
             _ if self.in_drawing() => {}
@@ -618,7 +626,12 @@ impl<'a> Parser<'a> {
         let text = std::mem::take(&mut self.text);
         match std::mem::replace(&mut self.mode, TextMode::None) {
             TextMode::Text { preserve } => {
-                let kept = if preserve { text.as_str() } else { text.trim() };
+                // Khoảng trắng không ngắt là chữ, không phải khoảng trắng của XML.
+                let kept = if preserve {
+                    text.as_str()
+                } else {
+                    text.trim_matches([' ', '\t', '\n', '\r'])
+                };
                 if kept.contains('\n') {
                     self.push(&kept.replace('\n', " "));
                 } else {

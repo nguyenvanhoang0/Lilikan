@@ -1,12 +1,12 @@
 //! `numbering.xml`: số và dấu đầu dòng do Word tự đánh, không nằm trong chữ của đoạn.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     io::{Read, Seek},
 };
 
 use super::{
-    super::label::roman_numeral,
+    super::{label::roman_numeral, limits::Budget},
     container::Container,
     styles::ListRef,
     xml::{Event, Xml, attribute, value},
@@ -32,21 +32,37 @@ struct List {
     starts: [Option<u32>; LEVELS],
     // Cấp khai lại cả dạng ở `w:lvlOverride`.
     levels: HashMap<usize, Level>,
-    used: bool,
+}
+
+/// Các danh sách đã đếm tới đâu.
+#[derive(Clone, Default)]
+pub(super) struct Progress {
+    // Các danh sách cùng mẫu đếm chung một dãy.
+    counters: HashMap<String, [Option<u32>; LEVELS]>,
+    used: HashSet<String>,
 }
 
 #[derive(Default)]
 pub(super) struct Numbering {
     patterns: HashMap<String, Levels>,
     lists: HashMap<String, List>,
-    // Các danh sách cùng mẫu đếm chung một dãy.
-    counters: HashMap<String, [Option<u32>; LEVELS]>,
+    progress: Progress,
+}
+
+impl Level {
+    fn cost(&self) -> usize {
+        size_of::<Self>()
+            + self.format.len()
+            + self.text.len()
+            + self.style.as_deref().map_or(0, str::len)
+    }
 }
 
 impl Numbering {
     pub(super) fn read<R: Read + Seek>(
         container: &mut Container<R>,
         part: &str,
+        budget: &mut Budget,
     ) -> Result<Self, AppError> {
         let mut numbering = Self::default();
         let Some(reader) = container.part(part)? else {
@@ -106,6 +122,7 @@ impl Numbering {
                 Event::End(element) => match element.local_name().as_ref() {
                     "lvl" => {
                         if let Some((index, level)) = level.take() {
+                            budget.spend(level.cost())?;
                             if let Some((_, list)) = &mut list {
                                 list.levels.insert(index, level);
                             } else if let Some((_, levels)) = &mut pattern
@@ -115,14 +132,33 @@ impl Numbering {
                             }
                         }
                     }
-                    "abstractNum" => numbering.patterns.extend(pattern.take()),
-                    "num" => numbering.lists.extend(list.take()),
+                    "abstractNum" => {
+                        if let Some((id, levels)) = pattern.take() {
+                            budget.spend(size_of::<Levels>() + id.len())?;
+                            numbering.patterns.insert(id, levels);
+                        }
+                    }
+                    "num" => {
+                        if let Some((id, list)) = list.take() {
+                            budget.spend(size_of::<List>() + id.len() + list.pattern.len())?;
+                            numbering.lists.insert(id, list);
+                        }
+                    }
                     _ => {}
                 },
                 Event::Eof => return Ok(numbering),
                 _ => {}
             }
         }
+    }
+
+    pub(super) fn progress(&self) -> &Progress {
+        &self.progress
+    }
+
+    /// Đếm tiếp từ một chỗ đã nhớ, khi phải đọc lại một phần.
+    pub(super) fn resume(&mut self, progress: &Progress) {
+        self.progress.clone_from(progress);
     }
 
     /// Nhãn của đoạn kế tiếp trong danh sách, kèm khoảng trắng ở cuối: `3. `, `- `.
@@ -132,7 +168,8 @@ impl Numbering {
         reference: &ListRef,
         style: Option<&str>,
     ) -> Option<String> {
-        let list = self.lists.get_mut(reference.list.as_deref()?)?;
+        let id = reference.list.as_deref()?;
+        let list = self.lists.get(id)?;
         let levels = self.patterns.get(&list.pattern)?;
         let depth = reference
             .level
@@ -145,8 +182,10 @@ impl Numbering {
             .unwrap_or(0)
             .min(LEVELS - 1);
         let level = |index: usize| list.levels.get(&index).unwrap_or(&levels[index]);
-        let counters = self.counters.entry(list.pattern.clone()).or_default();
-        if !list.used {
+        let Progress { counters, used } = &mut self.progress;
+        let counters = counters.entry(list.pattern.clone()).or_default();
+        if !used.contains(id) {
+            used.insert(id.to_owned());
             for (counter, start) in counters.iter_mut().zip(&list.starts) {
                 if start.is_some() {
                     *counter = None;
@@ -189,7 +228,6 @@ impl Numbering {
                 label
             }
         };
-        list.used = true;
         let label = label.trim();
         (!label.is_empty()).then(|| format!("{label} "))
     }

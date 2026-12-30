@@ -293,3 +293,99 @@ fn hostile_markdown_stays_linear() {
     markdown(&"\n".repeat(500_000));
     assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
 }
+
+const WRAPPED: [&str; 4] = [
+    "Đêm ấy gió về trên bến đò cũ, người lái ngồi im nghe nước vỗ mạn thuyền. Má thắp đèn dầu ngó ra sông chờ con trăng lên khỏi rặng dừa. Tiếng chuông chùa vọng lại rất xa, chợ nổi tan từ sớm chỉ còn mùi bùn.",
+    "Sáng ra nước lớn, ghe hàng bông từ miệt trên đổ về kín cả khúc sông, người mua kẻ bán gọi nhau ơi ới tới lúc mặt trời lên quá ngọn bần mới vãn.",
+    "Anh Tư chống xuồng qua rạch, ngó thấy nhà ai còn sáng đèn thì ghé vô xin miếng nước. Trong nhà chỉ có bà già với đứa cháu nhỏ, hai bà cháu ngồi vá lưới bên bếp un đầy khói.",
+    "Hết mùa nước nổi, đồng lộ ra từng khoảnh nâu sậm, cò trắng về đậu kín bờ đê và lũ trẻ lại xách giỏ đi mót lúa từ khi trời còn mờ sương.",
+];
+
+// Nghiệm thu P-G34, ca 10: tệp ngắt cứng ở 80 cột mà tác giả đã gõ thêm vào một dòng.
+#[test]
+fn one_edited_line_does_not_unwrap_the_file() {
+    let read = |source: &str| text(source.as_bytes());
+    let paragraphs: Vec<&str> = WRAPPED.into_iter().cycle().take(40).collect();
+    for gap in ["\n\n", "\n"] {
+        let source = paragraphs
+            .iter()
+            .map(|paragraph| wrap(paragraph, 80))
+            .collect::<Vec<_>>()
+            .join(gap);
+        let untouched = read(&source);
+        assert!(gap == "\n" || untouched == paragraphs);
+        // Dòng thứ hai của một đoạn ở giữa tệp, dài ra dần; cả một dòng quá 120 cột.
+        let target = wrap(paragraphs[20], 80).lines().nth(1).unwrap().to_owned();
+        for width in [81, 82, 85, 87, 92, 119, 121, 200] {
+            let missing = width - target.chars().count() - 1;
+            let edited = format!("{target} {}", "u".repeat(missing));
+            let result = read(&source.replacen(&target, &edited, 1));
+            assert_eq!(
+                result.len(),
+                untouched.len(),
+                "{width} columns, gap {gap:?}"
+            );
+            assert!(result.iter().any(|paragraph| paragraph.contains(&edited)));
+        }
+    }
+    // Một đoạn ngắt cứng, một dòng bị gõ dài.
+    let source = wrap(&WRAPPED.join(" "), 80);
+    let target = source.lines().nth(2).unwrap().to_owned();
+    assert_eq!(
+        read(&source.replacen(&target, &format!("{target} thêm mấy chữ"), 1)).len(),
+        1
+    );
+}
+
+// Ca kề bên của ca 10: mỗi dòng một đoạn, một câu ngắn trước câu dài hay thơ không chấm câu.
+#[test]
+fn does_not_join_short_lines_or_verse() {
+    let long = "Má thắp đèn ngó ra bến đợi ghe hàng bông ".repeat(8);
+    let long = long.trim();
+    for lines in [
+        vec!["Mưa", "Má thắp đèn ngoài bến"],
+        vec!["Mưa", long],
+        vec!["Mưa", long, "Nắng", long, "Gió"],
+        vec![
+            "Đò sang trong sương sớm",
+            "Người đứng ngó theo ghe",
+            "Tiếng chuông chùa rất nhẹ",
+            "Rơi xuống bến bên hè",
+            "Má ngồi khâu áo cũ",
+            "Khói bếp quyện lưng cau",
+            "Con đi mùa nước nổi",
+            "Biết khi nào gặp nhau",
+        ],
+        vec![
+            "Chiều chiều ra đứng ngõ sau",
+            "Ngó về quê mẹ mà đau chín chiều",
+            "Gió đưa cây cải về trời",
+            "Rau răm ở lại chịu lời đắng cay",
+            "Ghe lên ghe xuống dầm dề",
+            "Sao anh không gởi thơ về thăm em",
+        ],
+    ] {
+        assert_eq!(text(lines.join("\n")), lines);
+    }
+}
+
+// Ca kề bên của ca 10: ngắt cứng, đoạn thụt đầu dòng, không có dòng trống, xen nhiều câu thoại ngắn.
+#[test]
+fn joins_wrapped_lines_between_indented_dialogue() {
+    let talk = ["- Đi đâu đó?", "- Qua bển.", "- Chừng nào về?"];
+    // Bề ngang 80 có tính phần thụt đầu dòng, hoặc không tính.
+    let indented = |paragraph: &str| wrap(&format!("####{paragraph}"), 80).replace("####", "    ");
+    let added = |paragraph: &str| format!("    {}", wrap(paragraph, 76));
+    for layout in [&indented as &dyn Fn(&str) -> String, &added] {
+        let mut expected = Vec::new();
+        let mut source = String::new();
+        for paragraph in WRAPPED.into_iter().cycle().take(20) {
+            for paragraph in [paragraph].into_iter().chain(talk) {
+                source.push_str(&layout(paragraph));
+                source.push('\n');
+                expected.push(paragraph);
+            }
+        }
+        assert_eq!(text(source), expected);
+    }
+}

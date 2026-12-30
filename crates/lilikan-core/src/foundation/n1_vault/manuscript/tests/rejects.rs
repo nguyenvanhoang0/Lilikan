@@ -261,3 +261,45 @@ fn hostile_styles_and_fields_stay_linear() {
     assert_eq!(whole(&manuscript)[0].len(), 50_000);
     assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
 }
+
+// Bất biến 5: kiểu và danh sách cũng tính vào trần bộ nhớ, không chỉ các đoạn chữ.
+#[test]
+fn styles_and_lists_count_towards_the_memory_limit() {
+    let loose = Limits {
+        ratio: 1_000_000,
+        ..small_limits()
+    };
+    let read = |docx: &Docx| read_with_limits(Cursor::new(docx.bytes()), "a.docx", loose);
+    let repeat = |count: u32, item: fn(u32) -> String| (0..count).map(item).collect::<String>();
+
+    let patterns = |count| {
+        Docx::new(p("Mưa.")).numbering(&repeat(count, |id| {
+            format!(r#"<w:abstractNum w:abstractNumId="{id}"/>"#)
+        }))
+    };
+    let lists = |count| {
+        Docx::new(p("Mưa.")).numbering(&repeat(count, |id| format!(r#"<w:num w:numId="{id}"/>"#)))
+    };
+    let styles = |count| {
+        let mut docx = Docx::new(p("Mưa."));
+        docx.styles = repeat(count, |id| format!(r#"<w:style w:styleId="{id}"/>"#));
+        docx
+    };
+    for (name, few, many) in [
+        ("patterns", patterns(100), patterns(5_000)),
+        ("lists", lists(100), lists(12_000)),
+        ("styles", styles(100), styles(12_000)),
+    ] {
+        assert!(read(&few).is_ok(), "{name}");
+        assert_eq!(failure(read(&many)), unreadable("limit"), "{name}");
+    }
+    // Mọi kiểu con chép số danh sách rất dài của kiểu cha.
+    let mut docx = Docx::new(p("Mưa."));
+    docx.styles = format!(
+        r#"<w:style w:styleId="a"><w:numId w:val="{}"/></w:style>"#,
+        "7".repeat(20_000)
+    ) + &repeat(200, |id| {
+        format!(r#"<w:style w:styleId="b{id}"><w:basedOn w:val="a"/></w:style>"#)
+    });
+    assert_eq!(failure(read(&docx)), unreadable("limit"));
+}

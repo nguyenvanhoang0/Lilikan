@@ -11,8 +11,13 @@ use super::{
 };
 use crate::{common::error::AppError, foundation::n1_vault::import::limits::limit_error};
 
-/// Bề ngang tối đa của tệp ngắt dòng cứng; đoạn viết liền một dòng dài hơn nhiều.
-const WRAP_COLUMNS: usize = 120;
+/// Bề ngang của tệp ngắt dòng cứng. Dòng thơ, câu thoại ngắn hơn khoảng này; đoạn viết liền
+/// một dòng thì dài hơn nhiều.
+const MIN_WRAP: usize = 40;
+const MAX_WRAP: usize = 120;
+
+/// Một dòng dài quá bề ngang (tác giả gõ thêm vào) phải có từng này cặp dòng đầy đi kèm.
+const FULL_PER_LONG: usize = 4;
 
 /// Đọc cả tệp thành chữ, xuống dòng về `\n`. Dùng chung cho `.txt` và `.md`.
 pub(super) fn read_text(
@@ -120,9 +125,7 @@ fn read_page(page: &str, blocks: &mut Vec<Block>, budget: &mut Budget) -> Result
         }
         let joined = match (layout, previous) {
             (Layout::Wrapped { width }, Some(last)) => {
-                !line.starts_with([' ', '\t', '\u{3000}'])
-                    && !is_scene_break(trimmed)
-                    && is_full(last, trimmed, width)
+                !is_indented(line) && !is_scene_break(trimmed) && is_full(last, trimmed, width)
             }
             _ => false,
         };
@@ -184,16 +187,9 @@ enum Layout {
 
 impl Layout {
     fn of(page: &str) -> Self {
-        let width = page
-            .lines()
-            .map(str::trim_end)
-            .filter(|line| line.contains(' ') || line.chars().any(is_east_asian))
-            .map(columns)
-            .max()
-            .unwrap_or(0);
-        // Cặp dòng liền nhau không cách dòng trống, và số cặp mà dòng trên đã đầy: tiếng
-        // đầu của dòng dưới không còn chỗ ở dòng trên.
-        let (mut pairs, mut full, mut open) = (0, 0, 0);
+        let mut widths = Widths::default();
+        // Cặp dòng liền nhau trong một đoạn: không cách dòng trống, dòng dưới không thụt vào.
+        let mut pairs = 0;
         let (mut groups, mut long_groups) = (0, 0);
         let mut previous: Option<&str> = None;
         let mut group = 0;
@@ -204,17 +200,16 @@ impl Layout {
                 (previous, group) = (None, 0);
                 continue;
             }
-            if let Some(last) = previous {
+            widths.add_line(line);
+            if let Some(last) = previous
+                && !is_indented(line)
+            {
                 pairs += 1;
-                if is_full(last, line.trim_start(), width) {
-                    full += 1;
-                    open += usize::from(!ends_sentence(last));
-                }
+                widths.add_pair(last, line);
             }
             (previous, group) = (Some(line), group + 1);
         }
-        // Đoạn viết một dòng thì dòng nào cũng hết câu; dòng bị ngắt cứng thì phần lớn dở câu.
-        if width <= WRAP_COLUMNS && full * 2 > pairs && open * 2 > full {
+        if let Some(width) = widths.agreed(pairs) {
             Self::Wrapped { width }
         } else if long_groups * 2 > groups {
             Self::Lines
@@ -224,12 +219,74 @@ impl Layout {
     }
 }
 
+/// Bằng chứng về bề ngang, tính cho từng bề ngang có thể có. Trình ngắt dòng để lại dấu ở mỗi
+/// cặp dòng: dòng trên vừa bề ngang, nhưng thêm tiếng đầu của dòng dưới thì quá. Bề ngang thật
+/// là chỗ nhiều cặp cùng nói tới nhất, nên một dòng tác giả gõ dài ra không đổi được nó.
+struct Widths {
+    /// Số cặp dòng đầy ở bề ngang này.
+    full: [usize; MAX_WRAP + 1],
+    /// Trong đó, số cặp mà dòng trên dở câu.
+    open: [usize; MAX_WRAP + 1],
+    /// Số dòng dài hơn bề ngang này.
+    long: [usize; MAX_WRAP + 1],
+}
+
+impl Default for Widths {
+    fn default() -> Self {
+        Self {
+            full: [0; MAX_WRAP + 1],
+            open: [0; MAX_WRAP + 1],
+            long: [0; MAX_WRAP + 1],
+        }
+    }
+}
+
+impl Widths {
+    fn add_line(&mut self, line: &str) {
+        // Địa chỉ mạng, dãy gạch dài không có chỗ ngắt nên dài mấy cũng không nói gì.
+        if line.contains(' ') || line.chars().any(is_east_asian) {
+            let length = columns(line.trim_start()).min(MAX_WRAP + 1);
+            self.long[..length].iter_mut().for_each(|count| *count += 1);
+        }
+    }
+
+    fn add_pair(&mut self, line: &str, next: &str) {
+        // Có trình ngắt dòng tính phần thụt đầu dòng vào bề ngang, có trình không: nhận cả hai.
+        let start = columns(line.trim_start());
+        let end = (columns(line) + first_word(next)).min(MAX_WRAP + 1);
+        let open = usize::from(!ends_sentence(line));
+        for width in start..end {
+            self.full[width] += 1;
+            self.open[width] += open;
+        }
+    }
+
+    /// Bề ngang được đủ cặp dòng ủng hộ; `None` khi tệp không bị ngắt cứng.
+    fn agreed(&self, pairs: usize) -> Option<usize> {
+        let width = (MIN_WRAP..=MAX_WRAP).max_by_key(|width| {
+            self.full[*width] as i64 - (FULL_PER_LONG * self.long[*width]) as i64
+        })?;
+        let (full, open) = (self.full[width], self.open[width]);
+        // Đoạn viết một dòng thì dòng nào cũng hết câu; dòng bị ngắt cứng phần lớn dở câu.
+        (full * 2 > pairs && open * 2 > full && full > FULL_PER_LONG * self.long[width])
+            .then_some(width)
+    }
+}
+
+fn is_indented(line: &str) -> bool {
+    line.starts_with([' ', '\t', '\u{3000}'])
+}
+
 fn is_full(line: &str, next: &str, width: usize) -> bool {
-    let first = match next.chars().next() {
+    columns(line) + first_word(next) > width
+}
+
+// Số cột mà tiếng đầu của dòng dưới cần thêm ở cuối dòng trên.
+fn first_word(next: &str) -> usize {
+    match next.chars().next() {
         Some(character) if joins_tightly(character) => columns(&next[..character.len_utf8()]),
         _ => 1 + next.split_whitespace().next().map_or(0, columns),
-    };
-    columns(line) + first > width
+    }
 }
 
 fn ends_sentence(line: &str) -> bool {

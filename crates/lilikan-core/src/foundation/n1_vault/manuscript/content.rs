@@ -112,9 +112,7 @@ impl Manuscript {
             // Chú thích của chú thích không có trong Word, nên không cần gom tiếp.
             let mut inline = labelled(block, &mut Vec::new());
             if std::mem::take(&mut first) {
-                if let Some(InlineNode::Text { text, .. }) = inline.first_mut() {
-                    *text = text.trim_start().to_owned();
-                }
+                trim_start(&mut inline);
                 prefix(&mut inline, &format!("[{number}] "));
             }
             content.push(paragraph(inline));
@@ -165,6 +163,19 @@ fn labelled(block: &Block, notes: &mut Vec<usize>) -> Vec<InlineNode> {
         prefix(&mut nodes, label);
     }
     nodes
+}
+
+// Khoảng trắng đầu có thể trải qua nhiều nút khác dạng; nút hết chữ thì bỏ, vì schema
+// không nhận nút chữ rỗng.
+fn trim_start(nodes: &mut Vec<InlineNode>) {
+    let blank = nodes
+        .iter()
+        .take_while(|node| matches!(node, InlineNode::Text { text, .. } if text.trim().is_empty()))
+        .count();
+    nodes.drain(..blank);
+    if let Some(InlineNode::Text { text, .. }) = nodes.first_mut() {
+        *text = text.trim_start().to_owned();
+    }
 }
 
 fn prefix(nodes: &mut Vec<InlineNode>, label: &str) {

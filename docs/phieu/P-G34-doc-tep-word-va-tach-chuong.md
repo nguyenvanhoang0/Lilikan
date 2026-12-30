@@ -99,7 +99,7 @@ Ghi vào kho, lệnh Tauri, giao diện.
 
 ## Bàn giao
 
-**Trạng thái:** đủ 17 ca, chờ duyệt ở PR #1461. Đã đọc 9/9.
+**Trạng thái:** đủ 17 ca, đã sửa theo báo cáo vòng 1, chờ duyệt vòng 2 ở PR #1461. Đã đọc 9/9.
 
 - **Điểm nối cho P-G35** (`n1_vault/manuscript/`): `read_manuscript_file`, `read_manuscript` đọc tệp; `suggest_split`, `split`, `split_files` tách; `Manuscript::chapter_content` dựng cây nội dung **từng Chương**, mỗi lần gọi cấp ID mới. Chương có sẵn cờ `front_matter`, `unselected`. Báo cáo có hai phần: `Manuscript::report` và `Split::report`.
 - **Bộ thử:** `manuscript/tests/`, chú thích đầu mỗi bộ ghi số ca. Bảng ca → bộ thử ở thân PR. Mẫu thật: ba tệp LibreOffice trong `tests/samples/`. **Chưa thử với tệp do chính Word lưu.**
@@ -108,7 +108,12 @@ Ghi vào kho, lệnh Tauri, giao diện.
 - **Dùng chung:** `import/archive.rs` tách phần duyệt thư mục ZIP khỏi `MANIFEST`, hành vi gói nhập không đổi.
 - **Mở ngoài mục lục:** phần còn lại của `import/archive.rs`, `directory.rs`, `file_errors.rs` (dùng lại bộ đọc và ánh xạ lỗi); `word-count.ts` (đếm tiếng cùng quy tắc bản 1); P-G29, P-G35.
 - **Chạm PR khác:** `tham_so_mac_dinh.toml` với #1365, #1409, #1423, #1433: bên gộp sau lấy `main`.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+- **Sửa vòng 1:** 3 Chặn, 7 Nên sửa, 2 trong 3 gợi ý về mã. 11 bộ thử hồi quy viết trước, đều đỏ trên mã cũ (`cargo test -p lilikan-core --lib manuscript`: 42 đạt, 11 hỏng), nay xanh; bảng trả lời ở PR.
+  - Bất biến 3: mọi khoảng trắng đầu chú thích, trải qua mấy nút cũng cắt; nút hết chữ thì bỏ.
+  - Ngắt cứng: bề ngang là chỗ nhiều cặp dòng liền nhau cùng nói tới nhất, trong khoảng 40–120 cột, không còn là dòng dài nhất. Cận 40 giữ thơ không chấm câu khỏi bị nối.
+  - Bất biến 5: kiểu và danh sách tính vào cùng trần bộ nhớ với các đoạn.
+  - `words.rs` không đọc tệp ca của app nữa mà chép bảy ca, nên không phải sửa `tools/ci_scope.sh`.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp nhất):
 
@@ -116,4 +121,5 @@ Ghi vào kho, lệnh Tauri, giao diện.
 2. Đoạn trống giữa hai đoạn trong Word được giữ như trong tệp, chỉ dọn ở hai đầu Chương. Tác giả quen bấm Enter hai lần sẽ thấy dòng trống trong app. Có bỏ không?
 3. Tách theo ngắt trang chỉ là một lựa chọn, không bao giờ được gợi ý sẵn.
 4. Nhập nhiều tệp mà tệp không có dòng `#` hay «Chương N»: Chương chưa có tên, không lấy tên tệp.
-5. «Phụ lục 1» không có tên riêng thì giữ nguyên làm tên, vì app không đánh số phụ lục.
+5. «Phụ lục 1» không có tên riêng thì giữ nguyên làm tên, vì app không đánh số phụ lục. Chương tên «Phần hai», «Tập 3: Gió» cũng giữ cả nhãn.
+6. Muốn Rust và app dùng chung tệp ca đếm tiếng thì thêm `word-count-cases.json` vào `tools/ci_scope.sh`; người làm không được sửa `tools/`. TL có muốn không?

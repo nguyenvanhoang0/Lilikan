@@ -165,3 +165,26 @@ fn leaves_the_source_file_alone() {
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+// Nghiệm thu P-G34, ca 9: Chương tên «Phần hai», «Tập 3» xuất rồi nhập lại vẫn giữ tên, vì
+// app chỉ tự ghi «Chương N».
+#[test]
+fn keeps_volume_words_in_chapter_titles() {
+    let names = ["Phần hai", "Tập 3", "Phần 1: Gió", "Quyển 2 – Lũ"];
+    let files: Vec<_> = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| named(&format!("{index:03}-x"), &format!("# {name}\n\nMưa.")))
+        .collect();
+    let split = split_files(&files).unwrap();
+    assert_eq!(titles(&split), names.map(Some));
+    assert_eq!(split.report.count(Loss::NumberLabel), 0);
+    // Chọn «cả tệp là một Chương», hay đề mục «Phần N» làm Chương, cũng vậy.
+    let whole = super::split(&files[0], SplitBy::Whole).unwrap();
+    assert_eq!(titles(&whole), [Some("Phần hai")]);
+    let parts = named("a", "# Phần một\n\nMưa.\n\n# Phần hai\n\nNắng.");
+    assert_eq!(
+        titles(&suggested(&parts)),
+        [Some("Phần một"), Some("Phần hai")]
+    );
+}
