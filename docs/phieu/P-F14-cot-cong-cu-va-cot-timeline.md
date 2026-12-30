@@ -85,4 +85,16 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng ở mốc ngữ cảnh, chưa viết mã.** Đã đọc 12/12 và báo cáo mô phỏng #1326. Không ca nào của Bảng ca đã làm; chưa chạy bộ kiểm mã, chưa thử Playwright.
+
+- **Chỗ cắm từng hàng** (tệp, hàm, bẫy): bình luận bàn giao ở #1425. Thứ tự đề xuất: 11 → 3 → 5, 4 → 6, 8, 9, 10 → 7 → 1, 2 → 12.
+- **Đọc ngoài mục lục:** `scene-book.svelte.ts`, `passage-editor.ts`, `live.ts`, `CreateSceneDialog`, `StudioPage` (phần khung và ray), `layout.ts`, `scope-features.ts`, `live-scenes.spec.js`, vì mục lục không có nơi giữ trạng thái và chỗ gắn ray.
+- **Môi trường:** `tools/setup_env.sh` dừng ở bước tải Chromium (`cdn.playwright.dev` bị chặn 403), nên chưa tạo `app/dist`. Gói cần Chromium bản 1255, máy chỉ có 1243.
+
+**Câu hỏi cho TL**
+
+1. Hàng 12 ẩn nút khi Timeline tắt, nhưng ca P-B48 «with Timeline off the scenes stay, the column is dim» ở `live-scenes.spec.js` bấm chính nút đó, và Nghiệm thu đòi bộ thử P-B48 đạt. Đề xuất: được đổi ca này theo hàng 12.
+2. Hàng 12 ẩn theo `tl.lin` của Truyện hay theo `enabled` của `tl_chapter_scenes_get`, vốn tính ở Quyển? Đề xuất: theo Truyện; Quyển tắt thì giữ cột mờ như nay.
+3. Nghiệm thu ghi «Mười một hàng», Bảng ca có mười hai. Đề xuất: mười hai.
+
+**Tiêu hao:** 1 phiên, ngữ cảnh khoảng 254k token, gần hết là đọc.
