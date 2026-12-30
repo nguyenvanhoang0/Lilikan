@@ -3,17 +3,27 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import { isAppError } from "../../bridge/gen/commands";
   import { showToast } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Checkbox from "../../ui/basic/Checkbox.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import {
     CHECK_SECTIONS,
     type CheckBook,
+    type FailedWrite,
     type CheckSectionId,
+    type WriteResult,
   } from "./check-book";
-  import type { CheckReport, LengthFinding, RepeatFinding } from "./checks";
+  import { CHECK_KINDS } from "./check-items";
+  import {
+    withoutKinds,
+    type CheckReport,
+    type LengthFinding,
+    type RepeatFinding,
+  } from "./checks";
   import CheckRow from "./CheckRow.svelte";
   import CheckTotals from "./CheckTotals.svelte";
   import {
@@ -29,6 +39,7 @@
   } from "./labels";
   import { limitsFor, type CheckLanguage } from "./limits";
   import type { CheckRowData, TotalItem } from "./rows";
+  import { PARAMS } from "../../types/gen/params";
   import {
     candidateKey,
     candidateRows,
@@ -40,7 +51,7 @@
   } from "./wiki";
 
   interface Props {
-    // Null khi chưa đọc xong bài.
+    // Kết quả đủ mọi loại; loại tác giả đã tắt do cột này bỏ. Null khi chưa đọc xong bài.
     report: CheckReport | null;
     language: CheckLanguage | null;
     place: WritingPlace;
@@ -54,6 +65,10 @@
     reviewCount?: number;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
     showNotice?: boolean;
+    // Khóa của dòng đang tô trên trang.
+    active?: string;
+    // Esc trong cột: thôi tô.
+    onclear?: () => void;
     ongo: (key: string, paragraphNos: readonly number[]) => void;
     onopen: (entry: WikiEntry) => void;
     onlink: (candidate: WikiCandidate, entry: WikiEntry) => void;
@@ -61,7 +76,7 @@
   }
 
   let {
-    report,
+    report: full,
     language,
     place,
     situation,
@@ -70,6 +85,8 @@
     goal,
     reviewCount = 0,
     showNotice = true,
+    active,
+    onclear,
     ongo,
     onopen,
     onlink,
@@ -99,9 +116,14 @@
 
   const unit = $derived(unitOf(language));
   const limits = $derived(language && limitsFor(language));
-  const canLink = $derived(
+  const report = $derived(full && withoutKinds(full, book.off));
+  const writable = $derived(
     situation !== "read_only" && situation !== "busy" && situation !== "locked",
   );
+  const locked = $derived({
+    disabled: !writable,
+    reason: t("loi.vault.read_only"),
+  });
   const available = $derived(
     CHECK_SECTIONS.filter((section) =>
       section === "wiki"
@@ -120,6 +142,28 @@
     report ? shownIds.map((section) => sectionOf(section, report)) : [],
   );
 
+  // Chỉ báo xong sau khi kho đã nhận. Lượt hỏng hiện ở đầu cột; cột không còn mở thì báo bằng thông báo ngắn.
+  async function announce(
+    result: Promise<WriteResult>,
+    done: string,
+    failed: string,
+  ): Promise<void> {
+    const outcome = await result;
+    if (outcome.ok) showToast({ message: done });
+    else if (!outcome.shown)
+      showToast({ message: `${failed} ${errorText(outcome.error)}` });
+  }
+
+  const errorText = (error: unknown): string =>
+    t(`loi.${isAppError(error) ? error.code : "internal.bug"}`);
+  const failedText = (kind: "add" | "remove", title: string): string =>
+    t(`writing_checks.failed.${kind}`, { title });
+  const doneText = (title: string, scope: string): string =>
+    t("writing_checks.toast.dismissed", {
+      title,
+      scope: scope.toLocaleLowerCase("vi"),
+    });
+
   function dismiss(
     text: RowText,
     detail: string,
@@ -127,17 +171,44 @@
   ): void {
     const scope = scopeLabel(row.scope, place);
     asking = undefined;
-    book.dismiss({
-      ...row,
-      title: text.title,
-      detail: t("writing_checks.dismissed.detail", { scope, detail }),
-    });
-    showToast({
-      message: t("writing_checks.toast.dismissed", {
-        title: text.title,
-        scope: scope.toLocaleLowerCase("vi"),
+    // Kho giới hạn độ dài chữ hiện lại.
+    const clip = (value: string) =>
+      [...value].slice(0, PARAMS.kiem_tra.bo_qua_chu_toi_da).join("");
+    void announce(
+      book.dismiss({
+        ...row,
+        title: clip(text.title),
+        detail: clip(t("writing_checks.dismissed.detail", { scope, detail })),
       }),
-    });
+      doneText(text.title, scope),
+      failedText("add", text.title),
+    );
+  }
+
+  function restore(id: string, title: string): void {
+    void announce(
+      book.restore(id),
+      t("writing_checks.toast.restored", { title }),
+      failedText("remove", title),
+    );
+  }
+
+  async function retry({ id: write, kind, title }: FailedWrite): Promise<void> {
+    void announce(
+      book.retry(write),
+      t(
+        kind === "add"
+          ? "writing_checks.toast.dismissed_again"
+          : "writing_checks.toast.restored",
+        { title },
+      ),
+      failedText(kind, title),
+    );
+    // Nút Thử lại vừa rời cây.
+    await tick();
+    const page = root?.ownerDocument;
+    if (page?.activeElement === page?.body)
+      root?.querySelector<HTMLElement>("[data-arrange]")?.focus();
   }
 
   function repeatRow(finding: RepeatFinding): PlacedRow {
@@ -148,6 +219,7 @@
     return {
       ...text,
       key: finding.key,
+      places: finding.places.join(" · "),
       paragraphNos: finding.paragraphNos,
       actions: [
         {
@@ -155,6 +227,7 @@
           name: t("writing_checks.dismiss.name", {
             title: text.title,
           }),
+          ...locked,
           run: () => undefined,
         },
       ],
@@ -179,7 +252,7 @@
   }
 
   function lengthRow(finding: LengthFinding): PlacedRow {
-    const text = lengthText(finding, unit);
+    const text = lengthText(finding, unit, limits?.paragraphOver ?? 0);
     const paragraph = finding.paragraphNo;
     return {
       ...text,
@@ -192,6 +265,7 @@
             title: text.title,
             paragraph,
           }),
+          ...locked,
           run: () =>
             dismiss(
               text,
@@ -228,7 +302,7 @@
             {
               label: t("writing_checks.wiki.link"),
               name: t("writing_checks.wiki.link_name", params),
-              disabled: !canLink,
+              ...locked,
               run: () => onlink(candidate, entry),
             },
             {
@@ -236,6 +310,7 @@
               name: t("writing_checks.dismiss.name", {
                 title: `“${candidate.text}”`,
               }),
+              ...locked,
               run: () =>
                 dismiss(
                   { title, detail: "" },
@@ -335,7 +410,7 @@
         ...base,
         rows,
         note:
-          rows.length === 0 && limits
+          rows.length === 0 && limits && !book.off.includes("word_repeat")
             ? t("writing_checks.repeat.none", {
                 count: limits.repeatCount,
                 window: limits.repeatWindow,
@@ -350,7 +425,7 @@
       rows,
       totals: lengthTotals(current),
       note:
-        rows.length === 0 && limits
+        rows.length === 0 && limits && !book.off.includes("long")
           ? t("writing_checks.length.none", {
               sentence: limits.sentenceOver,
               paragraph: limits.paragraphOver,
@@ -422,8 +497,30 @@
   });
 </script>
 
-<div class="checks" bind:this={root} data-writing-checks>
+<!-- Các nút trong cột nhận phím; Esc chỉ được giữ lại khi đang có chỗ tô. -->
+<div
+  class="checks"
+  role="presentation"
+  bind:this={root}
+  onkeydown={(event) => {
+    if (active === undefined || event.key !== "Escape" || event.isComposing)
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    onclear?.();
+  }}
+  data-writing-checks
+>
   {#if showNotice}<ViewStateNotice state={situation} />{/if}
+  {#each book.failures as failure (failure.id)}
+    <div data-check-failure>
+      <ErrorState
+        error={failure.error}
+        message={`${failedText(failure.kind, failure.title)} ${errorText(failure.error)}`}
+        onretry={() => void retry(failure)}
+      />
+    </div>
+  {/each}
   {#if situation === "loading" || !report}
     <LoadingState />
   {:else}
@@ -438,6 +535,18 @@
         {t("writing_checks.arrange")}
       </button>
     </div>
+    {#if arranging && limits}
+      <fieldset data-check-kinds>
+        <legend>{t("writing_checks.kinds")}</legend>
+        {#each CHECK_KINDS as kind (kind)}
+          <Checkbox
+            label={t(`writing_checks.kind.${kind}`)}
+            checked={!book.off.includes(kind)}
+            onchange={(checked: boolean) => book.setOff(kind, !checked)}
+          />
+        {/each}
+      </fieldset>
+    {/if}
     <div class="sections">
       {#each sections as section, index (section.id)}
         {@const title = t(`writing_checks.section.${section.id}`)}
@@ -515,6 +624,7 @@
                   <CheckRow
                     {row}
                     asking={asking === row.key}
+                    active={active === row.key}
                     ongo={() => ongo(row.key, row.paragraphNos)}
                     onask={(open: boolean) =>
                       (asking = open ? row.key : undefined)}
@@ -569,14 +679,10 @@
                       name: t("writing_checks.dismissed.restore_name", {
                         title: row.title,
                       }),
+                      ...locked,
                       run: () => {
                         restored = row.key;
-                        book.restore(row.id);
-                        showToast({
-                          message: t("writing_checks.toast.restored", {
-                            title: row.title,
-                          }),
-                        });
+                        restore(row.id, row.title);
                       },
                     },
                   ],
@@ -643,6 +749,20 @@
       break-inside: avoid;
       margin-block-end: var(--space-4);
     }
+  }
+
+  fieldset {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   h3 {

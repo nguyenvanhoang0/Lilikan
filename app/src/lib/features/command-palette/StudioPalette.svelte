@@ -47,6 +47,8 @@
     // Mở từ ô trống của vùng khung: chọn bằng Enter cũng mở ở khung phụ (P-E84).
     beside: boolean;
     onopendoc: (target: DocTarget) => void;
+    // Chọn dòng Viết tiếp để viết, không phải mở ở khung phụ (phiếu P-E81).
+    onresume: (target: DocTarget) => void;
     onopenbeside: (target: DocTarget) => void;
     onopenprofile: (profile: ProfileItem) => void;
     onprofilebeside: (profile: ProfileItem) => void;
@@ -65,6 +67,7 @@
     actions,
     beside,
     onopendoc,
+    onresume,
     onopenbeside,
     onopenprofile,
     onprofilebeside,
@@ -139,7 +142,7 @@
   }
 
   const openInMain = (item: PaletteItem) =>
-    open(item, onopendoc, onopenprofile);
+    open(item, item.kind === "resume" ? onresume : onopendoc, onopenprofile);
   const openBeside = (item: PaletteItem) =>
     open(item, onopenbeside, onprofilebeside);
 </script>

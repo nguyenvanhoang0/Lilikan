@@ -681,3 +681,154 @@ test("fits a window of 840 px", async ({ page }) => {
   await expect(entry).toBeInViewport({ ratio: 1 });
   expect(await overflow()).toBe(0);
 });
+
+const status = (page) => page.getByRole("main").getByRole("status");
+
+// P-G29, ca 8: phạm vi không có Chương nào thì nói trước, không chạy rồi báo «Đã xuất 0 tệp».
+test("P-G29 case 8 an empty volume or story cannot be exported", async ({
+  page,
+}) => {
+  const state = vault();
+  state.chapters = state.chapters.filter(
+    ({ story_id, volume_id }) => story_id === MAIN && volume_id !== "volume-3",
+  );
+  await open(page, { state });
+  await pickFolder(page);
+  await expect(button(page, "Xuất")).toBeEnabled();
+  await scope(page, "Quyển");
+  await expect(button(page, "Xuất")).toBeEnabled();
+  await choose(page, "Quyển", /^Quyển 3/);
+  await expect(status(page)).toHaveText("Quyển chưa có Chương nào.");
+  await expect(button(page, "Xuất")).toBeDisabled();
+
+  await choose(page, "Truyện", "Nhà ga cuối tuyến");
+  await scope(page, "Truyện");
+  await expect(status(page)).toHaveText("Truyện này chưa có Chương.");
+  await expect(button(page, "Xuất")).toBeDisabled();
+});
+
+test("P-G29 case 8 archived chapters need the archive option", async ({
+  page,
+}) => {
+  const state = vault();
+  state.chapters = state.chapters.filter(
+    ({ story_id, volume_id }) => story_id === MAIN && volume_id === "volume-1",
+  );
+  const archived = (id, story, volume) => ({
+    number: null,
+    object_id: id,
+    item_kind: "chapter",
+    title: "",
+    scope_id: story,
+    story_id: story,
+    story_title: "",
+    archived_utc_ms: 1,
+    root_id: id,
+    volume: volume && {
+      number: 3,
+      volume_id: volume,
+      title: "",
+      archived: false,
+    },
+    attached: null,
+  });
+  state.archive = {
+    rows: [archived("a", MAIN, "volume-3"), archived("b", BARE, null)],
+    restored: {},
+  };
+  await open(page, { state });
+  await pickFolder(page);
+  const hint =
+    "Mọi Chương ở đây đang ở Lưu trữ. Đánh dấu “Gồm cả Chương đang ở Lưu trữ” để xuất.";
+  const option = page.getByRole("checkbox", {
+    name: "Gồm cả Chương đang ở Lưu trữ",
+  });
+  await scope(page, "Quyển");
+  await choose(page, "Quyển", /^Quyển 2/);
+  await option.check({ force: true });
+  await expect(status(page)).toHaveText("Quyển chưa có Chương nào.");
+  await option.uncheck({ force: true });
+
+  await choose(page, "Quyển", /^Quyển 3/);
+  await expect(status(page)).toHaveText(hint);
+  await expect(button(page, "Xuất")).toBeDisabled();
+  await option.check({ force: true });
+  await expect(status(page)).toHaveCount(0);
+  await expect(button(page, "Xuất")).toBeEnabled();
+
+  await option.uncheck({ force: true });
+  await choose(page, "Truyện", "Nhà ga cuối tuyến");
+  await scope(page, "Truyện");
+  await expect(status(page)).toHaveText(hint);
+});
+
+// P-G29, ca 9: lý do lõi trả trong `detail` phải tới được câu và nút.
+test("P-G29 case 9 a lost destination asks for another folder", async ({
+  page,
+}) => {
+  await open(page, {
+    faults: [
+      {
+        command: "vaultExport",
+        code: "io.unreadable",
+        detail: JSON.stringify({ reason: "target_lost" }),
+      },
+    ],
+  });
+  await submitStory(page);
+  await expect(card(page)).toContainText(
+    "Không còn tới được nơi lưu: ổ đã rút hoặc đường dẫn đã mất.",
+  );
+  await button(card(page), "Chọn thư mục khác…").click();
+  await expect(card(page)).toHaveCount(0);
+});
+
+test("P-G29 case 10 a missing folder explains the disabled button", async ({
+  page,
+}) => {
+  await open(page);
+  const path = page.locator("[data-path]");
+  await expect(path).toHaveText("Chưa chọn");
+  const color = (locator) =>
+    locator.evaluate((node) => getComputedStyle(node).color);
+  expect(await color(path)).toBe(
+    await color(page.getByText("Thư mục đích", { exact: true })),
+  );
+  const submit = button(page, "Xuất");
+  await expect(submit).toBeDisabled();
+  await expect(page.getByTitle("Chọn thư mục đích trước")).toContainText(
+    "Xuất",
+  );
+  await pickFolder(page);
+  await expect(page.getByTitle("Chọn thư mục đích trước")).toHaveCount(0);
+  await expect(submit).toBeEnabled();
+  expect(await color(path)).not.toBe(
+    await color(page.getByText("Thư mục đích", { exact: true })),
+  );
+});
+
+// P-G29, ca 3 và 7: kết quả nêu tệp thừa của lượt trước và số tệp từ Lưu trữ.
+test("P-G29 cases 3 and 7 the result names leftovers and archived files", async ({
+  page,
+}) => {
+  const leftovers = Array.from(
+    { length: 10 },
+    (_, index) => `00${index}-Cũ.md`,
+  );
+  await open(page, {
+    faults: Array.from({ length: 20 }, () => ({
+      command: "vaultJobStatus",
+      receipt: { leftover_files: leftovers, archived_count: 2 },
+    })),
+  });
+  await submitStory(page);
+  const pane = page.getByRole("region", { name: /^Đã xuất/ });
+  await expect(pane).toContainText("Trong đó có 2 tệp từ Lưu trữ.");
+  await expect(pane).toContainText(
+    "Tệp của lần xuất trước nay không còn dùng. Lilikan không xóa tệp nào:",
+  );
+  await expect(pane.getByRole("listitem")).toHaveText([
+    ...leftovers.slice(0, 8),
+    "và 2 tệp nữa",
+  ]);
+});
