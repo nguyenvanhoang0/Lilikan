@@ -21,7 +21,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-11 | 🟡 | Thư viện: kệ Truyện | Không đặt cỡ chữ thân nên tên thẻ, tên bản thảo thành 16 px | TL nhận: P-E73 |
 | HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | TL nhận: P-E73 |
 | HD-13 | 🟠 | Trang Truyện | Không có «Viết tiếp», nút chính là «Chương mới»; chưa có phiếu | TL nhận: P-E82 |
-| HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E82 |
+| HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E82; tab Cần xử lý, Tiến độ đã có (P-F18), Wiki và Ý tưởng chờ P-F41 |
 | HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E82 |
 | HD-16 | 🟠 | Trang Truyện | Không nhập được mô tả; «Chưa chọn», «Chưa có số chữ» không bao giờ đổi | TL nhận: P-E82 |
 | HD-17 | 🟠 | Trang Truyện | Quyển trên 10 Chương hiện hết, không có «Hiện thêm» | TL nhận: P-E82 |
@@ -309,4 +309,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-299 | 🟠 | Thư viện: kệ Truyện | «Bộ công cụ cho Truyện mới» là nút thứ ba, rộng nhất ở đầu trang; P-E73 xếp lại hàng nút mà không nhắc nút này | mở |
 | HD-300 | 🟠 | Thư viện: kệ Truyện | Thẻ Viết tiếp 90 px đẩy Kệ xuống y 342; thiết kế là một dòng dưới tiêu đề; P-E73 chưa nói giữ hay bỏ thẻ | mở |
 | HD-301 | 🟠 | Thư viện: kệ Truyện | «Sao lưu lỗi» cùng hình với dòng nhắc thường: không màu, không biểu tượng, không `role` | mở |
-| HD-302 | 🟡 | Thư viện: kệ Truyện | Khối lỗi trong trang có bóng lớp nổi, trái A1.2 #120; ở `ErrorState` dùng chung | mở |
+| HD-302 | 🟡 | Thư viện: kệ Truyện | Khối lỗi trong trang có bóng lớp nổi, trái A1.2 #120; ở `ErrorState` dùng chung | TL nhận: P-F42 |
+| HD-303 | 🟠 | Trang Truyện | Đầu trang bìa lớn đứng trên cả Cần xử lý, Tiến độ: nội dung tab ở y 502; A26 chỉ có tên và số liệu, cao 118 px; P-E82 chưa đủ | mở |
+| HD-304 | 🟠 | Trang Truyện | Hàng tab trôi mất khi cuộn; đổi tab thì trang nhảy về đầu, tab vừa bấm rời con trỏ 400 px; P-E73 chỉ làm Thư viện | mở |
+| HD-305 | 🟡 | Trang Truyện | Tên hay mô tả dài kéo bìa cao tới 216 × 399 px, mất tỉ lệ 2:3 | mở |
+| HD-306 | 🟡 | Trang Truyện | ⋯ của Chương không có «Mở ở khung Phụ»; P-E02 chờ P-B95, nay P-B95 xong mà chưa phiếu nào nhận | mở |
