@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
 
 ## Mục lục đọc
 
@@ -41,6 +41,9 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 | 8 | Sao lưu, phục hồi, nhập gói khi Truyện đang ở Lưu trữ | đi theo, vẫn ở Lưu trữ |
 | 9 | Gửi lại cùng `op_id`; kho chỉ đọc | một kết quả; từ chối theo luật sẵn có |
 | 10 | Truyện 3.000 Chương | dưới 1 giây ở bản phát hành |
+| 11 | Mở một Chương của Truyện đang ở Lưu trữ để chép một đoạn | đọc được, chỉ đọc, bằng `vault_archive_doc_get` của P-G30, không phải khôi phục Truyện |
+| 12 | Chương đã cất riêng từ trước, Truyện của nó nay cũng ở Lưu trữ | vẫn có trong danh sách Lưu trữ, kèm dấu «Truyện đang ở Lưu trữ»; khôi phục riêng thì theo ca 3 |
+| 13 | Khôi phục Truyện khi đã có Truyện khác cùng tên | khôi phục được, vì app cho hai Truyện cùng tên |
 
 ## Phạm vi sửa
 
@@ -50,6 +53,7 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 
 - Mở rộng đúng các lệnh Lưu trữ đã có thêm loại `story`. Bản xem trước trả số Quyển, Chương, bản thảo, ý, hồ sơ.
 - Cất Truyện là đổi trạng thái của **Truyện**, nơi đọc lọc theo đó; không đi đổi trạng thái từng mục, để giữ Bất biến 1. Chỗ nào nay chỉ xét trạng thái của chính mục thì kê ở thân PR.
+- A20 bảng «Khôi phục về đâu», dòng Truyện, ghi trùng tên thì «giữ trong Lưu trữ»: ca 13 thắng, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
