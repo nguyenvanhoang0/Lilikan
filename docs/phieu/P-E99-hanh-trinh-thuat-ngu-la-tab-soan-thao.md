@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Hành trình viết, Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. TL viết 29/12 theo A1.2 #119 (chủ dự án chốt 29/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa 30/12 theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371). Phần trang Truyện và địa chỉ tách sang P-F61. TL chốt 30/12 theo mô phỏng vòng 2 [#1381](https://github.com/nguyenvanhoang0/Lilikan/pull/1381).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E12](P-E12-thuat-ngu-ban-dich.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1201); **Mở khóa** [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md)
 
 ## Mục lục đọc
@@ -13,18 +13,18 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 640–658 | 640–658 | 48 |
-| 3 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 29 |
-| 4 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 140 |
+| 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 269 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 640–658 | 640–658 | 45 |
+| 3 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 31 |
+| 4 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 141 |
 | 5 | `app/src/lib/workspace/studio-context.ts` | dòng 24–52 | 24–52 | 180 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 313–324 | 313–324 | 270 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
-| 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–60 | 1–60 | 385 |
-| 9 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 184–214 | 184–214 | 125 |
-| 10 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–112 | 90–112 | 69 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 190–210 | 190–210 | 88 |
-| 12 | `app/src/lib/features/command-palette/commands.ts` | dòng 150–168 | 150–168 | 64 |
+| 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–60 | 1–60 | 387 |
+| 9 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 184–214 | 184–214 | 131 |
+| 10 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–112 | 90–112 | 53 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 190–210 | 190–210 | 80 |
+| 12 | `app/src/lib/features/command-palette/commands.ts` | dòng 150–168 | 150–168 | 70 |
 | 13 | `app/src/lib/features/toolset/register.ts` | dòng 1–14 | 1–14 | 57 |
 
 ## Mục tiêu
@@ -67,14 +67,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 6, 7 đỏ trước khi sửa.
-- [ ] Bộ thử của hai màn đạt, chỉ đổi cách mở.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 6, 7 đỏ trước khi sửa.
+- [x] Bộ thử của hai màn đạt, chỉ đổi cách mở.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
