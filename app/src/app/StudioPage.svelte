@@ -27,6 +27,7 @@
     type JobTrouble,
   } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
+  import { errorMessage } from "./shell-text";
   import {
     provideSceneBook,
     SceneBook,
@@ -99,7 +100,7 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
-  import { isComposing, tabbables } from "../lib/ui/overlay/keyboard";
+  import { isComposing } from "../lib/ui/overlay/keyboard";
   import type { MenuItem } from "../lib/ui/overlay/menu";
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
@@ -240,7 +241,12 @@
   let closeCopyNotice = $state<string | null>(null);
   let closeCopyError = $state<string | null>(null);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
-  let closeDescription = $state<HTMLParagraphElement>();
+  let keepButton = $state<HTMLSpanElement>();
+  const CLOCK = new Intl.DateTimeFormat("vi", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
   const places = new SvelteMap<string, LibDocPlaceGetRes>();
   const placeErrors = new SvelteMap<string, AppError>();
@@ -349,6 +355,8 @@
   );
   // App tự lưu lại được trong lúc hộp đóng còn mở: hộp không nói là còn phần chưa lưu (P-E93).
   const savedWhileAsking = $derived(closingPane?.saveState() === "saved");
+  const closeCause = $derived(closingPane?.saveError() ?? null);
+  const closeSavedAt = $derived(closingPane?.savedAt() ?? null);
   const editPane = $derived(
     current.editFrameId === null ? undefined : panes.get(current.editFrameId),
   );
@@ -1831,14 +1839,16 @@
   }
 
   // Yêu cầu đóng khi hộp xác nhận đang mở: chỉ đưa focus về hộp (P-B13, bất biến 3). Focus còn trong hộp thì
-  // giữ nguyên; nếu không, về phần tử Tab tới được đầu tiên như lúc hộp mở.
+  // giữ nguyên; nếu không, về nút chính như lúc hộp mở (P-F28).
   function focusCloseDialog() {
-    const dialog = closeDescription?.closest("dialog");
+    const dialog = keepButton?.closest("dialog");
     if (!dialog?.open || dialog.contains(dialog.ownerDocument.activeElement))
       return;
-    const first = tabbables(dialog)[0];
-    if (first) first.focus();
-    else dialog.focus();
+    focusKeepWriting();
+  }
+
+  function focusKeepWriting() {
+    if (confirmClose) keepButton?.querySelector("button")?.focus();
   }
 
   // Lần đóng trước đã phải ở lại vì lưu lỗi: hỏi, hoặc đưa focus về hộp đang mở.
@@ -1851,6 +1861,8 @@
     closeCopyNotice = null;
     closeCopyError = null;
     confirmClose = true;
+    // Hộp mở thì focus vào ×, phần tử đầu tiên; nút chính nhận sau đó, để Enter là viết tiếp (A19 hình 2e).
+    void tick().then(focusKeepWriting);
   }
 
   // Chữ của khung đang giữ phiên chưa lưu; hộp còn mở để tác giả chọn tiếp.
@@ -2259,13 +2271,22 @@
 
 <Dialog
   bind:open={confirmClose}
-  title={t("studio.close.title")}
+  title={savedWhileAsking
+    ? t("studio.close.title_saved")
+    : t("studio.close.title_failed")}
   oncancel={keepWriting}
 >
-  <p bind:this={closeDescription}>
-    {savedWhileAsking
-      ? t("studio.close.description_saved")
-      : t("studio.close.description")}
+  <p>
+    {#if savedWhileAsking}
+      {t("studio.close.description_saved")}
+    {:else if closeCause === null}
+      {t("studio.close.description")}
+    {:else}
+      {t("studio.close.failed", { cause: errorMessage(closeCause.code) })}
+      {closeSavedAt === null
+        ? t("studio.close.lost")
+        : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}
+    {/if}
   </p>
   {#if closeCopyNotice !== null}
     <p class="notice" role="status">{closeCopyNotice}</p>
@@ -2274,15 +2295,22 @@
     <p class="copy-error" role="alert">{closeCopyError}</p>
   {/if}
   {#snippet footer()}
-    <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
-    <Button label={t("studio.close.keep")} onclick={keepWriting} />
+    <span class:danger={!savedWhileAsking}>
+      <Button
+        label={savedWhileAsking
+          ? t("studio.close.close")
+          : t("studio.close.discard")}
+        onclick={() => void discard()}
+      />
+    </span>
     <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
-    <Button
-      label={savedWhileAsking
-        ? t("studio.close.close")
-        : t("studio.close.discard")}
-      onclick={() => void discard()}
-    />
+    <span bind:this={keepButton}>
+      <Button
+        variant="primary"
+        label={t("studio.close.keep")}
+        onclick={keepWriting}
+      />
+    </span>
   {/snippet}
 </Dialog>
 
@@ -2415,5 +2443,12 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+
+  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
+  .danger :global(button) {
+    border-color: var(--color-error);
+    background: var(--color-error);
+    color: var(--color-paper);
   }
 </style>

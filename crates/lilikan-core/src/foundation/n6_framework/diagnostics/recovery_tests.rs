@@ -34,7 +34,7 @@ fn wait_for<T>(timeout: Duration, mut probe: impl FnMut() -> Option<T>) -> Resul
 
 fn opened_runs(directory: &Path, writing: bool) -> rusqlite::Result<i64> {
     let conn = Connection::open_with_flags(
-        directory.join("diagnostics.sqlite3"),
+        report_directory(directory).join("diagnostics.sqlite3"),
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
     let sql = if writing {

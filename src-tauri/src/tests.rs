@@ -396,7 +396,7 @@ fn records_ready_marks_and_resume_sample() {
     assert_eq!(res["accepted"], json!(true));
     app.webview.state::<AppState>().finish_recorder();
 
-    let conn = rusqlite::Connection::open(machine.join("diagnostics.sqlite3")).unwrap();
+    let conn = rusqlite::Connection::open(machine.join("diagnostics/diagnostics.sqlite3")).unwrap();
     let count = |kind: &str| -> i64 {
         conn.query_row(
             "SELECT count(*) FROM diag_samples WHERE sample_kind = ?1",
