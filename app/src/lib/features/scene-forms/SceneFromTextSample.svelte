@@ -5,6 +5,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import DocEditor from "../../editor/DocEditor.svelte";
+  import SelectionBar from "../../editor/SelectionBar.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -41,7 +42,6 @@
     sceneName,
     type SceneItem,
   } from "./scenes";
-  import SelectionBar from "./SelectionBar.svelte";
 
   let { params }: FeatureViewProps = $props();
 

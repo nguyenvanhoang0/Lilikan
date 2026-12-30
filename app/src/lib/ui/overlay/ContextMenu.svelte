@@ -17,11 +17,20 @@
     label: string;
     // `origin` là phần tử trong vùng nơi menu được mở (hàng được bấm chuột phải).
     onselect: (id: string, origin: Element) => void;
+    // Vùng tự chọn chỗ neo, và làm việc cần làm ngay trước khi mở; trả `null` thì sự kiện thuộc về trang.
+    locate?: (event: MouseEvent | KeyboardEvent) => Box | null;
+    open?: boolean;
   }
 
-  let { target, items, label, onselect }: Props = $props();
+  let {
+    target,
+    items,
+    label,
+    onselect,
+    locate,
+    open = $bindable(false),
+  }: Props = $props();
 
-  let open = $state(false);
   let anchor = $state<Box>();
   let origin: Element | undefined;
   let returnFocus = $state<HTMLElement>();
@@ -36,7 +45,8 @@
 
   function close(): void {
     open = false;
-    if (returnFocus?.isConnected) returnFocus.focus();
+    // Phần tử này có focus tới lúc mở menu, nên trang đang ở đúng chỗ: không cuộn.
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   }
 
   $effect(() => {
@@ -44,21 +54,29 @@
     if (!region) return;
     const onContextMenu = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
+      const at = locate
+        ? locate(event)
+        : pointBox(event.clientX, event.clientY);
+      if (!at) return;
       event.preventDefault();
       // Bấm chuột phải lên hàng thì hàng đó nhận focus, để đóng menu trả focus về đúng chỗ.
       const focusable = event.target.closest<HTMLElement>(
         "[tabindex], a, button",
       );
       if (focusable && region.contains(focusable)) focusable.focus();
-      show(pointBox(event.clientX, event.clientY), event.target);
+      show(at, event.target);
     };
     const onKeydown = (event: KeyboardEvent) => {
       const keyboardMenu =
         event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
       if (!keyboardMenu || !(event.target instanceof HTMLElement)) return;
-      event.preventDefault();
       const rect = event.target.getBoundingClientRect();
-      show(pointBox(rect.left, rect.top + rect.height), event.target);
+      const at = locate
+        ? locate(event)
+        : pointBox(rect.left, rect.top + rect.height);
+      if (!at) return;
+      event.preventDefault();
+      show(at, event.target);
     };
     region.addEventListener("contextmenu", onContextMenu);
     region.addEventListener("keydown", onKeydown);
@@ -69,7 +87,13 @@
   });
 </script>
 
-<Floating {open} {anchor} {returnFocus} onDismiss={() => (open = false)}>
+<Floating
+  {open}
+  {anchor}
+  {returnFocus}
+  onDismiss={() => (open = false)}
+  oncontextmenu={(event: MouseEvent) => event.preventDefault()}
+>
   {#if open}
     <MenuList
       {items}

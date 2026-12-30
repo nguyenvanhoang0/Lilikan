@@ -23,8 +23,8 @@
 | 8 | `app/src/app/Navbar.svelte` | dòng 46–80 | 46–80 | 51 |
 | 9 | `app/src/app/Navbar.svelte` | dòng 127–133 | 127–133 | 32 |
 | 10 | `app/src/app/App.svelte` | dòng 857–880 | 857–880 | 103 |
-| 11 | `app/src/app/DocPane.svelte` | dòng 600–613 | 600–613 | 47 |
-| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 398–406 | 398–406 | 64 |
+| 11 | `app/src/app/DocPane.svelte` | dòng 628–642 | 628–642 | 48 |
+| 12 | `app/src/lib/workspace/writing-session.ts` | dòng 404–412 | 404–412 | 64 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–341 | 335–341 | 21 |
 
 ## Mục tiêu

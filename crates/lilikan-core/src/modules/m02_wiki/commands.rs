@@ -6,6 +6,7 @@ use super::{
         WikiTypeEntry, read_other_names, read_overviews, read_page, read_redirect,
         read_type_catalog, suggest,
     },
+    summary,
 };
 use crate::{
     common::{
@@ -50,8 +51,12 @@ pub struct WikiProfileListItem {
     pub title: String,
     /// Nhãn hồ sơ.
     pub types: Vec<String>,
-    /// Tóm tắt, trống khi chưa có.
+    /// Tóm tắt tác giả ghi, trống khi chưa có.
     pub summary: Option<String>,
+    /// Dòng đầu của bài ở mục Tổng quan, để hiện thay tóm tắt. Chỉ có khi tóm tắt trống và bài có chữ.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub body_line: Option<String>,
     /// Lần sửa mới nhất của hồ sơ và các trường của nó.
     pub updated_utc_ms: UtcMs,
     /// Hồ sơ do Thư viện sở hữu.
@@ -170,8 +175,12 @@ pub struct WikiProfileGetRes {
     pub aliases: Vec<WikiAlias>,
     /// Các mã loại hồ sơ.
     pub type_codes: Vec<String>,
-    /// Tóm tắt, trống khi chưa có.
+    /// Tóm tắt tác giả ghi, trống khi chưa có.
     pub summary: Option<String>,
+    /// Dòng đầu của bài ở mục Tổng quan, để hiện thay tóm tắt. Chỉ có khi tóm tắt trống và bài có chữ.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub body_line: Option<String>,
     /// Lần sửa mới nhất của hồ sơ và các trường của nó.
     pub updated_utc_ms: UtcMs,
     /// Hồ sơ do Thư viện sở hữu.
@@ -213,6 +222,7 @@ pub fn wiki_profile_get(
                 })
                 .collect(),
             summary: overview.summary,
+            body_line: overview.body_line,
             updated_utc_ms: overview.updated_utc_ms,
             shared: overview.shared,
             redirected_from: read_redirect(conn, req.profile_id, p.id)?,
@@ -307,6 +317,7 @@ pub(super) fn read_profile_list(
                     title: p.title,
                     types: p.types,
                     summary: overview.summary,
+                    body_line: overview.body_line,
                     updated_utc_ms: overview.updated_utc_ms,
                     shared: overview.shared,
                     volume_id: overview.volume_id,
@@ -431,6 +442,42 @@ pub fn wiki_profile_rename(
 ) -> Result<WikiProfileRenameRes, AppError> {
     profile::rename_profile(vault, req.op_id, req.profile_id, &req.title, now)?;
     Ok(WikiProfileRenameRes {})
+}
+
+/// Yêu cầu ghi hoặc xóa tóm tắt.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileSummarySetReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID hồ sơ.
+    pub profile_id: Uuid,
+    /// Tóm tắt mới, một dòng; `null` hoặc chỉ có khoảng trắng là xóa.
+    pub summary: Option<String>,
+    /// Tóm tắt tác giả đang thấy, `null` khi trống.
+    pub expected_summary: Option<String>,
+}
+
+/// Kết quả ghi hoặc xóa tóm tắt.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileSummarySetRes {}
+
+/// Ghi hoặc xóa tóm tắt. Chuyển nguyên lỗi từ ca dùng tóm tắt.
+pub fn wiki_profile_summary_set(
+    vault: &Vault,
+    req: WikiProfileSummarySetReq,
+    now: UtcMs,
+) -> Result<WikiProfileSummarySetRes, AppError> {
+    summary::set_summary(
+        vault,
+        req.op_id,
+        req.profile_id,
+        req.summary.as_deref(),
+        req.expected_summary.as_deref(),
+        now,
+    )?;
+    Ok(WikiProfileSummarySetRes {})
 }
 
 /// Yêu cầu đặt loại hồ sơ.

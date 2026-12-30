@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 611–636 | 611–636 | 60 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 633–658 | 633–658 | 60 |
 | 2 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–27 | 1–27 | 196 |
 | 3 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 100–160 | 100–160 | 130 |
 | 4 | `app/src/app/App.svelte` | dòng 458–470 | 458–470 | 45 |

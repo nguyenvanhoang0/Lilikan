@@ -60,9 +60,9 @@ pub struct OutputQuery<'a> {
 pub enum OutputDayStatus {
     /// Không có khoảng tắt ghi, số 0 là đã đo và không viết.
     Measured,
-    /// Tắt ghi một phần ngày hoặc ở một phạm vi con, các số là phần đã đo.
+    /// Có khoảng tắt ghi mà ngày vẫn có số, hoặc chỉ một phạm vi con tắt ghi. Các số là phần đã đo.
     PartiallyMeasured,
-    /// Tắt ghi trọn ngày, các số đều rỗng.
+    /// Có khoảng tắt ghi ở phạm vi này hoặc phạm vi cha và ngày không có số nào, các số đều rỗng.
     Unmeasured,
     /// Ngày sau hôm nay, các số đều rỗng.
     Upcoming,
@@ -167,43 +167,45 @@ impl Journey<'_> {
             )?,
             _ => Vec::new(),
         };
-        let coverage = Coverage::new(&gaps);
+        let coverage = Coverage { gaps: &gaps };
 
         let days: Vec<_> = days
             .into_iter()
             .map(|day| {
-                let status = coverage.status(day.start_ms, local_now);
+                let words = typed.words.get(&day.date).copied().unwrap_or(0);
+                let minutes = minutes
+                    .as_ref()
+                    .and_then(|by_day| by_day.get(&day.date).copied().unwrap_or(Some(0.0)));
+                let wiki = wiki
+                    .as_ref()
+                    .map(|by_day| by_day.get(&day.date).copied().unwrap_or_default());
+                let amounts = OutputAmounts {
+                    words: Some(words + wiki.map_or(0, |wiki| wiki.words)),
+                    // Một bên thiếu căn cứ thì tổng cũng thiếu.
+                    minutes: match wiki {
+                        Some(wiki) => minutes.zip(wiki.minutes).map(|(story, wiki)| story + wiki),
+                        None => minutes,
+                    },
+                    wiki_words: wiki.map(|wiki| wiki.words),
+                    wiki_minutes: wiki.and_then(|wiki| wiki.minutes),
+                    sessions: Some(
+                        typed
+                            .sessions
+                            .get(&day.date)
+                            .map_or(0, |ids| ids.len() as i64),
+                    ),
+                };
+                let status = match coverage.status(day.start_ms, local_now) {
+                    OutputDayStatus::Unmeasured if has_amount(&amounts, scope) => {
+                        OutputDayStatus::PartiallyMeasured
+                    }
+                    status => status,
+                };
                 let amounts = match status {
                     OutputDayStatus::Unmeasured | OutputDayStatus::Upcoming => {
                         OutputAmounts::default()
                     }
-                    OutputDayStatus::Measured | OutputDayStatus::PartiallyMeasured => {
-                        let words = typed.words.get(&day.date).copied().unwrap_or(0);
-                        let minutes = minutes
-                            .as_ref()
-                            .and_then(|by_day| by_day.get(&day.date).copied().unwrap_or(Some(0.0)));
-                        let wiki = wiki
-                            .as_ref()
-                            .map(|by_day| by_day.get(&day.date).copied().unwrap_or_default());
-                        OutputAmounts {
-                            words: Some(words + wiki.map_or(0, |wiki| wiki.words)),
-                            // Một bên thiếu căn cứ thì tổng cũng thiếu.
-                            minutes: match wiki {
-                                Some(wiki) => {
-                                    minutes.zip(wiki.minutes).map(|(story, wiki)| story + wiki)
-                                }
-                                None => minutes,
-                            },
-                            wiki_words: wiki.map(|wiki| wiki.words),
-                            wiki_minutes: wiki.and_then(|wiki| wiki.minutes),
-                            sessions: Some(
-                                typed
-                                    .sessions
-                                    .get(&day.date)
-                                    .map_or(0, |ids| ids.len() as i64),
-                            ),
-                        }
-                    }
+                    OutputDayStatus::Measured | OutputDayStatus::PartiallyMeasured => amounts,
                 };
                 OutputDay {
                     day: day.date,
@@ -502,53 +504,39 @@ fn wiki_amounts(
     Ok(amounts)
 }
 
-/// Khoảng tắt ghi đã gộp theo giờ địa phương lúc tắt.
-struct Coverage {
-    /// Khoảng ở chính phạm vi đang đọc hoặc phạm vi cha, không chồng nhau, theo thứ tự.
-    whole: Vec<(i64, i64)>,
-    /// Khoảng ở phạm vi con.
-    part: Vec<(i64, i64)>,
+/// Ngày có số nào không, để phân biệt chưa đo với đo một phần. Số 0 không phải là có số, vì phiên chỉ
+/// dán chữ cũng để lại dòng phút bằng 0. Phút thiếu căn cứ nghĩa là đã có phiên viết, trừ ở Quyển: phút
+/// ở đó luôn trống.
+fn has_amount(amounts: &OutputAmounts, scope: OutputScope) -> bool {
+    amounts.words.is_some_and(|words| words > 0)
+        || amounts.sessions.is_some_and(|sessions| sessions > 0)
+        || match amounts.minutes {
+            Some(minutes) => minutes > 0.0,
+            None => !matches!(scope, OutputScope::Volume(_)),
+        }
 }
 
-impl Coverage {
-    fn new(gaps: &[TrackingGap]) -> Self {
-        let merged = |reach| {
-            let mut spans: Vec<_> = gaps
-                .iter()
-                .filter(|gap| gap.reach == reach)
-                .map(|gap| (gap.local_start_ms, gap.local_end_ms))
-                .collect();
-            spans.sort_unstable();
-            let mut merged: Vec<(i64, i64)> = Vec::new();
-            for (start, end) in spans {
-                match merged.last_mut() {
-                    Some(last) if start <= last.1 => last.1 = last.1.max(end),
-                    _ => merged.push((start, end)),
-                }
-            }
-            merged
-        };
-        Self {
-            whole: merged(GapReach::Whole),
-            part: merged(GapReach::Part),
-        }
-    }
+/// Khoảng tắt ghi theo giờ địa phương lúc tắt.
+struct Coverage<'a> {
+    gaps: &'a [TrackingGap],
+}
 
+impl Coverage<'_> {
+    /// Độ phủ khi ngày không có số nào. Khoảng ở phạm vi con chỉ làm ngày thiếu một phần.
     fn status(&self, start_ms: i64, local_now: i64) -> OutputDayStatus {
         if start_ms > local_now {
             return OutputDayStatus::Upcoming;
         }
-        // Hôm nay chỉ xét phần đã qua. Đúng 0 giờ thì chưa có phần nào để thiếu.
+        // Hôm nay chỉ xét phần đã qua.
         let end_ms = (start_ms + DAY_MS).min(local_now);
-        let touches = |&(start, end): &(i64, i64)| start < end_ms && end > start_ms;
-        if start_ms < end_ms
-            && self
-                .whole
-                .iter()
-                .any(|&(start, end)| start <= start_ms && end >= end_ms)
-        {
+        let touches = |reach| {
+            self.gaps.iter().any(|gap| {
+                gap.reach == reach && gap.local_start_ms < end_ms && gap.local_end_ms > start_ms
+            })
+        };
+        if touches(GapReach::Whole) {
             OutputDayStatus::Unmeasured
-        } else if self.whole.iter().chain(&self.part).any(touches) {
+        } else if touches(GapReach::Part) {
             OutputDayStatus::PartiallyMeasured
         } else {
             OutputDayStatus::Measured

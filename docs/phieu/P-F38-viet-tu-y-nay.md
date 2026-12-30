@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 142–184 | 142–184 | 112 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 73–137 | 73–137 | 209 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 594–629 | 594–629 | 117 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 622–659 | 622–659 | 130 |
 | 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 571–761 | 571–761 | 409 |
 
 ## Mục tiêu

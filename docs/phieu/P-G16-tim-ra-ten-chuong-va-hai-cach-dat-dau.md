@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 90–150 | 90–150 | 209 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 150–200 | 150–200 | 242 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 215–245 | 215–245 | 107 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 242–272 | 242–272 | 107 |
 | 4 | `docs/phat-trien/sqlite/bo_dau.py` | dòng 1–41 | 1–41 | 248 |
 | 5 | `docs/phieu/P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md` | dòng 30–60 | 30–60 | 442 |
 | 6 | `app/src/lib/editor/find-match.ts` | dòng 1–60 | 1–60 | 337 |

@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 660–761 | 660–761 | 231 |
 | 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 578–620 | 578–620 | 909 |
 | 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 112–126 | 112–126 | 48 |
-| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 372–376 | 372–376 | 63 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 405–409 | 405–409 | 63 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 184–255 | 184–255 | 231 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 44–59 | 44–59 | 69 |
 | 8 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 248–268 | 248–268 | 58 |

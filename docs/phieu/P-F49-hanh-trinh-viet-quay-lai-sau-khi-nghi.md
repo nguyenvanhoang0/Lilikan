@@ -5,19 +5,19 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md), [P-E34](P-E34-noi-san-luong.md); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
+- **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) ([P-E34](P-E34-noi-san-luong.md) đã gộp #1295); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 60–240 | 60–240 | 509 |
-| 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–194 | 1–194 | 468 |
-| 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–200 | 1–200 | 831 |
-| 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–131 | 1–131 | 448 |
-| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–116 | 1–116 | 802 |
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 77–293 | 77–293 | 625 |
+| 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 484 |
+| 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 941 |
+| 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
+| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–133 | 1–133 | 979 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 128–190 | 128–190 | 395 |
 
 ## Mục tiêu

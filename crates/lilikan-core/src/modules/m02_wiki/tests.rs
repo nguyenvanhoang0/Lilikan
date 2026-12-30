@@ -17,6 +17,7 @@ use crate::{
 mod adoption;
 mod catalog;
 mod definition;
+mod field_suggestions;
 mod lifecycle;
 mod migration;
 mod placement;
@@ -24,6 +25,7 @@ mod profile;
 mod read_model;
 mod section;
 mod section_body;
+mod summary;
 mod text_links;
 mod value;
 mod wiki_reader;

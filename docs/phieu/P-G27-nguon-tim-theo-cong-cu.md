@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm, Bộ công cụ.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-F55](P-F55-truyen-moi-bat-san-duyet-nhanh.md) ca 5 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). Mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362) đã thấy: tắt «Ghi ý nhanh» thì Tìm kiếm chung vẫn trả ý.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** xong · **Nhận** —
 - **Cần có trước** [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -55,14 +55,20 @@ Truyện A tắt Wiki. Tìm «Hạnh» trong Truyện A: chỉ ra các đoạn c
 ## Tiến độ
 
 - [ ] Kế hoạch
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 - [ ] Ca đỏ theo Bảng ca
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 - [ ] Phần chính
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  (TL 30/12: đóng không sửa mã, lý do ở Bàn giao)
 
 ## Không làm
 
@@ -70,4 +76,4 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đóng phiếu (TL, 30/12), không sửa mã:** theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md), mục 11. Lõi đã bỏ kết quả của mô-đun đang tắt, có sẵn ca `registered_disabled_module_is_indexed_but_hidden`; Bộ công cụ không tắt riêng được `idea.quick`; tìm cả kho để sau. Khi cho tắt từng tính năng hoặc tìm cả kho thì viết phiếu mới.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
-- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.**
+- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -57,6 +57,7 @@ Truyện có ảnh bìa. Đổi trạng thái Chương 3 sang «Đã xong»: ch�
 - Trình đọc màn hình: chỉ báo «Đang tải…» khi chữ thật sự hiện. Vùng có `aria-busy` giữ như nay.
 - Nút bấm đang bận, `Spinner` trong nút và thẻ việc nền không thuộc phiếu này.
 - Nhãn hiện trước là **hình**, không phải kết quả: trong lúc chờ, nút khóa như nay; đọc lại xong thì lấy theo lõi.
+- Màn Timeline của Truyện (`features/timeline/`) cũng mất thanh công cụ khi đang tải: vẽ thanh mờ và ba hàng chờ, có `aria-busy`, ngay cả lần tải đầu (HD-172); phiếu cho phép chạm thư mục đó.
 
 ## Miền hỗ trợ
 

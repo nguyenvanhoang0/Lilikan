@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 688–751 | 688–751 | 219 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 225–275 | 225–275 | 138 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 133–162 | 133–162 | 108 |
-| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–82 | 77–82 | 94 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 79–84 | 79–84 | 94 |
 | 6 | `src-tauri/src/search/worker.rs` | dòng 48–110 | 48–110 | 217 |
 | 7 | `src-tauri/src/vault.rs` | dòng 333–346 | 333–346 | 65 |
 | 8 | `src-tauri/src/state.rs` | dòng 266–276 | 266–276 | 27 |
@@ -66,6 +66,7 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 - N1 thêm một hàm kiểm đủ nhận cờ hủy. `open_vault_index` nay gọi `index_is_corrupt` hai lần: đổi cả hai.
 - Worker của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã được đánh thức ngay khi mở kho (`src-tauri/src/vault.rs`), không phải sửa adapter. Kho chỉ đọc không có worker.
 - Sau `quick_check` ở `writer.rs` lúc dựng xong chỉ mục thì giữ.
+- Kho chỉ đọc mà chỉ mục chưa đủ: trạng thái theo ca 10 của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) (`stalled` đúng), màn không ghi «Đang cập nhật» mãi.
 
 ## Miền hỗ trợ
 

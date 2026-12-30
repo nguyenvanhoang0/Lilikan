@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 70–130 | 70–130 | 267 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 163–316 | 163–316 | 553 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 338–440 | 338–440 | 447 |
-| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–82 | 77–82 | 94 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 79–84 | 79–84 | 94 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 21–46 | 21–46 | 49 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 610–622 | 610–622 | 61 |
 | 8 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |

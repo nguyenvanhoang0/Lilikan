@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4deaa0eed95f65743c2e5a88c4feffc614589d6f3f2a4c460795752c48b98388
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 89c2134c255b995fdd9f0a29ad2d908daac4d3d43ba6e17cc6174e529edfb34d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -192,6 +192,10 @@ import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibDraftsMoveReq } from "../../types/gen/LibDraftsMoveReq";
+import type { LibDraftsMoveRes } from "../../types/gen/LibDraftsMoveRes";
+import type { LibDraftsMoveUndoReq } from "../../types/gen/LibDraftsMoveUndoReq";
+import type { LibDraftsMoveUndoRes } from "../../types/gen/LibDraftsMoveUndoRes";
 import type { LibImageImportReq } from "../../types/gen/LibImageImportReq";
 import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
 import type { LibImageListReq } from "../../types/gen/LibImageListReq";
@@ -269,6 +273,8 @@ import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
 import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
+import type { TlNarrativeListReq } from "../../types/gen/TlNarrativeListReq";
+import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
 import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
 import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
@@ -383,6 +389,8 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
+import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
@@ -847,6 +855,14 @@ export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftTo
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
 }
 
+export function libDraftsMove(req: LibDraftsMoveReq): Promise<LibDraftsMoveRes> {
+  return invoke<LibDraftsMoveRes>("lib_drafts_move", { req }).catch(throwAppError);
+}
+
+export function libDraftsMoveUndo(req: LibDraftsMoveUndoReq): Promise<LibDraftsMoveUndoRes> {
+  return invoke<LibDraftsMoveUndoRes>("lib_drafts_move_undo", { req }).catch(throwAppError);
+}
+
 export function libImageImport(req: LibImageImportReq): Promise<LibImageImportRes> {
   return invoke<LibImageImportRes>("lib_image_import", { req }).catch(throwAppError);
 }
@@ -1009,6 +1025,10 @@ export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
 
 export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapterScenesGetRes> {
   return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
+}
+
+export function tlNarrativeList(req: TlNarrativeListReq): Promise<TlNarrativeListRes> {
+  return invoke<TlNarrativeListRes>("tl_narrative_list", { req }).catch(throwAppError);
 }
 
 export function tlSceneArchive(req: TlSceneArchiveReq): Promise<TlSceneArchiveRes> {
@@ -1257,6 +1277,10 @@ export function wikiProfileRename(req: WikiProfileRenameReq): Promise<WikiProfil
 
 export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProfileRestoreRes> {
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
+}
+
+export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<WikiProfileSummarySetRes> {
+  return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {

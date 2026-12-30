@@ -220,8 +220,15 @@ pub(super) struct NarrativeRows {
     tail: Vec<(String, Uuid)>,
 }
 
+/// Cảnh đã xếp trong một Chương.
+pub(super) struct PlacedScene {
+    pub scene: Uuid,
+    /// Phần bản văn đầu tiên mất chỗ, nên cảnh đứng cuối Chương.
+    pub lost: bool,
+}
+
 type Groups = HashSet<Option<ChapterId>>;
-type Orders = HashMap<DocId, std::collections::BTreeMap<String, usize>>;
+pub(super) type Orders = HashMap<DocId, std::collections::BTreeMap<String, usize>>;
 
 pub(super) fn narrative(
     tx: &Connection,
@@ -365,6 +372,46 @@ impl NarrativeRows {
         }
     }
 
+    /// Chương theo thứ tự kể.
+    pub(super) fn chapters(&self) -> &[ChapterId] {
+        &self.chapters
+    }
+
+    /// Cảnh không thuộc Chương nào, theo thứ tự dự kiến.
+    pub(super) fn tail(&self) -> impl Iterator<Item = Uuid> + '_ {
+        self.tail.iter().map(|&(_, scene)| scene)
+    }
+
+    /// Cảnh của một Chương trong dãy, theo thứ tự kể. Một cảnh thì không có gì để so nên không đọc
+    /// bản văn; khi đó chỉ biết mất chỗ qua dấu của neo, dấu này lượt lưu nào cũng cập nhật.
+    pub(super) fn placed(
+        &self,
+        tx: &Connection,
+        context_id: ContextId,
+        chapter: ChapterId,
+        orders: &mut Orders,
+    ) -> Result<Vec<PlacedScene>, AppError> {
+        let rows = &self.groups[&chapter];
+        if let [row] = rows.as_slice() {
+            return Ok(vec![PlacedScene {
+                scene: row.scene,
+                lost: row.attachment == "lost",
+            }]);
+        }
+        let mut ordered = Vec::with_capacity(rows.len());
+        for row in rows {
+            ordered.push((row.locate(tx, context_id, orders)?, &row.key, row.scene));
+        }
+        ordered.sort_unstable();
+        Ok(ordered
+            .into_iter()
+            .map(|(position, _, scene)| PlacedScene {
+                scene,
+                lost: position == Position::Lost,
+            })
+            .collect())
+    }
+
     pub(super) fn units(
         &self,
         tx: &Connection,
@@ -398,13 +445,8 @@ impl NarrativeRows {
                 index = index.saturating_add(1);
                 continue;
             }
-            let mut ordered = Vec::with_capacity(rows.len());
-            for row in rows {
-                ordered.push((row.locate(tx, context_id, orders)?, &row.key, row.scene));
-            }
-            ordered.sort_unstable();
-            for (_, _, scene) in ordered {
-                push(index, Some(chapter), Some(scene));
+            for placed in self.placed(tx, context_id, chapter, orders)? {
+                push(index, Some(chapter), Some(placed.scene));
                 index = index.saturating_add(1);
             }
         }

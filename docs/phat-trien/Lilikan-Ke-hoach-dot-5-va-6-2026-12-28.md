@@ -48,13 +48,14 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
 | M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở «Lịch đăng» | 2–3 | P-F57 |
 | N6 bước 2 | Gợi ý công cụ đúng lúc (có «Để sau», «Bỏ gợi ý này»), mức kiểm tra trong Bộ công cụ, «Lưu thành Bộ của tôi» (MD-138) | 2–3 | P-F62 |
+| N6 bước 3 | Đổi phím tắt: hộp Gán phím (P-B77 đã dựng mẫu) và lệnh đọc, ghi `local_keybindings` (MD-142); giãn dòng, bề rộng cột chữ, phóng to cả giao diện (MD-141); độ dài Chương dự kiến riêng cho mỗi Truyện | 2–3 | P-F33, P-E57 |
 | M2 bước 3 | Phần trang soạn hồ sơ đang ẩn vì lõi chưa ghi được: trích dẫn (có «Bỏ trích dẫn» và Hoàn tác, không trích trùng, HD-160), mục nhỏ viết tại chỗ sửa và xóa được ở cả hai cách soạn (HD-159), Tách thành hồ sơ, Ẩn trường (mỗi loại một dòng đếm, HD-162) | 2–3 | P-E31, P-E53 |
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt
 
-1. Bản đầu có gồm giao diện tiếng Anh, nhập .docx, .md, .txt, tìm trong mọi Truyện hay không.
+1. Bản đầu có gồm giao diện tiếng Anh, nhập .docx, .md, .txt (TL đề xuất có, bản nhỏ nhất: tách Chương theo đề mục hoặc dòng «Chương N»; MD-145 đến MD-150), **xuất Word** (chốt 22/12 «đợt phát hành», TL đề xuất sau bản beta, trước bản bán), tìm trong mọi Truyện hay không.
 2. Cách phát hành: bộ cài có ký số hay không, có tự cập nhật hay không.
 3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).

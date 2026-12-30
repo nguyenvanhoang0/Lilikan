@@ -9,7 +9,8 @@ use lilikan_core::{
             LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq, LibChaptersMoveRes,
             LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq, LibDocPlaceGetRes,
             LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
-            LibDraftToChapterReq, LibDraftToChapterRes, LibShelfListReq, LibShelfListRes,
+            LibDraftToChapterReq, LibDraftToChapterRes, LibDraftsMoveReq, LibDraftsMoveRes,
+            LibDraftsMoveUndoReq, LibDraftsMoveUndoRes, LibShelfListReq, LibShelfListRes,
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
@@ -194,7 +195,7 @@ pub(crate) fn lib_draft_move(
         context_id: req.from_context_id,
         doc_id: req.doc_id,
     };
-    let res = with_released_rights(&session, source, || {
+    let res = with_released_rights(&session, &[source], || {
         n2_library::lib_draft_move(&session.editor, req, now)
     })?;
     let context_id = res.context_id;
@@ -205,6 +206,51 @@ pub(crate) fn lib_draft_move(
             ..source
         },
     );
+    Ok(res)
+}
+
+/// Dời nhiều Bản thảo trong một lượt (P-A97). Rời Thư viện thì trả quyền của khung chính trước như dời một bản;
+/// dời trong cùng Truyện không đổi ngữ cảnh nên quyền sửa đang giữ vẫn dùng được.
+#[tauri::command]
+pub(crate) fn lib_drafts_move(
+    state: State<'_, AppState>,
+    req: LibDraftsMoveReq,
+) -> Result<LibDraftsMoveRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let sources = n2_library::drafts_leaving_library(&session.vault, &req)?;
+    let res = with_released_rights(&session, &sources, || {
+        n2_library::lib_drafts_move(&session.editor, req, now)
+    })?;
+    let context_id = res.context_id;
+    for source in sources {
+        session.automatic.note_moved(
+            source,
+            DocTarget {
+                context_id,
+                ..source
+            },
+        );
+    }
+    Ok(res)
+}
+
+/// Hoàn tác cả lượt dời nhiều Bản thảo (P-A97). Bản về lại Thư viện thì khung chính trả quyền trước, như lúc dời đi.
+#[tauri::command]
+pub(crate) fn lib_drafts_move_undo(
+    state: State<'_, AppState>,
+    req: LibDraftsMoveUndoReq,
+) -> Result<LibDraftsMoveUndoRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let returning = n2_library::drafts_returning_to_library(&session.vault, req.move_op_id)?;
+    let sources: Vec<_> = returning.iter().map(|(source, _)| *source).collect();
+    let res = with_released_rights(&session, &sources, || {
+        n2_library::lib_drafts_move_undo(&session.editor, req, now)
+    })?;
+    for (source, target) in returning {
+        session.automatic.note_moved(source, target);
+    }
     Ok(res)
 }
 
@@ -528,7 +574,7 @@ pub(crate) fn vault_archive(
         )
     };
     match held {
-        Some(target) => with_released_rights(&session, target, archive),
+        Some(target) => with_released_rights(&session, &[target], archive),
         None => archive(),
     }
 }

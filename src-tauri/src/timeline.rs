@@ -13,10 +13,11 @@ use lilikan_core::{
         self, TlArcArchiveReq, TlArcArchiveRes, TlArcCreateReq, TlArcCreateRes, TlArcMemberAddReq,
         TlArcMemberAddRes, TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcRestoreReq,
         TlArcRestoreRes, TlArcSaveReq, TlArcSaveRes, TlArcUpdateReq, TlArcUpdateRes,
-        TlSceneArchiveReq, TlSceneArchiveRes, TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq,
-        TlSceneMoveRes, TlSceneRestoreReq, TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes,
-        TlTimelineAllListReq, TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes,
-        TlTimelineListReq, TlTimelineListRes, TlViewGetReq, TlViewGetRes,
+        TlNarrativeListReq, TlNarrativeListRes, TlSceneArchiveReq, TlSceneArchiveRes,
+        TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq, TlSceneMoveRes, TlSceneRestoreReq,
+        TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlTimelineAllListReq,
+        TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq,
+        TlTimelineListRes, TlViewGetReq, TlViewGetRes,
     },
 };
 use tauri::State;
@@ -46,11 +47,19 @@ pub(crate) fn tl_chapter_scenes_get(
 }
 
 #[tauri::command]
+pub(crate) fn tl_narrative_list(
+    state: State<'_, AppState>,
+    req: TlNarrativeListReq,
+) -> Result<TlNarrativeListRes, AppError> {
+    commands::tl_narrative_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
 pub(crate) fn tl_scene_create_from_text(
     state: State<'_, AppState>,
     req: TlSceneCreateFromTextReq,
 ) -> Result<TlSceneCreateFromTextRes, AppError> {
-    commands::tl_scene_create_from_text(&state.session()?.vault, req, utc_now_ms()?)
+    commands::tl_scene_create_from_text(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

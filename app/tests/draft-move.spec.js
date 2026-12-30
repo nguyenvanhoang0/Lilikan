@@ -98,7 +98,7 @@ async function toPreview(page, volume = /^Quyển 1/) {
 }
 
 async function docMenu(page, item) {
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await page.getByRole("menuitem", { name: item }).click();
 }
 
@@ -202,7 +202,7 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(toast(page)).toContainText("Đã tạo Chương 2");
   await expect(editor(page)).toBeFocused();
   // Đã là Chương: menu không còn lệnh của bản thảo.
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await expect(page.getByRole("menuitem")).toHaveCount(4);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     "Mang ra ngoài",
@@ -579,7 +579,7 @@ test("B60-8 a read-only vault locks both commands", async ({ page }) => {
   await page.goto("/?vault=read-only#/library");
   await expect(move(page)).toBeDisabled();
   await page.goto(`/?vault=read-only${OLD_URL}`);
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   for (const name of ["Dời vào Truyện…", "Tạo Chương từ bản thảo…"])
     await expect(page.getByRole("menuitem", { name })).toBeDisabled();
 });
@@ -715,7 +715,7 @@ test("P-E17 the draft commands form their own described group in the ⋯ menu", 
       page.getByRole("menuitem", { name, exact: true }),
     ).toHaveAccessibleDescription(detail);
   await page.goto(`/?vault=read-only${OLD_URL}`);
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     "Mang ra ngoài",
     "Bản thảo",

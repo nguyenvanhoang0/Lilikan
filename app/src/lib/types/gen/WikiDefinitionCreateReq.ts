@@ -3,7 +3,7 @@ import type { OpId } from "./OpId";
 import type { WikiValueKind } from "./WikiValueKind";
 
 /**
- * Yêu cầu tạo trường.
+ * Yêu cầu tạo trường: từ một gợi ý, hoặc trường tự đặt có tên và kiểu.
  */
 export type WikiDefinitionCreateReq = { 
 /**
@@ -15,13 +15,17 @@ op_id: OpId,
  */
 scope_id: string, 
 /**
- * Tên hiển thị.
+ * Mã gợi ý. Có mã này thì không gửi `name`, `kind`, `unit`, `options`.
  */
-name: string, 
+suggestion?: string, 
 /**
- * Kiểu trường.
+ * Tên hiển thị của trường tự đặt.
  */
-kind: WikiValueKind, 
+name?: string, 
+/**
+ * Kiểu của trường tự đặt.
+ */
+kind?: WikiValueKind, 
 /**
  * Đơn vị.
  */
