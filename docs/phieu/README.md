@@ -262,6 +262,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C38](P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app đúng lúc đang ghi chỉ mục: dưới 500 ms | C | Đợt 5 (10-8, hiệu năng) | S | Cơ chế | Cơ chế (N5) | P-B54 |
 | [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) | Trợ giúp hiện đủ giấy phép của phần mềm mã nguồn mở đang dùng | C | Đợt 5 (phát hành) | S | Thường | — | — |
 | [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Ghi được thiết lập riêng của Truyện; hoàn tác đổi công cụ không bị chặn oan (lõi và lệnh) | C | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N6), Hợp đồng | — |
+| [P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) | Bộ kiểm ranh giới chặn được vi phạm thật; danh sách lệnh khớp hợp đồng; gom bốn chỗ mã chép đôi | C | Đợt 3 (dọn lỗi) | M | Thường | Hợp đồng | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |

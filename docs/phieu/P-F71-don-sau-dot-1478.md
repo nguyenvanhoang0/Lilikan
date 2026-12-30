@@ -22,7 +22,6 @@
 | 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 58 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 163 |
 | 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 163 |
-| 10 | `tools/check_boundaries.py` | dòng 60–80 | 60–80 | 113 |
 
 ## Mục tiêu
 
@@ -38,7 +37,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 | 4 | Chưa có ca thử: sao lưu tay cả Thư viện mất thư mục kho giữa lượt; ổ đầy ở thư mục kho | hai ca ở `src-tauri/src/tests/package_jobs/automatic/`: chờ, không ghi lỗi; `io.disk_full` đúng lý do |
 | 5 | Đang viết Chương 12, mở Timeline, bấm cảnh 12.1: lối về thành «← Truyện» | «← Timeline», về đúng chỗ cuộn |
 | 6 | Mở cảnh từ Timeline, sang Chương 13, quay lại Chương 12: chỗ tô kẹt, bấm vào bài không mất | rời bài thì bỏ tô |
-| 7 | `use-targets.ts` import `../timeline/labels` | hàm nhãn cảnh chuyển sang `app/src/lib/text/`, khóa chữ `timeline.scene.*` giữ chỗ cũ; `tools/check_boundaries.py` xét cả đường dẫn tương đối, 17 chỗ còn lại ghi thành danh sách ngoại lệ theo từng cặp, thêm cặp mới là đỏ |
+| 7 | `use-targets.ts` import `../timeline/labels` | hàm nhãn cảnh chuyển sang `app/src/lib/text/`, khóa chữ `timeline.scene.*` giữ chỗ cũ. Phần bộ kiểm đã sang [P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) |
 | 8 | Hai lần đăng ghi từ bản cũ, không có giờ ghi (`recorded_utc_ms` trống), bỏ cả hai: Chương vẫn «Đã đăng» | mốc trở lại đúng; thêm ca có sửa bản trước khi bỏ. Lần đăng cũ khớp với mốc bằng giờ của **giao dịch đã tạo nó**; không tìm được giờ đó thì để nguyên mốc: thà sót còn hơn gỡ nhầm mốc tác giả đặt. Bộ thử phải để trống giờ ghi, không tự gán |
 | 9 | Ca «đúng 4 giờ vẫn là một buổi» không bắt được khi đổi `>` thành `>=` | đòi bản lưu thứ nhất vắng mặt trong danh sách đầy đủ |
 | 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước, vì gói xếp mốc theo ID | `undo_progress` (và `lib_progress_undo`) tìm mốc bị thay theo **giờ xác nhận** nhỏ hơn; trùng giờ mới xét thứ tự ghi. Chữa được cả gói cũ, không đổi định dạng gói. Ca sao lưu, phục hồi, bỏ chạy với cả hai thứ tự ID |
@@ -46,7 +45,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings/`, `timeline/`, `ideas/use-targets.ts`, `app/src/lib/text/`, `app/src/app/` (`App.svelte`, `StudioPage.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/manual.rs`, `src-tauri/src/tests/package_jobs/automatic/`, `app/src/lib/bridge/` (hàng 2, 4), `crates/lilikan-core/src/foundation/n2_library/` (hàng 10), `crates/lilikan-core/src/modules/m09_pub/`; `tools/check_boundaries.py`; mô tả `vault_backup_list` (ba trường của P-E75 và trường ở hàng 2), `search_status` (`stalled`) ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`app/src/lib/features/settings/`, `timeline/`, `ideas/use-targets.ts`, `app/src/lib/text/`, `app/src/app/` (`App.svelte`, `StudioPage.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/manual.rs`, `src-tauri/src/tests/package_jobs/automatic/`, `app/src/lib/bridge/` (hàng 2, 4), `crates/lilikan-core/src/foundation/n2_library/` (hàng 10), `crates/lilikan-core/src/modules/m09_pub/`; mô tả `vault_backup_list` (ba trường của P-E75 và trường ở hàng 2), `search_status` (`stalled`) ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
 
