@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 254 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 396–496 | 396–496 | 418 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–115 | 1–115 | 359 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |

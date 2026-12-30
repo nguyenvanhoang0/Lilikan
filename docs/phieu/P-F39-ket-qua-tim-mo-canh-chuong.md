@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 326 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 510 |
 | 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 269 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 171 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 169 |
 
 ## Mục tiêu
 
