@@ -394,3 +394,63 @@ fn converting_applies_the_same_rules_before_the_story() {
     f.add(&old).unwrap();
     f.convert(&old, BOSS).unwrap();
 }
+
+// Nghiệm thu P-G06: 6b, duyệt vòng 1 #1499. Kho cũ có sẵn vòng cha mẹ «Chưa rõ» thì vòng đó
+// không chặn lượt chuyển không liên quan; chỉ vòng do cặp đang chuyển khép lại mới bị báo.
+#[test]
+fn an_old_cycle_does_not_block_an_unrelated_conversion() {
+    let unknown = |f: &Fixture| vec![f.open(Bound::Unknown, Bound::Unknown)];
+    let old_cycle = || {
+        let f = ready();
+        // Luật cũ cho ghi cặp này. Nay phải ghi khoảng thẳng vào kho.
+        let first = f.put_edge(PARENT, 0, 1, vec![f.span(1, 2)]);
+        f.put_edge(PARENT, 1, 0, vec![f.span(3, 5)]);
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                let changed = tx.execute(
+                    "UPDATE rel_spans SET start_mode='unknown', start_chapter_id=NULL,
+                     end_mode='unknown', end_chapter_id=NULL WHERE relation_id=?1",
+                    [first.as_bytes()],
+                )?;
+                assert_eq!(changed, 1);
+                Ok(())
+            })
+            .unwrap();
+        f
+    };
+    type Make = fn(&Fixture) -> Vec<Span>;
+    let shapes: [Make; 4] = [
+        |_| vec![],
+        |f| vec![f.span(4, 6)],
+        |f| vec![f.before()],
+        |f| vec![f.open(Bound::Unknown, Bound::Unknown)],
+    ];
+    for spans in shapes {
+        // Rời hẳn vòng cũ, rồi nối vào vòng cũ mà không khép vòng nào.
+        for (a, b) in [(2, 3), (1, 2), (2, 1)] {
+            let f = old_cycle();
+            let r = f.edge("bảo hộ", a, b, spans(&f));
+            f.add(&r).unwrap();
+            f.convert(&r, PARENT).unwrap();
+            assert_eq!(f.read_edge(&r).type_id, f.ty(PARENT));
+        }
+        // Cặp đang chuyển khép vòng mới, dù cạnh khép cuối là cạnh đã có: vẫn báo, và nêu đúng cặp.
+        for later in [vec![], unknown(&ready())] {
+            let f = old_cycle();
+            f.put_edge(PARENT, 2, 3, later);
+            let r = f.edge("bảo hộ", 3, 2, spans(&f));
+            f.add(&r).unwrap();
+            let e = f.reject("input.invalid", || f.convert(&r, PARENT));
+            assert!(e.detail.as_ref().unwrap().contains(&r.id.to_string()));
+            assert_issue(e, "target_id", "cycle");
+        }
+        // Nối người thứ ba vào giữa vòng cũ, vòng mới đi qua cặp đang chuyển.
+        let f = old_cycle();
+        f.put_edge(PARENT, 1, 2, vec![]);
+        let r = f.edge("bảo hộ", 2, 0, spans(&f));
+        f.add(&r).unwrap();
+        let e = f.reject("input.invalid", || f.convert(&r, PARENT));
+        assert!(e.detail.as_ref().unwrap().contains(&r.id.to_string()));
+        assert_issue(e, "target_id", "cycle");
+    }
+}

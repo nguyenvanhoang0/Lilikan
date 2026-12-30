@@ -102,9 +102,12 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
   - Vai đã kết thúc nhường vai còn hiệu lực (ca 9). Gói cũ thiếu trường thì coi là 0; nhật ký gộp cũ đọc được.
 - **Bộ thử:** `tests/direct/before_story.rs` (ca 1, 4, 5, 6b, 6d, 8–8d), `tests/direct/family/before_story.rs` (1–4, 9), `places.rs` (6c), `reader.rs` (hợp đồng), `tests/relation_package.rs` (6), `tests/relations_at.rs` (7, 8d). Bỏ từng luật thì đúng ca của nó đỏ. Ca 8c là hồi quy.
 - **Kỳ vọng cũ đã đổi, chỉ đổi loại, giữ câu kiểm:** sang «chỉ huy trực tiếp» ở `limits_target`, `includes_last_chapter`, `restores_only_without_overlap`, `single_chapter_counts…` (ba chỗ), `zero_boundaries…`, `names_incoming_conflict`, `earlier_limit_before_duplicate`; `limits_both_ends…` dùng loại tự đặt không hướng. Ngoài mười chỗ phiếu kể: `limit`, `retry` ở `tests/profile_merge.rs` cũng dựa vào sư phụ bị chặn.
-- **Ngoài Phạm vi sửa:** một dòng ở `m07_facts/tests/states/relation_cases.rs`, vì `rel::Span` thêm trường.
+- **Ngoài Phạm vi sửa:** một dòng ở `m07_facts/tests/states/relation_cases.rs`, vì `rel::Span` thêm trường; `app/src/lib/samples/workspace.json` thêm `before_story: 0` ở sáu khoảng, vì dữ liệu mẫu phải đủ cột sau mọi migration.
+- **Sửa theo duyệt vòng 1 (301724-24183):**
+  - Chặn, dữ liệu mẫu thiếu cột: trước khi sửa, `node --test` hai tệp `workspace-world`, `workspace-round-four` đỏ 10 ca, nay 63/63.
+  - Nên sửa, vòng «Chưa rõ» có sẵn chặn mọi lượt chuyển sang cha mẹ: `removal/batch.rs` chỉ báo vòng có đi qua cặp đang chuyển, như `graph::validate`. Bộ thử `an_old_cycle_does_not_block_an_unrelated_conversion`, đỏ `cycle` trên mã cũ. Lấy lại từ Lưu trữ giữ như câu hỏi 2.
 - **Bộ kiểm tại máy:** đạt, trừ ba ca `p_c13_…read_only…`, `…denies_effective_index_write…` ở `rebuild_faults.rs`: phiên chạy bằng root nên tệp chỉ đọc vẫn ghi được; chạy bằng tài khoản thường thì đạt.
-- **Trùng tệp:** #1473 ở `merge.rs`, #1411 ở `kiem_hop_dong.py`. Bên gộp sau lấy `main`.
+- **Trùng tệp:** #1473 ở `merge.rs`, #1411 ở `kiem_hop_dong.py`, #1498 và #1411 ở `workspace.json`. Bên gộp sau lấy `main`.
 - **Câu hỏi cho TL:**
   1. Cha mẹ **ruột** «Trước truyện» vẫn là cha mẹ ở mọi mốc trong gia đình, theo luật P-G05; M7 thì không tính. Đúng ý không?
   2. Vòng cha mẹ có đầu «Chưa rõ» nay bị chặn. Kho cũ lỡ có vòng đó vẫn mở và đọc được, nhưng lấy lại từ Lưu trữ thì báo vòng. Chấp nhận không?

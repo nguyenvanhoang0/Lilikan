@@ -14,7 +14,7 @@ impl Fixture {
         assert_eq!(self.add(&r).unwrap(), r.id);
         r
     }
-    fn read_edge(&self, r: &Relation) -> Relation {
+    pub(super) fn read_edge(&self, r: &Relation) -> Relation {
         get_relation(&self.vault, self.context, r.id).unwrap()
     }
     fn active(&self, id: Uuid) -> bool {
