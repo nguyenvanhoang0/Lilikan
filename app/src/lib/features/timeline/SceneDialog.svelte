@@ -1,18 +1,21 @@
-<!-- Hộp thêm và sửa cảnh dự kiến (phiếu P-B70): chỉ Tên và Tóm tắt; loại cảnh gửi lại nguyên vì lõi ghi đè cả ba. -->
+<!-- Hộp thêm và sửa cảnh (phiếu P-B70, P-F14): Tên, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
-  import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
+  import type { TlSceneType } from "../../types/gen/TlSceneType";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { hasText, type SceneFields } from "./timeline";
 
   interface Props {
     open: boolean;
     // null là cảnh mới.
-    scene: TlPlannedScene | null;
+    scene: SceneFields | null;
+    // Danh mục loại của Timeline; rỗng khi Truyện chưa có Timeline, lúc đó chưa có gì để chọn.
+    types: readonly Pick<TlSceneType, "type_code" | "name">[];
     // Đang chờ lõi: hộp ở lại và không gửi thêm.
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
@@ -20,12 +23,32 @@
     onsave: (fields: SceneFields) => void;
   }
 
-  let { open = $bindable(), scene, busy, error, onsave }: Props = $props();
+  let {
+    open = $bindable(),
+    scene,
+    types,
+    busy,
+    error,
+    onsave,
+  }: Props = $props();
+
+  const NO_TYPE = "";
 
   const id = $props.id();
   let title = $state(untrack(() => scene?.title ?? ""));
   let summary = $state(untrack(() => scene?.summary ?? ""));
 
+  let typeCode = $state(untrack(() => scene?.type_code ?? NO_TYPE));
+
+  const typeOptions = $derived([
+    { value: NO_TYPE, label: t("timeline.scene.type_none") },
+    ...types.map(({ type_code, name }) => ({ value: type_code, label: name })),
+    // Loại đã rời danh mục: vẫn giữ được khi chỉ sửa tên.
+    ...(scene?.type_code &&
+    !types.some(({ type_code }) => type_code === scene.type_code)
+      ? [{ value: scene.type_code, label: t("timeline.scene.type_gone") }]
+      : []),
+  ]);
   const ready = $derived(!busy && hasText(title));
 
   function submit(event?: Event): void {
@@ -34,7 +57,7 @@
     onsave({
       title: title.trim(),
       summary: hasText(summary) ? summary.trim() : null,
-      type_code: scene?.type_code ?? null,
+      type_code: typeCode === NO_TYPE ? null : typeCode,
     });
   }
 
@@ -53,6 +76,17 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <form inert={busy} onsubmit={submit} {onkeydown}>
     <TextField label={t("timeline.scene.name")} bind:value={title} required />
+    {#if types.length > 0}
+      <div>
+        <span class="label">{t("timeline.scene.type")}</span>
+        <Dropdown
+          label={t("timeline.scene.type")}
+          variant="field"
+          options={typeOptions}
+          bind:value={typeCode}
+        />
+      </div>
+    {/if}
     <div>
       <label for={`${id}-summary`}>{t("timeline.scene.summary")}</label>
       <textarea id={`${id}-summary`} rows="3" bind:value={summary}></textarea>
@@ -86,7 +120,8 @@
     gap: var(--space-1);
   }
 
-  label {
+  label,
+  .label {
     font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-secondary);

@@ -221,7 +221,9 @@
       return;
     }
     const same =
-      fields.title === scene.title && fields.summary === scene.summary;
+      fields.title === scene.title &&
+      fields.summary === scene.summary &&
+      fields.type_code === scene.type_code;
     if (
       same ||
       (await attempt(() => onsavescene(scene.scene_id, fields, scene)))
@@ -439,6 +441,7 @@
     <SceneDialog
       bind:open={sceneOpen}
       scene={editedScene}
+      types={board?.scene_types ?? []}
       {busy}
       error={failure}
       onsave={(fields: SceneFields) => void saveScene(fields)}

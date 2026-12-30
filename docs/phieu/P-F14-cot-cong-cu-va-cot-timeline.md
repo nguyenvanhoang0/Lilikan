@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, cột Timeline.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7. TL sửa 30/12 theo mô phỏng [#1326](https://github.com/nguyenvanhoang0/Lilikan/pull/1326). Thêm hàng 12 theo [đối chiếu mục đích 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md) (TL 30/12).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B48](P-B48-noi-timeline-canh.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -68,13 +68,13 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một hàng đạt; hàng 1, 2, 3, 6, 8, 11 có ca đỏ trước khi sửa.
+- [x] Mười hai hàng đạt (TL sửa số hàng 30/12 trên #1425); hàng 1, 2, 3, 6, 8, 11 có ca đỏ trước khi sửa.
 - [ ] Bộ thử của P-B48, P-B64, P-B71 đạt.
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
@@ -85,16 +85,29 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Bàn giao
 
-**Dừng ở mốc ngữ cảnh, chưa viết mã.** Đã đọc 12/12 và báo cáo mô phỏng #1326. Không ca nào của Bảng ca đã làm; chưa chạy bộ kiểm mã, chưa thử Playwright.
+Cả mười hai hàng đã làm. Đã đọc 12/12. Ca của từng hàng ở `app/tests/tool-column.spec.js`, số đầu tên ca là số hàng; bảng ca đỏ ở thân PR #1425.
 
-- **Chỗ cắm từng hàng** (tệp, hàm, bẫy): bình luận bàn giao ở #1425. Thứ tự đề xuất: 11 → 3 → 5, 4 → 6, 8, 9, 10 → 7 → 1, 2 → 12.
-- **Đọc ngoài mục lục:** `scene-book.svelte.ts`, `passage-editor.ts`, `live.ts`, `CreateSceneDialog`, `StudioPage` (phần khung và ray), `layout.ts`, `scope-features.ts`, `live-scenes.spec.js`, vì mục lục không có nơi giữ trạng thái và chỗ gắn ray.
-- **Môi trường:** `tools/setup_env.sh` dừng ở bước tải Chromium (`cdn.playwright.dev` bị chặn 403), nên chưa tạo `app/dist`. Gói cần Chromium bản 1255, máy chỉ có 1243.
+**Điều cần biết khi duyệt**
+
+- Lượt sửa, xóa của tab Timeline tách thành `sceneWriter` ở `LiveTimeline.svelte`, cột dùng chung. Để trong tệp đó, không tách tệp mới, vì mục lục của P-F27 trỏ dòng 90–307 của nó. Số dòng ấy nay đã lệch nội dung: TL cập nhật P-F27.
+- Tab Timeline trước đây coi «chỉ đổi loại» là không đổi gì. Đã sửa cùng ô loại.
+- Bấm cảnh của Chương đang mở ở tab khác: cột đi theo sang tab đó, nếu không thì mất chỗ bỏ tô.
+- Truyện chưa có Timeline thì kho chưa có danh mục loại; hộp tạo cảnh hiện sáu loại có sẵn.
+- Ca P-B48 «a planned scene goes under the volume line…» thêm một phím Esc, vì tên nay mở sẵn (hàng 4). Ca «with Timeline off…» giữ nguyên: bản mẫu `?timeline=off` chỉ tắt ở kết quả đọc cảnh, đúng trường hợp Quyển tắt riêng.
+
+**Ngoài phạm vi:** `timeline/TimelineTab.svelte` và `timeline/live.ts` (đưa danh mục loại vào hộp, kiểu của phần gửi); `bridge/sample-timelines.ts` (kho mẫu trả danh mục loại như lõi).
+
+**Chỗ lệch bản sao**
+
+- Đầu cột: A0 để tên Chương và số cảnh giữa ‹ ›. Mã để tên, số cảnh, số đoạn ở dòng dưới, vì hàng 9 đòi nút «Cảnh dự kiến» cùng hàng ở 280 px.
+- Thanh «Đang tô…» đứng trên danh sách (hàng 10), A0 để dưới.
+- Không có nút + giữa hai khối, chú giải màu, chiều cao theo số đoạn (Hợp đồng).
 
 **Câu hỏi cho TL**
 
-1. Hàng 12 ẩn nút khi Timeline tắt, nhưng ca P-B48 «with Timeline off the scenes stay, the column is dim» ở `live-scenes.spec.js` bấm chính nút đó, và Nghiệm thu đòi bộ thử P-B48 đạt. Đề xuất: được đổi ca này theo hàng 12.
-2. Hàng 12 ẩn theo `tl.lin` của Truyện hay theo `enabled` của `tl_chapter_scenes_get`, vốn tính ở Quyển? Đề xuất: theo Truyện; Quyển tắt thì giữ cột mờ như nay.
-3. Nghiệm thu ghi «Mười một hàng», Bảng ca có mười hai. Đề xuất: mười hai.
+1. Bôi chữ rồi bấm Esc không tắt được thanh nổi: ProseMirror đánh dấu mọi phím Esc nên `SelectionLayer` bỏ qua. Lỗi có sẵn, ngoài phạm vi. Mở phiếu riêng?
+2. Khi cột nằm đè, Esc trong vùng viết đóng cột kể cả lúc đang bôi chữ. Giữ như vậy không?
 
-**Tiêu hao:** 1 phiên, ngữ cảnh khoảng 254k token, gần hết là đọc.
+**Còn mở:** Người kiểm xem hình trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F14.md`.
+
+**Tiêu hao:** 2 phiên. Phiên hai vượt mốc 150k token, làm tiếp vì phần đọc đã xong; không đo được % hạn mức.
