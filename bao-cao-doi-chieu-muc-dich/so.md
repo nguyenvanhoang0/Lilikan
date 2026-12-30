@@ -158,12 +158,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 1 |
 | MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | TL nhận: P-A90 |
 | MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | TL nhận: P-A90, P-E28 |
-| MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | mở |
-| MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | mở |
-| MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | mở |
-| MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | mở |
-| MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | mở |
-| MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | mở |
+| MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | TL nhận: P-G30, P-F65 |
+| MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | TL nhận: P-G30, P-F65 |
+| MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | TL nhận: P-G30, P-F65 |
+| MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | TL nhận: P-F65 |
+| MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | TL nhận: P-G31, P-E82 |
+| MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | TL nhận: P-E42 |
+| MD-157 | 🔴 | Cần xử lý | Sửa một chữ trong cảnh là cảnh mất chỗ gắn và sinh một việc; Hoàn tác không trả lại. Trái chốt M02 (20/11); nên sửa trước P-F26 | mở |
+| MD-158 | 🟠 | Cần xử lý | Việc «Cần gắn lại» không có chỗ gắn lại; đánh dấu xong thì việc mất mà cảnh vẫn hỏng; lõi có sẵn hàm, chưa có lệnh, chưa có phiếu | mở |
+| MD-159 | 🟠 | Cần xử lý | Hàng không nói bản ghi nào và vì sao: ba dữ kiện của một hồ sơ thành ba hàng giống hệt nhau; lõi có gửi lý do | mở |
+| MD-160 | 🟠 | Cần xử lý | Việc về hồ sơ và cảnh không có nút mở, dù trang Wiki, Timeline đã có; chưa phiếu nào nhận | mở |
+| MD-161 | 🟠 | Cần xử lý | «Đánh dấu xong» rồi dời một Chương khác là việc mở lại hết, còn «Bỏ qua» thì không; app không nói khác nhau chỗ nào | mở |
+| MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | mở |
+| MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | mở |
+| MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -215,3 +223,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | chưa |
 | 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | chưa |
 | 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | chưa |
+| 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | chưa |
