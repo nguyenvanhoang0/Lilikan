@@ -186,12 +186,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | TL nhận: P-E59 |
 | HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | TL nhận: P-E59 |
 | HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | TL nhận: P-E59 |
-| HD-179 | 🟠 | Bộ lịch (mẫu) | Esc không về Timeline; A25 ghi Esc về nơi mở | mở |
-| HD-180 | 🟠 | Bộ lịch (mẫu) | Lịch tắt: có câu nhưng không có nút mở Công cụ và kiểm tra; P-F62 chỉ làm cho Timeline | mở |
-| HD-181 | 🟠 | Bộ lịch (mẫu) | Con số của bậc và nhuận không có câu nói nghĩa (phần lẻ dồn thành nhuận, năm trung bình dài bao nhiêu) | mở |
-| HD-182 | 🟡 | Bộ lịch (mẫu) | Nút − + ở bậc có phần lẻ nhảy cả 1 đơn vị (29,53 thành 30,53); A16 bước 0,01 | mở |
-| HD-183 | 🟡 | Bộ lịch (mẫu) | Câu báo sau khi sửa không nêu giá trị mới; đổi độ dài tháng và đổi ô nhận phần dư ra cùng một câu | mở |
-| HD-184 | 🟡 | Bộ lịch (mẫu) | Viền ô nhập và nút − + ‹ › chỉ 1,29 đến 1,60 : 1; A16 vẽ màu viền điều khiển | mở |
-| HD-185 | 🟡 | Bộ lịch (mẫu) | Ngày trên làn trông như nút mà bấm không đặt con trỏ | mở |
-| HD-186 | 🟡 | Bộ lịch (mẫu) | Dựng lại từ đúng mẫu đang dùng: hộp cảnh báo thay hết rồi báo không có gì để thay; nên bổ sung thiết kế | mở |
-| HD-187 | 🟡 | Bộ lịch (mẫu) | Hoàn tác tạo lịch xong focus về `body` | mở |
+| HD-179 | 🟠 | Bộ lịch (mẫu) | Esc không về Timeline; A25 ghi Esc về nơi mở | TL nhận: P-E40 |
+| HD-180 | 🟠 | Bộ lịch (mẫu) | Lịch tắt: có câu nhưng không có nút mở Công cụ và kiểm tra; P-F62 chỉ làm cho Timeline | TL nhận: P-E40 |
+| HD-181 | 🟠 | Bộ lịch (mẫu) | Con số của bậc và nhuận không có câu nói nghĩa (phần lẻ dồn thành nhuận, năm trung bình dài bao nhiêu) | TL nhận: P-E40 |
+| HD-182 | 🟡 | Bộ lịch (mẫu) | Nút − + ở bậc có phần lẻ nhảy cả 1 đơn vị (29,53 thành 30,53); A16 bước 0,01 | TL nhận: P-E40 |
+| HD-183 | 🟡 | Bộ lịch (mẫu) | Câu báo sau khi sửa không nêu giá trị mới; đổi độ dài tháng và đổi ô nhận phần dư ra cùng một câu | TL nhận: P-E40 |
+| HD-184 | 🟡 | Bộ lịch (mẫu) | Viền ô nhập và nút − + ‹ › chỉ 1,29 đến 1,60 : 1; A16 vẽ màu viền điều khiển | TL nhận: P-E40 |
+| HD-185 | 🟡 | Bộ lịch (mẫu) | Ngày trên làn trông như nút mà bấm không đặt con trỏ | TL nhận: P-E40 |
+| HD-186 | 🟡 | Bộ lịch (mẫu) | Dựng lại từ đúng mẫu đang dùng: hộp cảnh báo thay hết rồi báo không có gì để thay; nên bổ sung thiết kế | TL nhận: P-E40 |
+| HD-187 | 🟡 | Bộ lịch (mẫu) | Hoàn tác tạo lịch xong focus về `body` | TL nhận: P-E40 |
+| HD-188 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Hiện theo lịch: chấm sang ngày mới (1 và 6) không ghi ngày vì nhãn rộng hơn bước 120 px; P-E40 sẽ mở sẵn kiểu này | mở |
+| HD-189 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Tắt giờ hoặc tắt Timeline: có câu nhưng không nói bật ở đâu, không có nút; P-E40 mới nhận cho Bộ lịch | mở |
+| HD-190 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | «Chưa đặt được lên trục» vẽ hết mọi cảnh, mỗi cảnh một chặng Tab (100 cảnh là 101 lần Tab), thiếu số thứ tự kể | mở |
+| HD-191 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Giờ cuối lấy từ cảnh sau: chữ không nghiêng như A16; thanh trên trục chỉ 1,92 đến 3,09 : 1 | mở |
+| HD-192 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Ô Đầu không nói cảnh ghi theo lịch nào khi đang hiện theo cách khác | mở |
+| HD-193 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Cuối trước đầu: lưu xong ô không được tô, chữ báo xám ở cột Thời lượng; nên bổ sung thiết kế | mở |
+| HD-194 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Viền nút «Trước mốc 0» chỉ 1,28 đến 1,61 : 1 | mở |
+| HD-195 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Hoàn tác lưu giờ, xóa giờ xong focus về `body` | mở |
