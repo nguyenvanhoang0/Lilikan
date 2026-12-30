@@ -129,7 +129,7 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 4 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 2, 4 đỏ trước khi sửa.
 - [ ] Chỉ các ca này được đổi kỳ vọng (đang khóa «rỗng thì hỏi»): `without_a_destination_nothing_runs_until_one_is_chosen`, `a_repeated_request_returns_the_first_result`, `catching_up_takes_over_what_was_written_before`, `remembers_only_a_valid_picked_destination`, hai ca P-B28 về nơi lưu rỗng, «the first backup keeps its reason…», ca 7 và 19 ở `backup-auto.spec.js`.
 - [ ] Sáu ca của `backup-settings.spec.js` đi qua đường mở hộp chọn (ba ca «B6 …» về lượt sao lưu đầu, «B6 an implicit synced destination…», «offers a library backup from empty restore…», «closing the folder picker brings the reason back»): **giữ kỳ vọng**, chỉ đổi cách dựng bằng một tham số mẫu «kho ở nơi đồng bộ».
 - [ ] **Người kiểm:** ca 1, 4, 7 trên Windows thật.
@@ -153,7 +153,10 @@ Gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)); 
 - Câu cùng ổ hiện cho mọi nơi lưu đang dùng, kể cả nơi tác giả tự chọn.
 - Cài đặt gửi kèm nơi lưu riêng khi liệt kê, vì ca «B6 shows the first published generation…» giữ kỳ vọng đó. Nơi lưu riêng đọc lỗi thì màn vẫn báo như trước.
 
-**Ngoài danh sách ca được đổi:** `backup-failure.spec.js`, «ca 8: no destination…». Ca này dựng «chưa có nơi lưu» bằng thiết lập rỗng nên phải mở bằng kho ở nơi đồng bộ, và câu dòng nhắc đổi theo khóa `library.backup.synced`.
+**Ngoài danh sách ca được đổi, hai ca:** cả hai dựng «chưa có nơi lưu» bằng thiết lập rỗng nên phải mở bằng kho ở nơi đồng bộ.
+
+- `backup-failure.spec.js`, «ca 8: no destination…»: câu dòng nhắc cũng đổi theo khóa `library.backup.synced`.
+- `resume.spec.js`, «every item turned off in Settings…»: giữ kỳ vọng.
 
 **Chưa kiểm trên Windows:** phép so ổ (ca `cfg(windows)` chỉ chạy ở CI) và ca 1, 4, 7 của Người kiểm.
 
