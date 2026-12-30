@@ -133,7 +133,8 @@
     onclosed={(saved: boolean) => {
       creating = false;
       if (saved) void focusField(created);
-      else session.refresh();
+      // Lượt mất phản hồi có thể đã tạo trường: đọc lại để «+ Trường» có nó.
+      else void session.loadDefinitions();
     }}
   />
 {/if}

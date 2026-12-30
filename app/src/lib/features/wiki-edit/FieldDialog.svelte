@@ -2,6 +2,7 @@
 <script lang="ts">
   import { PendingOp } from "../../bridge/pending-op";
   import { t } from "../../i18n/translate";
+  import { foldVi } from "../../text/fold-vi";
   import type { WikiValueKind } from "../../types/gen/WikiValueKind";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
@@ -41,13 +42,25 @@
           ]
         : [],
   });
+
+  // Lõi so tên lựa chọn sau khi bỏ dấu, và báo cùng mã lỗi với trùng tên trường.
+  const conflict = $derived.by(() => {
+    const { options } = field;
+    for (const [i, second] of options.entries()) {
+      const first = options
+        .slice(0, i)
+        .find((other) => foldVi(other) === foldVi(second));
+      if (first) return t("wiki_edit.live.options_alike", { first, second });
+    }
+    return t("wiki_edit.live.field_taken");
+  });
 </script>
 
 <FormDialog
   title={t("wiki_edit.live.new_field")}
   confirm={t("wiki_edit.live.create")}
   disabled={field.name === ""}
-  conflict={t("wiki_edit.live.field_taken")}
+  {conflict}
   onsubmit={() => onsubmit(ops, field)}
   {onclosed}
 >

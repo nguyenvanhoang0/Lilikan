@@ -55,8 +55,10 @@ export function projectProfile(
   mode: WritingMode,
 ): WikiProfile {
   const roots = rootsOf(read);
-  const kept = ({ code, fields }: WikiProfileSection) =>
-    fields.length > 0 || childrenOf(read, code).length > 0;
+  const kept = ({ code, fields, body }: WikiProfileSection) =>
+    fields.length > 0 ||
+    body !== undefined ||
+    childrenOf(read, code).length > 0;
   return {
     ...blankProfile(read.id, read.title),
     types: read.type_codes,

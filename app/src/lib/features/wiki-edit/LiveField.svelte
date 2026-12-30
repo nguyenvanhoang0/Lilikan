@@ -162,7 +162,11 @@
     confirm={t("wiki_edit.live.add_confirm")}
     onsubmit={(ops: PendingOp, name: string) =>
       session.addOption(ops, row, name)}
-    onclosed={() => (naming = false)}
+    onclosed={(saved: boolean) => {
+      naming = false;
+      // Lượt mất phản hồi có thể đã tạo lựa chọn.
+      if (!saved) void session.loadOptions(row.code);
+    }}
   />
 {/if}
 

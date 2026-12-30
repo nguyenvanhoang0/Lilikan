@@ -69,10 +69,10 @@ const sau = (extra = {}) =>
 
 async function open(
   page,
-  { profiles = [sau()], faults = [], query = "", route } = {},
+  { profiles = [sau()], faults = [], query = "", route, wikiFields } = {},
 ) {
   await page.addInitScript(
-    ({ story, profiles, faults }) => {
+    ({ story, profiles, faults, wikiFields }) => {
       if (!sessionStorage.getItem("lilikan.sample"))
         sessionStorage.setItem(
           "lilikan.sample",
@@ -91,12 +91,13 @@ async function open(
             doc_points: {},
             space_point: null,
             wiki: profiles,
+            wikiFields,
             archive: { rows: [], restored: {} },
           }),
         );
       window.lilikanSample = { faults, held: [], calls: [] };
     },
-    { story: STORY, profiles, faults },
+    { story: STORY, profiles, faults, wikiFields },
   );
   await page.goto(`/${query}#/p/${route ?? `wiki-edit?id=${SAU}`}`);
   return sampleIpc(page.evaluate.bind(page));
@@ -256,6 +257,193 @@ test("one failed field keeps its words, the other is saved, and a retry reuses t
   ]);
 });
 
+const FIELDS = [
+  ["Vai trong dàn", {}],
+  ["Biệt hiệu cũ", { hidden: true }],
+  ["Tuổi", {}],
+  ["Dấu vết", { unreadable: true, value: null }],
+  ["Nghề", {}],
+  ["Quê", {}],
+].map(([name, extra], i) => ({
+  ...text(uuid(950 + i), "p" + i, name, "x"),
+  position: i,
+  ...extra,
+}));
+const NAMES = FIELDS.map(({ name }) => name);
+const placed = () => ({
+  profiles: [
+    sau({
+      sections: [
+        section("overview", "Tổng quan", 0, { fields: FIELDS }),
+        ...ROOTS.slice(1),
+      ],
+    }),
+  ],
+  wikiFields: {
+    [STORY]: {
+      definitions: FIELDS.map(({ code, name, kind, unit, hidden }, sort) => ({
+        code,
+        name,
+        kind,
+        unit,
+        ref_kind: null,
+        time_varying: false,
+        hidden,
+        builtin: false,
+        sort,
+        suggested_section: null,
+      })),
+      options: {},
+    },
+  },
+});
+const storedNames = async (page) =>
+  (await stored(page)).sections
+    .find(({ code }) => code === "overview")
+    .fields.map(({ name }) => name);
+const without = (name) => NAMES.filter((other) => other !== name);
+async function type(page, name, value) {
+  await box(page, name).fill(value);
+  await box(page, name).blur();
+}
+const storedText = async (page, name) =>
+  (await stored(page)).sections[0].fields.find((field) => field.name === name)
+    ?.value.text;
+
+test("saving a field keeps its place among hidden and unreadable ones", async ({
+  page,
+}) => {
+  const ipc = await open(page, placed());
+  for (const name of ["Vai trong dàn", "Tuổi", "Quê"]) {
+    await type(page, name, "Mới");
+    await expect.poll(() => storedText(page, name)).toBe("Mới");
+    expect(await storedNames(page)).toEqual(NAMES);
+  }
+  expect(
+    (await sent(ipc, "wikiAttributeSet")).map(({ req }) => req.position),
+  ).toEqual([0, 2, 5]);
+  await page.reload();
+  await expect(page.locator("[data-field] label")).toHaveText([
+    "Vai trong dàn",
+    "Tuổi",
+    "Nghề",
+    "Quê",
+  ]);
+});
+
+for (const [name, fault] of [
+  ["is still being written", { hold: true }],
+  ["lost its reply", { code: "op.timeout", after: true }],
+])
+  test(`a field keeps its place when clearing an earlier one ${name}`, async ({
+    page,
+  }) => {
+    const ipc = await open(page, {
+      ...placed(),
+      faults: [{ command: "wikiAttributeSet", callNumber: 1, ...fault }],
+    });
+    await type(page, "Vai trong dàn", "");
+    if (fault.hold)
+      await expect.poll(async () => (await ipc.held()).length).toBe(1);
+    else await expect(button(page, "Thử lại")).toBeVisible();
+    await type(page, "Tuổi", "Mới");
+    if (fault.hold) await ipc.release("wikiAttributeSet", 1);
+    await expect.poll(() => storedText(page, "Tuổi")).toBe("Mới");
+    expect(await storedNames(page)).toEqual(without("Vai trong dàn"));
+  });
+
+test("a cleared field filled again, or fields filled out of order, follow the page", async ({
+  page,
+}) => {
+  await open(page, placed());
+  await type(page, "Tuổi", "");
+  await expect.poll(() => storedNames(page)).toEqual(without("Tuổi"));
+  await type(page, "Tuổi", "62");
+  await expect.poll(() => storedNames(page)).toEqual(NAMES);
+
+  await newField(page, "Tổng quan", "Tên con đò");
+  await newField(page, "Tổng quan", "Bến đậu");
+  await type(page, "Bến đậu", "Bến Cũ");
+  await type(page, "Tên con đò", "Mùa Nước");
+  await expect
+    .poll(() => storedNames(page))
+    .toEqual([...NAMES, "Tên con đò", "Bến đậu"]);
+});
+
+const lost = (command) => ({
+  faults: [{ command, callNumber: 1, code: "op.timeout", after: true }],
+});
+
+test("a field created without a reply can be picked after closing the box", async ({
+  page,
+}) => {
+  await open(page, lost("wikiDefinitionCreate"));
+  await addField(page, "Tình trạng", "Tạo trường mới…");
+  await dialog(page)
+    .getByRole("textbox", { name: "Tên trường" })
+    .fill("Tên con đò");
+  await button(dialog(page), "Tạo trường").click();
+  await expect(dialog(page).getByRole("alert")).toBeVisible();
+  await button(dialog(page), "Hủy").click();
+  await addField(page, "Tình trạng", "Tên con đò");
+  await expect(box(page, "Tên con đò")).toBeFocused();
+});
+
+test("a choice added without a reply can be picked after closing the box", async ({
+  page,
+}) => {
+  await open(page, lost("wikiOptionAdd"));
+  await addField(page, "Tổng quan", "Giới tính");
+  const gender = page.getByRole("combobox", { name: /^Giới tính/ });
+  await gender.click();
+  await page.getByRole("option", { name: "+ Thêm lựa chọn…" }).click();
+  await dialog(page).getByRole("textbox").fill("Không rõ");
+  await button(dialog(page), "Thêm").click();
+  await expect(dialog(page).getByRole("alert")).toBeVisible();
+  await button(dialog(page), "Hủy").click();
+  await gender.click();
+  await page.getByRole("option", { name: "Không rõ", exact: true }).click();
+  await expect(gender).toContainText("Không rõ");
+});
+
+test("choices that differ only by accents are named, not blamed on the field", async ({
+  page,
+}) => {
+  await open(page);
+  await addField(page, "Tình trạng", "Tạo trường mới…");
+  await dialog(page).getByRole("textbox", { name: "Tên trường" }).fill("Vai");
+  await dialog(page).getByRole("combobox", { name: /^Kiểu/ }).click();
+  await page.getByRole("option", { name: "Lựa chọn", exact: true }).click();
+  const choices = dialog(page).getByRole("textbox", { name: "Các lựa chọn" });
+  await choices.fill("Chính, Phụ, phu");
+  await button(dialog(page), "Tạo trường").click();
+  await expect(dialog(page).getByRole("alert")).toContainText("«Phụ» và «phu»");
+  await choices.fill("Chính, Phụ, Phụ");
+  await button(dialog(page), "Tạo trường").click();
+  await expect(dialog(page)).toHaveCount(0);
+});
+
+test("a dropped section that only has a body stays on the dropped line", async ({
+  page,
+}) => {
+  const body = { context_id: uuid(1), doc_id: uuid(2) };
+  await open(page, {
+    profiles: [
+      sau({
+        sections: [
+          ...ROOTS.slice(0, 2),
+          section("sources", "Nguồn và ghi chú", 2, { body }),
+        ],
+      }),
+    ],
+  });
+  await menu(page, "Lệnh của mục Nguồn và ghi chú", "Bỏ mục");
+  const back = button(page, "Hiện lại Nguồn và ghi chú");
+  await expect(back).toBeVisible();
+  await page.reload();
+  await expect(back).toBeVisible();
+});
+
 test("a new field that times out is sent again as the same row", async ({
   page,
 }) => {
@@ -275,7 +463,8 @@ test("a new field that times out is sent again as the same row", async ({
   await button(page, "Thử lại").click();
   await expect(button(page, "Thử lại")).toHaveCount(0);
   const [first, second] = await sent(ipc, "wikiAttributeSet");
-  expect(second.req).toEqual(first.req);
+  // Hàng đã tới kho nên lượt gửi lại giữ đúng chỗ của nó, không dời xuống cuối.
+  expect(second.req).toEqual({ ...first.req, position: 0 });
   expect(await fieldsOf(page, "status")).toEqual([["Sức khỏe", "Yếu"]]);
 });
 

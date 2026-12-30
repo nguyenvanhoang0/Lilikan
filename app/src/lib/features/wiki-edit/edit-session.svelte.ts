@@ -75,6 +75,8 @@ export class EditSession {
   #steps = $state.raw<readonly Step[]>([]);
   #tail: Promise<unknown> = Promise.resolve();
   #rereading = false;
+  // Đã gửi lượt thêm hay xóa hàng mà chưa đọc lại, nên vị trí trong `read` có thể đã cũ.
+  #placesStale = false;
 
   readonly profile: WikiProfile = $derived(
     this.#steps.reduce(
@@ -219,6 +221,7 @@ export class EditSession {
     this.rows = [...rows, ...added];
     this.#steps = this.#steps.filter(({ done }) => !done);
     this.read = read;
+    this.#placesStale = false;
   }
 
   #row(
@@ -238,21 +241,43 @@ export class EditSession {
       explain: errorText,
       send: async (value) => {
         if (kind === null) return;
-        await this.#write(ops, value, (op_id) =>
-          this.#commands.wikiAttributeSet({
+        await this.#write(ops, value, async (op_id) => {
+          if (this.#placesStale) await this.#load();
+          const { position, stored } = this.#place(section, attributeId);
+          if (!value || !stored) this.#placesStale = true;
+          await this.#commands.wikiAttributeSet({
             op_id,
             profile_id: this.id,
             attribute_id: attributeId,
             section_code: section,
             attribute_code: code,
-            position: null,
+            position,
             value: inputOf(kind, value),
-          }),
-        );
+          });
+        });
         this.#reloadLater();
       },
     });
     return { attributeId, section, code, name, kind, unit, cell };
+  }
+
+  // Chỗ của ô trong mục, để kho xếp đúng như trang. Lõi đếm cả hàng ẩn, hàng không đọc được, và để trống là dời xuống
+  // cuối. Hàng chưa có trong kho đứng trước ô kề sau nó trên trang.
+  #place(
+    section: string,
+    attributeId: string,
+  ): { position: number | null; stored: boolean } {
+    const fields =
+      this.read.sections.find(({ code }) => code === section)?.fields ?? [];
+    const order = fields.map((field) => field.attribute_id);
+    const rows = this.rows.filter((row) => row.section === section);
+    const next = rows
+      .slice(rows.findIndex((row) => row.attributeId === attributeId))
+      .find((row) => order.includes(row.attributeId));
+    return {
+      position: next ? order.indexOf(next.attributeId) : null,
+      stored: next?.attributeId === attributeId,
+    };
   }
 
   #summaryCell(saved: string): EditCell {
@@ -397,6 +422,7 @@ export class EditSession {
   hasContent(code: string): boolean {
     return (
       this.rows.some(({ section }) => section === code) ||
+      this.read.sections.some((s) => s.code === code && s.body) ||
       childrenOf(this.read, code).length > 0
     );
   }

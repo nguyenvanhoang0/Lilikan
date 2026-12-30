@@ -305,6 +305,7 @@ export function sampleWikiFields(host: Host): Commands {
       attribute_id,
       section_code,
       attribute_code,
+      position,
       value,
     }) =>
       write(op_id, () => {
@@ -312,31 +313,31 @@ export function sampleWikiFields(host: Host): Commands {
         const section =
           p.sections.find((s) => s.on_page && s.code === section_code) ??
           fail("input.invalid");
-        const old = section.fields.find((f) => f.attribute_id === attribute_id);
-        if (value === null) {
-          section.fields = section.fields.filter((f) => f !== old);
-          touch(p);
-          return {};
-        }
-        const { name, kind, unit, hidden } = definitionOf(
-          p.scope_id,
-          attribute_code,
+        // Như `edit::reorder` của lõi: không có vị trí thì xuống cuối, kể cả hàng đang có.
+        const rows = section.fields.filter(
+          (f) => f.attribute_id !== attribute_id,
         );
-        if (value.kind !== kind) fail("input.invalid");
-        const next = {
-          attribute_id,
-          code: attribute_code,
-          name,
-          kind,
-          unit,
-          hidden,
-          position: old?.position ?? section.fields.length,
-          updated_utc_ms: Date.now(),
-          unreadable: false,
-          value: valueOf(p.scope_id, attribute_code, value),
-        };
-        if (old) Object.assign(old, next);
-        else section.fields.push(next);
+        if (value !== null) {
+          const { name, kind, unit, hidden } = definitionOf(
+            p.scope_id,
+            attribute_code,
+          );
+          if (value.kind !== kind) fail("input.invalid");
+          rows.splice(position ?? rows.length, 0, {
+            attribute_id,
+            code: attribute_code,
+            name,
+            kind,
+            unit,
+            hidden,
+            position: 0,
+            updated_utc_ms: Date.now(),
+            unreadable: false,
+            value: valueOf(p.scope_id, attribute_code, value),
+          });
+        }
+        rows.forEach((row, i) => (row.position = i));
+        section.fields = rows;
         touch(p);
         return {};
       }),
@@ -374,6 +375,8 @@ export function sampleWikiFields(host: Host): Commands {
         const { name, kind, unit } = req;
         if (!name?.trim() || !kind) return fail("input.invalid");
         if (definitions.some((d) => foldVi(d.name) === foldVi(name.trim())))
+          fail("conflict.state");
+        if (new Set(req.options.map(foldVi)).size < req.options.length)
           fail("conflict.state");
         const code = req.op_id.replaceAll("-", "");
         definitions.push(definition(code, name, kind, { unit, sort }));

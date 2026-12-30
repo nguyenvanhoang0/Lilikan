@@ -80,6 +80,10 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
 - **Đã đọc** 12/12 mục bước, 1/1 mục TS, 10/10 mục phiếu, báo cáo #1079 và #1089. Đọc thêm: `section.rs`, `value.rs`, `definition.rs`, `summary.rs` của M2 (luật ghi cho cầu mẫu và lượt gửi lại); `wiki-browse/` (lối vào, xếp lượt ghi); `pending-saves.ts`.
 - **Đã xong** Màn thật `wiki-edit?id=<id>&section=<mã mục>` (`register.ts`), nút «Soạn» ở trang hồ sơ; bản mẫu thành `wiki-edit-sample`. `EditSession` xếp hàng lượt ghi, hiện trước thay đổi của mục; `EditCell` giữ chữ đang gõ tách khỏi bản đã lưu. Rời trang đi qua cổng `registerPendingSave`, chỉ hỏi khi còn ô chưa lưu được. `PendingOp` chuyển từ `wiki-browse/` sang `bridge/` để hai thư mục Wiki dùng chung.
 - **Kiểm** Ca mới `app/tests/wiki-edit-live.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1398. Đổi kỳ vọng `wiki-edit.spec.js` (dòng mục đã bỏ gộp, đường dẫn mẫu).
+- **Sửa vòng 1** (báo cáo 30/12 08:48). Bất biến: thứ tự trường trong kho đúng như trên trang.
+  - B1: `EditSession.#place` gửi vị trí của ô, đếm cả hàng ẩn và không đọc được; sau lượt thêm hay xóa hàng thì đọc lại trước khi tính. Vì vậy lượt gửi lại cùng `op_id` của trường mới có thể khác lượt đầu ở `position`. Cầu mẫu xếp trường đúng như `edit::reorder`.
+  - Nên sửa: đóng hộp tạo trường hay lựa chọn khi chưa lưu thì đọc lại danh sách; hai lựa chọn chỉ khác dấu được nêu tên; mục chỉ có bài tính là có nội dung.
+  - Tám ca mới, đều đỏ trên mã cũ. Chưa làm gợi ý về «Hồ sơ đã xóa» (câu 5).
 - **Chỗ lệch bản sao** (A15, A23, canvas `1798520565-0dc5`)
   - Là một trang riêng, chưa phải tab của Soạn thảo (P-E49).
   - Ẩn: Trích dẫn, mục viết tại chỗ và Tách, Ẩn trường, trường «từ Quan hệ», trường tự tính, «Nhãn khác».
@@ -95,3 +99,4 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
   2. Số gõ kiểu «1.500» bị từ chối vì có thể là 1500 hoặc 1,5. Giữ không?
   3. Trường đã có ở một mục thì «+ Trường» của mục khác không liệt kê nữa, để một hồ sơ không có hai giá trị cho cùng trường. Đúng ý không?
   4. Trang đọc còn ghi cứng «Tình trạng tại mốc», trang soạn đã theo cờ `wiki.time`; hai trang khớp nhau khi P-F15 gộp.
+  5. Trường «Hồ sơ khác» còn giữ một hồ sơ đã xóa thì thêm hồ sơ mới bị lõi từ chối, câu báo chưa bảo bỏ «Hồ sơ đã xóa» trước. Thêm câu báo riêng, hay để lõi nhận lại đích cũ?

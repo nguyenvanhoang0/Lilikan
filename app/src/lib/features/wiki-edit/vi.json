@@ -62,6 +62,7 @@
   "wiki_edit.live.number_long": "Số này dài quá, tối đa 15 chữ số.",
   "wiki_edit.live.option_name": "Tên lựa chọn",
   "wiki_edit.live.option_title": "Lựa chọn mới cho «{field}»",
+  "wiki_edit.live.options_alike": "Hai lựa chọn «{first}» và «{second}» chỉ khác dấu hoặc chữ hoa. Đổi tên một lựa chọn.",
   "wiki_edit.live.ref_deleted": "Hồ sơ đã xóa",
   "wiki_edit.live.rename_child": "Đổi tên…",
   "wiki_edit.live.rename_confirm": "Đổi tên",
