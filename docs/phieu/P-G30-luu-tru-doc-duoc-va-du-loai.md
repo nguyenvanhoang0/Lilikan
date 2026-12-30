@@ -106,6 +106,7 @@ Giao diện ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)).
 - Lấy `main`: `ARCHIVE_NAMES` thêm Arc, `REVIEW_NAMES` theo `main`; hàm đọc theo lô của phiếu đổi tên thành `review_values` vì `main` đã có `review_rows`.
 - Ca 3 thêm mục `purged_stub` (hồi quy, mã đã đúng).
 - `vault-list.ts` chưa biết `tl_arc`: để P-F65.
+- Kiểm lại sau khi lấy `main`: lõi 3.856 (ba ca `p_c13_…` chạy bằng người dùng thường), tích hợp và adapter đạt; bộ kiểm khác, Node 636, Playwright trang Lưu trữ 107 đạt.
 
 **Chỗ cần biết khi nối màn (P-F65):** trước P-F65, Arc hiện là loại lạ và chưa khôi phục được từ trang Lưu trữ; khi có công cụ đang tắt thì màn lọc theo loại nên Arc không hiện. Bộ đếm lõi coi xuống dòng trong đoạn là hết tiếng; thanh trạng thái nay nối hai tiếng hai bên chỗ đó.
 
