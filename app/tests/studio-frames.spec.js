@@ -730,7 +730,7 @@ test("one format bar spans all frames, keeps its place and follows the edit righ
   expect(await formatBar(page).boundingBox()).toEqual(place);
 });
 
-test("F6 goes from the tab strip to the format bar, then to the frames", async ({
+test("F6 goes from the tab strip to the format bar, the frames, then the tools and the status bar", async ({
   page,
 }) => {
   await openPair(page);
@@ -750,7 +750,20 @@ test("F6 goes from the tab strip to the format bar, then to the frames", async (
   await page.keyboard.press("F6");
   await inFrame("Mười một");
   await page.keyboard.press("F6");
+  await expect(page.locator("[data-tool-button]").first()).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(
+    page.locator("[data-status-bar] button:visible").first(),
+  ).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(
+    page.locator("nav[data-position] a[href]").first(),
+  ).toBeFocused();
+  await page.keyboard.press("F6");
   await expect(selectedTab(page)).toBeFocused();
+  await page.keyboard.press("Shift+F6");
+  await page.keyboard.press("Shift+F6");
+  await page.keyboard.press("Shift+F6");
   await page.keyboard.press("Shift+F6");
   await inFrame("Mười một");
 });

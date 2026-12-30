@@ -1,16 +1,16 @@
-<!-- Lớp cảnh trên một khung viết (phiếu P-B48): thanh nổi cạnh vùng chọn, hộp tạo cảnh và phần tô của cảnh đang
-     chọn. Mỗi khung một lớp; khung chỉ đọc chỉ có phần tô. Đặt trong khung định vị chứa bài. -->
+<!-- Lớp cảnh trên một khung viết (phiếu P-B48): lệnh «Tạo cảnh từ vùng chọn…» cắm vào thanh nổi và menu chuột phải của
+     trình soạn (`SelectionLayer`, P-F03), hộp tạo cảnh và phần tô của cảnh đang chọn. Mỗi khung một lớp; khung chỉ đọc
+     chỉ có phần tô. -->
 <script lang="ts">
   import type { Editor } from "@tiptap/core";
   import { tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
+  import type { SelectionCommand } from "../../editor/selection";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
-  import Button from "../../ui/basic/Button.svelte";
-  import { isComposing } from "../../ui/overlay/keyboard";
   import { canResend, toAppError } from "../../workspace/autosave";
   import { studioContext } from "../../workspace/studio-context";
   import CreateSceneDialog from "./CreateSceneDialog.svelte";
@@ -31,20 +31,25 @@
     typeBefore,
     type Passage,
   } from "./scenes";
-  import SelectionBar from "./SelectionBar.svelte";
 
   interface Props {
     editor: Editor;
     target: DocTarget;
-    // Khung định vị chứa bài.
-    area: HTMLElement | undefined;
     // Khung đang giữ quyền sửa.
     editable: boolean;
     // ID đoạn của bản vừa lưu, ghép thành chuỗi.
     savedParagraphs: string;
+    // Lệnh cho thanh nổi; `null` khi không có Chương, Timeline đang tắt hoặc khung chỉ đọc.
+    command?: SelectionCommand | null;
   }
 
-  let { editor, target, area, editable, savedParagraphs }: Props = $props();
+  let {
+    editor,
+    target,
+    editable,
+    savedParagraphs,
+    command = $bindable(null),
+  }: Props = $props();
 
   // Loại dùng khi Chương chưa có cảnh nào (quyết định TL 23/12, #674).
   const FIRST_TYPE = "action";
@@ -78,10 +83,9 @@
       storyTimelineName(home.place?.story_title ?? null),
   );
 
+  let selecting = $state(false);
+  // Vùng chọn lúc mở hộp.
   let selection = $state.raw<TextSelectionInfo | null>(null);
-  // Đang kéo chuột thì chưa hiện thanh nổi, để nó không chắn đường kéo.
-  let dragging = $state(false);
-  let dismissed = $state(false);
   let dialogOpen = $state(false);
   let name = $state("");
   let busy = $state(false);
@@ -95,13 +99,23 @@
   }
   let unsure: Attempt | null = null;
 
-  const barOpen = $derived(
+  // Chưa biết Timeline có tắt không thì chưa đưa lệnh ra, để nút không hiện rồi biến mất.
+  const offered = $derived(
     editable &&
-      selection !== null &&
       chapter !== null &&
-      !dragging &&
-      !dismissed,
+      read !== undefined &&
+      read.res?.enabled !== false,
   );
+  $effect(() => {
+    command = offered
+      ? {
+          id: "scene",
+          label: t("scene_forms.bar.create"),
+          holding: dialogOpen,
+          run: openDialog,
+        }
+      : null;
+  });
 
   const docId = $derived(target.doc_id);
 
@@ -118,10 +132,9 @@
         book.keepParagraphs(doc, paragraphIds(current));
       };
       const select = () => {
-        if (dialogOpen) return;
-        selection = readSelection(current);
-        dismissed = false;
+        selecting = !current.state.selection.empty;
       };
+      select();
       const changed = ({
         transaction,
       }: {
@@ -149,10 +162,10 @@
     if (changed) untrack(() => book.refresh(changed));
   });
 
-  // Đọc sẵn khi thanh nổi hiện: cần biết Timeline có đang tắt không và loại của cảnh trước.
+  // Đọc sẵn khi bôi chữ: cần biết Timeline có đang tắt không và loại của cảnh trước.
   $effect(() => {
     const wanted = scope;
-    if (!barOpen || !wanted) return;
+    if (!editable || !selecting || !wanted) return;
     untrack(() => {
       if (!book.read(wanted)) void book.load(wanted);
     });
@@ -190,11 +203,10 @@
     });
   });
 
-  function openDialog(event: MouseEvent): void {
-    if (!selection || !(event.currentTarget instanceof HTMLElement)) return;
-    // Bấm chuột vào lớp nổi không chuyển focus; đưa vào nút để hộp trả focus về đúng nút đã mở.
-    opener = event.currentTarget;
-    opener.focus();
+  function openDialog(from: HTMLElement): void {
+    selection = readSelection(editor);
+    if (!selection) return;
+    opener = from;
     name = sceneName(selection.text) || t("scene_forms.create.fallback");
     error = null;
     unsure = null;
@@ -307,50 +319,9 @@
       void book.load(at);
     }
   }
-
-  // Thanh nổi và hộp cũng nằm trong khung viết: bấm vào đó không phải là kéo chọn chữ.
-  function onpointerdown({ target: hit }: PointerEvent): void {
-    dragging =
-      !dialogOpen &&
-      hit instanceof Element &&
-      area?.contains(hit) === true &&
-      hit.closest("[data-selection-bar]") === null;
-  }
-
-  function onkeydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || isComposing(event)) return;
-    if (!barOpen || dialogOpen || event.defaultPrevented) return;
-    event.preventDefault();
-    dismissed = true;
-    editor.view.focus();
-  }
 </script>
 
-<svelte:window
-  {onpointerdown}
-  {onkeydown}
-  onpointerup={() => (dragging = false)}
-  onpointercancel={() => (dragging = false)}
-/>
-
 {#if editable && chapter}
-  <SelectionBar
-    open={barOpen}
-    {area}
-    view={editor.view}
-    from={selection?.from ?? 0}
-    to={selection?.to ?? 0}
-    ondismiss={() => {
-      if (!dialogOpen) dismissed = true;
-    }}
-  >
-    <span class="chip">{t("scene_forms.bar.selected")}</span>
-    <Button
-      label={t("scene_forms.bar.create")}
-      disabled={read?.res?.enabled === false}
-      onclick={openDialog}
-    />
-  </SelectionBar>
   {#if selection}
     <CreateSceneDialog
       bind:open={dialogOpen}
@@ -365,12 +336,3 @@
     />
   {/if}
 {/if}
-
-<style>
-  .chip {
-    padding-inline: var(--space-2);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
-  }
-</style>

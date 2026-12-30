@@ -356,7 +356,7 @@ test("the column follows the read-only frame in focus, the box the edited one", 
 
 test("the ⋯ menu and the command palette open the box", async ({ page }) => {
   await openChapter(page);
-  await button(page, "Thao tác Chương").click();
+  await button(page, "Lệnh của tài liệu").click();
   await page.getByRole("menuitem", { name: /^Ghi ý nhanh/ }).click();
   await expect(field(box(page))).toBeFocused();
   await page.keyboard.press("Escape");
@@ -390,7 +390,7 @@ test("the feature off hides the box and dims attaching, the list stays", async (
   await writing(page).click();
   await page.keyboard.press("Control+Shift+I");
   await expect(box(page)).toBeHidden();
-  await button(page, "Thao tác Chương").click();
+  await button(page, "Lệnh của tài liệu").click();
   await expect(page.getByRole("menuitem", { name: /^Ghi ý/ })).toHaveCount(0);
 });
 

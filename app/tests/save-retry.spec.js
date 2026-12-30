@@ -21,7 +21,7 @@ const writes = (page) => page.evaluate(() => globalThis.lilikanWrites);
 // Chữ trên màn lấy sau khi trình soạn chốt từ đang ghép, tức một `setTimeout(0)`.
 const letSettle = (page) => page.clock.runFor(50);
 const copyFromMenu = async (page, name) => {
-  await button(page, "Thao tác Chương").click();
+  await button(page, "Lệnh của tài liệu").click();
   await page.getByRole("menuitem", { name }).click();
   await letSettle(page);
 };
