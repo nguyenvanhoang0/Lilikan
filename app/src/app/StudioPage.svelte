@@ -83,6 +83,7 @@
   import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
   import { PARAMS } from "../lib/types/gen/params";
   import type { OpId } from "../lib/types/gen/OpId";
+  import type { LibraryId } from "../lib/types/gen/LibraryId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { Volume } from "../lib/types/gen/Volume";
@@ -440,6 +441,20 @@
     readonly story: StoryId;
     readonly ids: readonly string[];
   } | null>(null);
+  // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
+  let libraryId: Promise<LibraryId | null> | null = null;
+  function readLibraryId(): Promise<LibraryId | null> {
+    libraryId ??= commands
+      .libShelfList({ title_filter: null, sort: null, offset: 0, limit: 1 })
+      .then(
+        ({ library_id }) => library_id,
+        (error: unknown) => {
+          libraryId = null;
+          throw error;
+        },
+      );
+    return libraryId;
+  }
   async function isViewOff(
     { feature, featureScope }: FeatureView,
     story: StoryId,
@@ -447,12 +462,7 @@
     if (feature === undefined) return false;
     if (featureScope !== "library")
       return !(await features.isEnabled({ kind: "story", id: story }, feature));
-    const { library_id: id } = await commands.libShelfList({
-      title_filter: null,
-      sort: null,
-      offset: 0,
-      limit: 1,
-    });
+    const id = await readLibraryId();
     return (
       id !== null &&
       !(await features.isEnabled({ kind: "library", id }, feature))
