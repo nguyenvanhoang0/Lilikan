@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 30–62 | 30–62 | 890 |
-| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–44 | 26–44 | 620 |
+| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 28–46 | 28–46 | 620 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 252–304 | 252–304 | 182 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 64–92 | 64–92 | 100 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 728–816 | 728–816 | 314 |

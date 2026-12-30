@@ -16,8 +16,8 @@
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/module.rs` | dòng 45–150 | 45–150 | 429 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 15–75 | 15–75 | 179 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 95–180 | 95–180 | 356 |
-| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 246–258 | 246–258 | 251 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–207 | 200–207 | 212 |
+| 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 279–291 | 279–291 | 251 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 202–209 | 202–209 | 212 |
 
 ## Mục tiêu
 

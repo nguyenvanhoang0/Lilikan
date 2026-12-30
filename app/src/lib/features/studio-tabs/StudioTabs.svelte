@@ -11,6 +11,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
+  import type { FocusRegion } from "./focus-region";
   import FrameArea from "./FrameArea.svelte";
   import type { FrameGap, LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
@@ -86,6 +87,9 @@
     pages?: readonly StudioPageEntry[];
     bareSingle?: boolean;
     readOnly?: boolean;
+    // Các vùng ngoài thành phần này mà F6 đi qua: trước dải tab và sau các khung, theo thứ tự.
+    regionsBefore?: readonly FocusRegion[];
+    regionsAfter?: readonly FocusRegion[];
   }
 
   let {
@@ -105,6 +109,8 @@
     pages = [],
     bareSingle = false,
     readOnly = false,
+    regionsBefore = [],
+    regionsAfter = [],
   }: Props = $props();
 
   const NEW_TAB = "new";
@@ -210,38 +216,54 @@
     )?.dataset.frame;
   }
 
-  // F6: dải tab → thanh định dạng → từng khung (T2, L3 §10). Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
+  // Vào vùng viết từ ngoài: khung đang sửa, không khung nào sửa được thì khung vừa xem.
+  export function focusWriting(viewedId: string | null): void {
+    const cells = visibleCells();
+    focusCell(
+      cells.find((cell) =>
+        cell.querySelector('.ProseMirror[contenteditable="true"]'),
+      ) ??
+        cells.find((cell) => cell.dataset.frame === viewedId) ??
+        cells[0],
+    );
+  }
+
+  // F6: thanh điều hướng → dải tab → thanh định dạng → từng khung → cột công cụ → thanh trạng thái (T2, L3 §10).
   function stepRegion(step: 1 | -1): void {
     const focused = root?.ownerDocument.activeElement ?? null;
-    const cells = visibleCells();
-    const bar = root?.querySelector<HTMLElement>("[data-toolbar]");
-    const heads = [
-      {
-        holds: false,
-        stop: '[data-tab-strip] [aria-selected="true"]',
-      },
-      ...(bar
+    const outer = ({ root: find, stop }: FocusRegion) => {
+      const region = find();
+      const target =
+        region && !region.closest("[inert]") ? stop(region) : undefined;
+      return region && target
         ? [
             {
-              holds: bar.contains(focused),
-              stop: '[data-toolbar] [tabindex="0"]',
+              holds: region.contains(focused),
+              enter: () => target.focus({ preventScroll: true }),
             },
           ]
-        : []),
+        : [];
+    };
+    const inner = (selector: string, stop: string) =>
+      outer({
+        root: () => root?.querySelector<HTMLElement>(selector),
+        stop: (region) => region.querySelector<HTMLElement>(stop),
+      });
+    const before = regionsBefore.flatMap(outer);
+    const regions = [
+      ...before,
+      ...inner("[data-tab-strip]", '[aria-selected="true"]'),
+      ...inner("[data-toolbar]", '[tabindex="0"]'),
+      ...visibleCells().map((cell) => ({
+        holds: cell.contains(focused),
+        enter: () => focusCell(cell),
+      })),
+      ...regionsAfter.flatMap(outer),
     ];
-    const cell = cells.findIndex((item) => item.contains(focused));
-    const at =
-      cell < 0
-        ? Math.max(
-            heads.findIndex(({ holds }) => holds),
-            0,
-          )
-        : heads.length + cell;
-    const count = heads.length + cells.length;
-    const next = (at + step + count) % count;
-    const head = heads[next];
-    if (head) root?.querySelector<HTMLElement>(head.stop)?.focus();
-    else focusCell(cells[next - heads.length]);
+    const held = regions.findIndex(({ holds }) => holds);
+    // Focus ở ngoài mọi vùng thì tính như ở dải tab.
+    const at = held < 0 ? before.length : held;
+    regions[(at + step + regions.length) % regions.length]?.enter();
   }
 
   function update(next: Workspace, focus?: () => void): void {

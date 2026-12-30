@@ -44,9 +44,13 @@ mod source;
 thread_local! {
     static CALLS: RefCell<Vec<String>> = const { RefCell::new(vec![]) };
     static FAILS: Cell<bool> = const { Cell::new(false) };
-    /// Số việc đang mở lúc điểm nối lỗi được gọi, để biết mô-đun đứng trước đã ghi.
-    static OPEN_AT_FAILURE: Cell<i64> = const { Cell::new(-1) };
+    /// Các việc đang mở lúc điểm nối lỗi được gọi, để biết mô-đun đứng trước đã ghi.
+    static OPEN_AT_FAILURE: RefCell<Option<String>> = const { RefCell::new(None) };
 }
+
+/// Mọi việc đang mở trong một chuỗi. So danh sách, không so số lượng: một lượt có thể vừa mở vừa đóng việc.
+const OPEN_WORK: &str = "SELECT coalesce(group_concat(source_part||dedupe_key||payload,char(10)
+    ORDER BY source_part,dedupe_key),'') FROM review_queue WHERE state='open'";
 
 /// Điểm nối cuối danh sách: ghi lại lời gọi, hoặc trả lỗi khi ca thử yêu cầu.
 /// Lệnh đồng bộ chạy ngay trên luồng gọi nên mỗi ca có sổ riêng.
@@ -55,11 +59,7 @@ pub(crate) struct Probe;
 impl Probe {
     fn record(tx: &Transaction<'_>, call: String) -> Result<(), AppError> {
         if FAILS.get() {
-            OPEN_AT_FAILURE.set(tx.query_row(
-                "SELECT count(*) FROM review_queue WHERE state='open'",
-                [],
-                |row| row.get(0),
-            )?);
+            OPEN_AT_FAILURE.set(Some(tx.query_row(OPEN_WORK, [], |row| row.get(0))?));
             return Err(AppError::new("db.busy").with_detail("probe"));
         }
         CALLS.with_borrow_mut(|calls| calls.push(call));
@@ -210,12 +210,33 @@ impl Case {
     fn scene_at(&self, doc: &Value, revision: &Value) -> Uuid {
         let made = self.app.call(
             "tl_scene_create_from_text",
-            json!({"op_id":op(),"context_id":self.context,"doc_id":doc,"revision_id":revision,
-                "start":{"paragraph_id":"p-mo-dau","offset":0},
-                "end":{"paragraph_id":"p-viet","offset":3},
-                "timeline_name":"Mạch","fields":{"title":"Cảnh"}}),
+            self.scene_request(doc, revision),
         );
         id(&made["scene_id"])
+    }
+
+    fn scene_request(&self, doc: &Value, revision: &Value) -> Value {
+        json!({"op_id":op(),"context_id":self.context,"doc_id":doc,"revision_id":revision,
+            "start":{"paragraph_id":"p-mo-dau","offset":0},
+            "end":{"paragraph_id":"p-viet","offset":3},
+            "timeline_name":"Mạch","fields":{"title":"Cảnh"}})
+    }
+
+    /// Doc chính của Chương.
+    fn doc(&self, chapter: Uuid) -> Value {
+        json!(Uuid::from_bytes(self.write(|tx| {
+            Ok(tx.query_row(
+                "SELECT doc_id FROM chapter_docs WHERE chapter_id=?1 AND role_code='main'",
+                [chapter.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })))
+    }
+
+    fn revision(&self, doc: &Value) -> Value {
+        let place = json!({"context_id":self.context,"doc_id":doc,"pane_id":PANE_ID,
+            "is_main_pane":true,"workspace_key":WORKSPACE_KEY});
+        self.app.call("ed_doc_open", place)["revision_id"].clone()
     }
 
     fn modules(&mut self) {
@@ -463,6 +484,22 @@ fn every_archive_and_restore_is_reported_once() {
     );
 }
 
+// Nghiệm thu P-E65: cảnh tạo từ vùng chọn cũng báo mô-đun, nên có ngay việc «thiếu giờ».
+#[test]
+fn a_scene_from_text_is_reported_once_and_misses_its_time() {
+    let c = Case::new();
+    let doc = c.doc(c.chapters[2]);
+    let revision = c.revision(&doc);
+    let before = c.open_in("m05_cal");
+    let request = c.scene_request(&doc, &revision);
+    let scene = id(&request["op_id"]);
+    assert_eq!(
+        c.twice("tl_scene_create_from_text", request),
+        [format!("scene {:?}", [scene])]
+    );
+    assert_eq!(c.open_in("m05_cal"), before + 1);
+}
+
 // Nghiệm thu P-A84: ca 2.
 #[test]
 fn moves_are_reported_only_when_the_order_changes() {
@@ -504,17 +541,8 @@ fn moves_are_reported_only_when_the_order_changes() {
 
 /// Hai cảnh cùng đoạn ở Chương 2: cảnh có sẵn và cảnh mới. Lượt ở cảnh mới, mệnh đề bắt đầu ở cảnh có sẵn.
 fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
-    let doc = Uuid::from_bytes(c.write(|tx| {
-        Ok(tx.query_row(
-            "SELECT doc_id FROM chapter_docs WHERE chapter_id=?1 AND role_code='main'",
-            [c.chapters[1].as_bytes()],
-            |row| row.get(0),
-        )?)
-    }));
-    let place = json!({"context_id":c.context,"doc_id":doc,"pane_id":PANE_ID,
-        "is_main_pane":true,"workspace_key":WORKSPACE_KEY});
-    let revision = c.app.call("ed_doc_open", place)["revision_id"].clone();
-    let second = c.scene_at(&json!(doc), &revision);
+    let doc = c.doc(c.chapters[1]);
+    let second = c.scene_at(&doc, &c.revision(&doc));
     let proposition = c.proposition(c.chapters[1], Some(c.scenes[0]));
     let content = TurnContent {
         kind: TurnKind::Witness,
@@ -583,19 +611,19 @@ fn archiving_a_scene_updates_turns_and_scene_times() {
 #[test]
 fn a_failing_hook_undoes_the_whole_command() {
     let c = Case::new();
+    let open_work = || c.write(|tx| Ok(tx.query_row(OPEN_WORK, [], |r| r.get::<_, String>(0))?));
     let (first, second) = twin_scenes(&c);
     let mut scene_move = c.on_scene(second);
     scene_move["position"] = json!({"volume_id":null,"before_scene_id":first});
-    let work = c.number("SELECT count(*) FROM review_queue WHERE state='open'");
+    let work = open_work();
     let check = |command: &str, request: Value, wrote: bool| {
         let before = c.dump();
         FAILS.set(true);
-        OPEN_AT_FAILURE.set(-1);
         let error = c.app.invoke(command, request).unwrap_err();
         FAILS.set(false);
         assert_eq!(error["code"], "db.busy", "{command}");
-        assert_ne!(OPEN_AT_FAILURE.get(), -1, "{command}");
-        assert_eq!(OPEN_AT_FAILURE.get() != work, wrote, "{command}");
+        let at_failure = OPEN_AT_FAILURE.take().expect(command);
+        assert_eq!(at_failure != work, wrote, "{command}");
         assert_eq!(c.dump(), before, "{command}");
     };
     check("tl_scene_move", scene_move, true);
@@ -610,7 +638,7 @@ fn a_failing_hook_undoes_the_whole_command() {
 
     c.app.call("tl_scene_archive", c.on_scene(c.scenes[1]));
     c.app.call("vault_archive", c.archive(c.chapters[1]));
-    let work = c.number("SELECT count(*) FROM review_queue WHERE state='open'");
+    let work = open_work();
     for (command, request) in [
         ("tl_scene_restore", c.on_scene(c.scenes[1])),
         ("vault_restore", c.restore(c.chapters[1])),
@@ -620,7 +648,7 @@ fn a_failing_hook_undoes_the_whole_command() {
         let error = c.app.invoke(command, request).unwrap_err();
         FAILS.set(false);
         assert_eq!(error["code"], "db.busy", "{command}");
-        assert_ne!(OPEN_AT_FAILURE.get(), work, "{command}");
+        assert_ne!(OPEN_AT_FAILURE.take().expect(command), work, "{command}");
         assert_eq!(c.dump(), before, "{command}");
     }
 }

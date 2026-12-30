@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 40–135 | 40–135 | 369 |
-| 2 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 345–406 | 345–406 | 157 |
+| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 43–167 | 43–167 | 465 |
+| 2 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 383–444 | 383–444 | 157 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 100–240 | 100–240 | 300 |
 | 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 210–285 | 210–285 | 184 |
 | 5 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | dòng 8–46 | 8–46 | 1.164 |
@@ -24,7 +24,7 @@
 | 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 115–180 | 115–180 | 226 |
 | 10 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–46 | 1–46 | 213 |
 | 11 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 92–215 | 92–215 | 413 |
-| 12 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 176–300 | 176–300 | 489 |
+| 12 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 189–312 | 189–312 | 466 |
 
 ## Mục tiêu
 

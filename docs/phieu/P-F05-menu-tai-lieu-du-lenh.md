@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
+- **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 918–1039 | 918–1039 | 383 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 968–1089 | 968–1089 | 383 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 278 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |

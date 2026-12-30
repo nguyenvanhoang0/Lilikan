@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/app/router.ts` | dòng 1–90 | 1–90 | 598 |
 | 2 | `app/src/app/App.svelte` | dòng 915–955 | 915–955 | 199 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 100–130 | 100–130 | 187 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 265–300 | 265–300 | 269 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 102–133 | 102–133 | 193 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 272–320 | 272–320 | 347 |
 
 ## Mục tiêu
 

@@ -1,0 +1,616 @@
+//! Dời nhiều Bản thảo trong một lượt, xếp chỗ trong Truyện và Quyển, hoàn tác cả lượt (P-A97).
+//!
+//! Lượt dời ghi `group_move`, mục đầu là Bản thảo và mang dấu yêu cầu, nhờ đó không lẫn với lượt xóa
+//! Quyển, lượt dời Chương hay `lib_draft_move`.
+
+use std::collections::HashSet;
+
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use ts_rs::TS;
+use uuid::Uuid;
+
+use super::{
+    chapter_moves::{conflict, undo_recorded, update_field, update_optional},
+    draft_move::{change_context, require_library_draft},
+    draft_order::{Shelf, place, prepare_order},
+    draft_placement::{read_placement, require_draft_volume},
+    storage::{require_active, require_volume, story_context},
+    structure::{Change, publish_draft_move, record_changes},
+    update::invalid_field,
+    volume_lifecycle::invalidate_volume_undo_placement,
+};
+use crate::{
+    common::{
+        UtcMs,
+        breakpoint::breakpoint,
+        error::{AppError, FieldError},
+        id::{ContextId, DocId, OpId, StoryId, VolumeId},
+    },
+    contracts::doc_references::module_references,
+    foundation::{
+        n1_vault::{
+            object_registry::read_object,
+            storage::{DbFile, Vault},
+        },
+        n3_editor::{DocTarget, Editor, has_rescue_buffer},
+        n4_versions::has_doc_head,
+    },
+};
+
+// Bản sao [thu_vien].ban_thao_doi_moi_luot trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
+pub(super) const DRAFTS_PER_MOVE: usize = 200;
+
+/// Một bước dời: Bản thảo và Bản thảo đứng ngay sau nó ở nơi nhận, rỗng thì về cuối.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DraftMove {
+    pub doc_id: DocId,
+    pub before_doc_id: Option<DocId>,
+}
+
+/// Dời các Bản thảo của Thư viện hoặc của chính Truyện tới một Quyển, hay ra ngoài Quyển. Các bước
+/// chạy lần lượt, nên bản đứng sau có thể là bản vừa dời ở bước trước.
+#[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftsMoveReq {
+    pub op_id: OpId,
+    pub from_context_id: ContextId,
+    pub story_id: StoryId,
+    pub volume_id: Option<VolumeId>,
+    pub moves: Vec<DraftMove>,
+}
+
+/// Ngữ cảnh chính của Truyện đang giữ các Bản thảo sau khi dời.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftsMoveRes {
+    pub context_id: ContextId,
+}
+
+/// Hoàn tác cả lượt `lib_drafts_move` mang mã `move_op_id`.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftsMoveUndoReq {
+    pub op_id: OpId,
+    pub move_op_id: OpId,
+}
+
+/// Mọi Bản thảo của lượt đã về nơi cũ và chỗ xếp cũ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibDraftsMoveUndoRes {}
+
+/// Dời mọi bản trong một giao dịch, một bản không dời được thì không bản nào dời. Gửi lại cùng
+/// `op_id` trả kết quả cũ, yêu cầu khác trả `conflict.state`.
+///
+/// Danh sách trống, trùng bản, quá trần, sai nguồn hoặc Quyển trả `input.invalid`; mục không còn
+/// dùng được trả `notfound.*`; bản đứng sau đã đi chỗ khác trả `conflict.stale`. Rời Thư viện khi có
+/// bản đang mở để viết trả `conflict.edit_rights`, còn bản cứu hay dữ liệu mô-đun trả
+/// `conflict.state`; cả hai nêu mọi bản vướng ở `fields`.
+pub fn lib_drafts_move(
+    editor: &Editor,
+    req: LibDraftsMoveReq,
+    now: UtcMs,
+) -> Result<LibDraftsMoveRes, AppError> {
+    let docs: HashSet<_> = req.moves.iter().map(|step| step.doc_id).collect();
+    if docs.is_empty()
+        || docs.len() != req.moves.len()
+        || docs.len() > DRAFTS_PER_MOVE
+        || req
+            .moves
+            .iter()
+            .any(|step| step.before_doc_id == Some(step.doc_id))
+    {
+        return Err(invalid_field("moves"));
+    }
+    let fingerprint = request_fingerprint(&req);
+    editor.with_drafts_move(|tx, editing| {
+        // Lượt đã xong phải nhận lại được cả khi có bản đang mở để viết ở chỗ mới.
+        if let Some(context_id) = replay(tx, req.op_id, &fingerprint)? {
+            return Ok(LibDraftsMoveRes { context_id });
+        }
+        let to = story_context(tx, req.story_id, None)?;
+        if let Some(volume) = req.volume_id {
+            require_draft_volume(tx, to, volume)?;
+        }
+        let library = if req.from_context_id == to {
+            for step in &req.moves {
+                require_story_draft(tx, to, step.doc_id)
+                    .map_err(|error| name_draft(error, step.doc_id))?;
+            }
+            None
+        } else {
+            Some(require_free_drafts(tx, &req, editing)?)
+        };
+        let shelf = Shelf {
+            context: to,
+            story: req.story_id,
+            volume: req.volume_id,
+        };
+        if library.is_none() {
+            // Nơi đi chưa xếp thì cấp khóa trước, để lượt này ghi được chỗ cũ mà trả về.
+            for step in &req.moves {
+                if read_placement(tx, to, step.doc_id)?.is_none() {
+                    prepare_order(
+                        tx,
+                        Shelf {
+                            volume: None,
+                            ..shelf
+                        },
+                    )?;
+                    break;
+                }
+            }
+        }
+        let mut order = prepare_order(tx, shelf)?;
+
+        let mut changes = Vec::with_capacity(req.moves.len());
+        for step in &req.moves {
+            let from = req.from_context_id;
+            let old = read_placement(tx, from, step.doc_id)?;
+            let sort_key = order.insert(step.doc_id, step.before_doc_id)?;
+            if let Some(library) = library {
+                change_context(tx, step.doc_id, (from, library), (to, req.story_id.0), now)?;
+            } else {
+                invalidate_volume_undo_placement(tx, to, step.doc_id.0)?;
+            }
+            place(tx, shelf, step.doc_id, &sort_key)?;
+            publish_draft_move(
+                tx,
+                req.op_id,
+                req.story_id.0,
+                step.doc_id,
+                (from, to),
+                req.volume_id,
+                now,
+            )?;
+            let (volume_id, old_key) = old.unzip();
+            changes.push(draft_change(
+                step.doc_id,
+                &Place {
+                    context_id: from,
+                    volume_id: volume_id.flatten(),
+                    sort_key: old_key,
+                },
+                &Place {
+                    context_id: to,
+                    volume_id: req.volume_id,
+                    sort_key: Some(sort_key),
+                },
+            ));
+        }
+        if let Some(first) = changes.first_mut().and_then(|first| first.after.as_mut()) {
+            first["request"] = json!(fingerprint);
+        }
+        record_changes(tx, req.op_id, to, "group_move", &changes, now)?;
+        breakpoint!("n2.drafts_move.before_commit");
+        Ok(LibDraftsMoveRes { context_id: to })
+    })
+}
+
+/// Đưa mọi Bản thảo của lượt `move_op_id` về đúng nơi và chỗ xếp cũ. Kiểm hết rồi mới trả: một bản
+/// vướng thì không bản nào về, `fields` nêu từng bản (`field` là `doc_id`) kèm lý do: `moved` đã đi
+/// chỗ khác, vào Lưu trữ hay thành Chương; `volume_gone` Quyển cũ không còn; `edited` đã có mốc viết
+/// trong Truyện; `in_use` còn dữ liệu của Truyện; `rescue` còn bản cứu; `editing` đang mở để viết.
+///
+/// Có bản `editing` thì trả `conflict.edit_rights`, còn lại `conflict.state`. Gửi lại cùng `op_id`
+/// không ghi thêm. Lượt không phải lượt dời Bản thảo hoặc đã hoàn tác trả `conflict.state`.
+pub fn lib_drafts_move_undo(
+    editor: &Editor,
+    req: LibDraftsMoveUndoReq,
+    now: UtcMs,
+) -> Result<LibDraftsMoveUndoRes, AppError> {
+    editor.with_drafts_move(|tx, editing| {
+        if undo_recorded(tx, req.op_id, req.move_op_id)? {
+            return Ok(LibDraftsMoveUndoRes {});
+        }
+        let origin = read_move(tx, req.move_op_id)?;
+        let story = origin.story_id;
+        story_context(tx, story, Some(origin.context_id))?;
+        let mut blocked = Blocked::default();
+        for draft in &origin.drafts {
+            check_return(tx, story, draft, editing, &mut blocked)?;
+        }
+        blocked.finish()?;
+
+        let mut changes = Vec::with_capacity(origin.drafts.len());
+        for RecordedDraft { doc, before, after } in &origin.drafts {
+            let scope = if before.context_id == after.context_id {
+                invalidate_volume_undo_placement(tx, after.context_id, doc.0)?;
+                story.0
+            } else {
+                let library = context_scope(tx, before.context_id)?;
+                change_context(
+                    tx,
+                    *doc,
+                    (after.context_id, story.0),
+                    (before.context_id, library),
+                    now,
+                )?;
+                library
+            };
+            if let Some(key) = &before.sort_key {
+                let shelf = Shelf {
+                    context: before.context_id,
+                    story: StoryId(scope),
+                    volume: before.volume_id,
+                };
+                place(tx, shelf, *doc, key)?;
+            }
+            publish_draft_move(
+                tx,
+                req.op_id,
+                scope,
+                *doc,
+                (after.context_id, before.context_id),
+                before.volume_id,
+                now,
+            )?;
+            changes.push(draft_change(*doc, after, before));
+        }
+        record_changes(
+            tx,
+            req.op_id,
+            origin.context_id,
+            "group_move",
+            &changes,
+            now,
+        )?;
+        tx.execute(
+            "UPDATE structure_ops SET undo_of_op_id = ?2 WHERE op_id = ?1",
+            params![req.op_id.to_bytes(), req.move_op_id.to_bytes()],
+        )?;
+        breakpoint!("n2.drafts_move_undo.before_commit");
+        Ok(LibDraftsMoveUndoRes {})
+    })
+}
+
+/// Các Doc sẽ đổi ngữ cảnh ở lượt dời này, để adapter trả quyền sửa trước. Dời trong cùng Truyện
+/// không đụng Doc nên trả rỗng. Lỗi đọc theo kho.
+pub fn drafts_leaving_library(
+    vault: &Vault,
+    req: &LibDraftsMoveReq,
+) -> Result<Vec<DocTarget>, AppError> {
+    let from_library = vault.read(DbFile::Workspace, |conn| {
+        Ok(conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM contexts WHERE context_id = ?1 AND context_kind = 'library')",
+            [req.from_context_id.to_bytes()],
+            |row| row.get::<_, bool>(0),
+        )?)
+    })?;
+    let docs = req.moves.iter().filter(|_| from_library);
+    Ok(docs
+        .map(|step| DocTarget {
+            context_id: req.from_context_id,
+            doc_id: step.doc_id,
+        })
+        .collect())
+}
+
+/// Chỗ ở Truyện và chỗ ở Thư viện của từng Doc mà lượt hoàn tác sẽ trả về Thư viện. Mã không phải
+/// lượt dời thì trả rỗng, để chính lượt hoàn tác báo lỗi. Lỗi đọc theo kho.
+pub fn drafts_returning_to_library(
+    vault: &Vault,
+    move_op_id: OpId,
+) -> Result<Vec<(DocTarget, DocTarget)>, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let drafts = recorded_drafts(conn, move_op_id)?;
+        Ok(drafts
+            .into_iter()
+            .filter(|draft| draft.before.context_id != draft.after.context_id)
+            .map(|draft| {
+                let target = |context_id| DocTarget {
+                    context_id,
+                    doc_id: draft.doc,
+                };
+                (
+                    target(draft.after.context_id),
+                    target(draft.before.context_id),
+                )
+            })
+            .collect())
+    })
+}
+
+/// Các bản không dời được và lý do. Một bản có thể vướng nhiều lý do.
+#[derive(Default)]
+struct Blocked(Vec<(DocId, &'static str)>);
+
+impl Blocked {
+    fn add(&mut self, doc: DocId, reason: &'static str) {
+        self.0.push((doc, reason));
+    }
+
+    fn finish(self) -> Result<(), AppError> {
+        if self.0.is_empty() {
+            return Ok(());
+        }
+        let is_editing = self.0.iter().any(|(_, reason)| *reason == "editing");
+        let code = if is_editing {
+            "conflict.edit_rights"
+        } else {
+            "conflict.state"
+        };
+        let mut error = AppError::new(code).with_detail("Some drafts cannot be moved");
+        error.fields = Some(
+            self.0
+                .into_iter()
+                .map(|(doc, reason)| FieldError {
+                    field: doc.0.to_string(),
+                    reason_key: reason.into(),
+                })
+                .collect(),
+        );
+        Err(error)
+    }
+}
+
+/// Mọi bản phải là Bản thảo của Thư viện, không ai đang viết và không còn dữ liệu chưa chuyển được.
+/// Trả phạm vi Thư viện.
+fn require_free_drafts(
+    tx: &Transaction<'_>,
+    req: &LibDraftsMoveReq,
+    editing: Option<DocId>,
+) -> Result<Uuid, AppError> {
+    let library = context_scope(tx, req.from_context_id)?;
+    let mut blocked = Blocked::default();
+    for step in &req.moves {
+        let source = DocTarget {
+            context_id: req.from_context_id,
+            doc_id: step.doc_id,
+        };
+        require_library_draft(tx, source).map_err(|error| name_draft(error, step.doc_id))?;
+        check_free(tx, source, editing, &mut blocked)?;
+    }
+    blocked.finish()?;
+    Ok(library)
+}
+
+/// Phần kiểm chung của hai chiều đổi ngữ cảnh.
+fn check_free(
+    conn: &Connection,
+    source: DocTarget,
+    editing: Option<DocId>,
+    blocked: &mut Blocked,
+) -> Result<(), AppError> {
+    if editing == Some(source.doc_id) {
+        blocked.add(source.doc_id, "editing");
+    }
+    if has_rescue_buffer(conn, source)? {
+        blocked.add(source.doc_id, "rescue");
+    }
+    if !module_references(conn, source.context_id, source.doc_id)?.is_empty() {
+        blocked.add(source.doc_id, "in_use");
+    }
+    Ok(())
+}
+
+fn check_return(
+    tx: &Transaction<'_>,
+    story: StoryId,
+    draft: &RecordedDraft,
+    editing: Option<DocId>,
+    blocked: &mut Blocked,
+) -> Result<(), AppError> {
+    let RecordedDraft { doc, before, after } = draft;
+    let place = read_placement(tx, after.context_id, *doc)?;
+    let is_there = place.is_some_and(|(volume, key)| {
+        volume == after.volume_id && Some(&key) == after.sort_key.as_ref()
+    });
+    if !is_there || require_story_draft(tx, after.context_id, *doc).is_err() {
+        blocked.add(*doc, "moved");
+        return Ok(());
+    }
+    if let Some(volume) = before.volume_id
+        && let Err(error) = require_volume(tx, story, volume)
+    {
+        if !error.code.starts_with("notfound.") {
+            return Err(error);
+        }
+        blocked.add(*doc, "volume_gone");
+    }
+    if before.context_id == after.context_id {
+        return Ok(());
+    }
+    let source = DocTarget {
+        context_id: after.context_id,
+        doc_id: *doc,
+    };
+    check_free(tx, source, editing, blocked)?;
+    // Thư viện không đọc được mốc của Truyện, nên đưa về là mất mốc và hỏng gói sao lưu.
+    if tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM doc_revisions WHERE doc_id = ?1 AND context_id = ?2)",
+        params![doc.to_bytes(), after.context_id.to_bytes()],
+        |row| row.get::<_, bool>(0),
+    )? {
+        blocked.add(*doc, "edited");
+    }
+    // Căn cứ của một liên kết thuộc Truyện: về Thư viện thì liên kết trỏ ra ngoài phạm vi của nó.
+    if tx.query_row(
+        "SELECT EXISTS (
+             SELECT 1 FROM relation_evidence e JOIN text_anchors a USING (anchor_id)
+             JOIN objects link ON link.object_id = e.link_object_id
+             WHERE a.doc_id = ?1 AND e.context_id = ?2 AND link.owner_scope_id = ?3
+               AND link.object_id <> ?1)",
+        params![
+            doc.to_bytes(),
+            after.context_id.to_bytes(),
+            story.to_bytes()
+        ],
+        |row| row.get::<_, bool>(0),
+    )? {
+        blocked.add(*doc, "in_use");
+    }
+    Ok(())
+}
+
+/// Bản thảo còn hoạt động của ngữ cảnh này, chưa thành Chương.
+fn require_story_draft(conn: &Connection, context: ContextId, doc: DocId) -> Result<(), AppError> {
+    require_active(conn, doc.0, "doc")?;
+    let is_draft = has_doc_head(conn, context, doc)?
+        && conn.query_row(
+            "SELECT doc_kind = 'prose' AND NOT EXISTS (
+                 SELECT 1 FROM chapter_docs WHERE context_id = ?2 AND doc_id = ?1)
+             FROM docs WHERE doc_id = ?1",
+            params![doc.to_bytes(), context.to_bytes()],
+            |row| row.get::<_, bool>(0),
+        )?;
+    if !is_draft {
+        return Err(invalid_field("doc_id"));
+    }
+    Ok(())
+}
+
+/// Lỗi của riêng một bản thì nêu đúng bản đó; lỗi của cả yêu cầu giữ nguyên.
+fn name_draft(mut error: AppError, doc: DocId) -> AppError {
+    let is_request = error
+        .fields
+        .iter()
+        .flatten()
+        .any(|field| field.field != "doc_id");
+    if !is_request {
+        error.fields = Some(vec![FieldError {
+            field: doc.0.to_string(),
+            reason_key: "invalid".into(),
+        }]);
+    }
+    error
+}
+
+fn context_scope(conn: &Connection, context: ContextId) -> Result<Uuid, AppError> {
+    conn.query_row(
+        "SELECT scope_id FROM contexts WHERE context_id = ?1",
+        [context.to_bytes()],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )
+    .optional()?
+    .ok_or_else(|| invalid_field("from_context_id"))
+}
+
+/// Nơi và khóa xếp đã ghi. Bản thảo ở Thư viện không có khóa.
+#[derive(Serialize, Deserialize)]
+struct Place {
+    context_id: ContextId,
+    volume_id: Option<VolumeId>,
+    sort_key: Option<String>,
+}
+
+fn draft_change(doc: DocId, before: &Place, after: &Place) -> Change {
+    Change {
+        object_id: doc.0,
+        kind: "doc",
+        before: Some(json!(before)),
+        after: Some(json!(after)),
+        neighbors: None,
+    }
+}
+
+struct RecordedDraft {
+    doc: DocId,
+    before: Place,
+    after: Place,
+}
+
+struct RecordedMove {
+    story_id: StoryId,
+    context_id: ContextId,
+    drafts: Vec<RecordedDraft>,
+}
+
+fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError> {
+    let (context_id, story_id) = tx
+        .query_row(
+            "SELECT op.context_id, c.scope_id
+             FROM structure_ops op JOIN contexts c USING (context_id)
+             JOIN structure_op_items item ON item.op_id = op.op_id AND item.item_no = 0
+             WHERE op.op_id = ?1 AND op.op_kind = 'group_move'
+               AND op.undo_of_op_id IS NULL AND item.object_kind = 'doc'
+               AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = op.op_id)",
+            [op_id.to_bytes()],
+            |row| {
+                Ok((
+                    ContextId::from_bytes(row.get(0)?),
+                    StoryId::from_bytes(row.get(1)?),
+                ))
+            },
+        )
+        .optional()?
+        .ok_or_else(|| conflict("Expected a draft move that has not been undone"))?;
+    Ok(RecordedMove {
+        story_id,
+        context_id,
+        drafts: recorded_drafts(tx, op_id)?,
+    })
+}
+
+/// Các mục của một lượt dời Bản thảo, theo thứ tự đã dời. Lượt loại khác trả rỗng.
+fn recorded_drafts(conn: &Connection, op_id: OpId) -> Result<Vec<RecordedDraft>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT i.object_id, i.before, i.after
+         FROM structure_op_items i JOIN structure_ops s USING (op_id)
+         JOIN structure_op_items first ON first.op_id = s.op_id AND first.item_no = 0
+         WHERE s.op_id = ?1 AND s.op_kind = 'group_move' AND first.object_kind = 'doc'
+         ORDER BY i.item_no",
+    )?;
+    let rows = stmt.query_map([op_id.to_bytes()], |row| {
+        Ok((
+            DocId::from_bytes(row.get(0)?),
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+        ))
+    })?;
+    let parse = |snapshot: &str| {
+        serde_json::from_str(snapshot)
+            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
+    };
+    let mut drafts = Vec::new();
+    for row in rows {
+        let (doc, before, after) = row?;
+        drafts.push(RecordedDraft {
+            doc,
+            before: parse(&before)?,
+            after: parse(&after)?,
+        });
+    }
+    Ok(drafts)
+}
+
+/// Nhận lại lượt đã ghi khi nơi đi, nơi đến và từng bước đều khớp, kể cả thứ tự các bước.
+fn replay(
+    conn: &Connection,
+    op_id: OpId,
+    fingerprint: &str,
+) -> Result<Option<ContextId>, AppError> {
+    let recorded = conn
+        .query_row(
+            "SELECT s.context_id, coalesce(json_extract(i.after, '$.request') = ?2, 0)
+             FROM structure_ops s
+             LEFT JOIN structure_op_items i ON i.op_id = s.op_id AND i.item_no = 0
+             WHERE s.operation_id = ?1 OR s.op_id = ?1",
+            params![op_id.to_bytes(), fingerprint],
+            |row| Ok((ContextId::from_bytes(row.get(0)?), row.get::<_, bool>(1)?)),
+        )
+        .optional()?;
+    match recorded {
+        Some((context, true)) => Ok(Some(context)),
+        // Các ca tạo dùng op_id làm ID đối tượng mà có thể không ghi lượt cấu trúc.
+        None if read_object(conn, op_id.0)?.is_none() => Ok(None),
+        _ => Err(conflict("op_id already used")),
+    }
+}
+
+fn request_fingerprint(req: &LibDraftsMoveReq) -> String {
+    let mut hash = Sha256::new();
+    update_field(&mut hash, b"drafts");
+    update_field(&mut hash, &req.from_context_id.to_bytes());
+    update_field(&mut hash, &req.story_id.to_bytes());
+    update_optional(&mut hash, req.volume_id.map(|id| id.to_bytes()));
+    for step in &req.moves {
+        update_field(&mut hash, &step.doc_id.to_bytes());
+        update_optional(&mut hash, step.before_doc_id.map(|id| id.to_bytes()));
+    }
+    format!("{:x}", hash.finalize())
+}

@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0. Vòng 2 [#1291](https://github.com/nguyenvanhoang0/Lilikan/pull/1291): TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**20 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**19 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,21 +18,20 @@
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
 | 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
 | 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 64 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1531–1643 | 1531–1643 | 215 |
-| 7 | `app/src/app/StudioStatus.svelte` | dòng 191–234 | 191–234 | 120 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1621–1737 | 1621–1737 | 223 |
+| 7 | `app/src/app/StudioStatus.svelte` | dòng 194–237 | 194–237 | 120 |
 | 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 447 |
 | 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 393 |
-| 10 | `app/src/app/DocPane.svelte` | dòng 682–705 | 682–705 | 55 |
-| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 173–277 | 173–277 | 207 |
+| 10 | `app/src/app/DocPane.svelte` | dòng 714–744 | 714–744 | 71 |
+| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 183–287 | 183–287 | 207 |
 | 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 205–273 | 205–273 | 152 |
-| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 440–489 | 440–489 | 235 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 1226–1276 | 1226–1276 | 183 |
+| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 462–511 | 462–511 | 235 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 178 |
 | 15 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–461 | 433–461 | 169 |
-| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 138–176 | 138–176 | 126 |
-| 17 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 98–98 | 98–98 | 4 |
-| 18 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 320–326 | 320–326 | 25 |
-| 19 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 12 |
-| 20 | `app/src/app/TitleBar.svelte` | dòng 142–147 | 142–147 | 35 |
+| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 139–177 | 139–177 | 126 |
+| 17 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 12 |
+| 18 | `app/src/app/TitleBar.svelte` | dòng 142–147 | 142–147 | 35 |
+| 19 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 150–170 | 150–170 | 67 |
 
 ## Mục tiêu
 
@@ -64,7 +63,7 @@
 
 ## Phạm vi sửa
 
-`app/src/app/` (`App.svelte`, `TitleBar.svelte`, `StudioPage.svelte`, `StudioStatus.svelte`, `DocPane.svelte`), `app/src/lib/features/resume/StatusBar.svelte`, `app/src/lib/features/command-palette/`, `studio-tabs/`, `tool-rail/`, `app/src/lib/editor/`, `app/src/lib/features/scene-forms/SceneLayer.svelte` (chỉ để hỏi «đang mở không» và đóng), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/app/` (`App.svelte`, `TitleBar.svelte`, `StudioPage.svelte`, `StudioStatus.svelte`, `DocPane.svelte`), `app/src/lib/features/resume/StatusBar.svelte`, `app/src/lib/features/command-palette/`, `studio-tabs/`, `tool-rail/`, `app/src/lib/editor/`, `app/src/lib/features/scene-forms/SceneLayer.svelte`, `app/src/lib/editor/SelectionLayer.svelte` (chỉ để hỏi «đang mở không» và đóng), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

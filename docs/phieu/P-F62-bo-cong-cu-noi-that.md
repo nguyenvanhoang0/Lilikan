@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 86–116 | 86–116 | 484 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–245 | 213–245 | 474 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 246–278 | 246–278 | 474 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
 
 ## Mục tiêu

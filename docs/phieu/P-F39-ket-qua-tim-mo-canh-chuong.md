@@ -14,11 +14,11 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/App.svelte` | dòng 458–486 | 458–486 | 96 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 334–464 | 334–464 | 599 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 599 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–490 | 433–490 | 326 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 540–642 | 540–642 | 507 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 353–389 | 353–389 | 203 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1218–1251 | 1218–1251 | 171 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 375–411 | 375–411 | 203 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1270–1303 | 1270–1303 | 171 |
 
 ## Mục tiêu
 
