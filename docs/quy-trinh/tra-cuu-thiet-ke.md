@@ -17,7 +17,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
 | Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 209–243 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 210–244 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
 | Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng F27 ở A4 (`vb/A4-Bo-icon.md` 99–122; đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác của A3) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
@@ -40,7 +40,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Công tắc, hộp kiểm | `vb/A12-Mau-bo-chon.md` 34–35 (P11) | `basic/Switch.svelte`, `basic/Checkbox.svelte` |
 | Tab | `vb/L3-Quy-tac-bo-cuc.md` 73–80 | `basic/Tabs.svelte` |
 | Điều khiển trong Cài đặt (dòng thiết lập) | `vb/A1-1-Nen-tang-chung.md` 82–124 | — |
-| Khối, thẻ thu gọn | `vb/A1-1-Nen-tang-chung.md` 125–138 | — |
+| Khối, thẻ thu gọn | `vb/A1-1-Nen-tang-chung.md` 125–139 | — |
 | Trống, đang tải, lỗi | `vb/Trang-thai.md` 7–30 | `basic/EmptyState`, `LoadingState`, `ErrorState`, `Spinner` |
 
 ### A3. Bộ chọn (A12)
@@ -95,7 +95,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 
 ### A7. Mục đã ghép vào A0 → bảng rời đọc trước
 
-Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 173–208).
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 174–209).
 
 | Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
 |---|---|---|
@@ -190,15 +190,15 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | `vb/A17-Thoi-gian-dac-biet.md` (70 dòng) | 1 · Ba trường hợp 22–25 · 2 · Các lịch trên trục thời gian thế giới 26–50 · 3 · Timeline theo thời gian thế giới và Wiki 51–69 · 4 · Trình kiểm tra 70–70 |
 | `vb/A18-Quan-he-Wiki.md` (148 dòng) | 1 · Hai mức: Cơ bản và Nâng cao 22–59 · 2 · Sơ đồ 60–115 · 3 · Danh mục họ quan hệ 116–122 · 4 · Suy ra và gợi ý Nâng cao 123–127 · 5 · Kiểm tra 128–129 · 6 · Tham khảo và nguyên tắc 130–148 |
 | `vb/A19-Khung-cua-so-va-su-co.md` (188 dòng) | Khung cửa sổ riêng 9–63 · P-B16 · Giao diện sập không làm kẹt cửa sổ 64–118 · P-B17 · Mở Lilikan lần hai 119–146 · Màn Chưa mở kho 147–172 · Tham số, chữ và quyết định cần chốt 173–188 |
-| `vb/A20-Luu-tru-xoa-khoi-phuc.md` (431 dòng) | 1 · Lưu trữ, xóa và khôi phục 9–89 · 2 · Hồ sơ đang dùng: đổi tên, gộp, lưu trữ, xóa vĩnh viễn 90–141 · 3 · Neo cần gắn lại 142–148 · 4 · Mở lại sau khi tắt đột ngột 149–181 · 5 · Hoàn tác thao tác cấu trúc 182–227 · 6 · Xóa vai trò tự đặt; Arc và bản ghi theo mốc 228–271 · 7 · Bảng và đặc tả 272–337 · 8 · Nguyên tắc 338–347 · 9 · Lối vào và số thao tác 348–377 · 10 · Bảng tương tác 378–393 · 11 · Ca kiểm và phần còn chờ chốt 394–431 |
-| `vb/A21-Cau-truc-Truyen.md` (286 dòng) | 1 · Trang Quyển: nhãn, dời, thứ tự kể và ảnh bìa 9–67 · 2 · Trang Truyện: gom Chương ngoài Quyển và lệnh dữ liệu 68–109 · 3 · Bản thảo: đưa vào Truyện và tạo Chương 110–139 · 4 · Kho ảnh và dùng ảnh làm bìa 140–160 · 5 · Bảng và đặc tả 161–212 · 6 · Nguyên tắc 213–222 · 7 · Lối vào và số thao tác 223–248 · 8 · Bảng tương tác 249–262 · 9 · Ca kiểm và phần còn chờ chốt 263–286 |
+| `vb/A20-Luu-tru-xoa-khoi-phuc.md` (428 dòng) | 1 · Lưu trữ, xóa và khôi phục 9–86 · 2 · Hồ sơ đang dùng: đổi tên, gộp, lưu trữ, xóa vĩnh viễn 87–138 · 3 · Neo cần gắn lại 139–145 · 4 · Mở lại sau khi tắt đột ngột 146–178 · 5 · Hoàn tác thao tác cấu trúc 179–224 · 6 · Xóa vai trò tự đặt; Arc và bản ghi theo mốc 225–268 · 7 · Bảng và đặc tả 269–334 · 8 · Nguyên tắc 335–344 · 9 · Lối vào và số thao tác 345–374 · 10 · Bảng tương tác 375–390 · 11 · Ca kiểm và phần còn chờ chốt 391–428 |
+| `vb/A21-Cau-truc-Truyen.md` (300 dòng) | 1 · Trang Quyển: nhãn, dời, thứ tự kể và ảnh bìa 9–68 · 2 · Trang Truyện: gom Chương ngoài Quyển và lệnh dữ liệu 69–123 · 3 · Bản thảo: đưa vào Truyện và tạo Chương 124–153 · 4 · Kho ảnh và dùng ảnh làm bìa 154–174 · 5 · Bảng và đặc tả 175–226 · 6 · Nguyên tắc 227–236 · 7 · Lối vào và số thao tác 237–262 · 8 · Bảng tương tác 263–276 · 9 · Ca kiểm và phần còn chờ chốt 277–300 |
 | `vb/A22-Cong-cu-va-Cai-dat.md` (426 dòng) | 1 · Công cụ và kiểm tra: một danh sách cho mọi lối vào 9–48 · 2 · Cài đặt › Soạn thảo và Mặc định cho Truyện mới 49–223 · 3 · Cài đặt của Truyện: bộ danh sách và vai trò 224–289 · 4 · Bảng và đặc tả 290–335 · 5 · Nguyên tắc 336–345 · 6 · Lối vào và số thao tác 346–380 · 7 · Bảng tương tác 381–399 · 8 · Ca kiểm và phần còn chờ chốt 400–426 |
 | `vb/A23-Wiki-va-Menh-de.md` (271 dòng) | 1 · Neo trong bản văn và Duyệt Wiki 9–48 · 2 · Quan hệ chưa xác định và rà cặp đồng hiện 49–56 · 3 · Soạn hồ sơ: mật độ, mục, trường và tên trùng 57–106 · 4 · Tab Mệnh đề và cảnh báo xung đột 107–113 · 5 · Bảng và đặc tả 114–193 · 6 · Nguyên tắc 194–203 · 7 · Lối vào và số thao tác 204–232 · 8 · Bảng tương tác 233–247 · 9 · Ca kiểm và phần còn chờ chốt 248–271 |
 | `vb/A24-Lenh-cua-so-phien-ban.md` (293 dòng) | 1 · Bảng lệnh và Mở nhanh 9–27 · 2 · Cột Phiên bản, so sánh và nhánh 28–65 · 3 · Khung Phụ, cửa sổ lớn, tên tab và menu rút gọn 66–112 · 4 · Bản đồ phiên bản 113–120 · 5 · Viết tiếp theo điểm cục bộ 121–143 · 6 · Bảng và đặc tả 144–204 · 7 · Nguyên tắc 205–214 · 8 · Lối vào và số thao tác 215–247 · 9 · Bảng tương tác 248–263 · 10 · Ca kiểm và phần còn chờ chốt 264–293 |
-| `vb/A25-Timeline-va-thoi-gian.md` (302 dòng) | 1 · Tab Timeline, Bộ lịch và Arc 9–82 · 2 · Cảnh ở nơi đang viết và cảnh thiếu giờ 83–116 · 3 · Timeline độc lập và đổi lịch từ trang Truyện 117–145 · 4 · Wiki × Timeline và bản ghi tại mốc 146–152 · 5 · Nhánh, lượt lặp, tầng thực tại và du hành 153–167 · 6 · Bảng và đặc tả 168–224 · 7 · Nguyên tắc 225–234 · 8 · Lối vào và số thao tác 235–262 · 9 · Bảng tương tác 263–276 · 10 · Ca kiểm và phần còn chờ chốt 277–302 |
-| `vb/A26-Theo-doi-quanh-Truyen.md` (475 dòng) | 1 · Trang Truyện: Cần xử lý, Ý tưởng và Tiến độ 9–156 · 2 · Soạn thảo: công cụ quanh vùng viết 157–273 · 3 · Đưa việc về Cần xử lý 274–280 · 4 · Bảng và đặc tả 281–371 · 5 · Nguyên tắc 372–381 · 6 · Lối vào và số thao tác 382–414 · 7 · Bảng tương tác 415–430 · 8 · Số đo, ca kiểm và phần còn chờ chốt 431–475 |
+| `vb/A25-Timeline-va-thoi-gian.md` (308 dòng) | 1 · Tab Timeline, Bộ lịch và Arc 9–82 · 2 · Cảnh ở nơi đang viết và cảnh thiếu giờ 83–116 · 3 · Timeline độc lập và đổi lịch từ trang Truyện 117–151 · 4 · Wiki × Timeline và bản ghi tại mốc 152–158 · 5 · Nhánh, lượt lặp, tầng thực tại và du hành 159–173 · 6 · Bảng và đặc tả 174–230 · 7 · Nguyên tắc 231–240 · 8 · Lối vào và số thao tác 241–268 · 9 · Bảng tương tác 269–282 · 10 · Ca kiểm và phần còn chờ chốt 283–308 |
+| `vb/A26-Theo-doi-quanh-Truyen.md` (462 dòng) | 1 · Trang Truyện: Cần xử lý, Ý tưởng và Tiến độ 9–143 · 2 · Soạn thảo: công cụ quanh vùng viết 144–260 · 3 · Đưa việc về Cần xử lý 261–267 · 4 · Bảng và đặc tả 268–358 · 5 · Nguyên tắc 359–368 · 6 · Lối vào và số thao tác 369–401 · 7 · Bảng tương tác 402–417 · 8 · Số đo, ca kiểm và phần còn chờ chốt 418–462 |
 | `vb/A27-Muc-tieu-theo-ky.md` (207 dòng) | 1 · Mục tiêu trong Hành trình viết 9–57 · 2 · Ô ngày và cách đo 58–80 · 3 · Đặc tả màn 81–118 · 4 · Nguyên tắc 119–128 · 5 · Lối vào và số thao tác 129–151 · 6 · Bảng tương tác 152–174 · 7 · Số đo, ca kiểm và phần còn chờ chốt 175–207 |
-| `vb/A28-Thuat-ngu-ban-dich.md` (188 dòng) | 1 · Thuật ngữ bản dịch 9–46 · 2 · Trạng thái và tên 47–67 · 3 · Đặc tả màn 68–102 · 4 · Nguyên tắc 103–112 · 5 · Lối vào và số thao tác 113–135 · 6 · Bảng tương tác 136–154 · 7 · Số đo, ca kiểm và phần còn chờ chốt 155–188 |
+| `vb/A28-Thuat-ngu-ban-dich.md` (192 dòng) | 1 · Thuật ngữ bản dịch 9–50 · 2 · Trạng thái và tên 51–71 · 3 · Đặc tả màn 72–106 · 4 · Nguyên tắc 107–116 · 5 · Lối vào và số thao tác 117–139 · 6 · Bảng tương tác 140–158 · 7 · Số đo, ca kiểm và phần còn chờ chốt 159–192 |
 | `vb/A29-Logo-Lilikan.md` (64 dòng) | 1 · Bản chính thức (bản đủ, bản nhỏ, khoảng trống, màu, nút Thư viện) 9–22 · 2 · Mười hai mẫu đã xem 23–24 · 3 · Xem thử mẫu đang chọn 25–42 · 4 · So sánh 43–60 · 5 · Cần chốt 61–64 |
 | `vb/B1-Thu-vien.md` (25 dòng) | Truyện 10–25 |
 | `vb/B2-Chi-tiet-truyen.md` (40 dòng) | Quyển 30–40 |

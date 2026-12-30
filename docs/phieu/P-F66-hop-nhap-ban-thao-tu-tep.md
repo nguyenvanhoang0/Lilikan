@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–113 | 90–113 | 218 |
-| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 170–182 | 170–182 | 283 |
+| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 184–196 | 184–196 | 283 |
 | 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 476 |
 | 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 506 |
 | 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 279 |

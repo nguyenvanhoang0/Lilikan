@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 342 |
 | 10 | `app/src/app/App.svelte` | dòng 368–398 | 368–398 | 186 |
-| 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
+| 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
 
 ## Mục tiêu
 

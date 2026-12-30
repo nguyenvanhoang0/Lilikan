@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 941 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
 | 5 | `app/src/lib/features/journey/vi.json` | dòng 1–133 | 1–133 | 979 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 128–190 | 128–190 | 395 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 115–177 | 115–177 | 395 |
 
 ## Mục tiêu
 

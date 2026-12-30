@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–147 | 72–147 | 235 |
 | 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
-| 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 249 |
+| 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 249 |
 
 ## Mục tiêu
 
