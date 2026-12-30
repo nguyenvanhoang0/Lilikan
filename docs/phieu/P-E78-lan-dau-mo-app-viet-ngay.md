@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** màn đầu tiên người mới thấy.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 218 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 85–135 | 85–135 | 183 |
-| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 269–302 | 269–302 | 63 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 85–135 | 85–135 | 210 |
+| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 269–302 | 269–302 | 57 |
 | 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 38–54 | 38–54 | 175 |
 
 ## Mục tiêu

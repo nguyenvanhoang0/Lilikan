@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh điều hướng ở mọi trang.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-77, HD-79, HD-80, HD-82, HD-83, HD-84. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 11. TL sửa 30/12 theo mô phỏng [#1360](https://github.com/nguyenvanhoang0/Lilikan/pull/1360).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1360 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1360 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -64,7 +64,9 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 - [x] Sáu hàng đạt, hàng nào cũng có ca đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1397 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,3 +90,5 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 - **Tiêu hao** một phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** P-B92 định cỡ từ 24 px trở xuống dùng bản logo nhỏ, vẽ đúng 16 px; phiếu này đòi 20 px. Đã chọn bản đủ thu xuống 20 px, để đúng số của phiếu và không sửa `LogoMark.svelte` ngoài phạm vi. Muốn nét trọn điểm ảnh thì dùng bản nhỏ 16 px đặt giữa ô 20 px.
 - **Ngoài phiếu** ca `editor.spec.js:381` đỏ vì đoạn giữ ID «p1» là đoạn rỗng sau khi tách; cần xem là lỗi ca hay lỗi giữ ID.
+
+**Đóng phiếu (TL, 30/12):** PR #1397 đã gộp vào `main` qua PR ghép #1478. Logo giữ 20 px như đã làm. Ca chập chờn `studio-tab-states.spec.js:242` sang P-F71.

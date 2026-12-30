@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, mở kho.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G17](P-G17-don-worker-tim-va-sao-luu.md) theo mô phỏng [#1372](https://github.com/nguyenvanhoang0/Lilikan/pull/1372): ca «`updating` sai khi lượt chỉ mục lỗi» trái điều chủ dự án chọn 19/12 ở P-B54, và làm ngay vòng bắt kịp dừng hẳn. TL chốt 30/12 theo mô phỏng vòng 2 [#1380](https://github.com/nguyenvanhoang0/Lilikan/pull/1380). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) theo mô phỏng [#1372](https://github.com/nguyenvanhoang0/Lilikan/pull/1372): ca «`updating` sai khi lượt chỉ mục lỗi» trái điều chủ dự án chọn 19/12 ở P-B54, và làm ngay vòng bắt kịp dừng hẳn. TL chốt 30/12 theo mô phỏng vòng 2 [#1380](https://github.com/nguyenvanhoang0/Lilikan/pull/1380). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,6 +85,7 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
 - [x] Ca `b54_failed_write_waits_for_next_commit` đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1409 đã duyệt Đạt.
 
 ## Không làm
 
@@ -103,3 +104,5 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 - **Còn mở** CI ở commit cuối. Chạm #1344 (`wire.rs`, `worker.rs`, `tests/search.rs`) và #1365 (`mod.rs`, `wire.rs`, `sample-search.ts`): bên gộp sau lấy `main`.
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** «Cách lần thử trước 30 giây»: mã đo từ lần thử lại **do tìm**, nên câu tìm đầu tiên ngay sau một lượt lưu lỗi được thử liền. TL có muốn đo cả từ lượt lưu lỗi không?
+
+**Đóng phiếu (TL, 30/12):** PR #1409 đã gộp vào `main` qua PR ghép #1478. Giữ cách đo 30 giây từ lần thử lại do tìm. Mô tả `search_status` vào PR danh mục kế.

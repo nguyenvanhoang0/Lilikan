@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline của Truyện.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2 đến 4. TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo mô phỏng [#1394](https://github.com/nguyenvanhoang0/Lilikan/pull/1394).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1394 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1394 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)
 
 ## Mục lục đọc
@@ -80,9 +80,13 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 5 đỏ trước khi sửa, ca 2 ở cả lõi và màn.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1424 đã duyệt Đạt).
 - [ ] Bộ thử của P-B70, P-E19, P-M72 đạt; chỉ đổi kỳ vọng ở ca nói cảnh đã viết nằm ở nhóm dự kiến, kể tên ở Bàn giao.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1424 đã duyệt Đạt).
 - [ ] **Người kiểm:** đánh dấu cảnh ở ba Chương trên Windows rồi mở Timeline.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1424 đã duyệt Đạt.
 
 ## Không làm
 
@@ -100,3 +104,5 @@ Gắn đoạn vào cảnh dự kiến có sẵn (chờ chủ dự án).
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** cảnh có bản văn ở Doc không thuộc Chương nào (ví dụ Doc bản dịch) hiện ở nhóm dự kiến theo ca thử của P-E65, trái Bất biến 1. App chưa có đường tạo ra ca này. Đã giữ theo P-E65 để cảnh không biến mất; có cần nhãn riêng không?
+
+**Đóng phiếu (TL, 30/12):** PR #1424 đã gộp vào `main` qua PR ghép #1478. Cảnh có bản văn ở Doc không thuộc Chương nào giữ ở nhóm dự kiến, không cần nhãn riêng. Ba mục Nên sửa sang P-F71.

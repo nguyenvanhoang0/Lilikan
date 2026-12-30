@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** màn 4c, thanh trạng thái, Cài đặt › Dữ liệu, [P-A93](P-A93-chuyen-thu-muc-kho.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212): phần này phải sửa lõi N1.
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-A93](P-A93-chuyen-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-A93](P-A93-chuyen-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -21,7 +21,7 @@
 | 6 | `src-tauri/src/backup.rs` | dòng 209–352 | 209–352 | 350 |
 | 7 | `app/src/app/StudioStatus.svelte` | dòng 169–237 | 169–237 | 219 |
 | 8 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 1–258 | 1–258 | 646 |
-| 9 | `app/src/lib/bridge/tauri-backup.ts` | dòng 47–163 | 47–163 | 395 |
+| 9 | `app/src/lib/bridge/tauri-backup.ts` | dòng 47–163 | 47–163 | 387 |
 
 ## Mục tiêu
 
