@@ -340,13 +340,45 @@ fn overrides() {
     assert_eq!(f.task(a), "open");
     assert_eq!(f.flags(a), (false, false))
 }
-// Nghiệm thu P-M70 ca 10.
+// Nghiệm thu P-M70 ca 10, đổi theo P-G09 ca 6: gắn lại vào cảnh đã có việc thì đứng cuối cảnh.
 #[test]
 fn occupied() {
-    let (f, p, a, _) = sample();
+    let (f, p, a, b) = sample();
     f.lost(true);
-    rejects(f.update(p, a, &f.evidence(TurnSubject::Reader)), "scene_id");
-    assert_eq!(f.task(a), "open")
+    f.update(p, a, &f.evidence(TurnSubject::Reader)).unwrap();
+    assert_eq!(f.task(a), "done");
+    assert_eq!(f.code(a), "none");
+    assert_eq!(f.ids(p), [b, a]);
+}
+// Nghiệm thu P-G09 ca 6: dời, xóa, khôi phục cảnh thì mọi việc đi theo, giữ thứ tự.
+#[test]
+fn every_turn_follows_its_scene() {
+    let (f, p, a, _) = sample();
+    let here = TurnContent {
+        ..f.witness(TurnSubject::Reader).in_scene(Some(f.s20_3))
+    };
+    let [b, c] = [(); 2].map(|()| f.create(p, &here).unwrap());
+    let scene = NarrativePlace::Scene {
+        chapter_id: Some(f.chapters[0]),
+        scene_id: f.s20_3,
+    };
+    let order = [c, a, b];
+    reorder_turns(&f.vault, f.context, p, scene, &order).unwrap();
+    let there = |f: &Story| -> Vec<_> {
+        let turns = f.turns(p).into_iter();
+        turns.filter(|t| t.scene == Some(f.s20_3)).collect()
+    };
+    f.place(f.s20_3, Some(f.chapters[1]));
+    let moved = there(&f);
+    assert_eq!(moved.iter().map(|t| t.id).collect::<Vec<_>>(), order);
+    assert!(moved.iter().all(|t| t.chapter == Some(f.chapters[1])));
+    for (on, code, task) in [(true, "scene_deleted", "open"), (false, "none", "done")] {
+        f.lost(on);
+        for id in order {
+            assert_eq!((&*f.code(id), &*f.task(id)), (code, task));
+        }
+        assert_eq!(there(&f).iter().map(|t| t.id).collect::<Vec<_>>(), order);
+    }
 }
 // Nghiệm thu P-M70 ca 11.
 #[test]

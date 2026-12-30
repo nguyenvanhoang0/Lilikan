@@ -49,6 +49,7 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 10 | So sánh `["Đi."]` với `["Đi!", "Đi."]`: «Đi.» đứng nguyên, «Đi!» là đoạn thêm; một cặp gần ngưỡng 0,5 chỉ khác chữ hoa |
 | 11 | Câu của ý dời chỗ trong cùng một đoạn vẫn nối đúng hồ sơ (`src-tauri/src/tests/wiki/adoption.rs`) |
 | 12 | Xem trước gộp hồ sơ khi có quan hệ đang ở Lưu trữ: `archived_relations` lớn hơn 0 |
+| 13 | Xuất Markdown cả hai Quyển thật: ca `g29_01` nay tạo Quyển hai lần liền nên ra cùng một Quyển. Đặt Chương vào Quyển 1 trước khi tạo Quyển 2, kiểm hai ID khác nhau (duyệt #1523, làm sau khi PR đó gộp) |
 
 ## Phạm vi sửa
 

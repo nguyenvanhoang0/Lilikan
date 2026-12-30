@@ -1,6 +1,6 @@
 //! Ca nghiệm thu nghiệp vụ hồ sơ và đường lập chỉ mục Wiki của P-M18.
 
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{num::NonZeroU32, sync::Arc};
 
 use rusqlite::{Connection, params};
 use unicode_normalization::UnicodeNormalization;
@@ -567,7 +567,7 @@ fn content(conn: &Connection) -> (String, Vec<(String, String)>, String, String,
 }
 
 fn sync(index: &SearchIndex) {
-    run_search_index(index, NonZeroU32::MIN, 20, &AtomicBool::new(false)).unwrap();
+    run_search_index(index, NonZeroU32::MIN, 20, &Arc::default()).unwrap();
 }
 
 fn profile_with_title(vault: &Vault, scope_id: Uuid, title: &str) -> Uuid {
@@ -596,7 +596,7 @@ fn hits_in(vault: &Vault, context: ContextId, text: &str) -> Vec<Uuid> {
             scope: SearchScope::Context(context),
             limit: NonZeroU32::new(20).unwrap(),
             doc_kinds: None,
-            source_parts: None,
+            sources: None,
         },
     )
     .unwrap()

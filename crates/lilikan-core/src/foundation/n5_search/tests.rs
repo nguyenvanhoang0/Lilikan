@@ -32,10 +32,13 @@ use super::{
 };
 
 mod cancel_targets;
+mod common_words;
 mod counts;
+mod index_check;
 mod projectors;
 mod rebuild_faults;
 mod rebuild_jobs;
+mod row_by_row;
 mod runner;
 mod scopes;
 mod support;
@@ -166,7 +169,7 @@ impl Workspace {
                 scope: SearchScope::Context(self.context),
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()
@@ -580,7 +583,7 @@ fn hides_disabled_module_sources_and_keeps_their_postings() {
             scope: SearchScope::Context(workspace.context),
             limit: BATCH_LIMIT,
             doc_kinds: Some(vec![SearchDocKind::Chapter]),
-            source_parts: None,
+            sources: None,
         },
     )
     .unwrap();

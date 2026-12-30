@@ -39,7 +39,8 @@ async function choose(page, name, option) {
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-async function command(page, code, value, name) {
+// Lệnh của bản ghi duy nhất là nút; nhiều bản ghi thì nằm trong menu của từng bản.
+async function menuCommand(page, code, value, name) {
   await field(page, code)
     .getByRole("button", { name: new RegExp(`: ${value}$`) })
     .click();
@@ -105,7 +106,7 @@ test.describe("reading and writing", () => {
     await expect(field(page, "nghe")).toContainText(
       `Hiệu lực từ ${BRIDGE_NAME}, còn tiếp diễn · Căn cứ: Tác giả xác lập`,
     );
-    await command(page, "nghe", "lái đò", "Gỡ bản ghi");
+    await button(field(page, "nghe"), "Gỡ").click();
     await expect(toast(page)).toContainText("Từ Chương này chưa có giá trị.");
     await expect(bands(page, `${SAU}/nghe`)).toHaveText(["chài lưới"]);
     await expect(reading(page)).toHaveText(
@@ -121,7 +122,7 @@ test.describe("reading and writing", () => {
   test("names the value left after a removal", async ({ page }) => {
     await open(page, `profile=${LAMP}&chapter=${BRIDGE}`);
     await button(screen(page), "Xem tại mốc").click();
-    await command(page, "nguoi_giu", "Hạnh", "Gỡ bản ghi");
+    await menuCommand(page, "nguoi_giu", "Hạnh", "Gỡ bản ghi");
     await expect(toast(page)).toContainText("Từ Chương này: Ông Sáu.");
     await expect(bands(page, `${LAMP}/nguoi_giu`)).toHaveText(["Ông Sáu ▸"]);
   });
@@ -146,20 +147,15 @@ test.describe("reading and writing", () => {
     await page.keyboard.press("End");
     await page.keyboard.press("Enter");
     await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused();
-    // Nút Đóng, rồi nút ⋯ của bản ghi «lái đò».
+    // Nút Đóng, rồi nút «Sửa…» của bản ghi «lái đò».
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    const commands = panel(page).getByRole("group", {
+      name: "Lệnh của bản ghi Nghề: lái đò",
+    });
+    await expect(button(commands, "Sửa…")).toBeFocused();
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Escape");
-    await expect(
-      panel(page).getByRole("button", {
-        name: "Lệnh của bản ghi Nghề: lái đò",
-      }),
-    ).toBeFocused();
-    await page.keyboard.press("Enter");
-    await page.keyboard.press("Enter");
-    await expect(valueField(page)).toBeVisible();
-    await valueField(page).focus();
+    await expect(valueField(page)).toBeFocused();
     await page.keyboard.press("Control+A");
     await page.keyboard.type("buôn ghe");
     await page.keyboard.press("Enter");
@@ -168,10 +164,8 @@ test.describe("reading and writing", () => {
       "chài lưới",
       "buôn ghe ▸",
     ]);
-    await panel(page)
-      .getByRole("button", { name: /buôn ghe$/ })
-      .focus();
-    await page.keyboard.press("ArrowUp");
+    await expect(button(field(page, "nghe"), "Sửa…")).toBeFocused();
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(bands(page, `${SAU}/nghe`)).toHaveText(["chài lưới"]);
     await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused();
@@ -259,7 +253,7 @@ test.describe("dialogs", () => {
     await open(page);
     await cell(page, `${SAU}/nghe`, 1).click();
     await button(screen(page), "Xem tại mốc").click();
-    await command(page, "nghe", "lái đò", "Sửa bản ghi…");
+    await button(field(page, "nghe"), "Sửa…").click();
     await choose(page, "Hiệu lực đến", `Trước ${FLOOD}`);
     await expect(dialog(page).getByRole("alert")).toHaveText(
       "Chỗ kết thúc phải sau chỗ bắt đầu.",
@@ -355,11 +349,11 @@ test.describe("situations", () => {
     await button(screen(page), "Hiện các hồ sơ có bản ghi").click();
     await expect(bands(page, `${SAU}/nghe`)).toHaveCount(2);
     await open(page, "state=off");
-    await expect(screen(page)).toHaveText(
+    await expect(screen(page)).toContainText(
       "Tra tại mốc cần Timeline. Dữ kiện đã ghi vẫn được giữ.",
     );
     await open(page, "state=off&case=facts");
-    await expect(screen(page)).toHaveText(
+    await expect(screen(page)).toContainText(
       "Dữ kiện theo mốc đang tắt ở Truyện này. Dữ kiện đã ghi vẫn được giữ.",
     );
     await open(page, "state=loading");
@@ -384,9 +378,8 @@ test.describe("situations", () => {
     await expect(button(screen(page), "Ghi từ Chương này")).toBeDisabled();
     await expect(button(screen(page), "Sửa bản ghi…")).toBeDisabled();
     await button(screen(page), "Xem tại mốc").click();
-    await field(page, "dang_o").getByRole("button").click();
-    for (const name of ["Sửa bản ghi…", "Gỡ bản ghi"])
-      await expect(page.getByRole("menuitem", { name })).toBeDisabled();
+    for (const name of ["Sửa…", "Gỡ"])
+      await expect(button(field(page, "dang_o"), name)).toBeDisabled();
   });
 
   test("a large story draws only what is near and keeps focus", async ({
