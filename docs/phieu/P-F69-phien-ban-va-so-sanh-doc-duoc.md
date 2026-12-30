@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 17:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cột Phiên bản, So sánh, khung bản cũ.
-- **Bản sửa của** Không có. Gộp P-F47 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md), HD-215 đến HD-223. TL chốt 30/12 theo mô phỏng vòng 2 [#1456](https://github.com/nguyenvanhoang0/Lilikan/pull/1456).
+- **Bản sửa của** Không có. Gộp P-F47 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md), HD-215 đến HD-223. TL chốt 30/12 theo mô phỏng vòng 2 [#1456](https://github.com/nguyenvanhoang0/Lilikan/pull/1456). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1456 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
@@ -49,7 +49,7 @@ Màn hình 1.900 px, Chương 12 có v1 và v2. Bấm So sánh: hai bản đứn
 | 7 | Đóng So sánh hay khung bản cũ thì focus rơi về `body` | về đúng nút của hàng đã mở, ở mọi bề rộng |
 | 8 | Ba nút của một hàng xếp thành ba dòng ở bề rộng mặc định | «Mở ở khung Phụ» và «So sánh» chung một dòng; 676 px thấy ít nhất ba phiên bản |
 | 9 | Hộp Đặt làm bản chính mở với focus ở ×, Enter là đóng | focus ở nút chính, Enter là đặt; hộp Khôi phục focus ở «Hủy» |
-| 10 | Mốc chỉ có ngày giờ tới phút, ba lượt trong một phút giống hệt; mở ra thì đầu khung ghi như mở cả v1 | «v1.3 · 09:08», khác hôm nay thì thêm ngày: «v1.3 · 29/12 09:08»; cùng một tên ở danh sách, tên tab và đầu khung |
+| 10 | Mốc chỉ có ngày giờ tới phút, ba lượt trong một phút giống hệt; mở ra thì đầu khung ghi như mở cả v1 | gọi bằng giờ: «v1 · 09:08», khác hôm nay thì thêm ngày: «v1 · 29/12 09:08», trùng phút thì thêm giây: «v1 · 09:08:21»; cùng một tên ở danh sách, tên tab và đầu khung |
 | 11 | 60 phiên bản; kho chỉ đọc; lỗi so sánh | như nay |
 
 ## Phạm vi sửa
@@ -61,7 +61,8 @@ Màn hình 1.900 px, Chương 12 có v1 và v2. Bấm So sánh: hai bản đứn
 - Ngưỡng 320 px tính trên **bề rộng chữ** của mỗi bản (đã trừ lề và khe giữa), hằng `COMPARE_PANE_TEXT_MIN` cạnh `SMALL_MIN` ở `layout.ts`; không dùng thẳng `SMALL_MIN`, vì số đó là của cả ô khung.
 - Hàng 3: Soạn thảo đưa focus về thân khung sau khi trang tự nhận focus. Để khung có mốc nhận focus ở phần So sánh; ca thử chạy trên Soạn thảo thật (`versions-live.spec.js`).
 - Hàng 9 sửa ở hai hộp này, không sửa `Dialog.svelte` (#1384 đang sửa).
-- Hàng 10: số mốc tính theo thứ tự lõi trả trong từng phiên bản; không thêm trường.
+- Hàng 10: **không đánh số mốc**: app tự dọn mốc cũ, số sẽ trỏ sang bản khác.
+- Hàng 6: «mốc cuối» là lần lưu cuối có đổi chữ trong `revisions` mà `ver_list` trả, không phải mốc cuối phiên.
 - Số tiếng của từng phiên bản (A13) cần lõi trả thêm: để ngoài.
 - #1384, #1410, #1413, #1424, #1425, #1433, #1434, #1435 đang sửa Soạn thảo hay `versions/`: bên gộp sau lấy `main`.
 - Hàng 4: khung có `snapshot` đổi vai từ `doc` sang `side`, **vẫn không bao giờ có quyền sửa** («Sửa ở đây» ẩn); sửa chú thích ở `tabs.ts` dòng 41.

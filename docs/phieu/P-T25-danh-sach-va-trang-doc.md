@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 21:40 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
 
 - **Làn** TL · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas; chỉ Claude 1 nhận) · **Trạng thái** dang_lam · **Nhận** Claude 1
 - **Cần có trước** —; **Mở khóa** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E61](P-E61-duyet-nhanh-that.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
@@ -63,7 +63,10 @@ Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết ph
 Dùng bản mới của A26: G, S, A trên danh sách, không còn màn Duyệt nhanh (09, IDEA-08). Bản thử A26 còn hai chỗ phải sửa ở lượt 2:
 
 - Chấm ý cuối của «Mới ghi» xong thì **dừng**, báo «Đã duyệt hết ý mới»; không chọn sang ý đã quyết. Ý kế tính theo thứ tự đang hiện.
-- Bỏ phím → khỏi bảng phím, ↓ đã thay. Đầu nhóm ghi «Mới ghi · còn N»; Ctrl+Z hoàn tác và chọn lại đúng ý.
+- Nhóm theo tag hay nơi dùng thì ý kế là ý **Mới** kế tiếp theo thứ tự đang hiện, qua cả ranh giới nhóm; hết phía sau thì lấy phía trước. Tự chọn một ý đã quyết rồi chấm thì ở lại ý đó. `idea.review` tắt: không chia vòng đời, G và S không nhận, A vẫn chạy.
+- Bỏ phím →, bỏ «Bỏ qua» khỏi bảng phím và bảng tương tác, ↓ đã thay. Đầu nhóm ghi «Mới ghi · còn N»; Ctrl+Z hoàn tác và chọn lại đúng ý.
+
+**A28:** Enter và bấm đúp cùng mở «Sửa…», như mọi danh sách khác; duyệt bằng nút ở trang đọc. **A26, Cần xử lý:** thêm «Quyển» vào «Nhóm theo». **A1.1:** «danh sách có trang đọc thì cuộn liền; Kệ Truyện và Wiki giữ 24 mục mỗi trang». **Tiến độ:** vẽ ca chưa có hoặc chỉ có một nơi đăng, hộp «Thêm nơi đăng» (HD-237, HD-238).
 
 Cùng lượt: bỏ mục Tiến độ khỏi Hành trình viết ở A26, A27, vì Tiến độ đã là tab của trang Truyện (HD-229); vẽ lỗi lúc ghi cột mốc, phiên qua nửa đêm, Truyện tên dài (HD-227, HD-233).
 
