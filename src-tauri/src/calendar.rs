@@ -1,12 +1,18 @@
-//! Lệnh Lịch và giờ của cảnh trên kho của phiên hiện tại.
+//! Lệnh Lịch, giờ của cảnh, Sự kiện và mốc gốc trên kho của phiên hiện tại.
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
     modules::{
         m04_tl::TimelineReadProvider,
         m05_cal::commands::{
-            self, CalConvertReq, CalConvertRes, CalCreateReq, CalCreateRes, CalGetReq, CalGetRes,
-            CalListReq, CalListRes, CalRebuildReq, CalRebuildRes, CalRebuildUndoReq,
+            self, CalConvertReq, CalConvertRes, CalCreateReq, CalCreateRes, CalEventArchiveReq,
+            CalEventArchiveRes, CalEventConflictGetReq, CalEventConflictGetRes, CalEventCreateReq,
+            CalEventCreateRes, CalEventListReq, CalEventListRes, CalEventOrderSetReq,
+            CalEventOrderSetRes, CalEventRestoreReq, CalEventRestoreRes, CalEventSceneLinkReq,
+            CalEventSceneLinkRes, CalEventSceneUnlinkReq, CalEventSceneUnlinkRes,
+            CalEventTimeSetReq, CalEventTimeSetRes, CalEventUpdateReq, CalEventUpdateRes,
+            CalGetReq, CalGetRes, CalListReq, CalListRes, CalOriginGetReq, CalOriginGetRes,
+            CalOriginSetReq, CalOriginSetRes, CalRebuildReq, CalRebuildRes, CalRebuildUndoReq,
             CalRebuildUndoRes, CalRemovalPreviewReq, CalRemovalPreviewRes, CalRemoveReq,
             CalRemoveRes, CalRestoreReq, CalRestoreRes, CalSceneTimeClearReq, CalSceneTimeClearRes,
             CalSceneTimeListReq, CalSceneTimeListRes, CalSceneTimePreviewReq,
@@ -153,4 +159,105 @@ pub(crate) fn cal_scene_time_preview(
     req: CalSceneTimePreviewReq,
 ) -> Result<CalSceneTimePreviewRes, AppError> {
     commands::cal_scene_time_preview(&state.session()?.vault, &TimelineReadProvider, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_list(
+    state: State<'_, AppState>,
+    req: CalEventListReq,
+) -> Result<CalEventListRes, AppError> {
+    commands::cal_event_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_create(
+    state: State<'_, AppState>,
+    req: CalEventCreateReq,
+) -> Result<CalEventCreateRes, AppError> {
+    commands::cal_event_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_update(
+    state: State<'_, AppState>,
+    req: CalEventUpdateReq,
+) -> Result<CalEventUpdateRes, AppError> {
+    commands::cal_event_update(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_archive(
+    state: State<'_, AppState>,
+    req: CalEventArchiveReq,
+) -> Result<CalEventArchiveRes, AppError> {
+    commands::cal_event_archive(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_restore(
+    state: State<'_, AppState>,
+    req: CalEventRestoreReq,
+) -> Result<CalEventRestoreRes, AppError> {
+    commands::cal_event_restore(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_time_set(
+    state: State<'_, AppState>,
+    req: CalEventTimeSetReq,
+) -> Result<CalEventTimeSetRes, AppError> {
+    commands::cal_event_time_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_order_set(
+    state: State<'_, AppState>,
+    req: CalEventOrderSetReq,
+) -> Result<CalEventOrderSetRes, AppError> {
+    commands::cal_event_order_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_scene_link(
+    state: State<'_, AppState>,
+    req: CalEventSceneLinkReq,
+) -> Result<CalEventSceneLinkRes, AppError> {
+    commands::cal_event_scene_link(&state.session()?.vault, &TimelineReadProvider, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_scene_unlink(
+    state: State<'_, AppState>,
+    req: CalEventSceneUnlinkReq,
+) -> Result<CalEventSceneUnlinkRes, AppError> {
+    commands::cal_event_scene_unlink(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_event_conflict_get(
+    state: State<'_, AppState>,
+    req: CalEventConflictGetReq,
+) -> Result<CalEventConflictGetRes, AppError> {
+    commands::cal_event_conflict_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_origin_get(
+    state: State<'_, AppState>,
+    req: CalOriginGetReq,
+) -> Result<CalOriginGetRes, AppError> {
+    commands::cal_origin_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn cal_origin_set(
+    state: State<'_, AppState>,
+    req: CalOriginSetReq,
+) -> Result<CalOriginSetRes, AppError> {
+    commands::cal_origin_set(
+        &state.session()?.vault,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
 }
