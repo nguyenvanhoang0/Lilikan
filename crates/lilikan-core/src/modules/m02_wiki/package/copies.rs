@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-fn child(parent: Uuid, field: &str, id: Uuid) -> Uuid {
+pub(super) fn child(parent: Uuid, field: &str, id: Uuid) -> Uuid {
     Uuid::new_v5(&parent, format!("{field}:{id}").as_bytes())
 }
 
@@ -87,6 +87,11 @@ pub(super) fn decode(
     let mut from_package = BTreeSet::new();
     let mut settled = Vec::with_capacity(records.len());
     for mut record in records {
+        match &mut record {
+            Record::Link(link) => link.remap(db, ctx)?,
+            Record::Adoption(adoption) => adoption.remap(db, ctx)?,
+            _ => {}
+        }
         if let Record::Merge(merge) = &mut record {
             match kept_side(db, &merge.log, &loaded, ctx)? {
                 Kept::Nothing => continue,

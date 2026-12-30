@@ -27,7 +27,9 @@ use super::{
 };
 
 mod coverage;
+mod retention;
 use coverage::TEMP_COVERAGE;
+pub(super) use retention::ContentDay;
 
 const PUBLICATION: &str = "publication.json";
 pub(super) const MANIFEST: &str = "manifest.json";
@@ -74,6 +76,9 @@ pub(super) struct Publication {
     /// Số Truyện đang hoạt động trong ảnh chụp của gói Toàn Thư viện (P-E71). Gói cũ không có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub story_count: Option<u32>,
+    /// Ngày của bản, dùng khi dọn (P-G15). Gói Toàn Thư viện và gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_day: Option<ContentDay>,
 }
 
 /// Thế hệ trong một thư mục phạm vi, chỉ theo tên.
@@ -156,6 +161,7 @@ pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
         shared_deps_stamp: None,
         journal_hash: None,
         story_count: Some(vault.read_transaction(DbFile::Workspace, support::active_story_count)?),
+        content_day: None,
     };
     io.run(|| fs::create_dir_all(&root))?;
     publish_generation(io, stage, &root, &info, || Ok(()))?;
@@ -470,6 +476,7 @@ fn scan(
     })?;
     let mut inventory = Inventory::default();
     let mut temporary = Vec::new();
+    let mut leftovers = Vec::new();
     for entry in entries {
         let name = entry.file_name();
         let Some(name) = name.to_str() else {
@@ -495,6 +502,11 @@ fn scan(
                 }))
         {
             temporary.push((entry.path(), io.run(|| entry.file_type())?));
+        } else if matches!(mode, Scan::Recover { cleanup: true })
+            && retention::is_leftover(name)
+            && entry.file_type().is_ok_and(|kind| kind.is_dir())
+        {
+            leftovers.push(entry.path());
         }
     }
     // Đợi xác thực tất cả ứng viên trước khi dọn. Một lượt chưa đọc được
@@ -513,6 +525,9 @@ fn scan(
         {
             io.run(|| fs::remove_file(&path))?;
         }
+    }
+    for path in leftovers {
+        retention::discard(&path);
     }
     inventory
         .verified
@@ -726,7 +741,7 @@ pub(super) fn current_publication_time(
 }
 
 /// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
-/// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức.
+/// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
 pub(super) fn stale(
     io: StagingIo<'_>,
     root: &Path,
@@ -735,7 +750,7 @@ pub(super) fn stale(
 ) -> Result<Vec<Generation>, AppError> {
     let limits = support::limits()?;
     if source.scope != PackageScope::Library {
-        return Ok(beyond(inventory, &inventory.managed, limits.retain));
+        return Ok(retention::beyond_daily(inventory, limits.retain));
     }
     let mut automatic = Vec::new();
     let mut manual = Vec::new();
@@ -779,6 +794,8 @@ fn beyond(inventory: &Inventory, group: &[Generation], retain: usize) -> Vec<Gen
         .collect()
 }
 
+/// Dọn sau khi chỉ dấu mới đã đọc kiểm. Bản đang bị giữ thì để lại cho lượt sau và không trả lỗi, vì bản
+/// mới đã công bố. Chỉ trả lỗi khi chỉ dấu không còn trỏ vào bản mới nhất.
 pub(super) fn prune(
     io: StagingIo<'_>,
     root: &Path,
@@ -793,14 +810,29 @@ pub(super) fn prune(
             AppError::new("io.unreadable").with_detail("Backup pointer changed before pruning")
         );
     }
-    for generation in stale {
-        io.run(|| fs::remove_dir_all(root.join(generation.name())))?;
+    let mut pruned = Vec::new();
+    for &generation in stale {
+        let leftover = root.join(retention::leftover_name(generation));
+        // Đổi tên trước, để thư mục xóa dở không bị đếm là gói hỏng.
+        if io
+            .rename(
+                "backup.rename_pruned",
+                &root.join(generation.name()),
+                &leftover,
+            )
+            .is_ok()
+        {
+            retention::discard(&leftover);
+            pruned.push(generation);
+        }
     }
-    inventory.managed.retain(|item| !stale.contains(item));
+    inventory.managed.retain(|item| !pruned.contains(item));
     inventory
         .verified
-        .retain(|item| !stale.contains(&item.info.generation));
-    sync_directory(io, root)
+        .retain(|item| !pruned.contains(&item.info.generation));
+    // Mất điện trước khi thư mục kịp đồng bộ thì bản cũ hiện lại và được dọn ở lượt sau.
+    let _ = sync_directory(io, root);
+    Ok(())
 }
 
 pub(super) fn sync_tree(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> {

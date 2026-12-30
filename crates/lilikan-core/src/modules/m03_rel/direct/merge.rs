@@ -3,7 +3,10 @@ use super::*;
 use crate::contracts::profile_merge::{
     MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
 };
-use crate::modules::m03_rel::{package::copied_span, skills::can_learn};
+use crate::modules::m03_rel::{
+    package::{copied_row, copied_span},
+    skills::can_learn,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -168,6 +171,11 @@ pub(in crate::modules::m03_rel) fn remap_log(
         learned,
     } = parse_log(log)?;
     let moved = |id: Uuid| ids(id).unwrap_or(id);
+    let copied = |owner: Uuid, holder: Uuid, key: &str, row: Uuid| {
+        let (new_owner, new_holder) = (ids(owner), ids(holder));
+        (new_owner.is_some() || new_holder.is_some())
+            .then(|| copied_row(new_owner, new_holder.unwrap_or(holder), key, row))
+    };
     let bound = |b: Bound| match b {
         Bound::Chapter(id) => Bound::Chapter(moved(id)),
         Bound::Scene(id) => Bound::Scene(moved(id)),
@@ -201,7 +209,8 @@ pub(in crate::modules::m03_rel) fn remap_log(
     let holdings: Vec<_> = holdings
         .into_iter()
         .filter_map(|mut image| {
-            image.id = ids(image.id)?;
+            // N1 không biết ID lồng trong danh sách của người giữ, nên tính lại như lúc nạp.
+            image.id = copied(image.system, image.holder, "holding_id", image.id)?;
             image.context = moved(image.context);
             image.system = moved(image.system);
             image.holder = moved(image.holder);
@@ -213,7 +222,7 @@ pub(in crate::modules::m03_rel) fn remap_log(
     let learned: Vec<_> = learned
         .into_iter()
         .filter_map(|mut image| {
-            image.id = ids(image.id)?;
+            image.id = copied(image.tree, image.learner, "learn_id", image.id)?;
             image.context = moved(image.context);
             image.tree = moved(image.tree);
             image.learner = moved(image.learner);
