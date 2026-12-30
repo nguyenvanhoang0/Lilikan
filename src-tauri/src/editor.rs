@@ -87,7 +87,9 @@ pub(crate) fn ed_doc_open(
         None
     };
     let (target, is_main_pane) = (req.target, req.is_main_pane);
-    let res = match session.editor.ed_doc_open(req) {
+    let opened = session.editor.ed_doc_open(req);
+    report_damaged_history(&state, &session);
+    let res = match opened {
         Ok(res) => res,
         Err(error) => {
             if let Some(taken) = taken {
@@ -273,7 +275,25 @@ pub(crate) fn ed_resume_get(
     state: State<'_, AppState>,
     req: EdResumeGetReq,
 ) -> Result<EdResumeGetRes, AppError> {
-    state.session()?.editor.ed_resume_get(req)
+    let session = state.session()?;
+    let result = session.editor.ed_resume_get(req);
+    report_damaged_history(&state, &session);
+    result
+}
+
+/// Để lại một dòng chẩn đoán cho mỗi mốc cũ hỏng mà lượt mở vừa bỏ qua (P-G40).
+fn report_damaged_history(state: &AppState, session: &Session) {
+    let codes = session.editor.take_damaged_history();
+    if codes.is_empty() {
+        return;
+    }
+    if let Ok(recorder) = state.lock_recorder()
+        && let Some(recorder) = recorder.as_ref()
+    {
+        for code in &codes {
+            recorder.damaged_revision(code);
+        }
+    }
 }
 
 #[tauri::command]

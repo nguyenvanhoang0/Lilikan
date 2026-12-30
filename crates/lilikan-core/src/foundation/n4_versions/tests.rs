@@ -25,6 +25,54 @@ impl TestDirectory {
     pub(super) fn open(&self) -> Vault {
         Vault::open(&self.0).unwrap()
     }
+
+    /// Kho cần khả năng ghi mà bản app này không biết thì mở chỉ đọc. Mọi `Vault` khác phải đóng trước.
+    pub(super) fn open_read_only(&self) -> Vault {
+        self.open()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO vault_capabilities (capability_key, owner_part, format_version,
+                        need_to_write, first_app_version, added_utc_ms)
+                     VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let vault = self.open();
+        assert!(vault.is_read_only());
+        vault
+    }
+
+    /// Làm nội dung của một mốc đọc ra lỗi ổ đĩa thật: chỉ mục WAL vẫn trỏ tới trang đã bị cắt khỏi tệp WAL.
+    /// Bên gọi giữ một `Vault` mở để WAL không bị gộp lại.
+    pub(super) fn break_page_of(&self, revision_id: Uuid) {
+        let conn = rusqlite::Connection::open(self.0.join("workspace.sqlite3")).unwrap();
+        let resize = |bytes: i64| {
+            let changed = conn
+                .execute(
+                    "UPDATE content_blobs SET payload = randomblob(?2), stored_bytes = ?2
+                     WHERE content_key = (SELECT content_key FROM doc_revisions WHERE revision_id = ?1)",
+                    params![revision_id.as_bytes(), bytes],
+                )
+                .unwrap();
+            assert_eq!(changed, 1);
+        };
+        // Lượt đầu có thể tách trang lá. Lượt sau thêm đúng số trang tràn (4092 byte mỗi trang) nên các trang
+        // mới ở cuối tệp, cũng là cuối WAL, chỉ thuộc blob này.
+        resize(200_000);
+        let busy: i64 = conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(busy, 0);
+        resize(200_000 + 50 * 4092);
+        let wal = fs::OpenOptions::new()
+            .write(true)
+            .open(self.0.join("workspace.sqlite3-wal"))
+            .unwrap();
+        let length = wal.metadata().unwrap().len();
+        wal.set_len(length - 4096).unwrap();
+    }
 }
 
 impl Drop for TestDirectory {

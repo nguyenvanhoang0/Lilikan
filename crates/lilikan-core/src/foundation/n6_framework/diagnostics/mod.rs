@@ -185,6 +185,8 @@ enum Event {
     Ready(ReadyMark, Stamp),
     Resume(OpId, ResumeSample),
     SearchIndex(SearchIndexSample),
+    /// Mã lỗi của một mốc cũ không đọc được, kèm mốc lịch (P-G40).
+    DamagedRevision(&'static str, i64),
     Finished(RunOutcome, Option<Sender<()>>),
 }
 
@@ -198,6 +200,15 @@ struct SearchIndexSample {
 /// Mã kết quả khi luồng chỉ mục đóng quá hạn (danh_muc_ma.toml `[diagnostics]`).
 const SEARCH_CLOSE_SLOW: &str = "close_slow";
 
+/// Mã của `loi.toml` ứng với `code`. Mã lạ thành `internal.bug` để chữ ngoài danh mục không bao giờ
+/// vào nhật ký.
+fn known_code(code: &str) -> &'static str {
+    ERROR_CODES
+        .iter()
+        .find(|(known, _)| *known == code)
+        .map_or("internal.bug", |(known, _)| known)
+}
+
 /// Tay cầm để việc nền của chỉ mục tìm báo lỗi (P-G26). Chỉ giữ tham chiếu yếu tới hàng đợi, nên
 /// một phiên kho còn sống không làm `Recorder::shutdown` phải chờ. Không có bộ ghi, bộ ghi đã đóng,
 /// đã tắt ghi hoặc hàng đợi đầy thì bỏ mẫu mà không bật cờ thiếu ghi nhận của HP-01.
@@ -208,14 +219,9 @@ pub struct SearchIndexReporter {
 }
 
 impl SearchIndexReporter {
-    /// Ghi một lượt chỉ mục lỗi theo mã của `loi.toml`. Mã lạ được ghi là `internal.bug` để chữ
-    /// ngoài danh mục không bao giờ vào nhật ký.
+    /// Ghi một lượt chỉ mục lỗi theo mã của `loi.toml`.
     pub fn failed(&self, code: &str) {
-        let code = ERROR_CODES
-            .iter()
-            .find(|(known, _)| *known == code)
-            .map_or("internal.bug", |(known, _)| known);
-        self.send(code, None);
+        self.send(known_code(code), None);
     }
 
     /// Ghi lượt đóng luồng chỉ mục quá hạn, kèm thời gian từ lúc hủy tới lúc luồng nhả kho.
@@ -382,6 +388,16 @@ impl Recorder {
         SearchIndexReporter {
             sender: self.sender.as_ref().map(Arc::downgrade).unwrap_or_default(),
             enabled: Arc::clone(&self.enabled),
+        }
+    }
+
+    /// Ghi mã lỗi của một mốc cũ hỏng mà lượt mở đã bỏ qua (P-G40). Không chờ; đã tắt ghi hoặc hàng đợi đầy
+    /// thì bỏ mẫu mà không bật cờ thiếu ghi nhận của HP-01.
+    pub fn damaged_revision(&self, code: &str) {
+        if self.enabled.load(Ordering::Relaxed)
+            && let Some(sender) = self.sender.as_ref()
+        {
+            let _ = sender.try_send(Event::DamagedRevision(known_code(code), utc_now_ms()));
         }
     }
 

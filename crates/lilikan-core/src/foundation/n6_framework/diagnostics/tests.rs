@@ -823,6 +823,41 @@ fn search_index_samples_keep_only_known_codes() {
     );
 }
 
+// Nghiệm thu P-G40 ca 8: mỗi mốc hỏng một dòng, chỉ có mã trong danh mục; đã tắt ghi thì không ghi.
+#[test]
+fn damaged_revision_samples_keep_only_known_codes() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    recorder.damaged_revision("db.integrity");
+    recorder.damaged_revision("Chương 12");
+    recorder.set_enabled(false);
+    recorder.damaged_revision("io.unreadable");
+    recorder.shutdown();
+    let conn = database(&dir);
+    let mut stmt = conn
+        .prepare(
+            "SELECT result_code FROM diag_samples
+             WHERE sample_kind = 'damaged_revision' ORDER BY rowid",
+        )
+        .unwrap();
+    let codes: Vec<String> = stmt
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(codes, ["db.integrity", "internal.bug"]);
+}
+
+// Nghiệm thu P-G40 ca 8: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_damaged_revisions_without_flagging_marks() {
+    let (recorder, receiver) = full_recorder();
+    recorder.damaged_revision("db.integrity");
+    assert!(!recorder.has_missing_observations());
+    assert!(matches!(receiver.try_recv(), Ok(Event::Ready(..))));
+    assert!(receiver.try_recv().is_err());
+}
+
 // Nghiệm thu P-G26 ca 7: hàng đợi đầy thì bỏ mẫu của chỉ mục, không báo thiếu số đo mở app.
 #[test]
 fn a_full_queue_drops_search_samples_without_flagging_marks() {

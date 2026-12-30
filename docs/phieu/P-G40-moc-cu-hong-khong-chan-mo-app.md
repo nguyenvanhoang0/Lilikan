@@ -67,8 +67,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -83,4 +83,16 @@ Phục hồi từ bản sao lưu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8, mô phỏng #1484, #1493. Đọc thêm: `n3_editor/mod.rs` (`ed_doc_open` dùng chung phép dò), `n1_vault/storage/mod.rs` (mã lỗi SQLite, vòng giao dịch).
+- **Đã xong** Mốc cũ hỏng thì Viết tiếp mở bản mới nhất ở đầu bài, và để lại một dòng `damaged_revision` cho mỗi mốc trong một lần mở kho. Màn đọc điểm lỗi có thêm «Mở Thư viện».
+- **Ổ có chỗ hỏng thật** SQLite trả lỗi đọc rồi **tự lùi cả giao dịch**; chỉ nuốt lỗi thì lượt mở vẫn hỏng lúc commit. `n3_editor/history.rs` nhận ra việc đó, chạy lại lượt mở một lần và bỏ qua mốc hỏng. Ca `a_disk_read_error_in_history_still_opens` tạo lỗi đĩa thật bằng cách cắt WAL.
+- **Ca 1b** `ed_doc_open` từ trang Truyện dùng cùng phép dò, nên cũng được sửa.
+- **Điểm nối** `Editor::take_damaged_history()` trả mã chưa báo; adapter gọi sau `ed_resume_get`, `ed_doc_open`. `Recorder::damaged_revision(code)`. Kiểu trả của lệnh không đổi.
+- **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
+- **Ca đỏ** @@RED@@
+- **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
+- **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho». Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
+- **Kiểm** @@CHECK@@
+- **Còn mở** CI ở commit cuối. #1546 đổi `Event::SearchIndex` thành mẫu chung có `SampleKind`: bên gộp sau đưa `damaged_revision` vào bảng đó. Chạm thêm #1535, #1556, #1578 (`diagnostics/`), #1487 (`editor.rs`, danh mục), #1565 (danh mục), #1435, #1521, #1522, #1545, #1570 (`App.svelte`, `vi.json`).
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** (1) Tên `damaged_revision` do người làm đặt vì phiếu cho thêm loại mà chưa cho tên; giữ không? (2) Trang tải lại khi đang ở Cài đặt mà đọc điểm lỗi: «Mở Thư viện» đưa về Thư viện đúng chữ trên nút, không ở lại Cài đặt; đúng ý không?

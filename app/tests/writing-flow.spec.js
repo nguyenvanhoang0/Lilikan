@@ -446,6 +446,131 @@ test("B10-8 a failed startup read shows the error with retry", async ({
   expect(page.url()).toBe(studioUrl);
 });
 
+// Nghiệm thu P-G40: đọc điểm Viết tiếp lỗi thì vẫn vào được Thư viện, điểm cũ không mất.
+test.describe("P-G40 resume read keeps failing", () => {
+  const readFault = { command: "edResumeGet", code: "db.integrity" };
+  const readAgain = (page) => page.getByRole("button", { name: "Đọc lại" });
+  const openLibrary = (page) =>
+    page.getByRole("button", { name: "Mở Thư viện" });
+
+  async function restartWith(page, faults) {
+    await page.evaluate(
+      ([key, items]) => sessionStorage.setItem(key, JSON.stringify(items)),
+      [FAULTS_KEY, faults],
+    );
+    await page.goto("/");
+    await expect(readAgain(page)).toBeVisible();
+  }
+
+  async function writeOneChapter(page) {
+    await createChapter(page);
+    await page.keyboard.type("Có điểm");
+    await expect(saveStatus(page)).toHaveText(/đã lưu/i);
+    await expect
+      .poll(async () => (await sampleState(page)).space_point)
+      .not.toBeNull();
+    return (await sampleState(page)).space_point;
+  }
+
+  test("cases 3, 4, 6: the library, stories and settings stay usable and the point is kept", async ({
+    page,
+  }) => {
+    const point = await writeOneChapter(page);
+    // Màn khởi động, bấm Đọc lại, rồi thẻ Viết tiếp ở Thư viện: lượt đọc nào cũng lỗi.
+    await restartWith(page, Array(3).fill(readFault));
+    const alert = page.getByRole("alert");
+    await expect(alert).toBeVisible();
+    const message = await alert.innerText();
+    await readAgain(page).click();
+    await expect(readAgain(page)).toBeVisible();
+    await openLibrary(page).click();
+    await expect(pageTitle(page)).toHaveText("Thư viện");
+    await expect(page.getByRole("alert")).toContainText(message.split("\n")[0]);
+    expect((await sampleState(page)).space_point).toEqual(point);
+
+    await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+    await page.getByRole("button", { name: "Chương mới" }).click();
+    await expect(editor(page)).toBeFocused();
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await expect(pageTitle(page)).toHaveText("Cài đặt");
+  });
+
+  test("case 6: the next start reads the same point again", async ({
+    page,
+  }) => {
+    const point = await writeOneChapter(page);
+    const studioUrl = page.url();
+    await restartWith(page, Array(2).fill(readFault));
+    await openLibrary(page).click();
+    await expect(pageTitle(page)).toHaveText("Thư viện");
+    await restartWith(page, [readFault]);
+    expect((await sampleState(page)).space_point).toEqual(point);
+    await readAgain(page).click();
+    await expect(editor(page)).toHaveText("Có điểm");
+    expect(page.url()).toBe(studioUrl);
+  });
+
+  test("case 4: the library opens even when the page reloaded on settings", async ({
+    page,
+  }) => {
+    await writeOneChapter(page);
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await expect(pageTitle(page)).toHaveText("Cài đặt");
+    await page.evaluate(
+      ([key, items]) => sessionStorage.setItem(key, JSON.stringify(items)),
+      [
+        FAULTS_KEY,
+        [
+          { command: "cfgIncidentGet", patch: { reloaded: 1 } },
+          readFault,
+          readFault,
+        ],
+      ],
+    );
+    await page.reload();
+    await openLibrary(page).click();
+    await expect(pageTitle(page)).toHaveText("Thư viện");
+  });
+
+  test("case 5: a busy vault only needs another read", async ({ page }) => {
+    await writeOneChapter(page);
+    await restartWith(page, [{ command: "edResumeGet", code: "db.busy" }]);
+    await readAgain(page).click();
+    await expect(editor(page)).toHaveText("Có điểm");
+  });
+
+  for (const width of [1100, 1440])
+    test(`case 3: both buttons fit and answer the keyboard at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await writeOneChapter(page);
+      await restartWith(page, Array(2).fill(readFault));
+      const [library, again] = [
+        await openLibrary(page).boundingBox(),
+        await readAgain(page).boundingBox(),
+      ];
+      // Cùng một hàng, nút chính đứng sau, không chồng nhau, không tràn cửa sổ.
+      expect(library.y).toBe(again.y);
+      expect(library.x + library.width).toBeLessThan(again.x);
+      expect(again.x + again.width).toBeLessThanOrEqual(width);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+
+      await openLibrary(page).focus();
+      await page.keyboard.press("Tab");
+      await expect(readAgain(page)).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Enter");
+      await expect(pageTitle(page)).toHaveText("Thư viện");
+    });
+});
+
 test("B10-9 a retryable resume write is resent with the same op_id", async ({
   page,
 }) => {

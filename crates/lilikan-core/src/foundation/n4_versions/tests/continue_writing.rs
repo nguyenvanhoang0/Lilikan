@@ -125,6 +125,19 @@ impl Fixture {
             .unwrap()
     }
 
+    fn stored_space_revision(&self) -> Uuid {
+        self.dir
+            .open()
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT revision_id FROM local_resume_points WHERE resume_kind = 'space'",
+                    [],
+                    |row| super::storage::uuid_at(row, 0),
+                )?)
+            })
+            .unwrap()
+    }
+
     fn check(&self, editor: &Editor, expected: &ResumePoint, fallback: Option<&str>) {
         let opened = open(editor, self.target, true);
         for space in [true, false] {
@@ -503,36 +516,189 @@ fn main_pane_keeps_both_failures() {
     assert_eq!(open(&editor, case.target, true).resume, got.point);
 }
 
-// P-A61: hỏng blob của mốc dùng dò hàng xóm khác với dọn mốc đó.
-#[test]
-fn damaged_history_is_not_purged() {
-    let case = Fixture::new(false);
-    let editor = Editor::new(case.dir.open());
-    let mut body = case.body.clone();
-    body["content"].as_array_mut().unwrap().remove(3);
-    save_content(&editor, case.target, body, SaveKind::Auto);
-    case.dir
-        .open()
+/// Làm hỏng nội dung của một mốc: đọc được dòng blob nhưng hash không khớp.
+fn damage(dir: &TestDirectory, revision_id: Uuid) {
+    dir.open()
         .write(DbFile::Workspace, |tx| {
             let changed = tx.execute(
                 "UPDATE content_blobs SET payload = zeroblob(stored_bytes)
      WHERE content_key = (SELECT content_key FROM doc_revisions WHERE revision_id = ?1)",
-                [case.point.revision_id.as_bytes()],
+                [revision_id.as_bytes()],
             )?;
             assert_eq!(changed, 1);
             Ok(())
         })
         .unwrap();
-    assert_eq!(
-        editor
-            .ed_resume_get(EdResumeGetReq {
-                workspace_key: KEY.into(),
-                scope: ResumeScope::Space
-            })
-            .unwrap_err()
-            .code,
-        "db.integrity"
+}
+
+/// Lưu một tip mới không còn đoạn thứ tư, là đoạn chứa con trỏ của điểm đã lưu.
+fn drop_caret_paragraph(case: &Fixture, editor: &Editor, target: DocTarget) -> ResumePoint {
+    let mut body = case.body.clone();
+    body["content"].as_array_mut().unwrap().remove(3);
+    ResumePoint {
+        target,
+        revision_id: save_content(editor, target, body, SaveKind::Auto),
+        caret: None,
+        ..case.point.clone()
+    }
+}
+
+fn revision_exists(dir: &TestDirectory, revision_id: Uuid) -> bool {
+    dir.open()
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM doc_revisions JOIN content_blobs USING (content_key)
+                 WHERE revision_id = ?1)",
+                [revision_id.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-G40 ca 1, 1b, bất biến 3 (P-A61: hỏng blob của mốc dùng dò hàng xóm khác với dọn mốc đó).
+#[test]
+fn damaged_history_is_not_purged() {
+    let case = Fixture::new(false);
+    let editor = Editor::new(case.dir.open());
+    let start = drop_caret_paragraph(&case, &editor, case.target);
+    damage(&case.dir, case.point.revision_id);
+
+    let got = get(&editor, case.target, true);
+    assert_eq!(got.point.as_ref(), Some(&start));
+    assert_eq!(json!(got)["fallback"], "document_start");
+    assert_eq!(json!(got)["point_source"], "saved_point");
+    assert!(got.resume_relocated);
+    assert_eq!(got.reason, None);
+    let opened = open(&editor, case.target, true);
+    assert_eq!(opened.revision_id, start.revision_id);
+    assert_eq!(opened.resume.as_ref(), Some(&start));
+    assert_eq!(json!(opened)["fallback"], "document_start");
+    assert!(revision_exists(&case.dir, case.point.revision_id));
+    assert_eq!(case.stored_space_revision(), case.point.revision_id);
+}
+
+// Nghiệm thu P-G40 ca 1b: mở từ trang Truyện (không phải Viết tiếp) đọc bản chính nhưng dùng cùng phép dò.
+#[test]
+fn damaged_history_opens_from_the_story_page() {
+    let case = Fixture::new(true);
+    let editor = Editor::new(case.dir.open());
+    remember(&editor, ResumeScope::Doc(case.target), &case.point).unwrap();
+    let start = drop_caret_paragraph(&case, &editor, case.target);
+    damage(&case.dir, case.point.revision_id);
+    let opened = open(&editor, case.target, false);
+    assert_eq!(opened.revision_id, start.revision_id);
+    assert_eq!(opened.resume, Some(start));
+    assert_eq!(json!(opened)["fallback"], "document_start");
+}
+
+// Nghiệm thu P-G40 ca 2: mốc hỏng nằm trên đường kế thừa của nhánh.
+#[test]
+fn damaged_inherited_history_opens_at_the_start() {
+    let case = Fixture::new(false);
+    let branch = super::resume::inherited_branch(
+        &case.dir.open(),
+        case.target,
+        case.main.version_id,
+        case.point.revision_id,
     );
+    let editor = Editor::new(case.dir.open());
+    let point = ResumePoint {
+        target: branch,
+        ..case.point.clone()
+    };
+    remember(&editor, ResumeScope::Space, &point).unwrap();
+    let start = drop_caret_paragraph(&case, &editor, branch);
+    damage(&case.dir, case.point.revision_id);
+
+    let got = get(&editor, branch, true);
+    assert_eq!(got.point.as_ref(), Some(&start));
+    assert_eq!(json!(got)["fallback"], "document_start");
+    assert_eq!(open(&editor, branch, true).resume, Some(start));
+    assert!(revision_exists(&case.dir, case.point.revision_id));
+}
+
+// Nghiệm thu P-G40 ca 7: kho chỉ đọc cũng mở được ở đầu bài.
+#[test]
+fn damaged_history_opens_in_a_read_only_vault() {
+    let case = Fixture::new(false);
+    let start = drop_caret_paragraph(&case, &Editor::new(case.dir.open()), case.target);
+    damage(&case.dir, case.point.revision_id);
+
+    let editor = Editor::new(case.dir.open_read_only());
+    assert_eq!(get(&editor, case.target, true).point.as_ref(), Some(&start));
+    assert_eq!(open(&editor, case.target, true).resume, Some(start));
+}
+
+// Nghiệm thu P-G40 ca 1: chỗ hỏng trên ổ làm SQLite trả lỗi đọc và tự lùi cả giao dịch đang mở. Lượt mở vẫn
+// phải xong, kể cả khi mở ở khung chính (có ghi lịch sử mở).
+#[test]
+fn a_disk_read_error_in_history_still_opens() {
+    let case = Fixture::new(false);
+    let vault = case.dir.open();
+    let editor = Editor::new(case.dir.open());
+    let start = drop_caret_paragraph(&case, &editor, case.target);
+    case.dir.break_page_of(case.point.revision_id);
+    let failure = vault
+        .read(DbFile::Workspace, |conn| {
+            let bytes: Vec<u8> = conn.query_row(
+                "SELECT payload FROM content_blobs JOIN doc_revisions USING (content_key)
+                 WHERE revision_id = ?1",
+                [case.point.revision_id.as_bytes()],
+                |row| row.get(0),
+            )?;
+            Ok(bytes.len())
+        })
+        .unwrap_err();
+    assert_eq!(failure.code, "db.integrity");
+    assert!(failure.detail.unwrap().contains("disk I/O error"));
+
+    assert_eq!(get(&editor, case.target, true).point.as_ref(), Some(&start));
+    let opened = open(&editor, case.target, true);
+    assert_eq!(opened.resume.as_ref(), Some(&start));
+    assert_eq!(editor.take_damaged_history(), ["db.integrity"]);
+    // Lịch sử mở vẫn được ghi đúng một lượt, và lưu tiếp được.
+    let recent = get(&editor, case.target, true).recent;
+    assert_eq!((recent.len(), recent[0].open_count), (1, 1));
+    save_content(&editor, case.target, case.body.clone(), SaveKind::Auto);
+}
+
+// Nghiệm thu P-G40 ca 8: gọi nhiều lần vẫn chỉ một mã cho mỗi mốc trong một lần mở kho.
+#[test]
+fn each_damaged_revision_is_handed_over_once() {
+    let case = Fixture::new(false);
+    let editor = Editor::new(case.dir.open());
+    assert!(open(&editor, case.target, true).fallback.is_none());
+    assert!(editor.take_damaged_history().is_empty());
+    drop_caret_paragraph(&case, &editor, case.target);
+    damage(&case.dir, case.point.revision_id);
+
+    get(&editor, case.target, true);
+    get(&editor, case.target, false);
+    open(&editor, case.target, true);
+    assert_eq!(editor.take_damaged_history(), ["db.integrity"]);
+    get(&editor, case.target, true);
+    assert!(editor.take_damaged_history().is_empty());
+
+    let reopened = Editor::new(case.dir.open());
+    get(&reopened, case.target, true);
+    assert_eq!(reopened.take_damaged_history(), ["db.integrity"]);
+}
+
+// Nghiệm thu P-G40 ca 3, bất biến 2: hồi quy, xanh trên mã cũ. Bản đang viết hỏng thì vẫn báo lỗi.
+#[test]
+fn a_damaged_working_revision_is_still_an_error() {
+    let case = Fixture::new(false);
+    let editor = Editor::new(case.dir.open());
+    damage(&case.dir, case.point.revision_id);
+    let error = editor
+        .ed_resume_get(EdResumeGetReq {
+            workspace_key: KEY.into(),
+            scope: ResumeScope::Space,
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(case.stored_space_revision(), case.point.revision_id);
 }
 
 // P-A61 R1: chỉ mốc kế thừa trên đường từ tip của nhánh mới cho thứ tự cũ.

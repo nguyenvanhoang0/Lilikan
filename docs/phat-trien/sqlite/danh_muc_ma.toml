@@ -339,6 +339,8 @@ missing_observation = "observation_missing"
 # P-G26: mẫu của chỉ mục tìm. result_code là mã lỗi của hop-dong/loi.toml, hoặc close_slow kèm value_ms.
 search_index_kind = "search_index"
 search_index_close_slow = "close_slow"
+# P-G40: mốc cũ hỏng mà lượt mở Viết tiếp đã bỏ qua. result_code là mã lỗi của hop-dong/loi.toml.
+damaged_revision_kind = "damaged_revision"
 resume_result = [
   "missing_context", "fallback_doc", "open_failed", "wrong_doc",
   "right_doc_no_anchor", "right_doc_default_position",

@@ -1313,7 +1313,7 @@
 
   // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
   // hiện lỗi kèm nút đọc lại với mọi mã lỗi (17 §5.2, bất biến 5).
-  async function resumeAtStartup() {
+  async function resumeAtStartup(read = () => findStartupResume(commands)) {
     phase = "opening";
     startError = null;
     // Địa chỉ chỉ định một màn thì ở lại màn đó, như Cài đặt.
@@ -1323,7 +1323,7 @@
       route.page === "feature" ||
       route.page === "feature_list";
     try {
-      const resume = await findStartupResume(commands);
+      const resume = await read();
       if (resume !== null && !staysPut()) {
         startupResume = resume;
         const place: StudioRoute = { page: "studio", target: resume.target };
@@ -1340,6 +1340,13 @@
       startError = received;
       phase = "resume_failed";
     }
+  }
+
+  // Đọc điểm lỗi mãi thì tác giả vẫn vào được Thư viện như khi chưa có điểm. Điểm cũ giữ nguyên trong kho (P-G40).
+  function openLibraryWithoutPoint() {
+    route = { page: "library" };
+    replaceRoute(route);
+    void resumeAtStartup(() => Promise.resolve(null));
   }
 
   // Bấm thẻ ở Thư viện: đọc lại điểm lúc bấm, vì điểm có thể đã đổi từ lúc thẻ hiện.
@@ -1936,7 +1943,11 @@
     <!-- Đọc lại không phụ thuộc cờ `retry` (cờ đó dành cho gửi lại mutation): đọc điểm không phải mutation. -->
     <main class="gate">
       <ErrorState error={startError} />
-      <div>
+      <div class="gate-actions">
+        <Button
+          label={t("shell.startup.open_library")}
+          onclick={openLibraryWithoutPoint}
+        />
         <Button
           variant="primary"
           label={t("shell.startup.read_again")}
