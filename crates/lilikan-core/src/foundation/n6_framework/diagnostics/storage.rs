@@ -21,7 +21,6 @@ const EVENT_SCHEMA_VERSION: i64 = 1;
 const RESUME_EVENT_SCHEMA_VERSION: i64 = 2;
 const METRIC_RULE_VERSION: i64 = 1;
 const MISSING: &str = "observation_missing";
-const SEARCH_INDEX: &str = "search_index";
 
 struct Limits {
     retention_ms: i64,
@@ -276,12 +275,12 @@ fn write_batch(
                     ],
                 )?;
             }
-            Event::SearchIndex(found) => {
+            Event::Coded(found) => {
                 sample(
                     &tx,
                     run,
                     Uuid::new_v4(),
-                    SEARCH_INDEX,
+                    found.kind.code(),
                     found.code,
                     found.value_ms,
                     found.utc_ms,
@@ -338,6 +337,9 @@ fn sample(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
+    use super::super::SampleKind;
     use super::*;
 
     #[test]
@@ -358,7 +360,17 @@ mod tests {
             Some(METRIC_RULE_VERSION)
         );
         assert_eq!(codes["missing_observation"].as_str(), Some(MISSING));
-        assert_eq!(codes["search_index_kind"].as_str(), Some(SEARCH_INDEX));
+        // Mỗi loại mẫu có một khóa riêng trong danh mục, và danh mục không có khóa nào thừa.
+        let kinds = codes.as_table().unwrap().iter();
+        let kinds: BTreeSet<_> = kinds
+            .filter(|(key, value)| key.ends_with("_kind") && value.is_str())
+            .map(|(key, value)| (key.clone(), value.as_str().unwrap()))
+            .collect();
+        let expected = SampleKind::CODES
+            .iter()
+            .map(|code| (format!("{code}_kind"), *code))
+            .collect();
+        assert_eq!(kinds, expected);
         assert_eq!(
             codes["resume_event_schema_version"].as_integer(),
             Some(RESUME_EVENT_SCHEMA_VERSION),

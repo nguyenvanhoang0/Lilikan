@@ -863,3 +863,84 @@ fn a_live_search_reporter_does_not_hold_shutdown() {
     SearchIndexReporter::default().failed("db.busy");
     assert!(search_samples(&dir).is_empty());
 }
+
+fn coded_samples(directory: &TempDir) -> Vec<(String, String, i64, i64)> {
+    let conn = database(directory);
+    let mut stmt = conn
+        .prepare(
+            "SELECT sample_kind, result_code, value_ms, recorded_utc_ms FROM diag_samples
+             ORDER BY rowid",
+        )
+        .unwrap();
+    stmt.query_map([], |row| {
+        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+// Nghiệm thu P-G41 ca 5, 6, 8: mỗi loại một dòng gồm mã trong danh mục và thời lượng; tự hủy không ghi.
+#[test]
+fn failure_samples_keep_kind_code_and_duration() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.sample_reporter();
+    let started = Instant::now();
+    let ended = started + Duration::from_millis(40);
+    for (kind, code) in [
+        (SampleKind::SaveRecovered, "db.busy"),
+        (SampleKind::SaveUnrecovered, "Chương 12"),
+        (SampleKind::BackupFailed, "op.cancelled"),
+        (SampleKind::BackupFailed, "io.disk_full"),
+        (SampleKind::RestoreFailed, "io.unreadable"),
+    ] {
+        reporter.failed(kind, code, started, ended);
+    }
+    recorder.shutdown();
+    let rows: Vec<_> = coded_samples(&dir)
+        .into_iter()
+        .map(|(kind, code, value, _)| (kind, code, value))
+        .collect();
+    let row = |kind: &str, code: &str| (kind.to_owned(), code.to_owned(), 40);
+    assert_eq!(
+        rows,
+        [
+            row("save_recovered", "db.busy"),
+            row("save_unrecovered", "internal.bug"),
+            row("backup_failed", "io.disk_full"),
+            row("restore_failed", "io.unreadable"),
+        ]
+    );
+}
+
+// Nghiệm thu P-G41 ca 5d: báo muộn thì dòng vẫn mang giờ của lượt lỗi cuối, không phải giờ báo.
+#[test]
+fn a_late_report_keeps_the_time_of_the_failure() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let failed_at = Instant::now();
+    let before = utc_now_ms();
+    thread::sleep(Duration::from_millis(300));
+    recorder
+        .sample_reporter()
+        .failed(SampleKind::SaveUnrecovered, "db.busy", failed_at, failed_at);
+    recorder.shutdown();
+    let recorded = coded_samples(&dir)[0].3;
+    assert!(
+        (before - 50..before + 200).contains(&recorded),
+        "{before} {recorded}"
+    );
+}
+
+// Nghiệm thu P-G41 ca 7: hàng đợi đầy thì bỏ mẫu ngay, không chờ và không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_failure_samples_without_waiting() {
+    let (recorder, receiver) = full_recorder();
+    let now = Instant::now();
+    let reporter = recorder.sample_reporter();
+    reporter.failed(SampleKind::SaveRecovered, "db.busy", now, now);
+    assert!(!recorder.has_missing_observations());
+    assert!(matches!(receiver.try_recv(), Ok(Event::Ready(..))));
+    assert!(receiver.try_recv().is_err());
+}

@@ -5,7 +5,7 @@ use std::{
     collections::HashMap,
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard, OnceLock},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 use lilikan_core::{
@@ -20,7 +20,7 @@ use lilikan_core::{
         n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
         n6_framework::diagnostics::{
-            Recorder, RunOutcome, SearchIndexReporter, previous_run_outcome,
+            Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
         },
     },
     modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
@@ -29,6 +29,8 @@ use uuid::Uuid;
 
 use crate::{
     backup::automatic::AutomaticBackup,
+    default_parameter,
+    editor::SaveOutages,
     journal::{Clock, Journal, Timing},
     search::indexing::Indexing,
 };
@@ -50,6 +52,7 @@ pub(crate) struct Session {
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
+    pub(crate) save_outages: SaveOutages,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     /// Rỗng khi kho chỉ đọc: không có luồng nào cập nhật chỉ mục.
@@ -125,6 +128,7 @@ impl Session {
     }
 
     fn close(&self) {
+        self.save_outages.close();
         // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
         let closing = self.search.as_ref().and_then(Indexing::begin_close);
         self.automatic.cancel();
@@ -173,6 +177,8 @@ pub(crate) struct AppState {
     clock: Clock,
     /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
     journal_timing: Option<Timing>,
+    /// `[luu] cho_ket_qua_toi_da`: lượt lưu lâu hơn thì màn đã báo chưa lưu được (P-G41).
+    pub(crate) save_limit: Option<Duration>,
 }
 
 /// Mọi phần có neo trong bản văn. Tự lưu, sửa ý và khôi phục phiên bản đều lấy danh sách này từ
@@ -205,6 +211,10 @@ impl AppState {
             previous_outcome,
             clock: Clock::new(),
             journal_timing: Timing::from_defaults().ok(),
+            save_limit: default_parameter("luu", "cho_ket_qua_toi_da")
+                .ok()
+                .and_then(|millis| u64::try_from(millis).ok())
+                .map(Duration::from_millis),
         }
     }
 
@@ -318,11 +328,12 @@ impl AppState {
         let session = Arc::new(Session {
             image_picks: Mutex::default(),
             library_id,
-            automatic: AutomaticBackup::default(),
+            automatic: AutomaticBackup::new(self.sample_reporter()),
             vault_id,
             editor,
             vault,
             edit_grant: Mutex::new(None),
+            save_outages: SaveOutages::new(self.sample_reporter(), self.save_limit),
             journal,
             search,
         });
@@ -365,6 +376,14 @@ impl AppState {
             .unwrap_or_default()
     }
 
+    /// Tay cầm yếu để báo lỗi lưu, sao lưu và phục hồi (P-G41).
+    pub(crate) fn sample_reporter(&self) -> SampleReporter {
+        self.lock_recorder()
+            .ok()
+            .and_then(|recorder| recorder.as_ref().map(Recorder::sample_reporter))
+            .unwrap_or_default()
+    }
+
     /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.
     pub(crate) fn finish_recorder(&self) {
         if let Ok(mut recorder) = self.lock_recorder()
@@ -382,6 +401,12 @@ impl AppState {
         deadline: Instant,
         #[cfg(test)] before_return: impl FnOnce(bool),
     ) {
+        // Kết cục phải kịp hạn, nên đợt lỗi lưu còn mở chỉ được xả khi không phải chờ khóa nào.
+        if let Ok(current) = self.session.try_lock()
+            && let Some(session) = current.as_ref()
+        {
+            session.save_outages.try_close();
+        }
         let recorder = self.lock_recorder().ok().and_then(|mut slot| slot.take());
         let confirmed = recorder.is_some_and(|recorder| recorder.finish_before(outcome, deadline));
         #[cfg(test)]
