@@ -164,6 +164,39 @@ definition = { ten = "Định nghĩa và cách dùng", ap_dung = ["term"] }
 system_rules = { ten = "Quy tắc và giới hạn", ap_dung = ["system"] }
 ranks = { ten = "Thang bậc", ap_dung = ["system"], feature = "wiki.stat" }
 
+[wiki_field_suggestion]
+# Trường gợi ý theo mục (P-K18). Chỉ thành wiki_attribute_defs (builtin = 1, kiểu text) khi tác giả chọn; mục có feature đang tắt thì không gợi ý.
+# age là chữ, chưa tính gì; đợt 6 đọc theo mã này.
+birth_date = { muc = "overview", ten = "Ngày sinh" }
+age = { muc = "overview", ten = "Tuổi" }
+open_question = { muc = "sources", ten = "Vấn đề mở" }
+appearance = { muc = "status", ten = "Ngoại hình" }
+health = { muc = "status", ten = "Sức khỏe" }
+existence = { muc = "status", ten = "Tồn tại" }
+occupation = { muc = "abilities", ten = "Nghề" }
+limits = { muc = "abilities", ten = "Giới hạn" }
+skills = { muc = "abilities", ten = "Năng lực và kỹ năng" }
+belongings = { muc = "abilities", ten = "Đồ mang theo" }
+traits = { muc = "personality", ten = "Tính cách" }
+voice = { muc = "personality", ten = "Giọng nói" }
+desire = { muc = "personality", ten = "Ham muốn" }
+fear = { muc = "personality", ten = "Nỗi sợ" }
+habitat = { muc = "habitat", ten = "Môi trường sống" }
+behavior = { muc = "habitat", ten = "Tập tính" }
+diet = { muc = "habitat", ten = "Thức ăn" }
+material = { muc = "properties", ten = "Chất liệu và hình dạng" }
+purpose = { muc = "properties", ten = "Công dụng" }
+usage_condition = { muc = "properties", ten = "Điều kiện dùng" }
+terrain = { muc = "geography", ten = "Địa hình và khí hậu" }
+population = { muc = "governance", ten = "Dân cư" }
+goal = { muc = "goals_rules", ten = "Mục tiêu" }
+internal_rule = { muc = "goals_rules", ten = "Quy tắc nội bộ" }
+meaning = { muc = "definition", ten = "Định nghĩa" }
+example = { muc = "definition", ten = "Ví dụ trong truyện" }
+rule = { muc = "system_rules", ten = "Quy tắc" }
+cost = { muc = "system_rules", ten = "Giới hạn và cái giá" }
+exception = { muc = "system_rules", ten = "Ngoại lệ" }
+
 [tl_scene_type]
 # tl_scene_types builtin; lớp tô mặc định của Timeline là loại cảnh (quyết định 20/11). Màu là gợi ý, tác giả đổi được
 action = { ten = "Hành động", mau = "#C2410C" }

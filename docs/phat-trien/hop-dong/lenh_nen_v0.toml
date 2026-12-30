@@ -101,10 +101,11 @@ idea_review_rate = { loai = "mutation", buoc = 7, mo_ta = "Chấm thẻ đang hi
 idea_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác bước cuối của lượt qua undo_review; ý đã đổi ở nơi khác trả conflict.state, force để vẫn hoàn tác (dùng: E29; P-E52, TL 29/12)" }
 idea_review_close = { loai = "mutation", buoc = 7, mo_ta = "Bỏ hẳn lượt duyệt cùng vị trí và hoàn tác, qua close_review (dùng: E29; P-E52, TL 29/12)" }
 wiki_profile_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo hồ sơ Wiki qua create_profile (P-M18); op_id là ID hồ sơ (dùng: B42, TL 20/12)" }
-wiki_profile_get = { loai = "query", buoc = 7, mo_ta = "Một hồ sơ qua get_profile: tên, bí danh, tên từ hồ sơ đã gộp, loại, mục, trường, trạng thái (dùng: B42, B47, TL 20/12, sửa 25/12)" }
-wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi (trống là mọi Truyện và Thư viện) và nhãn, phân trang; đọc thẳng ở m02_wiki, không qua wiki.v1 nên Wiki tắt vẫn đọc được (dùng: B42, B47, TL 20/12, sửa 25/12)" }
+wiki_profile_get = { loai = "query", buoc = 7, mo_ta = "Một hồ sơ qua get_profile: tên, bí danh, tên từ hồ sơ đã gộp, loại, mục, trường, trạng thái (dùng: B42, B47, TL 20/12, sửa 25/12; body_line là dòng đầu của bài Tổng quan khi tóm tắt trống, P-K18)" }
+wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi (trống là mọi Truyện và Thư viện) và nhãn, phân trang; đọc thẳng ở m02_wiki, không qua wiki.v1 nên Wiki tắt vẫn đọc được (dùng: B42, B47, TL 20/12, sửa 25/12; body_line là dòng đầu của bài Tổng quan khi tóm tắt trống, P-K18)" }
 wiki_profile_find = { loai = "query", buoc = 7, mo_ta = "Tra hồ sơ theo tên và bí danh, khớp cả dạng không dấu; đọc qua find_by_name của wiki.v1 (dùng: B42, TL 21/12, lựa chọn D2)" }
 wiki_profile_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên chính, giữ ID, qua rename_profile (dùng: B42, TL 20/12)" }
+wiki_profile_summary_set = { loai = "mutation", buoc = 7, mo_ta = "Ghi hoặc xóa dòng tóm tắt của hồ sơ: một dòng, tối đa 200 ký tự nhìn thấy; expected_summary lệch thì conflict.stale (dùng: P-E31; P-K18)" }
 wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập loại của hồ sơ qua set_profile_types (dùng: B42, TL 20/12)" }
 wiki_profile_volume_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hồ sơ vào một Quyển của Truyện, hoặc gỡ khi volume_id trống, qua place_profile; Res có previous_volume_id để hoàn tác (dùng: M87, phiếu nối Wiki ở trang Quyển, dự kiến)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }
@@ -119,8 +120,8 @@ wiki_section_move = { loai = "mutation", buoc = 7, mo_ta = "Dời mục con sang
 wiki_section_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên mục con qua rename_subsection (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_section_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc hiện lại mục con qua set_subsection_hidden, giữ dữ liệu (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_attribute_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt giá trị một trường theo ID qua set_attribute; ID do bên gọi cấp nên gửi lại không tạo dòng thứ hai; giá trị trống là xóa hàng (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
-wiki_definition_list = { loai = "query", buoc = 7, mo_ta = "Trường của một phạm vi qua list_definitions, để chọn trường khi thêm (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
-wiki_definition_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo trường tự đặt kèm các tùy chọn đầu tiên qua create_definition (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
+wiki_definition_list = { loai = "query", buoc = 7, mo_ta = "Trường của một phạm vi qua list_with_suggestions, để chọn trường khi thêm; suggestions là gợi ý của danh mục chưa có trường, kèm mã mục (dùng: P-E31; TL 25/12, P-K18)" }
+wiki_definition_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo trường tự đặt kèm các tùy chọn đầu tiên qua create_custom, hoặc trường của một gợi ý khi có suggestion (không gửi kèm name, kind, unit, options); gợi ý đã có trường cùng mã hoặc cùng tên thì trả mã trường đó, trường đó đang ẩn thì conflict.state (dùng: P-E31; TL 25/12, P-K18)" }
 wiki_option_list = { loai = "query", buoc = 7, mo_ta = "Tùy chọn còn chọn được của một trường qua list_selectable_options (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_option_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm tùy chọn cho một trường qua add_option (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review, mỗi mục gồm kind (relation, proposition, rank_holding, skill_learned, unknown) và id, xếp theo ID trong từng mô-đun (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }

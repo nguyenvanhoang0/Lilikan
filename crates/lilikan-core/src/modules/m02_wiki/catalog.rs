@@ -46,10 +46,66 @@ const DEFAULT_DEFINITIONS: &[(&str, NewDefinition<'_>)] = &[
     ),
 ];
 
-pub(super) fn default_section(code: &str) -> Option<&'static str> {
+/// Mục của trường có sẵn: trường mặc định, rồi trường tạo từ gợi ý.
+pub(super) fn builtin_section(code: &str) -> Option<&'static str> {
     DEFAULT_DEFINITIONS
         .iter()
         .find_map(|(section, definition)| (definition.code == code).then_some(*section))
+        .or_else(|| {
+            field_suggestions()
+                .ok()?
+                .iter()
+                .find_map(|field| (field.code == code).then_some(field.section_code.as_str()))
+        })
+}
+
+/// Trường gợi ý của danh mục. Tách khỏi `DEFAULT_DEFINITIONS` vì chỉ ghi vào kho khi tác giả chọn.
+pub(super) struct FieldSuggestion {
+    pub code: String,
+    pub name: String,
+    pub section_code: String,
+    /// Tính năng của mục, tắt thì không gợi ý.
+    pub feature: Option<String>,
+}
+
+/// Mọi trường gợi ý, theo thứ tự trong `[wiki_field_suggestion]`.
+pub(super) fn field_suggestions() -> Result<&'static [FieldSuggestion], AppError> {
+    #[derive(Deserialize)]
+    struct Field {
+        #[serde(rename = "muc")]
+        section: String,
+        #[serde(rename = "ten")]
+        name: String,
+    }
+    #[derive(Deserialize)]
+    struct Source {
+        wiki_section: BTreeMap<String, SectionSource>,
+        wiki_field_suggestion: BTreeMap<String, toml::Spanned<Field>>,
+    }
+    static FIELDS: OnceLock<Result<Vec<FieldSuggestion>, AppError>> = OnceLock::new();
+    FIELDS
+        .get_or_init(|| {
+            let source: Source = toml::from_str(CATALOG)
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            let mut fields: Vec<_> = source.wiki_field_suggestion.into_iter().collect();
+            fields.sort_by_key(|(_, field)| field.span().start);
+            Ok(fields
+                .into_iter()
+                .map(|(code, field)| {
+                    let field = field.into_inner();
+                    let section = source.wiki_section.get(&field.section);
+                    FieldSuggestion {
+                        code,
+                        name: field.name,
+                        feature: section.and_then(|section| section.feature.clone()),
+                        section_code: field.section,
+                    }
+                })
+                .collect())
+        })
+        .as_ref()
+        .map(Vec::as_slice)
+        .map_err(Clone::clone)
 }
 
 #[derive(Deserialize)]
