@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Tiến độ, Cần xử lý, Thuật ngữ, trang Truyện và trang Quyển.
 - **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1520](https://github.com/nguyenvanhoang0/Lilikan/pull/1520).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1520 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1520 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md)
 
 ## Mục lục đọc
