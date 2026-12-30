@@ -164,14 +164,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | TL nhận: P-F65 |
 | MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | TL nhận: P-G31, P-E82 |
 | MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | TL nhận: P-E42 |
-| MD-157 | 🔴 | Cần xử lý | Sửa một chữ trong cảnh là cảnh mất chỗ gắn và sinh một việc; Hoàn tác không trả lại. Trái chốt M02 (20/11); nên sửa trước P-F26 | mở |
-| MD-158 | 🟠 | Cần xử lý | Việc «Cần gắn lại» không có chỗ gắn lại; đánh dấu xong thì việc mất mà cảnh vẫn hỏng; lõi có sẵn hàm, chưa có lệnh, chưa có phiếu | mở |
-| MD-159 | 🟠 | Cần xử lý | Hàng không nói bản ghi nào và vì sao: ba dữ kiện của một hồ sơ thành ba hàng giống hệt nhau; lõi có gửi lý do | mở |
-| MD-160 | 🟠 | Cần xử lý | Việc về hồ sơ và cảnh không có nút mở, dù trang Wiki, Timeline đã có; chưa phiếu nào nhận | mở |
-| MD-161 | 🟠 | Cần xử lý | «Đánh dấu xong» rồi dời một Chương khác là việc mở lại hết, còn «Bỏ qua» thì không; app không nói khác nhau chỗ nào | mở |
-| MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | mở |
-| MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | mở |
-| MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | mở |
+| MD-157 | 🔴 | Cần xử lý | Sửa một chữ trong cảnh là cảnh mất chỗ gắn và sinh một việc; Hoàn tác không trả lại. Trái chốt M02 (20/11); nên sửa trước P-F26 | TL nhận: P-G36 |
+| MD-158 | 🟠 | Cần xử lý | Việc «Cần gắn lại» không có chỗ gắn lại; đánh dấu xong thì việc mất mà cảnh vẫn hỏng; lõi có sẵn hàm, chưa có lệnh, chưa có phiếu | TL nhận: P-G37, P-F67 |
+| MD-159 | 🟠 | Cần xử lý | Hàng không nói bản ghi nào và vì sao: ba dữ kiện của một hồ sơ thành ba hàng giống hệt nhau; lõi có gửi lý do | TL nhận: P-G37, P-F67 |
+| MD-160 | 🟠 | Cần xử lý | Việc về hồ sơ và cảnh không có nút mở, dù trang Wiki, Timeline đã có; chưa phiếu nào nhận | TL nhận: P-F67 |
+| MD-161 | 🟠 | Cần xử lý | «Đánh dấu xong» rồi dời một Chương khác là việc mở lại hết, còn «Bỏ qua» thì không; app không nói khác nhau chỗ nào | TL nhận: P-G37 |
+| MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | TL nhận: P-G37, P-F67 |
+| MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
+| MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | TL nhận: P-E44 (chữ), Kế hoạch đợt 6 (ô lý do) |
+| MD-165 | 🟠 | Kiểm tra trong lúc viết | Dấu lửng giữa câu bị coi là hết câu: «Tôi… tôi… tôi không biết» báo «3 câu liền mở đầu “Tôi”», câu dài thật bị bỏ sót; sửa trước P-E27 | mở |
+| MD-166 | 🟠 | Kiểm tra trong lúc viết | «Từ lặp» đếm từng tiếng: «thành phố, trở thành, thành thật» ra «“thành” × 3»; sửa trước P-E27 | mở |
+| MD-167 | 🟠 | Kiểm tra trong lúc viết | Chưa lập Wiki thì tên nhân vật đứng đầu danh sách từ lặp, phải bỏ qua từng tên; sửa trước P-E27 | mở |
+| MD-168 | 🟠 | Kiểm tra trong lúc viết | Sửa một chữ lặp là các chữ còn lại hết tô, phải quay lại cột bấm lại dòng đó | mở |
+| MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | mở |
+| MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | mở |
+| MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -192,7 +199,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
 | 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
-| 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | chưa |
+| 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
 | 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa |
 | 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa |
@@ -215,12 +222,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
 | 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
 | 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
-| 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | chưa |
-| 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | chưa |
-| 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | chưa |
+| 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | Có, 30/12 14:09: P-F62 |
+| 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | Có, 30/12 14:09: P-F62 |
+| 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | Có công tắc, mặc định tắt, 30/12 14:09: P-E57 |
 | 30/12 1112 | «Độ dài chương dự kiến» có cho mỗi Truyện một số không (chốt A26, P10b: một số cho cả máy) | Có, sau bản đầu: số của máy là mặc định, Truyện đặt riêng được, bản thảo rời thì ẩn | chưa |
-| 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | chưa |
-| 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | chưa |
-| 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | chưa |
-| 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | chưa |
+| 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | Để đợt 6, 30/12 14:09: Kế hoạch đợt 6 |
+| 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | Có, bản nhỏ nhất, 30/12 14:09: P-G34, P-G35, P-F66 |
+| 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | Sau bản beta, trước bản bán đầu, 30/12 14:09: Kế hoạch đợt 6 |
+| 30/12 1311 | Hoàn tác ngay sau khi cất cả Quyển có trả hồ sơ, ý tưởng, cảnh dự kiến về lại Quyển không (chốt 23/12, P-A60: không) | Có, cho cả khôi phục về sau; mục đã dời đi thì giữ chỗ mới | Có, 30/12 14:09: P-G33 |
 | 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | chưa |
+| 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | chưa |
