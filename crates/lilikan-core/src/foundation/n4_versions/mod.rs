@@ -45,8 +45,8 @@ use crate::common::{
     id::{ContextId, DocId, OpId},
 };
 
-pub use content::first_lines;
 pub(super) use content::{ContentBlob, read_content};
+pub use content::{first_lines, readable_first_lines};
 pub(super) use main_version::{
     inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,
 };

@@ -1,5 +1,5 @@
 //! N2 đọc hàng việc và kiểm trạng thái trong giao dịch của kho.
-use super::update::invalid_field;
+use super::{ArchiveMembers, update::invalid_field};
 use crate::{
     common::{
         UtcMs,
@@ -99,6 +99,23 @@ pub trait ReviewTargetNames {
     /// Lỗi đọc của một nguồn chỉ làm trống các tên của nguồn đó.
     fn titles(&self, conn: &Connection, targets: &[ReviewTarget])
     -> Result<ReviewTitles, AppError>;
+    /// Dòng đầu của các mục chưa có tên, chỉ danh sách Lưu trữ gọi. Tách khỏi `titles` để Cần xử lý
+    /// không lấy dòng đầu làm tên. Loại không có bản văn giữ mặc định rỗng.
+    fn first_lines(
+        &self,
+        _conn: &Connection,
+        _targets: &[ReviewTarget],
+    ) -> Result<ReviewTitles, AppError> {
+        Ok(ReviewTitles::new())
+    }
+    /// Số thành viên của mục gom Chương và cảnh, chỉ danh sách Lưu trữ gọi. Loại khác giữ mặc định rỗng.
+    fn members(
+        &self,
+        _conn: &Connection,
+        _targets: &[ReviewTarget],
+    ) -> Result<HashMap<ReviewTarget, ArchiveMembers>, AppError> {
+        Ok(HashMap::new())
+    }
 }
 
 /// Ghép các cặp khóa bằng tham số BLOB để SQLite dùng được khóa chính của mô-đun.
@@ -107,8 +124,18 @@ pub(crate) fn review_titles(
     targets: &[ReviewTarget],
     query: &str,
 ) -> Result<ReviewTitles, AppError> {
+    review_rows(conn, targets, query, |r| r.get(2))
+}
+
+/// Như [`review_titles`] với giá trị bất kỳ: `query` trả ngữ cảnh, ID rồi các cột cho `value`.
+pub(crate) fn review_rows<T>(
+    conn: &Connection,
+    targets: &[ReviewTarget],
+    query: &str,
+    value: impl Fn(&rusqlite::Row<'_>) -> rusqlite::Result<T>,
+) -> Result<HashMap<ReviewTarget, T>, AppError> {
     if targets.is_empty() {
-        return Ok(ReviewTitles::new());
+        return Ok(HashMap::new());
     }
     let values = vec!["(?,?)"; targets.len()].join(",");
     let sql = format!("WITH targets(ctx,id) AS (VALUES {values}) {query}");
@@ -118,7 +145,7 @@ pub(crate) fn review_titles(
     let mut stmt = conn.prepare(&sql)?;
     let rows = stmt.query_map(rusqlite::params_from_iter(args), |r| {
         let ctx = r.get::<_, Option<[u8; 16]>>(0)?.map(ContextId::from_bytes);
-        Ok(((ctx, Uuid::from_bytes(r.get(1)?)), r.get(2)?))
+        Ok(((ctx, Uuid::from_bytes(r.get(1)?)), value(r)?))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }

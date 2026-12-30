@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c2a974a7fefdeff0d1b65272b769cf7549c2cfed266f8de036da8129dfce31b6
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 19774db37bc6f720af0e9c6100b2d63260327da6d20a6de58f3cf29c16238385
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -443,6 +443,8 @@ type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultArchiveDocGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultArchiveDocGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -1169,6 +1171,10 @@ export function trTranslationList(req: TrTranslationListReq): Promise<TrTranslat
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultArchiveDocGet(req: VaultArchiveDocGetReq): Promise<VaultArchiveDocGetRes> {
+  return invoke<VaultArchiveDocGetRes>("vault_archive_doc_get", { req }).catch(throwAppError);
 }
 
 export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
