@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, cột Cảnh, Cần xử lý.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-157 (đỏ). TL đã đọc `anchor.rs`, `anchor/scan.rs`: neo của cảnh giữ nguyên văn cả vùng và khi lưu tìm lại đúng nguyên văn đó. Đổi Bất biến 1, 2 và ca 4 của [P-A47](P-A47-do-neo-khi-luu-doc.md) cho neo của cảnh, theo luật chốt 20/11: không gỡ neo chỉ vì đoạn chứa cảnh vừa được sửa. TL sửa 30/12 theo mô phỏng [#1430](https://github.com/nguyenvanhoang0/Lilikan/pull/1430). TL chốt 30/12 theo mô phỏng vòng 2 [#1441](https://github.com/nguyenvanhoang0/Lilikan/pull/1441). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1441 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1441 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A47](P-A47-do-neo-khi-luu-doc.md), [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp); **Mở khóa** [P-G01](P-G01-ghi-chu-gan-doan.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-G38](P-G38-gan-lai-va-bo-gan-canh.md), [P-A99](P-A99-chia-chuong-loi.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
