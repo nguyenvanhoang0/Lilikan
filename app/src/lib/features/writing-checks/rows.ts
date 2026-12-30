@@ -4,6 +4,8 @@ export interface RowAction {
   // Tên đọc đủ nghĩa khi tách khỏi dòng.
   readonly name: string;
   readonly disabled?: boolean;
+  // Vì sao lệnh đang mờ.
+  readonly reason?: string;
   readonly run: () => void;
 }
 
@@ -11,6 +13,8 @@ export interface CheckRowData {
   readonly key: string;
   readonly title: string;
   readonly detail: string;
+  // Từng chỗ lặp kèm tiếng bên cạnh, ở dòng riêng (phiếu P-E27).
+  readonly places?: string;
   readonly dot?: "entry" | "pending";
   readonly actions: readonly RowAction[];
   // Có câu hỏi thì lệnh cuối mở hộp hỏi phạm vi thay vì chạy ngay.

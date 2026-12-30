@@ -99,6 +99,8 @@ fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
         Action::Reload(_) | Action::Recreate(_) => {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
                 let result = if matches!(action, Action::Recreate(_)) {
+                    // Cửa sổ thay thế đứng đúng chỗ cửa sổ này.
+                    crate::window_state::remember(app);
                     window.destroy()
                 } else {
                     reload_page(&window)
@@ -218,6 +220,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                     apply_background(&window, theme);
                 }
                 listen_to(&window);
+                crate::window_state::restore(&window);
                 let _ = window.show();
                 resume_activation(&handle);
                 #[cfg(test)]

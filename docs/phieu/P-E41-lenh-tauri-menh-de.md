@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.273 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 851 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 608 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.074 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.243 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 860 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 631 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.070 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 324–401 | 324–401 | 192 |
-| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 161 |
+| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 149 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 156 |
 
@@ -80,13 +80,13 @@ Giao diện.
 
 ## Bàn giao
 
-- **Đã đọc:** 9/9, và báo cáo mô phỏng vòng 2. Đọc thêm phần còn lại của `m06_prop/` (phiếu sửa nhiều hàm ở đó), `n2_library/review.rs` (đóng việc mất cảnh), P-E42 (bên dùng).
+- **Đã đọc:** 9/9, và báo cáo mô phỏng vòng 2. Đọc thêm phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
 - **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Lõi mới: `create_full_proposition`, `set_final_answers`, `remove_answer`, `remove_turn`, `restore_turn`, `list_summaries`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có từ trước). Tài liệu 11, dòng M6.
-- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` vẫn hiện, không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, nên màn giữ lượt từ danh sách để Hoàn tác. `prop_turn_order_set` chỉ nhận ID, chỗ lấy theo việc đầu. Ô của bảng chỉ mang `shown` khi khác `held`.
-- **Ca đỏ:** trả ba chỗ sửa về mã cũ thì bốn ca đỏ đúng lỗi: hai ca thứ tự (`reordering_one_scene…`, `reordering_recounts…`), ca dời lượt khi tắt Timeline, ca Hoàn tác hai lần. Hai đột biến ở phần mới (đáp án cùng giờ tạo; đóng việc mất cảnh bằng mã `none`) làm đỏ ba ca nữa. Hàm và lệnh mới không có mã cũ để chạy đỏ.
+- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` vẫn hiện, không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đọc từ danh sách, trừ lúc Timeline tắt vì danh sách thiếu cảnh. `prop_turn_order_set` chỉ nhận ID, chỗ lấy theo việc đầu. Ô của bảng chỉ mang `shown` khi khác `held`.
+- **Ca đỏ:** trả ba chỗ sửa về mã cũ thì bốn ca đỏ đúng lỗi: hai ca thứ tự, ca dời lượt khi tắt Timeline, ca Hoàn tác hai lần. Hai đột biến ở phần mới làm đỏ ba ca nữa. Lệnh mới không có mã cũ để chạy đỏ.
 - **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`, theo mục «Thứ tự khi tắt Timeline».
 - **Đo (bản debug, Linux):** `list_summaries` 1.000 mệnh đề, 2.000 lượt: 320 ms, đọc mạch kể một lần. `prop_table_get` 102 cột, 200 lượt qua IPC: 245 ms, JSON 1,44 MB.
-- **Kiểm:** @@KIEM@@
+- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*`, `cargo test` (ba ca `p_c13_round_*` đỏ vì máy chạy bằng root, xanh bằng tài khoản thường); `app/` check, lint, prettier, build, 643 ca Node. Playwright để CI.
 - **Còn mở:** CI; màn (P-E42).
 - **Tiêu hao:** một phiên, vượt mốc 150k token ngữ cảnh; không đo được phần trăm hạn mức.
 
