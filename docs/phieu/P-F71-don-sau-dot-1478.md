@@ -85,7 +85,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
   - Hàng 8: mốc chồng cũ được gỡ **trước khi** đổi bản của lần đăng, vì đổi rồi thì không còn nhận ra. Không có giờ ghi thì giữ mốc.
   - Hàng 10: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét thứ tự ghi.
   - Kho mẫu: thêm `loseVaultFolder` (rút ổ giữa chừng) và `backup-vault=no_folder|not_local`.
-- **Ca đỏ, hồi quy**: @@CASES@@
+- **Ca đỏ, hồi quy**: hàng 1, 3, 5, 6, 8 (sửa bản rồi bỏ), 10 và phần giao diện hàng 2 đỏ trên mã cũ. Hàng 4, 9 và ca «không có giờ ghi» của hàng 8 là hồi quy; hàng 4, ca Rust hàng 2 và ca «không có giờ ghi» chưa chạy trên mã cũ.
 - **Kiểm**: @@CHECKS@@
 - **Còn mở**
   - Gói cũ có hai mốc trùng đúng một mili-giây: chưa chữa được (phiếu đã chốt).
@@ -93,5 +93,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
   - Phần hình: `docs/phat-trien/no-hinh/P-F71.md`.
 - **Chỗ lệch bản sao**: B4 không vẽ dòng lý do; dựng theo dòng «Nơi lưu cùng ổ…» sẵn có.
 - **Tiêu hao**: một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (hàng 8): lần đăng cũ không có giờ ghi mà **không** kèm mốc nào của nó, mốc tác giả trùng bản đứng một mình thì `owned_mark` vẫn coi là mốc của lần đăng và gỡ khi bỏ, như trước. Mã cũ luôn đặt mốc kèm lần đăng nên chỉ gặp khi mốc kèm đã bị thu hồi tay. Đã giữ nguyên (cách hẹp nhất); có cần đổi không?
 
 **Câu hỏi cho chủ dự án:** Không có.
