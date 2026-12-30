@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa và tách 30/12 theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329): Wiki và Ý tưởng sang P-F41. TL chốt 30/12 theo mô phỏng vòng 2 [#1339](https://github.com/nguyenvanhoang0/Lilikan/pull/1339).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md)
 
 ## Mục lục đọc
