@@ -332,7 +332,8 @@ test("shows the default items in order and nothing the context lacks", async ({
   await status(page, "?writing=0&items=all");
   await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await status(page, "?writing=0&items=all&backup=error");
-  await expect.poll(() => items(page)).toEqual([]);
+  // Câu lỗi đứng cạnh giờ của tài liệu đang viết (phiếu P-E94, ca 2).
+  await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
 });
 
@@ -466,7 +467,7 @@ test("both errors stay outside the overflow at 480 px", async ({ page }) => {
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
   await button(page, "Mục chưa đủ chỗ").click();
   await expect(
-    page.getByRole("menuitem", { name: /Sao lưu|Đã lưu/ }),
+    page.getByRole("menuitem", { name: /Sao lưu lỗi|Đã lưu/ }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
 
@@ -737,6 +738,8 @@ test.describe("the real studio and library", () => {
     await ipcOf(page).hold("edDocSave", saves + 1);
     await button(save(page), "Thử lại").click();
     await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
+    // Tiptap trả focus ở khung hình kế: chờ xong rồi mới chọn chỗ khác.
+    await expect(writing(page)).toBeFocused();
     const chosen = button(page, "Thao tác Chương");
     await chosen.focus();
     await ipcOf(page).release("edDocSave", saves + 1);

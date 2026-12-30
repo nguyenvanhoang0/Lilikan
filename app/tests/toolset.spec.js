@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { scrollPageTo } from "./support/page-scroll.js";
 
-// Bộ công cụ của Truyện, trên dữ liệu mẫu (phiếu P-B84). Dữ liệu gốc: Viết tự do, không gói, Quyển 2 theo Truyện.
+// Bộ công cụ của Truyện, trên dữ liệu mẫu (phiếu P-B84; đường nối kho thật ở `live-toolset.spec.js`). Dữ liệu gốc: Viết tự do, không gói, Quyển 2 theo Truyện.
 
 const WIKI = "Wiki";
 const REL = "Quan hệ và thế giới";
@@ -22,7 +22,7 @@ const level = (page, name, value) =>
 const scope = (page, name) =>
   page
     .getByRole("radiogroup", { name: "Phạm vi" })
-    .getByRole("radio", { name });
+    .getByRole("radio", { name, exact: true });
 const base = (page) => page.getByRole("combobox", { name: "Cách viết" });
 const packs = (page) => page.getByRole("button", { name: /^Gói/ });
 const dialog = (page) => page.getByRole("dialog").and(page.locator("dialog"));
@@ -32,7 +32,7 @@ const inDialog = (page, name) =>
 const toast = (page) => page.locator("[data-toast]");
 
 async function open(page, query = "") {
-  await page.goto(`/#/p/toolset${query}`);
+  await page.goto(`/#/p/toolset-sample${query}`);
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
 }
 
@@ -82,7 +82,7 @@ test("choose a way of writing, back out of turning Wiki off, then set volume 2 a
   await expect(lines(page)).toHaveText([
     /^Tắt\s*Wiki\.$/,
     /^Tắt\s*Quan hệ và thế giới, vì cần Wiki\.$/,
-    /^Giữ\s*9 hồ sơ Wiki và dữ liệu đã ghi vẫn ở trong Kho/,
+    /^Giữ\s*Dữ liệu đã ghi vẫn ở trong Kho, bật lại là thấy\.$/,
   ]);
   await inDialog(page, "Hủy").click();
   await expect(dialog(page)).toHaveCount(0);
@@ -132,7 +132,9 @@ test("turning on a module whose root is off lists both", async ({ page }) => {
   await apply(page);
   await expectOn(page, [WIKI, REL]);
   await expect(row(page, REL)).toContainText("Tự chỉnh");
-  await expect(row(page, WIKI)).not.toContainText("Tự chỉnh");
+  // Lõi ghim cả mô-đun gốc bật kèm (P-C25), nên nó cũng có dấu và nút Đặt lại.
+  await expect(row(page, WIKI)).toContainText("Tự chỉnh");
+  await expect(page.getByRole("button", { name: "Đặt lại" })).toHaveCount(2);
 });
 
 test("an own choice outlives a new way of writing and has its own reset", async ({
@@ -223,7 +225,7 @@ test("a volume loses its own tool when the story turns the root off", async ({
   await expect(lines(page)).toContainText([
     "Wiki.",
     "Quan hệ và thế giới ở Quyển 2, vì cần Wiki.",
-    "9 hồ sơ Wiki",
+    "Dữ liệu đã ghi",
   ]);
   await apply(page);
   await scope(page, "Quyển 2").click();
@@ -238,9 +240,9 @@ test("a volume that drops a tool keeps the root the story brought along", async 
   await toggle(page, REL).click();
   await apply(page);
   await toggle(page, REL).click();
-  await expect(lines(page).first()).toContainText(
-    "Wiki, vì không còn công cụ nào cần.",
-  );
+  await expect(lines(page).filter({ hasText: /^Tắt/ })).toHaveText([
+    /^Tắt\s*Quan hệ và thế giới\.$/,
+  ]);
   await inDialog(page, "Hủy").click();
 
   await scope(page, "Quyển 2").click();
@@ -272,12 +274,12 @@ test("defaults for new stories leave the story alone", async ({ page }) => {
   await expectOff(page, [WIKI, REL]);
 
   // Đổi địa chỉ mà không tải lại, nên cấu hình trong bộ nhớ còn nguyên.
-  await page.evaluate(() => (globalThis.location.hash = "#/p/toolset"));
+  await page.evaluate(() => (globalThis.location.hash = "#/p/toolset-sample"));
   await expect(base(page)).toContainText("Viết tự do");
   await expectOff(page, [WIKI, TL]);
   await expect(page.getByText("Tự chỉnh", { exact: true })).toHaveCount(0);
   await page.evaluate(
-    () => (globalThis.location.hash = "#/p/toolset?scope=new-story"),
+    () => (globalThis.location.hash = "#/p/toolset-sample?scope=new-story"),
   );
   await expectOn(page, [TL]);
   await expectOff(page, [WIKI]);

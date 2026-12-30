@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 151–223 | 151–223 | 242 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 72 |
 | 4 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | dòng 52–62 | 52–62 | 115 |
-| 5 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 601 |
+| 5 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 676 |
 
 ## Mục tiêu
 

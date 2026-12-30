@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E25](P-E25-noi-cot-phien-ban.md), [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md); **Mở khóa** —
+- **Cần có trước** [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
 
 ## Mục lục đọc
 

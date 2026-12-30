@@ -39,6 +39,7 @@ import {
   backupSampleOptions,
   sampleBackup,
   type BackupSampleOptions,
+  type SampleBackupRun,
 } from "./sample-backup";
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
@@ -99,6 +100,7 @@ import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
+import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki } from "./sample-wiki";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
@@ -168,6 +170,8 @@ interface SampleState {
     { story_id: StoryId; volume: Volume; index: number }
   >;
   milestones?: JourMilestone[];
+  // Trống ở bản mẫu đã lưu trước P-E04.
+  tools?: SampleToolsState;
   pins?: string[];
   publications?: Record<string, PublicationState>;
   stories: SampleStory[];
@@ -194,6 +198,8 @@ export interface SampleOptions {
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
   readonly timelineOff?: boolean;
+  // `idea.quick` tắt (phiếu P-E29).
+  readonly ideasOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
   readonly chapters?: number;
   // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
@@ -398,6 +404,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     timelineOff: params.get("timeline") === "off",
+    ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
     terms:
       params.get("terms") === "design"
@@ -454,6 +461,8 @@ interface SampleHook {
   readonly held: SampleRelease[];
   readonly calls: SampleCall[];
   callCounts?: Map<string, number>;
+  // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
+  settleBackup?: (run: SampleBackupRun) => void;
 }
 
 function sampleHook(): SampleHook | null {
@@ -611,6 +620,30 @@ export function sampleCommands(
     write: writeOnce,
     fail,
   });
+  const tools = sampleTools({
+    state: (state.tools ??= emptyTools()),
+    persist,
+    readOnly: options.readOnly === true,
+    fail,
+    storyOf: (target) => {
+      if (target.kind === "library") return null;
+      const owner = state.stories.find(({ story, volumes }) =>
+        target.kind === "story"
+          ? story.story_id === target.id
+          : volumes.some(({ volume_id }) => volume_id === target.id),
+      );
+      return (owner ?? fail("notfound.object")).story.story_id;
+    },
+    volumesOf: (story) =>
+      findStory(story).volumes.map(({ volume_id }) => volume_id),
+  });
+  // Cầu mẫu mở sẵn mục tiêu, tiến độ (và thuật ngữ khi `?terms`) để các màn đó xem được ngay. Truyện đã chỉnh ở
+  // Bộ công cụ thì theo đúng Bộ công cụ.
+  const opened = [
+    "jour.goal",
+    "lib.pub",
+    ...(options.terms === undefined ? [] : ["lang.term"]),
+  ];
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
 
   // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
@@ -796,6 +829,8 @@ export function sampleCommands(
       title: story.title,
     })),
   );
+  const hook = sampleHook();
+  if (hook) hook.settleBackup = (run) => backup.settle(run);
   let hasVaultTarget = options.backup?.missing !== undefined;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
@@ -880,16 +915,19 @@ export function sampleCommands(
         ? item.story.story_id === chapter.story_id
         : item.context_id === (doc ?? scene)?.context_id,
     );
-    if (!home || !(chapter ?? doc ?? scene)) return undefined;
+    // Bản thảo không thuộc Truyện cũng gắn được, như lõi.
+    if (!home && doc?.context_id !== SAMPLE_WORKSPACE.library_context_id)
+      return undefined;
+    if (!(chapter ?? doc ?? scene)) return undefined;
     const archived = (chapter ?? doc ?? scene)?.archived === true;
     return {
       target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
       target_state: archived ? "archived" : "available",
       target_title: (chapter ?? doc ?? scene)?.title ?? null,
       chapter_no: chapter?.chapter_no ?? null,
-      story_id: home.story.story_id,
-      story_title: home.story.title,
-      context_id: home.context_id,
+      story_id: home?.story.story_id ?? null,
+      story_title: home?.story.title ?? null,
+      context_id: home?.context_id ?? SAMPLE_WORKSPACE.library_context_id,
       open_doc_id: archived
         ? null
         : chapter
@@ -1343,7 +1381,23 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultOpen: ({ vault_folder }) => {
+    vaultOpen: ({ vault_folder, create_new }) => {
+      if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
+        return Promise.resolve({ status: "cancelled" });
+      }
+      // Không có `?backup-found=` thì mọi thư mục coi như đã có trong sổ, như trước P-E71.
+      if (
+        options.backup?.found &&
+        vault_folder !== null &&
+        !backup.registered(vault_folder) &&
+        create_new !== true
+      ) {
+        return Promise.resolve({
+          status: "unknown",
+          vault_folder,
+          backup: backup.found(),
+        });
+      }
       if (
         options.backup?.missing === "no-workspace" &&
         !backup.folderAvailable() &&
@@ -1491,6 +1545,7 @@ export function sampleCommands(
             genre: null,
             word_count: null,
           });
+          tools.receive(storyId);
           return { story_id: storyId, reused: false };
         },
         () => {
@@ -1502,6 +1557,7 @@ export function sampleCommands(
               story.cover_asset_id !== null ||
               genre !== null ||
               volumes.length > 0 ||
+              tools.touched({ kind: "story", id: story.story_id }) ||
               state.chapters.some(
                 (entry) => entry.story_id === story.story_id,
               ) ||
@@ -1519,7 +1575,10 @@ export function sampleCommands(
             )
               newest = story;
           }
-          if (newest) return { story_id: newest.story_id, reused: true };
+          if (newest) {
+            tools.receive(newest.story_id);
+            return { story_id: newest.story_id, reused: true };
+          }
         },
       ),
     libChapterCreate: (req) =>
@@ -2177,112 +2236,35 @@ export function sampleCommands(
         : libraryRead(
             () => wiki.get(req.profile_id) ?? fail("notfound.object"),
           ),
+    cfgToolsGet: (req) => libraryRead(() => tools.get(req.target)),
+    cfgToolsChange: (req) => attempt(() => tools.change(req)),
     cfgScopeGet: (req) =>
       libraryRead(() => {
-        if (req.target.kind === "library") {
-          if (req.target.id !== SAMPLE_WORKSPACE.library_id)
-            fail("notfound.object");
-        } else if (req.target.kind === "story") {
-          findStory(req.target.id);
-        } else {
-          const exists = state.stories.some((story) =>
-            story.volumes.some((volume) => volume.volume_id === req.target.id),
-          );
-          if (!exists) fail("notfound.object");
-        }
-        const catalog = { kind: "catalog" as const };
-        const enabled = new Set([
-          "jour.goal",
-          "lib.core",
-          "lib.pub",
-          "ed.core",
-          "ver.core",
-          "search.all",
-          "idea.quick",
-          "wiki.prof",
-          "wiki.rel",
-          "tl.lin",
-          ...(options.terms === undefined ? [] : ["lang.term"]),
-        ]);
-        const featureKeys = [
-          "lib.core",
-          "lib.stat",
-          "ed.core",
-          "ed.multi",
-          "ver.core",
-          "ver.branch",
-          "search.all",
-          "idea.quick",
-          "idea.review",
-          "wiki.prof",
-          "wiki.cite",
-          "wiki.canon",
-          "wiki.rel",
-          "wiki.relx",
-          "wiki.place",
-          "wiki.stat",
-          "tl.lin",
-          "tl.multi",
-          "tl.series",
-          "search.scene",
-          "tl.world",
-          "tl.cal",
-          "tl.calx",
-          "tl.warp",
-          "wiki.prop",
-          "wiki.time",
-          "moc.know",
-          "tl.clue",
-          "search.state",
-          "jour.goal",
-          "lib.pub",
-          "jour.sched",
-          "lang.pair",
-          "lang.term",
-        ];
-        const basicModules = new Set([
-          "m01_idea",
-          "m02_wiki",
-          "m03_rel",
-          "m04_tl",
-        ]);
-        const moduleCodes = [
-          "m01_idea",
-          "m02_wiki",
-          "m03_rel",
-          "m04_tl",
-          "m05_cal",
-          "m06_prop",
-          "m07_moc",
-          "m08_journey",
-          "m09_pub",
-          "m10_tr",
-        ];
-        return {
-          modules: Object.fromEntries(
-            moduleCodes.map((code) => [
-              code,
-              {
-                value: basicModules.has(code) ? "basic" : "off",
-                source: catalog,
-              },
-            ]),
-          ),
-          features: Object.fromEntries(
-            featureKeys.map((key) => [
-              key,
-              {
-                value:
-                  enabled.has(key) &&
-                  !(options.wikiOff && key.startsWith("wiki.")),
-                source: catalog,
-              },
-            ]),
-          ),
-          settings: {},
-          rules: {},
-          missing_dependencies: {},
-        } satisfies CfgScopeGetRes;
+        const { target } = req;
+        if (
+          target.kind === "library" &&
+          target.id !== SAMPLE_WORKSPACE.library_id
+        )
+          fail("notfound.object");
+        const { configuration } = tools.get(
+          target.kind === "library" ? { kind: "library" } : target,
+        );
+        const source = { kind: "catalog" as const };
+        const features = { ...configuration.features };
+        if (!tools.touched(target))
+          for (const key of opened) features[key] = { value: true, source };
+        // Tính năng của phần nền không thuộc mô-đun nào nên Bộ công cụ không có.
+        for (const key of ["lib.core", "ed.core", "ver.core", "search.all"])
+          features[key] = { value: true, source };
+        for (const key of ["lib.stat", "ed.multi", "ver.branch"])
+          features[key] = { value: false, source };
+        // Bản mẫu xem màn khi Wiki tắt (`?wiki=off`).
+        if (options.wikiOff)
+          for (const key of Object.keys(features))
+            if (key.startsWith("wiki."))
+              features[key] = { value: false, source };
+        if (options.ideasOff) features["idea.quick"] = { value: false, source };
+        return { ...configuration, features } satisfies CfgScopeGetRes;
       }),
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {

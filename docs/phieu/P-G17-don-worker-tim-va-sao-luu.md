@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/search/worker.rs` | dòng 165–206 | 165–206 | 145 |
 | 3 | `src-tauri/src/state.rs` | dòng 255–301 | 255–301 | 135 |
 | 4 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 122 |
-| 5 | `src-tauri/src/backup/automatic.rs` | dòng 336–364 | 336–364 | 133 |
+| 5 | `src-tauri/src/backup/automatic.rs` | dòng 336–364 | 336–364 | 91 |
 | 6 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 85 |
 | 7 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–40 | 10–40 | 89 |
 

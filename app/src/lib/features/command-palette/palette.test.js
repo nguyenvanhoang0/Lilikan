@@ -134,6 +134,7 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
       "timeline.plan_scene",
       "timeline.attach_scene",
       "wiki.create_profile",
+      "document.quick_idea",
       "document.rename",
       "side_frame.make_main",
     ],
@@ -260,6 +261,7 @@ const EVERYTHING = {
   canRename: true,
   canCopy: true,
   canExport: true,
+  canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
 };

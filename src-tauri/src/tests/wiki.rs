@@ -10,6 +10,8 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+mod bodies;
+
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("source");
@@ -301,6 +303,7 @@ macro_rules! check_writes {
 check_writes!(
     wiki_section_add,
     wiki_section_create,
+    wiki_section_body_create,
     wiki_section_move,
     wiki_section_hidden_set,
     wiki_section_rename,
@@ -334,6 +337,7 @@ fn m81_profile_writes_when_off() {
     for cmd in [
         "wiki_section_add",
         "wiki_section_create",
+        "wiki_section_body_create",
         "wiki_section_move",
         "wiki_section_rename",
         "wiki_section_hidden_set",

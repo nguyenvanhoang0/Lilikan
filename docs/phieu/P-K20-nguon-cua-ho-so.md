@@ -2,30 +2,34 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K21. Ca 6b, 6c do TL chọn, chủ dự án đổi được.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K21. Ca 6b, 6c do TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1340 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238); **Mở khóa** [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md)
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md), [P-F53](P-F53-gan-nguon-cho-ho-so.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K20`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**17 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K20`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 88–128 | 88–128 | 203 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–41 | 1–41 | 148 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 451 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–54 | 1–54 | 199 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 716–720 | 716–720 | 140 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 10–20 | 10–20 | 250 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–166 | 79–166 | 396 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 514 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 85–116 | 85–116 | 185 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–198 | 81–198 | 500 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 235–382 | 235–382 | 510 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–123 | 92–123 | 190 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 154–166 | 154–166 | 33 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 189 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 171–191 | 171–191 | 65 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 194 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 196–216 | 196–216 | 65 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/adoption/reader.rs` | dòng 26–91 | 26–91 | 210 |
-| 13 | `src-tauri/src/state.rs` | dòng 290–300 | 290–300 | 32 |
+| 13 | `src-tauri/src/state.rs` | dòng 274–284 | 274–284 | 31 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 288–317 | 288–317 | 92 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 131–151 | 131–151 | 100 |
+| 16 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 309–332 | 309–332 | 58 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 193–202 | 193–202 | 90 |
 
 ## Mục tiêu
 
@@ -43,7 +47,7 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Nguồn cho cả hồ sơ; cho một trường | cả hai ghi được, đọc riêng |
-| 2b | Xóa giá trị của trường đang có nguồn; Hoàn tác | xóa được, nguồn của trường đi theo; Hoàn tác thì về đủ cả hai. Mô phỏng: nay lõi trả `db.integrity`, tác giả không xóa được |
+| 2b | Xóa giá trị của trường đang có nguồn; Hoàn tác | xóa được, nguồn của trường đi theo; Hoàn tác thì về đủ cả hai, kể cả nguồn **đang mất chỗ**; lượt gắn lại lỗi thì màn báo, có Thử lại. Mô phỏng: nay lõi trả `db.integrity`, tác giả không xóa được |
 | 3 | Nguồn là một ý tưởng | lệnh đọc trả hai loại: từ đoạn văn, và từ lượt đưa ý (`wiki_adoptions`, thêm hàm đọc theo hồ sơ); không ghi `wiki_citations` cho ý |
 | 4 | Sửa, xóa đoạn; Hoàn tác | theo neo |
 | 5 | Chương dời, Lưu trữ, khôi phục, bản thảo thành Chương | nhãn «Chương N» tính lúc đọc; Lưu trữ thì nói |
@@ -52,7 +56,10 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 | 6c | Hồ sơ Dùng chung có nguồn ở Truyện A, mở từ Truyện B | thấy, kèm tên Truyện; gói xuất riêng Truyện B bỏ hàng đó và báo số lượng |
 | 7 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện; Lấy bản gói khi gói thiếu trường mà máy đang có nguồn | đủ, neo khớp; không trỏ Doc của Truyện gốc; ca cuối lấy được, nguồn đi theo trường (nay từ chối `in_use`) |
 | 8 | Gửi lại cùng `op_id`; cùng hồ sơ hay trường, cùng Doc, cùng **vùng chữ** gắn hai lần | một hàng; hai câu khác nhau trong một đoạn là hai nguồn |
+| 7b | Sao chép Truyện có hồ sơ riêng và hồ sơ Dùng chung cùng có nguồn trong Truyện đó | hồ sơ riêng: nguồn trỏ Chương của bản sao; hồ sơ Dùng chung: không thêm, vẫn chỉ trỏ Truyện gốc |
+| 7c | Lấy hồ sơ của gói mà Giữ Chương của máy | chỉ nạp nguồn có đúng cặp (neo, lần gắn) ở máy; phần còn lại `keep_local`, báo số lượng |
 | 8b | Bản thảo ở Thư viện | từ chối, như liên kết tên |
+| 8c | Vùng chữ qua hai đoạn | được, nhãn lấy đoạn đầu; vùng không có chữ thì từ chối |
 | 9 | Lưu Chương có 500 nguồn | không chậm hơn 500 liên kết tên |
 
 ## Phạm vi sửa
@@ -62,6 +69,8 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch.** Theo khuôn liên kết tên của P-M93 (`text_links.rs`): vai neo riêng, `citation_id` là `op_id`.
+- `wiki_citation_add` nhận vùng chữ mới **hoặc neo cũ**, như `LinkPlace`, kể cả neo đang mất chỗ. Hoàn tác ca 2b: màn nhớ nguồn đã đọc, đặt lại giá trị cùng `attribute_id`, rồi gắn lại bằng neo cũ; không đổi `wiki_attribute_set`.
+- Trong gói, nguồn là bản ghi riêng, **không khai cha**; codec tự nạp theo hồ sơ (`takes_incoming`) và dùng `skip_record` để báo số không nạp. Để trong bản ghi hồ sơ thì hồ sơ Dùng chung bị coi là khác bản ở máy sau mỗi lần Sao chép Truyện.
 - Lệnh đọc trả sẵn Doc, đoạn và vị trí **lúc đọc**. Mở Chương kèm đoạn dùng cách của [P-F26](P-F26-timeline-canh-nam-dung-chuong.md); phiếu đó chưa gộp thì bấm mở Chương, ghi ở Bàn giao. Không tự viết lối nhảy thứ hai.
 - Neo của Wiki lúc lưu Chương do [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đăng ký; trước đó ca 4 không kiểm được bằng đường thật.
 - Kiểu đích để dạng liệt kê (hồ sơ, trường) cho [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md) thêm bản ghi theo Chương.

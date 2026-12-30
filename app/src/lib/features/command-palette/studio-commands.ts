@@ -16,6 +16,7 @@ export interface StudioActions {
   findReplace(): void;
   tabs(command: TabCommand): void;
   quickOpen(): void;
+  quickIdea(): void;
   renameDocument(): void;
   copyDocument(format: "markdown" | "plain"): void;
   exportMarkdown(): void;
@@ -27,6 +28,7 @@ export interface StudioSituation {
   readonly canRename: boolean;
   readonly canCopy: boolean;
   readonly canExport: boolean;
+  readonly canQuickIdea: boolean;
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
 }
@@ -73,6 +75,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "side_frame.make_main": tabs("make_main", "canMakeMain"),
   "side_frame.swap": tabs("swap", "canSwap"),
   "document.quick_open": { run: (actions) => actions.quickOpen() },
+  "document.quick_idea": {
+    run: (actions) => actions.quickIdea(),
+    needs: "canQuickIdea",
+  },
   "document.rename": {
     run: (actions) => actions.renameDocument(),
     needs: "canRename",

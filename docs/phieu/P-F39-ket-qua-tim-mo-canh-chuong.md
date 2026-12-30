@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 97 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 319 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 256 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 526 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 165 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 87 |
+| 1 | `app/src/app/App.svelte` | dòng 458–486 | 458–486 | 96 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 334–464 | 334–464 | 599 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–490 | 433–490 | 326 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 540–642 | 540–642 | 507 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 353–389 | 353–389 | 203 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1218–1251 | 1218–1251 | 171 |
 
 ## Mục tiêu
 
@@ -38,12 +38,14 @@
 | # | Đang có | Mở ở |
 |---|---|---|
 | 1 | Không có khung nào mở được để viết | khung Chính, sửa được, như nay |
+| 1b | Kết quả ở **mốc cũ**, kể cả mốc cũ của chính Chương đang viết | như khung mốc của P-E25 (khóa bằng Doc cộng mốc, chỉ đọc), rồi theo hàng 4 đến 8; khung đang viết giữ nguyên |
 | 2 | Kết quả thuộc đúng Chương đang viết | khung đang viết, tới đoạn khớp; dòng «← Về chỗ đang viết» trả con trỏ cũ, mất khi gõ hoặc bấm |
 | 3 | Chương đó đã mở ở một khung, kể cả ở tab khác | tới khung đó, không đổi vai trò hay quyền sửa; có lối về |
 | 4 | Có khung phụ do Tìm kiếm mở trước đó, chưa bật quyền sửa | thay ngay tại khung đó |
 | 5 | Một khung, đủ chỗ cho Hai cột | Hai cột, khung phụ bên phải |
 | 6 | Nhiều khung, còn ô trống | ô trống |
-| 7 | Nhiều khung, hết ô, có khung phụ chỉ đọc | khung mà `replaceableFrame` chọn |
+| 6b | Hai khung kín ô, `planFrame` trả «mở được» bằng cách đổi sang ba khung (1.920 px) | mở thêm khung |
+| 7 | `planFrame` trả «hỏi», có khung phụ chỉ đọc | khung mà `replaceableFrame` chọn |
 | 8 | Không đủ chỗ, hoặc mọi khung phụ đang sửa | khung Chính, kèm «← Về Chương 80 đang viết»; khung phụ đang sửa thì khung Chính mở **chỉ đọc**, quyền sửa ở nguyên |
 
 ## Bảng ca
@@ -67,6 +69,7 @@
 
 ## Hợp đồng
 
+- Mở ở tab **chứa Chương đang viết**, không phải tab đang xem.
 - Dùng `planFrame`, `openFrame` sẵn có; kết quả «hỏi» của `planFrame` đi vào hàng 7 hoặc 8. Đường mở khác giữ cách hỏi như nay. Chọn chỗ **sau khi** đo được vùng khung: từ Tìm kiếm vào thì chưa có cỡ.
 - Dấu «do Tìm kiếm mở» giữ trong không gian tab, theo khung, sống qua lượt Soạn thảo bị gỡ. `searchOpening` đi theo khung, không theo khung Chính.
 - Địa chỉ vẫn là bản chính; mở ở khung phụ không thêm mục lịch sử, Lùi về Tìm kiếm giữ kết quả.

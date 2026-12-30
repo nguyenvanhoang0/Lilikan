@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type {
     DraftResults,
@@ -11,6 +11,7 @@
     WikiType,
   } from "../../bridge/search";
   import { t } from "../../i18n/translate";
+  import { PARAMS } from "../../types/gen/params";
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
@@ -29,11 +30,15 @@
     SORTS,
     SOURCES,
     UNITS,
+    chapterHits,
+    densityBars,
     densityVolumes,
     draftRows,
     groupChapters,
     groupWiki,
     matchMode,
+    readSegments,
+    withoutAccents,
     type Condition,
     type ResultRow,
     type SearchPreferences,
@@ -83,7 +88,15 @@
   let segment = $state(0);
   let input = $state<HTMLInputElement>();
   let resultList = $state<HTMLElement>();
-  let resultView = $state<{ revealChapter(key: string): void }>();
+  let resultView = $state<{
+    revealChapter(key: string): void;
+    visibleKeys(): string[];
+  }>();
+  let filterBar = $state<HTMLElement>();
+  // Lượt tìm đã cho ra danh sách đang hiện; khác lượt đang hỏi thì danh sách là của câu cũ.
+  let loadedKey = $state("");
+  let searching = $state(false);
+  let refocusEmpty = false;
 
   const query = $derived(preferences.query.trim());
   const advanced = $derived(preferences.level === "advanced");
@@ -92,7 +105,8 @@
     SORTS.filter(
       (sort) =>
         sort === "story" ||
-        (sort === "rank" ? unit !== "volume" : unit !== "segment"),
+        (!(partial && sort === "count") &&
+          (sort === "rank" ? unit !== "volume" : unit !== "segment")),
     ),
   );
   const sort = $derived(
@@ -175,10 +189,15 @@
       ? groupChapters(data.rows).filter((row) => row.hits[0].kind === "chapter")
       : [],
   );
-  const densityGroups = $derived(densityVolumes(density));
   // Lõi chỉ trả về một phần đoạn khớp khi quá nhiều; lúc đó không ghi số tính từ phần đã đọc.
+  // Chỗ duy nhất quyết định; danh sách, dải mật độ và xem nhanh nhận lại kết quả này (phiếu P-F32).
+  const segmentsRead = $derived(data ? readSegments(data) : 0);
   const complete = $derived(
-    data !== null && data.rows.length >= data.counts.segments,
+    data !== null && segmentsRead >= data.counts.segments,
+  );
+  const partial = $derived(data !== null && !complete);
+  const densityGroups = $derived(
+    densityVolumes(densityBars(data?.chapters ?? [], density, complete)),
   );
   const volumeTotals = $derived(
     data && complete
@@ -211,13 +230,51 @@
   const viewedChapter = $derived(
     selected && "hits" in selected ? selected.hits[0].hit.source_id : undefined,
   );
+  // Cấp Đoạn có mỗi đoạn một dòng, nên k / N và ← → đi theo các đoạn của Chương chứa nó.
+  const siblings = $derived(
+    !data || !selected || !("hits" in selected)
+      ? []
+      : unit === "segment"
+        ? chapterHits(data.rows, selected.hits[0].hit.source_id)
+        : selected.hits,
+  );
+  const segmentPosition = $derived(
+    unit === "segment" && selected && "hits" in selected
+      ? siblings.indexOf(selected.hits[0])
+      : segment,
+  );
+  const visibleKeys = $derived(resultView?.visibleKeys() ?? []);
+  const selectedIndex = $derived(visibleKeys.indexOf(selected?.key ?? ""));
+  const canSearch = $derived(
+    Boolean(
+      commands &&
+      scope &&
+      query &&
+      index &&
+      !index.rebuilding &&
+      index.index.generation !== null,
+    ),
+  );
+  const searchKey = $derived(
+    JSON.stringify([
+      query,
+      scope?.scope,
+      mode,
+      preferences.aliasProfile?.aliases,
+      searchesDrafts && docKinds,
+      searchesWiki && (activeFilters.wiki_type ?? []),
+    ]),
+  );
+  const pending = $derived(canSearch && !error && loadedKey !== searchKey);
   const emptyState = $derived(
     !commands
       ? "unavailable"
       : index?.rebuilding
         ? "rebuilding"
         : index?.index.generation === null
-          ? "missing"
+          ? index.index.updating
+            ? "building"
+            : "missing"
           : !index
             ? "loading"
             : !query
@@ -232,7 +289,9 @@
         : index.rebuilding
           ? "rebuilding"
           : index.index.generation === null
-            ? "missing"
+            ? index.index.updating
+              ? "building"
+              : "missing"
             : index.index.updating
               ? "updating"
               : "ready",
@@ -263,6 +322,18 @@
       },
     );
     return text.split(NUMBER_MARK);
+  }
+
+  function barLabel(chapter: string, count: number) {
+    return complete
+      ? t("search.results.density_chapter", { chapter, count })
+      : chapter;
+  }
+
+  function switchLabel() {
+    return opposite === "folded"
+      ? t("search.match.switch_folded", { query: withoutAccents(query) })
+      : t("search.match.switch_accented");
   }
 
   function scopeTitle(option: ScopeOption) {
@@ -328,7 +399,12 @@
         )
           index = next;
         statusError = null;
-        if (next.rebuilding || next.index.updating)
+        // Chưa có chỉ mục thì đợi tiếp: việc dựng có thể bắt đầu sau khi màn mở, dựng xong thì tự tìm.
+        if (
+          next.rebuilding ||
+          next.index.updating ||
+          next.index.generation === null
+        )
           poll = globalThis.setTimeout(
             () => void readStatus(),
             SAMPLE_STATUS_INTERVAL_MS,
@@ -356,6 +432,7 @@
     const labels = [...(activeFilters.wiki_type ?? [])];
     const showDrafts = searchesDrafts;
     const showWiki = searchesWiki;
+    const key = searchKey;
     error = null;
     if (
       !adapter ||
@@ -367,6 +444,7 @@
     ) {
       data = null;
       wiki = [];
+      loadedKey = "";
       return;
     }
     let current = true;
@@ -392,20 +470,69 @@
     ]).then(
       ([drafts, profiles]) => {
         if (!current) return;
+        const focusInList = resultList?.contains(
+          globalThis.document.activeElement,
+        );
+        // Trang và dòng chọn trong lúc chờ thuộc danh sách của câu cũ.
+        if (loadedKey && loadedKey !== key) resetPosition();
         data = drafts;
         wiki = profiles ? groupWiki(profiles) : [];
+        loadedKey = key;
+        if (focusInList) void restoreFocus(() => input);
       },
       (received: unknown) => {
         if (!current) return;
         error = received;
         data = null;
         wiki = [];
+        loadedKey = "";
       },
     );
     return () => {
       current = false;
     };
   });
+
+  $effect(() => {
+    if (!pending) {
+      searching = false;
+      return;
+    }
+    const timer = globalThis.setTimeout(
+      () => (searching = true),
+      PARAMS.tim.hien_dang_tim,
+    );
+    return () => globalThis.clearTimeout(timer);
+  });
+
+  // «Dựng chỉ mục», «Thử lại» biến mất khi trạng thái đổi, có thể sau lần bấm một lúc.
+  $effect(() => {
+    void statusError;
+    void error;
+    void emptyState;
+    if (refocusEmpty)
+      void restoreFocus(() => {
+        refocusEmpty = false;
+        return input;
+      });
+  });
+
+  // Vào màn là gõ được ngay; câu cũ chọn sẵn để gõ đè.
+  export function focusQuery() {
+    input?.focus();
+    input?.select();
+  }
+  onMount(focusQuery);
+
+  // Nút vừa bấm đã rời màn thì focus rơi về trang: đưa tới phần vừa đổi. Tác giả đã sang chỗ khác thì để yên.
+  async function restoreFocus(target: () => HTMLElement | null | undefined) {
+    await tick();
+    const { document } = globalThis;
+    if (document.activeElement === document.body) target()?.focus();
+  }
+
+  const addCondition = () =>
+    filterBar?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
 
   function resetPosition() {
     page = 1;
@@ -429,10 +556,12 @@
   function switchMode() {
     if (preferences.aliasProfile) {
       writeQuery(preferences.query);
+      void restoreFocus(() => input);
       return;
     }
     preferences.override = opposite;
     resetPosition();
+    void restoreFocus(() => input);
   }
 
   function updateFilter(key: Condition, value: string[]) {
@@ -446,16 +575,19 @@
     preferences.filters = remaining;
     editing = undefined;
     resetPosition();
+    void restoreFocus(addCondition);
   }
 
   function clearFilters() {
     preferences.filters = {};
     editing = undefined;
     resetPosition();
+    void restoreFocus(addCondition);
   }
 
   async function rebuild() {
     if (!commands?.searchIndexRebuild || busyRebuild) return;
+    refocusEmpty = true;
     busyRebuild = true;
     rebuildOp ??= newOpId();
     try {
@@ -474,15 +606,17 @@
     segment = nextSegment;
   }
 
+  function resultButton(key: string | undefined) {
+    const buttons = resultList?.querySelectorAll<HTMLButtonElement>(
+      "[data-search-result]",
+    );
+    return Array.from(buttons ?? []).find(
+      (button) => button.dataset.searchResult === key,
+    );
+  }
+
   function focusResult(key: string) {
-    void tick().then(() => {
-      const buttons = resultList?.querySelectorAll<HTMLButtonElement>(
-        "[data-search-result]",
-      );
-      Array.from(buttons ?? [])
-        .find((button) => button.dataset.searchResult === key)
-        ?.focus();
-    });
+    void tick().then(() => resultButton(key)?.focus());
   }
 
   function showChapter(key: string, focus = true) {
@@ -502,11 +636,13 @@
     });
   }
 
-  function densityKey(
-    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
-    index: number,
-  ) {
+  function densityKey(event: KeyboardEvent, viewed: number) {
     if (isComposing(event)) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      showChapter(density[Math.max(0, viewed)].key);
+      return;
+    }
     const key =
       event.key === "ArrowLeft"
         ? "ArrowUp"
@@ -515,20 +651,47 @@
           : event.key;
     if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
     event.preventDefault();
-    const next = stepIndex(density.length, index, key);
-    showChapter(density[next].key, false);
-    const bars = event.currentTarget
-      .closest("[data-density-strip]")
-      ?.querySelectorAll("button");
-    bars?.[next]?.focus();
+    const next = Math.max(0, stepIndex(density.length, viewed, key));
+    if (next !== viewed) showChapter(density[next].key, false);
+  }
+
+  // Vạch chỉ rộng vài điểm ảnh, nên bấm đâu trên dải cũng tới Chương khớp gần nhất.
+  function densityClick(event: MouseEvent & { currentTarget: HTMLElement }) {
+    let nearest: string | undefined;
+    let shortest = Infinity;
+    for (const bar of event.currentTarget.querySelectorAll<HTMLElement>(
+      "[data-chapter]",
+    )) {
+      const { left, right } = bar.getBoundingClientRect();
+      const distance = Math.abs((left + right) / 2 - event.clientX);
+      if (distance < shortest) {
+        shortest = distance;
+        nearest = bar.dataset.chapter;
+      }
+    }
+    if (nearest) showChapter(nearest);
   }
 
   function stepSegment(delta: number) {
-    if (selected && "hits" in selected)
-      segment = Math.max(
-        0,
-        Math.min(segment + delta, selected.hits.length - 1),
-      );
+    const target = siblings[segmentPosition + delta];
+    if (!target) return;
+    if (unit !== "segment") {
+      segment += delta;
+      return;
+    }
+    const position = pageRows.findIndex(
+      (row) => "hits" in row && row.hits[0] === target,
+    );
+    if (position < 0) return;
+    const { key } = pageRows[position];
+    const focusInList = resultList?.contains(globalThis.document.activeElement);
+    page = Math.floor(position / size) + 1;
+    selectedKey = key;
+    void tick().then(() => {
+      const row = resultButton(key);
+      if (focusInList) row?.focus();
+      row?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function stepResult(delta: number, fromKey = selected?.key) {
@@ -699,11 +862,9 @@
       </span>
       {#if query && (preferences.aliasProfile || opposite === "folded")}
         <button type="button" class="link" onclick={switchMode}>
-          {t(
-            preferences.aliasProfile
-              ? "search.match.return_to_text"
-              : `search.match.switch_${opposite}`,
-          )}
+          {preferences.aliasProfile
+            ? t("search.match.return_to_text")
+            : switchLabel()}
         </button>
       {/if}
     </div>
@@ -713,7 +874,12 @@
   </div>
 
   {#if advanced}
-    <div class="filters" role="group" aria-label={t("search.filters.label")}>
+    <div
+      class="filters"
+      role="group"
+      bind:this={filterBar}
+      aria-label={t("search.filters.label")}
+    >
       <span>{t("search.filters.label")}</span>
       {#each activeConditions.filter( (key) => visibleConditions.includes(key) ) as key (key)}
         <ConditionChip
@@ -809,6 +975,7 @@
         onclick={() => {
           preferences.level = "advanced";
           resetPosition();
+          void restoreFocus(addCondition);
         }}
       />
     </div>
@@ -824,6 +991,7 @@
         <Button
           label={t("search.retry")}
           onclick={() => {
+            refocusEmpty = true;
             if (statusError) loadedStatus += 1;
             else retry += 1;
           }}
@@ -839,18 +1007,33 @@
     {:else if emptyState}
       <div class="empty" data-search-empty role="status">
         <h2>{t(`search.empty.${emptyState}`)}</h2>
-        <p>{t(`search.empty.${emptyState}_detail`)}</p>
-        {#if emptyState === "rebuilding"}
-          <progress aria-label={t("search.index.rebuilding")}></progress>
+        <p>
+          {t(
+            emptyState === "missing" && !commands?.searchIndexRebuild
+              ? "search.empty.missing_auto_detail"
+              : `search.empty.${emptyState}_detail`,
+          )}
+        </p>
+        {#if emptyState === "rebuilding" || emptyState === "building"}
+          <progress aria-label={t(`search.index.${emptyState}`)}></progress>
           {#if !embedded}
             <Button label={t("search.back")} onclick={onback} />
           {/if}
-        {:else if emptyState === "missing" && commands?.searchIndexRebuild}
+        {:else if emptyState === "missing"}
+          {#if commands?.searchIndexRebuild}
+            <Button
+              variant="primary"
+              label={t("search.index.build")}
+              busy={busyRebuild}
+              onclick={() => void rebuild()}
+            />
+          {/if}
           <Button
-            variant="primary"
-            label={t("search.index.build")}
-            busy={busyRebuild}
-            onclick={() => void rebuild()}
+            label={t("search.retry")}
+            onclick={() => {
+              refocusEmpty = true;
+              loadedStatus += 1;
+            }}
           />
         {/if}
       </div>
@@ -881,7 +1064,11 @@
             <dd>{resultSummary}</dd>
           </div>
         </dl>
-        {#if data || wiki.length || !searchesDrafts}
+        {#if searching}
+          <p class="counts" role="status">
+            {t("search.results.searching", { query })}
+          </p>
+        {:else if data || wiki.length || !searchesDrafts}
           <p class="counts">
             {#if data}<span>
                 {#each countParts(data) as part, index (index)}{#if index % 2}<strong>
@@ -901,13 +1088,20 @@
             {/if}
           </p>
         {/if}
+        {#if data && partial && !searching}
+          <p class="partial" role="status">
+            {t("search.results.partial", {
+              shown: segmentsRead,
+              total: data.counts.segments,
+            })}
+          </p>
+        {/if}
         {#if advanced && density.length}
-          {@const current = Math.max(
-            0,
-            density.findIndex(({ key }) => key === viewedChapter),
+          {@const current = density.findIndex(
+            ({ key }) => key === viewedChapter,
           )}
           {@const viewed = density.find(({ key }) => key === viewedChapter)}
-          <div class="density" data-search-density>
+          <div class="density" class:stale={searching} data-search-density>
             <p class="density-head">
               {#if storyTitle}<strong title={storyTitle}>
                   {storyTitle}
@@ -929,33 +1123,41 @@
                 ].join(" · ")}
               </span>
             </p>
-            <div class="strip" data-density-strip>
-              {#each densityGroups as volume (volume.start)}
+            <div
+              class="strip"
+              data-density-strip
+              role="slider"
+              tabindex="0"
+              aria-label={t("search.results.density")}
+              aria-valuemin={1}
+              aria-valuemax={density.length}
+              aria-valuenow={Math.max(0, current) + 1}
+              aria-valuetext={viewed
+                ? barLabel(viewed.title, viewed.hits.length)
+                : t("search.results.density_unviewed")}
+              onkeydown={(event) => densityKey(event, current)}
+              onclick={densityClick}
+            >
+              {#each densityGroups as volume, group (group)}
                 {@const title = volume.title || t("search.results.no_volume")}
                 <div
                   class="density-volume"
-                  style:flex-grow={volume.chapters.length}
+                  style:flex-grow={volume.bars.length}
                 >
                   <div class="bars">
-                    {#each volume.chapters as chapter, offset (chapter.key)}
-                      {@const index = volume.start + offset}
-                      <button
-                        type="button"
+                    {#each volume.bars as bar, offset (offset)}
+                      <span
                         class="density-bar"
-                        style:--share={chapter.hits.length / maxDensity}
-                        aria-label={t("search.results.density_chapter", {
-                          chapter: chapter.title,
-                          count: chapter.hits.length,
-                        })}
-                        title={t("search.results.density_chapter", {
-                          chapter: chapter.title,
-                          count: chapter.hits.length,
-                        })}
-                        tabindex={index === current ? 0 : -1}
-                        aria-pressed={chapter.key === viewedChapter}
-                        onkeydown={(event) => densityKey(event, index)}
-                        onclick={() => showChapter(chapter.key)}
-                      ></button>
+                        class:unmatched={!bar.row}
+                        class:viewed-bar={bar.row && bar.row === viewed}
+                        style:--share={!bar.row
+                          ? 0
+                          : complete
+                            ? bar.row.hits.length / maxDensity
+                            : 1}
+                        data-chapter={bar.row?.key}
+                        title={barLabel(bar.title, bar.row?.hits.length ?? 0)}
+                      ></span>
                     {/each}
                   </div>
                   <span class="volume-label" {title}>{title}</span>
@@ -972,6 +1174,8 @@
         {/if}
         <section
           class="results"
+          class:stale={searching}
+          aria-busy={pending}
           aria-label={t("search.results.label")}
           bind:this={resultList}
         >
@@ -985,24 +1189,25 @@
               groupByVolume={unit === "chapter" && sort === "story"}
               {chapterCounts}
               segments={data?.counts.segments}
+              {complete}
               {volumeTotals}
               onselect={select}
               onchapter={showChapter}
               {typeTitle}
             />
-          {:else if data || !searchesDrafts}
+          {:else if !pending && (data || !searchesDrafts)}
             <div class="no-hits" role="status">
-              <strong>{t("search.results.none")}</strong>
-              <span>
-                {t("search.results.none_detail", {
-                  query,
-                  scope: scopeTitle(scope),
-                  count: advanced ? filterCount : 0,
-                })}
-              </span>
+              <strong>
+                {t(
+                  advanced && filterCount
+                    ? "search.results.none_conditions"
+                    : "search.results.none",
+                  { query, scope: scopeTitle(scope), count: filterCount },
+                )}
+              </strong>
               <div class="empty-actions">
                 {#if !preferences.aliasProfile && mode === "accented"}<Button
-                    label={t("search.match.switch_folded")}
+                    label={switchLabel()}
                     onclick={switchMode}
                   />{/if}
                 {#if advanced && activeConditions.length}<Button
@@ -1014,15 +1219,20 @@
           {/if}
         </section>
         {#if pages > 1 || (advanced && pageRows.length > PAGE_SIZES[0])}
-          <div class="pager">
+          <div class="pager" class:stale={searching}>
             {#if pages > 1}
               <Pagination
                 label={t("search.results.pagination")}
-                summary={t("search.results.page_range", {
-                  first: (currentPage - 1) * size + 1,
-                  last: Math.min(currentPage * size, pageRows.length),
-                  total: pageRows.length,
-                })}
+                summary={t(
+                  complete
+                    ? "search.results.page_range"
+                    : "search.results.page_range_partial",
+                  {
+                    first: (currentPage - 1) * size + 1,
+                    last: Math.min(currentPage * size, pageRows.length),
+                    total: pageRows.length,
+                  },
+                )}
                 page={currentPage}
                 {pages}
                 onchange={goToPage}
@@ -1056,6 +1266,14 @@
         {chapterCounts}
         {complete}
         {storyTitle}
+        position={segmentPosition}
+        length={siblings.length}
+        first={!visibleKeys[selectedIndex - 1]}
+        last={!visibleKeys[selectedIndex + 1]}
+        locked={pending}
+        stale={searching}
+        onstay={() =>
+          void restoreFocus(() => resultButton(selected?.key) ?? input)}
         onsegment={stepSegment}
         onresult={stepResult}
         onmentions={useAliases}
@@ -1178,7 +1396,7 @@
   .clear:focus-visible,
   .link:focus-visible,
   .back:focus-visible,
-  .density-bar:focus-visible {
+  .strip:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
   }
@@ -1371,6 +1589,15 @@
   .strip {
     display: flex;
     gap: var(--space-1);
+    cursor: pointer;
+  }
+  .partial {
+    margin: 0;
+    padding-block-end: var(--space-2);
+    font-size: var(--font-size-secondary);
+  }
+  .stale {
+    opacity: 0.55;
   }
   .density-volume {
     flex: 1 1 0;
@@ -1382,7 +1609,6 @@
   .bars {
     display: flex;
     align-items: stretch;
-    gap: var(--border-width);
     block-size: calc(var(--control-height) - var(--space-1) / 2);
     margin-block-start: var(--space-1);
   }
@@ -1390,25 +1616,26 @@
     position: relative;
     flex: 1;
     min-inline-size: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
   }
+  /* Khe nằm trong vạch, nên hàng trăm Chương vẫn vừa dải. */
   .density-bar::after {
     content: "";
     position: absolute;
-    inset: auto 0 0;
+    inset: auto min(var(--border-width), 25%) 0 0;
     block-size: max(var(--space-1), calc(var(--share) * 100%));
     border-radius: var(--space-1) var(--space-1) 0 0;
     background: var(--color-accent);
     opacity: 0.55;
   }
+  .unmatched::after {
+    block-size: calc(var(--space-1) / 2);
+    border-radius: 0;
+  }
   .density-bar:hover::after,
-  .density-bar[aria-pressed="true"]::after {
+  .viewed-bar::after {
     opacity: 1;
   }
-  .density-bar[aria-pressed="true"]::after {
+  .viewed-bar::after {
     background: var(--color-find-current);
   }
   @media (forced-colors: active) {
@@ -1417,7 +1644,7 @@
       background: CanvasText;
       opacity: 1;
     }
-    .density-bar[aria-pressed="true"]::after {
+    .viewed-bar::after {
       background: Highlight;
     }
   }

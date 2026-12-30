@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Tách 30/12 từ Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md) theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Chủ dự án chốt 29/12 22:00.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E04](P-E04-noi-bo-cong-cu.md), [P-E61](P-E61-duyet-nhanh-that.md); **Mở khóa** —
+- **Cần có trước** [P-E61](P-E61-duyet-nhanh-that.md) ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F55`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F55`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tests/new_story.rs` | dòng 1–60 | 1–60 | 164 |
-| 3 | `app/src/lib/features/toolset/sample.ts` | dòng 70–90 | 70–90 | 62 |
+| 3 | `app/src/lib/bridge/sample-tools.ts` | dòng 1–60 | 1–60 | 304 |
 | 4 | `docs/phieu/P-E61-duyet-nhanh-that.md` | dòng 24–60 | 24–60 | 507 |
 
 ## Mục tiêu
@@ -34,7 +34,7 @@ Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: 
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/danh_muc_ma.toml` (`[kit_base]`: thêm `idea.review` vào `free`, `mix`; phiếu cho phép); `crates/lilikan-core/src/modules/m01_idea/` (nguồn tìm) và bộ thử; bộ thử `n6_framework/configuration/` và `n1_vault/rebuild/tests/`; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/cfg_tools_cases.json`; cầu mẫu và `app/src/lib/features/toolset/sample.ts`; tệp sinh.
+`docs/phat-trien/sqlite/danh_muc_ma.toml` (`[kit_base]`: thêm `idea.review` vào `free`, `mix`; phiếu cho phép); `crates/lilikan-core/src/modules/m01_idea/` (nguồn tìm) và bộ thử; bộ thử `n6_framework/configuration/` và `n1_vault/rebuild/tests/`; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/cfg_tools_cases.json`; cầu mẫu (`app/src/lib/bridge/sample-tools.ts`); tệp sinh.
 
 ## Hợp đồng
 

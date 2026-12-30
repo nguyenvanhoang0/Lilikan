@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Wiki, đường quay lại.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 787–830 | 787–830 | 268 |
+| 1 | `app/src/app/App.svelte` | dòng 845–888 | 845–888 | 230 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 95–260 | 95–260 | 359 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 407 |
-| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 60–130 | 60–130 | 219 |
-| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–81 | 1–81 | 203 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–147 | 72–147 | 235 |
+| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 249 |
 

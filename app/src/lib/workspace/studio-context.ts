@@ -24,6 +24,11 @@ export interface StudioContext {
   readonly target: DocTarget;
   // Trình soạn của khung đó, kể cả khung chỉ đọc; null khi bài chưa mở xong.
   readonly editor: Editor | null;
+  // Khung đang sửa và còn thấy trên màn, dù focus ở khung khác; null khi không khung nào sửa được (phiếu P-E29).
+  readonly writing: {
+    readonly target: DocTarget;
+    readonly editor: Editor;
+  } | null;
   homeOf: (doc: DocTarget) => DocHome;
   // Đọc lại chỗ của Doc, hoặc danh sách Chương của Truyện chứa nó, sau khi lỗi.
   retryHome: (doc: DocTarget) => void;

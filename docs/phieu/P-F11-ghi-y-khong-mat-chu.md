@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** trang Ý tưởng, mọi hộp có ô nhập, vỏ app.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-23, MD-24, MD-28; TL đã đọc mã, đúng. **Làm sớm:** lỡ bấm Esc là mất cả đoạn đang ghi. Thêm ca 4b theo câu 2 của [#1249](https://github.com/nguyenvanhoang0/Lilikan/pull/1249) (TL 30/12). TL sửa 30/12 theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Phần 2 tách sang P-F55.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1362 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1362 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 286 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 278–375 | 278–375 | 381 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 267–364 | 267–364 | 381 |
 | 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
-| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 923 |
+| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 932 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
-| 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 774–804 | 774–804 | 69 |
-| 7 | `app/src/app/App.svelte` | dòng 704–745 | 704–745 | 96 |
+| 6 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 69 |
+| 7 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 207 |
 | 8 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
 
 ## Mục tiêu
@@ -40,7 +40,7 @@
 | 6 | Ctrl+Shift+I ở Wiki, Timeline, Kệ, trang Truyện, Cài đặt | hộp «Ghi ý»; lưu xong ở nguyên trang, focus về chỗ cũ |
 | 7 | Ctrl+Shift+I ở vùng viết | để cho [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md): phiếu này không gán ở đó |
 | 8 | Ý tưởng tắt; kho chỉ đọc; đang có hộp khác mở | không mở, có câu báo; không báo khi có hộp khác |
-| 9 | Mọi hộp khác có ô nhập (đặt tên thẻ, tạo Truyện…) | focus vào trường đầu tiên; trước ô chữ có dropdown (`NewTimelineDialog`) thì vào dropdown đó. Hộp chỉ có nút thì như nay; hộp đang tự đặt focus giữ nguyên |
+| 9 | Mọi hộp khác có ô nhập (đặt tên thẻ, tạo Truyện…) | focus vào trường đầu tiên; trước ô chữ có dropdown (`NewTimelineDialog`) thì vào dropdown đó. Hộp chỉ có ô đánh dấu hay dropdown (Gắn nhãn, Thêm hoặc bỏ mục, Tách) cũng vào điều khiển đầu, không vào ×; Enter ở hộp Tách không được đóng hộp mà chưa tách. Hộp chỉ có nút thì như nay; hộp đang tự đặt focus giữ nguyên |
 
 ## Phạm vi sửa
 

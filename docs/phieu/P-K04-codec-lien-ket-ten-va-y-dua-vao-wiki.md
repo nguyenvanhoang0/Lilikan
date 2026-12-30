@@ -2,29 +2,29 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau. TL sửa 30/12 theo câu 6 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M94](P-M94-dua-y-tuong-vao-wiki.md) đã gộp #1114) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
 | 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–71 | 34–71 | 835 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–135 | 1–135 | 349 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–300 | 114–300 | 1.084 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–139 | 1–139 | 370 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–329 | 114–329 | 1.209 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 13–166 | 13–166 | 558 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 22–81 | 22–81 | 146 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 683–697 | 683–697 | 48 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 693–707 | 693–707 | 52 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 209–235 | 209–235 | 96 |
 | 9 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 188–195 | 188–195 | 32 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1198–1231 | 1198–1231 | 105 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 40 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 54 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 211–216 | 211–216 | 38 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 413–431 | 413–431 | 54 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 35–56 | 35–56 | 77 |
 | 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 259 |
 | 15 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 74–86 | 74–86 | 355 |
@@ -38,7 +38,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 1. Phục hồi rồi chụp lại ra giống từng byte.
 2. Sau khi Sao chép cả Truyện, liên kết trỏ hồ sơ, ý của **bản sao**; hồ sơ Dùng chung giữ nguyên ID, kể cả khi Truyện **chỉ** dùng hồ sơ Dùng chung. Không bao giờ trỏ hồ sơ hay ý của Truyện khác.
 3. Thiếu ý hoặc hồ sơ ở gói chọn phần: bỏ đúng hàng đó, báo số ý, số hồ sơ thiếu ở xem trước qua `external_endpoints` sẵn có. Hàng **từ chối** vốn không có hồ sơ thì giữ, không tính là thiếu.
-4. **Liên kết đi theo Doc.** Mỗi liên kết là bản ghi con của Doc chứa nó; giữ Doc của máy thì giữ luôn liên kết của máy, không nạp liên kết của gói, đúng như N1 làm với neo và ghi chú. **Lấy bản gói** cho Doc đã đổi thì N1 không đưa neo của gói vào kho, nên chỉ nạp liên kết có đúng cặp (neo, lần gắn) ở máy, bỏ phần còn lại; liên kết của máy giữ nguyên. Tác giả xác nhận lại các tên đó, và được báo **bao nhiêu tên**: codec đánh dấu ID bản ghi không nạp, N1 ghi `keep_local` vào biên nhận từng mục, dùng hàm mà [P-M99](P-M99-codec-goi-lich.md) thêm vào `ImportLoadContext` (phiếu nào gộp trước thì thêm hàm đó). Lượt đưa ý là bản ghi con của ý.
+4. **Liên kết đi theo Doc.** Mỗi liên kết là bản ghi con của Doc chứa nó; giữ Doc của máy thì giữ luôn liên kết của máy, không nạp liên kết của gói, đúng như N1 làm với neo và ghi chú. **Lấy bản gói** cho Doc đã đổi thì N1 không đưa neo của gói vào kho, nên chỉ nạp liên kết có đúng cặp (neo, lần gắn) ở máy, bỏ phần còn lại; liên kết của máy giữ nguyên. Tác giả xác nhận lại các tên đó, và được báo **bao nhiêu tên**: codec đánh dấu ID bản ghi không nạp bằng `skip_record` đã có ở `ImportLoadContext`, N1 ghi `keep_local` vào biên nhận từng mục. Hàm đó nay từ chối bản ghi có cha (`import/apply/modules.rs`, `internal.bug`): phiếu này nới cho bản ghi con khi cha đang được **Lấy**. Lượt đưa ý là bản ghi con của ý.
 
 ## Bảng ca
 
@@ -59,7 +59,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (codec) và bộ thử. Không migration, không lệnh mới, không sửa N3 hay adapter; N1 chỉ được thêm hàm đánh dấu nói ở Bất biến 4, nếu chưa có.
+`crates/lilikan-core/src/modules/m02_wiki/` (codec) và bộ thử. Không migration, không lệnh mới, không sửa N3 hay adapter; N1 chỉ được nới phép chặn nói ở Bất biến 4, kèm một ca ở bộ thử N1.
 
 [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) cũng sửa `m02_wiki/package/`: không làm song song.
 

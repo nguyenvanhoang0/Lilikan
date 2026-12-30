@@ -24,6 +24,43 @@ def code_map(codes) -> dict[str, str]:
     return {code: code for code in codes}
 
 
+def generate_tool_catalog(catalog: dict) -> str:
+    """Mô-đun, tính năng, cách viết và gói cho màn Bộ công cụ. Giữ thứ tự của danh mục."""
+    requires = catalog["mo_dun_can"]
+
+    def kits(entries: dict) -> list[dict]:
+        # `group` chỉ có ở gói.
+        return [
+            {"key": key, "name": kit["ten"], "features": kit["tinh_nang"]}
+            | ({"group": kit["nhom"]} if "nhom" in kit else {})
+            for key, kit in entries.items()
+        ]
+
+    tools = {
+        "modules": [
+            {
+                "id": module,
+                "requires": requires.get(module, []),
+                "features": [
+                    {"key": key, "level": feature["muc"], "name": feature["ten"]}
+                    for key, feature in catalog["feature"].items()
+                    if feature["chu"] == module
+                ],
+            }
+            # Tính năng của phần nền luôn bật nên phần nền không có hàng.
+            for module in catalog["phan"]
+            if module.startswith("m")
+        ],
+        "bases": kits(catalog["kit_base"]),
+        "packs": kits(catalog["kit_pack"]),
+        "packGroups": [
+            {"key": key, "name": name} for key, name in catalog["kit_pack_group"].items()
+        ],
+        "newStoryBase": catalog["kit_new_story"]["base"],
+    }
+    return f"export const TOOL_CATALOG = {json.dumps(tools, ensure_ascii=False, indent=2)} as const;"
+
+
 def generate_codes(catalog: dict, errors: dict) -> str:
     groups = {
         "KIND": code_map(catalog["kind"]),
@@ -148,6 +185,7 @@ def generate() -> dict[Path, str]:
     defaults, defaults_source = read_toml(SQLITE / "tham_so_mac_dinh.toml")
     return {
         TYPES_DIR / "codes.ts": f"{HEADER}\n{catalog_source}\n{errors_source}\n\n{generate_codes(catalog, errors)}\n",
+        TYPES_DIR / "tool-catalog.ts": f"{HEADER}\n{catalog_source}\n\n{generate_tool_catalog(catalog)}\n",
         TYPES_DIR / "params.ts": f"{HEADER}\n{defaults_source}\n\n{generate_params(defaults)}\n",
         COMMANDS_DIR / "commands.ts": f"{HEADER}\n{commands_source}\n{errors_source}\n\n{generate_commands(commands['lenh'])}\n",
     }

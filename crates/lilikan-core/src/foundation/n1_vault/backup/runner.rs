@@ -48,7 +48,7 @@ impl Backup<'_> {
             return Err(AppError::new("internal.bug")
                 .with_detail("Invalid automatic backup concurrency for serial queue"));
         }
-        let turn = self.queue.wait(req.scope, true);
+        let turn = self.queue.wait(req.scope);
         check_cancelled(cancel)?;
         let source = support::source(self.vault, req.scope)?;
         if self.vault.is_read_only() {
@@ -130,6 +130,7 @@ impl Backup<'_> {
         };
         let with_journal = support::include_journal(self.vault, req.scope)?;
         let mut stamp = None;
+        let mut story_count = None;
         let mut plan = None;
         let captured = capture_for_backup(
             self.vault,
@@ -151,6 +152,10 @@ impl Backup<'_> {
             &mut |prepare| match prepare {
                 BackupPreparation::Snapshot(tx) => {
                     stamp = dependency_stamp(req, tx)?;
+                    // Đếm trong đúng ảnh chụp của gói, để số nêu ra khớp nội dung phục hồi được.
+                    if req.scope == PackageScope::Library {
+                        story_count = Some(support::active_story_count(tx)?);
+                    }
                     Ok(())
                 }
                 BackupPreparation::Encoded {
@@ -172,6 +177,7 @@ impl Backup<'_> {
                         manifest_hash: manifest_hash.to_owned(),
                         shared_deps_stamp: stamp.take(),
                         journal_hash: journal.as_ref().map(|snapshot| snapshot.hash.clone()),
+                        story_count,
                     };
                     let bytes = bytes
                         .saturating_add(publications::metadata_bytes(&info)?)

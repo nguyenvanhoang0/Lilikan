@@ -7,7 +7,7 @@ use std::{
     sync::LazyLock,
 };
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction};
 use uuid::Uuid;
 
 use crate::{
@@ -60,6 +60,35 @@ pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppEr
             scope_id: Uuid::from_bytes(scope_id.ok_or_else(|| AppError::new("notfound.object"))?),
             scope,
         })
+    })
+}
+
+/// Số Truyện đang hoạt động, không tính Lưu trữ.
+pub(super) fn active_story_count(tx: &Transaction<'_>) -> Result<u32, AppError> {
+    Ok(tx.query_row(
+        "SELECT count(*) FROM stories s JOIN objects o ON o.object_id=s.story_id
+         WHERE o.lifecycle='active'",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+pub(super) fn scope_title(vault: &Vault, scope: PackageScope) -> Result<String, AppError> {
+    // Bản thảo đã dời vào Truyện thì không còn là phạm vi riêng, `source` từ chối.
+    source(vault, scope)?;
+    let (query, id) = match scope {
+        PackageScope::Library => return Ok(String::new()),
+        PackageScope::Story(id) => (
+            "SELECT s.title FROM stories s JOIN objects o ON o.object_id=s.story_id
+             WHERE s.story_id=?1 AND o.lifecycle <> 'purged_stub'",
+            id,
+        ),
+        PackageScope::LibraryItem(id) => ("SELECT title FROM docs WHERE doc_id=?1", id),
+    };
+    vault.read(DbFile::Workspace, |conn| {
+        conn.query_row(query, [id.as_bytes()], |row| row.get(0))
+            .optional()?
+            .ok_or_else(|| AppError::new("notfound.object"))
     })
 }
 

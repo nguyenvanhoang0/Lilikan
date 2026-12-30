@@ -31,6 +31,7 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod failure;
 mod library;
 
 const WAIT: Duration = Duration::from_secs(15);
@@ -144,7 +145,7 @@ impl Desk {
         fs::create_dir_all(folder).unwrap();
         self.app.call(
             "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": folder}),
+            json!({"op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true}),
         );
     }
 

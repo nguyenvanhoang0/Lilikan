@@ -34,6 +34,8 @@ async function start(
     lookupError = null,
     pickerErrors = [],
     resumePoint = null,
+    // Kết quả của từng lượt phục hồi: lỗi, hoặc thư mục kho mới (P-E71).
+    restores = [],
   } = {},
 ) {
   await page.addInitScript(
@@ -48,8 +50,10 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      restores,
     }) => {
       window.vaultRequests = [];
+      window.restoreRequests = [];
       window.folderRequests = [];
       window.libraryFolders = [];
       window.ideaScopeReads = [];
@@ -98,6 +102,7 @@ async function start(
               }
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
+              if (result.status === "unknown") return result;
               if (args.req.vault_folder !== null) {
                 mostRecentAttempt = {
                   vault_folder: args.req.vault_folder,
@@ -122,6 +127,18 @@ async function start(
                 });
               }
               return picked;
+            case "vault_backup_restore":
+              window.restoreRequests.push(args.req);
+              return { status: "accepted", job_id: args.req.op_id };
+            case "vault_job_status": {
+              const result = restores[window.restoreRequests.length - 1];
+              return {
+                phase: result.code ? "failed" : "done",
+                item_count: 0,
+                receipt: result.code ? null : result,
+                error: result.code ? result : null,
+              };
+            }
             case "vault_folder_show":
               window.folderRequests.push(args.req);
               return null;
@@ -176,6 +193,7 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      restores,
     },
   );
   await page.goto("/");
@@ -1107,5 +1125,425 @@ for (const [name, result, hasLink] of [
       expect(actual.linkWeight).toBe("600");
       expect(actual.linkDecoration).toContain("underline");
     }
+  });
+}
+
+// P-E71: thư mục chưa có trong sổ kho của máy.
+const copied = "E:\\Viết\\Kho chép sang";
+const generation = (id, story_count = 7) => ({
+  id,
+  directory: `${copied}\\backup\\${id}`,
+  commit_seq: 412,
+  journal_included: true,
+  published_utc_ms: Date.UTC(2026, 11, 12, 4, 44),
+  story_count,
+});
+const unknown = (backup) => ({
+  status: "unknown",
+  vault_folder: copied,
+  backup,
+});
+const foundLibrary = (extra = {}) =>
+  unknown({
+    kind: "library",
+    generations: [generation("moi"), generation("cu")],
+    newer_unreadable: false,
+    other_vaults: false,
+    registered_folder: null,
+    ...extra,
+  });
+const nothing = unknown({ kind: "none" });
+const closedHeading = (page) =>
+  page.getByRole("heading", { name: "Chưa mở kho nào" });
+const asked = (page, name) => page.getByRole("dialog", { name, exact: true });
+const FOUND = "Thư mục này có bản sao lưu Lilikan";
+const CREATE_HERE = "Tạo kho mới ở đây?";
+const vaultCalls = (page) => page.evaluate(() => window.vaultRequests);
+
+async function restoreFrom(page) {
+  await button(asked(page, FOUND), "Phục hồi từ bản này…").click();
+  const dialog = page.getByRole("dialog");
+  await button(dialog, "Tiếp").click();
+  await expect(dialog).toContainText("bạn chọn thư mục cho kho mới");
+  await button(dialog, "Phục hồi").click();
+}
+
+test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, foundLibrary(), opened(true)],
+    null,
+    null,
+    copied,
+    { restores: [{ vault_folder: other }] },
+  );
+  await button(page, "Mở kho…").click();
+  const dialog = asked(page, FOUND);
+  await expect(dialog).toContainText(copied);
+  await expect(dialog).toContainText(/7 Truyện, sao lưu lúc .*12\/12\/2026/);
+  await expect(button(dialog, "Vẫn tạo kho mới")).toHaveCount(0);
+  await restoreFrom(page);
+  await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  await button(page, "Mở kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [restore] = await page.evaluate(() => window.restoreRequests);
+  expect(restore.package_directory).toBe(generation("moi").directory);
+  // Thư mục kho mới do tác giả chọn, không mặc định là thư mục có bản sao lưu.
+  expect(restore.vault_folder).toBeNull();
+  const requests = await vaultCalls(page);
+  expect(requests).toHaveLength(3);
+  expect(requests[2].vault_folder).toBe(other);
+  expect(requests.some((req) => req.create_new)).toBe(false);
+});
+
+for (const [name, results, lastOpened, trigger, title, primary] of [
+  ["4a", [cancelled], folder(recent), "Mở kho…", closedHeading, "Mở kho…"],
+  [
+    "4b",
+    [error("vault.locked", true)],
+    folder(recent),
+    "Mở kho khác…",
+    (page) =>
+      page.getByRole("heading", {
+        name: "Kho đang bị một chương trình khác giữ",
+      }),
+    "Thử lại",
+  ],
+  [
+    "4c",
+    [missing],
+    folder(recent),
+    "Mở kho khác…",
+    missingHeading,
+    "Mở kho khác…",
+  ],
+  [
+    "4c with an open workspace",
+    [opened(false)],
+    folder(recent),
+    "Mở kho khác…",
+    missingHeading,
+    "Để sau, vẫn viết",
+  ],
+  [
+    "the general error screen",
+    [error("io.unreadable", false)],
+    folder(recent),
+    "Mở kho",
+    (page) => page.getByRole("heading", { name: "Chưa mở kho", exact: true }),
+    null,
+  ],
+]) {
+  test(`P-E71 asks before creating and cancels back to ${name} (2)`, async ({
+    page,
+  }) => {
+    await start(
+      page,
+      [...results, nothing, opened(true)],
+      lastOpened,
+      folder(attempted, !name.startsWith("4c")),
+      copied,
+    );
+    await expect(title(page)).toBeVisible();
+    const before = await page.locator("main").innerText();
+    await button(page, trigger).click();
+    const dialog = asked(page, CREATE_HERE);
+    await expect(dialog).toBeVisible();
+    expect(await vaultCalls(page)).toHaveLength(2);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(title(page)).toBeVisible();
+    expect(await page.locator("main").innerText()).toBe(before);
+    if (primary !== null) await expect(button(page, primary)).toBeFocused();
+    if (name === "4c with an open workspace") {
+      await button(page, "Để sau, vẫn viết").click();
+      await expect(libraryHeading(page)).toBeVisible();
+      expect(await vaultCalls(page)).toHaveLength(2);
+    }
+    if (name === "4b") {
+      // «Thử lại» vẫn là kho đang bị giữ, cùng `op_id`, không phải thư mục vừa hỏi.
+      await button(page, "Thử lại").click();
+      await expect(libraryHeading(page)).toBeVisible();
+      const [startup, , retry] = await vaultCalls(page);
+      expect(retry).toEqual({ op_id: startup.op_id, vault_folder: attempted });
+    }
+  });
+}
+
+test("P-E71 agreeing to create reuses the operation (2, 8)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, nothing, error("op.timeout", true), opened(true)],
+    folder(recent),
+    folder(attempted),
+    copied,
+  );
+  await button(page, "Mở kho…").click();
+  await button(asked(page, CREATE_HERE), "Tạo kho mới").click();
+  // Mất phản hồi: gửi lại đúng yêu cầu, kể cả lựa chọn tạo.
+  await expect(page.getByRole("status")).toContainText("quá nhiều thời gian");
+  await button(page, "Mở kho").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [, probe, create, retry] = await vaultCalls(page);
+  expect(probe.create_new).toBeUndefined();
+  expect(create).toEqual({ ...probe, create_new: true });
+  expect(retry).toEqual(create);
+});
+
+test("P-E71 a locked new vault retries with the choice to create (8)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, nothing, error("vault.locked", true), opened(true)],
+    null,
+    null,
+    copied,
+  );
+  await button(page, "Tạo kho mới…").click();
+  await button(page, "Thử lại").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [, , create, retry] = await vaultCalls(page);
+  expect(create.create_new).toBe(true);
+  expect(retry).toEqual(create);
+});
+
+test("P-E71 Create in an empty folder opens without asking (3)", async ({
+  page,
+}) => {
+  await start(page, [cancelled, nothing, opened(true)], null, null, copied);
+  await button(page, "Tạo kho mới…").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const [, probe, create] = await vaultCalls(page);
+  expect(create).toEqual({ ...probe, create_new: true });
+});
+
+test("P-E71 Create beside a backup asks and can still create (4)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, foundLibrary(), opened(true)],
+    null,
+    null,
+    copied,
+  );
+  await button(page, "Tạo kho mới…").click();
+  const dialog = asked(page, FOUND);
+  await expect(button(dialog, "Phục hồi từ bản này…")).toBeVisible();
+  await expect(dialog).toContainText("bản sao lưu cũ được giữ nguyên");
+  await button(dialog, "Vẫn tạo kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [, probe, create] = await vaultCalls(page);
+  expect(create).toEqual({ ...probe, create_new: true });
+});
+
+for (const [code, reason] of [
+  ["io.unreadable", "Không đọc được tệp này"],
+  ["vault.format_newer", "do bản Lilikan mới hơn tạo"],
+]) {
+  for (const trigger of ["Mở kho…", "Tạo kho mới…"]) {
+    test(`P-E71 ${trigger} names ${code} and never creates (5)`, async ({
+      page,
+    }) => {
+      await start(
+        page,
+        [cancelled, unknown({ kind: "unreadable", error: error(code, false) })],
+        null,
+        null,
+        copied,
+      );
+      await button(page, trigger).click();
+      const dialog = asked(page, "Chưa dùng được bản sao lưu ở đây");
+      await expect(dialog.getByRole("alert")).toContainText(reason);
+      await expect(dialog.getByRole("button", { name: /ạo kho/ })).toHaveCount(
+        0,
+      );
+      await button(dialog, "Hủy").click();
+      await expect(closedHeading(page)).toBeVisible();
+      expect(await vaultCalls(page)).toHaveLength(2);
+    });
+  }
+}
+
+test("P-E71 the first start leads with Create (6)", async ({ page }) => {
+  await start(page, [cancelled], null, null);
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(button(page, "Tạo kho mới…")).toBeFocused();
+  await expect(button(page, "Tạo kho mới…")).toHaveClass(/\bprimary\b/);
+  await expect(button(page, "Mở kho…")).not.toHaveClass(/\bprimary\b/);
+  expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Phục hồi từ bản sao lưu…")).toBeFocused();
+});
+
+test("P-E71 a failed restore can run again for the same and another package (9, 12)", async ({
+  page,
+}) => {
+  const full = error("io.disk_full", false);
+  await start(
+    page,
+    [cancelled, foundLibrary({ newer_unreadable: true })],
+    null,
+    null,
+    copied,
+    {
+      restores: [error("io.unreadable", false), full, { vault_folder: other }],
+    },
+  );
+  await button(page, "Phục hồi từ bản sao lưu…").click();
+  await expect(asked(page, FOUND)).toContainText("bản mới hơn nhưng không đọc");
+  await restoreFrom(page);
+  const card = page.getByRole("region", { name: "Việc nền" });
+  await expect(card.getByRole("alert")).toContainText("Không đọc được tệp này");
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(button(page, "Tạo kho mới…")).toBeEnabled();
+  // Gói thiếu tệp: xem lại danh sách rồi chọn thế hệ cũ hơn.
+  await button(card, "Chọn tệp khác…").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio").nth(1).check({ force: true });
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(card.getByRole("alert")).toContainText("Ổ đích đã đầy");
+  // Hết chỗ: chọn thư mục khác cho kho mới, rồi phục hồi lại được.
+  await button(card, "Đổi nơi lưu…").click();
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  const restores = await page.evaluate(() => window.restoreRequests);
+  expect(restores.map((req) => req.package_directory)).toEqual(
+    ["moi", "cu", "moi"].map((id) => generation(id).directory),
+  );
+  expect(restores[2].vault_folder).toBe(copied);
+  expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
+});
+
+test("P-E71 says when the folder holds packages of another vault (10)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [
+      cancelled,
+      foundLibrary({
+        other_vaults: true,
+        generations: [generation("moi", null)],
+      }),
+    ],
+    null,
+    null,
+    copied,
+  );
+  await button(page, "Mở kho…").click();
+  await expect(asked(page, FOUND)).toContainText(
+    "còn gói của kho khác. Đây là gói mới nhất đọc được.",
+  );
+  // Gói cũ không ghi số Truyện: chỉ nêu ngày.
+  await expect(asked(page, FOUND)).toContainText("Bản mới nhất sao lưu lúc");
+  await expect(asked(page, FOUND)).not.toContainText("Truyện");
+});
+
+test("P-E71 story packages lead to a new vault, then import (11)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, unknown({ kind: "stories_only" }), opened(true)],
+    null,
+    null,
+    copied,
+  );
+  await button(page, "Mở kho…").click();
+  const dialog = asked(page, "Thư mục này có gói Truyện");
+  await expect(dialog).toContainText("Nhập gói");
+  await button(dialog, "Tạo kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  expect((await vaultCalls(page))[2].create_new).toBe(true);
+});
+
+test("P-E71 offers the vault already on this machine (13)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, foundLibrary({ registered_folder: other }), opened(true)],
+    null,
+    null,
+    copied,
+  );
+  await button(page, "Mở kho…").click();
+  const dialog = asked(page, FOUND);
+  await expect(dialog).toContainText(other);
+  await expect(button(dialog, "Phục hồi từ bản này…")).toHaveCount(0);
+  await button(dialog, "Mở kho đang có").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [, probe, open] = await vaultCalls(page);
+  expect(open.vault_folder).toBe(other);
+  expect(open.op_id).not.toBe(probe.op_id);
+});
+
+test("P-E71 Restore says when a folder has no backup and picks again (14)", async ({
+  page,
+}) => {
+  await start(page, [cancelled, nothing, foundLibrary()], null, null, copied);
+  await button(page, "Phục hồi từ bản sao lưu…").click();
+  const dialog = asked(page, "Không thấy bản sao lưu Lilikan ở đây");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /ạo kho/ })).toHaveCount(0);
+  await button(dialog, "Chọn thư mục khác…").click();
+  await expect(asked(page, FOUND)).toBeVisible();
+  expect(await page.evaluate(() => window.folderRequests)).toEqual([
+    "pick",
+    "pick",
+  ]);
+});
+
+for (const mode of ["mouse", "keyboard"]) {
+  test(`P-E71 the whole goal works by ${mode} on the sample bridge`, async ({
+    page,
+  }) => {
+    await page.goto("/?backup-found=library");
+    await expect(closedHeading(page)).toBeVisible();
+    const press = async (name) => {
+      const target = button(page, name);
+      await expect(target).toBeVisible();
+      if (mode === "mouse") return target.click();
+      const focused = () =>
+        target.evaluate((node) => node === document.activeElement);
+      for (let step = 0; step < 20 && !(await focused()); step += 1) {
+        await page.keyboard.press("Tab");
+      }
+      await expect(target).toBeFocused();
+      await page.keyboard.press("Enter");
+    };
+    for (const name of [
+      "Mở kho…",
+      "Phục hồi từ bản này…",
+      "Tiếp",
+      "Phục hồi",
+      "Mở kho mới",
+    ]) {
+      await press(name);
+    }
+    await expect(libraryHeading(page)).toBeVisible();
+    await expect(page.getByText("Mùa gió chướng").first()).toBeVisible();
+  });
+}
+
+for (const width of [1000, 360]) {
+  test(`P-E71 the question fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/?backup-found=library");
+    await button(page, "Tạo kho mới…").click();
+    const dialog = asked(page, FOUND);
+    for (const name of ["Hủy", "Vẫn tạo kho mới", "Phục hồi từ bản này…"]) {
+      await expect(button(dialog, name)).toBeInViewport({ ratio: 1 });
+    }
+    expect(await pageWidth(page)).toBe(width);
   });
 }

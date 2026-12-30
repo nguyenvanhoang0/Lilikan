@@ -47,6 +47,8 @@
     // Mở hộp «Đưa vào Truyện»; `onchanged` chạy sau khi hộp đóng mà có thay đổi (phiếu P-B60).
     moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
+    // Mở «Mặc định cho Truyện mới» của Bộ công cụ (phiếu P-E04).
+    newStoryTools: () => void;
     readOnly: boolean;
     // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
     resumeCard?: Snippet;
@@ -56,6 +58,8 @@
     onready?: () => void;
     // Có nội dung mà chưa chọn nơi lưu: hiện dòng nhắc (phiếu P-B61).
     needsBackup?: boolean;
+    // Tên của phạm vi sao lưu lỗi. Câu này không ẩn được (phiếu P-E94).
+    failedBackup?: string | null;
     onchoosebackup?: () => void;
     onhidebackup?: () => void;
   }
@@ -72,11 +76,13 @@
     newDraft,
     moveDraft,
     creatingDraft,
+    newStoryTools,
     readOnly,
     resumeCard,
     groups,
     onready,
     needsBackup = false,
+    failedBackup = null,
     onchoosebackup,
     onhidebackup,
   }: Props = $props();
@@ -238,6 +244,7 @@
           onclick={newDraft}
         />
         {@render newStory("primary")}
+        {@render tools()}
       </div>
     {/if}
     {#if createError !== null}
@@ -245,7 +252,12 @@
     {/if}
   {/if}
 
-  {#if needsBackup}
+  {#if failedBackup !== null}
+    <div class="backup-notice" data-backup-notice>
+      <p>{t("library.backup.failed", { name: failedBackup })}</p>
+      <Button label={t("library.backup.view")} onclick={onchoosebackup} />
+    </div>
+  {:else if needsBackup}
     <div class="backup-notice" data-backup-notice>
       <p>{t("library.backup.none")}</p>
       <Button label={t("library.backup.choose")} onclick={onchoosebackup} />
@@ -278,6 +290,7 @@
             onclick={newDraft}
           />
           {@render newStory("secondary")}
+          {@render tools()}
         {/snippet}
       </EmptyState>
     </div>
@@ -375,6 +388,10 @@
     busy={creating}
     onclick={() => void createStory()}
   />
+{/snippet}
+
+{#snippet tools()}
+  <Button label={t("library.shelf.new_story_tools")} onclick={newStoryTools} />
 {/snippet}
 
 {#snippet draftPanel()}

@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B87`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B87`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup.rs` | dòng 30–151 | 30–151 | 375 |
+| 1 | `src-tauri/src/backup.rs` | dòng 32–166 | 32–166 | 439 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 28–70 | 28–70 | 166 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 78–114 | 78–114 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 192–300 | 192–300 | 394 |
@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/bridge/tauri-search.ts` | dòng 16–40 | 16–40 | 66 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 72–86 | 72–86 | 70 |
 | 8 | `src-tauri/src/search/wire.rs` | dòng 51–71 | 51–71 | 60 |
-| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 375–382 | 375–382 | 13 |
+| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 453–460 | 453–460 | 13 |
 | 10 | `app/src/lib/bridge/tauri-search.ts` | dòng 140–150 | 140–150 | 36 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 168–176 | 168–176 | 36 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 210–250 | 210–250 | 102 |

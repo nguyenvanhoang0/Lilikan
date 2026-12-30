@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 3, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1117](https://github.com/nguyenvanhoang0/Lilikan/pull/1117). Vòng 2 [#1133](https://github.com/nguyenvanhoang0/Lilikan/pull/1133), [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md) mục 2 đến 4, [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 5: TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 1, 2 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B56](P-B56-lenh-tauri-phien-ban.md), [P-A76](P-A76-so-sanh-hai-moc-bo-qua-id-doan.md) đã gộp) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
@@ -106,7 +106,9 @@
 - [x] Đi hết Mục tiêu qua lệnh thật. So hai mốc giống nhau; chỉ có một phiên bản.
 - [x] Mốc đã bị dọn (dựng bằng cách sửa kho trong bộ thử, vì chưa có lệnh xóa): `notfound.object` thì đọc lại danh sách.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1262 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -129,3 +131,5 @@
 
 1. Phiên bản trên màn không còn là bản chính, cũng không phải bản đang viết: đã chọn không ghi, báo `conflict.stale`, mở lại bản đang viết. Giữ?
 2. Mọi phiên đã tự lưu xong trước khi khép đều không có mốc cuối phiên (`Autosave.flush` không gửi gì khi hết chữ mới), trái A13 «cuối mỗi phiên có sửa». Phiếu này chỉ sửa ở Khôi phục. Mở phiếu sửa cho mọi lượt khép phiên?
+
+**Đóng phiếu (TL, 30/12):** PR #1262 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) giữ; (2) giao [P-F44](P-F44-khep-phien-luon-co-moc.md). Ba mục Nên sửa giao [P-F47](P-F47-ban-chinh-mot-nghia.md).

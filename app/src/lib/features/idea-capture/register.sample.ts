@@ -7,21 +7,21 @@ import IdeaTriageSample from "./IdeaTriageSample.svelte";
 
 export default [
   {
-    id: "idea-triage",
+    id: "idea-triage-sample",
     place: "page",
     titleKey: "idea_capture.triage.title",
     order: 51,
     component: IdeaTriageSample,
   },
   {
-    id: "idea-quick",
+    id: "idea-quick-sample",
     place: "page",
     titleKey: "idea_capture.quick.title",
     order: 52,
     component: IdeaQuickSample,
   },
   {
-    id: "idea-panel",
+    id: "idea-panel-sample",
     place: "tool",
     titleKey: "idea_capture.panel.title",
     order: 50,

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Lịch, Timeline, Cần xử lý.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 7. Chặn lịch thứ hai theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091), câu 2. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 8. TL sửa theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173) 29/12. TL sửa theo mô phỏng [#1189](https://github.com/nguyenvanhoang0/Lilikan/pull/1189) 29/12.
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1189 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1189 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp) ([P-M97](P-M97-bo-lich-dang-dung.md) đã gộp #1124) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md)
 
 ## Mục lục đọc
@@ -71,6 +71,7 @@ Cửa sổ thật tạo lịch từ mẫu **Âm dương**, đổi một ngày th
 - [x] Dựng lại, sửa một số, rồi hoàn tác: `conflict.state`, số vừa sửa còn. Mọi lệnh đọc ở kho chỉ đọc.
 - [x] Truyện có hai lịch sau nhập gói: `cal_create` trả `conflict.state`, không phải lỗi SQL.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1297 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Giao diện.
 - **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** không còn. Câu về `place_id` đã trả lời 29/12, ghi ở «Còn mở».
+
+**Đóng phiếu (TL, 30/12):** PR #1297 đã gộp vào `main` qua PR ghép #1355. TL trả lời: không còn câu nào.

@@ -5,18 +5,18 @@
 - **Bản sửa của** Không có. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F18](P-F18-trang-truyen-co-tab.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md); **Mở khóa** —
+- **Cần có trước** [P-F18](P-F18-trang-truyen-co-tab.md) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 346 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 43–60 | 43–60 | 101 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 285–325 | 285–325 | 164 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 462–525 | 462–525 | 122 |
+| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–88 | 1–88 | 366 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 64–153 | 64–153 | 385 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 274–314 | 274–314 | 164 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 455–518 | 455–518 | 122 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 
@@ -46,6 +46,7 @@
 
 - **Đúng màn của Thư viện với phạm vi khóa**, không dựng màn thứ hai; bộ lọc Truyện ẩn đi, có «Xem cả Thư viện».
 - Bộ nhớ của Wiki tách theo phạm vi. Ý tưởng chưa có bộ nhớ: thêm mức tối thiểu là câu tìm và bộ lọc, không nhớ ý đang mở.
+- `place` ở `registry.ts` nhận danh sách nơi, màn nhận phạm vi khóa qua `params` (chuyển từ P-F18). [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) cũng sửa sổ này: bên gộp sau lấy `main`.
 - Khai cờ `wiki.prof`, `idea.quick`, chỉ xét ở trang Truyện; lệnh đọc của Wiki chạy cả khi tắt nên màn tự hỏi cờ.
 - Nút tạo hồ sơ mở `wiki-new` với Truyện chọn sẵn (thêm tham số). Không ghi số cạnh tên tab.
 

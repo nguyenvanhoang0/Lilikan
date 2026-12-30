@@ -534,7 +534,9 @@ fn run_busy_native_close(state: AppState, control: &Arc<RecorderControl>) {
         .any_thread()
         .build(context)
         .unwrap();
-    let result = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    let folder = state.pick_folder();
+    let folder = folder.as_deref().and_then(Path::to_str);
+    let result = crate::vault::open_vault(&state, open_request(folder)).unwrap();
     assert!(matches!(result, crate::vault::VaultOpenRes::Opened { .. }));
     assert!(app.manage(state));
     let loaded = control.directory.join(WEBVIEW_LOADED);
