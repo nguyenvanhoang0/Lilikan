@@ -267,7 +267,7 @@ const PER_STORY: [&str; 4] = [
     "SELECT scope_id,count(*) FROM rel_type_changes JOIN contexts USING(context_id) GROUP BY scope_id",
 ];
 
-fn story_copy(v: &Vault, source: StoryId) -> (StoryId, ContextId) {
+pub fn story_copy(v: &Vault, source: StoryId) -> (StoryId, ContextId) {
     let id = v
         .read(DbFile::Workspace, |db| {
             Ok(db.query_row(

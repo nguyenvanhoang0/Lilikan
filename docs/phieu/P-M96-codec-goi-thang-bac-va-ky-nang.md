@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL sửa theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162) 29/12. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 6. TL sửa theo mô phỏng [#1192](https://github.com/nguyenvanhoang0/Lilikan/pull/1192) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
@@ -79,14 +79,14 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp, viết mã ngay theo `lam-tu-dong.md` mục 4
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -96,4 +96,21 @@ Lệnh Tauri; giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm vì Điểm nối không đủ: `package/` của M3 (chính chỗ sửa), `package/codecs.rs`, `import/apply/modules.rs`, `import/reconcile/children.rs`, `unfinished.rs` (quyết định của bản ghi con), báo cáo mô phỏng #1192.
+- **Đã xong:** Truyện có hệ cấp bậc, cây kỹ năng sao lưu, phục hồi, nhập, lấy bản gói và Sao chép được. Mã mới ở `package/progress.rs`, `package/progress_wire.rs`; `remap_log` tính lại ID lồng bằng cùng hàm `copied_row`.
+- **Lần giữ, lần học ở cảnh** nạp ở `load_links` như khoảng của quan hệ, vì M4 nạp sau M3. Đích vẫn kiểm ngay ở lô M3 nên ca 8, 9 dừng trước khi chốt hàng nào.
+- **Điểm nối cho [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md):** lỗi ca 8, 9 là `conflict.state`, `fields[0] = {field: "rel_rank_system:<id>" hoặc "rel_skill_tree:<id>", reason_key: "missing_record"}`.
+- **Ca:** `tests/relation_package/progress.rs` 15 ca và một ca adapter. Trên mã cũ cả 15 đỏ vì `unsupported_table`. Phá thử bảy chỗ thì đúng ca tương ứng đỏ (bảng ở thân PR). Ca 8 của P-M84 chuyển sang `rel_goals`.
+- **Kiểm** trên Linux: fmt, clippy, các bộ kiểm Python đạt; `cargo test` chỉ đỏ ba ca `p_c13_…` về chỉ mục chỉ đọc vì chạy bằng root, đạt khi chạy bằng người dùng thường. Đo 20 hệ, 300 kỹ năng, 5.000 lần giữ (bản debug): chụp 0,2 giây, phục hồi 0,7 giây, Sao chép 0,7 giây. Chưa chạy trên Windows, chờ CI.
+- **Tiêu hao:** một phiên, không đo được hạn mức.
+
+**Còn mở**
+
+- «Kho mẫu đợt 4» chưa có trong repo (như P-M99 đã ghi) nên ô Nghiệm thu đó để trống.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+
+1. Bậc ở lại máy (ca 3) trùng số thứ tự với bậc của gói thì hai bậc bị so là ngang nhau. Đã chọn: bậc ở lại xuống cuối thang, tác giả tự xếp lại.
+2. Kỹ năng còn là điều kiện của kỹ năng ở lại cũng tính là «còn được dùng», như `remove_skill`.
+3. Từ lúc sao lưu, máy đã gộp Hạnh sang người khác, rồi «Lấy» Hạnh từ gói cũ: lần giữ mang ID đó đang ở người kia. Đã chọn `conflict.state`, không đổi hàng nào của M3. Lấy cả hai người cũng bị Wiki từ chối vì hồ sơ đã gộp khác.
+4. Kỹ năng gắn thẳng hồ sơ Thư viện (M3 cho phép, không cần tham chiếu Dùng chung): sao lưu riêng Truyện khai hồ sơ đó ở ngoài gói, không từ chối như đầu quan hệ.
