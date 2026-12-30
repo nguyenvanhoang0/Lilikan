@@ -172,7 +172,7 @@
   }
 
   .text.beside {
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
   }
 
   .text:focus-visible {
@@ -185,6 +185,10 @@
     padding: var(--space-1) var(--space-3);
     border-inline-start: var(--focus-ring-width) solid transparent;
     border-radius: var(--radius-paper);
+  }
+
+  .beside .block {
+    padding-inline: var(--space-2);
   }
 
   .heading {

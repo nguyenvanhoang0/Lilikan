@@ -32,14 +32,6 @@ export function versionName(version: DocVersionInfo): string {
     : t("versions.panel.named", { version: number, label });
 }
 
-export function createdText({ created_utc_ms }: DocVersionInfo): string {
-  const date = new Date(created_utc_ms);
-  return t("versions.panel.time", {
-    date: DAY.format(date),
-    time: CLOCK.format(date),
-  });
-}
-
 // Lúc của một việc trong ngày hôm nay thì chỉ có giờ; ngày khác thì thêm ngày.
 export function shortMoment(utcMs: number, seconds = false): string {
   const date = new Date(utcMs);
@@ -49,6 +41,17 @@ export function shortMoment(utcMs: number, seconds = false): string {
     : t("versions.marks.day_time", {
         date: DAY.format(date).slice(0, "29/12".length),
         time,
+      });
+}
+
+// Cùng cách ghi với «Sửa lần cuối», để lượt tạo và sửa trong ngày đứng chung một dòng. Năm khác thì ghi đủ ngày.
+export function createdText({ created_utc_ms }: DocVersionInfo): string {
+  const date = new Date(created_utc_ms);
+  return date.getFullYear() === new Date().getFullYear()
+    ? t("versions.panel.created", { time: shortMoment(created_utc_ms) })
+    : t("versions.panel.time", {
+        date: DAY.format(date),
+        time: CLOCK.format(date),
       });
 }
 

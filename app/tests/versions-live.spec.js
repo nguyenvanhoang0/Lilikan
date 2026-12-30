@@ -5,6 +5,9 @@ import { sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 
+// Chromium headless tự ẩn thanh cuộn nếu giữ cờ này; bề rộng chữ phải đo khi thanh cuộn chiếm chỗ như trên máy thật.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1900, height: 900 });
   await page.addInitScript(() => {
@@ -432,6 +435,12 @@ const textWidths = (page) =>
       Math.min(...Array.from(pane.querySelectorAll("p"), (p) => p.clientWidth)),
     ),
   );
+// Hai bản đều dài quá khung, nên thanh cuộn dọc có mặt và chiếm chỗ.
+const scrollbarWidths = (page) =>
+  revision(page).evaluateAll((panes) =>
+    panes.map((pane) => pane.offsetWidth - pane.clientWidth),
+  );
+const LONG_TEXT = "Gió chướng về từ nửa đêm. ".repeat(160);
 const frames = (page) => page.locator("[data-panel]:not([inert]) [data-frame]");
 const position = (page, text) => page.getByText(text, { exact: true });
 
@@ -442,12 +451,13 @@ const showColumn = async (page) => {
   await expect(row(page, 1)).toBeVisible();
 };
 
-// v1 «Một.», v2 có hai chỗ khác v1.
-async function openTwoPlaces(page) {
+// v1 «Một.», v2 có hai chỗ khác v1. `filler` nối vào đoạn đầu của cả hai bản.
+async function openTwoPlaces(page, filler = "") {
   await openColumn(page);
   await page.keyboard.press("Escape");
   await writing(page).click();
   await page.keyboard.press("Control+End");
+  if (filler) await page.keyboard.insertText(filler);
   await page.keyboard.press("Enter");
   await page.keyboard.type("Giữa.");
   await showColumn(page);
@@ -492,20 +502,25 @@ test("a list that never answers before a restore ends in an error with a retry",
 
 for (const [width, tabs] of [
   [1100, 2],
+  [1140, 2],
   [1440, 2],
   [1600, 2],
   [1900, 2],
   [2560, 2],
+  [2800, 1],
   [3000, 1],
 ]) {
   test(`at ${width}px each compared version keeps ${COMPARE_TEXT_MIN}px of text`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openTwoPlaces(page);
+    await openTwoPlaces(page, LONG_TEXT);
     await button(row(page, 1), "So sánh").click();
     await expect(revision(page)).toHaveCount(2);
     await expect(page.locator("[data-tab-strip] [role=tab]")).toHaveCount(tabs);
+    await expect
+      .poll(async () => Math.min(...(await scrollbarWidths(page))))
+      .toBeGreaterThan(0);
     await expect
       .poll(async () => Math.min(...(await textWidths(page))))
       .toBeGreaterThanOrEqual(COMPARE_TEXT_MIN);
@@ -608,6 +623,88 @@ test("a mark has one name in the list, on the frame and on the tab, and takes fo
   await expect(mark).toBeFocused();
 });
 
+// Phần `text` của đầu khung có nằm trọn trong mọi hộp cắt chữ không.
+const headerShows = (page, text) =>
+  frames(page)
+    .last()
+    .locator("section.frame > header")
+    .evaluate((header, text) => {
+      const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const at = node.data.indexOf(text);
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + text.length);
+        const { left, right } = range.getBoundingClientRect();
+        for (let box = node.parentElement; ; box = box.parentElement) {
+          const edge = box.getBoundingClientRect();
+          if (left < edge.left - 1 || right > edge.right + 1) return false;
+          if (box === header) return right > left;
+        }
+      }
+      return false;
+    }, text);
+
+// Hai mốc của v1 trong cùng một phút, đọc lại vào hôm sau: tên dài nhất, có cả ngày lẫn giây.
+async function openDatedMarks(page) {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 5));
+  await openColumn(page);
+  await create(page);
+  await expect(row(page, 2)).toBeVisible();
+  await setMain(page, 1);
+  await expect(row(page, 1)).toContainText("Đang viết");
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 40));
+  await type(page, " Hai.");
+  await create(page);
+  await expect(row(page, 3)).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 30, 9, 0, 0));
+}
+
+for (const width of [1600, 1900, 2560]) {
+  test(`at ${width}px the side frame header shows the whole name of a mark`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openColumn(page);
+    await create(page);
+    await type(page, " Hai.");
+    await create(page);
+    await expect(row(page, 3)).toBeVisible();
+    await openMark(page, 1, 0);
+    await expect(frames(page)).toHaveCount(2);
+    const name = await row(page, 1).locator(".marks button").innerText();
+    expect(name).toMatch(/^v1 · \d{2}:\d{2}$/);
+    expect(await headerShows(page, name)).toBe(true);
+  });
+
+  test(`at ${width}px marks of the same minute stay apart in the side frame header`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDatedMarks(page);
+    await openMark(page, 1, 0);
+    await expect(frames(page)).toHaveCount(2);
+    expect(await headerShows(page, "v1 · 29/12 22:16:40")).toBe(true);
+    await row(page, 1).locator(".marks button").nth(1).click();
+    await expect(frames(page).last()).toContainText("v1 · 29/12 22:16:05");
+    expect(await headerShows(page, "v1 · 29/12 22:16:05")).toBe(true);
+  });
+}
+
+test("at 1600px the side frame header shows which version it holds", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(frames(page)).toHaveCount(2);
+  expect(await headerShows(page, "· v1")).toBe(true);
+});
+
 test("one version with marks points at them; a row tells when it was last edited", async ({
   page,
 }) => {
@@ -630,10 +727,13 @@ test("three versions fit in a 676px window, with two commands on one line", asyn
 }) => {
   await page.setViewportSize({ width: 1440, height: 676 });
   await openColumn(page);
-  await create(page);
-  await expect(row(page, 2)).toBeVisible();
-  await create(page);
-  await expect(row(page, 3)).toBeVisible();
+  // Cả ba đều đã sửa, nên hàng nào cũng có «Sửa lần cuối».
+  for (const no of [2, 3]) {
+    await create(page);
+    await expect(row(page, no)).toBeVisible();
+    await type(page, ` Bản ${no}.`);
+    await expect(row(page, no)).toContainText("Sửa lần cuối");
+  }
   const box = (locator) => locator.boundingBox();
   const open = await box(button(row(page, 1), "Mở ở khung Phụ"));
   const compare = await box(button(row(page, 1), "So sánh"));

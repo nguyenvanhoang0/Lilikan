@@ -39,6 +39,7 @@
   "versions.marks.open": "Mở mốc {name}",
   "versions.panel.compare": "So sánh",
   "versions.panel.create": "Tạo phiên bản…",
+  "versions.panel.created": "Tạo {time}",
   "versions.panel.edited": "Sửa lần cuối {time}",
   "versions.panel.elsewhere": "Bài này đang chỉ đọc. Bấm «Sửa ở đây» ở khung của bài để tạo phiên bản hay đổi bản chính.",
   "versions.panel.empty": "Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.",

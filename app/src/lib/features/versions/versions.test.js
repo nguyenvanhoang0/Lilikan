@@ -19,6 +19,7 @@ import {
 let server;
 let compareContents;
 let markNames;
+let createdText;
 
 before(async () => {
   server = await createServer({
@@ -32,7 +33,7 @@ before(async () => {
   ({ compareContents } = await server.ssrLoadModule(
     "/src/lib/features/versions/compare.sample.ts",
   ));
-  ({ markNames } = await server.ssrLoadModule(
+  ({ markNames, createdText } = await server.ssrLoadModule(
     "/src/lib/features/versions/labels.ts",
   ));
 });
@@ -386,6 +387,20 @@ test("a mark is named by its time, with the day or the seconds only when needed"
     [...names.values()],
     ["v1 · 09:08:21", "v1 · 09:08:05", `v1 · ${day} 09:08`],
   );
+});
+
+test("a version created today shows the time, this year the day, another year the full date", () => {
+  const now = new Date();
+  const at = (year, month, day) =>
+    createdText({
+      created_utc_ms: new Date(year, month, day, 9, 8, 21).getTime(),
+    });
+  const year = now.getFullYear();
+  assert.equal(at(year, now.getMonth(), now.getDate()), "Tạo 09:08");
+  // Một ngày của năm nay chắc chắn không phải hôm nay.
+  const month = now.getMonth() === 5 ? 6 : 5;
+  assert.equal(at(year, month, 15), `Tạo 15/0${month + 1} 09:08`);
+  assert.equal(at(year - 1, 11, 29), `Tạo 29/12/${year - 1}, 09:08`);
 });
 
 test("the last edit skips saves that changed no text", () => {

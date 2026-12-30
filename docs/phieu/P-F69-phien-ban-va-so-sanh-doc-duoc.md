@@ -16,18 +16,18 @@
 | 1 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–120 | 1–120 | 509 |
 | 2 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 27–260 | 27–260 | 668 |
 | 3 | `app/src/lib/features/versions/RevisionFrame.svelte` | dòng 1–134 | 1–134 | 502 |
-| 4 | `app/src/lib/features/versions/labels.ts` | dòng 1–42 | 1–42 | 157 |
+| 4 | `app/src/lib/features/versions/labels.ts` | dòng 1–42 | 1–42 | 187 |
 | 5 | `app/src/lib/features/versions/return-focus.ts` | dòng 1–23 | 1–23 | 114 |
 | 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 325 |
 | 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 353 |
 | 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 147 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 269 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 218 |
 | 10 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 170–260 | 170–260 | 1.358 |
 | 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 676 |
 | 12 | `app/src/lib/features/studio-tabs/vi.json` | dòng 1–85 | 1–85 | 490 |
 | 13 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 36–50 | 36–50 | 252 |
 | 14 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
-| 15 | `app/src/lib/features/versions/vi.json` | dòng 1–64 | 1–64 | 387 |
+| 15 | `app/src/lib/features/versions/vi.json` | dòng 1–64 | 1–64 | 370 |
 | 16 | `app/src/lib/features/versions/version-writer.ts` | dòng 247–267 | 247–267 | 136 |
 | 17 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–276 | 220–276 | 264 |
 | 18 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 48–56 | 48–56 | 110 |
@@ -120,7 +120,7 @@ v1 là bản chính, đang viết v2, mở thêm một tab: thanh trạng thái 
 
 - [x] Mọi hàng của Bảng ca; hàng 1, 3, 7 có ca Playwright đỏ trước khi sửa.
 - [x] Phần 2: Hàng 5b **làm trước nhất**. Thêm ca trên màn cho ca 11 của P-E25.
-- [x] Phần 2: Mọi hàng đạt; tìm trong `app/src` không còn «bản chính» nói về tab, khung.
+- [x] Phần 2: Mọi hàng đạt; tìm trong `app/src` không còn «bản chính» nói về tab, khung. Ngoại lệ: năm chú thích ngoài Phạm vi sửa vẫn gọi khung Chính như vậy (`App.svelte`, `command-palette/live.ts`, `command-palette/profiles.ts`, `studio-context.ts`, `edit-handover.ts`); không có chữ nào tác giả thấy (câu hỏi 3).
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -134,12 +134,9 @@ So sánh ba bản.
 
 **Cách làm**
 
-- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Hàng 2 nhờ P-F14: mỗi tab nhớ cột riêng, nên tab So sánh mở với cột đã thu, rời thì cột trở lại. Lề hai bản hẹp còn 12 px, nhờ đó 1.100 px vẫn đủ 320 px.
+- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Hàng 2 nhờ P-F14: mỗi tab nhớ cột riêng, nên tab So sánh mở với cột đã thu, rời thì cột trở lại. Lề hai bản và lề đoạn hẹp còn 8 px, nhờ đó 1.100 px vẫn đủ 320 px khi thanh cuộn chiếm chỗ.
 - Khung mốc là `side` nhưng `isWritable` chặn quyền sửa và khung Chính ở mọi lối, cả phím và Bảng lệnh.
-- Mỗi khung mốc nhớ nút đã mở (`opener`) để trả focus.
 - Hộp Tạo, Khôi phục đọc `writesTo`: bản đang hiện ở khung, tức bản sẽ được chép hay ghi.
-- Đọc danh sách trước khi khôi phục có hạn chờ; quá hạn thì báo và Thử lại.
-- Thanh trạng thái: mục Phiên bản vào ⋯ sau cùng.
 
 **Chạm ngoài Phạm vi**
 
@@ -151,13 +148,15 @@ So sánh ba bản.
 - A24 `.vcol`: nhãn đứng cùng dòng tên; bản chính tự chọn có thêm nút ⋯.
 - A24 «Chưa có mốc»: thêm câu cho lúc có một phiên bản đã có mốc, và cho kho chỉ đọc.
 
-**Kiểm**
+**Sửa theo duyệt vòng 1**
 
-- Playwright đủ 2.606 ca trước khi lấy `main`; sau khi lấy `main` chạy lại 787 ca của Soạn thảo, Wiki, Cài đặt, thanh trạng thái, đều xanh.
-- `editor.spec.js:381` chập chờn sẵn khi máy nặng tải: 24 lượt, `main` đỏ 14, nhánh này đỏ 11; chạy riêng thì xanh.
+- Đầu khung giữ trọn tên phiên bản, mốc; chỉ tên tài liệu co (`splitSnapshot`). Ca `side frame header`: 5 trên 7 đỏ trên `44e8acfe`, hai ca 2.560 px là hồi quy.
+- `versions-live.spec.js` nay đo có thanh cuộn, Chương dài; ca 1.100 px đỏ trước khi sửa.
+- Ca 676 px dùng ba bản đã sửa, đỏ trước khi sửa. Lúc tạo ghi như lúc sửa: hôm nay chỉ có giờ. Bản tạo và sửa hôm khác thì dòng giờ vẫn xuống hai dòng, hai lệnh của hàng thứ ba phải cuộn.
+- `editor.spec.js:381` chập chờn sẵn khi máy nặng tải.
 
 **Câu hỏi cho TL**
 
-1. Tab mở riêng cho So sánh hay bản cũ nay đóng theo khung và về tab có bài, trừ tab đã đặt tên. Trước đó tác giả đứng ở tab trống. Phiếu không nói rõ; giữ vậy được không?
+1. Tab mở riêng cho So sánh hay bản cũ nay đóng theo khung và về tab có bài, trừ tab đã đặt tên. Giữ vậy được không?
 2. Dải So sánh giữ «Đóng so sánh» theo A24, nên khung So sánh còn hai nút đóng (nút kia là × của khung). Hàng 4 chỉ nói khung bản cũ. Có bỏ một nút không?
 3. Vài chú thích ngoài Phạm vi (`App.svelte`, `edit-handover.ts`, `studio-context.ts`, `command-palette/`) vẫn gọi khung Chính là «bản chính». Để phiếu dọn sau?

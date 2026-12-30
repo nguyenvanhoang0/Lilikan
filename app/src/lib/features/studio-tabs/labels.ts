@@ -12,6 +12,17 @@ export function splitLabel(label: string): readonly [string, string] {
   return [parts.slice(0, cut).join(""), parts.slice(cut).join("")];
 }
 
+// Tên khung bản cũ: phần tài liệu co được, phần phiên bản hay mốc luôn hiện đủ, vì hai mốc chỉ khác nhau ở đó (P-F69).
+export function splitSnapshot(
+  label: string,
+  name: string | undefined,
+): readonly [string, string] {
+  const tail = ` · ${name}`;
+  return name !== undefined && label.endsWith(tail)
+    ? [label.slice(0, -tail.length), tail]
+    : [label, ""];
+}
+
 // Vị trí các tab còn chỗ trên dải: các tab đầu, và tab đang mở luôn thấy được. Tab còn lại vào nút ⌄.
 export function visibleTabs(
   count: number,

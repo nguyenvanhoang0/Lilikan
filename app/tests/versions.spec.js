@@ -361,6 +361,11 @@ test("each situation says its own sentence", async ({ page }) => {
   await expect(column(page)).toContainText(
     "Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.",
   );
+  // Kho chỉ đọc thì không lưu được, nên không khuyên lưu.
+  await page.goto("about:blank");
+  await page.goto(`${PAGE}?state=read_only`);
+  await expect(column(page)).toContainText("Chưa có mốc để so sánh.");
+  await expect(column(page)).not.toContainText("Lưu một phiên bản");
   await go(page, "#/p/versions-sample?state=loading");
   await expect(column(page).getByRole("status")).toContainText("Đang tải");
   await expect(column(page).locator("[data-version]")).toHaveCount(0);

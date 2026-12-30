@@ -7,6 +7,7 @@
   import { t } from "../../i18n/translate";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { splitSnapshot } from "./labels";
   import { isWritable, type Frame } from "./tabs";
   import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
@@ -58,6 +59,10 @@
   const writable = $derived(isWritable(frame));
   const unnamedRole = $derived(alone && frame.snapshot !== undefined);
 
+  const [head, tail] = $derived(
+    splitSnapshot(frame.label, frame.snapshot?.name),
+  );
+
   const menu = $derived<readonly MenuItem[]>([
     {
       id: "main",
@@ -96,7 +101,11 @@
   <header hidden={bare}>
     {#if editing && flat}<span class="dot" aria-hidden="true"></span>{/if}
     {#if !unnamedRole}<span class="role">{role}</span>{/if}
-    <span class="name" title={frame.label}>{frame.label}</span>
+    <span class="name" class:kept={tail !== ""} title={frame.label}>
+      <span class="head">{head}</span>{#if tail}<span class="tail">
+          {tail}
+        </span>{/if}
+    </span>
     <span class="state" class:on={editing}>
       {t(editing ? "studio_tabs.frame.editing" : "studio_tabs.frame.read_only")}
     </span>
@@ -239,13 +248,34 @@
   }
 
   .name {
+    display: flex;
     flex: 1 1 80px;
     min-width: 80px;
-    overflow: hidden;
     font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-strong);
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .head {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Bề rộng tối thiểu là đúng phần cuối: phần đầu khai rộng 0 rồi giãn tới hết chữ của nó. */
+  .name.kept {
+    min-width: min-content;
+  }
+
+  .kept .head {
+    flex: 1 1 0;
+    width: 0;
+    max-width: max-content;
+  }
+
+  .tail {
+    flex: none;
+    white-space: pre;
   }
 
   .state {
