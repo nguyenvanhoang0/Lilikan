@@ -1,4 +1,4 @@
-// Nơi giữ hồ sơ mẫu trong bộ nhớ, dùng chung giữa `wiki-new-sample` và `wiki-edit` (phiếu P-B66). Tải lại trang thì về
+// Nơi giữ hồ sơ mẫu trong bộ nhớ, dùng chung giữa `wiki-new-sample` và `wiki-edit-sample` (phiếu P-B66). Tải lại trang thì về
 // như đầu. Phiếu nối lệnh thay tệp này bằng nguồn thật.
 import { createSubscriber } from "svelte/reactivity";
 import {
