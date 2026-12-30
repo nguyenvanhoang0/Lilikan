@@ -315,8 +315,13 @@ export class Autosave {
         this.#misses += 1;
         if (error.retry) {
           this.#reportRetrying(error);
-          if (timedOut && this.#paced === 0 && this.#resends < gui_lai_toi_da) {
-            // Quá hạn: gửi lại ngay nguyên lượt, cùng `op_id`, tính vào `gui_lai_toi_da`.
+          if (
+            timedOut &&
+            !this.#disposed &&
+            this.#paced === 0 &&
+            this.#resends < gui_lai_toi_da
+          ) {
+            // Quá hạn: gửi lại ngay nguyên lượt, cùng `op_id`, tính vào `gui_lai_toi_da`. Đã bỏ phiên thì thôi.
             this.#resends += 1;
             continue;
           }

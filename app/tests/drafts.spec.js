@@ -522,7 +522,10 @@ test("B59-8 a failed leave keeps the way back", async ({ page }) => {
   await back(page).click();
   await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
   await page.keyboard.type("!");
-  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
+  // Lượt lỗi gửi lại sau `thu_lai_khi_loi_dau` (P-E93).
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i, {
+    timeout: PARAMS.luu.thu_lai_khi_loi_dau + 5000,
+  });
   await page.reload();
   await expect(back(page)).toHaveText("← Quyển");
 });

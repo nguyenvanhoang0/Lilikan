@@ -291,3 +291,27 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   );
   expect(JSON.stringify(docs)).toContain("Chữ của Một. Chưa lưu.");
 });
+
+test("case 9: closing after the save went through behind the question keeps every word", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await breakSaves(page, "db.disk_full");
+  await typeAtEnd(page, " Chưa lưu.");
+  expect(await requestClose(page)).toBe(false);
+  expect(await requestClose(page)).toBe(false);
+  const dialog = closeDialog(page);
+  await expect(button(dialog, "Đóng và bỏ phần chưa lưu")).toBeVisible();
+  await recover(page);
+  await page.clock.runFor(60_000);
+  await button(dialog, "Đóng cửa sổ").click();
+  await expect(dialog).toBeHidden();
+  // Cửa sổ đang đóng: vùng viết vẫn khóa, và lần đóng kế không hỏi lại.
+  await expect(page.locator(".ProseMirror")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  expect(await requestClose(page)).toBe(true);
+  await page.reload();
+  await expect(writing(page)).toHaveText("Nước lên chậm. Chưa lưu.");
+});

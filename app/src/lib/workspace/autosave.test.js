@@ -711,3 +711,15 @@ test("P-E93: nothing is resent after the author discards the text", async (t) =>
   await run(300);
   assert.equal(calls.length, 1);
 });
+
+test("P-E93: a save without a reply is not resent after the author discards the text", async (t) => {
+  const { autosave, calls, run } = pacedSave(
+    t,
+    () => new Promise(() => undefined),
+  );
+  autosave.change({ type: "doc" });
+  await run(3);
+  autosave.dispose();
+  await run(300);
+  assert.equal(calls.length, 1);
+});
