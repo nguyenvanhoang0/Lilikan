@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 4:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0410-cai-dat-du-lieu.md), HD-112 (đỏ, TL đã đọc `SettingsPage.svelte` xác nhận) đến HD-121. Thay chốt (e) của P-B26: thẻ thu gọn vẫn hỏi tiến độ. Công tắc mờ kèm lý do dùng phần sửa của [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) (HD-124).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 4:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0410-cai-dat-du-lieu.md), HD-112 (đỏ, TL đã đọc `SettingsPage.svelte` xác nhận) đến HD-121. Thay chốt (e) của P-B26: thẻ thu gọn vẫn hỏi tiến độ. Công tắc mờ kèm lý do dùng phần sửa của [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) (HD-124). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 2, 12.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -27,8 +27,9 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Thu gọn thẻ là ngừng hỏi tiến độ | vẫn hỏi, mỗi 2 giây; xong thì ô và bảng đổi, nút sáng lại; lỗi thì ô ghi chữ và dấu lỗi, bấm mở lại thẻ |
+| 1b | Thẻ thu gọn mà một lượt **hỏi tiến độ** bị lỗi | không mở hộp giữa lúc đang viết, hỏi tiếp theo nhịp; ba lượt liền lỗi thì ô ghi «Chưa đọc được tiến độ sao lưu», bấm vào mở thẻ có «Thử lại» gọi thẳng hàm hỏi |
 | 2 | Rời Cài đặt khi đang sao lưu | như hàng 1, ở mọi màn |
-| 3 | Thẻ ghi «phạm vi này», «Thử lại» xong thì nhảy sang Truyện khác | bốn câu của thẻ có tên phạm vi; nhiều Truyện cùng chờ thì «24 Truyện chờ sao lưu»; vừa thử lại xong thì thẻ báo đúng Truyện đó trước |
+| 3 | Thẻ ghi «phạm vi này», «Thử lại» xong thì nhảy sang Truyện khác | bốn câu của thẻ có tên phạm vi; nhiều Truyện cùng chờ thì «24 Truyện chờ sao lưu» và nút là «Sao lưu Toàn Thư viện», chạy đúng phạm vi đó (nay chỉ chạy Truyện đầu tiên, xong còn 23); vừa thử lại xong thì thẻ báo đúng Truyện đó trước |
 | 4 | Kho chỉ đọc: không dải báo, mọi nút sáng | có dải như nhóm Giao diện; «Sao lưu ngay», «Đổi nơi lưu…», công tắc nhật ký mờ kèm lý do; «Phục hồi…» vẫn bấm được vì tạo kho mới; bộ lệnh mẫu từ chối như lõi |
 | 5 | Đọc trạng thái lỗi: đóng hộp xong mất cả thẻ và bảng | thẻ ở chỗ cũ, «Chưa đọc được trạng thái sao lưu», lý do và «Thử lại»; không bật hộp lúc mới mở trang |
 | 6 | Đang đọc: chỗ trống, rồi trang nhảy xuống | khung thẻ và vài hàng chờ, `aria-busy`; không nhảy |
@@ -61,7 +62,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Nghiệm thu
 
-- [ ] Mười hàng đạt; hàng 1 đến 6 có ca đỏ trước khi sửa, hàng 1 có cả lượt xong và lượt lỗi.
+- [ ] Mọi hàng đạt; hàng 1 đến 6 có ca đỏ trước khi sửa, hàng 1 có cả lượt xong và lượt lỗi.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

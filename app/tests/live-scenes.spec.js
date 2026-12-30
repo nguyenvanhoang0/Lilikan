@@ -499,6 +499,100 @@ test("drafts explain why they have no scenes", async ({ page }) => {
   await page.keyboard.press("Escape");
 });
 
+// Bản thảo trong Truyện của trang đang mở (phiếu P-E70, hàng 5, 6).
+async function openStoryDraft(page) {
+  await button(page, "+ Bản thảo").click();
+  await expect(text(page)).toBeFocused();
+}
+const column = (page) => page.locator("[data-tool-body]");
+// Nạp lại trang với các lỗi đặt sẵn cho lượt đọc lúc mở.
+async function reloadWith(page, faults) {
+  await page.evaluate(
+    ([key, items]) => {
+      sessionStorage.setItem(key, JSON.stringify(items));
+    },
+    [FAULTS_KEY, faults],
+  );
+  await page.reload();
+  await expect(text(page).first()).toBeVisible();
+}
+
+test("P-E70 a draft in a story whose chapters cannot be read says so and retries", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await page.getByRole("link", { name: /^← / }).click();
+  await openStoryDraft(page);
+  await reloadWith(page, [{ command: "libChapterList", code: "db.busy" }]);
+  await tool(page).click();
+  await expect(button(column(page), "Thử lại")).toBeVisible();
+  await expect(column(page)).not.toContainText("Truyện chưa có Chương");
+  await button(column(page), "Thử lại").click();
+  await expect(column(page)).toContainText(
+    "Bản thảo này chưa thuộc Chương nào",
+  );
+});
+
+test("P-E70 a chapter keeps its scenes when the chapter list cannot be read", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await makeScene(page);
+  await reloadWith(page, [{ command: "libChapterList", code: "db.busy" }]);
+  await tool(page).click();
+  await expect(scenes(page)).toHaveCount(1);
+  await expect(addPlan(page)).toBeEnabled();
+  await expect(button(column(page), "Thử lại")).toHaveCount(0);
+});
+
+test("P-E70 a draft in a story without chapters says the story has none", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "Truyện mới").click();
+  await openStoryDraft(page);
+  await tool(page).click();
+  await expect(panel(page)).toContainText("Truyện chưa có Chương");
+});
+
+test("P-E70 a draft in a story with chapters belongs to none of them", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await page.getByRole("link", { name: /^← / }).click();
+  await openStoryDraft(page);
+  await tool(page).click();
+  await expect(column(page)).toContainText(
+    "Bản thảo này chưa thuộc Chương nào",
+  );
+});
+
+test("P-E70 a planned scene of a chapter in a volume names the volume", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await patchVault(page, (state) => {
+    const chapter = state.chapters.find(({ title }) => title === "Cầu");
+    const story = state.stories.find(
+      ({ story }) => story.story_id === chapter.story_id,
+    );
+    const volume = {
+      ...(state.stories.flatMap(({ volumes }) => volumes)[0] ?? {}),
+      volume_id: "00000000-0000-4000-8000-000000000e70",
+      title: "Mùa nước nổi",
+      position_no: 1,
+      sort_key: "00000001",
+    };
+    story.volumes = [volume];
+    chapter.volume_id = volume.volume_id;
+  });
+  await tool(page).click();
+  await addPlan(page).click();
+  await expect(panel(page).locator("[data-planned-group]")).toHaveText(
+    "Dự kiến của Mùa nước nổi",
+  );
+});
+
 test("the rail holds only registered tools and keeps the line being written", async ({
   page,
 }) => {
@@ -506,7 +600,7 @@ test("the rail holds only registered tools and keeps the line being written", as
     ...Array.from({ length: 14 }, () => "Nước dâng dưới chân cầu. ".repeat(12)),
     "Dòng cuối.",
   ]);
-  await expect(page.locator("[data-tool-button]")).toHaveCount(1);
+  await expect(page.locator("[data-tool-button]")).toHaveCount(2);
   const last = text(page).locator("p").last();
   await text(page).focus();
   await page.keyboard.press("Control+End");

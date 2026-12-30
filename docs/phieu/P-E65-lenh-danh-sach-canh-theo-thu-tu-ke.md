@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 606 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 620 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 22–41 | 22–41 | 50 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 226–449 | 226–449 | 747 |
@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m04_tl/commands/chapter_scenes.rs` | dòng 117–131 | 117–131 | 50 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/commands/chapter_scenes.rs` | dòng 183–210 | 183–210 | 54 |
 | 11 | `src-tauri/src/tests/module_hooks.rs` | dòng 94–98 | 94–98 | 21 |
-| 12 | `src-tauri/src/tests/module_hooks.rs` | dòng 198–207 | 198–207 | 21 |
+| 12 | `src-tauri/src/tests/module_hooks.rs` | dòng 198–207 | 198–207 | 28 |
 
 ## Mục tiêu
 

@@ -563,7 +563,7 @@ fn calendar_contract_answers_the_goal_with_the_real_timeline() {
     c.set(c.scenes[1], 160, None);
     c.set(c.scenes[2], 300, Some(360));
     c.run(|tx| {
-        let lunar = create_calendar(tx, c.story.0, "amduong", "Âm", 0., 3).unwrap();
+        let lunar = create_calendar(tx, OpId::new(), c.story.0, "amduong", "Âm", 0., 3).unwrap();
         let flood = create_event(tx, OpId::new(), c.ctx, "Lũ về", None, 6).unwrap();
         let time = EventTime {
             start: Mark::World(120.),

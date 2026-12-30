@@ -4,25 +4,32 @@
 -->
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
   import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
   import type { VerListRes } from "../../types/gen/VerListRes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
-  import { createdText, versionName } from "./labels";
+  import { createdText, momentText, versionName } from "./labels";
   import type { OpenedRow } from "./return-focus";
   import SetMainDialog from "./SetMainDialog.svelte";
-  import { canSetMain, newestFirst, workingVersionId } from "./version-book";
+  import {
+    canSetMain,
+    newestFirst,
+    sessionMarks,
+    workingVersionId,
+  } from "./version-book";
 
   interface Props {
     list: VerListRes;
     docTitle: string;
     situation: ViewState;
     // Số chỗ gắn sẽ dò lại khi đổi bản chính.
-    impact: { readonly notes: number; readonly scenes: number };
+    impact?: { readonly notes: number; readonly scenes: number };
     // Phiên bản đã biết là không còn.
     gone: ReadonlySet<string>;
     // Hàng nhận focus khi vừa đóng trang so sánh.
@@ -32,6 +39,12 @@
     onsetmain: (versionId: string) => void;
     onopen: (versionId: string) => void;
     oncompare: (versionId: string) => void;
+    // Vì sao chưa ghi được dù kho ghi được, như bài đang ở khung chỉ đọc.
+    blocked?: string;
+    // Đang ghi một lượt khác.
+    writing?: boolean;
+    // Có thì mỗi phiên bản có dòng «Các mốc».
+    onopenmark?: (mark: CheckpointInfo) => void;
   }
 
   let {
@@ -45,6 +58,9 @@
     onsetmain,
     onopen,
     oncompare,
+    blocked,
+    writing = false,
+    onopenmark,
   }: Props = $props();
 
   let root = $state<HTMLElement>();
@@ -53,8 +69,14 @@
   let target = $state.raw<DocVersionInfo>();
 
   const readOnly = $derived(
-    situation === "read_only" || situation === "busy" || situation === "locked",
+    situation === "read_only" ||
+      situation === "busy" ||
+      situation === "locked" ||
+      blocked !== undefined ||
+      writing,
   );
+  // Các phiên bản đang mở dòng «Các mốc».
+  const expanded = new SvelteSet<string>();
   const versions = $derived(newestFirst(list));
   const workingId = $derived(workingVersionId(list));
   const working = $derived(
@@ -104,6 +126,7 @@
   {#if situation === "loading"}
     <LoadingState />
   {:else}
+    {#if blocked}<p class="empty" role="status">{blocked}</p>{/if}
     <div class="create">
       <Button
         variant="primary"
@@ -174,6 +197,40 @@
               </span>
             {/if}
           </div>
+          {#if onopenmark}
+            {@const marks = sessionMarks(list, id)}
+            {#if marks.length > 0}
+              <button
+                type="button"
+                class="toggle"
+                aria-expanded={expanded.has(id)}
+                onclick={() =>
+                  expanded.has(id) ? expanded.delete(id) : expanded.add(id)}
+              >
+                <span aria-hidden="true">{expanded.has(id) ? "▾" : "▸"}</span>
+                {t("versions.marks.count", { count: marks.length })}
+              </button>
+              {#if expanded.has(id)}
+                <ul class="marks">
+                  {#each marks as mark (mark.checkpoint_id)}
+                    {@const time = momentText(mark.created_utc_ms)}
+                    <li>
+                      <button
+                        type="button"
+                        aria-label={t("versions.marks.open", {
+                          time,
+                          version: versionName(version),
+                        })}
+                        onclick={() => onopenmark(mark)}
+                      >
+                        {time}
+                      </button>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            {/if}
+          {/if}
         </li>
       {/each}
     </ul>
@@ -245,6 +302,40 @@
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
+  }
+
+  .toggle,
+  .marks button {
+    min-block-size: 24px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .toggle:hover,
+  .marks button:hover {
+    background: var(--color-selected);
+  }
+
+  .toggle:focus-visible,
+  .marks button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .marks {
+    gap: 0;
+    padding-inline-start: var(--space-4);
+  }
+
+  .marks li {
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .current {

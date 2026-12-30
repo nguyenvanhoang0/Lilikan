@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–99 | 1–99 | 231 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.197 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 400–577 | 400–577 | 762 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–158 | 1–158 | 602 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 387–628 | 387–628 | 1.047 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 318–395 | 318–395 | 192 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.195 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 400–577 | 400–577 | 801 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–158 | 1–158 | 604 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 387–628 | 387–628 | 1.065 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 318–395 | 318–395 | 190 |
 | 7 | `src-tauri/src/library.rs` | dòng 212–247 | 212–247 | 77 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 221–256 | 221–256 | 146 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 221–256 | 221–256 | 156 |
 
 ## Mục tiêu
 

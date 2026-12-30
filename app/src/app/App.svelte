@@ -58,6 +58,8 @@
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
+  import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
@@ -123,7 +125,12 @@
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
-  import { focusPane, releasePane } from "../lib/shell/scroll-pane";
+  import {
+    focusPane,
+    releasePane,
+    rememberPress,
+    scrollByKey,
+  } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -326,6 +333,9 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
+  // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
+  let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
+  const archiveItem = (request: ArchiveRequest) => archiver?.archive(request);
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
@@ -702,6 +712,12 @@
   }
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
+  function windowKeys(event: KeyboardEvent) {
+    draftKey(event);
+    // Soạn thảo cuộn trong từng khung.
+    if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
+  }
+
   function draftKey(event: KeyboardEvent) {
     if (
       event.ctrlKey &&
@@ -1250,7 +1266,11 @@
   });
 </script>
 
-<svelte:window onhashchange={followHash} onkeydown={draftKey} />
+<svelte:window
+  onhashchange={followHash}
+  onkeydown={windowKeys}
+  onmousedowncapture={rememberPress}
+/>
 
 {#if !inShell}
   <div class="window">
@@ -1496,7 +1516,12 @@
 
 <!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
 {#snippet chapterList(block: ChapterBlock)}
-  <LiveChapters {library} features={scopeFeatures} {...block} />
+  <LiveChapters
+    {library}
+    features={scopeFeatures}
+    onarchive={archiveItem}
+    {...block}
+  />
 {/snippet}
 
 {#snippet page()}
@@ -1583,7 +1608,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key storyId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "volume"}
     <VolumePage
       {library}
@@ -1600,7 +1629,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key route.volumeId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "search"}
     <SearchPage
       commands={searchCommands}

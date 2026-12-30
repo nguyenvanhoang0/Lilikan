@@ -4,33 +4,33 @@
 - **Ảnh hưởng đến** các màn nêu ở Hợp đồng.
 - **Bản sửa của** Không có. Gộp P-E89 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Hàng 14, 15 từ duyệt [#1176](https://github.com/nguyenvanhoang0/Lilikan/pull/1176), [#1166](https://github.com/nguyenvanhoang0/Lilikan/pull/1166). Tách 29/12 19:50 theo mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221): hàng thuật ngữ, phím cuộn, Tìm và thay sang [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md); lỗi Enter ở đầu đoạn sang [P-E88](P-E88-enter-dau-doan-giu-id.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1240 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1240 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md), [P-B48](P-B48-noi-timeline-canh.md), [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) đã gộp #1185) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1176) ([P-E56](P-E56-don-loi-nho-tren-man.md) đã gộp #1166); **Mở khóa** —
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 279 |
-| 2 | `app/src/app/StudioStatus.svelte` | dòng 190–227 | 190–227 | 92 |
-| 3 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
-| 4 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 40–75 | 40–75 | 105 |
-| 5 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 55–110 | 55–110 | 235 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 395–440 | 395–440 | 149 |
-| 7 | `app/src/app/StudioPage.svelte` | dòng 606–634 | 606–634 | 115 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 1114–1153 | 1114–1153 | 102 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 1411–1445 | 1411–1445 | 82 |
+| 1 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 302 |
+| 2 | `app/src/app/StudioStatus.svelte` | dòng 190–227 | 190–227 | 95 |
+| 3 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 452 |
+| 4 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 40–75 | 40–75 | 111 |
+| 5 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 55–110 | 55–110 | 261 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 395–440 | 395–440 | 190 |
+| 7 | `app/src/app/StudioPage.svelte` | dòng 606–634 | 606–634 | 107 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 1114–1153 | 1114–1153 | 221 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 1411–1445 | 1411–1445 | 157 |
 | 10 | `app/src/lib/features/transfer/export-session.ts` | dòng 84–97 | 84–97 | 70 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 460–500 | 460–500 | 184 |
-| 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 87 |
-| 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 81 |
-| 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 269 |
-| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 57 |
-| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 64 |
-| 17 | `app/src/app/StudioPage.svelte` | dòng 1040–1113 | 1040–1113 | 168 |
-| 18 | `app/src/lib/workspace/studio-context.ts` | dòng 1–40 | 1–40 | 276 |
+| 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 121 |
+| 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 107 |
+| 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 291 |
+| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 65 |
+| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 87 |
+| 17 | `app/src/app/StudioPage.svelte` | dòng 1040–1113 | 1040–1113 | 276 |
+| 18 | `app/src/lib/workspace/studio-context.ts` | dòng 1–40 | 1–40 | 305 |
 
 ## Mục tiêu
 
@@ -86,9 +86,9 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,32 @@ Mã lõi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** chờ duyệt vòng 2, PR #1259. Đủ 14 hàng. Đã đọc 18/18.
+
+**Sửa vòng 1 · phím cuộn (phần 2, hàng 5)**
+
+- Bất biến: vừa bấm vào chỗ trống thì phím cuộn đúng vùng trình duyệt vốn cuộn; chưa bấm, hay focus ở thanh điều hướng, thì vùng chính của trang; không có gì để cuộn thì không chặn phím.
+- `scroll-pane.ts` nhớ chỗ bấm chuột gần nhất rồi tìm từ đó trở ra. Vùng trang không tràn thì vùng chính là vùng cuộn đầu tiên theo thứ tự đọc: `.settings-content`, `.results`.
+- Vùng nhỏ trong trang cuộn được cũng bị như người duyệt đoán, sửa cùng chỗ; ca dùng một vùng dựng thử ở Thư viện, chưa thử riêng từng màn `AnswerBoard`, `FactsGrid`, Ý tưởng.
+- 12 ca mới ở `page-scroll.spec.js`, cả 12 đỏ trên `82dbc016`. Tắt `scrollByKey` (như mã trước PR) thì các ca focus ở `body` xanh, các ca ở thanh điều hướng đỏ.
+
+**Ca và mã cũ**
+
+- Đỏ trên mã cũ, phần chính: hàng 1, 2 (hai câu mới), 3, 5, 7, 8. Phần 2: hàng 1, 2, 3, 5, 6.
+- Hồi quy, xanh trên mã cũ: hàng 4, hàng 6, cột Cảnh của Chương khi danh sách lỗi, điểm mất phiên bản, mục thuật ngữ đã gỡ, bấm Thay bằng chuột, phím cuộn nhường nút, hộp thoại, dải tab.
+- Phần 2 hàng 4: nay chờ trang danh mục dựng xong mới đặt chủ đề, và kiểm chủ đề cả sau khi đo.
+
+**Điểm đáng xem**
+
+- Phím cuộn đặt thẳng vị trí, không còn hiệu ứng trượt, vì trình duyệt bỏ phím bấm khi hiệu ứng của phím trước đang chạy. TL đã chấp nhận (29/12, trên PR).
+- Giữ Enter ở hộp «Thay tất cả» cũng chèn đoạn vào bài, sửa cùng một chỗ.
+- Hoàn tác bỏ gắn: lõi trả `notfound.object` cho cả hồ sơ mất và mục đã gỡ, nên gửi lại không kèm hồ sơ; chỉ mục đã gỡ mới lỗi lần nữa.
+- Đọc dòng đầu của bản thảo lỗi thì thẻ Viết tiếp vẫn hiện, ghi «Bản thảo chưa đặt tên».
+
+**Câu hỏi cho TL:** không còn.
+
+**Chạm** #1235 ở `App.svelte`, `StudioPage.svelte`; #1248 ở `App.svelte`: bên gộp sau lấy main. Không thêm khóa vào `app/src/lib/i18n/vi.json`.
+
+**Phần hình:** [nợ hình](../phat-trien/no-hinh/P-E70.md).
+
+**Tiêu hao:** hai phiên; % hạn mức không đo được.

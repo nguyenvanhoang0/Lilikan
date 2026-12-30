@@ -53,6 +53,7 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 ## Hợp đồng
 
 - **Hai phần đi cùng một PR:** lõi loại cảnh đã có bản văn khỏi `read_planned` theo đúng điều kiện `read_unwritten` đang dùng cho cột; màn đọc cảnh theo Chương bằng `tl_narrative_list` của [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md). Chỉ làm phần lõi thì cảnh đã viết biến mất hẳn.
+- Cầu mẫu của `tl_chapter_scenes_get` trả cảnh theo thứ tự tạo, không theo đoạn như lõi: sửa cùng lúc (câu 2 của #1334).
 - Cầu mẫu nay **giấu** cảnh đã viết nên bộ thử không bắt được lỗi này: sửa cho giống lõi, thêm ca chung cho cả hai.
 - ⋯ của cảnh đã viết có Sửa và Xóa như nay. Vị trí đoạn lấy lúc bấm, qua `tl_chapter_scenes_get`.
 - Tô đoạn dùng lại cách của cột Timeline; mở Chương qua cổng rời màn như mọi nơi khác.

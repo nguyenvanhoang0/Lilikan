@@ -1,10 +1,11 @@
-<!-- Nối trang so sánh với phiên bản mẫu (phiếu P-B82): `#/p/version-compare?before=<id>&after=<id>`, hoặc
+<!-- Nối trang so sánh với phiên bản mẫu (phiếu P-B82): `#/p/version-compare-sample?before=<id>&after=<id>`, hoặc
      `?version=<id>` cho một khung chỉ đọc. `<id>` là mã phiên bản. -->
 <script lang="ts">
   import { onDestroy } from "svelte";
   import type { FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
-  import { buildPlaces, compareContents } from "./compare";
+  import { buildPlaces } from "./compare";
+  import { compareContents } from "./compare.sample";
   import { setComparing } from "./return-focus";
   import { sampleVersions } from "./sample";
   import { tipContent, versionOf } from "./version-book";

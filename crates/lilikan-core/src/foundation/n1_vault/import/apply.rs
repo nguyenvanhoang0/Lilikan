@@ -139,6 +139,7 @@ pub fn vault_import_with_cancel(
             codec.validate(record)?;
         }
     }
+    codecs.check_required_targets(&source.package.records, &source.module_records)?;
     vault.read(DbFile::Workspace, |db| {
         reject_moved_documents(db, &source.package.records, &request.decisions)
     })?;
@@ -179,6 +180,7 @@ pub fn vault_import_with_cancel(
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
+    let mut linked = false;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
         if !first {
@@ -286,6 +288,14 @@ pub fn vault_import_with_cancel(
         }
         for (name, records) in batches.by_ref() {
             count = import.module(tx, codecs, name, records, now)?;
+            if let Some(count) = NonZeroU32::new(count) {
+                check_references(tx)?;
+                return Ok(JobBatch::More(count));
+            }
+        }
+        if !linked {
+            linked = true;
+            count = import.links(tx, codecs, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));

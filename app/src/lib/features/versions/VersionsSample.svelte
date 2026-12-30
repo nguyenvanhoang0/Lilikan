@@ -1,4 +1,4 @@
-<!-- Nối cột Phiên bản với phiên bản mẫu (phiếu P-B82), xem ở `#/p/versions` và ở ray công cụ của `#/p/tool-rail`. -->
+<!-- Nối cột Phiên bản với phiên bản mẫu (phiếu P-B82), xem ở `#/p/versions-sample` và ở ray công cụ của `#/p/tool-rail`. -->
 <script lang="ts" module>
   import { dismissToast, type ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
@@ -115,7 +115,7 @@
 </div>
 
 <style>
-  /* Cột riêng ở `#/p/versions` không có lề; trong ray, lề là của ray. */
+  /* Cột riêng ở `#/p/versions-sample` không có lề; trong ray, lề là của ray. */
   :global([data-feature-frame="tool"]) > .column {
     padding: var(--space-4);
   }

@@ -2,7 +2,9 @@
 use super::*;
 use lilikan_core::modules::{
     m03_rel::Bound::{Chapter, Unknown},
-    m06_prop::{CreateProposition, PropositionMerge, add_profile_answer, create_proposition},
+    m06_prop::{
+        CreateProposition, NarrativePlace, PropositionMerge, add_profile_answer, create_proposition,
+    },
 };
 
 const SOURCE: usize = 0;
@@ -57,10 +59,9 @@ impl Case {
                 op_id: OpId(PROPOSITION),
                 context_id: f.c,
                 question: "Ai lấy ấn?".into(),
-                start_chapter_id: Some(f.ch[0]),
-                start_scene_id: None,
                 answers: vec!["Không ai cả".into()],
                 participants: vec![],
+                start: NarrativePlace::Chapter(f.ch[0]),
             },
             3,
         )

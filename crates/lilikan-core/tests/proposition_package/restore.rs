@@ -293,3 +293,43 @@ fn resending_a_turn_without_sort_finds_the_old_turn() {
     }
     assert_eq!(restored.state(), before);
 }
+
+// Nghiệm thu P-K03 ca 8: «Nền» đi theo gói, gói không có «Nền» giữ nguyên dạng cũ.
+#[test]
+fn the_place_before_the_story_survives() {
+    let c = Case::new();
+    let packed = |c: &Case| -> Vec<Value> {
+        let package = open_package(&c.package(), &writers()).unwrap();
+        let mut records = package.records;
+        records.retain(|r| r["kind"] == "prop_proposition");
+        records
+    };
+    let older = packed(&c);
+    assert!(!older.is_empty() && !json!(older).to_string().contains("before_story"));
+
+    let id = c.ask_at("Lá thư ở đâu?", NarrativePlace::BeforeStory);
+    let known = TurnContent {
+        place: NarrativePlace::BeforeStory,
+        ..c.witness(0)
+    };
+    let turns = [c.turn(id, &known), c.turn(id, &known)];
+    let restored = c.twin();
+    assert_eq!(restored.seen(), c.seen());
+    assert_eq!(restored.state(), c.state());
+    assert!(restored.get(id).before_story);
+    let found = restored.turns(id);
+    assert_eq!(found.iter().map(|t| t.id).collect::<Vec<_>>(), turns);
+    assert!(found.iter().all(|t| t.before_story));
+    // Các mệnh đề khác không đổi một chữ nào trong gói.
+    let newer = packed(&c);
+    assert!(older.iter().all(|record| newer.contains(record)));
+
+    // Bản sao của Truyện giữ «Nền».
+    let copy = c.copied(c.copy_story());
+    let count: i64 = c.one(
+        "SELECT count(*) FROM prop_turns JOIN prop_propositions USING(context_id, proposition_id)
+         WHERE context_id=?1 AND before_story=1 AND start_before_story=1",
+        &[&copy.ctx.to_bytes()],
+    );
+    assert_eq!(count, 2);
+}

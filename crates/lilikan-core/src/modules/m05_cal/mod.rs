@@ -4,7 +4,7 @@
 use crate::common::{UtcMs, error::AppError};
 use crate::common::{
     error::FieldError,
-    id::{ContextId, StoryId},
+    id::{ContextId, OpId, StoryId},
 };
 use crate::foundation::{
     n1_vault::{
@@ -111,8 +111,12 @@ fn range() -> AppError {
 fn decode<T: serde::de::DeserializeOwned>(s: String) -> Result<T> {
     serde_json::from_str(&s).map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
 }
+/// Bốn mẫu Cơ bản theo mã.
+fn templates() -> Result<BTreeMap<String, Template>> {
+    decode(include_str!("templates.json").into())
+}
 fn template(code: &str) -> Result<Template> {
-    decode::<BTreeMap<String, Template>>(include_str!("templates.json").into())?
+    templates()?
         .remove(code)
         .ok_or_else(|| invalid("template_code", "unknown_template"))
 }
@@ -187,9 +191,13 @@ fn insert_parts(t: &Transaction, id: Uuid, data: &Template) -> Result<()> {
     }
     Ok(())
 }
-/// Tạo trọn lịch và dòng chính trong giao dịch của bên gọi. Trả lỗi phạm vi, tính năng hoặc mẫu sai.
+/// Tạo trọn lịch và dòng chính trong giao dịch của bên gọi; `op_id` là ID lịch. Gửi lại cùng nội
+/// dung trả lịch cũ, khác nội dung trả `conflict.state` không kèm `detail`. Truyện đang dùng lịch
+/// khác cũng trả `conflict.state`, `detail` là ID lịch đó. Tên trống, phạm vi, tính năng hoặc mẫu
+/// sai trả lỗi trước khi ghi.
 pub fn create_calendar(
     t: &Transaction,
+    op_id: OpId,
     s: Uuid,
     code: &str,
     name: &str,
@@ -197,6 +205,60 @@ pub fn create_calendar(
     now: UtcMs,
 ) -> Result<Uuid> {
     require(t, s)?;
+    let name = required_name(name)?;
+    if created_before(t, op_id.0, s, code, name, anchor)? {
+        return Ok(op_id.0);
+    }
+    removal::only_calendar(t, s)?;
+    insert_calendar(t, op_id.0, s, code, name, anchor, now)?;
+    Ok(op_id.0)
+}
+/// Lượt gửi lại của đúng nội dung này. ID đã dùng cho thứ khác hoặc nội dung khác trả
+/// `conflict.state`.
+fn created_before(
+    t: &Connection,
+    id: Uuid,
+    s: Uuid,
+    code: &str,
+    name: &str,
+    anchor: f64,
+) -> Result<bool> {
+    let used: bool = t.query_row(
+        "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=?)",
+        [id.as_bytes()],
+        |r| r.get(0),
+    )?;
+    if !used {
+        return Ok(false);
+    }
+    let same = t
+        .query_row(
+            "SELECT scope_id=?2 AND template_code IS ?3 AND name=?4,json_extract(anchor,'$.t')
+             FROM cal_calendars WHERE calendar_id=?1",
+            params![id.as_bytes(), s.as_bytes(), code, name],
+            |r| Ok(r.get::<_, bool>(0)? && r.get::<_, f64>(1)? == anchor),
+        )
+        .optional()?;
+    if same != Some(true) {
+        return Err(AppError::new("conflict.state"));
+    }
+    Ok(true)
+}
+/// Tên đã cắt khoảng trắng hai đầu, trống trả `input.invalid`, `required`.
+fn required_name(name: &str) -> Result<&str> {
+    Some(name.trim())
+        .filter(|name| !name.is_empty())
+        .ok_or_else(|| invalid("name", "required"))
+}
+fn insert_calendar(
+    t: &Transaction,
+    id: Uuid,
+    s: Uuid,
+    code: &str,
+    name: &str,
+    anchor: f64,
+    now: UtcMs,
+) -> Result<()> {
     let data = template(code)?;
     validate(&data, anchor)?;
     let context: [u8; 16] = t.query_row(
@@ -204,7 +266,6 @@ pub fn create_calendar(
         [s.as_bytes()],
         |r| r.get(0),
     )?;
-    let id = Uuid::new_v4();
     create_object(t, id, CALENDAR_KIND, Some(s), now)?;
     t.execute("INSERT INTO cal_calendars(calendar_id,scope_id,name,template_code,world_min_per_unit,anchor,display,created_utc_ms) VALUES(?,?,?,?,?,?,?,?)",params![id.as_bytes(),s.as_bytes(),name,code,data.rate,json!({"t":anchor}).to_string(),data.display.to_string(),now])?;
     insert_parts(t, id, &data)?;
@@ -213,8 +274,7 @@ pub fn create_calendar(
         params![id.as_bytes(), json!(["w", anchor]).to_string()],
     )?;
     main_line(t, ContextId::from_bytes(context))?;
-    event(t, s, id, now)?;
-    Ok(id)
+    event(t, s, id, now)
 }
 /// Dòng chính của ngữ cảnh, tạo khi chưa có.
 fn main_line(t: &Transaction, context: ContextId) -> Result<Uuid> {
@@ -280,6 +340,7 @@ pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
 }
 mod conversion;
 pub use conversion::{from_world_min, to_world_min};
+pub mod commands;
 mod edit;
 mod label;
 use edit::validate;
@@ -289,7 +350,7 @@ pub use marks::{Mark, MarkJson};
 mod scene_times;
 pub use scene_times::{
     EndReason, SceneEndPreview, SceneTimeInput, SceneTimeReviews, SceneTimeRow, SceneTimeView,
-    preview_scene_end, refresh_scene_time_reviews, scene_times, set_scene_time,
+    preview_scene_end, refresh_scene_time_reviews, restore_scene_time, scene_times, set_scene_time,
 };
 mod events;
 pub use events::{

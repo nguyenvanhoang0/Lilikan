@@ -17,14 +17,14 @@
 | 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
 | 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
 | 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 576–596 | 576–596 | 56 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 76 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 576–596 | 576–596 | 33 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 91 |
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
 | 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 565–578 | 565–578 | 82 |
-| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 109 |
-| 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 185–222 | 185–222 | 152 |
-| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–31 | 22–31 | 41 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 565–578 | 565–578 | 40 |
+| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 135 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 185–222 | 185–222 | 171 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–31 | 22–31 | 38 |
 | 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |
 
 ## Mục tiêu

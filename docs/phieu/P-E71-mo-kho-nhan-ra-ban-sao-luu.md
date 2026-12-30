@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 107–196 | 107–196 | 458 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 190–212 | 190–212 | 152 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–290 | 225–290 | 198 |
+| 1 | `src-tauri/src/vault.rs` | dòng 107–196 | 107–196 | 439 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 190–212 | 190–212 | 151 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–290 | 225–290 | 208 |
 | 4 | `src-tauri/src/backup.rs` | dòng 70–149 | 70–149 | 239 |
-| 5 | `app/src/app/VaultGate.svelte` | dòng 40–200 | 40–200 | 353 |
+| 5 | `app/src/app/VaultGate.svelte` | dòng 40–200 | 40–200 | 398 |
 | 6 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 146–172 | 146–172 | 259 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 338–463 | 338–463 | 377 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 338–463 | 338–463 | 375 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 83–99 | 83–99 | 52 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 59–67 | 59–67 | 22 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 291–441 | 291–441 | 515 |
-| 11 | `src-tauri/src/tests.rs` | dòng 134–139 | 134–139 | 15 |
-| 12 | `src-tauri/src/tests.rs` | dòng 444–446 | 444–446 | 13 |
-| 13 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 38 |
+| 11 | `src-tauri/src/tests.rs` | dòng 134–139 | 134–139 | 13 |
+| 12 | `src-tauri/src/tests.rs` | dòng 444–446 | 444–446 | 2 |
+| 13 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 45 |
 | 14 | `src-tauri/src/vault/restore.rs` | dòng 110–232 | 110–232 | 308 |
 | 15 | `app/src/lib/bridge/backup-commands.ts` | dòng 25–31 | 25–31 | 15 |
-| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 66 |
+| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 67 |
 | 17 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 66–105 | 66–105 | 123 |
 
 ## Mục tiêu

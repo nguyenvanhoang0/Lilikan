@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước».
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
@@ -20,7 +20,7 @@
 
 ## Mục tiêu
 
-Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu. Một lệnh «chuyển» kết thúc lần giữ cũ và thêm lần mới. Về sau tác giả dời Chương 9 ra sau Chương 13: Cần xử lý có «Dời Chương 9 làm mất khoảng Ông Sáu đang giữ Lá thư». Nay phải sửa hai chỗ, và dời Chương xong thì không ai giữ lá thư mà không câu nào báo.
+Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu giữ tới Chương 13. Một lệnh «chuyển» kết thúc lần giữ cũ và thêm lần mới. Về sau tác giả dời Chương 9 ra sau Chương 13: Cần xử lý có «Dời Chương 9 làm mất khoảng Ông Sáu đang giữ Lá thư». Nay phải sửa hai chỗ, và dời Chương xong thì không ai giữ lá thư mà không câu nào báo.
 
 ## Bất biến
 
@@ -38,8 +38,12 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu. Một lệnh �
 | 3 | Chuyển ở đúng Chương lần giữ cũ bắt đầu; trước Chương đó | `conflict.state` kèm khoảng đang có, để màn mời sửa |
 | 4 | Người giữ cũ đã có khoảng kết thúc sau Chương chuyển; người giữ về sau (Chương 20) đã ghi | cắt đúng chỗ; khoảng mới kết thúc trước Chương 20 |
 | 5 | Biên «Chưa rõ», «Trước truyện» | chuyển được nếu khoảng phủ chắc chắn Chương đó; không thì nói vì sao |
-| 6 | Loại khác có tối đa một người (vợ chồng, sở hữu) và loại không giới hạn | cùng lệnh dùng cho «sở hữu»; loại không giới hạn thì `input.invalid` |
+| 6 | Loại khác: sở hữu; vợ chồng; loại không giới hạn | dùng cho «sở hữu»; hai loại sau `input.invalid` (vợ chồng không có hướng, đó là kết thúc rồi thêm mới) |
 | 7 | Dời Chương làm đầu đứng sau cuối; Lưu trữ Chương là biên; khôi phục | một việc mỗi quan hệ, lý do `empty_range`, `boundary_missing`; đóng khi hết |
+| 7b | Dời Chương 8, chỗ Cha Hạnh thôi giữ, ra sau: hai người cùng giữ | lý do `conflict`, khi vượt số người tối đa của loại |
+| 7c | Loại tối đa một người, hai lần giữ liền nhau; dời Chương 9 ra sau Chương 13 khi Ông Sáu còn giữ tiếp | lý do mới `gap`: Chương 10 đến 13 không ai giữ. Trước lượt dời đã hở sẵn thì không báo |
+| 7d | Người giữ cũ không có khoảng nào, tức suốt Truyện | thành từ Chương đầu tới Chương liền trước; chuyển ngay ở Chương đầu thì lần cũ thành «Trước truyện» ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)) |
+| 7e | Người nhận từng giữ trước đó | thêm khoảng vào quan hệ cũ, không tạo quan hệ thứ hai |
 | 8 | Tác giả đã bỏ qua, dời thêm một chỗ mà lý do như cũ | vẫn bỏ qua |
 | 9 | Gộp hồ sơ khi đang có việc, rồi hoàn tác | việc trỏ hồ sơ đích, rồi trỏ lại |
 | 10 | Gửi lại cùng `op_id`; `wiki.rel` tắt; kho chỉ đọc | một kết quả; `module.off`; `vault.read_only` |
@@ -50,7 +54,7 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu. Một lệnh �
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** `rel_transfer` nhận quan hệ đang có, người nhận, mốc; trả hai khoảng trước và sau để Hoàn tác.
+- **Phiên đầu chỉ nộp kế hoạch.** `rel_transfer` nhận quan hệ đang có, người nhận, mốc là **Chương** (cảnh thì `input.invalid`, vì phép kiểm trùng người bỏ qua biên cảnh); chỉ loại có hướng, tối đa một; trả hai khoảng trước và sau để Hoàn tác.
 - Phần báo dời Chương chép khuôn `FactsShift`, dùng chung `scenes_of_chapters`; không viết phép đọc mạch kể thứ hai.
 - Áp dụng cho mọi loại quan hệ có khoảng, không riêng «đang giữ».
 
@@ -68,7 +72,7 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu. Một lệnh �
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 7 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 7, 7b, 7c đỏ trước khi sửa.
 - [ ] Bộ thử của P-M42, P-M68, P-M69 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

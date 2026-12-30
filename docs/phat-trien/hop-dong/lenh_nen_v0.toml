@@ -65,6 +65,7 @@ ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ 
 ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính" }
 ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc thành bản làm việc" }
 ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
+ver_revision_get = { loai = "query", buoc = 3, mo_ta = "Nội dung một mốc, cho khung chỉ đọc" }
 search_query = { loai = "query", buoc = 6, mo_ta = "Tìm có dấu hoặc không dấu theo bo_dau.py; lọc nguồn mô-đun đang tắt. Req nhận doc_kinds ([n5.search] doc_kind, lọc trước khi cắt giới hạn) và source_parts (mã phần của nguồn, cũng lọc trước giới hạn và số đếm; vắng là mọi nguồn, danh sách rỗng là không kết quả, P-B87); Res trả thêm counts: segments, chapters_matched, chapters_in_scope, drafts_matched, tính trên toàn phạm vi chứ không trên phần đã cắt (TL 18/12, P-C18; dùng: B27, B29)" }
 search_target_resolve = { loai = "query", buoc = 6, mo_ta = "Giải đích mở của một kết quả Doc qua resolve_search_target (P-C15): bản chính hoặc mốc của hit, đoạn, offset UTF-16 và [n5.search] target_status (TL 18/12; dùng: B29)" }
 tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi nguồn của một phiên bản dịch qua set_source (P-M25); đổi nguồn cần confirmed. Req có op_id, context_id, translated_doc_id, translated_version_id, source (revision hoặc external), confirmed; trả source_binding_id (dùng: P-B45, TL 19/12)" }
@@ -142,6 +143,22 @@ tl_arc_member_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ cảnh hoặ
 tl_arc_list = { loai = "query", buoc = 7, mo_ta = "Arc có thành viên đang dùng thuộc một Quyển qua list_volume_arcs (P-M49); đọc được khi Timeline tắt (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ Arc qua archive_arc, giữ thành viên (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục Arc qua restore_arc (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
+cal_list = { loai = "query", buoc = 7, mo_ta = "Mọi lịch của một Truyện kèm tên, mẫu, giờ tạo, đang dùng hay ở Lưu trữ; đọc được khi tl.cal tắt (dùng: E39; E40, TL 29/12)" }
+cal_get = { loai = "query", buoc = 7, mo_ta = "Trọn một lịch qua load_calendar: bậc, tên gọi, mẫu, neo; parts là bản chụp để hoàn tác dựng lại; tl.cal tắt trả module.off (dùng: E39; E40, TL 29/12)" }
+cal_template_list = { loai = "query", buoc = 7, mo_ta = "Bốn mẫu lịch Cơ bản đi cùng ứng dụng, không đọc kho (dùng: E39; E40, TL 29/12)" }
+cal_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lịch từ mẫu qua create_calendar; op_id là ID lịch; Truyện đang có lịch trả conflict.state kèm ID lịch đó ở detail (dùng: E39; E40, TL 29/12)" }
+cal_update = { loai = "mutation", buoc = 7, mo_ta = "Một thay đổi Cơ bản qua edit_basic: tên lịch, tên bậc, số đơn vị, bảng độ dài, nhuận, neo (dùng: E39; E40, TL 29/12)" }
+cal_rebuild = { loai = "mutation", buoc = 7, mo_ta = "Dựng lại bậc và tên gọi từ mẫu qua rebuild_from_template, giữ tên lịch, neo và giờ của cảnh (dùng: E39; E40, TL 29/12)" }
+cal_rebuild_undo = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại parts chụp trước khi dựng lại; bậc hay tên gọi đã sửa sau khi dựng trả conflict.state (dùng: E39; E40, TL 29/12)" }
+cal_removal_preview = { loai = "query", buoc = 7, mo_ta = "Số cảnh hiện theo lịch và dấu seen qua preview_calendar_removal (dùng: E39; E40, TL 29/12)" }
+cal_remove = { loai = "mutation", buoc = 7, mo_ta = "Đưa lịch vào Lưu trữ qua remove_calendar, ẩn liên kết ở cảnh; seen cũ trả conflict.stale (dùng: E39; E40, TL 29/12)" }
+cal_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục lịch qua restore_calendar; Truyện đang có lịch khác trả conflict.state (dùng: E39; E40, TL 29/12)" }
+cal_convert = { loai = "query", buoc = 7, mo_ta = "Quy đổi hai chiều tối đa 500 mốc giữa phút thế giới và vị trí theo lịch, kèm chữ; mỗi mốc một kết quả hoặc một lý do lỗi (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_list = { loai = "query", buoc = 7, mo_ta = "Giờ của 1 đến 500 cảnh qua scene_times, kèm hàng đang lưu để hoàn tác; đọc được khi hai công tắc tắt (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc thay giờ của cảnh qua set_scene_time; trả hàng sau lượt ghi để làm seen (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_clear = { loai = "mutation", buoc = 7, mo_ta = "Xóa giờ của cảnh qua set_scene_time (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_restore = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác giờ của cảnh qua restore_scene_time: đặt lại nguyên hàng previous, không quy đổi lại; khác seen trả conflict.stale (dùng: E39; E40, TL 29/12)" }
+cal_scene_time_preview = { loai = "query", buoc = 7, mo_ta = "Giờ cuối sẽ suy ra nếu gắn giờ đầu này, qua preview_scene_end (dùng: E39; E40, TL 29/12)" }
 jour_session_list = { loai = "query", buoc = 7, mo_ta = "Phiên viết đã khép theo khoảng ngày và phạm vi qua Journey::list_sessions (dùng: B44, TL 20/12)" }
 jour_note_list = { loai = "query", buoc = 7, mo_ta = "Ghi chú của một phiên qua list_session_notes (dùng: B44, TL 20/12)" }
 jour_note_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm ghi chú phiên qua add_session_note; gửi lại cùng op_id không tạo ghi chú thứ hai (dùng: B44, TL 20/12)" }

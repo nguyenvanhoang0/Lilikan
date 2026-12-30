@@ -252,13 +252,30 @@
 
   // Trả nội dung cũ rồi trả trạng thái cũ. Lượt sau lỗi thì mục ở Đề xuất và phải duyệt lại.
   function undoEdit(row: TrTermRow, from: TrTermPair) {
-    return async (): Promise<string> => {
-      await commands.trTermSave({
+    const save = (fields: Partial<ReturnType<typeof fieldsOf>> = {}) =>
+      commands.trTermSave({
         op_id: newOpId(),
         story_id: story,
         term_id: row.term_id,
         ...fieldsOf(row, from),
+        ...fields,
       });
+    return async (): Promise<string> => {
+      let unlinked = false;
+      try {
+        await save();
+      } catch (cause) {
+        // Hồ sơ đã xóa vĩnh viễn và mục đã bị gỡ hẳn cùng trả mã này. Lưu lại không kèm hồ sơ phân biệt được: chỉ mục đã
+        // gỡ mới lỗi lần nữa, và lỗi đó được báo như thường (P-E70).
+        if (
+          row.profile_id === null ||
+          !isAppError(cause) ||
+          cause.code !== "notfound.object"
+        )
+          throw cause;
+        await save({ profile_id: null });
+        unlinked = true;
+      }
       if (row.status !== "pending") {
         try {
           await putStatus(row.term_id, row.status);
@@ -267,7 +284,11 @@
           return t("translation_terms.toast.undone_pending");
         }
       }
-      return t("translation_terms.toast.undone");
+      return t(
+        unlinked
+          ? "translation_terms.toast.undone_unlinked"
+          : "translation_terms.toast.undone",
+      );
     };
   }
 
@@ -481,7 +502,9 @@
         description={t("translation_terms.empty.hint")}
       />
     {:else}
-      {#if view.terms.length === 0}
+      {#if view.terms.length === 0 && error}
+        <!-- Đổi cặp mà đọc lỗi: chưa biết cặp này có thuật ngữ không, dải lỗi ở trên đã nói. -->
+      {:else if view.terms.length === 0}
         <EmptyState
           title={t("translation_terms.empty.title", { pair: longPair(pair) })}
           description={t("translation_terms.empty.hint")}

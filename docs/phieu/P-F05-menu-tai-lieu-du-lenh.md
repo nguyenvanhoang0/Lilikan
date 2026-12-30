@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 716–823 | 716–823 | 330 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 716–823 | 716–823 | 445 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 278 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |

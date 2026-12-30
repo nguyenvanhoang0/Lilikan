@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 273–325 | 273–325 | 173 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 1–100 | 1–100 | 458 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–160 | 1–160 | 728 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–160 | 1–160 | 811 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 582 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 572–641 | 572–641 | 275 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 572–641 | 572–641 | 209 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 50–80 | 50–80 | 79 |
 | 7 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 98–116 | 98–116 | 136 |
 | 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 449–476 | 449–476 | 55 |
-| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 339–435 | 339–435 | 366 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 339–435 | 339–435 | 388 |
 
 ## Mục tiêu
 

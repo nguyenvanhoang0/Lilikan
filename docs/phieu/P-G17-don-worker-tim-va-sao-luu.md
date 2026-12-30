@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:05 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, mở kho, sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa của lượt duyệt [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) (P-B54) và [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273) (P-A92). TL gom 30/12 vào một phiếu để chỉ chạy CI một lần.
+- **Bản sửa của** Không có. Các mục Nên sửa của lượt duyệt [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) (P-B54) và [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273) (P-A92). TL gom 30/12 vào một phiếu để chỉ chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 8. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 2.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N7) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -38,7 +38,9 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 |---|---|---|
 | 1 | Lượt chỉ mục lỗi `io.unreadable` | một dòng chẩn đoán có mã; hết lỗi rồi lỗi lại thì ghi lại, lỗi liền nhau cùng mã không ghi đầy nhật ký |
 | 2 | Đóng chậm quá hạn | có dòng chẩn đoán như nay, qua cùng đường |
-| 3 | Không tạo được luồng chỉ mục | kho mở được, viết và lưu được; Tìm kiếm báo theo luật sẵn có khi chỉ mục chưa đủ; có dòng chẩn đoán |
+| 3 | Không tạo được luồng chỉ mục | kho mở được, viết và lưu được; có dòng chẩn đoán; `updating` **sai** vì không ai đang dựng, nên màn không báo «Đang dựng» mãi; lượt ghi kế hoặc «Thử lại» thử tạo luồng lại. Luật này thắng phép kiểm nền chưa xong của [P-C36](P-C36-mo-kho-lon-nhanh.md): luồng không chạy thì không bao giờ báo đang cập nhật |
+| 3b | Lượt chỉ mục gần nhất lỗi, chưa có lượt mới | `updating` sai; lượt tìm vẫn ra kết quả của chỉ mục cũ |
+| 3c | Hàng đợi chẩn đoán đầy vì lỗi dồn dập | mẫu của chỉ mục bị rớt thì bỏ qua, không bật cờ «thiếu ghi nhận» của số đo mở app (HP-01) |
 | 4 | Ổ chứa nhật ký chỉ đọc | app chạy như thường |
 | 5 | Toàn Thư viện quá hạn; mở Chương, gõ rồi xóa đúng chỗ đó trước khi tự lưu, rời trang; làm ba lần | chụp để so đúng một lần; nay bốn lần |
 | 6 | Như ca 5 nhưng lần ba có chữ mới | lần ba chụp và có bản mới |
@@ -46,10 +48,11 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 
 ## Phạm vi sửa
 
-`src-tauri/src/search/worker.rs`, `src-tauri/src/state.rs` (chỉ chỗ khởi động worker), `src-tauri/src/backup/automatic.rs`, chỗ gọi `note_saved` ở `src-tauri/src/editor.rs`; `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (một hàm nhận mẫu lỗi), **một** mã loại mẫu mới ở `danh_muc_ma.toml` (phiếu cho phép); bộ thử tương ứng. Không lệnh mới, không bảng mới.
+`src-tauri/src/search/worker.rs`, `src-tauri/src/state.rs` (chỉ chỗ khởi động worker), `crates/lilikan-core/src/foundation/n5_search/` (chỉ nguồn của `updating`), `src-tauri/src/backup/automatic.rs`, chỗ gọi `note_saved` ở `src-tauri/src/editor.rs`; `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (một hàm nhận mẫu lỗi), **một** mã loại mẫu mới ở `danh_muc_ma.toml` (phiếu cho phép); bộ thử tương ứng. Không lệnh mới, không bảng mới.
 
 ## Hợp đồng
 
+- Màn đọc `updating` theo [P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md): chỉ mục cũ mà không cập nhật được thì có câu và «Thử lại» ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) làm phần màn).
 - Dòng chẩn đoán là một hàng `diag_samples`: loại mẫu mới cho chỉ mục tìm, mã lỗi ở `result_code`. Tắt ghi chẩn đoán ở Cài đặt thì không ghi.
 - Chỉ xóa `compared_at` khi lượt lưu ra revision mới. [P-F44](P-F44-khep-phien-luon-co-moc.md) có thể cho lượt khép phiên tạo mốc mà không có chữ mới: mốc đó cũng không xóa dấu.
 - Ở ca `an_overdue_library_without_changes_is_compared_at_most_once`, đưa `ed_doc_open` vào vòng lặp để ca đỏ được khi bỏ `compared_at`.

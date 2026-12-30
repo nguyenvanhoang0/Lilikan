@@ -4,7 +4,7 @@ import WikiNewSample from "./WikiNewSample.svelte";
 
 export default [
   {
-    id: "wiki-new",
+    id: "wiki-new-sample",
     place: "tab",
     titleKey: "wiki_edit.new_title",
     order: 311,

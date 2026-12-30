@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E99`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E99`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 616–634 | 616–634 | 48 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1043–1052 | 1043–1052 | 50 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 616–634 | 616–634 | 49 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1043–1052 | 1043–1052 | 32 |
 | 4 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 29 |
 | 5 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 140 |
-| 6 | `app/src/lib/workspace/studio-context.ts` | dòng 22–45 | 22–45 | 137 |
+| 6 | `app/src/lib/workspace/studio-context.ts` | dòng 22–45 | 22–45 | 167 |
 | 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 313–324 | 313–324 | 270 |
 | 8 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 

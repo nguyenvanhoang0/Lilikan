@@ -38,7 +38,7 @@
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
-    // Thanh vừa biến mất khi đang giữ focus: nơi dùng đưa focus về vùng viết.
+    // Thanh vừa biến mất, hoặc hết nút lưu, khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
   }
 
@@ -154,7 +154,9 @@
     if (!doc || !untrack(() => bar)?.contains(doc.activeElement)) return;
     void tick().then(() => {
       if (doc.activeElement !== doc.body) return;
-      if (bar) saveBlock?.querySelector("button")?.focus();
+      const next = saveBlock?.querySelector("button");
+      // Mục lưu chỉ là chữ thì thanh không còn chỗ giữ focus: trả về vùng viết để chữ gõ tiếp không mất (P-E70).
+      if (bar && next) next.focus();
       else onleave();
     });
   });

@@ -1,0 +1,77 @@
+# P-F49 · Hành trình viết: quay lại sau khi nghỉ, phiên ghi đủ bài, ghi chú lúc dừng, cột mốc ghim hiện ở Thư viện
+
+- **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
+- **Ảnh hưởng đến** Hành trình viết, Thư viện, thẻ Viết tiếp.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md), [P-E34](P-E34-noi-san-luong.md); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 60–240 | 60–240 | 509 |
+| 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–194 | 1–194 | 468 |
+| 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–200 | 1–200 | 831 |
+| 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–131 | 1–131 | 448 |
+| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–116 | 1–116 | 802 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 128–190 | 128–190 | 395 |
+
+## Mục tiêu
+
+Bệnh ba tuần, mở lại Hành trình viết: «Kỳ này không có phiên. Lần viết gần nhất: 05/12.», bấm «Xem 29/11–05/12» thì thấy buổi cuối «Chương 12, Chương 5 · 118 phút» và ghi chú «mai cho Hạnh phát hiện lá thư». Nay app nói «Chưa có phiên được ghi», tưởng như mất cả nhật ký.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Ô Kỳ | lùi, tiến từng bảy ngày; ngày cuối của kỳ kế không vượt quá hôm nay, đang ở hôm nay thì nút tiến mờ; giữ kỳ khi đổi phạm vi, mục |
+| 3 | Nhật ký thật sự trống | câu «Chưa có phiên được ghi.» như nay, chỉ ở ca này |
+| 4 | Phiên sửa một lỗi ở Chương 5 rồi viết Chương 12 cả tối | «Chương 12, Chương 5», bài viết nhiều trước; quá ba thì «và 2 bài khác» |
+| 5 | Lọc theo Quyển 2, nơi có Chương 12 | có phiên đó, phút là phút trong Quyển 2; dùng bộ lọc của lõi (P-G20), bỏ phép lọc theo nơi bắt đầu phiên ở `journey.ts` |
+| 6 | Bấm tên bài | mở bản đang viết; bài ở Lưu trữ hay đã xóa thì nói rõ, không mở nhầm |
+| 7 | Phiên đang mở | «Đang viết · từ 19:10» với số phút; đứng đầu |
+| 8 | «Thêm ghi chú…» ở hàng phiên, kể cả phiên đang mở; sửa, xóa | ghi được bằng `jour_note_*`; xóa có Hoàn tác: thêm lại cùng nội dung, được phép đứng cuối; gửi lại một ghi chú; gửi lại lượt xóa gặp `notfound.object` thì coi là đã xóa |
+| 9 | Ghi chú mới nhất ở một phiên **có sửa bài của thẻ** | một dòng ở thẻ Viết tiếp, bấm thì tới phiên đó, «×» thì ẩn dòng; không bắt ghim; không có thì không có dòng |
+| 10 | Ghim cột mốc | ở Thư viện, dưới thẻ Viết tiếp có «Xong cảnh chậu mai · 01/12», bấm thì mở Cột mốc; nhiều ghim thì hiện cái đứng đầu; không ghim thì không có dòng |
+| 11 | Tắt «Mục tiêu, phiên viết»; kho chỉ đọc | hai dòng ở Thư viện ẩn; nút ghi mờ kèm lý do |
+
+## Phạm vi sửa
+
+`app/src/lib/features/journey/`, `app/src/lib/features/library/`, `app/src/lib/features/resume/` (hai dòng), `app/src/lib/bridge/`, `app/src/app/App.svelte`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; một câu ở `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md`. Không Rust.
+
+## Hợp đồng
+
+- Đặc tả 09 (M8 §2) còn ghi «nếu tác giả đã ghim»: phiếu này sửa câu đó theo ca 9, phiếu cho phép.
+- Không câu nào trách việc nghỉ; không đếm số ngày đã nghỉ.
+- [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đưa màn vào tab Soạn thảo, [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đổi đầu trang Thư viện: bên gộp sau lấy `main`.
+- A26 chưa vẽ nút lùi, tiến và hai dòng ở Thư viện: ghi Chỗ lệch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** ghi việc ngoài Soạn thảo (P-G21); mở đúng bản của lúc đó; xem theo tháng.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 5, 10 đỏ trước khi sửa.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Sản lượng (P-E34).
+
+## Bàn giao
+
+Điền trước khi mở PR.

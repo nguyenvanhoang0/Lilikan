@@ -8,7 +8,7 @@
 
 ## 1. Phạm vi và ưu tiên
 
-Writing Studio cụ thể hóa lời hứa **Mở Lilikan là có thể viết ngay**. Hai đường vào là mở lại bản thảo đúng chỗ hoặc bắt đầu một bản thảo mới. Sau khi vào vùng viết, tác giả có thể lưu cục bộ, xuất chương và tra nguồn theo phạm vi phiên bản. Mặc định dùng một khung viết có tab; khung phụ là Nâng cao. Khi tính năng tương ứng khả dụng, mở Chương, Wiki và Ý tưởng ngay từ danh sách nguồn, với [Duyệt nhanh và Quay lại](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao). Bản đầu đề xuất giao diện Việt–Anh, kiểm thử kỹ luồng viết tiếng Việt và hỗ trợ bản thảo Anh. Bộ mẫu 10 ngôn ngữ dùng để kiểm tra khả năng bảo toàn và xử lý văn bản trong phạm vi tính năng được phát hành. Mức hỗ trợ công bố theo khả năng đã nghiệm thu của từng ngôn ngữ.
+Writing Studio cụ thể hóa yêu cầu **Mở Lilikan là có thể viết ngay**. Hai đường vào là mở lại bản thảo đúng chỗ hoặc bắt đầu một bản thảo mới. Sau khi vào vùng viết, tác giả có thể lưu cục bộ, xuất chương và tra nguồn theo phạm vi phiên bản. Mặc định dùng một khung viết có tab; khung phụ là Nâng cao. Khi tính năng tương ứng khả dụng, mở Chương, Wiki và Ý tưởng ngay từ danh sách nguồn, với [Duyệt nhanh và Quay lại](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao). Bản đầu đề xuất giao diện Việt–Anh, kiểm thử kỹ luồng viết tiếng Việt và hỗ trợ bản thảo Anh. Bộ mẫu 10 ngôn ngữ dùng để kiểm tra khả năng bảo toàn và xử lý văn bản trong phạm vi tính năng được phát hành. Mức hỗ trợ công bố theo khả năng đã nghiệm thu của từng ngôn ngữ.
 
 | Mức | Cách áp dụng |
 |---|---|

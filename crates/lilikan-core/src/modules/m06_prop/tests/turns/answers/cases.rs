@@ -249,12 +249,12 @@ fn cycle() {
 fn order() {
     let c = Case::new();
     let a = c.add(TurnContent {
-        scene_id: Some(c.s.s20_3),
         ..c.speech(c.worker, c.lan, answer(c.d))
+            .in_scene(Some(c.s.s20_3))
     });
     let b = c.add(TurnContent {
-        scene_id: Some(c.s.s20_1),
         ..c.speech(c.worker, c.lan, answer(c.m))
+            .in_scene(Some(c.s.s20_1))
     });
     for off in [true, false] {
         *c.s.timeline_off.borrow_mut() = off;
@@ -325,9 +325,9 @@ fn different_negatives() {
 fn doubt_is_insufficient() {
     let c = Case::new();
     c.add(TurnContent {
-        scene_id: Some(c.s.s20_1),
         to: vec![hears(c.worker, Reaction::Doubt)],
         ..c.speech(c.lan, c.worker, answer(c.t))
+            .in_scene(Some(c.s.s20_1))
     });
     let q = c.ball();
     let b = c.read(q);

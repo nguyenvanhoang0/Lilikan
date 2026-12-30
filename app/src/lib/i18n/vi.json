@@ -156,6 +156,7 @@
   "library.cover.source_library": "Thư viện ảnh",
   "library.cover.view": "Xem ảnh bìa",
   "library.cover.viewer": "Ảnh bìa",
+  "library.draft.archive": "Lưu trữ",
   "library.draft.about": "Bản thảo độc lập, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.",
   "library.draft.count": "Bản thảo · {count}",
   "library.draft.heading": "Bản thảo",

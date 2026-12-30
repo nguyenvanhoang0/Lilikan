@@ -227,3 +227,13 @@ test("P-E56 case 13 a locked choice uses the disabled system color in high contr
   expect(colors.locked).toBe(colors.gray);
   expect(colors.chosen).toBe(colors.gray);
 });
+// Phiếu P-E70, hàng 8.
+test("P-E70 a library without stories starts on a standalone timeline", async ({
+  page: p,
+}) => {
+  await open(p, { timelines: [], stories: [] });
+  await btn(p, "+ Timeline").click();
+  await expect(independent(p)).toBeChecked();
+  await field(p).fill("Lịch sử Bến Gió");
+  await expect(btn(p, "Tạo")).toBeEnabled();
+});

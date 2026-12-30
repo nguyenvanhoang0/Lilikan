@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 305 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 43–60 | 43–60 | 70 |
+| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 346 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 43–60 | 43–60 | 101 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 285–325 | 285–325 | 164 |
 | 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 462–525 | 462–525 | 122 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |

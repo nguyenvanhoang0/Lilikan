@@ -142,10 +142,9 @@ fn chapter_filter_combines_with_the_others_in_creation_order() {
             op_id: OpId::new(),
             context_id: f.context,
             question: question.into(),
-            start_chapter_id: Some(chapter),
-            start_scene_id: scene,
             answers: vec!["Dũng".into()],
             participants: vec![(who, "subject".into())],
+            start: place(Some(chapter), scene),
         };
         create_proposition(&f.vault, &f, &f, &r, now).unwrap()
     };
@@ -204,10 +203,9 @@ fn create_can_be_resent_after_the_scene_moves() {
         op_id: OpId::new(),
         context_id: f.context,
         question: "Ai làm vỡ chậu cây?".into(),
-        start_chapter_id: Some(f.chapters[0]),
-        start_scene_id: Some(f.s20_1),
         answers: vec!["Dũng".into()],
         participants: vec![],
+        start: place(Some(f.chapters[0]), Some(f.s20_1)),
     };
     let create = |r: &CreateProposition| create_proposition(&f.vault, &f, &f, r, 2);
     let id = create(&r).unwrap();
@@ -216,7 +214,7 @@ fn create_can_be_resent_after_the_scene_moves() {
     assert_eq!(create(&r).unwrap(), id);
     // Chương đang hiện không phải nội dung đã gửi.
     let shown = CreateProposition {
-        start_chapter_id: Some(f.chapters[2]),
+        start: place(Some(f.chapters[2]), None),
         ..r
     };
     assert_eq!(create(&shown).unwrap_err().code, "conflict.state");
