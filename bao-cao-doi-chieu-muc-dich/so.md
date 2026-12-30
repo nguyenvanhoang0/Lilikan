@@ -140,12 +140,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-130 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đang dịch không tra, không ghi được thuật ngữ tại chỗ; ghi một mục là 7 lần bấm rồi mới tìm đường về | TL nhận: P-F60 |
 | MD-131 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch bỏ ghi chú của thuật ngữ, gói cho biên tập không kèm được bản dịch; P-E35 chưa nhắc | TL nhận: P-E35 |
 | MD-132 | 🟡 | Dịch và đối chiếu, thuật ngữ | Rà theo cảnh, đoạn (NDO-05) không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
-| MD-133 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Chọn gói hay bật «Nâng cao» làm sáng 13 trong 27 tính năng app chưa có, không nơi nào ghi «chưa có trong bản này» | mở |
-| MD-134 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói Tiên hiệp, Trinh thám, Đồng nhân, Đa tuyến bật Lịch mà không tạo được lịch; Viết tự do thêm Trinh thám thì không thêm được quan hệ | mở |
-| MD-135 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bật riêng Timeline, Quan hệ, Lịch… cho một Quyển: app báo đã bật nhưng không có đường mở, hoặc lõi vẫn từ chối | mở |
-| MD-136 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Không nơi nào nói «Nâng cao» của một công cụ, hay một gói, gồm những gì trước khi chọn | mở |
-| MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | mở |
-| MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | mở |
+| MD-133 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Chọn gói hay bật «Nâng cao» làm sáng 13 trong 27 tính năng app chưa có, không nơi nào ghi «chưa có trong bản này» | TL nhận: P-F62 |
+| MD-134 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói Tiên hiệp, Trinh thám, Đồng nhân, Đa tuyến bật Lịch mà không tạo được lịch; Viết tự do thêm Trinh thám thì không thêm được quan hệ | TL nhận: P-F62 |
+| MD-135 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bật riêng Timeline, Quan hệ, Lịch… cho một Quyển: app báo đã bật nhưng không có đường mở, hoặc lõi vẫn từ chối | TL nhận: P-F62 |
+| MD-136 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Không nơi nào nói «Nâng cao» của một công cụ, hay một gói, gồm những gì trước khi chọn | TL nhận: P-F62 |
+| MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | TL nhận: P-F14 (cột), P-E99 (lệnh mở) |
+| MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
+| MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | mở |
+| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | mở |
+| MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | mở |
+| MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | mở |
+| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | mở |
+| MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -191,3 +197,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
 | 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | chưa |
 | 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | chưa |
+| 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | chưa |
+| 30/12 1112 | «Độ dài chương dự kiến» có cho mỗi Truyện một số không (chốt A26, P10b: một số cho cả máy) | Có, sau bản đầu: số của máy là mặc định, Truyện đặt riêng được, bản thảo rời thì ẩn | chưa |
+| 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | chưa |
