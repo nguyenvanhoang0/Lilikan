@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. Gộp P-K15, P-E54 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai cách xem tách sang [P-E34](P-E34-noi-san-luong.md) (chủ dự án chốt 29/12 07:07). TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8. TL sửa theo mô phỏng [#1170](https://github.com/nguyenvanhoang0/Lilikan/pull/1170) 29/12. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 3. Chủ dự án chốt 29/12 16:04: ngày tắt ghi mà không có số là «Chưa đo», lõi làm ở [P-E34](P-E34-noi-san-luong.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã gộp #1236); **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–90 | 1–90 | 262 |
-| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 85–336 | 85–336 | 673 |
-| 3 | `app/src/lib/features/journey/Journal.svelte` | dòng 26–138 | 26–138 | 386 |
-| 4 | `app/src/lib/features/journey/journey.ts` | dòng 143–272 | 143–272 | 550 |
-| 5 | `app/src/lib/features/journey/Stats.svelte` | dòng 1–19 | 1–19 | 55 |
+| 1 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–90 | 1–90 | 364 |
+| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 85–336 | 85–336 | 701 |
+| 3 | `app/src/lib/features/journey/Journal.svelte` | dòng 26–138 | 26–138 | 401 |
+| 4 | `app/src/lib/features/journey/journey.ts` | dòng 143–272 | 143–272 | 564 |
+| 5 | `app/src/lib/features/journey/Stats.svelte` | dòng 1–19 | 1–19 | 64 |
 | 6 | `docs/phieu/P-M95-so-tieng-theo-ngay.md` | dòng 28–70 | 28–70 | 697 |
-| 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 59–72 | 59–72 | 97 |
-| 8 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 127–219 | 127–219 | 286 |
-| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 456–557 | 456–557 | 408 |
-| 10 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 258 |
-| 11 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 419–454 | 419–454 | 234 |
-| 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 559–581 | 559–581 | 68 |
-| 13 | `crates/lilikan-core/src/modules/m08_journey/output_tests.rs` | dòng 273–298 | 273–298 | 99 |
+| 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 59–72 | 59–72 | 117 |
+| 8 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 127–219 | 127–219 | 290 |
+| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 457–545 | 457–545 | 399 |
+| 10 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 277 |
+| 11 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 421–456 | 421–456 | 234 |
+| 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 547–569 | 547–569 | 68 |
+| 13 | `crates/lilikan-core/src/modules/m08_journey/output_tests.rs` | dòng 273–295 | 273–295 | 93 |
 | 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 309–331 | 309–331 | 460 |
 
 ## Mục tiêu
@@ -119,26 +119,26 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Số ở màn khớp lệnh ở ba phạm vi.
-- [ ] Đổi kỳ rồi đổi phạm vi nhanh nhiều lần: chỉ kết quả của lần cuối hiện.
-- [ ] Phiên 23:30 tới 0:30, bấm ngày sau: có câu báo. Quyển có tiếng, phút trống: không hiện 0. «Đo một phần» có số và bằng 0.
-- [ ] Sản lượng đọc lỗi: mục Phiên vẫn đọc được; Thử lại vẫn ở Sản lượng.
-- [ ] Phần 2: Ca 8 đỏ trước khi sửa: mã hiện xóa mọi số của ngày tắt trọn.
-- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 6, 8 đỏ trước khi sửa; ca 7 là hồi quy.
-- [ ] Phần 2: Bộ thử của P-M95 đạt; chỉ sửa `adjoining_gaps_cover_the_whole_day`: hai khoảng nối nhau hay hở một phút, không có số thì đều «Chưa đo».
-- [ ] Phần 3: Ngày có 300 tiếng ở hồ sơ và không có phiên: bấm hàng, thấy câu trên.
-- [ ] Phần 3: Đi hết Mục tiêu bằng chuột và bằng bàn phím.
-- [ ] Phần 3: Đổi cách xem nhanh khi lệnh trước chưa về: chỉ kết quả của lần cuối hiện.
-- [ ] Phần 3: «Chưa đo», «Đo một phần» giữ nguyên nghĩa ở cả hai cách; cùng một ngày có thể là «Chưa đo» ở Truyện và «Đo một phần» ở cách kia.
-- [ ] Phần 3: Đổi Truyện sang Quyển rồi quay lại.
+- [x] Số ở màn khớp lệnh ở ba phạm vi.
+- [x] Đổi kỳ rồi đổi phạm vi nhanh nhiều lần: chỉ kết quả của lần cuối hiện.
+- [x] Phiên 23:30 tới 0:30, bấm ngày sau: có câu báo. Quyển có tiếng, phút trống: không hiện 0. «Đo một phần» có số và bằng 0.
+- [x] Sản lượng đọc lỗi: mục Phiên vẫn đọc được; Thử lại vẫn ở Sản lượng.
+- [x] Phần 2: Ca 8 đỏ trước khi sửa: mã hiện xóa mọi số của ngày tắt trọn.
+- [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 6, 8 đỏ trước khi sửa; ca 7 là hồi quy.
+- [x] Phần 2: Bộ thử của P-M95 đạt; chỉ sửa `adjoining_gaps_cover_the_whole_day`: hai khoảng nối nhau hay hở một phút, không có số thì đều «Chưa đo».
+- [x] Phần 3: Ngày có 300 tiếng ở hồ sơ và không có phiên: bấm hàng, thấy câu trên.
+- [x] Phần 3: Đi hết Mục tiêu bằng chuột và bằng bàn phím.
+- [x] Phần 3: Đổi cách xem nhanh khi lệnh trước chưa về: chỉ kết quả của lần cuối hiện.
+- [x] Phần 3: «Chưa đo», «Đo một phần» giữ nguyên nghĩa ở cả hai cách; cùng một ngày có thể là «Chưa đo» ở Truyện và «Đo một phần» ở cách kia.
+- [x] Phần 3: Đổi Truyện sang Quyển rồi quay lại.
 - [ ] Phần 3: **Người kiểm:** thử trên Windows với kho thật.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Tại máy: xem Bàn giao; chờ CI.)
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
 ## Không làm
@@ -147,4 +147,21 @@ Mục Tiến độ của Hành trình viết.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 14/14 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, 1/1 TypeScript, mô phỏng #1253. Ngoài mục lục: `journal.ts`, `labels.ts`, `SessionList.svelte`, `sample.ts`, `sample-commands.ts` (đều là chỗ sửa), hai tệp bộ thử `journey`.
+- **Phần 2** `Coverage::status` chỉ còn hỏi có khoảng tắt hay không; `has_amount` xét số của phạm vi đang xem. Không cần gộp khoảng tắt nữa nên bỏ phần đó. Mô tả `jour_output_get` không nói về trạng thái ngày, giữ nguyên.
+- **Phần 1, 3** `OutputView` tự đọc qua `readOutput`, mã lượt riêng. Màn mẫu trả cùng kiểu `JourOutputGetRes`, nên cũng có đủ bảy hàng. Mục đang mở, phạm vi, kỳ giữ ở `Journal.svelte` để qua được lỗi rồi Thử lại. Cách xem nhớ ở cấp mô-đun của `JourneyPage`.
+- **Bộ thử cũ đổi** `adjoining_gaps…` (phiếu cho phép; đổi tên vì không còn «phủ trọn ngày»). `journey.spec.js`: ngày 19 và 20/11 thành hai hàng, thêm hàng 0. `live-journey.spec.js`: ba mục. `journey.test.js`: theo kiểu của lõi, phiên thiếu phút làm trống tổng phút.
+- **Kiểm** Bảng ca và kết quả ở PR. Playwright tại máy chỉ chạy tám tệp chạm Hành trình viết hoặc quét mọi màn; cả bộ chờ CI.
+
+**Chỗ lệch bản sao** (A26)
+
+- Mỗi ngày một hàng, không gộp «19–20/11»; hàng là nút.
+- «Đo một phần» là dòng phụ dưới số. Nút đoạn «Cách xem» và dòng «Trong đó…» chưa vẽ.
+- «Tùy chọn nhật ký…» ẩn ở màn thật. Vẫn còn tiêu đề lớn và nút quay lại, chờ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md).
+
+**Câu hỏi cho TL**
+
+1. Chữ tôi thêm, phiếu chưa cho: nhãn «Cách xem», «Không đọc được sản lượng.», câu giải thích «Đo một phần», và «Trong đó 900 tiếng ở hồ sơ Wiki. Số phút ở đó chưa có dữ liệu.» khi lõi thiếu `wiki_minutes`. Giữ không?
+2. Ngày chưa tới vẫn bấm được, mở ra «Ngày này không có phiên viết.» Chỉ gặp khi đồng hồ máy lệch. Giữ không?
+
+- **Tiêu hao** Một phiên tự động, không đo được % hạn mức.

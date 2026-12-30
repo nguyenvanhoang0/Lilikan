@@ -1,9 +1,8 @@
 <!-- Hàng ô số của Tiến độ và Sản lượng (phiếu P-B72; A26 `.kp`). -->
 <script lang="ts">
-  import { formatNumber } from "./labels";
-
   interface Props {
-    items: readonly { value: number; label: string }[];
+    // `missing`: `value` là chữ thay cho số, ví dụ «Chưa đo».
+    items: readonly { value: string; label: string; missing?: boolean }[];
   }
 
   let { items }: Props = $props();
@@ -12,7 +11,7 @@
 <ul>
   {#each items as item (item.label)}
     <li>
-      <b>{formatNumber(item.value)}</b>
+      <b class:missing={item.missing}>{item.value}</b>
       <small>{item.label}</small>
     </li>
   {/each}
@@ -44,6 +43,11 @@
     font-size: calc(var(--font-size-heading) * 1.5);
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
+  }
+
+  .missing {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
   }
 
   small {

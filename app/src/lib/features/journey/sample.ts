@@ -12,6 +12,7 @@ import {
   applyMilestoneAction,
   DEFAULT_FILTER,
   localDay,
+  outputIn,
   type DayWords,
   type JourneyData,
   type JourneyFilter,
@@ -19,6 +20,8 @@ import {
   type JourneyMilestone,
   type JourneySession,
   type MilestoneAction,
+  type OutputRequest,
+  type WikiDay,
 } from "./journey";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -188,6 +191,13 @@ const DATA: JourneyData = {
   ],
 };
 
+// Chữ viết ở hồ sơ Wiki: ngày 19/11 tắt ghi một lúc nên thành đo một phần khi xem gồm Wiki, ngày 22/11 chỉ viết hồ sơ.
+const WIKI: readonly WikiDay[] = [
+  { day: "2026-11-17", words: 500, minutes: 25 },
+  { day: "2026-11-19", words: 100, minutes: 5 },
+  { day: "2026-11-22", words: 300, minutes: 20 },
+];
+
 function sampleData(situation: ViewState): JourneyData {
   if (situation === "first")
     return { ...DATA, sessions: [], gaps: [], milestones: [], stages: [] };
@@ -235,6 +245,11 @@ export class JourneySampleStore extends Watched {
   get situation(): ViewState {
     this.track();
     return this.#situation;
+  }
+
+  output(request: OutputRequest) {
+    const wiki = this.#situation === "first" ? [] : WIKI;
+    return Promise.resolve(outputIn(this.#data, request, wiki));
   }
 
   // Mỗi lần gọi muộn hơn một chút để cột mốc tạo sau đứng trước.
