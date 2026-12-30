@@ -55,7 +55,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 
 ## 4. Chờ chủ dự án chốt
 
-1. Bản đầu có gồm giao diện tiếng Anh, nhập .docx, .md, .txt, tìm trong mọi Truyện hay không.
+1. Bản đầu có gồm giao diện tiếng Anh, nhập .docx, .md, .txt (TL đề xuất có, bản nhỏ nhất: tách Chương theo đề mục hoặc dòng «Chương N»; MD-145 đến MD-150), **xuất Word** (chốt 22/12 «đợt phát hành», TL đề xuất sau bản beta, trước bản bán), tìm trong mọi Truyện hay không.
 2. Cách phát hành: bộ cài có ký số hay không, có tự cập nhật hay không.
 3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).

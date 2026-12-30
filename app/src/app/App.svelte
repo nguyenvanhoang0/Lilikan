@@ -1907,6 +1907,11 @@
      Quy tắc · Mép màn hình). */
   :global(body) {
     margin: 0;
+    /* Phông, màu chữ mặc định của cả app: màn nào không tự khai cũng theo chủ đề, không rơi về phông có chân và
+       chữ đen, trắng tuyền của trình duyệt. */
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
   }
 
   /* Dải khung 36 px (A19 mục 1) ở hàng trên, phần dưới đúng bằng chỗ còn lại: chỉ vùng trang cuộn nên thanh cuộn

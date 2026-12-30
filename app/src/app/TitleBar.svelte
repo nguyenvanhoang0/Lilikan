@@ -1,10 +1,11 @@
 <!-- Dải khung riêng thay khung Windows (phiếu P-B23, A19 mục 1, P-B92): logo, tiêu đề chỗ đang ở, vùng kéo, ba nút
-     Ẩn · Phóng to / Thu gọn · Đóng. Cao 36 px; vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, nét 12 px
-     dày 1,5 px. Ba nút không nằm trong vòng Tab của trang (tabindex -1); bàn phím dùng Alt+F4, Win+mũi tên của
+     Ẩn · Phóng to / Thu gọn · Đóng. Cao 36 px; vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, hình 10 px
+     vẽ theo điểm ảnh màn hình (`LineGlyph`). Ba nút không nằm trong vòng Tab của trang (tabindex -1); bàn phím dùng Alt+F4, Win+mũi tên của
      Windows. Vùng kéo do Tauri xử lý qua `data-tauri-drag-region`: kéo, kéo lên mép trên, nhấp đúp phóng to. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
+  import LineGlyph from "../lib/ui/basic/LineGlyph.svelte";
   import LogoMark from "./LogoMark.svelte";
   import { watchSavingBeforeClose } from "./window-close";
   import type { WindowFrame } from "./window-frame";
@@ -42,10 +43,6 @@
     };
   });
 </script>
-
-{#snippet glyph(path: string)}
-  <svg viewBox="0 0 12 12" aria-hidden="true"><path d={path} /></svg>
-{/snippet}
 
 <header
   class="frame"
@@ -85,7 +82,7 @@
         title={t("shell.frame.minimize_hint")}
         onclick={() => frame.minimize()}
       >
-        {@render glyph("M2.6 8.4h6.8")}
+        <LineGlyph shape="minimize" />
       </button>
       <button
         type="button"
@@ -98,18 +95,7 @@
         )}
         onclick={() => frame.toggleMaximize()}
       >
-        {#if maximized}
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path
-              d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"
-            />
-            <rect x="2.6" y="4.4" width="5" height="5" rx="1.3" />
-          </svg>
-        {:else}
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8" />
-          </svg>
-        {/if}
+        <LineGlyph shape={maximized ? "restore" : "maximize"} />
       </button>
       <button
         type="button"
@@ -119,7 +105,7 @@
         title={t("shell.frame.close_hint")}
         onclick={() => frame.close()}
       >
-        {@render glyph("m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8")}
+        <LineGlyph shape="close" />
       </button>
     </div>
   </div>
@@ -247,7 +233,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: inherit;
+    color: var(--color-frame-icon);
     cursor: pointer;
   }
 
@@ -257,17 +243,6 @@
     position: absolute;
     inset: 0;
     transition: background-color 0.12s;
-  }
-
-  svg {
-    position: relative;
-    inline-size: 12px;
-    block-size: 12px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   button:hover::before {

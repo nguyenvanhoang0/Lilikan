@@ -47,6 +47,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
 | 3 | [P-F61](../phieu/P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện (thêm 30/12) | P-E99 |
 | 1 | [P-F62](../phieu/P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật (thêm 30/12) | P-E04 |
+| 1 | [P-G28](../phieu/P-G28-nhap-goi-nhan-chuong-doi-ten.md) | Nhập gói nhận Chương đã đổi tên (lõi) (thêm 30/12) | — |
+| 1 | [P-G29](../phieu/P-G29-tep-xuat-mang-so-chuong.md) | Tệp xuất mang đúng số Chương (lõi) (thêm 30/12) | — |
 | 1 | [P-F63](../phieu/P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng (thêm 30/12) | — |
 | 3 | [P-F64](../phieu/P-F64-chon-truong-khi-gop.md) | Chọn trường khi gộp hồ sơ (thêm 30/12) | P-K22, P-E30 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |

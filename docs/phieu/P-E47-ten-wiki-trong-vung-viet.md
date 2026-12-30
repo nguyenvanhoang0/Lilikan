@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con trỏ vào thấy thẻ tóm tắt. Bôi «Alex», Ctrl+K, chọn hồ sơ. Gõ, xóa, hoàn tác quanh tên: gạch đi đúng theo chữ.
+Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con trỏ vào thấy thẻ tóm tắt. Bôi «Alex», Ctrl+Shift+K, chọn hồ sơ. Gõ, xóa, hoàn tác quanh tên: gạch đi đúng theo chữ.
 
 ## Phạm vi sửa
 
@@ -30,7 +30,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Gạch là lớp hiển thị, không vào nội dung, không vào lịch sử hoàn tác, không ra khi sao chép hay xuất.
 - Giữa hai lượt lưu, gạch dời theo chữ ngay trong khung; sau lưu thì theo lõi.
-- Phiếu này chỉ vẽ nét **đã xác nhận**, để sẵn lớp cho nét thứ hai; gạch chấm cho ứng viên ở [P-E48](P-E48-man-duyet-wiki-sau-chuong.md). Hộp Ctrl+K có «+ Tạo hồ sơ», mở trang tạo của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) với tên là chữ đang bôi; P-E05 chưa gộp thì ẩn, ghi Chỗ lệch.
+- Phiếu này chỉ vẽ nét **đã xác nhận**, để sẵn lớp cho nét thứ hai; gạch chấm cho ứng viên ở [P-E48](P-E48-man-duyet-wiki-sau-chuong.md). Hộp Ctrl+Shift+K có «+ Tạo hồ sơ», mở trang tạo của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) với tên là chữ đang bôi; P-E05 chưa gộp thì ẩn, ghi Chỗ lệch.
 - Hai nét khác nhau rõ; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
 - **Tên mất chỗ:** danh sách của Chương có phần riêng cho liên kết đã mất chỗ: chữ cũ, hồ sơ, «Gắn lại vào chữ đang chọn» (`wiki_text_link_relink`) và «Bỏ» (`clear`).
 - Wiki tắt: không gạch, không gọi lệnh.
