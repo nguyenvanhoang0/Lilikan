@@ -894,6 +894,32 @@ for (const [query, theme] of [
   });
 }
 
+// Nền adapter tô trước khi trang tải (`BACKGROUNDS` ở `window_recovery/theme.rs`), ghi cố định vì tệp trong `app/`
+// không đọc mã Rust. Đổi `--color-bg` thì sửa cả hai nơi.
+test("P-F28 row 7: the theme backgrounds match what the adapter paints first", async ({
+  page,
+}) => {
+  const painted = {
+    sang: "#f3f5f2",
+    nga: "#faf8f0",
+    dong_co: "#eef2e8",
+    giay_am: "#f4efe3",
+    dark: "#19231f",
+  };
+  for (const [theme, color] of Object.entries(painted)) {
+    await page.goto(`/?incident=crash&count=2&theme=${theme}`);
+    await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--color-bg")
+          .trim(),
+      ),
+      theme,
+    ).toBe(color);
+  }
+});
+
 // Nghiệm thu P-F28 hàng 8: nắm được mọi chỗ trên dải, trừ nút Đóng.
 test("P-F28 row 8: the incident frame is a drag region without its button", async ({
   page,

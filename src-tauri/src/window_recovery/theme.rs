@@ -2,7 +2,7 @@
 
 type Rgb = (u8, u8, u8);
 
-/// `--color-bg` của năm chủ đề ở `tokens.css`; bộ thử so hai bên. `sys` không có ở đây vì đi theo Windows.
+/// `--color-bg` của năm chủ đề ở `tokens.css`; mỗi bên có một bộ thử giữ cùng danh sách. `sys` không có ở đây vì đi theo Windows.
 const BACKGROUNDS: [(&str, Rgb); 5] = [
     ("sang", (243, 245, 242)),
     ("nga", (250, 248, 240)),
@@ -31,32 +31,22 @@ pub(super) fn dress(query: &str, code: Option<&str>) -> (String, Option<Rgb>) {
 mod tests {
     use super::*;
 
-    const TOKENS: &str = include_str!("../../../app/src/lib/ui/token/tokens.css");
-
-    fn token_background(code: &str) -> String {
-        // Khối riêng của chủ đề là khối đầu tiên có mã và khai `--color-bg`.
-        TOKENS
-            .split('}')
-            .find(|block| {
-                block.contains(&format!("[data-chu-de=\"{code}\"]"))
-                    && block.contains("--color-bg:")
-            })
-            .and_then(|block| block.split("--color-bg:").nth(1))
-            .and_then(|rest| rest.split(';').next())
-            .map(|value| value.trim().to_owned())
-            .unwrap()
-    }
-
     #[test]
     fn f28_backgrounds_match_the_theme_tokens() {
-        // Nghiệm thu P-F28 hàng 7: nền trước khi trang tải đúng `--color-bg` của từng chủ đề.
-        for (code, (red, green, blue)) in BACKGROUNDS {
-            assert_eq!(
-                format!("#{red:02x}{green:02x}{blue:02x}"),
-                token_background(code),
-                "{code}"
-            );
-        }
+        // Nghiệm thu P-F28 hàng 7: ghi cố định, vì mã Rust không đọc `tokens.css`. Phía app so đúng danh sách này
+        // với `--color-bg` thật ở `app/tests/incident.spec.js`; đổi màu thì sửa cả hai nơi.
+        let colors = BACKGROUNDS
+            .map(|(code, (red, green, blue))| (code, format!("#{red:02x}{green:02x}{blue:02x}")));
+        assert_eq!(
+            colors.each_ref().map(|(code, hex)| (*code, hex.as_str())),
+            [
+                ("sang", "#f3f5f2"),
+                ("nga", "#faf8f0"),
+                ("dong_co", "#eef2e8"),
+                ("giay_am", "#f4efe3"),
+                ("dark", "#19231f"),
+            ]
+        );
         let catalog: toml::Table = include_str!("../../../docs/phat-trien/sqlite/danh_muc_ma.toml")
             .parse()
             .unwrap();

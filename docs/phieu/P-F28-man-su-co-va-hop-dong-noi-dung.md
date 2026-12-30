@@ -95,7 +95,7 @@ PR #1535. Đã đọc 16/16. Đọc thêm: `state.rs`, `configuration/local.rs` 
 - **Hàng 4, 5:** `diagnostics.sqlite3` nay ở `diagnostics/`; mở thư mục thì tạo nếu chưa có. Tệp cũ ở gốc để yên, nên lần mở đầu sau khi cập nhật không biết kết cục của lần chạy trước.
 - **Hàng 6, 9:** trạng thái `failed` của `VaultGate`. «Thử lại» gửi lại đúng yêu cầu cũ, cả khi không đọc được đường dẫn. P-G11 đặt liên kết dưới hàng nút bằng lớp `.below`.
 - **Hàng 7, 8:** mã chủ đề qua `theme=`, `sys` và mã lạ thì như trước. Quyền ở `capabilities/incident.json`.
-- **Bộ thử:** 17 ca `P-F28` ở Playwright, 6 ca `f28_` ở Rust; bảng hàng → ca ở thân PR.
+- **Bộ thử:** 18 ca `P-F28` ở Playwright, 6 ca `f28_` ở Rust; bảng hàng → ca ở thân PR.
 - **Ca cũ đổi kỳ vọng:** các tệp phiếu cho phép: `vault-gate`, `page-scroll`, `window-frame`, `incident`, `writing-flow`. Ngoài danh sách, vì tìm hộp Soạn thảo theo tiêu đề cũ hoặc thứ tự nút cũ: `save-retry.spec.js` (case 9), `pending-saves.spec.js` (case 10). Bộ thử Rust chỉ đổi đường dẫn tệp chẩn đoán.
 - **Chỗ lệch bản sao:** ba nút không vừa một hàng ở hộp 420 px. Màn «Chưa mở được kho» chưa có trên A19, dựng theo khung 4b, 4c. Khung tạm, bản sao A19 `1798614438-7b78`; nợ hình ở `docs/phat-trien/no-hinh/P-F28.md`.
 - **Đã lấy `main`** có đợt #1500; giữ cả luật của P-F18 (địa chỉ có tab của trang Truyện) ở `staysPut`.
@@ -104,3 +104,4 @@ PR #1535. Đã đọc 16/16. Đọc thêm: `state.rs`, `configuration/local.rs` 
 **Câu hỏi cho TL**
 
 1. App lưu xong trong lúc hộp còn mở thì tiêu đề «Chưa lưu được…» thành sai, nên hộp đổi sang «Đã lưu xong phần đang viết». Giữ câu này không?
+2. Mã Rust đọc `tokens.css` thì `tools/ci_scope.sh` phải liệt kê tệp đó, mà phiên làm không được sửa `tools/`. Nên «ca so hai bên» của hàng 7 thành hai ca ghi cố định cùng năm màu. TL muốn so trực tiếp thì thêm tệp vào danh sách.
