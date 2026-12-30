@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Timeline của Truyện.
-- **Bản sửa của** Không có. Mục Nên sửa ở lượt duyệt #1041, #1042; chủ dự án đồng ý 29/12 09:48. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 3, 4. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 7 (TL 29/12).
+- **Bản sửa của** Không có. Mục Nên sửa ở lượt duyệt #1041, #1042; chủ dự án đồng ý 29/12 09:48. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 3, 4. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 7 (TL 29/12). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
@@ -50,6 +50,7 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 - `tl_timeline_rename`: mutation, `op_id`, tên trống thì `input.invalid`, kho chỉ đọc thì `vault.read_only`. Màn chỉ dùng cho ca 3; nút đổi tên Timeline ngoài phiếu này.
 - Khóa chờ của thẻ thêm phạm vi: tạo ở Thư viện và ở Truyện là hai lượt khác nhau.
 - Ca 7 chỉ thêm bộ thử, dựng theo ca 60 bản thảo đã có sẵn 3.000 Chương.
+- **Thêm ở Timeline** (đối chiếu 11:11, một ca cho mỗi mục): lưu xong mà đọc lại lỗi thì thông báo nổi có «Thử lại», không để câu báo ngoài khung nhìn (HD-170); Hoàn tác và Thử lại trả focus về mục hay nút liên quan, không về `body` (HD-174); Quyển có tên ghi «Quyển 2 · Gió chướng» (HD-175); hộp xóa Arc ghi «Thuộc Arc: 9 Chương, 3 cảnh», bỏ phần bằng 0, chưa có Arc thì bỏ câu mời chọn (HD-176); viền nút Bản đồ Chương và các ô dùng `--color-control-line` (HD-177, ghi Chỗ lệch với A25); tên Arc ở dòng Chương cắt một dòng kèm chú giải (HD-178).
 
 ## Miền hỗ trợ
 

@@ -41,7 +41,6 @@ Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: 
 - Khoảng 23 ca Rust đổi kỳ vọng, đúng ở hai bộ này; kể tên ở Bàn giao, không đổi ca nào khác.
 - Bộ công cụ sẽ ghi Ý tưởng ở mức «Nâng cao» cho Truyện mới, vì `idea.review` thuộc mức đó. **Giữ vậy tới khi chủ dự án chốt** có đưa tính năng này về mức Cơ bản không.
 - **Làm sớm:** nay chưa ai áp được bộ nào ngoài mặc định, đổi danh mục sau bản có [P-E04](P-E04-noi-bo-cong-cu.md) thì Truyện đang dùng đổi theo.
-- Tắt «Ghi ý nhanh» mà Tìm kiếm vẫn trả ý là việc của P-G27.
 - Bảng A10 còn ghi không bật sẵn: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

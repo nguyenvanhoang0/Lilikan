@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
@@ -25,20 +25,21 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | 13 tính năng chưa có màn, lệnh nào mà bật vẫn báo «Đã áp» (`wiki.cite`, `wiki.canon`, `wiki.relx`, `wiki.place`, `tl.multi`, `tl.series`, `search.scene`, `tl.calx`, `tl.warp`, `moc.know`, `tl.clue`, `search.state`, `jour.sched`) | danh mục có dấu «chưa có»; công cụ mà **mọi** phần Nâng cao đều chưa có thì nút Nâng cao mờ, kèm «Nâng cao chưa có trong bản này» |
+| 1 | 13 tính năng chưa có màn, lệnh nào mà bật vẫn báo «Đã áp» (`wiki.cite`, `wiki.canon`, `wiki.relx`, `wiki.place`, `tl.multi`, `tl.series`, `search.scene`, `tl.calx`, `tl.warp`, `moc.know`, `tl.clue`, `search.state`, `jour.sched`) | danh mục có dấu «chưa có»; công cụ mà **mọi** phần Nâng cao đều chưa có thì nút Nâng cao mờ, kèm «Nâng cao chưa có trong bản này». Mức **hiện ở màn** chỉ tính tính năng đã có: áp gói «Tiên hiệp» xong thì Quan hệ, Dữ kiện theo mốc ghi «Cơ bản», kèm «Đã chọn trước: …, sẽ chạy khi có» |
 | 2 | Xem trước gói, đổi mức chỉ ghi «Cơ bản → Nâng cao» | nêu tên phần thêm, phần bớt; một dòng riêng «Chưa có trong bản này: …» |
 | 3 | Danh sách gói chỉ có 13 cái tên | mỗi gói một dòng phụ «Thêm …», lấy từ danh mục |
 | 4 | Gói `tien`, `mys`, `fanf`, `pov` bật thời gian thế giới mà tạo lịch trả `module.off`; `mys` bật Quan hệ mà thêm quan hệ trả `module.off` | thêm `tl.cal` vào bốn gói, `wiki.rel` vào `mys`; áp từng gói trên Viết tự do rồi tạo được lịch, quan hệ |
-| 5 | Truyện tắt Timeline, Quyển 3 bật riêng: báo đã bật mà không có đường mở | trang Truyện hiện Timeline khi Truyện **hoặc** một Quyển đang bật; trang Quyển có liên kết theo mức của Quyển; mở bằng địa chỉ cũng được |
+| 5 | Truyện tắt Timeline, Quyển 3 bật riêng: báo đã bật mà không có đường mở | trang Truyện hiện Timeline khi Truyện **hoặc** một Quyển đang bật; trang Quyển có liên kết theo mức của Quyển; mở bằng địa chỉ cũng được. Trong màn, Quyển đang tắt chỉ xem; phần Arc mờ kèm «Bật Timeline cho cả Truyện để dùng Arc», vì mọi lệnh Arc xét ở Truyện. Có ca ghi cảnh ở Quyển 3 (được), ở Quyển 1 và thêm Arc (mờ) |
 | 6 | Truyện đã bật sẵn tính năng nay mang dấu «chưa có» | giữ nguyên giá trị đã lưu; phiếu sau bỏ dấu thì tính năng chạy ngay |
+| 7 | Timeline tắt: Thư viện › Timeline vẫn mở được, chỉ có câu «Tính năng này đang tắt ở đây.» | «Timeline đang tắt ở Truyện này.» kèm nút mở Bộ công cụ đúng dòng Timeline; ⋯ của Timeline có «Bộ công cụ của Truyện…» (HD-171) |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (chỉ đọc dấu, ca thử); `app/src/lib/features/toolset/`, `app/src/lib/features/timeline/live.ts`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (chỉ đọc dấu, ca thử); `app/src/app/App.svelte` (chỗ hiện liên kết theo tính năng); `app/src/lib/features/toolset/`, `app/src/lib/features/timeline/`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
 
-- **Ca kiểm danh mục mới:** cách viết hay gói có tính năng Nâng cao của một công cụ thì phải có phần Cơ bản mà lõi đòi để ghi.
+- **Ca kiểm danh mục mới:** một bảng «tính năng cần tính năng», kiểm ở **mọi** mức của cách viết và gói: `tl.world`, `tl.calx`, `tl.warp` cần `tl.cal`; `wiki.relx`, `wiki.place` cần `wiki.rel`; `lang.term` cần `lang.pair`; `jour.sched` cần `lib.pub`.
 - **Làm sớm:** lượt áp chỉ lưu tên gói, nên đổi nội dung gói sau khi có người dùng thì Truyện của họ đổi theo.
 - Phiếu nào làm xong tính năng thì bỏ dấu ở danh mục: thêm câu này vào chú thích đầu bảng tính năng.
 - **Chờ chủ dự án,** chưa làm: khóa bốn công cụ chỉ chạy theo cả Truyện (Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc) ở phạm vi Quyển; cho chọn gói ngay khi Truyện mới đang theo Kết hợp.

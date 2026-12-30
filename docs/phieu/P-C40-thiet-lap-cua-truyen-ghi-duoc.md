@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -25,8 +25,8 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 
 ## Bất biến
 
-1. Chỉ ghi khóa có ở `[setting.scope]` của danh mục, đúng kiểu và đúng tập giá trị; khóa nội bộ (`cfg.defaults_version`) bị từ chối.
-2. Thiếu dòng là kế thừa: bỏ giá trị riêng thì về giá trị của cấp trên, không ghi lại giá trị cũ của cấp trên.
+1. Bản này chỉ nhận **`lang.default`**; mọi khóa khác trả `input.invalid`. Phiếu nào làm phần đọc của khóa nào thì mở khóa đó, kèm phép kiểm riêng: năm khóa trong danh mục nay chưa mã nào đọc, ghi được mà không đổi gì là nói sai.
+2. Thiếu dòng là kế thừa: bỏ giá trị riêng thì về giá trị của cấp trên. Cấp trên của Truyện là bộ mặc định Truyện đã nhận lúc tạo, không phải giá trị Thư viện hiện tại. Chỉ nhận Truyện và Quyển, chưa nhận Thư viện.
 3. Đổi thiết lập không chạm Chương, bản thảo đã có.
 
 ## Bảng ca
@@ -50,6 +50,7 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 - **Phiên đầu chỉ nộp kế hoạch,** nêu lượt tạo Chương, bản thảo đọc `lang.default` ở đâu và mọi khóa sẽ ghi được qua lệnh này.
 - Lượt đọc là `cfg_scope_get`, đã trả giá trị hiệu lực và nguồn.
 - Phép kiểm dạng thẻ ngôn ngữ giống [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); phiếu nào gộp trước thì đặt hàm ở N3, phiếu sau dùng lại.
+- Màn đặt là một ô ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
 
 ## Miền hỗ trợ
 
