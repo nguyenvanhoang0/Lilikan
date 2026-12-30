@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c2a974a7fefdeff0d1b65272b769cf7549c2cfed266f8de036da8129dfce31b6
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 9f85e1a65806947c80137bb76f909ea3ed9e7484df5d2ff36478666f06ca2cb7
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -10,10 +10,34 @@ import type { CalConvertReq } from "../../types/gen/CalConvertReq";
 import type { CalConvertRes } from "../../types/gen/CalConvertRes";
 import type { CalCreateReq } from "../../types/gen/CalCreateReq";
 import type { CalCreateRes } from "../../types/gen/CalCreateRes";
+import type { CalEventArchiveReq } from "../../types/gen/CalEventArchiveReq";
+import type { CalEventArchiveRes } from "../../types/gen/CalEventArchiveRes";
+import type { CalEventConflictGetReq } from "../../types/gen/CalEventConflictGetReq";
+import type { CalEventConflictGetRes } from "../../types/gen/CalEventConflictGetRes";
+import type { CalEventCreateReq } from "../../types/gen/CalEventCreateReq";
+import type { CalEventCreateRes } from "../../types/gen/CalEventCreateRes";
+import type { CalEventListReq } from "../../types/gen/CalEventListReq";
+import type { CalEventListRes } from "../../types/gen/CalEventListRes";
+import type { CalEventOrderSetReq } from "../../types/gen/CalEventOrderSetReq";
+import type { CalEventOrderSetRes } from "../../types/gen/CalEventOrderSetRes";
+import type { CalEventRestoreReq } from "../../types/gen/CalEventRestoreReq";
+import type { CalEventRestoreRes } from "../../types/gen/CalEventRestoreRes";
+import type { CalEventSceneLinkReq } from "../../types/gen/CalEventSceneLinkReq";
+import type { CalEventSceneLinkRes } from "../../types/gen/CalEventSceneLinkRes";
+import type { CalEventSceneUnlinkReq } from "../../types/gen/CalEventSceneUnlinkReq";
+import type { CalEventSceneUnlinkRes } from "../../types/gen/CalEventSceneUnlinkRes";
+import type { CalEventTimeSetReq } from "../../types/gen/CalEventTimeSetReq";
+import type { CalEventTimeSetRes } from "../../types/gen/CalEventTimeSetRes";
+import type { CalEventUpdateReq } from "../../types/gen/CalEventUpdateReq";
+import type { CalEventUpdateRes } from "../../types/gen/CalEventUpdateRes";
 import type { CalGetReq } from "../../types/gen/CalGetReq";
 import type { CalGetRes } from "../../types/gen/CalGetRes";
 import type { CalListReq } from "../../types/gen/CalListReq";
 import type { CalListRes } from "../../types/gen/CalListRes";
+import type { CalOriginGetReq } from "../../types/gen/CalOriginGetReq";
+import type { CalOriginGetRes } from "../../types/gen/CalOriginGetRes";
+import type { CalOriginSetReq } from "../../types/gen/CalOriginSetReq";
+import type { CalOriginSetRes } from "../../types/gen/CalOriginSetRes";
 import type { CalRebuildReq } from "../../types/gen/CalRebuildReq";
 import type { CalRebuildRes } from "../../types/gen/CalRebuildRes";
 import type { CalRebuildUndoReq } from "../../types/gen/CalRebuildUndoReq";
@@ -499,12 +523,60 @@ export function calCreate(req: CalCreateReq): Promise<CalCreateRes> {
   return invoke<CalCreateRes>("cal_create", { req }).catch(throwAppError);
 }
 
+export function calEventArchive(req: CalEventArchiveReq): Promise<CalEventArchiveRes> {
+  return invoke<CalEventArchiveRes>("cal_event_archive", { req }).catch(throwAppError);
+}
+
+export function calEventConflictGet(req: CalEventConflictGetReq): Promise<CalEventConflictGetRes> {
+  return invoke<CalEventConflictGetRes>("cal_event_conflict_get", { req }).catch(throwAppError);
+}
+
+export function calEventCreate(req: CalEventCreateReq): Promise<CalEventCreateRes> {
+  return invoke<CalEventCreateRes>("cal_event_create", { req }).catch(throwAppError);
+}
+
+export function calEventList(req: CalEventListReq): Promise<CalEventListRes> {
+  return invoke<CalEventListRes>("cal_event_list", { req }).catch(throwAppError);
+}
+
+export function calEventOrderSet(req: CalEventOrderSetReq): Promise<CalEventOrderSetRes> {
+  return invoke<CalEventOrderSetRes>("cal_event_order_set", { req }).catch(throwAppError);
+}
+
+export function calEventRestore(req: CalEventRestoreReq): Promise<CalEventRestoreRes> {
+  return invoke<CalEventRestoreRes>("cal_event_restore", { req }).catch(throwAppError);
+}
+
+export function calEventSceneLink(req: CalEventSceneLinkReq): Promise<CalEventSceneLinkRes> {
+  return invoke<CalEventSceneLinkRes>("cal_event_scene_link", { req }).catch(throwAppError);
+}
+
+export function calEventSceneUnlink(req: CalEventSceneUnlinkReq): Promise<CalEventSceneUnlinkRes> {
+  return invoke<CalEventSceneUnlinkRes>("cal_event_scene_unlink", { req }).catch(throwAppError);
+}
+
+export function calEventTimeSet(req: CalEventTimeSetReq): Promise<CalEventTimeSetRes> {
+  return invoke<CalEventTimeSetRes>("cal_event_time_set", { req }).catch(throwAppError);
+}
+
+export function calEventUpdate(req: CalEventUpdateReq): Promise<CalEventUpdateRes> {
+  return invoke<CalEventUpdateRes>("cal_event_update", { req }).catch(throwAppError);
+}
+
 export function calGet(req: CalGetReq): Promise<CalGetRes> {
   return invoke<CalGetRes>("cal_get", { req }).catch(throwAppError);
 }
 
 export function calList(req: CalListReq): Promise<CalListRes> {
   return invoke<CalListRes>("cal_list", { req }).catch(throwAppError);
+}
+
+export function calOriginGet(req: CalOriginGetReq): Promise<CalOriginGetRes> {
+  return invoke<CalOriginGetRes>("cal_origin_get", { req }).catch(throwAppError);
+}
+
+export function calOriginSet(req: CalOriginSetReq): Promise<CalOriginSetRes> {
+  return invoke<CalOriginSetRes>("cal_origin_set", { req }).catch(throwAppError);
 }
 
 export function calRebuild(req: CalRebuildReq): Promise<CalRebuildRes> {

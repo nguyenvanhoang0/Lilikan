@@ -1,6 +1,8 @@
-//! Hợp đồng IPC của Lịch và giờ của cảnh. Giữ nguyên lỗi của M5; mọi lệnh đọc chạy trong giao
-//! dịch chỉ đọc nên dùng được ở kho chỉ đọc.
-use super::{BasicEdit, EndReason, Leap, Level, MarkJson, Naming, Spec, Template, UtcMs, invalid};
+//! Hợp đồng IPC của Lịch, giờ của cảnh, Sự kiện và mốc gốc. Giữ nguyên lỗi của M5; mọi lệnh đọc
+//! chạy trong giao dịch chỉ đọc nên dùng được ở kho chỉ đọc.
+use super::{
+    BasicEdit, EndReason, Leap, Level, Mark, MarkJson, Naming, Spec, Template, UtcMs, invalid,
+};
 use crate::{
     common::{
         error::AppError,
@@ -17,10 +19,33 @@ use uuid::Uuid;
 
 mod calendars;
 mod convert;
+mod events;
+mod origins;
 mod scene_times;
 pub use calendars::*;
 pub use convert::*;
+pub use events::*;
+pub use origins::*;
 pub use scene_times::*;
+
+/// Mốc gửi qua IPC, kiểm trước khi gọi lõi. Số phút hay số của một bậc vượt 2^53 − 1 (MHT-01)
+/// trả `input.invalid`, `out_of_range` tại `field`; sai dạng trả `invalid`.
+fn checked_mark(mark: &MarkJson, field: &str) -> Result<Mark, AppError> {
+    if let Some([Value::String(form), _, Value::Object(position)]) =
+        mark.0.as_array().map(Vec::as_slice)
+        && form == "at"
+    {
+        for value in position.values() {
+            convert::whole(value, field)?;
+        }
+    }
+    mark.parse(field)
+}
+
+/// Như `checked_mark`, trống thì giữ trống.
+fn optional_mark(mark: Option<&MarkJson>, field: &str) -> Result<Option<Mark>, AppError> {
+    mark.map(|mark| checked_mark(mark, field)).transpose()
+}
 
 /// Công thức của một bậc.
 #[derive(Clone, Serialize, Deserialize, TS)]

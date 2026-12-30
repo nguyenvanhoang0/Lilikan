@@ -168,6 +168,18 @@ cal_scene_time_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc thay g
 cal_scene_time_clear = { loai = "mutation", buoc = 7, mo_ta = "Xóa giờ của cảnh qua set_scene_time (dùng: E39; E40, TL 29/12)" }
 cal_scene_time_restore = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác giờ của cảnh qua restore_scene_time: đặt lại nguyên hàng previous, không quy đổi lại; khác seen trả conflict.stale (dùng: E39; E40, TL 29/12)" }
 cal_scene_time_preview = { loai = "query", buoc = 7, mo_ta = "Giờ cuối sẽ suy ra nếu gắn giờ đầu này, qua preview_scene_end (dùng: E39; E40, TL 29/12)" }
+cal_event_list = { loai = "query", buoc = 7, mo_ta = "Sự kiện của một Truyện qua list_events, hoặc chỉ sự kiện ở Lưu trữ khi archived; tối đa 200 cặp trái giờ kèm tổng số; đọc được khi tl.world tắt (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo sự kiện qua create_event; op_id là ID sự kiện (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_update = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên và tóm tắt qua update_event (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_archive = { loai = "mutation", buoc = 7, mo_ta = "Đưa sự kiện vào Lưu trữ qua archive_event, giữ giờ, thứ tự và cảnh kể (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại sự kiện qua restore_event; thứ tự khép vòng trả input.invalid (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_time_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt, đổi hoặc xóa giờ qua set_event_time; trả giờ sau lượt ghi, giờ cũ để Hoàn tác đọc ở danh sách trước khi ghi (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_order_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hoặc gỡ trước, sau, cùng lúc của một cặp qua set_event_order; khép vòng trả input.invalid kèm các ID ở detail (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_scene_link = { loai = "mutation", buoc = 7, mo_ta = "Ghi rằng cảnh kể sự kiện qua link_event_scene (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_scene_unlink = { loai = "mutation", buoc = 7, mo_ta = "Gỡ cảnh khỏi sự kiện qua unlink_event_scene (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_event_conflict_get = { loai = "query", buoc = 7, mo_ta = "Đường đi của một cặp trái giờ qua event_conflict, null khi cặp không trái; đọc được khi tl.world tắt (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_origin_get = { loai = "query", buoc = 7, mo_ta = "Hai mốc gốc và ngưỡng của một Truyện qua story_origins; đọc được khi tl.world tắt (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
+cal_origin_set = { loai = "mutation", buoc = 7, mo_ta = "Thay hai mốc gốc và ngưỡng qua set_story_origins, xét lại việc thiếu giờ của cảnh khi ngưỡng đổi (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
 jour_session_list = { loai = "query", buoc = 7, mo_ta = "Phiên viết đã khép theo khoảng ngày và phạm vi qua Journey::list_sessions (dùng: B44, TL 20/12)" }
 jour_note_list = { loai = "query", buoc = 7, mo_ta = "Ghi chú của một phiên qua list_session_notes (dùng: B44, TL 20/12)" }
 jour_note_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm ghi chú phiên qua add_session_note; gửi lại cùng op_id không tạo ghi chú thứ hai (dùng: B44, TL 20/12)" }
