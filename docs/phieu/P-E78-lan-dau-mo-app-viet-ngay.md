@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** màn đầu tiên người mới thấy.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 30/12 theo mô phỏng [#1509](https://github.com/nguyenvanhoang0/Lilikan/pull/1509).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 30/12 theo mô phỏng [#1509](https://github.com/nguyenvanhoang0/Lilikan/pull/1509). TL chốt 30/12 theo mô phỏng vòng 2 [#1516](https://github.com/nguyenvanhoang0/Lilikan/pull/1516).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1509 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1516 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**12 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,6 +23,8 @@
 | 8 | `app/src/app/App.svelte` | dòng 1215–1299 | 1215–1299 | 293 |
 | 9 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 251 |
 | 10 | `src-tauri/src/tests/vault_discovery.rs` | dòng 195–210 | 195–210 | 75 |
+| 11 | `src-tauri/src/vault.rs` | dòng 82–101 | 82–101 | 80 |
+| 12 | `app/src/app/App.svelte` | dòng 1157–1176 | 1157–1176 | 88 |
 
 ## Mục tiêu
 
@@ -42,7 +44,7 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Documents nằm trong OneDrive | tạo ở `%USERPROFILE%\Lilikan` |
 | 3 | `Documents\Lilikan` đã có và có bản sao lưu Lilikan | hỏi như ca 1 của [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) |
-| 4 | `Documents\Lilikan` đã có, chứa tệp lạ | dùng `Lilikan 2`, `Lilikan 3`…, tới 100 thì thôi; gặp thư mục có bản sao lưu Lilikan thì dừng lại hỏi như ca 3 |
+| 4 | `Documents\Lilikan` đã có, chứa tệp lạ | dùng `Lilikan 2`, `Lilikan 3`…, tới 100 thì thôi, về màn Chưa mở kho như ca 5; gặp thư mục có bản sao lưu Lilikan thì dừng lại hỏi như ca 3 |
 | 5 | Không ghi được cả hai nơi | màn Chưa mở kho kèm lý do |
 | 6 | Bị ngắt giữa lúc tạo, mở lại | một kho, theo phục hồi của [P-B11](P-B11-phuc-hoi-tao-kho.md) |
 | 7 | Đã từng có kho, nay không mở được | không tự tạo kho mới |
@@ -58,7 +60,7 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 
 - Nằm trong `vault_open` không kèm thư mục, không thêm lệnh. Kiểm nơi đồng bộ bằng đúng hàm đang dùng cho nơi sao lưu.
 - **Ca 7b:** kho vừa tạo có `open_seq == 0` nên `most_recent()` không thấy nó. Sổ có đúng một mục như vậy và không có mục nào khác thì mở lại chính mục đó.
-- **Ca 5:** `App.svelte` nay chỉ đưa `vault.locked`, `vault.not_found` về màn Chưa mở kho, lỗi ghi thì ra màn hỏng: đưa cả lỗi của lượt tự tạo về đó, `VaultGate` nhận và ghi lý do.
+- **Ca 5:** `App.svelte` nay chỉ đưa `vault.locked`, `vault.not_found` về màn Chưa mở kho, lỗi ghi thì ra màn hỏng: đưa cả lỗi của lượt tự tạo về đó, `VaultGate` nhận và ghi lý do. Phân biệt với lỗi mở kho cũ (ca 7) bằng `vault_last_get` sẵn có: `last_opened` trống là lượt tự tạo. Không thêm mã lỗi; chưa tạo được thì không ghi lần mở nào vào sổ.
 - Bộ thử `first_startup_never_shows_the_picker` đòi `Cancelled` khi sổ trống: đổi theo ca 1.
 - Dòng về chỗ đặt kho hiện ở Thư viện tới khi tác giả ẩn (nhớ ở `localStorage`, theo máy); «Đổi chỗ…» chỉ hiện khi [P-A93](P-A93-chuyen-thu-muc-kho.md) đã gộp; chưa có thì ghi đường dẫn, bên gộp sau nối.
 - «Đã có truyện ở máy khác?» chỉ hiện khi kho trống, theo cùng nghĩa với [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md): chưa có Truyện, bản thảo, hồ sơ, ý tưởng, Timeline. P-E73 chưa gộp thì tạm dùng điều kiện `empty` sẵn có của `LibraryPage`, bên gộp sau nối. Mở kho khác từ đây thì kho trống vừa tạo ở lại, không bị xóa.
