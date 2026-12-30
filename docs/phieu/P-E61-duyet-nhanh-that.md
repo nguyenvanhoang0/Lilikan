@@ -15,7 +15,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–165 | 1–165 | 474 |
-| 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–60 | 1–60 | 263 |
+| 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–59 | 1–59 | 263 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 18–84 | 18–84 | 286 |
 | 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–163 | 134–163 | 265 |
 | 5 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |

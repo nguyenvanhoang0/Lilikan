@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 313–348 | 313–348 | 223 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1659–1694 | 1659–1694 | 77 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 223 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 77 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 227 |
@@ -25,7 +25,7 @@
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
-| 13 | `app/tests/resume.spec.js` | dòng 422–459 | 422–459 | 178 |
+| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 177 |
 
 ## Mục tiêu
 

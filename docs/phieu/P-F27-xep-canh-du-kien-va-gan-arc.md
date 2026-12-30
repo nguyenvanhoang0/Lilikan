@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 90–307 | 90–307 | 843 |
+| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 103–369 | 103–369 | 899 |
 | 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–600 | 330–600 | 632 |
-| 3 | `app/src/lib/features/timeline/SceneRow.svelte` | dòng 1–126 | 1–126 | 366 |
+| 3 | `app/src/lib/features/timeline/SceneRow.svelte` | dòng 1–166 | 1–166 | 423 |
 | 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 342 |
 | 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 214 |
 | 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 346 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 141–151 | 141–151 | 331 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 331 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 291 |
 | 9 | `docs/phieu/P-E19-timeline-va-arc-that.md` | dòng 28–60 | 28–60 | 702 |
 | 10 | `docs/phieu/P-E06-noi-dung-va-the-y-tuong.md` | dòng 50–64 | 50–64 | 690 |

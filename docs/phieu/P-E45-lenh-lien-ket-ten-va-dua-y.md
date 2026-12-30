@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Ý tưởng, Kiểm tra.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1058](https://github.com/nguyenvanhoang0/Lilikan/pull/1058). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Vòng 2 [#1066](https://github.com/nguyenvanhoang0/Lilikan/pull/1066). TL đối chiếu lại tên hàm khi P-M93, P-M94 vào `main`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 6 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md), [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
 
 ## Mục lục đọc
@@ -62,6 +62,7 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 - [x] Wiki tắt: ghi `module.off`; đọc liên kết `contract.provider_off`; đọc theo ý vẫn trả; lưu bản văn được.
 - [x] Các ca `ed_doc_save` cũ đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1475 đã duyệt Đạt.
 
 ## Không làm
 
@@ -87,3 +88,5 @@ Giao diện.
 
 1. Cất Chương chỉ đánh dấu Chương, không đánh dấu Doc, nên `ed_doc_save` vẫn lưu được vào Chương ở Lưu trữ; báo cáo #1182 ghi là lệnh lưu từ chối. Phiếu này chỉ chặn phần Wiki. Có mở phiếu chặn ở lệnh lưu không?
 2. P-E46 muốn bấm vào ý thì mở đúng mục, nhưng lượt đưa vào không lưu mục nào đã nhận. Bản đầu chỉ mở hồ sơ, hay thêm cột lưu mục?
+
+**Đóng phiếu (TL, 30/12):** PR #1475 đã gộp vào `main` qua PR ghép #1500. Hai câu ở Bàn giao và ca còn thiếu sang P-F77.

@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 570 |
 | 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 68 |
-| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 395 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 177 |
+| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 241 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 212 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 160 |
-| 6 | `app/tests/studio-tab-states.spec.js` | dòng 238–275 | 238–275 | 165 |
+| 6 | `app/tests/studio-tab-states.spec.js` | dòng 238–275 | 238–275 | 187 |
 
 ## Mục tiêu
 
@@ -38,7 +38,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 | 8 | Hai lần đăng ghi từ bản cũ, không có giờ ghi, bỏ cả hai: Chương vẫn «Đã đăng» | mốc trở lại đúng; thêm ca có sửa bản trước khi bỏ |
 | 9 | Ca «đúng 4 giờ vẫn là một buổi» không bắt được khi đổi `>` thành `>=` | đòi bản lưu thứ nhất vắng mặt trong danh sách đầy đủ |
 | 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước | `undo_progress` (và `lib_progress_undo`) tìm mốc bị thay bằng **giờ xác nhận** trước, trùng giờ mới xét thứ tự ghi; chữa được cả gói cũ, không đổi định dạng gói. Ca sao lưu, phục hồi, bỏ chạy với cả hai thứ tự ID |
-| 11 | `studio-tab-states.spec.js`, hàng 3, đỏ chập chờn | chờ khung có chỗ cuộn khác 0 rồi mới kiểm con trỏ; chạy 40 lượt không đỏ |
+| 11 | Đã xong ở #1500; bỏ qua | ca chập chờn thứ hai của tệp này nằm ở P-F77 hàng 8 |
 
 ## Phạm vi sửa
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1379](https://github.com/nguyenvanhoang0/Lilikan/pull/1379).
 
-- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
@@ -82,6 +82,7 @@
 
 - [x] Mọi ca của Bảng ca; ca 5 qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1401 đã duyệt Đạt.
 
 ## Không làm
 
@@ -103,3 +104,5 @@ Nút trên màn (P-F46).
 - **Kiểm:** kết quả ở thân PR.
 - **TL đã trả lời** hai câu hỏi cũ (bình luận 30/12 ở #1401), mã làm đúng theo đó. Không có câu hỏi mới.
 - **Tiêu hao:** 3 phiên; ngữ cảnh cao nhất khoảng 210k ở phiên đầu (ước lượng); không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1401 đã gộp vào `main` qua PR ghép #1500. Không còn câu. Các mục Nên sửa sang P-F77.
