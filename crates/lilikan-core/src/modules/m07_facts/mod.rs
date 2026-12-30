@@ -7,6 +7,7 @@ mod history;
 mod shift;
 pub use shift::FactsShift;
 mod merge;
+mod package;
 mod reader;
 mod relations;
 mod storage;
@@ -26,6 +27,7 @@ use crate::{
 pub use change::{FactChange, FactSnapshot, RowChange};
 pub use history::{HistoryItem, history};
 pub use merge::FactsMerge;
+pub use package::FactPackageCodec;
 pub use reader::FactsReader;
 pub use relations::{
     RelationAt, RelationStatus, record_relation_from, record_relation_span, relations_at,

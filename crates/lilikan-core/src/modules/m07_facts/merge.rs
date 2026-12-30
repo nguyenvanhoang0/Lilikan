@@ -8,6 +8,9 @@ use rusqlite::Row;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+mod remap;
+pub(super) use remap::remap_log;
+
 /// Dùng thứ tự kể của M4 kể cả khi phần tra cứu wiki.time đang tắt.
 pub struct FactsMerge<'a>(pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>);
 
@@ -370,7 +373,7 @@ impl ProfileMergeHook for FactsMerge<'_> {
 }
 
 // Nhật ký cũ là mảng Change không có nhãn. Hai dạng có khóa bắt buộc khác nhau.
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(untagged)]
 enum LogEntry {
     Fact(Change),
