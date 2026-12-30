@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** —
+- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
 | 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
 | 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
-| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.058 |
+| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.155 |
 
 ## Mục tiêu
 
@@ -29,13 +29,15 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 | 1 | Tạo xong không thêm được đáp án | «Thêm đáp án» cuối danh sách đáp án: gõ chữ hoặc chọn hồ sơ; trùng thì chỉ tới đáp án đã có |
 | 2 | Không thêm, bớt được người | «+ Ai biết điều này?» cuối cột tên; bớt người chưa có lượt nào |
 | 3 | Không sửa được câu hỏi | bút sửa ở câu hỏi; trùng câu khác thì báo tại chỗ, chữ còn nguyên |
-| 4 | Hộp Thêm việc chỉ có ba loại | ba loại hay dùng như nay, «Loại khác» mở năm loại còn lại của lõi, mỗi loại một dòng giải thích |
+| 4 | Hộp Thêm việc chỉ có ba loại | ba loại hay dùng như nay, «Loại khác» mở năm loại còn lại của lõi, **mọi** loại, kể cả ba loại hay dùng, có một dòng nói hệ quả: «Chứng kiến: thấy đúng sự thật. Thấy mà hiểu sai thì chọn Lộ dấu hiệu»; «Giả vờ: người xem không đổi ý. Muốn họ tin thì chọn Nói» (MD-231) |
 | 5 | Độc giả không được chọn sẵn, nên cả truyện vẫn «Chưa rõ» | Độc giả chọn sẵn ở mọi việc gắn cảnh hay Chương, có ô «Giấu với độc giả» (luật R5 của A8); đã chọn giấu thì hộp kế không nhớ |
 | 5b | Độc giả đã chứng kiến, rồi nhân vật nói dối | phản ứng chọn sẵn của Độc giả là «Không tin», bảng vẫn «Biết»; đang chưa rõ thì chọn sẵn «Tin» |
 | 6 | Không mở được cảnh từ lượt, từ cột | tên cảnh ở lượt và ở đầu cột bấm được, mở ở khung viết, tô đoạn; có lối về |
 | 7 | Câu đã nói mất khi lên kho thật | ô «Câu hoặc chi tiết» không bắt buộc, hiện dưới lượt |
-| 8 | Hai việc cùng cảnh đứng theo thứ tự tạo | «Lên», «Xuống» trong cùng cảnh, có Hoàn tác |
+| 8 | Hai việc cùng cảnh đứng theo thứ tự tạo | «Lên», «Xuống» trong cùng chỗ, có Hoàn tác. Timeline tắt thì chỉ chạy trong các việc cùng **chỗ đang lưu**; tới ranh giới thì nút mờ, «Việc kế bên thuộc cảnh khác. Bật Timeline để dời.» |
 | 9 | «Không có tên nào khớp «Người lạ mặt»» | có dòng «Tạo hồ sơ «Người lạ mặt»», chỉ cần tên, giữ nguyên phần đã nhập |
+| 10 | Ghi sai một lượt thì phải xóa rồi ghi lại (MD-227) | ⋯ ở mỗi lượt có «Sửa lượt…»: mở lại đúng hộp Thêm việc với mọi ô đã điền, nút «Lưu lượt», đổi được cả cảnh; Hoàn tác trả cả thứ tự cũ |
+| 11 | Ghi khi Chương chưa chia cảnh, về sau chia (MD-228) | trang mệnh đề có một dòng «2 việc còn gắn cả Chương 5 · Chọn cảnh», mở hộp ở hàng 10; app không tự chuyển vì không biết việc nào thuộc cảnh nào |
 
 ## Phạm vi sửa
 
@@ -48,6 +50,8 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 - **Phản ứng chọn sẵn của Độc giả tùy điều Độc giả đang giữ ngay trước chỗ đó** (đọc từ `prop_table_get`): đang «Biết» mà lời trái với điều đó thì «Không tin», còn lại «Tin». Để mặc định «Tin» thì lõi đổi «Biết» thành «Tin sai». Đổi bằng một lần bấm.
 - «Tạo hồ sơ» dùng chung phần của [P-E38](P-E38-noi-man-quan-he.md), không viết bản thứ hai.
 - A8 vẽ «+ Ai biết điều này?» và đủ loại; chỗ nào chưa vẽ thì ghi Chỗ lệch bản sao.
+- Hàng 9 dùng phần «Tạo hồ sơ» của [P-E38](P-E38-noi-man-quan-he.md): P-E38 chưa gộp thì bỏ hàng 9 lại, bên gộp sau nối; các hàng khác không chờ.
+- Hàng 11: A8 dòng 117 còn ghi lượt tự chuyển sang cảnh đầu: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
