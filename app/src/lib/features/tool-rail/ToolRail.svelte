@@ -379,8 +379,8 @@
 
   .overlay {
     position: relative;
-    /* Trên thanh dính và lề của khung viết; menu và hộp nằm ở lớp trên cùng của trang. */
-    z-index: 3;
+    /* Trên vùng viết, dưới thẻ việc nền của trang; menu và hộp nằm ở lớp trên cùng. */
+    z-index: 1;
   }
 
   .overlay .panel {

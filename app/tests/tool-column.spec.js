@@ -295,6 +295,8 @@ test("5 the Timeline tab saves a change of type alone", async ({ page }) => {
     SAMPLE_KEY,
   );
   await page.goto(`/#/p/timeline?${new URLSearchParams({ story })}`);
+  // Soạn thảo còn lưu rồi mới rời, và cột của nó có nút ⋯ cùng tên.
+  await expect(text(page)).toHaveCount(0);
   await button(page, "Lệnh cho cảnh Bến đò").click();
   await item(page, "Sửa cảnh…").click();
   const type = dialog(page).getByRole("combobox", { name: "Loại cảnh" });
@@ -494,6 +496,46 @@ test("2 Escape goes to the find bar first, then closes the covering column", asy
   await page.keyboard.press("Escape");
   await expect(column(page)).toHaveCount(0);
   await expect(tool(page)).toBeFocused();
+});
+
+for (const width of [900, 1100])
+  for (const open of [false, true])
+    test(`2 at ${width} px the export card stays clickable with the column ${open ? "open" : "closed"}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openChapter(page);
+      if (open) {
+        await tool(page).click();
+        await expect(aside(page)).toHaveAttribute("data-tool-overlay", "true");
+      }
+      await button(page, "Lệnh của tài liệu").click();
+      await item(page, "Xuất Markdown…").click();
+      const card = page.getByRole("region", { name: "Việc nền" });
+      await expect(card).toContainText("Xong");
+      await button(card, "Thu gọn thẻ việc nền").click({ timeout: 5000 });
+      await page.getByRole("button", { name: /^Xuất Markdown · / }).click();
+      await button(card, "Đóng").click({ timeout: 5000 });
+      await expect(card).toHaveCount(0);
+      await expect(column(page)).toHaveCount(open ? 1 : 0);
+    });
+
+test("2 the covering column stays above the find bar of the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await openChapter(page);
+  await tool(page).click();
+  await text(page).focus();
+  await page.keyboard.press("Control+F");
+  const find = await page.locator(".find-bar").boundingBox();
+  const panel = await column(page).boundingBox();
+  expect(find.x + find.width).toBeGreaterThan(panel.x);
+  const onTop = await aside(page).evaluate(
+    (node, [x, y]) => node.contains(document.elementFromPoint(x, y)),
+    [panel.x + panel.width / 2, find.y + find.height / 2],
+  );
+  expect(onTop).toBe(true);
 });
 
 test("2 a wide window keeps the column beside the page, and Escape does not close it", async ({

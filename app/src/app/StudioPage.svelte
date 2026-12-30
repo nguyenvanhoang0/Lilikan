@@ -2035,7 +2035,9 @@
     min-block-size: 0;
   }
 
+  /* Lớp riêng: thanh dính trong khung không nổi lên trên cột công cụ đang nằm đè. */
   .frames {
+    isolation: isolate;
     flex: 1;
     min-inline-size: 0;
     min-block-size: 0;
