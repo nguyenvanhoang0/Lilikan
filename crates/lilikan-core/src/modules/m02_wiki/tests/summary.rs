@@ -123,17 +123,9 @@ fn events(directory: &TestDirectory) -> i64 {
 
 /// Viết bài cho mục Tổng quan của hồ sơ và trả đích của bài.
 fn write_body(vault: &Vault, profile: Uuid, blocks: Value) -> DocTarget {
-    let created = create_section_body(vault, OpId::new(), profile, "overview", 3).unwrap();
+    let target = create_section_body(vault, OpId::new(), profile, "overview", 3).unwrap();
     vault
         .write(DbFile::Workspace, |tx| {
-            let target = DocTarget {
-                context_id: tx.query_row(
-                    "SELECT context_id FROM doc_heads WHERE doc_id = ?1",
-                    [created.to_bytes()],
-                    |row| row.get(0).map(ContextId::from_bytes),
-                )?,
-                doc_id: created,
-            };
             let empty = body::read(tx, target)?.revision_id;
             let content = json!({"type": "doc", "content": blocks});
             body::save(tx, target, OpId::new(), empty, content, &[], 4)?;
