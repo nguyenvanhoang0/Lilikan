@@ -246,16 +246,7 @@ jobs:
           if ($debugger) { $env:LILIKAN_B52_STACK_DEBUGGER = $debugger }
           Write-Host "B52_STACK_TOOL path=$debugger"
           Write-Host "B89_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
-          $samples = "$env:RUNNER_TEMP/host-load.jsonl"
-          $sampler = Start-Process pwsh -PassThru -NoNewWindow -RedirectStandardError "$samples.err" -ArgumentList `
-            '-NoProfile', '-NonInteractive', '-File', './src-tauri/src/tests/host_load.ps1', '-Output', $samples
           cargo test --no-fail-fast -p lilikan
-          $outcome = $LASTEXITCODE
-          Stop-Process -Id $sampler.Id -Force -ErrorAction SilentlyContinue
-          foreach ($file in $samples, "$samples.err") {
-            if (Test-Path $file) { Get-Content $file | ForEach-Object { Write-Host "B89_HOST $_" } }
-          }
-          exit $outcome
 
   do-ngan-xep-tauri:
     name: Ngăn xếp và luồng Tauri Windows

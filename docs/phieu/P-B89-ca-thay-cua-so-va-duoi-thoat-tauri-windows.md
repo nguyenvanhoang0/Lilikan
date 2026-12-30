@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
 - **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380); **Mở khóa** —
 
 ## Mục lục đọc
@@ -82,15 +82,16 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 - [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
 - [x] Chẩn đoán b34, b17: `StorSvc` trên máy ảo CI, tắt thì hết đỏ
-- [ ] Sửa b34 (chờ TL cho sửa `quiet-windows`)
-- [ ] 30 lượt, Bàn giao
+- [x] Sửa: tắt `StorSvc` ở `quiet-windows` (Quyết định TL 30/12)
+- [x] 30 lượt, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt.
-- [ ] Bảng mốc của ca đỏ ở cửa sổ thay ở ít nhất một lượt đỏ và một lượt xanh, nêu mốc bị thiếu.
-- [ ] Ca hồi quy cho mốc đó đỏ trước khi sửa, xanh sau khi sửa.
-- [ ] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
+- [x] Bảy ca của Bảng ca đạt.
+- [x] Bảng mốc của ca đỏ ở cửa sổ thay ở ít nhất một lượt đỏ và một lượt xanh, nêu mốc bị thiếu.
+- [x] Ca hồi quy cho mốc đó đỏ trước khi sửa, xanh sau khi sửa.
+  - Không có ca này. Nguyên nhân là dịch vụ của máy ảo CI, bộ thử không dựng lại được. [Quyết định TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8223122762) nhận hai chuỗi 30 lượt, bật và tắt dịch vụ, thay cho ca hồi quy.
+- [x] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -99,21 +100,16 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 ## Bàn giao
 
-**Trạng thái: đang làm, chờ TL chốt hai câu dưới và chuỗi đối chứng `b656984e` ở #1286.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
+**Trạng thái: chờ duyệt.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
 
-**Đã xong:** `navigation.rs` phân loại ca 1–6, in `B89_NAVIGATION`; ca 7 của b33; job lặp theo `[đo Windows]` kèm tải máy (`B89_HOST`).
+**Nguyên nhân: dịch vụ `StorSvc` (Storage Service) của Windows trên máy ảo CI.** Ba chuỗi 30 lượt ở #1286:
 
-**Nguyên nhân: dịch vụ `StorSvc` (Storage Service) của Windows trên máy ảo CI.** Hai chuỗi 30 lượt ở #1286 chỉ khác bước tắt dịch vụ này:
-
-| | `StorSvc` bật, `6bcff92f` | Tắt, `c872d12f` |
-|---|---|---|
-| Lượt đỏ | 8 trên 30 | **0 trên 30** |
-| Tải trang trên 10 giây | 8 trên 988 | 0 trên 990 |
-| Tải chậm nhất | 21,7 giây | 8,6 giây |
-| Riêng khi máy đã bật 670–780 giây | 8 trên 216 | 0 trên 288 |
-| `b33_native_close_latency` đỏ | 3 | 0 |
-
-Khác biệt 8 và 0 khó do ngẫu nhiên (Fisher hai phía, p = 0,005). Ba lượt tải 7,6–8,6 giây còn lại ở lượt 13 trùng lúc Defender (`MsMpEng`) quét đĩa.
+| | Bật, `6bcff92f` | Tắt, `c872d12f` | Tắt, dựng cửa sổ như sản phẩm, `b656984e` |
+|---|---|---|---|
+| Lượt đỏ | 8 trên 30 | **0 trên 30** | **0 trên 30** |
+| Tải trang trên 10 giây | 8 trên 988 | 0 trên 990 | không đo |
+| Tải chậm nhất | 21,7 giây | 8,6 giây | không đo |
+| `b33_native_close_latency` đỏ | 3 | 0 | 0 |
 
 **Mốc của cửa sổ thay**, mili giây từ lúc gọi điều hướng, chuỗi `6bcff92f`:
 
@@ -124,16 +120,17 @@ Khác biệt 8 và 0 khó do ngẫu nhiên (Fisher hai phía, p = 0,005). Ba lư
 | WebView2 kết thúc | 21.675 | 536 |
 | Trang sẵn sàng | 21.682 | 546 |
 
-Hạn của lượt đỏ là 16.569, nên lúc đó thiếu mốc xin trang. Cả 8 lượt trên 10 giây đều mất gần hết thời gian giữa mốc bắt đầu và mốc xin trang.
+Hạn của lượt đỏ là 16.569, nên lúc đó thiếu mốc xin trang.
 
-Đuôi thoát sau `before_exit` của b33 không tái hiện trong cả hai chuỗi.
+**Đã sửa:** `quiet-windows` tắt thêm `StorSvc`, áp cho mọi job Windows; lỗi ở bước này chỉ cảnh báo. Không nới hạn chờ, không đổi sản phẩm.
 
-**Bước kế**
+**Giữ lại để đo lần sau:** `navigation.rs` phân loại ca 1–6 (`B89_NAVIGATION`), phép kiểm `before_exit` của ca 7, job lặp `[đo Windows]`. Đã gỡ phần ghi tải của máy; bản đó còn ở nhánh của #1286.
 
-1. Đọc chuỗi `b656984e`: dựng cửa sổ như sản phẩm (`src-tauri` trùng #1275), vẫn tắt `StorSvc`. Chuỗi này không có mốc gốc của WebView2, chỉ đếm đỏ, xanh.
-2. TL đồng ý câu 1: thêm `'StorSvc'` vào danh sách dịch vụ ở `quiet-windows`, đẩy lên #1275, rồi chạy bộ kiểm và xin duyệt.
+**CI thường đỏ hai lần khi `StorSvc` còn bật:**
 
-**Câu hỏi cho TL**
+- `b656984e`: `b17_an_external_vault_holder_still_produces_vault_locked`, `vault_open` không trả lời trong 15 giây, chưa tới lúc dựng WebView.
+- `b466c0f0`: `b33_native_close_latency`, con sống quá 5.000 ms sau `before_exit`. Đây là đuôi thoát của phiếu, không gặp trong cả ba chuỗi.
 
-1. Cho thêm `StorSvc` vào danh sách tắt ở `.github/actions/quiet-windows/action.yml` không? Tệp ngoài Phạm vi sửa, mọi job Windows đều dùng. Đề xuất: có, vì không nới hạn và không đổi sản phẩm.
-2. Nguyên nhân ở máy ảo nên không viết được ca hồi quy trong bộ thử. Nhận hai chuỗi trên thay cho dòng Nghiệm thu đó không? Đề xuất: có.
+**Còn mở:** đuôi thoát của b33 gặp lại khi dịch vụ đã tắt thì tách phiếu riêng ([TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8225835757)). Đóng #1286 sau khi #1275 gộp, giữ nhánh.
+
+**Câu hỏi cho TL:** không có.
