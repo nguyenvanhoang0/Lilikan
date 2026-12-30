@@ -1,7 +1,7 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
     PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::emit_profile_changed,
-    profile_scope, scope::require_story, section::require_no_bodies,
+    profile_scope, scope::require_story, section::copy_bodies,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
@@ -53,7 +53,7 @@ struct Copy<'a> {
 }
 
 /// Chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`, Wiki tắt trả
-/// `module.off`, hồ sơ có bài viết trả `conflict.state` tới khi có P-K08.
+/// `module.off`. Bài viết của mục thành Doc mới của bản sao.
 /// Gửi lại trả ID đã tạo, chỉ lượt ghi đầu báo các phần đã bỏ.
 pub fn copy_profile(
     vault: &Vault,
@@ -93,7 +93,6 @@ pub fn copy_profile(
         if owner == story {
             return Err(invalid("scope_id"));
         }
-        require_no_bodies(tx, current)?;
         let copy = Copy {
             tx,
             source: current,
@@ -104,6 +103,7 @@ pub fn copy_profile(
         };
         create_object(tx, id, PROFILE_KIND, Some(story), now)?;
         copy.profile()?;
+        copy_bodies(vault, tx, (current, owner), (id, story), now)?;
         let mut omissions = Omissions::default();
         copy.fields(&mut omissions)?;
         copy.tags()?;

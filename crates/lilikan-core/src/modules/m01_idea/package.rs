@@ -2,7 +2,10 @@
 
 mod copies;
 mod records;
+mod settle;
 mod storage;
+
+use std::collections::BTreeSet;
 
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
@@ -11,17 +14,19 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::ImportLoadContext,
+        import::{ImportComparison, ImportLoadContext},
         package::{
-            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-            RestoreCodec,
+            ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
+            PackageSelection, RestoreCodec,
         },
     },
 };
 
-use records::{IDEA_KIND, IdeaRecord, unreadable};
+use records::{IDEA_KIND, IdeaRecord, UsageRule, unreadable};
 
 const CODEC_NAME: &str = "m01_idea";
+// Một dòng cho cả bước nạp nơi dùng của lượt nhập (P-A87).
+const USES_RECEIPT: &str = "idea_uses";
 const OUTSIDE_SCOPE: &str = "Endpoint is outside the selected scope";
 const REFERENCE_TARGETS: &[(&str, &str)] = &[("owner_scope_id", "scope"), ("body_doc_id", "doc")];
 
@@ -107,6 +112,15 @@ impl PackageCodec for IdeaPackageCodec {
 }
 
 impl RestoreCodec for IdeaPackageCodec {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(record["kind"] == IDEA_KIND))
+    }
+
     fn preview_metadata(
         &self,
         db: &Connection,
@@ -166,8 +180,35 @@ impl RestoreCodec for IdeaPackageCodec {
             .collect())
     }
 
+    fn required_targets(&self, record: &Value) -> Result<Vec<(String, Uuid)>, AppError> {
+        Ok(IdeaRecord::parse(record)?
+            .usages
+            .into_iter()
+            .filter(|usage| {
+                // Hai loại này thuộc nền và không có bản ghi cùng loại trong gói.
+                usage.external_target.is_none()
+                    && !matches!(usage.target_kind.as_str(), "context" | "library")
+            })
+            .map(|usage| (usage.target_kind, usage.target_id))
+            .collect())
+    }
+
+    fn links_receipt_key(&self) -> Option<&'static str> {
+        Some(USES_RECEIPT)
+    }
+
+    /// Nơi dùng trỏ được sang cảnh của M4, mà M4 nạp sau M1.
+    fn load_links(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        context: Option<&ImportLoadContext>,
+    ) -> Result<usize, AppError> {
+        load_usages(workspace, records, context)
+    }
+
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        load(workspace, records, None)
+        load(workspace, records, None, &BTreeSet::new())
     }
 
     fn load_import(
@@ -176,11 +217,47 @@ impl RestoreCodec for IdeaPackageCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        load(workspace, records, Some(context))
+        load(workspace, records, Some(context), &BTreeSet::new())
+    }
+
+    fn load_import_with_replacements(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        replacements: &BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load(workspace, records, Some(context), replacements)
+    }
+
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        let mut idea = IdeaRecord::parse(record)?;
+        // Đích của lượt dùng có thể chưa vào kho ở bước so. Khi đó không có lượt nào ở máy
+        // khớp, nên mục là khác chứ không phải gói hỏng.
+        idea.keep_known_contexts(db)?;
+        settle::tags(db, &mut idea)?;
+        settle::usages(db, &mut idea)?;
+        // Quyển chưa có ở máy vẫn tính là khác: lượt này có thể sẽ thêm Quyển đó.
+        Ok(if settle::is_stored(db, idea)? {
+            ImportComparison::Same
+        } else {
+            ImportComparison::Different
+        })
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
-        verify(workspace, records, None)
+        for value in records {
+            let mut idea = IdeaRecord::parse(value)?;
+            idea.resolve_usages(workspace, UsageRule::Restore)?;
+            if storage::read(workspace, idea.id)? != Some(idea) {
+                return Err(differs());
+            }
+        }
+        Ok(())
     }
 
     fn verify_import(
@@ -189,7 +266,14 @@ impl RestoreCodec for IdeaPackageCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        verify(workspace, records, Some(context))?;
+        // Nơi dùng chưa nạp ở lô này, `load_links` tự hậu kiểm.
+        for value in records {
+            let mut idea = expected(workspace, value, Some(context))?;
+            idea.usages.clear();
+            if !settle::is_stored(workspace, idea)? {
+                return Err(differs());
+            }
+        }
         storage::require_own_docs(workspace, records, context)
     }
 }
@@ -198,29 +282,76 @@ fn load(
     workspace: &Transaction<'_>,
     records: &[Value],
     context: Option<&ImportLoadContext>,
-) -> Result<(), AppError> {
-    for value in records {
-        storage::load(workspace, &expected(workspace, value, context)?)?;
-    }
-    Ok(())
-}
-
-fn verify(
-    workspace: &Connection,
-    records: &[Value],
-    context: Option<&ImportLoadContext>,
+    replacements: &BTreeSet<Uuid>,
 ) -> Result<(), AppError> {
     for value in records {
         let idea = expected(workspace, value, context)?;
-        if storage::read(workspace, idea.id)? != Some(idea) {
-            return Err(unreadable("Stored Idea differs from the exchange record"));
-        }
+        let mode = match context {
+            None => storage::Mode::Restore,
+            Some(_) if replacements.contains(&idea.id) => storage::Mode::Replace,
+            Some(_) => storage::Mode::Add,
+        };
+        storage::load(workspace, &idea, mode)?;
     }
     Ok(())
 }
 
-// Nạp và hậu kiểm dùng chung một phép đổi, nên hậu kiểm so được cả cột ID.
-fn expected(
+// Trả số nơi dùng đã thêm hoặc đổi. Lấy bản gói đổi được cả nơi dùng đang có, kể cả chỉ gỡ.
+fn load_usages(
+    workspace: &Transaction<'_>,
+    records: &[Value],
+    context: Option<&ImportLoadContext>,
+) -> Result<usize, AppError> {
+    let rule = if context.is_some() {
+        UsageRule::Import
+    } else {
+        UsageRule::Restore
+    };
+    let mut written = 0;
+    for value in records {
+        let mut idea = mapped(workspace, value, context)?;
+        // Chạy tiếp sau khi ngắt: tác giả có thể đã xóa vĩnh viễn ý nhận ở lượt trước.
+        let Some(before) = storage::read(workspace, idea.id)? else {
+            continue;
+        };
+        idea.resolve_usages(workspace, rule)?;
+        if context.is_some() {
+            settle::usages(workspace, &mut idea)?;
+        }
+        let replaces = context.is_some_and(|context| context.takes_incoming(idea.id));
+        let mut expected = Vec::new();
+        for usage in &idea.usages {
+            match before.usage(usage.use_id) {
+                Some(old) if old == usage => continue,
+                Some(_) if replaces => {}
+                // Ý mới nhận hoặc giống hệt: trạng thái dùng có thể vừa đổi ở máy, chỉ nơi
+                // trỏ tới là phải khớp.
+                Some(old) if old.points_like(usage) => continue,
+                Some(_) => return Err(differs()),
+                None => {}
+            }
+            storage::load_usage(workspace, idea.id, usage)?;
+            expected.push(usage);
+        }
+        if !expected.is_empty() {
+            let stored = storage::read(workspace, idea.id)?.ok_or_else(differs)?;
+            if expected
+                .iter()
+                .any(|usage| stored.usage(usage.use_id) != Some(*usage))
+            {
+                return Err(differs());
+            }
+        }
+        written += expected.len();
+    }
+    Ok(written)
+}
+
+fn differs() -> AppError {
+    unreadable("Stored Idea differs from the exchange record")
+}
+
+fn mapped(
     workspace: &Connection,
     value: &Value,
     context: Option<&ImportLoadContext>,
@@ -229,7 +360,21 @@ fn expected(
     if let Some(context) = context {
         copies::remap(workspace, &mut idea, context)?;
     }
-    idea.resolve_usages(workspace)?;
+    Ok(idea)
+}
+
+// Nạp và hậu kiểm dùng chung một phép đổi, nên hậu kiểm so được cả cột ID.
+// Nơi dùng còn nguyên như gói: `load_usages` mới hòa giải phần đó.
+fn expected(
+    workspace: &Connection,
+    value: &Value,
+    context: Option<&ImportLoadContext>,
+) -> Result<IdeaRecord, AppError> {
+    let mut idea = mapped(workspace, value, context)?;
+    if context.is_some() {
+        settle::tags(workspace, &mut idea)?;
+        settle::placements(workspace, &mut idea)?;
+    }
     Ok(idea)
 }
 

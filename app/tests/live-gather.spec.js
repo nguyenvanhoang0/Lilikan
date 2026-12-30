@@ -35,7 +35,9 @@ const blank = { type: "doc", content: [{ type: "paragraph" }] };
 // `marks`: [Chương, nhãn, revision, ngày lưu của bản đó, giờ xác nhận].
 async function seed(page, { volumes = [], chapters, marks = [] }) {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Truyện mới" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Truyện mới", exact: true }),
+  ).toBeVisible();
   const counts = {};
   const rows = chapters.map(([volume, kind = "main", day = 1], index) => ({
     chapter_id: chapterId(index + 1),

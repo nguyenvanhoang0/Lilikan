@@ -6,6 +6,29 @@ use crate::{
 };
 use timeline::*;
 use wiki::*;
+/// Chỗ theo hai ID như bên gọi gửi: có cảnh thì là cảnh, thiếu Chương vẫn giữ để thử lỗi.
+fn place(chapter_id: Option<ChapterId>, scene_id: Option<Uuid>) -> NarrativePlace {
+    match (chapter_id, scene_id) {
+        (chapter_id, Some(scene_id)) => NarrativePlace::Scene {
+            chapter_id,
+            scene_id,
+        },
+        (Some(chapter), None) => NarrativePlace::Chapter(chapter),
+        (None, None) => NarrativePlace::BeforeStory,
+    }
+}
+impl TurnContent {
+    /// Đổi cảnh, giữ Chương.
+    fn in_scene(mut self, scene: Option<Uuid>) -> Self {
+        self.place = place(self.place.chapter(), scene);
+        self
+    }
+    /// Đổi Chương, giữ cảnh.
+    fn in_chapter(mut self, chapter: ChapterId) -> Self {
+        self.place = place(Some(chapter), self.place.scene());
+        self
+    }
+}
 struct Fixture {
     vault: Vault,
     _dir: TempDir,
@@ -74,6 +97,13 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         _: IdeaAdoptionsRequest,
     ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
 }
@@ -216,10 +246,10 @@ impl Fixture {
             op_id: OpId::new(),
             context_id: self.context,
             question: "Ai làm vỡ chậu cây?".into(),
-            start_chapter_id: Some(self.chapter),
-            start_scene_id: None,
+            note: String::new(),
             answers: vec!["Dũng".into(), "Mèo".into()],
             participants: vec![(self.dung, "subject".into()), (self.tu, "knower".into())],
+            start: place(Some(self.chapter), None),
         }
     }
     fn create(&self, r: &CreateProposition) -> Result<Uuid, AppError> {
@@ -352,7 +382,7 @@ fn wrong_scene() {
     let f = Fixture::new();
     f.invalid(
         CreateProposition {
-            start_scene_id: Some(f.foreign_scene),
+            start: place(Some(f.chapter), Some(f.foreign_scene)),
             ..f.request()
         },
         "start_scene_id",
@@ -365,8 +395,7 @@ fn chapter_required() {
     let f = Fixture::new();
     f.invalid(
         CreateProposition {
-            start_scene_id: Some(f.scene),
-            start_chapter_id: None,
+            start: place(None, Some(f.scene)),
             ..f.request()
         },
         "start_chapter_id",
@@ -379,8 +408,7 @@ fn mismatch() {
     let f = Fixture::new();
     f.invalid(
         CreateProposition {
-            start_scene_id: Some(f.scene),
-            start_chapter_id: Some(f.other),
+            start: place(Some(f.other), Some(f.scene)),
             ..f.request()
         },
         "start_chapter_id",
@@ -393,7 +421,7 @@ fn scene_chapter() {
     let f = Fixture::new();
     let id = f
         .create(&CreateProposition {
-            start_scene_id: Some(f.scene),
+            start: place(Some(f.chapter), Some(f.scene)),
             ..f.request()
         })
         .unwrap();
@@ -519,9 +547,9 @@ fn filters() {
     let x = f.add("X");
     let y = f
         .create(&CreateProposition {
-            start_chapter_id: Some(f.other),
             participants: vec![],
             question: "Y".into(),
+            start: place(Some(f.other), None),
             ..f.request()
         })
         .unwrap();
@@ -641,8 +669,7 @@ fn fallback_chapter_when_off_or_unplaced() {
         let id = f
             .create(&CreateProposition {
                 question: format!("Question {off}"),
-                start_scene_id: Some(f.scene),
-                start_chapter_id: Some(f.other),
+                start: place(Some(f.other), Some(f.scene)),
                 ..f.request()
             })
             .unwrap();
@@ -656,9 +683,9 @@ fn retry_rejects_changed_role_or_start() {
     let f = Fixture::new();
     let mut r = f.request();
     f.create(&r).unwrap();
-    r.start_chapter_id = Some(f.other);
+    r.start = NarrativePlace::Chapter(f.other);
     assert_eq!(f.create(&r).unwrap_err().code, "conflict.state");
-    r.start_chapter_id = Some(f.chapter);
+    r.start = NarrativePlace::Chapter(f.chapter);
     r.participants[0].1 = "asker".into();
     assert_eq!(f.create(&r).unwrap_err().code, "conflict.state");
 }
@@ -707,8 +734,7 @@ fn filtered_scene_cannot_borrow_a_chapter() {
         for chapter in [f.other, f.chapter] {
             f.invalid(
                 CreateProposition {
-                    start_scene_id: Some(f.scene),
-                    start_chapter_id: Some(chapter),
+                    start: place(Some(chapter), Some(f.scene)),
                     ..f.request()
                 },
                 "start_scene_id",

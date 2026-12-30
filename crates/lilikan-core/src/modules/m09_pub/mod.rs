@@ -2,9 +2,12 @@
 
 const OFFSET_MINUTES: std::ops::RangeInclusive<i32> = -840..=840;
 
+mod batch;
 mod codec;
 pub mod commands;
 pub use codec::PubPackageCodec;
+mod corrections;
+mod marks;
 mod progress;
 mod records;
 mod snapshot;
@@ -12,6 +15,12 @@ pub use progress::{confirm_untargeted, lib_progress_revoke, lib_progress_undo};
 mod summary;
 mod targets;
 
+pub use batch::{
+    BatchOutcome, BatchPublication, PublicationBatch, PublishedChapter, record_publications,
+};
+pub use corrections::{
+    PublicationEdit, PublicationPick, restore_publications, update_publication, void_publications,
+};
 pub use records::{
     NewPublication, PublicationScope, PublishedRevision, bind_publication, confirm_readiness,
     record_publication, revoke_readiness,
@@ -26,6 +35,7 @@ use uuid::Uuid;
 
 use crate::{
     common::{
+        UtcMs,
         error::{AppError, FieldError},
         id::{ContextId, StoryId},
     },
@@ -63,6 +73,25 @@ fn replayed(id: Uuid, same: bool) -> Result<Uuid, AppError> {
     } else {
         Err(AppError::new("conflict.state").with_detail("Operation ID already used"))
     }
+}
+
+// Ngày đăng do tác giả nhập, dùng chung cho ghi mới và sửa.
+fn check_date(published_utc_ms: UtcMs, tz_offset_min: i32, now: UtcMs) -> Result<(), AppError> {
+    if !OFFSET_MINUTES.contains(&tz_offset_min) {
+        return Err(invalid(
+            "tz_offset_min",
+            "invalid",
+            "Invalid publication offset",
+        ));
+    }
+    if published_utc_ms > now {
+        return Err(invalid(
+            "published_utc_ms",
+            "invalid",
+            "A publication date cannot be in the future",
+        ));
+    }
+    Ok(())
 }
 
 fn invalid(field: &str, reason_key: &str, detail: &str) -> AppError {

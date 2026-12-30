@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`; phiếu làm màn Sự kiện (viết sau phiếu này).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4. TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-64.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4. TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-64. TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-72. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 10.
 
 - **Làn** TL · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) (đã gộp #1030); **Mở khóa** phiếu làm màn Sự kiện (đợt 4, dự kiến)
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–110 | 30–110 | 1.767 |
-| 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 148–196 | 148–196 | 679 |
+| 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 154–202 | 154–202 | 679 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 8–58 | 8–58 | 292 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 8–33 | 8–33 | 183 |
 | 5 | `docs/quy-trinh/thiet-ke-man.md` | dòng 11–75 | 11–75 | 1.441 |
@@ -35,8 +35,10 @@ Canvas gốc và bản sao ở `docs/thiet-ke/` (thêm một mục vào A25, kh�
 - **«Chưa biết»:** lõi chỉ suy ra «Trước truyện» khi sự kiện đứng trước hoặc đồng thời với một sự kiện sớm hơn mốc. Đặt trước một sự kiện nằm trong truyện thì vẫn chưa biết. Vẽ câu giải thích và lối ra: đặt giờ, hoặc đặt thứ tự với một sự kiện đã biết.
 - **Trái giờ và thứ tự:** hiện cặp nào trái, vì sao (đường nối qua các sự kiện khác), và ba lối ra: sửa giờ, bỏ thứ tự, để sau. Có khi rất nhiều cặp: vẽ cả trường hợp «hơn 200 cặp».
 - **Đặt thứ tự tạo vòng** bị từ chối: nêu vòng đi qua những sự kiện nào.
+- **Mốc chỉ biết tới năm hay tháng**, và năm trước năm 1 của lịch: vẽ cách nhập và cách đọc («năm 812», «năm 300 trước mốc»), không bắt điền đủ ngày.
 - **Mốc gốc:** «Thế giới bắt đầu», «Truyện bắt đầu kể» và ngưỡng nhảy thời gian. Đặt ở đâu, giải thích bằng ví dụ nào.
 - **Timeline độc lập** (lịch sử thế giới, không gắn Truyện): sự kiện có dùng được ở đó không, và mục ở đó gọi là gì; nay danh sách ghi «1 sự kiện» còn bên trong là «Cảnh dự kiến».
+- [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) tạm gọi là «mục» ở Timeline độc lập: giữ chữ này, trừ khi sự kiện dùng được ở đó.
 - **Lưu trữ** một sự kiện, và chỗ lấy lại sau khi hết Hoàn tác.
 - **Tình huống:** lần đầu, đang tải, kho chỉ đọc, `tl.world` tắt, Lịch tắt (chỉ có phút), chưa có cảnh nào, 300 sự kiện.
 - Cần tài khoản mở được canvas gốc.

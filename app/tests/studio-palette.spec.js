@@ -432,16 +432,14 @@ test("the two keys stay quiet behind a dialog or a word being composed, and neve
   await expect(anyPalette(page)).toHaveCount(0);
 });
 
-test("the wiki prefixes find nothing and are not offered", async ({ page }) => {
+test("the tag prefix finds nothing and is not offered", async ({ page }) => {
   await openStory(page, 2, 2);
   await quickOpen(page);
   await expect(palette(page)).toContainText("Esc đóng · > lệnh");
-  await expect(palette(page)).not.toContainText("@ Wiki");
-  for (const prefix of ["@", "#"]) {
-    await anyPalette(page).fill(`${prefix}ten`);
-    await expect(rows(page)).toHaveCount(0);
-    await expect(palette(page)).toContainText("Không có kết quả khớp.");
-  }
+  await expect(palette(page)).not.toContainText("# thẻ");
+  await anyPalette(page).fill("#ten");
+  await expect(rows(page)).toHaveCount(0);
+  await expect(palette(page)).toContainText("Không có kết quả khớp.");
 });
 
 test("a screen command leaves the studio and quick open starts from the palette", async ({
@@ -479,4 +477,259 @@ test("a tab without an edited frame dims formatting", async ({ page }) => {
   await page.keyboard.type(">dam");
   await expect(rows(page).first()).toHaveAttribute("aria-disabled", "true");
   await expect(rows(page).first()).toContainText("Khung chỉ xem");
+});
+
+// ---------- mở Chương bất kỳ ở khung phụ (phiếu P-E84) ----------
+
+const PICK = "Chọn Chương khác…";
+const HINT = "Ctrl+Enter mở ở khung phụ";
+const NO_ROOM = "Không đủ chỗ để mở thêm khung";
+// «Tên 1» không được khớp «Tên 12».
+const pane = (page, number) => frame(page, new RegExp(`Tên ${number}$`, "u"));
+const paneText = (page, number) => pane(page, number).locator(".ProseMirror");
+const cells = (page) =>
+  page.locator("[data-panel]:not([inert]) [data-cell][data-frame]");
+const saves = async (page) =>
+  (await ipcOf(page).calls()).filter(({ command }) => command === "edDocSave")
+    .length;
+const quickBeside = async (page, number) => {
+  await quickOpen(page);
+  await page.keyboard.type(String(number));
+  await expect(rows(page).first()).toContainText(`Chương ${number} · `);
+  await page.keyboard.press("Control+Enter");
+  await expect(anyPalette(page)).toHaveCount(0);
+};
+const showsBeside = async (page, number) => {
+  await expect(paneText(page, number)).toHaveText(`Chữ của Chương ${number}.`);
+  await expect(paneText(page, number)).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  await expect(pane(page, number).locator("[data-frame-body]")).toBeFocused();
+};
+
+test("P-E84 case 1: the empty cell offers any chapter, by keyboard alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStory(page, 85, 80);
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  for (let step = 0; step < 3; step += 1)
+    await page.keyboard.press("ArrowLeft");
+  await runCommand(page, "hai cot");
+  await page.keyboard.press("F6");
+  const pick = button(page, PICK);
+  for (let step = 0; step < 2; step += 1) await page.keyboard.press("Tab");
+  await expect(pick).toBeFocused();
+  // Cả ba nút nằm trong ô trống, không tràn sang khung Chính.
+  const cell = await page.locator('[data-cell="1"]').boundingBox();
+  for (const opener of await page.locator(".openers button").all()) {
+    const box = await opener.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(cell.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(cell.x + cell.width);
+  }
+  await page.keyboard.press("Enter");
+  await expect(palette(page)).not.toContainText("Đang tải…");
+  // Ở lối này Enter và Ctrl+Enter như nhau nên không có gì để gợi ý.
+  await expect(palette(page)).not.toContainText(HINT);
+  await page.keyboard.press("Escape");
+  await expect(pick).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(palette(page)).not.toContainText("Đang tải…");
+  await page.keyboard.type("12");
+  await page.keyboard.press("Enter");
+  await showsBeside(page, 12);
+  await expect(cells(page)).toHaveCount(2);
+  await expect(title(page)).toHaveText("Tên 80");
+  await page.keyboard.press("Shift+F6");
+  await expect(paneText(page, 80)).toBeFocused();
+  await page.keyboard.type("X");
+  await expect(paneText(page, 80)).toHaveText("Chữ của Chương X80.");
+
+  // Lần Ctrl+P sau là Mở nhanh thường: Enter lại mở ở khung Chính.
+  await quickOpen(page);
+  await expect(palette(page)).toContainText(HINT);
+  await page.keyboard.type("3");
+  await page.keyboard.press("Enter");
+  await expect(title(page)).toHaveText("Tên 3");
+  await expect(cells(page)).toHaveCount(2);
+});
+
+test("P-E84 leaving the empty cell's list for the command palette forgets the cell", async ({
+  page,
+}) => {
+  await openStory(page, 14, 12);
+  await runCommand(page, "hai cot");
+  await button(page, PICK).click();
+  await page.keyboard.press("Control+Shift+P");
+  await expect(palette(page, "Bảng lệnh")).toBeVisible();
+  await expect(palette(page, "Bảng lệnh")).not.toContainText("Đang tải…");
+  await page.keyboard.type("Tên 3");
+  await expect(rows(page).first()).toContainText("Chương 3 · Tên 3");
+  await page.keyboard.press("Enter");
+  await expect(title(page)).toHaveText("Tên 3");
+});
+
+test("P-E84 case 2, 4: Ctrl+Enter opens beside once, then goes to that frame", async ({
+  page,
+}) => {
+  await openStory(page, 85, 80);
+  await quickBeside(page, 12);
+  await showsBeside(page, 12);
+  await expect(cells(page)).toHaveCount(2);
+  await expect(title(page)).toHaveText("Tên 80");
+  await expect(paneText(page, 80)).toHaveAttribute("contenteditable", "true");
+
+  await paneText(page, 80).click();
+  await quickBeside(page, 12);
+  await showsBeside(page, 12);
+  await expect(cells(page)).toHaveCount(2);
+  await quickBeside(page, 80);
+  await expect(paneText(page, 80)).toBeFocused();
+  await expect(cells(page)).toHaveCount(2);
+});
+
+test("P-E84 Ctrl+Enter while the list is loading still opens beside", async ({
+  page,
+}) => {
+  await openStory(page, 14, 12);
+  await ipcOf(page).hold("libChapterList");
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => ipcOf(page).held()).toHaveLength(1);
+  await page.keyboard.type("3");
+  await page.keyboard.press("Control+Enter");
+  await expect(anyPalette(page)).toBeVisible();
+  const [{ command, callNumber }] = await ipcOf(page).held();
+  await ipcOf(page).release(command, callNumber);
+  await showsBeside(page, 3);
+  await expect(title(page)).toHaveText("Tên 12");
+});
+
+test("P-E84 in the command palette Ctrl+Enter opens a chapter beside and runs a command as Enter does", async ({
+  page,
+}) => {
+  await openStory(page, 14, 12);
+  await page.keyboard.press("Control+Shift+P");
+  await expect(palette(page, "Bảng lệnh")).not.toContainText("Đang tải…");
+  await page.keyboard.type("Tên 3");
+  await expect(rows(page).first()).toContainText("Chương 3 · Tên 3");
+  await page.keyboard.press("Control+Enter");
+  await showsBeside(page, 3);
+  await expect(title(page)).toHaveText("Tên 12");
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">mot khung");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-cell]")).toHaveCount(1);
+});
+
+test("P-E84 case 3: a window too narrow for two columns asks first", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await openStory(page, 14, 12);
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await quickBeside(page, 3);
+  const asked = page.getByRole("dialog", { name: NO_ROOM });
+  await expect(asked).toContainText(
+    "Vùng viết hiện tại không đủ rộng cho khung phụ.",
+  );
+  await page.keyboard.press("Escape");
+  await expect(asked).toHaveCount(0);
+  await expect(cells(page)).toHaveCount(1);
+  await expect(title(page)).toHaveText("Tên 12");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("X");
+  await expect(writing(page)).toHaveText("Chữ của Chương 12.X");
+});
+
+for (const sideEdits of [false, true]) {
+  const held = sideEdits ? "edited" : "read-only";
+  // Ca 5 khi khung phụ chỉ đọc, ca 6 khi nó giữ quyền sửa.
+  const setUp = async (page, height, width) => {
+    await page.setViewportSize({ width, height });
+    await openStory(page, 85, 80);
+    await quickBeside(page, 79);
+    await showsBeside(page, 79);
+    if (sideEdits) {
+      await button(pane(page, 79), "Sửa ở đây").click();
+      await expect(paneText(page, 79)).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+      await expect(paneText(page, 79)).toBeFocused();
+    }
+    return saves(page);
+  };
+
+  test(`P-E84 case ${sideEdits ? 6 : 5}: with room, a third frame joins the ${held} side frame`, async ({
+    page,
+  }) => {
+    const before = await setUp(page, 900, 1440);
+    await quickBeside(page, 12);
+    await showsBeside(page, 12);
+    await expect(cells(page)).toHaveCount(3);
+    await expect(paneText(page, 79)).toHaveAttribute(
+      "contenteditable",
+      String(sideEdits),
+    );
+    await expect(title(page)).toHaveText("Tên 80");
+    expect(await saves(page)).toBe(before);
+  });
+
+  test(`P-E84 case ${sideEdits ? 6 : 5}: without room it asks before touching the ${held} side frame`, async ({
+    page,
+  }) => {
+    const before = await setUp(page, 600, 1280);
+    await quickBeside(page, 12);
+    const asked = page.getByRole("dialog", { name: NO_ROOM });
+    await expect(asked).toBeVisible();
+    await expect(cells(page)).toHaveCount(2);
+    const replace = button(asked, "Thay khung phụ đang mở");
+    if (sideEdits) {
+      await expect(replace).toBeDisabled();
+      await expect(asked).toContainText("Khung phụ này đang được sửa.");
+      await button(asked, "Thôi").click();
+      await expect(paneText(page, 79)).toBeFocused();
+      await expect(cells(page)).toHaveCount(2);
+    } else {
+      await replace.click();
+      await showsBeside(page, 12);
+      await expect(pane(page, 79)).toHaveCount(0);
+    }
+    await expect(title(page)).toHaveText("Tên 80");
+    expect(await saves(page)).toBe(before);
+  });
+}
+
+test("P-E84 case 7: beside a Library draft the cell offers the Library's other drafts", async ({
+  page,
+}) => {
+  await page.goto("/?sample=empty");
+  await button(page, "Tạo nháp").click();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("Nước lên.");
+  await expect(saved(page)).toContainText("Đã lưu trên máy");
+  await page.getByRole("link", { name: /^← / }).click();
+  await button(page, "+ Tạo nháp").click();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type("Nước ròng.");
+  await expect(saved(page)).toContainText("Đã lưu trên máy");
+  await runCommand(page, "hai cot");
+  await expect(button(page, PICK)).toHaveCount(0);
+  await button(page, "Chọn bài khác…").click();
+  await expect(palette(page)).not.toContainText("Đang tải…");
+  await page.keyboard.type("nuoc len");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText("Tài liệu");
+  await page.keyboard.press("Enter");
+  await expect(cells(page)).toHaveCount(2);
+  const side = frame(page, "Nước lên.");
+  await expect(side.locator(".ProseMirror")).toHaveText("Nước lên.");
+  await expect(side.locator(".ProseMirror")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  await expect(title(page)).toHaveText("Nước ròng.");
 });

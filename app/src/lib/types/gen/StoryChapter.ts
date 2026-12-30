@@ -2,9 +2,22 @@
 import type { ChapterId } from "./ChapterId";
 import type { DocId } from "./DocId";
 import type { StoryRevision } from "./StoryRevision";
+import type { StorySave } from "./StorySave";
 import type { VolumeId } from "./VolumeId";
 
 /**
  * Chương theo thứ tự kể.
  */
-export type StoryChapter = { chapter_id: ChapterId, chapter_no: number | null, title: string, volume_id: VolumeId | null, doc_id: DocId | null, stage: string | null, revisions: Array<StoryRevision>, };
+export type StoryChapter = { chapter_id: ChapterId, chapter_no: number | null, title: string, volume_id: VolumeId | null, doc_id: DocId | null, 
+/**
+ * Nhãn đặt gần nhất trong bốn mức viết, cùng luật với trang Quyển. Trống là chưa đặt nhãn.
+ */
+stage: string | null, revisions: Array<StoryRevision>, 
+/**
+ * Bản lưu cuối mỗi buổi viết, gần nhất trước, để chọn bản khi ghi lần đăng.
+ */
+saves?: Array<StorySave>, 
+/**
+ * Dấu «Đã đăng»: còn lần đăng hiệu lực chưa bị gỡ ở một đích, hoặc mốc Đã đăng không đích.
+ */
+published?: boolean, };

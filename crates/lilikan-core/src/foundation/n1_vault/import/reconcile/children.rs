@@ -4,12 +4,17 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    AppError, BTreeMap, BTreeSet, CompareRows, Connection, ImportComparison, ImportLocalState,
-    ImportRows, Match, Parent, Reconciliation, RestoreCodec, RestoreCodecRegistry, parents,
-    read_object, require_uuid, text,
+    AppError, BTreeMap, BTreeSet, CompareRows, Connection, ImportComparison, ImportDecision,
+    ImportLocalState, ImportRows, Match, Parent, Reconciliation, RestoreCodec,
+    RestoreCodecRegistry, parents, read_object, require_uuid, text,
 };
 
-type ChildPreview<'a> = (&'a mut BTreeMap<Parent, Vec<Uuid>>, &'a mut BTreeSet<Uuid>);
+use crate::foundation::n1_vault::package::IncomingSupport;
+
+type ChildPreview<'a> = (
+    &'a mut BTreeMap<Parent, Vec<Uuid>>,
+    &'a mut BTreeMap<Uuid, IncomingSupport>,
+);
 
 fn collect_bound_kept_docs(
     record: &Value,
@@ -82,6 +87,40 @@ impl Reconciliation<'_> {
                     }
                 }
                 self.module_comparisons.insert(id, comparison);
+            }
+        }
+        Ok(())
+    }
+
+    /// Hỏi lại codec cho mọi mục khác nhau được chọn Lấy, trước khi lô đầu ghi Doc và hàng lõi.
+    /// Mục không lấy được trả `conflict.state`. Mục đã có biên nhận không được so nên bỏ qua.
+    pub(in crate::foundation::n1_vault::import) fn check_incoming(
+        &self,
+        db: &Connection,
+        source: ImportRows<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<(), AppError> {
+        for (name, records) in source.modules {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for record in records {
+                let id = require_uuid(record, "id")?;
+                if !matches!(
+                    self.module_comparison(id),
+                    Some(ImportComparison::Different | ImportComparison::LegacyDifference)
+                ) || !self.independent_module_item(text(record, "kind")?, id)
+                    || self.record_decision(record) != Some(ImportDecision::TakeIncoming)
+                {
+                    continue;
+                }
+                let detail = match codec.supports_incoming(db, record, records)? {
+                    IncomingSupport::Allowed => continue,
+                    IncomingSupport::Unsupported => "Codec cannot replace existing records".into(),
+                    IncomingSupport::Blocked { detail, .. } => detail,
+                };
+                return Err(AppError::new("conflict.state")
+                    .with_detail(format!("Cannot take incoming {id}: {detail}")));
             }
         }
         Ok(())
@@ -210,8 +249,9 @@ impl Reconciliation<'_> {
                     codec.matches_existing_import(db, &mapped, &context)? == ImportComparison::Same;
                 *groups.entry(parent).or_insert(true) &= same;
                 if !same && let Some((_, blocked)) = settled.as_mut() {
-                    if !codec.supports_incoming(kind) {
-                        blocked.insert(parent.1);
+                    let support = codec.supports_incoming(db, record, records)?;
+                    if support != IncomingSupport::Allowed {
+                        blocked.entry(parent.1).or_insert(support);
                     }
                     different.entry(parent).or_default().push((codec, mapped));
                 }

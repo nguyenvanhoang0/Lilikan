@@ -9,22 +9,22 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 120–239 | 120–239 | 502 |
 | 2 | `docs/phieu/P-A29-tao-hoac-mo-lai-muc-trong.md` | dòng 28–70 | 28–70 | 1.397 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 80–160 | 80–160 | 301 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 294–420 | 294–420 | 376 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 270–282 | 270–282 | 52 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 80–157 | 80–157 | 268 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 320–443 | 320–443 | 312 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 297–309 | 297–309 | 52 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–155 | 50–155 | 502 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 36 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 96 |
-| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1495–1589 | 1495–1589 | 298 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 30 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 105 |
+| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1678–1772 | 1678–1772 | 298 |
 | 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 219 |
 | 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–45 | 15–45 | 110 |
-| 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 157–177 | 157–177 | 45 |
+| 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 161–181 | 161–181 | 45 |
 
 ## Mục tiêu
 
@@ -134,13 +134,17 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 - **Ca đỏ:** Phần 1 chạy trên cách đặt cũ, 7 ca đỏ. Phần 2 phá từng luật (đặt chỗ, điểm hỏi mô-đun, tính trước khi dời, trả chỗ, khóa bị chiếm) thì đúng ca của nó đỏ. Ca 2, 3, 4 của Phần 1 và ca 5 của Phần 2 là hồi quy.
 - **Kỳ vọng cũ đã đổi:** `numbers_interleaved…`, ca hộp Dời ở `live-structure.spec.js` như phiếu ghi. Thêm `story-volumes.spec.js` «P-A29 B2» của bộ lệnh mẫu: Chương trống cuối Quyển đầu nay được mở lại, theo ca 5.
 - **Ngoài Phạm vi:** `src-tauri/src/tests/gather.rs` (ca 6 qua IPC với ý tưởng và cảnh thật), nợ hình, ảnh chụp.
-- **P-F06:** TL cho phép (29/12 20:39 UTC) sửa một ô của [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md): mục 5 «dòng 402–472» thành «dòng 352–419», vì `LiveChapters.svelte` ngắn lại.
+- **P-F06:** TL cho phép (29/12 20:39 UTC) sửa số dòng ở mục 5 của [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md).
 - **Sửa vòng 1:** xem trước lại sau lượt hết giờ gọi đúng tên Quyển đã tạo, không báo số Quyển mới kế tiếp. Ca «P-A96 reviewing again…» ở `live-structure.spec.js` (hết giờ lúc dời, lúc tạo Quyển), đỏ trên mã cũ.
-- **Chạm #1285** ở `features/structure/`: bên gộp sau lấy `main`.
+- **Lấy `main` 31/12**: gỡ xung đột, giữ cả hai phía; `sample-removal.ts` thêm `placed: null`; sửa số dòng ở Mục lục đọc của phiếu này.
 - **Bộ kiểm:** xem thân PR #1296.
-- **Tiêu hao:** hai phiên (làm, sửa vòng 1), không đo được hạn mức; ngữ cảnh phiên đầu có thể đã quá mốc 150k.
+- **Tiêu hao:** ba phiên (làm, sửa vòng 1, lấy `main`), không đo được hạn mức; ngữ cảnh phiên đầu có thể đã quá mốc 150k.
 
 **Còn mở** (TL đã trả lời, không cần sửa trong phiếu này)
 
 - Hộp Dời một Chương vào Quyển mới: Quyển mới ở cuối danh sách, giống «+ Quyển», không theo chỗ kể.
 - Nhóm gom xen kẽ (Chương 1 và 5, Quyển khác giữ 3, 4): so Chương đầu của hai Quyển, nên nhóm đứng trước. TL xác nhận đúng ý.
+
+**Câu hỏi cho TL**
+
+- [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) mục 1 của Mục lục đọc ghi `drafts.rs` «dòng 186–316»; PR này rút tệp còn 309 dòng nên `check_phieu_doc.py` báo 1 lỗi. Đổi thành «dòng 186–309» (cùng đoạn)?

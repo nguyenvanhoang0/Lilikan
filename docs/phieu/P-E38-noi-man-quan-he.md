@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md), [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
+- **Cần có trước** [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md), [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211) ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334); **Mở khóa** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md), [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
@@ -36,6 +36,7 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Ô «Đến» có thêm **«Trước truyện»** ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
 - **Mở hồ sơ từ một Chương** (Soạn thảo, khung bên, tên trong bài) thì ô mốc đặt sẵn Chương đó, kèm «Xem mọi lúc»; mở từ Wiki thì «Mọi lúc».
 - Hộp sửa có ô «Ghi chú» không bắt buộc («vì sao»), hiện dưới dòng quan hệ.
+- Thêm vợ chồng hay sư phụ thứ hai cùng lúc: ghi được ngay, dưới ô có câu nhắc «Lan cũng đang là vợ của Sơn từ Chương 30», không hộp hỏi (chủ dự án chốt 30/12). Quan hệ nhận nuôi đã kết thúc vẫn hiện, ghi «đã kết thúc».
 
 ## Miền hỗ trợ
 

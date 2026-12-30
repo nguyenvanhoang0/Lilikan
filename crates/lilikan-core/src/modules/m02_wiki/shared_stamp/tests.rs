@@ -437,6 +437,7 @@ fn backup_is_pending_when_shared_wiki_changes_at_the_same_commit() {
         policy: BackupPolicy::CatchUp,
         policy_version: 1,
         config_version: 1,
+        tz_offset_min: 0,
         shared_dependencies: Some(&read),
     };
     let clock = TestClock::new(100);

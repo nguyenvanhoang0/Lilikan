@@ -138,6 +138,7 @@ fn b17_desktop_child() {
             let flags = directory.clone();
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
+            let vault_for_page = serde_json::to_string(&vault).unwrap();
             let replacement = replacement_fixture::is_case(&mode);
             let measure_initial_startup = a && replacement && measure_startup();
             let webview_data = flags.join(format!("{role}-webview"));
@@ -282,7 +283,7 @@ fn b17_desktop_child() {
                 .title("Lilikan B17")
                 .data_directory(webview_data)
                 .initialization_script(format!(
-                    "globalThis.testMode = {mode_for_page}; globalThis.measureInitialStartup = {measure_initial_startup};"
+                    "globalThis.testMode = {mode_for_page}; globalThis.testVaultFolder = {vault_for_page}; globalThis.measureInitialStartup = {measure_initial_startup};"
                 ))
                 .on_page_load(move |_, payload| {
                     if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {

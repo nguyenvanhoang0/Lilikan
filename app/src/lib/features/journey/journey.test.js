@@ -11,6 +11,7 @@ import {
   sessionRows,
   sessionsIn,
   stageTotals,
+  unmeasuredRanges,
   volumeScope,
 } from "./journey.ts";
 
@@ -40,6 +41,11 @@ const data = (extra = {}) => ({
   ...extra,
 });
 const current = (scope) => ({ scope, period: "current" });
+const request = (scope, period = "current") => ({
+  scope,
+  include_wiki: false,
+  ...periodRange("2026-11-23", period),
+});
 
 test("a period is seven days, the current one ending today", () => {
   assert.deepEqual(periodRange("2026-11-23", "current"), {
@@ -79,13 +85,13 @@ test("a session across midnight is one session with words on two days", () => {
     ],
   });
   const view = data({ sessions: [night] });
-  const before = outputIn(view, { scope: "story", period: "previous" });
-  assert.equal(before.words, 120);
-  assert.equal(before.active_sessions, 1);
+  const before = outputIn(view, request("story", "previous"));
+  assert.equal(before.total.words, 120);
+  assert.equal(before.total.sessions, 1);
   // Phần sau nửa đêm rơi vào kỳ kế, phiên vẫn thuộc ngày bắt đầu.
-  const after = outputIn(view, current("story"));
-  assert.equal(after.words, 130);
-  assert.equal(after.active_sessions, 0);
+  const after = outputIn(view, request("story"));
+  assert.equal(after.total.words, 130);
+  assert.equal(after.total.sessions, 0);
 });
 
 test("output keeps zero, unmeasured and missing data apart", () => {
@@ -93,17 +99,69 @@ test("output keeps zero, unmeasured and missing data apart", () => {
     sessions: [
       session("a", "2026-11-17", { words: [{ day: "2026-11-17", words: 0 }] }),
       session("b", "2026-11-18", { active_ms: null }),
+      session("c", "2026-11-21"),
     ],
-    gaps: [{ from_day: "2026-11-19", through_day: "2026-11-20" }],
+    gaps: [
+      { from_day: "2026-11-19", through_day: "2026-11-20" },
+      { from_day: "2026-11-21", through_day: "2026-11-21" },
+    ],
   });
-  const output = outputIn(view, current("story"));
+  const output = outputIn(view, request("story"));
   assert.deepEqual(
-    output.days.map((item) => item.words),
-    [0, 10, null],
+    output.days.map((item) => [item.amounts.words, item.status]),
+    [
+      [0, "measured"],
+      [10, "measured"],
+      [null, "unmeasured"],
+      [null, "unmeasured"],
+      [10, "partially_measured"],
+      [0, "measured"],
+      [0, "measured"],
+    ],
   );
-  assert.equal(output.words, 10);
-  assert.equal(output.active_sessions, 1);
+  assert.deepEqual(output.total, { words: 20, minutes: null, sessions: 2 });
+  assert.deepEqual(unmeasuredRanges(output.days), [
+    { from_day: "2026-11-19", through_day: "2026-11-20" },
+  ]);
+  // Phút của Quyển luôn trống, không phải 0.
+  assert.equal(outputIn(view, request(volumeScope("v1"))).total.minutes, null);
   assert.deepEqual(gapsIn(view, current("standalone")), []);
+});
+
+test("a day filter narrows the list until the period moves past it", () => {
+  const view = data({
+    sessions: [session("a", "2026-11-17"), session("b", "2026-11-18")],
+  });
+  const filter = { ...current("story"), day: { day: "2026-11-17" } };
+  const ids = (today) =>
+    sessionsIn({ ...view, today }, filter).map((item) => item.session_id);
+  assert.deepEqual(ids("2026-11-23"), ["a"]);
+  // Qua nửa đêm, 17/11 rơi khỏi kỳ nên màn trở lại cả kỳ.
+  assert.deepEqual(ids("2026-11-24"), ["b"]);
+});
+
+test("the profile part joins the total only in the wiki view", () => {
+  const view = data({
+    sessions: [session("a", "2026-11-17")],
+    gaps: [{ from_day: "2026-11-18", through_day: "2026-11-18" }],
+  });
+  const wiki = [{ day: "2026-11-18", words: 300, minutes: 15 }];
+  const story = outputIn(view, request("story"), wiki);
+  assert.deepEqual(story.total, { words: 10, minutes: 1, sessions: 1 });
+  assert.equal(story.days[1].status, "unmeasured");
+  const both = outputIn(
+    view,
+    { ...request("story"), include_wiki: true },
+    wiki,
+  );
+  assert.deepEqual(both.total, {
+    words: 310,
+    minutes: 16,
+    sessions: 1,
+    wiki_words: 300,
+    wiki_minutes: 15,
+  });
+  assert.equal(both.days[1].status, "partially_measured");
 });
 
 test("a gap is cut to the period", () => {

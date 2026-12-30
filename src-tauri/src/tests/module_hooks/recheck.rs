@@ -219,3 +219,34 @@ fn only_stories_written_by_the_package_are_chosen() {
     assert_eq!(choose(PackageScope::LibraryItem(other.0), None), [copy]);
     assert_eq!(choose(PackageScope::Library, None), shelf);
 }
+
+// Nghiệm thu P-E04: lượt làm một công cụ của Truyện bật lên thì xét lại Truyện đó; xem trước và lượt chỉ tắt thì không.
+#[test]
+fn turning_a_tool_on_rechecks_the_story() {
+    let c = Case::new();
+    let target = json!({"kind":"story","id":c.story});
+    let send = |action: Value| {
+        let stamp = c.app.call("cfg_tools_get", json!({"target":target}))["stamp"].clone();
+        let op_id = op();
+        c.app.call(
+            "cfg_tools_change",
+            json!({"op_id":op_id,"target":target,"stamp":stamp,"action":action}),
+        );
+        op_id
+    };
+    let switch = |kind: &str, module: &str, on: bool| json!({"kind":kind,"edit":{"kind":"switch","module":module,"on":on}});
+    let open = || (c.open_in("m06_prop"), c.open_in("m07_moc"));
+
+    let off = send(switch("apply", "m06_prop", false));
+    skew(&c);
+    send(switch("apply", "m01_idea", false));
+    send(switch("preview", "m06_prop", true));
+    assert_eq!(open(), (0, 0));
+    send(json!({"kind":"undo","op_id":off}));
+    assert_eq!(open(), (1, 1));
+
+    send(switch("apply", "m06_prop", false));
+    c.sql("DELETE FROM review_queue");
+    send(switch("apply", "m06_prop", true));
+    assert_eq!(open(), (1, 1));
+}

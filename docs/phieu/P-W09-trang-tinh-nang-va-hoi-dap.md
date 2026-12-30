@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W09`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W09`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 172 |
 | 2 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 

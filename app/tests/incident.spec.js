@@ -55,7 +55,7 @@ async function mockIncident(page) {
 }
 
 async function createChapter(page) {
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Bản thảo đã lưu");
@@ -438,12 +438,12 @@ const PE14_TOKENS = {
     warningBg: "#f8edd3",
   },
   dark: {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },
   "sys-dark": {
-    textSoft: "#cbd6ce",
+    textSoft: "#bfcbc2",
     warning: "#e8c27a",
     warningBg: "#3a3020",
   },

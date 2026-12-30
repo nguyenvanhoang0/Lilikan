@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh».
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
 
 ## Mục lục đọc
 
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 443 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 155–245 | 155–245 | 307 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 28–75 | 28–75 | 177 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 182–272 | 182–272 | 307 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 177 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
 | 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–76 | 1–76 | 362 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
@@ -46,7 +46,9 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 1 | Ca ở Mục tiêu, có 3 cảnh, 20 liên kết tên, 5 ý, 4 ghi chú ở mỗi nửa | — | như Mục tiêu |
 | 2 | Điểm chia giữa một đoạn | — | nửa trước giữ ID đoạn, nửa sau nhận ID mới; các đoạn khác giữ ID |
 | 3 | Điểm chia đúng đầu một đoạn | — | đoạn đó sang Chương sau nguyên vẹn |
-| 4 | Một cảnh vắt qua điểm chia | — | cảnh giữ ID, có hai phần ở hai Chương (cách chia phần sẵn có của M4) |
+| 4 | Một cảnh vắt qua điểm chia | — | cảnh giữ ID, có hai phần ở hai Chương, mỗi phần theo hai đầu mút của [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) |
+| 4b | Như ca 4 khi Timeline tắt; khi cảnh đang ở Lưu trữ | vẫn chia như ca 4 |
+| 4c | Cảnh, tên hay ghi chú đã «Cần gắn lại» từ trước | ở lại Chương đầu, việc đang mở giữ nguyên; không chặn lượt chia; xem trước nêu số lượng |
 | 5 | Liên kết tên, trích đoạn, ghi chú vắt qua điểm chia | — | ở Chương chứa **đầu** của nó, biên cuối rút về điểm chia; xem trước nêu số lượng |
 | 6 | Dữ kiện theo mốc bắt đầu hay kết thúc ở cảnh, ở đoạn | — | đi theo cảnh, theo đoạn; mốc gắn cả Chương thì ở Chương đầu |
 | 7 | Điểm chia ở đầu hoặc cuối bài; một nửa chỉ có đoạn trống | — | `input.invalid`, không ghi |
@@ -72,6 +74,8 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 - `structure_ops.op_kind` đang có `CHECK IN`: migration dựng lại bảng, bỏ `CHECK` thay vì thêm mã vào.
 - Vị trí Chương sau: khóa ngay sau Chương đầu, dùng chung cách tính khóa của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md). Báo mạch kể đổi qua điểm nối của [P-A84](P-A84-diem-noi-chung-cua-lenh.md).
 - Khung đang giữ quyền sửa Doc: lưu xong rồi mới chia; khóa quyền sửa giữ tới khi commit xong, như lượt dời bản thảo.
+- M4 cần một đường chia riêng: `parts/splitting.rs` sẵn có từ chối khi Timeline tắt, cảnh ở Lưu trữ hay đang cần gắn lại, và đặt cả hai phần vào cùng một bản văn.
+- Viết phần **chuyển neo sang Doc khác** thành hàm dùng chung ngay từ đầu, đích là một Doc bất kỳ của Truyện, không chỉ Doc mới. Hàm nhận **bảng đoạn cũ sang đoạn mới kèm độ lệch ký tự**, không giả định ID đoạn giữ nguyên; một ca lõi có Doc đích đã có chữ, có neo và trùng một ID đoạn: [P-G45](P-G45-chuyen-doan-sang-chuong-khac.md) (chuyển đoạn đã chọn sang Chương khác) dùng lại.
 
 ## Miền hỗ trợ
 

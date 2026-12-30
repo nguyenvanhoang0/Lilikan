@@ -6,11 +6,11 @@ use super::*;
 /// Đọc hàng như đã lưu: `chapter` ở đây là Chương đã lưu. Đường ghi so nội dung gửi lại
 /// bằng giá trị này, nên không đổi theo Timeline (P-M64 Bất biến 6).
 pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
-    let (chapter, scene) = start_of(c, ctx, id)?;
+    let start = start_of(c, ctx, id)?;
     let args = params![ctx.to_bytes(), id.as_bytes()];
     let mut p = c
         .query_row(
-            "SELECT question, status
+            "SELECT question, status, note
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
@@ -19,8 +19,10 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 Ok(Proposition {
                     id,
                     question: r.get(0)?,
-                    chapter,
-                    scene,
+                    note: r.get(2)?,
+                    chapter: start.chapter(),
+                    scene: start.scene(),
+                    before_story: start.is_before_story(),
                     closed: r.get::<_, String>(1)? == "closed",
                     answers: vec![],
                     participants: vec![],

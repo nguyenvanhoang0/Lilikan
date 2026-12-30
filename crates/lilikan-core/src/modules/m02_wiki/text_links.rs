@@ -1,6 +1,8 @@
 //! M2 · Liên kết từ một chỗ trong bản văn tới hồ sơ Wiki. Chữ thuộc bản văn, neo thuộc N3,
 //! quyết định «chỗ này là ai» thuộc M2 và gắn theo lần gắn của neo (phiếu P-M93).
 
+use std::collections::BTreeSet;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
@@ -14,7 +16,7 @@ use crate::{
         n1_vault::storage::{DbFile, Vault},
         n3_editor::{
             DocTarget,
-            anchor::{self, AnchorBinding, AnchorRange, Attachment, Boundary},
+            anchor::{self, AnchorBinding, AnchorRange, Attachment, Boundary, ReturningAnchor},
         },
         n5_search::fold_accents,
     },
@@ -26,7 +28,7 @@ pub use reader::{LinkedPlace, LinkedProfileName, LostPlace, PlaceDecision, TextL
 use reader::{StoredPlace, read_places};
 
 /// Vai của neo giữ liên kết tên, tách khỏi neo của ý đưa vào hồ sơ.
-const NAME_ROLE: &str = "wiki_name";
+pub(super) const NAME_ROLE: &str = "wiki_name";
 
 /// Vùng trong một đoạn của revision đang xem, gồm biên đầu và loại trừ biên cuối.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -88,8 +90,8 @@ pub fn decide_text_link(
 ///
 /// Bản văn đã sang revision khác trả `conflict.stale`. Vùng chồng liên kết đang xác nhận, neo đang
 /// mất chỗ, hoặc `op_id` đã dùng cho nội dung khác trả `conflict.state`. Vùng, đích hoặc hồ sơ
-/// ngoài phạm vi trả `input.invalid`; hồ sơ Lưu trữ trả `notfound.archived`; Wiki tắt trả
-/// `module.off`.
+/// ngoài phạm vi trả `input.invalid`; bản văn, Chương, Truyện hoặc hồ sơ ở Lưu trữ trả
+/// `notfound.archived`; Wiki tắt trả `module.off`.
 pub fn decide_text_link_in(
     tx: &Transaction<'_>,
     req: &DecideTextLink,
@@ -146,12 +148,9 @@ pub fn relink_text_link(
         if current.attachment != Attachment::Lost {
             return Err(AppError::new("conflict.state").with_detail("Text link is not lost"));
         }
-        // Chỗ đã bị từ chối cũng là một chỗ có neo riêng: gắn trùng khít sẽ thành hai neo một chỗ.
-        let taken = places_in(tx, current.target, span)?.iter().any(|place| {
-            place.anchor_id != anchor_id
-                && ((place.is_confirmed() && place.overlaps(span))
-                    || (place.decided.is_some() && place.covers_exactly(span)))
-        });
+        let taken = places_in(tx, current.target, span)?
+            .iter()
+            .any(|place| place.anchor_id != anchor_id && place.blocks(span));
         if taken {
             return Err(overlap());
         }
@@ -162,6 +161,39 @@ pub fn relink_text_link(
             Ok(binding_no)
         })
     })
+}
+
+/// Bỏ các neo không được trở lại dù chữ đã về đúng chỗ (P-G03, bất biến 3), giữ nguyên quyết định.
+///
+/// Chỗ còn neo chặn như khi gắn lại bằng tay. Hai neo cùng trở lại loại nhau khi trùng khít, hoặc
+/// khi cả hai đã xác nhận mà chồng nhau; loại cả hai để kết quả không theo thứ tự ID.
+pub(super) fn choose_returning(
+    conn: &Connection,
+    target: DocTarget,
+    mut returning: Vec<ReturningAnchor>,
+) -> Result<Vec<ReturningAnchor>, AppError> {
+    let ids: BTreeSet<_> = returning.iter().map(|anchor| anchor.anchor_id).collect();
+    let (back, others): (Vec<_>, Vec<_>) = read_places(conn, target, None)?
+        .into_iter()
+        .partition(|place| ids.contains(&place.anchor_id));
+    let refused: BTreeSet<_> = back
+        .iter()
+        .filter(|place| {
+            others
+                .iter()
+                .any(|other| other.attachment != Attachment::Lost && other.blocks(&place.span))
+                || back.iter().any(|other| {
+                    other.anchor_id != place.anchor_id
+                        && (other.covers_exactly(&place.span)
+                            || (other.is_confirmed()
+                                && place.is_confirmed()
+                                && other.overlaps(&place.span)))
+                })
+        })
+        .map(|place| place.anchor_id)
+        .collect();
+    returning.retain(|anchor| !refused.contains(&anchor.anchor_id));
+    Ok(returning)
 }
 
 /// Đọc mọi chỗ đã có quyết định trong bản văn của một Truyện, xếp theo vị trí. Neo mất chỗ ở phần
@@ -175,13 +207,18 @@ pub fn list_text_links(tx: &Connection, target: DocTarget) -> Result<TextLinks, 
 struct DocHead {
     scope: Uuid,
     is_story_text: bool,
+    archived: bool,
     working: Uuid,
 }
 
 fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
     conn.query_row(
         "SELECT c.scope_id, c.context_kind = 'main' AND s.scope_kind = 'story',
-                h.working_revision_id
+                h.working_revision_id,
+                EXISTS (SELECT 1 FROM objects o WHERE o.lifecycle = 'archived' AND o.object_id IN (
+                    h.doc_id, c.scope_id,
+                    (SELECT chapter_id FROM chapter_docs d
+                     WHERE d.context_id = h.context_id AND d.doc_id = h.doc_id)))
          FROM doc_heads h JOIN contexts c ON c.context_id = h.context_id
          JOIN scopes s ON s.scope_id = c.scope_id
          WHERE h.context_id = ?1 AND h.doc_id = ?2",
@@ -191,6 +228,7 @@ fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
                 scope: Uuid::from_bytes(row.get(0)?),
                 is_story_text: row.get(1)?,
                 working: Uuid::from_bytes(row.get(2)?),
+                archived: row.get(3)?,
             })
         },
     )
@@ -210,6 +248,10 @@ fn open_story_doc(
         return Err(invalid("target"));
     }
     require_wiki_enabled(conn, doc.scope)?;
+    // Cất Chương chỉ đánh dấu Chương, không đánh dấu Doc của nó, nên phải xét cả hai và Truyện.
+    if doc.archived {
+        return Err(AppError::new("notfound.archived"));
+    }
     if doc.working != expected_rev {
         return Err(AppError::new("conflict.stale").with_detail("Document has a newer revision"));
     }

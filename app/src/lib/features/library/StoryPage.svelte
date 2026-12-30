@@ -3,34 +3,42 @@
      ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Bìa Truyện mở khung xem và hộp đổi, bìa Quyển
      chỉ mở trang (P-B58).
      Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). Đổi tên tại chỗ Truyện, Quyển (kiểu
-     Cột) và Chương (P-B57). Bản thảo đặt thẳng trong Truyện ở cuối trang (P-B59). -->
+     Cột) và Chương (P-B57). Bản thảo đặt thẳng trong Truyện ở cuối trang (P-B59).
+     Dưới đầu trang là hàng tab: «Quyển và Chương» rồi các màn đăng ký với `storyTab` (P-F18). -->
 <script lang="ts" module>
   export type VolumeView = "column" | "grid";
 
   // Kiểu xem Quyển chọn gần nhất, chung cho mọi Truyện; chỉ giữ trong lần chạy này, mở lại app về Cột
   // (phiếu P-B20, Đã chốt "Nơi nhớ kiểu xem").
   let rememberedView: VolumeView = "column";
+
+  // Dấu `:` không có trong id của màn đăng ký nên không trùng.
+  const CHAPTERS = "story:chapters";
 </script>
 
 <script lang="ts">
-  import { tick, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { newOpId } from "../../bridge/commands";
+  import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { Draft } from "../../types/gen/Draft";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import { showToast } from "../../shell/toast";
+  import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import Tabs from "../../ui/basic/Tabs.svelte";
   import type {
     DraftHome,
     LibraryAdapter,
@@ -45,6 +53,7 @@
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
   import StoredImage from "./StoredImage.svelte";
+  import { toAppError } from "../../workspace/autosave";
   import { serialReader } from "./serial-reader";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
@@ -56,10 +65,17 @@
     storyId: StoryId;
     libraryHref: string;
     links: { href: string; titleKey: string }[];
+    // Các tab sau «Quyển và Chương», và tab mà địa chỉ nêu (thiếu là tab đầu). Bấm tab chỉ xin đổi địa chỉ, vì
+    // cổng chờ lưu có thể giữ lại (phiếu P-F18).
+    tabs: readonly FeatureView[];
+    tab: string | undefined;
+    ontab: (id: string | undefined) => void;
+    // Truyện không còn hay ID sai mà nơi mở không muốn hiện lỗi.
+    onmissing?: (() => void) | undefined;
     journeyHref: string;
     timelineHref: string;
-    // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
-    timelineEnabled: () => Promise<boolean>;
+    // `tl.lin` có bật ở Truyện hay ở một Quyển không; đọc lỗi thì không hiện lối vào.
+    timelineEnabled: (volumes: readonly VolumeId[]) => Promise<boolean>;
     // Thuật ngữ bản dịch, chỉ hiện khi `lang.term` bật ở Truyện (phiếu P-E12).
     termsHref: string;
     termsEnabled: () => Promise<boolean>;
@@ -78,6 +94,8 @@
     // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
     version?: number;
     onchanged?: () => void;
+    // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
+    onarchive: (request: ArchiveRequest) => void;
   }
 
   let {
@@ -85,6 +103,10 @@
     storyId,
     libraryHref,
     links,
+    tabs,
+    tab,
+    ontab,
+    onmissing,
     journeyHref,
     timelineHref,
     timelineEnabled,
@@ -100,6 +122,7 @@
     chapterList,
     version = 0,
     onchanged = () => undefined,
+    onarchive,
   }: Props = $props();
 
   const reader = new StoryReader({
@@ -137,11 +160,32 @@
         },
   );
 
+  const tabItems = $derived([
+    { id: CHAPTERS, label: t("library.story.chapters_tab") },
+    ...tabs.map(({ id, titleKey }) => ({ id, label: t(titleKey) })),
+  ]);
+  const shownTab = $derived(
+    tab !== undefined && tabs.some(({ id }) => id === tab) ? tab : CHAPTERS,
+  );
+  const tabParams = $derived(new URLSearchParams({ story: storyId }));
+
+  $effect(() => {
+    if (error === null || onmissing === undefined) return;
+    const { code } = toAppError(error);
+    if (code === "notfound.object" || code === "input.invalid") onmissing();
+  });
+
+  // Theo giá trị, để đọc lại Truyện mà các Quyển vẫn vậy thì liên kết không nháy.
+  const volumeIds = $derived(
+    loaded?.story.volumes.map(({ volume_id }) => volume_id).join(" "),
+  );
   let timelineShown = $state(false);
   $effect(() => {
+    if (volumeIds === undefined) return;
     let current = true;
     timelineShown = false;
-    void timelineEnabled().then(
+    const volumes = volumeIds.split(" ").filter(Boolean) as VolumeId[];
+    void timelineEnabled(volumes).then(
       (enabled) => {
         if (current) timelineShown = enabled;
       },
@@ -190,6 +234,14 @@
 
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
+  // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
+  let draftsVersion = untrack(() => version);
+  $effect(() => {
+    if (version === draftsVersion) return;
+    draftsVersion = version;
+    draftsRead = { focusAt: null };
+  });
+
   // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
   async function readAgain(index: number) {
     await reader.readerOf(storyId).refresh();
@@ -204,6 +256,27 @@
     volumeOp = null;
     volumeError = null;
   });
+
+  function archiveDraft(draft: Draft, index: number) {
+    if (!loaded) return;
+    const shown = storyId;
+    const { refresh } = reader.readerOf(shown);
+    const again = async () => {
+      await refresh();
+      if (storyId === shown) draftsRead = { focusAt: index };
+    };
+    onarchive({
+      kind: "doc",
+      id: draft.doc_id,
+      story: { id: shown, title: loaded.story.story.title },
+      title: draft.title || draft.first_line,
+      number: null,
+      volume: null,
+      refresh: again,
+      onarchived: again,
+      onundone: again,
+    });
+  }
 
   function chapterHref(docId: DocId): string {
     return contextId === undefined
@@ -377,7 +450,8 @@
     {t("library.story.back")}
   </a>
 
-  {#if error !== null}
+  <!-- Đọc lại lỗi khi đang ở tab khác thì giữ tab đó, vì nó có thể còn chữ chưa lưu. -->
+  {#if error !== null && (loaded === null || shownTab === CHAPTERS)}
     <h1>{t("library.story.title")}</h1>
     <LoadError
       {error}
@@ -457,6 +531,36 @@
       </div>
     </header>
 
+    <div class="page-tabs">
+      <Tabs
+        label={t("library.story.tabs")}
+        tabs={tabItems}
+        selected={shownTab}
+        controlled
+        onselect={(id: string) => ontab(id === CHAPTERS ? undefined : id)}
+      >
+        {#snippet panel(selected)}
+          {@const view = tabs.find(({ id }) => id === selected)}
+          {#if view}
+            <!-- Màn đọc Truyện một lần lúc dựng. -->
+            {#key storyId}
+              <view.component
+                params={tabParams}
+                onback={() => ontab(undefined)}
+              />
+            {/key}
+          {:else}
+            {@render chaptersPanel(shown)}
+          {/if}
+        {/snippet}
+      </Tabs>
+    </div>
+  {/if}
+</article>
+
+{#snippet chaptersPanel(shown: StoryRead)}
+  {@const story = shown.story}
+  <div class="chapters">
     <section aria-labelledby="story-outside">
       {#if chapterList && block}
         {@render chapterList(block)}
@@ -691,17 +795,33 @@
           focusAt={draftsRead.focusAt}
           ontochapter={(draft: DraftRef, index: number) =>
             draftToChapter(draft, () => void readAgain(index))}
+          onarchive={archiveDraft}
         />
       {/key}
     {/if}
-  {/if}
-</article>
+  </div>
+{/snippet}
 
 <style>
-  .story {
+  .story,
+  .chapters {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+  }
+
+  /* Cùng cỡ với dải tab của Thư viện (`LibraryGroups`; B2 `.sh-tab`): cao 44 px (32 + 12), đệm 14 px (12 + 2), cách
+     nhau 2 px. Chỉ dải ngoài cùng, vì màn trong tab có thể có hàng tab riêng. */
+  .page-tabs > :global(.tabs > [role="tablist"]) {
+    gap: calc(var(--space-1) / 2);
+  }
+
+  .page-tabs > :global(.tabs > [role="tablist"] > [role="tab"]) {
+    min-block-size: calc(var(--control-height) + var(--space-3));
+    padding-inline: calc(var(--space-3) + var(--space-1) / 2);
+  }
+
+  .story {
     font-family: var(--font-ui);
     font-size: var(--font-size-body);
     color: var(--color-text);

@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
+| 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 95 |
 | 2 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
 | 3 | `docs/web/README.md` | dòng 29–33 | 29–33 | 133 |
 | 4 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 5 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 6 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 7 | `app/src/lib/ui/token/tokens.css` | dòng 102–255 | 102–255 | 390 |
+| 7 | `app/src/lib/ui/token/tokens.css` | dòng 102–255 | 102–255 | 405 |
 
 ## Mục tiêu
 

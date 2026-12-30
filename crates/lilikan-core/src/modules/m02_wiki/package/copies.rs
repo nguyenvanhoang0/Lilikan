@@ -1,18 +1,75 @@
 //! ID lồng trong gói Wiki v1. Nạp và hậu kiểm cùng dùng ánh xạ của cả lô.
-use super::{AppError, ImportLoadContext, Record, records::unreadable};
+use super::{
+    AppError, ImportLoadContext, PROFILE_KIND, Record,
+    capture::read_merge,
+    records::{MergeLog, unreadable},
+};
+use rusqlite::Connection;
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-fn child(parent: Uuid, field: &str, id: Uuid) -> Uuid {
+pub(super) fn child(parent: Uuid, field: &str, id: Uuid) -> Uuid {
     Uuid::new_v5(&parent, format!("{field}:{id}").as_bytes())
 }
 
+/// Đích của lượt gộp khi chỉ đích được chép, còn nguồn thì không.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kept {
+    /// Theo gói đã ánh xạ.
+    Package,
+    /// Hồ sơ gốc ở máy. Nhật ký giữ nguyên ID của gói.
+    Local(Uuid),
+    /// Lượt gộp thuộc về máy, gói không đổi.
+    Nothing,
+}
+
+// Nguồn gộp chưa chép chỉ có một đích. Máy đã có lượt gộp đó, hoặc nguồn không nạp trong lô
+// vì đang do máy giữ, thì bỏ. Nguồn mới vào kho luôn phải kèm lượt gộp, nếu không nó thành
+// hồ sơ rời. Trước và sau khi nạp phải ra cùng kết quả vì hậu kiểm gọi lại.
+fn kept_side(
+    db: &Connection,
+    log: &MergeLog,
+    loaded: &BTreeSet<Uuid>,
+    ctx: &ImportLoadContext,
+) -> Result<Kept, AppError> {
+    let Some(original) = ctx.copy_origin(log.kept_profile_id) else {
+        return Ok(Kept::Package);
+    };
+    if ctx.copy_origin(log.merged_profile_id).is_some() {
+        return Ok(Kept::Package);
+    }
+    if !loaded.contains(&log.merged_profile_id) {
+        return Ok(Kept::Nothing);
+    }
+    if let Some(mut local) = read_merge(db, log.id)? {
+        let same_kept = local.kept_profile_id == original;
+        local.kept_profile_id = log.kept_profile_id;
+        return Ok(if same_kept && local.same_merge(log) {
+            Kept::Local(original)
+        } else {
+            Kept::Nothing
+        });
+    }
+    let present = db
+        .prepare_cached(
+            "SELECT 1 FROM wiki_profiles JOIN objects ON object_id=profile_id
+             WHERE profile_id=?1 AND kind=?2 AND presence='present' AND lifecycle<>'purged_stub'",
+        )?
+        .exists(rusqlite::params![original.as_bytes(), PROFILE_KIND])?;
+    Ok(if present {
+        Kept::Local(original)
+    } else {
+        Kept::Package
+    })
+}
+
 pub(super) fn decode(
+    db: &Connection,
     values: &[Value],
     context: Option<&ImportLoadContext>,
 ) -> Result<Vec<Record>, AppError> {
-    let mut records = values
+    let records = values
         .iter()
         .map(Record::decode)
         .collect::<Result<Vec<_>, _>>()?;
@@ -20,13 +77,67 @@ pub(super) fn decode(
         return Ok(records);
     };
     let copied = |id| ctx.copy_origin(id).is_some();
-    // Mỗi nguồn gộp chỉ có một đích. Nếu chỉ chép đích thì cả nhật ký
-    // và chuyển hướng vẫn thuộc nguồn cũ, kể cả khi hậu kiểm bản sao.
-    let keep_merge = |source, destination| !copied(destination) || copied(source);
-    records.retain(|record| match record {
-        Record::Merge(merge) => keep_merge(merge.log.merged_profile_id, merge.log.kept_profile_id),
-        _ => true,
-    });
+    let loaded: BTreeSet<Uuid> = records
+        .iter()
+        .filter_map(|record| match record {
+            Record::Profile(_, profile) => Some(profile.id),
+            _ => None,
+        })
+        .collect();
+    let mut from_package = BTreeSet::new();
+    let mut settled = Vec::with_capacity(records.len());
+    for mut record in records {
+        match &mut record {
+            Record::Link(link) => link.remap(db, ctx)?,
+            Record::Adoption(adoption) => adoption.remap(db, ctx)?,
+            _ => {}
+        }
+        if let Record::Merge(merge) = &mut record {
+            match kept_side(db, &merge.log, &loaded, ctx)? {
+                Kept::Nothing => continue,
+                Kept::Local(original) => {
+                    merge.log.kept_profile_id = original;
+                    merge.kept_is_local = merge.log.undone_utc_ms.is_none();
+                }
+                Kept::Package => {
+                    from_package.insert(merge.log.id);
+                    // Khi chỉ chép hồ sơ bị gộp, đích được giữ ở máy.
+                    merge.kept_is_local = merge.log.undone_utc_ms.is_none()
+                        && copied(merge.log.merged_profile_id)
+                        && !copied(merge.log.kept_profile_id);
+                }
+            }
+        }
+        settled.push(record);
+    }
+    let mut records = settled;
+    let moved = |id| ctx.remapped_id(PROFILE_KIND, id);
+    for record in &mut records {
+        let Record::Profile(_, profile) = record else {
+            continue;
+        };
+        let own_copy = copied(profile.id);
+        let Some(details) = &mut profile.details else {
+            continue;
+        };
+        for link in details
+            .attributes
+            .iter_mut()
+            .flat_map(|field| &mut field.refs)
+        {
+            link.target_id = moved(link.target_id).unwrap_or(link.target_id);
+        }
+        if own_copy {
+            for link in &mut details.redirects {
+                link.from_profile_id = moved(link.from_profile_id).unwrap_or(link.from_profile_id);
+            }
+        } else {
+            // Nguồn được chép có lượt gộp mới, chuyển hướng của nó dựng từ nhật ký.
+            details
+                .redirects
+                .retain(|link| moved(link.from_profile_id).is_none());
+        }
+    }
     let mut fields = BTreeMap::new();
     let mut merges = BTreeMap::new();
     // Một lượt gộp có thể chuyển trường của hồ sơ xuất hiện sau nó trong gói.
@@ -36,9 +147,9 @@ pub(super) fn decode(
                 let Some(details) = &mut profile.details else {
                     continue;
                 };
-                details
-                    .redirects
-                    .retain(|link| keep_merge(link.from_profile_id, profile.id));
+                details.redirects.retain(|link| {
+                    copied(link.from_profile_id) || from_package.contains(&link.merge_id)
+                });
                 let scope = profile.owner_scope_id;
                 for name in &mut details.names {
                     name.name_id = child(profile.id, "name_id", name.name_id);

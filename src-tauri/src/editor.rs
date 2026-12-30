@@ -13,7 +13,6 @@ use lilikan_core::{
             EdResumeSetRes, SaveKind,
         },
     },
-    modules::m04_tl::TimelineAnchorSave,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -182,16 +181,16 @@ fn restore(
     Ok(())
 }
 
-/// Trả quyền sửa của khung chính nếu nó đang giữ đúng `target`, rồi chạy `change` làm `target` hết hiệu lực. Xong
+/// Trả quyền sửa của khung chính nếu nó đang giữ một trong các `targets`, rồi chạy `change` làm chúng hết hiệu lực. Xong
 /// thì xóa bản giữ quyền, để lần mở Doc kế không trả bằng mã đã hết; lỗi thì nhận lại quyền ở chỗ cũ. Khóa được
 /// giữ suốt lượt nên không lần mở Doc nào chen vào giữa.
 pub(crate) fn with_released_rights<T>(
     session: &Session,
-    target: DocTarget,
+    targets: &[DocTarget],
     change: impl FnOnce() -> Result<T, AppError>,
 ) -> Result<T, AppError> {
     let mut grant = session.lock_grant()?;
-    let Some(held) = grant.take_if(|held| held.target == target) else {
+    let Some(held) = grant.take_if(|held| targets.contains(&held.target)) else {
         return change();
     };
     if let Err(error) = session.editor.release_edit_rights(held.token) {
@@ -203,7 +202,7 @@ pub(crate) fn with_released_rights<T>(
         // Không nhận lại được thì khung mất quyền và lần lưu kế báo `conflict.edit_rights`; vẫn trả lỗi gốc.
         *grant = session
             .editor
-            .acquire_edit_rights(target, &held.pane_id)
+            .acquire_edit_rights(held.target, &held.pane_id)
             .ok()
             .map(|token| EditGrant { token, ..held });
     }
@@ -225,18 +224,15 @@ pub(crate) fn ed_doc_save(
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
     let session_end = matches!(req.save_kind, EditorSaveKind::SessionEnd);
-    let saved = session.editor.ed_doc_save_with_hooks(
-        n3_editor::EdDocSaveReq {
-            op_id,
-            target: req.target,
-            pane_id: req.pane_id,
-            edit_token,
-            expected_rev: req.expected_rev,
-            save_kind: req.save_kind.into(),
-            content: req.content,
-        },
-        &[&TimelineAnchorSave],
-    );
+    let saved = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
+        op_id,
+        target: req.target,
+        pane_id: req.pane_id,
+        edit_token,
+        expected_rev: req.expected_rev,
+        save_kind: req.save_kind.into(),
+        content: req.content,
+    });
     let written = session_end
         || saved
             .as_ref()

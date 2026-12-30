@@ -2,14 +2,18 @@
 // Trong lúc IME đang soạn, lệnh chờ chốt chữ rồi mới áp lên vùng chọn lúc đó.
 import type { Editor } from "@tiptap/core";
 import { closeHistory, redoDepth, undoDepth } from "@tiptap/pm/history";
+import { TextSelection } from "@tiptap/pm/state";
 import { STRUCTURAL_META } from "./activity-marks";
 import type { HeadingLevel } from "./extensions";
+import { selectedText } from "./selection";
 
 // `null` ở `level` là đoạn thường.
 export type FormatCommand =
   | { readonly type: "undo" | "redo" | "bold" | "italic" | "sceneBreak" }
   | { readonly type: "style"; readonly level: HeadingLevel | null }
-  | { readonly type: "symbol"; readonly symbol: string };
+  | { readonly type: "symbol"; readonly symbol: string }
+  // Bọc phần chữ đang chọn; vùng chọn vẫn là chữ cũ.
+  | { readonly type: "wrap"; readonly open: string; readonly close: string };
 
 export interface FormatSnapshot {
   readonly editable: boolean;
@@ -68,6 +72,29 @@ function typeText(editor: Editor, text: string): void {
   if (!handled) view.dispatch(insert());
 }
 
+// Dấu mở vào đoạn đầu, dấu đóng vào đoạn cuối; mỗi dấu mang định dạng của chữ kề nó trong vùng chọn.
+function wrapText(editor: Editor, open: string, close: string): void {
+  const { state, view } = editor;
+  const range = selectedText(state);
+  if (range === null) return;
+  const { from, to } = range;
+  const { doc, schema, selection, tr } = state;
+  const marksAt = (position: number) => doc.nodeAt(position)?.marks;
+  tr.insert(to, schema.text(close, marksAt(to - 1)));
+  tr.insert(from, schema.text(open, marksAt(from)));
+  const start = from + open.length;
+  const end = to + open.length;
+  const backward = selection.head < selection.anchor;
+  tr.setSelection(
+    TextSelection.create(
+      tr.doc,
+      backward ? end : start,
+      backward ? start : end,
+    ),
+  );
+  view.dispatch(tr.scrollIntoView());
+}
+
 // `beforeTyping` chạy ngay trước lượt chèn chữ, để dấu thao tác không lấy ý định của phím bấm trước đó.
 export function createFormatter(
   editor: Editor,
@@ -104,6 +131,12 @@ export function createFormatter(
         separately(() => {
           beforeTyping();
           typeText(editor, command.symbol);
+        });
+        break;
+      case "wrap":
+        separately(() => {
+          beforeTyping();
+          wrapText(editor, command.open, command.close);
         });
         break;
       case "sceneBreak":

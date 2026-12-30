@@ -12,16 +12,18 @@
   import MenuButton from "../ui/overlay/MenuButton.svelte";
   import type { DocEditor } from "./create-editor";
   import { isReplacementText, type FindSnapshot } from "./find-replace";
+  import LineGlyph from "../ui/basic/LineGlyph.svelte";
 
   interface Props {
     docEditor: () => DocEditor | null;
     // Tên tài liệu đang tìm, hiện ở ô đếm.
     target: string;
+    // Thanh đang mở.
+    open?: boolean;
   }
 
-  let { docEditor, target }: Props = $props();
+  let { docEditor, target, open = $bindable(false) }: Props = $props();
 
-  let open = $state(false);
   let replacing = $state(false);
   let query = $state("");
   let replacement = $state("");
@@ -105,7 +107,34 @@
     found = next;
     if (held === null) return;
     await tick();
-    if (held.disabled) docEditor()?.editor.view.focus();
+    if (held.disabled) returnToText();
+  }
+
+  // Enter bấm nút ngay lúc nhấn, nên khi nút mờ đi phím vẫn còn giữ: về bài lúc đó thì lượt lặp chèn đoạn trống. Chờ
+  // nhả phím, và bỏ mọi lượt lặp trong lúc chờ (phiếu P-E70).
+  let enterHeld = false;
+  let returning = false;
+
+  function returnToText(): void {
+    returning = enterHeld;
+    if (!returning) docEditor()?.editor.view.focus();
+  }
+
+  function enterDown(event: KeyboardEvent): void {
+    if (event.key !== "Enter") return;
+    enterHeld = true;
+    if (!returning || !event.repeat) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function enterUp(): void {
+    enterHeld = false;
+    if (returning) returnToText();
+  }
+
+  function keyUp(event: KeyboardEvent): void {
+    if (event.key === "Enter") enterUp();
   }
 
   function close(): void {
@@ -180,9 +209,16 @@
   function dialogClosed(): void {
     if (!replaced) return;
     replaced = false;
-    globalThis.setTimeout(() => docEditor()?.editor.view.focus(), 0);
+    globalThis.setTimeout(returnToText, 0);
   }
 </script>
+
+<!-- Đổi cửa sổ khi đang giữ phím thì không có lượt nhả nào tới đây. -->
+<svelte:window
+  onkeydowncapture={enterDown}
+  onkeyupcapture={keyUp}
+  onblur={enterUp}
+/>
 
 {#if open}
   <!-- Phím của cả thanh nổi lên từ các ô và nút bên trong. -->
@@ -274,7 +310,7 @@
     {/if}
     <span class="close">
       <Button iconOnly label={t("studio.find.close")} onclick={close}>
-        {#snippet icon()}×{/snippet}
+        {#snippet icon()}<LineGlyph shape="close" size={9} />{/snippet}
       </Button>
     </span>
   </div>
@@ -364,7 +400,7 @@
     inline-size: 100%;
     block-size: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-bg);
     color: var(--color-text);

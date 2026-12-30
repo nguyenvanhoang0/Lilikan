@@ -4,20 +4,20 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F21`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F21`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–180 | 79–180 | 453 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 571 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–184 | 24–184 | 658 |
 | 3 | `app/src/lib/features/wiki-usage/RenameDialog.svelte` | dòng 1–138 | 1–138 | 402 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 92 |
-| 5 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–60 | 20–60 | 380 |
+| 5 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
 
 ## Mục tiêu
 
@@ -55,7 +55,7 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 - **Phiên đầu chỉ nộp kế hoạch**, nêu dữ liệu hoàn tác nằm ở đâu; được thêm một migration nếu cần.
 - **Hoàn tác là một lượt ở lõi**, không phải đổi tên ngược: trả tên, chữ, và gỡ tên khác do chính lượt đó thêm.
 - Khung đang mở: Ctrl+Z **không** đi qua lượt thay; chỉ nút Hoàn tác của lượt đó trả lại.
-- Khôi phục phiên bản trước lượt thay: phép gắn lại của [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) thử cả chữ của lần gắn liền trước.
+- Khôi phục phiên bản trước lượt thay: [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) chỉ so chữ của lần gắn vừa mất, nên phiếu này tự làm phần thử chữ của lần gắn liền trước, kèm một ca.
 - Theo đúng hàng «Đổi tên Wiki có tùy chọn thay văn bản» ở 17 §6.9. Mặc định ô thay chữ **không** chọn sẵn.
 - Đổi tên trong cốt truyện (nhân vật lấy tên mới từ một Chương) là thêm tên khác, không dùng phiếu này; hộp có một câu nói vậy.
 

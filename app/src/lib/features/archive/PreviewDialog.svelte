@@ -1,7 +1,7 @@
 <!-- Khung chung của bốn hộp Lưu trữ, xóa, khôi phục (phiếu P-B80; A20 `.dlg2.wide`). Mở vào nút Hủy và không có
      biểu mẫu, nên Enter không bao giờ chạy nút chính. Tác động đổi giữa chừng thì phải xem lại trước khi chạy. -->
 <script lang="ts">
-  import { onMount, tick, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -18,6 +18,8 @@
     // Có thì tác động đã đổi từ lúc xem: hiện câu này kèm «Xem trước lại».
     staleMessage?: string | null;
     onrefresh?: () => void;
+    // Lượt ghi trước khi mở hộp đã lỗi: hiện sẵn lý do kèm Thử lại (phiếu P-E33).
+    initialFailure?: string | null;
     // Lệnh phụ ở đầu chân hộp; bấm thì hộp đóng rồi mới chạy.
     secondary?: { readonly label: string; readonly run: () => void };
     onopened: () => void;
@@ -36,6 +38,7 @@
     disabled = false,
     staleMessage = null,
     onrefresh,
+    initialFailure = null,
     secondary,
     onopened,
     onsubmit,
@@ -47,7 +50,7 @@
   let open = $state(true);
   let pending = $state(false);
   let busy = $state(false);
-  let failure = $state<string | null>(null);
+  let failure = $state<string | null>(untrack(() => initialFailure));
   let root: HTMLDivElement;
   let cancelSlot = $state<HTMLSpanElement>();
   // Việc chạy sau khi hộp đóng: báo kết quả, hoặc lệnh phụ.

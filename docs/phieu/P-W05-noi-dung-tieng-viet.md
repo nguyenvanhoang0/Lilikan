@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
-| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
-| 3 | `docs/web/README.md` | dòng 72–86 | 72–86 | 192 |
-| 4 | `docs/hien-hanh/Lilikan-00-Muc-luc-va-dinh-huong.md` | dòng 1–30 | 1–30 | 626 |
-| 5 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 126–150 | 126–150 | 700 |
+| 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 95 |
+| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 172 |
+| 3 | `docs/web/README.md` | dòng 72–86 | 72–86 | 191 |
+| 4 | `docs/hien-hanh/Lilikan-00-Muc-luc-va-dinh-huong.md` | dòng 1–30 | 1–30 | 672 |
+| 5 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 126–150 | 126–150 | 728 |
 
 ## Mục tiêu
 

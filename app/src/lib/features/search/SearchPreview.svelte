@@ -26,6 +26,16 @@
     complete: boolean;
     // Tên Truyện của phạm vi đang tìm; trống khi phạm vi không thuộc Truyện nào.
     storyTitle: string | undefined;
+    // Đoạn đang xem là đoạn thứ mấy trong các đoạn khớp của Chương.
+    position: number;
+    length: number;
+    // Đang ở dòng đầu, dòng cuối của danh sách.
+    first: boolean;
+    last: boolean;
+    // Đang tìm câu mới: kết quả còn hiện là của câu cũ nên chưa cho mở; `stale` là lúc đã chờ đủ lâu để làm mờ.
+    locked: boolean;
+    stale: boolean;
+    onstay: () => void;
     onsegment: (delta: number) => void;
     onresult: (delta: number) => void;
     onmentions: (row: WikiRow) => void;
@@ -40,6 +50,13 @@
     chapterCounts,
     complete,
     storyTitle,
+    position,
+    length,
+    first,
+    last,
+    locked,
+    stale,
+    onstay,
     onsegment,
     onresult,
     onmentions,
@@ -118,7 +135,6 @@
       ? row.chapters.find(({ hits }) => hits[0].kind === "chapter")
       : undefined,
   );
-  const length = $derived(row && "hits" in row ? row.hits.length : 0);
   let busy = $state(false);
   let notice = $state<OpenNotice | null>(null);
   let active = 0;
@@ -128,6 +144,7 @@
     // Đích đến muộn của lựa chọn cũ không được đổi khung xem đang mở.
     void row;
     void segment;
+    void locked;
     active += 1;
     busy = false;
     notice = null;
@@ -147,7 +164,7 @@
   }
 
   async function resolve(result: DocResult, version: TargetVersion) {
-    if (busy) return;
+    if (busy || locked) return;
     const id = ++active;
     busy = true;
     notice = null;
@@ -193,32 +210,37 @@
   }
 </script>
 
-<section class="preview" aria-label={t("search.preview.label")}>
+<section class="preview" class:stale aria-label={t("search.preview.label")}>
   <div class="header" data-preview-header>
     <strong>{t("search.preview.read_only")}</strong>
     {#if row?.kind === "wiki"}<span>{t("search.source.wiki")}</span>
     {:else if current}<span>{t("search.preview.snapshot")}</span>{/if}
     <span class="spacer"></span>
-    {#if current}
+    {#if current && length > 1}
       {#snippet previous()}‹{/snippet}
       {#snippet next()}›{/snippet}
-      <Button
-        iconOnly
-        icon={previous}
-        label={t("search.preview.previous_segment")}
-        disabled={segment === 0}
-        onclick={() => onsegment(-1)}
-      />
-      <span>
-        {t("search.preview.segment", { current: segment + 1, total: length })}
+      <span class="steps">
+        <Button
+          iconOnly
+          icon={previous}
+          label={t("search.preview.previous_segment")}
+          atLimit={position <= 0}
+          onclick={() => onsegment(-1)}
+        />
+        {#if complete}<span>
+            {t("search.preview.segment", {
+              current: position + 1,
+              total: length,
+            })}
+          </span>{/if}
+        <Button
+          iconOnly
+          icon={next}
+          label={t("search.preview.next_segment")}
+          atLimit={position >= length - 1}
+          onclick={() => onsegment(1)}
+        />
       </span>
-      <Button
-        iconOnly
-        icon={next}
-        label={t("search.preview.next_segment")}
-        disabled={segment >= length - 1}
-        onclick={() => onsegment(1)}
-      />
     {/if}
   </div>
 
@@ -236,7 +258,10 @@
       <div class="actions">
         <Button
           label={t("search.target.stay")}
-          onclick={() => (notice = null)}
+          onclick={() => {
+            notice = null;
+            onstay();
+          }}
         />
         {#if notice.tip && current}
           <Button
@@ -318,12 +343,13 @@
         variant="primary"
         label={t("search.target.open_hit")}
         {busy}
+        atLimit={locked}
         onclick={() => current && void resolve(current, "hit_revision")}
       />
       <button
         type="button"
         class="link"
-        aria-disabled={busy}
+        aria-disabled={busy || locked}
         onclick={() => current && void resolve(current, "main_tip")}
       >
         {t("search.target.open_tip")}
@@ -332,12 +358,14 @@
       <Button
         variant="primary"
         label={t("search.preview.open_profile")}
+        atLimit={locked}
         onclick={() => (profileOpen = true)}
       />
       <button
         type="button"
         class="link"
-        onclick={() => row?.kind === "wiki" && onmentions(row)}
+        aria-disabled={locked}
+        onclick={() => !locked && row?.kind === "wiki" && onmentions(row)}
       >
         {t("search.preview.mentions")}
       </button>
@@ -345,6 +373,7 @@
       <Button
         variant="primary"
         label={t("search.preview.open_chapters")}
+        atLimit={locked}
         onclick={() => onchapter(firstChapter.key)}
       />
     {/if}
@@ -352,18 +381,22 @@
     {#if row}
       {#snippet previousResult()}↑{/snippet}
       {#snippet nextResult()}↓{/snippet}
-      <Button
-        iconOnly
-        icon={previousResult}
-        label={t("search.preview.previous_result")}
-        onclick={() => onresult(-1)}
-      />
-      <Button
-        iconOnly
-        icon={nextResult}
-        label={t("search.preview.next_result")}
-        onclick={() => onresult(1)}
-      />
+      <span class="steps">
+        <Button
+          iconOnly
+          icon={previousResult}
+          label={t("search.preview.previous_result")}
+          atLimit={first}
+          onclick={() => onresult(-1)}
+        />
+        <Button
+          iconOnly
+          icon={nextResult}
+          label={t("search.preview.next_result")}
+          atLimit={last}
+          onclick={() => onresult(1)}
+        />
+      </span>
     {/if}
   </div>
 </section>
@@ -395,6 +428,17 @@
     box-sizing: border-box;
     min-block-size: calc(var(--space-6) + var(--space-3));
     border-block-end: var(--border-width) solid var(--color-line);
+  }
+  .stale .body {
+    opacity: 0.55;
+  }
+  /* Cụm nút và số không gãy hàng. */
+  .steps {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
   }
   .header strong {
     color: var(--color-text);
@@ -460,6 +504,10 @@
     text-align: start;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .link[aria-disabled="true"] {
+    color: var(--color-text-muted);
+    cursor: default;
   }
   .outcome {
     display: grid;

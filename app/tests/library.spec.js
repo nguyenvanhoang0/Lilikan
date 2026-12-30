@@ -419,7 +419,9 @@ for (const width of [760, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       if (longTitle) {
-        await page.getByRole("button", { name: "Truyện mới" }).click();
+        await page
+          .getByRole("button", { name: "Truyện mới", exact: true })
+          .click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
           "Truyện chưa đặt tên",
         );

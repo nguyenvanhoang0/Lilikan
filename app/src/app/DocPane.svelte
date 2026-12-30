@@ -9,13 +9,15 @@
     getTextSerializersFromSchema,
     type Editor,
   } from "@tiptap/core";
-  import { flushSync, onMount, untrack } from "svelte";
-  import type { WritingCommands } from "../lib/bridge/commands";
+  import { flushSync, onMount, tick, untrack } from "svelte";
+  import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import type { SelectionCommand } from "../lib/editor/selection";
+  import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -28,6 +30,7 @@
   import { asAppError } from "../lib/features/settings/backup-text";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
+  import { showToast } from "../lib/shell/toast";
   import type { AppError } from "../lib/types/gen/AppError";
   import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -39,8 +42,10 @@
     asCaret,
     caretOf,
     placeCaret,
+    type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import {
@@ -65,6 +70,8 @@
     owner: boolean;
     // Bộ chuyển quyền sẽ mở Doc cho khung này: khung không tự mở chỉ đọc.
     claimed: boolean;
+    // Cả kho chỉ đọc: trang đã có dải báo chung.
+    vaultReadOnly: boolean;
     // Khung đang thấy trên màn.
     shown: boolean;
     register: (frameId: string, pane: DocPaneApi) => () => void;
@@ -100,6 +107,7 @@
     target,
     owner,
     claimed,
+    vaultReadOnly,
     shown,
     register,
     resume,
@@ -123,6 +131,8 @@
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
+  let finding = $state(false);
+  let sceneCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
@@ -135,6 +145,9 @@
   let generation = $state(0);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  // Giờ bắt đầu chuỗi lỗi khi vòng lưu còn tự thử lại.
+  let retryingSince = $state<number | null>(null);
+  let causeHeight = $state(0);
   let counts = $state.raw<DocCounts | null>(null);
   let savedAt = $state<number | null>(null);
   // Có lượt lưu đang chờ. Lượt mất phản hồi không bao giờ xong, nên kết quả của vòng lưu cũng tắt cờ này.
@@ -162,6 +175,10 @@
   // Điểm khởi động chỉ dùng cho lượt mở đầu của khung.
   const startup = untrack(() => resume);
   let startupPlaced = false;
+  // Lượt nhận quyền kế tiếp mở bản đang viết, đặt con trỏ này (P-E25). Giữ tới khi mở được, để Thử lại vẫn đúng bản.
+  let toWorking: { readonly caret: Caret | null } | null = null;
+  // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
+  let keptCaret: Caret | null = null;
   // Kết quả Tìm kiếm mà khung đang hiện; đối tượng mới là lượt mở mới.
   let shownSearch: SearchOpenTarget | null = null;
   // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
@@ -172,7 +189,8 @@
     savedParagraphs = contentParagraphs(content).join();
   }
 
-  const shownEditor = $derived(editor?.docEditor()?.editor ?? null);
+  const shownDocEditor = $derived(editor?.docEditor() ?? null);
+  const shownEditor = $derived(shownDocEditor?.editor ?? null);
 
   // Mở, kéo cột công cụ hay đổi bố cục làm chữ xuống dòng lại: giữ chỗ đang đọc. Trình duyệt cùng neo thì bị dời
   // hai lần.
@@ -214,12 +232,52 @@
         plainText: () => plainTextOf(instance.editor, content),
       };
     } catch (reason) {
-      if (alive) saveError = asAppError(reason);
+      saveFailed(asAppError(reason));
       return null;
     } finally {
       holdingSaved = false;
       dropOldSaved();
     }
+  }
+
+  // Chữ đã tự lưu hết thì lượt chốt phiên không gửi gì, nên bản đó chưa có mốc. Nội dung y như bản đã lưu: lõi chỉ
+  // thêm mốc, không thêm revision.
+  async function markSaved(): Promise<void> {
+    const expected_rev = revisionId();
+    const content =
+      latestSaved?.revisionId === expected_rev ? latestSaved?.content : null;
+    if (expected_rev === undefined || !content) return;
+    const res = await withDeadline(
+      commands.edDocSave({
+        op_id: newOpId(),
+        ...target,
+        pane_id: MAIN_PANE_ID,
+        expected_rev,
+        save_kind: "session_end",
+        content,
+      }),
+    );
+    if (res !== TIMED_OUT) return;
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Đi chung nhánh lỗi với AppError của lõi.
+    throw {
+      code: "op.timeout",
+      retry: ERROR_RETRY["op.timeout"],
+      fields: null,
+      detail: null,
+    } satisfies AppError;
+  }
+
+  async function screenText(): Promise<string | null> {
+    await settle();
+    const tiptap = editor?.docEditor()?.editor;
+    return opened && tiptap ? textOf(tiptap.state.doc) : null;
+  }
+
+  function saveFailed(error: AppError) {
+    if (!alive) return;
+    const failure = session?.saveFailure;
+    saveError = error;
+    retryingSince = failure?.retrying ? failure.since : null;
   }
 
   function dropOldSaved() {
@@ -236,7 +294,7 @@
     const stopWatching = onPageHide(leave);
     const unregister = register(frameId, {
       settle,
-      open: () => read(true),
+      open: claim,
       start(res) {
         readSeq += 1;
         denied = !res.can_edit;
@@ -252,8 +310,9 @@
       openedDoc: () => opened,
       openingLine: () => opening,
       counts: () => counts,
+      // Còn tự thử lại thì giữ câu lỗi trong lúc gửi, để câu không nhấp nháy mỗi lượt (P-E93).
       saveState: () =>
-        saving
+        saving && retryingSince === null
           ? "saving"
           : saveError !== null
             ? "error"
@@ -262,11 +321,12 @@
               : "saved",
       savedAt: () => savedAt,
       saveError: () => saveError,
+      retryingSince: () => retryingSince,
       async saveAgain() {
         try {
           await session?.retry();
         } catch (reason) {
-          if (alive) saveError = asAppError(reason);
+          saveFailed(asAppError(reason));
         }
       },
       hasUnsaved: () => session?.hasUnsaved ?? false,
@@ -281,6 +341,10 @@
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
       savedBody,
+      caret: currentCaret,
+      markSaved,
+      openWorkingNext: () => (toWorking = { caret: currentCaret() }),
+      screenText,
     });
     return () => {
       alive = false;
@@ -298,14 +362,34 @@
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
   }
 
+  function currentCaret(): Caret | null {
+    const tiptap = editor?.docEditor()?.editor;
+    return tiptap && !tiptap.isDestroyed ? caretOf(tiptap) : null;
+  }
+
+  // Nhận quyền sửa. Có khóa không gian thì lõi trả bản chính, nên lượt mở sau khi ghi phiên bản, và lượt nhận lại
+  // quyền trên bài vừa sửa, hỏi bản đang viết trước. Bài vừa sửa mà bản đang viết là bản khác thì vẫn theo bản chính.
+  async function claim(): Promise<EdDocOpenRes> {
+    const shownVersion = opened?.can_edit ? opened.version_id : undefined;
+    if (!searchOpening && (toWorking !== null || shownVersion !== undefined)) {
+      const working = await read(true, null);
+      if (toWorking !== null || working.version_id === shownVersion)
+        return working;
+    }
+    return read(true);
+  }
+
   // Khung chỉ đọc mở với ID riêng, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng (Bất biến 4).
-  function read(claim: boolean): Promise<EdDocOpenRes> {
+  function read(
+    claim: boolean,
+    workspace_key: string | null = WORKSPACE_KEY,
+  ): Promise<EdDocOpenRes> {
     const snapshot = searchOpening?.snapshot;
     if (snapshot) return Promise.resolve(snapshot);
     return commands.edDocOpen({
       pane_id: claim ? MAIN_PANE_ID : frameId,
       is_main_pane: claim,
-      workspace_key: WORKSPACE_KEY,
+      workspace_key,
       continue_writing: claim && startup !== null && !startupPlaced,
       ...target,
     });
@@ -323,11 +407,30 @@
     }
   }
 
+  // Nút «Thử lại» mất cùng lỗi, kéo tiêu điểm của người dùng bàn phím theo; xong lượt mở thì trả vào khung.
+  let refocus = false;
+
   // Làm lại đúng việc vừa lỗi: xin quyền sửa, hoặc chỉ đọc lại.
   function openAgain() {
+    refocus = root?.contains(root.ownerDocument.activeElement) ?? false;
     if (claimFailed) onretryedit();
     else error = null;
   }
+
+  $effect(() => {
+    if ((opened === null && error === null) || !refocus) return;
+    refocus = false;
+    void tick().then(() => {
+      const active = root?.ownerDocument.activeElement;
+      // Tác giả đã sang chỗ khác trong lúc chờ thì thôi.
+      if (!root || (active && active !== root.ownerDocument.body)) return;
+      (
+        root.querySelector<HTMLElement>(
+          '.ProseMirror[contenteditable="true"]',
+        ) ?? root.closest<HTMLElement>("[data-frame-body]")
+      )?.focus({ preventScroll: true });
+    });
+  });
 
   $effect(() => {
     // Rời kết quả đang hiện mốc cũ cũng phải đọc lại: chữ cũ không được đứng đó mà thiếu dòng báo.
@@ -351,8 +454,22 @@
       return;
     }
     const instance = editor?.docEditor();
-    // Nhận lại quyền trên đúng bài đang hiện: giữ trình soạn để còn hoàn tác, con trỏ và vị trí cuộn.
-    if (instance && prepared && !search && revisionId() === res.revision_id) {
+    keptCaret = toWorking ? toWorking.caret : currentCaret();
+    toWorking = null;
+    // Nhận lại quyền trên đúng bài đang hiện, kể cả khi bài vừa chép sang phiên bản mới: giữ trình soạn để còn hoàn
+    // tác, con trỏ và vị trí cuộn.
+    if (
+      instance &&
+      prepared &&
+      !search &&
+      (revisionId() === res.revision_id ||
+        showsContent(instance.editor, res.content as DocContent))
+    ) {
+      if (revisionId() !== res.revision_id) {
+        savedByRev.clear();
+        savedByRev.set(res.revision_id, res.content as DocContent);
+        keepSaved(res.revision_id, res.content as DocContent);
+      }
       opened = res;
       attach(instance.editor, res);
     } else {
@@ -367,6 +484,9 @@
     }
     onopened(res.revision_id);
   }
+
+  const showsContent = (tiptap: Editor, content: DocContent) =>
+    tiptap.schema.nodeFromJSON(content).eq(tiptap.state.doc);
 
   // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
   $effect(() => {
@@ -445,7 +565,9 @@
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
     const caret = resuming
       ? resuming.caret
-      : asCaret(res.resume?.caret ?? null);
+      : res.resume === null
+        ? keptCaret
+        : asCaret(res.resume.caret);
     const placement: CaretPlacement | null =
       searchOpening || caret === null ? null : placeCaret(tiptap, caret);
     tiptap.on("selectionUpdate", ({ transaction }) => {
@@ -505,6 +627,7 @@
         },
         onSaved: () => {
           saveError = null;
+          retryingSince = null;
           saving = false;
           savedAt = Date.now();
           unsaved = session?.hasUnsaved ?? false;
@@ -516,7 +639,7 @@
           }
         },
         onError: (received) => {
-          saveError = received;
+          saveFailed(received);
           saving = false;
           unsaved = session?.hasUnsaved ?? true;
         },
@@ -525,9 +648,10 @@
     }
   }
 
-  // Phần mép trên khung bị thanh tìm dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
+  // Phần mép trên khung bị dòng nguyên nhân và thanh tìm dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
   const coveredTop = () =>
-    tools?.querySelector<HTMLElement>(":scope > *")?.offsetHeight ?? 0;
+    (saveError === null ? 0 : causeHeight) +
+    (tools?.querySelector<HTMLElement>(":scope > *")?.offsetHeight ?? 0);
 
   function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
@@ -539,11 +663,13 @@
   }
 
   function plainTextOf(tiptap: Editor, content: DocContent): string {
-    const { schema } = tiptap.state;
-    const node = schema.nodeFromJSON(content);
+    return textOf(tiptap.state.schema.nodeFromJSON(content));
+  }
+
+  function textOf(node: Editor["state"]["doc"]): string {
     return getText(node, {
       blockSeparator: "\n",
-      textSerializers: getTextSerializersFromSchema(schema),
+      textSerializers: getTextSerializersFromSchema(node.type.schema),
     });
   }
 </script>
@@ -588,21 +714,28 @@
         <p>{t("search.target.changed_detail")}</p>
       </div>
     {/if}
-    {#if !searchOpening?.snapshot && denied}
+    {#if !searchOpening?.snapshot && denied && !vaultReadOnly}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if claimError !== null}
       <ErrorState error={claimError} onretry={onretryedit} />
     {/if}
     {#if saveError !== null}
-      <ErrorState error={saveError} />
+      <div class="cause" bind:offsetHeight={causeHeight} data-save-cause>
+        <ErrorState error={saveError} />
+      </div>
     {/if}
     {#if namesError !== null}
       <ErrorState error={namesError} onretry={onretrynames} />
     {/if}
-    <div class="tools" bind:this={tools}>
+    <div
+      class="tools"
+      style:--cause-height="{saveError === null ? 0 : causeHeight}px"
+      bind:this={tools}
+    >
       <FindBar
         bind:this={findBar}
+        bind:open={finding}
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
       />
@@ -622,15 +755,27 @@
         />
       {/key}
     </div>
-    {#if shownEditor && !searchOpening?.snapshot}
-      {#key shownEditor}
-        <SceneLayer
-          editor={shownEditor}
-          {target}
+    {#if shownDocEditor}
+      {@const writable = owner && shown && opened.can_edit}
+      {#key shownDocEditor}
+        <SelectionLayer
+          docEditor={shownDocEditor}
           area={root}
-          editable={owner && shown && opened.can_edit}
-          {savedParagraphs}
+          editable={writable}
+          {finding}
+          commands={sceneCommand ? [sceneCommand] : []}
+          onrefused={(action: "copy" | "paste") =>
+            showToast({ message: t(`studio.selection.${action}_failed`) })}
         />
+        {#if !searchOpening?.snapshot}
+          <SceneLayer
+            editor={shownDocEditor.editor}
+            {target}
+            editable={writable}
+            {savedParagraphs}
+            bind:command={sceneCommand}
+          />
+        {/if}
       {/key}
     {/if}
   {/if}
@@ -658,9 +803,21 @@
     background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 
-  /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung. */
+  /* Còn lỗi lưu thì nguyên nhân không cuộn mất (P-E93). */
+  .cause {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    background: var(--color-paper);
+  }
+
+  /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung, dưới dòng nguyên nhân khi có. */
   .tools {
     display: contents;
+  }
+
+  .tools > :global(.find-bar) {
+    inset-block-start: var(--cause-height);
   }
 
   /* Cùng chữ và cùng độ rộng với vùng viết, để tên bài thẳng mép với chữ. */

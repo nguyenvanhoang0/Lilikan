@@ -139,7 +139,7 @@ pub struct ClosingState {
 /// Thứ tự kể và Chương đang dùng trong một ảnh chụp.
 pub(super) struct ClosingMap {
     pub order: NarrativeOrder,
-    active: HashSet<ChapterId>,
+    pub active: HashSet<ChapterId>,
 }
 
 impl ClosingMap {
@@ -156,7 +156,11 @@ impl ClosingMap {
 
     /// Vị trí cuối còn được tính, trống khi chỗ đóng mất vị trí kể. Cả Chương thì tính hết
     /// Chương, kể cả các cảnh chia sau này. Timeline tắt thì chỉ xét tới Chương đã lưu.
-    fn limit(&self, chapter: Option<ChapterId>, scene: Option<Uuid>) -> Option<Position> {
+    pub(super) fn limit(
+        &self,
+        chapter: Option<ChapterId>,
+        scene: Option<Uuid>,
+    ) -> Option<Position> {
         let (chapter, index) = match (scene, &self.order.scenes) {
             (Some(scene), Some(_)) => self.order.placed(Some(scene))?,
             _ => (chapter?, u64::MAX),
@@ -190,7 +194,7 @@ impl ClosingMap {
         &self,
         tx: &Transaction,
         story: StoryId,
-        start: (Option<ChapterId>, Option<Uuid>),
+        start: NarrativePlace,
         stored: Option<&ClosingRecord>,
         at: ClosingPlace,
     ) -> Result<Position, AppError> {
@@ -218,7 +222,7 @@ impl ClosingMap {
             .ok_or_else(|| invalid("at"))?;
         if self
             .order
-            .position(start.0, start.1)
+            .position_of(start)
             .is_some_and(|start| limit < start)
         {
             return Err(invalid("at"));
@@ -404,7 +408,7 @@ fn asked_position(
     tx: &Transaction,
     map: &ClosingMap,
     story: StoryId,
-    start: (Option<ChapterId>, Option<Uuid>),
+    start: NarrativePlace,
     (chapter, scene): (Option<ChapterId>, Option<Uuid>),
 ) -> Result<Option<Position>, AppError> {
     if scene.is_some() && map.order.scenes.is_none() {
@@ -429,7 +433,7 @@ fn asked_position(
     map.limit(Some(at), scene)
         .filter(|limit| {
             map.order
-                .position(start.0, start.1)
+                .position_of(start)
                 .is_none_or(|start| start <= *limit)
         })
         .map(Some)
@@ -601,6 +605,7 @@ pub fn keep_closed(v: &Vault, ctx: ContextId, id: Uuid) -> Result<Option<Closing
 /// Hoàn tác một lần đóng, mở lại hay giữ đóng: đặt lại nguyên `previous`, không kiểm gợi ý.
 /// `seen` là trạng thái bên gọi thấy sau thao tác đó, hiện trạng khác thì trả `conflict.state`.
 /// Chương đi theo cảnh nếu cảnh đã dời trong lúc đó.
+/// Không đóng được ở «Nền»: `previous` thiếu cả Chương lẫn cảnh trả `input.invalid`, trường `at`.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn restore_closing(
     v: &Vault,
@@ -610,6 +615,12 @@ pub fn restore_closing(
     previous: Option<ClosingRecord>,
     seen: Option<ClosingRecord>,
 ) -> Result<(), AppError> {
+    if let Some(ClosingRecord::Placed(closing)) = &previous
+        && closing.chapter.is_none()
+        && closing.scene.is_none()
+    {
+        return Err(invalid("at"));
+    }
     change(v, ctx, id, |tx, _| {
         let unchanged = match (stored_record(tx, ctx, id)?, &seen) {
             (Some(ClosingRecord::Placed(now)), Some(ClosingRecord::Placed(seen))) => now.same(seen),

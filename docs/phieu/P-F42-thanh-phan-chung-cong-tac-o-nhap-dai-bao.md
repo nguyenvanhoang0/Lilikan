@@ -1,0 +1,130 @@
+# P-F42 · Công tắc, ô nhập, dải báo thấy rõ; Cài đặt › Dữ liệu nói đúng trạng thái sao lưu
+
+- **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
+- **Ảnh hưởng đến** mọi màn.
+- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1541](https://github.com/nguyenvanhoang0/Lilikan/pull/1541). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1541 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** —
+
+## Mục lục đọc
+
+**14 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/ui/basic/Switch.svelte` | dòng 1–108 | 1–108 | 222 |
+| 2 | `app/src/lib/ui/basic/TextField.svelte` | dòng 60–127 | 60–127 | 107 |
+| 3 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 40–70 | 40–70 | 63 |
+| 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
+| 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 315–345 | 315–345 | 65 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 528 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 143 |
+| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 331 |
+| 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
+| 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 138 |
+| 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 252 |
+| 13 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 1–60 | 1–60 | 205 |
+| 14 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–80 | 1–80 | 328 |
+
+## Mục tiêu
+
+Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương phản cao của Windows: vẫn biết công tắc nào bật. Chọn màu thẻ «Tím» thì thẻ ra tím. Nay công tắc khóa trông y như thường, Tương phản cao thì bật và tắt giống nhau từng điểm ảnh, còn «Tím» ra cam.
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Công tắc khóa không đổi hình | cả khung, nền, nút tròn mờ 50 %, con trỏ chuột như nút mờ |
+| 2 | Tương phản cao: công tắc mất nút tròn | nút tròn `ButtonText`, khi bật nền `Highlight`; bật và tắt khác nhau |
+| 3 | Tương phản cao: sáu ô màu mất màu, mất vòng chọn | `forced-color-adjust: none` ở ô màu, vòng chọn bằng `outline` |
+| 4 | Viền ô nhập 1,28 đến 1,60 : 1; chữ gợi ý xám của trình duyệt | `--color-control-line`, chữ gợi ý `--color-text-muted`; từ 3 : 1 và 4,5 : 1 ở sáu chủ đề |
+| 4b | Hai `textarea` của Ý tưởng cũng viền mờ | để [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md), không sửa ở đây |
+| 5 | Dải kho chỉ đọc, dải trùng tên nền hồng, giống dải lỗi | `--color-warning-bg`, `--color-warning`; đổi `ViewStateNotice` rồi mọi tệp còn pha `--color-warm` cho dải báo |
+| 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
+| 6b | Hộp đổi tên mở ra với con trỏ ở cuối chữ cũ, phải tự bôi mới gõ đè được (HD-204, 211, 222, 230) | thêm `selectOnOpen` cho `Dialog`, bật ở các hộp **đổi tên**: con trỏ ở ô nhập, bôi sẵn chữ cũ. Mặc định giữ như P-F11 đã làm (con trỏ ở cuối), để mở lại «Ghi ý» còn chữ dở mà gõ thì không mất chữ |
+| 6c | Danh sách của `Dropdown` có tên 93 ký tự rộng 765 px, tràn khỏi hộp (HD-239) | rộng tối đa 420 px và không quá hộp; tên dài cắt bằng «…», có chú giải đủ tên |
+| 7 | Mục đã ẩn mờ 50 %, tên chỉ 2,92 : 1 | chữ `--color-text-muted`, bỏ độ mờ; «Đã ẩn» ở dòng phụ đủ phân biệt |
+
+## Phạm vi sửa
+
+`app/src/lib/ui/basic/` (`Switch`, `TextField`), `app/src/lib/ui/overlay/` (`Dialog`, `modal.ts`, hàng 6b; `Dropdown`, hàng 6c; `Picker`), `app/src/lib/ui/token/`, `app/src/lib/shell/ViewStateNotice.svelte`, `app/src/lib/features/settings-writing/`, các tệp còn pha `--color-warm` cho **dải báo** (kể tên ở PR; giữ nguyên chấm, viền biểu đồ và nền hàng ở `SceneTable.svelte`), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
+
+## Hợp đồng
+
+- Chạm nhiều màn: chạy đủ bộ thử giao diện, kể ca màu, ca ảnh nào đổi.
+- Hàng 7: A22 vẽ mờ 50 %, trái luật tương phản của A1.1: ghi Chỗ lệch bản sao, chờ sửa thiết kế.
+- [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) sửa `SegmentedControl`, Phần 2 dùng công tắc mờ của phần này. Tiêu đề nhóm Soạn thảo theo các nhóm đang có ([P-E57](P-E57-cai-dat-soan-thao-that.md)).
+- `Picker`: chỉ phần giá trị co lại khi hẹp, nhãn giữ đủ chữ (HD-203: «Người nói» bị cắt thành «Người …»).
+- Ô ở góc dưới của Phần 2 (hàng 2) nhận cả việc **xuất Markdown**: rời màn khi đang chạy thì ô đi theo; xong hay hỏng lúc vắng mặt thì báo, có nút mở lại màn. Nay sang màn khác là không còn gì (HD-258). [P-E28](P-E28-noi-man-nhap-goi.md) dùng lại cho nhập gói.
+- Ô `Picker` khi khóa (chỉ đọc, đang xem Quyển, Truyện mới chưa chọn cách viết) nhạt viền như `Dropdown`; nay vẫn giữ viền như bấm được (HD-270).
+- #1522 (Cài đặt), [P-F78](P-F78-sau-man-giu-khung-khi-dang-tai.md), [P-E28](P-E28-noi-man-nhap-goi.md), #1523, [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) cũng sửa `transfer/` hay `settings/`: bên gộp sau lấy `main`. Hàng 10 bỏ thanh tab, trái B4: ghi Chỗ lệch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Tương phản cao của Windows.
+- **Ngoài miền:** nối Bộ danh sách vào app thật (chờ chủ dự án).
+
+## Phần 2 · Cài đặt › Dữ liệu: trạng thái sao lưu nói đúng, kể cả khi thu gọn, chỉ đọc hay đọc lỗi (từ P-F35 cũ)
+
+### Mục tiêu
+
+Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viết tiếp. Ổ đầy, lượt sao lưu lỗi: ô ở góc dưới đổi thành «Sao lưu lỗi · Mùa gió chướng · ổ đích đầy» ở mọi màn. Nay thu gọn thì màn ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi.
+
+### Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Thu gọn thẻ là ngừng hỏi tiến độ | vẫn hỏi, mỗi 2 giây; xong thì ô và bảng đổi, nút sáng lại; lỗi thì ô ghi chữ và dấu lỗi, bấm mở lại thẻ |
+| 1b | Thẻ thu gọn mà một lượt **hỏi tiến độ** bị lỗi | không mở hộp giữa lúc đang viết, hỏi tiếp theo nhịp; ba lượt liền lỗi thì ô ghi «Chưa đọc được tiến độ sao lưu», bấm vào mở thẻ có «Thử lại» gọi thẳng hàm hỏi |
+| 2 | Rời Cài đặt khi đang sao lưu | như hàng 1, ở mọi màn |
+| 2b | Rời màn khi đang xuất Markdown: xong, hỏng, bấm Hủy | ô ở góc dưới đi theo; xong thì có «Mở lại», hỏng thì chữ và dấu lỗi, hủy thì ô mất (HD-258) |
+| 2c | Sao lưu và xuất cùng chạy | ô ghi việc đang **lỗi** trước, rồi việc bắt đầu sau; bấm vào mở đúng việc đó |
+| 3 | Thẻ ghi «phạm vi này», «Thử lại» xong thì nhảy sang Truyện khác | bốn câu của thẻ có tên phạm vi; nhiều Truyện cùng chờ thì «24 Truyện chờ sao lưu» và nút là «Sao lưu Toàn Thư viện», chạy đúng phạm vi đó (nay chỉ chạy Truyện đầu tiên, xong còn 23); vừa thử lại xong thì thẻ báo đúng Truyện đó trước |
+| 4 | Kho chỉ đọc: không dải báo, mọi nút sáng | có dải như nhóm Giao diện; «Sao lưu ngay», «Đổi nơi lưu…», công tắc nhật ký mờ kèm lý do; «Phục hồi…» vẫn bấm được vì tạo kho mới; bộ lệnh mẫu từ chối như lõi |
+| 5 | Đọc trạng thái lỗi: đóng hộp xong mất cả thẻ và bảng | thẻ ở chỗ cũ, «Chưa đọc được trạng thái sao lưu», lý do và «Thử lại»; không bật hộp lúc mới mở trang |
+| 6 | Đang đọc: chỗ trống, rồi trang nhảy xuống | khung thẻ và vài hàng chờ, `aria-busy`; không nhảy |
+| 7 | 25 Truyện là 26 dòng, đẩy «Nơi lưu gói», «Phục hồi» đi xa | bảng hiện Toàn Thư viện, các Truyện đang lỗi hoặc chờ (tối đa năm), rồi «Xem cả 25 Truyện»; tên gọi của nút có tên Truyện |
+| 8 | 1.100 px: tiêu đề cột lệch dữ liệu | khớp |
+| 9 | Bốn chỗ bấm xong mất focus (HD-119) | nút đang chạy dùng `aria-disabled`; đóng thẻ, đóng hộp thì về nút đã mở; vòng focus của app ở bảng thông tin |
+| 10 | Chữ | thanh dưới «Sao lưu hôm nay 11:44», «Chưa sao lưu»; thẻ chưa có gói nói khi nào có gói đầu; công tắc có «Bật», «Tắt»; dòng phụ ở cột trái là «Kho, sao lưu, xuất»; chỉ có một tab thì bỏ thanh tab |
+
+### Phạm vi sửa
+
+`app/src/lib/features/transfer/` (hàng 2b), `app/src/lib/features/settings/`, `app/src/lib/features/settings-general/vi.json` (một dòng), `app/src/app/` (truyền trạng thái chỉ đọc, ô ở góc dưới), `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/i18n/vi.json`, `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép) và tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+
+### Hợp đồng
+
+- Chu kỳ hỏi khi thu gọn là tham số mới ở nhóm `[goi]`, 2.000 ms, `thu`, nguồn «TL 30/12, P-F42». Thẻ đang mở giữ 500 ms. Cửa sổ thu nhỏ thì thôi hỏi, trở lại thì hỏi ngay một lượt.
+- Hai ca đang giữ chốt cũ (`backup-settings.spec.js:266`, `backup-b28.spec.js:422`, thu gọn thì ngừng hỏi) đổi kỳ vọng; kể tên ở Bàn giao.
+- [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md) (#1322) sửa thanh trạng thái của Soạn thảo, [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) sửa nơi lưu mặc định, P-A92 thêm lượt sao lưu Toàn Thư viện: bên gộp sau lấy `main`.
+- Hàng 7: B4 chưa nói khi có nhiều Truyện, ghi Chỗ lệch bản sao. Ba dòng số đo cuối của HD-121 thuộc thành phần chung: không đổi.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 200 Truyện.
+- **Ngoài miền:** «Hoạt động trên máy này» ([P-F51](P-F51-muc-tieu-theo-ky.md) làm, đưa lại thanh tab), «Thống kê sử dụng», dựng lại chỉ mục, «Mở thư mục kho» (chưa có lệnh; không thuộc bản đầu, TL 30/12).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Phần 2
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Bảy hàng đạt, đỏ trước khi sửa; hàng 2, 3 thử bằng `forced-colors: active`; hàng 4, 6 đo ở sáu chủ đề.
+- [ ] **Người kiểm:** xem trên Windows, cả Tương phản cao.
+- [ ] Phần 2: Mọi hàng đạt; hàng 1 đến 6 có ca đỏ trước khi sửa, hàng 1 có cả lượt xong và lượt lỗi.
+- [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi hình của công tắc, ô nhập.
+
+## Bàn giao
+
+Điền trước khi mở PR.

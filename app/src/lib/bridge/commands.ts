@@ -13,12 +13,19 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  cfgToolsChange,
+  cfgToolsGet,
   edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
   edResumeGet,
+  verCompare,
+  verCreate,
   verList,
+  verRestore,
+  verRevisionGet,
+  verSetMain,
   edResumeSet,
   jourGoalList,
   jourGoalPinList,
@@ -29,6 +36,7 @@ import {
   jourGoalRestore,
   jourSessionList,
   jourNoteList,
+  jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
   jourMilestoneRename,
@@ -67,6 +75,9 @@ import {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -74,6 +85,7 @@ import {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -98,13 +110,21 @@ import {
   libStoryUpdate,
   libVolumeCreate,
   libVolumeDelete,
+  libVolumeDeleteUndo,
   libVolumeMove,
   libVolumeUpdate,
   vaultArchive,
   vaultArchiveList,
+  vaultArchivePreview,
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiProfileCreate,
+  wikiProfileRename,
+  wikiProfileTypesSet,
+  wikiAliasAdd,
+  wikiAliasEdit,
+  wikiAliasRemove,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -138,9 +158,16 @@ export interface WritingCommands {
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
+  readonly vaultArchivePreview: typeof vaultArchivePreview;
   readonly vaultRestore: typeof vaultRestore;
   readonly wikiProfileArchive: typeof wikiProfileArchive;
   readonly wikiProfileRestore: typeof wikiProfileRestore;
+  readonly wikiProfileCreate: typeof wikiProfileCreate;
+  readonly wikiProfileRename: typeof wikiProfileRename;
+  readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
+  readonly wikiAliasAdd: typeof wikiAliasAdd;
+  readonly wikiAliasEdit: typeof wikiAliasEdit;
+  readonly wikiAliasRemove: typeof wikiAliasRemove;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
@@ -161,6 +188,9 @@ export interface WritingCommands {
   readonly ideaUseSet: typeof ideaUseSet;
   readonly ideaUseDetach: typeof ideaUseDetach;
   readonly ideaUseRestore: typeof ideaUseRestore;
+  readonly ideaShare: typeof ideaShare;
+  readonly ideaUnshare: typeof ideaUnshare;
+  readonly ideaCopy: typeof ideaCopy;
   readonly ideaTagRename: typeof ideaTagRename;
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
@@ -168,6 +198,7 @@ export interface WritingCommands {
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly tlNarrativeList: typeof tlNarrativeList;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
@@ -203,6 +234,7 @@ export interface WritingCommands {
   readonly jourGoalRestore: typeof jourGoalRestore;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
+  readonly jourOutputGet: typeof jourOutputGet;
   readonly jourMilestoneList: typeof jourMilestoneList;
   readonly jourMilestoneCreate: typeof jourMilestoneCreate;
   readonly jourMilestoneRename: typeof jourMilestoneRename;
@@ -214,6 +246,7 @@ export interface WritingCommands {
   readonly libStoryUpdate: typeof libStoryUpdate;
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
+  readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
   readonly libVolumeMove: typeof libVolumeMove;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
@@ -228,13 +261,20 @@ export interface WritingCommands {
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
+  readonly verCompare: typeof verCompare;
+  readonly verCreate: typeof verCreate;
   readonly verList: typeof verList;
+  readonly verRestore: typeof verRestore;
+  readonly verRevisionGet: typeof verRevisionGet;
+  readonly verSetMain: typeof verSetMain;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly cfgToolsChange: typeof cfgToolsChange;
+  readonly cfgToolsGet: typeof cfgToolsGet;
   readonly wikiProfileGet: typeof wikiProfileGet;
   readonly wikiProfileList: typeof wikiProfileList;
 }
@@ -247,9 +287,16 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultOpen,
   vaultArchive,
   vaultArchiveList,
+  vaultArchivePreview,
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiProfileCreate,
+  wikiProfileRename,
+  wikiProfileTypesSet,
+  wikiAliasAdd,
+  wikiAliasEdit,
+  wikiAliasRemove,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -270,6 +317,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -277,6 +327,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -312,6 +363,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourGoalRestore,
   jourSessionList,
   jourNoteList,
+  jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
   jourMilestoneRename,
@@ -323,6 +375,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryUpdate,
   libVolumeCreate,
   libVolumeDelete,
+  libVolumeDeleteUndo,
   libVolumeMove,
   libVolumeUpdate,
   libChapterUpdate,
@@ -338,7 +391,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocSave,
   edDocRename,
   edResumeGet,
+  verCompare,
+  verCreate,
   verList,
+  verRestore,
+  verRevisionGet,
+  verSetMain,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
@@ -351,6 +409,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
+  cfgToolsChange,
+  cfgToolsGet,
   wikiProfileGet,
   wikiProfileList,
 };

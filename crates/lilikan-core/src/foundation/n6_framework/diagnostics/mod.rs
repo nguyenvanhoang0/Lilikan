@@ -2,16 +2,19 @@
 
 use std::num::NonZeroUsize;
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Weak};
 use std::thread::{self, JoinHandle};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crossbeam_channel::{Sender, bounded};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::common::{error::AppError, id::OpId};
+use crate::common::{
+    error::{AppError, ERROR_CODES},
+    id::OpId,
+};
 
 mod storage;
 
@@ -155,14 +158,17 @@ struct Stamp {
 
 impl Stamp {
     fn now(start: Instant) -> Self {
-        let utc_ms = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |duration| millis(duration.as_millis()));
         Self {
-            utc_ms,
+            utc_ms: utc_now_ms(),
             elapsed_ms: millis(start.elapsed().as_millis()),
         }
     }
+}
+
+fn utc_now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |duration| millis(duration.as_millis()))
 }
 
 fn millis(value: u128) -> i64 {
@@ -178,7 +184,56 @@ struct RunStart {
 enum Event {
     Ready(ReadyMark, Stamp),
     Resume(OpId, ResumeSample),
+    SearchIndex(SearchIndexSample),
     Finished(RunOutcome, Option<Sender<()>>),
+}
+
+/// Mẫu của chỉ mục tìm: chỉ mã trong danh mục, thời lượng và mốc lịch.
+struct SearchIndexSample {
+    code: &'static str,
+    value_ms: Option<i64>,
+    utc_ms: i64,
+}
+
+/// Mã kết quả khi luồng chỉ mục đóng quá hạn (danh_muc_ma.toml `[diagnostics]`).
+const SEARCH_CLOSE_SLOW: &str = "close_slow";
+
+/// Tay cầm để việc nền của chỉ mục tìm báo lỗi (P-G26). Chỉ giữ tham chiếu yếu tới hàng đợi, nên
+/// một phiên kho còn sống không làm `Recorder::shutdown` phải chờ. Không có bộ ghi, bộ ghi đã đóng,
+/// đã tắt ghi hoặc hàng đợi đầy thì bỏ mẫu mà không bật cờ thiếu ghi nhận của HP-01.
+#[derive(Clone, Default)]
+pub struct SearchIndexReporter {
+    sender: Weak<Sender<Event>>,
+    enabled: Arc<AtomicBool>,
+}
+
+impl SearchIndexReporter {
+    /// Ghi một lượt chỉ mục lỗi theo mã của `loi.toml`. Mã lạ được ghi là `internal.bug` để chữ
+    /// ngoài danh mục không bao giờ vào nhật ký.
+    pub fn failed(&self, code: &str) {
+        let code = ERROR_CODES
+            .iter()
+            .find(|(known, _)| *known == code)
+            .map_or("internal.bug", |(known, _)| known);
+        self.send(code, None);
+    }
+
+    /// Ghi lượt đóng luồng chỉ mục quá hạn, kèm thời gian từ lúc hủy tới lúc luồng nhả kho.
+    pub fn close_slow(&self, elapsed: Duration) {
+        self.send(SEARCH_CLOSE_SLOW, Some(millis(elapsed.as_millis())));
+    }
+
+    fn send(&self, code: &'static str, value_ms: Option<i64>) {
+        if self.enabled.load(Ordering::Relaxed)
+            && let Some(sender) = self.sender.upgrade()
+        {
+            let _ = sender.try_send(Event::SearchIndex(SearchIndexSample {
+                code,
+                value_ms,
+                utc_ms: utc_now_ms(),
+            }));
+        }
+    }
 }
 
 /// Điểm đồng bộ của luồng ghi để ca tích hợp giữ hàng đợi hoặc giao dịch thật.
@@ -195,11 +250,12 @@ pub enum RecorderCheckpoint {
 /// Bộ ghi dùng chung cho tiến trình. Lệnh báo mốc chỉ đẩy vào hàng đợi bộ nhớ.
 pub struct Recorder {
     start: Instant,
-    enabled: AtomicBool,
+    enabled: Arc<AtomicBool>,
     marks: [AtomicBool; 3],
     finished: AtomicBool,
     missing: Arc<AtomicBool>,
-    sender: Option<Sender<Event>>,
+    // Chỉ `Recorder` giữ tham chiếu mạnh lâu dài; tay cầm của chỉ mục giữ tham chiếu yếu.
+    sender: Option<Arc<Sender<Event>>>,
     worker: Option<JoinHandle<()>>,
 }
 
@@ -284,7 +340,7 @@ impl Recorder {
         let missing = Arc::new(AtomicBool::new(false));
         let mut recorder = Self {
             start,
-            enabled: AtomicBool::new(enabled),
+            enabled: Arc::new(AtomicBool::new(enabled)),
             marks: Default::default(),
             finished: AtomicBool::new(false),
             missing: Arc::clone(&missing),
@@ -308,7 +364,7 @@ impl Recorder {
                 missing.store(true, Ordering::Relaxed);
             }
         }) {
-            recorder.sender = Some(sender);
+            recorder.sender = Some(Arc::new(sender));
             recorder.worker = Some(worker);
         } else {
             recorder.missing.store(true, Ordering::Relaxed);
@@ -319,6 +375,14 @@ impl Recorder {
     /// Đổi tùy chọn cho yêu cầu mới; các mẫu đã nhận vẫn được ghi.
     pub fn set_enabled(&self, enabled: bool) {
         self.enabled.store(enabled, Ordering::Relaxed);
+    }
+
+    /// Cấp tay cầm báo lỗi chỉ mục tìm; giữ được qua lúc bộ ghi đóng.
+    pub fn search_index_reporter(&self) -> SearchIndexReporter {
+        SearchIndexReporter {
+            sender: self.sender.as_ref().map(Arc::downgrade).unwrap_or_default(),
+            enabled: Arc::clone(&self.enabled),
+        }
     }
 
     /// Xử lý cfg_diag_mark. Từ chối thời lượng âm trước khi đưa vào hàng đợi.

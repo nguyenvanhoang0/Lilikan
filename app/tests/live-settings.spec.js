@@ -15,12 +15,13 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("link", { name: "Cài đặt", exact: true }).waitFor();
   await page.keyboard.press("Control+,");
 });
-test("lists the two palette keys that work in the studio", async ({ page }) => {
+test("lists the palette and search keys that work", async ({ page }) => {
   await page.getByLabel("Tìm trong Cài đặt").fill("phim tat");
   await page.locator(".results button").first().click();
   for (const [id, key] of [
     ["quick_open", "Ctrl+P"],
     ["command_palette", "Ctrl+Shift+P"],
+    ["search", "Ctrl+Shift+F"],
   ])
     await expect(page.locator(`[data-command=${id}] kbd`)).toHaveText(key);
 });
@@ -29,7 +30,7 @@ test("opens live settings and filters rows at minimum width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 840, height: 800 });
-  await expect(page.locator("[data-setting]")).toHaveCount(4);
+  await expect(page.locator("[data-setting]")).toHaveCount(5);
   expect(
     (await page.locator("[data-settings-general] aside").boundingBox()).width,
   ).toBe(272);
@@ -78,17 +79,126 @@ test("orders held writes and rolls back to last success", async ({ page }) => {
   expect((await writes()).map((r) => r.value)).toEqual(["nga", "sang", "dark"]);
   expect(new Set((await writes()).map((r) => r.op_id)).size).toBe(3);
 });
-test("reads bundled notices after retry", async ({ page }) => {
-  await group(page, "Trợ giúp").click();
-  await page.route("**/THIRD-PARTY-NOTICES.txt", (r) => r.abort(), {
-    times: 1,
+const LICENSES = JSON.parse(readFileSync("public/licenses.json", "utf8"));
+const licenseOf = (name) => LICENSES.packages.find((p) => p.name === name);
+const dialog = (page) => page.getByRole("dialog");
+const listed = (page) => dialog(page).getByRole("option");
+const entry = (page, name) =>
+  listed(page).filter({
+    has: page.getByText(`${name} · ${licenseOf(name).license}`, {
+      exact: true,
+    }),
   });
+async function openLicenses(page) {
+  await group(page, "Trợ giúp").click();
   await row(page, "software_license").locator("button").click();
-  await page.getByRole("dialog").getByText("Thử lại").click();
-  await expect(page.getByRole("dialog").getByRole("region")).toHaveText(
-    readFileSync("public/THIRD-PARTY-NOTICES.txt", "utf8"),
-  );
+}
+
+test("lists bundled software licenses after retry", async ({ page }) => {
+  await page.route("**/licenses.json", (r) => r.abort(), { times: 1 });
+  await openLicenses(page);
+  await dialog(page).getByText("Thử lại").click();
+  await expect(listed(page)).toHaveCount(LICENSES.packages.length);
+  for (const name of [
+    "tauri",
+    "svelte",
+    "@tiptap/core",
+    "SQLite",
+    "tauri-plugin-single-instance",
+  ]) {
+    await expect(entry(page, name)).toContainText(licenseOf(name).version);
+  }
 });
+
+test("shows every text a license expression asks for", async ({ page }) => {
+  await openLicenses(page);
+  const reading = dialog(page).getByRole("region");
+  for (const [name, ...phrases] of [
+    [
+      "brotli",
+      "Permission is hereby granted, free of charge",
+      "Redistribution and use in source and binary forms",
+    ],
+    [
+      "unicode-ident",
+      "Permission is hereby granted, free of charge",
+      "UNICODE LICENSE V3",
+    ],
+    ["cssparser", "Mã nguồn: https://", "Mozilla Public License"],
+    ["selectors", "Gói không kèm văn bản", "The Servo Project Developers"],
+    ["SQLite", "The author disclaims copyright"],
+  ]) {
+    await entry(page, name).click();
+    for (const phrase of phrases) await expect(reading).toContainText(phrase);
+    await dialog(page).getByText("Về danh sách").click();
+  }
+});
+
+test("reads a license with the keyboard alone", async ({ page }) => {
+  await group(page, "Trợ giúp").click();
+  await row(page, "software_license").locator("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(listed(page).first()).toBeVisible();
+  // Danh sách dài chỉ là một điểm dừng Tab, nên tới được nút Đóng mà không đi qua từng mục.
+  await page.keyboard.press("Tab");
+  await expect(listed(page).first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    dialog(page).locator("footer").getByRole("button"),
+  ).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowUp");
+  const target = listed(page).nth(LICENSES.packages.length - 2);
+  await expect(target).toBeFocused();
+  await page.keyboard.press("Enter");
+  const reading = dialog(page).getByRole("region");
+  await expect(reading).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => reading.evaluate((n) => n.scrollTop)).not.toBe(0);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(row(page, "software_license").locator("button")).toBeFocused();
+});
+
+for (const width of [1100, 1440])
+  test(`opens the license list quickly and without overflow at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await group(page, "Trợ giúp").click();
+    const button = row(page, "software_license").locator("button");
+    // Lấy lần nhanh nhất trong ba lần mở: đo phần của màn, không đo lúc máy đang bận chạy ca khác.
+    const elapsed = [];
+    for (let turn = 0; turn < 3; turn++) {
+      if (turn > 0) {
+        await page.keyboard.press("Escape");
+        await expect(dialog(page)).toHaveCount(0);
+      }
+      elapsed.push(
+        await button.evaluate(async (node, count) => {
+          const start = performance.now();
+          node.click();
+          // Chờ một khung hình trước khi đếm, để không đếm nhầm danh sách của lần mở trước.
+          do await new Promise(requestAnimationFrame);
+          while (
+            document.querySelectorAll("dialog [role=option]").length < count
+          );
+          return performance.now() - start;
+        }, LICENSES.packages.length),
+      );
+    }
+    // Phiếu P-C39: dưới 200 ms trên Linux; máy Windows của CI không có hạn này.
+    if (process.platform === "linux")
+      expect(Math.min(...elapsed)).toBeLessThan(200);
+    const region = dialog(page).getByRole("region");
+    expect(
+      await region.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBe(0);
+  });
 test("retries before next choice and remembers page size", async ({ page }) => {
   const ipc = sampleIpc(page.evaluate.bind(page));
   await ipc.fail("cfgLocalSet", 1, "op.timeout");

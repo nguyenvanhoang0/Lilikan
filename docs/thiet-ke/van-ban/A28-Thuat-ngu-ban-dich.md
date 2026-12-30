@@ -18,11 +18,10 @@ Cầu Bến Gió
 Thuật ngữ bản dịch thuộc Đối chiếu bản dịch Nâng cao.
 Ở mức Cơ bản, Thêm công cụ không có lối vào này. Thuật ngữ đã ghi vẫn giữ trong kho và vẫn vào các gói đã xuất.
 Xem trước khi bật…
-Cặp ngôn ngữ
-Trạng thái
-Thêm thuật ngữ…
 Kho chỉ đọc. Bạn vẫn xem và tìm được thuật ngữ.
-Wiki đang tắt. Thuật ngữ vẫn dùng được; cột Hồ sơ Wiki và phần tên chưa có ẩn, mục đã gắn hồ sơ không vào gợi ý và gói cho tới khi bật lại.
+Wiki đang tắt. Thuật ngữ vẫn dùng được; phần Hồ sơ Wiki và nhóm Chưa có tên đích ẩn, mục đã gắn hồ sơ không vào gợi ý và gói cho tới khi bật lại.
+Tìm tên gốc, tên đích, ghi chú
+Thuật ngữ
 Chưa đọc được thuật ngữ.
 Kho đang bận. Thử lại sau giây lát.
 Thử lại
@@ -30,12 +29,17 @@ Ghi tên, chức danh, cách gọi riêng của Truyện và cách dịch. Mục
 Thêm thuật ngữ…
 Không có thuật ngữ khớp.
 Bỏ lọc
-
-| Gốc · {{a_srcL}} | Đích · {{a_dstL}} | Hồ sơ Wiki | Ghi chú | Lệnh |
-|---|---|---|---|---|
-
+Cuộn để nạp thêm.
+Danh sách
+Từ chối
+Duyệt
+Đưa về đề xuất
 Thêm thuật ngữ…
-Tên duyệt ở đây được ưu tiên khi chuẩn bị chương; tên Wiki chỉ dùng khi chưa có thuật ngữ. Lilikan không chép tên từ đây về Wiki.
+Sửa…
+Từ chối
+Tên đã duyệt được ưu tiên khi chuẩn bị chương; tên Wiki chỉ dùng khi chưa có thuật ngữ. Lilikan không chép tên từ đây về Wiki.
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Hoàn tác
 Nhập tên gốc.
 Nhập tên đích.
@@ -43,12 +47,12 @@ Hồ sơ Wiki
 Không có lựa chọn khớp
 Hủy
 Quay lại
-Một bảng cho mỗi cặp ngôn ngữ; ô Trạng thái lọc Đề xuất, Đã duyệt, Từ chối. Hàng Đề xuất có Duyệt, Từ chối; rê hoặc focus hàng để hiện ⋯ (Sửa…, Gắn hồ sơ…, Mở hồ sơ). Thử: Duyệt «Lão Lục»; Đã duyệt › hàng Kiếm Tâm (Wiki ghi tên khác); Thêm thuật ngữ… gõ «Ông Sáu» để thấy báo trùng; mở «Hồ sơ chưa có tên ở EN»; Tình huống «Wiki tắt», «Hồ sơ đã lưu trữ».
+Mỗi cặp ngôn ngữ một danh sách, nhóm theo Đề xuất, Đã duyệt, Từ chối và Chưa có tên đích. Trang đọc có câu dùng tên đó ở hai thứ tiếng, Duyệt, Từ chối và ⋯ (Sửa…, Gắn hồ sơ…, Mở hồ sơ). Thử: Duyệt «Lão Lục»; Đã duyệt › Kiếm Tâm (Wiki ghi tên khác); Thêm thuật ngữ… gõ «Ông Sáu» để thấy báo trùng; mở nhóm «Chưa có tên đích»; Tình huống «Wiki tắt», «Hồ sơ đã lưu trữ».
 ### 2 · Trạng thái và tên
 Ba trạng thái của thuật ngữ và sáu tình huống về tên giữa thuật ngữ và Wiki.
 #### Trạng thái thuật ngữ
 
-| Trạng thái | Nghĩa | Vào gợi ý, gói ngữ cảnh | Lệnh trên hàng |
+| Trạng thái | Nghĩa | Vào gợi ý, gói ngữ cảnh | Lệnh ở trang đọc |
 |---|---|---|---|
 | Đề xuất | Mục mới, kể cả mục thêm từ hồ sơ hay từ vùng chọn | Không | Duyệt, Từ chối; ⋯ Sửa…, Gắn hồ sơ… |
 | Đã duyệt | Tác giả đã duyệt đích danh | Được gợi ý cho gói; vào gói khi tác giả bấm «Cho vào gói» ở Chuẩn bị chương (A26 mục 2). Thắng tên Wiki vai bản dịch khi gắn cùng hồ sơ | ⋯ Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ |
@@ -59,11 +63,11 @@ Ba trạng thái của thuật ngữ và sáu tình huống về tên giữa thu
 | Tình huống tên | Hiện thế nào | Theo |
 |---|---|---|
 | Thuật ngữ đã duyệt, Wiki có tên khác | Hàng ghi «Wiki ghi «Heart-Sword»»; hộp Sửa nêu cả hai; xem trước gói hiện cả hai | P-M30: thuật ngữ thắng, hai bên lệch thì hiện cả hai |
-| Hồ sơ chưa có tên ở ngôn ngữ đích, chưa có thuật ngữ | Khối «Hồ sơ chưa có tên ở EN»: tên gốc kèm «chưa có tên đích», nút Thêm thuật ngữ… | P-M30, 09 M10 §4 |
+| Hồ sơ chưa có tên ở ngôn ngữ đích, chưa có thuật ngữ | Nhóm «Chưa có tên đích»; trang đọc có nút Thêm thuật ngữ… | P-M30, 09 M10 §4 |
 | Hồ sơ có nhiều tên bản dịch | Lấy tên đầu theo thứ tự tên; các tên còn lại ở xem trước gói | P-M30 chốt 20/12 |
-| Wiki tắt | Cột Hồ sơ Wiki và khối tên chưa có ẩn; thuật ngữ không gắn hồ sơ vẫn dùng | P-M30 chốt 20/12 (wiki_off) |
+| Wiki tắt | Phần Hồ sơ Wiki và nhóm Chưa có tên đích ẩn; thuật ngữ không gắn hồ sơ vẫn dùng | P-M30 chốt 20/12 (wiki_off) |
 | Hồ sơ đã lưu trữ | Chip viền đứt «đã lưu trữ, không vào gói»; thuật ngữ giữ | P-M30 chốt 21/12 |
-| Chép tên về Wiki | Không có lệnh; câu cuối trang nhắc | TL 18/12 |
+| Chép tên về Wiki | Không có lệnh; câu cuối trang đọc nhắc | TL 18/12 |
 
 ### 3 · Đặc tả màn
 Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dưới.
@@ -72,13 +76,13 @@ Thuật ngữ bản dịch: tab Soạn thảo của một Truyện, một bảng
 2 · Lối vào, lối ra
 Bảng ở mục 5. Lối ra: chuyển hoặc đóng tab như mọi tab của Soạn thảo; Esc ở gốc về nút gọi; hộp đóng trả focus về nút đã mở hoặc hàng vừa sửa.
 3 · Bố cục
-Không có tiêu đề lớn hay nút Quay lại vì tên đã ở thanh tab (A1.2 #119); hàng Cặp ngôn ngữ, Trạng thái, ô tìm, Thêm thuật ngữ…; bảng năm cột (Gốc, Đích, Hồ sơ Wiki, Ghi chú, lệnh); khối gập «Hồ sơ chưa có tên ở EN»; câu nhắc không chép về Wiki. Hộp Thêm, Sửa là cửa sổ vừa (A11).
+Không có tiêu đề lớn hay nút Quay lại vì tên đã ở thanh tab (A1.2 #119); ô tìm, + Thuật ngữ, Cặp ngôn ngữ; danh sách nhóm theo trạng thái bên trái, trang đọc bên phải (A1.2 #121); câu nhắc không chép về Wiki. Hộp Thêm, Sửa là cửa sổ vừa (A11).
 4 · Thành phần tái dùng
-Tab Soạn thảo, dropdown và nút đoạn A12, dropdown có ô lọc cho hồ sơ, ô tìm, menu ⋯ hiện khi rê, cửa sổ vừa, trường A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: bảng thuật ngữ theo cặp ngôn ngữ (đăng ký tra cứu §D).
+Tab Soạn thảo, dropdown và nút đoạn A12, dropdown có ô lọc cho hồ sơ, ô tìm, menu ⋯, cửa sổ vừa, trường A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Danh sách và trang đọc dùng chung (A1.2 #121).
 5 · Bảng tương tác
 Mục 6.
 6 · Phím mới
-Không có phím mới. Trong bảng: Tab qua nút của hàng, Shift+F10 mở ⋯; hộp: Enter lưu ở nút chính, Esc đóng (chờ bộ gõ chốt).
+Không có phím mới. Trong danh sách: ↑ ↓ chuyển mục, Enter duyệt mục Đề xuất, Shift+F10 mở ⋯; hộp: Enter lưu ở nút chính, Esc đóng (chờ bộ gõ chốt).
 7 · Trạng thái
 Ô Tình huống: Bình thường, Chưa có thuật ngữ, Đang tải, Lỗi đọc, Kho chỉ đọc, Wiki tắt, Hồ sơ đã lưu trữ, Nhiều thuật ngữ, Mức Cơ bản; ô tìm cho trạng thái không khớp. Năm chủ đề theo ô Chủ đề.
 8 · Chỉ số
@@ -105,8 +109,8 @@ Tám nguyên tắc cho thuật ngữ bản dịch.
 Mới luôn là đề xuấtThêm từ nút, từ hồ sơ hay từ vùng chọn đều vào Đề xuất; chỉ Duyệt đích danh mới đưa mục vào gợi ý và gói.
 Thuật ngữ thắng, Wiki vẫn thấyTên đã duyệt được dùng khi chuẩn bị chương; tên Wiki khác thì hiện cả hai, không tự sửa bên nào.
 Không chép ngược về WikiBảng này không ghi Wiki; muốn đổi tên trên hồ sơ thì Mở hồ sơ và sửa ở đó.
-Thiếu tên đích thì nói rõHồ sơ chưa có tên ở ngôn ngữ đích hiện tên gốc kèm «chưa có tên đích», có lối Thêm thuật ngữ… ngay hàng đó.
-Một bảng một cặpĐổi cặp ngôn ngữ đổi cả bảng, số đếm và khối tên chưa có; không trộn hai ngôn ngữ đích.
+Thiếu tên đích thì nói rõHồ sơ chưa có tên ở ngôn ngữ đích hiện tên gốc kèm «chưa có tên đích», có lối Thêm thuật ngữ… ở trang đọc.
+Một bảng một cặpĐổi cặp ngôn ngữ đổi cả danh sách, số đếm và nhóm Chưa có tên đích; không trộn hai ngôn ngữ đích.
 Từ chối không xóaMục từ chối giữ lại để khỏi đề xuất lại; Đưa về đề xuất khi đổi ý. Mọi lệnh có Hoàn tác ở toast.
 Chạy khi Wiki tắtThuật ngữ không gắn hồ sơ vẫn dùng; phần Wiki ẩn, không để nút cụt.
 Ẩn khi tắt mứcỞ mức Cơ bản không có lối vào; dữ liệu và gói đã xuất giữ nguyên.
@@ -139,18 +143,18 @@ Theo thiet-ke-man §5.
 | Phần tử | Chuột: bấm · nhấp đôi · chuột phải · kéo | Rê chuột, focus | Bàn phím | Phản hồi | Hoàn tác |
 |---|---|---|---|---|---|
 | Cặp ngôn ngữ (dropdown) | bấm mở · — · — · — | mục đang chọn tô nền | ↑↓, Enter, Esc | Bảng, số đếm, tab đổi theo cặp | — |
-| Trạng thái (nút đoạn) | bấm chọn · — · — · — | viền focus | ←→ | Bảng lọc lại; số trên nút giữ | — |
+| Nhóm trạng thái | bấm chọn · — · — · — | viền focus | ←→ | Mở hoặc thu nhóm; số ở đầu nhóm giữ | — |
 | Ô tìm | bấm vào ô · — · — · — | viền focus | gõ; Esc xóa chữ | Lọc theo gốc, đích, ghi chú; không khớp có Bỏ lọc | — |
 | Thêm thuật ngữ… | bấm mở hộp · — · — · — | viền focus | Enter | Hộp mở, focus Gốc | — |
-| Hàng thuật ngữ | — · nhấp đôi mở Sửa… · chuột phải mở ⋯ · — | hiện ⋯ | Tab qua nút; Shift+F10 mở ⋯ | — | — |
-| Duyệt | bấm · — · — · — | luôn hiện ở hàng Đề xuất | Enter | Hàng rời Đề xuất, số đếm đổi; toast | Hoàn tác ở toast |
-| Từ chối | bấm · — · — · — | luôn hiện ở hàng Đề xuất; trong ⋯ ở Đã duyệt | Enter | Hàng sang Từ chối; toast | Hoàn tác ở toast |
-| Đưa về đề xuất | bấm · — · — · — | luôn hiện ở hàng Từ chối | Enter | Hàng sang Đề xuất; toast | Hoàn tác ở toast |
-| ⋯ của hàng | bấm mở menu · — · — · — | hiện khi rê hoặc focus hàng | Enter, ↑↓, Esc | Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ, Mở hồ sơ | — |
+| Hàng thuật ngữ | — · nhấp đôi mở Sửa… · chuột phải mở ⋯ · — | hiện ⋯ | ↑ ↓ chuyển mục; Shift+F10 mở ⋯ | — | — |
+| Duyệt | bấm · — · — · — | ở trang đọc của mục Đề xuất | Enter | Hàng rời Đề xuất, số đếm đổi; toast | Hoàn tác ở toast |
+| Từ chối | bấm · — · — · — | ở trang đọc của mục Đề xuất; trong ⋯ ở Đã duyệt | Enter | Hàng sang Từ chối; toast | Hoàn tác ở toast |
+| Đưa về đề xuất | bấm · — · — · — | ở trang đọc của mục Từ chối | Enter | Hàng sang Đề xuất; toast | Hoàn tác ở toast |
+| ⋯ của hàng | bấm mở menu · — · — · — | luôn hiện ở trang đọc | Enter, ↑↓, Esc | Sửa…, Từ chối, Gắn / Bỏ gắn hồ sơ, Mở hồ sơ | — |
 | Hồ sơ Wiki (dropdown có ô lọc) | bấm mở · — · — · — | mục đang chọn tô nền | gõ lọc, ↑↓, Enter, Esc | Dòng dưới nói Wiki ghi tên gì hoặc chưa có tên | — |
 | Gốc, Đích (ô chữ) | bấm vào ô · — · — · — | viền focus | gõ | Lỗi tại ô khi trống; báo trùng tên gốc | — |
-| Thêm đề xuất, Lưu | bấm · — · — · — | viền focus | Enter | Hàng mới ở Đề xuất hoặc hàng đổi; toast | Hoàn tác ở toast |
-| Hồ sơ chưa có tên (khối gập) | bấm mở, đóng · — · — · — | viền focus | Enter, Space | Danh sách hồ sơ; Thêm thuật ngữ… điền sẵn Gốc và hồ sơ | — |
+| Thêm đề xuất, Lưu | bấm · — · — · — | viền focus | Enter | Mục mới ở Đề xuất hoặc mục đổi, được chọn; toast | Hoàn tác ở toast |
+| Chưa có tên đích (nhóm) | bấm mở, đóng · — · — · — | viền focus | Enter, Space | Danh sách hồ sơ; Thêm thuật ngữ… điền sẵn Gốc và hồ sơ | — |
 
 ### 7 · Số đo, ca kiểm và phần còn chờ chốt
 Đếm ở 1440 × 900 theo F4, ước trên bản thử; đo lại khi ghép A0.
@@ -159,7 +163,7 @@ Theo thiet-ke-man §5.
 | Màn | Điều khiển · ký tự | Mức |
 |---|---|---|
 | Đã duyệt · 6 hàng | 22 · khoảng 760 | Thoáng |
-| Đề xuất · 2 hàng, khối tên chưa có mở | 18 · khoảng 640 | Thoáng |
+| Đề xuất · 2 hàng, nhóm Chưa có tên đích mở | 18 · khoảng 640 | Thoáng |
 | Nhiều thuật ngữ · phần trong khung nhìn (9 hàng) | 31 · khoảng 1.050 | Thoáng |
 | Hộp Thêm thuật ngữ (có báo trùng, lệch Wiki) | 8 · khoảng 470 | Thoáng |
 
@@ -167,16 +171,16 @@ Theo thiet-ke-man §5.
 
 | Ca kiểm | Cách thử | Đúng khi |
 |---|---|---|
-| Mục mới là đề xuất | Thêm thuật ngữ… › Gốc «Bà Tư», Đích «Aunt Tu» › Thêm đề xuất | Ô Trạng thái về Đề xuất; hàng mới ở đó; số Đề xuất tăng |
+| Mục mới là đề xuất | Thêm thuật ngữ… › Gốc «Bà Tư», Đích «Aunt Tu» › Thêm đề xuất | Mục mới ở nhóm Đề xuất, được chọn; số Đề xuất tăng |
 | Duyệt | Đề xuất › Lão Lục › Duyệt | Hàng rời Đề xuất; Đã duyệt tăng; Hoàn tác trả lại |
-| Lệch tên Wiki | Đã duyệt › hàng Kiếm Tâm | «Wiki ghi «Heart-Sword»» dưới Heart Sword; không có lệnh chép về Wiki |
+| Lệch tên Wiki | Đã duyệt › Kiếm Tâm | «Wiki ghi «Heart-Sword»» dưới Heart Sword; không có lệnh chép về Wiki |
 | Chưa có tên đích | Mở «Hồ sơ chưa có tên ở EN» | Bà Tư, Chợ Nổi… kèm «chưa có tên đích»; Thêm thuật ngữ… điền sẵn |
 | Báo trùng | Thêm thuật ngữ… › Gốc «Ông Sáu» | Dải nêu mục đã có và trạng thái; vẫn lưu được |
 | Thiếu trường | Thêm đề xuất khi Đích trống | «Nhập tên đích.» tại ô; không lưu |
-| Đổi cặp | Cặp ngôn ngữ › VI → JA | Tab «Thuật ngữ · VI → JA»; bảng, số đếm, khối tên chưa có theo JA |
-| Wiki tắt | Tình huống «Wiki tắt» | Không có cột Hồ sơ Wiki và khối tên chưa có; thuật ngữ vẫn hiện |
+| Đổi cặp | Cặp ngôn ngữ › VI → JA | Tab «Thuật ngữ · VI → JA»; danh sách, số đếm, nhóm Chưa có tên đích theo JA |
+| Wiki tắt | Tình huống «Wiki tắt» | Không có phần Hồ sơ Wiki và nhóm Chưa có tên đích; thuật ngữ vẫn hiện |
 | Hồ sơ lưu trữ | Tình huống «Hồ sơ đã lưu trữ» › Đã duyệt › Xóm Lưới | Chip viền đứt «đã lưu trữ, không vào gói» |
-| Không khớp | Gõ «xyz» ở ô tìm | «Không có mục ở «…» khớp «xyz».» kèm Bỏ lọc |
+| Không khớp | Gõ «xyz» ở ô tìm | «Không có mục nào khớp «xyz».» kèm Bỏ lọc |
 | Kho chỉ đọc | Tình huống «Kho chỉ đọc» | Nút Thêm, Duyệt, Từ chối, ⋯ mờ; vẫn tìm và xem được |
 
 #### Còn chờ chốt

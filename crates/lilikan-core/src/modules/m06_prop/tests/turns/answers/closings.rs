@@ -106,9 +106,7 @@ impl Pot {
         r: TurnContent,
     ) -> Uuid {
         let r = TurnContent {
-            chapter_id,
-            scene_id,
-            ..r
+            ..r.in_chapter(chapter_id).in_scene(scene_id)
         };
         self.c.s.create(p, &r).unwrap()
     }
@@ -609,9 +607,9 @@ fn closed_before_this_version() {
     let dir = TempDir::new();
     let old = open_with_workspace_migrations_through(&dir.0, "m06_prop", 3).unwrap();
     let s = Story::in_vault(dir, old);
-    let id = s.proposition("Ai?", None, &["Dũng", "Minh"]);
+    let id = s.old_proposition("Ai?", None, &["Dũng", "Minh"]);
     let lan = s.profile("Lan");
-    s.create(id, &s.evidence(person(lan))).unwrap();
+    s.old_evidence(id, 1, lan);
     s.sql("UPDATE prop_propositions SET status='closed', closed_reason='author'");
     let s = s.reopen();
     let read = |s: &Story| {
@@ -981,8 +979,9 @@ fn still_wrong_follows_old_turns() {
     p.proof(p.s23_1);
     assert_eq!(p.closed().still_wrong, [person(p.c.old)]);
     let honest = TurnContent {
-        scene_id: Some(p.c.s.s20_3),
-        ..p.c.speech(p.c.minh, p.c.old, answer(p.c.d))
+        ..p.c
+            .speech(p.c.minh, p.c.old, answer(p.c.d))
+            .in_scene(Some(p.c.s.s20_3))
     };
     p.c.s.update(p.c.p, lie, &honest).unwrap();
     assert_eq!(p.closed().still_wrong, []);
@@ -1078,10 +1077,10 @@ fn refused_places() {
             op_id: OpId::new(),
             context_id: s.context,
             question: "Muộn?".into(),
-            start_chapter_id: Some(ch22),
-            start_scene_id: Some(p.s22_4.1),
+            note: String::new(),
             answers: vec!["Có".into()],
             participants: vec![],
+            start: place(Some(ch22), Some(p.s22_4.1)),
         },
         2,
     )

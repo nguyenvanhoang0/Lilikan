@@ -118,7 +118,8 @@ export interface PaletteIndex {
   // `label` là «chuong 12 · …», để gõ «chương 12» cũng ra.
   chapters: readonly { value: ChapterItem; text: string; label: string }[];
   docs: Searchable<DocItem>;
-  profiles: Searchable<ProfileItem>;
+  // Tên chính rồi các tên khác, gồm tên của hồ sơ đã gộp vào.
+  profiles: readonly { value: ProfileItem; names: readonly string[] }[];
   tags: Searchable<TagItem>;
 }
 
@@ -156,7 +157,10 @@ export function buildIndex(
       label: foldVi(chapterLabel(entry.value)),
     })),
     docs: searchable(source.docs, byTitle),
-    profiles: searchable(source.profiles, byTitle),
+    profiles: searchable(source.profiles, byTitle).map(({ value, text }) => ({
+      value,
+      names: [text, ...value.other_names.map((name) => foldVi(name.text))],
+    })),
     tags: searchable(source.tags, byTitle),
   };
 }
@@ -165,6 +169,19 @@ function withText<T>(entries: Searchable<T>, text: string): T[] {
   return entries
     .filter((entry) => entry.text.includes(text))
     .map(({ value }) => value);
+}
+
+// Tên đúng chữ đã gõ đứng đầu, rồi tên bắt đầu bằng chữ đó, để Enter mở đúng «Ông Sáu» chứ không phải «Con Ông Sáu».
+function matchProfiles({ profiles }: PaletteIndex, text: string) {
+  const exact: ProfileItem[] = [];
+  const starting: ProfileItem[] = [];
+  const containing: ProfileItem[] = [];
+  for (const { value, names } of profiles) {
+    if (names.includes(text)) exact.push(value);
+    else if (names.some((name) => name.startsWith(text))) starting.push(value);
+    else if (names.some((name) => name.includes(text))) containing.push(value);
+  }
+  return [...exact, ...starting, ...containing];
 }
 
 // Khớp tên đứng trước khớp menu nguồn: «>bo cuc» vẫn ra «Hai cột» thuộc menu Bố cục tab.
@@ -210,7 +227,7 @@ export function searchPalette(
   if (scope === "command") {
     groups.push(limited("command", matchCommands(index, text)));
   } else if (scope === "profile") {
-    groups.push(limited("profile", withText(index.profiles, text)));
+    groups.push(limited("profile", matchProfiles(index, text)));
   } else if (scope === "tag") {
     groups.push(limited("tag", withText(index.tags, text)));
   } else if (text === "") {
@@ -228,7 +245,7 @@ export function searchPalette(
       groups.push(limited("command", matchCommands(index, text)));
     groups.push(limited("document", documents));
     if (scope === "all")
-      groups.push(limited("profile", withText(index.profiles, text)));
+      groups.push(limited("profile", matchProfiles(index, text)));
   }
   return groups.filter(({ total }) => total > 0);
 }

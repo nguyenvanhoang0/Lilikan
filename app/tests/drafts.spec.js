@@ -233,6 +233,10 @@ test("B59-4 a failed save keeps the author in the doc and creates nothing", asyn
 }) => {
   await page.goto(`/${CHAPTER_URL}`);
   await expect(editor(page)).toBeFocused();
+  // Soạn thảo tự đọc ID Thư viện đúng một lần lúc mở (P-E99); tạo bản thảo mới đọc thêm lần nữa.
+  await expect
+    .poll(async () => (await calls(page, "libShelfList")).length)
+    .toBe(1);
   await ipc(page).fail("edDocSave", undefined, "db.disk_full");
   await page.keyboard.type("Giữ chữ. ");
   await page.keyboard.press("Control+n");
@@ -241,7 +245,7 @@ test("B59-4 a failed save keeps the author in the doc and creates nothing", asyn
   await expect(editor(page)).toContainText("Giữ chữ. ");
   await expect(editor(page)).toHaveAttribute("contenteditable", "true");
   expect(await calls(page, "edDocCreate")).toEqual([]);
-  expect(await calls(page, "libShelfList")).toEqual([]);
+  expect(await calls(page, "libShelfList")).toHaveLength(1);
 });
 
 test("B59-4 a failed creation reopens the doc and retries with the same op_id", async ({
@@ -522,7 +526,10 @@ test("B59-8 a failed leave keeps the way back", async ({ page }) => {
   await back(page).click();
   await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
   await page.keyboard.type("!");
-  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
+  // Lượt lỗi gửi lại sau `thu_lai_khi_loi_dau` (P-E93).
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i, {
+    timeout: PARAMS.luu.thu_lai_khi_loi_dau + 5000,
+  });
   await page.reload();
   await expect(back(page)).toHaveText("← Quyển");
 });

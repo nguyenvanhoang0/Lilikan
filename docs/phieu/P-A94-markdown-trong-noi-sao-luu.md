@@ -5,26 +5,26 @@
 - **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** —
+- **Cần có trước** [P-G29](P-G29-tep-xuat-mang-so-chuong.md) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 562 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 303 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 637 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–235 | 92–235 | 392 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 510 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 60–160 | 60–160 | 329 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 599–641 | 599–641 | 124 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 426 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 117 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
 ## Mục tiêu
 
-Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao lưu ở máy mượn, vào `Mùa gió chướng › Quyển 2 › 12 Cầu Bến Gió.md`, chép chữ ra nộp. Không cần cài Lilikan.
+Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao lưu ở máy mượn, vào `Mùa gió chướng › Quyển 2 › 012-Cầu Bến Gió.md`, chép chữ ra nộp. Không cần cài Lilikan.
 
 ## Bất biến
 
@@ -59,6 +59,7 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 - Chạy sau khi thế hệ đã công bố, trong cùng lượt nền, hủy được.
 - Chỉ phiên bản chính của mỗi Doc; ảnh không kèm.
 - Đo trên kho 2 triệu từ: thời gian thêm và dung lượng thêm; quá 20% thời gian của lượt sao lưu thì nêu cách giảm ở Bàn giao.
+- Ngoại truyện, Chương ở Lưu trữ đặt tên theo ca 4, 5, 7 của P-G29.
 
 ## Miền hỗ trợ
 

@@ -1,23 +1,18 @@
-// Bộ thử cách tính bộ công cụ và xem trước (phiếu P-B84).
+// Bộ thử dòng xem trước và tên của bộ công cụ (phiếu P-B84, P-E04). Kết quả bật tắt lấy từ cầu mẫu, đã so với lõi ở
+// `bridge/sample-tools.test.js`; ở đây chỉ thử cách màn đọc kết quả đó.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const TOML = readFileSync(
-  new URL(
-    "../../../../../docs/phat-trien/sqlite/danh_muc_ma.toml",
-    import.meta.url,
-  ),
-  "utf8",
-  // Git trên Windows trả tệp với xuống dòng CRLF.
-).replaceAll("\r\n", "\n");
-
 let server;
-let sample;
+let catalog;
 let toolset;
 let preview;
+let labels;
+let bridge;
+let generated;
+let i18n;
 
 before(async () => {
   server = await createServer({
@@ -29,11 +24,14 @@ before(async () => {
     optimizeDeps: { noDiscovery: true, include: [] },
     ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
   });
-  const load = (name) =>
-    server.ssrLoadModule(`/src/lib/features/toolset/${name}.ts`);
-  sample = await load("sample");
-  toolset = await load("toolset");
-  preview = await load("preview");
+  const load = (path) => server.ssrLoadModule(`/src/lib/${path}.ts`);
+  catalog = (await load("features/toolset/catalog")).CATALOG;
+  toolset = await load("features/toolset/toolset");
+  preview = await load("features/toolset/preview");
+  labels = await load("features/toolset/labels");
+  bridge = await load("bridge/sample-tools");
+  generated = (await load("types/gen/tool-catalog")).TOOL_CATALOG;
+  i18n = await load("i18n/translate");
 });
 
 after(() => server.close());
@@ -43,31 +41,57 @@ const REL = "m03_rel";
 const TL = "m04_tl";
 const PROP = "m06_prop";
 const MOC = "m07_moc";
+const VOLUME = "volume-2";
 
-const config = (base, packs = [], own = {}) => ({ base, packs, own });
-const settings = (story, volumes = {}) => ({
-  story,
-  volumes,
-  newStory: config("mix"),
-});
-const edit = (current, scope, ...edits) =>
-  edits.reduce(
-    (state, item) => toolset.applyEdit(sample.CATALOG, state, scope, item),
-    current,
-  );
-const modes = (current, scope = "story") =>
-  Object.fromEntries(
-    [...toolset.statesOf(sample.CATALOG, current, scope)]
-      .filter(([, { mode }]) => mode !== "off")
-      .map(([id, { mode }]) => [id, mode]),
-  );
-const state = (current, id, scope = "story") =>
-  toolset.statesOf(sample.CATALOG, current, scope).get(id);
-const look = (current, scope, item) =>
-  preview.previewEdit(sample.CATALOG, current, scope, item);
+// Một Truyện có một Quyển trên phép tính của cầu mẫu.
+function book(...edits) {
+  let ops = 0;
+  const tools = bridge.sampleTools({
+    state: bridge.emptyTools(),
+    persist: () => undefined,
+    readOnly: false,
+    fail: (code) => {
+      throw new Error(code);
+    },
+    storyOf: ({ kind }) => (kind === "library" ? null : "story-1"),
+    volumesOf: () => [VOLUME],
+  });
+  const read = (scope) => tools.get(toolset.targetOf(scope, "story-1"));
+  const send = (scope, kind, edit) => {
+    const { kit, stamp } = read(scope);
+    return tools.change({
+      op_id: `op-${(ops += 1)}`,
+      target: toolset.targetOf(scope, "story-1"),
+      stamp,
+      action: {
+        kind,
+        edit: toolset.coreEdit(edit, toolset.kitAt(scope, kit)),
+      },
+    });
+  };
+  const own = {
+    read,
+    look: (scope, edit) =>
+      preview.previewLines(scope, edit, send(scope, "preview", edit)),
+    state: (id, scope = "story") => toolset.readStates(read(scope)).get(id),
+    apply(scope, ...list) {
+      for (const edit of list) send(scope, "apply", edit);
+      return own;
+    },
+  };
+  return own.apply("story", ...edits);
+}
+
 const brief = ({ lines }) =>
   lines.map((line) =>
     [line.kind, line.module, line.volume].filter(Boolean).join(" "),
+  );
+const texts = ({ lines }) =>
+  lines.map((line) =>
+    labels.lineText(line, {
+      storyTitle: "Mùa gió chướng",
+      volumes: [{ id: VOLUME, title: "Quyển 2" }],
+    }),
   );
 
 const off = (module) => ({ kind: "switch", module, on: false });
@@ -77,73 +101,30 @@ const base = (value) => ({ kind: "base", base: value });
 const packs = (...value) => ({ kind: "packs", packs: value });
 const reset = (module) => ({ kind: "reset", module });
 
-// Phần của một bảng trong tệp danh mục, mỗi dòng một khóa.
-function section(name) {
-  const body = TOML.split(`\n[${name}]\n`)[1].split(/\n\[/)[0];
-  return body
-    .split("\n")
-    .filter((line) => line.trim() !== "" && !line.startsWith("#"))
-    .map((line) => {
-      const [, key, value] = line.match(/^"?([\w.]+)"? = (.*)$/);
-      return [key, value];
-    });
-}
-const text = (value, name) =>
-  value.match(new RegExp(`\\b${name} = "([^"]*)"`))[1];
-const list = (value) => [...value.matchAll(/"([^"]+)"/g)].map(([, key]) => key);
-
-test("sample_tables_match_the_catalog_file", () => {
-  const { modules, bases, packs: allPacks, packGroups } = sample.CATALOG;
-  assert.deepEqual(
-    modules
-      .flatMap(({ id, features }) =>
-        features.map((item) => [item.key, id, item.level, item.name]),
-      )
-      .toSorted((a, b) => a[1].localeCompare(b[1])),
-    section("feature")
-      .map(([key, value]) => [
-        key,
-        text(value, "chu"),
-        text(value, "muc"),
-        text(value, "ten"),
-      ])
-      .filter(([, owner]) => owner.startsWith("m"))
-      .toSorted((a, b) => a[1].localeCompare(b[1])),
-  );
-  assert.deepEqual(
-    modules
-      .filter(({ requires }) => requires.length > 0)
-      .map(({ id, requires }) => [id, requires])
-      .toSorted((a, b) => a[0].localeCompare(b[0])),
-    section("mo_dun_can").map(([key, value]) => [key, list(value)]),
-  );
-  const features = (value) => list(value.match(/tinh_nang = \[([^\]]*)\]/)[1]);
-  assert.deepEqual(
-    bases.map((kit) => [kit.key, kit.name, kit.features]),
-    section("kit_base").map(([key, value]) => [
-      key,
-      text(value, "ten"),
-      features(value),
-    ]),
-  );
-  assert.deepEqual(
-    allPacks.map((kit) => [kit.key, kit.group, kit.name, kit.features]),
-    section("kit_pack").map(([key, value]) => [
-      key,
-      text(value, "nhom"),
-      text(value, "ten"),
-      features(value),
-    ]),
-  );
-  assert.deepEqual(
-    packGroups.map(({ key, name }) => [key, `"${name}"`]),
-    section("kit_pack_group"),
-  );
+test("every_code_of_the_generated_catalog_has_its_name", () => {
+  const { modules, bases, packs: allPacks, packGroups } = generated;
+  const named = [
+    ...modules
+      .flatMap(({ features }) => features)
+      .map((item) => ["feature", item]),
+    ...bases.map((item) => ["base", item]),
+    ...allPacks.map((item) => ["pack", item]),
+    ...packGroups.map((item) => ["pack_group", item]),
+  ];
+  for (const [kind, { key, name }] of named)
+    assert.equal(i18n.t(`toolset.${kind}.${key}`), name);
+  for (const { id } of modules)
+    for (const key of [`toolset.module.${id}`, `toolset.description.${id}`])
+      assert.notEqual(i18n.t(key), key);
 });
 
-test("root_modules_come_before_the_modules_that_need_them", () => {
+test("rows_keep_the_design_order_with_roots_before_what_needs_them", () => {
+  assert.deepEqual(
+    catalog.modules.map(({ id }) => id).toSorted(),
+    generated.modules.map(({ id }) => id).toSorted(),
+  );
   const seen = new Set();
-  for (const { id, requires } of sample.CATALOG.modules) {
+  for (const { id, requires } of catalog.modules) {
     assert.ok(
       requires.every((root) => seen.has(root)),
       id,
@@ -152,94 +133,49 @@ test("root_modules_come_before_the_modules_that_need_them", () => {
   }
 });
 
-test("no_kit_with_up_to_two_packs_turns_on_a_module_without_its_root", () => {
-  const { modules, bases, packs: all } = sample.CATALOG;
-  const choices = [[]];
-  all.forEach((first, index) => {
-    choices.push([first.key]);
-    for (const second of all.slice(index + 1))
-      choices.push([first.key, second.key]);
-  });
-  let count = 0;
-  for (const { key } of bases)
-    for (const chosen of choices) {
-      const states = toolset.resolve(sample.CATALOG, config(key, chosen));
-      for (const { id, requires } of modules) {
-        const { mode, blockedBy } = states.get(id);
-        const name = `${key} + ${chosen.join(", ")}: ${id}`;
-        // Bộ có sẵn không được dựa vào bước tắt theo.
-        assert.deepEqual(blockedBy, [], name);
-        if (mode !== "off")
-          for (const root of requires)
-            assert.notEqual(states.get(root).mode, "off", name);
-      }
-      count += 1;
-    }
-  assert.equal(count, 368);
-});
-
-test("turning_on_a_module_brings_its_roots_at_basic_without_marking_them", () => {
-  const next = edit(settings(config("free")), "story", on(MOC));
-  assert.deepEqual(modes(next), {
-    m01_idea: "basic",
-    [WIKI]: "basic",
-    [TL]: "basic",
-    [MOC]: "basic",
-  });
-  assert.deepEqual(Object.keys(next.story.own), [MOC]);
-  assert.deepEqual(brief(look(settings(config("free")), "story", on(REL))), [
+test("turning_on_a_module_brings_its_roots_at_basic_and_marks_them", () => {
+  const free = book(base("free"));
+  assert.deepEqual(brief(free.look("story", on(REL))), [
     `on ${WIKI}`,
     `on ${REL}`,
   ]);
+  free.apply("story", on(MOC));
+  for (const id of [WIKI, TL, MOC]) assert.equal(free.state(id).mode, "basic");
+  assert.deepEqual(free.read("story").own_modules, [WIKI, TL, MOC]);
 });
 
-test("switching_on_enables_every_basic_feature_and_levels_add_or_drop_advanced_ones", () => {
-  const start = settings(config("free"));
-  const wiki = edit(start, "story", on(WIKI));
-  assert.deepEqual(state(wiki, WIKI).features, ["wiki.prof", "wiki.cite"]);
-  const advanced = edit(wiki, "story", level(WIKI, "adv"));
-  assert.deepEqual(state(advanced, WIKI).features, [
-    "wiki.prof",
-    "wiki.cite",
-    "wiki.canon",
-  ]);
+test("a_kit_choice_keeps_the_other_half", () => {
   assert.deepEqual(
-    state(edit(advanced, "story", level(WIKI, "basic")), WIKI),
-    state(wiki, WIKI),
+    toolset.coreEdit(base("plan"), { base: "mix", packs: ["mys"] }),
+    { kind: "kit", base: "plan", packs: ["mys"] },
   );
+  assert.deepEqual(
+    toolset.coreEdit(packs("his"), { base: "plan", packs: ["mys"] }),
+    { kind: "kit", base: "plan", packs: ["his"] },
+  );
+  // Truyện chưa áp bộ nào thì chưa có cách viết; mặc định cho Truyện mới thì theo danh mục.
+  assert.equal(toolset.kitAt("story", null).base, null);
+  assert.equal(toolset.kitAt("new-story", null).base, generated.newStoryBase);
 });
 
-test("a_module_with_only_advanced_features_stays_on_when_set_to_basic", () => {
-  const start = settings(config("free", ["mys"]));
-  assert.deepEqual(state(start, REL).features, ["wiki.relx"]);
-  const next = edit(start, "story", level(REL, "basic"));
-  assert.deepEqual(state(next, REL).features, ["wiki.rel", "wiki.stat"]);
-  assert.equal(state(next, REL).mode, "basic");
-});
-
-test("an_own_choice_survives_a_new_kit_and_blocks_what_needs_it", () => {
-  const start = edit(settings(config("mix")), "story", off(WIKI));
-  const plan = look(start, "story", base("plan"));
-  assert.deepEqual(brief(plan), [
-    "level m01_idea",
-    `level ${TL}`,
-    "on m05_cal",
-    `blocked ${REL}`,
-    `blocked ${MOC}`,
-  ]);
-  assert.equal(state(plan.next, WIKI).mode, "off");
-  assert.deepEqual(state(plan.next, REL).blockedBy, [WIKI]);
-  assert.deepEqual(state(plan.next, MOC).blockedBy, [WIKI]);
-
-  const back = edit(plan.next, "story", reset(WIKI));
+test("an_own_choice_survives_a_new_style_and_blocks_what_needs_it", () => {
+  const story = book(base("mix"), off(WIKI));
+  assert.deepEqual(story.state(REL).missing, [WIKI]);
+  const plan = story.look("story", base("plan"));
+  assert.deepEqual(
+    brief(plan).filter((line) => line.startsWith("blocked")),
+    [`blocked ${REL}`, `blocked ${MOC}`],
+  );
+  assert.ok(brief(plan).includes(`level ${TL}`));
+  assert.ok(brief(plan).includes("on m05_cal"));
+  story.apply("story", base("plan"), reset(WIKI));
   for (const id of [WIKI, REL, MOC])
-    assert.notEqual(state(back, id).mode, "off", id);
-  assert.deepEqual(back.story.own, {});
+    assert.notEqual(story.state(id).mode, "off", id);
 });
 
-test("turning_off_a_root_takes_three_modules_with_it_and_undoing_is_the_old_settings", () => {
-  const start = settings(config("free", ["mys"]));
-  const wiki = look(start, "story", off(WIKI));
+test("turning_off_a_root_names_why_the_others_go_and_keeps_the_data", () => {
+  const mystery = book(base("free"), packs("mys"));
+  const wiki = mystery.look("story", off(WIKI));
   assert.deepEqual(brief(wiki), [
     `off ${WIKI}`,
     `off ${REL}`,
@@ -247,150 +183,85 @@ test("turning_off_a_root_takes_three_modules_with_it_and_undoing_is_the_old_sett
     `off ${MOC}`,
     "data",
   ]);
-  assert.deepEqual(Object.keys(wiki.next.story.own), [WIKI]);
-  assert.deepEqual(start, settings(config("free", ["mys"])));
-});
-
-test("turning_on_a_module_the_author_blocked_clears_the_block", () => {
-  const start = edit(settings(config("mix")), "story", off(WIKI), on(REL));
-  assert.equal(state(start, WIKI).mode, "basic");
-  assert.equal(state(start, REL).mode, "basic");
-  assert.deepEqual(Object.keys(start.story.own), [REL]);
-});
-
-test("a_kit_that_changes_no_module_says_so_but_keeps_the_pack", () => {
-  const start = settings(config("mix"));
-  const short = look(start, "story", packs("short"));
-  assert.equal(short.unchanged, true);
-  assert.deepEqual(short.lines, []);
-  assert.deepEqual(short.next.story.packs, ["short"]);
-
-  // «Khung phụ» thuộc phần nền, nên gói Đa tuyến chỉ còn «Tìm cảnh» để nêu.
-  const pov = look(settings(config("plan")), "story", packs("pov"));
-  assert.deepEqual(pov.lines, [
-    { kind: "features", module: TL, added: ["search.scene"], removed: [] },
+  assert.deepEqual(texts(wiki).slice(0, 2), [
+    "Wiki.",
+    "Quan hệ và thế giới, vì cần Wiki.",
   ]);
-  const his = look(start, "story", packs("his"));
+  // Không nêu số hồ sơ: màn không gọi thêm lệnh để đếm (P-E04).
+  assert.equal(
+    texts(wiki).at(-1),
+    "Dữ liệu đã ghi vẫn ở trong Kho, bật lại là thấy.",
+  );
+});
+
+test("a_pack_that_changes_no_module_says_so_and_one_that_adds_a_feature_names_it", () => {
+  const story = book(base("mix"));
+  assert.deepEqual(story.look("story", packs("short")), {
+    unchanged: true,
+    lines: [],
+  });
   assert.deepEqual(
-    his.lines.find(({ kind }) => kind === "features"),
+    story
+      .look("story", packs("his"))
+      .lines.find(({ kind }) => kind === "features"),
     { kind: "features", module: WIKI, added: ["wiki.cite"], removed: [] },
   );
 });
 
-test("a_volume_keeps_its_own_choices_and_loses_only_what_lacks_a_root", () => {
-  const volume = "volume-2";
-  const start = edit(
-    settings(config("free", ["life"])),
-    volume,
-    on(REL),
-    level(TL, "adv"),
-  );
-  assert.equal(state(start, REL).mode, "off");
-  assert.equal(state(start, REL, volume).mode, "basic");
-  assert.equal(state(start, TL, volume).mode, "adv");
-
-  const wiki = look(start, "story", off(WIKI));
-  assert.deepEqual(brief(wiki), [
-    `off ${WIKI}`,
-    `off ${REL} ${volume}`,
-    `volume ${TL} ${volume}`,
+test("a_volume_apart_from_the_story_is_named_and_one_that_follows_is_not", () => {
+  const story = book(base("free"), packs("life"));
+  story.apply(VOLUME, on(REL), level(TL, "adv"));
+  assert.equal(story.state(REL).mode, "off");
+  assert.equal(story.state(REL, VOLUME).mode, "basic");
+  assert.deepEqual(brief(story.look("story", off("m08_journey"))), [
+    "off m08_journey",
+    `volume ${REL} ${VOLUME}`,
+    `volume ${TL} ${VOLUME}`,
     "data",
   ]);
-  assert.deepEqual(state(wiki.next, REL, volume).blockedBy, [WIKI]);
-  assert.deepEqual(wiki.next.volumes, start.volumes);
+  assert.deepEqual(brief(story.look(VOLUME, off(TL))), [
+    `off ${TL}`,
+    "story",
+    "data",
+  ]);
+});
 
-  // Truyện đã tắt Wiki mà Quyển bật lại Quan hệ thì Quyển phải bật riêng Wiki.
-  const again = edit(wiki.next, volume, on(REL));
-  assert.equal(state(again, WIKI, volume).mode, "basic");
-  assert.equal(state(again, REL, volume).mode, "basic");
-  assert.equal(state(again, WIKI).mode, "off");
-  assert.deepEqual(
-    modes(edit(again, volume, reset(REL)), volume)[REL],
-    undefined,
+test("a_volume_that_keeps_relations_says_wiki_is_missing", () => {
+  const story = book();
+  story.apply(VOLUME, off(REL), on(REL));
+  const free = story.look("story", base("free"));
+  assert.ok(
+    texts(free).includes(
+      "Quyển 2 vẫn dùng Quan hệ và thế giới Cơ bản, còn thiếu Wiki.",
+    ),
+    texts(free).join("\n"),
   );
-});
-
-test("a_volume_inherits_a_root_the_story_only_has_through_a_dependent", () => {
-  const volume = "volume-2";
-  for (const [module, root] of [
-    [REL, WIKI],
-    ["m05_cal", TL],
-    [MOC, WIKI],
-    [MOC, TL],
-  ]) {
-    const start = edit(settings(config("free")), "story", on(module));
-    const cut = look(start, volume, off(module));
-    assert.deepEqual(brief(cut), [`off ${module}`, "story", "data"], module);
-    assert.equal(state(cut.next, root, volume).mode, "basic");
-    // Quyển tự đổi mức của mô-đun gốc rồi về theo Truyện thì lại như Truyện.
-    const raised = edit(cut.next, volume, level(root, "adv"), reset(root));
-    assert.deepEqual(
-      state(raised, root, volume),
-      state(start, root),
-      `${module} ${root}`,
-    );
-  }
-});
-
-test("a_volume_without_own_choices_is_the_story_reasons_included", () => {
-  const { bases, packs: all } = sample.CATALOG;
-  for (const own of [
-    {},
-    { [WIKI]: [] },
-    { [TL]: [] },
-    { [MOC]: ["wiki.time"] },
-  ])
-    for (const { key } of bases)
-      for (const pack of all) {
-        const current = settings(config(key, [pack.key], own));
-        assert.deepEqual(
-          toolset.statesOf(sample.CATALOG, current, "volume-2"),
-          toolset.statesOf(sample.CATALOG, current, "story"),
-          `${key} + ${pack.key}`,
-        );
-      }
-});
-
-test("a_volume_that_turns_a_root_on_changes_only_that_root", () => {
-  const volume = "volume-2";
-  const start = edit(settings(config("mix")), "story", off(WIKI));
-  assert.deepEqual(state(start, REL, volume).blockedBy, [WIKI]);
-  const wiki = look(start, volume, on(WIKI));
-  assert.deepEqual(brief(wiki), [`on ${WIKI}`, "story"]);
-  assert.deepEqual(state(wiki.next, REL, volume), {
-    mode: "off",
-    features: [],
-    blockedBy: [],
+  // Mở xem Quyển sau đó: kết quả đọc của lõi không nêu, màn suy từ danh mục.
+  story.apply("story", base("free"));
+  assert.deepEqual(story.read(VOLUME).configuration.missing_dependencies, {});
+  assert.deepEqual(story.state(REL, VOLUME), {
+    mode: "basic",
+    features: ["wiki.rel", "wiki.stat"],
+    missing: [WIKI],
   });
 });
 
-test("a_root_that_nothing_needs_any_more_says_so", () => {
-  const start = edit(settings(config("free")), "story", on(REL));
-  const reasons = (item) =>
-    look(start, "story", item)
-      .lines.filter(({ kind }) => kind === "off")
-      .map(({ module, unneeded }) => [module, unneeded]);
-  assert.deepEqual(reasons(off(REL)), [
-    [WIKI, true],
-    [REL, false],
-  ]);
-  // Tắt mô-đun gốc: mục theo nó đã có lý do «cần Wiki».
-  assert.deepEqual(reasons(off(WIKI)), [
-    [WIKI, false],
-    [REL, false],
-  ]);
+test("a_volume_follows_the_core_on_wiki_and_relations", () => {
+  const story = book(base("free"), on(REL));
+  story.apply(VOLUME, off(REL));
+  assert.equal(story.state(WIKI, VOLUME).mode, "basic");
+  story.apply(VOLUME, reset(REL));
+  story.apply("story", off(WIKI));
+  story.apply(VOLUME, on(WIKI));
+  assert.equal(story.state(WIKI, VOLUME).mode, "basic");
+  assert.equal(story.state(REL, VOLUME).mode, "off");
 });
 
-test("defaults_for_new_stories_never_touch_the_story", () => {
-  const start = settings(config("free"), { "volume-2": { [TL]: ["tl.lin"] } });
-  const wiki = look(start, "new-story", off(WIKI));
+test("defaults_for_new_stories_have_no_data_to_keep_and_leave_the_story", () => {
+  const story = book();
+  const before = story.read("story");
+  const wiki = story.look("new-story", off(WIKI));
   assert.deepEqual(brief(wiki), [`off ${WIKI}`, `off ${REL}`]);
-  const next = edit(wiki.next, "new-story", base("plan"), packs("mys"));
-  assert.deepEqual(next.story, start.story);
-  assert.deepEqual(next.volumes, start.volumes);
-  assert.equal(next.newStory.base, "plan");
-});
-
-test("counts_the_wiki_profiles_the_story_uses", () => {
-  assert.equal(sample.SAMPLE_WIKI_PROFILES, 9);
+  story.apply("new-story", off(WIKI), base("plan"), packs("mys"));
+  assert.deepEqual(story.read("story"), before);
 });

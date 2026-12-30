@@ -2,31 +2,31 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển.
-- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33.
+- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md), [P-E82](P-E82-sap-lai-trang-truyen.md), [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md), [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md); **Mở khóa** —
+- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md), [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-E82](P-E82-sap-lai-trang-truyen.md), [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247); **Mở khóa** —
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
 
-**13 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 7.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 60–130 | 60–130 | 284 |
-| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 190–337 | 190–337 | 271 |
-| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–120 | 1–120 | 473 |
+| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 69–195 | 69–195 | 496 |
+| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–477 | 301–477 | 329 |
+| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–157 | 1–157 | 661 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
-| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–382 | 370–382 | 478 |
+| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–470 | 468–470 | 1.145 |
 | 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5492 | 5472–5492 | 728 |
 | 8 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–374 | 370–374 | 187 |
+| 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–468 | 468–468 | 819 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 | 11 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–140 | 1–140 | 409 |
 | 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–115 | 1–115 | 497 |
-| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–90 | 1–90 | 385 |
+| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–111 | 1–111 | 521 |
 
 ## Mục tiêu
 
@@ -43,6 +43,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 | 5 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ |
 | 6 | Lỗi đọc trang, bấm «Thử lại» bằng Enter, đọc được | focus về tên trang, ở cả trang Truyện |
 | 7 | Dòng Chương đang viết dở | có nền nhạt, đọc được bằng trình đọc màn hình |
+| 8 | Quyển bật riêng một công cụ mà Truyện tắt | liên kết theo mức của Quyển, như [P-F62](P-F62-bo-cong-cu-noi-that.md) |
 
 ## Phạm vi sửa
 
@@ -53,6 +54,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 - Dòng trên tên dùng khóa `structure.page.volume_of` có sẵn. Ba số lấy từ dữ liệu trang đã đọc; không có số tiếng, không có mô tả Quyển (lõi chưa có nguồn, A21 bản mới cũng không vẽ mô tả): ghi Chỗ lệch.
 - Dòng Chương cao 46 px, tên 13,5 px, đậm vừa, màu chữ thường, chỉ gạch chân khi rê hoặc focus; trang đặt `--font-size-body`. Vùng bấm là cả dòng nhưng liên kết vẫn là một, để bàn phím và trình đọc màn hình không đổi.
 - Câu nhỏ «chưa tạo được bản thảo» trong `NewDraftButton` chỉ được bỏ khi cả ba trang dùng nút này đã có dải chỉ đọc; phiếu nào gộp sau cùng thì bỏ.
+- **Chọn nhiều bằng Ctrl, Shift** làm ở khung danh sách chung (`ui/list-reader/` của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md)), không làm riêng cho trang Quyển; thêm thư mục đó vào Phạm vi.
 
 ## Miền hỗ trợ
 

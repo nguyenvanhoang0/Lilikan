@@ -3,16 +3,17 @@ use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
     modules::m01_idea::commands::{
-        self, IdeaArchiveReq, IdeaArchiveRes, IdeaCreateReq, IdeaCreateRes, IdeaGetReq, IdeaGetRes,
-        IdeaLifecycleSetReq, IdeaLifecycleSetRes, IdeaListReq, IdeaListRes, IdeaRestoreReq,
-        IdeaRestoreRes, IdeaReviewBeginReq, IdeaReviewBeginRes, IdeaReviewCloseReq,
-        IdeaReviewCloseRes, IdeaReviewNextReq, IdeaReviewNextRes, IdeaReviewOpenReq,
-        IdeaReviewOpenRes, IdeaReviewRateReq, IdeaReviewRateRes, IdeaReviewUndoReq,
-        IdeaReviewUndoRes, IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes,
-        IdeaTagListReq, IdeaTagListRes, IdeaTagRemoveReq, IdeaTagRemoveRes, IdeaTagRenameReq,
-        IdeaTagRenameRes, IdeaUpdateReq, IdeaUpdateRes, IdeaUseAttachReq, IdeaUseAttachRes,
-        IdeaUseDetachReq, IdeaUseDetachRes, IdeaUseListReq, IdeaUseListRes, IdeaUseRestoreReq,
-        IdeaUseRestoreRes, IdeaUseSetReq, IdeaUseSetRes,
+        self, IdeaArchiveReq, IdeaArchiveRes, IdeaCopyReq, IdeaCopyRes, IdeaCreateReq,
+        IdeaCreateRes, IdeaGetReq, IdeaGetRes, IdeaLifecycleSetReq, IdeaLifecycleSetRes,
+        IdeaListReq, IdeaListRes, IdeaRestoreReq, IdeaRestoreRes, IdeaReviewBeginReq,
+        IdeaReviewBeginRes, IdeaReviewCloseReq, IdeaReviewCloseRes, IdeaReviewNextReq,
+        IdeaReviewNextRes, IdeaReviewOpenReq, IdeaReviewOpenRes, IdeaReviewRateReq,
+        IdeaReviewRateRes, IdeaReviewUndoReq, IdeaReviewUndoRes, IdeaShareReq, IdeaShareRes,
+        IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes, IdeaTagListReq,
+        IdeaTagListRes, IdeaTagRemoveReq, IdeaTagRemoveRes, IdeaTagRenameReq, IdeaTagRenameRes,
+        IdeaUnshareReq, IdeaUnshareRes, IdeaUpdateReq, IdeaUpdateRes, IdeaUseAttachReq,
+        IdeaUseAttachRes, IdeaUseDetachReq, IdeaUseDetachRes, IdeaUseListReq, IdeaUseListRes,
+        IdeaUseRestoreReq, IdeaUseRestoreRes, IdeaUseSetReq, IdeaUseSetRes,
     },
     modules::m04_tl::TimelineReadProvider,
 };
@@ -155,6 +156,30 @@ pub(crate) fn idea_use_list(
     req: IdeaUseListReq,
 ) -> Result<IdeaUseListRes, AppError> {
     commands::idea_use_list(&state.session()?.vault, &TimelineReadProvider, req)
+}
+
+#[tauri::command]
+pub(crate) fn idea_share(
+    state: State<'_, AppState>,
+    req: IdeaShareReq,
+) -> Result<IdeaShareRes, AppError> {
+    commands::idea_share(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_unshare(
+    state: State<'_, AppState>,
+    req: IdeaUnshareReq,
+) -> Result<IdeaUnshareRes, AppError> {
+    commands::idea_unshare(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn idea_copy(
+    state: State<'_, AppState>,
+    req: IdeaCopyReq,
+) -> Result<IdeaCopyRes, AppError> {
+    commands::idea_copy(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

@@ -5,6 +5,7 @@
   import { navigate } from "../../../app/router";
   import { currentToast, showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
+  import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { ScopeFeatures } from "../../bridge/scope-features";
   import Button from "../../ui/basic/Button.svelte";
   import type { Chapter } from "../../types/gen/Chapter";
@@ -73,7 +74,7 @@
     library: LibraryCommands;
     // Đọc `lib.pub` theo Quyển hoặc Truyện của danh sách.
     features: Pick<ScopeFeatures, "isEnabled">;
-    // `null`: Chương ngoài Quyển ở trang Truyện, chỉ có Mở và Dời.
+    // `null`: Chương ngoài Quyển ở trang Truyện.
     volumeId: VolumeId | null;
     label: string;
     empty: string;
@@ -84,6 +85,8 @@
     show: (read: StoryRead) => void;
     refresh: () => Promise<void>;
     focusHeading: () => void;
+    // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
+    onarchive: (request: ArchiveRequest) => void;
     // Tiêu đề khối Chương ngoài Quyển, để nút Gom nằm cùng hàng (A21 mục 2).
     heading?: Snippet;
   }
@@ -105,6 +108,7 @@
     show,
     refresh,
     focusHeading,
+    onarchive,
     heading,
   }: Props = $props();
 
@@ -349,6 +353,35 @@
     );
   }
 
+  let panel = $state<{ focusChapter: (id: ChapterId) => Promise<void> }>();
+
+  function archiveChapter({ chapter_id }: StructureChapter): void {
+    const rows = chapters.filter((item) => item.volume_id === volumeId);
+    const index = rows.findIndex((item) => item.chapter_id === chapter_id);
+    const chapter = rows[index];
+    if (!chapter) return;
+    const at = story.volumes.findIndex((item) => item.volume_id === volumeId);
+    const volume = story.volumes[at];
+    // Focus sang dòng kế; hết dòng thì `ChapterPanel` đưa về tiêu đề khối.
+    const next = (rows[index + 1] ?? rows[index - 1])?.chapter_id ?? chapter_id;
+    const readAgain = refresh;
+    const showAt = async (id: ChapterId) => {
+      await readAgain();
+      if (mounted) await panel?.focusChapter(id);
+    };
+    onarchive({
+      kind: "chapter",
+      id: chapter_id,
+      story: { id: story.story.story_id, title: story.story.title },
+      title: chapter.title,
+      number: chapter.chapter_no,
+      volume: volume ? { number: at + 1, title: volume.title } : null,
+      refresh: readAgain,
+      onarchived: () => showAt(next),
+      onundone: () => showAt(chapter_id),
+    });
+  }
+
   let session = untrack(newSession);
   let result: MoveOutcome["kind"] | null = null;
   let mounted = true;
@@ -396,13 +429,17 @@
 {/if}
 
 <ChapterPanel
+  bind:this={panel}
+  onarchive={archiveChapter}
   {structure}
   {volumeId}
   {numbers}
   {label}
   {empty}
   readOnly={readOnly || !predictable}
-  ordering={volumeId !== null}
+  lockReason={readOnly
+    ? t("structure.row.read_only")
+    : t("structure.row.no_numbering")}
   onopen={({ doc_id }: StructureChapter) => {
     if (doc_id !== null) open(doc_id);
   }}

@@ -424,6 +424,8 @@ for (const { theme, colorScheme, forcedColors } of appearances) {
       forcedColors: forcedColors ?? "none",
     });
     // Sau P-B38 chủ đề là combobox nhiều mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
+    // App áp chủ đề đã lưu sau khi trang hiện; đặt trước lúc đó thì bị ghi đè và ca đo chủ đề mặc định (P-E70).
+    await expect(picker(page, "multiple").trigger).toBeVisible();
     await page.evaluate((chuDe) => {
       document.documentElement.dataset.chuDe = chuDe;
     }, theme);
@@ -455,6 +457,7 @@ for (const { theme, colorScheme, forcedColors } of appearances) {
       const paper = luminance(background);
       return (Math.max(text, paper) + 0.05) / (Math.min(text, paper) + 0.05);
     });
+    await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
     expect(colors).toBeGreaterThanOrEqual(4.5);
   });
 }

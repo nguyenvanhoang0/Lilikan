@@ -2,32 +2,35 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu.
+- **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu. TL sửa 30/12 theo mô phỏng [#1357](https://github.com/nguyenvanhoang0/Lilikan/pull/1357).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**15 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**18 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 140–180 | 140–180 | 92 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 294–312 | 294–312 | 55 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 170–200 | 170–200 | 146 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–179 | 139–179 | 95 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 293–311 | 293–311 | 55 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 152 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
-| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 200–262 | 200–262 | 313 |
-| 7 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 160–200 | 160–200 | 81 |
-| 8 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
-| 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
-| 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
-| 11 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
-| 12 | `app/src/lib/ui/token/tokens.css` | dòng 321–414 | 321–414 | 321 |
-| 13 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 160–178 | 160–178 | 36 |
-| 14 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
-| 15 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
+| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
+| 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
+| 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
+| 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
+| 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
+| 11 | `app/src/lib/ui/token/tokens.css` | dòng 326–419 | 326–419 | 321 |
+| 12 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
+| 13 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
+| 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 93 |
+| 15 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 73–86 | 73–86 | 56 |
+| 16 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 184–224 | 184–224 | 101 |
+| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 237 |
+| 18 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3799–3805 | 3799–3805 | 176 |
 
 ## Mục tiêu
 
@@ -43,20 +46,24 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 | 4 | Khung chỉ đọc, khung không giữ quyền sửa, kho chỉ đọc | như nay |
 | 5 | Bài kết bằng dấu phân cảnh | con trỏ sau dấu, không xóa hay chọn dấu |
 | 6 | Bấm vào thanh Tìm, nút, liên kết trong khung | không cướp focus |
-| 7 | Gõ ở cuối Chương 30 đoạn | dưới dòng đang gõ còn khoảng 1/3 chiều cao khung |
+| 7 | Gõ ở cuối Chương 30 đoạn | dưới dòng đang gõ còn khoảng 1/3 chiều cao khung. Chỉ thêm khoảng trống thì **chưa đủ** (mô phỏng: dòng gõ vẫn cách mép 5 px): đổi cả lề cuộn dưới, **chỉ khi con trỏ ở đoạn cuối** |
+| 7b | Gõ giữa bài gần mép dưới; mở lại Chương ở chỗ viết trước | không nhảy khác nay; con trỏ vẫn trong khung nhìn |
 | 8 | Đi bằng phím tới vùng viết; Tương phản cao | con trỏ nháy và dấu khung đang sửa đủ thấy; Tương phản cao vẫn có viền |
 | 9 | Gõ Telex ngay sau cú bấm ở ca 1 | đủ chữ |
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/DocEditor.svelte`, `app/src/lib/features/studio-tabs/DocFrame.svelte`, `app/src/app/DocPane.svelte`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/editor/DocEditor.svelte`, `app/src/lib/features/studio-tabs/DocFrame.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/editor/create-editor.ts` (lề cuộn), `app/src/lib/editor/reading-place.ts` (điểm đo khi có đệm), `FrameArea.svelte`, `StudioPage.svelte`, `App.svelte`, `CommandPalette.svelte` (ba chỗ Hợp đồng cho phép), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - Khoảng trống cuối bài thuộc vùng cuộn, không vào nội dung, không đổi vị trí cuộn đã lưu. Hàng «Chương sau» của [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md) đứng ngay sau chữ cuối, khoảng trống nằm dưới hàng đó.
-- Bỏ viền ở `.ProseMirror:focus-visible`, trừ trong `forced-colors`.
+- Bỏ viền ở `.ProseMirror:focus-visible`, trừ trong `forced-colors`. `DocEditor` dùng chung với ô viết của trang hồ sơ Wiki: thử cả ô đó khi trống, con trỏ phải còn thấy được (HD-158).
+- **Chỉ đổi ở Soạn thảo.** `DocEditor` còn dùng ở thân hồ sơ Wiki và Đối chiếu bản dịch: hai nơi đó giữ viền focus và đệm như nay, đặt kiểu qua một prop hoặc ở `DocPane`. Riêng tiêu đề đậm 600 áp chung.
+- Gợi ý từ mô phỏng: kéo `.ProseMirror` ra hết bề ngang giấy bằng đệm thì ca 1, 2, 3 đạt mà không cần tự bắt chuột.
+- Một khung thì không vẽ viền nhấn quanh khung (ca 8): con trỏ nháy là đủ.
 - **Thanh trạng thái** chạy hết bề ngang vùng trang, sát mép và sát khung viết: nay hở 32 px hai bên, 16 px phía trên, do lề của `.content` và khe của `.studio` ([đối chiếu 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-74). Cho phép sửa hai chỗ đó.
-- **Mở nhanh không làm khung viết nhảy:** khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang, nên mở ra thì vùng khung thấp đi 16 px. Cho phép sửa `CommandPalette.svelte` hoặc chỗ đặt nó ([#1261](https://github.com/nguyenvanhoang0/Lilikan/pull/1261), câu 3). Có một ca đo.
+- **Mở nhanh không làm khung viết nhảy:** khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang, nên mở ra thì vùng khung thấp đi 16 px. Cho phép sửa `CommandPalette.svelte` hoặc chỗ đặt nó ([#1261](https://github.com/nguyenvanhoang0/Lilikan/pull/1261), câu 3). Có một ca đo, gồm cả Ctrl+Enter khi vùng khung cao 528 đến 543 px: nay đo lúc bảng chưa rời trang nên hụt 16 px và báo «Không đủ chỗ để mở thêm khung» dù còn đủ.
 
 ## Miền hỗ trợ
 
@@ -67,7 +74,7 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 
 ### Mục tiêu
 
-Mở một Chương ở cửa sổ 1.440 px: tờ giấy rộng 822 px đứng giữa nền bàn, viền 1 px, chữ 680 px. Cửa sổ hẹp hơn tờ giấy thì giấy chiếm hết chỗ, không còn lề. Tiêu đề 1, 2 trong bài đậm 600.
+Mở một Chương ở cửa sổ 1.440 px: tờ giấy rộng khoảng 827 px đứng giữa nền bàn, viền 1 px, chữ 685 px. Cửa sổ hẹp hơn tờ giấy thì giấy chiếm hết chỗ, không còn lề. Tiêu đề 1, 2 trong bài đậm 600.
 
 ### Phạm vi sửa
 
@@ -75,9 +82,9 @@ Mở một Chương ở cửa sổ 1.440 px: tờ giấy rộng 822 px đứng g
 
 ### Hợp đồng
 
-- Chỉ đổi khi có **một** khung; hai khung trở lên giữ như nay. Chỗ trống hai bên giấy vẫn bấm để viết được theo P-F01.
-- Độ rộng giấy tính từ độ rộng cột chữ tác giả chọn ở [P-E57](P-E57-cai-dat-soan-thao-that.md), cộng đệm trong; không ghi cứng 822.
-- Khoảng trên tiêu đề giữ 32 px của app (dễ đọc hơn A0): ghi Chỗ lệch để sửa thiết kế. Dòng nhỏ 11 px, tên bài đậm 500, cách dưới 18 px theo A0.
+- Chỉ đổi khi vùng khung còn **một ô**, gồm cả cửa sổ hẹp có tab con (cờ `flat` nay); hai khung trở lên giữ như nay. Một khung mà đang chọn «Liền khung» vẫn có viền. Chỗ trống hai bên giấy vẫn bấm để viết được theo P-F01.
+- Độ rộng giấy tính bằng CSS từ `--writing-measure` cộng đệm trong; không ghi cứng số.
+- Khoảng trên tiêu đề giữ 32 px của app (dễ đọc hơn A0): ghi Chỗ lệch để sửa thiết kế. Dòng nhỏ 11 px, tên bài đậm 500, cách dưới 18 px theo A0, đổi ở `PaperHead`, không đổi biến chung vì bản dịch cũng dùng.
 
 ### Miền hỗ trợ
 
@@ -96,9 +103,9 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 
 ### Hợp đồng
 
-- `--shadow-paper` và `--shadow-chrome` là `none` ở mọi chủ đề và kiểu trình bày, **trừ** Bàn nổi. App chưa có kiểu Bàn nổi thì bỏ hẳn hai biến và chỗ dùng.
+- `--shadow-paper` và `--shadow-chrome` là `none` ở Trang giấy và Phẳng, mọi chủ đề. Kiểu Bàn nổi đã có trong mã, chưa có chỗ chọn: giữ nguyên bóng của nó, giữ hai biến.
 - Giữ `--shadow-overlay`, `--shadow-thumb`, `--shadow-cover`, `--shadow-cover-hover`. Bóng khi rê ở thẻ Kệ giữ, vì A0 bản mới còn vẽ.
-- Bỏ bóng xong mà viền không đủ tách ở chủ đề nào (tương phản viền với nền dưới 3:1) thì ghi số đo ở Bàn giao, không tự đổi màu.
+- Bỏ bóng xong mà viền không đủ tách ở chủ đề nào (tương phản viền với nền dưới 3:1) thì ghi số đo ở Bàn giao, không tự đổi màu, không dừng. Đã biết: 1,22 đến 1,87, không chủ đề nào tới 3:1.
 
 ### Miền hỗ trợ
 

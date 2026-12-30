@@ -77,6 +77,7 @@ fn publish_library(vault: &Vault, destination: &Path) -> BackupGeneration {
                 policy: BackupPolicy::FullLibrary,
                 policy_version: 1,
                 config_version: 1,
+                tz_offset_min: 0,
                 shared_dependencies: None,
             },
             &CodecRegistry::default(),

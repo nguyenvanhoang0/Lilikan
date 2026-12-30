@@ -124,9 +124,122 @@ pub fn set_scene_time<'db>(
     } {
         return Ok(old);
     }
+    replace_row(tx, timeline, context_id, scope, scene_id, new.as_ref(), now)?;
+    Ok(old)
+}
+
+/// Đặt lại đúng hàng cũ của cảnh, hoặc xóa giờ khi `previous` trống. Không quy đổi lại mốc, nên
+/// lịch đã sửa vẫn về đúng phút cũ. Đã đúng `previous` thì không ghi; hàng hiện tại khác `seen` trả
+/// `conflict.stale`. Lịch ở Lưu trữ vẫn ghi được, liên kết ẩn. Hàng sai trả `input.invalid`, lỗi
+/// khác như `set_scene_time`. `place_id`, `line_id` và lúc sửa của hai hàng gửi lên không dùng.
+pub fn restore_scene_time<'db>(
+    tx: &Transaction<'db>,
+    timeline: &dyn TimelineProvider<Transaction<'db>>,
+    context_id: ContextId,
+    scene_id: Uuid,
+    previous: Option<SceneTimeRow>,
+    seen: Option<&SceneTimeRow>,
+    now: UtcMs,
+) -> Result<()> {
+    let scope = writable_scene(tx, timeline, context_id, scene_id)?;
+    let previous = previous
+        .map(|row| checked_row(tx, scope, scene_id, row, now))
+        .transpose()?;
+    let current = load_rows(tx, context_id, &[scene_id])?.remove(&scene_id);
+    if match (&current, &previous) {
+        (None, None) => true,
+        (Some(current), Some(previous)) => same_time(current, previous),
+        _ => false,
+    } {
+        return Ok(());
+    }
+    // Bỏ hay khôi phục lịch chỉ đổi cờ ẩn, không phải tác giả đổi giờ.
+    let unchanged = match (&current, seen) {
+        (None, None) => true,
+        (Some(current), Some(seen)) => {
+            let seen = SceneTimeRow {
+                calendar_link_hidden: current.calendar_link_hidden,
+                ..normal_row(seen.clone())?
+            };
+            same_time(current, &seen)
+        }
+        _ => false,
+    };
+    if !unchanged {
+        return Err(AppError::new("conflict.stale").with_detail(scene_id.to_string()));
+    }
+    replace_row(
+        tx,
+        timeline,
+        context_id,
+        scope,
+        scene_id,
+        previous.as_ref(),
+        now,
+    )
+}
+
+/// Hàng cũ ghi lại được: mốc đọc được, phút trong miền, lịch thuộc Truyện. Cờ ẩn theo trạng thái
+/// hiện tại của lịch, vì hàng chỉ ẩn khi lịch ở Lưu trữ.
+fn checked_row(
+    t: &Connection,
+    scope: Uuid,
+    scene_id: Uuid,
+    row: SceneTimeRow,
+    now: UtcMs,
+) -> Result<SceneTimeRow> {
+    let row = normal_row(row)?;
+    let minutes = [
+        (row.start_world_min, "start_world_min"),
+        (row.end_world_min, "end_world_min"),
+    ];
+    for (minute, field) in minutes {
+        if let Some(minute) = minute {
+            in_range(minute, field)?;
+        }
+    }
+    if row.end_mark.is_none() && row.end_world_min.is_some() {
+        return Err(invalid("end_world_min", "invalid"));
+    }
+    let calendar_link_hidden = match row.shown_calendar_id {
+        Some(calendar) => !is_calendar_active(t, scope, calendar)?,
+        None => false,
+    };
+    Ok(SceneTimeRow {
+        scene_id,
+        calendar_link_hidden,
+        updated_utc_ms: now,
+        ..row
+    })
+}
+
+/// Viết lại hai mốc ở dạng chuẩn để so được với hàng trong kho.
+fn normal_row(row: SceneTimeRow) -> Result<SceneTimeRow> {
+    let normal = |mark: &MarkJson, field: &str| mark.parse(field)?.to_json(field);
+    Ok(SceneTimeRow {
+        start_mark: normal(&row.start_mark, "start")?,
+        end_mark: row
+            .end_mark
+            .as_ref()
+            .map(|mark| normal(mark, "end"))
+            .transpose()?,
+        ..row
+    })
+}
+
+/// Ghi hoặc xóa hàng giờ của cảnh, báo `cal.time_changed` rồi xét lại việc thiếu giờ.
+fn replace_row<'db>(
+    tx: &Transaction<'db>,
+    timeline: &dyn TimelineProvider<Transaction<'db>>,
+    context_id: ContextId,
+    scope: Uuid,
+    scene_id: Uuid,
+    new: Option<&SceneTimeRow>,
+    now: UtcMs,
+) -> Result<()> {
     // Đọc mạch kể trước khi ghi để lỗi đọc không để lại hàng dở.
     let order = read_order(tx, timeline, context_id)?;
-    match &new {
+    match new {
         Some(row) => {
             // Truyện chỉ bật `tl.world` không qua `create_calendar`, nên dòng chính tạo ở đây để
             // `lich.v1` giải ra được ID.
@@ -155,7 +268,7 @@ pub fn set_scene_time<'db>(
     if let Some(order) = order {
         sync_reviews(tx, scope, context_id, order, now)?;
     }
-    Ok(old)
+    Ok(())
 }
 
 /// Giờ cuối cảnh sẽ lấy khi giờ đầu là `start_world_min`, cùng luật với `scene_times`. Chỉ đọc,
@@ -462,7 +575,8 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
     Ok(())
 }
 
-fn load_rows(
+/// Giờ đang lưu của từng cảnh, thiếu khi chưa gắn.
+pub(super) fn load_rows(
     t: &Connection,
     context_id: ContextId,
     ids: &[Uuid],

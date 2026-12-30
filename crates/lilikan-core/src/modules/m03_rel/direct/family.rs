@@ -1,9 +1,13 @@
 //! M3 · Cây và vai gia đình tính lại trên cùng ảnh đọc với thẻ Wiki.
 use super::{
-    AppError, Lifecycle, ProfileGetRequest, Transaction, Uuid, WikiProvider, invalid, story_scope,
-    uuid,
+    AppError, Bound, Lifecycle, ProfileGetRequest, Ranks, Span, Transaction, Uuid, WikiProvider,
+    coverage::{Coverage, coverage},
+    invalid, read_span, story_scope, uuid,
 };
-use crate::contracts::wiki::v1::Gender;
+use crate::{
+    common::id::ChapterId,
+    contracts::{timeline::v1::TimelineProvider, wiki::v1::Gender},
+};
 use std::{
     cmp::Ordering,
     collections::{BTreeMap, BTreeSet, HashMap, VecDeque},
@@ -26,7 +30,16 @@ struct Link {
     to: Uuid,
     step: Step,
     adopted: bool,
-    former: bool,
+    state: Coverage,
+}
+
+struct Row {
+    id: Uuid,
+    source: Uuid,
+    target: Uuid,
+    parent: bool,
+    adopted: bool,
+    spans: Vec<Span>,
 }
 
 #[derive(Default)]
@@ -39,36 +52,75 @@ impl Graph {
     fn read<'a>(
         tx: &Transaction<'a>,
         wiki: &impl WikiProvider<Transaction<'a>>,
+        timeline: &impl TimelineProvider<Transaction<'a>>,
         context: Uuid,
         ego: Uuid,
+        at: Option<ChapterId>,
     ) -> Result<(Self, Uuid), AppError> {
-        story_scope(tx, context)?.ok_or_else(|| invalid("context_id"))?;
+        let scope = story_scope(tx, context)?.ok_or_else(|| invalid("context_id"))?;
+        let moment = at
+            .map(|chapter| {
+                let positions = Ranks::new(tx, wiki, timeline).positions(context, scope)?;
+                let units = positions
+                    .units(&Bound::Chapter(chapter.0))
+                    .ok_or_else(|| invalid("chapter_id"))?;
+                Ok::<_, AppError>((positions, units))
+            })
+            .transpose()?;
+        let state = |row: &Row| match &moment {
+            // Cha mẹ ruột là ruột ở mọi mốc, kể cả khi quan hệ có ghi khoảng.
+            Some(_) if row.parent && !row.adopted => Coverage::Certain,
+            Some((positions, units)) => row
+                .spans
+                .iter()
+                .map(|s| coverage(s, |b| positions.units(b), *units))
+                .max()
+                .unwrap_or(Coverage::Certain),
+            None if !row.parent
+                && !row.spans.is_empty()
+                && row
+                    .spans
+                    .iter()
+                    .all(|s| !matches!(s.end, Bound::Unknown | Bound::Ongoing)) =>
+            {
+                Coverage::Past
+            }
+            None => Coverage::Certain,
+        };
         let mut q = tx.prepare(
-            "SELECT r.relation_id,r.source_id,r.target_id,t.builtin_code='parent',
- coalesce(r.variant='nuôi',0),count(s.span_id)>0 AND min(s.end_mode NOT IN ('unknown','ongoing'))
+            "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
+ s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,
+ r.source_id,r.target_id,t.builtin_code='parent',coalesce(r.variant='nuôi',0)
  FROM rel_relations r JOIN rel_types t USING(type_id)
  JOIN objects o ON o.object_id=r.relation_id
  LEFT JOIN rel_spans s USING(context_id,relation_id)
  WHERE r.context_id=? AND o.lifecycle='active' AND o.presence='present'
  AND r.is_real=1 AND t.builtin_code IN ('parent','spouse')
- GROUP BY r.relation_id ORDER BY r.relation_id",
+ ORDER BY r.relation_id",
         )?;
         let mut ids = BTreeSet::from([ego]);
-        let rows = q
-            .query_map([context.as_bytes()], |r| {
-                let a = uuid(r, 1)?;
-                let b = uuid(r, 2)?;
-                ids.extend([a, b]);
-                Ok((
-                    uuid(r, 0)?,
-                    a,
-                    b,
-                    r.get::<_, bool>(3)?,
-                    r.get::<_, bool>(4)?,
-                    r.get::<_, bool>(5)?,
-                ))
-            })?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut rows: Vec<Row> = vec![];
+        let mut cursor = q.query([context.as_bytes()])?;
+        while let Some(r) = cursor.next()? {
+            let id = uuid(r, 0)?;
+            if rows.last().is_none_or(|row| row.id != id) {
+                rows.push(Row {
+                    id,
+                    source: uuid(r, 11)?,
+                    target: uuid(r, 12)?,
+                    parent: r.get(13)?,
+                    adopted: r.get(14)?,
+                    spans: vec![],
+                });
+            }
+            // LEFT JOIN không có khoảng: suốt Truyện.
+            if !matches!(r.get_ref(1)?, rusqlite::types::ValueRef::Null)
+                && let Some(row) = rows.last_mut()
+            {
+                row.spans.push(read_span(r)?);
+            }
+        }
+        ids.extend(rows.iter().flat_map(|row| [row.source, row.target]));
         let mut graph = Self::default();
         let mut current = HashMap::new();
         for batch in Vec::from_iter(ids).chunks(500) {
@@ -90,20 +142,25 @@ impl Graph {
         let ego = *current
             .get(&ego)
             .ok_or_else(|| AppError::new("notfound.object"))?;
-        for (id, a, b, parent, adopted, former) in rows {
-            let (Some(&a), Some(&b)) = (current.get(&a), current.get(&b)) else {
+        for row in rows {
+            let (Some(&a), Some(&b)) = (current.get(&row.source), current.get(&row.target)) else {
                 continue;
             };
-            if a == b || !graph.gender.contains_key(&a) || !graph.gender.contains_key(&b) {
+            let state = state(&row);
+            if state == Coverage::Upcoming
+                || a == b
+                || !graph.gender.contains_key(&a)
+                || !graph.gender.contains_key(&b)
+            {
                 continue;
             }
             for (from, to, step) in [(a, b, Down), (b, a, Up)] {
                 graph.links.entry(from).or_default().push(Link {
-                    id,
+                    id: row.id,
                     to,
-                    step: if parent { step } else { Marriage },
-                    adopted: parent && adopted,
-                    former: !parent && former,
+                    step: if row.parent { step } else { Marriage },
+                    adopted: row.parent && row.adopted,
+                    state,
                 });
             }
         }
@@ -112,10 +169,23 @@ impl Graph {
     fn neighbors(&self, id: Uuid) -> impl Iterator<Item = &Link> {
         self.links.get(&id).into_iter().flatten()
     }
+    /// Những người tới được mà không qua cạnh chưa rõ.
+    fn known_from(&self, ego: Uuid) -> BTreeSet<Uuid> {
+        let mut seen = BTreeSet::from([ego]);
+        let mut stack = vec![ego];
+        while let Some(person) = stack.pop() {
+            for link in self.neighbors(person) {
+                if link.state != Coverage::Unclear && seen.insert(link.to) {
+                    stack.push(link.to);
+                }
+            }
+        }
+        seen
+    }
     fn half(&self, a: Uuid, b: Uuid) -> bool {
         let parents = |id| {
             self.neighbors(id)
-                .filter(|l| l.step == Up)
+                .filter(|l| l.step == Up && !l.adopted)
                 .map(|l| l.to)
                 .collect::<BTreeSet<_>>()
         };
@@ -157,7 +227,7 @@ impl Graph {
         for &link in self.neighbors(from) {
             if link.step != next
                 || people.contains(&link.to)
-                || (link.former && (!path.is_empty() || !rest.is_empty()))
+                || (link.state == Coverage::Past && (!path.is_empty() || !rest.is_empty()))
             {
                 continue;
             }
@@ -171,17 +241,21 @@ impl Graph {
 }
 
 /// Tính vai theo bảng P-M71. Greater nghĩa là người thứ nhất lớn hơn.
+/// Có `at` thì hôn nhân và việc nhận nuôi xét theo khoảng tại Chương đó, cha mẹ ruột thì không.
 /// Trả notfound.object nếu thiếu người xem, contract.provider_off nếu Wiki tắt,
-/// input.invalid nếu ngữ cảnh không thuộc Truyện.
+/// input.invalid nếu ngữ cảnh không thuộc Truyện hoặc Chương không có vị trí kể.
 pub fn kinship<'a>(
     tx: &Transaction<'a>,
     wiki: &impl WikiProvider<Transaction<'a>>,
+    timeline: &impl TimelineProvider<Transaction<'a>>,
     context: Uuid,
     ego: Uuid,
+    at: Option<ChapterId>,
     seniority: impl Fn(Uuid, Uuid) -> Option<Ordering>,
 ) -> Result<Vec<Kin>, AppError> {
-    let (graph, ego) = Graph::read(tx, wiki, context, ego)?;
+    let (graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
     let mut found = BTreeMap::new();
+    let mut states = BTreeMap::new();
     let mut paternal = BTreeSet::new();
     for &(role, steps) in ROUTES {
         graph.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
@@ -195,13 +269,19 @@ pub fn kinship<'a>(
                 via: vec![],
                 adopted: true,
                 half: role == Role::Sibling && graph.half(ego, profile_id),
-                former: true,
+                former: false,
+                certain: false,
             });
             if k.role != role {
                 return;
             }
             k.adopted &= path.iter().any(|l| l.adopted);
-            k.former &= path.iter().any(|l| l.former);
+            // Đường yếu bằng cạnh yếu nhất, người theo đường mạnh nhất.
+            let state = path.iter().map(|l| l.state).min();
+            let best = states.entry(profile_id).or_insert(state);
+            *best = state.max(*best);
+            k.former = *best == Some(Coverage::Past);
+            k.certain = *best != Some(Coverage::Unclear);
             k.via.push(path.iter().map(|l| l.id).collect());
             if role == Role::ParentSibling
                 && graph.gender.get(&people[1]) != Some(&Some(Gender::Female))
@@ -225,20 +305,27 @@ pub fn kinship<'a>(
 pub fn family_tree<'a>(
     tx: &Transaction<'a>,
     wiki: &impl WikiProvider<Transaction<'a>>,
+    timeline: &impl TimelineProvider<Transaction<'a>>,
     context: Uuid,
     ego: Uuid,
+    at: Option<ChapterId>,
 ) -> Result<FamilyTree, AppError> {
-    let (graph, ego) = Graph::read(tx, wiki, context, ego)?;
+    let (graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
+    let known = graph.known_from(ego);
     let mut seen = BTreeSet::from([ego]);
     let mut queue = VecDeque::from([(ego, 0)]);
     let mut nodes = vec![];
-    let mut edges = BTreeSet::new();
+    let mut edges = BTreeMap::new();
     while let Some((person, d)) = queue.pop_front() {
         if graph.links.contains_key(&person) {
-            nodes.push((person, d));
+            nodes.push(FamilyMember {
+                profile_id: person,
+                generation: d,
+                certain: known.contains(&person),
+            });
         }
         for link in graph.neighbors(person) {
-            edges.insert(link.id);
+            edges.insert(link.id, link.state);
             if seen.insert(link.to) {
                 queue.push_back((
                     link.to,
@@ -253,6 +340,13 @@ pub fn family_tree<'a>(
     }
     Ok(FamilyTree {
         nodes,
-        edges: edges.into_iter().collect(),
+        edges: edges
+            .into_iter()
+            .map(|(relation_id, state)| FamilyEdge {
+                relation_id,
+                certain: state != Coverage::Unclear,
+                former: state == Coverage::Past,
+            })
+            .collect(),
     })
 }

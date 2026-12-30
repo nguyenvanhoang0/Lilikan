@@ -63,11 +63,15 @@
         label: title,
         description: describe(types),
       }));
-    const extra = found.map(({ profile_id, title, types }) => ({
-      profile: { profile_id, title },
-      label: title,
-      description: describe(types),
-    }));
+    // Lượt tìm xong trước trang đầu chưa biết trang đó có gì: bỏ hồ sơ trang đầu đã có (P-E70).
+    const known = new Set(loaded?.map(({ id: listedId }) => listedId));
+    const extra = found
+      .filter(({ profile_id }) => !known.has(profile_id))
+      .map(({ profile_id, title, types }) => ({
+        profile: { profile_id, title },
+        label: title,
+        description: describe(types),
+      }));
     const none = {
       profile: null,
       label: t("translation_terms.dialog.no_profile"),

@@ -195,6 +195,28 @@ struct ManifestVersion {
     min_reader_format_version: u32,
 }
 
+fn needs_newer_reader(header: &ManifestVersion, version: u32) -> bool {
+    header.format_version >= version
+        && header.min_reader_format_version > 0
+        && (header.format_version > version || header.min_reader_format_version > version)
+}
+
+fn newer_format() -> AppError {
+    AppError::new("vault.format_newer").with_detail("manifest.json")
+}
+
+/// Chỉ xét phiên bản ghi ở kê khai, cho bên chưa cần kiểm nội dung gói (P-E71).
+pub(in crate::foundation::n1_vault) fn check_reader_version(
+    manifest: &[u8],
+) -> Result<(), AppError> {
+    let header: ManifestVersion =
+        serde_json::from_slice(manifest).map_err(|error| invalid("manifest.json", error))?;
+    if needs_newer_reader(&header, limits()?.version) {
+        return Err(newer_format());
+    }
+    Ok(())
+}
+
 // Chỉ xác nhận hỏng khi có bằng chứng từ dữ liệu hoặc danh sách tệp đã đọc.
 pub(in crate::foundation::n1_vault) fn verify_backup_package(
     root: &Path,
@@ -278,13 +300,8 @@ fn read_package(
     if matches!(readers, Readers::Restore(_)) {
         let header: ManifestVersion = serde_json::from_slice(&bytes)
             .map_err(|error| ReadError::invalid(manifest_name, error))?;
-        if header.format_version >= version
-            && header.min_reader_format_version > 0
-            && (header.format_version > version || header.min_reader_format_version > version)
-        {
-            return Err(ReadError::Invalid(
-                AppError::new("vault.format_newer").with_detail(manifest_name),
-            ));
+        if needs_newer_reader(&header, version) {
+            return Err(ReadError::Invalid(newer_format()));
         }
     }
     let manifest_sha256 = Sha256::digest(&bytes).into();

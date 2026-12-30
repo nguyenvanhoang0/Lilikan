@@ -16,14 +16,22 @@
   import DailyGoal from "./DailyGoal.svelte";
   import JourneyPage from "./JourneyPage.svelte";
   import {
+    DEFAULT_FILTER,
     localDay,
     type JourneyData,
+    type JourneyFilter,
+    type JourneyTab,
     type JourneySession,
     type JourneyPeriodKey,
     type MilestoneAction,
+    type OutputRequest,
   } from "./journey";
   import { openJournal } from "./journal";
-  let { story }: { story: string | null } = $props();
+  import { inStudioTab } from "../../shell/tab-host";
+  // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
+  let { story, onback }: { story: string | null; onback: () => void } =
+    $props();
+  const embedded = inStudioTab();
   const app = appCommands();
   let journal: Awaited<ReturnType<typeof openJournal>>;
   let data = $state.raw<JourneyData>();
@@ -37,6 +45,9 @@
   let page = $state<{ focusHeading: () => void }>();
   let failure = $state<HTMLDivElement>();
   let period: JourneyPeriodKey = "current";
+  // Giữ ở đây để lỗi rồi «Thử lại» không đưa tác giả về mục Phiên và kỳ này.
+  let tab = $state<JourneyTab>("sessions");
+  let filter = $state.raw<JourneyFilter>(DEFAULT_FILTER);
   let version = 0;
   let alive = true;
   let seen = new SvelteSet<string>();
@@ -81,7 +92,6 @@
         });
       journal = await openJournal(app, result);
       const today = localDay(Date.now());
-      period = "current";
       const [enabled, sessions, milestones] = await Promise.all([
         app.features.isEnabled(journal.target, "jour.goal"),
         journal.sessions(today, period),
@@ -263,6 +273,9 @@
     {#snippet children(goalButton: Snippet, goalLine: Snippet)}
       <JourneyPage
         bind:this={page}
+        bind:tab
+        bind:filter
+        readOutput={(request: OutputRequest) => journal.output(request)}
         data={current}
         situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
         live={{
@@ -271,13 +284,23 @@
           showUndo,
           visible,
           change,
+          openToolset: () =>
+            app.navigate({
+              page: "feature",
+              id: "toolset",
+              params: new URLSearchParams({ story: current.story_id }),
+            }),
           loading,
           busy: writing || !!retry,
         }}
         now={Date.now}
         onaction={write}
         onretry={() => void reread()}
-        onback={() => (globalThis.location.hash = "#/story/" + story)}
+        {embedded}
+        onback={() => {
+          if (embedded) onback();
+          else globalThis.location.hash = "#/story/" + story;
+        }}
       />
     {/snippet}
   </DailyGoal>

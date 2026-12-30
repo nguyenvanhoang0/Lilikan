@@ -19,6 +19,19 @@ pub struct LibDraftListReq {
     pub volume_id: Option<VolumeId>,
     pub offset: Option<i64>,
     pub limit: Option<i64>,
+    /// Trống là «Sửa gần nhất».
+    #[ts(optional)]
+    pub sort: Option<DraftSort>,
+}
+
+/// Cách xếp danh sách Bản thảo. `Manual` là «Thứ tự của tôi», chỉ có ở Truyện và Quyển.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum DraftSort {
+    #[default]
+    Updated,
+    Manual,
 }
 
 /// Dòng xem trước từ revision đang làm việc.
@@ -58,14 +71,15 @@ pub struct LibDraftToChapterRes {
 }
 
 use super::{
-    draft_placement::require_draft_volume, storage::require_active, story::default_shelf_page_size,
-    update::invalid_field, volume_lifecycle::invalidate_volume_undo_placement,
+    draft_order::MANUAL_ORDER, draft_placement::require_draft_volume, storage::require_active,
+    story::default_shelf_page_size, update::invalid_field,
+    volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::foundation::n4_versions;
 use serde_json::Value;
 
-/// Liệt kê Doc văn xuôi đang hoạt động. Trả `input.invalid` nếu sai phân trang
-/// hoặc Quyển, `notfound.*` nếu ngữ cảnh không còn dùng được.
+/// Liệt kê Doc văn xuôi đang hoạt động. Trả `input.invalid` nếu sai phân trang,
+/// sai Quyển hoặc xếp `Manual` ở Thư viện, `notfound.*` nếu ngữ cảnh không còn dùng được.
 pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftListRes, AppError> {
     let offset = req.offset.unwrap_or_default();
     let limit = match req.limit {
@@ -82,6 +96,19 @@ pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftLis
         if let Some(volume) = req.volume_id {
             require_draft_volume(db, req.context_id, volume)?;
         }
+        let order = match req.sort.unwrap_or_default() {
+            DraftSort::Updated => "d.updated_utc_ms DESC,d.doc_id",
+            DraftSort::Manual => {
+                if db.query_row(
+                    "SELECT context_kind='library' FROM contexts WHERE context_id=?1",
+                    [req.context_id.to_bytes()],
+                    |row| row.get::<_, bool>(0),
+                )? {
+                    return Err(invalid_field("sort"));
+                }
+                MANUAL_ORDER
+            }
+        };
         // Cả hai truy vấn ở cùng ảnh chụp. Trang rỗng vẫn trả đúng tổng.
         const SOURCE: &str = "FROM doc_heads h JOIN docs d USING(doc_id)
  JOIN objects o ON o.object_id=d.doc_id
@@ -99,7 +126,7 @@ pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftLis
         )?;
         let mut stmt = db.prepare(&format!(
             "SELECT d.doc_id,d.title,d.updated_utc_ms,h.working_revision_id {SOURCE}
- ORDER BY d.updated_utc_ms DESC,d.doc_id LIMIT ?3 OFFSET ?4"
+ ORDER BY {order} LIMIT ?3 OFFSET ?4"
         ))?;
         let mut rows = stmt.query(params![ctx, vol, limit, offset])?;
         let mut drafts = Vec::new();

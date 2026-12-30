@@ -564,7 +564,7 @@ fn common_lengths<'a>(
     lengths
 }
 
-fn paragraph_text(paragraph: &Value) -> String {
+pub(super) fn paragraph_text(paragraph: &Value) -> String {
     paragraph["content"]
         .as_array()
         .into_iter()
@@ -581,6 +581,19 @@ fn decode(doc: &Value) -> String {
         .map(paragraph_text)
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// Tên hiện ở danh sách: tiêu đề, trống thì dòng đầu của nội dung.
+pub(super) fn display_title(title: String, body: &str) -> String {
+    if !title.is_empty() {
+        return title;
+    }
+    body.lines()
+        .next()
+        .unwrap_or_default()
+        .graphemes(true)
+        .take(DISPLAY_TITLE_LENGTH)
+        .collect()
 }
 
 // Lọc trên siêu dữ liệu trước khi mở Doc. Chỉ trang đầu cần tổng và tên thẻ.
@@ -750,20 +763,10 @@ pub(super) fn read_page(
             String::new()
         };
         let title: String = row.get(1)?;
-        let display_title = if title.is_empty() {
-            body.lines()
-                .next()
-                .unwrap_or_default()
-                .graphemes(true)
-                .take(DISPLAY_TITLE_LENGTH)
-                .collect()
-        } else {
-            title
-        };
         items.push(ipc::IdeaSummary {
             id,
             scope_id,
-            display_title,
+            display_title: display_title(title, &body),
             story_title: row.get(6)?,
             updated_utc_ms: row.get(3)?,
             lifecycle_code,

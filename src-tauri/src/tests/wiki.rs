@@ -3,12 +3,17 @@ use super::{Harness, op, package_jobs::finish};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::{OpId, StoryId},
+    foundation::n1_vault::storage::DbFile,
     foundation::n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
 };
 use serde_json::{Value, json};
 use uuid::Uuid;
+
+mod adoption;
+mod bodies;
+mod text_links;
 
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
@@ -45,6 +50,26 @@ fn create(app: &Harness, scope: Uuid, title: &str) -> String {
         );
     }
     id
+}
+/// Mở lại kho như khi một bản mới hơn đã ghi khả năng mà bản này không biết.
+fn reopen_read_only(a: &Harness) {
+    a.state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_capabilities
+                    (capability_key, owner_part, format_version, need_to_write,
+                     first_app_version, added_utc_ms)
+                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    a.state().close_vault();
+    a.open_vault();
 }
 fn get(app: &Harness, id: &str) -> Value {
     app.call("wiki_profile_get", json!({"profile_id":id}))
@@ -249,7 +274,29 @@ fn backup_keeps_aliases() {
         "section_code":"personality","attribute_code":def["attribute_code"],
         "value":{"kind":"option","id":options["items"][0]["id"]}}),
     );
+    // Nghiệm thu P-K18 ca 1, 5, 7: tóm tắt và trường tạo từ gợi ý qua sao lưu.
+    let summary = json!({
+        "op_id":op(),"profile_id":id,"summary":"Con gái ông Sáu","expected_summary":null
+    });
+    twice(&a, "wiki_profile_summary_set", summary);
+    let voice = json!({"op_id":op(),"scope_id":s,"suggestion":"voice"});
+    assert_eq!(
+        twice(&a, "wiki_definition_create", voice),
+        json!({"attribute_code":"voice"})
+    );
+    a.call(
+        "wiki_attribute_set",
+        json!({"op_id":op(),"attribute_id":op(),"profile_id":id,
+        "section_code":"personality","attribute_code":"voice",
+        "value":{"kind":"text","text":"Nhỏ nhẹ"}}),
+    );
+    let suggestions = |app: &Harness| {
+        app.call("wiki_definition_list", json!({"scope_id":s}))["suggestions"].clone()
+    };
+    let offered = suggestions(&a);
+    assert_eq!(offered.as_array().unwrap().len(), 27);
     let before = get(&a, &id);
+    assert_eq!(before["summary"], "Con gái ông Sáu");
     assert_eq!(before["aliases"][0]["text"], "Hạnh Nhi");
     assert_eq!(before["type_codes"], json!([]));
     let dest = root.path().join("backup");
@@ -279,6 +326,7 @@ fn backup_keeps_aliases() {
     assert_eq!(result["phase"], "done", "{result}");
     target.open_vault();
     assert_eq!(target.call("wiki_option_list", query), options);
+    assert_eq!(suggestions(&target), offered);
     let after = get(&target, &id);
     assert_eq!(after["type_codes"], json!([]));
     assert_eq!(after, before);
@@ -301,23 +349,29 @@ macro_rules! check_writes {
 check_writes!(
     wiki_section_add,
     wiki_section_create,
+    wiki_section_body_create,
     wiki_section_move,
     wiki_section_hidden_set,
     wiki_section_rename,
     wiki_attribute_set,
+    wiki_profile_summary_set,
     wiki_definition_create,
     wiki_option_add
 );
 
 fn disable_wiki(a: &Harness, s: Uuid) {
+    set_module(a, s, "m02_wiki", ModuleLevel::Off);
+}
+
+fn set_module(a: &Harness, s: Uuid, code: &str, level: ModuleLevel) {
     cfg_module_set(
         &a.state().session().unwrap().vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
             target: ScopeTarget::Story(StoryId(s)),
             change: ModuleChange::Module {
-                module_code: "m02_wiki".into(),
-                level: ModuleLevel::Off.into(),
+                module_code: code.into(),
+                level: level.into(),
             },
         },
         utc_now_ms().unwrap(),
@@ -334,10 +388,12 @@ fn m81_profile_writes_when_off() {
     for cmd in [
         "wiki_section_add",
         "wiki_section_create",
+        "wiki_section_body_create",
         "wiki_section_move",
         "wiki_section_rename",
         "wiki_section_hidden_set",
         "wiki_attribute_set",
+        "wiki_profile_summary_set",
     ] {
         let req = json!({
             "op_id":op(), "profile_id":id, "section_code":"overview",

@@ -88,7 +88,8 @@ fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
             .filter(|(_, keep)| *keep)
             .map(|(id, _)| (id, ImportDecision::KeepLocal))
             .collect(),
-        ..ImportRequest::default()
+        // Từ P-M88 mục khác chưa chọn chặn cả lượt, trừ khi tác giả nhận nhập một phần.
+        allow_partial: true,
     };
     assert_eq!(preview.items.len(), 2);
     for id in [shared, other] {
@@ -96,7 +97,7 @@ fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
             preview
                 .items
                 .iter()
-                .any(|item| item.id == id && !item.take_incoming_allowed)
+                .any(|item| item.id == id && item.take_incoming_allowed)
         );
     }
     let report = vault_import(&vault, staged, &codecs, &request)
@@ -489,9 +490,27 @@ fn a75_resume_keeps_tag_and_use_ids() {
     let (stopped, _) = with_breakpoints(&[(point, NonZeroUsize::new(2).unwrap())], copy).unwrap();
     let error = stopped.unwrap_err();
     assert!(is_breakpoint(&error, point), "{error:?}");
-    let (target, committed) = (copied(), child_ids(&vault, copied()));
-    assert!(committed.iter().all(|id| !source.contains(id)));
+    // Nơi dùng nạp sau mọi lô mô-đun (P-A87), nên ở chỗ ngắt mới có thẻ.
+    let target = copied();
+    let tag_id = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT tag_id FROM idea_tag_links WHERE idea_id=?1",
+                    [target.as_bytes()],
+                    |row| row.get(0).map(Uuid::from_bytes),
+                )?)
+            })
+            .unwrap()
+    };
+    let committed = tag_id();
+    assert!(super::read_usages(&vault, target).is_empty());
+    let (stopped, _) = with_breakpoints(&[(point, NonZeroUsize::MIN)], copy).unwrap();
+    assert!(is_breakpoint(&stopped.unwrap_err(), point));
+    let linked = child_ids(&vault, target);
+    assert_eq!(linked[0], committed);
+    assert!(linked.iter().all(|id| !source.contains(id)));
     copy().unwrap();
-    assert_eq!((copied(), child_ids(&vault, target)), (target, committed));
+    assert_eq!((copied(), child_ids(&vault, target)), (target, linked));
     assert_eq!(child_ids(&vault, idea), source);
 }

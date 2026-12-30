@@ -36,7 +36,7 @@ const sessionEnds = (page) =>
 async function createChapter(page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
 }

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3, 9, 10. TL sửa theo mô phỏng [#1142](https://github.com/nguyenvanhoang0/Lilikan/pull/1142) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
@@ -15,15 +15,15 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 85–122 | 85–122 | 378 |
 | 2 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 1–60 | 1–60 | 365 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 179 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 156 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 580 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–245 | 119–245 | 479 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 72–82 | 72–82 | 59 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 245–254 | 245–254 | 35 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–245 | 119–245 | 510 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 72–82 | 72–82 | 58 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 245–254 | 245–254 | 70 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 100–148 | 100–148 | 152 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 45–49 | 45–49 | 16 |
-| 10 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 189–227 | 189–227 | 121 |
-| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 173–220 | 173–220 | 163 |
+| 10 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 189–227 | 189–227 | 132 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 173–220 | 173–220 | 181 |
 | 12 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 36–61 | 36–61 | 126 |
 
 ## Mục tiêu
@@ -76,16 +76,17 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp, theo lam-tu-dong.md §4; bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Bộ thử [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1274 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,4 +94,19 @@ Lệnh, giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 12/12. Đọc thêm phần còn lại của `m06_prop/` và `contracts/prop.rs`, vì phiếu đổi kiểu chỗ mà mọi tệp ở đó dùng.
+- **Đã xong:** kiểu `NarrativePlace` (Nền, Chương, cảnh) cho `create_proposition`, `create_turn`, `update_turn`; `set_proposition_start`; migration `0005` dựng lại tám bảng; bảng câu trả lời, `prop.v1` và gói nhận Nền. Bên đọc có cờ `before_story` ở `Proposition`, `Turn`.
+- **Gói:** cờ Nền chỉ ghi khi bật, `codec_version` giữ 1. Gói không có Nền không đổi chữ nào; app cũ gặp gói có Nền thì báo không đọc được.
+- **Kiểm:** clippy, DDL (2463), hợp đồng (775), `tools/check_*` đạt. `cargo test`: ba ca `p_c13_round_*` của N5 đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Vòng 1 chạy lại mọi lệnh sau khi lấy `main` (kể cả `src-tauri`), thêm bộ kiểm `app/`: svelte-check, lint, prettier, 583 ca Node và 304 ca Playwright ở chín tệp dùng dữ liệu mẫu đạt; Playwright đầy đủ để CI.
+- **Bộ thử cũ:** chỉ đổi cách dựng dữ liệu sang kiểu mới, không đổi kỳ vọng của P-M41, P-M67, P-M70, P-M91. Hai ca nâng cấp (`upgrade`, `closed_before_this_version`) ghi thẳng hàng cũ, vì lệnh hiện hành cần lược đồ hiện hành. Một ca P-M92 lấy `before_story` làm ví dụ mã lạ, đổi sang `after_story`.
+- **Ngoài phạm vi:** `contracts/fixture/tests.rs` (ca P-M92 ở trên), hai từ ở bảng từ `quy-uoc-ma.md`. Bản giả `gia/prop.v1.json` không đổi: mẫu tính từ `du_lieu_mau`, ngoài phạm vi; ca Nền nằm ở `check_prop`.
+- **Sửa vòng 1:** đã lấy `main`. (A) `workspace.json` thêm hai cột mới cho 2 mệnh đề, 4 lượt mẫu; ca `P-D07 round-four tables match the SQLite columns…` đỏ trước, xanh sau. (B) `src-tauri/src/tests/module_hooks.rs` dựng chỗ bằng `NarrativePlace`; sáu lỗi E0560 trước, biên dịch được sau. Cả hai tệp ngoài Phạm vi sửa: chúng dùng cột và kiểu mà phiếu đổi. Thêm hai ca kề bên theo Gợi ý (chỗ đóng ở cảnh; Timeline tắt mà dời cảnh về Nền), xanh ngay vì mã đã đúng.
+- **Còn mở:** [P-E51](P-E51-nen-tren-man-menh-de.md) nối lệnh và màn.
+- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức và ngữ cảnh, ước đã quá mốc 150k token.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Timeline tắt mà đổi điểm bắt đầu sang cảnh khác: trả `module.off` (`tl.lin`) như `update_turn`, vì không biết thứ tự cảnh. Đúng ý không?
+2. Lượt ở Chương đã Lưu trữ coi là không còn vị trí kể nên không chặn dời điểm bắt đầu. Khôi phục Chương thì lượt có thể thành `scene_moved` và vào Cần xử lý. Có cần chặn không?
+
+**Đóng phiếu (TL, 30/12):** PR #1274 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) đúng ý; (2) không chặn, khôi phục rồi vào Cần xử lý là đủ.

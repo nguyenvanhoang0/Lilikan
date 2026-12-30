@@ -1,7 +1,9 @@
 // Phiên bản và so sánh theo đoạn (phiếu P-B82): đúng quy tắc của lõi, và các chỗ khác để đi qua.
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { blocksOf, buildPlaces, compareContents, runsOf } from "./compare.ts";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+import { blocksOf, buildPlaces, runsOf } from "./compare.ts";
 import {
   canSetMain,
   createVersion,
@@ -11,6 +13,26 @@ import {
   tipContent,
   workingVersionId,
 } from "./version-book.ts";
+
+// Tệp mẫu nhập `./compare` không kèm đuôi nên phải nạp qua Vite.
+let server;
+let compareContents;
+
+before(async () => {
+  server = await createServer({
+    root: fileURLToPath(new URL("../../../..", import.meta.url)),
+    logLevel: "silent",
+    server: { middlewareMode: true },
+    cacheDir: "node_modules/.cache/vite-versions-test",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
+  });
+  ({ compareContents } = await server.ssrLoadModule(
+    "/src/lib/features/versions/compare.sample.ts",
+  ));
+});
+
+after(() => server.close());
 
 const p = (id, text, marks) => ({
   type: "paragraph",
@@ -223,7 +245,10 @@ test("assigning ids keeps untouched paragraphs in unchanged and leaves only real
   );
   const next = doc(p("a", "một"), p("b", "hai"), p("c", "ba!"));
   const res = compareContents(old, next);
-  assert.deepEqual(res.changed.map((item) => [item.before_position, item.after_position]), [[2, 2]]);
+  assert.deepEqual(
+    res.changed.map((item) => [item.before_position, item.after_position]),
+    [[2, 2]],
+  );
   assert.deepEqual(res.unchanged, [
     { before_position: 0, after_position: 0 },
     { before_position: 1, after_position: 1 },
@@ -306,7 +331,11 @@ test("buildPlaces derives scroll pairs from unchanged, moved, and changed", () =
     ],
   });
   assert.deepEqual(
-    places.map((place) => [place.kinds[0], place.scrollBefore, place.scrollAfter]),
+    places.map((place) => [
+      place.kinds[0],
+      place.scrollBefore,
+      place.scrollAfter,
+    ]),
     [
       ["added", null, 0],
       ["removed", 2, 2],

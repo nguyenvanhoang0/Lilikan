@@ -119,7 +119,8 @@ fn check_untargeted(
         ("published", _) => in_scope(
             "SELECT EXISTS (
                 SELECT 1 FROM pub_records
-                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3)",
+                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
+                  AND voided_utc_ms IS NULL)",
         )?,
         _ => return Err(invalid(field, "invalid", "Expected a publishing stage")),
     };

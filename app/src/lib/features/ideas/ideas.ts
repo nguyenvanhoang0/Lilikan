@@ -48,6 +48,8 @@ export interface AttachTarget {
   readonly id: string;
   readonly kind: TargetKind;
   readonly label: string;
+  // Dòng đầu của bản thảo đã có tên: hiện dưới tên và tìm được (phiếu P-F12).
+  readonly preview?: string;
 }
 
 // Truyện và bản thảo đang mở, để hiểu «Trong Truyện này» và «Gắn với bản thảo này».

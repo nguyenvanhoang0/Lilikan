@@ -1,7 +1,6 @@
 {
   "scene_forms.anchor": "Bản văn · {chapter}, đoạn {passage}",
   "scene_forms.bar.create": "Tạo cảnh từ vùng chọn…",
-  "scene_forms.bar.label": "Thanh nổi",
   "scene_forms.bar.selected": "Đoạn đang chọn",
   "scene_forms.create.anchor": "Neo",
   "scene_forms.create.cancel": "Hủy",

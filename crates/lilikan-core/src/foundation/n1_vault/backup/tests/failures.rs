@@ -1,4 +1,4 @@
-use std::num::NonZeroUsize;
+use std::{cell::Cell, num::NonZeroUsize};
 
 use crate::common::{
     clock::Clock,
@@ -365,8 +365,9 @@ fn checks_each_volume_before_starting_to_copy() {
             &mut |boundary| {
                 assert!(matches!(
                     boundary,
-                    Boundary::Capture(Phase::BeforeSnapshot)
-                        | Boundary::Capture(Phase::AfterScope(_))
+                    Boundary::BeforeVerify
+                        | Boundary::Capture(Phase::BeforeSnapshot)
+                        | Boundary::Capture(Phase::AfterScope(_) | Phase::AfterMeasuredBatch)
                 ));
                 Ok(())
             },
@@ -471,4 +472,35 @@ fn review_r1_b5_preflight_distinguishes_target_loss() {
     assert_eq!(error.code, "io.unreadable");
     let diagnostic: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
     assert_eq!(diagnostic["reason"], "target_lost");
+}
+
+#[test]
+fn a_destination_lost_before_publication_is_not_created_again() {
+    // P-E75 ca 5: thư mục mất sau khi đo chỗ trống. Dựng lại nó thì gói vào một thư mục giả ở chỗ cũ, và
+    // thư mục thật không trở lại đó được.
+    let f = Fixture::new();
+    let away = f.destination.with_file_name("rút");
+    let req = manual(&f.destination, PackageScope::Library);
+    // Gói Toàn Thư viện có nhật ký đo nơi lưu hai lượt; lượt sau là bước cuối trước khi tạo thư mục.
+    let measures = Cell::new(0);
+    let measured = |path: &Path| {
+        if path.ends_with("Bộ tệp") {
+            measures.set(measures.get() + 1);
+            if measures.get() == 2 {
+                fs::rename(&f.destination, &away)?;
+            }
+        }
+        Ok(u64::MAX)
+    };
+    let result = Backup::new(&f.vault, f.clock.as_ref()).run_observed(
+        Uuid::new_v4(),
+        &req,
+        &CodecRegistry::default(),
+        &AtomicBool::new(false),
+        &mut |_| Ok(()),
+        measured,
+    );
+    assert_eq!(result.unwrap_err().code, "io.unreadable");
+    assert!(away.is_dir());
+    assert!(!f.destination.exists());
 }

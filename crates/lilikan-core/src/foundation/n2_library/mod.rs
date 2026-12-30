@@ -14,8 +14,14 @@ pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
 mod draft_move;
+mod draft_moves;
+mod draft_order;
 mod draft_placement;
 pub use draft_move::*;
+pub use draft_moves::{
+    DraftMove, LibDraftsMoveReq, LibDraftsMoveRes, LibDraftsMoveUndoReq, LibDraftsMoveUndoRes,
+    drafts_leaving_library, drafts_returning_to_library, lib_drafts_move, lib_drafts_move_undo,
+};
 mod drafts;
 pub use drafts::*;
 mod empty_items;
@@ -25,9 +31,10 @@ mod progress_commands;
 pub use progress_commands::*;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
-pub use review::keep_settled_reviews;
 mod review_commands;
 pub use review_commands::*;
+mod review_places;
+pub use review_places::*;
 pub mod shared_refs;
 mod storage;
 mod story;

@@ -1,4 +1,4 @@
-<!-- Màn `wiki-new`: mỗi lần mở là một trang trống mới. -->
+<!-- Màn `wiki-new-sample`: mỗi lần mở là một trang trống mới. -->
 <script lang="ts">
   import type { FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";

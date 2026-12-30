@@ -273,10 +273,10 @@ fn story_backup_restores_wiki_profile_with_original_id() {
 
 #[test]
 fn remembers_only_a_valid_picked_destination() {
-    // Nghiệm thu P-B24: đích đồng bộ bị từ chối, đích hợp lệ chỉ hỏi một lần.
+    // Nghiệm thu P-B24: đích đồng bộ bị từ chối, đích hợp lệ chỉ hỏi một lần. Kho ở nơi đồng bộ nên phải hỏi (P-E75).
     use lilikan_core::foundation::n6_framework::configuration::{CfgLocalGetReq, cfg_local_get};
     let root = tempfile::tempdir().unwrap();
-    let folder = root.path().join("source");
+    let folder = root.path().join("OneDrive");
     let destination = root.path().join("backup");
     let synced = root.path().join("Dropbox");
     for path in [&folder, &destination, &synced] {
@@ -290,7 +290,7 @@ fn remembers_only_a_valid_picked_destination() {
     ));
     app.call(
         "vault_open",
-        json!({"op_id":Uuid::new_v4(),"vault_folder":folder}),
+        json!({"op_id":Uuid::new_v4(),"vault_folder":folder,"create_new":true}),
     );
     let session = app._app.state::<AppState>().session().unwrap();
     let saved = || {

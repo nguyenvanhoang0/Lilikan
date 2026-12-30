@@ -119,12 +119,18 @@ pub(super) fn read_planned(
     timeline: &Timeline,
     member_arcs: &mut HashMap<Uuid, Vec<Uuid>>,
 ) -> Result<BTreeMap<Option<VolumeId>, Vec<PlannedScene>>, AppError> {
+    // Cảnh của Truyện đã có bản văn thuộc về Chương, đọc qua `tl_narrative_list` (phiếu P-F26). Timeline độc lập
+    // không có Chương nên giữ đủ cảnh.
     let mut stmt = conn.prepare(
         "SELECT s.volume_id, s.scene_id, s.title, s.summary, s.type_code, s.plan_sort_key
          FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
          JOIN contexts c ON c.context_id = s.context_id AND c.scope_id = o.owner_scope_id
          WHERE s.context_id = ?1 AND (s.timeline_id = ?2 OR (?3 AND s.timeline_id IS NULL))
            AND s.planning_code = 'planned' AND o.lifecycle = 'active' AND o.presence = 'present'
+           AND NOT (?3 AND EXISTS (
+               SELECT 1 FROM tl_scene_parts p
+               WHERE p.context_id = s.context_id AND p.scene_id = s.scene_id
+                 AND p.prose_anchor_id IS NOT NULL))
          ORDER BY s.plan_sort_key, s.created_utc_ms, s.scene_id",
     )?;
     let mut rows = stmt.query(params![

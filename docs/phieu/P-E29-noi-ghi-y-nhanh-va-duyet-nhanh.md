@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** Soạn thảo, trang Ý tưởng.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 13. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. TL sửa theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161) 29/12. Chủ dự án chốt 29/12 16:04: gắn sẵn vào Chương đang viết. TL sửa theo mô phỏng [#1207](https://github.com/nguyenvanhoang0/Lilikan/pull/1207) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 79–95 | 79–95 | 510 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 79–95 | 79–95 | 527 |
 | 2 | `app/src/lib/features/idea-capture/IdeaPanel.svelte` | dòng 25–52 | 25–52 | 88 |
 | 3 | `app/src/lib/features/idea-capture/IdeaQuickSample.svelte` | dòng 20–125 | 20–125 | 393 |
 | 4 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
-| 5 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–67 | 1–67 | 250 |
-| 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 317 |
-| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 297 |
-| 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 375 |
+| 5 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–67 | 1–67 | 269 |
+| 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 354 |
+| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 340 |
+| 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 370 |
 | 9 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 60–90 | 60–90 | 675 |
 
 ## Mục tiêu
@@ -53,21 +53,23 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ghi ý ở ô con trỏ và ở đầu bảng: gắn sẵn vào Chương 12, hiện ngay trong bảng; bỏ dòng gắn thì ý lưu tự do.
-- [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
-- [ ] Ghi ý khi lõi lỗi, khi hết hạn chờ rồi sửa chữ: không mất chữ, không tạo hai ý.
-- [ ] Ghi xong mà gắn lỗi: chỉ thử lại phần gắn.
-- [ ] Đổi sang khung khác khi bảng đang đọc: hiện ý của Chương mới.
-- [ ] Chữ đang nhớ, sang Thư viện rồi quay lại: còn nguyên, chưa có ý nào. Đóng cửa sổ khi còn chữ: có một ý, đã gắn. Mở ô bằng chuột.
-- [ ] `idea.quick` tắt; bản thảo không thuộc Truyện.
+- [x] Ghi ý ở ô con trỏ và ở đầu bảng: gắn sẵn vào Chương 12, hiện ngay trong bảng; bỏ dòng gắn thì ý lưu tự do.
+- [x] Đi hết Mục tiêu chỉ bằng bàn phím.
+- [x] Ghi ý khi lõi lỗi, khi hết hạn chờ rồi sửa chữ: không mất chữ, không tạo hai ý.
+- [x] Ghi xong mà gắn lỗi: chỉ thử lại phần gắn.
+- [x] Đổi sang khung khác khi bảng đang đọc: hiện ý của Chương mới.
+- [x] Chữ đang nhớ, sang Thư viện rồi quay lại: còn nguyên, chưa có ý nào. Đóng cửa sổ khi còn chữ: có một ý, đã gắn. Mở ô bằng chuột.
+- [x] `idea.quick` tắt; bản thảo không thuộc Truyện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1313 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -75,4 +77,26 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9, `ma-ts` 1/1, báo cáo mô phỏng #1207. Đọc thêm `StudioPage`, `ToolRail`, `VaultIdeas`, `VaultUses` (điểm nối của cột và hộp gắn), `uses.rs` (luật gắn của lõi).
+- **Đã xong**
+  - `capture.svelte.ts`: chữ và lượt ghi sống ngoài màn; ô con trỏ và ô ở cột giữ chữ riêng. Chỉ đăng ký ở cổng lưu khi còn việc.
+  - `LiveQuickIdea` (phím tắt, ⋯ tài liệu, Bảng lệnh) neo vào khung đang sửa; `LiveIdeaPanel` theo khung có focus. Ngữ cảnh Soạn thảo thêm `writing`.
+  - `AttachDialog` thêm `initial`; trang Ý tưởng nhận `?id=`; `newDraft` hỏi cổng lưu trước khi khép phiên.
+- **Ngoài Phạm vi sửa** `App.svelte` (một chỗ ở `newDraft`, Hợp đồng yêu cầu); `sample-commands.ts` (`?ideas=off`, gắn bản thảo độc lập như lõi); `live-scenes.spec.js` (ray có hai công cụ), `draft-move.spec.js` (menu ⋯ thêm một mục).
+- **Kiểm** `idea-capture-live.spec.js` 20 ca mới. Phần ghi, cột và lệnh chưa có trên mã cũ nên không chạy đỏ riêng từng ca; ca Ctrl+N đã chạy đỏ trên `App.svelte` cũ (bản thảo mới được tạo khi ý còn đang gửi).
+- **Chưa có ca** đổi kho khi còn chữ đang nhớ.
+- **Chỗ lệch bản sao**
+  - Dòng «Gắn vào …» ở ô ghi ý và đầu cột: bản sao không có, chủ dự án chốt 29/12.
+  - Dòng phụ của thẻ ghi tổng số lượt dùng, không ghi loại dùng ở nơi đang viết: `idea_list` chỉ trả tổng.
+  - Ý gắn vào cảnh của Chương chưa hiện ở «Gắn với bản thảo này».
+  - Bản thảo không thuộc Truyện: bỏ lựa chọn «Trong Truyện này».
+- **Còn mở** Ô Người kiểm. Phần hình: [P-E29](../phat-trien/no-hinh/P-E29.md).
+- **Tiêu hao** 1 phiên, ngữ cảnh vượt mốc 150k ở lượt kiểm cuối; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Còn chữ đang nhớ mà đổi sang kho khác: đang giữ chữ, bỏ đích cũ; đóng cửa sổ lúc đó thì chữ vào Thư viện của kho mới. Có muốn lưu vào kho cũ trước khi đổi không?
+2. Esc ở ô đang báo «chưa gắn được»: ý đã ghi được giữ, thôi thử gắn. Đúng ý không?
+3. Lượt ghi hết hạn chờ, rồi mở lại ô ở Chương khác cùng Truyện: ý gắn theo dòng đang hiện; khác Truyện thì giữ đích cũ vì ý đã nằm ở Truyện cũ.
+
+**Đóng phiếu (TL, 30/12):** PR #1313 đã gộp vào `main` qua PR ghép #1368. TL trả lời: (1) giữ, đổi kho giao [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md); (2), (3) đúng ý. Bốn mục Nên sửa giao [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md).

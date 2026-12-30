@@ -2,27 +2,30 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40; nên nhận sau khi #1259 gộp.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1331 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**13 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 223 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 37 |
-| 3 | `app/src/lib/features/resume/ResumeNotice.svelte` | dòng 1–67 | 1–67 | 201 |
-| 4 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
-| 5 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
-| 6 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 205–310 | 205–310 | 228 |
-| 7 | `app/src/app/StudioStatus.svelte` | dòng 205–227 | 205–227 | 60 |
-| 8 | `app/src/app/LiveResumeCard.svelte` | dòng 95–124 | 95–124 | 88 |
-| 9 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 475–495 | 475–495 | 42 |
-| 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 223 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 77 |
+| 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
+| 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 227 |
+| 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 53 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 88 |
+| 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
+| 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 280 |
+| 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
+| 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
+| 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
+| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 177 |
 
 ## Mục tiêu
 
@@ -32,13 +35,12 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Dải «Mở ở đoạn 1, chỗ gần nhất còn đúng» ở mãi dù đã viết thêm ba đoạn | hết sau lần lưu đầu tiên của tài liệu vừa mở tới |
-| 2 | Dải «đang ở Lưu trữ» không có nút | «Xem trong Lưu trữ», mở Lưu trữ và tô đúng hàng (P-E20 đã nhận `focus`) |
-| 3 | Tên dài: 1.100 px chỉ còn Quyền sửa, tên ghi hai lần | tên tab trùng tên tài liệu thì ghi một lần; tên dài cắt bằng «…», chú giải có tên đủ; Quyền sửa, Bản chính co trước; Số tiếng vào ⋯ sau cùng |
-| 4 | Mục không có việc để làm, khi vào ⋯ thì bấm được mà không có gì xảy ra | chỉ là chữ, không nhận focus như lệnh |
+| 1 | Dải «Mở ở đoạn 1, chỗ gần nhất còn đúng» ở mãi dù đã viết thêm ba đoạn | hết sau lần lưu đầu tiên của tài liệu vừa mở tới; đã hết thì đổi tab qua lại không hiện lại |
+| 3 | Tên dài: 1.100 px không còn mục nào, tất cả vào ⋯; tên ghi hai lần | tên tab trùng tên tài liệu thì ghi một lần; tên dài cắt bằng «…», chú giải có tên đủ; Quyền sửa, Bản chính co tới khoảng 160 px trước; vẫn thiếu chỗ thì gấp từ cuối lên như nay, riêng Số tiếng giữ lại sau cùng |
+| 4 | Mục không có việc để làm, khi vào ⋯ thì bấm được mà không có gì xảy ra | dòng mờ bằng `disabled` của menu, vẫn đọc được; ⋯ chỉ có dòng mờ thì Esc vẫn đóng và trả focus |
 | 5 | Đang chờ, lỗi, ổn cùng là chấm tròn đặc | A1.1: ổn là chấm đặc, chờ là vòng rỗng, lỗi là ô vuông và chữ đậm |
-| 6 | Thẻ Viết tiếp: Thử lại xong thì mất focus | focus tới «Viết tiếp» của thẻ |
-| 7 | Trang Ý tưởng: đóng khi kho bận (ở lại), Thử lại (đã lưu), gõ tiếp, đóng khi kho bận lần nữa: hỏi ngay | lại ở lại trước như lần đầu: `refused` ở `VaultIdeas.svelte` xóa khi có lượt lưu xong |
+| 6 | Thẻ Viết tiếp: Thử lại xong thì mất focus | focus tới «Viết tiếp» của thẻ, chỉ khi focus vừa mất; không còn điểm thì tới tiêu đề «Thư viện» |
+| 7 | Trang Ý tưởng: đóng khi kho bận (ở lại), Thử lại (đã lưu), gõ tiếp, đóng khi kho bận lần nữa: hỏi ngay | lại ở lại trước như lần đầu: `refused` ở `VaultIdeas.svelte` xóa khi không còn gì chưa lưu ở cả ý đang mở lẫn hộp «Ghi ý» |
 
 ## Phạm vi sửa
 
@@ -63,8 +65,8 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 
 ## Nghiệm thu
 
-- [ ] Bảy hàng đạt; hàng 1, 2, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
-- [ ] Bộ thử của P-B76, P-E26 đạt.
+- [ ] Sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
+- [ ] Bộ thử của P-B76, P-E26 đạt, trừ ca «folds from the end» đổi theo hàng 3, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

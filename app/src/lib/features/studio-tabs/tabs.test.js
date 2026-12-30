@@ -84,6 +84,26 @@ test("closing_tab_activates_neighbour_only_when_active", () => {
   assert.equal(m.closeTab(space, second).activeId, third);
 });
 
+test("view_has_one_tab_per_story_and_writing_is_found_again", () => {
+  const start = m.placeDoc(m.createWorkspace(), draft("x"));
+  const first = m.openView(start, "journey", "story-a");
+  const second = m.openView(first, "journey", "story-b");
+  assert.deepEqual(
+    second.tabs.map(({ viewId, storyId }) => [viewId, storyId]),
+    [
+      [null, null],
+      ["journey", "story-a"],
+      ["journey", "story-b"],
+    ],
+  );
+  const again = m.openView(second, "journey", "story-a");
+  assert.equal(again.tabs.length, 3);
+  assert.equal(again.activeId, first.activeId);
+  const back = m.showWriting(again);
+  assert.equal(back.tabs.length, 3);
+  assert.equal(back.activeId, start.activeId);
+});
+
 test("view_opens_once_and_switches_when_already_open", () => {
   const space = m.openView(m.createWorkspace(), "timeline");
   const back = m.activateTab(space, space.tabs[0].id);
@@ -543,4 +563,121 @@ test("replace_never_takes_main_or_edited_frame", () => {
   const space = writing();
   const editing = m.takeEdit(space, frameOf(space, "b").id);
   assert.equal(m.replaceableFrame(editing, "t1"), null);
+});
+
+test("untitled_numbers_take_the_smallest_free_one_and_stay", () => {
+  const numbers = (space) => space.tabs.map((tab) => tab.number);
+  // Tab mang tên tài liệu không giữ số; tab đầu tiên tác giả mở là «Tab mới».
+  let space = m.createDocWorkspace(draft("a"));
+  for (let count = 0; count < 3; count += 1) space = m.openTab(space);
+  assert.deepEqual(numbers(space), [null, 1, 2, 3]);
+  space = m.closeTab(space, space.tabs[2].id);
+  assert.deepEqual(numbers(space), [null, 1, 3]);
+  space = m.openView(space, "timeline");
+  assert.deepEqual(numbers(space), [null, 1, 3, null]);
+  // Tab tài liệu mất khung cuối thành tab trống: nhận số còn trống, không trùng tab nào.
+  space = m.closeFrame(space, m.findMain(space).frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null]);
+  // Có tài liệu rồi lại trống thì vẫn số cũ.
+  space = m.openFrame(space, space.tabs[1].id, draft("b"));
+  space = m.openTab(space);
+  space = m.closeFrame(space, m.findDoc(space, "b").frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null, 4]);
+});
+
+// Khung mốc (phiếu P-E25, Bảng ca 10).
+const mark = (docId, revisionId, compareWith = null) => ({
+  ...draft(docId),
+  role: "doc",
+  contextId: "c1",
+  snapshot: { revisionId, compareWith, name: "v1" },
+});
+const MARK_AREA = { width: 2000, height: 900 };
+
+test("a mark opens beside the frame of the same document, one frame per mark", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const main = m.findMain(space).frame.id;
+  const plan = (snapshot) => m.planFrame(space, "d1", MARK_AREA, snapshot).kind;
+  assert.equal(m.planFrame(space, "d1", MARK_AREA).kind, "reveal");
+  const first = mark("d1", "r1");
+  assert.equal(plan(first.snapshot), "open");
+  space = assertInvariants(m.openFrameInNewTab(space, first));
+  assert.equal(plan(first.snapshot), "reveal");
+  assert.equal(plan(mark("d1", "r2").snapshot), "open");
+  assert.equal(plan(mark("d1", "r1", "r2").snapshot), "open");
+  assert.equal(m.findDoc(space, "d1").frame.id, main);
+});
+
+test("a mark never takes the edit right or the place of its document", () => {
+  let space = m.createDocWorkspace({ ...draft("d2"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  const id = m.findDoc(space, "d1", { revisionId: "r1", compareWith: null })
+    .frame.id;
+  assert.equal(m.takeEdit(space, id), space);
+  assert.equal(m.setMain(space, id), space);
+  // Mở chính Doc đó thì thay bài ở khung Chính, không nhảy tới khung mốc.
+  space = m.placeDoc(space, { ...draft("d1"), contextId: "c1" });
+  assertInvariants(space);
+  assert.equal(m.findMain(space).frame.docId, "d1");
+  assert.equal(m.findMain(space).frame.snapshot, undefined);
+});
+
+test("moving a document moves its frame and all its marks", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  space = m.openFrameInNewTab(space, mark("d9", "r9"));
+  const contexts = (now) =>
+    now.tabs.flatMap((tab) => tab.frames.map((frame) => frame.contextId));
+  const moved = m.rehomeDoc(space, { doc_id: "d1", context_id: "c2" });
+  assert.deepEqual(contexts(moved), ["c2", "c2", "c1"]);
+  assert.equal(m.rehomeDoc(moved, { doc_id: "d1", context_id: "c2" }), moved);
+});
+
+const profile = (id, title = id) => ({
+  docId: "",
+  screen: { id: "wiki-profile", params: { id } },
+  title,
+  label: title,
+  role: "doc",
+});
+
+test("a screen frame is found by its screen and parameters, never by a document", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const plan = (screen) =>
+    m.planFrame(space, "", MARK_AREA, undefined, screen).kind;
+  assert.equal(plan(profile("p1").screen), "open");
+  space = assertInvariants(m.openFrameInNewTab(space, profile("p1")));
+  assert.equal(plan(profile("p1").screen), "reveal");
+  assert.equal(plan(profile("p2").screen), "open");
+  assert.equal(
+    plan({ id: "timeline", params: profile("p1").screen.params }),
+    "open",
+  );
+  assert.equal(m.findDoc(space, ""), null);
+});
+
+test("a screen frame moves on in place and never takes the edit right", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const main = m.findMain(space).frame.id;
+  space = m.openFrame(
+    m.setLayout(space, space.activeId, "col2"),
+    space.activeId,
+    profile("p1"),
+  );
+  const { id } = m.findDoc(space, "", undefined, profile("p1").screen).frame;
+  assert.equal(m.setMain(space, id), space);
+  assert.equal(m.takeEdit(space, id), space);
+  const next = profile("p2", "Hạnh");
+  space = assertInvariants(
+    m.setFrameScreen(space, id, next.screen, next.title),
+  );
+  assert.deepEqual(m.findFrame(space, id).frame, { ...next, id });
+  assert.equal(m.setFrameScreen(space, main, next.screen, "x"), space);
+  // Đóng bản chính thì mở lại Doc vào ô trống, không thay khung màn.
+  space = m.placeDoc(m.closeFrame(space, main), {
+    ...draft("d2"),
+    contextId: "c1",
+  });
+  assert.equal(m.findMain(space).frame.docId, "d2");
+  assert.equal(m.findFrame(space, id).frame.title, "Hạnh");
 });

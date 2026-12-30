@@ -4,8 +4,11 @@ import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const story = "00000000-0000-0000-0000-000000000010";
-const route = "/#/p/progress?story=" + story;
+const route = "/#/story/" + story + "?tab=progress";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+// Nội dung tab Tiến độ, bên trong có hàng tab riêng của màn.
+const screen = (page) =>
+  page.getByRole("tabpanel", { name: "Tiến độ", exact: true });
 const ipc = (page) => sampleIpc((fn, arg) => page.evaluate(fn, arg));
 const close = (page) =>
   page.evaluate(async () =>
@@ -39,7 +42,7 @@ const writes = async (page) =>
 test("P-E09 · lối vào, tải lại và Hoàn tác", async ({ page }) => {
   await page.setViewportSize({ width: 840, height: 800 });
   await page.goto("/#/story/" + story);
-  await page.getByRole("link", { name: "Tiến độ", exact: true }).click();
+  await page.getByRole("tab", { name: "Tiến độ", exact: true }).click();
   await target(page);
   await page.reload();
   await record(page, "https://example.com/1");
@@ -55,12 +58,12 @@ test("TL · Cần xử lý đứng trước Tiến độ, mỗi liên kết mộ
 }) => {
   await page.goto("/#/story/" + story);
   await expect(
-    page.getByRole("link", { name: "Tiến độ", exact: true }),
+    page.getByRole("tab", { name: "Tiến độ", exact: true }),
   ).toBeVisible();
   // Liên kết Timeline hiện sau khi đọc xong công cụ của Truyện (P-E19), nên chờ đủ danh sách.
   await expect
     .poll(async () => (await storyLinks(page)).map((text) => text.trim()))
-    .toEqual(["Cần xử lý", "Tiến độ", "Hành trình viết", "Timeline"]);
+    .toEqual(["Bộ công cụ", "Hành trình viết", "Timeline"]);
 });
 // Lõi từ chối đọc công cụ khi chưa mở kho; cầu mẫu vẫn trả lời nên ca này kiểm thứ tự gọi.
 test("TL · tải lại ở trang Truyện chỉ đọc công cụ sau khi kho mở", async ({
@@ -80,7 +83,7 @@ test("TL · tải lại ở trang Truyện chỉ đọc công cụ sau khi kho m
   expect(await reads()).toEqual([]);
   await ipc(page).release("vaultOpen", 1);
   await expect(
-    page.getByRole("link", { name: "Tiến độ", exact: true }),
+    page.getByRole("tab", { name: "Tiến độ", exact: true }),
   ).toBeVisible();
   expect(await reads()).toHaveLength(1);
 });
@@ -99,7 +102,7 @@ for (const [state, fault] of [
       }, fault);
       await page.goto("/#/story/" + story);
       await expect(
-        page.getByRole("link", { name: "Cần xử lý", exact: true }),
+        page.getByRole("tab", { name: "Cần xử lý", exact: true }),
       ).toBeVisible();
       await expect
         .poll(async () =>
@@ -114,7 +117,7 @@ for (const [state, fault] of [
           ),
       );
       await expect(
-        page.getByRole("link", { name: "Tiến độ", exact: true }),
+        page.getByRole("tab", { name: "Tiến độ", exact: true }),
       ).toHaveCount(0);
     },
   );
@@ -162,7 +165,7 @@ for (const second of [false, true])
       }),
     ).toBe(false);
     await page.evaluate(() => {
-      location.hash = "#/p/progress?story=" + crypto.randomUUID();
+      location.hash = "#/story/" + crypto.randomUUID() + "?tab=progress";
     });
     await expect
       .poll(() => page.evaluate(() => location.hash))
@@ -190,10 +193,7 @@ for (const second of [false, true])
       )
       .toHaveLength(4);
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
-    const first = page
-      .locator("[data-feature-frame]")
-      .getByRole("listitem")
-      .first();
+    const first = screen(page).getByRole("listitem").first();
     await first.getByRole("button").first().click();
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
@@ -204,9 +204,7 @@ for (const second of [false, true])
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
     ).toBeVisible();
-    await expect(
-      page.locator("[data-feature-frame]").getByRole("listitem"),
-    ).toHaveCount(2);
+    await expect(screen(page).getByRole("listitem")).toHaveCount(2);
   });
 
 // Nghiệm thu P-E09: khe giữa hai lệnh, không chuyển tuyến hoặc kho khi A chưa xong.
@@ -240,7 +238,7 @@ test("P-E09 · đổi Truyện và đổi kho đợi cả hai việc", async ({ 
   await hook.release("pubRecordAdd", 2);
   expect(await page.evaluate(() => globalThis.vaultGate)).toBe(true);
   await expect(
-    page.getByRole("link", { name: "Tiến độ", exact: true }),
+    page.getByRole("tab", { name: "Tiến độ", exact: true }),
   ).toBeVisible();
   const [a, b] = await writes(page);
   expect(a.context_id).toBe(b.context_id);
@@ -352,7 +350,9 @@ test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi r�
   await button(dialog, "Thêm").click();
   await record(page, "https://example.com/post");
   await page.evaluate(() => (location.hash = "#/library"));
-  await expect(page.locator("[data-feature-frame]")).toHaveCount(0);
+  await expect(
+    page.getByRole("tablist", { name: "Mục của Truyện" }),
+  ).toHaveCount(0);
   const [req] = await writes(page);
   expect(req.revisions).toHaveLength(1);
   expect(req.revisions[0].doc_id).toBe("00000000-0000-0000-0000-000000000014");
@@ -409,7 +409,9 @@ test("P-E09 · ghi hôm qua, xác nhận Chương 2 rồi đóng ngay", async ({
   });
   await record(page, "https://example.com/yesterday", yesterday.text);
   await page.evaluate(() => (location.hash = "#/library"));
-  await expect(page.locator("[data-feature-frame]")).toHaveCount(0);
+  await expect(
+    page.getByRole("tablist", { name: "Mục của Truyện" }),
+  ).toHaveCount(0);
   const [req] = await writes(page);
   expect(req).toMatchObject({
     published_link: "https://example.com/yesterday",
@@ -466,9 +468,7 @@ test("P-E09 · đóng chờ đủ hai việc, một lần gửi lại sau khi đ
   expect(await page.evaluate(() => globalThis.completion)).toBe(true);
   await page.reload();
   await page.getByRole("tab", { name: "Lần đăng" }).click();
-  await expect(
-    page.locator("[data-feature-frame]").getByRole("listitem"),
-  ).toHaveCount(2);
+  await expect(screen(page).getByRole("listitem")).toHaveCount(2);
 });
 
 for (const key of ["Escape", "×"])
@@ -618,7 +618,7 @@ test("A26 · vị trí dải và nút ở 840 px", async ({ page }) => {
   await page.goto(route);
   const add = button(page, "Thêm nơi đăng");
   await expect(add).toBeVisible();
-  const tabs = await page.getByRole("tablist").boundingBox();
+  const tabs = await page.getByRole("tablist", { name: "Xem" }).boundingBox();
   const banner = await add.locator("..").boundingBox();
   const rect = await add.boundingBox();
   expect(banner.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
@@ -633,7 +633,7 @@ test("A26 · lỗi dưới tab ở kho ghi được", async ({ page }) => {
   expect(await close(page)).toBe(false);
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
-  const tabs = await page.getByRole("tablist").boundingBox();
+  const tabs = await page.getByRole("tablist", { name: "Xem" }).boundingBox();
   expect((await alert.boundingBox()).y).toBeGreaterThanOrEqual(
     tabs.y + tabs.height,
   );

@@ -276,7 +276,8 @@ test("session_end flush resends a save left unanswered past cho_ket_qua_toi_da",
   }
   autosave.dispose();
 
-  assert.equal(calls.length, 4);
+  // Bốn lượt chờ đủ 15 giây rồi cổng nhận lỗi; lượt thứ năm là hẹn thử lại sau 5 giây (P-E93).
+  assert.equal(calls.length, 5);
   assert.ok(
     calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])),
   );
@@ -369,12 +370,12 @@ test("accepts a late success after a retryable error of a later attempt", async 
   }
   autosave.dispose();
 
-  assert.deepEqual(sentAt, [0, 15000, 16700]);
-  assert.ok(
-    calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])),
-  );
+  // Lượt ba hẹn ở 20.200 ms (P-E93); kết quả của lượt đầu tới trước nên hẹn đó bị bỏ.
+  assert.deepEqual(sentAt, [0, 15000]);
+  assert.deepEqual(calls[1], calls[0]);
   assert.deepEqual(saved, ["r1"]);
-  assert.equal(errors.length, 0);
+  assert.equal(errors.length, 1);
+  assert.equal(autosave.failure, null);
   assert.equal(autosave.revision, "r1");
   assert.equal(autosave.hasUnsaved, false);
 });
@@ -466,6 +467,38 @@ test("marks of content the author discards are never sent", async () => {
   assert.deepEqual(sent, []);
 });
 
+// Phiếu P-E70, hàng 4 (hồi quy): định dạng rồi lưu lỗi không tự gửi lại được, gõ tiếp, tác giả bấm «Thử lại».
+test("a manual retry after a refused save sends every mark exactly once", async () => {
+  const { calls, save } = recordingSave([
+    appError("vault.read_only", false),
+    { revision_id: "r1" },
+    { revision_id: "r2" },
+  ]);
+  // Định dạng không thêm, không bớt chữ.
+  const bold = { kind: "typing", at: 1, added: 0, removed: 0 };
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push({ revision, marks }),
+  });
+  autosave.change({ type: "doc", n: 1 }, [bold]);
+  await assert.rejects(autosave.flush("auto"));
+  assert.deepEqual(sent, []);
+  autosave.change({ type: "doc", n: 2 }, [mark("typing", 2)]);
+  assert.equal(await autosave.retry(), "r2");
+  await autosave.flush("auto");
+  autosave.dispose();
+  assert.equal(calls.length, 3);
+  assert.equal(calls[1].op_id, calls[0].op_id);
+  assert.deepEqual(sent, [
+    { revision: "r1", marks: [bold] },
+    { revision: "r2", marks: [mark("typing", 2)] },
+  ]);
+});
+
 // Hợp đồng §2: lưu không đổi revision không gửi dấu.
 test("a save that keeps the revision sends no marks", async () => {
   const { save } = recordingSave([{ revision_id: "r0" }]);
@@ -481,4 +514,244 @@ test("a save that keeps the revision sends no marks", async () => {
   assert.equal(await autosave.flush("auto"), "r0");
   autosave.dispose();
   assert.deepEqual(sent, []);
+});
+
+// Tự thử lại sau lỗi thoáng qua (phiếu P-E93). Số ca theo Bảng ca của phiếu; đồng hồ giả, giờ tính từ lúc gõ chữ đầu.
+const busy = () => appError("db.busy", true);
+const diskFull = () => appError("db.disk_full", true);
+const lostIpc = () => appError("internal.bug", false);
+
+// `answer(req, sent)` trả lỗi, kết quả hoặc Promise cho lượt gửi thứ `sent` (tính từ 1).
+function pacedSave(t, answer) {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  const calls = [];
+  const sentAt = [];
+  const saved = [];
+  const errors = [];
+  const marks = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: (req) => {
+      calls.push(structuredClone(req));
+      sentAt.push(Date.now() / 1000);
+      const result = answer(req, calls.length);
+      return "code" in result ? Promise.reject(result) : result;
+    },
+    onSaved: (revision) => saved.push(revision),
+    onMarks: (revision, sent) => marks.push([revision, sent.length]),
+    onError: (error) =>
+      errors.push([error.code, structuredClone(autosave.failure)]),
+  });
+  t.after(() => autosave.dispose());
+  // Chạy từng 100 ms; `each(giây)` gọi ở đầu mỗi giây.
+  const run = async (seconds, each) => {
+    for (let step = 0; step < seconds * 10; step += 1) {
+      if (step % 10 === 0) each?.(step / 10);
+      mock.timers.tick(100);
+      await settle();
+    }
+  };
+  return { autosave, calls, sentAt, saved, errors, marks, run };
+}
+const gaps = (times) =>
+  times.slice(1).map((at, index) => Math.round((at - times[index]) * 10) / 10);
+const store = () => {
+  let revision = 0;
+  return () => Promise.resolve({ revision_id: `r${(revision += 1)}` });
+};
+
+test("P-E93 case 1: a disk full for five minutes saves by itself once there is room", async (t) => {
+  const write = store();
+  const { autosave, calls, saved, run } = pacedSave(t, () =>
+    Date.now() < 300_000 ? diskFull() : write(),
+  );
+  await run(420, (second) => {
+    if (second % 4 === 0) autosave.change({ type: "doc", second });
+  });
+  await run(3);
+  assert.equal(autosave.hasUnsaved, false);
+  assert.equal(autosave.failure, null);
+  assert.deepEqual(calls.at(-1).content, { type: "doc", second: 416 });
+  // Lượt lỗi giữ `op_id` và nội dung tới khi ghi được; phần gõ thêm đi ngay sau đó.
+  const failed = calls.filter(({ op_id }) => op_id === calls[0].op_id);
+  assert.ok(failed.length > 5);
+  for (const call of failed) assert.deepEqual(call, calls[0]);
+  assert.equal(calls[failed.length].expected_rev, "r1");
+  assert.equal(new Set(saved).size, saved.length);
+});
+
+for (const typing of [false, true]) {
+  test(`P-E93 case ${typing ? "2b: typing on keeps" : "2: a busy vault gives"} the gaps 5, 10, 20, 40, then 60 seconds`, async (t) => {
+    const { autosave, sentAt, errors, run } = pacedSave(t, busy);
+    autosave.change({ type: "doc" });
+    await run(200, (second) => {
+      if (typing && second % 4 === 0) autosave.change({ type: "doc", second });
+    });
+    assert.deepEqual(gaps(sentAt), [5, 10, 20, 40, 60, 60]);
+    // Báo từ lượt lỗi thứ hai, một lần cho cả chuỗi, kèm giờ của lượt lỗi đầu.
+    assert.deepEqual(errors, [
+      ["db.busy", { since: sentAt[0] * 1000, retrying: true }],
+    ]);
+  });
+}
+
+test("P-E93 case 2b: text typed while an attempt is on its way does not bring the next one forward", async (t) => {
+  const { autosave, sentAt, run } = pacedSave(
+    t,
+    () => new Promise((_, reject) => setTimeout(() => reject(busy()), 3000)),
+  );
+  autosave.change({ type: "doc" });
+  // Mỗi lượt mất 3 giây mới lỗi, tác giả gõ mỗi giây: khoảng nghỉ giữa hai lượt vẫn đủ 5, 10, 20 giây.
+  await run(60, (second) => autosave.change({ type: "doc", second }));
+  assert.deepEqual(gaps(sentAt), [8, 13, 23]);
+});
+
+test("P-E93 case 3: an error that cannot pass stops at once and drops the plan", async (t) => {
+  const { autosave, calls, errors, run } = pacedSave(t, (_, sent) =>
+    sent < 3 ? busy() : appError("vault.read_only", false),
+  );
+  autosave.change({ type: "doc" });
+  await run(600);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(
+    errors.map(([code, failure]) => [code, failure.retrying]),
+    [
+      ["db.busy", true],
+      ["vault.read_only", false],
+    ],
+  );
+  assert.equal(autosave.hasUnsaved, true);
+});
+
+test("P-E93 case 3: internal.bug still gets three quick resends, also after a busy vault", async (t) => {
+  const { autosave, calls, sentAt, errors, run } = pacedSave(t, (_, sent) =>
+    sent < 3 ? busy() : lostIpc(),
+  );
+  autosave.change({ type: "doc" });
+  await run(600);
+  assert.equal(calls.length, 6);
+  assert.deepEqual(gaps(sentAt), [5, 10, 1.5, 1.5, 1.5]);
+  assert.deepEqual(
+    errors.map(([code, failure]) => [code, failure.retrying]),
+    [
+      ["db.busy", true],
+      ["internal.bug", false],
+    ],
+  );
+});
+
+test("P-E93: replies that never come are resent three times at once, then at the slow pace", async (t) => {
+  const { autosave, sentAt, errors, run } = pacedSave(
+    t,
+    () => new Promise(() => undefined),
+  );
+  autosave.change({ type: "doc" });
+  await run(140);
+  // Mỗi lượt chờ 15 giây; sau bốn lượt thì cộng thêm khoảng nghỉ 5, 10, 20 giây.
+  assert.deepEqual(gaps(sentAt), [15, 15, 15, 20, 25, 35]);
+  assert.equal(errors.length, 1);
+});
+
+test("P-E93 case 4: a resend of a save that was already written is accepted once", async (t) => {
+  // Lõi đã ghi ở lượt đầu mà mất phản hồi; các lượt sau trả lại đúng kết quả cũ (chống trùng theo `op_id`).
+  const written = new Map();
+  const { autosave, calls, saved, marks, run } = pacedSave(t, (req, sent) => {
+    if (!written.has(req.op_id))
+      written.set(req.op_id, { revision_id: `r${written.size + 1}` });
+    return sent < 3 ? busy() : Promise.resolve(written.get(req.op_id));
+  });
+  autosave.change({ type: "doc" }, [mark("typing", 1), mark("typing", 2)]);
+  await run(120);
+  assert.equal(calls.length, 3);
+  assert.equal(written.size, 1);
+  assert.deepEqual(saved, ["r1"]);
+  assert.deepEqual(marks, [["r1", 2]]);
+});
+
+test("P-E93 case 4: a late reply cancels the planned resend and sends what was typed since", async (t) => {
+  // Lượt đầu trả thành công sau 62 giây, khi vòng lưu đã hết ba lượt gửi ngay và đang nghỉ.
+  let revision = 0;
+  const reply = () => ({ revision_id: `r${(revision += 1)}` });
+  const { autosave, calls, saved, run } = pacedSave(t, (_, sent) => {
+    if (sent === 1)
+      return new Promise((resolve) =>
+        setTimeout(() => resolve(reply()), 62_000),
+      );
+    return sent <= 4 ? new Promise(() => undefined) : Promise.resolve(reply());
+  });
+  autosave.change({ type: "doc", n: 1 });
+  await run(62);
+  autosave.change({ type: "doc", n: 2 });
+  await run(60);
+  assert.deepEqual(saved, ["r1", "r2"]);
+  assert.equal(calls.length, 5);
+  assert.deepEqual(calls[4].content, { type: "doc", n: 2 });
+  assert.equal(autosave.hasUnsaved, false);
+  assert.equal(autosave.failure, null);
+});
+
+test("P-E93 case 5: retry sends at once and replaces the planned resend", async (t) => {
+  const { autosave, calls, sentAt, run } = pacedSave(t, busy);
+  autosave.change({ type: "doc" });
+  await run(3);
+  await assert.rejects(autosave.retry());
+  assert.equal(calls.length, 2);
+  await run(29);
+  // Lượt bấm tay ở giây thứ 3, rồi nghỉ 10 giây; hẹn cũ ở giây 6,5 đã bỏ.
+  assert.deepEqual(gaps(sentAt), [1.5, 10]);
+});
+
+test("P-E93 case 5: a closing flush that fails leaves one resend planned", async (t) => {
+  const write = store();
+  const { autosave, calls, run } = pacedSave(t, (_, sent) =>
+    sent < 6 ? busy() : write(),
+  );
+  autosave.change({ type: "doc" });
+  await run(2);
+  await assert.rejects(autosave.flush("session_end"));
+  assert.equal(calls.length, 2);
+  assert.equal(autosave.hasUnsaved, true);
+  await run(140);
+  assert.equal(calls.length, 6);
+  assert.equal(autosave.hasUnsaved, false);
+});
+
+test("P-E93 case 6: waking after a long sleep sends one resend", async (t) => {
+  const { autosave, calls, run } = pacedSave(t, busy);
+  autosave.change({ type: "doc" });
+  await run(3);
+  assert.equal(calls.length, 1);
+  mock.timers.tick(8 * 3600 * 1000);
+  await settle();
+  assert.equal(calls.length, 2);
+  await run(5);
+  assert.equal(calls.length, 2);
+});
+
+test("P-E93: nothing is resent after the author discards the text", async (t) => {
+  const { autosave, calls, run } = pacedSave(
+    t,
+    () => new Promise((_, reject) => setTimeout(() => reject(busy()), 1000)),
+  );
+  autosave.change({ type: "doc" });
+  // Bỏ ngay lúc lượt gửi còn trên đường: lượt đó lỗi về sau cũng không hẹn lại.
+  await run(2);
+  autosave.dispose();
+  await run(300);
+  assert.equal(calls.length, 1);
+});
+
+test("P-E93: a save without a reply is not resent after the author discards the text", async (t) => {
+  const { autosave, calls, run } = pacedSave(
+    t,
+    () => new Promise(() => undefined),
+  );
+  autosave.change({ type: "doc" });
+  await run(3);
+  autosave.dispose();
+  await run(300);
+  assert.equal(calls.length, 1);
 });

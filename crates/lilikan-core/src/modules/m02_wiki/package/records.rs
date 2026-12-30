@@ -6,17 +6,27 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks};
+use super::{
+    super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    placed::{Adoption, TextLink},
+};
 use crate::common::{UtcMs, error::AppError};
 
 pub(super) const VERSION: u64 = 1;
 pub(super) const CATALOG: &str = "wiki_catalog";
 pub(super) const MERGE: &str = "wiki_merge";
+/// Bản ghi con của Doc: một hàng `wiki_text_links`.
+pub(super) const TEXT_LINK: &str = "wiki_text_link";
+/// Bản ghi con của ý: một hàng `wiki_adoptions`.
+pub(super) const ADOPTION: &str = "wiki_adoption";
+pub(super) const IDEA_KIND: &str = "idea";
 
 pub(super) enum Record {
     Profile(WikiProfileRecord, Box<Profile>),
     Catalog(Catalog),
     Merge(Merge),
+    Link(TextLink),
+    Adoption(Adoption),
 }
 
 impl Record {
@@ -75,6 +85,16 @@ impl Record {
                 }
                 let _: MovedLinks = decode(&row.log.moved_links)?;
                 Ok(Self::Merge(row))
+            }
+            Some(TEXT_LINK) => {
+                let link: TextLink = decode(value)?;
+                link.validate()?;
+                Ok(Self::Link(link))
+            }
+            Some(ADOPTION) => {
+                let adoption: Adoption = decode(value)?;
+                adoption.validate()?;
+                Ok(Self::Adoption(adoption))
             }
             _ => Err(unreadable("Unknown Wiki record kind")),
         }
@@ -146,6 +166,7 @@ impl Details {
         unique(self.types.iter())?;
         unique(self.names.iter().map(|item| item.name_id))?;
         unique(self.sections.iter().map(|item| &item.section_code))?;
+        unique(self.sections.iter().filter_map(|item| item.body_doc_id))?;
         unique(self.attributes.iter().map(|item| item.attribute_id))?;
         unique(self.tags.iter().map(|item| &item.name))?;
         unique(self.redirects.iter().map(|item| item.from_profile_id))?;
@@ -199,6 +220,10 @@ pub(super) struct Section {
     pub collapsed: bool,
     #[serde(with = "flag")]
     pub hidden: bool,
+    /// Bài viết của mục. Vắng ở gói cũ và khi chưa viết, nên hồ sơ chưa có bài giữ nguyên từng
+    /// byte. Không có thao tác gỡ bài khỏi mục, nên vắng không có nghĩa là bài đã bị bỏ.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_doc_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
@@ -318,6 +343,10 @@ pub(super) struct Merge {
     pub log: MergeLog,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kept_stub: Option<KeptStub>,
+    /// Đích là hồ sơ ở máy, không nạp cùng lô. Danh sách chuyển hướng của đích không được
+    /// nạp lại nên phải dựng chuyển hướng từ nhật ký.
+    #[serde(skip)]
+    pub kept_is_local: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -328,7 +357,7 @@ pub(super) struct KeptStub {
     pub updated_utc_ms: UtcMs,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub(super) struct MergeLog {
     pub id: Uuid,
     pub kept_profile_id: Uuid,
@@ -338,6 +367,21 @@ pub(super) struct MergeLog {
     pub dropped: Value,
     pub merged_utc_ms: UtcMs,
     pub undone_utc_ms: Option<UtcMs>,
+}
+
+impl MergeLog {
+    /// Cùng một lượt gộp. `replaced_attribute` là dấu mỗi máy tự ghi khi giá trị ở máy đó bị
+    /// thay sau lượt gộp, nên không làm hai nhật ký thành khác nhau.
+    pub(super) fn same_merge(&self, other: &Self) -> bool {
+        let shared = |log: &Self| {
+            let mut log = log.clone();
+            if let Some(links) = log.moved_links.as_object_mut() {
+                links.remove("replaced_attribute");
+            }
+            log
+        };
+        shared(self) == shared(other)
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]

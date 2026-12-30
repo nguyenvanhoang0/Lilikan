@@ -7,11 +7,11 @@
   import Switch from "../../ui/basic/Switch.svelte";
   import { MODULE_ICONS } from "./icons";
   import { modeName, moduleName, moduleNames } from "./labels";
+  import type { ToolModule } from "./catalog";
   import {
     hasAdvanced,
     type Level,
     type ToolEdit,
-    type ToolModule,
     type ToolState,
   } from "./toolset";
 
@@ -73,8 +73,11 @@
       {/if}
     </p>
     <p class="description">
-      {#if state.blockedBy.length > 0}
-        {t("toolset.row.blocked", { roots: moduleNames(state.blockedBy) })}
+      {#if state.missing.length > 0}
+        {t(
+          state.mode === "off" ? "toolset.row.blocked" : "toolset.row.missing",
+          { roots: moduleNames(state.missing) },
+        )}
       {:else}
         {t(`toolset.description.${module.id}`)}
         {#if !advanced}{t("toolset.row.basic_only")}{/if}

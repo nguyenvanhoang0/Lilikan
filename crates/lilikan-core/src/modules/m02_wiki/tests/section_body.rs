@@ -56,7 +56,9 @@ fn vault() -> (TestDirectory, Vault) {
 }
 
 fn body(vault: &Vault, profile: Uuid, code: &str) -> DocId {
-    create_section_body(vault, OpId::new(), profile, code, 3).unwrap()
+    create_section_body(vault, OpId::new(), profile, code, 3)
+        .unwrap()
+        .doc_id
 }
 
 fn code_of<T>(result: Result<T, AppError>) -> String {
@@ -272,7 +274,7 @@ fn creating_twice_returns_the_same_body() {
     let before = doc_count(&directory);
     let op = OpId::new();
     let first = create_section_body(&vault, op, HANH, "overview", 3).unwrap();
-    assert_eq!(body(&vault, HANH, "overview"), first);
+    assert_eq!(body(&vault, HANH, "overview"), first.doc_id);
     assert_eq!(
         create_section_body(&vault, op, HANH, "overview", 5).unwrap(),
         first
@@ -525,22 +527,52 @@ fn reading_sections_does_not_query_per_section() {
 }
 
 #[test]
-fn copying_or_merging_a_profile_with_a_body_is_refused() {
-    // Nghiệm thu P-K07 ca 13, kể cả khi chỉ mục đang ẩn có bài.
+fn copying_one_profile_gives_the_copy_its_own_bodies() {
+    // Nghiệm thu P-K08 ca 9: nguồn ở Thư viện và ở Truyện khác, một bài của mục đang ẩn.
     let (directory, vault) = vault();
+    let editor = Editor::new(vault.clone());
     let destination = add_story(&vault);
-    let shared = add_profile(&vault, LIBRARY);
-    let elsewhere = add_profile(&vault, STORY);
-    for source in [shared, elsewhere] {
-        body(&vault, source, "overview");
-        set_subsection_hidden(&vault, source, "overview", true).unwrap();
+    for scope in [LIBRARY, STORY] {
+        let source = add_profile(&vault, scope);
+        add_catalog_section(&vault, source, "personality", 1).unwrap();
+        add_catalog_section(&vault, source, "status", 2).unwrap();
+        for (code, text) in [("overview", "Lái đò"), ("personality", "Ít nói")] {
+            write_text(&editor, target(&vault, body(&vault, source, code)), text).unwrap();
+        }
+        set_subsection_hidden(&vault, source, "personality", true).unwrap();
+        let before = doc_count(&directory);
         let op = OpId::new();
-        assert_eq!(
-            code_of(copy_profile(&vault, op, source, destination, 5)),
-            "conflict.state"
+        copy_profile(&vault, op, source, destination, 5).unwrap();
+        // Gửi lại không chép bài lần hai.
+        copy_profile(&vault, op, source, destination, 6).unwrap();
+        assert_eq!(doc_count(&directory), before + 2);
+        assert_eq!(section(&vault, op.0, "status").body_doc_id, None);
+        assert!(section(&vault, op.0, "personality").hidden);
+
+        let text = |profile, code| {
+            let doc = section(&vault, profile, code).body_doc_id.unwrap();
+            open(&editor, target(&vault, doc)).unwrap().1
+        };
+        assert_eq!(text(op.0, "overview"), "Lái đò");
+        assert_eq!(text(op.0, "personality"), "Ít nói");
+        let copied = target(
+            &vault,
+            section(&vault, op.0, "overview").body_doc_id.unwrap(),
         );
-        assert!(vault.read_object(op.0).unwrap().is_none());
+        let owner = vault.read_object(copied.doc_id.0).unwrap().unwrap();
+        assert_eq!(owner.owner_scope_id, Some(destination));
+        write_text(&editor, copied, "Sửa ở bản sao").unwrap();
+        assert_eq!(text(source, "overview"), "Lái đò");
     }
+}
+
+#[test]
+fn merging_a_profile_with_a_body_is_refused() {
+    // Nghiệm thu P-K07 ca 13, phần gộp, tới khi có P-K09.
+    let (directory, vault) = vault();
+    let elsewhere = add_profile(&vault, STORY);
+    body(&vault, elsewhere, "overview");
+    set_subsection_hidden(&vault, elsewhere, "overview", true).unwrap();
     assert_eq!(
         code_of(merge_profiles(&vault, OpId::new(), elsewhere, HANH, 5)),
         "conflict.state"

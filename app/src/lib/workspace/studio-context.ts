@@ -14,6 +14,8 @@ export interface DocHome {
   readonly error: AppError | null;
   // Chương của Truyện chứa Doc, theo thứ tự kể; null khi chưa đọc xong.
   readonly chapters: readonly Chapter[] | null;
+  // Lượt đọc danh sách Chương gần nhất bị lỗi; khi đó `chapters` rỗng chứ không phải Truyện chưa có Chương.
+  readonly chaptersError: AppError | null;
   readonly volumes: readonly Volume[];
 }
 
@@ -22,8 +24,13 @@ export interface StudioContext {
   readonly target: DocTarget;
   // Trình soạn của khung đó, kể cả khung chỉ đọc; null khi bài chưa mở xong.
   readonly editor: Editor | null;
+  // Khung đang sửa và còn thấy trên màn, dù focus ở khung khác; null khi không khung nào sửa được (phiếu P-E29).
+  readonly writing: {
+    readonly target: DocTarget;
+    readonly editor: Editor;
+  } | null;
   homeOf: (doc: DocTarget) => DocHome;
-  // Đọc lại chỗ của Doc sau khi lỗi.
+  // Đọc lại chỗ của Doc, hoặc danh sách Chương của Truyện chứa nó, sau khi lỗi.
   retryHome: (doc: DocTarget) => void;
   // Chốt từ đang ghép rồi lưu khung đang sửa. Trả revision vừa lưu; lỗi thì ném, nơi dùng đổi
   // bằng `toAppError`.

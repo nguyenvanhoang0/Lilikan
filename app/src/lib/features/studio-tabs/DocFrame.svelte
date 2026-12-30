@@ -8,6 +8,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { Frame } from "./tabs";
+  import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {
     frame: Frame;
@@ -44,6 +45,10 @@
     onclose,
   }: Props = $props();
 
+  // Nút mờ nói lý do thay cho việc nó làm; tên nút giữ nguyên để trình đọc màn hình đọc cả hai.
+  const hintFor = (hint: string) =>
+    t(readOnly ? "studio_tabs.frame.vault_read_only" : hint);
+
   const role = $derived(t(`studio_tabs.frame.role_${frame.role}`));
 
   const menu = $derived<readonly MenuItem[]>([
@@ -51,11 +56,12 @@
       id: "main",
       label: t("studio_tabs.frame.make_main"),
       shortcut: t("studio_tabs.key.make_main"),
+      detail: readOnly ? t("studio_tabs.frame.vault_read_only") : undefined,
       disabled: readOnly,
     },
     { id: "swap", label: t("studio_tabs.frame.swap"), disabled: !canSwap },
-    // Còn lại: tách cửa sổ riêng nằm ngoài P-B63.
-    { id: "detach", label: t("studio_tabs.frame.detach"), disabled: true },
+    // Còn lại: «Tách cửa sổ» của A24 mục 3 chưa có phiếu làm. Mục luôn mờ chỉ làm tác giả tìm cách bật, nên chưa hiện
+    // (phiếu P-F10).
     { id: "close", label: t("studio_tabs.frame.close_side") },
   ]);
 
@@ -90,7 +96,7 @@
         <button
           type="button"
           class="link"
-          title={t("studio_tabs.frame.make_main_hint")}
+          title={hintFor("studio_tabs.frame.make_main_hint")}
           disabled={readOnly}
           onclick={onmain}
         >
@@ -101,24 +107,17 @@
         <button
           type="button"
           class="link"
-          title={t("studio_tabs.frame.take_edit_hint")}
+          title={hintFor("studio_tabs.frame.take_edit_hint")}
           disabled={readOnly}
           onclick={onedit}
         >
           {t("studio_tabs.frame.take_edit")}
         </button>
       {/if}
-      {#if frame.role !== "main" && !editing}
-        <!-- Còn lại: khung nhận mở nhanh nằm ngoài P-B63. -->
-        <button
-          type="button"
-          disabled
-          aria-label={t("studio_tabs.frame.quick")}
-          title={t("studio_tabs.frame.quick")}
-        >
-          ⇥
-        </button>
-      {/if}
+      <!--
+        Còn lại: ⇥ «Đặt làm khung nhận mở nhanh» của A0 chưa có phiếu làm, nên chưa hiện (phiếu P-F10).
+        Chỗ của nó là trước ⇆, ở khung không phải bản chính và không đang sửa.
+      -->
       {#if canSwap}
         {@const label = t("studio_tabs.frame.swap_hint", { doc: frame.label })}
         <button type="button" aria-label={label} title={label} onclick={onswap}>
@@ -140,7 +139,7 @@
         title={t("studio_tabs.frame.close", { doc: frame.label })}
         onclick={onclose}
       >
-        ×
+        <LineGlyph shape="close" size={9} />
       </button>
     </span>
   </header>

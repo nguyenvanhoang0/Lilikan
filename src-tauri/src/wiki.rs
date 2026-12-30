@@ -2,6 +2,8 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
+    foundation::n1_vault::storage::DbFile,
+    modules::m01_idea::{read_idea_text, read_seen_idea_text},
     modules::m02_wiki::commands::{
         self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
         WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq, WikiProfileArchiveRes,
@@ -11,6 +13,7 @@ use lilikan_core::{
         WikiProfileTypesSetReq, WikiProfileTypesSetRes, WikiProfileVolumeSetReq,
         WikiProfileVolumeSetRes,
     },
+    modules::m02_wiki::{IdeaPart, SeenDoc},
 };
 use tauri::State;
 
@@ -52,6 +55,14 @@ pub(crate) fn wiki_profile_rename(
     req: WikiProfileRenameReq,
 ) -> Result<WikiProfileRenameRes, AppError> {
     commands::wiki_profile_rename(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_summary_set(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileSummarySetReq,
+) -> Result<commands::WikiProfileSummarySetRes, AppError> {
+    commands::wiki_profile_summary_set(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]
@@ -127,6 +138,14 @@ pub(crate) fn wiki_section_create(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_section_body_create(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionBodyCreateReq,
+) -> Result<commands::WikiSectionBodyCreateRes, AppError> {
+    commands::wiki_section_body_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_move(
     state: State<'_, AppState>,
     req: commands::WikiSectionMoveReq,
@@ -188,4 +207,72 @@ pub(crate) fn wiki_option_list(
     req: commands::WikiOptionListReq,
 ) -> Result<commands::WikiOptionListRes, AppError> {
     commands::wiki_option_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_list(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkListReq,
+) -> Result<commands::WikiTextLinkListRes, AppError> {
+    commands::wiki_text_link_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_decide(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkDecideReq,
+) -> Result<commands::WikiTextLinkDecideRes, AppError> {
+    commands::wiki_text_link_decide(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_relink(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkRelinkReq,
+) -> Result<commands::WikiTextLinkRelinkRes, AppError> {
+    commands::wiki_text_link_relink(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+/// Doc và chỗ chọn lấy từ M1 theo đúng mốc màn đã xem; M2 so mốc đó với mốc hiện hành khi ghi.
+#[tauri::command]
+pub(crate) fn wiki_idea_adopt(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptReq,
+) -> Result<commands::WikiIdeaAdoptRes, AppError> {
+    let session = state.session()?;
+    let (doc, part) = session.vault.read(DbFile::Workspace, |conn| {
+        let Some(text) = read_seen_idea_text(conn, req.idea_id, req.expected_rev)? else {
+            return Ok((None, None));
+        };
+        let part = req
+            .selection
+            .map(|selection| text.boundaries(selection.start..selection.end))
+            .transpose()?
+            .map(|(start, end)| IdeaPart { start, end });
+        let doc = SeenDoc {
+            doc_id: text.doc_id,
+            revision_id: text.revision_id,
+        };
+        Ok((Some(doc), part))
+    })?;
+    commands::wiki_idea_adopt(&session.vault, req, doc, part, utc_now_ms()?)
+}
+
+/// Đọc ý và các lượt đưa vào trong cùng một ảnh chụp, để vị trí khớp nội dung hiện hành.
+#[tauri::command]
+pub(crate) fn wiki_idea_adoption_list(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptionListReq,
+) -> Result<commands::WikiIdeaAdoptionListRes, AppError> {
+    state.session()?.vault.read(DbFile::Workspace, |conn| {
+        let text = read_idea_text(conn, req.idea_id)?;
+        commands::wiki_idea_adoption_list(conn, &req, |start, end| {
+            let (range, excerpt) = text.as_ref()?.locate(start, end)?;
+            let selection = commands::WikiIdeaSelection {
+                start: range.start,
+                end: range.end,
+            };
+            Some((selection, excerpt))
+        })
+    })
 }

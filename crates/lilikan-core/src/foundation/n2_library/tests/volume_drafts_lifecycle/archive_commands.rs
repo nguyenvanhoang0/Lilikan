@@ -32,6 +32,7 @@ pub(in crate::foundation::n2_library::tests) fn get(
         },
         12,
         &[],
+        &[],
     )
     .map(|_| ())
 }
@@ -276,6 +277,7 @@ tx.execute(
                 query: "sôngbiển",
                 limit: 10.try_into().unwrap(),
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()

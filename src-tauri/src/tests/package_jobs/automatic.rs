@@ -31,6 +31,10 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod failure;
+mod library;
+mod vault_folder;
+
 const WAIT: Duration = Duration::from_secs(15);
 
 type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
@@ -40,16 +44,25 @@ type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
 struct HeldCapture {
     gates: Mutex<VecDeque<Gate>>,
     registered: AtomicUsize,
+    /// Cổng và lỗi riêng cho lượt Toàn Thư viện (P-A92), để lượt này không lấy cổng của Truyện.
+    library_gates: Mutex<VecDeque<Gate>>,
+    library_error: Mutex<Option<&'static str>>,
+    library_captures: AtomicUsize,
 }
 
 impl HeldCapture {
     fn hold_next(&self) -> Held {
+        Self::hold(&self.gates)
+    }
+
+    fn hold_next_library(&self) -> Held {
+        Self::hold(&self.library_gates)
+    }
+
+    fn hold(gates: &Mutex<VecDeque<Gate>>) -> Held {
         let (entered, wait_entered) = mpsc::channel();
         let (release, wait_release) = mpsc::channel();
-        self.gates
-            .lock()
-            .unwrap()
-            .push_back((entered, wait_release));
+        gates.lock().unwrap().push_back((entered, wait_release));
         Held {
             wait_entered,
             release,
@@ -78,8 +91,26 @@ impl PackageCodec for HeldCapture {
         "pause"
     }
 
-    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
-        let gate = self.gates.lock().unwrap().pop_front();
+    fn capture(
+        &self,
+        workspace: &Connection,
+        selection: &PackageSelection,
+    ) -> Result<ModuleRecords, AppError> {
+        let library = workspace.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| row.get(0),
+        )?;
+        let gates = if selection.contains_scope(Uuid::from_bytes(library)) {
+            self.library_captures.fetch_add(1, Ordering::AcqRel);
+            if let Some(code) = *self.library_error.lock().unwrap() {
+                return Err(AppError::new(code));
+            }
+            &self.library_gates
+        } else {
+            &self.gates
+        };
+        let gate = gates.lock().unwrap().pop_front();
         if let Some((entered, release)) = gate {
             entered.send(()).unwrap();
             release.recv_timeout(WAIT).unwrap();
@@ -115,7 +146,7 @@ impl Desk {
         fs::create_dir_all(folder).unwrap();
         self.app.call(
             "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": folder}),
+            json!({"op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true}),
         );
     }
 
@@ -225,15 +256,35 @@ impl Desk {
         self.published().into_iter().map(|(_, code)| code).collect()
     }
 
+    /// Bỏ gói Toàn Thư viện do lượt tự động tạo: các ca của `library` đọc riêng (P-A92).
     fn published(&self) -> Vec<(Uuid, String)> {
+        self.every_published()
+            .into_iter()
+            .filter(|(library, _, code)| !library || code == "full_library")
+            .map(|(_, scope, code)| (scope, code))
+            .collect()
+    }
+
+    /// Mọi thế hệ, kèm dấu cho biết thế hệ đó là gói Toàn Thư viện.
+    fn every_published(&self) -> Vec<(bool, Uuid, String)> {
         let vault = self.state().session().unwrap().vault.clone();
         vault
             .read(DbFile::Workspace, |db| {
+                // Gói mục Thư viện và gói Toàn Thư viện cùng `scope_id`, chỉ khác thư mục đã công bố.
                 let mut query = db.prepare(
-                    "SELECT scope_id, policy_code FROM backup_publications ORDER BY rowid",
+                    "SELECT j.receipt ->> '$.directory', p.scope_id, p.policy_code
+                     FROM backup_publications p JOIN op_jobs j ON j.job_id = p.generation_id
+                     ORDER BY p.rowid",
                 )?;
-                let rows =
-                    query.query_map([], |row| Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?)))?;
+                let rows = query.query_map([], |row| {
+                    let directory = PathBuf::from(row.get::<_, String>(0)?);
+                    let kind = directory.ancestors().nth(2).and_then(Path::file_name);
+                    Ok((
+                        kind.is_some_and(|name| name == "library"),
+                        Uuid::from_bytes(row.get(1)?),
+                        row.get(2)?,
+                    ))
+                })?;
                 Ok(rows.collect::<Result<_, _>>()?)
             })
             .unwrap()
@@ -368,9 +419,10 @@ fn an_independent_draft_is_backed_up_as_its_own_item() {
 
 #[test]
 fn without_a_destination_nothing_runs_until_one_is_chosen() {
-    // Ca 7: cờ chỉ bật khi kho có gì để sao lưu; chọn nơi lưu xong thì lượt tạo bù vẫn còn.
+    // Ca 7: cờ chỉ bật khi kho có gì để sao lưu; chọn nơi lưu xong thì lượt tạo bù vẫn còn. Từ P-E75 chỉ
+    // còn kho ở nơi đồng bộ là không có nơi lưu nào.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     assert!(!desk.report("opened"));
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
@@ -570,7 +622,7 @@ fn changing_vaults_cancels_only_the_automatic_backup() {
 fn a_repeated_request_returns_the_first_result() {
     // Ca 16, 18: gửi lại cùng `op_id` và lượt `opened` thứ hai đều không thêm lượt.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Một", "session_end");
     let request = json!({"op_id": Uuid::new_v4(), "trigger": "left_studio"});
@@ -667,6 +719,44 @@ fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
 }
 
 #[test]
+fn text_written_in_a_launch_without_the_folder_is_backed_up_by_the_next_launch() {
+    // Phiếu P-E76, ca 1: app tự mở kho khi ổ vắng, viết, đóng; hôm sau cắm ổ lại thì sao lưu chạy tiếp.
+    let (root, destination) = root_with_backup();
+    let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+    let chapter = {
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        desk.chapter()
+    };
+    let picker = || panic!("The picker opened by itself");
+    let launch = || Desk {
+        app: Harness::start(AppState::new(
+            root.path().join("data"),
+            Box::new(picker),
+            None,
+        )),
+        codec: Arc::default(),
+    };
+    fs::rename(&folder, &away).unwrap();
+    {
+        let desk = launch();
+        desk.app.open_vault();
+        desk.report("opened");
+        desk.save(&chapter.target, "Viết khi ổ vắng", "session_end");
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert!(desk.published().is_empty());
+        assert!(!folder.exists());
+    }
+    fs::rename(&away, &folder).unwrap();
+    let desk = launch();
+    desk.app.open_vault();
+    desk.report("opened");
+    desk.wait_idle();
+    assert_eq!(desk.published(), [(id(&chapter.story), "catch_up".into())]);
+}
+
+#[test]
 fn scopes_left_when_the_folder_disappears_resume_when_it_returns() {
     // Ca 19, kề bên: thư mục mất giữa hai phạm vi thì phần còn lại chờ, không bị bỏ.
     for trigger in ["opened", "left_studio"] {
@@ -701,7 +791,7 @@ fn catching_up_takes_over_what_was_written_before() {
     // Ca 1, 7: chưa có nơi lưu thì tập vừa viết còn nguyên, và lượt tạo bù nhận cả tập đó. Rời Studio sau
     // này không tạo thêm thế hệ cho Truyện không viết lại.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     let first = desk.chapter();
     desk.save(&first.target, "A", "session_end");
     assert!(desk.report("left_studio"));
@@ -780,4 +870,24 @@ fn a_draft_moved_before_leaving_is_backed_up_with_its_story() {
     desk.wait_idle();
     assert_eq!(desk.published(), [(id(&story), "session_end".into())]);
     assert_eq!(desk.list_story(&story)["state"], "up_to_date");
+}
+
+#[test]
+fn drafts_moved_together_are_backed_up_with_their_story() {
+    // Nghiệm thu P-A97: như P-B60 ca 4, cho lượt nhiều bản. Chữ đã lưu ở Thư viện theo Truyện nhận.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let story = desk.chapter().story;
+    let draft = desk.draft();
+    desk.save(&draft, "Cảnh đoàn tụ", "session_end");
+    desk.app.call(
+        "lib_drafts_move",
+        json!({"op_id": Uuid::new_v4(), "from_context_id": draft["context_id"], "story_id": story,
+               "volume_id": null, "moves": [{"doc_id": draft["doc_id"], "before_doc_id": null}]}),
+    );
+
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.published(), [(id(&story), "session_end".into())]);
 }

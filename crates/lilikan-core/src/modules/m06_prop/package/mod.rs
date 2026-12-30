@@ -7,8 +7,8 @@ use super::{turn_read::ORPHAN_CODES, *};
 use crate::foundation::n1_vault::{
     import::{ImportComparison, ImportLoadContext, ImportMetadata},
     package::{
-        ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-        RestoreCodec,
+        ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
+        PackageSelection, RestoreCodec,
     },
 };
 use record::{Endpoint, External, KIND, REFERENCES, Record, unreadable};
@@ -95,8 +95,13 @@ impl RestoreCodec for PropositionPackageCodec {
             ..Default::default()
         })
     }
-    fn supports_incoming(&self, kind: &str) -> bool {
-        kind == KIND
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(record["kind"] == KIND))
     }
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
         REFERENCES

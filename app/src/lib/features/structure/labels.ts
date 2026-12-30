@@ -69,6 +69,20 @@ export function reachedVolume(
     : t("structure.volume.reused");
 }
 
+// «Sau Chương 5 · Bến cũ (Quyển 1)», chỗ đứng trong thứ tự kể của cả Truyện; Chương ngoài Quyển không có phần ngoặc.
+export function afterText(
+  structure: Structure,
+  { volume_id }: StructureChapter,
+  chapter: string,
+): string {
+  return volume_id === null
+    ? t("structure.drop.after", { chapter })
+    : t("structure.place.after_in", {
+        chapter,
+        volume: volumeShort(structure, volume_id),
+      });
+}
+
 export function rangeText(numbers: readonly number[]): string {
   return numberRanges(numbers)
     .map(([from, to]) =>

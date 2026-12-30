@@ -346,6 +346,23 @@ fn an_unrecorded_day_has_no_wiki_numbers() {
 }
 
 #[test]
+fn words_in_a_profile_make_a_gap_day_partially_measured_only_in_the_wiki_view() {
+    // Nghiệm thu P-E34 phần 2, 3: cùng một ngày có khoảng tắt, chỉ viết ở hồ sơ.
+    let (_dir, vault) = open_vault();
+    session(&vault, PROFILE, MORNING, 15, 300);
+    let gap = MORNING - 60 * MINUTE_MS;
+    seed_gap(&vault, "story", STORY.0, gap, Some(gap + 30 * MINUTE_MS));
+    let first = |wiki| read(&vault, STORY_OUTPUT, wiki).days.remove(0);
+    assert_eq!(first(false).status, Status::Unmeasured);
+    assert_eq!(first(false).amounts, OutputAmounts::default());
+    assert_eq!(first(true).status, Status::PartiallyMeasured);
+    assert_eq!(
+        first(true).amounts,
+        both(300, Some(15.0), 0, 300, Some(15.0))
+    );
+}
+
+#[test]
 fn the_wiki_view_uses_a_fixed_number_of_queries() {
     // Nghiệm thu: số câu SQL không tăng theo số ngày. Phiên sử dụng mở từ 10 ngày trước vẫn được đọc,
     // vì phiên sử dụng không có giới hạn 4 giờ.

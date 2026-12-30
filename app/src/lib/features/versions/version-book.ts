@@ -1,5 +1,6 @@
 // Phiên bản của một Doc và ba việc ghi lên đó, theo đúng quy tắc của lõi ở `n4_versions` (phiếu P-B82). Mọi hàm là
 // hàm thuần, trả sổ mới; phiếu nối lệnh thay chúng bằng `ver_create`, `ver_set_main` và đọc lại `ver_list`.
+import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { RevisionInfo } from "../../types/gen/RevisionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
@@ -27,6 +28,25 @@ export function workingVersionId(list: VerListRes): string | undefined {
 // Bản mới trên đầu, so theo số: v10 đứng trên v9.
 export function newestFirst(list: VerListRes): DocVersionInfo[] {
   return list.versions.toSorted((a, b) => b.version_no - a.version_no);
+}
+
+// Mốc cuối phiên của một phiên bản, mới trước. Phiên không đổi chữ trỏ về cùng một mốc: chỉ kê một lần.
+export function sessionMarks(
+  list: VerListRes,
+  versionId: string,
+): CheckpointInfo[] {
+  const seen = new Set<string>();
+  return list.checkpoints
+    .filter(
+      (item) =>
+        item.version_id === versionId && item.checkpoint_kind === "session_end",
+    )
+    .toSorted((a, b) => b.created_utc_ms - a.created_utc_ms)
+    .filter(({ revision_id }) => {
+      if (seen.has(revision_id)) return false;
+      seen.add(revision_id);
+      return true;
+    });
 }
 
 // Đã tự chọn bản này làm bản chính thì không còn gì để đặt; bản chính tự động vẫn ghim được.

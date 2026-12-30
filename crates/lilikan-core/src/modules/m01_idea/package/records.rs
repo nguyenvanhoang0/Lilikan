@@ -49,6 +49,15 @@ impl IdeaRecord {
         self.usages.sort_unstable_by_key(|usage| usage.use_id);
     }
 
+    /// Nơi dùng theo ID. Dựa vào thứ tự của `sort`, cũng là thứ tự đọc từ kho.
+    pub(super) fn usage(&self, id: Uuid) -> Option<&Usage> {
+        let found = self
+            .usages
+            .binary_search_by_key(&id, |usage| usage.use_id)
+            .ok()?;
+        self.usages.get(found)
+    }
+
     pub(super) fn check_fields(&self) -> Result<(), AppError> {
         if self.kind != IDEA_KIND || self.codec_version != VERSION {
             return Err(unreadable("Expected an Idea record with codec version 1"));
@@ -89,10 +98,29 @@ impl IdeaRecord {
         Ok(())
     }
 
-    pub(super) fn resolve_usages(&mut self, workspace: &Connection) -> Result<(), AppError> {
+    /// Bỏ lượt thuộc ngữ cảnh mà máy không có, như lúc nạp, nhưng không đòi đích.
+    pub(super) fn keep_known_contexts(&mut self, workspace: &Connection) -> Result<(), AppError> {
+        let mut kept = Vec::with_capacity(self.usages.len());
+        for mut usage in self.usages.drain(..) {
+            if !usage.has_context(workspace)? {
+                continue;
+            }
+            usage.external_context = false;
+            usage.external_target = None;
+            kept.push(usage);
+        }
+        self.usages = kept;
+        Ok(())
+    }
+
+    pub(super) fn resolve_usages(
+        &mut self,
+        workspace: &Connection,
+        rule: UsageRule,
+    ) -> Result<(), AppError> {
         let mut present = Vec::with_capacity(self.usages.len());
         for mut usage in self.usages.drain(..) {
-            if usage.has_dependencies(workspace)? {
+            if usage.has_dependencies(workspace, rule)? {
                 // Dấu ngoài phạm vi thuộc lượt chụp, không phải trường của bảng SQLite đích.
                 usage.external_context = false;
                 usage.external_target = None;
@@ -102,6 +130,16 @@ impl IdeaRecord {
         self.usages = present;
         Ok(())
     }
+}
+
+/// Cách xử lý nơi dùng thiếu ngữ cảnh hoặc đích ở kho.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum UsageRule {
+    /// Phục hồi: kho dựng từ chính gói nên thiếu là gói hỏng.
+    Restore,
+    /// Nạp khi nhập: gói đã được kiểm đủ đích, nên nơi dùng thuộc nơi không có ở kho này
+    /// (Truyện được Sao chép còn ý thì không) được bỏ.
+    Import,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
@@ -166,21 +204,35 @@ impl Usage {
         self.require_anchor(workspace)
     }
 
-    fn has_dependencies(&self, workspace: &Connection) -> Result<bool, AppError> {
-        let has_context: bool = workspace.query_row(
-            "SELECT EXISTS (SELECT 1 FROM contexts WHERE context_id = ?1)",
-            [self.context_id.as_bytes()],
-            |row| row.get(0),
-        )?;
-        if !has_context {
-            return if self.external_context {
+    /// Cùng ngữ cảnh và cùng đích, bỏ qua trạng thái dùng.
+    pub(super) fn points_like(&self, other: &Self) -> bool {
+        (self.context_id, self.target_id, &self.target_kind)
+            == (other.context_id, other.target_id, &other.target_kind)
+    }
+
+    fn has_context(&self, workspace: &Connection) -> Result<bool, AppError> {
+        Ok(workspace
+            .prepare_cached("SELECT 1 FROM contexts WHERE context_id = ?1")?
+            .exists([self.context_id.as_bytes()])?)
+    }
+
+    fn has_dependencies(&self, workspace: &Connection, rule: UsageRule) -> Result<bool, AppError> {
+        if !self.has_context(workspace)? {
+            return if self.external_context || rule == UsageRule::Import {
                 Ok(false)
             } else {
                 Err(unreadable("Missing required Idea usage context"))
             };
         }
-        let target = self.read_target(workspace)?;
-        if !target.available && self.external_target.is_none() {
+        let Some(target) = self.find_target(workspace)? else {
+            return if rule == UsageRule::Import {
+                Ok(false)
+            } else {
+                Err(missing_target())
+            };
+        };
+        // Đích có trong gói nhưng đã xóa vĩnh viễn ở máy: vẫn giữ nơi dùng, trỏ dòng đã xóa.
+        if rule == UsageRule::Restore && !target.available && self.external_target.is_none() {
             return Err(unreadable("Missing required Idea usage target"));
         }
         self.require_anchor(workspace)?;
@@ -188,6 +240,10 @@ impl Usage {
     }
 
     fn read_target(&self, workspace: &Connection) -> Result<UsageTarget, AppError> {
+        self.find_target(workspace)?.ok_or_else(missing_target)
+    }
+
+    fn find_target(&self, workspace: &Connection) -> Result<Option<UsageTarget>, AppError> {
         let target = workspace
             .query_row(
                 "SELECT kind, owner_scope_id, presence = 'present' AND lifecycle <> 'purged_stub',
@@ -203,9 +259,11 @@ impl Usage {
                     })
                 },
             )
-            .optional()?
-            .ok_or_else(|| unreadable("Missing Idea usage target in the object registry"))?;
-        if target.kind != self.target_kind {
+            .optional()?;
+        if target
+            .as_ref()
+            .is_some_and(|target| target.kind != self.target_kind)
+        {
             return Err(unreadable("Idea usage target has a different kind"));
         }
         Ok(target)
@@ -225,6 +283,10 @@ impl Usage {
         }
         Ok(())
     }
+}
+
+fn missing_target() -> AppError {
+    unreadable("Missing Idea usage target in the object registry")
 }
 
 struct UsageTarget {

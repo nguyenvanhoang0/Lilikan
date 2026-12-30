@@ -828,3 +828,92 @@ fn each_limited_profile_is_read_once() {
     assert_eq!(read(CHA), [f.p[CHA], f.p[THU]]);
     assert_eq!(read(THU), [f.p[THU]]);
 }
+
+// Nghiệm thu P-G05: Hợp đồng. Hai cách xét khoảng của M3 và M7 ứng nhau ở Chương một đơn vị.
+#[test]
+fn family_and_facts_agree_on_every_single_unit_chapter() {
+    let f = Case::new();
+    const SON: usize = 5;
+    let id = f.edge("vợ chồng", SON, HANH, &[]);
+    let world = || Edge::World(1.0);
+    let cases = [
+        vec![],
+        vec![(f.e(5), f.e(7))],
+        vec![(f.e(5), Edge::Ongoing)],
+        vec![(f.e(5), Edge::Unknown)],
+        vec![(Edge::Unknown, f.e(7))],
+        vec![(Edge::Unknown, Edge::Ongoing)],
+        vec![(world(), Edge::Ongoing)],
+        vec![(f.e(5), Edge::World(9.0))],
+        vec![(f.es(8, 2), f.es(12, 1))],
+        vec![(f.e(2), f.e(3)), (f.e(10), f.e(11))],
+        vec![(f.e(2), f.e(3)), (Edge::Unknown, Edge::Unknown)],
+        vec![(f.e(2), f.e(3)), (f.e(10), Edge::Unknown)],
+    ];
+    for spans in cases {
+        f.spans(id, &spans);
+        // Chương 8 và 12 có hai cảnh: M3 tính «ở bất kỳ cảnh nào», khác M7 có chủ ý.
+        for n in (1..=14).filter(|n| ![8, 12].contains(n)) {
+            let kin =
+                f.v.write(DbFile::Workspace, |tx| {
+                    let (wiki, ego) = (WikiReadProvider, f.p[SON]);
+                    kinship(
+                        tx,
+                        &wiki,
+                        &f.order,
+                        f.c.0,
+                        ego,
+                        Some(f.ch[n - 1]),
+                        |_, _| None,
+                    )
+                })
+                .unwrap();
+            let family = match &kin[..] {
+                [] => None,
+                [k] if k.former => None,
+                [k] => Some(k.certain),
+                _ => panic!("one marriage, {} people", kin.len()),
+            };
+            let facts = f.all(SON, f.u(n));
+            let facts = facts.first().map(|r| r.status == RelationStatus::InEffect);
+            assert_eq!(family, facts, "{spans:?} at {n}");
+        }
+    }
+}
+
+// Nghiệm thu P-G05: 5. Cờ quá số lượng chỉ đếm cha mẹ ruột, nhìn từ cả hai đầu.
+#[test]
+fn adoptive_parents_are_not_counted_as_too_many() {
+    let f = Case::new();
+    const SON: usize = 5;
+    // Khoảng theo cảnh không bị M3 chặn lúc ghi, nên dựng được người con có ba cha mẹ ruột.
+    let parent = |p: usize, scenes: (usize, usize), variant: Option<&str>| {
+        f.clock.set(f.clock.get() + 1);
+        let r = Relation {
+            id: Uuid::new_v4(),
+            context: f.c.0,
+            type_id: f.type_id("cha/mẹ của"),
+            source: f.p[p],
+            target: f.p[HANH],
+            note: None,
+            variant: variant.map(Into::into),
+            important: None,
+            spans: vec![span(&(f.es(12, scenes.0), f.es(12, scenes.1)))],
+        };
+        create_relation(&f.v, &WikiReadProvider, &r, f.clock.get()).unwrap();
+    };
+    parent(CHA, (1, 2), None);
+    parent(BA, (1, 2), Some("ruột"));
+    parent(SAU, (1, 2), Some("nuôi"));
+    parent(SON, (2, 2), None);
+    let flags = |p, scene| -> Vec<bool> {
+        let found = f.all(p, f.us(12, scene));
+        found.iter().map(|r| r.conflicting).collect()
+    };
+    assert_eq!(flags(HANH, 1), [false, false, false]);
+    assert_eq!(flags(CHA, 1), [false]);
+    assert_eq!(flags(SAU, 1), [false]);
+    assert_eq!(flags(HANH, 2), [true, true, false, true]);
+    assert_eq!(flags(CHA, 2), [true]);
+    assert_eq!(flags(SAU, 2), [false]);
+}

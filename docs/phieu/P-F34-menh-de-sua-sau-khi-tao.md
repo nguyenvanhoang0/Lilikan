@@ -1,0 +1,76 @@
+# P-F34 · Mệnh đề: thêm nghi phạm về sau, đủ tám loại việc, Độc giả chọn sẵn, mở đúng cảnh
+
+- **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
+- **Ảnh hưởng đến** Mệnh đề.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7.
+
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
+| 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
+| 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
+| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.058 |
+
+## Mục tiêu
+
+Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 nghĩ ra Dì Tư: thêm Dì Tư làm đáp án ngay ở trang mệnh đề, mọi lượt đã ghi còn nguyên. Ghi manh mối gieo ở Chương 4 bằng «Lộ dấu hiệu», Độc giả đã chọn sẵn. Sáu tháng sau bấm tên cảnh ở lượt thì tới đúng đoạn, và đọc được câu đã nói.
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Tạo xong không thêm được đáp án | «Thêm đáp án» cuối danh sách đáp án: gõ chữ hoặc chọn hồ sơ; trùng thì chỉ tới đáp án đã có |
+| 2 | Không thêm, bớt được người | «+ Ai biết điều này?» cuối cột tên; bớt người chưa có lượt nào |
+| 3 | Không sửa được câu hỏi | bút sửa ở câu hỏi; trùng câu khác thì báo tại chỗ, chữ còn nguyên |
+| 4 | Hộp Thêm việc chỉ có ba loại | ba loại hay dùng như nay, «Loại khác» mở năm loại còn lại của lõi, mỗi loại một dòng giải thích |
+| 5 | Độc giả không được chọn sẵn, nên cả truyện vẫn «Chưa rõ» | Độc giả chọn sẵn ở mọi việc gắn cảnh hay Chương, có ô «Giấu với độc giả» (luật R5 của A8); đã chọn giấu thì hộp kế không nhớ |
+| 5b | Độc giả đã chứng kiến, rồi nhân vật nói dối | phản ứng chọn sẵn của Độc giả là «Không tin», bảng vẫn «Biết»; đang chưa rõ thì chọn sẵn «Tin» |
+| 6 | Không mở được cảnh từ lượt, từ cột | tên cảnh ở lượt và ở đầu cột bấm được, mở ở khung viết, tô đoạn; có lối về |
+| 7 | Câu đã nói mất khi lên kho thật | ô «Câu hoặc chi tiết» không bắt buộc, hiện dưới lượt |
+| 8 | Hai việc cùng cảnh đứng theo thứ tự tạo | «Lên», «Xuống» trong cùng cảnh, có Hoàn tác |
+| 9 | «Không có tên nào khớp «Người lạ mặt»» | có dòng «Tạo hồ sơ «Người lạ mặt»», chỉ cần tên, giữ nguyên phần đã nhập |
+
+## Phạm vi sửa
+
+`app/src/lib/features/propositions/`, bộ chọn hồ sơ dùng chung với [P-E38](P-E38-noi-man-quan-he.md), `app/src/lib/bridge/`, `app/src/app/` (mở cảnh kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+
+## Hợp đồng
+
+- Mọi lệnh đã có ở [P-E41](P-E41-lenh-tauri-menh-de.md): `prop_answer_add`, `prop_participant_add`, `prop_participant_remove`, `prop_question_set`, `prop_turn_order_set`, `quote` ở lệnh tạo và sửa lượt.
+- Mỗi việc ghi có Hoàn tác đúng một thao tác, theo bảng ở [P-E42](P-E42-noi-man-menh-de.md). Đáp án chưa có lượt nào dùng thì Hoàn tác là `prop_answer_remove`; đã dùng thì nút Hoàn tác mờ kèm lý do. Hàng 2 gửi vai `knower`.
+- **Phản ứng chọn sẵn của Độc giả tùy điều Độc giả đang giữ ngay trước chỗ đó** (đọc từ `prop_table_get`): đang «Biết» mà lời trái với điều đó thì «Không tin», còn lại «Tin». Để mặc định «Tin» thì lõi đổi «Biết» thành «Tin sai». Đổi bằng một lần bấm.
+- «Tạo hồ sơ» dùng chung phần của [P-E38](P-E38-noi-man-quan-he.md), không viết bản thứ hai.
+- A8 vẽ «+ Ai biết điều này?» và đủ loại; chỗ nào chưa vẽ thì ghi Chỗ lệch bản sao.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 200 việc, 20 người.
+- **Ngoài miền:** «đã biết từ trước» và «quên» (chờ chủ dự án; Kế hoạch đợt 5 và 6).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Chín hàng đạt, đỏ trước khi sửa.
+- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Mệnh đề lồng, phụ thuộc.
+
+## Bàn giao
+
+Điền trước khi mở PR.

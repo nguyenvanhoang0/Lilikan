@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** cửa sổ chính.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), mục «Cần xem trên Windows»: `tauri.conf.json` không đặt cỡ, nên mặc định của Tauri là 800 × 600 và lần nào mở cũng vậy.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), mục «Cần xem trên Windows»: `tauri.conf.json` không đặt cỡ, nên mặc định của Tauri là 800 × 600 và lần nào mở cũng vậy. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1443](https://github.com/nguyenvanhoang0/Lilikan/pull/1443).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Mô phỏng** #1443 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F23`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F23`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,11 @@
 | 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 330–350 | 330–350 | 76 |
 | 4 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 5 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–45 | 20–45 | 420 |
-| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 43–50 | 43–50 | 264 |
+| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 47–54 | 47–54 | 264 |
+| 7 | `src-tauri/src/window_recovery/windows.rs` | dòng 123–233 | 123–233 | 292 |
+| 8 | `src-tauri/src/main.rs` | dòng 303–378 | 303–378 | 219 |
+| 9 | `src-tauri/src/window_recovery.rs` | dòng 365–479 | 365–479 | 294 |
+| 10 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 281–307 | 281–307 | 66 |
 
 ## Mục tiêu
 
@@ -29,14 +33,15 @@ Lần đầu mở app, cửa sổ đủ rộng để thấy thanh điều hướ
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Lần đầu mở, màn hình 1.920 × 1.080 | 1.280 × 800, giữa màn hình |
-| 2 | Lần đầu mở, vùng làm việc nhỏ hơn 1.280 × 800 | phóng to |
+| 2 | Lần đầu mở, vùng làm việc nhỏ hơn 1.280 × 800 (1.920 × 1.080 ở 150% còn 1.280 × 672) | phóng to; Thu gọn thì ra 1.280 × 800 thu lại cho vừa vùng làm việc |
 | 3 | Đổi cỡ, dời chỗ, đóng, mở lại | như lúc đóng |
 | 4 | Đang phóng to thì đóng | mở lại phóng to; Thu gọn thì về cỡ thường của lần trước |
 | 5 | Rút màn hình phụ đang chứa cửa sổ, hoặc đổi tỉ lệ 100 thành 150% | cửa sổ nằm trong một màn hình đang có, dải tiêu đề với tới được |
-| 6 | Kéo nhỏ hết cỡ | dừng ở 800 × 620 |
-| 7 | Đang thu xuống thanh tác vụ, đang ghép cạnh, thì đóng | nhớ cỡ thường gần nhất, không nhớ cỡ 0 hay tọa độ âm lớn |
+| 6 | Kéo nhỏ hết cỡ; vùng làm việc 1.093 × 566 (1.366 × 768 ở 125%) | dừng ở 800 × 620; mức nhỏ nhất là số nhỏ hơn giữa 800 × 620 và vùng làm việc |
+| 7 | Đang thu xuống thanh tác vụ thì đóng | nhớ cỡ thường gần nhất, không nhớ cỡ 0 hay tọa độ âm lớn |
+| 7b | Đang ghép cạnh màn hình thì đóng | mở lại đúng cỡ và chỗ đang ghép: Tauri không cho biết đang ghép cạnh hay tự kéo, và app không dùng `unsafe` |
 | 8 | Tệp nhớ hỏng, thiếu, không ghi được | mở như lần đầu, không lỗi, không chặn việc đóng |
-| 9 | WebView2 sập, trang tải lại; lần mở thứ hai của app | cửa sổ không đổi cỡ, không nhảy chỗ |
+| 9 | WebView2 sập, trang tải lại hay cửa sổ dựng lại (`recreate`); lần mở thứ hai của app | cửa sổ không đổi cỡ, không nhảy chỗ |
 
 ## Phạm vi sửa
 
@@ -47,8 +52,11 @@ Lần đầu mở app, cửa sổ đủ rộng để thấy thanh điều hướ
 - Tham số nhóm `[cua_so]`, `thu`: `mo_lan_dau_rong = 1280`, `mo_lan_dau_cao = 800`, `nho_nhat_rong = 800`, `nho_nhat_cao = 620` (A1.2 #54), đơn vị `px` lô-gic.
 - Nhớ theo máy, trong thư mục dữ liệu của app, không theo kho: phải có trước khi mở kho, và không đi theo sao lưu.
 - Cửa sổ dựng ẩn, đặt cỡ xong mới hiện, để không nháy. Ghi lúc đóng và khi ngừng đổi cỡ, không ghi mỗi điểm ảnh.
-- Phép tính «cỡ và chỗ nào hợp lệ với các màn hình đang có» là hàm thuần, thử được trên Linux.
+- Phép tính «cỡ và chỗ nào hợp lệ với các màn hình đang có» là hàm thuần, thử được trên Linux, có ca 1.280 × 672 và 1.093 × 566. Cỡ thường không bao giờ lớn hơn vùng làm việc.
 - Cửa sổ Sự cố giữ cỡ như nay. Các mốc điều hướng đang đo ở #1275 không đổi thứ tự.
+- **Áp cỡ rồi mới hiện** ở `main.rs`, sau `setup_desktop`, và ở `recreate` trước `show()`. Không đặt trong `setup_desktop`: `tests/reopen/fixture.rs` tự dựng cửa sổ phóng to rồi gọi hàm đó.
+- `tauri.conf.json` đặt `visible: false`; **không** ghi cứng `minWidth`, `minHeight` (ca 6).
+- Tệp `window-state.json` ở `app_local_data_dir`, ghi tệp tạm rồi đổi tên. Lưu cỡ và chỗ lô-gic, tỉ lệ và tên màn hình, cờ phóng to. Ghi khi ngừng đổi 500 ms (hằng có tên) và ở `CloseRequested`: `exit_after_incident` thoát tiến trình mà không qua `RunEvent::Exit`.
 
 ## Miền hỗ trợ
 
@@ -63,8 +71,8 @@ Lần đầu mở app, cửa sổ đủ rộng để thấy thanh điều hướ
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 6 đỏ trước khi sửa. Ca 2, 5, 7, 8 thử ở hàm thuần.
-- [ ] **Người kiểm:** ca 3, 4, 5 trên máy Windows có hai màn hình.
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 6 đỏ trước khi sửa, thử bằng hàm thuần cùng phép kiểm `tauri.conf.json` và tham số (CI Linux không mở cửa sổ thật). Ca 2, 5, 7, 8 thử ở hàm thuần.
+- [ ] **Người kiểm:** ca 3, 4, 5, 9 trên máy Windows có hai màn hình.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

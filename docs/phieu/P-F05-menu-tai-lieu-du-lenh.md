@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md). TL sửa 31/12 theo [đối chiếu giao diện 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2312-bang-lenh.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md), [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md); **Mở khóa** —
+- **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 657–764 | 657–764 | 330 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1120–1241 | 1120–1241 | 383 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
-| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–60 | 1–60 | 261 |
+| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 278 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4431–4447 | 4431–4447 | 552 |
 
@@ -28,11 +28,15 @@
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Chương: đủ các mục trên, theo thứ tự của A0 | như Mục tiêu |
+| 1b | Đăng kỳ bật: «Ghi lần đăng…» cạnh «Tiến độ Chương…» | lưu chữ đang gõ xong mới mở hộp, đã chọn sẵn Chương đang viết và bản vừa lưu; nay phải đi bảy lần bấm. Mở qua đường chung của app, không import `progress/` |
 | 2 | Bản thảo | không có mục chỉ của Chương |
 | 3 | Chuyển Quyển khi còn chữ chưa lưu; Hoàn tác | lưu xong mới dời; con trỏ, chỗ cuộn giữ nguyên |
 | 4 | Lưu trữ Chương đang mở | theo luật kết phiên và đóng tab của P-E33 |
 | 5 | Tiến độ tắt; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
 | 6 | Chương vừa bị dời ở nơi khác | đọc lại trước khi mở hộp |
+| 7 | «Ngôn ngữ…» ở ⋯ của Chương, bản thảo | đổi bằng lệnh của [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); bị từ chối thì nêu bản dịch nào đang vướng; P-G24 chưa gộp thì bỏ mục này, ghi ở Bàn giao |
+| 7b | Hai dòng cuối menu | «Mở nhanh… Ctrl+P» và «Tất cả lệnh… Ctrl+Shift+P»: nay hai ô này chỉ mở được bằng phím (MD-173) |
+| 8 | «Sao chép cả Chương», đứng đầu nhóm «Mang ra ngoài»; dán vào Word, vào ô soạn của trang đăng truyện | còn chữ nghiêng, đậm, đoạn: clipboard có cả `text/html` lẫn `text/plain` như Ctrl+C. Mục Markdown đổi chú thích thành «cho nơi đọc được Markdown» (MD-147) |
 
 ## Phạm vi sửa
 
@@ -40,7 +44,11 @@
 
 ## Hợp đồng
 
-- Mọi mục dùng lại màn và lệnh sẵn có. Ngôn ngữ của Doc, lịch sử mở và sửa chưa có màn: không vẽ.
+- Mọi mục dùng lại màn và lệnh sẵn có. Lịch sử mở và sửa chưa có màn: không vẽ.
+- Hộp «Ngôn ngữ…» có ô «Dùng cho Chương tạo sau trong Truyện này» (`cfg_scope_set` của [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md)); P-C40 chưa gộp thì bỏ ô đó.
+- Mọi lệnh của menu này (Chuyển Quyển, Chia Chương, Lưu trữ, Sao chép…) làm trên tài liệu mà dải khung đang ghi, theo ca 6b của P-F63; Đổi tên dùng lại ô của P-F63.
+- Ô «Dùng cho Chương tạo sau» ghi đủ «Dùng cho Chương, ý tưởng, hồ sơ tạo sau trong Truyện này» (P-C40).
+- Mục nào có ở menu ⋯ thì cũng có ở Bảng lệnh (HD-274). «Tìm và thay» trong Bảng lệnh ghi nguồn «⋯ tài liệu»: nay ghi «Thêm», một menu không có (HD-276).
 
 ## Miền hỗ trợ
 

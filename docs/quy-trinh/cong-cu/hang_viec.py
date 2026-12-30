@@ -24,6 +24,7 @@ import phieu_pr_mo as prs  # noqa: E402
 PAIRS = ["0-1", "2-3", "4-5", "6-7", "8-9"]
 CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
 APPROVED = re.compile(r"\*\*Mô phỏng\*\* #\d+ đã duyệt")
+HELD = re.compile(r"(?m)^- \*\*Tạm giữ\*\*")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
 NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
 BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
@@ -125,9 +126,16 @@ def work_state(name, pr):
         return "" if working or now - pushed < ACTIVE else "TIẾP"
     asked = [n for n in notes if n[0] > pushed and (is_report(n[1]) or DECISION.match(n[1]))]
     if not asked or (working and claims[-1][0] > asked[-1][0]):
-        return ""
+        # PR đã Đạt mà xung đột thì TL gỡ lúc gộp đợt.
+        stuck = not working and review_state(name, pr)[0] == "chờ duyệt" and conflicted(name, pr)
+        return "SỬA (lấy main, gỡ xung đột, xin duyệt lại)" if stuck else ""
     last = asked[-1][1]
     return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
+
+
+def conflicted(name, pr):
+    """PR xung đột với `main` thì GitHub không chạy CI: chờ mãi không ai duyệt, nên trả về người làm."""
+    return api(f"repos/{name}/pulls/{pr['number']}")["mergeable"] is False
 
 
 def ci_state(name, pr):
@@ -161,7 +169,7 @@ def main(argv):
         ready = [
             (h["code"], h["title"]) for h in heads
             if h["status"] == "san_sang" and h["code"] not in taken
-            and h["size"].strip() in ("S", "M") and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
+            and (h["size"].strip() in ("S", "M") or re.search(r"^## Phần 2", h["text"], re.M)) and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
             and APPROVED.search(h["text"][:3000])
         ]
         found, borrowed = pick(sorted(ready, key=rank), argv[1])
@@ -176,6 +184,7 @@ def main(argv):
             (h["code"], h["title"], AGAIN.search(h["text"][:3000]) is not None, h["status"]) for h in heads
             if h["status"] in ("san_sang", "cho") and h["code"] not in taken and h["lane"].strip() != "W"
             and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:3000])
+            and not HELD.search(h["text"][:3000])  # phiếu Tạm giữ chờ TL viết lại
             and (int(h["code"][-1]) % 2 == 1) == odd
         ]
         todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))

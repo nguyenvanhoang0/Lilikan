@@ -28,6 +28,11 @@ pub(super) enum External {
     PurgedStub,
 }
 
+/// Cờ «Nền» chỉ ghi khi bật: gói không có Nền giữ nguyên dạng cũ, app cũ vẫn đọc được.
+fn is_off(value: &bool) -> bool {
+    !value
+}
+
 /// Cảnh hoặc hồ sơ. Đầu ngoài gói dùng tên trường khác vì N1 kiểm chặt mọi lá được khai.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
@@ -98,6 +103,8 @@ pub(super) struct TurnRow {
     pub chapter_id: Option<Uuid>,
     #[serde(deserialize_with = "nullable")]
     pub scene: Option<Endpoint>,
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub before_story: bool,
     pub sort: i64,
     #[serde(deserialize_with = "nullable")]
     pub implication: Option<String>,
@@ -153,10 +160,15 @@ pub(super) struct Record {
     /// Chỉ để biết có mở việc Cần xử lý không: lúc nhập, N1 ghi lượt Lưu trữ sau codec.
     pub archived: bool,
     pub question: String,
+    /// Chỉ ghi khi có chữ, cùng lý do với cờ «Nền». Thiếu trường là không có ghi chú.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
     #[serde(deserialize_with = "nullable")]
     pub start_chapter_id: Option<Uuid>,
     #[serde(deserialize_with = "nullable")]
     pub start_scene: Option<Endpoint>,
+    #[serde(default, skip_serializing_if = "is_off")]
+    pub start_before_story: bool,
     pub status: String,
     #[serde(deserialize_with = "nullable")]
     pub closed_reason: Option<String>,
@@ -201,8 +213,10 @@ impl Record {
             context_id: context,
             archived: false,
             question: String::new(),
+            note: String::new(),
             start_chapter_id: None,
             start_scene: None,
+            start_before_story: false,
             status: String::new(),
             closed_reason: None,
             created_utc_ms: 0,
@@ -241,7 +255,9 @@ impl Record {
         if self.codec_version != VERSION {
             return Err(bad("codec_version"));
         }
-        if self.start_chapter_id.is_none() && self.start_scene.is_none() {
+        if self.start_before_story
+            != (self.start_chapter_id.is_none() && self.start_scene.is_none())
+        {
             return Err(bad("start_chapter_id"));
         }
         let closed = match self.status.as_str() {
@@ -291,11 +307,17 @@ impl Record {
     }
 
     fn check_turn(&self, t: &TurnRow, answers: &BTreeSet<(Uuid, i64)>) -> Result<(), AppError> {
-        if t.chapter_id.is_none() && t.scene.is_none() {
+        if t.before_story != (t.chapter_id.is_none() && t.scene.is_none()) {
             return Err(bad("turns[].chapter_id"));
         }
+        // Kho không bao giờ có lượt Nền đứng trước điểm bắt đầu.
+        if t.before_story && !self.start_before_story {
+            return Err(bad("turns[].before_story"));
+        }
         TurnKind::from_code(&t.turn_kind).map_err(|_| bad("turns[].turn_kind"))?;
-        if !ORPHAN_CODES.contains(&t.orphan_code.as_str()) {
+        if !ORPHAN_CODES.contains(&t.orphan_code.as_str())
+            || (t.before_story && t.orphan_code != "none")
+        {
             return Err(bad("turns[].orphan_code"));
         }
         let leans = match (t.leans_answer_id, t.leans_version) {

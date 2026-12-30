@@ -7,6 +7,7 @@ use crate::{
         error::AppError,
         id::{ChapterId, ContextId, DocId, OpId},
     },
+    contracts::scene_change::SceneChangeHook,
     foundation::{
         n1_vault::storage::Vault,
         n3_editor::{
@@ -179,13 +180,14 @@ pub struct TlSceneCreateFromTextRes {
     pub scene_id: Uuid,
 }
 
-/// Tạo cảnh kèm phần và neo. Chuyển nguyên lỗi từ ca dùng cảnh.
+/// Tạo cảnh kèm phần và neo, báo `hooks` một lần cho mỗi lượt. Chuyển nguyên lỗi từ ca dùng cảnh.
 pub fn tl_scene_create_from_text(
     vault: &Vault,
     req: TlSceneCreateFromTextReq,
     now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
 ) -> Result<TlSceneCreateFromTextRes, AppError> {
-    let scene_id = timeline::create_scene_from_text(
+    let scene_id = timeline::create_scene_from_text_with_hooks(
         vault,
         req.context_id,
         req.op_id,
@@ -205,6 +207,7 @@ pub fn tl_scene_create_from_text(
             end: req.end.into(),
         },
         now,
+        hooks,
     )?;
     Ok(TlSceneCreateFromTextRes { scene_id })
 }
