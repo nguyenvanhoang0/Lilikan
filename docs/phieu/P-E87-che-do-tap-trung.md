@@ -109,7 +109,7 @@
 
 - **Đã đọc** 19/19 và 12/12. Đọc thêm: `reading-place.ts` (cũng giữ chỗ đọc khi khung đổi bề rộng, phải chạy sau nó), phần còn lại của `StudioTabs`, `FrameArea`, `TitleBar`, `StatusBar`, vì phiếu sửa thẳng các tệp này.
 - **Đã xong** F11, Bảng lệnh và ⋯ vào Tập trung; Esc, F11, nút ở chân và «Bình thường» ra. Phép giữ dòng ở `app/src/app/focus-mode.ts`.
-- **Kiểm** `app/tests/focus-mode.spec.js`, 26 ca xanh; bộ kiểm ở `AGENTS.md`, `node --test` và các bộ thử Soạn thảo, vỏ app liên quan (khoảng 750 ca) xanh ở Linux.
+- **Kiểm** `app/tests/focus-mode.spec.js`, 26 ca xanh; bộ kiểm giao diện, tài liệu, `node --test` và khoảng 750 ca Playwright liên quan xanh ở Linux. `cargo test` (PR không đổi Rust): ba ca `p_c13` chỉ mục chỉ đọc đỏ vì máy chạy quyền root, chạy bằng tài khoản thường thì xanh; phần chưa chạy hết ở máy để CI.
 - **Ca đỏ:** cả 26 ca chạy đỏ trên mã cũ, đều vì chưa có chế độ này. Trong lúc làm còn hai ca đỏ vì lỗi riêng: ra ở cuối Chương lệch 16 px, và Esc kẹt ở thanh nổi.
 - **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào ở đầu, giữa, cuối Chương 80 đoạn, không quá 1 px khi ra; sau 50 vòng lệch không quá 1 px, không có lượt lưu.
 - **Chỗ lệch bản sao:** nút Thoát đứng sau trạng thái lưu ở nửa trái, không sát mép phải; dòng lỗi lưu không có «Xem chi tiết». Hình ở [nợ hình](../phat-trien/no-hinh/P-E87.md).
