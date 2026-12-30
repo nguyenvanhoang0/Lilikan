@@ -4,12 +4,13 @@ use std::{
     fs,
     num::NonZeroU32,
     path::{Path, PathBuf},
+    sync::Arc,
     thread,
     time::{Duration, Instant},
 };
 
 use lilikan_core::{
-    common::id::{ContextId, DocId, OpId, StoryId},
+    common::id::{ContextId, DocId, OpId, StoryId, VolumeId},
     foundation::{
         n1_vault::{
             jobs::JobPhase,
@@ -18,14 +19,16 @@ use lilikan_core::{
         },
         n2_library::{
             ChapterListScope, LibChapterCreateReq, LibChapterListReq, LibStoryCreateReq,
-            LibStoryGetReq, lib_chapter_create, lib_chapter_list, lib_story_create, lib_story_get,
+            LibStoryGetReq, LibVolumeCreateReq, lib_chapter_create, lib_chapter_list,
+            lib_story_create, lib_story_get, lib_volume_create,
         },
         n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
         n5_search::{
-            SearchCounts, SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query,
-            search_status, start_search_rebuild,
+            SearchDocKind, SearchIndex, SearchProjectors, SearchQueryReq, SearchQueryRes,
+            SearchScope, run_search_index, search_query, search_status, start_search_rebuild,
         },
     },
+    modules::m01_idea::IdeaSearchProjector,
 };
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -148,8 +151,10 @@ struct Session {
 
 impl Session {
     fn new(vault: Vault) -> Self {
+        let mut sources = SearchProjectors::default();
+        sources.register(IdeaSearchProjector).unwrap();
         Self {
-            search: SearchIndex::bind(&vault, SearchProjectors::default()).unwrap(),
+            search: SearchIndex::bind(&vault, sources).unwrap(),
             editor: Editor::new(vault.clone()),
             vault,
         }
@@ -178,7 +183,7 @@ impl LargeVault {
             for _ in 0..chapters {
                 let manuscript = Manuscript::write(size, &vocabulary, doc);
                 count(&manuscript, &patterns, &mut story.expected);
-                story.docs.push(large.create_chapter(story.story_id));
+                story.docs.push(large.create_chapter(story.story_id, None));
                 let target = story.target(story.docs.len() - 1);
                 large.edit(target, |_| manuscript.content());
                 doc += 1;
@@ -203,12 +208,22 @@ impl LargeVault {
         }
     }
 
-    fn create_chapter(&self, story_id: StoryId) -> DocId {
+    pub fn create_volume(&self, story_id: StoryId) -> VolumeId {
+        let request = LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id,
+        };
+        lib_volume_create(self.vault(), request, NOW)
+            .unwrap()
+            .volume_id
+    }
+
+    pub fn create_chapter(&self, story_id: StoryId, volume_id: Option<VolumeId>) -> DocId {
         let request = LibChapterCreateReq {
             op_id: OpId::new(),
             story_id,
             context_id: None,
-            volume_id: None,
+            volume_id,
         };
         let created = lib_chapter_create(self.vault(), request, NOW).unwrap();
         assert!(!created.reused, "chapter creation reused an empty chapter");
@@ -272,10 +287,8 @@ impl LargeVault {
 
     /// Dựng lại chỉ mục bằng đường thật của N5 và chờ xong hẳn.
     pub fn rebuild_index(&self) -> Duration {
-        let batch = u32::try_from(setting("tim", "lo_cap_nhat_chi_muc")).unwrap();
         let started = Instant::now();
-        let job =
-            start_search_rebuild(self.search(), NonZeroU32::new(batch).unwrap(), NOW).unwrap();
+        let job = start_search_rebuild(self.search(), index_batch(), NOW).unwrap();
         loop {
             match self.vault().job_status(job).unwrap().phase {
                 JobPhase::Done => break,
@@ -287,6 +300,11 @@ impl LargeVault {
         }
         self.wait_until_idle();
         started.elapsed()
+    }
+
+    /// Chạy chỉ mục cho tới khi hết việc, thay cho luồng nền của app.
+    pub fn catch_up(&self) {
+        run_search_index(self.search(), index_batch(), NOW, &Arc::default()).unwrap();
     }
 
     pub fn is_updating(&self) -> bool {
@@ -301,7 +319,8 @@ impl LargeVault {
         }
     }
 
-    /// Đóng hẳn kho rồi mở lại. Trả thời gian của riêng lệnh mở.
+    /// Đóng hẳn kho rồi mở lại. Trả thời gian của riêng lệnh mở; phép kiểm đủ tệp chỉ mục chạy sau
+    /// khi đo, như luồng nền của app.
     pub fn reopen(&mut self) -> Duration {
         self.wait_until_idle();
         drop(self.session.take());
@@ -314,6 +333,7 @@ impl LargeVault {
             // nên lệnh mở vừa rồi trả lại đối tượng cũ và số đo gần bằng 0.
             if SearchIndex::for_vault(&vault).is_err() {
                 self.session = Some(Session::new(vault));
+                self.catch_up();
                 return elapsed;
             }
             drop(vault);
@@ -323,20 +343,30 @@ impl LargeVault {
     }
 
     /// Tìm như app gửi, trên một Truyện.
-    pub fn query(&self, query: &str, story: &StoryPlan) -> (Duration, SearchCounts) {
+    pub fn query(&self, query: &str, story: &StoryPlan) -> (Duration, SearchQueryRes) {
+        let (elapsed, result) =
+            self.timed_query(query, SearchScope::Context(story.context_id), None);
+        let shown = result.counts.segments.min(u64::from(APP_LIMIT.get()));
+        assert_eq!(result.hits.len() as u64, shown, "hits for {query:?}");
+        (elapsed, result)
+    }
+
+    pub fn timed_query(
+        &self,
+        query: &str,
+        scope: SearchScope,
+        doc_kinds: Option<Vec<SearchDocKind>>,
+    ) -> (Duration, SearchQueryRes) {
         let request = SearchQueryReq {
             query,
-            scope: SearchScope::Context(story.context_id),
+            scope,
             limit: APP_LIMIT,
-            doc_kinds: None,
-            source_parts: None,
+            doc_kinds,
+            sources: None,
         };
         let started = Instant::now();
         let result = search_query(self.vault(), request).unwrap();
-        let elapsed = started.elapsed();
-        let shown = result.counts.segments.min(u64::from(APP_LIMIT.get()));
-        assert_eq!(result.hits.len() as u64, shown, "hits for {query:?}");
-        (elapsed, result.counts)
+        (started.elapsed(), result)
     }
 
     /// Đọc lại từng Chương theo thứ tự kể; đếm từ và tính tổng kiểm từ dữ liệu trong kho.
@@ -362,6 +392,11 @@ impl LargeVault {
         let list = lib_chapter_list(self.vault(), request).unwrap();
         list.chapters.into_iter().map(|row| row.doc_id).collect()
     }
+}
+
+fn index_batch() -> NonZeroU32 {
+    let batch = u32::try_from(setting("tim", "lo_cap_nhat_chi_muc")).unwrap();
+    NonZeroU32::new(batch).unwrap()
 }
 
 fn open(folder: &Path, first: bool) -> Vault {

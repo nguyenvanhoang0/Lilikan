@@ -220,7 +220,7 @@ impl Drop for SearchWorker {
     }
 }
 
-fn catch_up(vault: &Vault, cancel: &AtomicBool, limit: NonZeroU32) -> Result<(), AppError> {
+fn catch_up(vault: &Vault, cancel: &Arc<AtomicBool>, limit: NonZeroU32) -> Result<(), AppError> {
     let index = SearchIndex::for_vault(vault)?;
     // Nhường hàng ghi Workspace giữa các lượt xác nhận con trỏ.
     run_search_index(&index, limit, utc_now_ms()?, cancel)

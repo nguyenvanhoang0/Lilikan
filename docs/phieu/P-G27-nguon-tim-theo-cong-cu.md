@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Bộ công cụ.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F55](P-F55-truyen-moi-bat-san-duyet-nhanh.md) ca 5 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). Mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362) đã thấy: tắt «Ghi ý nhanh» thì Tìm kiếm chung vẫn trả ý.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E61](P-E61-duyet-nhanh-that.md) ca 5 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). Mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362) đã thấy: tắt «Ghi ý nhanh» thì Tìm kiếm chung vẫn trả ý.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** xong · **Nhận** —
 - **Cần có trước** [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md); **Mở khóa** —

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Quan hệ, Mệnh đề, Dữ kiện.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-E30](P-E30-noi-gop-ho-so-wiki.md) theo mô phỏng [#1407](https://github.com/nguyenvanhoang0/Lilikan/pull/1407): phiếu nối màn không đủ chỗ cho phần lõi. TL sửa 30/12 theo mô phỏng [#1419](https://github.com/nguyenvanhoang0/Lilikan/pull/1419). TL chốt 30/12 theo mô phỏng vòng 2 [#1450](https://github.com/nguyenvanhoang0/Lilikan/pull/1450).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Mô phỏng** #1450 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Mô phỏng** #1450 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md), [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md), [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
@@ -88,6 +88,7 @@ Xem trước gộp «Sáu lái đò» vào «Ông Sáu» trả đúng 4 quan h�
 
 - [x] Mọi ca của Bảng ca; có một ca so số xem trước với số thật ở cả bốn mô-đun.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1473 đã duyệt Đạt.
 
 ## Không làm
 
@@ -111,3 +112,5 @@ Giao diện.
 2. Ca 7 đo ở xem trước. Lượt gộp vẫn ghi từng quan hệ như trước phiếu này.
 3. «Liên kết» của mỗi bên là số chỗ dùng sẽ chuyển nếu bên đó bị gộp, không tính bài viết và hàng ở Lưu trữ.
 4. `wiki_merge_list` trả cả lượt vào hồ sơ đã gộp tiếp vào hồ sơ này, để lượt A→B còn thấy ở C.
+
+**Đóng phiếu (TL, 30/12):** PR #1473 đã gộp vào `main` qua PR ghép #1543. Bốn chỗ đã chọn: giữ. Ca `archived_relations` còn thiếu ở P-F77 hàng 12.

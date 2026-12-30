@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–341 | 84–341 | 633 |
+| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–341 | 84–341 | 637 |
 | 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 28–77 | 28–77 | 701 |
 | 3 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | dòng 60–120 | 60–120 | 1.380 |
 
