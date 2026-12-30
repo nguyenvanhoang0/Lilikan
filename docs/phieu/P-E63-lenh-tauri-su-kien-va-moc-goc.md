@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Sự kiện, [P-T24](P-T24-thiet-ke-man-su-kien.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173). TL sửa 30/12 theo mô phỏng [#1480](https://github.com/nguyenvanhoang0/Lilikan/pull/1480). TL chốt 30/12 theo mô phỏng vòng 2 [#1490](https://github.com/nguyenvanhoang0/Lilikan/pull/1490).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** nối màn Sự kiện (dự kiến)
 
 ## Mục lục đọc
