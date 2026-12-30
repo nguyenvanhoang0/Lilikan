@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G26`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G26`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/state.rs` | dòng 140–150 | 140–150 | 40 |
-| 2 | `src-tauri/src/state.rs` | dòng 255–335 | 255–335 | 243 |
-| 3 | `src-tauri/src/search/mod.rs` | dòng 30–50 | 30–50 | 74 |
-| 4 | `src-tauri/src/search/wire.rs` | dòng 130–156 | 130–156 | 72 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 175–206 | 175–206 | 106 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 385–407 | 385–407 | 71 |
+| 1 | `src-tauri/src/state.rs` | dòng 140–150 | 140–150 | 33 |
+| 2 | `src-tauri/src/state.rs` | dòng 255–335 | 255–335 | 270 |
+| 3 | `src-tauri/src/search/mod.rs` | dòng 30–50 | 30–50 | 73 |
+| 4 | `src-tauri/src/search/wire.rs` | dòng 130–156 | 130–156 | 94 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 175–206 | 175–206 | 138 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 385–407 | 385–407 | 98 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/runner.rs` | dòng 8–24 | 8–24 | 83 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 120–160 | 120–160 | 135 |
-| 9 | `src-tauri/src/search/worker.rs` | dòng 1–206 | 1–206 | 582 |
-| 10 | `src-tauri/src/tests/search.rs` | dòng 141–186 | 141–186 | 146 |
+| 9 | `src-tauri/src/search/worker.rs` | dòng 1–206 | 1–206 | 637 |
+| 10 | `src-tauri/src/tests/search.rs` | dòng 141–186 | 141–186 | 143 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 360–374 | 360–374 | 75 |
 
 ## Mục tiêu
@@ -45,13 +45,14 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 | 2 | Lỗi một lần, rồi lưu tiếp | bắt kịp; `stalled` về sai |
 | 3 | Lượt gần nhất lỗi, chưa có lượt mới | `updating` đúng và `stalled` đúng; lượt tìm vẫn ra kết quả của chỉ mục cũ |
 | 4 | Không tạo được luồng, hoặc lỗi khác lúc khởi động luồng | kho mở, viết, lưu, đóng được; có dòng chẩn đoán; `stalled` đúng; lượt lưu kế và lần mở kho sau thử tạo lại |
-| 5 | Tìm một câu khi đang kẹt | đánh thức luồng thử lại **một** lần cho mỗi lần kẹt; lượt đọc trạng thái (`search_status`) chỉ đọc, không đánh thức: màn gọi nó mỗi 250 ms khi `updating` đúng |
+| 5 | Tìm khi đang kẹt | mỗi câu tìm **mới** thử lại một lần, cách lần thử trước ít nhất 30 giây; chưa có luồng (ca 4) thì lượt đó thử tạo luồng (Quyết định TL 30/12, [#1409](https://github.com/nguyenvanhoang0/Lilikan/pull/1409#issuecomment-8212559290)); lượt đọc trạng thái (`search_status`) chỉ đọc, không đánh thức: màn gọi nó mỗi 250 ms khi `updating` đúng |
 | 6 | Đóng chậm quá hạn | dòng chẩn đoán `close_slow` kèm thời gian, qua cùng đường |
 | 7 | Hàng đợi chẩn đoán đầy vì lỗi dồn dập | mẫu của chỉ mục rớt thì bỏ qua, không bật cờ «thiếu ghi nhận» của số đo mở app (HP-01) |
 | 8 | Ổ chứa nhật ký chỉ đọc; tắt ghi chẩn đoán ở Cài đặt | app chạy như thường; không ghi |
 | 9 | Một lệnh còn giữ phiên kho lúc thoát app | bộ ghi vẫn đóng được, app không treo |
 | 10 | Kho chỉ đọc (không có luồng) | chỉ mục chưa đủ thì `stalled` **đúng**, đủ rồi thì sai; không ghi chẩn đoán, không thử lại |
 | 11 | Để màn Tìm kiếm mở 60 giây khi đang kẹt | không có lượt thử nào do màn đọc trạng thái |
+| 12 | Chỉ mục kẹt, lỗi hết sau 1 phút, tác giả chỉ đọc rồi tìm một câu khác | chỉ mục bắt kịp, không phải mở lại app |
 
 ## Phạm vi sửa
 
@@ -92,13 +93,13 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 ## Bàn giao
 
 - **Đã đọc** 11/11, báo cáo mô phỏng #1380.
-- **Đã xong** Lượt chỉ mục lỗi để lại dòng `search_index` kèm mã lỗi trong nhật ký chẩn đoán, và `search_status` có thêm `stalled`. Phiên kho giữ nơi nhận báo commit (`src-tauri/src/search/indexing.rs`): thiếu luồng thì lần mở kho, lượt lưu, hoặc lượt tìm đầu tiên của lần kẹt thử tạo lại. Không lỗi nào của luồng chỉ mục còn chặn mở kho.
-- **Khóa mới ở `[diagnostics]`** `search_index_kind`, `search_index_close_slow`. Mã lạ được ghi thành `internal.bug`, nên chữ ngoài danh mục không vào nhật ký.
+- **Đã xong** Lượt chỉ mục lỗi để lại dòng `search_index` kèm mã lỗi trong nhật ký chẩn đoán, và `search_status` có thêm `stalled`. Phiên kho giữ nơi nhận báo commit (`src-tauri/src/search/indexing.rs`): thiếu luồng thì lần mở kho, lượt lưu hoặc câu tìm mới thử tạo lại. Không lỗi nào của luồng chỉ mục còn chặn mở kho.
+- **Khóa mới ở `[diagnostics]`** `search_index_kind`, `search_index_close_slow`. Mã lạ được ghi thành `internal.bug`, nên chữ ngoài danh mục không vào nhật ký. Tham số mới `[tim] thu_lai_chi_muc_ket` = 30.000 ms, theo số ở Quyết định TL.
 - **Cách làm hỏng việc tạo luồng (ca 4)** bộ thử xin ngăn xếp 2^60 byte để hệ điều hành từ chối thật ở `spawn`, qua cờ `refuse_search_thread` chỉ có trong bản thử.
-- **Ca đỏ** ca 1, 3, 4, 5, 6, 8, 10 đỏ trên mã cũ; ca 9 xanh sẵn vì mã cũ chưa có tay cầm; ca 7 là bộ thử lõi của hàm mới. Bảng đầy đủ ở thân PR.
+- **Ca đỏ** ca 1, 3, 4, 5, 6, 8, 10 đỏ trên mã cũ; ca 5 (luật mới) và ca 12 đỏ trên luật «một lần mỗi lần kẹt»; ca 9 xanh sẵn vì mã cũ chưa có tay cầm; ca 7 là bộ thử lõi của hàm mới.
 - **Chi tiết `stalled`** ca 4 đúng theo bảng cả khi chỉ mục đã đủ mà không có luồng. Các lần khác chỉ đúng khi `updating` đúng, để màn không giữ câu báo kẹt ở khoảnh khắc luồng vừa bắt kịp.
 - **`main.rs` không phải sửa** `keep_session` lấy tay cầm từ bộ ghi mà `setup_desktop` đã gắn.
-- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check, 115 ca Playwright của Tìm kiếm đạt. Tauri: 526 đạt, một ca mới đỏ do lỗi trong chính bộ thử, đã sửa; sau đó chạy lại nhóm `tests::search` 7 lượt đều đạt, không chạy lại cả bộ. Lõi: ba ca `p_c13_…read_only…`, `…denies_effective_index_write…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
-- **Còn mở** CI Windows, nhất là ca 4 (tạo luồng bị từ chối) và nhóm đóng kho b17, b33, vì phiếu chạm đường đóng phiên ở `state.rs`. Chạm #1344 (`wire.rs`, `worker.rs`, `tests/search.rs`) và #1365 (`mod.rs`, `wire.rs`, `sample-search.ts`): bên gộp sau lấy `main`.
+- **Kiểm** (Linux, mã cuối) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check đạt. Tauri 528 ca đạt. Lõi đạt, trừ ba ca `p_c13_…` về chỉ mục chỉ đọc: đỏ khi chạy bằng root, đạt bằng người dùng thường. 115 ca Playwright của Tìm kiếm đạt (chạy trước khi làm ca 12, sau đó không đổi mã giao diện). CI Tauri Windows xanh ở `45f0aa4c`, trước khi đổi ca 5.
+- **Còn mở** CI ở commit cuối. Chạm #1344 (`wire.rs`, `worker.rs`, `tests/search.rs`) và #1365 (`mod.rs`, `wire.rs`, `sample-search.ts`): bên gộp sau lấy `main`.
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
-- **Câu hỏi cho TL** Không có.
+- **Câu hỏi cho TL** «Cách lần thử trước 30 giây»: mã đo từ lần thử lại **do tìm**, nên câu tìm đầu tiên ngay sau một lượt lưu lỗi được thử liền. TL có muốn đo cả từ lượt lưu lỗi không?

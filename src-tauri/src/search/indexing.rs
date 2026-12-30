@@ -2,6 +2,7 @@
 //! thiếu, và nhớ lần kẹt gần nhất. Không lỗi nào ở đây được chặn mở, viết, lưu hay đóng kho.
 
 use std::{
+    collections::HashSet,
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     time::{Duration, Instant},
 };
@@ -14,12 +15,15 @@ use lilikan_core::foundation::{
 };
 
 use super::worker::SearchWorker;
+use crate::default_parameter;
 
 type CommitObserver = Arc<dyn Fn(&Vault) + Send + Sync>;
 
 /// Tình trạng của lượt chỉ mục gần nhất. Lõi không biết có luồng hay không, nên adapter giữ.
 pub(super) struct Health {
     stall: Mutex<Stall>,
+    /// Lần thử lại gần nhất do một câu tìm; giữ qua các lần kẹt để khoảng cách luôn đủ.
+    last_retry: Mutex<Option<Instant>>,
     reporter: SearchIndexReporter,
 }
 
@@ -30,8 +34,8 @@ struct Stall {
     code: Option<String>,
     /// Không có luồng nào sẽ nhận tín hiệu kế.
     without_thread: bool,
-    /// Lần kẹt này đã dùng lượt thử lại do tác giả tìm.
-    retried: bool,
+    /// Các câu tìm đã dùng lượt thử lại của mình. Chỉ ở bộ nhớ, không vào nhật ký.
+    retried: HashSet<String>,
 }
 
 impl Health {
@@ -50,6 +54,12 @@ impl Health {
 
     pub(super) fn close_slow(&self, elapsed: Duration) {
         self.reporter.close_slow(elapsed);
+    }
+
+    fn lock_last_retry(&self) -> MutexGuard<'_, Option<Instant>> {
+        self.last_retry
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     fn lock(&self) -> MutexGuard<'_, Stall> {
@@ -104,6 +114,8 @@ impl Shared {
 
 pub(crate) struct Indexing {
     shared: Arc<Shared>,
+    /// Khoảng cách tối thiểu giữa hai lần thử lại do tìm (`[tim] thu_lai_chi_muc_ket`).
+    retry_gap: Option<Duration>,
     /// Kho chỉ giữ tham chiếu yếu tới ô nhận duy nhất này; phiên giữ nó kể cả khi chưa có luồng.
     _observer: CommitObserver,
 }
@@ -122,6 +134,7 @@ impl Indexing {
             }),
             health: Arc::new(Health {
                 stall: Mutex::default(),
+                last_retry: Mutex::default(),
                 reporter,
             }),
             #[cfg(test)]
@@ -133,6 +146,10 @@ impl Indexing {
         vault.observe_workspace_commits(&observer);
         Self {
             shared,
+            retry_gap: default_parameter("tim", "thu_lai_chi_muc_ket")
+                .ok()
+                .and_then(|millis| u64::try_from(millis).ok())
+                .map(Duration::from_millis),
             _observer: observer,
         }
     }
@@ -141,15 +158,32 @@ impl Indexing {
         self.shared.request(vault);
     }
 
-    /// Tác giả tìm khi đang kẹt thì thử lại một lần cho cả lần kẹt đó.
-    pub(crate) fn retry_once(&self, vault: &Vault) {
-        let retry = {
-            let mut stall = self.shared.health.lock();
-            stall.code.is_some() && !std::mem::replace(&mut stall.retried, true)
+    /// Đang kẹt thì mỗi câu tìm mới thử lại một lần, cách lần thử trước ít nhất `retry_gap`. Câu đến
+    /// quá sớm chưa mất lượt. Nhờ vậy người chỉ đọc và tìm không phải mở lại app khi lỗi đã hết.
+    pub(crate) fn retry_for(&self, vault: &Vault, query: &str) {
+        let query = query.trim();
+        let Some(gap) = self.retry_gap.filter(|_| !query.is_empty()) else {
+            return;
         };
-        if retry {
-            self.shared.request(vault);
+        let health = &self.shared.health;
+        {
+            let mut stall = health.lock();
+            let mut last = health.lock_last_retry();
+            if stall.code.is_none()
+                || last.is_some_and(|last| last.elapsed() < gap)
+                || !stall.retried.insert(query.to_owned())
+            {
+                return;
+            }
+            *last = Some(Instant::now());
         }
+        self.shared.request(vault);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn age_retry(&self, by: Duration) {
+        let mut last = self.shared.health.lock_last_retry();
+        *last = last.map(|last| last.checked_sub(by).unwrap());
     }
 
     /// Kẹt khi lượt gần nhất lỗi mà chỉ mục còn thiếu, hoặc khi không có luồng cho chữ sắp lưu.

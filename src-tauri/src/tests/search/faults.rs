@@ -121,6 +121,13 @@ impl Desk {
         result["hits"].as_array().unwrap().len()
     }
 
+    /// Số lượt chỉ mục mà một lượt tìm gây ra.
+    fn tries(&self, query: &str) -> usize {
+        let before = self.settle();
+        self.hits(query);
+        self.settle() - before
+    }
+
     /// Mọi lượt ghi chỉ mục lỗi `db.integrity` khi cờ còn bật.
     fn fail_commits(&self) -> Arc<AtomicBool> {
         // Lượt đầu dựng chỉ mục phải xong thì móc mới nằm trên kết nối ghi sẽ dùng về sau.
@@ -266,43 +273,86 @@ fn a_refused_thread_does_not_block_the_vault() {
     });
 }
 
-// Nghiệm thu P-G26 ca 5, 11: đọc trạng thái không đánh thức luồng; lượt tìm đánh thức đúng một lần
-// cho mỗi lần kẹt.
+/// `[tim] thu_lai_chi_muc_ket`.
+fn retry_gap() -> Duration {
+    let millis = crate::default_parameter("tim", "thu_lai_chi_muc_ket").unwrap();
+    Duration::from_millis(millis.try_into().unwrap())
+}
+
+// Nghiệm thu P-G26 ca 5, 11: đọc trạng thái không đánh thức luồng; mỗi câu tìm mới thử lại một lần,
+// cách lần thử trước đủ lâu.
 #[test]
-fn only_a_search_retries_and_only_once_per_stall() {
+fn each_new_query_retries_once_and_not_too_soon() {
     let root = tempfile::tempdir().unwrap();
     let mut desk = Desk::open(root.path(), None, false);
     let failing = desk.fail_commits();
     failing.store(true, Ordering::SeqCst);
     desk.save_and_settle("Mùa đông");
-    let probe = desk.app.state().session().unwrap().search_probe();
-    let asked = || probe.attempted.load(Ordering::Acquire);
-    let before = asked();
+    let session = desk.app.state().session().unwrap();
     // Màn đọc trạng thái mỗi 250 ms: 60 giây là 240 lượt.
+    let before = desk.settle();
     for _ in 0..240 {
         assert_eq!(desk.status(), (flag(true), flag(true)));
     }
-    assert_eq!(asked(), before);
-    for _ in 0..3 {
-        desk.hits("Mùa đông");
-        desk.settle();
-        assert_eq!(asked(), before + 1);
-    }
+    assert_eq!(desk.settle(), before);
 
-    // Hết kẹt rồi kẹt lại là một lần kẹt mới. Lần này lượt thử lại thành công.
+    let tries = |queries: [&str; 3]| queries.map(|query| desk.tries(query));
+    assert_eq!(tries(["Mùa", "Mùa", "đông"]), [1, 0, 0]);
+    let second = Duration::from_secs(1);
+    session.age_search_retry(retry_gap() - second);
+    assert_eq!(desk.tries("đông"), 0);
+    session.age_search_retry(second);
+    // Câu cũ, câu cũ thừa khoảng trắng và ô rỗng không phải câu mới. Câu đến quá sớm vẫn còn lượt.
+    assert_eq!(tries(["Mùa", " Mùa ", "  "]), [0, 0, 0]);
+    assert_eq!(tries(["đông", "đông", "hạ"]), [1, 0, 0]);
+    session.age_search_retry(retry_gap());
+    assert_eq!(tries(["Mùa", "đông", "hạ"]), [0, 0, 1]);
+
+    // Hết kẹt thì không thử; kẹt lần mới thì câu cũ có lại lượt, vẫn phải đủ khoảng cách.
     failing.store(false, Ordering::SeqCst);
     desk.save_and_settle("Mùa hạ");
-    assert_eq!(desk.status(), (flag(false), flag(false)));
+    session.age_search_retry(retry_gap() - second);
+    assert_eq!(desk.tries("xuân"), 0);
     failing.store(true, Ordering::SeqCst);
     desk.save_and_settle("Mùa xuân");
-    failing.store(false, Ordering::SeqCst);
-    let before = asked();
-    desk.hits("Mùa xuân");
-    desk.settle();
-    assert_eq!(asked(), before + 1);
-    assert_eq!(desk.status(), (flag(false), flag(false)));
-    desk.hits("Mùa xuân");
-    assert_eq!(asked(), before + 1);
+    assert_eq!(desk.tries("Mùa"), 0);
+    session.age_search_retry(second);
+    assert_eq!(desk.tries("Mùa"), 1);
+}
+
+// Nghiệm thu P-G26 ca 12: lỗi hết sau một phút, tác giả chỉ đọc rồi tìm câu khác thì chỉ mục bắt
+// kịp mà không phải lưu hay mở lại app. Chưa có luồng thì lượt đó tạo luồng.
+#[test]
+fn a_reader_recovers_by_searching_something_else() {
+    for refuse_thread in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let mut desk = Desk::open(root.path(), None, refuse_thread);
+        let refused = desk.app.state().refuse_search_thread.clone();
+        let failing = (!refuse_thread).then(|| desk.fail_commits());
+        if let Some(failing) = &failing {
+            failing.store(true, Ordering::SeqCst);
+        }
+        desk.save("Mùa đông");
+        if !refuse_thread {
+            desk.settle();
+        }
+        desk.hits("Bến Gió");
+        if !refuse_thread {
+            desk.settle();
+        }
+        assert_eq!(desk.status(), (flag(true), flag(true)));
+
+        if let Some(failing) = &failing {
+            failing.store(false, Ordering::SeqCst);
+        }
+        refused.store(false, Ordering::Release);
+        let session = desk.app.state().session().unwrap();
+        session.age_search_retry(Duration::from_secs(60));
+        desk.hits("Mùa đông");
+        desk.settle();
+        assert_eq!(desk.status(), (flag(false), flag(false)), "{refuse_thread}");
+        assert_eq!(desk.hits("Mùa đông"), 1);
+    }
 }
 
 // Nghiệm thu P-G26 ca 6: đóng quá hạn để lại `close_slow` kèm thời gian.

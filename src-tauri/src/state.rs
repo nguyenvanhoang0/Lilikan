@@ -73,10 +73,10 @@ impl Session {
         }
     }
 
-    /// Lượt tìm khi chỉ mục đang kẹt thử lại một lần (P-G26). Lượt đọc trạng thái không gọi hàm này.
-    pub(crate) fn retry_stalled_search(&self) {
+    /// Câu tìm mới khi chỉ mục đang kẹt thì thử lại (P-G26). Lượt đọc trạng thái không gọi hàm này.
+    pub(crate) fn retry_stalled_search(&self, query: &str) {
         if let Some(search) = &self.search {
-            search.retry_once(&self.vault);
+            search.retry_for(&self.vault, query);
         }
     }
 
@@ -93,6 +93,12 @@ impl Session {
         read: impl FnOnce(&mut crate::search::worker::SearchWorker) -> T,
     ) -> Option<T> {
         self.search.as_ref()?.with_worker(read)
+    }
+
+    /// Dời lần thử lại gần nhất về trước, thay cho việc chờ thật trong bộ thử.
+    #[cfg(test)]
+    pub(crate) fn age_search_retry(&self, by: std::time::Duration) {
+        self.search.as_ref().unwrap().age_retry(by);
     }
 
     #[cfg(test)]

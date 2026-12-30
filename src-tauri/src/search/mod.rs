@@ -24,10 +24,13 @@ pub(crate) async fn search_query(
 ) -> Result<SearchQueryRes, AppError> {
     let session = state.session()?;
     spawn_blocking(move || {
-        let result = req.with_query(|query| n5_search::search_query(&session.vault, query));
-        // Trả kết quả của chỉ mục cũ, lượt thử lại chạy nền cho lần tìm sau.
-        session.retry_stalled_search();
-        let result = result?;
+        let result = req.with_query(|query| {
+            let text = query.query;
+            let result = n5_search::search_query(&session.vault, query);
+            // Trả kết quả của chỉ mục cũ, lượt thử lại chạy nền cho lần tìm sau.
+            session.retry_stalled_search(text);
+            result
+        })?;
         Ok(SearchQueryRes {
             hits: result.hits.into_iter().map(Into::into).collect(),
             counts: result.counts,
