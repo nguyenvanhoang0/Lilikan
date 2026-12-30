@@ -45,6 +45,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 3 | [P-F58](../phieu/P-F58-noi-mo-va-tao-ban-dich.md) | Mở, tạo bản dịch cạnh Chương (thêm 30/12) | P-B50, P-G24, P-G25 |
 | 4 | [P-F59](../phieu/P-F59-noi-ra-ban-dich.md) | Rà bản dịch, xem chỗ đã đổi (thêm 30/12) | P-F58, P-F46 |
 | 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
+| 3 | [P-F61](../phieu/P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện (thêm 30/12) | P-E99 |
+| 1 | [P-F62](../phieu/P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật (thêm 30/12) | P-E04 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |
 | 4 | [P-F51](../phieu/P-F51-muc-tieu-theo-ky.md) | Mục tiêu theo kỳ (thêm 30/12) | P-E99 |
 | 3 | [P-F52](../phieu/P-F52-cot-cong-cu-nho-qua-lan-mo.md) | Cột công cụ nhớ qua lần mở app (thêm 30/12) | P-E68, P-F14 |
@@ -218,6 +220,10 @@ graph LR
 | 1 | [P-G23](../phieu/P-G23-chi-muc-khong-lech-khi-mat-dien.md) | Chỉ mục không lệch khi mất điện (lõi) (thêm 30/12) | — |
 | 1 | [P-G24](../phieu/P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi ngôn ngữ tài liệu (lõi) (thêm 30/12) | — |
 | 2 | [P-G25](../phieu/P-G25-ban-dich-thuoc-chuong.md) | Bản dịch thuộc Chương (lõi) (thêm 30/12) | P-B50 |
+| 1 | [P-G26](../phieu/P-G26-chi-muc-loi-de-lai-dau.md) | Chỉ mục lỗi thì để lại dấu (lõi và adapter) (thêm 30/12) | — |
+| 2 | [P-G27](../phieu/P-G27-nguon-tim-theo-cong-cu.md) | Nguồn tìm theo công cụ (lõi) (thêm 30/12) | P-B87 |
+| 1 | [P-C40](../phieu/P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Ghi được thiết lập của Truyện (lõi) (thêm 30/12) | — |
+| 2 | [P-K22](../phieu/P-K22-gop-ho-so-giu-du-truong.md) | Gộp hồ sơ giữ đủ trường (lõi) (thêm 30/12) | P-K09 |
 | 4 | [P-G21](../phieu/P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc ngoài Soạn thảo (thêm 30/12) | P-F49 |
 | 5 | [P-K21](../phieu/P-K21-nguon-cua-ban-ghi-theo-chuong.md) | Nguồn của dữ kiện theo Chương (lõi) (thêm 30/12) | P-K20, P-E43 |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu (lõi) (thêm 30/12) | P-B87 |

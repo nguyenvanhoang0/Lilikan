@@ -36,7 +36,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 | 6 | Chương một chỗ khớp: chỉ một câu | có tới hai đoạn thật ở mỗi bên, chữ nhạt hơn, đúng mốc của kết quả |
 | 7 | Đoạn đầu, đoạn cuối Chương; đoạn kề trống | hiện phần có; bỏ qua đoạn trống |
 | 8 | Dòng khớp tên Chương ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md)) | đứng đầu danh sách, ghi «Khớp tên Chương», không tính vào số đoạn; ở trang nào cũng thấy |
-| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi ([P-G17](P-G17-don-worker-tim-va-sao-luu.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được» và «Thử lại» |
+| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì mở hay tìm lại là app tự thử. P-G26 chưa gộp thì bỏ ca này, ghi ở Bàn giao |
 | 9 | Không có kết quả | thêm «Mới tìm trong bản thảo.» và «Tìm trong Ý tưởng», «Tìm trong Wiki», mang theo câu đang gõ; công cụ tắt thì ẩn lối đó |
 
 ## Phạm vi sửa
