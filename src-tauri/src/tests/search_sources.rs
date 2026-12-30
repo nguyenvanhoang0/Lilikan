@@ -361,7 +361,7 @@ fn b87_wiki_article_stays_out_of_the_search_screen() {
             .read(DbFile::Workspace, |conn| {
                 Ok(conn.query_row(
                     "SELECT context_id FROM doc_heads WHERE doc_id = ?1",
-                    [doc.to_bytes()],
+                    [doc.doc_id.to_bytes()],
                     |row| row.get(0).map(Uuid::from_bytes),
                 )?)
             })
