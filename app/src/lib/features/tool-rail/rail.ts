@@ -99,6 +99,15 @@ export function columnByKey(
   return undefined;
 }
 
+// Mở cột cạnh vùng viết mà vùng viết còn dưới `least` thì cột phải nằm đè lên (T4 §1).
+export function mustOverlay(
+  room: number,
+  columnWidth: number,
+  least: number,
+): boolean {
+  return room - footprint(true, columnWidth) < least;
+}
+
 // Bề rộng cột công cụ chiếm của bố cục, gồm cả ray.
 export function footprint(open: boolean, columnWidth: number): number {
   return open ? RAIL_WIDTH + columnWidth : RAIL_WIDTH;
