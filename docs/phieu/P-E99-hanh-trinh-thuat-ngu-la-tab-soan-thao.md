@@ -88,7 +88,7 @@
 - **Đã xong** Chín ca. Tab giữ Truyện ở `StudioTab.storyId`; mỗi cặp màn và Truyện một tab.
 - **Kiểm** `app/tests/studio-story-tabs.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1413.
 - **Sửa vòng 1** (báo cáo ở commit `893eadf0`)
-  - **Chặn:** lối mở nay hỏi `jour.goal` ở Thư viện như màn và lõi, qua `featureScope` ở `register.ts`. Hai ca `case 7: writing journey off in …` đỏ trên mã cũ.
+  - **Chặn:** lối mở nay hỏi `jour.goal` ở Thư viện như màn và lõi, qua `featureScope` ở `register.ts`. Hai ca `case 7: writing journey off in …` đỏ trên mã cũ. Soạn thảo vì thế đọc `libShelfList` một lần để lấy ID Thư viện, nên ca B59-4 ở `drafts.spec.js` đổi từ «không lượt nào» sang «đúng một lượt».
   - **Nên sửa:** ca 3 kiểm Phạm vi trong từng tab; đỏ khi cho tab đi theo Truyện của khung vừa viết.
 - **Điểm nối**
   - Màn theo Truyện khai `needsStory` và `feature` (thêm `featureScope` nếu lõi xét ở Thư viện) ở `register.ts`; Soạn thảo tự lo Truyện, lối mở và Esc. P-F51, P-F60 dùng lại.
