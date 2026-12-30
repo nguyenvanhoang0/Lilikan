@@ -542,9 +542,9 @@ test.describe("the real studio and library", () => {
       (key) => JSON.parse(sessionStorage.getItem(key)).space_point,
       SAMPLE_KEY,
     );
-  const reopen = async (page) => {
+  const reopen = async (page, address = "/") => {
     await page.goto("about:blank");
-    await page.goto("/");
+    await page.goto(address);
   };
   const lost = (code) => ({ code, retry: false, detail: null, fields: null });
   // Bật, tắt một mục từ menu trên thanh.
@@ -572,8 +572,8 @@ test.describe("the real studio and library", () => {
       .poll(async () => (await spacePoint(page))?.target.doc_id ?? "")
       .not.toBe("");
   }
-  async function newStory(page) {
-    await page.goto("/");
+  async function newStory(page, address = "/") {
+    await page.goto(address);
     await button(page, "Truyện mới").click();
   }
 
@@ -1072,7 +1072,9 @@ test.describe("the real studio and library", () => {
   test("every item turned off in Settings empties the bar, turned on fills it", async ({
     page,
   }) => {
-    await newStory(page);
+    // Thư mục kho mẫu có sẵn gói; kho ở nơi đồng bộ thì chưa có nơi lưu nào, giữ đúng «chưa sao lưu» (P-E75).
+    const unsaved = "/?backup-vault=synced";
+    await newStory(page, unsaved);
     await newChapter(page, "Bến đợi", "Nước lên chậm.");
     const checks = page
       .locator('[data-setting="status_items"]')
@@ -1091,7 +1093,7 @@ test.describe("the real studio and library", () => {
     // Năm mục còn lại chưa có gì để nói: một khung, một tab, không việc, không mục tiêu, chưa sao lưu.
     const full = ["words", "chars", "paragraph", "version", "chapter_goal"];
     await expect.poll(() => items(page)).toEqual(full);
-    await reopen(page);
+    await reopen(page, unsaved);
     await expect.poll(() => items(page)).toEqual(full);
   });
 

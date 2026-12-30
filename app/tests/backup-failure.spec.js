@@ -167,13 +167,14 @@ test("ca 6: an independent draft reads its own scope", async ({ page }) => {
 test("ca 8: no destination and a missing vault folder are not failures", async ({
   page,
 }) => {
-  await start(page, { destination: "" });
+  // Từ P-E75 chỉ còn kho ở nơi đồng bộ là không có nơi lưu nào.
+  await start(page, { destination: "", query: "?backup-vault=synced" });
   const scope = await write(page);
   await settle(page, { scope, error: LOST });
   await expect(editor(page)).toBeVisible();
   await expect(error(page)).toHaveCount(0);
   await link(page, "Thư viện").click();
-  await expect(notice(page)).toContainText("Chưa có bản sao lưu.");
+  await expect(notice(page)).toContainText("nên chưa có bản sao lưu.");
 });
 
 test("ca 8: a paused vault keeps the known failure quiet", async ({ page }) => {
