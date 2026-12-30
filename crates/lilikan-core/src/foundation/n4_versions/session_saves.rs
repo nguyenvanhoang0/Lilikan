@@ -25,7 +25,8 @@ pub(crate) struct SessionSave {
 }
 
 /// Trả bản lưu cuối mỗi buổi của từng Doc đúng ngôn ngữ, gần nhất trước. Buổi là cụm lần ghi nội dung
-/// kề nhau theo thứ tự ghi, tính chung mọi phiên bản, không dựa vào mốc phiên. Bản đã dọn không có mặt.
+/// kề nhau theo thứ tự ghi, tính chung mọi phiên bản; cộng thêm mọi bản mang mốc cuối phiên, kể cả ở giữa
+/// cụm. Buổi sập không có mốc vẫn có bản cuối cụm. Bản đã dọn không có mặt.
 /// Chỉ gồm lần ghi mà `find_visible_revision` thấy, kể cả của phiên bản đang ở Lưu trữ.
 pub(crate) fn session_saves(
     conn: &Connection,
@@ -40,7 +41,7 @@ pub(crate) fn session_saves(
             JOIN contexts library ON library.context_kind = 'library'
             WHERE main.context_id = ?1 AND main.context_kind = 'main'
          ), writes AS (
-            SELECT r.doc_id, r.revision_id, r.version_id, r.saved_utc_ms, r.{order} AS seq,
+            SELECT r.doc_id, r.revision_id, r.version_id, r.saved_utc_ms, r.save_kind, r.{order} AS seq,
                    lead(r.saved_utc_ms) OVER (PARTITION BY r.doc_id ORDER BY r.{order}) AS next_utc_ms
             FROM doc_heads h JOIN docs d USING (doc_id) JOIN doc_revisions r USING (doc_id)
             JOIN objects o ON o.object_id = r.version_id AND o.presence = 'present'
@@ -51,7 +52,10 @@ pub(crate) fn session_saves(
          ), saves AS (
             SELECT doc_id, revision_id, version_id, saved_utc_ms,
                    row_number() OVER (PARTITION BY doc_id ORDER BY seq DESC) AS recency
-            FROM writes WHERE next_utc_ms IS NULL OR abs(next_utc_ms - saved_utc_ms) > ?3
+            FROM writes w WHERE next_utc_ms IS NULL OR abs(next_utc_ms - saved_utc_ms) > ?3
+               OR save_kind = 'session_end'
+               OR EXISTS (SELECT 1 FROM doc_checkpoints c WHERE c.doc_id = w.doc_id
+                          AND c.revision_id = w.revision_id AND c.checkpoint_kind = 'session_end')
          )
          SELECT s.doc_id, s.revision_id, v.version_no, s.saved_utc_ms
          FROM saves s JOIN doc_versions v USING (version_id)

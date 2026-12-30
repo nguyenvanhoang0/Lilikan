@@ -188,15 +188,6 @@ fn case_1_sessions_split_only_past_the_gap_and_cover_every_version() {
         list.into_iter().take(3).map(|s| s.0).collect()
     };
     assert_eq!(ids(&f), [4, 3, 2]);
-    // Mốc phiên có hay không cũng cho cùng kết quả.
-    f.vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute("DELETE FROM doc_checkpoints", [])?;
-            Ok(())
-        })
-        .unwrap();
-    assert_eq!(ids(&f), [4, 3, 2]);
-
     // Bản v1 vẫn chọn được sau khi viết tiếp ở v2, và số phiên bản đi theo từng bản.
     f.fork_version(
         PublishedRevision {
@@ -215,6 +206,29 @@ fn case_1_sessions_split_only_past_the_gap_and_cover_every_version() {
         .map(|save| (save.revision_id.as_u128(), save.version_no))
         .collect();
     assert_eq!(numbers, [(5, 2), (4, 1)]);
+}
+
+// Quyết định TL 30/12: mốc cuối phiên do `ed_doc_save` ghi, viết tiếp ngay sau đó vẫn chọn được.
+#[test]
+fn case_1_a_closed_session_stays_listed_after_writing_on() {
+    let (f, scope, rev) = setup();
+    let closed = f.save_as(rev.doc_id, "Chữ đã đăng", SaveKind::SessionEnd);
+    f.save_as(rev.doc_id, "Viết tiếp", SaveKind::Auto);
+    // Lượt chốt không đổi chữ gắn mốc vào chính bản tự lưu trước đó.
+    let kept = f.save_as(rev.doc_id, "Tự lưu rồi mới đóng", SaveKind::Auto);
+    let same = f.save_as(rev.doc_id, "Tự lưu rồi mới đóng", SaveKind::SessionEnd);
+    assert_eq!(same, kept);
+    f.save_as(rev.doc_id, "Mở lại", SaveKind::Auto);
+    let last = f.save_as(rev.doc_id, "Viết tiếp nữa", SaveKind::Auto);
+    let listed: Vec<_> = saves(&f, scope.chapter_id).iter().map(|s| s.0).collect();
+    assert_eq!(
+        listed,
+        [last, kept, closed].map(|r| r.revision_id.as_u128())
+    );
+    let id = record(&f, scope, Some(closed), 10, 10);
+    let records = page(&f).records;
+    assert_eq!(records[0].publication_id, id);
+    assert_eq!(records[0].revision_id, Some(closed.revision_id));
 }
 
 #[test]
@@ -396,6 +410,7 @@ fn case_4_voiding_falls_back_to_the_previous_publication_then_the_authors_mark()
     let current = mark(&f, scope.chapter_id).unwrap();
     assert_eq!(current.1, Some(v1.revision_id));
     assert_ne!(current.0, own);
+    assert_eq!(chapter(&f, scope.chapter_id).published, Some(true));
     void(&f, one(first), 50).unwrap();
     assert_eq!(
         mark(&f, scope.chapter_id),
@@ -415,6 +430,32 @@ fn case_4_voiding_falls_back_to_the_previous_publication_then_the_authors_mark()
         void(&f, one(id), 110).unwrap();
     }
     assert_eq!(mark(&f, scope.chapter_id).unwrap().0, own);
+}
+
+// Quyết định TL 30/12: bỏ lần đăng duy nhất rồi tắt Đăng kỳ thì vẫn đổi được nhãn.
+#[test]
+fn case_4_a_voided_only_publication_does_not_lock_the_label() {
+    let (f, scope, rev) = setup();
+    let id = record(&f, scope, Some(rev), 10, 10);
+    void(&f, one(id), 20).unwrap();
+    f.set_enabled(ScopeTarget::Story(f.story_id), false);
+    let req = LibProgressConfirmReq {
+        op_id: OpId::new(),
+        context_id: f.context_id,
+        chapter_id: scope.chapter_id,
+        language_tag: "vi".into(),
+        stage_code: "published".into(),
+        doc_id: Some(rev.doc_id),
+        revision_id: Some(rev.revision_id),
+    };
+    let progress_id = confirm_untargeted(&f.vault, req, 30).unwrap().progress_id;
+    assert_eq!(chapter(&f, scope.chapter_id).published, Some(true));
+    let revoke = crate::foundation::n2_library::LibProgressRevokeReq {
+        op_id: OpId::new(),
+        progress_id,
+    };
+    lib_progress_revoke(&f.vault, revoke, 40).unwrap();
+    assert_eq!(chapter(&f, scope.chapter_id).published, Some(false));
 }
 
 #[test]
