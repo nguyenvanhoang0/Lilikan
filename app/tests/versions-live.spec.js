@@ -516,9 +516,10 @@ for (const [width, tabs, wideFont = false] of [
   [1440, 2],
   [1600, 2],
   [1900, 2],
-  [2480, 2],
-  [2560, 1],
-  [2800, 1],
+  [2400, 2],
+  [2400, 2, true],
+  [2720, 1],
+  [2720, 1, true],
   [3000, 1],
 ]) {
   test(`at ${width}px each compared version keeps ${COMPARE_TEXT_MIN}px of text${wideFont ? ", with a wide font" : ""}`, async ({
