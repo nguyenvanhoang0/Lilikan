@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt, vùng viết, thanh trạng thái.
 - **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ Bộ danh sách của Thư viện và của Truyện; tô vai trò khi viết.
 - **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/typing-settings.ts` (đưa ba thiết lập gõ chữ tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
 - **Để phiếu khác:** nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
 - **Chỗ lệch bản sao (A22):** thêm ô độ dài (P10b có, A22 không vẽ); thêm chữ mẫu (MD-144); cỡ chữ là dropdown vì có bốn nấc; chưa hiện Quy ước biên tập và Bộ danh sách. Phần hình: `docs/phat-trien/no-hinh/P-E57.md`.
-- **Kiểm:** ca mới ở `live-writing-settings.spec.js` 14 ca đỏ trên mã cũ, 1 ca hồi quy (tiêu đề Thư viện, trang Truyện giữ phông); xanh 10/10 sau khi sửa; một ca so cầu mẫu với lõi thật qua cùng tệp mẫu; đủ bộ kiểm ở `AGENTS.md`. Đi hết Mục tiêu mới chạy trên cầu mẫu, chưa bấm trong app thật; Người kiểm đọc thử trên Windows.
+- **Kiểm:** ca mới ở `live-writing-settings.spec.js` 14 ca đỏ trên mã cũ, 1 ca hồi quy (tiêu đề Thư viện, trang Truyện giữ phông); xanh 10/10 sau khi sửa; một ca so cầu mẫu với lõi thật qua cùng tệp mẫu; đủ bộ kiểm ở `AGENTS.md`; ba ca `p_c13_round_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng tài khoản thường. Đi hết Mục tiêu mới chạy trên cầu mẫu, chưa bấm trong app thật; Người kiểm đọc thử trên Windows.
 - **Tiêu hao:** một phiên; không đọc được hạn mức.
 
 **Câu hỏi cho TL:**
