@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** màn Chưa mở kho, Cài đặt › Dữ liệu, Soạn thảo, Wiki, bộ thử.
-- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
+- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 17:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1711-hoc-cach-dung.md), MD-284, MD-288. TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1811-rieng-tu.md), MD-289.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521) ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md) đã gộp #1577) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571) ([P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md) đã gộp #1586); **Mở khóa** —
@@ -36,7 +36,6 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 | 5 | Máy chưa có kho nào: phục hồi xong, chọn «Mở kho mới», đóng app, mở lại | mở đúng kho vừa phục hồi; có ca đi hết đường này ở `first-run.spec.js`. Phục hồi cạnh kho đang viết thì theo ca 8c của P-G43 |
 | 6 | Xuất từ khung phụ; tab đang chứa một màn; tiêu đề cửa sổ với tên 191 ký tự: chạy đúng mà chưa có ca | mỗi điều một ca ở `studio-flush.spec.js` |
 | 10 | Nhóm ca `package_jobs` trên Windows hết hạn 15 giây khi máy CI chậm; `editor.spec.js:602` đỏ lẻ | chờ theo tiến độ của lượt, hạn tổng 60 giây; ca 602 chờ đúng dấu đã lưu, không chờ theo giờ. Chạy 20 lượt không đỏ |
-| 11 | Xem trước nhập gói xong, sửa, đổi tên rồi **cất** một Chương: màn báo «2 mục… Mục khác, Mục khác» | «1 mục… Chương 2 · Nước lên», tên đọc từ Lưu trữ |
 | 12 | Dán liên kết từ Word: chữ mang thêm gạch chân mà tác giả không đặt, còn lại cả sau «Gỡ liên kết» | bỏ gạch chân chỉ do kiểu của liên kết; ca dán có khối `<style>` của Word |
 | 13 | Ca 4, 11 của `editor-marks.spec.js` vẫn xanh khi bỏ phần chặn mở liên kết | chờ 700 ms rồi mới kiểm không có trang mới |
 | 14 | Câu báo nội dung lạ ở bài viết Wiki nói «Chương này…» | mọi nơi ghi «Bài này được viết bằng bản Lilikan mới hơn» |
@@ -44,6 +43,9 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 | 15b | Hộp giấy phép ở Trợ giúp: 362 mục, thấy 8 hàng một lúc, không có ô lọc (HD-351) | ô lọc theo tên phía trên danh sách, bỏ cột trống đầu hàng. P-F70 (#1588) đang sửa hộp này: bên gộp sau lấy `main` |
 | 16 | Khung phụ có nội dung lạ, bấm Sao chép | chép được phần đọc được hoặc báo rõ, không báo lỗi chung |
 | 17 | CI còn job `do-ngan-xep-tauri`, bước «Bật mốc đo… P-B52» và `desktop_diagnostics.ps1` không còn đường chạy | gỡ cả ba |
+| 18 | Trong Soạn thảo, đi bằng Tab tới nút chỉ có hình (quay lại, Tab mới, Bố cục, ⋯, thanh định dạng, hai nút cuối thanh trạng thái) thì không thấy tên (MD-288) | dùng lại nhãn nổi của [P-F22](P-F22-thanh-dieu-huong-ro-dang-o-dau.md): hiện khi rê chuột và khi nhận focus. P-F22 chưa gộp thì bên gộp sau nối |
+| 19 | «Thư viện chức năng» của P-F70 thiếu chế độ Tập trung | thêm một dòng khi [P-E87](P-E87-che-do-tap-trung.md) và P-F70 đều đã gộp |
+| 20 | Trợ giúp › «Báo lỗi» chỉ chép được số phiên bản; dấu các lần lưu, sao lưu, phục hồi lỗi nằm trong máy mà không có lối lấy (MD-289) | nút «Sao chép báo lỗi»: số phiên bản và các dòng lỗi trong 14 ngày, viết thành chữ («30/12 21:40 · chưa lưu được 40 giây rồi hết · db.disk_full»). Không có tên hay chữ của truyện, không đường dẫn. Chưa có lỗi nào thì nút chép số phiên bản và nói vậy |
 
 ## Phạm vi sửa
 
@@ -56,6 +58,7 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 - `fitsComparison` của P-F63 đã bỏ ở đợt gộp, chỉ còn `planComparison` của [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md).
 - Ca 10 không nới hạn của mã app, chỉ của bộ thử.
 - Khung bản cũ có lệnh Xuất mà ra bản chính: [P-G52](P-G52-xuat-dung-ban-dang-hien.md) sửa đúng gốc, phiếu này không thêm câu báo.
+- Hàng 20: một lệnh chỉ đọc `diag_report_get` ở `src-tauri/`, thêm vào `lenh_nen_v0.toml` (phiếu cho phép), đọc tệp báo lỗi của P-G41. Hàng 11 cũ chuyển sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ca 7b.
 
 ## Miền hỗ trợ
 

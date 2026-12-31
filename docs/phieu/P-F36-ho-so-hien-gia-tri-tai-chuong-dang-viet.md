@@ -28,7 +28,7 @@ Hạnh nền «Sức khỏe: khỏe», đã ghi «cụt hai ngón» từ Chươn
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 1b | Hạnh mất ngón ở cảnh 12.2, đang viết cảnh 12.3, rồi lên cảnh 12.1 | «cụt hai ngón»; «khỏe» |
 | 2 | Trường không có bản ghi theo Chương | giá trị nền như nay, không ghi thêm gì |
-| 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ»; riêng chỗ trống **do gỡ** thì ghi «chưa có bản ghi», không hiện giá trị nền (P-G14 ca 15b) |
+| 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ»; riêng chỗ trống **do gỡ** thì ghi «chưa có bản ghi», không hiện giá trị nền (P-G71 ca 15b) |
 | 4 | Con trỏ sang Chương khác, đổi khung đang sửa | khung bên đổi theo; đang đọc dở thì không nháy, không mất chỗ cuộn |
 | 5 | Mở từ Thư viện, từ Wiki | có ô chọn Chương, mặc định «Giá trị chung»; trường có bản ghi thêm «đổi theo Chương» |
 | 6 | Cần đối chiếu; chưa xác định; nhiều điều cùng lúc | nói đúng như lưới Wiki × Timeline |

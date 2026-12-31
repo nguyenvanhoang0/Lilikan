@@ -15,12 +15,14 @@
   interface Props {
     error: unknown;
     onretry?: () => void;
+    // Mở lại chính kho đang mở; chỉ dùng khi kho bị chương trình khác giữ, thay cho «Thử lại» (phiếu P-E73).
+    onreopen?: () => void;
     // Đích focus trên trang lỗi khi đóng hộp thoại mà phần tử đã mở nó không còn trên trang
     // (hộp thoại mở tự động lúc nạp; liên kết của trang trước đã bị tháo). Duyệt vòng 2.
     focusFallback?: HTMLElement;
   }
 
-  let { error, onretry, focusFallback }: Props = $props();
+  let { error, onretry, onreopen, focusFallback }: Props = $props();
 
   const code = $derived(
     isAppError(error) ? error.code : ERROR_CODE["internal.bug"],
@@ -72,7 +74,18 @@
 </div>
 
 {#if !dialogOpen}
-  <ErrorState {error} {onretry} />
+  {#if onreopen && code === ERROR_CODE["vault.locked"]}
+    <ErrorState {error} />
+    <div>
+      <Button
+        variant="primary"
+        label={t("library.error.reopen")}
+        onclick={onreopen}
+      />
+    </div>
+  {:else}
+    <ErrorState {error} {onretry} />
+  {/if}
 {/if}
 
 <style>

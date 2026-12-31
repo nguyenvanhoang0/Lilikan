@@ -16,7 +16,7 @@ use crate::foundation::n1_vault::{
 };
 
 use super::{
-    analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
+    analyzer::{ANALYZER_VERSION, Analyzer, fold_accents, keep_accents},
     doc::DocProjector,
     index::{DOC_PART, IndexMeta, read_index_meta},
 };
@@ -121,11 +121,14 @@ impl SearchProjectors {
         sources.into_iter().collect::<Vec<_>>().join("\n")
     }
 
+    /// Chiếu một lô và ghi mốc `through`, sự kiện cuối của lô, trong cùng giao dịch Index.
+    /// Lô không đổi nguồn nào vẫn ghi mốc: thiếu nó thì lần mở sau tưởng chỉ mục còn thiếu.
     pub(super) fn apply_events(
         &self,
         vault: &Vault,
         source: &Connection,
         events: &[CoreEvent],
+        through: i64,
         meta: &IndexMeta,
         cancel: &AtomicBool,
     ) -> Result<(), AppError> {
@@ -135,19 +138,19 @@ impl SearchProjectors {
             events,
             cancel,
         )?;
-        if updates.is_empty() {
-            return Ok(());
-        }
-
         vault.write(DbFile::Index, |index| {
             // Đọc lại trong giao dịch ghi, sau khi đã lấy khóa SQLite.
-            // Lượt cũ mất quyền công bố nếu căn cước hay thế hệ đã đổi lúc tính.
+            // Lượt cũ mất quyền công bố nếu căn cước, thế hệ hay mốc đã đổi lúc tính.
             if read_index_meta(index)?.as_ref() != Some(meta) {
                 return Err(
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
             write_updates(index, meta.generation, updates, cancel)?;
+            index.execute(
+                "UPDATE search_meta SET indexed_seq = ?1 WHERE singleton = 1",
+                [through],
+            )?;
             #[cfg(test)]
             super::tests::before_commit();
             // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.
@@ -305,11 +308,17 @@ pub(super) fn insert_projection(
         if segment.text.trim().is_empty() {
             continue;
         }
+        let original = keep_accents(&segment.text);
+        let body = Analyzer::CURRENT.accented(&segment.text);
+        // Nguồn của mô-đun hiện thẳng chữ trong chỉ mục, nên phải giữ cách đặt dấu tác giả đã gõ.
+        // Doc hiện chữ đọc từ kho, không cần chép thêm.
+        let original =
+            (projector.source_part() != DOC_PART && original != body).then_some(original);
         let rowid = index.query_row(
             "INSERT INTO search_sources
                (source_part, source_kind, source_id, context_id, source_revision_id, segment_key,
-                source_stamp, generation, rule_version)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                source_stamp, generation, rule_version, original_text)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              RETURNING fts_rowid",
             params![
                 projector.source_part(),
@@ -320,17 +329,14 @@ pub(super) fn insert_projection(
                 segment.key,
                 result.stamp,
                 generation,
-                ANALYZER_VERSION
+                ANALYZER_VERSION,
+                original
             ],
             |row| row.get::<_, i64>(0),
         )?;
         index.execute(
             "INSERT INTO search_postings (rowid, body, body_folded) VALUES (?1, ?2, ?3)",
-            params![
-                rowid,
-                keep_accents(&segment.text),
-                fold_accents(&segment.text)
-            ],
+            params![rowid, body, fold_accents(&segment.text)],
         )?;
     }
     Ok(())

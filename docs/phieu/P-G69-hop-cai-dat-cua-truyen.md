@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 16:20 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Soạn thảo, mọi nơi hiện số Chương, xuất.
-- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270.
+- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
@@ -33,11 +33,13 @@
 |---|---|---|
 | 1 | Ca ở Mục tiêu, bằng chuột và chỉ bằng bàn phím | như Mục tiêu |
 | 2 | Tạo Truyện mới | nhận kiểu ngoặc mặc định của máy lúc tạo; đổi mặc định của máy sau đó không đổi Truyện này |
+| 2a | Máy đặt ngoặc thẳng, bấm tạo Truyện hai lần liền; sao lưu tự động khi Truyện còn trống | một Truyện trống, ngoặc thẳng; Truyện trống không vào danh sách sao lưu |
 | 2b | Truyện có từ trước phiếu này | theo mặc định của máy cho tới khi đặt riêng |
 | 2c | Bản thảo ở Thư viện, không thuộc Truyện nào | theo mặc định của máy |
 | 3 | Hai khung mở hai Truyện khác kiểu ngoặc | mỗi khung theo Truyện của nó; đổi thiết lập thì khung đang mở theo ngay, không phải mở lại |
 | 4 | Đổi số đầu từ 1 thành 41 ở Truyện 20 Chương có hai ngoại truyện | hộp ghi trước «Chương 1–20 thành 41–60»; xong có Hoàn tác; ngoại truyện vẫn 1, 2 |
-| 5 | Gõ «45» ở Mở nhanh, ở Tìm kiếm | ra Chương ghi số 45 |
+| 5 | Gõ «45» ở Mở nhanh; kết quả ở Tìm kiếm | ra Chương ghi số 45; Tìm kiếm ghi đúng số mới (Tìm kiếm chỉ tìm chữ, không tìm theo số) |
+| 5b | Số đầu 41: xem trước lượt dời, gom Chương; nhãn Chương đọc lỗi; tạo Chương từ bản thảo ở đầu Truyện; chân trang Soạn thảo | xem trước khớp số sau khi dời; không khóa lượt dời vì «số không bắt đầu từ 1»; báo «Chương 41»; chân trang theo thứ tự kể, «1 / 20» |
 | 6 | Lần đăng đã ghi từ trước khi đổi số | giữ số lúc ghi, như khi dời Chương |
 | 7 | Số 0; số âm, chữ, trên 99.999 | 0 được (bộ có Chương 0); còn lại báo ngay ở ô, không ghi |
 | 8 | Quyển, Truyện ở Lưu trữ; kho chỉ đọc; gửi lại cùng `op_id` | hai khóa này chỉ nhận phạm vi Truyện; từ chối theo luật sẵn có; một lượt |
@@ -46,13 +48,13 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/configuration/`, `crates/lilikan-core/src/foundation/n2_library/`, và mọi nơi khác đang tự tính số Chương (ít nhất `m01_idea/use_targets.rs`, `n1_vault/import/items.rs`, `n2_library/archive_list.rs`), kèm bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai khóa ở `[setting.scope]`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cfg_scope_set`, phiếu cho phép); `src-tauri/src/configuration.rs`; `app/src/lib/features/library/` (mục ⋯ và hộp), `app/src/lib/editor/`, `app/src/app/StudioPage.svelte`, `app/src/lib/features/settings-writing/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/configuration/`, `crates/lilikan-core/src/foundation/n2_library/`, và mọi nơi khác đang tự tính số Chương (ít nhất `m01_idea/use_targets.rs`, `n1_vault/import/items.rs`, `n2_library/archive_list.rs`), kèm bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai khóa ở `[setting.scope]`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cfg_scope_set`, phiếu cho phép); `src-tauri/src/configuration.rs`; `app/src/lib/features/library/` (mục ⋯ và hộp, `draft-moves.ts`), `app/src/lib/features/structure/` (`renumber.ts`, `LiveChapters.svelte`), `app/src/lib/editor/`, `app/src/app/StudioPage.svelte`, `app/src/lib/features/settings-writing/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (§3.3, thêm «bắt đầu từ số của Truyện, mặc định 1»), `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` (dòng «Kiểu ngoặc kép…»: Truyện, mặc định theo máy); tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `cfg_scope_set` mở thêm hai khóa: `ed.quote_style` (cùng tập giá trị với khóa của máy) và `lib.first_chapter_no` (số nguyên, mặc định 1). Cả hai lưu ở `scope_settings` như `lang.default`.
-- Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
+- `cfg_scope_set` mở thêm hai khóa: `ed.quote_style` (cùng tập giá trị với khóa của máy) và `lib.first_chapter_no` (số nguyên, mặc định 1). Tác giả tự đặt thì lưu ở `scope_settings` như `lang.default`. **Lúc tạo Truyện** thì kiểu ngoặc của máy ghi vào bộ mặc định đã nhận (`story_received_defaults`), không vào `scope_settings`, nếu không Truyện trống bị coi là đã chỉnh riêng (ca 2a). Phép so và làm mới Truyện trống dùng cùng giá trị đó. Truyện không có dòng nào thì theo máy (ca 2b).
+- Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Giao diện đang tự đánh số ở `numberChapters`: lõi trả số đầu cùng danh sách Chương, hàm đó nhận số này. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
 - Hợp đồng đọc `*.v1` không đổi: số ở đó là thứ tự kể.
 - Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo thêm câu «Dùng cho Truyện mới. Đổi riêng từng Truyện ở ⋯ › Cài đặt của Truyện.»
 - Hộp dựng theo «Cài đặt của Truyện» ở A0, chỉ hai mục này; các mục khác của A0 để đợt 6, ghi Chỗ lệch. Ngôn ngữ của Truyện vẫn ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).

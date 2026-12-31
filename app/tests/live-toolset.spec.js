@@ -207,7 +207,10 @@ test("an empty library sets the default, and only the next story follows it", as
   page,
 }) => {
   await page.goto("/?sample=empty");
-  await button(page, "Bộ công cụ cho Truyện mới").click();
+  await button(page, "Thêm thao tác Thư viện").click();
+  await page
+    .getByRole("menuitem", { name: "Bộ công cụ cho Truyện mới" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Mặc định cho Truyện mới" }),
   ).toBeVisible();
@@ -220,7 +223,7 @@ test("an empty library sets the default, and only the next story follows it", as
   expect((await sent(page, "apply"))[0].target).toEqual({ kind: "library" });
 
   await page.getByRole("button", { name: "Thư viện", exact: true }).click();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await page.getByRole("link", { name: "Bộ công cụ", exact: true }).click();
   await expectOnly(page, ["Ý tưởng"]);
 });

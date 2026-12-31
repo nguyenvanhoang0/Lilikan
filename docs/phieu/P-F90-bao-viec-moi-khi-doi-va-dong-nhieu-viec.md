@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Cần xử lý.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-E91](P-E91-sap-lai-trang-quyen.md); **Mở khóa** —
@@ -35,7 +35,7 @@ Kéo Chương 5 ra sau Chương 14: «Đã dời Chương 5. 3 việc mới ở 
 | 3 | Dời nhiều Chương, dời Chương vào Quyển mới, gom Chương, đổi thứ tự bằng kéo | mỗi lượt một thông báo, một số |
 | 4 | «Xem» | mở Cần xử lý, chỉ các việc của lượt đó, có «Bỏ lọc»; Quay lại về đúng chỗ |
 | 5 | Hoàn tác lượt dời | việc lượt đó mở tự đóng như nay; số ở tab và thanh trạng thái giảm theo |
-| 6 | Chọn việc bằng Ctrl, Shift; «Chọn cả nhóm» ở đầu mỗi nhóm | trang đọc là bảng lệnh cho nhóm: «Bỏ qua 12 việc», «Đánh dấu xong 12 việc» |
+| 6 | Chọn việc bằng Ctrl, Shift; «Chọn cả nhóm» ở đầu mỗi nhóm | trang đọc là bảng lệnh cho nhóm: «Bỏ qua 12 việc», «Đánh dấu xong 12 việc». Nhóm có việc ở «Nguồn đã đổi» thì chỉ có «Đánh dấu xong»; nhóm toàn việc đã đóng chỉ có «Mở lại» |
 | 7 | Nhóm có 600 việc, danh sách mới tải một lô | «Chọn cả nhóm» lấy đủ 600, theo bộ lọc đang đặt |
 | 8 | Một việc trong nhóm vừa đổi ở nơi khác | `conflict.stale`, không đóng việc nào; đọc lại, giữ các việc còn được chọn |
 | 9 | Hoàn tác sau khi một việc trong nhóm đã được mở lại hay đóng lại | `conflict.state`, nêu việc đó, không trả nửa lượt |
@@ -44,15 +44,15 @@ Kéo Chương 5 ra sau Chương 14: «Đã dời Chương 5. 3 việc mới ở 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `src-tauri/src/library.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (các lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/features/review-queue/`, `app/src/lib/features/structure/`, `app/src/lib/features/library/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `src-tauri/src/library.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (các lệnh ở Hợp đồng, phiếu cho phép), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một mã sự kiện, phiếu cho phép), `crates/lilikan-core/src/foundation/n1_vault/core_events.rs`; `app/src/lib/features/review-queue/`, `app/src/lib/features/structure/`, `app/src/lib/features/library/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `lib_chapter_move`, `lib_chapters_move`, `lib_chapters_move_undo` và lệnh gom trả thêm `opened_review_ids`: việc mở hoặc mở lại trong đúng giao dịch của lượt đó, đếm **sau** khi mọi điểm nối của mô-đun đã chạy. Mô-đun không phải đổi gì; [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md), [P-E51](P-E51-nen-tren-man-menh-de.md) tự có khi gộp.
-- Lệnh mới `lib_review_resolve_many` { `op_id`, `items`: danh sách ID kèm trạng thái đang thấy, `state` }, và Hoàn tác theo `op_id` của lượt, cùng luật với `lib_review_resolve`.
-- «Chọn cả nhóm» gửi bộ lọc của nhóm để lấy đủ ID qua `lib_review_list`, không tải từng lô rồi ghép ở màn.
-- Chọn nhiều dùng lại phần P-E91 Phần 3 dựng. Câu thông báo dùng chung với lượt **cất** Chương của [P-E42](P-E42-noi-man-menh-de.md).
+- Lệnh mới `lib_review_resolve_many` { `op_id`, `items`: danh sách ID kèm trạng thái đang thấy, `state` }, và Hoàn tác theo `op_id` của lượt. Lệnh một việc hôm nay không lưu `op_id` hay trạng thái cũ, nên lượt này ghi một sự kiện `review.resolved_many` vào `core_events` trong cùng giao dịch: `op_id`, ID, trạng thái cũ, giờ đóng, ai đóng. Hoàn tác và gửi lại đọc từ đó.
+- `lib_review_list` thêm `item_ids` (ca 4: chỉ các việc của lượt) và một kiểu trả chỉ gồm ID kèm trạng thái, không cắt trang, cho «Chọn cả nhóm» (ca 7). Kiểu trả đầy đủ vẫn tối đa 200 mỗi lần.
+- Chọn nhiều dùng lại phần P-E91 Phần 3 dựng. Câu thông báo dùng chung với lượt **cất** Chương của [P-E42](P-E42-noi-man-menh-de.md); phiếu này cũng cho lệnh Lưu trữ Chương trả `opened_review_ids`.
 - A26 mục 1 chưa vẽ bảng lệnh cho nhóm: theo cách của P-T25, ghi Chỗ lệch.
 
 ## Miền hỗ trợ

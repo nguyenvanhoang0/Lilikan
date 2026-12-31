@@ -2,20 +2,26 @@
 
 - **Tạo lúc** 2026-12-31 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện; Mệnh đề, Dữ kiện theo mốc về sau.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md), mục 9: N2 chỉ báo **sau khi** đã ghi vị trí mới, nên P-E51 Phần 2 và P-G55 không đọc được giá trị cũ. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
+- **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md), mục 9: N2 chỉ báo **sau khi** đã ghi vị trí mới, nên P-E51 Phần 2 và P-G55 không đọc được giá trị cũ. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1634](https://github.com/nguyenvanhoang0/Lilikan/pull/1634).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1634 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E51](P-E51-nen-tren-man-menh-de.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G62`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**9 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G62`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 40–140 | 40–140 | 286 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–200 | 1–200 | 838 |
-| 3 | `docs/phieu/P-A84-diem-noi-chung-cua-lenh.md` | dòng 24–80 | 24–80 | 1.317 |
+| 2 | `docs/phieu/P-A84-diem-noi-chung-cua-lenh.md` | dòng 24–80 | 24–80 | 1.317 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 345–480 | 345–480 | 423 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–401 | 1–401 | 1.594 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 343–400 | 343–400 | 183 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 296–342 | 296–342 | 129 |
+| 7 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–66 | 1–66 | 342 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/scene_change.rs` | dòng 1–86 | 1–86 | 367 |
+| 9 | `src-tauri/src/module_hooks.rs` | dòng 41–58 | 41–58 | 44 |
 
 ## Mục tiêu
 
@@ -36,7 +42,7 @@ Một mô-đun đăng ký nghe mạch kể. Tác giả dời Chương 24 lên tr
 | 1b | Đổi chỗ hai Quyển trong danh sách (P-A96) | không gọi: mạch kể không đổi |
 | 2 | Lưu trữ, khôi phục Chương, Quyển; lấy lại Quyển | như ca 1 |
 | 3 | Đảo hai cảnh trong Chương, dời cảnh sang Chương khác | một cặp gọi ở điểm nối của cảnh; lần trước đọc ra thứ tự cũ |
-| 4 | Dời về đúng chỗ cũ; gửi lại cùng `op_id` | không gọi lần sau; không gọi lần nào |
+| 4 | Dời về đúng chỗ cũ; gửi lại cùng `op_id` | không gọi lần sau; với Chương, Quyển thì không gọi lần nào. Với cảnh, `op_id` được kiểm bên trong thân lượt nên lần trước có thể đã gọi: chỉ cần không gọi lần sau |
 | 5 | Hoàn tác lượt dời | là một lượt mới, có đủ cặp gọi |
 | 6 | Mô-đun ở lần gọi trước báo lỗi | không gì được ghi |
 | 7 | 3.000 Chương, không mô-đun nào khai | số câu SQL và thời gian như nay |
@@ -51,6 +57,8 @@ Một mô-đun đăng ký nghe mạch kể. Tác giả dời Chương 24 lên tr
 - Có **hai** điểm nối: Chương đi qua `NarrativeChangeHook`, cảnh đi qua `SceneChangeHook`. Thêm cùng một kiểu hàm có thân mặc định vào cả hai, để mô-đun đang có không phải sửa. Thứ được giữ giữa hai lần sống trong lượt gọi, không lưu xuống kho.
 - [P-A99](P-A99-chia-chuong-loi.md) chia Chương cũng đổi mạch kể: bên gộp sau dùng điểm gọi này.
 - Với cảnh, `with_scene_hooks` chỉ biết cảnh nào đổi sau khi đã ghi: lần gọi trước chỉ nhận ngữ cảnh, mô-đun tự giữ phần nó cần.
+- **Hình dạng hàm:** cả hai điểm nối đang giữ dạng `&dyn`, nên không dùng kiểu gắn theo trait. Thêm hai hàm có thân mặc định: `before` trả `Option<Box<dyn Any>>` (mặc định không giữ gì), `apply_after` nhận lại hộp đó (mặc định gọi `apply`). Giữ nguyên `apply` và các trường của `NarrativeChange`, `SceneChange`.
+- `before` của Chương nhận danh sách Chương sẽ đổi khi đã biết; Lưu trữ, khôi phục chưa tính được trước thì truyền rỗng. Ở `volume.rs`, `before` chạy trước khi dời các Chương; nếu lượt rẽ sang xóa Quyển trống thì bỏ thứ đã giữ (Bất biến 2).
 
 ## Miền hỗ trợ
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283.
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283. Chủ dự án yêu cầu 31/12 17:59: «kiểm cụm từ lặp mà kết quả vẫn là từ đơn». TL chạy thử bộ tính trên một đoạn mẫu: «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4».
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 3 | `app/src/lib/features/writing-checks/CheckTotals.svelte` | dòng 1–47 | 1–47 | 100 |
 | 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 124 |
 | 5 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
+| 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 390 |
+| 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 188 |
 
 ## Mục tiêu
 
@@ -44,6 +46,10 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 13b | Công tắc gạch chân chính tả của P-E57 áp cho cả bản Việt lẫn bản dịch đứng cạnh (MD-267) | ba lựa chọn «Tắt» (mặc định), «Trừ bản tiếng Việt», «Mọi bản». P-E57 (#1605) khai khóa `ed.spellcheck` kiểu `enum` `off`, `not_vi`, `all`, màn mới có hai lựa chọn; phiếu này thêm lựa chọn giữa. Phạm vi thêm `create-editor.ts`, `settings-writing/`; P-E57 chưa gộp thì bên gộp sau nối |
 | 14 | «nàng» × 7, «gã» × 5, «lão» × 3 bị báo là từ lặp, còn «cô», «anh» thì không (MD-279) | thêm 17 chữ gọi người vào danh sách hư từ: nàng, chàng, gã, lão, thị, y, mụ, ả, ngài, ngươi, thầy, dì, cụ, mợ, thím, tao, mày |
 | 15 | «Ầu ơ, gió đưa cây cải về trời» ba lần ra 8 dòng: cả câu rồi từng tiếng; bỏ qua cả câu vẫn còn 7 (MD-280) | tiếng nào mà mọi lần trong khoảng đều nằm trong một cụm đang báo hay đã bỏ qua thì không báo riêng; còn đủ ba lần ở ngoài cụm thì vẫn báo. «Cụm từ lặp lại» đang tắt thì như nay |
+| 15b | «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4»; «bộ não», «bóng tối», «suy nghĩ» cũng vậy | một dòng «cảm giác × 4». Hai tiếng có nghĩa đi liền nhau đủ số lần báo thì báo **cả từ hai tiếng**; tiếng nào chỉ còn lại dưới số lần báo ở ngoài từ đó thì không có dòng riêng |
+| 15c | «không gian» bốn lần, «không» là hư từ | «không gian × 4»: tiếng có nghĩa mà **mọi** lần đều đi với cùng một tiếng thì ghép, kể cả tiếng kia là hư từ. «của anh», «và mưa» không ghép khi tiếng có nghĩa còn đi với tiếng khác |
+| 15d | Cụm và từ đơn xen nhau trong một danh sách, chỉ phân biệt bằng chữ nhỏ «cụm từ ·» | hai nhóm có tên: «Cụm từ lặp lại» (từ ba tiếng) đứng trước, rồi «Từ lặp gần nhau»; nhóm trống thì không hiện |
+| 15e | Đã bỏ qua cả «cảm» lẫn «giác» từ trước | «cảm giác» không báo lại |
 | 16 | Bỏ qua hết hay tắt loại báo rồi thì cột ghi «Không có từ nào lặp…», hoặc để trống (MD-282) | «Không còn chỗ nào ngoài 9 chỗ đã bỏ qua»; «Đang tắt báo từ lặp · Bật lại»; dòng ngưỡng cuối cột bỏ phần đang tắt |
 | 17 | Tám câu thơ xuống dòng bằng Shift+Enter bị tính là một câu 56 tiếng (MD-283) | xuống dòng mà dòng sau mở đầu bằng chữ hoa thì hết câu; dòng sau viết thường thì vẫn một câu |
 
@@ -57,6 +63,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 - Ca 1: không dùng thanh Tìm. A0 còn vẽ thanh đó: ghi Chỗ lệch.
 - Màu chấm theo loại chờ token màu thẻ của [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md): gộp rồi thì dùng, chưa thì giữ một màu.
 - Màn mẫu và cột thật dùng chung thành phần, sửa một lần.
+- **Ca 15b đến 15e:** chỉ cho tài liệu tiếng Việt; ngôn ngữ viết liền một từ thì như nay. Tính lại không quá 1,2 lần thời gian nay ở Chương 20.000 tiếng.
 
 ## Miền hỗ trợ
 
@@ -77,7 +84,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 ## Không làm
 
-Đổi ngưỡng hay luật tìm từ lặp ngoài ca 14, 15.
+Đổi ngưỡng hay luật tìm từ lặp ngoài ca 14 đến 15e.
 
 ## Bàn giao
 

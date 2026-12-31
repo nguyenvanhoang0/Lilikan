@@ -507,6 +507,7 @@ export function sampleWiki(host: Host) {
           ? {}
           : {
               types: catalog.size ? [...catalog.values()] : sampleBuiltinTypes,
+              total: rows.length,
             }),
         ...(end < rows.length ? { next: String(end) } : {}),
       };

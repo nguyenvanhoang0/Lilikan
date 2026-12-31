@@ -19,14 +19,14 @@
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 115 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 224 |
 | 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 72 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 88 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 85 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
 | 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 276 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
-| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 196 |
-| 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 42 |
+| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 182 |
+| 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 54 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 203–236 | 203–236 | 133 |
 | 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 71 |
 | 17 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 467–524 | 467–524 | 245 |
