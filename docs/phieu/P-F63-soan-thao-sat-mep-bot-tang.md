@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
 - **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483). TL chốt 30/12 theo mô phỏng vòng 2 [#1492](https://github.com/nguyenvanhoang0/Lilikan/pull/1492).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -79,7 +79,9 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 - [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
 - [x] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1521 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên Windows ở 125 %, kéo cửa sổ bằng dải khung.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -100,3 +102,5 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
   3. Trang Truyện ghi «Mùa gió chướng», tab của nó ghi «Thư viện · Mùa gió chướng»: có muốn một kiểu không?
   4. Quyển chưa đặt tên hiện «Chưa đặt tên» trên dải khung. Cần số Quyển không?
 - **Tiêu hao:** 2 phiên.
+
+**Đóng phiếu (TL, 30/12):** PR #1521 đã gộp vào `main` qua PR ghép #1608. Bốn câu ở Bàn giao: ngưỡng So sánh theo P-F69 (`planComparison`); khung bản cũ giữ Xuất; đường dẫn và «Chưa đặt tên» giữ như đã làm. Các ca thử còn thiếu sang P-F88.
