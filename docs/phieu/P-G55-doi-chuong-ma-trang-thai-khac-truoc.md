@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md); **Mở khóa** —
@@ -37,7 +37,7 @@ Hạnh nhận con dao của cha ở Chương 14 và dùng nó ở Chương 18. T
 | 1 | Ca ở Mục tiêu; rồi Hoàn tác lượt dời | một việc hai điều; việc đóng |
 | 1b | Dời hai lần liền, lần sau không đổi thêm gì; dời hai bước rồi về chỗ cũ | việc còn nguyên; việc đóng |
 | 2 | Hồ sơ có tên trong Chương mà liên kết chưa xác nhận; không có tên | không xét |
-| 3 | Dời ba Chương một lượt; dời cả Quyển | mỗi Chương có khác biệt một việc |
+| 3 | Dời ba Chương một lượt; dời mọi Chương của một Quyển bằng `lib_chapters_move`; đổi chỗ Quyển | mỗi Chương có khác biệt một việc; đổi chỗ Quyển không đổi mạch kể nên không xét |
 | 4 | Chương **không** bị dời nhưng đọc khác đi, vì Chương ghi mốc bị dời (dời Chương 14 ra sau Chương 18) | Chương 18 có một việc |
 | 5 | Giá trị trước và sau đều «Chưa xác định» | không báo |
 | 6 | Quan hệ «đang giữ», «đang ở», bậc: người giữ khác trước | vào cùng việc của Chương |
