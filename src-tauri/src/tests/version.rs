@@ -1353,7 +1353,10 @@ fn undoing_a_version_moves_the_open_doc_back() {
     let undone = f.app.call("ver_create_undo", undo.clone());
     assert_eq!(undone["working_revision_id"], v2_rev);
     assert_eq!(undone["working_version_id"], v2_open["version_id"]);
-    assert_eq!(f.ver_list(), before);
+    // Số của phiên bản đã bỏ không cấp lại.
+    let mut expected = before;
+    expected["next_version_no"] = json!(4);
+    assert_eq!(f.ver_list(), expected);
 
     let late = f
         .try_save_paragraphs(&created["revision_id"], "auto", &[("p1", "Gửi trễ")])

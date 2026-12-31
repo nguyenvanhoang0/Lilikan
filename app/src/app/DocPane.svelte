@@ -436,7 +436,8 @@
   function read(
     claim: boolean,
     workspace_key: string | null = WORKSPACE_KEY,
-    continue_writing = claim && startup !== null && !startupPlaced,
+    // Về điểm Viết tiếp của Doc khi tác giả chọn bản đang viết, không phải lúc khởi động.
+    toPoint = false,
   ): Promise<EdDocOpenRes> {
     const snapshot = searchOpening?.snapshot;
     if (snapshot) return Promise.resolve(snapshot);
@@ -444,7 +445,8 @@
       pane_id: claim ? MAIN_PANE_ID : frameId,
       is_main_pane: claim,
       workspace_key,
-      continue_writing,
+      continue_writing:
+        toPoint || (claim && startup !== null && !startupPlaced),
       ...target,
     });
   }

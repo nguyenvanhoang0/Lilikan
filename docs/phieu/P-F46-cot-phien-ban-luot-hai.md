@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1646](https://github.com/nguyenvanhoang0/Lilikan/pull/1646). TL sửa 31/12 theo mô phỏng [#1655](https://github.com/nguyenvanhoang0/Lilikan/pull/1655).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1655 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1655 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) đã gộp #1401) ([P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) đã gộp #1558); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
@@ -88,7 +88,7 @@
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính (ca 14 chờ P-A99)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -111,7 +111,7 @@ Ghi đã gửi cho ai (P-F48).
 - **Cầu mẫu và lõi:** cùng chạy `hop-dong/mau-ke/version_commands.json` (11 bước, cả mã lỗi). Cầu mẫu từng báo «Không tìm thấy mục này» khi mở bản chính lúc đang viết bản khác; đã sửa theo lõi.
 - **Cách làm, lượt trước:** Tiến độ mở bản cũ bằng địa chỉ có `?revision=&version=&published=`; `planMark`: thiếu chỗ thì sang tab mới, không hỏi. Đặt bản chính không khép phiên viết.
 - **Kho sẵn sàng:** nút hàng mở thẳng bản đã lưu, «Ghi lần đăng…» vào ⋯.
-- **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (2 ca), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js` (`case 12`: bản chính mở ra chỉ đọc), `progress.spec.js`.
+- **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (2 ca), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`, `undoing_a_version…`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js` (`case 12`: bản chính mở ra chỉ đọc), `writing-session.test.js`, các ca đếm lượt mở Doc (`isWorkingProbe`), `progress.spec.js`.
 - **Ngoài Phạm vi sửa:** bộ thử `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`; tệp ca `version_commands.json`.
 - **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên; hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
 - **Câu hỏi cho TL:** ngưỡng «nửa số tiếng» ở ca 8 có đúng ý «khác gần hết» không?
