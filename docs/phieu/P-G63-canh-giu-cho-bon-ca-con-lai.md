@@ -2,19 +2,21 @@
 
 - **Tạo lúc** 2026-12-31 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
-- **Bản sửa của** Không có. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36).
+- **Bản sửa của** Không có. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**4 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 24–80 | 24–80 | 1.062 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 636 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 817 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 1–200 | 1–200 | 915 |
 
 ## Mục tiêu
 
@@ -23,7 +25,7 @@ Sửa «nắng» thành «mưa» rồi xóa luôn từ cuối cảnh 1 sang đ�
 ## Bất biến
 
 1. **Không im lặng:** cảnh không chắc chỗ thì «Cần gắn lại»; không bao giờ nhận chữ của cảnh khác mà không báo.
-2. Mọi ca đang đúng của P-G36 giữ nguyên kết quả.
+2. Mọi ca đang đúng của P-G36 giữ nguyên kết quả. Ca 1b là ngoại lệ duy nhất của Bất biến 3 ở phiếu đó.
 3. Lượt lưu Chương có 500 cảnh không chậm hơn P-G36.
 
 ## Bảng ca
@@ -36,7 +38,7 @@ Sửa «nắng» thành «mưa» rồi xóa luôn từ cuối cảnh 1 sang đ�
 | 2 | Cảnh hết bằng dấu cách; Enter ngay trước dấu cách đó rồi viết câu mới | cảnh dừng ở chỗ xuống đoạn, câu mới không thuộc cảnh; cả khi câu mới mở đầu bằng «— » |
 | 3 | Chia đoạn có ranh giới, nối đoạn đầu của cảnh sau vào nửa dưới, hoàn tác hết trong một lượt lưu | đầu cảnh sau ở đầu đoạn của nó, không ở cuối đoạn trên |
 | 4 | Xóa qua ranh giới mà hai từ có chung chữ cái đầu («đêm», «đến») | ranh giới không cắt giữa một từ |
-| 5 | 500 chuỗi ngẫu nhiên sửa, xóa, nối, chia, hoàn tác từng bước, gộp 1 đến 3 thao tác mỗi lượt lưu | mọi cảnh về đúng chỗ, hoặc có việc «Cần gắn lại»; không có ca thứ ba |
+| 5 | 500 chuỗi ngẫu nhiên sửa, xóa, nối, chia, hoàn tác từng bước, gộp 1 đến 3 thao tác mỗi lượt lưu; chữ của mỗi cảnh mang một dấu riêng | sau mỗi lượt lưu, cảnh không chứa chữ mang dấu của cảnh khác, hoặc có việc «Cần gắn lại»; hoàn tác hết thì mọi cảnh về đúng vùng đầu |
 
 ## Phạm vi sửa
 
