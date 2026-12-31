@@ -46,6 +46,8 @@ mod archive_doc;
 
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
+// Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
+mod scope_setting;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;

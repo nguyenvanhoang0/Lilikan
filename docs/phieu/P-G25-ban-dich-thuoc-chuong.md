@@ -18,8 +18,8 @@
 | 3 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 70–100 | 70–100 | 839 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 88–110 | 88–110 | 92 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 208–303 | 208–303 | 451 |
-| 6 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 366–418 | 366–418 | 163 |
-| 7 | `crates/lilikan-core/src/modules/m10_tr/create.rs` | dòng 92–128 | 92–128 | 140 |
+| 6 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 366–418 | 366–418 | 168 |
+| 7 | `crates/lilikan-core/src/modules/m10_tr/create.rs` | dòng 92–128 | 92–128 | 139 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 86–190 | 86–190 | 409 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 112–275 | 112–275 | 563 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–407 | 335–407 | 205 |

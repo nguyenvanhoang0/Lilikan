@@ -10,6 +10,7 @@ use crate::common::{
     UtcMs,
     error::AppError,
     id::{ContextId, DocId},
+    language::primary_sql,
 };
 
 /// `phien.tach_phien_viet`: hai lần ghi cách nhau quá mức này là hai buổi.
@@ -34,6 +35,7 @@ pub(crate) fn session_saves(
     language_tag: &str,
 ) -> Result<HashMap<DocId, Vec<SessionSave>>, AppError> {
     // Khoảng cách lấy trị tuyệt đối: đồng hồ lùi quá mức cũng tách buổi, lùi ít thì không.
+    let in_language = format!("{} = {}", primary_sql("d.language_tag"), primary_sql("?2"));
     let mut statement = conn.prepare(&format!(
         "WITH library AS (
             SELECT library.context_id FROM contexts main
@@ -45,7 +47,7 @@ pub(crate) fn session_saves(
                    lead(r.saved_utc_ms) OVER (PARTITION BY r.doc_id ORDER BY r.{order}) AS next_utc_ms
             FROM doc_heads h JOIN docs d USING (doc_id) JOIN doc_revisions r USING (doc_id)
             JOIN objects o ON o.object_id = r.version_id AND o.presence = 'present'
-            WHERE h.context_id = ?1 AND d.language_tag = ?2 AND r.is_content_write = 1
+            WHERE h.context_id = ?1 AND {in_language} AND r.is_content_write = 1
               AND (r.context_id = ?1 OR (r.context_id IN (SELECT context_id FROM library)
                    AND NOT EXISTS (SELECT 1 FROM doc_heads old
                                    WHERE old.context_id = r.context_id AND old.doc_id = r.doc_id)))

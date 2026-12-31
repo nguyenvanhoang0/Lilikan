@@ -2247,6 +2247,7 @@ export function sampleCommands(
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
+          language_tag: "vi",
         };
       }),
     edDocSave: (req) => {

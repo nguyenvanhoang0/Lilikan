@@ -4,4 +4,8 @@ import type { ChapterId } from "./ChapterId";
 /**
  * Mốc không đích.
  */
-export type StoryMark = { progress_id: string, chapter_id: ChapterId, stage: string, revision_id: string, };
+export type StoryMark = { progress_id: string, chapter_id: ChapterId, stage: string, revision_id: string, 
+/**
+ * Ngôn ngữ lúc ghi mốc.
+ */
+language_tag: string, };
