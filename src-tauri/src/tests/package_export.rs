@@ -9,7 +9,15 @@ use std::{
     },
 };
 
-use lilikan_core::foundation::n1_vault::storage::DbFile;
+use lilikan_core::{
+    common::id::{OpId, StoryId},
+    foundation::{
+        n1_vault::storage::DbFile,
+        n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+        },
+    },
+};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -42,12 +50,17 @@ fn save_text(app: &Harness, context_id: &Value, doc_id: &Value, text: &str) {
 }
 
 fn open(root: &Path, name: &str, pick_save: crate::state::SavePicker) -> Harness {
+    open_with(root, name, |state| state.with_save_picker(pick_save))
+}
+
+fn open_with(root: &Path, name: &str, pickers: impl FnOnce(AppState) -> AppState) -> Harness {
     let folder = root.join(name);
     fs::create_dir(&folder).unwrap();
-    let app = Harness::start(
-        AppState::new(root.join(format!("{name}-data")), Box::new(|| None), None)
-            .with_save_picker(pick_save),
-    );
+    let app = Harness::start(pickers(AppState::new(
+        root.join(format!("{name}-data")),
+        Box::new(|| None),
+        None,
+    )));
     let opened = app.call(
         "vault_open",
         json!({"op_id": op(), "vault_folder": folder, "create_new": true}),
@@ -146,6 +159,209 @@ fn an_exported_story_imports_on_another_machine() {
     );
     assert!(ideas.to_string().contains("Con đò"), "{ideas}");
     import(false);
+}
+
+fn turn_on(app: &Harness, target: ScopeTarget, code: &str) {
+    cfg_module_set(
+        &app.state().session().unwrap().vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target,
+            change: ModuleChange::Module {
+                module_code: code.into(),
+                level: ModuleLevel::Basic.into(),
+            },
+        },
+        1,
+    )
+    .unwrap();
+}
+
+// Nghiệm thu P-A90: ca 3, hồ sơ Dùng chung mà Truyện đang dùng, ảnh bìa, ý gắn vào cảnh và mục ở Lưu
+// trữ đi đủ sang máy khác; hồ sơ Dùng chung không dùng ở Truyện thì không đi theo.
+#[test]
+fn shared_profiles_cover_scene_ideas_and_the_archive_travel_along() {
+    let root = tempfile::tempdir().unwrap();
+    let image = root.path().join("cau.png");
+    fs::write(&image, super::image::PNG).unwrap();
+    let app = open_with(root.path(), "source", |state| {
+        state.with_image_picker(Box::new(move || Some(image.clone())))
+    });
+    let story_id = app.call("lib_story_create", json!({"op_id": op()}))["story_id"].clone();
+    let story = StoryId(serde_json::from_value(story_id.clone()).unwrap());
+    let library = app.state().session().unwrap().library_id().unwrap();
+    turn_on(&app, ScopeTarget::Library(library), "m02_wiki");
+    turn_on(&app, ScopeTarget::Story(story), "m02_wiki");
+    turn_on(&app, ScopeTarget::Story(story), "m04_tl");
+    let context_id = app.call("lib_story_get", json!({"story_id": story_id}))["context_id"].clone();
+
+    let asset = app.call("lib_image_import", json!({"op_id": op()}))["image"]["asset_id"].clone();
+    app.call(
+        "lib_story_update",
+        json!({"op_id": op(), "story_id": story_id, "cover": {"set": {"asset_id": asset}}}),
+    );
+    let used = super::wiki::create(&app, library.0, "Ông Sáu");
+    app.call(
+        "wiki_profile_share",
+        json!({"op_id": op(), "profile_id": used, "story_id": story_id}),
+    );
+    super::wiki::create(&app, library.0, "Người lạ");
+    let scene = app.call(
+        "tl_scene_create",
+        json!({"op_id": op(), "context_id": context_id, "timeline_name": "Timeline chính",
+               "fields": {"title": "Trả kiếm"},
+               "position": {"volume_id": null, "before_scene_id": null}}),
+    )["scene_id"]
+        .clone();
+    let idea = app.call(
+        "idea_create",
+        json!({"scope_id": story_id, "op_id": op(), "title": "Con đò", "body": "Không người lái"}),
+    )["idea"]["id"]
+        .clone();
+    app.call(
+        "idea_use_attach",
+        json!({"op_id": op(), "idea_id": idea, "target_id": scene}),
+    );
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null}),
+    );
+    save_text(&app, &context_id, &chapter["doc_id"], "Chương đã cất.");
+    app.call(
+        "vault_archive",
+        json!({"op_id": op(), "object_id": chapter["chapter_id"], "undo_of_op_id": null}),
+    );
+
+    let path = root.path().join("goi.lilikan");
+    let (_, status) = export(&app, &story_id, Some(&path));
+    assert_eq!(status["phase"], "done", "{status}");
+
+    let other = open(root.path(), "target", Box::new(|_| None));
+    let job_id = Uuid::new_v4();
+    let preview = other.call(
+        "vault_import_preview",
+        json!({"op_id": job_id, "package_path": path}),
+    );
+    assert_eq!(preview["missing_endpoints"], json!([]), "{preview}");
+    other.call(
+        "vault_import",
+        json!({"op_id": job_id, "package_path": path, "decisions": {}, "allow_partial": false}),
+    );
+    let status = finish(&other, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+
+    let story = other.call("lib_story_get", json!({"story_id": story_id}));
+    assert_eq!(story["story"]["cover_asset_id"], asset);
+    let read = |app: &Harness| {
+        app.invoke_raw("lib_image_read", json!({"asset_id": asset}))
+            .map(|body| match body {
+                tauri::ipc::InvokeResponseBody::Raw(bytes) => bytes,
+                tauri::ipc::InvokeResponseBody::Json(text) => text.into_bytes(),
+            })
+            .unwrap()
+    };
+    assert_eq!(read(&other), read(&app));
+    let profiles = other.call("wiki_profile_list", json!({"scope_id": story_id}));
+    let profiles = profiles["items"].as_array().unwrap();
+    assert_eq!(profiles.len(), 1, "{profiles:?}");
+    assert_eq!(profiles[0]["title"], "Ông Sáu");
+    assert_eq!(profiles[0]["shared"], true);
+    let strangers: i64 = other
+        .state()
+        .session()
+        .unwrap()
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT count(*) FROM wiki_objects WHERE title = 'Người lạ'",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(strangers, 0);
+    let uses = other.call("idea_use_list", json!({"idea_id": idea}));
+    assert_eq!(uses["uses"][0]["target_id"], scene, "{uses}");
+    assert_eq!(uses["uses"][0]["target_title"], "Trả kiếm");
+    let archived = |app: &Harness| {
+        app.call(
+            "vault_archive_list",
+            json!({"scope_id": story_id, "item_kinds": ["chapter"], "after": null, "limit": 10}),
+        )["items"]
+            .clone()
+    };
+    assert_eq!(archived(&other).as_array().unwrap().len(), 1);
+    assert_eq!(archived(&other)[0]["item_id"], archived(&app)[0]["item_id"]);
+}
+
+// Cầu mẫu của giao diện chạy cùng tệp mẫu ở `app/src/lib/bridge/sample-package.test.js`: hai bên cùng hình dạng
+// trả về và mã lỗi. `$…` là giá trị chỉ biết lúc chạy.
+#[test]
+fn the_sample_bridge_answers_like_the_core() {
+    let root = tempfile::tempdir().unwrap();
+    let written = write_story(root.path(), Box::new(|_| None));
+    let path = root.path().join("goi.lilikan");
+    let steps: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-a90/package-export.json"
+    ))
+    .unwrap();
+    let mut known = std::collections::HashMap::from([
+        ("$story".to_owned(), written.story_id.clone()),
+        ("$path".to_owned(), json!(path)),
+    ]);
+    for step in steps {
+        let mut req = step["req"].clone();
+        for value in req.as_object_mut().unwrap().values_mut() {
+            if let Some(name) = value.as_str().filter(|text| text.starts_with('$')) {
+                *value = known
+                    .entry(name.to_owned())
+                    .or_insert_with(|| json!(op()))
+                    .clone();
+            }
+        }
+        let command = step["command"].as_str().unwrap();
+        let answer = if command == "vault_job_status" {
+            finish(
+                &written.app,
+                serde_json::from_value(req["job_id"].clone()).unwrap(),
+            )
+        } else {
+            written
+                .app
+                .invoke(command, req)
+                .unwrap_or_else(|error| json!({"code": error["code"]}))
+        };
+        let text = serde_json::to_string(&step["answer"]).unwrap();
+        let mut expected: Value = serde_json::from_str(&text).unwrap();
+        fill(&mut expected, &known, &answer);
+        let mut answer = answer;
+        if let Some(error) = answer["error"].as_object_mut() {
+            error.remove("detail");
+        }
+        assert_eq!(answer, expected, "{step}");
+    }
+}
+
+/// Thay `$tên` bằng giá trị đã biết; `$size` nhận cỡ thật nhưng phải là số dương.
+fn fill(value: &mut Value, known: &std::collections::HashMap<String, Value>, answer: &Value) {
+    match value {
+        Value::Object(fields) => {
+            for field in fields.values_mut() {
+                fill(field, known, answer);
+            }
+        }
+        Value::String(name) if name == "$size" => {
+            let size = &answer["receipt"]["size_bytes"];
+            assert!(size.as_u64().is_some_and(|size| size > 0), "{answer}");
+            *value = size.clone();
+        }
+        Value::String(name) => {
+            if let Some(found) = known.get(name.as_str()) {
+                *value = found.clone();
+            }
+        }
+        _ => {}
+    }
 }
 
 // Nghiệm thu P-A90: ca 11 và 12, tên gợi ý của hộp lưu, gửi lại không mở hộp lần hai, và chỉ tệp

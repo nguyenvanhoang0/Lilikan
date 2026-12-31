@@ -127,34 +127,33 @@ Phục hồi thẳng từ `.zip`.
 
 ## Bàn giao
 
-**Trạng thái:** dừng giữa chừng ở mốc ngữ cảnh (phien-code.md §3), PR còn nháp. Đã đọc 13/13.
+**Trạng thái:** đủ hai phần, đang chạy bộ kiểm đầy đủ. Đã đọc 13/13.
 
-**Đã có (lõi, adapter)**
+**Lõi, lệnh**
 
-- `export/package_archive.rs`: `Vault::package_file_name`, `prepare_package_export` (chốt mốc, chỉ đọc kho), `PackageExport::run`: ghi ZIP tạm cạnh đích, đọc lại bằng bộ kiểm của lượt nhập, rồi đổi tên. Không ghi hàng nào vào kho.
-- `package/held.rs`, `archive_output.rs`: ghi thẳng ZIP từ ảnh chụp đang giữ, chung bộ cắt lô với gói thư mục. Vượt tỷ lệ 20:1 thì ghi lại không nén từ cùng mốc; vượt trần nhập trả `input.too_large`.
-- Kho chỉ đọc: `prepare_markdown_export` giữ mốc Markdown trong bộ nhớ (ca 13).
-- Lệnh `vault_package_export`, `vault_job_folder_show`; hộp lưu nhớ theo `op_id`.
-- Ca 14, 14b: `import/discovery.rs` tìm gói mới nhất của từng phạm vi trong nơi lưu, thư mục kho, hoặc tệp `.lilikan` nằm rời. Đúng một Truyện thì xem trước luôn; còn lại `vault_import_preview` trả `found` và màn Nhập gói liệt kê theo giờ công bố. Cả Thư viện của kho khác chỉ được nhắc.
+- `export/package_archive.rs`: chốt mốc bằng giao dịch đọc, ghi ZIP tạm cạnh đích, đọc lại bằng bộ kiểm của lượt nhập rồi mới đổi tên. Không ghi hàng nào vào kho; Markdown từ kho chỉ đọc cũng giữ mốc trong bộ nhớ (ca 13).
+- `package/held.rs`, `archive_output.rs`: ghi thẳng ZIP từ ảnh chụp đang giữ. Vượt tỷ lệ 20:1 thì ghi lại không nén từ cùng mốc.
+- Lệnh `vault_package_export`, `vault_job_folder_show`. Ca 14, 14b: `import/discovery.rs`, `vault_import_preview` trả `found`.
 
-**Còn lại, theo thứ tự**
+**Giao diện**
 
-1. Phần 2 cả khối (nợ hình ghi cả danh sách gói ở màn Nhập gói, bản sao B4 chưa vẽ), gồm ca so cầu mẫu với lõi thật. Lệnh trả `{ status, job_id, path }`: khi gặp `exists` và tác giả đồng ý, gửi lại `path` đó với `replace_existing: true`, `op_id` mới.
-2. Ca riêng của ca 3: hồ sơ Dùng chung, ảnh bìa, mục ở Lưu trữ. Đang dựa vào bộ chụp chung với sao lưu.
-3. Ca 9 ở đúng 20 triệu từ, bản release, trên Windows. Mới đo bản debug, Linux: 100 mốc lưu × 200.000 từ của một Chương (20 triệu từ tính theo lịch sử), gói 33,5 MB, 31,4 giây (`measures_a_large_story`). Chưa đo bộ nhớ.
+- `export-session.ts` nhận hai loại việc. `ExportPackage.svelte` là khối «Xuất gói Truyện» ngay dưới biểu mẫu Xuất Markdown, dùng Truyện đang chọn ở biểu mẫu.
+- «Mở thư mục» ở kết quả và thẻ việc, cả gói lẫn Markdown. Nơi lưu đã mất thì dùng câu `loi.io.unreadable.target_lost`, vì câu của `vault.not_found` nói về thư mục kho.
+- Cầu mẫu và lõi chạy cùng `app/tests/fixtures/p-a90/package-export.json`.
 
-**Ngoài Phạm vi sửa:** `import/limits.rs`, `import/mod.rs`: mở quyền dùng trong N1 và thêm `verify_archive`, để lượt xuất kiểm bằng đúng bộ đọc của lượt nhập. `import/discovery.rs` (tệp mới) và `backup/discovery.rs` (`newest_packages`): ca 14 dùng lại phép đọc thế hệ của P-E71, vốn chỉ dùng được bên trong `backup/`.
+**Chỗ lệch bản sao:** B4 chưa vẽ khối gói và danh sách gói ở Nhập gói. Khối nằm ở màn Xuất Markdown, chưa có dòng riêng ở «Nhập và xuất» của Cài đặt (câu hỏi 4). Nợ hình: `no-hinh/P-A90.md`.
 
-`tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs`: hai chỗ chỉ có ở Windows gọi `setup_desktop`, nay nhận `Pickers`.
+**Ngoài Phạm vi sửa:** `import/{limits,mod,discovery}.rs`, `backup/discovery.rs` (dùng lại bộ đọc của lượt nhập và phép dò của P-E71); `tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs` (chỗ gọi `setup_desktop` ở Windows); `tools/ci_scope.sh` (một dòng tệp mẫu); `tests/image.rs` (dùng chung ảnh mẫu).
 
-**Bộ thử tại máy:** ba ca `rebuild_faults::p_c13_round_*` đỏ khi chạy bằng root (quyền chỉ đọc không có tác dụng), xanh bằng tài khoản thường.
+**Ca 9:** mới đo bản debug, Linux: 20 triệu từ tính theo lịch sử, gói 33,5 MB, 31,4 giây (`measures_a_large_story`). Chưa đo bộ nhớ, chưa đo bản release trên Windows.
 
-**Đọc ngoài mục lục:** `package/{mod,batches,holds,staging_io}.rs`, `export/{files,naming,snapshot}.rs`, `backup/{runner,discovery}.rs`, `vault/desktop.rs`: phiếu sửa hoặc dùng lại trực tiếp.
+**Bộ thử tại máy:** đang chạy.
 
 **Câu hỏi cho TL**
 
-1. `vault_package_export` trả thêm `path` ngoài `job_id`, vì hộp lưu ở lõi nên giao diện không biết tệp nào để gửi lại khi đồng ý thay. Được không?
-2. Truyện đang ở Lưu trữ: đang từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
-3. Ca 14: mỗi Truyện chỉ hiện gói mới nhất; muốn gói cũ hơn thì chỉ thẳng vào thư mục của bản đó hoặc chọn tệp. Đủ chưa?
+1. `vault_package_export` trả thêm `path` để giao diện gửi lại đúng tệp khi tác giả đồng ý thay. Được không?
+2. Truyện ở Lưu trữ đang bị từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
+3. Ca 14: mỗi Truyện chỉ hiện gói mới nhất. Đủ chưa?
+4. Mục tiêu nói nút ở khối Nhập và xuất của Cài đặt, nhưng Phạm vi sửa không có `SettingsPage.svelte`, `App.svelte`. Có cần thêm một dòng «Xuất gói Truyện…» ở khối đó không?
 
-**Tiêu hao:** 2 phiên; cả hai dừng ở mốc ngữ cảnh 150k.
+**Tiêu hao:** 3 phiên; hai phiên đầu dừng ở mốc ngữ cảnh 150k.

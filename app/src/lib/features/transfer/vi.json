@@ -28,6 +28,7 @@
   "transfer.export.more_files": "và {count} tệp nữa",
   "transfer.export.needs_destination": "Chọn thư mục đích trước",
   "transfer.export.no_destination": "Chưa chọn",
+  "transfer.export.open_folder": "Mở thư mục",
   "transfer.export.scope": "Phạm vi",
   "transfer.export.scope_label": "Phạm vi xuất",
   "transfer.export.story": "Truyện",
@@ -131,5 +132,12 @@
   "transfer.kind.tl_scene": "Cảnh",
   "transfer.kind.unknown": "Mục khác",
   "transfer.kind.volume": "Quyển",
-  "transfer.kind.wiki_profile": "Wiki"
+  "transfer.kind.wiki_profile": "Wiki",
+  "transfer.package.done": "Đã xuất {file}, {size}",
+  "transfer.package.job_title": "Xuất gói · {title}",
+  "transfer.package.lead": "Markdown để đọc ở nơi khác; gói để mở lại bằng Lilikan ở máy khác.",
+  "transfer.package.note": "Gói có mọi thứ của Truyện: bản cũ, ý tưởng, hồ sơ và mục đã cất. Gửi cho người đọc thì dùng Xuất Markdown.",
+  "transfer.package.running": "Đang chạy",
+  "transfer.package.submit": "Xuất gói Truyện…",
+  "transfer.package.title": "Xuất gói Truyện"
 }

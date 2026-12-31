@@ -2,7 +2,7 @@
 import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import own from "./vi.json";
-import type { ImportItem, KindTotal } from "./transfer";
+import type { ExportResult, ImportItem, KindTotal } from "./transfer";
 
 const CLOCK = new Intl.DateTimeFormat("vi", {
   hour: "2-digit",
@@ -42,6 +42,28 @@ export function publishedAt(ms: number, now = Date.now()): string {
   return date.toDateString() === new Date(now).toDateString()
     ? t("transfer.import.found_today", { clock })
     : t("transfer.import.found_day", { clock, day: day(date, now) });
+}
+
+const SIZE = new Intl.NumberFormat("vi", { maximumFractionDigits: 1 });
+const SIZE_UNITS = ["KB", "MB", "GB"] as const;
+
+// Cỡ tệp theo cách tính của Windows (1.024); tệp nhỏ nhất ghi 1 KB.
+export function fileSize(bytes: number): string {
+  let value = Math.max(bytes / 1024, 1);
+  let unit = 0;
+  // So sau khi làm tròn, để không có «1.024 KB».
+  while (value >= 1023.95 && unit < SIZE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${SIZE.format(value)} ${SIZE_UNITS[unit]}`;
+}
+
+export function packageDone({ files, size_bytes = 0 }: ExportResult): string {
+  return t("transfer.package.done", {
+    file: files[0] ?? "",
+    size: fileSize(size_bytes),
+  });
 }
 
 // Loại mới của lõi mà màn chưa có tên thì gọi chung.
