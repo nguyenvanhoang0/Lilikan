@@ -1,9 +1,11 @@
 <!-- P01 · Thư viện, bố cục Kệ (phiếu P-B03, 16 §3): Truyện phân trang theo cỡ chọn. Đọc qua giao diện hẹp
      `LibraryAdapter` (P-B10, B05-Q6): chỉ trường lõi trả, nên chưa có bìa và số chữ trên Kệ. Bản thảo độc lập ở
      tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
-     Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
+     Nút «+ Tạo Truyện» tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. Đầu trang theo B1:
+     «Viết tiếp», «Tạo nháp», ⋯; tìm và sắp xếp ở đầu khu Truyện (phiếu P-E73). -->
 <script lang="ts">
-  import { tick, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
@@ -11,7 +13,6 @@
   import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
-  import type { ShelfReturn } from "./page-size";
   import { t } from "../../i18n/translate";
   import type { LibraryAdapter, ShelfPage } from "./library-adapter";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
@@ -28,12 +29,25 @@
   import { pageScroller } from "../../shell/scroll-pane";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { PAGE_SIZE_CHOICES } from "./page-size";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
+  import type { ShelfSort } from "../../types/gen/ShelfSort";
+  import type { ShelfStory } from "../../types/gen/ShelfStory";
+  import { editedText } from "./draft-text";
+  import type { ResumeHead } from "./resume-head";
+  import {
+    PAGE_SIZE_CHOICES,
+    type ShelfFilter,
+    type ShelfReturn,
+  } from "./page-size";
 
   interface Props {
     library: LibraryAdapter;
     // Trang và cỡ trang giữ ở vỏ, để quay lại từ Truyện khôi phục đúng chỗ (16 §2 Quay lại cấp trang).
     page: number;
+    // Chữ tìm và cách sắp, giữ ở vỏ cùng trang (phiếu P-E73).
+    filter: ShelfFilter;
     // `null` dùng cỡ mặc định của adapter (`lib.page_size`).
     onpagesize?: (size: number) => void;
     pageSize: number | null;
@@ -50,8 +64,14 @@
     // Mở «Mặc định cho Truyện mới» của Bộ công cụ (phiếu P-E04).
     newStoryTools: () => void;
     readOnly: boolean;
-    // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
-    resumeCard?: Snippet;
+    // Màn nhập gói; vắng khi chưa có màn đó (phiếu P-E28).
+    importPackage?: () => void;
+    // Mở lại chính kho đang mở khi nó bị chương trình khác giữ.
+    onreopen?: () => void;
+    // Bọc đầu trang và đưa điểm Viết tiếp vào (phiếu P-E26).
+    resume?: Snippet<[Snippet<[ResumeHead]>]>;
+    // Số lượt ghi đã xong, để đếm lại số trên các tab.
+    writes?: number;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
@@ -69,6 +89,7 @@
   let {
     library,
     page = $bindable(),
+    filter = $bindable(),
     onpagesize,
     pageSize = $bindable(),
     returnTo = $bindable(),
@@ -80,7 +101,10 @@
     creatingDraft,
     newStoryTools,
     readOnly,
-    resumeCard,
+    importPackage,
+    onreopen,
+    resume,
+    writes = 0,
     groups,
     onready,
     needsBackup = false,
@@ -90,6 +114,32 @@
     onhidebackup,
   }: Props = $props();
 
+  const SORTS = {
+    shelf: null,
+    edited: "edited_utc_ms",
+    title: "title_asc",
+    created: "created_utc_ms",
+  } as const satisfies Record<string, ShelfSort | null>;
+  type SortId = keyof typeof SORTS;
+  const sortOptions = (Object.keys(SORTS) as SortId[]).map((value) => ({
+    value,
+    label: t(`library.shelf.sort_${value}`),
+  }));
+  // Kệ vừa một trang nhỏ nhất thì nhìn là thấy, chưa cần ô tìm.
+  const SEARCH_OVER = PAGE_SIZE_CHOICES[0];
+  // Như ô tìm của Ý tưởng.
+  const SEARCH_DELAY_MS = 200;
+  const SKELETON_CARDS = [1, 2, 3, 4, 5];
+  const NO_RESUME: ResumeHead = {
+    state: { kind: "none" },
+    busy: false,
+    open: () => {},
+  };
+  const ARCHIVE = "archive";
+
+  const app = appCommands();
+  const uid = $props.id();
+  const readOnlyId = `${uid}-read-only`;
   const readCover = serialReader((assetId) => library.readImage(assetId));
 
   let cards = $state<HTMLElement>();
@@ -110,6 +160,21 @@
   let createError = $state<unknown>(null);
   let error = $state<unknown>(null);
   let attempt = $state(0);
+  let loading = $state(false);
+  // Nút vừa bấm có thể bị khóa hay biến mất khi trang mới hiện; nhớ lại để đưa focus tới chỗ còn dùng được.
+  let pressed: "previous" | "next" | "retry" | null = null;
+  let pager = $state<HTMLElement>();
+  let failure = $state<HTMLElement>();
+  let searchBox = $state<HTMLElement>();
+  let searchFocused = $state(false);
+  let typed = $derived(filter.text);
+  let composing = false;
+  let searchTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
+  // Số hàng của từng tab theo `id` màn; `null` là đọc lỗi.
+  let counts = $state.raw<Record<string, number | null>>({});
+  let counting: Promise<void> | null = null;
+  let countAgain = false;
+  let groupTabs = $state<{ open(id: string): Promise<void> }>();
   // Đích focus dự phòng khi đóng hộp thoại lỗi: Kệ không có liên kết quay lại.
   let title = $state<HTMLHeadingElement>();
 
@@ -117,49 +182,191 @@
     shelf ? Math.max(1, Math.ceil(shelf.total_stories / shelf.page_size)) : 1,
   );
   const draftLocked = $derived(readOnly || shelf?.library_context_id === null);
-  // Đọc bản thảo lỗi thì chưa biết kho có trống không, nên không nói là trống.
-  const empty = $derived(
-    shelf?.total_stories === 0 &&
-      draftsError === null &&
-      (drafts?.total ?? 0) === 0,
+  const searching = $derived(filter.text.trim() !== "");
+  const searchable = $derived(
+    searching || searchFocused || (shelf?.total_stories ?? 0) > SEARCH_OVER,
   );
+  const sortId = $derived(
+    (Object.keys(SORTS) as SortId[]).find((id) => SORTS[id] === filter.sort) ??
+      "shelf",
+  );
+  const countedViews = $derived(groups.filter(({ count }) => count));
+  // Đọc bản thảo hay một tab lỗi thì chưa biết kho có trống không, nên không nói là trống.
+  const nothingWritten = $derived(
+    shelf?.total_stories === 0 &&
+      !searching &&
+      draftsError === null &&
+      (drafts?.total ?? 0) === 0 &&
+      countedViews.every(({ id }) => id === ARCHIVE || counts[id] === 0),
+  );
+  const archiveOnly = $derived(nothingWritten && (counts[ARCHIVE] ?? 0) > 0);
+  const empty = $derived(
+    nothingWritten &&
+      countedViews.every(({ id }) => id !== ARCHIVE || counts[id] === 0),
+  );
+  const menuItems = $derived([
+    { id: "backup", label: t("library.page.backup") },
+    ...(importPackage
+      ? [{ id: "import", label: t("library.page.import") }]
+      : []),
+    { id: "tools", label: t("library.shelf.new_story_tools") },
+  ]);
   const sizeOptions = PAGE_SIZE_CHOICES.map((size) => ({
     value: String(size),
     label: t("library.shelf.page_size_option", { count: size }),
   }));
 
   $effect(() => {
-    const query = { page, page_size: pageSize };
+    const query = {
+      page,
+      page_size: pageSize,
+      title_filter: filter.text,
+      sort: filter.sort,
+    };
     void attempt;
     let current = true;
     error = null;
+    loading = true;
     library.listShelf(query).then(
       async (result) => {
         // Chờ cả bản thảo rồi mới dựng: màn kho trống cần biết có bản thảo không, và trả vị trí cuộn cần đủ
         // chiều cao trang.
         const loaded = await readDrafts(result.library_context_id);
         if (!current) return;
+        // Chưa có bản thảo thì số đếm quyết định tab mở sẵn, và kho có trống không.
+        if (untrack(() => shelf) === null) {
+          const counted = recount(result.library_id);
+          if ((loaded.drafts?.total ?? 0) === 0) await counted;
+          if (!current) return;
+        }
         ({ drafts, error: draftsError } = loaded);
         if (draftsStale) {
           draftsStale = false;
           draftsRead += 1;
         }
         shelf = result;
+        loading = false;
         onready?.();
+        void keepFocus();
         void restore();
         void returnToDraft();
       },
       (received: unknown) => {
-        if (current) {
-          shelf = null;
-          error = received;
-        }
+        if (!current) return;
+        loading = false;
+        error = received;
+        void keepFocus();
       },
     );
     return () => {
       current = false;
     };
   });
+
+  $effect(() => {
+    if (writes === 0) return;
+    untrack(() => {
+      if (shelf !== null) void recount(shelf.library_id);
+    });
+  });
+
+  $effect(() => () => globalThis.clearTimeout(searchTimer));
+
+  // Mỗi lúc một lượt đếm; có lượt ghi xen vào thì đếm thêm một lượt cuối.
+  function recount(libraryId: ShelfPage["library_id"]): Promise<void> {
+    countAgain = true;
+    counting ??= (async () => {
+      while (countAgain) {
+        countAgain = false;
+        counts = Object.fromEntries(
+          await Promise.all(
+            countedViews.map(async ({ id, count }) => {
+              try {
+                return [id, (await count?.(app, libraryId)) ?? null] as const;
+              } catch {
+                return [id, null] as const;
+              }
+            }),
+          ),
+        );
+      }
+      counting = null;
+    })();
+    return counting;
+  }
+
+  async function keepFocus() {
+    const from = pressed;
+    pressed = null;
+    if (from === null) return;
+    await tick();
+    const doc = title?.ownerDocument;
+    const active = doc?.activeElement;
+    // Tác giả đã sang chỗ khác trong lúc chờ thì không kéo về.
+    if (
+      active &&
+      active !== doc.body &&
+      active.isConnected &&
+      !active.matches(":disabled")
+    )
+      return;
+    // Hộp thoại lỗi đã đóng vẫn còn nút trong trang, nên chỉ lấy nút đang hiện.
+    const target =
+      [...(failure?.querySelectorAll<HTMLElement>("button") ?? [])].find(
+        (button) => button.checkVisibility(),
+      ) ??
+      (from === "retry"
+        ? null
+        : pager?.querySelector<HTMLElement>(".pages button:enabled")) ??
+      title;
+    target?.focus();
+  }
+
+  function turn(step: -1 | 1) {
+    const next = page + step;
+    if (next < 1 || next > pageCount) return;
+    pressed = step < 0 ? "previous" : "next";
+    page = next;
+  }
+
+  function retry() {
+    pressed = "retry";
+    attempt += 1;
+  }
+
+  function applyFilter(next: Partial<ShelfFilter>) {
+    globalThis.clearTimeout(searchTimer);
+    page = 1;
+    filter = { ...filter, ...next };
+  }
+
+  // Chữ đang ghép (Telex, VNI) chưa phải chữ tác giả muốn tìm.
+  function searchLater() {
+    globalThis.clearTimeout(searchTimer);
+    if (composing) return;
+    searchTimer = globalThis.setTimeout(() => {
+      if (typed !== filter.text) applyFilter({ text: typed });
+    }, SEARCH_DELAY_MS);
+  }
+
+  function clearSearch() {
+    applyFilter({ text: "" });
+    searchBox?.querySelector("input")?.focus();
+  }
+
+  function edited({ last_edited: { utc_ms, chapter } }: ShelfStory): string {
+    const text = editedText(utc_ms);
+    const day = text.charAt(0).toLocaleLowerCase("vi") + text.slice(1);
+    return chapter?.chapter_no == null
+      ? t("library.shelf.card_edited", { day })
+      : t("library.shelf.card_edited_chapter", { day, no: chapter.chapter_no });
+  }
+
+  function runMenu(id: string) {
+    if (id === "backup") onchoosebackup?.();
+    else if (id === "import") importPackage?.();
+    else newStoryTools();
+  }
 
   async function readDrafts(
     context_id: ContextId | null,
@@ -233,30 +440,20 @@
 </script>
 
 <section class="library" aria-labelledby="library-title">
-  <h1 id="library-title" tabindex="-1" bind:this={title}>
-    {t("library.page.title")}
-  </h1>
-  {#if error === null && shelf !== null}
-    {#if !empty}
-      <div class="actions">
-        <NewDraftButton
-          label={t("library.draft.new")}
-          busy={creatingDraft}
-          locked={draftLocked}
-          shortcut
-          onclick={newDraft}
-        />
-        {@render newStory("primary")}
-        {@render tools()}
-      </div>
-    {/if}
-    {#if createError !== null}
-      <ErrorState error={createError} />
-    {/if}
+  {#if resume}{@render resume(head)}{:else}{@render head(NO_RESUME)}{/if}
+  {#if createError !== null && error === null}
+    <ErrorState error={createError} />
+  {/if}
+
+  {#if readOnly}
+    <div id={readOnlyId}><ViewStateNotice state="read_only" /></div>
   {/if}
 
   {#if failedBackup !== null}
-    <div class="backup-notice" data-backup-notice>
+    <div class="backup-notice failed" data-backup-notice role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4 2.8 19.5h18.4ZM12 10v4.5M12 17.2h.01" />
+      </svg>
       <p>{t("library.backup.failed", { name: failedBackup })}</p>
       <Button label={t("library.backup.view")} onclick={onchoosebackup} />
     </div>
@@ -276,11 +473,9 @@
     </div>
   {/if}
 
-  {#if error !== null}
-    <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
-  {:else if shelf === null}
-    <LoadingState />
-  {:else if empty}
+  {#if shelf === null && error !== null}
+    {@render loadError()}
+  {:else if empty && error === null}
     <div class="empty">
       <EmptyState
         title={t("library.empty.title")}
@@ -292,32 +487,100 @@
             variant="primary"
             busy={creatingDraft}
             locked={draftLocked}
+            explainedBy={readOnly ? readOnlyId : undefined}
             onclick={newDraft}
           />
-          {@render newStory("secondary")}
-          {@render tools()}
+          {@render newStory()}
         {/snippet}
       </EmptyState>
     </div>
   {:else}
-    {@render resumeCard?.()}
-    <section class="group" aria-labelledby="library-stories">
-      <h2 id="library-stories">
-        {t("library.shelf.stories", { count: shelf.total_stories })}
-      </h2>
-      {#if shelf.stories.length === 0}
-        <p class="muted">
-          {shelf.total_stories === 0
-            ? t("library.shelf.no_stories")
-            : t("library.shelf.stories_empty")}
-        </p>
+    <section aria-labelledby="library-stories" aria-busy={loading}>
+      <div class="shelf-head">
+        <h2 id="library-stories">
+          {shelf === null
+            ? t("library.shelf.heading")
+            : t("library.shelf.stories", { count: shelf.total_stories })}
+        </h2>
+        {#if searchable}
+          <div
+            class="search"
+            role="search"
+            bind:this={searchBox}
+            onfocusin={() => (searchFocused = true)}
+            onfocusout={() => (searchFocused = false)}
+            oncompositionstart={() => (composing = true)}
+            oncompositionend={() => {
+              composing = false;
+              searchLater();
+            }}
+          >
+            <TextField
+              label={t("library.shelf.search")}
+              bind:value={typed}
+              oninput={searchLater}
+            />
+          </div>
+        {/if}
+        {#if shelf === null || shelf.total_stories > 0 || searching}
+          <Dropdown
+            label={t("library.shelf.sort")}
+            options={sortOptions}
+            value={sortId}
+            onchange={(value) => applyFilter({ sort: SORTS[value as SortId] })}
+          />
+        {/if}
+        <span class="ghost">{@render newStory()}</span>
+      </div>
+      {#if error !== null}
+        {@render loadError()}
+      {:else if shelf === null}
+        <span class="visually-hidden"><LoadingState /></span>
+        <ul class="cards" aria-hidden="true">
+          {#each SKELETON_CARDS as index (index)}
+            <li>
+              <span class="card">
+                <span class="cover placeholder"></span>
+                <span class="bar"></span>
+                <span class="bar short"></span>
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {:else if shelf.stories.length === 0}
+        <div class="nothing" class:loading>
+          <p class="muted">
+            {#if searching && shelf.total_stories === 0}
+              {t("library.shelf.no_match", { text: filter.text.trim() })}
+            {:else if shelf.total_stories === 0}
+              {t("library.shelf.no_stories")}
+            {:else}
+              {t("library.shelf.stories_empty")}
+            {/if}
+          </p>
+          {#if searching}
+            <Button
+              label={t("library.shelf.clear_search")}
+              onclick={clearSearch}
+            />
+          {:else if archiveOnly}
+            <Button
+              label={t("library.shelf.archive")}
+              onclick={() => void groupTabs?.open(ARCHIVE)}
+            />
+          {/if}
+        </div>
       {:else}
-        <ul class="cards" bind:this={cards}>
+        <ul class="cards" class:loading bind:this={cards}>
           {#each shelf.stories as story (story.story_id)}
+            {@const cardId = `${uid}-${story.story_id}`}
+            {@const name = story.title || t("library.story.untitled")}
             <li>
               <a
                 class="card"
                 href={storyHref(story.story_id)}
+                aria-labelledby={`${cardId}-title`}
+                aria-describedby={`${cardId}-size ${cardId}-edited`}
                 data-story-id={story.story_id}
                 onclick={(event) =>
                   (returnTo = {
@@ -333,9 +596,25 @@
                     lazy
                   />
                 </span>
-                <span class="card-title">
-                  {story.title || t("library.story.untitled")}
+                <span class="card-title" id={`${cardId}-title`} title={name}>
+                  {name}
                 </span>
+                <small id={`${cardId}-size`}>
+                  {story.volume_count === 0
+                    ? t("library.shelf.card_no_volume", {
+                        chapters: story.chapter_count,
+                      })
+                    : t("library.shelf.card_volumes", {
+                        volumes: story.volume_count,
+                        chapters: story.chapter_count,
+                      })}
+                </small>
+                <small
+                  id={`${cardId}-edited`}
+                  title={story.last_edited.chapter?.title || undefined}
+                >
+                  {edited(story)}
+                </small>
               </a>
             </li>
           {/each}
@@ -343,8 +622,12 @@
       {/if}
     </section>
 
-    {#if shelf.total_stories > 0}
-      <nav class="pager" aria-label={t("library.shelf.pagination")}>
+    {#if shelf !== null && error === null && shelf.total_stories > 0}
+      <nav
+        class="pager"
+        aria-label={t("library.shelf.pagination")}
+        bind:this={pager}
+      >
         <Dropdown
           label={t("library.shelf.page_size")}
           options={sizeOptions}
@@ -355,16 +638,16 @@
         <span class="pages">
           <Button
             label={t("library.shelf.previous")}
-            disabled={page <= 1}
-            onclick={() => (page -= 1)}
+            disabled={shelf.page <= 1}
+            onclick={() => turn(-1)}
           />
           <span aria-live="polite">
-            {t("library.shelf.page_of", { page, count: pageCount })}
+            {t("library.shelf.page_of", { page: shelf.page, count: pageCount })}
           </span>
           <Button
             label={t("library.shelf.next")}
-            disabled={page >= pageCount}
-            onclick={() => (page += 1)}
+            disabled={shelf.page >= pageCount}
+            onclick={() => turn(1)}
           />
         </span>
       </nav>
@@ -375,10 +658,13 @@
       <ErrorState error={draftsError} onretry={() => (attempt += 1)} />
     {/if}
     <LibraryGroups
+      bind:this={groupTabs}
       views={groups}
+      {counts}
       drafts={drafts !== null && !empty
         ? {
-            label: t("library.draft.count", { count: drafts.total }),
+            label: t("library.draft.heading"),
+            count: drafts.total,
             panel: draftPanel,
           }
         : undefined}
@@ -386,17 +672,71 @@
   {/if}
 </section>
 
-{#snippet newStory(variant: "primary" | "secondary")}
-  <Button
-    label={t("library.shelf.new_story")}
-    {variant}
-    busy={creating}
-    onclick={() => void createStory()}
-  />
+{#snippet head({ state: point, busy, open }: ResumeHead)}
+  {@const ready = error === null && shelf !== null}
+  <div class="page-head">
+    <div class="heading">
+      <h1 id="library-title" tabindex="-1" bind:this={title}>
+        {t("library.page.title")}
+      </h1>
+      {#if ready && point.kind === "point"}
+        <p class="resume" data-resume-line title={point.detail}>
+          {t("library.resume.line", { place: point.line })}
+          {#if point.note !== null}<span>{point.note}</span>{/if}
+        </p>
+      {:else if ready && point.kind === "error"}
+        <div data-resume-line>
+          <ErrorState error={point.error} onretry={point.retry} />
+        </div>
+      {/if}
+    </div>
+    {#if ready}
+      <div class="actions">
+        {#if !empty}
+          {#if point.kind === "point"}
+            <Button
+              variant="primary"
+              label={t("resume.card.resume")}
+              {busy}
+              onclick={open}
+            />
+          {/if}
+          <NewDraftButton
+            label={t("library.draft.new")}
+            variant={point.kind === "none" ? "primary" : "secondary"}
+            busy={creatingDraft}
+            locked={draftLocked}
+            shortcut
+            explainedBy={readOnly ? readOnlyId : undefined}
+            onclick={newDraft}
+          />
+        {/if}
+        <MenuButton
+          items={menuItems}
+          label={t("library.page.actions")}
+          variant="ghost"
+          onselect={runMenu}
+        >
+          <span aria-hidden="true">⋯</span>
+        </MenuButton>
+      </div>
+    {/if}
+  </div>
 {/snippet}
 
-{#snippet tools()}
-  <Button label={t("library.shelf.new_story_tools")} onclick={newStoryTools} />
+{#snippet loadError()}
+  <div class="failure" bind:this={failure}>
+    <LoadError {error} onretry={retry} {onreopen} focusFallback={title} />
+  </div>
+{/snippet}
+
+{#snippet newStory()}
+  <Button
+    label={t("library.shelf.new_story")}
+    busy={creating}
+    disabled={readOnly}
+    onclick={() => void createStory()}
+  />
 {/snippet}
 
 {#snippet draftPanel()}
@@ -433,7 +773,35 @@
     flex-direction: column;
     gap: var(--space-5);
     font-family: var(--font-ui);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
     color: var(--color-text);
+  }
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .heading {
+    flex: 1;
+    min-inline-size: calc(var(--space-8) * 4);
+  }
+
+  .resume {
+    margin: var(--space-1) 0 0;
+    overflow: hidden;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resume span::before {
+    content: "· ";
   }
 
   h1 {
@@ -443,7 +811,8 @@
   }
 
   h2 {
-    margin: 0 0 var(--space-3);
+    flex: 1;
+    margin: 0;
     font-size: var(--font-size-heading);
     line-height: var(--line-height-heading);
   }
@@ -453,6 +822,63 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  .shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  .search {
+    inline-size: calc(var(--space-8) * 4);
+  }
+
+  /* B1: nút phụ ở đầu khu Truyện không viền, không nền. */
+  .ghost :global(button:is(:enabled, :disabled)) {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .ghost :global(button:hover:enabled) {
+    background: var(--color-selected);
+  }
+
+  .loading {
+    opacity: 0.6;
+  }
+
+  .nothing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .failure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .bar {
+    block-size: var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+  }
+
+  .short {
+    inline-size: 60%;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   /* Màn kho trống theo Trang-thai §1: thẻ có viền, tiêu đề hai dòng chữ có chân 32 px. */
@@ -495,6 +921,22 @@
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-panel);
     background: var(--color-paper);
+  }
+
+  .backup-notice.failed {
+    border-color: var(--color-error);
+    background: var(--color-error-bg);
+    color: var(--color-error-text);
+  }
+
+  .backup-notice svg {
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .backup-notice p {
@@ -553,7 +995,19 @@
     background: var(--color-selected);
   }
 
+  .card small {
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    color: var(--color-text-muted);
+  }
+
+  /* Tên dài dừng ở hai dòng để không kéo cao cả hàng; đủ tên ở `title`. */
   .card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     font-weight: var(--font-weight-medium);
     overflow-wrap: anywhere;
   }

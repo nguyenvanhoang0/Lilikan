@@ -86,7 +86,7 @@ async function newChapter(page, title, lines) {
 
 async function openChapter(page, lines = LINES, query = "") {
   await page.goto(`/${query}`);
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", lines);
 }
 
@@ -95,7 +95,7 @@ async function openPair(page) {
   // Đủ rộng để mở cột công cụ mà hai khung vẫn cùng hiện.
   await page.setViewportSize({ width: 1900, height: 800 });
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await page.getByRole("link", { name: /^← / }).click();
   await newChapter(page, "Cầu", LINES);
@@ -402,7 +402,7 @@ test("stepping stays in the column; picking a scene of a closed chapter opens an
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await makeScene(page, [2, 0], [2, null]);
   await page.getByRole("link", { name: /^← / }).click();
@@ -555,7 +555,7 @@ test("P-E70 a draft in a story without chapters says the story has none", async 
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await openStoryDraft(page);
   await tool(page).click();
   await expect(panel(page)).toContainText("Truyện chưa có Chương");

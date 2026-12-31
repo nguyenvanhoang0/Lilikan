@@ -25,7 +25,7 @@ const volumeCards = (page) =>
 // Bộ lệnh mẫu chưa có lệnh tạo Quyển nên Quyển đặt thẳng vào trạng thái lưu trong sessionStorage.
 async function storyWithVolumes(page, titles, storyTitle = "Sông dài") {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -212,7 +212,7 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   const article = page.getByRole("article");
   await expect(article).toContainText("Truyện chưa có Quyển nào.");
   await expect(viewChoice(page)).toHaveCount(0);

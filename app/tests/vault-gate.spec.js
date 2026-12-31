@@ -18,8 +18,7 @@ const folder = (vault_folder, folder_exists = true) => ({
 const error = (code, retry) => ({ code, retry, detail: null, fields: null });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 // Tab Wiki đứng trước nên phải chọn Ý tưởng thì màn đó mới đọc bộ lọc Truyện.
-const openIdeas = (page) =>
-  page.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
+const openIdeas = (page) => page.getByRole("tab", { name: /^Ý tưởng/ }).click();
 
 async function start(
   page,

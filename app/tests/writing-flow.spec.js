@@ -73,7 +73,7 @@ const caretInPage = (page) =>
 async function createChapter(page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );

@@ -70,7 +70,7 @@ async function newChapter(page, title, words) {
 // Một Chương đã lưu «Nước lên chậm.»; đồng hồ đứng ở 20:59:58, chỉ chạy khi ca thử cho chạy.
 async function openChapter(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Bến đợi", "Nước lên chậm.");
   await freeze(page);
 }
@@ -246,7 +246,7 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Một", "Chữ của Một.");
   await page.getByRole("link", { name: /^← / }).click();
   await newChapter(page, "Hai", "Chữ của Hai.");

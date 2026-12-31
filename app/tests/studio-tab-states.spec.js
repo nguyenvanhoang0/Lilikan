@@ -41,7 +41,7 @@ async function pickLayout(page, name) {
 // Một Truyện có các Chương mang tên cho trước; mở Chương cuối.
 async function openStory(page, titles, paragraphs = 1) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   for (const title of titles) {
     await button(page, "Chương mới").click();
     await expect(writing(page)).toBeFocused();

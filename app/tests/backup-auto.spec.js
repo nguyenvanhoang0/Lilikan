@@ -47,7 +47,7 @@ async function triggers(ipc) {
 }
 
 async function openStory(page) {
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(title(page, "Truyện chưa đặt tên")).toBeVisible();
 }
 

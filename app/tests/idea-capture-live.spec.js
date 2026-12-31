@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
 // Một Truyện có Chương 1 vừa gõ «Chữ đầu.»; con trỏ ở cuối chữ.
 async function openChapter(page, query = "") {
   await page.goto(`/${query}`);
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await addChapter(page, "Chữ đầu.");
 }
 async function addChapter(page, text) {
@@ -221,7 +221,7 @@ test("remembered text survives leaving Studio and is not saved by it", async ({
   await page.keyboard.type(LINE);
   await writing(page).click();
   await page.evaluate(() => (location.hash = "#/"));
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   expect(await calls(page, "ideaCreate")).toHaveLength(0);
   await page.goBack();
   await expect(writing(page)).toBeVisible();
@@ -238,7 +238,7 @@ test("closing the window turns remembered text into one attached idea", async ({
   await page.keyboard.type(LINE);
   await writing(page).click();
   await page.evaluate(() => (location.hash = "#/"));
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   await close(page);
   await expect.poll(() => closes(page)).toEqual([true]);
   const created = await calls(page, "ideaCreate");

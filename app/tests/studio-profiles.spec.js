@@ -119,7 +119,7 @@ async function openStudio(
   await page.goto("/");
   if (library) await button(page, "+ Tạo nháp").click();
   else {
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await button(page, "Chương mới").click();
   }
   await expect(writing(page)).toBeFocused();

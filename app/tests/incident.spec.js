@@ -55,7 +55,7 @@ async function mockIncident(page) {
 }
 
 async function createChapter(page) {
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Bản thảo đã lưu");

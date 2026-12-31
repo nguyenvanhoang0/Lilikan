@@ -12,46 +12,75 @@
 
 <script lang="ts">
   import { appCommands } from "../bridge/app-commands";
-  import type { Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../i18n/translate";
   import Tabs from "../ui/basic/Tabs.svelte";
 
   interface Props {
     views: readonly FeatureView[];
-    // Nhãn đã dịch và nội dung của tab Bản thảo.
-    drafts?: { label: string; panel: Snippet };
+    // Nhãn đã dịch, số bản thảo và nội dung của tab Bản thảo.
+    drafts?: { label: string; count: number; panel: Snippet };
+    // Số hàng của từng màn theo `id`; vắng hoặc `null` thì tab không hiện số.
+    counts?: Readonly<Record<string, number | null>>;
   }
 
-  let { views, drafts }: Props = $props();
+  let { views, drafts, counts = {} }: Props = $props();
 
   // Dấu `:` không có trong id của màn đăng ký nên không trùng.
   const DRAFTS = "library:drafts";
-
   // Màn nằm trong tab không mở qua tuyến: không có tham số, và không có nơi để quay lại nên `onback` giữ nguyên
   // tab đang chọn (quyết định TL, duyệt vòng 1 #569).
   const params = new URLSearchParams();
   const stay = () => {};
+  const withCount = (label: string, count: number | null | undefined) =>
+    count == null ? label : t("shell.library_groups.count", { label, count });
   const tabs = $derived([
-    ...(drafts ? [{ id: DRAFTS, label: drafts.label }] : []),
-    ...views.map(({ id, titleKey }) => ({ id, label: t(titleKey) })),
+    ...(drafts
+      ? [{ id: DRAFTS, label: withCount(drafts.label, drafts.count) }]
+      : []),
+    ...views.map(({ id, titleKey }) => ({
+      id,
+      label: withCount(t(titleKey), counts[id]),
+    })),
   ]);
   const commands = appCommands();
   const folder = $derived(commands.vaultFolder());
+  // Tab tự mở của lần dựng này. Giữ nguyên khi số đếm đổi, để nội dung đang xem không bị thay dưới tay tác giả.
+  let opening: { folder: string | null; id: string } | null = null;
+  let host = $state<HTMLElement>();
   let selected = $derived.by(() => {
-    const previous = choices.get(views);
-    if (
-      previous?.folder === folder &&
-      tabs.some((tab) => tab.id === previous.id)
-    )
-      return previous.id;
-    // Bản thảo luôn đứng đầu nếu có. Khi kho trống dùng tab đăng ký đầu tiên.
-    return tabs[0]?.id ?? "";
+    const kept = [choices.get(views), opening].find(
+      (choice) =>
+        choice?.folder === folder && tabs.some((tab) => tab.id === choice.id),
+    );
+    if (kept) return kept.id;
+    // Chưa có bản thảo thì mở tab đầu tiên có nội dung (MD-186); không tab nào có thì tab đầu.
+    const id =
+      (drafts && drafts.count > 0
+        ? DRAFTS
+        : views.find((view) => (counts[view.id] ?? 0) > 0)?.id) ??
+      tabs[0]?.id ??
+      "";
+    opening = { folder, id };
+    return id;
   });
-  // Tab đầu tự hiện ở kho trống chưa phải lựa chọn. Khi có bản thảo đầu tiên,
-  // đường về từ vùng viết vẫn phải mở danh sách Bản thảo (P-B59).
+
+  // Tab tự mở chưa phải lựa chọn. Khi có bản thảo đầu tiên, đường về từ vùng viết vẫn phải mở danh sách Bản thảo
+  // (P-B59).
   function remember(id: string) {
     choices.set(views, { folder, id });
   }
+
+  // Mở một tab từ chỗ khác của trang và đưa focus tới nó.
+  export async function open(id: string) {
+    selected = id;
+    remember(id);
+    await tick();
+    host
+      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      ?.focus();
+  }
+
   $effect(() => {
     const previous = choices.get(views);
     if (
@@ -65,7 +94,7 @@
 </script>
 
 {#if tabs.length > 0}
-  <div class="groups">
+  <div class="groups" bind:this={host}>
     <Tabs
       label={t("shell.library_groups.label")}
       {tabs}
@@ -85,13 +114,33 @@
 {/if}
 
 <style>
-  /* B1 `.sh-tab`: cao 44 px (32 + 12), đệm 14 px (12 + 2), cách nhau 2 px. */
-  .groups :global([role="tablist"]) {
-    gap: calc(var(--space-1) / 2);
+  .groups {
+    --tab-height: calc(var(--control-height) + var(--space-3));
   }
 
-  .groups :global([role="tab"]) {
-    min-block-size: calc(var(--control-height) + var(--space-3));
+  /* B1 `.sh-tab`: cao 44 px (32 + 12), đệm 14 px (12 + 2), cách nhau 2 px. Dính ở đỉnh vùng cuộn, tức ngay dưới dải
+     khung, để đổi được tab khi đã cuộn xuống cuối. */
+  .groups :global(.tabs > [role="tablist"]) {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    gap: calc(var(--space-1) / 2);
+    background: var(--color-bg);
+  }
+
+  .groups :global(.tabs > [role="tablist"] > [role="tab"]) {
+    min-block-size: var(--tab-height);
     padding-inline: calc(var(--space-3) + var(--space-1) / 2);
+  }
+
+  /* Phần tử nhận focus trong nội dung không nằm khuất sau dải tab dính. */
+  .groups :global([role="tabpanel"] *) {
+    scroll-margin-block-start: var(--tab-height);
+  }
+
+  /* Lưu trữ đứng cuối, sau một vạch ngăn. */
+  .groups :global([role="tab"][id$="-tab-archive"]:not(:first-child)) {
+    margin-inline-start: var(--space-3);
+    border-inline-start: var(--border-width) solid var(--color-line);
   }
 </style>

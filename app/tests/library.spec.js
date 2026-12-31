@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 // Vỏ app, Thư viện, trang Truyện và Quyển của phiếu P-B03 trên bộ mẫu P-D01.
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
@@ -420,7 +421,7 @@ for (const width of [760, 1280]) {
       await page.goto("/");
       if (longTitle) {
         await page
-          .getByRole("button", { name: "Truyện mới", exact: true })
+          .getByRole("button", { name: "+ Tạo Truyện", exact: true })
           .click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
           "Truyện chưa đặt tên",
@@ -848,3 +849,364 @@ for (const width of [1440, 840, 360]) {
     expect(await hasSideScroll(page)).toBe(false);
   });
 }
+
+// Phiếu P-E73: Kệ tìm và sắp được, thẻ đủ thông tin, đầu trang theo B1.
+const ipcOf = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
+const control = (page, name) => page.getByRole("button", { name, exact: true });
+const search = (page) => page.getByRole("textbox", { name: "Tìm Truyện" });
+const sorting = (page) => page.getByRole("combobox", { name: "Sắp xếp" });
+const shelfRegion = (page) => page.getByRole("region", { name: /^Truyện · / });
+const groupTabs = (page) =>
+  page.getByRole("tablist", { name: "Mục khác trong Thư viện" });
+const shelfReads = async (page) =>
+  (await ipcOf(page).calls()).filter(
+    ({ command }) => command === "libShelfList",
+  );
+const noSidewaysScroll = (page) =>
+  page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth <= clientWidth;
+  });
+
+test.describe("P-E73", () => {
+  test.beforeEach(({ page }) => page.addInitScript(installSampleHook));
+
+  test("typing part of a name without marks finds the story, and the filter survives leaving", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await search(page).focus();
+    await page.keyboard.type("gio chuong");
+    await expect(storyCards(page)).toHaveCount(1);
+    await expect(search(page)).toBeFocused();
+    const link = storyCards(page).getByRole("link");
+    await expect(link).toHaveAccessibleName("Mùa gió chướng");
+    await link.click();
+    await page.getByRole("link", { name: "← Thư viện" }).click();
+    await expect(search(page)).toHaveValue("gio chuong");
+    await expect(storyCards(page)).toHaveCount(1);
+
+    await search(page).fill("không có tên này");
+    await expect(
+      page.getByText("Không có Truyện nào tên có «không có tên này»."),
+    ).toBeVisible();
+    await control(page, "Xóa tìm").click();
+    await expect(storyCards(page)).toHaveCount(24);
+    await expect(search(page)).toBeFocused();
+  });
+
+  test("letters still being composed do not start a search", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await search(page).focus();
+    const before = (await shelfReads(page)).length;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.imeSetComposition", {
+      text: "gio",
+      selectionStart: 3,
+      selectionEnd: 3,
+    });
+    await page.waitForTimeout(400);
+    expect((await shelfReads(page)).length).toBe(before);
+    await cdp.send("Input.insertText", { text: "gió chướng" });
+    await expect(storyCards(page)).toHaveCount(1);
+    expect((await shelfReads(page)).at(-1).req.title_filter).toBe("gió chướng");
+  });
+
+  test("sorting asks the core and goes back to the first page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await control(page, "Trang sau").click();
+    await expect(page.getByText("Trang 2 / 2")).toBeVisible();
+    await sorting(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("option")).toHaveText([
+      "Thứ tự Kệ",
+      "Sửa gần nhất",
+      "Tên A–Z",
+      "Tạo mới nhất",
+    ]);
+    await page.getByRole("option", { name: "Sửa gần nhất" }).click();
+    await expect(page.getByText("Trang 1 / 2")).toBeVisible();
+    expect((await shelfReads(page)).at(-1).req).toMatchObject({
+      offset: 0,
+      sort: "edited_utc_ms",
+    });
+  });
+
+  test("a card shows its size and last edit, and a long name stays on two lines", async ({
+    page,
+  }) => {
+    const story = (id, title, rest) => ({
+      story_id: `00000000-0000-0000-0000-0000000001${id}`,
+      title,
+      description: null,
+      cover_asset_id: null,
+      created_utc_ms: 0,
+      updated_utc_ms: 0,
+      ...rest,
+    });
+    const now = Date.now();
+    const long = "Một cái tên rất dài ".repeat(20).trim();
+    await page.addInitScript(
+      (replace) =>
+        globalThis.lilikanSample.faults.push({
+          command: "libShelfList",
+          replace,
+        }),
+      {
+        stories: [
+          story("01", "Mùa gió chướng", {
+            volume_count: 2,
+            chapter_count: 16,
+            last_edited: {
+              utc_ms: now,
+              chapter: { chapter_no: 12, title: "Cầu Bến Gió" },
+            },
+          }),
+          story("02", long, {
+            volume_count: 0,
+            chapter_count: 3,
+            last_edited: { utc_ms: now - 3 * 86_400_000, chapter: null },
+          }),
+        ],
+        total_stories: 2,
+        library_id: "00000000-0000-0000-0000-000000000001",
+        library_context_id: "00000000-0000-0000-0000-000000000002",
+      },
+    );
+    await page.setViewportSize({ width: 1100, height: 720 });
+    await page.goto("/");
+    const [first, second] = [
+      storyCards(page).nth(0).getByRole("link"),
+      storyCards(page).nth(1).getByRole("link"),
+    ];
+    await expect(first).toHaveAccessibleDescription(
+      "2 Quyển · 16 Chương Sửa hôm nay · Chương 12",
+    );
+    await expect(second).toHaveAccessibleDescription(
+      "Chưa chia Quyển · 3 Chương Sửa 3 ngày trước",
+    );
+    await expect(second.getByTitle(long)).toBeVisible();
+    const heights = await second.getByTitle(long).evaluate((node) => ({
+      height: node.getBoundingClientRect().height,
+      line: parseFloat(getComputedStyle(node).lineHeight),
+    }));
+    expect(heights.height).toBeLessThanOrEqual(heights.line * 2 + 1);
+    // Kệ ít Truyện thì chưa cần ô tìm.
+    await expect(search(page)).toHaveCount(0);
+    expect(await noSidewaysScroll(page)).toBe(true);
+  });
+
+  test("a held page keeps its label until the cards change, then focus stays usable", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(storyCards(page)).toHaveCount(24);
+    const ipc = ipcOf(page);
+    const reads = (await shelfReads(page)).length;
+    await ipc.hold("libShelfList", reads + 1);
+    await control(page, "Trang sau").focus();
+    await page.keyboard.press("Enter");
+    await expect(shelfRegion(page)).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByText("Trang 1 / 2")).toBeVisible();
+    await expect(storyCards(page)).toHaveCount(24);
+    await ipc.release("libShelfList", reads + 1);
+    await expect(page.getByText("Trang 2 / 2")).toBeVisible();
+    await expect(shelfRegion(page)).toHaveAttribute("aria-busy", "false");
+    await expect(storyCards(page)).toHaveCount(1);
+    await expect(control(page, "Trang sau")).toBeDisabled();
+    await expect(control(page, "Trang trước")).toBeFocused();
+
+    await ipc.fail("libShelfList", reads + 2, "db.busy");
+    await page.keyboard.press("Enter");
+    await expect(control(page, "Thử lại")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Trang 1 / 2")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+
+  test("a late answer for an older page is dropped", async ({ page }) => {
+    await page.goto("/");
+    await expect(storyCards(page)).toHaveCount(24);
+    const ipc = ipcOf(page);
+    const reads = (await shelfReads(page)).length;
+    await ipc.hold("libShelfList", reads + 1);
+    await control(page, "Trang sau").click();
+    await search(page).fill("gio chuong");
+    await expect(storyCards(page)).toHaveCount(1);
+    await ipc.release("libShelfList", reads + 1);
+    await page.waitForTimeout(100);
+    await expect(storyCards(page).getByRole("link")).toHaveAccessibleName(
+      "Mùa gió chướng",
+    );
+    await expect(page.getByText("Trang 1 / 1")).toBeVisible();
+  });
+
+  test("the first read shows waiting cards under the title and toolbar", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      globalThis.lilikanSample.faults.push({
+        command: "libShelfList",
+        hold: true,
+      }),
+    );
+    await page.goto("/");
+    const region = page.getByRole("region", { name: "Truyện", exact: true });
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(sorting(page)).toBeVisible();
+    await expect(region.locator("ul[aria-hidden] > li")).toHaveCount(5);
+  });
+
+  test("the header follows B1 and the shelf uses the whole middle", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    // Chưa có chỗ viết tiếp: «Tạo nháp» là nút chính.
+    await expect(control(page, "+ Tạo nháp")).toHaveClass(/primary/);
+    await control(page, "+ Tạo nháp").click();
+    const editor = page.getByRole("textbox", { name: "Vùng viết" });
+    await expect(editor).toBeFocused();
+    await page.keyboard.type("Nước lên chậm.");
+    await expect(page.locator("[data-status-save]")).toContainText(
+      "Đã lưu trên máy",
+    );
+    await nav(page).getByRole("link", { name: "Thư viện" }).click();
+
+    await expect(control(page, "Viết tiếp")).toHaveClass(/primary/);
+    await expect(control(page, "+ Tạo nháp")).not.toHaveClass(/primary/);
+    const order = [
+      control(page, "Viết tiếp"),
+      control(page, "+ Tạo nháp"),
+      control(page, "Thêm thao tác Thư viện"),
+    ];
+    await order[0].focus();
+    const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+    let left = title.x;
+    for (const [index, item] of order.entries()) {
+      if (index > 0) await page.keyboard.press("Tab");
+      await expect(item).toBeFocused();
+      const box = await item.boundingBox();
+      expect(box.x).toBeGreaterThan(left);
+      expect(box.y).toBeLessThan(title.y + title.height + 40);
+      left = box.x;
+    }
+    const shelf = await shelfRegion(page).boundingBox();
+    expect(shelf.width).toBeGreaterThan(1180);
+
+    // «+ Tạo Truyện» ở đầu khu Truyện, cùng hàng với tiêu đề khu.
+    await expect(
+      shelfRegion(page).getByRole("button", { name: "+ Tạo Truyện" }),
+    ).toBeVisible();
+
+    await order[2].click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Sao lưu, phục hồi…",
+      "Bộ công cụ cho Truyện mới",
+    ]);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/settings/);
+  });
+
+  test("a read-only vault says so once and locks every write", async ({
+    page,
+  }) => {
+    await page.goto("/?vault=read-only");
+    const sentence = messages["loi.vault.read_only"];
+    await expect(page.getByText(sentence)).toHaveCount(1);
+    await expect(page.getByText(messages["library.draft.locked"])).toHaveCount(
+      0,
+    );
+    await expect(control(page, "+ Tạo nháp")).toBeDisabled();
+    await expect(control(page, "+ Tạo Truyện")).toBeDisabled();
+  });
+
+  test("the group strip stays reachable at the end of a long Wiki tab", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 600 });
+    await page.goto("/");
+    const strip = groupTabs(page);
+    await strip.getByRole("tab", { name: "Wiki 9" }).click();
+    await expect(
+      page.getByRole("tabpanel").getByRole("link").first(),
+    ).toBeVisible();
+    await page
+      .locator(".scroll-pane")
+      .evaluate((pane) => pane.scrollTo(0, pane.scrollHeight));
+    await expect(strip).toBeInViewport({ ratio: 1 });
+    const last = strip.getByRole("tab").last();
+    await expect(last).toHaveText("Lưu trữ 0");
+    await last.click();
+    await expect(last).toHaveAttribute("aria-selected", "true");
+    expect(await noSidewaysScroll(page)).toBe(true);
+  });
+
+  test("an idea keeps the vault from looking empty, and an unread count does too", async ({
+    page,
+  }) => {
+    const empty = page.getByRole("heading", { name: /^Chưa có gì trong/ });
+    await page.goto("/?sample=empty");
+    await expect(empty).toBeVisible();
+    await page.addInitScript(() =>
+      globalThis.lilikanSample.faults.push({
+        command: "wikiProfileList",
+        code: "db.busy",
+      }),
+    );
+    await page.reload();
+    await expect(page.getByText("Chưa có Truyện nào.")).toBeVisible();
+    await expect(empty).toHaveCount(0);
+    await expect(control(page, "+ Tạo Truyện")).toBeVisible();
+    // Đọc lỗi thì tab không có số.
+    await expect(groupTabs(page).getByRole("tab").nth(1)).toHaveText("Wiki");
+  });
+
+  test("a vault with only archived items leads to the archive", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      globalThis.lilikanSample.faults.push({
+        command: "vaultArchiveList",
+        replace: {
+          items: [],
+          counts: [{ item_kind: "story", count: 2 }],
+          next: null,
+        },
+      }),
+    );
+    await page.goto("/?sample=empty");
+    await expect(page.getByText("Chưa có Truyện nào.")).toBeVisible();
+    await control(page, "Lưu trữ").click();
+    const tab = groupTabs(page).getByRole("tab", { name: "Lưu trữ 2" });
+    await expect(tab).toBeFocused();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("a locked vault offers to open the same vault again", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(storyCards(page)).toHaveCount(24);
+    const ipc = ipcOf(page);
+    const reads = (await shelfReads(page)).length;
+    await ipc.fail("libShelfList", reads + 1, "vault.locked");
+    await control(page, "Trang sau").click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Đóng" })
+      .last()
+      .click();
+    await expect(control(page, "Thử lại")).toHaveCount(0);
+    await control(page, "Mở lại kho").click();
+    await expect(storyCards(page).first()).toBeVisible();
+    const opened = (await ipc.calls()).filter(
+      ({ command }) => command === "vaultOpen",
+    );
+    expect(opened.length).toBe(2);
+  });
+});

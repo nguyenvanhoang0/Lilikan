@@ -62,7 +62,7 @@ async function newChapter(page, title, paragraphs) {
 
 async function openChapter(page, paragraphs = LINES) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", paragraphs);
 }
 
@@ -75,7 +75,7 @@ async function reopen(page, query) {
 // «Cầu» là bản chính đang sửa, «Thư» ở khung bên chỉ đọc.
 async function openPair(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await page.getByRole("link", { name: /^← / }).click();
   await newChapter(page, "Cầu", LINES);

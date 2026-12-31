@@ -157,18 +157,19 @@ test("the Library tab retries failed reads in place", async ({ page: p }) => {
     globalThis.lilikanSample = {
       calls: [],
       held: [],
-      faults: [{ command, callNumber: 1, code: "db.busy" }],
+      // Lượt đầu là lượt đếm cho số trên tab (P-E73).
+      faults: [{ command, callNumber: 2, code: "db.busy" }],
     };
   }, list);
   await p.goto("/#/library");
-  await p.getByRole("tab", { name: "Timeline", exact: true }).click();
+  await p.getByRole("tab", { name: /^Timeline/ }).click();
   const panel = p.getByRole("tabpanel", { name: "Timeline" });
   await expect(panel.getByRole("alert")).toBeVisible();
   await btn(panel, "Thử lại").click();
   await expect(panel.locator("[data-timeline]")).toContainText([
     "Mùa gió chướng",
   ]);
-  expect(await calls(p, list)).toHaveLength(2);
+  expect(await calls(p, list)).toHaveLength(3);
 });
 
 // Lỗi còn lại của P-E01 (phiếu P-E19): tạo xong mà đọc lại lỗi thì không mời Tạo lần nữa, không tự mở Timeline mới.

@@ -73,14 +73,14 @@ async function newChapter(page, title, lines) {
 
 async function openChapter(page, lines = LINES) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", lines);
 }
 
 // Chương 1 «Thư» rồi Chương 2 «Cầu» đang mở.
 async function openTwo(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await page.getByRole("link", { name: /^← / }).click();
   await newChapter(page, "Cầu", LINES);
@@ -600,11 +600,11 @@ test("1 a row picked in the column of a chapter open in another tab brings the c
 
 test("12 the rail follows the story being written", async ({ page }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ."]);
   const letter = new URL(page.url()).hash;
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", LINES);
   const bridge = new URL(page.url()).hash;
   await turnTimelineOff(page, "Thư");

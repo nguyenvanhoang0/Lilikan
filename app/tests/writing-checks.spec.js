@@ -568,7 +568,7 @@ test.describe("in the studio", () => {
 
   async function openChecks(page, lines) {
     await page.goto("/");
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await newChapter(page, "Cầu", lines);
     await tool(page).click();
     await expect(section(page, "totals")).toBeVisible();
@@ -724,7 +724,7 @@ test.describe("in the studio", () => {
     page,
   }) => {
     await page.goto("/");
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await newChapter(page, "Cầu", [SUDDEN]);
     await expect(checks(page)).toHaveCount(0);
     await page.getByRole("button", { name: /tiếng/ }).last().click();
@@ -736,7 +736,7 @@ test.describe("in the studio", () => {
   }) => {
     await page.setViewportSize({ width: 1900, height: 900 });
     await page.goto("/");
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await newChapter(page, "Thư", ["Mực phai, mực nhạt, mực khô."]);
     await page.getByRole("link", { name: /^← / }).click();
     await newChapter(page, "Cầu", [SUDDEN]);
@@ -777,7 +777,7 @@ test.describe("in the studio", () => {
 
   test("a failed read of the dismissals offers Retry", async ({ page }) => {
     await page.goto("/");
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await newChapter(page, "Cầu", [SUDDEN]);
     await ipcOf(page).fail("edCheckDismissalList", 1, "db.busy");
     await tool(page).click();

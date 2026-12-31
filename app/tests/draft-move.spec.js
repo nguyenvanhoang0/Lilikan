@@ -248,7 +248,7 @@ test("B60-2 moving a first-page row after Show more rebuilds the list", async ({
   await rows(page).nth(2).getByRole("button").click();
   await toPreview(page);
   await inDialog(page, "Dời vào Quyển 1").click();
-  await expect(page.getByRole("tab", { name: "Bản thảo · 11" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Bản thảo 11" })).toBeVisible();
   await expect(rows(page)).toHaveCount(10);
   await expect(page.getByText("Nháp 3", { exact: true })).toHaveCount(0);
   await expect(rows(page).nth(2)).toContainText("Nháp 4");
@@ -328,7 +328,7 @@ test("B60-4 a vault without a Story offers a new one, kept after Cancel", async 
   await expect(dialog(page)).toHaveAccessibleName(
     "Đưa «Chưa đặt tên» vào Truyện",
   );
-  await inDialog(page, "Truyện mới").click();
+  await inDialog(page, "+ Tạo Truyện").click();
   await expect(
     dialog(page).getByRole("button", { name: /^Truyện: Truyện chưa đặt tên/ }),
   ).toBeVisible();

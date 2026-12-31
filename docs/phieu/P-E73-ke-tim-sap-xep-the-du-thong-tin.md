@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện.
 - **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo mô phỏng [#1485](https://github.com/nguyenvanhoang0/Lilikan/pull/1485). TL chốt 30/12 theo mô phỏng vòng 2 [#1494](https://github.com/nguyenvanhoang0/Lilikan/pull/1494). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -113,20 +113,20 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 ## Tiến độ
 
 - [x] Phần 2 (lõi, lệnh, Kệ mẫu), kèm `total` của `wiki_profile_list` cho Phần 3
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính: còn giao diện của Phần 1 và Phần 3
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần 1 và Phần 3 (giao diện)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, có gõ Telex chưa xong tổ hợp.
-- [ ] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
-- [ ] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
+- [x] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
+- [x] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
 - [ ] **Người kiểm:** xem hình trên Windows.
-- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
-- [ ] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
-- [ ] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
-- [ ] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
+- [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
+- [x] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
+- [x] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
+- [x] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
 - [ ] Phần 3: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -136,24 +136,21 @@ Kiểu xem danh sách.
 
 ## Bàn giao
 
-**Dừng giữa chừng 30/12** ở mốc ngữ cảnh (phien-code.md §3). Xong Phần 2; **giao diện Phần 1 và Phần 3 chưa viết dòng nào**.
-
-- **Đã đọc:** 15/15. Đọc thêm `ma-rust`, `ma-ts` và bốn màn có tab, để chuẩn bị Phần 1 và 3.
-- **Đã xong:** `lib_shelf_list` trả `ShelfStory` (trải phẳng `Story`, nên chỗ gọi ở `app/` không phải đổi), sắp `edited_utc_ms`; bộ thử `n2_library/tests/shelf.rs` có đủ 9 ô, riêng ca 5 mới thử phần mở Chương; **nhập gói và phục hồi chưa có ca**. `wiki_profile_list` có `total` ở trang đầu.
-- **Đỏ trên mã cũ:** thay số liệu bằng cách tính cũ thì ca 1, 2, 3, 4, 5, 9 đỏ; ca 6 đỏ vì lõi cũ không nhận `edited_utc_ms`. Ca 8 là hồi quy. Ca 7 so số câu SQL ở 1 và 500 Truyện.
-- **Đo** trên SQLite với 500 Truyện × 200 Chương: trang 24 Truyện khoảng 90 ms; sắp «Sửa gần nhất» khoảng 0,9 giây. Thứ tự nối phải giữ `CROSS JOIN`, bỏ đi thì chậm hơn 50 lần.
-- **Kiểm:** đạt `cargo fmt`, `clippy`, bộ thử Rust, mọi `check_*.py`, hai bộ kiểm hợp đồng và DDL, `pnpm` check, lint, format; 304 ca Playwright của mười tệp dùng Kệ. Ba ca `rebuild_faults` về tệp chỉ đọc đỏ khi chạy bằng root, chạy bằng tài khoản thường thì xanh.
-- **Ngoài Phạm vi sửa:** `m02_wiki/wiki_reader.rs` (đếm trước khi cắt trang).
-
-**Gợi ý cho phiên sau**
-
-- Hàm đếm ở `registry.ts`: `count?(app, library_id)`. Lưu trữ dùng `openListing` với `library_id` của Kệ, đừng gọi `readPlaces`: `vault.spec.js` đếm lượt đọc `title_asc`.
-- Số trên tab phải đổi theo lượt ghi trong tab: đếm lại sau mỗi lệnh có `op_id` ở chỗ `provideCommands` của `App.svelte`.
-- `App.svelte` phải bỏ chữ tìm và về trang 1 khi mở kho khác.
-- Đổi «Truyện mới» thành «+ Tạo Truyện» chạm khoảng 40 chỗ ở `app/tests/`; nút «Bộ công cụ cho Truyện mới» chưa có chỗ ở B1.
+- **Đã đọc:** 15/15; thêm bước `tiep-tuc`, `ma-ts`, bốn màn có tab, `ui/` dùng chung và Quyết định TL 31/12 trên PR.
+- **Đã xong:** cả ba phần. Chỗ TL chốt: «Bộ công cụ cho Truyện mới» vào ⋯; thẻ Viết tiếp thành một dòng dưới tiêu đề và một nút; dải «Sao lưu lỗi» có viền, nền, biểu tượng lỗi và `role="status"`.
+- **Ca thử:** `library.spec.js` nhóm `P-E73` (13 ca: tìm, ghép chữ, sắp, thẻ, giữ trang, câu trả lời trễ, thẻ chờ, đầu trang, chỉ đọc, dải tab dính, kho trống, chỉ còn Lưu trữ, kho bị khóa); `n2_library/tests/shelf.rs` và `tests/import_package/shelf.rs` (nhập gói, phục hồi) cho Bảng ca của Phần 2.
+- **Đỏ trên mã cũ:** cả 13 ca giao diện đỏ, phần lớn vì ô tìm, số trên tab, nút hay menu chưa có. Hai ca nhập gói, phục hồi viết sau khi lõi đã xong, chưa chạy trên cách tính cũ.
+- **Kiểm:** đạt fmt, clippy, mọi `check_*.py`, hai bộ kiểm hợp đồng và DDL, `pnpm` check, lint, format; bộ thử Rust (ba ca `rebuild_faults` về tệp chỉ đọc chỉ xanh khi chạy bằng tài khoản thường); 740 ca Playwright của các tệp dùng Thư viện. Các tệp Playwright còn lại để CI chạy.
+- **Ca cũ đổi kỳ vọng:** P-E26, P-E70 ở `resume.spec.js`, `writing-place.spec.js` (thẻ thành dòng và nút); P-B59 ở `drafts.spec.js` (thứ tự nút, câu chỉ đọc); P-B62 ở `feature-views.spec.js` (số trên tab, Lưu trữ đứng cuối); P-E04 ở `live-toolset.spec.js` (qua ⋯). Các tệp khác chỉ đổi tên nút thành «+ Tạo Truyện».
+- **Ngoài Phạm vi sửa:** `m02_wiki/wiki_reader.rs` (đếm trước khi cắt trang); `sample-wiki.ts`, `sample-terms.ts` (cầu mẫu trả `total` như lõi); `shell/view-count.ts`.
+- **Chỗ lệch bản sao:** tìm và sắp ở ngay Kệ, không có trang «Danh sách có lọc»; không có thanh tiến độ và nút «Bố cục Thư viện»; đệm 32 px thay 36 px; từ bảy ngày trở đi ghi ngày thay cho «tuần trước»; ⋯ chưa có «Xây dựng thế giới…», «Chế độ xem…».
+- **Chưa dựng được:** `vault.locked` khi đang ở Thư viện chỉ thử trên cầu mẫu, chưa thử trên kho thật.
+- **Chưa thử đủ:** Mục tiêu có ca cho gõ tìm bằng bàn phím và chữ đang ghép, chưa đi trọn một lượt chỉ bằng bàn phím với bộ gõ thật.
+- **Còn biết:** tab Wiki, Timeline ở kho chỉ đọc vẫn có dải riêng của màn đó, cùng câu với dải đầu trang.
+- **Tiêu hao:** không đo được hạn mức; hai phiên.
 
 **Câu hỏi cho TL**
 
 1. Mục tiêu cần gõ «gio» ra «Mùa gió chướng», nhưng phép so tên của lõi giữ dấu. Đã chọn: gõ không dấu thì so bỏ dấu, gõ có dấu thì vẫn giữ dấu.
 2. Sửa ở nhánh có tính là sửa Truyện không? Đã chọn có; số Chương lấy theo mạch chính.
-3. «Bộ công cụ cho Truyện mới» đưa vào menu ⋯ được không?
+3. Ở tab Wiki, Timeline của kho chỉ đọc có bỏ dải riêng của màn không? Phiếu này giữ, vì hai màn đó còn dùng ở nơi khác.
