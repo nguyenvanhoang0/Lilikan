@@ -46,6 +46,8 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 8m | Ca gửi lại của `cfg_scope_set` chỉ thử khi giá trị chưa đổi (duyệt #1575) | thêm chuỗi: `en` (lượt A), `fr` (lượt B), gửi lại A: không ghi, trả `fr` |
 | 8n | Không ca gộp hồ sơ nào có bài **đã ẩn sẵn** ở hồ sơ nguồn vào mục đang ẩn của hồ sơ đích (duyệt #1488) | thêm một mục như vậy vào `the_preview_counts_what_the_hidden_parent_covers` |
 | 8o | Ca 7 của P-G41 chưa dùng bộ ghi hỏng thật (duyệt #1546) | mở tệp chẩn đoán bị từ chối ghi: lưu Chương vẫn chạy, không chờ |
+| 8q | Hộp Sao chép hồ sơ nêu tên trường bị bỏ mà không ca nào vẽ danh sách đó; ba lệnh Dùng chung chưa có ca so cầu mẫu với lõi thật (duyệt #1581) | bộ mẫu bỏ một trường khác kiểu; một chuỗi lệnh chạy ở cả hai bên |
+| 8r | `require_exit_checkpoint` trong `finish` (`tests/incident.rs`) bỏ đi thì mọi ca vẫn xanh; chú thích của `report` chưa nói phải đọc `marks` khi thiếu bộ nghe (duyệt #1275) | tách phần quyết định thành hàm có ca; thêm một câu chú thích |
 | 8p | Hai tệp ca đếm tiếng chép tay có thể lệch nhau (duyệt #1511) | bỏ khi P-G35 đọc thẳng một tệp; chưa gộp thì thêm phép so ở `tools/` |
 
 **Chỉ thêm ca thử, mã đang đúng:**

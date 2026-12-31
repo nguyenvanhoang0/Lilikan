@@ -533,3 +533,36 @@ fn a_reopened_read_only_vault_lists_but_rejects_changes() {
         assert_eq!(error["code"], "vault.read_only", "{command}: {error}");
     }
 }
+
+// Nghiệm thu P-G24 ca 1, 2, 9 qua IPC: hook của M10 được nối, bản bị chặn không phải lỗi.
+#[test]
+fn changing_a_doc_language_asks_the_translation_links() {
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let change = |doc: DocId, tag: &str| json!({"op_id":op(),"context_id":p.context,"doc_id":doc,"language_tag":tag});
+    p.app.call("tr_translation_create", p.creation());
+    let linked = p.translations()[0]["doc_id"].clone();
+
+    let blocked = p.app.call("ed_doc_language_set", change(p.vi, "en-GB"));
+    assert_eq!(blocked["kind"], "blocked");
+    assert_eq!(blocked["docs"][0]["doc_id"], linked);
+    assert_eq!(
+        blocked["docs"][0]["title"],
+        p.translations()[0]["title"].clone()
+    );
+
+    let saved = p.app.call("ed_doc_language_set", change(p.vi, "fr"));
+    assert_eq!(saved, json!({"kind":"saved","language_tag":"fr"}));
+    let opened = p.app.call(
+        "ed_doc_open",
+        json!({"context_id":p.context,"doc_id":p.vi,"pane_id":"main","is_main_pane":false,"workspace_key":null}),
+    );
+    assert_eq!(opened["language_tag"], "fr");
+
+    let error = p
+        .app
+        .invoke("ed_doc_language_set", change(p.vi, "tiếng Pháp"))
+        .unwrap_err();
+    assert_eq!(error["code"], "input.invalid");
+    assert_eq!(error["fields"][0]["field"], "language_tag");
+}
