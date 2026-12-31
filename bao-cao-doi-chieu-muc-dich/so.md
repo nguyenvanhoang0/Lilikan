@@ -12,12 +12,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-02 | 🔴 | Mở app tới chữ đầu tiên | «Mở kho…» vào thư mục kho có sẵn ở máy khác ra Thư viện rỗng, không báo có bản sao lưu | đã sửa 30/12: P-E71; thử hai máy thật ở P-C30 |
 | MD-03 | 🟠 | Mở app tới chữ đầu tiên | Lần đầu mở app, hộp chọn thư mục của Windows hiện trước mọi lời giải thích | đã sửa 30/12: P-E71 |
 | MD-04 | 🟡 | Mở app tới chữ đầu tiên | Chưa có Truyện mà hộp «Timeline mới» vẫn chọn sẵn «Thuộc Truyện» | đã sửa 30/12: P-E70 |
-| MD-05 | 🟠 | Viết hằng ngày | Sau khi mở kết quả Tìm kiếm, «Trở lại vùng viết» và Esc về Chương vừa tra, không về Chương đang viết | TL nhận: P-E81 |
-| MD-06 | 🟠 | Viết hằng ngày | «Trở lại vùng viết» tắt ở mọi trang trừ Tìm kiếm, báo «Chưa mở tài liệu nào» dù vừa viết xong | TL nhận: P-E81 |
+| MD-05 | 🟠 | Viết hằng ngày | Sau khi mở kết quả Tìm kiếm, «Trở lại vùng viết» và Esc về Chương vừa tra, không về Chương đang viết | đã sửa 30/12: P-E81 |
+| MD-06 | 🟠 | Viết hằng ngày | «Trở lại vùng viết» tắt ở mọi trang trừ Tìm kiếm, báo «Chưa mở tài liệu nào» dù vừa viết xong | đã sửa 30/12: P-E81 |
 | MD-07 | 🟠 | Viết hằng ngày | Khung phụ chỉ mời Chương liền kề; đặt Chương ở xa bên cạnh phải đi vòng 7 lần bấm | đã sửa 30/12: P-E84 |
 | MD-08 | 🟠 | Viết hằng ngày | Chưa có chế độ Đơn giản, Tập trung (ED-06, P0); chưa phiếu nào nhận | TL nhận: P-E87 |
-| MD-09 | 🟠 | Viết hằng ngày | Sang Chương kế hay tạo Chương mới phải rời Soạn thảo; mở lại app thì nút quay lại không về Truyện | TL nhận: P-E81 (nút quay lại), P-E85 |
-| MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | TL nhận: P-E81 |
+| MD-09 | 🟠 | Viết hằng ngày | Sang Chương kế hay tạo Chương mới phải rời Soạn thảo; mở lại app thì nút quay lại không về Truyện | TL nhận: P-E85; nút quay lại đã sửa 30/12: P-E81 |
+| MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | đã sửa 30/12: P-E81 |
 | MD-11 | 🔴 | Giữ bản thảo | Lỗi lưu thoáng qua làm tự lưu dừng hẳn; chữ viết sau đó chỉ nằm trong bộ nhớ tới khi bấm «Thử lại» | đã sửa 30/12: P-E93 |
 | MD-12 | 🔴 | Giữ bản thảo | Sao lưu của Truyện hỏng mà thanh trạng thái không báo; giờ «Sao lưu» là giờ của gói Toàn Thư viện | đã sửa 30/12: P-E94; rút ổ USB thật chờ Người kiểm |
 | MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | TL nhận: P-E95 |
@@ -299,9 +299,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 |
 | MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | mở |
 | MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | mở |
-| MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | mở |
-| MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | mở |
-| MD-294 | 🟡 | Mở app tới chữ đầu tiên | Danh sách gọi nháp bằng câu đầu, hộp «Đưa vào Truyện» và thông báo lại gọi «Chưa đặt tên»: nhiều nháp thì không biết đang dời cái nào; nên vào P-F08 | mở |
+| MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | TL nhận: P-F88 hàng 21, P-A90 ca 14 |
+| MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | TL nhận: P-F88 hàng 22 |
+| MD-294 | 🟡 | Mở app tới chữ đầu tiên | Danh sách gọi nháp bằng câu đầu, hộp «Đưa vào Truyện» và thông báo lại gọi «Chưa đặt tên»: nhiều nháp thì không biết đang dời cái nào; nên vào P-F08 | TL nhận: P-F08 ca 5g |
+| MD-295 | 🟠 | Viết hằng ngày | Mở Chương khác bằng Mở nhanh hay từ trang Truyện để tra thì không có lối về Chương đang viết; «Trở lại vùng viết» trỏ vào chính Chương vừa mở, gõ tiếp là vào nhầm Chương; nên vào P-F39 | mở |
+| MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | mở |
+| MD-297 | 🟠 | Viết hằng ngày | Bấm chuột trong hộp «Không đủ chỗ để mở thêm khung» xong thì vùng viết sáng viền mà chữ gõ tiếp mất, không báo; nên vào P-F88 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -366,3 +369,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | Không, theo đề xuất, 31/12 16:06: P-F62 hàng 9b, 11 |
 | 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | Theo từng Truyện, Truyện mới lấy mặc định của máy, 31/12 16:06: P-G69 |
 | 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | Có, mặc định 1, 31/12 16:06: P-G69 |
+| 31/12 2016 | Tra hồ sơ liên tiếp bằng «@» thì có tự thay khung hồ sơ mở gần nhất không (chốt A1.2 #116: hết chỗ thì hỏi mỗi lần; 09 `:370` muốn một khung phụ linh hoạt) | Có, chỉ với khung hồ sơ mở để đọc; khung Chương vẫn hỏi | chưa |
