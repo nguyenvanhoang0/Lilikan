@@ -239,10 +239,14 @@ test("case 5b: text of one vault never enters another", async ({ page }) => {
   await openBox(page);
   await expect(field(page)).toHaveValue("");
   await field(page).press("Escape");
+  // Chữ đã thành ý ở kho cũ ngay trước lúc đổi (P-F25, ca 4b), nên đóng cửa sổ ở kho mới không còn gì để hỏi.
+  const all = await page.evaluate(() =>
+    window.lilikanSample.calls.map(({ command }) => command),
+  );
+  expect(all.indexOf("ideaCreate")).toBeLessThan(all.lastIndexOf("vaultOpen"));
   await close(page);
-  // Chữ của kho kia không ghi được từ đây nên hỏi trước khi bỏ.
-  await expect(question(page)).toBeVisible();
-  expect(await calls(page, "ideaCreate")).toHaveLength(0);
+  await expect.poll(async () => (await closes(page)).at(-1)).toBe(true);
+  expect(await calls(page, "ideaCreate")).toHaveLength(1);
 });
 
 test("case 6: the key opens the box on every screen, with the story preselected", async ({

@@ -5,9 +5,12 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import {
+    askedDiscards,
     hasPendingSaves,
+    registerPendingSave,
     sendPendingSaves,
   } from "../lib/workspace/pending-saves";
+  import { withDeadline } from "../lib/workspace/autosave";
   import { provideCommands } from "../lib/bridge/app-commands";
   import {
     createScopeFeatures,
@@ -98,7 +101,10 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
-  import { finishTitleEdits } from "../lib/ui/basic/title-edits";
+  import {
+    finishTitleEdits,
+    watchTitleEdits,
+  } from "../lib/ui/basic/title-edits";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
   import {
     isStartupLibrary,
@@ -122,6 +128,7 @@
     type IncidentNotice,
   } from "../lib/workspace/incident";
   import type { SceneOpening } from "./doc-pane";
+  import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -836,7 +843,9 @@
       if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
         // Các màn còn chữ chưa lưu được hỏi trước khi khép phiên viết (P-E29).
-        if (!(await leaveScreen()) || moved()) return;
+        const left = await leaveScreen();
+        leaveQuestion?.finish();
+        if (!left || moved()) return;
         gated = true;
       }
       const target = await library.createDraft(requestDraft(home), home);
@@ -1338,11 +1347,45 @@
     draftError = null;
   }
 
+  let leaveQuestion = $state<{
+    ask(reason: "screen" | "vault"): Promise<boolean>;
+    askToClose(): void;
+    finish(): void;
+  }>();
+
+  // Tên đang sửa tại chỗ tự lưu lúc rời đi, lưu lỗi mới hỏi. Chỉ đăng ký khi có ô tên đang mở, để không ô nào mở thì
+  // đổi màn ngay (P-F25).
+  onMount(() =>
+    watchTitleEdits(() =>
+      registerPendingSave(async () =>
+        (await withDeadline(finishTitleEdits())) === true ? "done" : "ask",
+      ),
+    ),
+  );
+
+  // Chờ các màn đã đăng ký, hỏi nếu cần. `null` là ở lại; không thì nơi gọi chạy hàm trả về khi đã chắc chắn đi, rồi
+  // báo `leaveQuestion.finish()` dù đi được hay không.
+  async function settleScreens(
+    reason: "screen" | "vault",
+  ): Promise<(() => void) | null> {
+    const outcome = await sendPendingSaves(reason === "vault", reason);
+    if (outcome === "done") return () => undefined;
+    if (outcome === "blocked" || isWindowClosing()) return null;
+    const discard = askedDiscards();
+    return (await leaveQuestion?.ask(reason)) ? discard : null;
+  }
+
   // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
   async function leaveScreen(): Promise<boolean> {
-    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
-      return false;
-    return route.page === "studio" ? endActiveSession() : true;
+    const discard = hasPendingSaves()
+      ? await settleScreens("screen")
+      : () => undefined;
+    if (discard === null) return false;
+    if (route.page === "studio" && !(await endActiveSession())) return false;
+    // Cửa sổ bắt đầu đóng trong lúc chờ thì lượt này không đi nữa.
+    if (isWindowClosing()) return false;
+    discard();
+    return true;
   }
 
   // Rời Studio đi qua cổng kết phiên, rời màn khác đi qua cổng lưu chung: lưu xong mới đổi tuyến; lưu lỗi thì ở lại và
@@ -1377,37 +1420,11 @@
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
       else replaceRoute(route, trail);
+      leaveQuestion?.finish();
     });
   }
 
-  // Hộp hỏi chung khi đóng cửa sổ mà một màn ngoài Soạn thảo vẫn chưa lưu được (P-E60, bất biến 3).
-  // Hộp chỉ dựng từ lần hỏi đầu; sau đó giữ lại để khi đóng còn trả focus về ô đang gõ.
-  let dropDialogNeeded = $state(false);
-  let askingToDrop = $state(false);
-  let stayButton = $state<HTMLSpanElement>();
-
-  // Mở thì focus vào nút chính, để Enter là ở lại. Hộp đang mở thì yêu cầu đóng mới chỉ đưa focus về hộp, như hộp
-  // của Soạn thảo.
-  function askToDrop() {
-    const dialog = stayButton?.closest("dialog");
-    if (!askingToDrop) {
-      dropDialogNeeded = askingToDrop = true;
-      void tick().then(focusStay);
-    } else if (dialog && !dialog.contains(dialog.ownerDocument.activeElement))
-      focusStay();
-  }
-
-  function focusStay() {
-    if (askingToDrop) stayButton?.querySelector("button")?.focus();
-  }
-
-  function stayOpen() {
-    askingToDrop = false;
-    cancelWindowClose();
-  }
-
   async function dropAndClose() {
-    askingToDrop = false;
     if (await discardScreensAndClose()) await destroyWindow();
   }
 
@@ -1539,13 +1556,15 @@
     landing: VaultLanding,
     purpose: VaultPurpose,
   ) {
-    if ((await sendPendingSaves()) !== "done") return;
+    const discard = await settleScreens("vault");
+    if (discard === null) return;
     // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
     const before = { phase, startError, lastOpen };
     lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
     vaultPickError = null;
+    leaveQuestion?.finish();
     try {
       await preferences.drain();
       let opened = await commands.vaultOpen(req);
@@ -1587,7 +1606,8 @@
         await showVaultGate("closed", action);
         return;
       }
-      // Chỉ bỏ trạng thái của màn trước khi đã mở được kho (P-E71).
+      // Chỉ bỏ trạng thái của màn trước khi đã mở được kho (P-E71). Chữ bỏ thuộc kho cũ nên bỏ trước khi đổi tên kho.
+      discard();
       vaultTargets = null;
       vaultLookupError = null;
       workspaceOpened = false;
@@ -1887,7 +1907,7 @@
       () => undefined,
     );
     void start();
-    return onScreensAsked(askToDrop);
+    return onScreensAsked(() => leaveQuestion?.askToClose());
   });
 </script>
 
@@ -2134,30 +2154,11 @@
   <CaptureDialog bind:this={captureDialog} />
 {/if}
 
-{#if dropDialogNeeded}
-  <Dialog
-    bind:open={askingToDrop}
-    title={t("studio.close.title")}
-    oncancel={stayOpen}
-  >
-    <p>{t("studio.close.description")}</p>
-    {#snippet footer()}
-      <span class="danger">
-        <Button
-          label={t("studio.close.discard")}
-          onclick={() => void dropAndClose()}
-        />
-      </span>
-      <span bind:this={stayButton}>
-        <Button
-          variant="primary"
-          label={t("studio.close.stay")}
-          onclick={stayOpen}
-        />
-      </span>
-    {/snippet}
-  </Dialog>
-{/if}
+<LeaveQuestion
+  bind:this={leaveQuestion}
+  onstay={cancelWindowClose}
+  onclose={() => void dropAndClose()}
+/>
 
 {#if toast}
   {#key toast}
@@ -2606,12 +2607,5 @@
     .content.settings {
       flex-direction: column;
     }
-  }
-
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
   }
 </style>
