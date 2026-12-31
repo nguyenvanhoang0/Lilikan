@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 184–256 | 184–256 | 238 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 325–348 | 325–348 | 36 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 33–94 | 33–94 | 211 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 159 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 136 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 1–60 | 1–60 | 211 |
 
 ## Mục tiêu

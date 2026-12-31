@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 262 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 599 |
+| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 264 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 602 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 527 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 212 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 211 |
 | 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 163 |
 | 7 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 8 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |

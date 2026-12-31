@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/versions/return-focus.ts` | dòng 1–23 | 1–23 | 114 |
 | 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 325 |
 | 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 350 |
-| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 147 |
+| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 144 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 216 |
 | 10 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 170–260 | 170–260 | 1.358 |
 | 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 689 |

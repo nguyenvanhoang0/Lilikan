@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 250–460 | 250–460 | 703 |
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/tests/continue_writing.rs` | dòng 490–540 | 490–540 | 139 |
-| 3 | `app/src/app/App.svelte` | dòng 1233–1274 | 1233–1274 | 224 |
-| 4 | `app/src/app/App.svelte` | dòng 1844–1869 | 1844–1869 | 41 |
+| 3 | `app/src/app/App.svelte` | dòng 1233–1274 | 1233–1274 | 241 |
+| 4 | `app/src/app/App.svelte` | dòng 1844–1869 | 1844–1869 | 92 |
 | 5 | `src-tauri/src/editor.rs` | dòng 261–296 | 261–296 | 155 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 212 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–147 | 50–147 | 294 |

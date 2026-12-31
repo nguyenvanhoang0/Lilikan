@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 60–204 | 60–204 | 378 |
-| 2 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 164 |
+| 1 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 60–204 | 60–204 | 422 |
+| 2 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 158 |
 
 ## Mục tiêu
 

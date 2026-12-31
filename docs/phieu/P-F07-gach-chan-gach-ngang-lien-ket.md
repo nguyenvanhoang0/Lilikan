@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/extensions.ts` | dòng 1–130 | 1–130 | 585 |
+| 1 | `app/src/lib/editor/extensions.ts` | dòng 1–130 | 1–130 | 597 |
 | 2 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–107 | 1–107 | 549 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 25–190 | 25–190 | 590 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 25–190 | 25–190 | 657 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 24–45 | 24–45 | 699 |
 | 5 | `docs/phieu/P-B25-editor-go-dinh-dang-dan-hoan-tac.md` | dòng 25–70 | 25–70 | 712 |
 | 6 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | dòng 27–28 | 27–28 | 215 |
-| 7 | `app/src/lib/editor/format-items.ts` | dòng 1–60 | 1–60 | 282 |
-| 8 | `app/tests/editor.spec.js` | dòng 1215–1258 | 1215–1258 | 142 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 212–246 | 212–246 | 102 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/word/body.rs` | dòng 1–120 | 1–120 | 420 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/markdown.rs` | dòng 1–120 | 1–120 | 416 |
+| 7 | `app/src/lib/editor/format-items.ts` | dòng 1–60 | 1–60 | 281 |
+| 8 | `app/tests/editor.spec.js` | dòng 1215–1258 | 1215–1258 | 155 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 212–246 | 212–246 | 141 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/word/body.rs` | dòng 1–120 | 1–120 | 406 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/markdown.rs` | dòng 1–120 | 1–120 | 427 |
 
 ## Mục tiêu
 

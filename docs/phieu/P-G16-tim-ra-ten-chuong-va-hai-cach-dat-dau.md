@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 378 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–60 | 1–60 | 217 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 181–257 | 181–257 | 281 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 52 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 50 |
 | 10 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | dòng 52–62 | 52–62 | 115 |
 | 11 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 807 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 316–369 | 316–369 | 177 |

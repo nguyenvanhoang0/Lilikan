@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 400 |
 | 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 214 |
 | 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 346 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 422 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 502 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 300 |
 | 9 | `docs/phieu/P-E19-timeline-va-arc-that.md` | dòng 28–60 | 28–60 | 702 |
 | 10 | `docs/phieu/P-E06-noi-dung-va-the-y-tuong.md` | dòng 50–64 | 50–64 | 690 |

@@ -23,13 +23,13 @@
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–123 | 92–123 | 190 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 154–166 | 154–166 | 33 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 257 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 198–212 | 198–212 | 41 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 198–212 | 198–212 | 80 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/adoption/reader.rs` | dòng 26–91 | 26–91 | 210 |
 | 13 | `src-tauri/src/state.rs` | dòng 310–319 | 310–319 | 15 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 284–321 | 284–321 | 140 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 284–321 | 284–321 | 123 |
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 184–204 | 184–204 | 101 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 309–332 | 309–332 | 58 |
-| 17 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 193–202 | 193–202 | 76 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 193–202 | 193–202 | 34 |
 
 ## Mục tiêu
 

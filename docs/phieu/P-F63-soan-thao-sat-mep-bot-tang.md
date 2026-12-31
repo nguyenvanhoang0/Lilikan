@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 236 |
 | 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 241 |
-| 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 45 |
-| 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 117 |
+| 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 32 |
+| 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 94 |
 | 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 730 |
 | 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 313 |
 | 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |

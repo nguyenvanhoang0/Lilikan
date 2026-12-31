@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,12 @@
 | 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 75 |
 | 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–183 | 1–183 | 676 |
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
-| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 98 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 79 |
+| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 146 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 93 |
 | 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 261 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
-| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 109 |
-| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 86 |
+| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 174 |
+| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 104 |
 | 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 

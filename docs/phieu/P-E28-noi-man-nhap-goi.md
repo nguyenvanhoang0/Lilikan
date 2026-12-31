@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–90 | 1–90 | 328 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 310 |
-| 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 243 |
-| 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 98–159 | 98–159 | 261 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 160–351 | 160–351 | 465 |
+| 1 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–90 | 1–90 | 368 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 342 |
+| 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 276 |
+| 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 98–159 | 98–159 | 268 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 160–351 | 160–351 | 541 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 230–274 | 230–274 | 514 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 433 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 118 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 460–492 | 460–492 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 432–450 | 432–450 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 47 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
+| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 75 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 351 |
 
 ## Mục tiêu
 

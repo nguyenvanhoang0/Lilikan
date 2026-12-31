@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 371–444 | 371–444 | 300 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 693–873 | 693–873 | 614 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
-| 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 128 |
+| 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 110 |
 | 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 209 |
 
 ## Mục tiêu

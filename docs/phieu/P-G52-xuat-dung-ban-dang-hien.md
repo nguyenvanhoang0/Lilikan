@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 330–460 | 330–460 | 483 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–260 | 150–260 | 448 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–260 | 150–260 | 445 |
 | 3 | `app/src/app/StudioPage.svelte` | dòng 1669–1729 | 1669–1729 | 201 |
 
 ## Mục tiêu

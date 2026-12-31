@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
-| 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 599 |
+| 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 602 |
 | 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 280 |
 | 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 583 |
 | 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 194 |
