@@ -167,6 +167,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_view_get,
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,
+        timeline::tl_timeline_rename,
         timeline::tl_timeline_list,
         timeline::tl_chapter_scenes_get,
         timeline::tl_narrative_list,

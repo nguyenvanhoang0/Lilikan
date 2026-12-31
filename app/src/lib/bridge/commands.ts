@@ -82,6 +82,7 @@ import {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
@@ -89,9 +90,12 @@ import {
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
+  tlSceneMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
+  tlArcMemberAdd,
+  tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
   trTermList,
@@ -245,6 +249,7 @@ export interface WritingCommands {
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
+  readonly tlTimelineRename: typeof tlTimelineRename;
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
@@ -252,9 +257,12 @@ export interface WritingCommands {
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
+  readonly tlSceneMove: typeof tlSceneMove;
   readonly tlSceneArchive: typeof tlSceneArchive;
   readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlArcSave: typeof tlArcSave;
+  readonly tlArcMemberAdd: typeof tlArcMemberAdd;
+  readonly tlArcMemberRemove: typeof tlArcMemberRemove;
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
   readonly trTermList: typeof trTermList;
@@ -399,6 +407,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
@@ -406,9 +415,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
+  tlSceneMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
+  tlArcMemberAdd,
+  tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
   trTermList,
