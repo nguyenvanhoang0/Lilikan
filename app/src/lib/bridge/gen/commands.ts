@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d0e0fa6364b142f21587ddcc596f57dbf95ebac20a5a0676efcde48fd105237f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f6166eb07f3ed36f0244a4d59d8c2030531bf4755b72aff8ffb6480d77b2735b
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -609,6 +609,10 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobFolderShowReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobFolderShowRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultPackageExportReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultPackageExportRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -1635,6 +1639,10 @@ export function vaultJobCancel(req: VaultJobCancelReq): Promise<VaultJobCancelRe
   return invoke<VaultJobCancelRes>("vault_job_cancel", { req }).catch(throwAppError);
 }
 
+export function vaultJobFolderShow(req: VaultJobFolderShowReq): Promise<VaultJobFolderShowRes> {
+  return invoke<VaultJobFolderShowRes>("vault_job_folder_show", { req }).catch(throwAppError);
+}
+
 export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {
   return invoke<VaultJobStatusRes>("vault_job_status", { req }).catch(throwAppError);
 }
@@ -1645,6 +1653,10 @@ export function vaultLastGet(req: VaultLastGetReq): Promise<VaultLastGetRes> {
 
 export function vaultOpen(req: VaultOpenReq): Promise<VaultOpenRes> {
   return invoke<VaultOpenRes>("vault_open", { req }).catch(throwAppError);
+}
+
+export function vaultPackageExport(req: VaultPackageExportReq): Promise<VaultPackageExportRes> {
+  return invoke<VaultPackageExportRes>("vault_package_export", { req }).catch(throwAppError);
 }
 
 export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultRebuildFolderRes> {

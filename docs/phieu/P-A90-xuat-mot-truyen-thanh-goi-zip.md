@@ -105,9 +105,10 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4.5)
+- [ ] Ca đỏ theo Bảng ca: ca 1–8, 10–13 có bộ thử lõi hoặc IPC; còn ca 9 (đo) và ca 14
+- [ ] Phần chính: lõi và lệnh ca 1–13 xong; còn ca 14
+- [ ] Phần 2: nút, phiên việc, câu chữ, cầu mẫu, ca Playwright, nợ hình
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -126,4 +127,28 @@ Phục hồi thẳng từ `.zip`.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** dừng giữa chừng ở mốc ngữ cảnh (phien-code.md §3), PR còn nháp. Đã đọc 13/13.
+
+**Đã có (lõi, adapter)**
+
+- `export/package_archive.rs`: `Vault::package_file_name`, `prepare_package_export` (chốt mốc, chỉ đọc kho), `PackageExport::run`: ghi ZIP tạm cạnh đích, đọc lại bằng bộ kiểm của lượt nhập, rồi đổi tên. Không ghi hàng nào vào kho.
+- `package/held.rs`, `archive_output.rs`: ghi thẳng ZIP từ ảnh chụp đang giữ, chung bộ cắt lô với gói thư mục. Vượt tỷ lệ 20:1 thì ghi lại không nén từ cùng mốc; vượt trần nhập trả `input.too_large`.
+- Kho chỉ đọc: `prepare_markdown_export` giữ mốc Markdown trong bộ nhớ (ca 13).
+- Lệnh `vault_package_export`, `vault_job_folder_show`; hộp lưu nhớ theo `op_id`.
+
+**Còn lại, theo thứ tự**
+
+1. Ca 14: `vault_import_preview` với `source: folder`. `discover_backup` (P-E71) chỉ trả `StoriesOnly`, chưa trả danh sách gói. Cần hàm dò chỉ đọc trả gói mới nhất của từng Truyện, kèm tệp `.lilikan` nằm một mình; một Truyện thì xem trước luôn, nhiều thì trả danh sách; rồi nối ở `transfer/`.
+2. Phần 2 cả khối, gồm ca so cầu mẫu với lõi thật. Lệnh trả `{ status, job_id, path }`: khi gặp `exists` và tác giả đồng ý, gửi lại `path` đó với `replace_existing: true`, `op_id` mới.
+3. Ca 9: `cargo test -p lilikan-core --lib measures_a_large_story -- --ignored --nocapture`, ghi số vào đây.
+
+**Ngoài Phạm vi sửa:** `import/limits.rs`, `import/mod.rs`: mở quyền dùng trong N1 và thêm `verify_archive`, để lượt xuất kiểm bằng đúng bộ đọc của lượt nhập.
+
+**Đọc ngoài mục lục:** `package/{mod,batches,holds,staging_io}.rs`, `export/{files,naming,snapshot}.rs`, `backup/{runner,discovery}.rs`, `vault/desktop.rs`: phiếu sửa hoặc dùng lại trực tiếp.
+
+**Câu hỏi cho TL**
+
+1. `vault_package_export` trả thêm `path` ngoài `job_id`, vì hộp lưu ở lõi nên giao diện không biết tệp nào để gửi lại khi đồng ý thay. Được không?
+2. Truyện đang ở Lưu trữ: đang từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
+
+**Tiêu hao:** 1 phiên; ngữ cảnh vượt mốc 150k trước khi dừng.
