@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 1–125 | 1–125 | 564 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 183–220 | 183–220 | 111 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 186–223 | 186–223 | 111 |
 | 3 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 60–65 | 60–65 | 27 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 320–335 | 320–335 | 37 |
 | 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–142 | 74–142 | 271 |

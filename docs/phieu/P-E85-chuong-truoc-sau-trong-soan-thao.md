@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 120 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 117 |
 | 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 109 |
 | 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 201 |
 

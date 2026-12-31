@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–309 | 186–309 | 429 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–309 | 186–309 | 405 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–272 | 93–272 | 609 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–110 | 1–110 | 388 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–135 | 100–135 | 214 |

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 245 |
 | 2 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 106 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 197 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 187 |
 | 4 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 5 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 294 |
 

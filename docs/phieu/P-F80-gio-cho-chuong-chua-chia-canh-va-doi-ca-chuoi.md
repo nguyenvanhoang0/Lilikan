@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F80`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F80`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 90–200 | 90–200 | 489 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/commands/scene_times.rs` | dòng 129–331 | 129–331 | 681 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 90–200 | 90–200 | 541 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/commands/scene_times.rs` | dòng 129–331 | 129–331 | 764 |
 | 3 | `app/src/lib/features/world-time/TimeDialog.svelte` | dòng 1–206 | 1–206 | 550 |
 | 4 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 30–110 | 30–110 | 1.936 |
 

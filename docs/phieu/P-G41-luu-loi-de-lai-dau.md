@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tệp báo lỗi.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md), MD-182 (05 DL-03, DL-04, DL-09); tách khỏi P-G11 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md) mục 6. TL sửa 30/12 theo mô phỏng [#1502](https://github.com/nguyenvanhoang0/Lilikan/pull/1502). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1517](https://github.com/nguyenvanhoang0/Lilikan/pull/1517).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G26](P-G26-chi-muc-loi-de-lai-dau.md) đã gộp #1409); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -82,7 +82,9 @@ Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết». M
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 5, 5b, 5c đỏ trước khi sửa.
 - [ ] Bộ thử đóng phiên (b17, b33) không chậm hơn.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1546 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1546 đã duyệt Đạt.
 
 ## Không làm
 
@@ -104,3 +106,5 @@ Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết». M
 - **Còn mở** CI. Chạm #1487 (`editor.rs`, `danh_muc_ma.toml`), #1497 (`danh_muc_ma.toml`), #1522 (`backup.rs`, `backup/manual.rs`, `backup/automatic.rs`): bên gộp sau lấy `main`.
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** `ed_doc_save` là lệnh đồng bộ nên Tauri chạy nó trên luồng chính, và đường đóng dự phòng cũng chờ luồng chính (`run_on_main_thread`). Lượt lưu treo thật thì cửa sổ đứng theo và hai đường đóng có thể không tới, nên ca 5f mới chỉ chắc ở lõi của cơ chế. Có mở phiếu chuyển lệnh lưu sang luồng nền không?
+
+**Đóng phiếu (TL, 30/12):** PR #1546 đã gộp vào `main` qua PR ghép #1589. Ca 7 dùng bộ ghi hỏng thật: P-F77. Lệnh lưu rời luồng chính: P-G49.
