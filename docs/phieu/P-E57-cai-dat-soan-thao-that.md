@@ -84,13 +84,15 @@ Bộ danh sách của Thư viện và của Truyện; tô vai trò khi viết.
 
 ## Bàn giao
 
-- **Đã đọc:** 12/12. Đọc thêm phần khai báo và bộ thử của `create-editor.ts`, `StudioStatus.svelte`, `sample-commands.ts` để nối thiết lập.
+- **Đã đọc:** 12/12.
 - **Đã xong:** Cài đặt › Soạn thảo có phông, cỡ (bốn nấc), hai dòng chữ mẫu, công tắc gạch chân chính tả, hai dòng ngoặc của P-F75 và ô độ dài Chương. Vùng viết, tên bài, khung phiên bản, nội dung ý tưởng cùng dùng biến `--editor-*`; thanh trạng thái lấy độ dài từ thiết lập đang chạy. Ghi lỗi thì về giá trị cũ, có Thử lại.
 - **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/typing-settings.ts` (đưa ba thiết lập gõ chữ tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
 - **Để phiếu khác:** nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
 - **Chỗ lệch bản sao (A22):** thêm ô độ dài (P10b có, A22 không vẽ); thêm chữ mẫu (MD-144); cỡ chữ là dropdown vì có bốn nấc; chưa hiện Quy ước biên tập và Bộ danh sách. Phần hình: `docs/phat-trien/no-hinh/P-E57.md`.
 - **Kiểm:** ca mới ở `live-writing-settings.spec.js` 14 ca đỏ trên mã cũ, 1 ca hồi quy (tiêu đề Thư viện, trang Truyện giữ phông); xanh 10/10 sau khi sửa; một ca so cầu mẫu với lõi thật qua cùng tệp mẫu; đủ bộ kiểm ở `AGENTS.md`; ba ca `p_c13_round_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng tài khoản thường. Đi hết Mục tiêu mới chạy trên cầu mẫu, chưa bấm trong app thật; Người kiểm đọc thử trên Windows.
 - **Tiêu hao:** một phiên; không đọc được hạn mức.
+
+- **Sửa theo Quyết định TL 31/12 (CI đỏ):** thêm tệp mẫu vào `tools/ci_scope.sh`. Bốn ca «settings area» chọn nhóm theo thứ tự nút nên mở nhầm Phím tắt khi nhóm Soạn thảo hiện ra; nay chọn «Dữ liệu» theo tên, màn không mất nội dung. `the_fallback_exit_reports_a_hung_save` chạy riêng xanh 10/10: chập chờn.
 
 **Câu hỏi cho TL:**
 
