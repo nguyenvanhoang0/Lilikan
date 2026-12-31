@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) đã gộp #1401); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
@@ -48,6 +48,7 @@
 | 10 | Kho chỉ đọc | đọc, so sánh được; nút ghi mờ kèm lý do |
 | 11 | Gửi Chương đi, bấm tạo phiên bản, đặt tên «Bản gửi chị Lam», viết tiếp: nay tên dính vào v2 là bản đang sửa (MD-243) | hộp ghi «Tạo phiên bản», «v1 giữ nguyên như bây giờ. Bạn viết tiếp ở v2.», ô «Tên cho v2 (bản sẽ viết)» và ô không bắt buộc «Tên cho v1 (bản giữ lại)» gửi bằng `ver_rename`. Câu trống của cột: «Tạo phiên bản mới để giữ nguyên bản này rồi viết tiếp ở bản chép.» |
 | 12 | Đang viết v2, đặt v1 làm bản chính: nay chữ gõ tiếp vào v1 mà không báo (MD-244) | **chỗ viết ở yên v2**, con trỏ, chữ chưa lưu và Hoàn tác còn nguyên; thông báo «Bản chính là v1. Bạn vẫn đang viết v2.» Gõ tiếp, đóng app, mở lại, bấm Viết tiếp: vẫn v2; v1 vẫn là bản chính |
+| 12b | Đặt v1 làm bản chính, **không gõ gì**, rồi Khôi phục một mốc của v2; Tạo v3; Hoàn tác lượt tạo | chạy cả ba, không `conflict.stale`; cột vẫn ghi «Đang viết» ở v2 |
 | 13 | Muốn viết v1 | hàng của bản không đang viết có «Viết bản này»: chỉ dời chỗ viết, bản chính giữ nguyên |
 | 14 | Khôi phục mốc tạo lúc chia hay chuyển đoạn (MD-246) | hộp thêm «Mốc này có cả phần nay nằm ở Chương 15. Khôi phục thì phần đó có ở hai nơi.» |
 
@@ -62,7 +63,7 @@
 - Ca 4: màn đọc bản **đang viết** trước khi `ver_set_main` có thể dời chỗ viết, rồi gửi vào `return_revision_id` của `ver_create_undo` (P-G19).
 - Chữ khác nhau tính ở giao diện từ `before`, `after`; theo tiếng, không theo ký tự.
 - Mô-đun không import nhau: Tiến độ mở bản cũ qua đường mở chung của app, không gọi `versions/`.
-- Ca 12 đổi luật ở lõi: `ver_set_main` thôi gọi `retarget_resume_points` (`n4_versions/main_version.rs`), phiếu cho phép sửa hàm này và bộ thử của nó; đặc tả 09 «Ghi tiếp» đã sửa theo. Đặt bản chính bằng tay thì ghim, nên gõ ở v2 không giành lại bản chính: có ca chứng minh. Ca 4 (`return_revision_id`) kiểm lại vì chỗ viết nay không dời.
+- Ca 12 đổi luật ở lõi: `ver_set_main` (`n4_versions/main_version.rs`) thôi gọi `retarget_resume_points` **và giữ nguyên `working_revision_id`**, phiếu cho phép sửa hàm này và bộ thử của nó. Chỉ bỏ lời gọi thì cột ghi sai «đang viết v1», và Khôi phục hay Tạo phiên bản từ v2 báo `conflict.stale`. Đặc tả 03, 09, 10, 11 và thiết kế lưu trữ đã sửa theo. Đặt bản chính bằng tay thì ghim, nên gõ ở v2 không giành lại bản chính: có ca chứng minh. Ca 4 (`return_revision_id`) kiểm lại vì chỗ viết nay không dời.
 - Ca 13: theo đặc tả 09 dòng 274, 280, lõi mở và lưu được ở phiên bản tại điểm Viết tiếp nên có thể không cần lệnh mới; kiểm lại trước, thiếu thì nêu ở PR. Ca 14 cần nhãn mốc của [P-A99](P-A99-chia-chuong-loi.md): chưa gộp thì để bên gộp sau nối. A24 mục 2, A3 F12: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

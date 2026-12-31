@@ -16,6 +16,7 @@ pub(crate) mod body;
 mod check_dismissals;
 mod empty_drafts;
 mod history;
+mod language;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
@@ -29,6 +30,7 @@ pub use check_dismissals::{
 };
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
+pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
@@ -178,6 +180,7 @@ pub struct EdDocOpenRes {
     pub resume_relocated: bool,
     pub fallback: Option<ResumeFallback>,
     pub lost_version_id: Option<Uuid>,
+    pub language_tag: String,
 }
 
 /// Yêu cầu lưu nội dung đã chốt với mốc gốc và mã quyền của khung.
@@ -268,6 +271,7 @@ impl Editor {
                     resume_relocated: dest.relocated,
                     fallback: dest.fallback,
                     lost_version_id: dest.lost_version_id,
+                    language_tag: read_doc_language(conn, req.target.doc_id)?,
                 });
             }
             read_context_scope(conn, req.target.context_id)?;
@@ -283,6 +287,7 @@ impl Editor {
                 resume_relocated: false,
                 fallback: None,
                 lost_version_id: None,
+                language_tag: read_doc_language(conn, req.target.doc_id)?,
             })
         };
         self.probe_history(|probe| {
@@ -787,6 +792,17 @@ fn read_context_scope(conn: &Connection, context_id: ContextId) -> Result<Uuid, 
         )
         .optional()?;
     require_available(row).map(Uuid::from_bytes)
+}
+
+/// Ngôn ngữ hiện tại của Doc. Doc không có trả `notfound.object`.
+pub(super) fn read_doc_language(conn: &Connection, doc_id: DocId) -> Result<String, AppError> {
+    conn.query_row(
+        "SELECT language_tag FROM docs WHERE doc_id = ?1",
+        [doc_id.to_bytes()],
+        |row| row.get(0),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 fn read_doc_scope(conn: &Connection, doc_id: DocId) -> Result<Option<Uuid>, AppError> {

@@ -62,11 +62,13 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
 "structure.updated" = "Đổi tên, mô tả hoặc bìa của Truyện, Quyển, Chương (TL 22/12, P-A49)"
 "doc.renamed" = "Đổi tên Bản thảo (TL 22/12, P-A49)"
+"doc.language_changed" = "Đổi ngôn ngữ của Chương hoặc Bản thảo (TL 30/12, P-G24)"
 "object.archived" = "Đối tượng vào Lưu trữ"
 "idea.changed" = "Ý tưởng tạo, đổi tiêu đề, gắn hoặc gỡ tag (M1, P-M16)"
 "object.restored" = "Đối tượng được khôi phục"
 "object.purged" = "Xóa vĩnh viễn"
 "scope.level_changed" = "Đổi mức mô-đun hoặc tính năng ở một phạm vi"
+"scope.setting_changed" = "Đặt hoặc bỏ thiết lập riêng của Truyện, Quyển (TL 31/12, P-C40)"
 "asset.replaced" = "Thay tệp ảnh"
 "import.completed" = "Nhập xong"
 # Sự kiện của mô-đun cung cấp hợp đồng đọc (hop-dong/doc/*.toml); ghi vào core_events cùng giao dịch, tiền tố là mã hợp đồng

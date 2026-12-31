@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/autosave.ts` | dòng 153–386 | 153–386 | 1.012 |
 | 2 | `app/src/lib/workspace/writing-session.ts` | dòng 382–472 | 382–472 | 429 |
-| 3 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 202 |
+| 3 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 171 |
 | 4 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
 
 ## Mục tiêu
