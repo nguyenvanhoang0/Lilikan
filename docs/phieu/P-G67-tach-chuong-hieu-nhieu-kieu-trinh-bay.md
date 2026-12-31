@@ -59,7 +59,7 @@ Bộ 60 Chương trình bày kiểu sách in: dòng «CHƯƠNG 1», dòng dướ
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `SplitChapter` thêm số gốc và cờ không số; `SplitBy` thêm cách tách theo chữ đầu dòng, mang theo chữ đó. [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md) đưa hai thứ này ra lệnh: bên gộp sau nối.
 - Ca 1, 1b áp cho cả `.docx`, `.md`, `.txt`; đề mục thì áp ngay, đoạn thường theo ca 1d.
-- Đặt số khởi đầu cho Truyện là câu 43 của Kế hoạch đợt 5 và 6, không làm ở đây.
+- Đặt số khởi đầu cho Truyện là việc của [P-G69](P-G69-hop-cai-dat-cua-truyen.md), không làm ở đây.
 
 ## Miền hỗ trợ
 

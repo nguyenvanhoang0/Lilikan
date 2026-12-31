@@ -1,0 +1,84 @@
+# P-G69 · Cài đặt của Truyện: kiểu ngoặc kép và số của Chương đầu tiên theo từng Truyện
+
+- **Tạo lúc** 2026-12-31 16:20 (UTC+07:00)
+- **Ảnh hưởng đến** trang Truyện, Soạn thảo, mọi nơi hiện số Chương, xuất.
+- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270.
+
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 526 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 231 |
+
+## Mục tiêu
+
+⋯ của Truyện có «Cài đặt của Truyện…». Truyện A gõ ngoặc cong “ ”, Truyện B gõ ngoặc thẳng " ": đổi Truyện là phím ngoặc đổi theo. Truyện B viết tiếp một bộ đã đăng nơi khác, nên đặt Chương đầu tiên là 41: trang Truyện, tab, Tìm kiếm, Tiến độ, tệp xuất đều ghi Chương 41, 42, 43.
+
+## Bất biến
+
+1. Số Chương vẫn tính từ thứ tự, không lưu theo từng Chương; đổi số đầu chỉ cộng thêm vào dãy chính.
+2. Dãy ngoại truyện vẫn từ 1. «Thứ tự kể» dùng để so sánh, xếp hàng không đổi.
+3. Đổi hai thiết lập này không sửa một chữ nào trong bài.
+4. Truyện chưa đặt gì thì mọi thứ y như trước phiếu này.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, bằng chuột và chỉ bằng bàn phím | như Mục tiêu |
+| 2 | Tạo Truyện mới | nhận kiểu ngoặc mặc định của máy lúc tạo; đổi mặc định của máy sau đó không đổi Truyện này |
+| 2b | Truyện có từ trước phiếu này | theo mặc định của máy cho tới khi đặt riêng |
+| 2c | Bản thảo ở Thư viện, không thuộc Truyện nào | theo mặc định của máy |
+| 3 | Hai khung mở hai Truyện khác kiểu ngoặc | mỗi khung theo Truyện của nó; đổi thiết lập thì khung đang mở theo ngay, không phải mở lại |
+| 4 | Đổi số đầu từ 1 thành 41 ở Truyện 20 Chương có hai ngoại truyện | hộp ghi trước «Chương 1–20 thành 41–60»; xong có Hoàn tác; ngoại truyện vẫn 1, 2 |
+| 5 | Gõ «45» ở Mở nhanh, ở Tìm kiếm | ra Chương ghi số 45 |
+| 6 | Lần đăng đã ghi từ trước khi đổi số | giữ số lúc ghi, như khi dời Chương |
+| 7 | Số 0; số âm, chữ, trên 99.999 | 0 được (bộ có Chương 0); còn lại báo ngay ở ô, không ghi |
+| 8 | Quyển, Truyện ở Lưu trữ; kho chỉ đọc; gửi lại cùng `op_id` | hai khóa này chỉ nhận phạm vi Truyện; từ chối theo luật sẵn có; một lượt |
+| 9 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | đi theo Truyện |
+| 10 | Truyện 3.000 Chương | thời gian đọc danh sách không quá 1,1 lần nay |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n6_framework/configuration/`, `crates/lilikan-core/src/foundation/n2_library/`, và mọi nơi khác đang tự tính số Chương (ít nhất `m01_idea/use_targets.rs`, `n1_vault/import/items.rs`, `n2_library/archive_list.rs`), kèm bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai khóa ở `[setting.scope]`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cfg_scope_set`, phiếu cho phép); `src-tauri/src/configuration.rs`; `app/src/lib/features/library/` (mục ⋯ và hộp), `app/src/lib/editor/`, `app/src/app/StudioPage.svelte`, `app/src/lib/features/settings-writing/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- `cfg_scope_set` mở thêm hai khóa: `ed.quote_style` (cùng tập giá trị với khóa của máy) và `lib.first_chapter_no` (số nguyên, mặc định 1). Cả hai lưu ở `scope_settings` như `lang.default`.
+- Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
+- Hợp đồng đọc `*.v1` không đổi: số ở đó là thứ tự kể.
+- Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo thêm câu «Dùng cho Truyện mới. Đổi riêng từng Truyện ở ⋯ › Cài đặt của Truyện.»
+- Hộp dựng theo «Cài đặt của Truyện» ở A0, chỉ hai mục này; các mục khác của A0 để đợt 6, ghi Chỗ lệch. Ngôn ngữ của Truyện vẫn ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
+- [P-F13](P-F13-ngoai-truyen-so-rieng.md) sửa cùng chỗ đánh số: bên gộp sau lấy `main`. Tên tệp xuất theo số này ([P-G29](P-G29-tep-xuat-mang-so-chuong.md)).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** số đầu riêng cho từng Quyển; đổi dấu ngoặc đã có trong bài.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Lõi: hai khóa, đánh số
+- [ ] Hộp Cài đặt của Truyện, vùng viết
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 4 qua lệnh thật.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Các mục khác của Cài đặt của Truyện.
+
+## Bàn giao
+
+Điền trước khi mở PR.
