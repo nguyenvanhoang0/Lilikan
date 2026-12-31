@@ -496,8 +496,11 @@ fn assert_copied_spans(f: &Case, v: &Vault, edge: Uuid, scene: Uuid) {
     assert_eq!(copy.spans.len(), source.spans.len());
     for (new, old) in copy.spans.iter().zip(&source.spans) {
         assert_ne!(new.id, old.id);
-        assert_eq!(at(&new.start, copied), at(&old.start, scene));
-        assert_eq!(at(&new.end, copied), at(&old.end, scene));
+        let bounds = |span: &Span, scene| match &span.period {
+            Period::Between { start, end } => [at(start, scene), at(end, scene)],
+            Period::BeforeStory => panic!("Unexpected period"),
+        };
+        assert_eq!(bounds(new, copied), bounds(old, scene));
     }
 }
 

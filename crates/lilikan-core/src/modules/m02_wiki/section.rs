@@ -93,7 +93,9 @@ pub(super) enum Change<'a> {
     Rename(&'a str),
     Hidden(bool),
 }
-fn place(
+
+/// Đặt mục vào chỗ mới giữa các mục cùng cha, hoặc dồn lại chỗ của nó trước khi gỡ.
+pub(super) fn place(
     tx: &Connection,
     id: Uuid,
     parent: Option<&str>,

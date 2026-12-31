@@ -8,7 +8,7 @@
   import { appCommands } from "../lib/bridge/app-commands";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
-  import { destroyWindow } from "../lib/bridge/runtime";
+  import { destroyWindow, pageLanguage } from "../lib/bridge/runtime";
   import type {
     PaletteMode,
     ProfileItem,
@@ -27,6 +27,8 @@
     type JobTrouble,
   } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
+  import { errorMessage } from "./shell-text";
+  import { ERROR_CODE } from "../lib/types/gen/codes";
   import {
     provideSceneBook,
     SceneBook,
@@ -62,6 +64,7 @@
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
+  import { provideChecksHost } from "../lib/features/tool-rail/context";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
@@ -98,7 +101,7 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
-  import { isComposing, tabbables } from "../lib/ui/overlay/keyboard";
+  import { isComposing } from "../lib/ui/overlay/keyboard";
   import type { MenuItem } from "../lib/ui/overlay/menu";
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
@@ -130,6 +133,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
+    onwrite: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
@@ -150,8 +155,16 @@
     // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
     readOnly: boolean;
     libraryHref: string;
-    // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
+    // Trang đã mở Doc; `null` là mở thẳng, khi đó Doc thuộc Truyện nào thì về Truyện đó.
     docOpener: { href: string; label: string } | null;
+    storyHref: (storyId: StoryId) => string;
+    // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên. `inPlace`: Chương
+    // đó đang ở khung sửa nên địa chỉ không đổi, bấm chỉ đưa focus về vùng viết.
+    writingBack: {
+      href: string;
+      name: string | null;
+      inPlace: boolean;
+    } | null;
     // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
     moveDraft: (draft: DraftRef) => void;
     draftToChapter: (
@@ -198,6 +211,7 @@
     version,
     space,
     onspace,
+    onwrite,
     frameGap,
     onframegap,
     onmain,
@@ -212,6 +226,8 @@
     readOnly,
     libraryHref,
     docOpener,
+    storyHref,
+    writingBack,
     moveDraft,
     draftToChapter,
     notice,
@@ -226,7 +242,12 @@
   let closeCopyNotice = $state<string | null>(null);
   let closeCopyError = $state<string | null>(null);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
-  let closeDescription = $state<HTMLParagraphElement>();
+  let keepButton = $state<HTMLSpanElement>();
+  const CLOCK = new Intl.DateTimeFormat("vi", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
   const places = new SvelteMap<string, LibDocPlaceGetRes>();
   const placeErrors = new SvelteMap<string, AppError>();
@@ -281,6 +302,20 @@
     };
   }
 
+  // Tên tài liệu đang sửa, cho chú giải của «Trở lại vùng viết».
+  export function writingName(): string | null {
+    return statusFrame && places.has(docKey(targetOf(statusFrame)))
+      ? namesOf(statusFrame).label
+      : null;
+  }
+
+  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
+  export function focusWriting(): void {
+    if (statusFrame && statusPane?.isShown() === false)
+      studioTabs?.requestFrame(docFrame(targetOf(statusFrame)));
+    else studioTabs?.focusWriting(focusedId);
+  }
+
   // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
   const PROFILE_VIEW = "wiki-profile";
   const profileFrame = (id: string, title: string): NewFrame => ({
@@ -321,6 +356,8 @@
   );
   // App tự lưu lại được trong lúc hộp đóng còn mở: hộp không nói là còn phần chưa lưu (P-E93).
   const savedWhileAsking = $derived(closingPane?.saveState() === "saved");
+  const closeCause = $derived(closingPane?.saveError() ?? null);
+  const closeSavedAt = $derived(closingPane?.savedAt() ?? null);
   const editPane = $derived(
     current.editFrameId === null ? undefined : panes.get(current.editFrameId),
   );
@@ -447,7 +484,7 @@
     return {
       resume: point && {
         name: point.name,
-        open: () => openFromPalette(point.target),
+        open: () => openFromPalette(point.target, true),
       },
       pick: () => openPalette("quick"),
     };
@@ -976,6 +1013,26 @@
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
   });
+  provideChecksHost({
+    get target() {
+      return statusTarget ?? target;
+    },
+    get editor() {
+      return statusPane?.editor() ?? null;
+    },
+    // Như `DocPane` đặt cho vùng viết.
+    lang: pageLanguage(),
+    get place() {
+      return places.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    get placeError() {
+      return placeErrors.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    retryPlace: () => void loadPlace(statusTarget ?? target),
+    get readOnly() {
+      return readOnly;
+    },
+  });
   const scenes = new SceneBook(untrack(() => commands));
   provideSceneBook(scenes);
 
@@ -1138,10 +1195,17 @@
   const place = $derived(places.get(mainKey) ?? null);
   const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const back = $derived(
-    docOpener ?? {
-      href: libraryHref,
-      label: t("studio.page.back"),
-    },
+    docOpener ??
+      (place !== null && place.story_id !== null
+        ? {
+            href: storyHref(place.story_id),
+            label: t("studio.page.back_story"),
+          }
+        : { href: libraryHref, label: t("studio.page.back") }),
+  );
+  // Chỉ khi kết quả Tìm kiếm còn là bản chính trên màn.
+  const backToWriting = $derived(
+    search && docKey(search.target) === mainKey ? writingBack : null,
   );
   const canExport = $derived(
     chapterMeta?.story_id !== undefined &&
@@ -1458,7 +1522,8 @@
   // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
   // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
   // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
-  function openFromPalette(doc: DocTarget) {
+  // `resuming`: tác giả chọn dòng hay nút Viết tiếp.
+  function openFromPalette(doc: DocTarget, resuming = false) {
     const shown = search;
     const resultKey = shown === null ? null : docKey(shown.target);
     const reopening = resultKey === docKey(doc);
@@ -1476,6 +1541,7 @@
       )
         leftSearch = shown;
       if (!done) return;
+      if (resuming) onwrite(doc);
       await tick();
       const frameId = findDoc(current, doc.doc_id)?.frame.id;
       const cell = globalThis.document.querySelector(
@@ -1774,14 +1840,23 @@
   }
 
   // Yêu cầu đóng khi hộp xác nhận đang mở: chỉ đưa focus về hộp (P-B13, bất biến 3). Focus còn trong hộp thì
-  // giữ nguyên; nếu không, về phần tử Tab tới được đầu tiên như lúc hộp mở.
+  // giữ nguyên; nếu không, về nút chính như lúc hộp mở (P-F28).
   function focusCloseDialog() {
-    const dialog = closeDescription?.closest("dialog");
+    const dialog = keepButton?.closest("dialog");
     if (!dialog?.open || dialog.contains(dialog.ownerDocument.activeElement))
       return;
-    const first = tabbables(dialog)[0];
-    if (first) first.focus();
-    else dialog.focus();
+    focusKeepWriting();
+  }
+
+  // Câu chung của ổ đầy nói chữ «vẫn được giữ lại», trái với câu sẽ mất ở ngay sau đó trong hộp này (A19 hình 2e).
+  function closeReason(code: string): string {
+    return code === ERROR_CODE["db.disk_full"]
+      ? t("studio.close.disk_full")
+      : errorMessage(code);
+  }
+
+  function focusKeepWriting() {
+    if (confirmClose) keepButton?.querySelector("button")?.focus();
   }
 
   // Lần đóng trước đã phải ở lại vì lưu lỗi: hỏi, hoặc đưa focus về hộp đang mở.
@@ -1794,6 +1869,8 @@
     closeCopyNotice = null;
     closeCopyError = null;
     confirmClose = true;
+    // Hộp mở thì focus vào ×, phần tử đầu tiên; nút chính nhận sau đó, để Enter là viết tiếp (A19 hình 2e).
+    void tick().then(focusKeepWriting);
   }
 
   // Chữ của khung đang giữ phiên chưa lưu; hộp còn mở để tác giả chọn tiếp.
@@ -1819,6 +1896,25 @@
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
+    {#if backToWriting}
+      <a
+        class="back"
+        href={backToWriting.href}
+        data-writing-back
+        onmousedown={(event) => {
+          if (backToWriting.inPlace) event.preventDefault();
+        }}
+        onclick={(event) => {
+          if (!backToWriting.inPlace) return;
+          event.preventDefault();
+          focusWriting();
+        }}
+      >
+        {backToWriting.name === null
+          ? t("studio.page.back_writing_unnamed")
+          : t("studio.page.back_writing", { doc: backToWriting.name })}
+      </a>
+    {/if}
     {#if place === null || mainTarget === null}
       <h1 id="studio-title">
         {t(noMain ? "studio.page.no_main" : "studio.page.title")}
@@ -2005,6 +2101,7 @@
                   if (key === mainKey) void loadChapterMeta(revisionId);
                 }}
                 onedited={() => (copyNotice = null)}
+                onsavededit={() => onwrite(doc)}
                 oncloseblocked={() => askToClose(frame.id)}
               />
             {/key}{/if}
@@ -2041,6 +2138,7 @@
     {readOnly}
     versionWrites={versionBook.writes}
     onversions={() => toolRail?.show("versions")}
+    onwords={() => toolRail?.show("writing-checks")}
     onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
   />
 
@@ -2065,7 +2163,8 @@
         paletteFrame === current.editFrameId}
       actions={paletteActions}
       beside={paletteBeside}
-      onopendoc={openFromPalette}
+      onopendoc={(doc: DocTarget) => openFromPalette(doc)}
+      onresume={(doc: DocTarget) => openFromPalette(doc, true)}
       onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
       onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
       onprofilebeside={({ id, title }: ProfileItem) =>
@@ -2180,13 +2279,22 @@
 
 <Dialog
   bind:open={confirmClose}
-  title={t("studio.close.title")}
+  title={savedWhileAsking
+    ? t("studio.close.title_saved")
+    : t("studio.close.title_failed")}
   oncancel={keepWriting}
 >
-  <p bind:this={closeDescription}>
-    {savedWhileAsking
-      ? t("studio.close.description_saved")
-      : t("studio.close.description")}
+  <p>
+    {#if savedWhileAsking}
+      {t("studio.close.description_saved")}
+    {:else if closeCause === null}
+      {t("studio.close.description")}
+    {:else}
+      {t("studio.close.failed", { cause: closeReason(closeCause.code) })}
+      {closeSavedAt === null
+        ? t("studio.close.lost")
+        : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}
+    {/if}
   </p>
   {#if closeCopyNotice !== null}
     <p class="notice" role="status">{closeCopyNotice}</p>
@@ -2195,15 +2303,22 @@
     <p class="copy-error" role="alert">{closeCopyError}</p>
   {/if}
   {#snippet footer()}
-    <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
-    <Button label={t("studio.close.keep")} onclick={keepWriting} />
+    <span class:danger={!savedWhileAsking}>
+      <Button
+        label={savedWhileAsking
+          ? t("studio.close.close")
+          : t("studio.close.discard")}
+        onclick={() => void discard()}
+      />
+    </span>
     <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
-    <Button
-      label={savedWhileAsking
-        ? t("studio.close.close")
-        : t("studio.close.discard")}
-      onclick={() => void discard()}
-    />
+    <span bind:this={keepButton}>
+      <Button
+        variant="primary"
+        label={t("studio.close.keep")}
+        onclick={keepWriting}
+      />
+    </span>
   {/snippet}
 </Dialog>
 
@@ -2336,5 +2451,12 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+
+  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
+  .danger :global(button) {
+    border-color: var(--color-error);
+    background: var(--color-error);
+    color: var(--color-paper);
   }
 </style>

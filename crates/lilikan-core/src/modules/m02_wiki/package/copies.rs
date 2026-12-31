@@ -1,5 +1,6 @@
 //! ID lồng trong gói Wiki v1. Nạp và hậu kiểm cùng dùng ánh xạ của cả lô.
 use super::{
+    super::lifecycle::MovedBody,
     AppError, ImportLoadContext, PROFILE_KIND, Record,
     capture::read_merge,
     records::{MergeLog, unreadable},
@@ -90,6 +91,7 @@ pub(super) fn decode(
         match &mut record {
             Record::Link(link) => link.remap(db, ctx)?,
             Record::Adoption(adoption) => adoption.remap(db, ctx)?,
+            Record::Mark(mark) => mark.remap(db, ctx)?,
             _ => {}
         }
         if let Record::Merge(merge) = &mut record {
@@ -200,6 +202,7 @@ pub(super) fn decode(
             }
             Record::Merge(merge) => {
                 let log = &mut merge.log;
+                let kept_copied = copied(log.kept_profile_id);
                 let Some(&id) = merges.get(&log.id) else {
                     continue;
                 };
@@ -235,6 +238,24 @@ pub(super) fn decode(
                     if let Some(new) = fields.get(&old) {
                         links["replaced_attribute"] = json!(new);
                     }
+                }
+                // Bài chỉ đi theo bản sao khi Doc cũng được chép. Bài còn chung thì hoàn tác ở bản
+                // sao không được kéo nó khỏi bản gốc.
+                let mut bodies: Vec<MovedBody> = match &moved["moved_bodies"] {
+                    Value::Null => Vec::new(),
+                    bodies => super::records::decode(bodies)?,
+                };
+                let new_doc = |id| ctx.remapped_id("doc", id);
+                bodies.retain_mut(|body| {
+                    body.displaced_doc_id = body.displaced_doc_id.and_then(new_doc);
+                    new_doc(body.doc_id).map(|id| body.doc_id = id).is_some()
+                });
+                if !bodies.is_empty() {
+                    links["moved_bodies"] = json!(bodies);
+                }
+                // Mục đã thêm thuộc về đích, đích không được chép thì không được gỡ.
+                if kept_copied && !moved["added_sections"].is_null() {
+                    links["added_sections"] = moved["added_sections"].clone();
                 }
                 log.moved_links = links;
             }

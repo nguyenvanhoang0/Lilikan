@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497).
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E27](P-E27-noi-kiem-tra-khi-viet.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 225–330 | 225–330 | 255 |
-| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 280 |
+| 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 225–330 | 225–330 | 257 |
+| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 289 |
 | 3 | `app/src/lib/features/writing-checks/CheckTotals.svelte` | dòng 1–47 | 1–47 | 100 |
-| 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 97 |
+| 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 124 |
 | 5 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
 
 ## Mục tiêu
@@ -31,6 +31,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 2 | Vừa đi vừa sửa: «gió × 4», tới chỗ thứ hai, sửa hai chữ | dòng **ở lại**, đi tiếp được hai chỗ còn lại: số chỗ và ‹ › tính theo các chỗ **đang tô**, không theo kết quả tìm mới (nay dòng chỉ có khi đủ ba lần nên biến mất). Dòng rời khi bấm lại, bấm dòng khác, Esc; sửa hết thì ghi «Đã sửa hết» rồi mới rời, focus sang dòng kế. Chữ gõ thêm không tự vào lượt đang đi |
 | 3 | Rời chuột khỏi dòng thì không biết dòng nào đang tô | dòng đang tô có nền chọn và `aria-pressed`; chú giải «Tới chỗ lặp và tô các chỗ trùng» |
 | 4 | Không có độ dài dự kiến | «Dự kiến 2.000 tiếng · 27 %» kèm thanh, lấy đúng khóa `ed.chapter_length` mà thanh trạng thái đang đọc; chưa đặt thì không hiện |
+| 4b | Mục «Độ dài 15 %» ở thanh trạng thái là chữ thường, không nói bao nhiêu trên bao nhiêu (HD-332) | là nút mở cột này; chú giải «303 / 2.000 tiếng · độ dài Chương dự kiến» |
 | 5 | Không có lối sang Cần xử lý | cuối cột có «3 việc của Chương này ở Cần xử lý»; bấm thì màn mở **đã lọc đúng Chương đó**, có «Bỏ lọc»; không kể việc của công cụ đang tắt; không có việc nào thì không hiện |
 | 6 | Hàng hồ sơ chỉ ghi loại | thêm đoạn: «Nhân vật · đoạn 1–4» |
 | 7 | Viền nút «Sắp xếp và ẩn», ↑ ↓, nút phạm vi 1,27 đến 1,61 : 1 | `--color-control-line`, từ 3 : 1 ở sáu chủ đề |
@@ -38,6 +39,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 9 | Tên dòng 12,5 px, gần bằng dòng phụ | `--font-size-body` |
 | 10 | Bấm «Báo lại» khi lượt «Bỏ qua» chưa ghi xong: báo thành công mà mục vẫn bị bỏ qua | «Báo lại» chờ lượt trước xong rồi mới gửi |
 | 11 | Thán từ một chữ («Ừ.», «Ờ.», «À.», «Ồ.», «Á.», «Ô.», «Ơ.») bị coi là chữ viết tắt tên người nên nối hai câu, kéo theo từ sau đó bị coi là tên | bảy chữ đó kết thúc câu bình thường; «Ừ. Tre xanh. Tre già. Tre non.» báo «Tre» × 3 |
+| 12 | Lượt ghi của cột (thứ tự, mục ẩn, «Bỏ qua») không có hạn chờ: lõi im lặng một lượt thì mọi lựa chọn sau không được gửi, dòng đã «Bỏ qua» biến mất mà không báo gì | bọc bằng `withDeadline` như Cài đặt; quá hạn thì báo lỗi kèm Thử lại cùng `op_id`; ca giữ câu trả lời rồi tua đồng hồ |
 
 ## Phạm vi sửa
 

@@ -21,6 +21,7 @@ use crate::{
     },
 };
 
+mod naming;
 mod replacement;
 
 const PUBLISHED: &str = "markdown_export.after_publish";
@@ -32,7 +33,7 @@ fn assert_published_markdown(case: &str, content: Value) {
     let mut request = fixture.request();
     request.scope = ExportScope::Chapter(chapter.chapter_id);
     assert_eq!(fixture.run(request).item_count, 1);
-    let bytes = fs::read(fixture.output.join("001-Chương 2 Ra khơi.md")).unwrap();
+    let bytes = fs::read(fixture.output.join("002-Chương 2 Ra khơi.md")).unwrap();
     if let Some(output) = std::env::var_os("LILIKAN_EXPORT_TEST_FIXTURES") {
         fs::write(Path::new(&output).join(case), &bytes).unwrap();
     }
@@ -145,7 +146,7 @@ fn exports_story_in_display_order() {
     }
 }
 
-// Nghiệm thu P-A19, ca 8: phạm vi Quyển đánh số riêng theo thứ tự kể.
+// Nghiệm thu P-A19, ca 8, số tệp theo P-G29: Quyển giữ số Chương của Truyện.
 #[test]
 fn volume_export_stays_within_the_selected_volume() {
     let fixture = StoryFixture::new();
@@ -178,7 +179,7 @@ fn volume_export_stays_within_the_selected_volume() {
     assert_eq!(fixture.run(request).item_count, 2);
     assert_eq!(
         fixture.names(),
-        ["001-Chương 2 Ra khơi.md", "002-Gặp lại.md"]
+        ["002-Chương 2 Ra khơi.md", "003-Gặp lại.md"]
     );
 }
 
@@ -207,7 +208,7 @@ fn includes_archived_chapters_only_on_request() {
     let mut request = fixture.request();
     request.directory = fixture._root.0.join("include-archived");
     fs::create_dir(&request.directory).unwrap();
-    let archived = request.directory.join("002-Chương 2 Ra khơi.md");
+    let archived = request.directory.join("LT-Chương 2 Ra khơi.md");
     request.include_archived = true;
     assert_eq!(fixture.run(request).item_count, 3);
     assert_eq!(
@@ -422,7 +423,7 @@ fn chapter_markdown_matches_export_and_handles_edge_cases() {
     let mut request = fixture.request();
     request.scope = ExportScope::Chapter(chapter.chapter_id);
     assert_eq!(fixture.run(request).item_count, 1);
-    let exported = fs::read(fixture.output.join("001-Chương 2 Ra khơi.md")).unwrap();
+    let exported = fs::read(fixture.output.join("002-Chương 2 Ra khơi.md")).unwrap();
 
     let md = fixture
         .vault
@@ -578,10 +579,10 @@ fn single_chapter_receipt_matches_sanitized_filename_and_replays() {
 
     let status = fixture.run(request);
     assert_eq!((status.phase, status.item_count), (JobPhase::Done, 1));
-    assert_eq!(fixture.names(), ["001-Chương 2 Ra khơi.md"]);
+    assert_eq!(fixture.names(), ["002-Chương 2 Ra khơi.md"]);
     assert_eq!(
         status.receipt,
-        Some(json!({ "file_name": "001-Chương 2 Ra khơi.md" }))
+        Some(json!({ "file_name": "002-Chương 2 Ra khơi.md" }))
     );
 
     // Đọc lại job_status và gửi lại cùng việc vẫn trả đúng file_name.
@@ -645,7 +646,7 @@ fn single_chapter_receipt_records_replaced_filename_and_keeps_null_on_conflict()
     let mut initial = fixture.request();
     initial.scope = ExportScope::Chapter(chapter.chapter_id);
     fixture.run(initial);
-    let path = fixture.output.join("001-Chương 2 Ra khơi.md");
+    let path = fixture.output.join("002-Chương 2 Ra khơi.md");
     fs::write(&path, "bản tác giả sửa").unwrap();
 
     let mut conflict = fixture.request();
@@ -666,7 +667,7 @@ fn single_chapter_receipt_records_replaced_filename_and_keeps_null_on_conflict()
     assert_eq!((status.phase, status.item_count), (JobPhase::Done, 1));
     assert_eq!(
         status.receipt,
-        Some(json!({ "file_name": "001-Chương 2 Ra khơi.md" }))
+        Some(json!({ "file_name": "002-Chương 2 Ra khơi.md" }))
     );
 }
 

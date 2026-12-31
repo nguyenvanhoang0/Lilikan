@@ -41,7 +41,7 @@ fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     .unwrap();
     (root, app, story)
 }
-fn create(app: &Harness, scope: Uuid, title: &str) -> String {
+pub(super) fn create(app: &Harness, scope: Uuid, title: &str) -> String {
     let id = op();
     let req = json!({"op_id":id,"scope_id":scope,"title":title,"type_codes":[]});
     for _ in 0..2 {
@@ -53,7 +53,7 @@ fn create(app: &Harness, scope: Uuid, title: &str) -> String {
     id
 }
 /// Mở lại kho như khi một bản mới hơn đã ghi khả năng mà bản này không biết.
-fn reopen_read_only(a: &Harness) {
+pub(super) fn reopen_read_only(a: &Harness) {
     a.state()
         .session()
         .unwrap()

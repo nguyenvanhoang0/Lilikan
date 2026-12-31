@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 219 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 145–185 | 145–185 | 111 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 284 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 557–649 | 557–649 | 375 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 557–649 | 557–649 | 373 |
 | 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
 | 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
 | 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 235 |
@@ -76,6 +76,8 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 |---|---|---|
 | 10 | ⋯ của ý thuộc một Truyện | có «Sao chép để dùng riêng…»; hộp có «Thư viện» đứng đầu, rồi các Truyện khác; Truyện đang chứa ý không có trong danh sách |
 | 11 | Sao chép vào Thư viện, vào Truyện khác | một ý mới ở đó, ý cũ còn nguyên; thông báo «Đã sao chép ý vào …» như ý Dùng chung hôm nay, chưa có Hoàn tác: không cần thì Lưu trữ ý mới |
+| 12 | Kho chỉ có một Truyện | vẫn chép được vào Thư viện: danh sách đích truyền riêng cho lượt sao chép, không dùng danh sách Truyện của màn |
+| 13 | ⋯ của ý thuộc một Truyện | không có «Dùng trong Truyện…»; câu gợi ý ghi «Nơi nhận có bản riêng…», không ghi «Truyện có bản riêng…» |
 
 Dùng đúng lệnh sao chép sẵn có, không sửa lõi. `VaultSharing.svelte` nay chỉ vẽ mục này cho ý Dùng chung và hỏi công cụ như một Truyện: Thư viện thì hỏi theo phạm vi Thư viện.
 

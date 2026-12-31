@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
 
 - **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** —
+- **Cần có trước** — ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md)
 
 ## Mục lục đọc
 
@@ -34,6 +34,7 @@
 | 5 | Từ trùng; 50 từ hay gặp ở kho mười Truyện | bỏ từ trùng, dừng khi không còn ý nào; dưới 1 giây |
 | 6 | Trang thứ hai của kết quả; vừa sửa một ý khi đang xem | không sót, không lặp: thứ tự vẫn theo giờ sửa |
 | 7 | Lọc thẻ, vòng đời, Chương cùng lúc; mọi Truyện; lượt duyệt ý | cùng một luật, cùng tập kết quả |
+| 7d | Trang Ý tưởng để mặc định «mọi nơi»: tìm từ hay gặp trong kho 20 triệu từ; vừa sửa ý mà chỉ mục chưa kịp | nhanh ngang khi lọc một Truyện, đo qua `idea_list`; không ra theo chữ cũ. Nay `index_hits` tự viết SQL vào bảng chỉ mục nên không được hưởng cách của P-C35 |
 | 7b | Ô «Nơi dùng», lựa chọn mới «Chưa sử dụng» đứng ngay sau «Mọi nơi dùng» | xét **trong nơi đang đứng**: ở Thư viện thì mọi nơi dùng, ở một Truyện thì chỉ nơi dùng thuộc Truyện đó, đang lọc theo một Chương hay cảnh thì ý gắn ở đó mà chưa «Đã dùng» ở đó. Ý ghi lúc viết (gắn sẵn «Tham khảo») vẫn ra. «Chưa gắn» giữ như nay (MD-197) |
 | 7c | Ý Dùng chung đã dùng ở Truyện A, tìm ở Truyện B | ra; tìm ở Truyện A thì không |
 | 8 | Chỉ mục đang cập nhật | màn ghi «Đang cập nhật tìm kiếm…», không ghi «Không có mục khớp» |
@@ -48,6 +49,7 @@
 - **Giữ thứ tự theo giờ sửa.** Cụm khớp nguyên không lên đầu: con trỏ trang chỉ giữ giờ sửa và ID, và danh sách ý thường ngắn.
 - `IdeaListRes` thêm trạng thái chỉ mục. Khóa bỏ dấu đúng `bo_dau.py` phiên bản 1.
 - Ý Dùng chung mà Truyện đang dùng cũng tìm ra bằng nhiều từ rời, cùng luật với [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) ca 8b; thêm một ca.
+- Ca 7d: thêm ở N5 một phạm vi «mọi nơi» nhận danh sách thân ý, bỏ `index_hits` (phiếu cho phép sửa `n5_search/`).
 - Dùng kiểu lọc theo danh sách Doc của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md).
 - Ca 7b: thêm một giá trị lọc cạnh `none` ở `idea_list` (09 dòng 645, 16 dòng 159). A26 chưa vẽ lựa chọn này: ghi Chỗ lệch.
 

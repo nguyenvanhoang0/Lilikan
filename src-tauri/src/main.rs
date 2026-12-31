@@ -25,6 +25,7 @@ mod vault;
 mod version;
 mod wiki;
 mod window_recovery;
+mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
@@ -82,6 +83,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         configuration::cfg_local_get,
         configuration::cfg_local_set,
         configuration::cfg_scope_get,
+        configuration::cfg_scope_set,
         configuration::cfg_tools_change,
         configuration::cfg_tools_get,
         backup::vault_folder_relink,
@@ -276,6 +278,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_doc_place_get,
         library::lib_draft_list,
         library::vault_archive_list,
+        library::vault_archive_doc_get,
         library::vault_archive_preview,
         library::vault_archive,
         library::vault_restore,
@@ -289,6 +292,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_open,
         editor::ed_doc_save,
         editor::ed_doc_rename,
+        editor::ed_doc_language_set,
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,
@@ -403,11 +407,21 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            app.manage(window_memory);
+            // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
+            if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
+                window_state::restore(&window);
+                window.show()?;
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    app.run(window_recovery::run_event);
+    app.run(|app, event| {
+        window_state::run_event(app, &event);
+        window_recovery::run_event(app, event);
+    });
     Ok(())
 }

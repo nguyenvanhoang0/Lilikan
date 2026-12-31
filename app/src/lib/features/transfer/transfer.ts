@@ -46,6 +46,9 @@ export interface ExportEntry {
   readonly label: string;
   // Tên ngắn trên thẻ việc nền; trống thì dùng `label`.
   readonly name?: string;
+  // Số Chương đang dùng và số Chương ở Lưu trữ của Quyển hay Truyện; trống là chưa biết.
+  readonly active?: number;
+  readonly archived?: number;
 }
 
 // Quyển và Chương là `null` khi chưa đọc xong.
@@ -70,6 +73,9 @@ export interface ExportResult {
   // Trống khi lệnh không trả tên tệp: xuất Quyển hoặc cả Truyện.
   readonly files: readonly string[];
   readonly truncated: boolean;
+  // Tệp của lượt trước nay thừa, và số tệp lấy từ Lưu trữ (phiếu P-G29).
+  readonly leftovers?: readonly string[];
+  readonly archived?: number;
 }
 
 // Lỗi quanh một việc còn chạy (phiếu P-E56), khác `error` là lỗi của chính việc: chỉ `phase` mới nói việc đã hỏng.
@@ -150,6 +156,16 @@ export function importRequest(
 
 export function nothingNew(preview: ImportPreview): boolean {
   return preview.new_count === 0 && preview.items.length === 0;
+}
+
+// Vì sao phạm vi đang chọn không có gì để xuất; `null` là có, hoặc chưa biết.
+export function emptyReason(
+  target: Pick<ExportEntry, "active" | "archived"> | null | undefined,
+  includeArchived: boolean,
+): "none" | "archived" | null {
+  if (target?.active !== 0) return null;
+  if ((target.archived ?? 0) === 0) return "none";
+  return includeArchived ? null : "archived";
 }
 
 // Việc còn chạy thì chỉ có thể hủy, chưa đóng thẻ được.

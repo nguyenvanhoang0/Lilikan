@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** nơi sao lưu.
-- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
+- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G29](P-G29-tep-xuat-mang-so-chuong.md) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 562 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 303 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 637 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 571 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 296 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 670 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 510 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 426 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 427 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 117 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
@@ -41,10 +41,13 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 | 1 | Sao lưu Truyện hai Quyển, Chương ngoài Quyển, bản thảo | cây thư mục theo Truyện, Quyển; tệp theo số và tên Chương; bản thảo ở thư mục riêng |
 | 2 | Sửa một Chương rồi sao lưu lại | chỉ tệp đó đổi |
 | 3 | Đổi tên, dời, lưu trữ Chương; đổi tên Truyện | bộ mới đúng tên và chỗ, không để lại tệp cũ do Lilikan ghi |
-| 4 | Tên có ký tự Windows cấm, trùng nhau, rất dài | theo luật đặt tên của Xuất Markdown |
+| 4 | Tên có ký tự Windows cấm, trùng nhau, rất dài; Truyện, Quyển chưa đặt tên | tệp theo luật của Xuất Markdown. Thư mục Quyển là `01-<tên>` theo thứ tự trong Truyện, chưa tên thì `01-Quyển 1`; Chương ngoài Quyển nằm thẳng ở thư mục Truyện; hai Truyện trùng tên thì thêm « (2)». Tên thư mục cắt ở 40 ký tự để tên Chương luôn còn chỗ trong trần 240 |
 | 5 | Tác giả sửa một tệp `.md` trong đó | giữ tệp ấy, bản của Lilikan ghi tên khác |
 | 6 | Bị ngắt giữa chừng, đóng app | lần sau làm lại, không tệp dở |
+| 6b | Lượt sao lưu sau đó thấy nội dung không đổi nên không công bố thế hệ mới | vẫn dựng lại bộ Markdown từ gói hiện hành |
+| 6c | Truyện đã có bản sao lưu từ trước khi có phiếu này | lượt sao lưu kế dựng bộ Markdown dù Truyện không đổi |
 | 7 | Bản thảo độc lập | một tệp ở thư mục «Bản thảo độc lập» |
+| 7b | Bản thảo độc lập được đưa vào Truyện; Truyện bị xóa; Truyện vào Lưu trữ | xóa các tệp Lilikan đã ghi mà băm còn khớp; như vậy; giữ |
 | 8 | Gói Toàn Thư viện | không ghi thêm bộ thứ hai |
 | 9 | Thiếu chỗ, mất ổ | bỏ phần này, sao lưu vẫn thành công |
 
@@ -54,9 +57,9 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 
 ## Hợp đồng
 
-- Nằm **ngoài** thư mục thế hệ, cạnh «Đọc trước.txt» (Phần 2), trong một thư mục tên «Đọc bằng Markdown»; không vào băm kiểm của gói.
+- Nằm **ngoài** thư mục thế hệ, cạnh «Đọc trước» (Phần 2), ngay trong `backup\`: `Đọc bằng Markdown - <tên thư mục kho>`; hai kho trùng tên thì thêm bốn ký tự đầu của mã; không vào băm kiểm của gói.
 - Kèm một tệp kê các tệp do Lilikan ghi và tổng kiểm của chúng: nhờ đó biết tệp nào được đổi hay xóa.
-- Chạy sau khi thế hệ đã công bố, trong cùng lượt nền, hủy được.
+- Tệp kê ghi thêm **ID thế hệ** mà bộ Markdown đang theo. Mỗi lượt sao lưu, kể cả lượt trả về sớm vì nội dung không đổi, so ID này với thế hệ hiện hành; khác hoặc thiếu thì dựng lại từ chính gói đó. Chạy trong lượt nền, hủy được.
 - Chỉ phiên bản chính của mỗi Doc; ảnh không kèm.
 - Đo trên kho 2 triệu từ: thời gian thêm và dung lượng thêm; quá 20% thời gian của lượt sao lưu thì nêu cách giảm ở Bàn giao.
 - Ngoại truyện, Chương ở Lưu trữ đặt tên theo ca 4, 5, 7 của P-G29.
@@ -86,7 +89,7 @@ Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đ�
 | 1 | Sao lưu xong một Truyện, một bản thảo độc lập, cả Thư viện | mỗi mục một dòng: tên, giờ theo lịch máy, đường dẫn tương đối của thế hệ mới nhất |
 | 2 | Đổi tên Truyện rồi sao lưu | tên mới |
 | 3 | Tên có dấu, ký tự lạ, rất dài, bản thảo chưa đặt tên | đọc được bằng Notepad trên Windows |
-| 4 | Hai kho dùng chung một nơi lưu | mỗi kho một tệp trong thư mục của kho đó |
+| 4 | Hai kho dùng chung một nơi lưu | mỗi kho một tệp ngay trong `backup\`: `Đọc trước - Mùa gió chướng.txt`; trùng tên thì thêm bốn ký tự đầu của mã. Không đặt trong thư mục tên toàn mã, vì người mở sẽ không thấy |
 | 5 | Tác giả có sẵn tệp trùng tên; ghi lỗi | giữ tệp của tác giả, ghi tên khác; sao lưu vẫn thành công |
 | 6 | Hai lượt sao lưu xong gần nhau | tệp không bị ghi dở |
 

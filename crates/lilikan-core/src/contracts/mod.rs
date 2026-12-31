@@ -6,6 +6,8 @@
 
 /// Hợp đồng đọc Lịch.
 pub mod calendar;
+/// Điểm nối hỏi mô-đun trước khi đổi ngôn ngữ của một Doc.
+pub mod doc_language;
 pub(crate) mod doc_references;
 /// Hợp đồng đọc Dữ kiện theo mốc.
 pub mod facts;

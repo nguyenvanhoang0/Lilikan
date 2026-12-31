@@ -115,6 +115,27 @@ pub fn first_lines(
     conn: &Connection,
     revision_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, String>, AppError> {
+    read_first_lines(conn, revision_ids)?
+        .into_iter()
+        .map(|(id, line)| Ok((id, line?)))
+        .collect()
+}
+
+/// Như [`first_lines`], nhưng bỏ qua mốc có blob hỏng: danh sách Lưu trữ vẫn hiện dòng đầu của các mục khác.
+pub fn readable_first_lines(
+    conn: &Connection,
+    revision_ids: &[Uuid],
+) -> Result<HashMap<Uuid, String>, AppError> {
+    Ok(read_first_lines(conn, revision_ids)?
+        .into_iter()
+        .filter_map(|(id, line)| Some((id, line.ok()?)))
+        .collect())
+}
+
+fn read_first_lines(
+    conn: &Connection,
+    revision_ids: &[Uuid],
+) -> Result<HashMap<Uuid, Result<String, AppError>>, AppError> {
     // Chuyển UUID sang hex để SQL khôi phục đúng BLOB và dùng được khóa chính.
     let ids: Vec<String> = revision_ids
         .iter()
@@ -130,9 +151,11 @@ pub fn first_lines(
     let mut lines = HashMap::new();
     while let Some(row) = rows.next()? {
         let key: String = row.get(1)?;
-        let content = decode(&key, StoredBlob::read(row, 2)?)?;
-        let mut line = String::new();
-        first_text(&content, &mut line);
+        let line = decode(&key, StoredBlob::read(row, 2)?).map(|content| {
+            let mut line = String::new();
+            first_text(&content, &mut line);
+            line
+        });
         lines.insert(Uuid::from_bytes(row.get(0)?), line);
     }
     Ok(lines)
@@ -140,7 +163,7 @@ pub fn first_lines(
 
 const FIRST_LINE_CHARS: usize = 80;
 
-// Cùng phép cắt với `lib_draft_list` của N2: dừng ở ngắt dòng, hết khối chữ đầu, hoặc đủ độ dài.
+// Danh sách Bản thảo và Lưu trữ dùng chung phép cắt này: dừng ở ngắt dòng, hết khối chữ đầu, hoặc đủ độ dài.
 fn first_text(node: &Value, line: &mut String) -> bool {
     let kind = node["type"].as_str();
     if kind == Some("hardBreak") {

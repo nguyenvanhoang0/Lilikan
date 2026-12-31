@@ -36,6 +36,7 @@ const opened = {
   resume_relocated: false,
   fallback: null,
   lost_version_id: null,
+  language_tag: "vi",
 };
 const busy = { code: "db.busy", retry: true, detail: null, fields: null };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -672,6 +673,7 @@ test("startup without a space point reports missing_context once", async () => {
       resume_relocated: false,
       fallback: null,
       lost_version_id: null,
+      language_tag: "vi",
       point_source: null,
     });
   assert.equal(await session.findStartupResume(commands), null);
@@ -709,6 +711,7 @@ test("resume results follow the fallback, anchor and caret placement", async () 
       resume_relocated: false,
       fallback: null,
       lost_version_id: null,
+      language_tag: "vi",
       point_source: "saved_point",
     });
   const resume = await session.findStartupResume(commands);
@@ -754,6 +757,7 @@ test("a point taken from the main pane is a fallback resume", async () => {
       resume_relocated: false,
       fallback: null,
       lost_version_id: null,
+      language_tag: "vi",
       point_source: "main_pane",
     });
   const resume = await session.findStartupResume(commands);
