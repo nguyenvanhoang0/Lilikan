@@ -7,6 +7,7 @@ import { t } from "../../i18n/translate";
 import type { Settle } from "../../shell/first-paint.svelte";
 import { remembered } from "../../shell/session-memory";
 import { showToast } from "../../shell/toast";
+import type { ChapterId } from "../../types/gen/ChapterId";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { OpId } from "../../types/gen/OpId";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -50,6 +51,8 @@ export class StoryReader {
   #mounted = true;
   // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
   #reading = 0;
+  // Lượt sau cùng đã có kết quả trên trang; khác `#reading` là còn lượt đọc chưa về.
+  #settled = 0;
   // `op_id` của lượt tạo Chương chưa có kết quả, kèm Quyển đích (`null` là cuối Truyện, ngoài Quyển).
   // Bấm lại cùng đích gửi lại cùng `op_id` (MHT-06); xong thì bỏ.
   #chapterOp: { volumeId: VolumeId | null; opId: OpId } | null = null;
@@ -73,31 +76,34 @@ export class StoryReader {
     $effect(() => {
       const id = options.storyId();
       void this.#attempt;
-      const { data } = this.#memory(id);
-      this.loaded = data;
+      this.loaded = this.#memory(id).data;
       this.error = null;
       this.staleError = null;
       this.fresh = false;
-      const reading = ++this.#reading;
-      untrack(options.library)
-        .readStory(id)
-        .then(
-          (read) =>
-            settle(() => {
-              if (reading === this.#reading) this.#show(id, read);
-            }),
-          (received: unknown) =>
-            settle(() => {
-              if (reading !== this.#reading) return;
-              if (data !== null && !isGone(received)) {
-                this.staleError = received;
-                return;
-              }
-              this.loaded = null;
-              this.error = received;
-            }),
-        );
+      this.#readBehind(id, untrack(options.library), settle);
     });
+  }
+
+  // Đọc lại ngầm: lỗi thì bản đang hiện ở lại, trừ khi Truyện không còn.
+  #readBehind(id: StoryId, library: LibraryAdapter, settle: Settle): void {
+    const reading = ++this.#reading;
+    library.readStory(id).then(
+      (read) =>
+        settle(() => {
+          if (reading === this.#reading) this.#show(id, read);
+        }),
+      (received: unknown) =>
+        settle(() => {
+          if (reading !== this.#reading) return;
+          this.#settled = reading;
+          if (this.#memory(id).data !== null && !isGone(received)) {
+            this.staleError = received;
+            return;
+          }
+          this.loaded = null;
+          this.error = received;
+        }),
+    );
   }
 
   #memory(id: StoryId) {
@@ -106,6 +112,7 @@ export class StoryReader {
 
   // Bộ nhớ giữ đúng đối tượng đang hiện, nên đổi tên tại chỗ cũng vào bộ nhớ.
   #show(id: StoryId, read: StoryRead): void {
+    this.#settled = this.#reading;
     this.loaded = read;
     this.fresh = true;
     this.staleError = null;
@@ -139,10 +146,64 @@ export class StoryReader {
         const next = await read();
         if (reading === this.#reading) this.#show(id, next);
       } catch (received) {
-        if (reading === this.#reading) this.error = received;
+        if (reading !== this.#reading) return;
+        this.#settled = reading;
+        this.error = received;
       }
     };
     return { read, show, refresh };
+  }
+
+  // Ghi một điều của Truyện rồi đưa kết quả lên trang mà không đọc lại. Trang sửa được trong lúc còn đọc ngầm (phiếu
+  // P-E79), nên `apply` nhận bản đang hiện lúc ghi xong, và lượt đọc còn chờ lúc đó có thể là bản trước khi ghi: bỏ
+  // nó, đọc lại.
+  async write<T>(
+    id: StoryId,
+    run: (library: LibraryAdapter) => Promise<T>,
+    apply: (read: StoryRead, result: T) => void,
+  ): Promise<void> {
+    const { library, storyId, onchanged } = this.#options;
+    const adapter = untrack(library);
+    const memory = this.#memory(id);
+    const result = await run(adapter);
+    if (memory.data) apply(memory.data, result);
+    if (!this.#mounted) onchanged();
+    else if (untrack(storyId) === id && this.#reading !== this.#settled)
+      this.#readBehind(id, adapter, (show) => show?.());
+  }
+
+  renameVolume(
+    id: StoryId,
+    volumeId: VolumeId,
+    opId: OpId,
+    title: string,
+  ): Promise<void> {
+    return this.write(
+      id,
+      (library) => library.renameVolume(opId, id, volumeId, title),
+      ({ story }, renamed) => {
+        const volume = story.volumes.find(
+          (item) => item.volume_id === volumeId,
+        );
+        if (volume) volume.title = renamed.title;
+      },
+    );
+  }
+
+  renameChapter(
+    id: StoryId,
+    chapterId: ChapterId,
+    opId: OpId,
+    title: string,
+  ): Promise<void> {
+    return this.write(
+      id,
+      (library) => library.renameChapter(opId, id, chapterId, title),
+      ({ chapters }, renamed) => {
+        const chapter = chapters.find((item) => item.chapter_id === chapterId);
+        if (chapter) chapter.title = renamed.title;
+      },
+    );
   }
 
   // Chương mới ở cuối Truyện (ngoài Quyển) hoặc cuối một Quyển, rồi mở Doc chính của nó trong Studio.

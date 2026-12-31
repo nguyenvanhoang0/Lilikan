@@ -142,29 +142,16 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 
 - **Đã đọc:** 12/12. Đọc thêm `VaultIdeas`, `VaultArchive`, `LiveResumeCard`, `StudioStatus`, `StudioPage` vì phiếu sửa thứ tự hiện của chúng.
 - **Phần 1:** chữ chờ chỉ hiện sau `[cua_so] hien_dang_tai` và giữ sẵn chỗ; bìa đứng yên; nhãn Chương hiện ngay.
-- **Phần 2:** `shell/session-memory.ts` giữ dữ liệu theo kho và màn. `shell/first-paint.svelte.ts` cho các phần của một màn đợi nhau tới `hien_dang_tai` (nội dung trong suốt nhưng vẫn dựng, nên focus và cuộn như thường) và thay kết quả đọc ngầm cùng một lúc. `library/place-memory.ts` cho Soạn thảo tên Chương từ khung đầu.
-- **Số lần đổi hình** (lệnh trễ 25 ms, kể cả nhịp thay màn; trước là sau Phần 1):
-
-| Thao tác | Trước | Sau | Lượt lệnh trước → sau |
-|---|---|---|---|
-| Soạn thảo → Thư viện | 2 | 1 | 9 → 9 |
-| Truyện → Soạn thảo | 6 | 2 | 16 → 15 |
-| Vào trang Truyện, lần đầu / về lại | 3 / 3 | 2 / 1 | 6 → 6 / 7 → 7 |
-| Về lại Timeline / Ý tưởng / Lưu trữ | 1 / 2 / 3 | 1 / 1 / 1 | 1 → 1 / 3 → 3 / 3 → 3 |
-
-- **Ca đỏ trên mã cũ:** 1, 4, 5, 6, 8 và hai ca Bất biến 1 (bộ lọc, ý đang mở; chỗ cuộn từng tab). Ca 3 và 7 là hồi quy, xanh trên mã cũ.
-- **Sửa cách đợi ở ca sẵn có:** `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped».
-- **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts` (chỗ duy nhất đọc tham số), `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte` (chỉ thứ tự hiện), `structure/LiveChapters.svelte`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 651 ca đạt. Playwright 3.001 ca xanh sau khi gộp `main`. `flicker-pages.spec.js` lặp 10/10, ca 8 viết lại cũng lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
-- **Gộp `main` 31/12 chiều** (gỡ xung đột với P-F63 ở `StudioPage.svelte`): đầu trang cũ không còn, nên cả hàng tab và khung viết hiện cùng một nhịp; tên trên dải khung cửa sổ đổi cùng nhịp đó, khi đã có số Chương. Ca 8 nay đo tên trên giấy và tên trên dải khung; bỏ nhịp chung thì ca đỏ (dải khung đổi ba lần thay vì một).
-- **Chạm PR khác** (bên gộp sau lấy `main`): #1296, #1521, #1556, #1557, #1568, #1569, #1577.
-- **Tiêu hao:** không đo được % hạn mức; 2 phiên; ngữ cảnh khoảng 150k mỗi phiên.
-
-**TL đã trả lời 31/12 11:40** ba câu cũ. Theo đó:
-
-- Lưu trữ, lệnh trễ 150 ms: lần đầu «Đang tải…» hiện sau 200 ms, nội dung có sau khoảng 620 ms; lần hai có ngay ở khung đầu, không có chữ chờ (có ca thử).
-- Nút nhãn không khóa trong lúc ghi.
-- Bìa cuộn trở lại chỉ thay một nhịp (có ca thử).
+- **Phần 2:** `shell/session-memory.ts` giữ dữ liệu theo kho và màn. `shell/first-paint.svelte.ts` cho các phần của một màn đợi nhau tới `hien_dang_tai` rồi thay kết quả đọc ngầm cùng một lúc. `library/place-memory.ts` cho Soạn thảo tên Chương từ khung đầu.
+- **Số lần đổi hình** (lệnh trễ 25 ms, kể cả nhịp thay màn; «trước» là sau Phần 1, đo trước khi có P-E73): Soạn thảo → Thư viện 2 → 1; Truyện → Soạn thảo 6 → 2; vào trang Truyện lần đầu 3 → 2, về lại 3 → 1; về lại Timeline, Ý tưởng, Lưu trữ 1, 2, 3 → 1.
+- **Sửa theo duyệt vòng 1:**
+  - Lỗi Chặn: mọi lượt đổi tên, đổi bìa ở trang Truyện và Quyển đi qua `StoryReader.write`: kết quả vào bản đang hiện theo mã, lượt đọc còn chờ lúc ghi xong thì bỏ rồi đọc lại. 12 ca (`case 6: a read answered before/after the write…`) đỏ trên mã cũ.
+  - Lưu trữ trống mà đọc lại lỗi: giữ câu «chưa có mục nào», không nhắc bộ lọc (đỏ trên mã cũ).
+  - Ca 5 thêm Ý tưởng, Lưu trữ, dòng Viết tiếp.
+- **Gộp `main` 31/12 có P-E73:** giữ đầu trang, thẻ và cách tìm của P-E73. Bộ nhớ của Kệ thêm chữ tìm, cách sắp và số trên tab; số trên tab cùng nhịp hiện đầu. Kệ hiện trước khi bản thảo đọc xong (ca 4), trừ khi không có Truyện nào. Dòng Viết tiếp giữ sẵn chỗ khi đọc chậm; đọc lại lỗi thì dòng và nút ở lại.
+- **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts`, `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte`, `structure/LiveChapters.svelte`.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier đạt; `cargo test`, `node --test` và toàn bộ Playwright đang chạy.
+- **Tiêu hao:** không đo được % hạn mức; 4 phiên.
 
 **Câu hỏi cho TL:**
 

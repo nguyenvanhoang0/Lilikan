@@ -253,30 +253,23 @@
       openDoc({ context_id: contextId, doc_id: docId });
   }
 
-  async function renameVolume(volume: Volume, opId: OpId, title: string) {
-    const renamed = await library.renameVolume(opId, storyId, volumeId, title);
-    volume.title = renamed.title;
-  }
+  const renameVolume = (opId: OpId, title: string) =>
+    reader.renameVolume(storyId, volumeId, opId, title);
 
-  async function changeCover(volume: Volume, opId: OpId, cover: CoverChange) {
-    const changed = await library.changeVolumeCover(
-      opId,
+  const changeCover = (opId: OpId, cover: CoverChange) => {
+    const id = volumeId;
+    return reader.write(
       storyId,
-      volumeId,
-      cover,
+      (adapter) => adapter.changeVolumeCover(opId, storyId, id, cover),
+      ({ story }, { cover_asset_id }) => {
+        const volume = story.volumes.find(({ volume_id }) => volume_id === id);
+        if (volume) volume.cover_asset_id = cover_asset_id;
+      },
     );
-    volume.cover_asset_id = changed.cover_asset_id;
-  }
+  };
 
-  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
-    const renamed = await library.renameChapter(
-      opId,
-      storyId,
-      chapter.chapter_id,
-      title,
-    );
-    chapter.title = renamed.title;
-  }
+  const renameChapter = (opId: OpId, { chapter_id }: Chapter, title: string) =>
+    reader.renameChapter(storyId, chapter_id, opId, title);
 </script>
 
 {#snippet chapterName(chapterId: ChapterId)}
@@ -348,8 +341,7 @@
           detail: volume.title || t("library.story.volume_untitled"),
         }}
         assetId={volume.cover_asset_id}
-        onchange={(opId: OpId, cover: CoverChange) =>
-          changeCover(volume, opId, cover)}
+        onchange={changeCover}
         {readOnly}
       />
       <div class="facts">
@@ -358,8 +350,7 @@
           value={volume.title}
           untitled={t("library.story.volume_untitled")}
           {readOnly}
-          onsave={(opId: OpId, title: string) =>
-            renameVolume(volume, opId, title)}
+          onsave={renameVolume}
         />
         <p class="muted">{chapterCountText(chapters.length)}</p>
         <div class="actions">

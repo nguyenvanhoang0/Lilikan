@@ -456,6 +456,13 @@
   </div>
 {/snippet}
 
+{#snippet readProblem(reason: string)}
+  {@render problem(
+    t("archive.list.read_failed", { reason }),
+    () => void refresh(),
+  )}
+{/snippet}
+
 <section aria-label={t("archive.title")} tabindex="-1" bind:this={root}>
   <p class="hint">{t("archive.list.vault_hint")}</p>
   {#if readOnly}<ViewStateNotice state="read_only" />{/if}
@@ -474,7 +481,9 @@
     </p>
   {/if}
 
-  {#if listing?.total === 0 && !isFiltered(filter) && !readError}
+  {#if listing?.total === 0 && !isFiltered(filter)}
+    <!-- Đọc lại lỗi thì câu «chưa có mục nào» của lần trước ở lại, không nói là do bộ lọc (phiếu P-E79). -->
+    {#if readError}{@render readProblem(readError)}{/if}
     <EmptyState
       title={t("archive.list.first.title")}
       description={t("archive.list.first.description")}
@@ -493,12 +502,7 @@
         onfilter={setFilter}
       />
     {/if}
-    {#if readError}
-      {@render problem(
-        t("archive.list.read_failed", { reason: readError }),
-        () => void refresh(),
-      )}
-    {/if}
+    {#if readError}{@render readProblem(readError)}{/if}
     <!-- Đọc lại lỗi thì danh sách đang hiện ở lại, lỗi đứng trên nó (phiếu P-E79). -->
     {#if readError && (listing === null || searching)}
       <!-- Chưa có gì để hiện dưới dòng báo lỗi. -->

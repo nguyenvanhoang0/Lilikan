@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 import {
   changes,
   installLatency,
@@ -20,7 +20,11 @@ const STUDIO_HASH = `#/studio/${CONTEXT}/${DOC}`;
 const ipc = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const go = (page, hash) =>
   page.evaluate((next) => (globalThis.location.hash = next), hash);
-const tab = (page, name) => page.getByRole("tab", { name, exact: true });
+// Nhãn tab của Thư viện kèm số hàng (phiếu P-E73).
+const tab = (page, name) =>
+  page.getByRole("tab", {
+    name: typeof name === "string" ? new RegExp(`^${name}( \\d+)?$`) : name,
+  });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const cards = (page) => page.locator("[data-story-id]");
 const callsOf = async (page, name) =>
@@ -44,7 +48,7 @@ async function changesAfter(page, act, settled) {
   return changes(await stopFrames(page)).length - 2;
 }
 
-// Kệ có 12 Truyện có bìa, và máy có chỗ đang viết để thẻ Viết tiếp hiện.
+// Kệ có 12 Truyện có bìa, và máy có chỗ đang viết để dòng Viết tiếp hiện.
 async function openFullLibrary(page) {
   await openLibrary(page, "?images=12");
   await go(page, STUDIO_HASH);
@@ -73,7 +77,7 @@ async function openFullLibrary(page) {
   });
   await page.reload();
   await expect(cards(page).locator("img").first()).toBeVisible();
-  await expect(page.locator("[data-resume-card]")).toBeVisible();
+  await expect(page.locator("[data-resume-line]")).toBeVisible();
 }
 
 test("P-E79 part 2 case 1: from the Studio back to a full Library", async ({
@@ -91,7 +95,7 @@ test("P-E79 part 2 case 1: from the Studio back to a full Library", async ({
     );
     if (cards.length === 0) return null;
     return {
-      resume: document.querySelector("[data-resume-card]") !== null,
+      resume: document.querySelector("[data-resume-line]") !== null,
       bare: cards.filter(
         (card) =>
           card.querySelector(".cover") &&
@@ -270,9 +274,9 @@ test("P-E79 part 2 case 4: a slow draft list leaves the shelf usable and loads i
   const panel = page.getByRole("tabpanel");
   await expect(panel.getByRole("status")).toHaveText("Đang tải…");
   await expect(tab(page, "Bản thảo")).toHaveAttribute("aria-selected", "true");
-  await expect(button(page, "Truyện mới")).toBeEnabled();
+  await expect(button(page, "+ Tạo Truyện")).toBeEnabled();
   const before = await cards(page).first().boundingBox();
-  await expect(tab(page, /^Bản thảo · \d/)).toBeVisible({ timeout: 5000 });
+  await expect(tab(page, /^Bản thảo \d/)).toBeVisible({ timeout: 5000 });
   expect(await cards(page).first().boundingBox()).toEqual(before);
 });
 
@@ -297,6 +301,68 @@ for (const [name, open, command, kept] of [
     await expect(retry).toHaveCount(0);
     await expect(page.locator(kept).first()).toBeVisible();
   });
+
+test("P-E79 part 2 case 5: a failed idea list keeps the ideas that are showing", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  await tab(page, "Ý tưởng").click();
+  await button(page, "Ghi ý").first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nội dung").fill("Bến cũ đổi tên");
+  await button(dialog, "Ghi ý").click();
+  const rows = page.locator("[data-idea-id]");
+  await expect(rows).toHaveCount(1);
+  await tab(page, "Wiki").click();
+  await expect(rows).toHaveCount(0);
+  await ipc(page).fail("ideaList", undefined, "db.busy");
+  await tab(page, "Ý tưởng").click();
+  const retry = button(page.getByRole("tabpanel"), "Thử lại");
+  await expect(retry).toBeVisible();
+  await expect(rows).toHaveCount(1);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect(rows).toHaveCount(1);
+});
+
+test("P-E79 part 2 case 5: a failed read of an empty Archive does not blame the filter", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  await tab(page, "Lưu trữ").click();
+  const empty = page.getByText("Chưa có mục nào trong Lưu trữ.");
+  await expect(empty).toBeVisible();
+  await tab(page, "Wiki").click();
+  await expect(empty).toHaveCount(0);
+  await ipc(page).fail("vaultArchiveList", undefined, "db.busy");
+  await tab(page, "Lưu trữ").click();
+  const retry = button(page.getByRole("tabpanel"), "Thử lại");
+  await expect(retry).toBeVisible();
+  await expect(empty).toBeVisible();
+  await expect(page.getByText("Không có mục khớp bộ lọc")).toHaveCount(0);
+  await expect(button(page, "Bỏ lọc")).toHaveCount(0);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect(empty).toBeVisible();
+});
+
+test("P-E79 part 2 case 5: a failed resume read keeps the line and the button", async ({
+  page,
+}) => {
+  await openFullLibrary(page);
+  const line = page.locator("[data-resume-line]");
+  await go(page, "#/settings");
+  await expect(line).toHaveCount(0);
+  await ipc(page).fail("edResumeGet", undefined, "db.busy");
+  await go(page, "#/");
+  const retry = button(page, "Thử lại");
+  await expect(retry).toBeVisible();
+  await expect(line).toContainText("Viết tiếp");
+  await expect(button(page, "Viết tiếp")).toBeEnabled();
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect(line).toBeVisible();
+});
 
 test("P-E79 part 2 case 5: a failed draft list keeps the drafts that are showing", async ({
   page,
@@ -342,6 +408,119 @@ test("P-E79 part 2 case 6: a background read keeps the Volume title being typed"
   await page.keyboard.press("Enter");
   await expect(summary).toContainText("Gió lớn dần");
 });
+
+// Duyệt vòng 1: trang sửa được trong lúc còn đọc ngầm, nên bản đọc trước lượt ghi không được đè lên điều vừa lưu, dù
+// nó về trước hay sau câu trả lời của lượt ghi.
+const rename = (target, field) => async (page) => {
+  await target(page).focus();
+  await page.keyboard.press("F2");
+  await page.locator(field).fill("Tên mới");
+  await page.keyboard.press("Enter");
+};
+const summaryOf = (page) => page.locator(".volume summary").first();
+const titleOf = (page) => page.locator("h1").getByRole("button").first();
+const chapterOf = (page) =>
+  page.getByRole("article").locator(`a[href*="${DOC}"]`).first();
+const VOLUME_HASH = `${STORY_HASH}/volume/00000000-0000-0000-0000-000000000012`;
+const WRITES = [
+  {
+    what: "the Story title",
+    hash: STORY_HASH,
+    command: "libStoryUpdate",
+    write: rename(titleOf, ".facts input"),
+    shown: titleOf,
+  },
+  {
+    what: "a Volume title on the Story page",
+    hash: STORY_HASH,
+    command: "libVolumeUpdate",
+    write: rename(summaryOf, ".volume-rename input"),
+    shown: summaryOf,
+  },
+  {
+    what: "the title of the Volume page",
+    hash: VOLUME_HASH,
+    command: "libVolumeUpdate",
+    write: rename(titleOf, ".facts input"),
+    shown: titleOf,
+  },
+  {
+    what: "a Chapter title",
+    hash: STORY_HASH,
+    command: "libChapterUpdate",
+    write: rename(chapterOf, ".editable.row.editing input"),
+    shown: chapterOf,
+  },
+  {
+    what: "a cleared Story cover",
+    hash: STORY_HASH,
+    command: "libStoryUpdate",
+    write: async (page) => {
+      await button(page, "Xem ảnh bìa").click();
+      await button(page, "Bỏ ảnh bìa").click();
+    },
+    shown: (page) => button(page, "Thêm ảnh bìa…"),
+  },
+  {
+    what: "a new Volume cover",
+    hash: VOLUME_HASH,
+    command: "libVolumeUpdate",
+    write: async (page) => {
+      await button(page, "Thêm ảnh bìa…").click();
+      const images = page.getByRole("group", { name: "Thư viện ảnh" });
+      await images.getByRole("button", { name: / 3$/ }).click();
+      await button(page, "Lưu").click();
+    },
+    shown: (page) => button(page, "Xem ảnh bìa"),
+  },
+];
+for (const { what, hash, command, write, shown } of WRITES)
+  for (const order of ["before", "after"])
+    test(`P-E79 part 2 case 6: a read answered ${order} the write keeps ${what}`, async ({
+      page,
+    }) => {
+      const calls = ipc(page);
+      const release = async (name) => {
+        await expect
+          .poll(async () => (await calls.held()).map((call) => call.command))
+          .toContain(name);
+        const call = (await calls.held()).find((held) => held.command === name);
+        await calls.release(name, call.callNumber);
+      };
+      // Không dùng móc độ trễ: nó thả ngay câu trả lời bị giữ sau khi lõi đã đọc.
+      await page.addInitScript(installSampleHook);
+      await page.goto(`/?images=3${hash}`);
+      await expect(page.locator(".facts")).toBeVisible();
+      await go(page, "#/");
+      await expect(cards(page).first()).toBeVisible();
+      // `after`: lõi đã đọc xong bản cũ, chỉ câu trả lời tới muộn.
+      await calls.fail("libStoryGet", undefined, undefined, {
+        hold: true,
+        after: order === "after",
+      });
+      if (order === "before") await calls.hold(command, undefined);
+      const reads = await callsOf(page, "libStoryGet");
+      await go(page, hash);
+      await expect(page.locator(".facts")).toBeVisible();
+      await write(page);
+      if (order === "before") {
+        await release("libStoryGet");
+        await page.waitForTimeout(300);
+        await release(command);
+      } else {
+        await expect.poll(() => callsOf(page, command)).toBe(1);
+        await page.waitForTimeout(100);
+        await release("libStoryGet");
+      }
+      await page.waitForTimeout(300);
+      const kept = shown(page);
+      if (what.endsWith("cover")) await expect(kept).toBeVisible();
+      else await expect(kept).toContainText("Tên mới");
+      // Bản đọc bị bỏ thì đọc lại đúng một lần; bản đã về trước thì không đọc thêm.
+      expect(await callsOf(page, "libStoryGet")).toBe(
+        reads + (order === "after" ? 2 : 1),
+      );
+    });
 
 test("P-E79 part 2 case 7: another vault never shows what the last vault had", async ({
   page,
@@ -419,7 +598,7 @@ test("P-E79 part 2 shows no loading text when returning to the Archive tab at 15
     const selected = document.querySelector(
       '[role="tab"][aria-selected="true"]',
     );
-    if (selected?.textContent.trim() !== "Lưu trữ") return null;
+    if (!selected?.textContent.trim().startsWith("Lưu trữ")) return null;
     const panel = document.querySelector('[role="tabpanel"]');
     return {
       ready: panel.textContent.includes("Chưa có mục nào trong Lưu trữ."),

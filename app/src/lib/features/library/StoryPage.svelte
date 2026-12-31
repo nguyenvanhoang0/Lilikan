@@ -393,39 +393,29 @@
     });
   }
 
-  async function changeCover(shown: StoryRead, opId: OpId, cover: CoverChange) {
-    const { story } = shown.story;
-    const changed = await library.changeStoryCover(opId, story.story_id, cover);
-    story.cover_asset_id = changed.cover_asset_id;
-  }
-
-  async function renameStory(shown: StoryRead, opId: OpId, title: string) {
-    shown.story.story = await library.renameStory(
-      opId,
-      shown.story.story.story_id,
-      title,
+  const changeCover = (id: StoryId, opId: OpId, cover: CoverChange) =>
+    reader.write(
+      id,
+      (adapter) => adapter.changeStoryCover(opId, id, cover),
+      ({ story: { story } }, { cover_asset_id }) => {
+        story.cover_asset_id = cover_asset_id;
+      },
     );
-  }
 
-  async function renameVolume(volume: Volume, opId: OpId, title: string) {
-    const renamed = await library.renameVolume(
-      opId,
-      storyId,
-      volume.volume_id,
-      title,
+  const renameStory = (id: StoryId, opId: OpId, title: string) =>
+    reader.write(
+      id,
+      (adapter) => adapter.renameStory(opId, id, title),
+      (read, renamed) => {
+        read.story.story = renamed;
+      },
     );
-    volume.title = renamed.title;
-  }
 
-  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
-    const renamed = await library.renameChapter(
-      opId,
-      storyId,
-      chapter.chapter_id,
-      title,
-    );
-    chapter.title = renamed.title;
-  }
+  const renameVolume = ({ volume_id }: Volume, opId: OpId, title: string) =>
+    reader.renameVolume(storyId, volume_id, opId, title);
+
+  const renameChapter = (opId: OpId, { chapter_id }: Chapter, title: string) =>
+    reader.renameChapter(storyId, chapter_id, opId, title);
 
   // F2 ở dòng Quyển; ô sửa nằm ngoài `<summary>` nên dòng gọi sang.
   function volumeKeys(event: KeyboardEvent, volumeId: VolumeId) {
@@ -516,7 +506,7 @@
         }}
         assetId={story.story.cover_asset_id}
         onchange={(opId: OpId, cover: CoverChange) =>
-          changeCover(shown, opId, cover)}
+          changeCover(story.story.story_id, opId, cover)}
         {readOnly}
       />
       <div class="facts">
@@ -526,7 +516,7 @@
           untitled={t("library.story.untitled")}
           {readOnly}
           onsave={(opId: OpId, title: string) =>
-            renameStory(shown, opId, title)}
+            renameStory(story.story.story_id, opId, title)}
         />
         <dl>
           <dt>{t("library.story.genre")}</dt>

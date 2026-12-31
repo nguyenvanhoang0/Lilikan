@@ -171,7 +171,9 @@ for (const ms of [25, 150])
       "Ý tưởng",
       ...(ms < 100 ? ["Lưu trữ"] : []),
     ]) {
-      const tab = page.getByRole("tab", { name, exact: true });
+      const tab = page.getByRole("tab", {
+        name: new RegExp(`^${name}( \\d+)?$`),
+      });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
       await page.waitForTimeout(ms * 4 + 50);
@@ -267,7 +269,8 @@ test("P-E79 part 2 case 2: returning to the Timeline tab shows its list in every
   await page.setViewportSize({ width: 1100, height: 700 });
   await installLatency(page, 25);
   await page.goto("/#/");
-  const tab = (name) => page.getByRole("tab", { name, exact: true });
+  const tab = (name) =>
+    page.getByRole("tab", { name: new RegExp(`^${name}( \\d+)?$`) });
   const rows = page.locator("[data-item]");
   await tab("Timeline").click();
   await expect(rows.first()).toBeVisible();
@@ -286,7 +289,7 @@ test("P-E79 part 2 case 2: returning to the Timeline tab shows its list in every
     const selected = document.querySelector(
       '[role="tab"][aria-selected="true"]',
     );
-    return selected?.textContent.trim() === "Timeline"
+    return selected?.textContent.trim().startsWith("Timeline")
       ? document.querySelectorAll("[data-item]").length
       : null;
   });
@@ -305,7 +308,8 @@ test("P-E79 part 2 case 5: a failed background read keeps the Timeline list and 
 }) => {
   await installLatency(page, 0);
   await page.goto("/#/");
-  const tab = (name) => page.getByRole("tab", { name, exact: true });
+  const tab = (name) =>
+    page.getByRole("tab", { name: new RegExp(`^${name}( \\d+)?$`) });
   const rows = page.locator("[data-item]");
   await tab("Timeline").click();
   await expect(rows.first()).toBeVisible();
