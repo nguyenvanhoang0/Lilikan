@@ -783,6 +783,11 @@
   const inSettings = $derived(route.page === "settings");
   // Vỏ có thanh điều hướng: kho đã mở và không ở trang thử lệnh.
   const inShell = $derived(route.page !== "vault_status" && phase === "ready");
+  // Tập trung (P-E87): không nhớ qua lần mở app, rời Soạn thảo thì ra.
+  let focusing = $state(false);
+  $effect(() => {
+    if (!inStudio || !inShell) focusing = false;
+  });
   const inLibrary = $derived(
     route.page === "library" ||
       route.page === "story" ||
@@ -1156,6 +1161,11 @@
           .querySelector<HTMLElement>("main [contenteditable=true]")
           ?.focus();
     });
+  }
+
+  // F11 là phím Tập trung của Soạn thảo; ở đâu cũng không cho WebView2 bật toàn màn hình (P-E87).
+  function blockFullScreen(event: KeyboardEvent) {
+    if (event.key === "F11" || event.code === "F11") event.preventDefault();
   }
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
@@ -2062,6 +2072,7 @@
 </script>
 
 <svelte:window
+  onkeydowncapture={blockFullScreen}
   onhashchange={followHash}
   onfocus={() => {
     if (dataActive) void checkFolder();
@@ -2141,9 +2152,9 @@
     {/if}
   </div>
 {:else}
-  <div class="shell">
-    <TitleBar {frame} {place} railOnLeft={true} />
-    <div class="rail-slot">
+  <div class="shell" class:focusing>
+    <TitleBar {frame} {place} railOnLeft={!focusing} tucked={focusing} />
+    <div class="rail-slot" inert={focusing}>
       <Navbar
         inLibrary={libraryCurrent}
         {libraryHref}
@@ -2593,6 +2604,8 @@
     />
   {:else if route.page === "studio"}
     <StudioPage
+      {focusing}
+      onfocusing={(on: boolean) => (focusing = on)}
       bind:this={studioPage}
       version={routeVersion}
       space={studioSpace}
@@ -2705,6 +2718,19 @@
   .shell {
     grid-template-columns: auto minmax(0, 1fr);
     background: var(--color-bg);
+  }
+
+  /* Tập trung: bỏ hẳn cột của thanh điều hướng và hàng của dải khung. Thanh vẫn ở trong trang, chỉ ẩn. */
+  .shell.focusing {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .shell.focusing .rail-slot {
+    position: absolute;
+    inset-block: 0;
+    visibility: hidden;
   }
 
   /* Rộng hết cột để thanh cuộn sát mép phải cửa sổ dù trang hẹp hơn. `relative`: phần tử `absolute` trong trang
@@ -2825,6 +2851,16 @@
 
   .content.studio > .draft-error {
     margin: var(--space-4);
+  }
+
+  .shell.focusing .content.studio {
+    block-size: 100dvh;
+    padding: 0;
+  }
+
+  /* Dải «Đây là bản sao» (phiếu P-G43) cất như mọi dải báo. */
+  .shell.focusing .content > :global([data-vault-copy]) {
+    display: none;
   }
 
   /* Kệ dùng hết bề ngang vùng giữa (phiếu P-E73). */

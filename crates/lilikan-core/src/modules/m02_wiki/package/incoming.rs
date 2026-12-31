@@ -173,6 +173,17 @@ fn local_links(db: &Connection, id: Uuid) -> Result<BTreeSet<Link>, AppError> {
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// Hồ sơ đầu tiên đã gộp vào hồ sơ khác ở máy, nên không nhận thêm tham chiếu.
+pub(super) fn merged_away(db: &Connection, ids: &BTreeSet<Uuid>) -> Result<Option<Uuid>, AppError> {
+    let mut merged = db.prepare_cached("SELECT 1 FROM wiki_redirects WHERE from_profile_id=?1")?;
+    for id in ids {
+        if merged.exists([id.as_bytes()])? {
+            return Ok(Some(*id));
+        }
+    }
+    Ok(None)
+}
+
 /// Sửa hàng gốc, bỏ hàng con gói không có và gỡ các liên kết để bước nạp ghi lại.
 /// Trạng thái Lưu trữ nằm ở `objects` nên không bị chạm. Trả các tham chiếu ở máy trước khi
 /// thay, để bước nạp biết tham chiếu nào vừa quay về.

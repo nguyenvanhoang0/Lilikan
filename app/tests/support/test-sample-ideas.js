@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -23,7 +24,7 @@ before(async () => {
   }
 });
 
-async function linkedIdeas() {
+async function emptyStory() {
   const values = new Map();
   const commands = sampleCommands(
     {
@@ -33,6 +34,11 @@ async function linkedIdeas() {
     { empty: true, failLibraryWith: null },
   );
   const { story_id } = await commands.libStoryCreate({ op_id: "story" });
+  return { commands, story_id };
+}
+
+async function linkedIdeas() {
+  const { commands, story_id } = await emptyStory();
   const { context_id } = await commands.libStoryGet({ story_id });
   const chapters = [];
   for (const op_id of ["fifth", "twelfth"]) {
@@ -88,7 +94,7 @@ async function linkedIdeas() {
   }
   const list = (filters) =>
     commands.ideaList({ archived: false, limit: 24, ...filters });
-  return { list, twelfth };
+  return { list, story_id, twelfth };
 }
 
 const ids = ({ items }) => items.map(({ id }) => id).sort();
@@ -119,4 +125,47 @@ test("P-A88: the sample bridge keeps the full list without a target", async () =
   const { list } = await linkedIdeas();
   assert.equal((await list({})).total, 4);
   assert.deepEqual(ids(await list({ use_code: "none" })), ["detached", "free"]);
+});
+
+test("P-G02: the sample bridge finds ideas like the core", async () => {
+  // Cùng tệp ca với `sample_bridge_cases_hold_on_a_real_vault` ở lõi.
+  const { ideas, cases } = JSON.parse(
+    await readFile(new URL("idea-search-cases.json", import.meta.url), "utf8"),
+  );
+  const { commands, story_id } = await emptyStory();
+  for (const { key, title, body, tags } of ideas) {
+    await commands.ideaCreate({ op_id: key, scope_id: story_id, title, body });
+    for (const name of tags) {
+      const { tag } = await commands.ideaTagCreate({
+        op_id: `${key}-${name}`,
+        scope_id: story_id,
+        name,
+      });
+      await commands.ideaTagLink({
+        op_id: `link-${key}-${name}`,
+        idea_id: key,
+        tag_id: tag.id,
+        linked: true,
+      });
+    }
+  }
+  for (const { text, expected } of cases) {
+    const page = await commands.ideaList({ archived: false, limit: 24, text });
+    assert.deepEqual(ids(page), [...expected].sort(), text);
+    assert.equal(page.index_updating, false);
+  }
+});
+
+test("P-G02: «unused» looks only at the current place", async () => {
+  const { list, story_id, twelfth } = await linkedIdeas();
+  for (const [filters, expected] of [
+    [{}, ["detached", "free"]],
+    [{ scope_id: story_id }, ["detached", "free"]],
+    [{ target_id: twelfth }, ["moved"]],
+  ])
+    assert.deepEqual(
+      ids(await list({ use_code: "unused", ...filters })),
+      expected,
+      JSON.stringify(filters),
+    );
 });

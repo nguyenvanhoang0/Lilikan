@@ -9,7 +9,7 @@ use super::{
     wire::NODE_PROFILE,
     *,
 };
-use crate::foundation::n1_vault::package::ExternalEndpoint;
+use crate::foundation::n1_vault::{import::ImportChoices, package::ExternalEndpoint};
 
 pub(super) fn at_scene(row: &Value) -> bool {
     !row[SCENE_FIELD].is_null()
@@ -268,6 +268,44 @@ fn mismatch(importing: bool, list: &List, owner: Uuid, detail: String) -> AppErr
     error
 }
 
+/// Hệ hoặc cây đang giữ bản máy mà thiếu bậc, kỹ năng của một người sắp nạp. Chỉ hỏi kho khi
+/// hệ, cây không vào cùng lượt: gói luôn mang đủ phần mà người trong gói dùng.
+pub(super) fn missing_owner(
+    db: &Connection,
+    records: &[Value],
+    choices: &ImportChoices,
+) -> Result<Option<(&'static str, Uuid)>, AppError> {
+    for record in records.iter().filter(|row| row["kind"] == HOLDER_KIND) {
+        for list in &LISTS {
+            for entry in items(record, list.name)? {
+                let owner = id(entry, list.owner)?;
+                if !choices.loads(list.owner_kind, owner) && !has_part(db, list, owner, entry)? {
+                    return Ok(Some((list.owner_kind, owner)));
+                }
+            }
+        }
+    }
+    Ok(None)
+}
+
+// Lần rời hệ không trỏ bậc nào, chỉ cần có hệ.
+fn has_part(db: &Connection, list: &List, owner: Uuid, entry: &Value) -> Result<bool, AppError> {
+    if entry[list.part].is_null() {
+        return Ok(db
+            .prepare_cached(&format!(
+                "SELECT 1 FROM {} WHERE {}=?1",
+                list.owner_table, list.owner
+            ))?
+            .exists([owner.as_bytes()])?);
+    }
+    Ok(db
+        .prepare_cached(&format!(
+            "SELECT 1 FROM {} WHERE {}=?1 AND {}=?2",
+            list.part_table, list.owner, list.part
+        ))?
+        .exists(params![owner.as_bytes(), text(entry, list.part)?])?)
+}
+
 // Người lấy bản gói mà hệ giữ bản máy thì bậc trong gói có thể không có ở hệ đó.
 fn check_target(
     tx: &Transaction<'_>,
@@ -309,13 +347,7 @@ fn check_target(
         return Ok(());
     }
     let part = text(entry, list.part)?;
-    if tx
-        .prepare_cached(&format!(
-            "SELECT 1 FROM {} WHERE {}=?1 AND {}=?2",
-            list.part_table, list.owner, list.part
-        ))?
-        .exists(params![owner.as_bytes(), part])?
-    {
+    if has_part(tx, list, owner, entry)? {
         return Ok(());
     }
     Err(mismatch(

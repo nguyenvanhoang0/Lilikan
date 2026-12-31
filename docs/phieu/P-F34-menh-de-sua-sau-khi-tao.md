@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
 | 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
 | 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
-| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.217 |
+| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.183 |
 
 ## Mục tiêu
 
@@ -39,10 +39,12 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 | 10 | Ghi sai một lượt thì phải xóa rồi ghi lại (MD-227) | ⋯ ở mỗi lượt có «Sửa lượt…»: mở lại đúng hộp Thêm việc với mọi ô đã điền, nút «Lưu lượt», đổi được cả cảnh; Hoàn tác trả cả thứ tự cũ |
 | 11 | Ghi khi Chương chưa chia cảnh, về sau chia (MD-228) | trang mệnh đề có một dòng «2 việc còn gắn cả Chương 5 · Chọn cảnh», mở hộp ở hàng 10; app không tự chuyển vì không biết việc nào thuộc cảnh nào |
 | 12 | Chương 22 kể lại rằng Lan đã thấy hung thủ từ trước; Lan nói dối ở Chương 20 (MD-74): nay Chương 20 ghi Lan «Tin sai», lời là «Nói bừa mà sai» | hộp Thêm việc có ô «Người này đã biết từ trước», chọn «Trước truyện» hoặc một cảnh: app ghi lượt của Lan ở chỗ đó, lượt của Độc giả ở Chương 22 đang kể. Chương 20 thành Lan «Biết», lời «Nói dối». Hai lượt, một Hoàn tác; hai lượt hiện kèm nhau, «kể ở Chương 22» |
+| 13 | Đang viết Chương 14 mới tạo «Ai giết ông Bảy?», quay lại ghi con dao đã lộ ở Chương 4 (MD-329) | chọn cảnh sớm hơn chỗ bắt đầu thì hộp nói «Câu hỏi này đang bắt đầu ở Chương 14. Lưu thì nó bắt đầu từ Chương 4.»; lưu thì dời chỗ bắt đầu rồi ghi việc, một Hoàn tác trả cả hai. Nay báo lỗi ở ô cảnh, không nói vì sao |
+| 14 | Xem «Tính tới» ở một Chương có cảnh hồi tưởng (MD-331) | cột đó mang dấu «đọc theo thứ tự Chương», cùng câu với [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) ca 13 |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/propositions/`, bộ chọn hồ sơ dùng chung với [P-E38](P-E38-noi-man-quan-he.md), `app/src/lib/bridge/`, `app/src/app/` (mở cảnh kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+`app/src/lib/features/propositions/`, bộ chọn hồ sơ dùng chung với [P-E38](P-E38-noi-man-quan-he.md), `app/src/lib/bridge/`, `app/src/app/` (mở cảnh kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. `src-tauri/src/`, `docs/phat-trien/hop-dong/lenh_nen_v0.toml`, `m06_prop/commands` (đăng ký lệnh `prop_start_set` cho hàm sẵn có, dời từ [P-E51](P-E51-nen-tren-man-menh-de.md) sang đây; phiếu nào gộp trước thì thêm). Không sửa luật ở lõi.
 
 ## Hợp đồng
 

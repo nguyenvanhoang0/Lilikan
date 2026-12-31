@@ -6,7 +6,6 @@ use crate::{
         NarrativeChange, NarrativeChangeHook, NarrativeKind, review::ShiftReview,
     },
 };
-use std::collections::{HashMap, HashSet};
 
 /// Nhận mạch kể sau khi ghi. Chuyển nguyên lỗi đọc và ghi để bên gọi quay lui.
 pub struct FactsShift<'a>(pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>);
@@ -178,6 +177,7 @@ impl FactsShift<'_> {
         let mut view = View {
             profile: Uuid::nil(),
             units: units.unwrap_or_default(),
+            many: many_value_codes(tx, scope)?,
         };
         for ((profile, attribute), ids) in groups {
             view.profile = profile;
