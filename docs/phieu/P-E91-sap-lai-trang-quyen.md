@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 69–195 | 69–195 | 496 |
-| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–477 | 301–477 | 329 |
+| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 69–195 | 69–195 | 452 |
+| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–477 | 301–477 | 336 |
 | 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–157 | 1–157 | 661 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |

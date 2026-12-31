@@ -9,22 +9,22 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 218 |
+| 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 206 |
 | 2 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 38–54 | 38–54 | 175 |
-| 3 | `src-tauri/src/vault.rs` | dòng 423–520 | 423–520 | 329 |
-| 4 | `src-tauri/src/state.rs` | dòng 156–191 | 156–191 | 168 |
+| 3 | `src-tauri/src/vault.rs` | dòng 423–520 | 423–520 | 389 |
+| 4 | `src-tauri/src/state.rs` | dòng 156–191 | 156–191 | 145 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 85–175 | 85–175 | 329 |
-| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 115–150 | 115–150 | 157 |
-| 7 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 258–302 | 258–302 | 91 |
-| 8 | `app/src/app/App.svelte` | dòng 1350–1434 | 1350–1434 | 293 |
-| 9 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 251 |
-| 10 | `src-tauri/src/tests/vault_discovery.rs` | dòng 195–210 | 195–210 | 75 |
-| 11 | `src-tauri/src/vault.rs` | dòng 82–101 | 82–101 | 80 |
-| 12 | `app/src/app/App.svelte` | dòng 1292–1311 | 1292–1311 | 88 |
+| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 115–150 | 115–150 | 231 |
+| 7 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 258–302 | 258–302 | 100 |
+| 8 | `app/src/app/App.svelte` | dòng 1350–1434 | 1350–1434 | 373 |
+| 9 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 265 |
+| 10 | `src-tauri/src/tests/vault_discovery.rs` | dòng 195–210 | 195–210 | 71 |
+| 11 | `src-tauri/src/vault.rs` | dòng 82–101 | 82–101 | 82 |
+| 12 | `app/src/app/App.svelte` | dòng 1292–1311 | 1292–1311 | 92 |
 
 ## Mục tiêu
 
