@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230.
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -25,8 +25,8 @@
 
 1. Mệnh đề có **một** đáp án cuối cho đúng bảng như nay, từng ô.
 2. Biết thêm một đáp án không làm mất đáp án đã biết.
-3. Chỉ đọc, luôn tính lại: không cột mới, không migration.
-4. «Nói dối» chỉ khi người nói **biết** điều mình nói là sai.
+3. Kết quả bảng luôn tính lại, không lưu. Chỉ lưu điều tác giả nói: lượt chứng kiến đã thấy đáp án nào.
+4. Câu «Không phải X» chỉ là «Nói dối» khi người nói **biết** X là đáp án.
 
 ## Bảng ca
 
@@ -35,8 +35,8 @@
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Biết Dì Tư, tin thêm một người không phải đáp án | «Biết một phần», kèm điều tin sai |
 | 3 | Biết Dì Tư, thật lòng nói «Không phải Chú Năm» | không là «Nói dối»: là nói sai mà không biết |
-| 4 | Biết cả hai, nói «Chỉ có Dì Tư», «Không phải Chú Năm» | «Nói dối» |
-| 5 | Chứng kiến, Bằng chứng (thấy sự thật) khi có hai đáp án | hỏi đã thấy đáp án nào, chọn sẵn mọi đáp án như nay |
+| 4 | Biết cả hai, nói «Không phải Chú Năm» | «Nói dối» |
+| 5 | Chứng kiến, Bằng chứng khi có từ hai đáp án cuối | hộp hỏi đã thấy đáp án nào, chọn sẵn mọi đáp án như nay; ba đáp án mà thấy hai thì lưu đúng hai |
 | 6 | Đổi từ hai đáp án cuối về một, rồi ngược lại | bảng tính lại; lượt đã ghi giữ nguyên |
 | 7 | Gợi ý đóng khi Độc giả biết một trên hai | «Sáng tỏ một phần», không gợi ý đóng; tác giả vẫn đóng tay được |
 | 8 | Lọc «Biết đúng», «Tin sai» ở danh sách | người biết một phần không vào «Biết đúng»; có mục «Biết một phần» |
@@ -45,14 +45,23 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `src-tauri/src/` (tệp lệnh Mệnh đề, kiểu trả về); `contracts/` của M6 nếu trạng thái đi qua hợp đồng đọc (phiếu cho phép, kèm schema và bản giả); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `prop_table_get`, `prop_list`); `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `src-tauri/src/` (tệp lệnh Mệnh đề, kiểu trả về); `contracts/` của M6 nếu trạng thái đi qua hợp đồng đọc (phiếu cho phép, kèm schema và bản giả); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `prop_table_get`, `prop_list`); `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; **một** migration ở `docs/phat-trien/sqlite/workspace/m06_prop/` và phần gói; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Chữ «Biết một phần» đã có ở lõi cho người biết «Không phải X» ([P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md)): dùng lại trạng thái đó, trả thêm số đáp án đã biết và tổng số.
 - Đổi câu 2 trong Bất biến 2 và ca 14 của P-M67; ghi một dòng trỏ sang phiếu này, kể tên ca đổi kỳ vọng ở Bàn giao.
-- Ca 5: ô chọn chỉ hiện khi có từ hai đáp án cuối; lượt cũ không ghi đáp án nào thì hiểu là thấy đủ, như nay.
+- Ca 5: một bảng con giữ các đáp án đã thấy của lượt, đi theo gói; trống nghĩa là thấy đủ, nên lượt cũ như nay. Ô chọn chỉ hiện khi có từ hai đáp án cuối.
+- **Lời của người biết một phần** (biết Dì Tư, chưa biết Chú Năm), mỗi dòng một ca:
+
+| Lời nói | Xếp là |
+|---|---|
+| đổ cho Bác Ba, người ngoài | «Nói dối», như nay |
+| nói «Chú Năm» mà trúng | «nói dối, vô tình đúng», như nay |
+| «Không phải Chú Năm» | «hiểu lầm» |
+| «Không phải Bác Ba» | «nói thật» |
+
 
 ## Miền hỗ trợ
 
