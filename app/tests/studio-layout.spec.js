@@ -95,7 +95,7 @@ const droppedNotice = (page) => page.getByText(/^Không mở lại/);
 
 async function openStory(page, ...titles) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   const docs = {};
   for (const title of titles) {
     await button(page, "Chương mới").click();

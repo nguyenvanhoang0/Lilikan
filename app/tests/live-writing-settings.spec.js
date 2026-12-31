@@ -55,7 +55,7 @@ async function chooseSize(page, name) {
 }
 async function openChapter(page, text) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.insertText(text);
@@ -404,9 +404,9 @@ test("library and story headings keep their font", async ({ page }) => {
   };
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   await unchanged();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(button(page, "Chương mới")).toBeVisible();
   await unchanged();
 });
