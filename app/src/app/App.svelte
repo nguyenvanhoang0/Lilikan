@@ -2056,6 +2056,12 @@
             pickError: vaultPickError,
             onother: () => void chooseOtherFolder("open", "library"),
           }}
+          onimport={() =>
+            navigate({
+              page: "feature",
+              id: "import-package",
+              params: new URLSearchParams(),
+            })}
           onexport={() =>
             navigate({
               page: "feature",

@@ -5,7 +5,6 @@
   import { viewState } from "../../shell/view-state";
   import ImportPackage from "./ImportPackage.svelte";
   import {
-    importedCount,
     importPreview,
     packageSize,
     runJob,
@@ -13,7 +12,13 @@
     sampleErrorJob,
     stoppedJob,
   } from "./sample";
-  import type { ImportRequest, TransferJob } from "./transfer";
+  import {
+    importedKinds,
+    kindSum,
+    type ImportRequest,
+    type ImportResult,
+    type TransferJob,
+  } from "./transfer";
 
   let { params, onback }: FeatureViewProps = $props();
 
@@ -29,18 +34,32 @@
   const title = $derived(
     t("transfer.import.job_title", { file: source.file_name }),
   );
+  let closed = $state.raw<ImportResult | null>(null);
   let job = $derived<TransferJob | null>(
     sampleErrorJob(params.get("error"), title),
   );
 
-  function start(request: ImportRequest): void {
+  let request = $state.raw<ImportRequest | null>(null);
+  const result = $derived<ImportResult | null>(
+    job?.phase === "done" && request
+      ? {
+          copied: null,
+          kinds: importedKinds(source, request),
+          unresolved: [],
+        }
+      : closed,
+  );
+
+  function start(next: ImportRequest): void {
     stop();
+    request = next;
+    closed = null;
     stop = runJob(
       title,
       packageSize(source),
       BATCH,
-      importedCount(source, request),
-      (next) => (job = next),
+      kindSum(importedKinds(source, next)),
+      (state) => (job = state),
     );
   }
 
@@ -50,6 +69,13 @@
   }
 
   function clear(): void {
+    closed = null;
+    job = null;
+  }
+
+  // Đóng thẻ của việc đã xong thì khung kết quả ở lại.
+  function dismiss(): void {
+    closed = result;
     job = null;
   }
 
@@ -64,12 +90,13 @@
     preview={situation === "loading" ? null : source}
     {situation}
     {job}
+    {result}
     mapError={sampleError}
     onimport={start}
     onpick={clear}
     onrecheck={clear}
     oncancel={cancel}
-    ondismiss={clear}
+    ondismiss={dismiss}
     onretry={() => (recovered = key)}
     {onback}
   />

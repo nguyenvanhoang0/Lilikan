@@ -190,8 +190,10 @@ impl RestoreCodec for Fields {
                 conflicts.push(ImportConflict {
                     module: "m02_wiki".into(),
                     field_code: code.into(),
+                    field_label: field["name"].as_str().unwrap().into(),
+                    local_kind: kind,
+                    incoming_kind: field["kind"].as_str().unwrap().into(),
                     reason_key: "field_kind".into(),
-                    detail: None,
                 });
             }
         }
@@ -268,7 +270,7 @@ fn conflict_case(compatible: bool, attempts: usize) {
             .unwrap();
     }
     let job = Uuid::new_v4();
-    let expected = json!({"module":"m02_wiki","field_code":"blood_group","reason_key":"field_kind","detail":null});
+    let expected = json!({"module":"m02_wiki","field_code":"blood_group","field_label":"Nhóm máu","local_kind":"text","incoming_kind":"choice","reason_key":"field_kind"});
     if compatible {
         assert!(preview.conflicts.is_empty())
     } else {

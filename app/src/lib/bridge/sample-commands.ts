@@ -7,6 +7,7 @@
 // `?timeline=off` tắt Timeline ở mọi Truyện (P-B48).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 // `?vault=first-run` là kho vừa tự tạo ở Documents trong lần mở đầu; ghép với `?sample=empty` (P-E78).
+import { sampleImportPreview, SAMPLE_IMPORT_SIZE } from "./sample-import";
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleRemoval } from "./sample-removal";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
@@ -590,7 +591,7 @@ const SAMPLE_EXPORT_BATCH = 10;
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
   item_count: number;
-  receipt: { file_name: string } | null;
+  receipt: JsonValue | null;
   error: AppError | null;
   polls: number;
   conflict: boolean;
@@ -2472,6 +2473,32 @@ export function sampleCommands(
         return { status: "accepted" as const, job_id: req.op_id };
       });
     },
+    vaultImportPreview: (req) =>
+      attempt(() =>
+        sampleImportPreview(req, state.stories[0]?.story, state.chapters),
+      ),
+    vaultImport: (req) =>
+      attempt(() => {
+        if (options.readOnly) fail("vault.read_only");
+        const job = exportJobs.get(req.op_id);
+        // Cùng `op_id` sau khi hủy thì làm tiếp phần còn lại, như lõi.
+        if (job?.phase === "cancelled") {
+          job.phase = "queued";
+          job.error = null;
+        }
+        if (!job)
+          exportJobs.set(req.op_id, {
+            phase: "queued",
+            item_count: 0,
+            receipt: null,
+            error: null,
+            polls: 0,
+            conflict: false,
+            singleChapter: false,
+            fileNames: Array.from({ length: SAMPLE_IMPORT_SIZE }, () => ""),
+          });
+        return { status: "accepted" as const, job_id: req.op_id };
+      }),
     vaultJobStatus: (req) =>
       attempt(() => {
         const job = exportJobs.get(req.job_id);
