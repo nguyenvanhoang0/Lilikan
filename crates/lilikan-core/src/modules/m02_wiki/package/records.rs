@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::{
     super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    chapter_marks::{ChapterReview, SuggestionMark},
     cited::Citation,
     placed::{Adoption, TextLink},
 };
@@ -22,6 +23,10 @@ pub(super) const TEXT_LINK: &str = "wiki_text_link";
 pub(super) const ADOPTION: &str = "wiki_adoption";
 /// Bản ghi riêng, không khai cha: một hàng `wiki_citations`.
 pub(super) const CITATION: &str = "wiki_citation";
+/// Bản ghi con của Doc: một hàng `wiki_suggestion_marks`.
+pub(super) const SUGGESTION_MARK: &str = "wiki_suggestion_mark";
+/// Bản ghi con của Doc: một hàng `wiki_chapter_reviews`.
+pub(super) const CHAPTER_REVIEW: &str = "wiki_chapter_review";
 pub(super) const IDEA_KIND: &str = "idea";
 
 pub(super) enum Record {
@@ -31,6 +36,8 @@ pub(super) enum Record {
     Link(TextLink),
     Adoption(Adoption),
     Citation(Citation),
+    Mark(SuggestionMark),
+    Review(ChapterReview),
 }
 
 impl Record {
@@ -105,6 +112,12 @@ impl Record {
                 citation.validate()?;
                 Ok(Self::Citation(citation))
             }
+            Some(SUGGESTION_MARK) => {
+                let mark: SuggestionMark = decode(value)?;
+                mark.validate()?;
+                Ok(Self::Mark(mark))
+            }
+            Some(CHAPTER_REVIEW) => Ok(Self::Review(decode(value)?)),
             _ => Err(unreadable("Unknown Wiki record kind")),
         }
     }

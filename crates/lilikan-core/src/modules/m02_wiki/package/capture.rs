@@ -9,12 +9,14 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
 use super::{
+    super::lifecycle::displaced_in,
     PROFILE_KIND,
+    chapter_marks::ChapterMarks,
     placed::Candidates,
     records::{
-        ADOPTION, CATALOG, CITATION, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile,
-        Record, Redirect, RefState, ScopeKind, SectionCatalog, TEXT_LINK, TypeCatalog, VERSION,
-        unreadable,
+        ADOPTION, CATALOG, CHAPTER_REVIEW, CITATION, Catalog, Details, KeptStub, MERGE, Merge,
+        MergeLog, Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind, SectionCatalog,
+        TEXT_LINK, TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -57,7 +59,8 @@ pub(super) fn capture(
     }
 
     let placed = Candidates::read(db, selection)?;
-    pending.extend(placed.merged_into(db, selection)?);
+    let mut marks = ChapterMarks::read(db, selection)?;
+    pending.extend(placed.merged_into(db, selection, marks.profiles())?);
 
     let mut output = ModuleRecords::default();
     let mut visited = BTreeSet::new();
@@ -126,6 +129,11 @@ pub(super) fn capture(
             if merges.insert(redirect.merge_id) {
                 let log = merge_for_redirect(db, id, redirect)?;
                 pending.insert(redirect.from_profile_id);
+                // Bài rỗng nhường chỗ chỉ còn nhật ký trỏ tới.
+                for doc in displaced_in(&log.moved_links)? {
+                    require_doc_head(db, doc)?;
+                    output.document_ids.insert(doc);
+                }
                 output.records.push(encode(MERGE, &log)?);
             }
         }
@@ -167,8 +175,24 @@ pub(super) fn capture(
     for citation in super::cited::capture(db, selection, &visited, &mut endpoints)? {
         output.records.push(encode(CITATION, &citation)?);
     }
+    for mark in marks.settle(&visited, &mut endpoints) {
+        output.records.push(encode(SUGGESTION_MARK, &mark)?);
+    }
+    for review in &marks.reviews {
+        output.records.push(encode(CHAPTER_REVIEW, review)?);
+    }
     output.external_endpoints = endpoints.into_iter().collect();
     Ok(output)
+}
+
+fn require_doc_head(db: &Connection, doc: Uuid) -> Result<(), AppError> {
+    if !db
+        .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
+        .exists([doc.as_bytes()])?
+    {
+        return Err(unreadable("Wiki body document is missing its head"));
+    }
+    Ok(())
 }
 
 fn collect_dependencies(
@@ -179,12 +203,7 @@ fn collect_dependencies(
     // Kể cả bài của mục đang ẩn: ẩn không bỏ chữ.
     let section_bodies = details.sections.iter().map(|item| item.body_doc_id);
     for doc in section_bodies.chain([details.body_doc_id]).flatten() {
-        if !db
-            .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
-            .exists([doc.as_bytes()])?
-        {
-            return Err(unreadable("Wiki body document is missing its head"));
-        }
+        require_doc_head(db, doc)?;
         output.document_ids.insert(doc);
     }
     if let Some(asset) = details.cover_asset_id {
@@ -230,10 +249,17 @@ impl CatalogUsage {
 }
 
 fn catalog_id(scope: Uuid) -> Uuid {
-    // Danh mục không có UUID trong SQLite. Dùng ID v8 theo phạm vi để N1 ghi biên nhận.
+    derived_id(CATALOG, &[scope.as_bytes()])
+}
+
+/// ID v8 băm từ loại và khóa chính, cho bản ghi không có UUID trong SQLite mà N1 vẫn cần ghi
+/// biên nhận.
+pub(super) fn derived_id(kind: &str, key: &[&[u8]]) -> Uuid {
     let mut hash = Sha256::new();
-    hash.update(CATALOG);
-    hash.update(scope.as_bytes());
+    hash.update(kind);
+    for part in key {
+        hash.update(part);
+    }
     let digest = hash.finalize();
     let mut bytes = [0; 16];
     bytes.copy_from_slice(&digest[..16]);

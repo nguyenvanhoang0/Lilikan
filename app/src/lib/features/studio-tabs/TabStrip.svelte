@@ -1,9 +1,9 @@
 <!--
-  Dải tab soạn thảo: tab, ＋, nút gom tab thừa, menu Bố cục và ⋯ (phiếu P-B63; A0 `.tabsx`, L3 mục 6).
+  Dải tab soạn thảo: nút về, tab, ＋, nút gom tab thừa, menu Bố cục và ⋯ (phiếu P-B63, P-F63; A0 `.tabsx`, L3 mục 6).
   Không dùng `Tabs.svelte`: thành phần đó dựng lại nội dung khi đổi tab, làm mất lịch sử hoàn tác.
 -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import { nextIndex } from "../../ui/basic/roving";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
@@ -21,6 +21,7 @@
     type Size,
   } from "./layout";
   import LayoutIcon from "./LayoutIcon.svelte";
+  import type { StripMenu } from "./strip-menu";
   import { tabHoldsMain, type StudioTab, type Workspace } from "./tabs";
   import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
@@ -39,6 +40,10 @@
     onrename: (tabId: string, name: string) => void;
     onlayout: (layout: LayoutId) => void;
     ongap: () => void;
+    // Nút về nơi đã mở Soạn thảo, đứng đầu dải (A0 `.tx-l`).
+    before?: Snippet;
+    // Lệnh của nơi dùng trong menu ⋯, đứng quanh nhóm lệnh của tab.
+    menu?: StripMenu;
   }
 
   let {
@@ -53,6 +58,8 @@
     onrename,
     onlayout,
     ongap,
+    before,
+    menu,
   }: Props = $props();
 
   // Tab hẹp nhất còn đọc được phần đầu và phần cuối của tên; hẹp hơn thì gom vào nút ⌄.
@@ -130,6 +137,17 @@
       shortcut: t("studio_tabs.key.close_tab"),
     },
   ];
+
+  // Menu ⋯: nhóm của tài liệu, nhóm của tab, rồi lệnh chung. Chuột phải trên tab chỉ có nhóm của tab.
+  const stripItems = $derived<readonly MenuItem[]>([
+    ...(menu?.items ?? []),
+    ...tabItems.map((item, index) =>
+      menu && index === 0
+        ? { ...item, heading: t("studio_tabs.tab.heading") }
+        : item,
+    ),
+    ...(menu?.after ?? []),
+  ]);
 
   const holdsEdit = (tab: StudioTab) =>
     tab.frames.some((frame) => frame.id === space.editFrameId);
@@ -225,6 +243,7 @@
 </script>
 
 <div class="strip" data-tab-strip>
+  {#if before}<div class="before">{@render before()}</div>{/if}
   <div class="lead" bind:clientWidth={room}>
     <div
       class="tabs"
@@ -336,9 +355,13 @@
     {/if}
     <span class="plain">
       <MenuButton
-        items={tabItems}
-        label={t("studio_tabs.tab.menu")}
-        onselect={(id: string) => onTabMenu(id, active)}
+        items={stripItems}
+        variant="quiet"
+        label={menu?.label ?? t("studio_tabs.tab.menu")}
+        onselect={(id: string) => {
+          if (tabItems.some((item) => item.id === id)) onTabMenu(id, active);
+          else menu?.onselect(id);
+        }}
       >
         ⋯
       </MenuButton>
@@ -365,6 +388,14 @@
     background: var(--color-chrome);
     color: var(--color-text);
     font-family: var(--font-ui);
+  }
+
+  .before {
+    flex: none;
+    display: flex;
+    align-self: center;
+    padding-inline-end: var(--space-2);
+    border-inline-end: var(--border-width) solid var(--color-line);
   }
 
   .lead {

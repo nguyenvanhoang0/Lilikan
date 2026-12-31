@@ -1,7 +1,13 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
-    PROFILE_KIND, citations::copy_citations, invalid, lifecycle::resolve_profile_in,
-    profile::emit_profile_changed, profile_scope, scope::require_story, section::copy_bodies,
+    PROFILE_KIND,
+    citations::copy_citations,
+    invalid,
+    lifecycle::resolve_profile_in,
+    profile::{emit_profile_changed, read_head},
+    profile_scope,
+    scope::require_story,
+    section::copy_bodies,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
@@ -34,15 +40,33 @@ pub enum CopyOutcome {
     Replayed,
 }
 
-/// Phần không chép được khi tạo hồ sơ.
+/// Phần không chép được khi tạo hồ sơ. Mỗi đích, mỗi trường có một dòng dù bị bỏ ở nhiều chỗ.
 #[derive(Debug, Default)]
 pub struct Omissions {
     /// Đích ngoài phạm vi hoặc không còn khả dụng.
-    pub omitted_refs: Vec<Uuid>,
-    /// Mã trường không tương thích ở đích.
-    pub omitted_fields: Vec<String>,
+    pub omitted_refs: Vec<OmittedRef>,
+    /// Trường không tương thích ở đích.
+    pub omitted_fields: Vec<OmittedField>,
     /// Nguồn nằm ngoài Truyện đích, hoặc của trường không chép được.
     pub omitted_citations: Vec<Uuid>,
+}
+
+/// Một hồ sơ mà bản sao không tham chiếu tới được.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OmittedRef {
+    /// ID hồ sơ.
+    pub id: Uuid,
+    /// Tên lúc sao chép, trống khi hồ sơ đã xóa vĩnh viễn.
+    pub title: String,
+}
+
+/// Một trường mà Truyện đích đã định nghĩa khác kiểu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OmittedField {
+    /// Mã trường.
+    pub code: String,
+    /// Tên trường ở nguồn.
+    pub name: String,
 }
 
 struct Copy<'a> {
@@ -55,7 +79,8 @@ struct Copy<'a> {
 }
 
 /// Chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`, Wiki tắt trả
-/// `module.off`. Bài viết của mục thành Doc mới của bản sao.
+/// `module.off`, hồ sơ đang ở Lưu trữ trả `conflict.state`. Bài viết của mục thành Doc mới của
+/// bản sao.
 /// Gửi lại trả ID đã tạo, chỉ lượt ghi đầu báo các phần đã bỏ.
 pub fn copy_profile(
     vault: &Vault,
@@ -94,6 +119,9 @@ pub fn copy_profile(
         let owner = profile_scope(tx, current)?;
         if owner == story {
             return Err(invalid("scope_id"));
+        }
+        if read_head(tx, current)?.archived {
+            return Err(AppError::new("conflict.state").with_detail("Wiki profile is archived"));
         }
         let copy = Copy {
             tx,

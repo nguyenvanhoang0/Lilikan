@@ -1,7 +1,8 @@
 //! Giờ đầu, giờ cuối của cảnh. Phút thế giới là gốc, mốc chỉ nhớ cách nhập.
 //! Giờ cuối suy ra tính lúc đọc, không ghi vào kho (phiếu P-M89).
 use super::{
-    marks::{Mark, MarkJson, calendar_in_use, in_range, is_calendar_active, world_min},
+    extent::{Extent, axis_points, checked_length},
+    marks::{Mark, MarkJson, calendar_in_use, in_range, is_calendar_active, mark_extent},
     *,
 };
 use crate::{
@@ -25,6 +26,11 @@ pub(super) const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
 pub struct SceneTimeInput {
     pub start: Option<MarkJson>,
     pub end: Option<MarkJson>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu `w`: chỉ có ngày thì 1.440. Trống là
+    /// chính xác. Mốc theo lịch thì lõi tự tính, gửi kèm là `input.invalid`.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho mốc cuối.
+    pub end_length_min: Option<f64>,
     /// Lịch dùng để hiện, phải đang dùng. Trống thì lấy lịch của mốc `at`; lịch đó ở Lưu trữ
     /// thì cảnh giữ liên kết ẩn.
     pub shown_calendar_id: Option<Uuid>,
@@ -39,6 +45,10 @@ pub struct SceneTimeRow {
     pub start_world_min: Option<f64>,
     /// Chỉ có giá trị khi tác giả gắn giờ cuối.
     pub end_world_min: Option<f64>,
+    /// Độ dài của bậc nhỏ nhất đã nhập ở mốc đầu. Trống là chính xác tới phút.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho mốc cuối đã gắn.
+    pub end_length_min: Option<f64>,
     pub shown_calendar_id: Option<Uuid>,
     pub calendar_link_hidden: bool,
     pub place_id: Option<Uuid>,
@@ -61,6 +71,8 @@ pub enum EndReason {
     NextEarlier,
     /// Cảnh kế xa hơn ngưỡng của Truyện.
     NextTooFar,
+    /// Một trong hai cảnh chưa ghi đủ bậc nên không biết cảnh nào sớm hơn. Không phải việc phải làm.
+    NextUnclear,
     /// Không có cảnh kế.
     NoNext,
     /// Cảnh chưa có bản văn nên chưa có vị trí để tìm cảnh kế.
@@ -71,6 +83,8 @@ pub enum EndReason {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SceneEndPreview {
     pub end_world_min: Option<f64>,
+    /// Độ dài của giờ cuối đó, bằng độ dài đầu của cảnh kế.
+    pub end_length_min: Option<f64>,
     pub next_scene_id: Option<Uuid>,
     pub end_reason: EndReason,
 }
@@ -83,6 +97,12 @@ pub struct SceneTimeView {
     pub line_id: Option<Uuid>,
     pub start_world_min: Option<f64>,
     pub end_world_min: Option<f64>,
+    /// Độ dài của bậc nhỏ nhất đã nhập ở mốc đầu. Trống là chính xác tới phút.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho giờ cuối đã gắn hoặc suy ra.
+    pub end_length_min: Option<f64>,
+    /// Điểm xếp trên trục thế giới. Xếp cảnh theo điểm này rồi theo thứ tự kể.
+    pub axis_world_min: Option<f64>,
     pub end_inferred: bool,
     pub calendar_id: Option<Uuid>,
     /// Lịch của cảnh đã bỏ, khác với cảnh chưa từng theo lịch nào.
@@ -95,15 +115,15 @@ pub struct SceneTimeView {
     pub end_reason: Option<EndReason>,
 }
 
-/// Phút đầu và phút cuối đã gắn.
-type Minutes = (Option<f64>, Option<f64>);
+/// Khoảng của mốc đầu, và cảnh đã gắn giờ cuối hay chưa.
+type SavedTime = (Option<Extent>, bool);
 
 /// Ghi, thay hoặc xóa (`None`) giờ của cảnh, trả hàng cũ. Giữ `place_id`.
 /// Mốc gửi lên đúng như mốc đang lưu thì giữ cả phút cũ và không đòi `tl.cal`.
 ///
 /// Trả `module.off` khi tắt cả hai công tắc hoặc dùng mốc `at` lúc tắt `tl.cal`,
 /// `contract.provider_off` khi Timeline tắt, `notfound.*` khi cảnh hoặc lịch không dùng được,
-/// `input.invalid` khi cảnh đã bỏ, ngữ cảnh ngoài miền hoặc mốc sai. Lỗi kiểm đều xảy ra trước khi ghi.
+/// `input.invalid` khi cảnh đã bỏ, ngữ cảnh ngoài miền, mốc hoặc độ dài sai. Lỗi kiểm đều xảy ra trước khi ghi.
 pub fn set_scene_time<'db>(
     tx: &Transaction<'db>,
     timeline: &dyn TimelineProvider<Transaction<'db>>,
@@ -201,12 +221,17 @@ fn checked_row(
     if row.end_mark.is_none() && row.end_world_min.is_some() {
         return Err(invalid("end_world_min", "invalid"));
     }
+    if row.end_mark.is_none() && row.end_length_min.is_some() {
+        return Err(invalid("end_length_min", "invalid"));
+    }
     let calendar_link_hidden = match row.shown_calendar_id {
         Some(calendar) => !is_calendar_active(t, scope, calendar)?,
         None => false,
     };
     Ok(SceneTimeRow {
         scene_id,
+        start_length_min: checked_length(row.start_length_min, "start_length_min")?,
+        end_length_min: checked_length(row.end_length_min, "end_length_min")?,
         calendar_link_hidden,
         updated_utc_ms: now,
         ..row
@@ -271,17 +296,22 @@ fn replace_row<'db>(
     Ok(())
 }
 
-/// Giờ cuối cảnh sẽ lấy khi giờ đầu là `start_world_min`, cùng luật với `scene_times`. Chỉ đọc,
-/// bỏ qua giờ đang lưu của chính cảnh. Lỗi như `set_scene_time`, phút ngoài miền trả `input.invalid`.
+/// Giờ cuối cảnh sẽ lấy khi giờ đầu là `start_world_min` dài `start_length_min`, cùng luật với
+/// `scene_times`. Chỉ đọc, bỏ qua giờ đang lưu của chính cảnh. Lỗi như `set_scene_time`, phút hoặc
+/// độ dài ngoài miền trả `input.invalid`.
 pub fn preview_scene_end<'db>(
     tx: &Transaction<'db>,
     timeline: &dyn TimelineProvider<Transaction<'db>>,
     context_id: ContextId,
     scene_id: Uuid,
     start_world_min: f64,
+    start_length_min: Option<f64>,
 ) -> Result<SceneEndPreview> {
     let scope = writable_scene(tx, timeline, context_id, scene_id)?;
-    let start = in_range(start_world_min, "start_world_min")?;
+    let start = Extent {
+        start: in_range(start_world_min, "start_world_min")?,
+        length: checked_length(start_length_min, "start_length_min")?,
+    };
     let order = read_order(tx, timeline, context_id)?
         .ok_or_else(|| AppError::new("contract.provider_off"))?;
     Ok(Ends::load(tx, scope, context_id, order)?.preview(scene_id, start))
@@ -303,25 +333,31 @@ pub fn scene_times<'db>(
     let ends = read_order(tx, timeline, context_id)?
         .map(|order| Ends::load(tx, scope, context_id, order))
         .transpose()?;
+    let axis = ends.as_ref().map(Ends::axis).unwrap_or_default();
     Ok(scene_ids
         .iter()
         .map(|id| {
             let row = rows.get(id);
-            let start = row.and_then(|row| row.start_world_min);
-            let set_end = row.and_then(|row| row.end_world_min);
+            let start = row.and_then(|row| extent(row.start_world_min, row.start_length_min));
+            let set_end = row.and_then(|row| extent(row.end_world_min, row.end_length_min));
             let (end, end_reason) = match (start, set_end, &ends) {
                 (Some(_), Some(_), _) => (set_end, Some(EndReason::Set)),
                 (Some(start), None, Some(ends)) => {
                     let ahead = ends.preview(*id, start);
-                    (ahead.end_world_min, Some(ahead.end_reason))
+                    let end = extent(ahead.end_world_min, ahead.end_length_min);
+                    (end, Some(ahead.end_reason))
                 }
                 _ => (set_end, None),
             };
             SceneTimeView {
                 scene_id: *id,
                 line_id: row.and_then(|row| row.line_id),
-                start_world_min: start,
-                end_world_min: end,
+                start_world_min: start.map(|start| start.start),
+                end_world_min: end.map(|end| end.start),
+                start_length_min: start.and_then(|start| start.length),
+                end_length_min: end.and_then(|end| end.length),
+                // Cảnh chưa có bản văn, hoặc Timeline tắt: không có cảnh kể trước để đứng cạnh.
+                axis_world_min: axis.get(id).copied().or(start.map(|start| start.start)),
                 end_inferred: end_reason == Some(EndReason::Inferred),
                 calendar_id: row
                     .filter(|row| !row.calendar_link_hidden)
@@ -329,7 +365,7 @@ pub fn scene_times<'db>(
                 calendar_link_hidden: row.is_some_and(|row| row.calendar_link_hidden),
                 start_mark: row.map(|row| row.start_mark.clone()),
                 end_mark: row.and_then(|row| row.end_mark.clone()),
-                end_before_start: matches!((start, end), (Some(start), Some(end)) if end < start),
+                end_before_start: matches!((start, end), (Some(start), Some(end)) if end.is_before(start)),
                 next_scene_id: ends.as_ref().and_then(|ends| ends.order.next(*id)),
                 end_reason,
             }
@@ -448,7 +484,8 @@ fn writable_scene<'db>(
     Ok(scope)
 }
 
-/// Kiểm và quy đổi đầu vào thành hàng sẽ lưu. Mốc trùng mốc đang lưu giữ nguyên phút.
+/// Kiểm và quy đổi đầu vào thành hàng sẽ lưu. Mốc trùng mốc đang lưu giữ nguyên phút, mốc theo
+/// lịch giữ cả độ dài.
 fn resolve(
     tx: &Transaction<'_>,
     scope: Uuid,
@@ -457,29 +494,46 @@ fn resolve(
     old: Option<&SceneTimeRow>,
     now: UtcMs,
 ) -> Result<SceneTimeRow> {
-    let minute = |mark: &Mark, field: &str, saved: Option<(&MarkJson, Option<f64>)>| {
-        if let Some((saved, Some(minute))) = saved
+    let saved_or_new = |mark: &Mark,
+                        sent_length: Option<f64>,
+                        field: &str,
+                        saved: Option<(&MarkJson, Option<Extent>)>| {
+        if let Some((saved, Some(extent))) = saved
             && saved.parse(field).is_ok_and(|saved| saved == *mark)
         {
-            return Ok(minute);
+            let length = match mark {
+                Mark::World(_) => sent_length,
+                Mark::At { .. } if extent.length.is_some() => extent.length,
+                Mark::At { .. } => missing_length(tx, scope, mark)?,
+            };
+            return Ok(Extent { length, ..extent });
         }
-        world_min(tx, scope, mark, field)
+        mark_extent(tx, scope, mark, sent_length, field)
     };
     let start = input
         .start
         .ok_or_else(|| invalid("start", "required"))?
         .parse("start")?;
     let end = input.end.map(|mark| mark.parse("end")).transpose()?;
-    let start_world_min = minute(
+    let start_length = sent_length(Some(&start), input.start_length_min, "start_length_min")?;
+    let end_length = sent_length(end.as_ref(), input.end_length_min, "end_length_min")?;
+    let start_extent = saved_or_new(
         &start,
+        start_length,
         "start",
-        old.map(|row| (&row.start_mark, row.start_world_min)),
+        old.map(|row| {
+            let saved = extent(row.start_world_min, row.start_length_min);
+            (&row.start_mark, saved)
+        }),
     )?;
-    let end_world_min = end
+    let end_extent = end
         .as_ref()
         .map(|end| {
-            let saved = old.and_then(|row| Some((row.end_mark.as_ref()?, row.end_world_min)));
-            minute(end, "end", saved)
+            let saved = old.and_then(|row| {
+                let saved = extent(row.end_world_min, row.end_length_min);
+                Some((row.end_mark.as_ref()?, saved))
+            });
+            saved_or_new(end, end_length, "end", saved)
         })
         .transpose()?;
     let (shown_calendar_id, calendar_link_hidden) = match input.shown_calendar_id {
@@ -493,14 +547,47 @@ fn resolve(
         scene_id,
         start_mark: start.to_json("start")?,
         end_mark: end.as_ref().map(|end| end.to_json("end")).transpose()?,
-        start_world_min: Some(start_world_min),
-        end_world_min,
+        start_world_min: Some(start_extent.start),
+        end_world_min: end_extent.map(|end| end.start),
+        start_length_min: start_extent.length,
+        end_length_min: end_extent.and_then(|end| end.length),
         shown_calendar_id,
         calendar_link_hidden,
         place_id: old.and_then(|row| row.place_id),
         line_id: None,
         updated_utc_ms: now,
     })
+}
+
+fn extent(start: Option<f64>, length: Option<f64>) -> Option<Extent> {
+    start.map(|start| Extent { start, length })
+}
+
+/// Độ dài bên gọi gửi, chỉ nhận cho mốc `w`. Mốc theo lịch hoặc không có mốc mà gửi kèm thì
+/// `input.invalid` tại `field`.
+fn sent_length(mark: Option<&Mark>, length: Option<f64>, field: &str) -> Result<Option<f64>> {
+    match mark {
+        Some(Mark::World(_)) => checked_length(length, field),
+        _ if length.is_some() => Err(invalid(field, "invalid")),
+        _ => Ok(None),
+    }
+}
+
+/// Độ dài để điền cho mốc theo lịch đã lưu mà trống: hàng ghi trước phiếu P-G07, hoặc mốc chính
+/// xác. Lịch không dùng được, hay mốc cũ không còn hợp lệ, thì vẫn để trống chứ không chặn lượt ghi.
+fn missing_length(t: &Connection, scope: Uuid, mark: &Mark) -> Result<Option<f64>> {
+    match mark_extent(t, scope, mark, None, "") {
+        Ok(extent) => Ok(extent.length),
+        Err(e)
+            if matches!(
+                e.code.as_str(),
+                "input.invalid" | "module.off" | "notfound.object" | "notfound.archived"
+            ) =>
+        {
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 /// Lịch để hiện khi bên gọi không chọn, kèm cờ ẩn liên kết. Lấy lịch đang dùng của mốc đầu,
@@ -541,6 +628,8 @@ fn same_time(old: &SceneTimeRow, new: &SceneTimeRow) -> bool {
     let mark = |mark: &MarkJson| mark.parse("").and_then(|mark| mark.to_json("")).ok();
     old.start_world_min == new.start_world_min
         && old.end_world_min == new.end_world_min
+        && old.start_length_min == new.start_length_min
+        && old.end_length_min == new.end_length_min
         && old.shown_calendar_id == new.shown_calendar_id
         && old.calendar_link_hidden == new.calendar_link_hidden
         && mark(&old.start_mark).as_ref() == Some(&new.start_mark)
@@ -552,11 +641,12 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
     tx.execute(
         "INSERT INTO cal_scene_times(context_id,scene_id,start_mark,end_mark,start_world_min,
                                      end_world_min,shown_calendar_id,calendar_link_hidden,
-                                     updated_utc_ms)
-         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)
+                                     updated_utc_ms,start_length_min,end_length_min)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
          ON CONFLICT(context_id,scene_id) DO UPDATE
          SET line_id=NULL, start_mark=excluded.start_mark, end_mark=excluded.end_mark,
              start_world_min=excluded.start_world_min, end_world_min=excluded.end_world_min,
+             start_length_min=excluded.start_length_min, end_length_min=excluded.end_length_min,
              shown_calendar_id=excluded.shown_calendar_id,
              calendar_link_hidden=excluded.calendar_link_hidden,
              updated_utc_ms=excluded.updated_utc_ms",
@@ -570,6 +660,8 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
             row.shown_calendar_id.map(Uuid::into_bytes),
             row.calendar_link_hidden,
             row.updated_utc_ms,
+            row.start_length_min,
+            row.end_length_min,
         ],
     )?;
     Ok(())
@@ -584,7 +676,8 @@ pub(super) fn load_rows(
     let list = vec!["?"; ids.len()].join(",");
     let mut q = t.prepare_cached(&format!(
         "SELECT scene_id,start_mark,end_mark,start_world_min,end_world_min,shown_calendar_id,
-                calendar_link_hidden,place_id,updated_utc_ms,line_id
+                calendar_link_hidden,place_id,updated_utc_ms,line_id,start_length_min,
+                end_length_min
          FROM cal_scene_times WHERE context_id=? AND scene_id IN ({list})"
     ))?;
     let args = std::iter::once(context_id.to_bytes()).chain(ids.iter().map(|id| id.into_bytes()));
@@ -606,18 +699,22 @@ pub(super) fn load_rows(
                 place_id: uuid(r.get(7)?),
                 updated_utc_ms: r.get(8)?,
                 line_id: uuid(r.get(9)?),
+                start_length_min: r.get(10)?,
+                end_length_min: r.get(11)?,
             },
         );
     }
     Ok(rows)
 }
 
-fn load_minutes(t: &Connection, context_id: ContextId) -> Result<HashMap<Uuid, Minutes>> {
+fn load_times(t: &Connection, context_id: ContextId) -> Result<HashMap<Uuid, SavedTime>> {
     Ok(t.prepare_cached(
-        "SELECT scene_id,start_world_min,end_world_min FROM cal_scene_times WHERE context_id=?1",
+        "SELECT scene_id,start_world_min,start_length_min,end_world_min IS NOT NULL
+         FROM cal_scene_times WHERE context_id=?1",
     )?
     .query_map([context_id.to_bytes()], |r| {
-        Ok((Uuid::from_bytes(r.get(0)?), (r.get(1)?, r.get(2)?)))
+        let time = (extent(r.get(1)?, r.get(2)?), r.get(3)?);
+        Ok((Uuid::from_bytes(r.get(0)?), time))
     })?
     .collect::<rusqlite::Result<_>>()?)
 }
@@ -686,7 +783,7 @@ fn read_order<'db>(
 /// Mọi thứ cần để suy giờ cuối, đọc một lần cho cả ngữ cảnh.
 struct Ends {
     order: Order,
-    minutes: HashMap<Uuid, Minutes>,
+    times: HashMap<Uuid, SavedTime>,
     gap: Option<f64>,
 }
 
@@ -694,28 +791,45 @@ impl Ends {
     fn load(t: &Connection, scope: Uuid, context_id: ContextId, order: Order) -> Result<Self> {
         Ok(Self {
             order,
-            minutes: load_minutes(t, context_id)?,
+            times: load_times(t, context_id)?,
             gap: gap_threshold(t, scope)?,
         })
     }
 
+    fn start(&self, scene: Uuid) -> Option<Extent> {
+        self.times.get(&scene)?.0
+    }
+
+    /// Điểm xếp của các cảnh đã có bản văn và đã có giờ.
+    fn axis(&self) -> HashMap<Uuid, f64> {
+        let placed = &self.order.placed;
+        let starts: Vec<_> = placed.iter().map(|&scene| self.start(scene)).collect();
+        placed
+            .iter()
+            .zip(axis_points(&starts))
+            .filter_map(|(&scene, point)| Some((scene, point?)))
+            .collect()
+    }
+
     /// Luật suy cuối duy nhất, dùng cho đọc, xem trước và việc Cần xử lý: chỉ xét cảnh kế,
     /// không nhảy qua nó để tìm cảnh xa hơn.
-    fn preview(&self, scene: Uuid, start: f64) -> SceneEndPreview {
+    fn preview(&self, scene: Uuid, start: Extent) -> SceneEndPreview {
         let next_scene_id = self.order.next(scene);
-        let next = next_scene_id.map(|id| self.minutes.get(&id).and_then(|(start, _)| *start));
-        let (end_world_min, end_reason) = match next {
+        let next = next_scene_id.map(|id| self.start(id));
+        let (end, end_reason) = match next {
             None if self.order.unwritten.contains(&scene) => (None, EndReason::NotWritten),
             None => (None, EndReason::NoNext),
             Some(None) => (None, EndReason::NextMissing),
-            Some(Some(next)) if next < start => (None, EndReason::NextEarlier),
-            Some(Some(next)) if self.gap.is_some_and(|gap| next - start > gap) => {
+            Some(Some(next)) if next.is_before(start) => (None, EndReason::NextEarlier),
+            Some(Some(next)) if next.is_unclear_with(start) => (None, EndReason::NextUnclear),
+            Some(Some(next)) if self.gap.is_some_and(|gap| next.start - start.end() > gap) => {
                 (None, EndReason::NextTooFar)
             }
             Some(next) => (next, EndReason::Inferred),
         };
         SceneEndPreview {
-            end_world_min,
+            end_world_min: end.map(|end| end.start),
+            end_length_min: end.and_then(|end| end.length),
             next_scene_id,
             end_reason,
         }
@@ -737,12 +851,16 @@ fn sync_reviews(
         .placed
         .iter()
         .map(|&scene| {
-            let missing = match ends.minutes.get(&scene) {
-                Some(&(Some(start), end)) => {
+            let missing = match ends.times.get(&scene) {
+                Some(&(Some(start), has_end)) => {
                     timed = true;
                     let ahead = ends.preview(scene, start);
-                    // Cảnh cuối cùng không bị đòi giờ cuối.
-                    (end.or(ahead.end_world_min).is_none() && ahead.next_scene_id.is_some())
+                    // Cảnh cuối cùng không bị đòi giờ cuối. Chưa rõ trước sau là vì tác giả chủ ý
+                    // ghi tới ngày, không phải ghi thiếu.
+                    (!has_end
+                        && ahead.end_world_min.is_none()
+                        && ahead.next_scene_id.is_some()
+                        && ahead.end_reason != EndReason::NextUnclear)
                         .then_some("end")
                 }
                 // Cảnh đứng trước cảnh đầu tiên có giờ thì chưa bị nhắc.

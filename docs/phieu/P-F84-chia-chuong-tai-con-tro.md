@@ -1,0 +1,74 @@
+# P-F84 · «Chia Chương tại con trỏ…» trong Soạn thảo
+
+- **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo.
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
+
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**2 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F84`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 331 |
+| 2 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 27–82 | 27–82 | 1.226 |
+
+## Mục tiêu
+
+Đặt con trỏ giữa Chương 14, bấm ⋯ › «Chia Chương tại con trỏ…». Hộp nêu: Chương 14 còn 4.300 tiếng, Chương 15 mới có 4.700 tiếng, Chương 15–80 thành 16–81, bao nhiêu cảnh, liên kết, ý và ghi chú đi theo. Bấm «Chia Chương»: đang đứng ở đầu Chương 15, ô tên sẵn để gõ.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca trên, chuột và chỉ bàn phím | như trên; thông báo có Hoàn tác |
+| 2 | Con trỏ ở đầu hoặc cuối bài | mục mờ, lý do «Hai bên đều phải có chữ» |
+| 3 | Đang bôi chọn một đoạn | chia ở **đầu** vùng chọn |
+| 4 | Có mục vắt qua điểm chia; có bản dịch; đã đăng; có việc của mệnh đề gắn cả Chương | hộp nêu từng điều một câu, không chặn: «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14» |
+| 5 | Chữ chưa lưu; bản văn đổi khi hộp đang mở | lưu xong mới xem trước; tính lại, không chia theo số cũ |
+| 6 | Chương đang mở ở khung khác | khung đó đọc lại, giữ chỗ cuộn |
+| 7 | Đặt tên «Bến vắng» cho Chương mới rồi Hoàn tác | một Chương như cũ (ca 13b của P-A99) |
+| 8 | Hoàn tác khi đã gõ thêm chữ | «Chương đã được sửa tiếp nên không hoàn tác được», cả hai Chương còn nguyên |
+| 9 | Hoàn tác thành công khi đang đứng ở Chương mới | về Chương 14, con trỏ ở đúng điểm chia |
+| 9b | Chia xong, chưa gõ gì, bấm Ctrl+Z | chạy đúng Hoàn tác của lượt chia |
+| 9c | Chia xong, gõ thêm rồi Ctrl+Z | chỉ hoàn tác chữ vừa gõ; danh sách hoàn tác chữ của cả hai Chương bắt đầu lại từ lúc chia |
+| 10 | Bản thảo; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
+
+## Phạm vi sửa
+
+`app/src/app/StudioPage.svelte`, `app/src/lib/features/structure/`, `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/workspace/` (đọc lại Doc sau khi chia), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Dùng ba lệnh của [P-A99](P-A99-chia-chuong-loi.md). Có trong Bảng lệnh; không gán phím sẵn.
+- Menu ⋯ của tài liệu là của [P-F05](P-F05-menu-tai-lieu-du-lenh.md): bên gộp sau nối mục này đúng nhóm.
+- Bản thiết kế chưa vẽ hộp Chia: dựng theo khuôn hộp Dời, ghi Chỗ lệch.
+- Ít nhất một ca so cầu mẫu với lõi thật (31/12).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** chia làm ba trở lên; gộp Chương.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 7 qua lệnh thật.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Lệnh mới ở lõi.
+
+## Bàn giao
+
+Điền trước khi mở PR.

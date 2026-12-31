@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 07:05 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 31/12 6:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0613-soan-thao.md), HD-311, HD-312, HD-313, HD-315; câu 1 ở Bàn giao của P-F14.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 31/12 6:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0613-soan-thao.md), HD-311, HD-312, HD-313, HD-315; câu 1 ở Bàn giao của P-F14. TL sửa 31/12 theo [đối chiếu giao diện 7:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0711-soan-thao-tab.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md) đã gộp #1565); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–103 | 1–103 | 391 |
+| 1 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
 | 2 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 358 |
 | 3 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 489 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
@@ -27,13 +27,17 @@ Bôi một câu ở đoạn 2 rồi lăn chuột xuống: thanh nổi đi theo c
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Cuộn quá vùng chọn: thanh nằm trên dải tên cửa sổ, chỗ đó không kéo được cửa sổ | thanh chỉ nằm trong vùng khung viết (`[data-frame-body]`); vùng chọn ra hẳn ngoài thì ẩn, về thì hiện |
+| 1b | Focus đang ở nút của thanh, lăn chuột cho thanh ẩn | focus về bài, không cuộn; gõ tiếp không mất chữ |
+| 1c | Menu Ngoặc, hoặc hộp «Tạo cảnh từ vùng chọn» đang mở từ thanh, rồi cuộn | menu đóng theo thanh; hộp đang mở thì thanh không ẩn |
 | 2 | Ctrl+A ở Chương dài: thanh che «Đã lưu trên máy», số tiếng | vùng chọn cao hơn khung thì thanh ở mép trong của khung |
 | 3 | Hai cột, bôi ở khung phụ | thanh ở trong khung phụ, không lấn sang khung kia |
 | 4 | Esc khi con trỏ ở bài: thanh còn nguyên | tắt thanh, giữ vùng chọn, focus ở bài; bôi lại thì hiện lại. Esc lần hai theo luật sẵn có của trình soạn |
 | 5 | Esc khi đang ghép Telex, khi thanh Tìm hay menu đang mở | việc đó nhận Esc trước |
+| 5b | Đang Tập trung, thanh ẩn vì cuộn, bấm Esc | thanh ẩn không tính là đang mở: Esc đi thẳng tới việc kế |
 | 6 | Kho chỉ đọc: nút «Tìm» mờ, ghi «Kho chỉ đọc» dù Ctrl+F vẫn tìm được | nút «Tìm» chạy như Ctrl+F; «Thay» vẫn mờ kèm lý do |
 | 7 | «Kiểu đoạn: Kiểu đoạn» khi chưa có tên kiểu | chỉ ghi «Kiểu đoạn» |
-| 8 | Khung chỉ đọc có một nút «Chép» trong ô rộng 216 px | lớp nổi là thanh công cụ thì ôm sát nút; menu giữ bề rộng tối thiểu |
+| 8 | Khung chỉ đọc có một nút «Chép» trong ô rộng 216 px | thanh ôm sát nút: dùng `autoWidth` của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), ở đây chỉ thêm ca thử |
+| 9 | Menu Bố cục mở lần đầu sau khi đổi bố cục: mép phải vượt nút 110 px, che cột công cụ; lần hai thì đúng (HD-319) | `Floating` đặt lại `left` về 0 trước khi đo bề rộng |
 
 ## Phạm vi sửa
 
@@ -45,6 +49,7 @@ Bôi một câu ở đoạn 2 rồi lăn chuột xuống: thanh nổi đi theo c
 - Ca 6 đổi chốt 28/12 (#834) cho riêng nút «Tìm».
 - #1435 (P-E87) sửa cùng hàm Esc khi Tập trung: bên gộp sau lấy `main`.
 - Nền thanh trùng nền giấy là chủ ý, giữ như nay; thiết kế vẽ nền đậm: ghi Chỗ lệch.
+- Chỉ thanh bị giữ trong khung viết; menu mở từ thanh vẫn được ra ngoài khung.
 
 ## Miền hỗ trợ
 

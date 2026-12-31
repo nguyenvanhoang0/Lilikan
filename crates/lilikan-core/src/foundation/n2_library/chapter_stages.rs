@@ -16,6 +16,7 @@ use crate::{
         UtcMs,
         error::AppError,
         id::{ChapterId, ContextId, DocId, StoryId},
+        language::same_language,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -93,7 +94,11 @@ pub(super) fn read_story_stages(
                 .remove(&chapter.chapter_id)
                 .unwrap_or_default()
                 .into_iter()
-                .filter(|row| Some(&row.language_tag) == language_tag.as_ref())
+                .filter(|row| {
+                    language_tag
+                        .as_deref()
+                        .is_some_and(|tag| same_language(&row.language_tag, tag))
+                })
                 .map(|row| row.progress)
                 .collect();
             sort_for_display(&mut stages);

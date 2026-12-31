@@ -39,6 +39,8 @@
     timed?: boolean;
     // Lệnh trong «⋯»; bỏ trống thì là `edit`, `rename`, `merge`, `archive` của bản mẫu.
     items?: readonly MenuItem[];
+    // Nơi đang dùng và nguồn của bản sao, nằm dưới đầu hồ sơ.
+    scope?: Snippet;
     // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
     note?: string;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
@@ -65,6 +67,7 @@
     beside = false,
     timed = false,
     items,
+    scope,
     note,
     focusTitle = false,
     editHref,
@@ -257,6 +260,7 @@
     {@render lead?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
+    {@render scope?.()}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>
         <svelte:element

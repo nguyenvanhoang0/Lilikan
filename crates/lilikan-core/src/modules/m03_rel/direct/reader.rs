@@ -63,11 +63,13 @@ impl From<Bound> for rel::Bound {
 }
 impl From<Span> for rel::Span {
     fn from(s: Span) -> Self {
+        let (before_story, start, end) = s.period.into_parts();
         Self {
             id: s.id,
-            start: s.start.into(),
-            end: s.end.into(),
+            start: start.into(),
+            end: end.into(),
             note: s.note,
+            before_story,
         }
     }
 }

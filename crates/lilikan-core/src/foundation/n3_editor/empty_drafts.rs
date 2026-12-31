@@ -24,6 +24,12 @@ pub(in crate::foundation) fn is_empty_doc(conn: &Connection, doc: DocId) -> Resu
     }) {
         return Ok(false);
     }
+    Ok(is_empty_body_doc(conn, doc)? && !has_module_reference(conn, doc)?)
+}
+
+/// Doc chưa từng có chữ, ghi chú hay neo, không xét ai trỏ tới. Dùng khi mô-đun chủ của Doc tự
+/// hỏi về bài của mình: liên kết của chính nó không làm bài hết rỗng.
+pub fn is_empty_body_doc(conn: &Connection, doc: DocId) -> Result<bool, AppError> {
     let no_notes_or_anchors = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM docs WHERE doc_id = ?1 AND title = '')
             AND NOT EXISTS (SELECT 1 FROM doc_notes WHERE doc_id = ?1)
@@ -31,7 +37,7 @@ pub(in crate::foundation) fn is_empty_doc(conn: &Connection, doc: DocId) -> Resu
         [doc.to_bytes()],
         |row| row.get::<_, bool>(0),
     )?;
-    Ok(no_notes_or_anchors && has_empty_history(conn, doc)? && !has_module_reference(conn, doc)?)
+    Ok(no_notes_or_anchors && has_empty_history(conn, doc)?)
 }
 
 pub(super) fn empty_draft(

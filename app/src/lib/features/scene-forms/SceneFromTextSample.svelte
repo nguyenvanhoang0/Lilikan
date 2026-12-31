@@ -1,22 +1,23 @@
 <!--
-  Vùng viết mẫu ghép thanh nổi với cột Timeline (phiếu P-B71; A25 mục 2), xem ở `#/p/scene-from-text`.
+  Vùng viết mẫu ghép thanh nổi chung của trình soạn với cột Timeline (phiếu P-B71, P-F75; A25 mục 2), xem ở
+  `#/p/scene-from-text`.
   `?doc=draft` là bản thảo độc lập; `?width=` đổi bề rộng cột trong khoảng 240–420 px của P-B64.
 -->
 <script lang="ts">
   import { tick } from "svelte";
   import DocEditor from "../../editor/DocEditor.svelte";
-  import SelectionBar from "../../editor/SelectionBar.svelte";
+  import type { SelectionCommand } from "../../editor/selection";
+  import SelectionLayer from "../../editor/SelectionLayer.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
   } from "../../editor/create-editor";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
-  import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import { isComposing } from "../../ui/overlay/keyboard";
   import CreateSceneDialog from "./CreateSceneDialog.svelte";
   import { toastUndo } from "./labels";
   import {
@@ -86,21 +87,23 @@
   let windowWidth = $state(0);
   let top = $state(0);
   let selection = $state.raw<TextSelectionInfo | null>(null);
-  // Đang kéo chuột thì chưa hiện thanh nổi, để nó không chắn đường kéo.
-  let dragging = $state(false);
-  let dismissed = $state(false);
   let picked = $state<string | null>(null);
   let dialogOpen = $state(false);
   let name = $state("");
   let opener: HTMLElement | undefined;
 
-  const barOpen = $derived(
-    selection !== null &&
-      place.kind === "chapter" &&
-      situation !== "off" &&
-      situation !== "loading" &&
-      !dragging &&
-      !dismissed,
+  // Như vùng viết thật: ngoài Chương hay khi Timeline tắt thì thanh chỉ có định dạng.
+  const commands = $derived<readonly SelectionCommand[]>(
+    writable && place.kind === "chapter" && situation !== "off"
+      ? [
+          {
+            id: "scene",
+            label: t("scene_forms.bar.create"),
+            holding: dialogOpen,
+            run: openDialog,
+          },
+        ]
+      : [],
   );
 
   $effect(() => {
@@ -110,7 +113,8 @@
     if (root && view) top = root.getBoundingClientRect().top + view.scrollY;
   });
 
-  const editor = () => host?.docEditor()?.editor;
+  const docEditor = $derived(host?.docEditor() ?? null);
+  const editor = () => docEditor?.editor;
 
   $effect(() => {
     const current = editor();
@@ -118,7 +122,6 @@
     addPassageHighlight(current);
     const read = () => {
       selection = readSelection(current);
-      dismissed = false;
     };
     current.on("selectionUpdate", read);
     return () => {
@@ -150,11 +153,9 @@
         ?.scrollIntoView({ block: "nearest" });
   });
 
-  function openDialog(event: MouseEvent): void {
-    if (!selection || !(event.currentTarget instanceof HTMLElement)) return;
-    // Bấm chuột vào lớp nổi không chuyển focus; đưa vào nút để hộp trả focus về đúng nút đã mở.
-    opener = event.currentTarget;
-    opener.focus();
+  function openDialog(from: HTMLElement): void {
+    if (!selection) return;
+    opener = from;
     name = sceneName(selection.text) || t("scene_forms.create.fallback");
     dialogOpen = true;
   }
@@ -211,41 +212,14 @@
     picked = null;
     chapter = next;
   }
-
-  // Thanh nổi cũng nằm trong vùng viết: bấm vào nó không phải là kéo chọn chữ.
-  function onpointerdown(event: PointerEvent): void {
-    const target = event.target;
-    dragging = !(
-      target instanceof Element && target.closest("[data-selection-bar]")
-    );
-  }
-
-  function onkeydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || isComposing(event)) return;
-    if (!barOpen || dialogOpen) return;
-    event.preventDefault();
-    dismissed = true;
-    editor()?.view.focus();
-  }
 </script>
 
-<svelte:window
-  bind:innerWidth={windowWidth}
-  {onkeydown}
-  onpointerup={() => (dragging = false)}
-  onpointercancel={() => (dragging = false)}
-/>
+<svelte:window bind:innerWidth={windowWidth} />
 
 <div class="sample" bind:this={root} style:--top={`${top}px`}>
   <div class="notices"><ViewStateNotice state={situation} /></div>
   <div class="split" style:--panel={`${width}px`}>
-    <div
-      class="writing"
-      bind:this={area}
-      {onpointerdown}
-      role="presentation"
-      data-writing
-    >
+    <div class="writing" bind:this={area} data-writing>
       <p class="crumb">{crumb.join(" › ")}</p>
       {#if situation === "loading"}
         <LoadingState />
@@ -262,23 +236,31 @@
             onChange={(content: DocContent) => store.keepText(key, content)}
           />
         {/key}
-        <SelectionBar
-          open={barOpen}
-          {area}
-          view={editor()?.view}
-          from={selection?.from ?? 0}
-          to={selection?.to ?? 0}
-          ondismiss={() => {
-            if (!dialogOpen) dismissed = true;
-          }}
-        >
-          <span class="chip">{t("scene_forms.bar.selected")}</span>
-          <Button
-            label={t("scene_forms.bar.create")}
-            disabled={!writable}
-            onclick={openDialog}
-          />
-        </SelectionBar>
+        {#if docEditor}
+          {#key docEditor}
+            <SelectionLayer
+              {docEditor}
+              {area}
+              editable={writable}
+              finding={false}
+              {commands}
+              onrefused={(action: "copy" | "paste") =>
+                showToast({ message: t(`studio.selection.${action}_failed`) })}
+            />
+          {/key}
+        {/if}
+      {/if}
+      <!-- Trong khung viết như màn thật, để thanh nổi còn đó khi hộp đóng và trả focus về nút. -->
+      {#if place.kind === "chapter" && selection}
+        <CreateSceneDialog
+          bind:open={dialogOpen}
+          bind:name
+          chapter={place.chapter}
+          passage={selection.passage}
+          timeline={STORY_TITLE}
+          oncancel={() => void cancel()}
+          oncreate={(title: string) => void create(title)}
+        />
       {/if}
     </div>
     <aside aria-label={t("scene_forms.panel.title")}>
@@ -297,18 +279,6 @@
     </aside>
   </div>
 </div>
-
-{#if place.kind === "chapter" && selection}
-  <CreateSceneDialog
-    bind:open={dialogOpen}
-    bind:name
-    chapter={place.chapter}
-    passage={selection.passage}
-    timeline={STORY_TITLE}
-    oncancel={() => void cancel()}
-    oncreate={(title: string) => void create(title)}
-  />
-{/if}
 
 <style>
   .sample {
@@ -358,12 +328,5 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
-  }
-
-  .chip {
-    padding-inline: var(--space-2);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
   }
 </style>

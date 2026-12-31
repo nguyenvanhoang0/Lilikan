@@ -3,7 +3,7 @@ use super::super::{
     definition::{ValueKind, read_definition},
     wiki_reader::VISIBLE,
 };
-use super::{Copy, Omissions};
+use super::{Copy, Omissions, OmittedField, OmittedRef};
 use crate::common::error::AppError;
 use rusqlite::{OptionalExtension, params};
 use std::collections::BTreeMap;
@@ -37,7 +37,12 @@ impl Copy<'_> {
             let src = read_definition(self.tx, self.owner, &code)?;
             let dst = read_definition(self.tx, self.story, &code)?;
             if src.kind != dst.kind || src.ref_kind != dst.ref_kind {
-                report.omitted_fields.push(code);
+                if !report.omitted_fields.iter().any(|field| field.code == code) {
+                    report.omitted_fields.push(OmittedField {
+                        code,
+                        name: src.name,
+                    });
+                }
                 continue;
             }
             if src.kind == ValueKind::Option {
@@ -132,8 +137,10 @@ impl Copy<'_> {
         let mut query = self.tx.prepare(&format!(
             "{VISIBLE}
              SELECT r.target_id, r.target_kind, o.presence = 'present' AND o.lifecycle<>'purged_stub'
-             AND (o.owner_scope_id IS ?1 OR o.object_id IN shared)
+             AND (o.owner_scope_id IS ?1 OR o.object_id IN shared),
+             CASE WHEN o.lifecycle<>'purged_stub' THEN p.title END
              FROM wiki_attribute_refs r JOIN objects o ON o.object_id = r.target_id
+             LEFT JOIN wiki_profiles p ON p.profile_id = r.target_id
              WHERE r.attribute_id = ?2 ORDER BY r.position"
         ))?;
         let mut pos = 0;
@@ -142,15 +149,25 @@ impl Copy<'_> {
                 Uuid::from_bytes(r.get(0)?),
                 r.get::<_, String>(1)?,
                 r.get::<_, bool>(2)?,
+                r.get::<_, Option<String>>(3)?,
             ))
         })? {
-            let (target, kind, keep) = row?;
+            let (target, kind, keep, title) = row?;
             let new = if target == self.source {
                 self.id
             } else if keep {
                 target
             } else {
-                report.omitted_refs.push(target);
+                if !report
+                    .omitted_refs
+                    .iter()
+                    .any(|omitted| omitted.id == target)
+                {
+                    report.omitted_refs.push(OmittedRef {
+                        id: target,
+                        title: title.unwrap_or_default(),
+                    });
+                }
                 continue;
             };
             self.tx.execute(

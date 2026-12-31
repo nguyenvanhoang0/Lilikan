@@ -12,7 +12,10 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::super::n2_library::ensure_library_scope;
-use super::storage::{DbFile, Vault};
+use super::{
+    backup::holds_only_other_vaults,
+    storage::{DbFile, Vault},
+};
 use crate::common::{
     UtcMs,
     clock::{Clock, SystemClock},
@@ -59,7 +62,7 @@ pub struct VaultStatusReq {
 pub enum VaultFolderState {
     /// Đích còn truy cập được.
     Ok,
-    /// Đích cũ bị mất hoặc liên kết đã đổi sang đích khác.
+    /// Đích cũ bị mất, liên kết đã đổi sang đích khác, hoặc ở đó chỉ còn gói của kho khác.
     Missing,
     /// Dòng thông tin đang ghi nhận lượt dựng lại của luồng sao lưu.
     Rebuilding,
@@ -281,7 +284,17 @@ fn status_at(
     if let Some(info) = info
         && let Some(folder) = info.folder
     {
+        // Kho chưa sao lưu lần nào thì chưa thể nhận ra thư mục của nó theo gói.
+        let known = status.last_backup_utc_ms.is_some();
+        // Xét gói trước: thư mục của kho khác không được ghi nhớ làm đích của lượt mở này.
         match check_folder(Path::new(&folder)) {
+            Ok(path) if known && holds_only_other_vaults(&path, info.id) => {
+                status.folder_state = Some(VaultFolderState::Missing);
+                status.folder_error = Some(
+                    AppError::new("vault.not_found")
+                        .with_detail("Vault folder holds the backups of another vault"),
+                );
+            }
             Ok(path) if vault.matches_folder_origin(&path) => {
                 status.folder_exists = true;
                 status.folder_state = Some(if info.rebuilding {

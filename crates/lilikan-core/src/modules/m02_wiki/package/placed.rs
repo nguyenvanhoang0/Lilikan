@@ -21,7 +21,7 @@ use crate::{
 
 const CONFIRMED: &str = "confirmed";
 const REJECTED: &str = "rejected";
-const OUTSIDE: &str = "Endpoint is outside the selected scope";
+pub(super) const OUTSIDE: &str = "Endpoint is outside the selected scope";
 
 /// Quyết định của tác giả ở một lần gắn của neo.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -287,7 +287,7 @@ impl Adoption {
 
 /// Hồ sơ mà bản ghi phải trỏ tới. Chỉ bản sao mới theo hồ sơ được chép: chép riêng một hồ sơ
 /// không được kéo liên kết của Doc cũ sang hồ sơ mới. Ngoại lệ khi máy không có hồ sơ gốc.
-fn target_profile(
+pub(super) fn target_profile(
     db: &Connection,
     ctx: &ImportLoadContext,
     original: Uuid,
@@ -335,7 +335,7 @@ const ADOPTIONS: &str = "SELECT w.adoption_id,w.idea_id,w.profile_id,w.context_i
      JOIN contexts c ON c.context_id=w.context_id JOIN scopes s ON s.scope_id=c.scope_id
      LEFT JOIN text_anchors a ON a.anchor_id=w.source_anchor_id";
 
-fn id_at(row: &Row<'_>, index: usize) -> rusqlite::Result<Uuid> {
+pub(super) fn id_at(row: &Row<'_>, index: usize) -> rusqlite::Result<Uuid> {
     row.get(index).map(Uuid::from_bytes)
 }
 
@@ -429,6 +429,7 @@ impl Candidates {
         &self,
         db: &Connection,
         selection: &PackageSelection,
+        marked: impl Iterator<Item = Uuid>,
     ) -> Result<BTreeSet<Uuid>, AppError> {
         let links = self.links.iter().filter_map(|link| link.profile_id);
         let adoptions = self
@@ -437,6 +438,7 @@ impl Candidates {
             .filter_map(|(item, idea)| idea.then_some(item.profile_id));
         let mut open: BTreeSet<_> = links
             .chain(adoptions)
+            .chain(marked)
             .filter(|id| selection.contains_object(*id))
             .collect();
         let mut next = db.prepare_cached(
