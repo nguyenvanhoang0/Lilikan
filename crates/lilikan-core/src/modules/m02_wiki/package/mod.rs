@@ -1,6 +1,7 @@
 //! M2 giữ hợp đồng gói v1 và giao giao dịch chụp, nạp cho N1.
 
 mod capture;
+mod cited;
 mod conflicts;
 mod copies;
 mod incoming;
@@ -26,7 +27,7 @@ use crate::{
 };
 
 use super::PROFILE_KIND;
-use records::{ADOPTION, IDEA_KIND, MERGE, Record, RefState, TEXT_LINK, unreadable};
+use records::{ADOPTION, CITATION, IDEA_KIND, MERGE, Record, RefState, TEXT_LINK, unreadable};
 
 /// Đường dẫn tới bài viết của từng mục trong bản ghi hồ sơ.
 const SECTION_BODY: &str = "sections[].body_doc_id";
@@ -60,6 +61,13 @@ impl PackageCodec for WikiPackageCodec {
             Some(MERGE) => &[
                 ("kept_profile_id", PROFILE_KIND),
                 ("merged_profile_id", PROFILE_KIND),
+            ],
+            // N1 đổi `profile_id` theo mọi bản sao: bản của gói được chép thì nguồn theo bản đó.
+            Some(CITATION) => &[
+                ("owner_scope_id", "scope"),
+                ("profile_id", PROFILE_KIND),
+                ("doc_id", "doc"),
+                ("anchor_id", "text_anchor"),
             ],
             Some(kind) => placed::references(kind),
             None => &[],
@@ -240,7 +248,7 @@ impl RestoreCodec for WikiPackageCodec {
                     })
                     .collect());
             }
-            Record::Link(_) | Record::Adoption(_) => return Ok(Vec::new()),
+            Record::Link(_) | Record::Adoption(_) | Record::Citation(_) => return Ok(Vec::new()),
         };
         let Some(details) = profile.details else {
             return Ok(Vec::new());

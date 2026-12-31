@@ -14,7 +14,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
-    incoming,
+    cited, incoming,
     records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
@@ -66,7 +66,7 @@ pub(super) fn load_replacing(
                 }
             }
             Record::Catalog(catalog) => load_catalog(tx, catalog)?,
-            Record::Merge(_) | Record::Link(_) | Record::Adoption(_) => {}
+            Record::Merge(_) | Record::Link(_) | Record::Adoption(_) | Record::Citation(_) => {}
         }
     }
     for record in &records {
@@ -104,6 +104,11 @@ pub(super) fn load_replacing(
             _ => {}
         }
     }
+    let citations = records.iter().filter_map(|record| match record {
+        Record::Citation(citation) => Some(citation),
+        _ => None,
+    });
+    cited::load_all(tx, citations, context, &profile_ids)?;
     if !importing {
         // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
         for record in &records {
@@ -430,6 +435,7 @@ pub(super) fn verify(
             }
             Record::Link(link) => link.is_stored(db)?,
             Record::Adoption(adoption) => adoption.is_stored(db)?,
+            Record::Citation(citation) => citation.is_stored(db)?,
         };
         if !same {
             return Err(unreadable("Wiki package record differs from workspace"));
@@ -445,6 +451,7 @@ pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError
         Record::Profile(_, profile) => verify_profile(db, &profile, Check::Incoming),
         Record::Link(link) => link.is_stored(db),
         Record::Adoption(adoption) => adoption.is_stored(db),
+        Record::Citation(citation) => citation.is_stored(db),
         // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.
         _ => Ok(false),
     }

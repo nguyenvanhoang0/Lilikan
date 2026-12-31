@@ -1082,4 +1082,5 @@ fn saves_and_reads_500_links() {
     std::fs::write(std::env::temp_dir().join("p-m93-timing.txt"), report).unwrap();
 }
 
+mod citations;
 mod returning;

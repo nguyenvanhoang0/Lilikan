@@ -101,6 +101,7 @@ import {
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki } from "./sample-wiki";
@@ -167,6 +168,8 @@ interface SampleState {
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
   wikiFields?: Record<string, SampleFieldBook>;
+  // Nguồn theo ID hồ sơ (P-K20).
+  wikiSources?: Record<string, WikiCitationListRes>;
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
@@ -2352,6 +2355,11 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
+    // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
+    wikiCitationList: ({ profile_id }) =>
+      libraryRead(
+        () => state.wikiSources?.[profile_id] ?? { texts: [], ideas: [] },
+      ),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)

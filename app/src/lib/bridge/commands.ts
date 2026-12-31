@@ -100,6 +100,7 @@ import {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
   libShelfList,
@@ -301,6 +302,7 @@ export interface WritingCommands {
   readonly cfgScopeGet: typeof cfgScopeGet;
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
+  readonly wikiCitationList: typeof wikiCitationList;
   readonly wikiProfileGet: typeof wikiProfileGet;
   readonly wikiProfileList: typeof wikiProfileList;
 }
@@ -450,6 +452,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgScopeGet,
   cfgToolsChange,
   cfgToolsGet,
+  wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
 };

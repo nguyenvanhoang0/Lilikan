@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::{
     super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    cited::Citation,
     placed::{Adoption, TextLink},
 };
 use crate::common::{UtcMs, error::AppError};
@@ -19,6 +20,8 @@ pub(super) const MERGE: &str = "wiki_merge";
 pub(super) const TEXT_LINK: &str = "wiki_text_link";
 /// Bản ghi con của ý: một hàng `wiki_adoptions`.
 pub(super) const ADOPTION: &str = "wiki_adoption";
+/// Bản ghi riêng, không khai cha: một hàng `wiki_citations`.
+pub(super) const CITATION: &str = "wiki_citation";
 pub(super) const IDEA_KIND: &str = "idea";
 
 pub(super) enum Record {
@@ -27,6 +30,7 @@ pub(super) enum Record {
     Merge(Merge),
     Link(TextLink),
     Adoption(Adoption),
+    Citation(Citation),
 }
 
 impl Record {
@@ -95,6 +99,11 @@ impl Record {
                 let adoption: Adoption = decode(value)?;
                 adoption.validate()?;
                 Ok(Self::Adoption(adoption))
+            }
+            Some(CITATION) => {
+                let citation: Citation = decode(value)?;
+                citation.validate()?;
+                Ok(Self::Citation(citation))
             }
             _ => Err(unreadable("Unknown Wiki record kind")),
         }

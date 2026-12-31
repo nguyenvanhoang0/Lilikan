@@ -249,6 +249,30 @@ pub(crate) fn wiki_text_link_relink(
     commands::wiki_text_link_relink(&state.session()?.vault, req, utc_now_ms()?)
 }
 
+#[tauri::command]
+pub(crate) fn wiki_citation_add(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationAddReq,
+) -> Result<commands::WikiCitationAddRes, AppError> {
+    commands::wiki_citation_add(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_remove(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationRemoveReq,
+) -> Result<commands::WikiCitationRemoveRes, AppError> {
+    commands::wiki_citation_remove(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_list(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationListReq,
+) -> Result<commands::WikiCitationListRes, AppError> {
+    commands::wiki_citation_list(&state.session()?.vault, &req)
+}
+
 /// Doc và chỗ chọn lấy từ M1 theo đúng mốc màn đã xem; M2 so mốc đó với mốc hiện hành khi ghi.
 #[tauri::command]
 pub(crate) fn wiki_idea_adopt(

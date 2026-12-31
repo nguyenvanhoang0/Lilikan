@@ -119,7 +119,9 @@ fn replay_report() {
         let Omissions {
             omitted_refs: targets,
             omitted_fields: mut fields,
+            omitted_citations: citations,
         } = created(first);
+        assert!(citations.is_empty());
         fields.sort();
         if rich_source {
             assert_eq!(targets, [X, X]);

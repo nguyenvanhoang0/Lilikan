@@ -1,7 +1,7 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
-    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::emit_profile_changed,
-    profile_scope, scope::require_story, section::copy_bodies,
+    PROFILE_KIND, citations::copy_citations, invalid, lifecycle::resolve_profile_in,
+    profile::emit_profile_changed, profile_scope, scope::require_story, section::copy_bodies,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
@@ -41,6 +41,8 @@ pub struct Omissions {
     pub omitted_refs: Vec<Uuid>,
     /// Mã trường không tương thích ở đích.
     pub omitted_fields: Vec<String>,
+    /// Nguồn nằm ngoài Truyện đích, hoặc của trường không chép được.
+    pub omitted_citations: Vec<Uuid>,
 }
 
 struct Copy<'a> {
@@ -105,7 +107,8 @@ pub fn copy_profile(
         copy.profile()?;
         copy_bodies(vault, tx, (current, owner), (id, story), now)?;
         let mut omissions = Omissions::default();
-        copy.fields(&mut omissions)?;
+        let fields = copy.fields(&mut omissions)?;
+        omissions.omitted_citations = copy_citations(tx, current, id, story, &fields)?;
         copy.tags()?;
         record_provenance(
             tx,

@@ -12,8 +12,9 @@ use super::{
     PROFILE_KIND,
     placed::Candidates,
     records::{
-        ADOPTION, CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record,
-        Redirect, RefState, ScopeKind, SectionCatalog, TEXT_LINK, TypeCatalog, VERSION, unreadable,
+        ADOPTION, CATALOG, CITATION, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile,
+        Record, Redirect, RefState, ScopeKind, SectionCatalog, TEXT_LINK, TypeCatalog, VERSION,
+        unreadable,
     },
 };
 use crate::{
@@ -162,6 +163,9 @@ pub(super) fn capture(
         let docs = adoption.source_doc_id.into_iter().chain(anchored);
         output.document_ids.extend(docs);
         output.records.push(encode(ADOPTION, adoption)?);
+    }
+    for citation in super::cited::capture(db, selection, &visited, &mut endpoints)? {
+        output.records.push(encode(CITATION, &citation)?);
     }
     output.external_endpoints = endpoints.into_iter().collect();
     Ok(output)

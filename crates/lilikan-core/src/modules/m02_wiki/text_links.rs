@@ -204,14 +204,14 @@ pub fn list_text_links(tx: &Connection, target: DocTarget) -> Result<TextLinks, 
     reader::list(tx, target)
 }
 
-struct DocHead {
-    scope: Uuid,
-    is_story_text: bool,
+pub(super) struct DocHead {
+    pub(super) scope: Uuid,
+    pub(super) is_story_text: bool,
     archived: bool,
     working: Uuid,
 }
 
-fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
+pub(super) fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
     conn.query_row(
         "SELECT c.scope_id, c.context_kind = 'main' AND s.scope_kind = 'story',
                 h.working_revision_id,
@@ -238,7 +238,7 @@ fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
 
 /// Trả Truyện chứa Doc. Bản thảo ở Thư viện bị từ chối vì có liên kết thì N2 không cho đưa nó vào
 /// Truyện. `anchor::create` nhận cả bản cũ còn đọc được, nên M2 tự so với đầu làm việc.
-fn open_story_doc(
+pub(super) fn open_story_doc(
     conn: &Connection,
     target: DocTarget,
     expected_rev: Uuid,
@@ -355,7 +355,7 @@ fn places_in(
     Ok(places)
 }
 
-fn range_of(span: &TextSpan, revision_id: Uuid) -> AnchorRange {
+pub(super) fn range_of(span: &TextSpan, revision_id: Uuid) -> AnchorRange {
     AnchorRange {
         revision_id,
         start: span.start.clone(),
@@ -376,15 +376,18 @@ fn name_anchor(conn: &Connection, anchor_id: Uuid) -> Result<AnchorBinding, AppE
 /// N3 nhận cả vùng qua nhiều đoạn và vùng trống, còn một tên phải nằm trong một đoạn và có chữ.
 fn require_words(binding: &AnchorBinding) -> Result<(), AppError> {
     let one_paragraph = binding.range.start.paragraph_id == binding.range.end.paragraph_id;
-    let has_words = binding
-        .boundary_excerpt
-        .as_deref()
-        .is_some_and(|text| text.chars().any(char::is_alphanumeric));
-    if one_paragraph && has_words {
+    if one_paragraph && has_words(binding) {
         Ok(())
     } else {
         Err(invalid("place"))
     }
+}
+
+pub(super) fn has_words(binding: &AnchorBinding) -> bool {
+    binding
+        .boundary_excerpt
+        .as_deref()
+        .is_some_and(|text| text.chars().any(char::is_alphanumeric))
 }
 
 fn overlap() -> AppError {
@@ -392,7 +395,7 @@ fn overlap() -> AppError {
 }
 
 /// Kiểm hồ sơ trước rồi mới thêm quan hệ dùng chung, để hồ sơ Lưu trữ không để lại quan hệ.
-fn open_profile(
+pub(super) fn open_profile(
     tx: &Transaction<'_>,
     story: Uuid,
     profile_id: Uuid,
@@ -538,7 +541,7 @@ fn repeated(conn: &Connection, req: &DecideTextLink) -> Result<Option<DecidedTex
 
 /// Bên gọi có thể ghi nhiều quyết định trong một giao dịch và đi tiếp sau một lượt lỗi, nên lượt
 /// lỗi phải tự lùi phần của nó.
-fn atomic<T>(
+pub(super) fn atomic<T>(
     tx: &Transaction<'_>,
     action: impl FnOnce() -> Result<T, AppError>,
 ) -> Result<T, AppError> {

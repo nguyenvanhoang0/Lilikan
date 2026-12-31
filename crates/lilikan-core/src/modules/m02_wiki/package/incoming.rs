@@ -43,7 +43,9 @@ pub(super) fn support(
     let profile = match Record::decode(record)? {
         Record::Profile(_, profile) => profile,
         // Bản ghi con thay từng hàng, nên không chặn lựa chọn Lấy của Doc hay ý.
-        Record::Link(_) | Record::Adoption(_) => return Ok(IncomingSupport::Allowed),
+        Record::Link(_) | Record::Adoption(_) | Record::Citation(_) => {
+            return Ok(IncomingSupport::Allowed);
+        }
         _ => return Ok(IncomingSupport::Unsupported),
     };
     let links = read_links(group, Some(profile.id), |id| id)?;
@@ -180,35 +182,21 @@ fn table_in_use(
     id: Uuid,
     details: &Details,
 ) -> Result<Option<&'static str>, AppError> {
-    let used = |sql: &str| -> Result<Vec<Uuid>, AppError> {
-        let mut query = db.prepare_cached(sql)?;
-        let rows = query.query_map([id.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?;
-        Ok(rows.collect::<Result<_, _>>()?)
-    };
-    let fields: BTreeSet<_> = details
-        .attributes
-        .iter()
-        .map(|item| item.attribute_id)
-        .collect();
     let sections: BTreeSet<_> = details
         .sections
         .iter()
         .map(|item| item.section_code.as_str())
         .collect();
-    let citations = used(
-        "SELECT DISTINCT c.attribute_id FROM wiki_attributes a
-         JOIN wiki_citations c ON c.attribute_id=a.attribute_id WHERE a.profile_id=?1",
-    )?;
-    Ok(if citations.iter().any(|id| !fields.contains(id)) {
-        Some("wiki_citations")
-    } else if section_bodies(db, id)?
-        .iter()
-        .any(|(code, _)| !sections.contains(code.as_str()))
-    {
-        Some("wiki_sections")
-    } else {
-        None
-    })
+    Ok(
+        if section_bodies(db, id)?
+            .iter()
+            .any(|(code, _)| !sections.contains(code.as_str()))
+        {
+            Some("wiki_sections")
+        } else {
+            None
+        },
+    )
 }
 
 /// Sửa hàng gốc, bỏ hàng con gói không có và gỡ các liên kết để bước nạp ghi lại.
@@ -289,6 +277,7 @@ pub(super) fn prepare(
     )?;
 
     let fields = details.attributes.iter().map(|item| hex(item.attribute_id));
+    let fields = fields.collect::<Vec<_>>();
     let names = details.names.iter().map(|item| hex(item.name_id));
     let sections = details
         .sections
@@ -296,6 +285,13 @@ pub(super) fn prepare(
         .map(|item| item.section_code.clone());
     let names = names.collect::<Vec<_>>();
     for (sql, keep) in [
+        (
+            // Nguồn đi theo trường. Nguồn của hồ sơ và của trường còn lại thì ở lại.
+            "DELETE FROM wiki_citations WHERE attribute_id IN
+                (SELECT attribute_id FROM wiki_attributes WHERE profile_id=?1
+                 AND lower(hex(attribute_id)) NOT IN (SELECT value FROM json_each(?2)))",
+            fields.clone(),
+        ),
         (
             // Như gỡ bí danh bằng tay: liên kết ở lại, chỉ thôi ghi tên.
             "UPDATE wiki_text_links SET name_id=NULL WHERE name_id IN
@@ -306,7 +302,7 @@ pub(super) fn prepare(
         (
             "DELETE FROM wiki_attributes WHERE profile_id=?1
                 AND lower(hex(attribute_id)) NOT IN (SELECT value FROM json_each(?2))",
-            fields.collect::<Vec<_>>(),
+            fields,
         ),
         (
             "DELETE FROM wiki_names WHERE profile_id=?1

@@ -9,6 +9,7 @@
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
+  import ProfileSources from "./ProfileSources.svelte";
   import RenameDialog from "./RenameDialog.svelte";
   import TypesDialog from "./TypesDialog.svelte";
   import WikiProfile from "./WikiProfile.svelte";
@@ -181,8 +182,20 @@
   }
 </script>
 
+{#snippet sources()}
+  {#if read}
+    <ProfileSources
+      profileId={read.profile.id}
+      storyId={read.profile.shared ? null : read.profile.scope_id}
+      revision={read}
+      linked={beside === undefined}
+    />
+  {/if}
+{/snippet}
+
 {#key id}
   <WikiProfile
+    lead={sources}
     result={page?.result ?? { kind: "not_found" }}
     types={page?.types ?? []}
     sections={page?.sections ?? []}

@@ -1,7 +1,7 @@
 <!-- Trang đọc một hồ sơ Wiki theo tám nhóm (phiếu P-B65; thẻ mục `.sc` của A23 §3, hàng trường `.hs-it` của A9).
      Thanh mốc và Góc nhìn thuộc đợt 4 nên chưa vẽ; mỗi trường có một giá trị. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
@@ -48,6 +48,8 @@
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
     onretry: () => void;
+    // Dòng ngay dưới tên hồ sơ.
+    lead?: Snippet;
   }
 
   let {
@@ -69,6 +71,7 @@
     oncommand,
     onadd,
     onretry,
+    lead,
   }: Props = $props();
 
   let root = $state<HTMLDivElement>();
@@ -251,6 +254,7 @@
           </svg>
         </MenuButton>{/if}
     </header>
+    {@render lead?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {#each filled as group (group.code)}
