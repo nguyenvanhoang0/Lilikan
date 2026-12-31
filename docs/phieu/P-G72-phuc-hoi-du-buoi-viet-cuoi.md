@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 22:00 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Phục hồi, lần đầu mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-298 (mức đỏ). TL đã đối chiếu `backup/library.rs`, `backup/discovery.rs`. TL sửa 31/12 theo mô phỏng [#1693](https://github.com/nguyenvanhoang0/Lilikan/pull/1693). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 31/12 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-298 (mức đỏ). TL đã đối chiếu `backup/library.rs`, `backup/discovery.rs`. TL sửa 31/12 theo mô phỏng [#1693](https://github.com/nguyenvanhoang0/Lilikan/pull/1693). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 31/12 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1700 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) đã gộp #1273) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -59,6 +59,7 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 | 11b | Bộ bản ghi đã ghép không qua được phép kiểm (gói cả kho trỏ tới thứ gói Truyện không còn) | — | bỏ phần ghép của Truyện đó, dựng theo gói cả kho, báo như ca 5; không bao giờ ra kho hỏng hay không ra kho |
 | 11c | Hồ sơ Dùng chung có trong hai gói Truyện chụp khác giờ | — | lấy bản của gói có `snapshot_commit_seq` lớn hơn |
 | 12 | Buổi tối đưa một bản thảo ở Thư viện vào Truyện rồi viết tiếp; chia Chương; đổi bản chính | — | chữ và chỗ đứng theo gói Truyện; bản thảo không còn bản thứ hai ở Thư viện |
+| 12b | Có gói bản thảo rời lúc 20:30, rồi bản thảo đó được đưa vào Truyện, có gói Truyện lúc 21:30; và như vậy khi gói 21:30 hỏng, phải lùi | — | bài ở Truyện, chữ của 21:30; gói lùi mà cũ hơn gói bản thảo thì lấy gói bản thảo. Bài chỉ có một chỗ đứng |
 | 13 | Buổi tối dời ba Chương, chuyển một Chương sang Quyển khác, cất một Chương | — | thứ tự, Quyển, loại Chương, bản chính, trạng thái Lưu trữ đều theo gói |
 
 ## Phạm vi sửa

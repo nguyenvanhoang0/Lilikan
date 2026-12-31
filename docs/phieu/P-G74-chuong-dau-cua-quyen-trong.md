@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, xuất bản thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống. TL sửa 31/12 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -26,7 +26,7 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 1. Chương đầu tiên của một Quyển trống đứng đúng theo thứ tự Quyển trong danh sách.
 2. Không Chương nào đang có đổi thứ tự so với nhau.
-3. Hoàn tác trả đúng số cũ.
+3. Lượt nào đã có Hoàn tác (dời Chương, ca 7) thì Hoàn tác trả đúng số cũ. Tạo Chương chưa có lệnh hoàn tác: không thêm ở đây.
 
 ## Bảng ca
 
@@ -38,7 +38,8 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 | 4 | Mọi Quyển đều trống; có Chương ngoài Quyển | — | như nay, ở cuối Truyện |
 | 5 | Quyển kề đang có Chương nằm rải, thứ tự kể đã lệch với danh sách Quyển | — | theo Chương cuối (hay đầu) **theo thứ tự kể** của Quyển đó; không tự sắp lại Truyện |
 | 6 | «Tạo Chương từ bản thảo…» vào Quyển trống | — | cùng luật |
-| 7 | Dời một Chương vào Quyển trống, chọn «cuối Quyển» | — | cùng luật; «Giữ chỗ kể, chỉ đổi Quyển» còn nguyên là lựa chọn |
+| 7 | Dời một Chương vào Quyển trống, để lựa chọn sẵn | — | cùng luật |
+| 7b | Dời ba Chương không liền nhau vào Quyển trống | — | đứng liền nhau, giữ thứ tự giữa chúng |
 | 8 | Quyển chỉ có Chương ở Lưu trữ | — | coi là trống |
 | 9 | Nhập bản thảo vào Quyển trống ([P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)) | — | cùng luật; phiếu kia chưa gộp thì bên gộp sau nối |
 | 10 | Gửi lại cùng `op_id`; hai lượt tạo liền | giữa lượt ghi | một Chương; Chương thứ hai đứng sau Chương thứ nhất |
@@ -46,15 +47,18 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (`chapter.rs`, `drafts.rs`, chỗ tính nơi đứng khi dời) và bộ thử; mô tả `lib_chapter_create`, `lib_draft_to_chapter` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); một câu về Quyển trống ở đặc tả lưu trữ §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/structure/` (hộp Dời, ca 7), `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n2_library/` (`chapter.rs`, `drafts.rs`, chỗ tính nơi đứng khi dời) và bộ thử; mô tả `lib_chapter_create`, `lib_draft_to_chapter` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); một câu về Quyển trống ở đặc tả lưu trữ §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/structure/` (hộp Dời, ca 7), `app/src/lib/features/library/` (số xem trước và thông báo ở ca 6), `src-tauri/src/tests/` (ca 1), một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- **Một hàm** tính nơi đứng cho Quyển trống, ba lối dùng chung.
+- Luật có ở **hai nơi, cùng đọc một bảng ca mẫu** (JSON): một hàm ở `chapter.rs` cho tạo Chương và tạo từ bản thảo; một hàm ở giao diện (`renumber.ts`) cho hộp Dời và số xem trước ở hộp tạo từ bản thảo, vì lệnh dời nhận `before_chapter_id` do màn tính.
+- Hộp Dời, Quyển nhận còn trống: thêm «Theo thứ tự Quyển», đứng đầu và **chọn sẵn**; «Giữ chỗ kể, chỉ đổi Quyển» còn là lựa chọn. Hộp Gom giữ như nay.
+- Quyển kề có Chương ở Lưu trữ thì không đổi khóa của Chương đó.
+- P-G62 (#1649) sửa cùng `chapter.rs`, `chapter_moves.rs`, đang vào `main` ở #1680: bắt đầu sau đó.
 - Đổi kỳ vọng ca «empty volume» ở `tests/chapter_place.rs`, kể ở Bàn giao; ca khác giữ nguyên.
 - Truyện đã lệch từ trước: không sửa ở đây.
-- [P-F13](P-F13-ngoai-truyen-so-rieng.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) cùng sửa chỗ tạo Chương: bên gộp sau lấy `main`.
+- [P-F13](P-F13-ngoai-truyen-so-rieng.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) cùng sửa chỗ tạo hay dời Chương: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
