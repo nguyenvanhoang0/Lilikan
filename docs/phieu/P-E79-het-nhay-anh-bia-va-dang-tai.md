@@ -142,16 +142,16 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 
 **Dừng giữa chừng ở mốc ngữ cảnh 150k** (phien-code.md §3). Phần 1 xong; Phần 2 mới có bộ nhớ chung, bìa và tab Timeline.
 
-- **Đã đọc:** 12/12. Đọc thêm vì phiếu sửa đúng chỗ đó: `StageButton`, `ChapterPanel`, `live-stages.ts` (nhãn), `VaultIdeas`, `VaultArchive`, `vault-list.ts` (chữ chờ).
+- **Đã đọc:** 12/12. Đọc thêm mã của nhãn Chương và chữ chờ ở Ý tưởng, Lưu trữ, vì phiếu sửa chỗ đó.
 - **Đã xong, Phần 1:** `LoadingState` giữ chỗ, chỉ hiện chữ và `role="status"` sau `[cua_so] hien_dang_tai`. `StoredImage` đọc theo giá trị mã ảnh, giữ ảnh cũ tới khi ảnh mới giải mã xong. Nhãn Chương hiện ngay, ghi lỗi thì về nhãn cũ. Ý tưởng bỏ chữ chờ tự vẽ, đọc phạm vi và danh sách cùng lúc.
-- **Đã xong, Phần 2:** `lib/shell/session-memory.ts` (`vaultMemory`, `remembered`), khóa theo kho; Wiki đã chuyển sang dùng. `cover-memory.ts` giữ tối đa 60 bìa. Timeline: ca 2, và ca 5 cho riêng tab này.
-- **Còn lại của Phần 2:** Kệ, trang Truyện, Bản thảo, thẻ Viết tiếp, Ý tưởng, Lưu trữ dùng `remembered(...)` như `Timelines.svelte`; gộp nhịp hiện lần đầu; tên Chương ở khung đầu của Soạn thảo; ca 1, 3, 4, 6, 7, 8; bảng «trước và sau» theo Số đo. `tests/support/frames.js` (`installLatency`, `startFrames`) dùng lại được.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint đạt. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường. Playwright đủ bộ, xanh trừ `catalog.spec.js:196`, đỏ cả trên `main` ở máy này. `flicker.spec.js` 10/10. Mọi ca mới đỏ trên mã cũ trừ ca 4 (hồi quy); ca 5 là hồi quy B58-6 của `cover.spec.js`. Không phải sửa bộ thử sẵn có nào đợi «Đang tải…».
-- **Chạm PR khác** (bên gộp sau lấy `main`): #1296 `ChapterPanel`; #1521 `StoryPage`; #1577 `LibraryPage`; #1534, #1557, #1578, #1589 `Timelines`; #1568, #1569 `wiki-browse/live.ts`; #1556 `tham_so_mac_dinh.toml`.
+- **Đã xong, Phần 2:** `lib/shell/session-memory.ts` (`vaultMemory`, `remembered`), khóa theo kho; Wiki đã chuyển sang dùng. `cover-memory.ts` giữ tối đa 60 bìa. Timeline: ca 2, và ca 5 cho riêng tab này; trang đọc bên phải (cảnh cuối) vẫn đọc lại mỗi lần.
+- **Còn lại của Phần 2:** Kệ, trang Truyện, Bản thảo, thẻ Viết tiếp, Ý tưởng, Lưu trữ dùng `remembered(...)` như `Timelines.svelte`; gộp nhịp hiện lần đầu; tên Chương ở khung đầu của Soạn thảo; ca 1, 3, 4, 6, 7, 8; bảng «trước và sau» theo Số đo. Dùng lại `tests/support/frames.js`.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint đạt. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường. Playwright đủ bộ, xanh trừ `catalog.spec.js:196`, đỏ cả trên `main` ở máy này. `flicker.spec.js` 10/10. Mọi ca mới đỏ trên mã cũ trừ ca 4 (hồi quy); ca 5 là hồi quy B58-6 của `cover.spec.js`. Sửa cách đợi ở một ca sẵn có: `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped» (đồng hồ giả chạy 500 ms thay 200). Sau khi gộp `main` 31/12 10:05: chạy lại 548 ca giao diện liên quan, chưa chạy lại Rust.
+- **Chạm PR khác** (bên gộp sau lấy `main`): #1296 `ChapterPanel`; #1521 `StoryPage`; #1577 `LibraryPage`; #1557 `Timelines`; #1568, #1569 `wiki-browse/live.ts`; #1556 `tham_so_mac_dinh.toml`.
 - **Tiêu hao:** không đo được % hạn mức; 1 phiên; ngữ cảnh khoảng 150k.
 
 **Câu hỏi cho TL:**
 
-1. Ca 6 ở 150 ms: Lưu trữ cần ba lượt đọc nối nhau (danh sách Truyện, tính năng, mục), chờ thật 450 ms, nên chữ chờ vẫn hiện ở lần mở đầu. Bộ thử chỉ đo Lưu trữ ở 25 ms. Có cần lệnh gộp không?
+1. Ca 6 ở 150 ms: Lưu trữ cần ba lượt đọc nối nhau (danh sách Truyện, tính năng, mục), nên lần mở đầu vẫn hiện chữ chờ. Bộ thử chỉ đo Lưu trữ ở 25 ms. Có cần lệnh gộp không?
 2. Hợp đồng ghi «nút khóa như nay», nhưng nút nhãn hiện không khóa trong lúc ghi. Giữ không khóa.
 3. Ca 5 (cuộn khỏi tầm nhìn thì thu hồi) và Bất biến 6 (giữ 60 bìa): chỉ giữ bìa đang hiện lúc rời màn; cuộn khỏi tầm nhìn vẫn thu hồi ngay.
