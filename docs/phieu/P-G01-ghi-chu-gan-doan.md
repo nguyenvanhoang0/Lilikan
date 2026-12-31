@@ -79,7 +79,7 @@
 - Dấu ở lề là lớp hiển thị; bấm dấu thì mở bảng ở đúng dòng. Bảng lệnh có «Ghi chú cho vùng chọn».
 - Thanh nổi có nút Ghi chú, cắm vào chỗ chung của [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) nếu đã gộp.
 - Nhận ra đoạn quay lại của neo rỗng ở `brings_back`: hai đầu cùng đoạn, cùng vị trí 0, và đoạn đó không có ở bản trước mà có ở bản sau. Không dùng `self.edit()` cho việc này: hàm đó coi đoạn thiếu như chữ trống. Không đổi `AnchorSaveHook`.
-- Tách, nối đoạn dùng lại phép của P-G36; ca Enter ở đầu đoạn có ghi chú thử cùng [P-E88](P-E88-enter-dau-doan-giu-id.md).
+- Tách, nối đoạn dùng lại phép của P-G36; ca Enter ở đầu đoạn có ghi chú thử cùng [P-G63](P-G63-canh-giu-cho-bon-ca-con-lai.md).
 - Ca 13: Phạm vi thêm `app/src/lib/workspace/` (chỉ phần đăng ký).
 
 ## Miền hỗ trợ

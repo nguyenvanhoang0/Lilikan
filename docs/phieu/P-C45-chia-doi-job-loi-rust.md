@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 19:25 (UTC+07:00)
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (TL sửa khi đóng phiếu).
-- **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`.
+- **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) đã gộp #630) ([P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp #761); **Mở khóa** —
@@ -45,7 +45,9 @@ Job Lõi Rust làm tuần tự mọi việc. Lượt `52948908513`, giây:
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | PR chỉ có mã Rust | hai job Linux, «Lõi Rust (ubuntu-latest, 1/2)» và «(…, 2/2)»; không có job Windows, như nay |
+| 1 | PR chỉ có mã Rust, không chạm phần kho, tệp | hai job Linux, «Lõi Rust (ubuntu-latest, 1/2)» và «(…, 2/2)» |
+| 1b | PR có chạm phần kho, tệp, chỉ mục hay `Cargo.toml` | bốn job Lõi Rust, hai mỗi hệ: điều kiện chạy Windows giữ nguyên ở `tools/ci_scope.sh` |
+| 1c | Mọi trường hợp | job «Tauri (windows-latest)» giữ nguyên |
 | 2 | Đợt gộp, `main`, chạy tay, nhãn `chạy-đủ` | bốn job, hai mỗi hệ |
 | 3 | Một ca ở phần 2 đỏ | phần 1 vẫn chạy hết (`fail-fast: false`); chạy lại riêng phần 2 được |
 | 4 | Kiểu TypeScript cũ, kiểu đó do ca ở phần 1 sinh; do ca ở phần 2 sinh | phần đó đỏ. Bước kiểm kiểu chạy ở **cả hai** phần, vì phần này không sinh lại kiểu của phần kia |

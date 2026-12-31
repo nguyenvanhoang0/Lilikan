@@ -1,15 +1,15 @@
-# P-F79 · Cột Kiểm tra: đi tới từng chỗ lặp, độ dài dự kiến, lối sang Cần xử lý, nét và chữ dễ thấy
+# P-F79 · Cột công cụ: Kiểm tra đi tới từng chỗ lặp, có độ dài dự kiến; Timeline đọc lỗi vẫn có lối về
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283. Chủ dự án yêu cầu 31/12 17:59: «kiểm cụm từ lặp mà kết quả vẫn là từ đơn». TL chạy thử bộ tính trên một đoạn mẫu: «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4».
+- **Bản sửa của** Không có. Gộp P-F85 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283. Chủ dự án yêu cầu 31/12 17:59: «kiểm cụm từ lặp mà kết quả vẫn là từ đơn». TL chạy thử bộ tính trên một đoạn mẫu: «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4». TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**11 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,10 @@
 | 5 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
 | 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 390 |
 | 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 188 |
+| 8 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 420–480 | 420–480 | 263 |
+| 9 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 80–240 | 80–240 | 498 |
+| 10 | `app/src/lib/features/scene-forms/SceneEntry.svelte` | dòng 190–225 | 190–225 | 58 |
+| 11 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 90–125 | 90–125 | 130 |
 
 ## Mục tiêu
 
@@ -49,13 +53,17 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 15b | «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4»; «bộ não», «bóng tối», «suy nghĩ» cũng vậy | một dòng «cảm giác × 4». Hai tiếng có nghĩa đi liền nhau đủ số lần báo thì báo **cả từ hai tiếng**; tiếng nào chỉ còn lại dưới số lần báo ở ngoài từ đó thì không có dòng riêng |
 | 15c | «không gian» bốn lần, «không» là hư từ | «không gian × 4»: tiếng có nghĩa mà **mọi** lần đều đi với cùng một tiếng thì ghép, kể cả tiếng kia là hư từ. «của anh», «và mưa» không ghép khi tiếng có nghĩa còn đi với tiếng khác |
 | 15d | Cụm và từ đơn xen nhau trong một danh sách, chỉ phân biệt bằng chữ nhỏ «cụm từ ·» | hai nhóm có tên: «Cụm từ lặp lại» (từ ba tiếng) đứng trước, rồi «Từ lặp gần nhau»; nhóm trống thì không hiện |
-| 15e | Đã bỏ qua cả «cảm» lẫn «giác» từ trước | «cảm giác» không báo lại |
+| 15e | Đã bỏ qua cả «cảm» lẫn «giác» ở «Mọi nơi»; hoặc chỉ «Chỗ này» ở vài đoạn | «cảm giác» không báo lại; chỉ bỏ các đoạn mà **cả hai** tiếng cùng bị bỏ |
+| 15f | Bỏ qua «cảm giác» | «cảm × 4», «giác × 4» không hiện lại: từ hai tiếng đang báo hay đã bỏ qua cũng che hai tiếng của nó, đúng phạm vi đã bỏ |
+| 15g | «Hạnh cười» ba lần, Hạnh là tên trong Truyện | «cười × 3»: không ghép với tên |
+| 15h | Từ láy «xa xa» ba lần | như nay, không ghép |
+| 15i | Tắt «Từ lặp gần nhau» | từ hai tiếng cũng tắt; «Cụm từ lặp lại» không đổi |
 | 16 | Bỏ qua hết hay tắt loại báo rồi thì cột ghi «Không có từ nào lặp…», hoặc để trống (MD-282) | «Không còn chỗ nào ngoài 9 chỗ đã bỏ qua»; «Đang tắt báo từ lặp · Bật lại»; dòng ngưỡng cuối cột bỏ phần đang tắt |
 | 17 | Tám câu thơ xuống dòng bằng Shift+Enter bị tính là một câu 56 tiếng (MD-283) | xuống dòng mà dòng sau mở đầu bằng chữ hoa thì hết câu; dòng sau viết thường thì vẫn một câu |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/writing-checks/`, `app/src/app/` (chỗ gắn cột), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/writing-checks/`, `app/src/app/` (chỗ gắn cột), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -70,6 +78,39 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 - Trong miền: MHT-02, MHT-05; cột 240 đến 420 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Chương 20.000 tiếng.
 - **Ngoài miền:** mở Kiểm tra ở khung phụ ([P-E49](P-E49-cong-cu-o-khung-phu.md)); đổi ngưỡng.
 
+## Phần 2 · Cột Timeline trong Soạn thảo: đọc lỗi vẫn có lối về, bấm lại không trúng nút khác (từ P-F85 cũ)
+
+### Mục tiêu
+
+Đang viết Chương 2, xem cột của Chương 1 mà lượt đọc lỗi: đầu cột vẫn có ‹ ›, «Về chương đang viết», và câu lỗi nói là của Chương 1. Bấm đúp một cảnh: bật rồi tắt tô ngay tại chỗ, không trúng «Tạo cảnh từ các đoạn này».
+
+### Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Đọc Chương khác lỗi: cả đầu cột bị thẻ lỗi thay, focus về `body` (HD-323) | hàng ‹ ›, «Đang xem cột…», nút về ở trên thẻ lỗi; câu nêu tên Chương; focus ở nút vừa bấm |
+| 1b | Chương đang xem ở Lưu trữ; Chương đã xóa | cũng giữ đầu cột và nút về |
+| 2 | Thanh «Đang tô…» đẩy danh sách xuống 40 px; bấm lần hai trúng nút khác (HD-324) | danh sách không xê dịch: thanh nằm ở **chỗ chừa sẵn** ở đáy cột, chưa tô thì để trống, nên vùng cuộn không đổi cỡ; luôn thấy «Bỏ tô». Đổi hàng 10 của P-F14 |
+| 3 | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` (HD-325) | focus về thẻ của cảnh đó ở cột |
+| 4 | «0 cảnh» lúc đang tải; «Timeline này chưa có cảnh» khi chỉ Chương này chưa có (HD-326) | đang tải chỉ hiện tên Chương và số đoạn; «Chương này chưa có cảnh.» |
+| 5 | Kho chỉ đọc: câu báo hiện hai lần cách nhau 112 px, ở cột Timeline, Ý tưởng, Phiên bản (HD-328) | trang đã có dải thì cột và cửa sổ lớn không lặp |
+| 6 | Viền đứt của cảnh dự kiến 1,28 : 1 (HD-330) | `--color-control-line`, từ 3 : 1 ở sáu chủ đề |
+
+### Phạm vi sửa
+
+`app/src/lib/features/scene-forms/`, `app/src/lib/features/tool-rail/`, `app/src/lib/features/ideas/`, `app/src/lib/features/versions/` (chỉ câu chỉ đọc), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+### Hợp đồng
+
+- Ca 2 thử bằng bấm đúp ở nửa trên của thẻ, ở thẻ cuối sát đáy, và bỏ tô khi đang cuộn hết cỡ.
+- Ca 6: A0 vẽ viền bằng `--line`: ghi Chỗ lệch.
+- [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) sửa dòng «Cần gắn lại» ở cùng thẻ: bên gộp sau lấy `main`.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** vị trí ray và cột.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
@@ -80,6 +121,8 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 - [ ] Mọi ca của Bảng ca, trên cột thật của Soạn thảo.
 - [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Phần 2: Mọi ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Phần 2: **Người kiểm:** thử trên Windows với kho thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

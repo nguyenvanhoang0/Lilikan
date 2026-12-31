@@ -2,21 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 11. TL sửa 31/12 theo [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 11. TL sửa 31/12 theo [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1673](https://github.com/nguyenvanhoang0/Lilikan/pull/1673). TL sửa 31/12 theo mô phỏng [#1683](https://github.com/nguyenvanhoang0/Lilikan/pull/1683).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1683 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**11 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F29`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 434 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 164 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 103–172 | 103–172 | 222 |
-| 4 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 190–225 | 190–225 | 136 |
+| 3 | `app/src/lib/features/wiki-browse/PlaceGroups.svelte` | dòng 1–149 | 1–149 | 387 |
+| 4 | `app/src/lib/shell/registry.ts` | dòng 10–35 | 10–35 | 128 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1060–1100 | 1060–1100 | 149 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 2205–2240 | 2205–2240 | 92 |
+| 7 | `app/src/app/DocPane.svelte` | dòng 560–615 | 560–615 | 243 |
+| 8 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 40–275 | 40–275 | 690 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
+| 10 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 25–60 | 25–60 | 227 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 735–745 | 735–745 | 36 |
 
 ## Mục tiêu
 
@@ -43,9 +50,10 @@ Mở hồ sơ Ông Sáu thấy «Nhắc tới ở 8 Chương · gần nhất Ch�
 ## Hợp đồng
 
 - Lệnh `wiki_profile_mentions`, `doc_id` tùy chọn. Không có `doc_id`: theo Truyện, mỗi Chương có `chapter_id`, `kind_id`, số, tên, số chỗ; bản thảo riêng. Có `doc_id`: thêm vùng của chỗ đầu tiên.
-- Ca 2b: số Chương chưa duyệt đếm từ `wiki_chapter_reviews`, không đọc bản văn nào. [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) chưa gộp thì chưa có Chương nào được duyệt qua app: lệnh trả trường này trống, màn bỏ vế cuối; [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) gộp sau thì nối.
+- Ca 2b: số Chương chưa duyệt đếm từ `wiki_chapter_reviews`, không đọc bản văn nào, so `content_key` của mốc đã duyệt với mốc đang dùng, chỉ xét Doc chính; cùng nghĩa với `wiki_review_next` nhưng không gọi hàm đó, vì nó đọc bản văn. Nguồn là phần đã làm ở `wiki_review_next` của [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) (đã gộp). Lệnh trả số này ngay. [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) chưa gộp thì màn chưa hiện vế cuối, vì bấm vào chưa có nơi tới; E48 gộp thì nối.
+- «8 Chương» không gồm bản thảo; Chương có nhiều phần tính là một, số chỗ cộng dồn.
 - Chỉ đếm liên kết **đã xác nhận** và còn chỗ (17 §6.9); đọc từ neo, không lưu bảng thứ hai. Chữ trên màn là «Nhắc tới ở … Chương», không gọi là «có mặt».
-- **Mở tới đúng chỗ:** lối của P-F26 (`OpenedScene`) chỉ nhận mã cảnh và chỉ chạy khi màn ở trang riêng. Mở rộng đúng lối đó để nhận thêm một vùng chữ (đoạn đầu, đoạn cuối, độ lệch), dùng được cả khi hồ sơ mở cạnh bài; không viết lối thứ hai. [P-K20](P-K20-nguon-cua-ho-so.md) dùng lại. Màn chép khuôn `PlaceGroups.svelte`, không import chéo thư mục.
+- **Mở tới đúng chỗ:** lối của P-F26 (`OpenedScene`) chỉ nhận mã cảnh và chỉ chạy khi màn ở trang riêng. Mở rộng đúng lối đó để nhận thêm một vùng chữ (đoạn đầu, đoạn cuối, độ lệch), dùng được cả khi hồ sơ mở cạnh bài; không viết lối thứ hai. [P-K20](P-K20-nguon-cua-ho-so.md) dùng lại. Tô và cuộn tới vùng chữ làm ở `DocPane.svelte` (đã nhận độ lệch khi mở từ Tìm kiếm); không sửa `scene-forms/`, nơi chỉ tô cả đoạn. Ca 4b: thêm một lối mở tài liệu vào `beside` của `WikiProfileView`, `StudioPage` tới tab đang mở Chương đó, chưa có thì `openFrameInNewTab`; không dùng `placeDoc`, vốn đè khung Chính. Độ lệch của neo đếm theo ký tự Unicode, đổi sang UTF-16 trước khi tô: có ca emoji đứng trước tên. Danh sách dùng `wiki-browse/PlaceGroups.svelte` sẵn có, thêm kiểu bấm được.
 
 ## Miền hỗ trợ
 
