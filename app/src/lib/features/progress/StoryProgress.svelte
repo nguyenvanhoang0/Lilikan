@@ -6,6 +6,7 @@
     registerPendingSave,
     type SaveOutcome,
   } from "../../workspace/pending-saves";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -186,7 +187,7 @@
     await Promise.resolve();
     while (running) await running;
     await creating;
-    if (!queue.length && !failed && !(adding && addError)) return "done";
+    if (!queue.length && !failed) return "done";
     if (closing && warned) return "done";
     if (closing) warned = true;
     return "blocked";
@@ -203,6 +204,18 @@
     else void start(retryable).then(acknowledge);
   }
   let creating: Promise<void> | undefined;
+  // Hộp thêm nơi đăng là ô nhập tay nên hỏi; phần tự lưu ở trên giữ luật của P-E60, không hỏi.
+  askAboutForm({
+    open: () => adding,
+    dirty: () => retyped(name),
+    sending: () => saving,
+    discard: closeAdding,
+  });
+  function closeAdding() {
+    adding = false;
+    addError = "";
+    acknowledge();
+  }
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
   let uncertainTarget = $state(false);
   let lastTarget:
@@ -292,11 +305,7 @@
     <Button
       label={t("progress.dialog.cancel")}
       disabled={saving}
-      onclick={() => {
-        adding = false;
-        addError = "";
-        acknowledge();
-      }}
+      onclick={closeAdding}
     />
     <Button
       label={uncertainTarget
