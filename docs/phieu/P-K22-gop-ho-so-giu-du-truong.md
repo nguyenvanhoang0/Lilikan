@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-379, HD-380.
+- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-379, HD-380. TL sửa 31/12 theo [đối chiếu giao diện 31/12 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2010-wiki-dung.md), HD-391 đến HD-394. TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473) ([P-K09](P-K09-gop-ho-so-co-bai-viet.md) đã gộp #1488) ([P-E30](P-E30-noi-gop-ho-so-wiki.md) đã gộp #1568); **Mở khóa** —
@@ -41,8 +41,8 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 | 4 | Khác nhau, chọn «Giữ cả hai» | có ở **mọi** trường khác nhau (F7): giá trị thứ hai thành trường riêng «Tuổi (từ Ông lái đò)» như ca 7. Định nghĩa trường không ghi một hay nhiều giá trị, nên không phân biệt |
 | 5 | Thiếu lựa chọn cho một trường khác nhau | từ chối, nêu các trường còn thiếu |
 | 6 | Trạng thái theo mốc (M7) | giữ như nay: khác mốc nối chuỗi, mâu thuẫn vào Cần đối chiếu ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md)); không bắt chọn lúc gộp |
-| 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung. Hai bên khác nhau: **ảnh** chỉ chọn một; **tóm tắt** có «Giữ cả hai», phần thứ hai nối xuống dưới kèm «(từ Ông lái đò)». Bên không chọn nằm ở `dropped` để hoàn tác |
-| 6c | Loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng. **Tag** không chép: đọc qua chuyển hướng như [P-F17](P-F17-tag-cua-ho-so-wiki.md) ca 7 |
+| 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung. Hai bên khác nhau: cả hai chỉ chọn một, vì tóm tắt chỉ nhận một dòng 200 ký tự. Bên không chọn nằm ở `dropped` để hoàn tác |
+| 6c | Loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng. Giữ «Ông Sáu» chưa có loại, gộp «Ông lái đò» loại Nhân vật có hai kỹ năng: hai kỹ năng theo về «Ông Sáu». **Tag** không chép: đọc qua chuyển hướng như [P-F17](P-F17-tag-cua-ho-so-wiki.md) ca 7 |
 | 7 | Trường tự tạo cùng tên khác kiểu; mục và trường đang ẩn | thành hai trường, tên kèm «(từ Ông lái đò)»; trường ẩn vẫn chuyển |
 | 8 | Trường trỏ tới hồ sơ thứ ba; trỏ tới chính hồ sơ kia | chuyển như nay; tự trỏ thì vào Cần đối chiếu |
 | 9 | Gộp A vào B, B vào C, hoàn tác | theo thứ tự của [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) |
@@ -51,7 +51,7 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử. Cột `field_choices`, `dropped` của `wiki_merges` đã có: không migration. `src-tauri/src/wiki.rs`: tham số lựa chọn của `wiki_profile_merge` và danh sách trường ở `wiki_merge_preview` (hai lệnh của P-G32). Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử. Cột `field_choices`, `dropped` của `wiki_merges` đã có: không migration. `src-tauri/src/wiki.rs`: tham số lựa chọn của `wiki_profile_merge` và danh sách trường ở `wiki_merge_preview` (hai lệnh của P-G32). Cộng Phạm vi sửa của các phần sau. Hàng 11 của Phần 2: `crates/lilikan-core/src/foundation/n2_library/review.rs` (hàm mở và đóng việc), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại việc), `app/src/lib/features/review-queue/` (câu và nút), phiếu cho phép.
 
 ## Hợp đồng
 
@@ -60,6 +60,7 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 - Lõi dùng hàm đọc trường sẵn có, không tự đọc thẳng bảng.
 - **Phần 2 (bảng chọn) phải đi cùng PR:** thiếu nó thì mọi cặp hồ sơ có trường khác nhau bị từ chối mà không có chỗ chọn.
 - `wiki_merge_preview`, `wiki_profile_merge` trả thêm `hidden_bodies`, nêu **đủ** mọi mục phải mở cho mỗi bài (mục lớn và mục nhỏ), để màn bỏ phần tự tìm (`covering` ở `merge.ts`). Kèm ca mục lớn và mục nhỏ cùng ẩn, và một ca so cầu mẫu với lõi thật.
+- Gộp **loại** của hồ sơ trước khi gọi các mô-đun, vì phần Quan hệ xét theo loại đang có; xem trước đếm theo loại đã gộp; hoàn tác gỡ loại sau cùng.
 
 ## Miền hỗ trợ
 
@@ -76,14 +77,17 @@ Gộp «Ông lái đò» vào «Ông Sáu»: hộp kể Nghề sẽ được b�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nào cũng có thêm «Giữ cả hai», trừ ảnh đại diện |
+| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nào cũng có thêm «Giữ cả hai», trừ tóm tắt và ảnh đại diện |
 | 2 | Còn trường chưa chọn | nút Gộp mờ, ghi «Còn 2 trường chưa chọn»; bấm thì tới trường đầu tiên chưa chọn |
 | 3 | «Đổi bên giữ lại» | lựa chọn giữ theo giá trị, không theo bên |
 | 4 | Không có trường nào khác nhau | không hiện nhóm này, gộp được ngay |
 | 5 | 40 trường khác nhau; giá trị dài | nhóm cuộn riêng, có «Lấy hết của «Ông Sáu»»; giá trị cắt ba dòng, bấm thì mở đủ |
 | 6 | Hồ sơ đổi trong lúc hộp mở | xem trước lại, lựa chọn của trường không đổi còn nguyên |
 | 7 | Hồ sơ khác nhãn vẫn chọn được, bị chặn rồi vẫn hiện chiều gộp và năm nhóm số 0 (HD-379) | trong danh sách thì mờ kèm lý do; khi bị chặn chỉ còn ô chọn và dải lý do |
-| 8 | «Thử lại» trong hộp xong, focus về `body` (HD-380) | về ô chọn hồ sơ |
+| 8 | Focus về `body` khi: «Thử lại» xong; «Đổi bên giữ lại» lúc lượt đếm còn chạy; bấm Gộp mà hai hồ sơ đã đổi; «Xem trước lại» xong. Gộp xong ở bên giữ thì focus ở ⋯ (HD-380, HD-394) | về ô chọn; ở lại nút đó; vào «Xem trước lại»; về ô chọn. Gộp xong luôn vào tên hồ sơ |
+| 9 | Hai hồ sơ cùng tên «Ông Sáu»: hai dòng để chọn và câu «Giữ «Ông Sáu»…» giống hệt nhau (HD-391) | mỗi dòng, mỗi bên có thêm tóm tắt, không có thì «3 trường · 9 chỗ dùng»; bên đang mở ghi «hồ sơ đang mở». Cùng cách với hàng 21 của [P-F54](P-F54-danh-sach-wiki-tim-lai-duoc.md) |
+| 10 | Ông Sáu và Sáu Bé, quan hệ «anh em»: gộp ngay, không hỏi (HD-392) | có quan hệ nối thẳng thì hiện dải ngay khi chọn và hỏi lần hai: ««Ông Sáu» và «Sáu Bé» là anh em nên có thể là hai người.», tên quan hệ đọc bằng `rel_list`, còn nữa thì «và 2 quan hệ khác»; Tên không chung từ nào vẫn là lý do; bỏ lý do «không có quan hệ». TL sửa ca 13 của P-E30, vốn viết ngược với F7 |
+| 11 | «Cần xem lại: 1 quan hệ, 1 mệnh đề.» tắt sau 8 giây rồi mất hẳn (HD-393) | mỗi chỗ là một việc ở Cần xử lý, nói rõ do lượt gộp nào, bấm thì tới chỗ đó, chưa có màn đích (Quan hệ, Mệnh đề) thì mở hồ sơ giữ lại; việc ghi đủ nội dung («Quan hệ «sư phụ của» vượt số cho phép»), kể cả bậc, kỹ năng còn kẹt ở hồ sơ cũ. Hoàn tác gộp thì việc tự đóng, còn lại tác giả tự «Đánh dấu xong». Thông báo có nút «Xem» |
 
 ### Phạm vi sửa
 

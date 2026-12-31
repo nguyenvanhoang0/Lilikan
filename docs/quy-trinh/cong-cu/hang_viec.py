@@ -23,9 +23,10 @@ import phieu_pr_mo as prs  # noqa: E402
 
 PAIRS = ["0-1", "2-3", "4-5", "6-7", "8-9"]
 CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
-APPROVED = re.compile(r"\*\*Mô phỏng\*\* #\d+ đã duyệt")
+APPROVED = re.compile(r"\*\*Mô phỏng\*\* (#\d+ đã duyệt|miễn)")
 HELD = re.compile(r"(?m)^- \*\*Tạm giữ\*\*")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
+LIGHT = ("Thẳng", "Thường")  # nhận được mà không cần mô phỏng (chủ dự án 31/12 22:03)
 NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
 BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
 ACTIVE = timedelta(hours=1)  # người làm còn dấu hiệu đang làm
@@ -56,6 +57,12 @@ def unlocks(heads):
                     stack.append(code)
         result[head["code"]] = len(seen - {head["code"]})
     return result
+
+
+def cleared(head):
+    """Đã qua mô phỏng: có dấu đã duyệt hoặc miễn; Hạng Thẳng, Thường thì không cần, trừ khi TL ghi «cần vòng 2»."""
+    text = head["text"][:12000]
+    return bool(APPROVED.search(text)) or (tickets.tier_of(text) in LIGHT and not AGAIN.search(text))
 
 
 def pair_of(code):
@@ -170,8 +177,10 @@ def main(argv):
         ready = [
             (h["code"], h["title"]) for h in heads
             if h["status"] == "san_sang" and h["code"] not in taken
-            and (h["size"].strip() in ("S", "M") or re.search(r"^## Phần 2", h["text"], re.M)) and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
-            and APPROVED.search(h["text"][:12000])
+            # Cỡ L nhận được khi gồm nhiều Phần, hoặc khi mô phỏng đã duyệt đúng cỡ đó.
+            and (h["size"].strip() in ("S", "M") or re.search(r"^## Phần 2", h["text"], re.M) or APPROVED.search(h["text"][:12000]))
+            and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
+            and cleared(h) and not HELD.search(h["text"][:12000])
         ]
         found, borrowed = pick(sorted(ready, key=rank), argv[1])
         for code, title in found:
@@ -184,14 +193,14 @@ def main(argv):
         todo = [
             (h["code"], h["title"], AGAIN.search(h["text"][:12000]) is not None, h["status"]) for h in heads
             if h["status"] in ("san_sang", "cho") and h["code"] not in taken and h["lane"].strip() != "W"
-            and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:12000])
+            and tickets.tier_of(h["text"]) != "TL" and not cleared(h)
             and not HELD.search(h["text"][:12000])  # phiếu Tạm giữ chờ TL viết lại
             and (int(h["code"][-1]) % 2 == 1) == odd
         ]
         todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))
         for code, title, again, status in todo[:3]:
             print(f"{code} · {'VÒNG 2' if again else 'vòng 1'} · {status} · mở khóa {count[code]} · {title}")
-        print(f"Còn {len(todo)} phiếu {'lẻ' if odd else 'chẵn'} chưa mô phỏng" if todo else "Không có phiếu")
+        print(f"Còn {len(todo)} phiếu {'lẻ' if odd else 'chẵn'} cần mô phỏng" if todo else "Không có phiếu")
         return 0
 
     work = []

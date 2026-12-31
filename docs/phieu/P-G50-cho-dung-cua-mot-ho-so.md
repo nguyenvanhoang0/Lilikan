@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G50`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G50`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/preview.rs` | dòng 1–160 | 1–160 | 890 |
 | 2 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–178 | 1–178 | 952 |
-| 3 | `docs/phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md` | dòng 20–60 | 20–60 | 599 |
+| 3 | `docs/phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md` | dòng 20–60 | 20–60 | 777 |
 
 ## Mục tiêu
 

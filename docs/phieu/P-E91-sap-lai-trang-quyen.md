@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển.
-- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Phần «Viết tiếp» (ca 1 cũ) và mô tả Quyển chuyển sang [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md) 31/12.
+- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Phần «Viết tiếp» (ca 1 cũ) và mô tả Quyển chuyển sang [P-E82](P-E82-sap-lai-trang-truyen.md) 31/12.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md), [P-T25](P-T25-danh-sach-va-trang-doc.md), [P-E82](P-E82-sap-lai-trang-truyen.md) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** —
+- **Cần có trước** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** —
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
@@ -43,6 +43,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 | 6 | Lỗi đọc trang, bấm «Thử lại» bằng Enter, đọc được | focus về tên trang, ở cả trang Truyện |
 | 7 | Dòng Chương đang viết dở | có nền nhạt, đọc được bằng trình đọc màn hình |
 | 8 | Quyển bật riêng một công cụ mà Truyện tắt | liên kết theo mức của Quyển, như [P-F62](P-F62-bo-cong-cu-noi-that.md) |
+| 9 | Cửa sổ 1.920 px: trang dừng ở 1.180 px, bên phải trống (chủ dự án 31/12 18:29) | dùng hết bề ngang vùng trang, cùng luật với ca 14c của [P-E82](P-E82-sap-lai-trang-truyen.md) |
 
 ## Phạm vi sửa
 
@@ -50,7 +51,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 
 ## Hợp đồng
 
-- Dòng trên tên dùng khóa `structure.page.volume_of` có sẵn. Ba số lấy từ dữ liệu trang đã đọc; không có số tiếng. Mô tả Quyển và nút «Viết tiếp» do [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md) làm.
+- Dòng trên tên dùng khóa `structure.page.volume_of` có sẵn. Ba số lấy từ dữ liệu trang đã đọc; không có số tiếng. Mô tả Quyển và nút «Viết tiếp» do [P-E82](P-E82-sap-lai-trang-truyen.md) làm.
 - Dòng Chương cao 46 px, tên 13,5 px, đậm vừa, màu chữ thường, chỉ gạch chân khi rê hoặc focus; trang đặt `--font-size-body`. Vùng bấm là cả dòng nhưng liên kết vẫn là một, để bàn phím và trình đọc màn hình không đổi.
 - Câu nhỏ «chưa tạo được bản thảo» trong `NewDraftButton` chỉ được bỏ khi cả ba trang dùng nút này đã có dải chỉ đọc; phiếu nào gộp sau cùng thì bỏ.
 - **Chọn nhiều bằng Ctrl, Shift** làm ở khung danh sách chung (`ui/list-reader/` của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md)), không làm riêng cho trang Quyển; thêm thư mục đó vào Phạm vi.
@@ -74,7 +75,7 @@ Trang Quyển 2 có tab «Chương 25», «Bản thảo 2», «Tiến độ 6/25
 
 ### Hợp đồng
 
-- Dùng dải tab của [P-F18](P-F18-trang-truyen-co-tab.md): địa chỉ quyết định tab, không nhớ riêng; hình theo [P-E82](P-E82-sap-lai-trang-truyen.md). Tiến độ là đúng màn của Truyện với bộ lọc Quyển khóa sẵn. Wiki theo Quyển của [P-E32](P-E32-wiki-o-trang-quyen.md) đặt vào dải này: phiếu nào gộp sau thì chuyển.
+- Dùng dải tab của [P-F18](P-F18-trang-truyen-co-tab.md): địa chỉ quyết định tab, không nhớ riêng; hình theo [P-E82](P-E82-sap-lai-trang-truyen.md). Tiến độ là đúng màn của Truyện với bộ lọc Quyển khóa sẵn. Wiki theo Quyển của [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md) đặt vào dải này: phiếu nào gộp sau thì chuyển.
 - ⋯ thêm vào menu của [P-E33](P-E33-luu-tru-tu-trang-truyen.md): Đổi tên, Đổi ảnh bìa…, Quyển trước, Quyển sau, «Đưa lên trước», «Đưa xuống sau» ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), có Hoàn tác), Xuất Markdown…. Mục không có đích thì mờ kèm lý do. Bộ công cụ… chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md) đã gộp.
 - Quyển trước, sau giữ tab đang xem.
 

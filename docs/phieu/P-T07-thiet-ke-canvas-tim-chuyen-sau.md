@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-14 10:55 (UTC+07:00)
 - **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§5, §7), bảng B5 trên canvas gốc (thêm mức Chuyên sâu), [docs/thiet-ke](../thiet-ke/README.md), `app/src/lib/i18n/vi.json`, phiếu dựng mức Chuyên sâu (chưa viết).
-- **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án. Sửa 28/12 (TL) theo báo cáo định kì 27/12 15:30, chủ dự án đồng ý 28/12 08:38: ghi lại đúng thứ còn chờ.
+- **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án. Sửa 28/12 (TL) theo báo cáo định kì 27/12 15:30, chủ dự án đồng ý 28/12 08:38: ghi lại đúng thứ còn chờ. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** TL · **Bước** Đợt 4 · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Làn** TL · **Bước** Đợt 6 (cùng N5 bước 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** `lich.v1` trên dữ liệu thật  và hợp đồng đọc Mệnh đề  của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), cả hai đã có phiếu ([P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) `wiki.v1`, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) `timeline.v1`, [P-M56](P-M56-hop-dong-doc-rel-v1.md) `rel.v1`, [P-M59](P-M59-hop-dong-doc-moc-v1.md) `moc.v1` đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168); **Mở khóa** phiếu dựng mức Chuyên sâu
 
 ## Mục lục đọc
@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07) và phần tìm có cấu trúc mà hai mức đầu chưa có, sau khi hợp đồng đọc của M3, M5, M7 đã chốt. Chủ dự án chốt 14/12 không vẽ trước hợp đồng, vì phiếu dựng sẽ nối vào màn không có dữ liệu thật. Hợp đồng của M3, M7 đã chạy trên dữ liệu thật; phiếu ở `cho` tới khi hai mục ở Cần có trước xong.
+Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07) và phần tìm có cấu trúc mà hai mức đầu chưa có, sau khi hợp đồng đọc của M3, M5, M7 đã chốt. Chủ dự án chốt 14/12 không vẽ trước hợp đồng, vì phiếu dựng sẽ nối vào màn không có dữ liệu thật. Hợp đồng của M3, M7 đã chạy trên dữ liệu thật; hai mục ở Cần có trước nay đã xong. TL chuyển sang đợt 6 (31/12): phần tìm cảnh theo Arc, góc nhìn, nhân vật dựng ở N5 bước 2, vẽ trước lúc đó là quá sớm. Phiếu ở `cho` tới khi mở N5 bước 2.
 
 ## Việc cần vẽ
 
