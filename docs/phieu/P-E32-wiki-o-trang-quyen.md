@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển, danh sách hồ sơ.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12). TL sửa 31/12 theo mô phỏng [#1529](https://github.com/nguyenvanhoang0/Lilikan/pull/1529). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12). TL sửa 31/12 theo mô phỏng [#1529](https://github.com/nguyenvanhoang0/Lilikan/pull/1529). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo mô phỏng [#1621](https://github.com/nguyenvanhoang0/Lilikan/pull/1621).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1529 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1621 đã duyệt 31/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md) ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) đã gộp) ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
@@ -18,8 +18,8 @@
 | 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 419 |
 | 4 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 385 |
-| 6 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–142 | 55–142 | 389 |
-| 7 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 382 |
+| 6 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 382 |
+| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 436 |
 
 ## Mục tiêu
 
@@ -38,13 +38,13 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-browse/` (danh sách, ô chọn Quyển ở trang `wiki-new` của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md)), `features/library/VolumePage.svelte` (một lối vào), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `crates/lilikan-core/src/modules/m02_wiki/commands.rs` (một trường, phiếu cho phép) và tệp sinh.
+`app/src/lib/features/wiki-browse/` (danh sách, ô chọn Quyển ở trang `wiki-new` của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md)), `features/library/VolumePage.svelte` (một lối vào), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `crates/lilikan-core/src/modules/m02_wiki/commands.rs` (một trường, phiếu cho phép), `m02_wiki/tests/` và tệp sinh.
 
 ## Hợp đồng
 
 - Dùng đúng cách khóa phạm vi và tách bộ nhớ mà [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md) đã dựng cho trang Truyện, với phạm vi là Quyển; không dựng cách thứ hai. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Danh sách theo Quyển và nhãn nguồn theo đúng hợp đồng của [P-M87](P-M87-ho-so-wiki-theo-quyen.md); không tự lọc ở giao diện.
-- Ô chọn Quyển mặc định theo nơi mở. ⋯ ở **trang hồ sơ** có «Đổi Quyển…» gọi `wiki_profile_volume_set` (danh sách không có ⋯ ở từng hàng); Hoàn tác bằng `previous_volume_id` mà lệnh trả.
+- Ô chọn Quyển mặc định theo nơi mở. ⋯ ở **trang hồ sơ** có «Đổi Quyển…» gọi `wiki_profile_volume_set` (danh sách không có ⋯ ở từng hàng); Hoàn tác bằng `previous_volume_id` mà lệnh trả (lượt đầu; gửi lại thì dùng chỗ cũ màn tự giữ, theo dòng dưới).
 - Quyển tắt Wiki: ẩn lối vào ở trang Quyển, không cho chọn Quyển đó; lõi trả `module.off` thì báo.
 - Quyển vào Lưu trữ thì hồ sơ về Truyện ([P-M87](P-M87-ho-so-wiki-theo-quyen.md)); câu báo ở hộp Lưu trữ Quyển là của [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md).
 - **Tên Quyển** ở nhãn: đọc từ `libStoryGet`, lõi chỉ trả ID.
