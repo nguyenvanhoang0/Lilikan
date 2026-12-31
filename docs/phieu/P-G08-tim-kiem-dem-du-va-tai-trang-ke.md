@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–75 | 28–75 | 947 |
-| 2 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 970 |
+| 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–91 | 28–91 | 1.063 |
+| 2 | `app/src/lib/features/search/results.ts` | dòng 1–273 | 1–273 | 992 |
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 1–20 | 1–20 | 125 |
 
 ## Mục tiêu

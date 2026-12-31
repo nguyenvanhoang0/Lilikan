@@ -312,19 +312,19 @@ fn offsets_in_one_paragraph_count_unicode_scalars() {
     });
 }
 
-// Nghiệm thu P-M72 ca 4: xóa cả vùng, chỉ đoạn cuối hoặc chỉ đoạn đầu đều cho vị trí mất,
-// thứ tự vẫn theo `timeline.v1`.
+// Nghiệm thu P-M72 ca 4: xóa cả vùng thì vị trí mất, xóa chỉ đoạn cuối hoặc chỉ đoạn đầu thì co về đoạn
+// còn lại (P-G36 ca 6). Thứ tự vẫn theo `timeline.v1`.
 #[test]
-fn deleted_boundary_paragraph_loses_the_place_but_keeps_the_scene() {
+fn deleting_every_paragraph_loses_the_place_but_keeps_the_scene() {
     let keep = |ids: &[&str]| -> Vec<(&str, &str)> {
         FIVE.into_iter()
             .filter(|(id, _)| ids.contains(id))
             .collect()
     };
-    for kept in [
-        keep(&["p1", "p4", "p5"]),
-        keep(&["p1", "p2", "p4", "p5"]),
-        keep(&["p1", "p3", "p4", "p5"]),
+    for (kept, place) in [
+        (keep(&["p1", "p4", "p5"]), None),
+        (keep(&["p1", "p2", "p4", "p5"]), Some(("p2", "p2"))),
+        (keep(&["p1", "p3", "p4", "p5"]), Some(("p3", "p3"))),
     ] {
         let f = Fixture::new();
         let (chapter, target, rev) = f.chapter_with(None);
@@ -349,7 +349,7 @@ fn deleted_boundary_paragraph_loses_the_place_but_keeps_the_scene() {
         assert_eq!(
             found,
             [
-                (ON_BRIDGE, vec![None]),
+                (ON_BRIDGE, vec![place]),
                 ("Kế tiếp", vec![Some(("p5", "p5"))])
             ],
             "kept: {kept:?}"
@@ -358,9 +358,10 @@ fn deleted_boundary_paragraph_loses_the_place_but_keeps_the_scene() {
     }
 }
 
-// Nghiệm thu P-M72 bất biến 2: dời đoạn làm hai biên đổi chỗ thì không còn là vùng.
+// Nghiệm thu P-M72 bất biến 2: dời đoạn làm hai biên đổi chỗ thì không còn là vùng từ biên này tới biên
+// kia. Cảnh còn đoạn nên giữ một đoạn thay vì mất chỗ (P-G36, Bất biến 2).
 #[test]
-fn swapped_boundaries_are_not_a_range() {
+fn swapped_boundaries_keep_one_paragraph() {
     let f = Fixture::new();
     let (chapter, target, rev) = f.chapter_with(None);
     f.create(
@@ -372,7 +373,10 @@ fn swapped_boundaries_are_not_a_range() {
     .unwrap();
     let [p1, p2, p3, p4, p5] = FIVE;
     save_paragraphs(&f, target, &[p1, p3, p2, p4, p5]);
-    assert_eq!(places(&f.read(chapter)), [(ON_BRIDGE, vec![None])]);
+    assert_eq!(
+        places(&f.read(chapter)),
+        [(ON_BRIDGE, vec![Some(("p3", "p3"))])]
+    );
     same_order(&f, chapter);
 }
 

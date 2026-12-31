@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
-| 2 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–90 | 1–90 | 272 |
+| 2 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–114 | 1–114 | 314 |
 | 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
 
 ## Mục tiêu
