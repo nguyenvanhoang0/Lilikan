@@ -371,6 +371,25 @@ test("case 9: cannot merge while the uses are still being counted", async ({
   expect(await sent(ipc, "wikiProfileMerge")).toHaveLength(0);
 });
 
+test("case 9: cannot merge on the old numbers while a swap is recounted", async ({
+  page,
+}) => {
+  const ipc = await open(page, profileUrl(SAU), {
+    faults: [{ command: "wikiMergePreview", callNumber: 2, hold: true }],
+  });
+  await openMerge(page);
+  await pick(page, "Ông lái đò");
+  await expect(submit(page, "Ông Sáu")).toBeEnabled();
+  await button(dialog(page), "Đổi bên giữ lại").click();
+  await expect(dialog(page).getByRole("status")).toContainText(
+    "Đang kiểm tra các chỗ dùng hồ sơ…",
+  );
+  await expect(submit(page, "Ông Sáu")).toBeDisabled();
+  await ipc.release("wikiMergePreview", 2);
+  await expect(submit(page, "Ông lái đò")).toBeEnabled();
+  expect(await sent(ipc, "wikiProfileMerge")).toHaveLength(0);
+});
+
 test("drops the preview of a profile that is no longer chosen", async ({
   page,
 }) => {
@@ -527,17 +546,6 @@ for (const [name, other, reason] of [
     { scope_id: LIBRARY, shared: true },
     "Một hồ sơ Riêng, một hồ sơ Dùng chung nên không gộp được.",
   ],
-  [
-    "a body in the profile merged away",
-    {
-      sections: [
-        section("overview", "Tổng quan", {
-          body: { context_id: uuid(5), doc_id: uuid(6) },
-        }),
-      ],
-    },
-    "«Bến Gió» có bài viết nên chưa gộp đi được. Thử đổi bên giữ lại.",
-  ],
 ])
   test(`dims Merge from the preview for ${name}`, async ({ page }) => {
     const ipc = await open(page, profileUrl(SAU), {
@@ -550,28 +558,194 @@ for (const [name, other, reason] of [
     expect(await sent(ipc, "wikiProfileMerge")).toHaveLength(0);
   });
 
-test("names the hidden section a body goes to and shows it after merging", async ({
+const body = (i) => ({ body: { context_id: uuid(5), doc_id: uuid(i) } });
+const bodiesOf = (page, id) =>
+  page.evaluate(
+    (id) =>
+      JSON.parse(sessionStorage.getItem("lilikan.sample"))
+        .wiki.find((item) => item.id === id)
+        .sections.filter((item) => item.body)
+        .map(({ code, name, parent_code, body }) => ({
+          code,
+          name,
+          parent_code,
+          doc: body.doc_id,
+        })),
+    id,
+  );
+
+test("moves the bodies of the profile merged away, and undo returns them", async ({
   page,
 }) => {
-  const look = (hidden, body) =>
-    section("look", "Ngoại hình", {
-      hidden,
-      ...(body ? { body: { context_id: uuid(5), doc_id: uuid(6) } } : {}),
-    });
-  const ipc = await open(page, profileUrl(SAU), {
+  const overview = (i) => section("overview", "Tổng quan", body(i));
+  const story = section("story", "Tiểu sử", body(7));
+  await open(page, profileUrl(SAU), {
     profiles: [
-      profile(FERRY, "Ông lái đò", { sections: [look(false, true)] }),
-      profile(SAU, "Ông Sáu", { sections: [look(true, false)] }),
+      profile(FERRY, "Ông lái đò", { sections: [overview(6), story] }),
+      profile(SAU, "Ông Sáu", { sections: [overview(8)] }),
     ],
-    // Lõi còn chặn hồ sơ có bài tới khi P-K09 gộp, nên ca này bỏ lý do chặn và giả kết quả gộp.
+  });
+  await openMerge(page);
+  await pick(page, "Ông lái đò");
+  await expect(dialog(page)).toContainText(
+    "Sẽ chuyển 2 quan hệ, 2 mệnh đề, 5 chỗ trong bản văn, 2 bài viết.",
+  );
+  await expect(dialog(page)).not.toContainText("mục đang ẩn");
+  await submit(page, "Ông Sáu").click();
+  await expect(toast(page)).toContainText("Đã gộp «Ông lái đò» vào «Ông Sáu».");
+  await expect(button(toast(page), "Hiện mục")).toHaveCount(0);
+  expect(await bodiesOf(page, FERRY)).toEqual([]);
+  expect(await bodiesOf(page, SAU)).toEqual([
+    { code: "overview", name: "Tổng quan", parent_code: null, doc: uuid(8) },
+    {
+      code: expect.any(String),
+      name: "Từ hồ sơ Ông lái đò",
+      parent_code: "overview",
+      doc: uuid(6),
+    },
+    { code: "story", name: "Tiểu sử", parent_code: null, doc: uuid(7) },
+  ]);
+
+  await button(log(page), "Hoàn tác gộp «Ông lái đò»").click();
+  await expect(log(page)).toHaveCount(0);
+  expect((await bodiesOf(page, FERRY)).map(({ doc }) => doc)).toEqual([
+    uuid(6),
+    uuid(7),
+  ]);
+  expect((await bodiesOf(page, SAU)).map(({ doc }) => doc)).toEqual([uuid(8)]);
+});
+
+const child = (code, name, extra) =>
+  section(code, name, { parent_code: "look", ...extra });
+for (const [name, from, into, line, codes] of [
+  [
+    "the hidden section itself",
+    [section("look", "Ngoại hình", body(6))],
+    [section("look", "Ngoại hình", { hidden: true })],
+    "1 bài sẽ nằm trong mục đang ẩn «Ngoại hình».",
+    ["look"],
+  ],
+  [
+    "a hidden section that already has a body",
+    [section("look", "Ngoại hình", body(6))],
+    [section("look", "Ngoại hình", { hidden: true, ...body(8) })],
+    "1 bài sẽ nằm trong mục đang ẩn «Ngoại hình».",
+    ["look"],
+  ],
+  [
+    "the hidden parent, named once for two bodies",
+    [
+      section("look", "Ngoại hình"),
+      child("scar", "Vết sẹo", body(6)),
+      child("gait", "Dáng đi", body(7)),
+    ],
+    [section("look", "Ngoại hình", { hidden: true }), child("scar", "Vết sẹo")],
+    "2 bài sẽ nằm trong mục đang ẩn «Ngoại hình».",
+    ["look"],
+  ],
+  [
+    "both levels when both are hidden",
+    [section("look", "Ngoại hình"), child("scar", "Vết sẹo", body(6))],
+    [
+      section("look", "Ngoại hình", { hidden: true }),
+      child("scar", "Vết sẹo", { hidden: true }),
+    ],
+    "1 bài sẽ nằm trong mục đang ẩn «Ngoại hình», «Vết sẹo».",
+    ["look", "scar"],
+  ],
+])
+  test(`names and then shows ${name}`, async ({ page }) => {
+    const ipc = await open(page, profileUrl(SAU), {
+      profiles: [
+        profile(FERRY, "Ông lái đò", { sections: from }),
+        profile(SAU, "Ông Sáu", { sections: into }),
+      ],
+    });
+    await openMerge(page);
+    await pick(page, "Ông lái đò");
+    await expect(dialog(page)).toContainText(line);
+    await submit(page, "Ông Sáu").click();
+    await button(toast(page), "Hiện mục").click();
+    await expect
+      .poll(async () =>
+        (await sent(ipc, "wikiSectionHiddenSet")).map(
+          ({ profile_id, section_code, hidden }) => [
+            profile_id,
+            section_code,
+            hidden,
+          ],
+        ),
+      )
+      .toEqual(codes.map((code) => [SAU, code, false]));
+  });
+
+test("a body already hidden in the profile merged away is not announced", async ({
+  page,
+}) => {
+  const look = (extra) =>
+    section("look", "Ngoại hình", { hidden: true, ...extra });
+  await open(page, profileUrl(SAU), {
+    profiles: [
+      profile(FERRY, "Ông lái đò", { sections: [look(body(6))] }),
+      profile(SAU, "Ông Sáu", { sections: [look()] }),
+    ],
+  });
+  await openMerge(page);
+  await pick(page, "Ông lái đò");
+  await expect(dialog(page)).toContainText("1 bài viết.");
+  await expect(dialog(page)).not.toContainText("mục đang ẩn");
+});
+
+test("gives only the number when the vault counts other bodies than the page sees", async ({
+  page,
+}) => {
+  // Bài chưa có chữ: trang thấy hai mục có bài, lõi chỉ chuyển một.
+  const pair = (hidden, a, b) => [
+    section("look", "Ngoại hình", { hidden, ...a }),
+    section("story", "Tiểu sử", { hidden, ...b }),
+  ];
+  await open(page, profileUrl(SAU), {
+    profiles: [
+      profile(FERRY, "Ông lái đò", { sections: pair(false, body(6), body(7)) }),
+      profile(SAU, "Ông Sáu", { sections: pair(true) }),
+    ],
     faults: [
-      { command: "wikiMergePreview", patch: { block_reason: null } },
+      {
+        command: "wikiMergePreview",
+        patch: {
+          counts: {
+            active_relations: 0,
+            archived_relations: 0,
+            self_relations: 0,
+            rank_holdings: 0,
+            learned_skills: 0,
+            propositions: 0,
+            facts: 0,
+            text_places: 0,
+            referring_fields: 0,
+            bodies: 1,
+            bodies_into_hidden: 1,
+          },
+        },
+      },
+    ],
+  });
+  await openMerge(page);
+  await pick(page, "Ông lái đò");
+  await expect(dialog(page)).toContainText("1 bài sẽ nằm trong mục đang ẩn.");
+  await submit(page, "Ông Sáu").click();
+  await expect(toast(page)).toContainText("Đã gộp «Ông lái đò»");
+  await expect(button(toast(page), "Hiện mục")).toHaveCount(0);
+});
+
+test("counts what needs another look by kind, without IDs", async ({
+  page,
+}) => {
+  await open(page, profileUrl(SAU), {
+    faults: [
       {
         command: "wikiProfileMerge",
-        replace: {
-          merge_id: uuid(70),
-          counts: {},
-          off_features: [],
+        patch: {
           needs_review: [
             { kind: "relation", id: uuid(71) },
             { kind: "relation", id: uuid(72) },
@@ -583,23 +757,11 @@ test("names the hidden section a body goes to and shows it after merging", async
   });
   await openMerge(page);
   await pick(page, "Ông lái đò");
-  await expect(dialog(page)).toContainText(
-    "1 bài sẽ nằm trong mục đang ẩn «Ngoại hình».",
-  );
   await submit(page, "Ông Sáu").click();
   await expect(toast(page)).toContainText(
     "Đã gộp «Ông lái đò» vào «Ông Sáu». Cần xem lại: 2 quan hệ, 1 bậc.",
   );
   await expect(toast(page)).not.toContainText(uuid(71));
-  await button(toast(page), "Hiện mục").click();
-  await expect
-    .poll(async () => (await sent(ipc, "wikiSectionHiddenSet")).length)
-    .toBe(1);
-  expect((await sent(ipc, "wikiSectionHiddenSet"))[0]).toMatchObject({
-    profile_id: SAU,
-    section_code: "look",
-    hidden: false,
-  });
 });
 
 for (const [name, fault, message] of [

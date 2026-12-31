@@ -9,6 +9,7 @@ import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WritingCommands } from "./commands";
 
 type Uses = Partial<WikiMergeCounts>;
+type Section = WikiProfileGetRes["sections"][number];
 
 export interface SampleWikiUses {
   // Theo ID hồ sơ; vắng là chưa dùng ở đâu.
@@ -26,6 +27,14 @@ export interface SampleWikiMerge {
   merged_utc_ms: number;
   moved: Uses;
   names: WikiOtherName[];
+  bodies: SampleMovedBody[];
+  // Mục đã thêm ở đích, mục lớn trước mục nhỏ của nó.
+  added: string[];
+}
+
+interface SampleMovedBody {
+  from: string;
+  to: string;
 }
 
 interface Host {
@@ -63,6 +72,92 @@ const words = (p: WikiProfileGetRes): string[] =>
     .flatMap((name) => foldVi(name).split(/[^\p{L}\p{N}]+/u))
     .filter((word) => word !== "");
 
+const at = (sections: readonly Section[], code: string | null) =>
+  sections.find((s) => s.code === code);
+
+const isHidden = (sections: readonly Section[], s: Section): boolean =>
+  s.hidden || at(sections, s.parent_code)?.hidden === true;
+
+// Bài đang hiện ở nguồn sẽ khuất ở đích: mục lớn đang ẩn, hoặc chính mục nhận bài đang ẩn.
+function covered(
+  from: readonly Section[],
+  into: readonly Section[],
+  s: Section,
+): boolean {
+  if (isHidden(from, s)) return false;
+  const target = at(into, s.code);
+  if (at(into, (target ?? s).parent_code)?.hidden) return true;
+  return Boolean(target?.hidden && (!target.parent_code || !target.body));
+}
+
+// Như lõi: không nối hai bài, không làm lộ bài đang ẩn. Mục đích đã có bài thì bài kia vào một mục nhỏ riêng.
+function moveBodies(
+  source: WikiProfileGetRes,
+  kept: WikiProfileGetRes,
+  mergeId: string,
+): Pick<SampleWikiMerge, "bodies" | "added"> {
+  const bodies: SampleMovedBody[] = [];
+  const added: string[] = [];
+  const add = (section: Section) => {
+    kept.sections = [...kept.sections, { ...section, fields: [] }];
+    added.push(section.code);
+    return section.code;
+  };
+  const moving = source.sections
+    .filter((s) => s.body)
+    .sort((a, b) => Number(!!a.parent_code) - Number(!!b.parent_code));
+  for (const section of moving) {
+    const { body, ...bare } = section;
+    if (!body) continue;
+    const hidden = isHidden(source.sections, section);
+    const target = at(kept.sections, section.code);
+    let to = section.code;
+    if (!target) {
+      const root = at(source.sections, section.parent_code);
+      if (root && !at(kept.sections, root.code)) {
+        const empty = { ...root };
+        delete empty.body;
+        add(empty);
+      }
+      add({ ...bare, hidden });
+    } else if (target.body || (hidden && !target.hidden))
+      to = add({
+        ...bare,
+        code: `${mergeId}:${target.code}`,
+        name: `Từ hồ sơ ${source.title}`,
+        parent_code: target.parent_code ?? target.code,
+        hidden,
+      });
+    delete section.body;
+    const landing = at(kept.sections, to);
+    if (landing) landing.body = body;
+    bodies.push({ from: section.code, to });
+  }
+  return { bodies, added };
+}
+
+function returnBodies(
+  source: WikiProfileGetRes,
+  kept: WikiProfileGetRes,
+  { bodies, added }: SampleWikiMerge,
+): void {
+  for (const { from, to } of bodies) {
+    const there = at(kept.sections, to);
+    const back = at(source.sections, from);
+    if (!there?.body || !back) continue;
+    back.body = there.body;
+    delete there.body;
+  }
+  for (const code of [...added].reverse())
+    kept.sections = kept.sections.filter(
+      (s) =>
+        s.code !== code ||
+        s.body ||
+        s.fields.length > 0 ||
+        kept.sections.some(({ parent_code }) => parent_code === code),
+    );
+}
+
 export function sampleWikiMerge(host: Host): Commands {
   const { state, read, write, fail } = host;
   const merges = () => (state.wikiMerges ??= []);
@@ -70,7 +165,6 @@ export function sampleWikiMerge(host: Host): Commands {
 
   function survey(source: WikiProfileGetRes, kept: WikiProfileGetRes) {
     const { counts, related = [] } = uses();
-    const hidden = kept.sections.filter((s) => s.hidden).map((s) => s.code);
     const bodies = source.sections.filter((s) => s.body);
     const pair = [source.id, kept.id];
     return {
@@ -80,8 +174,8 @@ export function sampleWikiMerge(host: Host): Commands {
         ids.every((id) => pair.includes(id)),
       ).length,
       bodies: bodies.length,
-      bodies_into_hidden: bodies.filter(
-        (s) => !s.hidden && hidden.includes(s.code),
+      bodies_into_hidden: bodies.filter((s) =>
+        covered(source.sections, kept.sections, s),
       ).length,
     };
   }
@@ -112,7 +206,6 @@ export function sampleWikiMerge(host: Host): Commands {
       !source.type_codes.some((code) => kept.type_codes.includes(code))
     )
       return "other_type";
-    if (source.sections.some(({ body }) => body)) return "source_has_body";
     return null;
   }
 
@@ -214,6 +307,7 @@ export function sampleWikiMerge(host: Host): Commands {
           merged_utc_ms: Date.now(),
           moved,
           names,
+          ...moveBodies(source, kept, op_id),
         });
         return {
           merge_id: op_id,
@@ -232,6 +326,8 @@ export function sampleWikiMerge(host: Host): Commands {
         if (host.wikiOff) fail("module.off");
         state.wikiMerges = merges().filter((m) => m !== merge);
         const kept = host.profile(merge.destination_id);
+        const source = host.profile(merge.source_id);
+        if (source && kept) returnBodies(source, kept, merge);
         if (kept)
           kept.other_names = kept.other_names.filter(
             ({ text, merged }) =>

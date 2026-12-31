@@ -10,6 +10,7 @@ import type { WikiMergeCounts } from "../../types/gen/WikiMergeCounts";
 import type { WikiMergeEntry } from "../../types/gen/WikiMergeEntry";
 import type { WikiMergePreviewRes } from "../../types/gen/WikiMergePreviewRes";
 import type { WikiMergeReviewItem } from "../../types/gen/WikiMergeReviewItem";
+import type { WikiProfileSection } from "../../types/gen/WikiProfileSection";
 import {
   errorText,
   isWikiOff,
@@ -35,7 +36,7 @@ export interface MergeLook {
   readonly source: MergeProfile;
   readonly kept: MergeProfile;
   readonly preview: WikiMergePreviewRes;
-  // Mục đang ẩn ở bên giữ lại sẽ nhận bài đang hiện của bên kia.
+  // Mục đang ẩn ở bên giữ lại sẽ làm khuất bài đang hiện của bên kia; trống khi không biết chắc là mục nào.
   readonly hidden: readonly HiddenSection[];
 }
 
@@ -117,6 +118,23 @@ export function useGroups({ preview, kept }: MergeLook): UseGroup[] {
   ];
 }
 
+const at = (sections: readonly WikiProfileSection[], code: string | null) =>
+  sections.find((section) => section.code === code);
+
+// Các mục phải hiện lại để thấy bài của `section` sau khi gộp, cùng luật với lõi: mục lớn chứa bài, rồi mục nhận
+// bài. Mục nhỏ đã có bài thì bài kia sang một mục nhỏ mới, nên không tính.
+function covering(
+  from: readonly WikiProfileSection[],
+  into: readonly WikiProfileSection[],
+  section: WikiProfileSection,
+): WikiProfileSection[] {
+  if (section.hidden || at(from, section.parent_code)?.hidden) return [];
+  const target = at(into, section.code);
+  const parent = at(into, (target ?? section).parent_code);
+  const landing = target?.parent_code && target.body ? undefined : target;
+  return [parent, landing].flatMap((item) => (item?.hidden ? [item] : []));
+}
+
 export class ProfileMerger {
   readonly #commands: AppCommands;
   readonly #session: WikiSession;
@@ -136,22 +154,28 @@ export class ProfileMerger {
     return this.#commands.vaultFolder() !== this.#session.folder;
   }
 
+  // Lõi chỉ trả số bài. Trang không biết bài nào chưa có chữ, nên số bài tự tìm được lệch số của lõi thì không nêu
+  // mục nào, để «Hiện mục» không bao giờ mở nhầm mục.
   async #hidden(
     source: MergeProfile,
     kept: MergeProfile,
+    expected: number,
   ): Promise<HiddenSection[]> {
-    const [from, into] = await Promise.all(
-      [source, kept].map(({ id }) =>
-        this.#commands.wikiProfileGet({ profile_id: id }),
-      ),
+    const [from = [], into = []] = await Promise.all(
+      [source, kept].map(async ({ id }) => {
+        const found = await this.#commands.wikiProfileGet({ profile_id: id });
+        return found.sections;
+      }),
     );
-    const moving = from?.sections.filter(({ body, hidden }) => body && !hidden);
-    return (into?.sections ?? [])
-      .filter(
-        ({ code, hidden }) =>
-          hidden && moving?.some((section) => section.code === code),
-      )
-      .map(({ code, name }) => ({ code, name: name ?? code }));
+    const covers = from
+      .filter(({ body }) => body)
+      .map((section) => covering(from, into, section))
+      .filter((sections) => sections.length > 0);
+    if (covers.length !== expected) return [];
+    return [...new Set(covers.flat())].map(({ code, name }) => ({
+      code,
+      name: name ?? code,
+    }));
   }
 
   async look(source: MergeProfile, kept: MergeProfile): Promise<MergeLook> {
@@ -159,10 +183,8 @@ export class ProfileMerger {
       source_id: source.id,
       destination_id: kept.id,
     });
-    const hidden =
-      preview.counts.bodies_into_hidden > 0
-        ? await this.#hidden(source, kept)
-        : [];
+    const covered = preview.counts.bodies_into_hidden;
+    const hidden = covered > 0 ? await this.#hidden(source, kept, covered) : [];
     return { source, kept, preview, hidden };
   }
 

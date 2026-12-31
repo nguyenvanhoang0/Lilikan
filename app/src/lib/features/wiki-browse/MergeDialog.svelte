@@ -246,6 +246,12 @@
               .join(", "),
           })}
         </p>
+      {:else if counts.bodies_into_hidden > 0}
+        <p>
+          {t("wiki_browse.merge.hidden_unnamed", {
+            count: counts.bodies_into_hidden,
+          })}
+        </p>
       {/if}
       {#if offNames}
         <p>{t("wiki_browse.merge.off", { names: offNames })}</p>

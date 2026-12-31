@@ -107,16 +107,18 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 | Khối | Bản sao | Mã | Vì sao |
 |---|---|---|---|
-| Thẻ «Đang được dùng» trên trang | số theo bốn nhóm | chưa có | câu hỏi 1 |
-| Danh sách nhóm trong hộp | từng chỗ dùng | số, mở ra là phần đó đi đâu | câu hỏi 1 |
+| Thẻ «Đang được dùng» trên trang | số theo bốn nhóm | bỏ khỏi phiếu | TL 30/12: sang [P-G50](P-G50-cho-dung-cua-mot-ho-so.md) |
+| Danh sách nhóm trong hộp | từng chỗ dùng | số, mở ra là phần đó đi đâu | như trên |
 | Độ khớp, bảng Trường | có | không | phiếu bỏ điểm số; trường thuộc P-K22 |
 | Chọn sẵn hồ sơ | hồ sơ đầu | để trống | lõi chưa đề xuất hồ sơ trùng |
 
-**Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+**Vòng 2** (Quyết định TL 30/12 23:32, lấy `main` có [P-K09](P-K09-gop-ho-so-co-bai-viet.md))
 
-1. Lõi chỉ trả số khi xem trước **hai** hồ sơ, không có lệnh trả chỗ dùng của **một** hồ sơ hay tên từng chỗ. Phiếu không cho sửa Rust, nên ca 12 mới nói được nhóm nào, bao nhiêu, đi đâu. Thêm lệnh đọc ở [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md) hay mở phiếu riêng?
-2. Hai bên bằng nhau về trường và liên kết thì giữ hồ sơ đang mở. Được không?
-3. Lời báo bài rơi vào mục ẩn và nút «Hiện mục» đã có, nhưng chỉ thử bằng kết quả giả: lõi còn chặn hồ sơ có bài tới khi [P-K09](P-K09-gop-ho-so-co-bai-viet.md) gộp.
+- Hồ sơ có bài gộp đi được; hộp nêu số bài sẽ chuyển. Bài khuất vì **mục lớn** đang ẩn cũng được nêu, «Hiện mục» mở đủ hai cấp.
+- Sáu ca bài viết đỏ trên mã cũ. Ca 9 sau khi đổi bên là hồi quy, đỏ khi bỏ `!looking`.
+- TL đã trả lời: bỏ thẻ «Đang được dùng»; hai bên bằng nhau thì giữ hồ sơ đang mở.
+
+**Câu hỏi cho TL:** hai lệnh xem trước và gộp chỉ trả **số** bài khuất, chưa trả `hidden_bodies` của lõi, mà phiếu cấm sửa Rust. Màn tự tìm tên mục theo cùng luật; lệch số của lõi (có bài chưa viết chữ nào) thì chỉ nêu số, không có «Hiện mục». Thêm trường này vào lệnh ở [P-K22](P-K22-gop-ho-so-giu-du-truong.md)?
 
 **Môi trường:** mạng chặn `cdn.playwright.dev`; dùng Chromium có sẵn.
 
