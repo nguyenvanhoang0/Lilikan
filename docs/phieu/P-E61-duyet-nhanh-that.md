@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). TL viết lại 31/12: A26 đã đổi sang danh sách và trang đọc; nhận P-F55. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). TL viết lại 31/12: A26 đã đổi sang danh sách và trang đọc; nhận P-F55. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) #1042, [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E52](P-E52-lenh-tauri-duyet-nhanh.md) đã gộp #1138) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
@@ -41,13 +41,18 @@ Tối đến, mở tab Ý tưởng: «Mới ghi · còn 10», ý đầu đang ch
 | 6 | Focus ở ô tìm, ô ghi ý, trong hộp; đang ghép Telex; có Ctrl, Alt | G, S, A là chữ thường |
 | 7 | Ghi lỗi | ý ở nguyên, câu báo và «Thử lại» (cùng `op_id`) ngay ở trang đọc, focus ở lại (HD-141, 144) |
 | 7b | Chấm Giữ, đổi thành Để sau ở bảng cạnh bản văn, rồi Hoàn tác lượt Giữ | không đè: nói ý đã được đổi ở nơi khác, hiện giá trị nay, hỏi có vẫn hoàn tác không |
+| 7c | Lượt Giữ đã ghi mà mất phản hồi, bấm «Thử lại» | xong, không báo «đã đổi ở nơi khác»: ý đã ở đúng vòng đời đích thì coi là xong, xét trước vòng đời mong đợi |
+| 7d | Ý vừa vào Lưu trữ ở nơi khác | «Ý này đã vào Lưu trữ» kèm «Khôi phục», lý do riêng của lõi |
 | 8 | Tắt duyệt ý (`idea.review`) ở Truyện; kho chỉ đọc; tắt Ý tưởng | danh sách không chia theo vòng đời, G và S không nhận, không có ô mờ nào; A vẫn chạy vì thuộc `idea.quick`. Chỉ đọc: nút mờ kèm lý do. Tắt hẳn: theo luật sẵn có |
 | 9 | Cửa sổ hẹp, chỉ còn một cột | phím chạy ở danh sách; bấm nút ở trang đọc thì hiện ý kế |
 | 10 | 1.000 ý; đang duyệt mà ghi thêm ý ở nơi khác | không giật; ý mới vào đầu nhóm, ý đang chọn không đổi |
+| 10b | 60 ý Mới nằm sau 200 ý đã giữ | «còn 60» đúng ngay khi mở; không báo «Đã duyệt hết ý mới» khi còn trang chưa đọc |
+| 11 | «Sửa» ở trang đọc rồi bấm ↓; lưu lỗi; đang sửa mà gõ G, S, A | lưu xong mới sang ý kế; ở lại, đủ chữ; là chữ thường |
+| 12 | ⋯ của ý ở đầu trang đọc | đủ mọi lệnh đang có, gồm «Viết từ ý này» và «Sao chép để dùng riêng…» |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/ideas/`, `app/src/lib/features/idea-capture/` (bỏ lối vào màn Duyệt nhanh mẫu), `app/src/lib/bridge/`, cầu mẫu, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` và bộ thử, `src-tauri/src/idea.rs`, mô tả `idea_lifecycle_set` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một trường, phiếu cho phép); tệp sinh.
+`app/src/lib/features/ideas/`, `app/src/lib/features/idea-capture/` (bỏ lối vào màn Duyệt nhanh mẫu), `app/src/lib/bridge/`, cầu mẫu, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `crates/lilikan-core/src/modules/m01_idea/` (`lifecycle.rs`, `ideas.rs`, `commands.rs`) và bộ thử, `src-tauri/src/idea.rs`, mô tả `idea_lifecycle_set`, `idea_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); tệp sinh.
 
 ## Hợp đồng
 
@@ -60,6 +65,7 @@ Tối đến, mở tab Ý tưởng: «Mới ghi · còn 10», ý đầu đang ch
 - Ý đang xem nhớ theo phạm vi, trong máy; ý đã mất thì chọn ý đầu của «Mới ghi».
 - Trang Ý tưởng nhận `?id=<ID>`, mở đúng ý.
 - Tên ý khi không có tiêu đề là dòng đầu của nội dung, cả ở câu báo.
+- Nhóm theo vòng đời thì mỗi nhóm một lượt đọc riêng bằng `lifecycle_code` sẵn có. `idea_list` trả thêm cờ «nơi này có bật duyệt ý» ở mỗi hàng và số ý Mới được tính. Nhóm theo thẻ, nơi dùng thì đọc tiếp trang sau trước khi báo hết. [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) cũng sửa `idea_list`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

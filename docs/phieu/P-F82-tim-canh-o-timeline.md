@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 07:05 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
@@ -29,7 +29,7 @@
 | 1 | Ca ở Mục tiêu, có dấu và không dấu, chuột và chỉ bàn phím | như Mục tiêu |
 | 2 | Khớp trong tóm tắt | hàng hiện câu có chữ khớp, tô chữ |
 | 3 | Timeline độc lập | cũng có ô này, tìm trên các mục đang hiện |
-| 4 | Đang lọc «Chỉ hiện Arc này» | chỉ tìm trong phần đang hiện, ghi «2 cảnh khớp, 3 cảnh khác đang bị lọc» kèm «Bỏ lọc» |
+| 4 | Đang lọc «Chỉ hiện Arc này», lọc theo loại cảnh, hay cả hai cùng lúc | chỉ tìm trong phần đang hiện, ghi «2 cảnh khớp, 3 cảnh khác đang bị lọc» kèm «Bỏ lọc»; bấm thì bỏ **mọi** bộ lọc đang bật |
 | 5 | Không có cảnh nào | «Không có cảnh nào khớp.», danh sách giữ nguyên |
 | 6 | Esc khi đang đứng ở một cảnh khớp; Esc khi không có cảnh khớp; xóa hết chữ | đóng tìm, focus vào đúng cảnh đó, không cuộn đi; hai ca sau về chỗ cuộn cũ |
 | 6b | Chỉ bàn phím: gõ, Enter hai lần, Esc, Enter; Enter khi đang ghép chữ | mở đúng cảnh thứ hai; Enter thuộc về bộ gõ |

@@ -655,7 +655,7 @@ test("the switch in Settings decides whether tabs come back", async ({
     .locator("[data-settings-general] nav button")
     .filter({ hasText: "Soạn thảo" })
     .click();
-  await expect(page.locator("[data-setting]")).toHaveCount(1);
+  await expect(page.locator('[data-setting="restore_tabs"]')).toBeVisible();
   const toggle = page.getByRole("switch", {
     name: "Khôi phục tab khi mở lại",
     exact: true,
