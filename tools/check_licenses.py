@@ -8,9 +8,13 @@ GP-02  Danh sách không bị sửa tay: so dấu vết của chính nó.
 GP-03  Mỗi mục có giấy phép thuộc danh sách cho phép và kèm đủ văn bản: «hoặc» cần một vế, «và» cần mọi vế.
 GP-04  Mục MPL-2.0 kèm liên kết mã nguồn.
 GP-05  Các ca tự thử của chính phép kiểm này.
+GP-06  Mọi `Cargo.toml`, `package.json` trong repo đều nằm trong danh sách tệp kê khai ở dưới (phiếu P-F70).
+GP-07  Không văn bản nào là GPL: phần app dùng theo giấy phép khác thì không được hiện GPL (phiếu P-F70).
+GP-08  Những phần ghi tay của bộ cài còn đủ; phần của Microsoft kèm liên kết điều khoản (phiếu P-F70).
 """
 import hashlib
 import json
+import os
 import re
 import sys
 import tomllib
@@ -37,6 +41,18 @@ ALLOWED = frozenset({
 })
 # SQLite không có giấy phép, chỉ có câu tuyên bố phạm vi công cộng.
 PUBLIC_DOMAIN = "Public Domain"
+# Phần của Microsoft trong bộ cài: không phải mã nguồn mở, chỉ kèm liên kết điều khoản.
+MICROSOFT_TERMS = "Microsoft Software License Terms"
+# Phần không đến từ kho gói nào nên chỉ có khi được ghi tay.
+MANUAL = frozenset({
+    "SQLite", "Microsoft WebView2 SDK", "Rust standard library", "NSIS", "nsis_tauri_utils",
+    "Microsoft Edge WebView2 Runtime",
+})
+# Dòng đầu của toàn văn; MPL-2.0 chỉ nhắc tên GPL nên không khớp.
+GPL_HEADING = re.compile(r"gnu (lesser |affero |library )?general public license version [\d.]+, (\d+ )?[a-z]+ \d{4}")
+MANIFEST_NAMES = frozenset({"Cargo.toml", "package.json"})
+# Thư mục tải về hoặc dựng ra, không thuộc repo.
+NOT_SOURCE = frozenset({".git", "node_modules", "target", "dist"})
 
 RUST_SECTIONS = ("dependencies", "build-dependencies", "dev-dependencies")
 JS_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "pnpm")
@@ -125,6 +141,19 @@ def read_inputs(root: Path = ROOT) -> dict[str, str]:
     return {path: (root / path).read_bytes().decode() for path in (*LOCK_FILES, *MANIFESTS)}
 
 
+def manifests_in(root: Path) -> set[str]:
+    found = set()
+    for folder, children, names in os.walk(root):
+        children[:] = [child for child in children if child not in NOT_SOURCE]
+        found |= {(Path(folder) / name).relative_to(root).as_posix() for name in MANIFEST_NAMES.intersection(names)}
+    return found
+
+
+def manifest_problems(found: set[str]) -> list[str]:
+    return [f"GP-06 {path} chưa có trong MANIFESTS của tools/check_licenses.py"
+            for path in sorted(found - set(MANIFESTS))]
+
+
 def list_digest(data: dict) -> str:
     return digest([data["packages"], data["texts"]])
 
@@ -139,7 +168,7 @@ def problems(data: dict, files: dict[str, str]) -> list[str]:
     for package in data["packages"]:
         label = f"{package['name']} {package['version']}".strip()
         texts = [data["texts"][index] for index in package["texts"]]
-        if package["license"] == PUBLIC_DOMAIN:
+        if package["license"] in (PUBLIC_DOMAIN, MICROSOFT_TERMS):
             covered = bool(texts)
         else:
             codes = {code for text in texts for code in text["covers"]}
@@ -148,6 +177,12 @@ def problems(data: dict, files: dict[str, str]) -> list[str]:
             found.append(f"GP-03 {label} ({package['license']}): ngoài danh sách cho phép hoặc thiếu văn bản")
         if "MPL-2.0" in package["license"] and not package.get("source"):
             found.append(f"GP-04 {label}: thiếu liên kết mã nguồn")
+        if any(GPL_HEADING.search(" ".join(text["text"].lower().split())) for text in texts):
+            found.append(f"GP-07 {label}: có văn bản GPL")
+        if package["license"] == MICROSOFT_TERMS and not package.get("terms"):
+            found.append(f"GP-08 {label}: thiếu liên kết điều khoản")
+    for name in sorted(MANUAL - {package["name"] for package in data["packages"]}):
+        found.append(f"GP-08 thiếu mục ghi tay «{name}»")
     return found
 
 
@@ -163,8 +198,11 @@ def self_test() -> list[str]:
         "packages": [
             {"name": "a", "version": "1.0.0", "license": "MIT AND BSD-3-Clause", "texts": [0, 1]},
             {"name": "c", "version": "1.0.0", "license": "MPL-2.0", "source": "https://example.org", "texts": [2]},
+            *({"name": name, "version": "", "license": MICROSOFT_TERMS, "terms": "https://example.org", "texts": [0]}
+              for name in sorted(MANUAL)),
         ],
-        "texts": [{"covers": [code], "text": code} for code in ("MIT", "BSD-3-Clause", "MPL-2.0")],
+        "texts": [{"covers": [code], "text": code} for code in ("MIT", "BSD-3-Clause", "MPL-2.0")]
+        + [{"covers": [], "text": "GNU GENERAL\n   PUBLIC LICENSE\nVersion 2, June 1991"}],
     }
     data["digest"] = list_digest(data)
 
@@ -175,7 +213,7 @@ def self_test() -> list[str]:
             now = {**now, "digest": list_digest(now)}
         return {problem[:5] for problem in problems(now, {**files, **changed.get("files", {})})}
 
-    first, second = data["packages"]
+    first, second, *manual = data["packages"]
     moved_rust = {"src-tauri/Cargo.toml": '[dependencies]\na = "1"\nb = "1"\n\n[dev-dependencies]\n'}
     moved_js = {"app/package.json": '{"dependencies": {"c": "1", "d": "1"}, "devDependencies": {}}'}
     cases = {
@@ -187,10 +225,16 @@ def self_test() -> list[str]:
             files={"Cargo.lock": files["Cargo.lock"].replace('"a"\nversion = "1', '"a"\nversion = "2')}) == {"GP-01"},
         "sees a Rust test library becoming a runtime one": codes(files=moved_rust) == {"GP-01"},
         "sees a JS test library becoming a runtime one": codes(files=moved_js) == {"GP-01"},
-        "sees a removed entry": codes([first], stale=True) == {"GP-02"},
-        "wants every side of AND": codes([{**first, "texts": [0]}, second]) == {"GP-03"},
-        "refuses a license outside the list": codes([{**first, "license": "GPL-3.0"}, second]) == {"GP-03"},
-        "wants a source link for MPL": codes([first, {**second, "source": ""}]) == {"GP-04"},
+        "sees a removed entry": codes([first, *manual], stale=True) == {"GP-02"},
+        "wants every side of AND": codes([{**first, "texts": [0]}, second, *manual]) == {"GP-03"},
+        "refuses a license outside the list": codes([{**first, "license": "GPL-3.0"}, second, *manual]) == {"GP-03"},
+        "wants a source link for MPL": codes([first, {**second, "source": ""}, *manual]) == {"GP-04"},
+        "refuses a GPL text": codes([{**first, "texts": [0, 1, 3]}, second, *manual]) == {"GP-07"},
+        "wants every hand-written part": codes([first, second, *manual[1:]]) == {"GP-08"},
+        "wants a terms link for Microsoft": codes(
+            [first, second, {**manual[0], "terms": ""}, *manual[1:]]) == {"GP-08"},
+        "sees a manifest nobody listed": [line[:5] for line in manifest_problems({*MANIFESTS, "x/Cargo.toml"})]
+        == ["GP-06"] and manifest_problems(set(MANIFESTS)) == [],
         "accepts OR with one allowed side": allowed_alternatives("GPL-2.0 OR MIT") == [("MIT",)],
         "reads a slash as OR": alternatives("MIT/Apache-2.0") == [("MIT",), ("Apache-2.0",)],
         "binds AND tighter than OR": alternatives("MIT OR ISC AND Zlib") == [("MIT",), ("ISC", "Zlib")],
@@ -204,12 +248,13 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads(LIST.read_text(encoding="utf-8"))
     broken = self_test()
+    unlisted = manifest_problems(manifests_in(ROOT))
     stale = problems(data, read_inputs())
-    for line in broken + stale:
+    for line in broken + unlisted + stale:
         print(f"HỎNG {line}")
     if stale:
         print(f"Sinh lại danh sách bằng `{COMMAND}` rồi commit {LIST.relative_to(ROOT).as_posix()}.")
-    if broken or stale:
+    if broken or unlisted or stale:
         return 1
     print(f"ĐẠT: {len(data['packages'])} mục giấy phép, {len(data['texts'])} văn bản.")
     return 0

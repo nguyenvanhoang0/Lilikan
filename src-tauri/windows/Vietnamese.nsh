@@ -17,6 +17,7 @@ LangString silentDowngrades ${LANG_VIETNAMESE} "Không hỗ trợ hạ cấp tro
 LangString unableToUninstall ${LANG_VIETNAMESE} "Không thể gỡ cài đặt!"
 LangString uninstallApp ${LANG_VIETNAMESE} "Gỡ cài đặt ${PRODUCTNAME}"
 LangString uninstallBeforeInstalling ${LANG_VIETNAMESE} "Gỡ cài đặt trước khi cài đặt"
+LangString uninstallKeepsWork ${LANG_VIETNAMESE} "Bản đang viết vẫn ở lại máy này, trong thư mục $LOCALAPPDATA\${BUNDLEID}. Cài lại ${PRODUCTNAME} là mở được. Bản sao lưu nằm ở nơi bạn đã chọn, bộ gỡ không đụng tới."
 LangString unknown ${LANG_VIETNAMESE} "không xác định"
 LangString webview2AbortError ${LANG_VIETNAMESE} "Cài đặt WebView2 thất bại! Ứng dụng không thể chạy nếu thiếu thành phần này. Hãy thử khởi động lại trình cài đặt."
 LangString webview2DownloadError ${LANG_VIETNAMESE} "Lỗi: Tải WebView2 thất bại - $0"

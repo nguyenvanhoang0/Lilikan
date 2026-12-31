@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 const TEMPLATE: &str = include_str!("../windows/installer.nsi");
+const VIETNAMESE: &str = include_str!("../windows/Vietnamese.nsh");
 const CONFIG: &str = include_str!("../tauri.conf.json");
 
 fn code_lines(source: &str) -> Vec<String> {
@@ -137,6 +138,27 @@ fn rejects_each_missing_check() {
             );
         }
     }
+}
+
+/// Nghiệm thu P-F70, Phần 3 việc 7: trang xác nhận gỡ nói bản đang viết còn lại ở đâu.
+#[test]
+fn uninstall_page_says_where_the_writing_stays() {
+    let lines = code_lines(TEMPLATE);
+    let text = position(
+        &lines,
+        "!define mui_unconfirmpage_text_top \"$(uninstallkeepswork)\"",
+    );
+    let page = position(&lines, "!insertmacro mui_unpage_confirm");
+    assert!(text.is_some() && text < page, "{text:?} {page:?}");
+
+    let sentence = VIETNAMESE
+        .lines()
+        .find(|line| line.starts_with("LangString uninstallKeepsWork "))
+        .unwrap();
+    // Vùng dữ liệu cục bộ của Tauri theo mã ứng dụng, khác thư mục cài `$INSTDIR`.
+    assert!(sentence.contains("$LOCALAPPDATA\\${BUNDLEID}."));
+    assert!(!sentence.contains("$INSTDIR"));
+    assert!(sentence.contains("bộ gỡ không đụng tới"));
 }
 
 #[test]
