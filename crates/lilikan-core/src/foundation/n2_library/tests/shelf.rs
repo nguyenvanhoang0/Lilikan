@@ -235,6 +235,29 @@ fn shelf_card_without_writing_uses_the_story_time() {
     assert_eq!(unwritten.last_edited, bare.last_edited);
 }
 
+// Quyết định TL 31/12 trên #1564: Truyện chưa có bài nào đứng sau mọi Truyện đã viết, kể cả khi vừa đổi bìa.
+#[test]
+fn edited_sort_puts_unwritten_stories_after_written_ones() {
+    let test = TestVault::new();
+    let vault = test.vault();
+    let [older_empty, empty, written] = [0; 3].map(|_| story(vault));
+    let chapter_id = chapter(vault, written, None);
+    edited_at(vault, doc_of(vault, written, chapter_id), 100);
+    for (story_id, at) in [(older_empty, 200), (empty, 300)] {
+        execute(
+            vault,
+            "UPDATE stories SET updated_utc_ms = ?2 WHERE story_id = ?1",
+            params![story_id.to_bytes(), at],
+        );
+    }
+    let order: Vec<_> = shelf(vault, json!({"sort": "edited_utc_ms"}))
+        .stories
+        .iter()
+        .map(|card| card.story.story_id)
+        .collect();
+    assert_eq!(order, [written, empty, older_empty]);
+}
+
 // Nghiệm thu P-E73 phần 2, ca 5, phần mở Chương: mở mà không sửa thì mốc không đổi.
 #[test]
 fn shelf_card_ignores_opening_a_chapter() {

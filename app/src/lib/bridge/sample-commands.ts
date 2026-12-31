@@ -722,11 +722,12 @@ export function sampleCommands(
       .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
   }
 
-  // Truyện trên Kệ: mục ở Lưu trữ không đếm; Doc đã viết sau cùng, cùng mốc thì Chương trước bản thảo.
-  function shelfStory({ story, context_id, volumes }: SampleStory): ShelfStory {
-    const chapters = chaptersOf(story.story_id).filter(
-      ({ archived }) => archived !== true,
-    );
+  const keptChapters = (storyId: StoryId) =>
+    chaptersOf(storyId).filter(({ archived }) => archived !== true);
+
+  // Doc của Truyện viết sau cùng, cùng mốc thì Chương trước bản thảo; vắng khi Truyện chưa có bài nào.
+  function lastWrite({ story, context_id }: SampleStory) {
+    const chapters = keptChapters(story.story_id);
     const chapterOf = (id: string) =>
       chapters.find(({ doc_id }) => doc_id === id);
     const [last] = Object.entries(state.docs)
@@ -749,6 +750,14 @@ export function sampleCommands(
           Number(!left.chapter) - Number(!right.chapter) ||
           left.id.localeCompare(right.id),
       );
+    return last;
+  }
+
+  // Truyện trên Kệ: mục ở Lưu trữ không đếm.
+  function shelfStory(item: SampleStory): ShelfStory {
+    const { story, volumes } = item;
+    const chapters = keptChapters(story.story_id);
+    const last = lastWrite(item);
     return {
       ...story,
       volume_count: volumes.length,
@@ -1621,12 +1630,22 @@ export function sampleCommands(
           req.sort === "created_utc_ms" ||
           req.sort === "edited_utc_ms"
         ) {
+          // Như lõi: Truyện chưa viết đứng sau mọi Truyện đã viết.
+          const unwritten = new Set(
+            req.sort === "edited_utc_ms"
+              ? state.stories
+                  .filter((item) => !lastWrite(item))
+                  .map(({ story }) => story.story_id)
+              : [],
+          );
           const time = (story: ShelfStory) =>
             req.sort === "created_utc_ms"
               ? story.created_utc_ms
               : story.last_edited.utc_ms;
           stories.sort(
             (left, right) =>
+              Number(unwritten.has(left.story_id)) -
+                Number(unwritten.has(right.story_id)) ||
               time(right) - time(left) ||
               left.story_id.localeCompare(right.story_id),
           );

@@ -95,7 +95,7 @@ pub enum ShelfSort {
     TitleAsc,
     TitleDesc,
     CreatedUtcMs,
-    /// Lần sửa cuối (`last_edited`), mới nhất trước.
+    /// Lần sửa cuối (`last_edited`), mới nhất trước; Truyện chưa viết đứng sau mọi Truyện đã viết.
     EditedUtcMs,
 }
 
@@ -337,10 +337,10 @@ pub(super) fn shelf_page(
     let (stories, edits) = if matches!(req.sort, Some(ShelfSort::EditedUtcMs)) {
         let edits = read_last_edits(conn, &stories)?;
         stories.sort_by_key(|story| {
-            let edited = edits
-                .get(&story.story_id)
-                .map_or(story.updated_utc_ms, |edit| edit.utc_ms);
-            (std::cmp::Reverse(edited), story.story_id)
+            let edit = edits.get(&story.story_id);
+            let edited = edit.map_or(story.updated_utc_ms, |edit| edit.utc_ms);
+            // Truyện chưa viết đứng sau mọi Truyện đã viết, kể cả khi vừa đổi tên hay bìa.
+            (edit.is_none(), std::cmp::Reverse(edited), story.story_id)
         });
         (cut(stories), edits)
     } else {
