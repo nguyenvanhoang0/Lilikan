@@ -171,3 +171,34 @@ test("the u of qu never takes part in tone placement", () => {
   ]);
   assert.deepEqual(find("giò a", "gioà"), []);
 });
+
+// Nghiệm thu P-G16 ca 6: hai cách đặt dấu không phải là khác hoa thường (luật của P-B74).
+test("only letter case counts as a different first letter", () => {
+  const pairs = [
+    ["ủy ban", "uỷ ban"],
+    ["òa khóc", "oà khóc"],
+    ["óe", "oé"],
+  ];
+  const upper = (text) => text[0].toUpperCase() + text.slice(1);
+  for (const [first, second] of pairs) {
+    for (const form of [(text) => text, nfd]) {
+      for (const [matched, query] of [
+        [form(second), first],
+        [form(first), second],
+      ]) {
+        assert.equal(firstCaseDiffers(matched, query), false);
+        assert.equal(firstCaseDiffers(upper(matched), upper(query)), false);
+        assert.equal(firstCaseDiffers(upper(matched), query), true);
+        assert.equal(firstCaseDiffers(matched, upper(query)), true);
+      }
+    }
+    // Chỉ chữ đầu quyết định, chữ hoa ở sau thì không.
+    assert.equal(
+      firstCaseDiffers(
+        second.slice(0, -1) + second.at(-1).toUpperCase(),
+        first,
+      ),
+      false,
+    );
+  }
+});

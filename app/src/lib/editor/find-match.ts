@@ -109,7 +109,9 @@ export function matchRun(
   return ranges;
 }
 
-// Chỗ khớp khác hoa thường ở ký tự đầu so với ô tìm: báo chỗ sẽ mất chữ hoa đầu câu, đầu tên.
+// Chỗ khớp khác hoa thường ở ký tự đầu so với ô tìm: báo chỗ sẽ mất chữ hoa đầu câu, đầu tên. So trên chữ đã quy,
+// vì «ủy» và «uỷ» chỉ khác cách đặt dấu.
 export function firstCaseDiffers(matched: string, query: string): boolean {
-  return splitGraphemes(matched).exact[0] !== splitGraphemes(query).exact[0];
+  const first = (text: string) => splitGraphemes(text).placedExact.letters[0];
+  return first(matched) !== first(query);
 }

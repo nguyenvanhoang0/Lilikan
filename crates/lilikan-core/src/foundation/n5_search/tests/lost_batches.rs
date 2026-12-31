@@ -332,13 +332,21 @@ fn a_mark_past_the_event_head_or_a_missing_file_rebuilds() {
     desk.run(BATCH_LIMIT).unwrap();
     desk.edit_index("UPDATE search_meta SET indexed_seq = indexed_seq + 1");
     desk.open();
+    // Lượt mở thường, không qua đường phục hồi. Một lượt là đủ dựng lại; gọi `run` ở đây thì khi hỏng ca
+    // sẽ treo thay vì đỏ.
+    assert_eq!(desk.status(), (true, Some(1)));
+    update_search_index(desk.workspace.search(), BATCH_LIMIT, NOW).unwrap();
+    desk.assert_caught_up(2);
+
+    desk.edit_index("UPDATE search_meta SET indexed_seq = indexed_seq + 1");
+    desk.open();
     assert_eq!(
         start_search_status_after_restore(&desk),
-        (true, Some(1)),
+        (true, Some(2)),
         "a mark the vault never issued is not a valid index"
     );
     desk.run(BATCH_LIMIT).unwrap();
-    desk.assert_caught_up(2);
+    desk.assert_caught_up(3);
 
     desk.put_index_back([None, None]);
     desk.open();

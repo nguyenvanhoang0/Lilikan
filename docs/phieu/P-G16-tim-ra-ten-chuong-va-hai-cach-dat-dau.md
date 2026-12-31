@@ -139,18 +139,14 @@ Màn ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md)).
 
 ## Bàn giao
 
-- **Đã đọc:** 14/14, mô phỏng #1471. Đọc thêm phần còn lại của `n5_search/` vì phiếu sửa phần này.
+- **Đã đọc:** 14/14, mô phỏng #1471.
 - **Phần chính:** tên Chương ra trong Tìm kiếm, đứng trước nội dung; đổi tên, xóa tên, bản thảo thành Chương theo kịp ngay. Bộ phân tích phiên bản 2 chỉ thêm phép quy cách đặt dấu; chỉ mục phiên bản 1 đọc theo luật cũ tới khi bản mới công bố. Ctrl+F dùng `app/src/lib/text/tone-placement.ts`. Bảng cặp, ca chuẩn chung: `dat_dau_mau.json`.
 - **Phần 2, cách (a):** `search_meta.indexed_seq` ghi cùng giao dịch với lô. Chỉ mục lùi thì lùi con trỏ về mốc và làm lại phần thiếu; chưa có mốc, hoặc sự kiện đã bị cắt, thì dựng lại ở nền.
 - **Migration `index/0003`** thêm `indexed_seq` và `search_sources.original_text`. Cột sau ngoài phần phiếu nêu: kết quả ý tưởng, Wiki hiện thẳng chữ trong chỉ mục, thiếu nó thì «Hòa» hiện thành «Hoà».
 - **Ngoài Phạm vi sửa:** số migration ở `n1_vault/storage/tests.rs`; Thiết kế SQLite (TK-06, §12.3); ca của phục hồi, nhập gói.
-- **Kiểm:** fmt, Clippy, mọi bộ kiểm Python, pnpm check, lint, format:check đạt. `cargo test` 5.184 ca đạt, 3 ca `p_c13_…` đỏ vì chạy bằng root; cùng bản dựng chạy bằng người dùng thường thì đạt. Playwright: 152 ca Tìm và Tìm kiếm đạt, ca mới 10/10. Ca nào đỏ trên mã cũ: bảng ở thân PR.
+- **Kiểm:** fmt, Clippy, mọi bộ kiểm Python, pnpm check, lint, format:check đạt. `cargo test` 5.276 ca đạt, 3 ca `p_c13_…` đỏ vì chạy bằng root; cùng bản dựng chạy bằng người dùng thường thì đạt. Playwright: 266 ca Soạn thảo, Tìm kiếm đạt; 656 ca Node đạt, ca mới 10/10. Ca nào đỏ trên mã cũ: bảng ở thân PR.
 - **Số đo** (bản debug): dựng lại 3.000 Chương 17,3 giây, lưu trong lúc đó trung vị 13,6 ms (bình thường 6,8). Phần 2 trước → sau: lập chỉ mục 200 Chương 1,1 → 1,2 giây; mở kho 19,0 → 20,3 ms.
 - **Còn mở:** ca 7b phần bản dịch chờ P-G25. P-K05 nên theo cùng bảng cặp. `AGENTS.md` còn ghi «`bo_dau.py` phiên bản 1».
-- **Tiêu hao:** không đo được % hạn mức; 1 phiên, lõi Rust do hai tác tử phụ viết.
-
-**Câu hỏi cho TL:**
-
-1. «qúy» không quy về «quý», vì chữ u sau q là phụ âm. Đúng ý ca 5 không?
-2. `m06_prop/reader.rs`, `m02_wiki/wiki_reader.rs` còn coi «Hòa», «Hoà» là khác nhau ở cờ khớp đúng dấu. Phiếu nào nhận?
-3. Mất điện đúng lúc vừa thay tệp chỉ mục sau nhập gói: nếu ổ đĩa mất lượt đổi tên thì tệp cũ quay lại, mà chữ nhập có thể không có sự kiện để làm lại. Chưa thử được; sửa ở `storage/writer.rs`, ngoài phiếu. Có cần phiếu riêng không?
+- **Sửa vòng 1:** hộp «Thay tất cả» không còn tính «uỷ» và «ủy» là khác hoa thường (`firstCaseDiffers` so trên chữ đã quy); ca ở `find-match.test.js` và `editor.spec.js` đỏ trên mã cũ. Ca 5 của Phần 2 thêm lượt mở thường; tắt phần kiểm mốc ở `align_cursor` thì ca đỏ.
+- **TL trả lời ba câu hỏi (31/12):** «qúy» giữ như nay; cờ khớp đúng dấu của Đạo cụ, Wiki và mất điện đúng lúc thay tệp chỉ mục (**chưa thử**) sang P-G66.
+- **Tiêu hao:** không đo được % hạn mức; 2 phiên.
