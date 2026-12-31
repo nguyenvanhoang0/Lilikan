@@ -27,7 +27,7 @@ use super::{
 /// Số ngày nhiều nhất của một lượt đọc, theo Hợp đồng của P-M95.
 const MAX_DAYS: i64 = 366;
 
-/// Phạm vi đọc Sản lượng.
+/// Phạm vi đọc Sản lượng và danh sách phiên viết.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputScope {
     /// Toàn Thư viện, gồm bản thảo độc lập.
@@ -74,9 +74,9 @@ pub enum OutputDayStatus {
 pub struct OutputAmounts {
     /// Tiếng thêm từ lượt gõ, không gồm dán, nhập và hoàn tác.
     pub words: Option<i64>,
-    /// Phút viết của phiên đã khép và phút ghi tay. Quyển luôn rỗng vì N6 không ghi phút theo Quyển.
+    /// Phút viết của phiên, kể cả phiên đang mở, và phút ghi tay. Quyển luôn rỗng vì N6 không ghi phút theo Quyển.
     pub minutes: Option<f64>,
-    /// Phiên đã khép có lượt gõ trong phạm vi, tính vào ngày bắt đầu phiên.
+    /// Phiên có lượt gõ trong phạm vi, kể cả phiên đang mở, tính vào ngày bắt đầu phiên.
     pub sessions: Option<i64>,
     /// Phần của `words` viết ở hồ sơ Wiki, rỗng khi lượt đọc không gồm Wiki.
     pub wiki_words: Option<i64>,
@@ -109,7 +109,8 @@ impl Journey<'_> {
     /// hôm nay; ngày của số đo giữ như N6 đã ghi.
     ///
     /// Số phiên khác [`Journey::read_goal_progress`]: ở đây phiên tính cho mọi phạm vi có lượt gõ,
-    /// còn Mục tiêu viết tính theo nơi phiên bắt đầu.
+    /// còn Mục tiêu viết tính theo nơi phiên bắt đầu. Phiên đang mở có số ngay ở đây, theo lô cuối bộ ghi
+    /// đã ghi bền; Mục tiêu viết đợi phiên khép.
     ///
     /// Trả `input.invalid` cho ngày sai, `to` trước `from`, quá 366 ngày, hoặc đọc gồm Wiki ở Quyển
     /// và bản thảo độc lập; `notfound.object` khi không còn Quyển.
@@ -148,7 +149,8 @@ impl Journey<'_> {
         };
         let place = self.output_place(scope)?;
         let local_now = now + i64::from(tz_offset_min) * MINUTE_MS;
-        let typed = typed_amounts(journal, &range, scope, &place.docs)?;
+        let open = self.reads_open_sessions();
+        let typed = typed_amounts(journal, &range, scope, &place.docs, open)?;
         let minutes = if matches!(scope, OutputScope::Volume(_)) {
             None
         } else {
@@ -219,7 +221,7 @@ impl Journey<'_> {
     }
 
     /// Đọc từ Workspace những gì cần để lọc theo cấu trúc hiện tại.
-    fn output_place(&self, scope: OutputScope) -> Result<OutputPlace, AppError> {
+    pub(super) fn output_place(&self, scope: OutputScope) -> Result<OutputPlace, AppError> {
         self.vault.read(DbFile::Workspace, |workspace| {
             Ok(match scope {
                 OutputScope::All | OutputScope::Standalone => OutputPlace::default(),
@@ -266,7 +268,8 @@ impl Journey<'_> {
         scope: OutputScope,
         volumes: &BTreeSet<Uuid>,
     ) -> Result<BTreeMap<String, Option<f64>>, AppError> {
-        let mut minutes = measured_minutes(journal, range, scope)?;
+        let open = self.reads_open_sessions();
+        let mut minutes = measured_minutes(journal, range, scope, open)?;
         // Bản ghi tay chỉ có phạm vi Thư viện, Truyện hoặc Quyển nên không vào bản thảo độc lập.
         let manual = match scope {
             OutputScope::All => manual_minutes(journal, range, GoalScope::All, volumes)?,
@@ -312,7 +315,7 @@ impl Journey<'_> {
 
 impl OutputScope {
     /// Loại và ID phạm vi như N6 ghi; `volume` không có trong bảng của N6.
-    fn parts(self) -> (&'static str, Option<[u8; 16]>) {
+    pub(super) fn parts(self) -> (&'static str, Option<[u8; 16]>) {
         match self {
             Self::All => ("all", None),
             Self::Story(id) => ("story", Some(id.to_bytes())),
@@ -323,13 +326,13 @@ impl OutputScope {
 }
 
 #[derive(Default)]
-struct OutputPlace {
+pub(super) struct OutputPlace {
     /// Các Quyển của Truyện đang đọc.
     volumes: BTreeSet<Uuid>,
     /// Truyện chứa Quyển đang đọc.
     parent_story: Option<Uuid>,
     /// Doc đang thuộc Quyển đang đọc.
-    docs: Vec<Uuid>,
+    pub(super) docs: Vec<Uuid>,
 }
 
 struct CalendarDay {
@@ -375,15 +378,23 @@ struct TypedAmounts {
     sessions: BTreeMap<String, BTreeSet<Uuid>>,
 }
 
+/// Danh sách Doc để so trong SQL bằng `unhex(value)` của `json_each`.
+pub(super) fn docs_json(docs: &[Uuid]) -> Result<String, AppError> {
+    let ids: Vec<_> = docs.iter().map(|doc| doc.simple().to_string()).collect();
+    serde_json::to_string(&ids)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+}
+
 fn typed_amounts(
     journal: &Connection,
     range: &DayRange,
     scope: OutputScope,
     docs: &[Uuid],
+    open: bool,
 ) -> Result<TypedAmounts, AppError> {
     // Dòng cũ để trống scope_kind lấy phạm vi của phiên, như ghi chú của migration nen/0002.
     let mut stmt = journal.prepare(&format!(
-        "SELECT s.session_id, s.local_day, s.ended_utc_ms IS NOT NULL, c.day, SUM(c.added)
+        "SELECT s.session_id, s.local_day, s.ended_utc_ms IS NOT NULL OR ?6, c.day, SUM(c.added)
          FROM ({NEARBY_SESSIONS}) AS s CROSS JOIN act_counts AS c USING (session_id)
          WHERE c.txn_kind = 'typing' AND (
              ?3 = 'all'
@@ -396,14 +407,8 @@ fn typed_amounts(
          GROUP BY s.session_id, c.day"
     ))?;
     let (kind, id) = scope.parts();
-    let docs = serde_json::to_string(
-        &docs
-            .iter()
-            .map(|doc| doc.simple().to_string())
-            .collect::<Vec<_>>(),
-    )
-    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    let mut rows = stmt.query(params![range.start, range.end, kind, id, docs])?;
+    let docs = docs_json(docs)?;
+    let mut rows = stmt.query(params![range.start, range.end, kind, id, docs, open])?;
     let mut typed = TypedAmounts::default();
     while let Some(row) = rows.next()? {
         if row.get(2)? {
@@ -422,9 +427,11 @@ fn measured_minutes(
     journal: &Connection,
     range: &DayRange,
     scope: OutputScope,
+    open: bool,
 ) -> Result<BTreeMap<String, Option<f64>>, AppError> {
     // Cùng quy tắc với Mục tiêu viết: phiên cũ chưa tách phạm vi tính theo phạm vi của phiên,
     // ngày không có phiên nào thì đọc số đã gộp, một phiên thiếu căn cứ làm cả ngày rỗng.
+    // Phiên đang mở chưa có hàng tổng nên cộng từ quãng: lúc khép, N6 ghi tổng đúng bằng số này.
     let mut stmt = journal.prepare(&format!(
         "WITH measured AS (
              SELECT t.day, CASE WHEN p.session_id IS NULL THEN t.active_ms
@@ -439,6 +446,14 @@ fn measured_minutes(
                         THEN p.scope_kind = ?3 AND (?3 = 'standalone' OR p.scope_id = ?4)
                         WHEN ?3 = 'story' THEN s.scope_id = ?4
                         ELSE s.scope_id IS NULL AND s.doc_id IS NOT NULL END
+             UNION ALL
+             SELECT date(p.start_utc_ms / 1000 + p.tz_offset_min * 60, 'unixepoch') AS span_day,
+                    p.measured_ms
+             FROM ({NEARBY_SESSIONS}) AS s CROSS JOIN act_spans AS p USING (session_id)
+             WHERE ?5 AND s.ended_utc_ms IS NULL AND span_day BETWEEN ?1 AND ?2
+               AND CASE ?3 WHEN 'all' THEN 1
+                           WHEN 'story' THEN p.scope_id = ?4
+                           ELSE p.scope_id IS NULL AND p.doc_id IS NOT NULL END
          )
          SELECT day, CASE WHEN COUNT(active_ms) = COUNT(*) THEN SUM(active_ms) / 60000.0 END
          FROM measured GROUP BY day
@@ -450,7 +465,7 @@ fn measured_minutes(
          GROUP BY day"
     ))?;
     let (kind, id) = scope.parts();
-    let rows = stmt.query_map(params![range.start, range.end, kind, id], |row| {
+    let rows = stmt.query_map(params![range.start, range.end, kind, id, open], |row| {
         Ok((row.get(0)?, row.get(1)?))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)

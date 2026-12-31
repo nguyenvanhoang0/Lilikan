@@ -2,6 +2,7 @@
 import type { VolumeId } from "./VolumeId";
 
 /**
- * Quyển nhận các Chương. `New` mở lại Quyển trống nếu Truyện đã có, `None` đưa ra ngoài Quyển.
+ * Quyển nhận các Chương. `New` mở lại Quyển trống nếu Truyện đã có, rồi đặt Quyển theo chỗ kể của
+ * nhóm; `Existing` giữ chỗ của Quyển; `None` đưa ra ngoài Quyển.
  */
 export type MoveVolume = { "kind": "existing", "volume_id": VolumeId } | { "kind": "new" } | { "kind": "none" };

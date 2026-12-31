@@ -2,6 +2,7 @@
 
 mod body;
 mod container;
+mod links;
 mod numbering;
 mod styles;
 mod xml;
@@ -11,9 +12,9 @@ use std::io::{Read, Seek};
 use self::{
     body::{Notes, Story, read_story},
     container::Container,
+    links::{Relationships, relationships},
     numbering::Numbering,
     styles::Styles,
-    xml::{Event, Xml, attribute},
 };
 use super::{
     legacy::legacy_error,
@@ -29,19 +30,14 @@ pub(super) fn read(
     limits: Limits,
 ) -> Result<Manuscript, AppError> {
     let mut container = Container::open(reader, limits)?;
-    let main = relationships(&mut container, "")?
-        .into_iter()
-        .find(|link| link.kind == "officeDocument")
-        .map_or_else(|| "word/document.xml".to_owned(), |link| link.target);
-    let links = relationships(&mut container, &main)?;
-    let part = |kind: &str| {
-        links
-            .iter()
-            .find(|link| link.kind == kind)
-            .map(|link| link.target.as_str())
-    };
-
     let mut budget = Budget::new(limits);
+    let main = relationships(&mut container, "", &mut budget)?
+        .part("officeDocument")
+        .unwrap_or("word/document.xml")
+        .to_owned();
+    let Relationships { parts, addresses } = relationships(&mut container, &main, &mut budget)?;
+    let part = |kind: &str| parts.get(kind).map(String::as_str);
+
     let styles = match part("styles") {
         Some(name) => Styles::read(&mut container, name, &mut budget)?,
         None => Styles::default(),
@@ -59,6 +55,7 @@ pub(super) fn read(
     } = read_story(
         &mut container,
         &main,
+        &addresses,
         &styles,
         &mut numbering,
         &mut budget,
@@ -74,9 +71,12 @@ pub(super) fn read(
         let Some(name) = name.filter(|_| notes.has(kind)) else {
             continue;
         };
+        // Chú thích có tệp quan hệ riêng, nên cùng một ID có thể là liên kết khác.
+        let addresses = relationships(&mut container, name, &mut budget)?.addresses;
         let story = read_story(
             &mut container,
             name,
+            &addresses,
             &styles,
             &mut numbering,
             &mut budget,
@@ -102,68 +102,4 @@ pub(super) fn read(
         blocks,
         notes: bodies,
     })
-}
-
-struct Link {
-    // Phần cuối của URI loại quan hệ; bản Strict và Transitional chỉ khác phần đầu.
-    kind: String,
-    target: String,
-}
-
-fn relationships<R: Read + Seek>(
-    container: &mut Container<R>,
-    part: &str,
-) -> Result<Vec<Link>, AppError> {
-    let (folder, name) = part.rsplit_once('/').unwrap_or(("", part));
-    let prefix = if folder.is_empty() {
-        String::new()
-    } else {
-        format!("{folder}/")
-    };
-    let path = format!("{prefix}_rels/{name}.rels");
-    let mut links = Vec::new();
-    let Some(reader) = container.part(&path)? else {
-        return Ok(links);
-    };
-    let mut xml = Xml::new(reader, &path);
-    loop {
-        match xml.next()? {
-            Event::Start(element) if element.local_name().as_ref() == "Relationship" => {
-                let external = attribute(&element, "TargetMode")?.as_deref() == Some("External");
-                if let (false, Some(kind), Some(target)) = (
-                    external,
-                    attribute(&element, "Type")?,
-                    attribute(&element, "Target")?,
-                ) {
-                    links.push(Link {
-                        kind: kind.rsplit('/').next().unwrap_or_default().to_owned(),
-                        target: resolve(folder, &target),
-                    });
-                }
-            }
-            Event::Eof => return Ok(links),
-            _ => {}
-        }
-    }
-}
-
-// Đường dẫn trong gói, tính từ thư mục của phần nguồn; `/` ở đầu là gốc gói.
-fn resolve(folder: &str, target: &str) -> String {
-    let (mut parts, target) = match target.strip_prefix('/') {
-        Some(absolute) => (Vec::new(), absolute),
-        None => (
-            folder.split('/').filter(|part| !part.is_empty()).collect(),
-            target,
-        ),
-    };
-    for part in target.split('/') {
-        match part {
-            "" | "." => {}
-            ".." => {
-                parts.pop();
-            }
-            part => parts.push(part),
-        }
-    }
-    parts.join("/")
 }

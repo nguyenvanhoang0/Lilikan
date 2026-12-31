@@ -51,6 +51,8 @@ export interface StatusValues {
   readonly paragraphs: number;
   readonly version: string;
   readonly isMainVersion: boolean;
+  // Phiên bản chính khi đang viết bản khác; vắng khi chưa biết.
+  readonly mainVersion?: string;
   // Ngôn ngữ của tài liệu và số ngôn ngữ của Truyện.
   readonly language: string;
   readonly languages: number;
@@ -66,7 +68,7 @@ export interface StatusValues {
   // Tài liệu và tab của khung đang giữ quyền sửa.
   readonly editDoc: string;
   readonly editTab: string;
-  // Tab đang chứa bản chính.
+  // Tab có khung Chính.
   readonly mainTab: string;
   // Giờ sao lưu gần nhất; `null` khi chưa sao lưu lần nào.
   readonly backupAt: string | null;
@@ -136,8 +138,12 @@ export function itemText(id: StatusItemId, values: StatusValues): StatusText {
       };
     case "version":
       return {
-        key: values.isMainVersion ? `${key}_main` : key,
-        params: { version: values.version },
+        key: values.isMainVersion
+          ? `${key}_main`
+          : values.mainVersion
+            ? `${key}_other`
+            : key,
+        params: { version: values.version, main: values.mainVersion ?? "" },
       };
     case "language":
       return { key, params: { language: values.language } };
@@ -183,4 +189,29 @@ export function fitCount(
     count += 1;
   }
   return count;
+}
+
+// Vào ⋯ sau cùng: chỗ duy nhất cho biết đang viết bản nào (phiếu P-F69, HD-224).
+const LAST_TO_FOLD: StatusItemId = "version";
+
+// Các mục còn đứng được trên thanh, theo thứ tự trên thanh.
+export function fitItems(
+  items: readonly StatusItemId[],
+  widths: readonly number[],
+  gap: number,
+  available: number,
+  moreWidth: number,
+): StatusItemId[] {
+  const order = [
+    ...items.filter((id) => id === LAST_TO_FOLD),
+    ...items.filter((id) => id !== LAST_TO_FOLD),
+  ];
+  const count = fitCount(
+    order.map((id) => widths[items.indexOf(id)] ?? 0),
+    gap,
+    available,
+    moreWidth,
+  );
+  const kept = new Set(order.slice(0, count));
+  return items.filter((id) => kept.has(id));
 }

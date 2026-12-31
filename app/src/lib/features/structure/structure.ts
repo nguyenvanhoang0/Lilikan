@@ -59,8 +59,6 @@ export interface Structure {
   // Đã đọc mốc tiến độ, đã đọc mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về loại mốc đó.
   readonly progress_read: boolean;
   readonly reader_marks_read: boolean;
-  // Quyển trống đang có. Có thì không tạo thêm Quyển mới, như lõi.
-  readonly empty_volume_id: VolumeId | null;
 }
 
 // Quyển đích: một Quyển đang có, `null` là ngoài Quyển, `new` là tạo trong cùng lượt.
@@ -93,7 +91,14 @@ export interface MoveFailed {
   readonly error: unknown;
   // Quyển vừa tạo cho lượt này còn lại, chưa có Chương.
   readonly volume_left: boolean;
+  // Quyển mà «+ Quyển mới» của hộp này đã tạo hoặc có thể đã tạo; bấm lại thì Chương vào chính Quyển đó.
+  readonly new_volume_id?: VolumeId | null;
 }
 
 // `stale`: vị trí kể đã đổi sau bản xem trước, chưa ghi gì.
-export type MoveOutcome = MoveDone | MoveFailed | { readonly kind: "stale" };
+export interface MoveStale {
+  readonly kind: "stale";
+  readonly new_volume_id?: VolumeId | null;
+}
+
+export type MoveOutcome = MoveDone | MoveFailed | MoveStale;

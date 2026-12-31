@@ -1,6 +1,8 @@
 // Chữ dựng từ dữ liệu của màn nhập gói và xuất Markdown (phiếu P-B85).
 import { t } from "../../i18n/translate";
-import type { ImportItem } from "./transfer";
+import messages from "../../i18n/vi.json";
+import own from "./vi.json";
+import type { ImportItem, KindTotal } from "./transfer";
 
 const CLOCK = new Intl.DateTimeFormat("vi", {
   hour: "2-digit",
@@ -8,15 +10,19 @@ const CLOCK = new Intl.DateTimeFormat("vi", {
   hourCycle: "h23",
 });
 
-function day(date: Date): string {
+function day(date: Date, now: number): string {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+  const short = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+  // Khác năm mà bỏ năm thì hai mốc sửa cùng ngày trông như một (HD-259).
+  return date.getFullYear() === new Date(now).getFullYear()
+    ? short
+    : `${short}/${date.getFullYear()}`;
 }
 
-export function dayAndClock(ms: number): string {
+export function dayAndClock(ms: number, now = Date.now()): string {
   const date = new Date(ms);
   return t("transfer.date.clock", {
-    day: day(date),
+    day: day(date, now),
     clock: CLOCK.format(date),
   });
 }
@@ -26,24 +32,54 @@ export function editedAt(ms: number, now = Date.now()): string {
   const date = new Date(ms);
   return date.toDateString() === new Date(now).toDateString()
     ? t("transfer.date.today", { clock: CLOCK.format(date) })
-    : day(date);
+    : day(date, now);
+}
+
+// Loại mới của lõi mà màn chưa có tên thì gọi chung.
+export function kindName(kind: string): string {
+  const key = `transfer.kind.${kind}`;
+  return t(Object.hasOwn(own, key) ? key : "transfer.kind.unknown");
+}
+
+export function fieldKindName(kind: string): string {
+  const key = `transfer.field_kind.${kind}`;
+  return Object.hasOwn(own, key) ? t(key) : kind;
+}
+
+// Phần của gói mà bản này chưa hiểu: tên mô-đun nếu biết, không thì mã.
+export function partName(code: string): string {
+  const key = `module.${code}`;
+  return Object.hasOwn(messages, key) ? t(key) : code;
+}
+
+export function kindTotals(kinds: readonly KindTotal[]): string {
+  return kinds
+    .map(({ kind, count }) =>
+      t("transfer.import.kind_total", { count, kind: kindName(kind) }),
+    )
+    .join(" · ");
 }
 
 export function itemKind(item: ImportItem): string {
   if (item.collides) return t("transfer.kind.collides");
-  if (item.stories.length > 1)
+  if (item.stories.length > 0)
     return t("transfer.kind.shared", {
-      kind: t(`transfer.kind.${item.kind}`),
+      kind: kindName(item.kind),
       stories: item.stories.join(", "),
     });
-  return t(`transfer.kind.${item.kind}`);
+  return kindName(item.kind);
+}
+
+// Sửa mục Dùng chung thì mọi Truyện đang dùng đều đổi theo.
+export function itemImpact(item: ImportItem): string | null {
+  if (item.collides || item.stories.length < 2) return null;
+  return item.stories.length === 2
+    ? t("transfer.difference.two_stories")
+    : t("transfer.difference.stories", { count: item.stories.length });
 }
 
 export function itemDifference(item: ImportItem): string {
   if (item.collides) return t("transfer.difference.collides");
-  if (item.stories.length === 2) return t("transfer.difference.two_stories");
-  if (item.stories.length > 2)
-    return t("transfer.difference.stories", { count: item.stories.length });
   if (item.edited)
     return t("transfer.difference.edited", {
       local: editedAt(item.edited.local),

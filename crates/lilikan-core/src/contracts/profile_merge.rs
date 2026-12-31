@@ -15,6 +15,11 @@ pub struct ProfileMerge {
     pub destination: Uuid,
     pub now: UtcMs,
 }
+/// Nhật ký gộp của Wiki, để mô-đun khác nhận ra phần do chính lượt gộp ghi (P-E36).
+pub trait ProfileMergeLog {
+    /// ID mọi lượt gộp có hồ sơ được giữ thuộc phạm vi này, kể cả lượt đã hoàn tác.
+    fn merge_ids(&self, tx: &Transaction<'_>, scope_id: Uuid) -> Result<Vec<Uuid>, AppError>;
+}
 /// Cặp trùng trong một ngữ cảnh sau khi M3 đổi đầu quan hệ.
 pub struct RelationDuplicate {
     pub context: Uuid,

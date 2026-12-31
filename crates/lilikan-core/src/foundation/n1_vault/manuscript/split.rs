@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, ops::Range};
 use super::{
     label::{Label, LabelKind, heading_label, paragraph_label},
     limits::Limits,
-    model::{Block, BlockKind, Inline, Loss, Manuscript, ManuscriptFormat, Report},
+    model::{Block, BlockKind, Inline, Loss, Manuscript, ManuscriptFormat, Marks, Report},
     words::count_words,
 };
 use crate::{common::error::AppError, foundation::n1_vault::import::limits::limit_error};
@@ -119,7 +119,7 @@ pub(super) fn split_with_limits(
         let block = &manuscript.blocks[point.block];
         let heading = Heading::of(block, point.block, point.volume, limits.title);
         if point.volume {
-            builder.volume(heading);
+            builder.volume(manuscript, heading);
         } else {
             current = Some(heading);
         }
@@ -487,6 +487,29 @@ fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+// Tên là chữ trần. Đậm, nghiêng ở tên thường do kiểu đề mục nên không kể; ba dấu này thì tác giả
+// tự đặt, mất phải nói. Mỗi vùng chữ liền nhau kể một lần.
+fn report_dropped_marks(block: &Block, report: &mut Report) {
+    let mut previous = Marks::default();
+    for inline in &block.content {
+        let Inline::Text { marks, .. } = inline else {
+            continue;
+        };
+        let started = [
+            (Loss::Underline, marks.underline && !previous.underline),
+            (Loss::Strikethrough, marks.strike && !previous.strike),
+            (
+                Loss::Link,
+                marks.link.is_some() && marks.link != previous.link,
+            ),
+        ];
+        for (loss, started) in started {
+            report.add(loss, u64::from(started));
+        }
+        previous = marks.clone();
+    }
+}
+
 struct Builder {
     split: Split,
     limits: Limits,
@@ -507,14 +530,17 @@ impl Builder {
         }
     }
 
-    fn note_title(&mut self, heading: &Heading) {
+    fn note_title(&mut self, manuscript: &Manuscript, heading: &Heading) {
         let report = &mut self.split.report;
+        if !heading.source.keep_text {
+            report_dropped_marks(&manuscript.blocks[heading.source.block], report);
+        }
         report.add(Loss::NumberLabel, u64::from(heading.removed_label));
         report.add(Loss::LongTitle, u64::from(heading.source.keep_text));
     }
 
-    fn volume(&mut self, heading: Heading) {
-        self.note_title(&heading);
+    fn volume(&mut self, manuscript: &Manuscript, heading: Heading) {
+        self.note_title(manuscript, &heading);
         self.pending.push(heading.source);
         self.split.volumes.push(SplitVolume {
             title: heading.title,
@@ -593,7 +619,7 @@ impl Builder {
         let mut titles = std::mem::take(&mut self.pending);
         let (mut title, mut kind) = (None, ChapterKind::Main);
         if let Some(heading) = heading {
-            self.note_title(&heading);
+            self.note_title(manuscript, &heading);
             titles.push(heading.source);
             (title, kind) = (heading.title, heading.kind);
         }

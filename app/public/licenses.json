@@ -1,14 +1,14 @@
 {
- "digest": "d4da2e1f80723f278cc99b860e5eb550c8e57fe627677de526ea04b9c44fd1cb",
+ "digest": "8d56406c3d2c2f472364cd8d1bf81532c8ce36d7c2c63a67c0b656329355c055",
  "inputs": {
-  "Cargo.lock": "d93479ddf2c65ce12eed1338cedbc415c54c199423d9e130b646beb8a6732ba1",
-  "app/pnpm-lock.yaml": "571cfda635225fc7338839c11798f1ffd30e3a70696e94c19ce3d27c59345d36",
-  "Cargo.toml": "d179953f56e0d09f33564378761abea606f7df5fc2d298d798c5e793b32aa699",
-  "src-tauri/Cargo.toml": "2f5b02ccb64296d8f30e602cd764e799a2f6ae338ebe67f42536dfcc27f6e8cb",
-  "src-tauri/src/webview2/Cargo.toml": "b967499bf31d8b2bfab02b393081c391b7421c72f699ca556d714fcdccf6a682",
+  "Cargo.lock": "8029427a07433ba05fe4792c866683fbb921dba012193bb5334c4fe9ca00d31b",
+  "app/pnpm-lock.yaml": "c8057df8886cfa6202dd054577981109eab95064113beff85396bd511a809a98",
+  "Cargo.toml": "b4b763731ec9501bb7ec045d1a9671d3b94ddf711b2988b16b3e84575ddf8423",
+  "src-tauri/Cargo.toml": "777828f7bd119e2c94a20b29121bf6b31ad3f7b29018efefaaa54ce406398f1a",
+  "src-tauri/src/webview2/Cargo.toml": "3468ed3e97ca683b762939b92c8001f0bfadd4d8a3777e5419b9cc96f8d317b4",
   "crates/lilikan-core/Cargo.toml": "94418f53f964561341a149b9aad6931c660e1c3bb40dc2f3e0d39090909ac441",
   "vendor/tauri-plugin-single-instance/Cargo.toml": "455cf25fada8376c9116035024fbae59ac8e22735b14cf4f4aaceab315546133",
-  "app/package.json": "0bb8b6d9dd0aea911d9e5bf666bf969e471681be17af95a0b027f19c44b008d8"
+  "app/package.json": "2e6a49bbe58794a4c256a54beecd30613441952d9b853322a279da08f3bdd3ca"
  },
  "packages": [
   {
@@ -1122,6 +1122,14 @@
    ]
   },
   {
+   "name": "linkifyjs",
+   "version": "4.4.0",
+   "license": "MIT",
+   "texts": [
+    84
+   ]
+  },
+  {
    "name": "litemap",
    "version": "0.8.3",
    "license": "Unicode-3.0",
@@ -1143,7 +1151,7 @@
    "version": "0.4.14",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    84
+    85
    ]
   },
   {
@@ -1159,7 +1167,7 @@
    "version": "0.30.21",
    "license": "MIT",
    "texts": [
-    85
+    86
    ]
   },
   {
@@ -1184,7 +1192,7 @@
    "version": "0.3.0",
    "license": "MIT",
    "texts": [
-    86
+    87
    ]
   },
   {
@@ -1193,7 +1201,7 @@
    "license": "Microsoft Software License Terms",
    "terms": "https://developer.microsoft.com/microsoft-edge/api/eula/webview2",
    "texts": [
-    87
+    88
    ]
   },
   {
@@ -1201,7 +1209,7 @@
    "version": "",
    "license": "BSD-3-Clause",
    "texts": [
-    88
+    89
    ]
   },
   {
@@ -1209,7 +1217,7 @@
    "version": "0.3.18",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    89
+    90
    ]
   },
   {
@@ -1217,8 +1225,8 @@
    "version": "0.8.9",
    "license": "MIT OR Zlib OR Apache-2.0",
    "texts": [
-    90,
-    91
+    91,
+    92
    ]
   },
   {
@@ -1226,8 +1234,8 @@
    "version": "0.9.1",
    "license": "MIT OR Zlib OR Apache-2.0",
    "texts": [
-    90,
-    91
+    91,
+    92
    ]
   },
   {
@@ -1235,7 +1243,7 @@
    "version": "1.2.5",
    "license": "MIT",
    "texts": [
-    92
+    93
    ]
   },
   {
@@ -1243,7 +1251,7 @@
    "version": "0.8.2",
    "license": "BSD-3-Clause OR Apache-2.0",
    "texts": [
-    93
+    94
    ]
   },
   {
@@ -1251,7 +1259,7 @@
    "version": "0.19.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    94
+    95
    ]
   },
   {
@@ -1260,7 +1268,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    95
+    96
    ]
   },
   {
@@ -1268,7 +1276,7 @@
    "version": "1.0.6",
    "license": "MIT",
    "texts": [
-    96
+    97
    ]
   },
   {
@@ -1276,7 +1284,7 @@
    "version": "",
    "license": "Zlib",
    "texts": [
-    97
+    98
    ]
   },
   {
@@ -1284,7 +1292,7 @@
    "version": "0.5.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    98
+    99
    ]
   },
   {
@@ -1300,7 +1308,7 @@
    "version": "0.1.0",
    "license": "MIT/Apache-2.0",
    "texts": [
-    99
+    100
    ]
   },
   {
@@ -1308,7 +1316,7 @@
    "version": "0.2.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    100
+    101
    ]
   },
   {
@@ -1336,12 +1344,20 @@
    ]
   },
   {
+   "name": "open",
+   "version": "5.4.5",
+   "license": "MIT",
+   "texts": [
+    102
+   ]
+  },
+  {
    "name": "option-ext",
    "version": "0.2.0",
    "license": "MPL-2.0",
    "source": "https://github.com/soc/option-ext.git",
    "texts": [
-    101
+    103
    ]
   },
   {
@@ -1349,7 +1365,7 @@
    "version": "2.1.1",
    "license": "MIT",
    "texts": [
-    102
+    104
    ]
   },
   {
@@ -1357,7 +1373,7 @@
    "version": "0.5.2",
    "license": "MIT",
    "texts": [
-    103
+    105
    ]
   },
   {
@@ -1365,7 +1381,7 @@
    "version": "0.12.5",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    84
+    85
    ]
   },
   {
@@ -1373,7 +1389,7 @@
    "version": "0.9.12",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    84
+    85
    ]
   },
   {
@@ -1389,7 +1405,7 @@
    "version": "0.13.1",
    "license": "MIT",
    "texts": [
-    104
+    106
    ]
   },
   {
@@ -1397,7 +1413,7 @@
    "version": "0.13.1",
    "license": "MIT",
    "texts": [
-    104
+    106
    ]
   },
   {
@@ -1405,7 +1421,7 @@
    "version": "0.13.1",
    "license": "MIT",
    "texts": [
-    104
+    106
    ]
   },
   {
@@ -1413,7 +1429,7 @@
    "version": "0.13.1",
    "license": "MIT",
    "texts": [
-    104
+    106
    ]
   },
   {
@@ -1429,7 +1445,7 @@
    "version": "1.10.5",
    "license": "MIT",
    "texts": [
-    105
+    107
    ]
   },
   {
@@ -1437,7 +1453,7 @@
    "version": "0.17.16",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    106
+    108
    ]
   },
   {
@@ -1445,7 +1461,7 @@
    "version": "0.18.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    106
+    108
    ]
   },
   {
@@ -1461,7 +1477,7 @@
    "version": "0.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    107
+    109
    ]
   },
   {
@@ -1469,7 +1485,7 @@
    "version": "0.1.1",
    "license": "MIT",
    "texts": [
-    108
+    110
    ]
   },
   {
@@ -1485,7 +1501,7 @@
    "version": "2.4.6",
    "license": "MIT",
    "texts": [
-    109
+    111
    ]
   },
   {
@@ -1493,7 +1509,7 @@
    "version": "1.7.2",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1501,7 +1517,7 @@
    "version": "1.8.4",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1509,7 +1525,7 @@
    "version": "1.4.1",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1517,7 +1533,7 @@
    "version": "1.5.3",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1525,7 +1541,7 @@
    "version": "1.7.0",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1533,7 +1549,7 @@
    "version": "1.2.3",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1541,7 +1557,7 @@
    "version": "1.25.13",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1549,7 +1565,7 @@
    "version": "1.6.1",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1557,7 +1573,7 @@
    "version": "1.4.4",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1565,7 +1581,7 @@
    "version": "1.8.5",
    "license": "MIT",
    "texts": [
-    111
+    113
    ]
   },
   {
@@ -1573,7 +1589,7 @@
    "version": "1.12.8",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1581,7 +1597,7 @@
    "version": "1.44.1",
    "license": "MIT",
    "texts": [
-    110
+    112
    ]
   },
   {
@@ -1589,7 +1605,7 @@
    "version": "0.2.2",
    "license": "BSD-3-Clause OR Apache-2.0",
    "texts": [
-    93
+    94
    ]
   },
   {
@@ -1597,7 +1613,7 @@
    "version": "2.0.1",
    "license": "MIT/Apache-2.0",
    "texts": [
-    112
+    114
    ]
   },
   {
@@ -1605,7 +1621,7 @@
    "version": "0.42.0",
    "license": "MIT",
    "texts": [
-    113
+    115
    ]
   },
   {
@@ -1621,7 +1637,7 @@
    "version": "0.6.2",
    "license": "MIT OR Apache-2.0 OR Zlib",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -1670,7 +1686,7 @@
    "license": "MIT OR Apache-2.0",
    "texts": [
     11,
-    115
+    117
    ]
   },
   {
@@ -1678,7 +1694,7 @@
    "version": "0.16.1",
    "license": "MIT",
    "texts": [
-    116
+    118
    ]
   },
   {
@@ -1686,7 +1702,7 @@
    "version": "1.3.4",
    "license": "MIT",
    "texts": [
-    117
+    119
    ]
   },
   {
@@ -1702,7 +1718,7 @@
    "version": "",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    118
+    120
    ]
   },
   {
@@ -1719,7 +1735,7 @@
    "license": "Unlicense/MIT",
    "texts": [
     3,
-    119
+    121
    ]
   },
   {
@@ -1727,7 +1743,7 @@
    "version": "0.8.22",
    "license": "MIT",
    "texts": [
-    120
+    122
    ]
   },
   {
@@ -1735,7 +1751,7 @@
    "version": "0.9.0",
    "license": "MIT",
    "texts": [
-    120
+    122
    ]
   },
   {
@@ -1743,7 +1759,7 @@
    "version": "1.2.3",
    "license": "MIT",
    "texts": [
-    120
+    122
    ]
   },
   {
@@ -1751,7 +1767,7 @@
    "version": "0.8.22",
    "license": "MIT",
    "texts": [
-    120
+    122
    ]
   },
   {
@@ -1759,7 +1775,7 @@
    "version": "1.2.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    121
+    123
    ]
   },
   {
@@ -1769,7 +1785,7 @@
    "synthesized": true,
    "source": "https://github.com/servo/stylo",
    "texts": [
-    122
+    124
    ]
   },
   {
@@ -1841,7 +1857,7 @@
    "version": "1.1.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -1849,7 +1865,7 @@
    "version": "3.25.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    124
+    126
    ]
   },
   {
@@ -1857,7 +1873,7 @@
    "version": "3.25.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    124
+    126
    ]
   },
   {
@@ -1865,7 +1881,7 @@
    "version": "0.1.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    125
+    127
    ]
   },
   {
@@ -1873,7 +1889,7 @@
    "version": "0.1.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    125
+    127
    ]
   },
   {
@@ -1889,7 +1905,7 @@
    "version": "1.0.1",
    "license": "BSD-3-Clause",
    "texts": [
-    126
+    128
    ]
   },
   {
@@ -1897,7 +1913,7 @@
    "version": "0.10.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    127
+    129
    ]
   },
   {
@@ -1905,7 +1921,7 @@
    "version": "0.3.10",
    "license": "MIT",
    "texts": [
-    128
+    130
    ]
   },
   {
@@ -1913,8 +1929,8 @@
    "version": "1.0.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    129,
-    130
+    131,
+    132
    ]
   },
   {
@@ -1922,7 +1938,7 @@
    "version": "1.16.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    131
+    133
    ]
   },
   {
@@ -1938,7 +1954,7 @@
    "version": "0.4.8",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    132
+    134
    ]
   },
   {
@@ -1946,7 +1962,7 @@
    "version": "3.51.3",
    "license": "Public Domain",
    "texts": [
-    133
+    135
    ]
   },
   {
@@ -1954,7 +1970,7 @@
    "version": "1.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    134
+    136
    ]
   },
   {
@@ -1962,7 +1978,7 @@
    "version": "0.9.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    135
+    137
    ]
   },
   {
@@ -1970,7 +1986,7 @@
    "version": "0.11.1",
    "license": "MIT",
    "texts": [
-    136
+    138
    ]
   },
   {
@@ -1978,7 +1994,7 @@
    "version": "0.28.0",
    "license": "MIT",
    "texts": [
-    137
+    139
    ]
   },
   {
@@ -1986,7 +2002,7 @@
    "version": "0.28.0",
    "license": "MIT",
    "texts": [
-    137
+    139
    ]
   },
   {
@@ -1994,7 +2010,7 @@
    "version": "5.60.1",
    "license": "MIT",
    "texts": [
-    138
+    140
    ]
   },
   {
@@ -2002,7 +2018,7 @@
    "version": "1.0.13",
    "license": "MIT",
    "texts": [
-    139
+    141
    ]
   },
   {
@@ -2026,7 +2042,7 @@
    "version": "0.14.0",
    "license": "MIT",
    "texts": [
-    140
+    142
    ]
   },
   {
@@ -2042,7 +2058,7 @@
    "version": "2.11.6",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2050,7 +2066,16 @@
    "version": "2.11.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
+   ]
+  },
+  {
+   "name": "@tauri-apps/plugin-opener",
+   "version": "2.5.5",
+   "license": "MIT OR Apache-2.0",
+   "synthesized": true,
+   "texts": [
+    144
    ]
   },
   {
@@ -2058,7 +2083,7 @@
    "version": "2.6.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2066,7 +2091,7 @@
    "version": "2.6.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2074,7 +2099,7 @@
    "version": "2.7.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2082,7 +2107,15 @@
    "version": "2.5.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
+   ]
+  },
+  {
+   "name": "tauri-plugin-opener",
+   "version": "2.5.5",
+   "license": "Apache-2.0 OR MIT",
+   "texts": [
+    143
    ]
   },
   {
@@ -2090,7 +2123,7 @@
    "version": "2.4.5",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    142
+    145
    ]
   },
   {
@@ -2098,7 +2131,7 @@
    "version": "2.11.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2106,7 +2139,7 @@
    "version": "2.11.4",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2114,7 +2147,7 @@
    "version": "2.9.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2122,7 +2155,7 @@
    "version": "0.5.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    143
+    146
    ]
   },
   {
@@ -2171,7 +2204,7 @@
    "version": "0.3.55",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    144
+    147
    ]
   },
   {
@@ -2179,7 +2212,7 @@
    "version": "0.1.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    144
+    147
    ]
   },
   {
@@ -2187,7 +2220,7 @@
    "version": "0.2.32",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    144
+    147
    ]
   },
   {
@@ -2211,7 +2244,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2219,7 +2252,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2227,7 +2260,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2235,7 +2268,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2243,7 +2276,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2251,7 +2284,15 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
+   ]
+  },
+  {
+   "name": "@tiptap/extension-link",
+   "version": "3.35.1",
+   "license": "MIT",
+   "texts": [
+    148
    ]
   },
   {
@@ -2259,7 +2300,15 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
+   ]
+  },
+  {
+   "name": "@tiptap/extension-strike",
+   "version": "3.35.1",
+   "license": "MIT",
+   "texts": [
+    148
    ]
   },
   {
@@ -2267,7 +2316,15 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
+   ]
+  },
+  {
+   "name": "@tiptap/extension-underline",
+   "version": "3.35.1",
+   "license": "MIT",
+   "texts": [
+    148
    ]
   },
   {
@@ -2275,7 +2332,7 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145
+    148
    ]
   },
   {
@@ -2283,8 +2340,8 @@
    "version": "3.35.1",
    "license": "MIT",
    "texts": [
-    145,
-    146
+    148,
+    149
    ]
   },
   {
@@ -2292,7 +2349,7 @@
    "version": "1.54.1",
    "license": "MIT",
    "texts": [
-    147
+    150
    ]
   },
   {
@@ -2300,7 +2357,7 @@
    "version": "1.2.3+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -2308,7 +2365,7 @@
    "version": "1.1.3+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -2316,7 +2373,7 @@
    "version": "1.1.7+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -2324,7 +2381,7 @@
    "version": "1.2.0+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -2332,7 +2389,7 @@
    "version": "0.1.44",
    "license": "MIT",
    "texts": [
-    148
+    151
    ]
   },
   {
@@ -2340,7 +2397,7 @@
    "version": "0.1.31",
    "license": "MIT",
    "texts": [
-    148
+    151
    ]
   },
   {
@@ -2348,8 +2405,8 @@
    "version": "0.1.36",
    "license": "MIT",
    "texts": [
-    148,
-    149
+    151,
+    152
    ]
   },
   {
@@ -2357,7 +2414,7 @@
    "version": "0.24.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    94
+    95
    ]
   },
   {
@@ -2366,7 +2423,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    150
+    153
    ]
   },
   {
@@ -2375,7 +2432,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    150
+    153
    ]
   },
   {
@@ -2399,8 +2456,8 @@
    "version": "1.20.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    151,
-    152
+    154,
+    155
    ]
   },
   {
@@ -2408,7 +2465,7 @@
    "version": "1.0.11",
    "license": "MIT",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2416,7 +2473,7 @@
    "version": "8.74.0",
    "license": "MIT",
    "texts": [
-    154
+    157
    ]
   },
   {
@@ -2425,7 +2482,7 @@
    "license": "MIT/Apache-2.0",
    "synthesized": true,
    "texts": [
-    155
+    158
    ]
   },
   {
@@ -2434,7 +2491,7 @@
    "license": "MIT/Apache-2.0",
    "synthesized": true,
    "texts": [
-    155
+    158
    ]
   },
   {
@@ -2443,7 +2500,7 @@
    "license": "MIT/Apache-2.0",
    "synthesized": true,
    "texts": [
-    155
+    158
    ]
   },
   {
@@ -2452,7 +2509,7 @@
    "license": "MIT/Apache-2.0",
    "synthesized": true,
    "texts": [
-    155
+    158
    ]
   },
   {
@@ -2461,7 +2518,7 @@
    "license": "MIT/Apache-2.0",
    "synthesized": true,
    "texts": [
-    155
+    158
    ]
   },
   {
@@ -2469,7 +2526,7 @@
    "version": "1.1.0",
    "license": "Apache-2.0",
    "texts": [
-    156
+    159
    ]
   },
   {
@@ -2478,7 +2535,7 @@
    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "texts": [
     1,
-    157
+    160
    ]
   },
   {
@@ -2486,9 +2543,9 @@
    "version": "0.1.26",
    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "texts": [
-    158,
+    161,
     56,
-    157
+    160
    ]
   },
   {
@@ -2496,7 +2553,7 @@
    "version": "1.13.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    158,
+    161,
     56
    ]
   },
@@ -2513,7 +2570,7 @@
    "version": "0.3.0",
    "license": "MIT",
    "texts": [
-    159
+    162
    ]
   },
   {
@@ -2521,8 +2578,8 @@
    "version": "1.1.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    160,
-    161
+    163,
+    164
    ]
   },
   {
@@ -2530,8 +2587,8 @@
    "version": "1.0.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    162,
-    161
+    165,
+    164
    ]
   },
   {
@@ -2539,7 +2596,7 @@
    "version": "1.26.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    163
+    166
    ]
   },
   {
@@ -2548,7 +2605,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    164
+    167
    ]
   },
   {
@@ -2557,7 +2614,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    165
+    168
    ]
   },
   {
@@ -2565,7 +2622,7 @@
    "version": "2.2.8",
    "license": "MIT",
    "texts": [
-    102
+    104
    ]
   },
   {
@@ -2591,7 +2648,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    166
+    169
    ]
   },
   {
@@ -2600,7 +2657,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    167
+    170
    ]
   },
   {
@@ -2609,7 +2666,7 @@
    "license": "MIT",
    "synthesized": true,
    "texts": [
-    168
+    171
    ]
   },
   {
@@ -2617,7 +2674,7 @@
    "version": "0.1.12",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    169
+    172
    ]
   },
   {
@@ -2625,7 +2682,7 @@
    "version": "0.3.9",
    "license": "MIT/Apache-2.0",
    "texts": [
-    170
+    173
    ]
   },
   {
@@ -2634,7 +2691,7 @@
    "license": "Unlicense OR MIT",
    "texts": [
     3,
-    119
+    121
    ]
   },
   {
@@ -2642,7 +2699,7 @@
    "version": "0.6.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    171
+    174
    ]
   },
   {
@@ -2650,7 +2707,7 @@
    "version": "0.61.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2658,7 +2715,7 @@
    "version": "0.2.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2666,7 +2723,7 @@
    "version": "0.61.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2674,7 +2731,7 @@
    "version": "0.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2682,7 +2739,7 @@
    "version": "0.60.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2690,7 +2747,7 @@
    "version": "0.59.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2698,7 +2755,15 @@
    "version": "0.1.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
+   ]
+  },
+  {
+   "name": "windows-link",
+   "version": "0.101.0",
+   "license": "MIT OR Apache-2.0",
+   "texts": [
+    156
    ]
   },
   {
@@ -2706,7 +2771,7 @@
    "version": "0.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2714,7 +2779,7 @@
    "version": "0.2.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2722,7 +2787,7 @@
    "version": "0.3.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2730,7 +2795,15 @@
    "version": "0.4.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
+   ]
+  },
+  {
+   "name": "windows-sys",
+   "version": "0.101.0",
+   "license": "MIT OR Apache-2.0",
+   "texts": [
+    156
    ]
   },
   {
@@ -2738,7 +2811,7 @@
    "version": "0.59.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2746,7 +2819,7 @@
    "version": "0.60.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2754,7 +2827,7 @@
    "version": "0.61.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2762,7 +2835,7 @@
    "version": "0.52.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2770,7 +2843,7 @@
    "version": "0.53.5",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2778,7 +2851,7 @@
    "version": "0.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2786,7 +2859,7 @@
    "version": "0.1.7",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2794,7 +2867,7 @@
    "version": "0.52.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2802,7 +2875,7 @@
    "version": "0.53.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    156
    ]
   },
   {
@@ -2810,7 +2883,7 @@
    "version": "1.0.5",
    "license": "MIT",
    "texts": [
-    172
+    175
    ]
   },
   {
@@ -2826,7 +2899,7 @@
    "version": "0.55.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    173
+    176
    ]
   },
   {
@@ -2850,7 +2923,7 @@
    "version": "0.8.66",
    "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
    "texts": [
-    174
+    177
    ]
   },
   {
@@ -2874,7 +2947,7 @@
    "version": "1.9.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    175
+    178
    ]
   },
   {
@@ -2882,7 +2955,7 @@
    "version": "1.5.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    176
+    179
    ]
   },
   {
@@ -2914,7 +2987,7 @@
    "version": "1.1.5",
    "license": "MIT",
    "texts": [
-    177
+    180
    ]
   },
   {
@@ -2922,7 +2995,7 @@
    "version": "9.7.3",
    "license": "MIT",
    "texts": [
-    149
+    152
    ]
   },
   {
@@ -2930,7 +3003,7 @@
    "version": "0.6.9",
    "license": "Zlib",
    "texts": [
-    178
+    181
    ]
   },
   {
@@ -2946,7 +3019,7 @@
    "version": "0.13.6",
    "license": "BSD-3-Clause",
    "texts": [
-    179
+    182
    ]
   },
   {
@@ -2954,7 +3027,7 @@
    "version": "7.4.2",
    "license": "BSD-3-Clause",
    "texts": [
-    179
+    182
    ]
   },
   {
@@ -2962,11 +3035,11 @@
    "version": "2.2.0+zstd.1.6.0",
    "license": "BSD-3-Clause AND BSD-2-Clause",
    "texts": [
-    179,
-    180,
-    181,
     182,
-    183
+    183,
+    184,
+    185,
+    186
    ]
   },
   {
@@ -2974,7 +3047,7 @@
    "version": "0.5.5",
    "license": "MIT OR Apache-2.0 OR Zlib",
    "texts": [
-    184
+    187
    ]
   },
   {
@@ -2982,7 +3055,7 @@
    "version": "0.5.17",
    "license": "MIT OR Apache-2.0 OR Zlib",
    "texts": [
-    184
+    187
    ]
   }
  ],
@@ -3496,6 +3569,12 @@
    "covers": [
     "MIT"
    ],
+   "text": "Copyright (c) 2024 Nick Frasser\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE."
+  },
+  {
+   "covers": [
+    "MIT"
+   ],
    "text": "Copyright (c) 2016 The Rust Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
   },
   {
@@ -3593,6 +3672,12 @@
     "MIT"
    ],
    "text": "Copyright (c) Jacob Pratt\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+   "covers": [
+    "MIT"
+   ],
+   "text": "The MIT License (MIT)\n=====================\n\nCopyright © `2015` `Sebastian Thiel`\n\nPermission is hereby granted, free of charge, to any person\nobtaining a copy of this software and associated documentation\nfiles (the “Software”), to deal in the Software without\nrestriction, including without limitation the rights to use,\ncopy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the\nSoftware is furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES\nOF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\nNONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT\nHOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nWHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\nOTHER DEALINGS IN THE SOFTWARE."
   },
   {
    "covers": [
@@ -3834,6 +3919,12 @@
     "MIT"
    ],
    "text": "MIT License\n\nCopyright (c) 2017 - Present Tauri Apps Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+   "covers": [
+    "MIT"
+   ],
+   "text": "Copyright (c) the @tauri-apps/plugin-opener authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
   },
   {
    "covers": [

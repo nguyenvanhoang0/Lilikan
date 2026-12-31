@@ -7,7 +7,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    load::local_field_kind,
+    load::local_field,
     records::{Record, ScopeKind, unreadable},
 };
 use crate::{common::error::AppError, foundation::n1_vault::import::ImportConflict};
@@ -49,14 +49,16 @@ pub(super) fn check(
     }
     let mut conflicts = Vec::new();
     for ((scope, code), incoming_kind) in incoming {
-        if let Some(local_kind) = local_field_kind(db, scope, &code)?
-            && local_kind != incoming_kind
+        if let Some(local) = local_field(db, scope, &code)?
+            && local.value_kind != incoming_kind
         {
             conflicts.push(ImportConflict {
                 module: module.to_owned(),
                 field_code: code,
+                field_label: local.name,
+                local_kind: local.value_kind,
+                incoming_kind,
                 reason_key: "field_kind".to_owned(),
-                detail: Some(format!("Local: {local_kind}; incoming: {incoming_kind}")),
             });
         }
     }

@@ -20,6 +20,8 @@
     onconnected: (folder: string) => void;
     openingVault: boolean;
     vaultLookupError: unknown;
+    // Lỗi mở hộp chọn thư mục từ hộp hỏi của màn này.
+    pickError: unknown;
     // Lỗi của lượt mở kho, chỉ hiện ở màn `failed` (P-F28).
     failure: unknown;
     // Lỗi của lượt tự có kho lúc khởi động, khi máy chưa mở được kho nào (phiếu P-E78, ca 5).
@@ -46,6 +48,7 @@
     onconnected,
     openingVault,
     vaultLookupError,
+    pickError,
     failure,
     firstVaultError,
     unfinishedFolder,
@@ -63,6 +66,7 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
+  const pickerError = $derived(desktopError ?? pickError);
   let relink = $state(false);
   let rebuild = $state(false);
   let recoveryBusy = $state(false);
@@ -357,8 +361,8 @@
       />
     </div>
   {/if}
-  {#if desktopError !== null}
-    <div class="below"><ErrorState error={desktopError} /></div>
+  {#if pickerError !== null}
+    <div class="below"><ErrorState error={pickerError} /></div>
   {/if}
 </main>
 

@@ -9,7 +9,8 @@ use lilikan_core::{
 };
 use tauri::State;
 
-#[tauri::command]
+// Lọc theo Quyển có thể dò xa trong nhật ký (P-G20, ca 8) nên không chạy trên luồng cửa sổ.
+#[tauri::command(async)]
 pub(crate) fn jour_session_list(
     state: State<'_, AppState>,
     req: JourSessionListReq,

@@ -17,7 +17,11 @@
   import { canResend, toAppError } from "../../workspace/autosave";
   import { studioContext } from "../../workspace/studio-context";
   import ArchiveDialog from "../timeline/ArchiveDialog.svelte";
-  import { errorText as writeError, shownName } from "../timeline/labels";
+  import {
+    errorText as writeError,
+    moveError,
+    shownName,
+  } from "../timeline/labels";
   import type { SceneWriter, SceneWriterHost } from "../timeline/live";
   import { sceneWriter } from "../timeline/LiveTimeline.svelte";
   import SceneDialog from "../timeline/SceneDialog.svelte";
@@ -154,6 +158,15 @@
       ? sceneItems(read.res, chapter?.chapter_id ?? null, paragraphs?.ids ?? [])
       : null,
   );
+  const unallocated = $derived(
+    read?.res
+      ? sceneItems(
+          { ...read.res, scenes: [], planned: [...read.res.unallocated] },
+          chapter?.chapter_id ?? null,
+          [],
+        )
+      : [],
+  );
   const gaps = $derived(
     scenes && paragraphs && chapter ? sceneGaps(scenes, paragraphs) : [],
   );
@@ -277,6 +290,8 @@
     readonly scene: SceneFields;
     readonly scene_id: string;
     readonly context_id: SceneScope["context_id"];
+    // Cảnh đã có bản văn, kể cả khi mất chỗ trong bài.
+    readonly written: boolean;
   } | null>(null);
   let editOpen = $state(false);
   let archiveOpen = $state(false);
@@ -285,10 +300,12 @@
   let dialogRun = $state(0);
 
   function choose({ scene_id, title, summary, type_code }: SceneItem): void {
+    const written = read?.res?.scenes.some((s) => s.scene_id === scene_id);
     edited = {
       scene: { title, summary: summary ?? null, type_code },
       scene_id,
       context_id: context,
+      written: written ?? false,
     };
     failure = "";
     dialogRun += 1;
@@ -321,7 +338,9 @@
     const target = edited;
     if (!target) return;
     const { scene, scene_id, context_id } = target;
+    // Lượt trước lỗi thì lõi có thể đã ghi tên khác: vẫn gửi.
     const same =
+      !failure &&
       fields.title === scene.title &&
       fields.summary === scene.summary &&
       fields.type_code === scene.type_code;
@@ -347,6 +366,64 @@
     // Hàng của cảnh đã đi cùng nút ⋯ vừa mở hộp.
     await tick();
     root?.focus();
+  }
+
+  // Đưa cảnh «Chưa phân bổ» vào cuối Quyển đang xem (phiếu P-F27). Lõi không nhận ra lượt dời gửi lại, nên lỗi hay chưa
+  // rõ kết quả đều đọc lại rồi báo một câu.
+  let adopting = false;
+  async function adopt({ scene_id, title }: SceneItem): Promise<void> {
+    const target = scope;
+    if (!target || target.volume_id === null || adopting) return;
+    const { context_id, volume_id } = target;
+    const loose = read?.res?.unallocated ?? [];
+    const next = loose[loose.findIndex((s) => s.scene_id === scene_id) + 1];
+    const move = async (
+      op_id: OpId,
+      to: typeof volume_id | null,
+      before_scene_id: string | null,
+    ): Promise<void> => {
+      await send(
+        app.tlSceneMove({
+          op_id,
+          context_id,
+          scene_id,
+          position: { volume_id: to, before_scene_id },
+        }),
+      );
+    };
+    adopting = true;
+    try {
+      await move(newOpId(), volume_id, null);
+      writer.undoable(
+        t("timeline.toast.scene_moved_to", {
+          name: shownName(title),
+          place:
+            home.volumes.find((volume) => volume.volume_id === volume_id)
+              ?.title || t("library.story.volume_untitled"),
+        }),
+        (op_id) => move(op_id, null, next?.scene_id ?? null),
+        {
+          after: () => {
+            if (mayTakeFocus()) root?.focus();
+          },
+          say: moveError,
+        },
+      );
+    } catch (cause) {
+      showToast({ message: moveError(cause) });
+    } finally {
+      adopting = false;
+    }
+    await book.load(target);
+    // Hàng của cảnh đã sang nhóm khác cùng nút ⋯ vừa bấm.
+    await tick();
+    if (!mayTakeFocus()) return;
+    const row = root?.querySelector(`[data-scene="${CSS.escape(scene_id)}"]`);
+    (
+      row
+        ?.closest("li")
+        ?.querySelector<HTMLElement>('button[aria-haspopup="menu"]') ?? root
+    )?.focus();
   }
 
   // Lượt thêm cảnh dự kiến chưa có kết quả: bấm lại thì gửi lại cùng `op_id` (MHT-06).
@@ -501,6 +578,8 @@
       hasPrevious={neighbour(-1) !== undefined}
       hasNext={neighbour(1) !== undefined}
       {plannedLabel}
+      {unallocated}
+      onadopt={(scene: SceneItem) => void adopt(scene)}
       busy={adding}
       onstep={step}
       onpick={pick}
@@ -540,9 +619,12 @@
       title={t("timeline.archive.scene_title", {
         name: shownName(edited.scene.title),
       })}
-      lead={t("timeline.archive.scene_lead")}
+      lead={t(
+        edited.written
+          ? "timeline.archive.scene_lead_written"
+          : "timeline.archive.scene_lead",
+      )}
       confirm={t("timeline.archive.scene_confirm")}
-      chapterCount={null}
       busy={writing}
       error={failure}
       onconfirm={() => void archiveEdited()}

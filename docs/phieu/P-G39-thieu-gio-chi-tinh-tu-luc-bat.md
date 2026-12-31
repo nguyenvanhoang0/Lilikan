@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1633](https://github.com/nguyenvanhoang0/Lilikan/pull/1633).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Mô phỏng** #1633 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp) ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**13 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,8 +17,15 @@
 | 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 371–444 | 371–444 | 300 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 693–873 | 693–873 | 614 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
-| 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 128 |
-| 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 209 |
+| 5 | `src-tauri/src/vault.rs` | dòng 388–404 | 388–404 | 102 |
+| 6 | `src-tauri/src/configuration.rs` | dòng 150–220 | 150–220 | 230 |
+| 7 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 57–105 | 57–105 | 214 |
+| 8 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 313–326 | 313–326 | 89 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 144–215 | 144–215 | 230 |
+| 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 55–110 | 55–110 | 238 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 60–85 | 60–85 | 146 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 290–330 | 290–330 | 191 |
+| 13 | `src-tauri/src/calendar.rs` | dòng 110–165 | 110–165 | 102 |
 
 ## Mục tiêu
 
@@ -60,7 +67,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/`; `crates/lilikan-core/src/foundation/n2_library/review.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đặt mốc trong cùng giao dịch đổi công cụ); phần gói và nhập của thiết lập (ca 11, 12); bộ thử (đổi kỳ vọng ca 1, 7, 8 của P-M89, kể tên ở Bàn giao); `src-tauri/src/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa `cal.time_review_since`, phiếu cho phép), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. **Một** migration ở `m04_tl/`; `m04_tl/` chỗ gắn bản văn và phần gói của nó (chỉ cột này).
+`crates/lilikan-core/src/modules/m05_cal/`; `crates/lilikan-core/src/foundation/n2_library/review.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đặt mốc trong cùng giao dịch đổi công cụ); `crates/lilikan-core/src/foundation/n1_vault/import/` (chỉ khóa `cal.time_review_since`, ca 12); `crates/lilikan-core/src/contracts/timeline.rs`, `contracts/fixture.rs`, mô tả đọc và bản giả `timeline.v1` ở `docs/phat-trien/hop-dong/` (một trường tùy chọn, phiếu cho phép); bộ thử (đổi kỳ vọng ca 1, 7, 8 của P-M89, kể tên ở Bàn giao); `src-tauri/src/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa `cal.time_review_since`, phiếu cho phép), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. **Một** migration ở `docs/phat-trien/sqlite/workspace/m04_tl/` (số kế tiếp, nay là `0003`); `crates/lilikan-core/src/modules/m04_tl/` chỗ gắn bản văn và phần gói của nó (chỉ cột này).
 
 ## Hợp đồng
 
@@ -70,8 +77,12 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 - Khóa `check.background` có sẵn trong danh mục («Cách rà khi bật Nâng cao») là chuyện khác, không dùng ở đây.
 - Điểm nối đang bỏ qua Truyện chưa có hàng `cal_scene_times` nào (Bất biến 8 của P-M89): bỏ điều kiện đó, thay bằng «cả hai công tắc tắt thì trả về ngay».
 - [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) cũng sửa `review.rs`: bên gộp sau lấy `main`.
-- Ca 10b đổi Bất biến 3 và ca 5 của P-M89; `chapter_between` vào `danh_muc_ma.toml` cùng nhóm các lý do sẵn có (phiếu cho phép).
+- Ca 10b đổi Bất biến 3 của P-M89. `chapter_between` là một giá trị mới của `EndReason` ở `scene_times.rs`, cạnh `next_too_far`; không vào `danh_muc_ma.toml`. Chỉ **Chương chưa chia cảnh** mới chặn; cảnh dự kiến chưa có bản văn vẫn bỏ qua như ca 5 của P-M89.
 - Phân biệt «bật theo gói» và «tác giả tự bật» bằng chỗ đã ghi thiết lập, không thêm cột; nêu ở kế hoạch.
+- `NarrativeUnit` của `timeline.v1` thêm `first_text_utc_ms` tùy chọn: Lịch đọc qua hợp đồng, không đọc bảng của Timeline.
+- `scope_settings` thuộc N6. N6 thêm một hàm ghi thiết lập **trong giao dịch đang mở**; Lịch và lượt đổi công cụ cùng gọi hàm đó, không ghi thẳng bảng. Khóa này không tính vào `has_story_overrides` (ca 2b).
+- **Ca 5:** lượt đổi công cụ trả danh sách Truyện vừa từ tắt sang bật; `cfg_tools_change` nay chỉ xét lại khi đích là một Truyện, sửa để xét lại đúng danh sách đó.
+- **Ca 6:** `Turn` ở `tool_history.rs` giữ thêm mốc cũ. Hoàn tác đưa mốc về như cũ, nên việc của cảnh viết giữa hai lượt cũng đóng; bật lại thì tính từ lần bật mới. Lượt quét giữ mốc cũ theo cùng cách; gửi lại `cal_scene_time_scan` cùng `op_id` thì trả `added` cũ.
 
 ## Miền hỗ trợ
 

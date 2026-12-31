@@ -69,6 +69,9 @@ export function sessionTime(session: JourneySession, today: string): string {
   const time = [start.getHours(), start.getMinutes()]
     .map((part) => String(part).padStart(2, "0"))
     .join(":");
+  // Phiên đang mở chưa có giờ kết thúc; cách hiện riêng của nó do P-F49 làm.
+  if (session.ended_utc_ms === null)
+    return `${dayLabel(startDay, today)} · ${time}`;
   const end = new Date(session.ended_utc_ms);
   const date = localDay(session.ended_utc_ms);
   const until = [end.getHours(), end.getMinutes()]

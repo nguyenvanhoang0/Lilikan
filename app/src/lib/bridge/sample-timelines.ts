@@ -49,7 +49,7 @@ interface SampleScene {
   readonly scene_id: string;
   readonly context_id: ContextId;
   readonly timeline_id: string;
-  readonly volume_id: VolumeId | null;
+  volume_id: VolumeId | null;
   title: string;
   summary: string | null;
   type_code: string | null;
@@ -114,9 +114,12 @@ type Commands = Pick<
   | "tlSceneCreate"
   | "tlSceneCreateFromText"
   | "tlSceneUpdate"
+  | "tlSceneMove"
   | "tlSceneArchive"
   | "tlSceneRestore"
   | "tlArcSave"
+  | "tlArcMemberAdd"
+  | "tlArcMemberRemove"
   | "tlArcArchive"
   | "tlArcRestore"
 >;
@@ -470,6 +473,32 @@ export function sampleTimelines(source: TimelineSource): Commands {
         Object.assign(sceneOf(scene_id), { title, summary, type_code });
         return {};
       }),
+    // Không qua `once`: lõi không dùng `op_id` để nhận lượt dời gửi lại.
+    // eslint-disable-next-line @typescript-eslint/require-await
+    tlSceneMove: async ({ scene_id, position }) => {
+      writable();
+      const { scenes } = book();
+      const scene = sceneOf(scene_id);
+      if (scene.archived) fail("notfound.archived");
+      const group = scenes.filter(
+        (item) =>
+          item !== scene &&
+          item.timeline_id === scene.timeline_id &&
+          item.volume_id === position.volume_id &&
+          !item.parts &&
+          !item.archived,
+      );
+      const before =
+        position.before_scene_id === null
+          ? null
+          : (group.find((item) => item.scene_id === position.before_scene_id) ??
+            fail("input.invalid"));
+      scene.volume_id = position.volume_id;
+      scenes.splice(scenes.indexOf(scene), 1);
+      scenes.splice(before ? scenes.indexOf(before) : scenes.length, 0, scene);
+      source.persist();
+      return {};
+    },
     tlSceneArchive: async ({ op_id, scene_id }) =>
       once(op_id, () => setArchived(sceneOf(scene_id), true)),
     tlSceneRestore: async ({ op_id, scene_id }) =>
@@ -533,6 +562,28 @@ export function sampleTimelines(source: TimelineSource): Commands {
       source.persist();
       return { arc_id: arcId, added, removed };
     },
+    tlArcMemberAdd: async ({ op_id, arc_id, target }) =>
+      once(op_id, () => {
+        writable();
+        if (arcOf(arc_id).archived) fail("notfound.archived");
+        const { members } = book();
+        const id = targetId(target);
+        if (
+          !members.some((row) => row.arc_id === arc_id && row.target_id === id)
+        )
+          members.push({ arc_id, target_id: id, op_id });
+        return {};
+      }),
+    tlArcMemberRemove: async ({ op_id, arc_id, target }) =>
+      once(op_id, () => {
+        writable();
+        if (arcOf(arc_id).archived) fail("notfound.archived");
+        const state = book();
+        state.members = state.members.filter(
+          (row) => row.arc_id !== arc_id || row.target_id !== targetId(target),
+        );
+        return {};
+      }),
     tlArcArchive: async ({ op_id, arc_id }) =>
       once(op_id, () => setArchived(arcOf(arc_id), true)),
     tlArcRestore: async ({ op_id, arc_id }) =>

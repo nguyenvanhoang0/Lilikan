@@ -145,6 +145,22 @@ export function planMove(
   };
 }
 
+// Số của Quyển mới nhận nhóm được gom: ngay trước Quyển đầu tiên có Chương đầu kể sau nhóm, không có thì cuối, như
+// `place_gathered_volume` của lõi (phiếu P-A96).
+export function gatheredVolumeNumber(
+  { chapters, volumes }: Pick<Structure, "chapters" | "volumes">,
+  ids: readonly ChapterId[],
+  place: Place,
+): number {
+  const after = moveChapters(chapters, ids, NEW_VOLUME, place);
+  const own = after.findIndex((item) => item.volume_id === NEW_VOLUME);
+  const next = volumes.findIndex(
+    ({ volume_id }) =>
+      after.findIndex((item) => item.volume_id === volume_id) > own,
+  );
+  return (next < 0 ? volumes.length : next) + 1;
+}
+
 // Các đoạn số liền nhau, ví dụ [4, 5, 6, 9] thành [[4, 6], [9, 9]].
 export function numberRanges(numbers: readonly number[]): [number, number][] {
   const ranges: [number, number][] = [];

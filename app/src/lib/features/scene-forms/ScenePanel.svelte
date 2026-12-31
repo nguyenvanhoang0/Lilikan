@@ -42,6 +42,9 @@
     showNotice?: boolean;
     // Dòng nhỏ đứng trước nhóm cảnh dự kiến; thiếu thì cảnh dự kiến nối liền danh sách.
     plannedLabel?: string;
+    // Cảnh lập ở trang Timeline mà chưa đặt vào Quyển nào (phiếu P-F27); rỗng thì không có nhóm này.
+    unallocated?: readonly SceneItem[];
+    onadopt?: (scene: SceneItem) => void;
     // Đang gửi một cảnh dự kiến.
     busy?: boolean;
     onstep: (step: -1 | 1) => void;
@@ -71,6 +74,8 @@
     hasNext,
     showNotice = true,
     plannedLabel,
+    unallocated = [],
+    onadopt,
     busy = false,
     onstep,
     onpick,
@@ -124,6 +129,9 @@
     onpick(picked === key ? null : key);
   };
 
+  const id = $props.id();
+  // Thu sẵn: cảnh ở đây chưa chắc thuộc Quyển đang viết.
+  let looseOpen = $state(false);
   let steps = $state<HTMLElement>();
   let list = $state<HTMLElement>();
 
@@ -281,6 +289,41 @@
           {/each}
         </ul>
       {/if}
+      {#if unallocated.length > 0}
+        <button
+          type="button"
+          class="loose"
+          aria-expanded={looseOpen}
+          aria-controls={`${id}-loose`}
+          data-unallocated
+          onclick={() => (looseOpen = !looseOpen)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={looseOpen ? "m5 9 7 7 7-7" : "m9 5 7 7-7 7"} />
+          </svg>
+          {t("scene_forms.panel.unallocated_count", {
+            count: unallocated.length,
+          })}
+        </button>
+        <ul
+          id={`${id}-loose`}
+          aria-label={t("scene_forms.panel.unallocated")}
+          hidden={!looseOpen}
+        >
+          {#each unallocated as scene (scene.scene_id)}
+            <SceneEntry
+              {scene}
+              picked={false}
+              onedit={onedit && writable ? () => onedit(scene) : undefined}
+              onarchive={onarchive && writable
+                ? () => onarchive(scene)
+                : undefined}
+              onadopt={onadopt && writable ? () => onadopt(scene) : undefined}
+              onpick={() => undefined}
+            />
+          {/each}
+        </ul>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -370,6 +413,39 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  ul[hidden] {
+    display: none;
+  }
+
+  .loose {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--control-height);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .loose:hover {
+    color: var(--color-text);
+  }
+
+  .loose svg {
+    inline-size: calc(var(--space-3) + var(--space-1) / 2);
+    block-size: calc(var(--space-3) + var(--space-1) / 2);
+  }
+
+  .loose:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .group {

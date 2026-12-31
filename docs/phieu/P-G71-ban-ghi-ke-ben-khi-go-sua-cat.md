@@ -1,0 +1,92 @@
+# P-G71 · Dữ kiện theo mốc: gỡ, sửa hay cất Chương thì bản ghi kề bên không bị bỏ quên (lõi)
+
+- **Tạo lúc** 2026-12-31 17:05 (UTC+07:00)
+- **Ảnh hưởng đến** Dữ kiện theo mốc, Cần xử lý.
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235.
+
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 200–355 | 200–355 | 466 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 300–496 | 300–496 | 728 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–325 | 205–325 | 432 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 230–330 | 230–330 | 434 |
+| 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
+
+## Mục tiêu
+
+Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về làng» từ Chương 40 thì các Chương ở giữa vẫn là «mất tích», không thành «Chưa xác định». Cất Chương 3 thì các Chương sau vẫn đọc được. Ghi mới thì app tự kết thúc bản ghi trước; gỡ, sửa hay cất một Chương thì không, nên một thao tác nhỏ để lại ô trống, mâu thuẫn giả hoặc «Chưa xác định» trên cả Truyện.
+
+## Bất biến
+
+1. Không bản ghi nào của tác giả bị xóa hẳn: gỡ là đánh dấu, có Hoàn tác.
+2. Mỗi lượt sửa bản ghi kề bên là một giao dịch, một Hoàn tác trả đúng mọi hàng.
+3. Chưa chắc thì nói chưa chắc, chỉ ở đúng bản ghi bị động tới, không lan sang bản ghi khác.
+4. Truyện không có Chương nào ở Lưu trữ thì kết quả đọc như sau P-G14.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 11 | «mất tích» từ Chương 3, chưa rõ đến đâu; ghi «đã về làng» từ Chương 40 | Chương 40 trở đi là «đã về làng»; «mất tích» kết thúc ở **đầu chắc chắn kế tiếp** sau nó, muộn nhất là Chương 40, nên các Chương ở giữa chắc chắn. Kết quả nêu bản ghi vừa được kết thúc |
+| 11b | Như ca 11 mà đã có «bị thương» từ Chương 20 đến 30 | «mất tích» kết thúc trước Chương 20; Chương 20 đến 29 vẫn là «bị thương», không có việc cần đối chiếu |
+| 11c | Bản ghi có **đầu** chưa rõ | chỉ đặt chỗ kết thúc; các Chương trước vẫn «Chưa xác định» |
+| 12 | «khỏe» từ 1, «gãy tay» từ 3; cất Chương 3 | Chương 1, 2 «khỏe», từ Chương 4 «gãy tay»: mốc trỏ Chương ở Lưu trữ mà kho còn giữ chỗ thì tính là Chương kế còn lại, kèm dấu «không chắc» **chỉ ở hai bản ghi đó**. Hai việc vẫn vào Cần xử lý |
+| 12b | Như ca 12, ghi lại «gãy tay» từ Chương 4 | hết «không chắc» từ Chương 4 |
+| 12b2 | Như ca 12, rồi khôi phục Chương 3 | hết «không chắc», hai việc tự đóng: biên không còn ở Lưu trữ |
+| 12c | Chương 9 có «còn sống» **chỉ trong Chương này**; cất Chương 9 | Chương 10 không đổi: bản ghi trọn một Chương mà Chương đó ở Lưu trữ thì bỏ qua khi đọc; khôi phục thì có lại |
+| 12d | Mốc trỏ **cảnh**: cất cảnh 12.2, hoặc cất Chương 12 | tính là đơn vị kể kế tiếp còn lại, cùng dấu «không chắc» |
+| 12e | Cất Chương cuối; cất cả Quyển | không có chỗ chuyển, chỉ trả số bản ghi bị động tới; đọc theo ca 12 |
+| 13 | Đổi «giữ bến» từ Chương 52 thành từ Chương 30, chọn dời kèm | bản ghi trước kết thúc đúng chỗ mới, không có mâu thuẫn; một giao dịch, một Hoàn tác. Không chọn thì như nay |
+| 14 | Như ca 13 mà mốc mới vượt qua cả bản ghi trước | xem trước nêu các giá trị sẽ bị chồng; không tự gỡ bản ghi nào |
+| 15 | Gỡ «lành» (từ Chương 4) khi «gãy tay» vừa hết ở đó, chọn kéo dài | «gãy tay» chạy tiếp tới bản ghi kế; một Hoàn tác |
+| 15b | Gỡ mà không kéo dài | chỗ trống trả «chưa có bản ghi» kèm cờ «trống do gỡ», để màn không hiện giá trị nền ở đó |
+| 15c | Gỡ rồi ghi điều khác phủ đúng chỗ đó, rồi gỡ tiếp điều khác | cờ còn; ghi một điều phủ chỗ đó thì cờ hết |
+| 16 | Chuyển mốc của mọi bản ghi đang trỏ một Chương, **gồm cả mốc trỏ cảnh của Chương đó**, sang Chương khác | cả đầu lẫn cuối, một giao dịch, một Hoàn tác; trả số bản ghi đã chuyển. Không chuyển bản ghi «chỉ trong Chương này» |
+| 16b | «gãy tay» từ Chương 12, «bó bột» từ Chương 13; chuyển mốc của Chương 12 sang 13 | «gãy tay» có đầu trùng cuối nên được đánh dấu gỡ trong cùng giao dịch, **không** thành «trọn Chương 13»; Chương 13 là «bó bột»; Hoàn tác trả lại |
+| 17 | Gửi lại cùng `op_id`; ngắt giữa lượt ghi; sao lưu, phục hồi, nhập gói | một kết quả; hoặc không có gì; đủ |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m07_facts/` và bộ thử; `crates/lilikan-core/src/modules/m04_tl/reader.rs` và `crates/lilikan-core/src/contracts/timeline.rs` (một hàm đọc, ở Hợp đồng); `crates/lilikan-core/src/contracts/facts.rs`; mô tả đọc `moc.v1`, `timeline.v1` ở `docs/phat-trien/hop-dong/doc/`, schema, bản giả (phiếu cho phép); `docs/phieu/P-M47-trang-thai-theo-moc.md` (Bất biến 2, 7); tệp sinh. Không migration, không lệnh mới.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- **Chương, cảnh ở Lưu trữ (ca 12):** `narrative_units` của `timeline.v1` nay bỏ hẳn các mục này, nên M7 không biết chỗ của chúng. Thêm một hàm đọc riêng trả đơn vị kể **kèm** mục ở Lưu trữ còn giữ chỗ, có cờ; `narrative_units` giữ nguyên. M7 không đọc thẳng bảng của N2, M4. Timeline tắt thì theo Chương như `shift.rs` đang làm.
+- **«Trống do gỡ» (ca 15b):** suy ra lúc đọc, không thêm cột: chỗ đó không có bản ghi nào đang dùng, và có bản ghi đã gỡ từng phủ nó. `moc.v1` chỉ trả một cờ, vẫn không trả bản ghi đã gỡ.
+- **«Không chắc»** nằm ở từng bản ghi trong căn cứ của kết quả, không phải ở cả ô.
+- Ca 11 đổi Bất biến 7 của P-M47, ca 12 đổi Bất biến 2: ghi câu mới ở phiếu đó, kể ca đổi kỳ vọng ở Bàn giao.
+- Ca 13, 15, 16 trả **một kiểu thay đổi mới** mang nhiều nhóm hồ sơ, trường và cờ «hàng này vừa bị gỡ»; `FactChange` nay chỉ mang một hồ sơ, một trường. Số bản ghi đang trỏ một Chương là một hàm đọc của M7.
+- Lệnh ở [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), màn ở [P-E44](P-E44-noi-wiki-x-timeline.md).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 5.000 dữ kiện.
+- **Ngoài miền:** đọc Chương hồi tưởng theo giờ ([P-K01](P-K01-du-kien-theo-moc-the-gioi.md) Phần 2); tự gỡ bản ghi bị chồng.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh và giao diện.
+
+## Bàn giao
+
+Điền trước khi mở PR.

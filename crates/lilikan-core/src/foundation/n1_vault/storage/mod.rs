@@ -29,6 +29,7 @@ use crate::common::{
 };
 
 mod migration;
+mod probe;
 mod workspace_marks;
 mod writer;
 

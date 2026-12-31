@@ -11,8 +11,9 @@ use uuid::Uuid;
 
 use super::{
     super::{
+        backup::{check_location, published_with},
         file_errors::with_file_retry,
-        package::{RestoreCodecRegistry, open_package_for_restore},
+        package::{RestoreCodecRegistry, StagingIo, open_package_for_restore, peek_manifest},
         storage::Vault,
     },
     files::{restore_assets, verify_restored_assets},
@@ -22,7 +23,7 @@ use super::{
 use crate::common::{
     breakpoint::breakpoint,
     clock::{Clock, SystemClock},
-    error::AppError,
+    error::{AppError, FieldError},
 };
 
 /// Yêu cầu dựng kho từ bộ tệp cục bộ. Adapter dùng cùng gốc vùng tạm riêng
@@ -41,6 +42,8 @@ pub struct RestoreIdentity {
     pub manifest_sha256: [u8; 32],
     pub vault_folder: PathBuf,
     pub source_vault_id: Option<Uuid>,
+    /// Giờ của bản sao lưu như tác giả thấy khi chọn: giờ công bố, hoặc giờ chụp nếu gói đứng rời.
+    pub backup_utc_ms: i64,
 }
 
 /// Danh tính giữ bền trong sổ và tình trạng công bố của lượt dựng.
@@ -64,7 +67,7 @@ impl VerifiedWorkspace<'_> {
         self.identity
     }
 
-    /// ID theo gói Toàn Thư viện hoặc ID đã dành cho gói Truyện.
+    /// ID đã dành trong sổ: ID của gói Toàn Thư viện, hoặc ID mới.
     pub fn vault_id(&self) -> Uuid {
         self.vault_id
     }
@@ -79,12 +82,13 @@ impl VerifiedWorkspace<'_> {
 /// thay sổ thực hiện theo khóa P-B11. Dành ID không đưa kho vào danh sách.
 pub trait RestoreRegistry {
     /// Đọc kết quả hoặc ý định có sẵn với cùng dấu và đích. Gói hoặc đích
-    /// khác của cùng việc, đích đã thuộc kho khác hoặc ID nguồn đã thuộc
-    /// bản làm việc khác trả `conflict.state`.
+    /// khác của cùng việc trả `conflict.state`; đích đã thuộc kho khác cũng vậy,
+    /// kèm trường `vault_folder` có lý do `folder_in_use`.
     fn lookup(&self, identity: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError>;
 
     /// Dành ID bền vững cho việc. Kiểm lại điều kiện lookup dưới khóa ghi;
-    /// giữ ID gói Toàn Thư viện, hoặc dùng ID đã dành/cấp mới cho gói Truyện.
+    /// giữ ID gói Toàn Thư viện khi máy chưa có kho đó, cấp ID mới khi kho đó đang có và mở được
+    /// (P-G43) hoặc cho gói Truyện. Kho đó có mà không mở được thì trả `conflict.state`.
     /// Sau khi phục hồi một lần công bố đã ghi ý định, trả trạng thái Registered.
     fn reserve(&self, identity: &RestoreIdentity) -> Result<RestoreRegistration, AppError>;
 
@@ -122,7 +126,28 @@ pub(super) fn restore_vault(
     clock: &dyn Clock,
 ) -> Result<RestoredVault, AppError> {
     let source_directory = with_file_retry(clock, || request.package_directory.canonicalize())?;
+    // Chỉ đọc kê khai trước: lượt gửi lại phải nhận ra kết quả cũ, và đích sai phải bị từ chối trước khi
+    // đọc cả gói (P-G43, ca 4, 4b).
+    let (manifest, manifest_sha256) = peek_manifest(&source_directory, codecs, clock)?;
+    let identity = RestoreIdentity {
+        job_id: request.job_id,
+        manifest_sha256,
+        vault_folder: resolved_destination(request.vault_folder, clock)?,
+        source_vault_id: manifest.vault_id,
+        backup_utc_ms: published_with(&source_directory, StagingIo(Some(clock)))?
+            .unwrap_or(manifest.created_utc_ms),
+    };
+    let registered = match registry.lookup(&identity)? {
+        Some(RestoreRegistration::Registered(vault_id)) => Some(vault_id),
+        Some(RestoreRegistration::Reserved(_)) | None => {
+            check_new_folder(&identity.vault_folder, clock)?;
+            None
+        }
+    };
     let source = open_package_for_restore(&source_directory, codecs, clock)?;
+    if source.manifest_sha256 != identity.manifest_sha256 {
+        return Err(AppError::new("conflict.state").with_detail("Package changed while restoring"));
+    }
     for record in &source.package.records {
         if record["codec_version"]
             .as_u64()
@@ -134,17 +159,7 @@ pub(super) fn restore_vault(
         }
     }
 
-    let vault_folder = with_file_retry(clock, || request.vault_folder.canonicalize())?;
-    if !with_file_retry(clock, || fs::metadata(&vault_folder))?.is_dir() {
-        return Err(AppError::new("input.invalid").with_detail("Vault folder is not a directory"));
-    }
-    let identity = RestoreIdentity {
-        job_id: request.job_id,
-        manifest_sha256: source.manifest_sha256,
-        vault_folder,
-        source_vault_id: source.package.manifest.vault_id,
-    };
-    if let Some(RestoreRegistration::Registered(vault_id)) = registry.lookup(&identity)? {
+    if let Some(vault_id) = registered {
         return Ok(RestoredVault {
             vault_id,
             diagnostic: source.revision_order.diagnostic(),
@@ -160,6 +175,7 @@ pub(super) fn restore_vault(
             .with_detail("Restore source or vault folder overlaps staging"));
     }
     let _lock = lock_destination(&root, &identity.vault_folder, clock)?;
+    let mut folder = NewFolder::create(&identity.vault_folder, clock)?;
     let directory = root.join(identity.job_id.to_string());
     let vault_id = match registry.reserve(&identity)? {
         RestoreRegistration::Reserved(id) => id,
@@ -171,14 +187,6 @@ pub(super) fn restore_vault(
             });
         }
     };
-    if identity
-        .source_vault_id
-        .is_some_and(|source_id| source_id != vault_id)
-    {
-        return Err(
-            AppError::new("conflict.state").with_detail("Reserved vault ID differs from package")
-        );
-    }
     let mut stage = Stage::create(directory, clock)?;
     let vault = Vault::open(&stage.directory)?;
     restore_assets(
@@ -205,6 +213,8 @@ pub(super) fn restore_vault(
         stage.keep = true;
     });
     stage.keep = true;
+    // Sổ có thể đã chốt kho rồi mới báo lỗi, nên từ đây không dọn thư mục kho nữa.
+    folder.keep = true;
     registry.publish(VerifiedWorkspace {
         identity: &identity,
         vault_id,
@@ -239,6 +249,67 @@ fn lock_destination(root: &Path, destination: &Path, clock: &dyn Clock) -> Resul
         }
     })?;
     Ok(file)
+}
+
+/// Đích của kho mới: chỗ nhận được kho, và còn trống nếu đã có. Chưa có thì sẽ được tạo.
+fn check_new_folder(folder: &Path, clock: &dyn Clock) -> Result<(), AppError> {
+    check_location(folder)?;
+    let used = with_file_retry(clock, || match fs::read_dir(folder) {
+        Ok(mut entries) => Ok(entries.next().transpose()?.is_some()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    });
+    match used {
+        Ok(false) => Ok(()),
+        Ok(true) => {
+            let mut error =
+                AppError::new("conflict.state").with_detail("Vault folder is not empty");
+            error.fields = Some(vec![FieldError {
+                field: "vault_folder".into(),
+                reason_key: "folder_not_empty".into(),
+            }]);
+            Err(error)
+        }
+        Err(_) if folder.is_file() => {
+            Err(AppError::new("input.invalid").with_detail("Vault folder is not a directory"))
+        }
+        Err(error) => Err(error),
+    }
+}
+
+/// Thư mục kho do lượt này tạo; lượt hỏng thì bỏ đi nếu còn trống, để không để lại thư mục lạ.
+struct NewFolder<'a> {
+    path: &'a Path,
+    created: bool,
+    keep: bool,
+}
+
+impl<'a> NewFolder<'a> {
+    fn create(path: &'a Path, clock: &dyn Clock) -> Result<Self, AppError> {
+        let created = with_file_retry(clock, || match fs::create_dir(path) {
+            Ok(()) => Ok(true),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(false),
+            Err(error) => Err(error),
+        })?;
+        let folder = Self {
+            path,
+            created,
+            keep: false,
+        };
+        // Hệ tệp có thể đổi tên lúc tạo; sổ và bản làm việc phải ghi đúng tên thật.
+        if with_file_retry(clock, || path.canonicalize())? != path {
+            return Err(AppError::new("input.invalid").with_detail("Vault folder name is altered"));
+        }
+        Ok(folder)
+    }
+}
+
+impl Drop for NewFolder<'_> {
+    fn drop(&mut self) {
+        if self.created && !self.keep {
+            let _ = fs::remove_dir(self.path);
+        }
+    }
 }
 
 struct Stage {

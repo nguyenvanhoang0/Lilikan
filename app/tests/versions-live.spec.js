@@ -5,6 +5,9 @@ import { sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 
+// Chromium headless tự ẩn thanh cuộn nếu giữ cờ này; bề rộng chữ phải đo khi thanh cuộn chiếm chỗ như trên máy thật.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1900, height: 900 });
   await page.addInitScript(() => {
@@ -259,10 +262,10 @@ test("case 10: a mark opens beside its own chapter, never editable, and never sa
     await expect(revision(page)).toHaveText("Một.");
     await expect(writing(page)).toHaveText("Một. Hai.");
     await expect(page.locator("[data-frame]")).toHaveCount(2);
-    const frame = page.locator('[data-role="doc"]');
+    const frame = page.locator('[data-role="side"]');
     await expect(button(frame, "Sửa ở đây")).toHaveCount(0);
-    await expect(button(frame, "Đặt làm chính")).toHaveCount(0);
-    await button(frame, "Đóng khung Phụ").click();
+    await expect(button(frame, "Đưa vào khung Chính")).toHaveCount(0);
+    await frame.getByRole("button", { name: /^Đóng/ }).click();
     await expect(revision(page)).toHaveCount(0);
   }
   const opens = await callsOf(page, "edDocOpen");
@@ -421,3 +424,482 @@ for (const width of [1440, 1100]) {
     await button(page, "Đóng so sánh").click();
   });
 }
+
+// ---------- đọc được, phím chạy ngay (phiếu P-F69) ----------
+
+const COMPARE_TEXT_MIN = 320;
+// Bề rộng chữ thật của từng bản: vùng cuộn trừ lề của nó và lề của đoạn.
+const textWidths = (page) =>
+  revision(page).evaluateAll((panes) =>
+    panes.map((pane) =>
+      Math.min(...Array.from(pane.querySelectorAll("p"), (p) => p.clientWidth)),
+    ),
+  );
+// Hai bản đều dài quá khung, nên thanh cuộn dọc có mặt và chiếm chỗ.
+const scrollbarWidths = (page) =>
+  revision(page).evaluateAll((panes) =>
+    panes.map((pane) => pane.offsetWidth - pane.clientWidth),
+  );
+const LONG_TEXT = "Gió chướng về từ nửa đêm. ".repeat(160);
+// Phông rộng như phông của máy CI: DejaVu Sans có trên Linux, Verdana có trên Windows, hai phông gần cùng bề rộng.
+// Ca đo chỗ chạy thêm với phông này để kết quả không tùy phông của máy.
+const useWideFont = (page) =>
+  page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "--font-ui",
+      '"DejaVu Sans", Verdana',
+    ),
+  );
+const frames = (page) => page.locator("[data-panel]:not([inert]) [data-frame]");
+const position = (page, text) => page.getByText(text, { exact: true });
+
+// Cửa sổ hẹp thì cột nằm đè và tự đóng khi tác giả bấm vào bài (P-F14).
+const showColumn = async (page) => {
+  if ((await column(page).count()) === 0)
+    await page.locator('[data-tool-button="versions"]').click();
+  await expect(row(page, 1)).toBeVisible();
+};
+
+// v1 «Một.», v2 có hai chỗ khác v1. `filler` nối vào đoạn đầu của cả hai bản.
+async function openTwoPlaces(page, filler = "") {
+  await openColumn(page);
+  await page.keyboard.press("Escape");
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  if (filler) await page.keyboard.insertText(filler);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Giữa.");
+  await showColumn(page);
+  await create(page);
+  await expect(toast(page)).toContainText("Đã tạo v2.");
+  await writing(page).click();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.type("Đầu ");
+  await type(page, " Cuối");
+  await showColumn(page);
+}
+
+test("both dialogs name the version that is written or copied, not the hidden one", async ({
+  page,
+}) => {
+  await openPinned(page);
+  await button(column(page), "Tạo phiên bản…").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Nguồn: v1");
+  await button(dialog, "Quay lại").click();
+  await openMark(page, 2, 0);
+  await button(page, "Khôi phục…").click();
+  await expect(dialog).toContainText("v1 trở về nội dung của mốc này");
+});
+
+test("a list that never answers before a restore ends in an error with a retry", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+  await openMark(page, 1, 0);
+  await ipcOf(page).hold("verList");
+  await restore(page);
+  await expect(button(page, "Thử lại")).toBeVisible({ timeout: 40_000 });
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await button(page, "Thử lại").click();
+  await expect(writing(page)).toHaveText("Một.");
+});
+
+for (const [width, tabs, wideFont = false] of [
+  [1100, 2],
+  [1100, 2, true],
+  [1140, 2],
+  [1440, 2],
+  [1600, 2],
+  [1900, 2],
+  [2400, 2],
+  [2400, 2, true],
+  [2720, 1],
+  [2720, 1, true],
+  [3000, 1],
+]) {
+  test(`at ${width}px each compared version keeps ${COMPARE_TEXT_MIN}px of text${wideFont ? ", with a wide font" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openTwoPlaces(page, LONG_TEXT);
+    if (wideFont) await useWideFont(page);
+    await button(row(page, 1), "So sánh").click();
+    await expect(revision(page)).toHaveCount(2);
+    await expect(page.locator("[data-tab-strip] [role=tab]")).toHaveCount(tabs);
+    await expect
+      .poll(async () => Math.min(...(await scrollbarWidths(page))))
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => Math.min(...(await textWidths(page))))
+      .toBeGreaterThanOrEqual(COMPARE_TEXT_MIN);
+    // Tab riêng của So sánh mở với cột đã thu; cột trở lại khi rời.
+    await expect(column(page)).toHaveCount(tabs === 2 ? 0 : 1);
+    await button(page, "Đóng so sánh").click();
+    await expect(button(row(page, 1), "So sánh")).toBeFocused();
+    // Tab mở riêng cho So sánh đóng theo: bài đang viết lại ở trước mặt.
+    await expect(page.locator("[data-tab-strip] [role=tab]")).toHaveCount(1);
+    await expect(writing(page)).toBeVisible();
+  });
+}
+
+test("the arrow keys go through the places right after opening, by key too", async ({
+  page,
+}) => {
+  await openTwoPlaces(page);
+  await button(row(page, 1), "So sánh").focus();
+  await page.keyboard.press("Enter");
+  await expect(position(page, "1 / 2")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(position(page, "2 / 2")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(position(page, "1 / 2")).toBeVisible();
+});
+
+test("leaving a comparison for another tab gives the column back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await openTwoPlaces(page);
+  await button(row(page, 1), "So sánh").click();
+  await expect(column(page)).toHaveCount(0);
+  await page.keyboard.press("Control+1");
+  await expect(row(page, 1)).toBeVisible();
+  await page.keyboard.press("Control+2");
+  await expect(column(page)).toHaveCount(0);
+});
+
+test("an old version has one heading and one way to close it", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  const frame = frames(page).last();
+  await expect(revision(page)).toHaveText("Một.");
+  await expect(frame.getByText("Phụ", { exact: true })).toBeVisible();
+  await expect(frame.getByText("Chỉ đọc", { exact: true })).toHaveCount(1);
+  await expect(frame.getByText(/· v1$/)).toHaveCount(1);
+  await expect(frame.getByRole("button", { name: /^Đóng/ })).toHaveCount(1);
+  await expect(button(frame, "Khôi phục…")).toBeVisible();
+  await expect(button(frame, "Sửa ở đây")).toHaveCount(0);
+  // Phím và Bảng lệnh cũng không đưa được mốc vào khung Chính hay cho sửa.
+  await frame.locator("[data-frame-body]").focus();
+  await page.keyboard.press("Control+Shift+M");
+  await page.keyboard.press("Control+Shift+E");
+  await expect(frame.locator('[data-role="side"]')).toHaveCount(1);
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await frame.getByRole("button", { name: /^Đóng/ }).click();
+  await expect(button(row(page, 1), "Mở ở khung Phụ")).toBeFocused();
+});
+
+test("an old version alone in a tab is not called a side frame", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await openColumn(page);
+  await create(page);
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
+  await expect(revision(page)).toHaveText("Một.");
+  const frame = frames(page);
+  await expect(frame.getByText("Phụ", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: /Phụ/ })).toHaveCount(0);
+  await frame.getByRole("button", { name: /^Đóng/ }).click();
+  await expect(button(row(page, 1), "Mở ở khung Phụ")).toBeFocused();
+});
+
+test("a mark has one name in the list, on the frame and on the tab, and takes focus back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await openColumn(page);
+  await create(page);
+  await row(page, 1)
+    .getByRole("button", { name: /Các mốc/ })
+    .click();
+  const mark = row(page, 1).locator(".marks button").first();
+  await expect(mark).toHaveText(/^v1 · \d{2}:\d{2}$/);
+  const name = (await mark.innerText()).trim();
+  await mark.click();
+  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
+  await expect(frames(page).getByText(name)).toHaveCount(1);
+  await expect(
+    page.locator('[data-tab-strip] [aria-selected="true"]'),
+  ).toHaveAccessibleName(new RegExp(name));
+  await frames(page).getByRole("button", { name: /^Đóng/ }).click();
+  await expect(mark).toBeFocused();
+});
+
+// Phần `text` của đầu khung có nằm trọn trong mọi hộp cắt chữ không.
+const headerShows = (page, text) =>
+  frames(page)
+    .last()
+    .locator("section.frame > header")
+    .evaluate((header, text) => {
+      const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const at = node.data.indexOf(text);
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + text.length);
+        const { left, right } = range.getBoundingClientRect();
+        for (let box = node.parentElement; ; box = box.parentElement) {
+          const edge = box.getBoundingClientRect();
+          if (left < edge.left - 1 || right > edge.right + 1) return false;
+          if (box === header) return right > left;
+        }
+      }
+      return false;
+    }, text);
+
+// Hai mốc của v1 trong cùng một phút, đọc lại vào hôm sau: tên dài nhất, có cả ngày lẫn giây.
+async function openDatedMarks(page) {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 5));
+  await openColumn(page);
+  await create(page);
+  await expect(row(page, 2)).toBeVisible();
+  await setMain(page, 1);
+  await expect(row(page, 1)).toContainText("Đang viết");
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 40));
+  await type(page, " Hai.");
+  await create(page);
+  await expect(row(page, 3)).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 30, 9, 0, 0));
+}
+
+for (const width of [1600, 1900, 2560]) {
+  test(`at ${width}px the side frame header shows the whole name of a mark`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openColumn(page);
+    await create(page);
+    await type(page, " Hai.");
+    await create(page);
+    await expect(row(page, 3)).toBeVisible();
+    await openMark(page, 1, 0);
+    await expect(frames(page)).toHaveCount(2);
+    const name = await row(page, 1).locator(".marks button").innerText();
+    expect(name).toMatch(/^v1 · \d{2}:\d{2}$/);
+    expect(await headerShows(page, name)).toBe(true);
+  });
+
+  test(`at ${width}px marks of the same minute stay apart in the side frame header`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDatedMarks(page);
+    await openMark(page, 1, 0);
+    await expect(frames(page)).toHaveCount(2);
+    expect(await headerShows(page, "v1 · 29/12 22:16:40")).toBe(true);
+    await row(page, 1).locator(".marks button").nth(1).click();
+    await expect(frames(page).last()).toContainText("v1 · 29/12 22:16:05");
+    expect(await headerShows(page, "v1 · 29/12 22:16:05")).toBe(true);
+  });
+}
+
+test("at 1600px the side frame header shows which version it holds", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(frames(page)).toHaveCount(2);
+  expect(await headerShows(page, "· v1")).toBe(true);
+});
+
+test("at 1600px a long typed version name ends in an ellipsis, its number stays", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openColumn(page);
+  await button(column(page), "Tạo phiên bản…").click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("textbox")
+    .fill("Bản gửi biên tập lần hai, sau khi sửa theo góp ý của chị Hà");
+  await button(dialog, "Lưu phiên bản").click();
+  await type(page, " Hai.");
+  await create(page);
+  await expect(row(page, 3)).toBeVisible();
+  await button(row(page, 2), "Mở ở khung Phụ").click();
+  await expect(frames(page)).toHaveCount(2);
+  expect(await headerShows(page, "Chương")).toBe(true);
+  expect(await headerShows(page, "· v2")).toBe(true);
+  expect(await headerShows(page, "· Bản")).toBe(true);
+  // Chữ bị cắt phải có «…», không đứt ngang ở mép khung.
+  const cut = await frames(page)
+    .last()
+    .locator("section.frame > header")
+    .evaluate((header) => {
+      const find = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+      while (find.nextNode())
+        if (find.currentNode.data.includes("chị Hà")) break;
+      const box = find.currentNode.parentElement;
+      return {
+        clipped: box.scrollWidth > box.clientWidth,
+        mark: getComputedStyle(box).textOverflow,
+        inside:
+          box.getBoundingClientRect().right <=
+          header.getBoundingClientRect().right,
+      };
+    });
+  expect(cut).toEqual({ clipped: true, mark: "ellipsis", inside: true });
+});
+
+test("one version with marks points at them; a row tells when it was last edited", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await expect(row(page, 1)).toContainText(/Sửa lần cuối \d{2}:\d{2}/);
+  await openFromList(page);
+  if ((await column(page).count()) === 0)
+    await page.locator('[data-tool-button="versions"]').click();
+  await expect(column(page)).toContainText(
+    "Mới có một phiên bản. Mở «Các mốc» để đọc lại bản trước.",
+  );
+  await expect(column(page)).not.toContainText("Chưa có mốc");
+  await create(page);
+  await expect(row(page, 2)).toBeVisible();
+  await expect(row(page, 2)).not.toContainText("Sửa lần cuối");
+});
+
+for (const wideFont of [false, true]) {
+  test(`three versions fit in a 676px window, with two commands on one line${wideFont ? ", with a wide font" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 676 });
+    await openColumn(page);
+    if (wideFont) await useWideFont(page);
+    // Cả ba đều đã sửa, nên hàng nào cũng có «Sửa lần cuối».
+    for (const no of [2, 3]) {
+      await create(page);
+      await expect(row(page, no)).toBeVisible();
+      await type(page, ` Bản ${no}.`);
+      await expect(row(page, no)).toContainText("Sửa lần cuối");
+    }
+    const box = (locator) => locator.boundingBox();
+    const open = await box(button(row(page, 1), "Mở ở khung Phụ"));
+    const compare = await box(button(row(page, 1), "So sánh"));
+    expect(compare.y).toBe(open.y);
+    // Ba phiên bản đều thấy tên, lúc sửa và hai lệnh đọc, không phải cuộn.
+    for (const no of [3, 2, 1])
+      for (const name of ["Mở ở khung Phụ", "So sánh"])
+        await expect(button(row(page, no), name)).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("Enter sets the main version; the restore dialog starts at cancel", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await button(row(page, 1), "Đặt làm bản chính…").click();
+  const dialog = page.getByRole("dialog");
+  await expect(button(dialog, "Đặt làm bản chính")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(toast(page)).toContainText("Đã đặt v1 làm bản chính.");
+  await openMark(page, 1, 0);
+  await button(page, "Khôi phục…").click();
+  await expect(button(dialog, "Hủy")).toBeFocused();
+});
+
+// ---------- «bản chính» chỉ là phiên bản (phiếu P-F69, phần 2) ----------
+
+const statusItem = (page, id) => page.locator(`[data-status-item="${id}"]`);
+
+test("the status bar tells the main version apart from the main frame", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await setMain(page, 1);
+  await create(page);
+  await expect(statusItem(page, "version")).toHaveText("v2 · bản chính là v1");
+  await page.keyboard.press("Control+t");
+  await page.keyboard.press("Control+1");
+  await expect(statusItem(page, "main_version")).toHaveText(/^Khung Chính ở: /);
+  // Thanh hẹp: mục này còn lại sau cùng.
+  await page.setViewportSize({ width: 620, height: 900 });
+  await expect(statusItem(page, "words")).toBeHidden();
+  await expect(statusItem(page, "version")).toBeVisible();
+  await page.setViewportSize({ width: 1900, height: 900 });
+  await setMain(page, 2);
+  await expect(statusItem(page, "version")).toHaveText("v2 · bản chính");
+});
+
+test("the main version can follow the last written one again, and undo pins it back", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await setMain(page, 1);
+  await expect(row(page, 1)).toContainText("Đang viết");
+  // Tạo v3 mà chưa gõ: bản viết gần nhất vẫn là v2.
+  await create(page);
+  await expect(row(page, 3)).toContainText("Đang viết");
+  await row(page, 1).getByRole("button", { name: "Lệnh của v1" }).click();
+  await page
+    .getByRole("menuitem", {
+      name: "Để bản chính tự theo bản viết gần nhất",
+    })
+    .click();
+  await expect(toast(page)).toContainText("Bản chính là v2. Bạn đang viết v2.");
+  await expect(row(page, 2)).toContainText("Bản chính (tự động)");
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(row(page, 1)).toContainText("Bản chính");
+  await expect(row(page, 1)).not.toContainText("(tự động)");
+});
+
+test("the edit right in another tab does not contradict the main frame on the bar", async ({
+  page,
+}) => {
+  await openTwoChapters(page);
+  await button(page, "Sửa ở đây").last().click();
+  await expect(writing(page)).toHaveText("Một.");
+  await page.keyboard.press("Control+t");
+  await page.keyboard.press("Control+1");
+  await expect(statusItem(page, "edit_right")).toHaveText(/^✎ Quyền sửa: /);
+  await expect(statusItem(page, "main_version")).toHaveText(/^Khung Chính ở: /);
+  await expect(page.locator("[data-status-bar]")).not.toContainText("★");
+});
+
+// Ca 11 của P-E25: lõi đã khôi phục mà mất phản hồi, lượt đọc danh sách để đối chiếu cũng lỗi.
+test("a lost answer to a restore and a retry leave one restored save", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+  await openMark(page, 1, 0);
+  const saves = () =>
+    page.evaluate((key) => {
+      const { docs } = JSON.parse(sessionStorage.getItem(key));
+      return Object.values(docs).flatMap(
+        ({ versions }) => versions?.list.revisions ?? [],
+      ).length;
+    }, SAMPLE_KEY);
+  const before = await saves();
+  await ipcOf(page).fail("verRestore", undefined, "db.busy", { after: true });
+  const lists = (await callsOf(page, "verList")).length;
+  // Sau lượt ghi: một lượt giữ mốc, một lượt trước khi ghi, rồi lượt đối chiếu.
+  await ipcOf(page).fail("verList", lists + 3, "db.busy");
+  await restore(page);
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(toast(page)).toContainText("Đã khôi phục mốc vào v2.");
+  await expect(writing(page)).toHaveText("Một.");
+  expect(await saves()).toBe(before + 1);
+});

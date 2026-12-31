@@ -740,6 +740,18 @@ pub(super) fn current_publication_time(
         .map(|info| info.published_utc_ms))
 }
 
+/// Giờ công bố của thế hệ chứa gói. Gói chép rời khỏi thư mục thế hệ thì không có.
+pub(in crate::foundation::n1_vault) fn published_with(
+    package: &Path,
+    io: StagingIo<'_>,
+) -> Result<Option<i64>, AppError> {
+    let Some(generation) = package.parent() else {
+        return Ok(None);
+    };
+    Ok(read_json::<Publication>(io, &generation.join(PUBLICATION))?
+        .map(|info| info.published_utc_ms))
+}
+
 /// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
 /// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
 pub(super) fn stale(

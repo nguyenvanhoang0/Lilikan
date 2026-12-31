@@ -10,6 +10,11 @@ import {
   suggestedSections,
   type SampleFieldBook,
 } from "./sample-wiki-fields";
+import {
+  sampleWikiMerge,
+  type SampleWikiMerge,
+  type SampleWikiUses,
+} from "./sample-wiki-merge";
 
 // Bảy loại trong [wiki_type] của danh_muc_ma.toml.
 export const sampleBuiltinTypes = [
@@ -102,6 +107,9 @@ interface Host {
     wikiShares?: SampleWikiShare[];
     // Trường và tùy chọn theo phạm vi (phiếu P-E31).
     wikiFields?: Record<string, SampleFieldBook>;
+    // Chỗ dùng và lượt gộp chưa hoàn tác (phiếu P-E30).
+    wikiUses?: SampleWikiUses;
+    wikiMerges?: SampleWikiMerge[];
   };
   readonly empty: boolean;
   readonly wikiOff: boolean;
@@ -114,9 +122,21 @@ interface Host {
 
 export function sampleWiki(host: Host) {
   const { state, read, write, fail } = host;
-  const redirects = new Map(
+  const seeded = new Map(
     workspace.wiki_redirects.map((r) => [r.from_profile_id, r.to_profile_id]),
   );
+  const step = (id: string): string | undefined =>
+    seeded.get(id) ??
+    state.wikiMerges?.find((m) => m.source_id === id)?.destination_id;
+  const redirects = {
+    has: (id: string) => step(id) !== undefined,
+    // Hồ sơ cuối chuỗi, vì một hồ sơ đã nhận gộp còn gộp tiếp được.
+    get(id: string): string | undefined {
+      let head = step(id);
+      for (let next = head; next !== undefined; next = step(next)) head = next;
+      return head;
+    },
+  };
   function book(): WikiProfileGetRes[] {
     if (!state.wiki) {
       state.wiki = host.empty ? [] : seed();
@@ -130,8 +150,11 @@ export function sampleWiki(host: Host) {
     book();
     return (state.wikiShares ??= []);
   }
+  // Truyện dùng hồ sơ đã gộp đi thì dùng hồ sơ giữ lại, như lõi.
+  const isShareOf = (s: SampleWikiShare, id: string) =>
+    (redirects.get(s.profile_id) ?? s.profile_id) === id;
   const isUsing = (id: string, story_id: string) =>
-    shares().some((s) => s.profile_id === id && s.story_id === story_id);
+    shares().some((s) => isShareOf(s, id) && s.story_id === story_id);
   // Truyện chỉ thấy hồ sơ của mình và hồ sơ Dùng chung nó đang dùng, như lõi.
   const inScope = (p: WikiProfileGetRes, scope_id: string) =>
     p.scope_id === scope_id || isUsing(p.id, scope_id);
@@ -150,13 +173,17 @@ export function sampleWiki(host: Host) {
     const origin = book().find((o) => o.id === p.copied_from?.id);
     return {
       ...p,
-      used_in: shares()
-        .filter((s) => s.profile_id === p.id)
-        .flatMap(({ story_id: id }) => {
-          const story = host.stories().find((s) => s.story_id === id);
-          if (!story) return [];
-          return [{ id, title: story.title, use_count: useCount(p.id, id) }];
-        }),
+      used_in: [
+        ...new Set(
+          shares()
+            .filter((s) => isShareOf(s, p.id))
+            .map(({ story_id }) => story_id),
+        ),
+      ].flatMap((id) => {
+        const story = host.stories().find((s) => s.story_id === id);
+        if (!story) return [];
+        return [{ id, title: story.title, use_count: useCount(p.id, id) }];
+      }),
       copied_from: p.copied_from
         ? { id: origin?.id ?? null, title: origin?.title ?? "" }
         : null,
@@ -340,7 +367,7 @@ export function sampleWiki(host: Host) {
         if (isUsing(p.id, story_id) && useCount(p.id, story_id) > 0)
           fail("conflict.state");
         state.wikiShares = shares().filter(
-          (s) => s.profile_id !== p.id || s.story_id !== story_id,
+          (s) => !isShareOf(s, p.id) || s.story_id !== story_id,
         );
         return {};
       }),
@@ -401,8 +428,18 @@ export function sampleWiki(host: Host) {
     fail,
   });
 
+  const merging = sampleWikiMerge({
+    state,
+    wikiOff: host.wikiOff,
+    profile: (id) => book().find((p) => p.id === id && !p.redirected_from),
+    head: (id) => redirects.get(id) ?? id,
+    read,
+    write,
+    fail,
+  });
+
   return {
-    commands: { ...commands, ...fields },
+    commands: { ...commands, ...fields, ...merging },
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {

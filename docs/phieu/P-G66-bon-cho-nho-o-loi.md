@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Mệnh đề, Wiki, Quan hệ.
-- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
+- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** —
+- **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–120 | 1–120 | 412 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–430 | 340–430 | 308 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–430 | 340–430 | 415 |
 
 ## Mục tiêu
 
@@ -37,6 +37,7 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 | 5 | Mệnh đề đã bị xáo thứ tự từ trước | — | giữ thứ tự đang thấy, không tự xếp lại |
 | 6 | Tìm «Hòa» khi mệnh đề, hồ sơ Wiki ghi «Hoà» và ngược lại | — | cờ khớp đúng dấu là có, như ở Tìm kiếm |
 | 7 | Nhập gói vào kho đã có đối tượng trùng ID nên gói được đổi ID; trong gói có quan hệ bị lượt gộp hồ sơ cất đi | — | quan hệ đó vẫn được nhận ra là do lượt gộp cất; hoàn tác gộp trả lại đúng |
+| 8 | Ca đếm số câu SQL của `rel_list`, `rel_removed_list` (`m03_rel/tests/direct/commands.rs`) so 0 với 0: móc đếm gắn ở một kết nối, lệnh đọc ở kết nối khác | — | đếm trên đúng kết nối đang đọc, kiểm số lớn hơn 0; thêm một câu đọc cho mỗi quan hệ thì ca đỏ |
 
 ## Phạm vi sửa
 

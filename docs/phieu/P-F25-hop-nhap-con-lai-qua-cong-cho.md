@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Timeline, Hành trình viết, Phiên bản, Thuật ngữ, Tiến độ, Ghi chú, đổi tên.
-- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12). TL sửa 31/12 theo mô phỏng [#1457](https://github.com/nguyenvanhoang0/Lilikan/pull/1457). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12). TL sửa 31/12 theo mô phỏng [#1457](https://github.com/nguyenvanhoang0/Lilikan/pull/1457). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo mô phỏng [#1625](https://github.com/nguyenvanhoang0/Lilikan/pull/1625).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1457 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1625 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
@@ -44,7 +44,7 @@ Tên thẻ ở Ý tưởng (`TagNameDialog`, mở từ trang Ý tưởng lẫn t
 
 ## Phạm vi sửa
 
-Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỗ đăng ký, `leaveScreen`), `app/src/lib/ui/basic/title-edits.ts`, `app/src/lib/workspace/` (`pending-saves.ts`, `writing-session.ts`), `app/src/lib/i18n/vi.json`, `app/tests/`.
+Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỗ đăng ký, `leaveScreen`), `app/src/lib/ui/basic/title-edits.ts`, `app/src/lib/workspace/` (`pending-saves.ts`, `writing-session.ts`, `idea-capture.svelte.ts`), `app/src/lib/i18n/vi.json`, `app/tests/`.
 
 ## Hợp đồng
 
@@ -55,6 +55,8 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 - Ý tưởng ở khung bên và Ctrl+N do [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) làm: không chạm.
 - Màn nào đang có PR mở thì chừa lại, ghi ở Bàn giao.
 - Ca 1b thử bằng `Alt+ArrowLeft` sau khi đã qua một màn khác; trên WebView2 để Người kiểm.
+- Dễ sót: `TagNameDialog` còn mở ở `IdeaDetail.svelte`; `SceneDialog` còn mở ở `features/scene-forms/ChapterScenes.svelte`; thuật ngữ bản dịch nằm ở `features/translation-terms/`.
+- **Đổi kho:** `openVault` ở `App.svelte` nay gọi `sendPendingSaves()` như lúc rời màn, nên «Ghi ý» giữ chữ trong bộ nhớ thay vì lưu vào kho đang mở. Đổi kho đi cùng đường lưu với đóng cửa sổ, chỉ khác câu ở hộp.
 
 ## Miền hỗ trợ
 

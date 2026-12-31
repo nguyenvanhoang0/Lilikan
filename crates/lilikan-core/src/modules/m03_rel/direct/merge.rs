@@ -48,16 +48,26 @@ fn conflict() -> AppError {
     AppError::new("conflict.state").with_detail("Merged relation changed")
 }
 
-fn operation(op: &ProfileMerge, id: Uuid, action: &str) -> archive::ArchiveOperation<'static> {
+/// Mã lượt N1 của một bước trong lượt gộp, tính lại được từ nhật ký gộp.
+fn step(merge: Uuid, id: Uuid, action: &str) -> OpId {
     let hash = Sha256::new()
-        .chain_update(op.op_id.0.as_bytes())
+        .chain_update(merge.as_bytes())
         .chain_update(action)
         .chain_update(id.as_bytes())
         .finalize();
     let mut bytes = [0; 16];
     bytes.copy_from_slice(&hash[..16]);
+    OpId(Uuid::from_bytes(bytes))
+}
+
+/// Mã lượt cất một cạnh tự trỏ hoặc trùng của lượt gộp `merge`.
+pub(super) fn archive_step(merge: Uuid, id: Uuid) -> OpId {
+    step(merge, id, "archive")
+}
+
+fn operation(op: &ProfileMerge, id: Uuid, action: &str) -> archive::ArchiveOperation<'static> {
     archive::ArchiveOperation {
-        op_id: OpId(Uuid::from_bytes(bytes)),
+        op_id: step(op.op_id.0, id, action),
         root_object_id: id,
         reason: None,
         now: op.now,
