@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
 | 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 259 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 215 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 195 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
 
