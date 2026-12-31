@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Cửa sổ chính: sự kiện đóng cửa sổ để chốt phần đang sửa trước khi thoát (P-B05); ba nút, vùng kéo và tiêu đề của dải khung riêng (P-B23).",
+  "description": "Cửa sổ chính: sự kiện đóng cửa sổ để chốt phần đang sửa trước khi thoát (P-B05); ba nút, vùng kéo và tiêu đề của dải khung riêng (P-B23); mở liên kết trong bài ở trình duyệt mặc định (P-F07).",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -10,6 +10,14 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-start-dragging",
     "core:window:allow-close",
-    "core:window:allow-set-title"
+    "core:window:allow-set-title",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "http://*" },
+        { "url": "https://*" },
+        { "url": "mailto:*" }
+      ]
+    }
   ]
 }

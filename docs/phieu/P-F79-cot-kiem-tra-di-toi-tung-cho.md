@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267.
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
@@ -41,7 +41,11 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 11 | Thán từ một chữ («Ừ.», «Ờ.», «À.», «Ồ.», «Á.», «Ô.», «Ơ.») bị coi là chữ viết tắt tên người nên nối hai câu, kéo theo từ sau đó bị coi là tên | bảy chữ đó kết thúc câu bình thường; «Ừ. Tre xanh. Tre già. Tre non.» báo «Tre» × 3 |
 | 12 | Lượt ghi của cột (thứ tự, mục ẩn, «Bỏ qua») không có hạn chờ: lõi im lặng một lượt thì mọi lựa chọn sau không được gửi, dòng đã «Bỏ qua» biến mất mà không báo gì | bọc bằng `withDeadline` như Cài đặt; quá hạn thì báo lỗi kèm Thử lại cùng `op_id`; ca giữ câu trả lời rồi tua đồng hồ |
 | 13 | Bản tiếng Anh 85 từ mà báo «“the” × 12», «“and” × 5»: cột và vùng viết lấy ngôn ngữ giao diện (MD-253) | lấy `language_tag` của tài liệu đang mở ở từng khung, đọc lại sau khi đổi ngôn ngữ; ô đếm ghi «từ» khi tài liệu không phải tiếng Việt |
-| 13b | Công tắc gạch chân chính tả của P-E57 áp cho cả bản Việt lẫn bản dịch đứng cạnh (MD-267) | ba lựa chọn «Tắt» (mặc định), «Trừ bản tiếng Việt», «Mọi bản»; giá trị cũ `true` đọc là «Mọi bản». P-E57 chưa gộp thì bên gộp sau nối |
+| 13b | Công tắc gạch chân chính tả của P-E57 áp cho cả bản Việt lẫn bản dịch đứng cạnh (MD-267) | ba lựa chọn «Tắt» (mặc định), «Trừ bản tiếng Việt», «Mọi bản». P-E57 (#1605) khai khóa `ed.spellcheck` kiểu `enum` `off`, `not_vi`, `all`, màn mới có hai lựa chọn; phiếu này thêm lựa chọn giữa. Phạm vi thêm `create-editor.ts`, `settings-writing/`; P-E57 chưa gộp thì bên gộp sau nối |
+| 14 | «nàng» × 7, «gã» × 5, «lão» × 3 bị báo là từ lặp, còn «cô», «anh» thì không (MD-279) | thêm 17 chữ gọi người vào danh sách hư từ: nàng, chàng, gã, lão, thị, y, mụ, ả, ngài, ngươi, thầy, dì, cụ, mợ, thím, tao, mày |
+| 15 | «Ầu ơ, gió đưa cây cải về trời» ba lần ra 8 dòng: cả câu rồi từng tiếng; bỏ qua cả câu vẫn còn 7 (MD-280) | tiếng nào mà mọi lần trong khoảng đều nằm trong một cụm đang báo hay đã bỏ qua thì không báo riêng; còn đủ ba lần ở ngoài cụm thì vẫn báo. «Cụm từ lặp lại» đang tắt thì như nay |
+| 16 | Bỏ qua hết hay tắt loại báo rồi thì cột ghi «Không có từ nào lặp…», hoặc để trống (MD-282) | «Không còn chỗ nào ngoài 9 chỗ đã bỏ qua»; «Đang tắt báo từ lặp · Bật lại»; dòng ngưỡng cuối cột bỏ phần đang tắt |
+| 17 | Tám câu thơ xuống dòng bằng Shift+Enter bị tính là một câu 56 tiếng (MD-283) | xuống dòng mà dòng sau mở đầu bằng chữ hoa thì hết câu; dòng sau viết thường thì vẫn một câu |
 
 ## Phạm vi sửa
 
@@ -73,11 +77,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 ## Không làm
 
-Đổi luật tìm từ lặp.
-
-## Bàn giao
-
-Điền trước khi mở PR.
+Đổi ngưỡng hay luật tìm từ lặp ngoài ca 14, 15.
 
 ## Bàn giao
 

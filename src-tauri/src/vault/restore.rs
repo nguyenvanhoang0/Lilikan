@@ -7,15 +7,16 @@ use std::{
 };
 
 use lilikan_core::{
-    common::error::AppError,
-    foundation::n1_vault::rebuild::{
-        RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace,
+    common::error::{AppError, FieldError},
+    foundation::n1_vault::{
+        rebuild::{RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace},
+        storage::Vault,
     },
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::{Registry, RegistryEntry, VAULTS_DIRECTORY, utf8};
+use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, utf8};
 
 #[derive(Clone, Copy, Deserialize, Eq, PartialEq, Serialize)]
 enum Phase {
@@ -30,6 +31,8 @@ struct Entry {
     folder: String,
     vault_id: Uuid,
     phase: Phase,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    copy_of: Option<CopyOf>,
 }
 
 /// Ý định và kết quả phục hồi, nằm trong lần thay tệp sổ của P-B11.
@@ -61,15 +64,38 @@ impl Restores {
 pub(crate) fn same_folder(a: impl AsRef<Path>, b: impl AsRef<Path>) -> bool {
     let (a, b) = (a.as_ref(), b.as_ref());
     a == b
-        || a.canonicalize()
-            .ok()
-            .zip(b.canonicalize().ok())
+        || real_folder(a)
+            .zip(real_folder(b))
             .is_some_and(|(a, b)| a == b)
+}
+
+/// Đường dẫn đã giải liên kết. Thư mục đang mất (ổ rút ra, chưa tạo) thì giải thư mục cha, để hai lối viết
+/// của cùng một chỗ vẫn khớp nhau. NTFS không phân biệt hoa thường (MHT-07).
+fn real_folder(path: &Path) -> Option<PathBuf> {
+    if let Ok(real) = path.canonicalize() {
+        return Some(real);
+    }
+    let name = path.file_name()?;
+    let name = if cfg!(windows) {
+        name.to_string_lossy().to_lowercase().into()
+    } else {
+        name.to_owned()
+    };
+    Some(path.parent()?.canonicalize().ok()?.join(name))
 }
 
 fn conflict() -> AppError {
     AppError::new("conflict.state")
         .with_detail("Restore package or destination conflicts with vault registry")
+}
+
+fn folder_in_use() -> AppError {
+    let mut error = conflict();
+    error.fields = Some(vec![FieldError {
+        field: "vault_folder".into(),
+        reason_key: "folder_in_use".into(),
+    }]);
+    error
 }
 
 /// Cổng sổ đăng ký do lõi gọi ở ba biên của A17.
@@ -155,18 +181,60 @@ impl Registry {
             .pending
             .iter()
             .any(|entry| same_folder(&entry.folder, &folder))
-            || self.file.vaults.iter().any(|entry| {
-                same_folder(&entry.folder, &folder)
-                    || Some(entry.vault_id) == identity.source_vault_id
-            })
-            || self.file.restores.0.values().any(|entry| {
-                same_folder(&entry.folder, &folder)
-                    || Some(entry.vault_id) == identity.source_vault_id
-            })
+            || self
+                .file
+                .vaults
+                .iter()
+                .any(|entry| same_folder(&entry.folder, &folder))
+            || self
+                .file
+                .restores
+                .0
+                .values()
+                .any(|entry| same_folder(&entry.folder, &folder))
         {
-            return Err(conflict());
+            return Err(folder_in_use());
         }
         Ok(None)
+    }
+
+    /// Mã của kho sắp dựng, kèm dấu bản sao khi mã của gói đã có chủ trên máy (P-G43, ca 1, 2, 5, 6).
+    /// Kho đó không mở được thì không cấp mã mới: phục hồi đúng kho hỏng là việc của P-G11.
+    fn allot_id(&self, identity: &RestoreIdentity) -> Result<(Uuid, Option<CopyOf>), AppError> {
+        let Some(source_vault_id) = identity.source_vault_id else {
+            return Ok((Uuid::new_v4(), None));
+        };
+        let registered = self
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == source_vault_id);
+        let taken = match registered {
+            Some(entry) => {
+                let workspace = self.data.join(VAULTS_DIRECTORY).join(&entry.workspace);
+                if !Vault::is_usable(&workspace, source_vault_id) {
+                    return Err(conflict());
+                }
+                true
+            }
+            // Lượt khác đang dựng kho mang mã này.
+            None => self
+                .file
+                .restores
+                .0
+                .values()
+                .any(|entry| entry.vault_id == source_vault_id),
+        };
+        if taken {
+            return Ok((
+                Uuid::new_v4(),
+                Some(CopyOf {
+                    source_vault_id,
+                    backup_utc_ms: identity.backup_utc_ms,
+                }),
+            ));
+        }
+        Ok((source_vault_id, None))
     }
 
     fn finish_restore(&mut self, job_id: Uuid) -> Result<Uuid, AppError> {
@@ -201,6 +269,8 @@ impl Registry {
             workspace: workspace_name,
             open_seq: 0,
             last_opened_utc_ms: None,
+            copy_of: entry.copy_of.clone(),
+            replaced_by: None,
         });
         entry.phase = Phase::Registered;
         self.save()?;
@@ -250,7 +320,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
             };
         }
 
-        let vault_id = identity.source_vault_id.unwrap_or_else(Uuid::new_v4);
+        let (vault_id, copy_of) = registry.allot_id(identity)?;
         if self.workspace(vault_id).try_exists()? {
             return Err(conflict());
         }
@@ -261,6 +331,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 folder: utf8(&identity.vault_folder)?,
                 vault_id,
                 phase: Phase::Reserved,
+                copy_of,
             },
         );
         registry.save()?;

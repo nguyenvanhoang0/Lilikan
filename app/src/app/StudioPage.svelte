@@ -1,5 +1,5 @@
 <!-- Studio (phiếu P-B10): đầu trang, menu ⋯ (sao chép, xuất, bản thảo) và hộp xác nhận đóng quanh các tab và khung
-     của `StudioTabs`; mỗi khung là một `DocPane`. Đầu trang theo bản chính: tên Chương hoặc Bản thảo, đổi tại chỗ
+     của `StudioTabs`; mỗi khung là một `DocPane`. Đầu trang theo khung Chính: tên Chương hoặc Bản thảo, đổi tại chỗ
      (P-B57); bản thảo chưa đặt tên thì hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59).
      Quyền sửa đổi khung qua `EditHandover`, lưu xong mới đổi (P-B95). -->
 <script lang="ts">
@@ -60,6 +60,7 @@
     placeDoc,
     returnToDoc,
     setFrameScreen,
+    isWritable,
     activateTab,
     findFrame,
     takeEdit,
@@ -79,11 +80,14 @@
     LiveVersions,
     provideLiveVersions,
   } from "../lib/features/versions/live-versions.svelte";
+  import RestoreMark from "../lib/features/versions/RestoreMark.svelte";
+  import { openerButton } from "../lib/features/versions/return-focus";
   import RevisionFrame from "../lib/features/versions/RevisionFrame.svelte";
   import {
     versionOf,
     workingVersionId,
   } from "../lib/features/versions/version-book";
+  import { answered } from "../lib/features/versions/version-writer";
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
@@ -147,7 +151,7 @@
     onreading: (frameId: string, place: ReadingPlace | null) => void;
     // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
     onwrite: (target: DocTarget) => void;
-    // Bản chính đổi: địa chỉ đi theo.
+    // Khung Chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
     // Đường dẫn của tài liệu đang viết, cho dải khung cửa sổ; `null` khi chưa đọc xong.
     onplace: (place: string[] | null) => void;
@@ -353,7 +357,7 @@
   // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
   let reopeningKey = $state<string | null>(null);
 
-  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết, trừ khi Lùi, Tiến về
+  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của khung Chính thì về nơi đang viết, trừ khi Lùi, Tiến về
   // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99). Mở lại bố cục đã nhớ thì không gian đã đúng chỗ.
   const openTarget: SpaceChange = (now) => {
     if (restored) return now;
@@ -401,7 +405,7 @@
 
   // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
 
-  // Khung đang sửa; kho chỉ đọc hay chưa khung nào mở được để sửa thì là bản chính.
+  // Khung đang sửa; kho chỉ đọc hay chưa khung nào mở được để sửa thì là khung Chính.
   const statusFrame = $derived(
     frames.find(({ id }) => id === current.editFrameId) ?? mainFrame,
   );
@@ -466,10 +470,10 @@
     };
   });
 
-  // ---------- không còn bản chính (phiếu P-F10) ----------
+  // ---------- không còn khung Chính (phiếu P-F10) ----------
 
   let closedMain = $state.raw<DocTarget | null>(null);
-  // Điểm Viết tiếp đã lưu, đọc lại mỗi lần bản chính vừa đóng.
+  // Điểm Viết tiếp đã lưu, đọc lại mỗi lần khung Chính vừa đóng.
   let savedPoint = $state.raw<{ target: DocTarget; name: string } | null>(null);
   const noMain = $derived(mainTarget === null);
 
@@ -497,7 +501,7 @@
     };
   });
 
-  // Mở làm bản chính qua `placeDoc`, không qua `requestFrame`: lối đó ra khung chỉ đọc.
+  // Mở làm khung Chính qua `placeDoc`, không qua `requestFrame`: lối đó ra khung chỉ đọc.
   const reopen = $derived.by<MainReopener | undefined>(() => {
     if (!noMain) return undefined;
     const point = savedPoint;
@@ -510,7 +514,7 @@
     };
   });
 
-  // Truyện mà ＋ và Bảng lệnh mở màn cho nó: của khung vừa viết, giữ cả khi khung đó hay bản chính vừa đóng (P-E99).
+  // Truyện mà ＋ và Bảng lệnh mở màn cho nó: của khung vừa viết, giữ cả khi khung đó hay khung Chính vừa đóng (P-E99).
   let lastWritten = $state.raw<DocTarget | null>(null);
   const writtenStory = $derived.by(() => {
     const doc = statusTarget ?? lastWritten;
@@ -617,7 +621,7 @@
     chapterMeta = null;
     chapterMetaSeq += 1;
     onmain(doc);
-    // Khung Phụ đã mở sẵn thành bản chính: không có lượt mở nào nữa để đọc số liệu.
+    // Khung Phụ đã mở sẵn thành khung Chính: không có lượt mở nào nữa để đọc số liệu.
     void tick().then(() => {
       if (alive && docKey(doc) === mainKey) void loadChapterMeta();
     });
@@ -782,7 +786,7 @@
     };
   }
 
-  // Doc gợi ý ở ô trống: Chương liền trước, liền sau của bản chính, rồi bản thảo cùng chỗ chứa, mới sửa trước.
+  // Doc gợi ý ở ô trống: Chương liền trước, liền sau của khung Chính, rồi bản thảo cùng chỗ chứa, mới sửa trước.
   const documents = $derived.by<NewFrame[]>(() => {
     if (!mainTarget) return [];
     const { context_id, doc_id } = mainTarget;
@@ -1121,16 +1125,16 @@
       if (!(await endActiveSession())) return false;
       if (!keepMark) return true;
       try {
-        const { checkpoints } = await commands.verList(doc);
+        const { checkpoints } = await answered(commands.verList(doc));
         const saved = pane.revisionId();
         if (!checkpoints.some(({ revision_id }) => revision_id === saved))
           await pane.markSaved();
         return true;
       } catch (reason) {
-        // Chưa giữ được bản cũ thì chưa khôi phục; phiên đã khép nên mở lại đúng bài.
+        // Chưa giữ được bản cũ thì chưa khôi phục; phiên đã khép nên mở lại đúng bài. Lỗi và Thử lại do `LiveVersions`
+        // báo.
         await handover.resume();
-        versionBook.failure = { error: asAppError(reason), retry: null };
-        return false;
+        throw reason;
       }
     },
     reopen() {
@@ -1166,11 +1170,21 @@
         contextId: doc.context_id,
         title: snapshot.name,
         label: snapshot.name,
-        role: "doc",
+        role: "side",
         snapshot,
       });
     },
   });
+
+  // Đóng khung mốc hay So sánh thì về nút đã mở nó (A24 mục 9 «Đóng về hàng»).
+  function focusOpener({ snapshot }: Frame): boolean {
+    const button =
+      snapshot?.opener && openerButton(globalThis.document, snapshot.opener);
+    button?.focus();
+    button?.scrollIntoView({ block: "nearest" });
+    return button !== undefined;
+  }
+
   provideLiveVersions(versionBook);
   onMount(() => () => versionBook.leave());
 
@@ -1552,7 +1566,7 @@
   }
 
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
-  // Tìm ở khung có focus, không có thì khung đang sửa rồi bản chính; thay chỉ chạy ở khung đang sửa (P-B95).
+  // Tìm ở khung có focus, không có thì khung đang sửa rồi khung Chính; thay chỉ chạy ở khung đang sửa (P-B95).
   function findKeys(event: KeyboardEvent) {
     const key = event.key.toLowerCase();
     const focused =
@@ -1583,8 +1597,11 @@
   );
   const app = appCommands();
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
-  let toolRail = $state<{ show(toolId: string): void }>();
+  let toolRail = $state<{
+    show(toolId: string): void;
+  }>();
   let studioTabs = $state<{
+    requestCloseFrame(frameId: string): void;
     runCommand(command: TabCommand, frameId: string | null): void;
     focusWriting(viewedId: string | null): void;
     requestFrame(doc: NewFrame): void;
@@ -1593,7 +1610,7 @@
   let paletteMode = $state<PaletteMode | null>(null);
   // Mở nhanh gọi từ ô trống: Enter cũng mở ở khung phụ. Đổi lối hay mở lại thì tính lại.
   let paletteBeside = $state(false);
-  // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi bản chính.
+  // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi khung Chính.
   let paletteFrame = $state<string | null>(null);
   const palettePlace = $derived(
     paletteFrame === null ? null : findFrame(current, paletteFrame),
@@ -2111,6 +2128,7 @@
         {regionsBefore}
         {regionsAfter}
         menu={stripMenu}
+        onclosed={focusOpener}
       >
         {#snippet before()}
           <a
@@ -2184,6 +2202,14 @@
             </div>
           {/if}
         {/snippet}
+        {#snippet frameCommands(frame: Frame)}
+          {#if frame.snapshot && frame.snapshot.compareWith === null}
+            <RestoreMark
+              target={targetOf(frame)}
+              revisionId={frame.snapshot.revisionId}
+            />
+          {/if}
+        {/snippet}
         {#snippet toolbar()}
           <FormatBar
             docEditor={() => formatEditor}
@@ -2234,7 +2260,7 @@
               target={doc}
               revisionId={frame.snapshot.revisionId}
               compareWith={frame.snapshot.compareWith}
-              onclose={() => setSpace(closeFrame(current, frame.id))}
+              onclose={() => studioTabs?.requestCloseFrame(frame.id)}
             />
           {:else}{#key key}
               <DocPane
@@ -2329,7 +2355,10 @@
         canCopy: barOpened,
         canQuickIdea,
         canExport,
-        canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
+        canMakeMain:
+          paletteOnScreen &&
+          palettePlace?.frame.role === "side" &&
+          isWritable(palettePlace.frame),
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
       }}

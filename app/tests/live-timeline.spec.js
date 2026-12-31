@@ -390,7 +390,7 @@ test("a failed reread after a write closes the dialog and keeps the board", asyn
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   await expect(chapter(page)).toHaveCount(15);
-  await button(page, "Thử lại").click();
+  await button(page.getByRole("alert"), "Thử lại").click();
   await expect(scene(page, "Cảnh mới")).toHaveCount(1);
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(await calls(page, "tlSceneCreate")).toHaveLength(1);

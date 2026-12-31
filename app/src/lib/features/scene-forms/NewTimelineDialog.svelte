@@ -12,27 +12,28 @@
     timelineOfStory,
     type StoryChoice,
     type TimelineItem,
+    type TimelineWrite,
   } from "./scenes";
 
-  import type { OpId } from "../../types/gen/OpId";
   interface Props {
     independentEnabled?: boolean;
     open: boolean;
     timelines: readonly TimelineItem[];
     stories: readonly StoryChoice[];
     onopentimeline: (timelineId: string) => void;
+    // `pending` giữ lượt chưa rõ kết quả của lần mở hộp này (phiếu P-F27, Phần 2).
     oncreate: (
       name: string,
       storyId: string | null,
-      op: OpId,
+      pending: TimelineWrite,
     ) => void | Promise<string | void>;
   }
 
-  import { newOpId } from "../../bridge/commands";
+  import { PendingWrite } from "../timeline/pending-write";
   import { isAppError } from "../../bridge/gen/commands";
   let busy = $state(false);
   let error = $state("");
-  let pending: { name: string; story: string | null; op: OpId } | undefined;
+  let pending: { story: string | null; write: TimelineWrite } | undefined;
   let {
     independentEnabled = true,
     open = $bindable(),
@@ -105,13 +106,13 @@
     if (!ready) return;
     const title = name.trim();
     const story = scope === "story" ? storyId : null;
-    // Chỉ gửi lại cùng một ý định trong lần mở hộp này.
-    if (!pending || pending.name !== title || pending.story !== story)
-      pending = { name: title, story, op: newOpId() };
+    // Đổi tên thì nối vào lượt đang chờ; đổi Truyện là một Timeline khác.
+    if (pending?.story !== story)
+      pending = { story, write: new PendingWrite() };
     busy = true;
     error = "";
     try {
-      await oncreate(title, story, pending.op);
+      await oncreate(title, story, pending.write);
     } catch (e) {
       error = t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
     } finally {

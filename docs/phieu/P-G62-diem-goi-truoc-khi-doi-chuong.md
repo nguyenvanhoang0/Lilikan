@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md), mục 9: N2 chỉ báo **sau khi** đã ghi vị trí mới, nên P-E51 Phần 2 và P-G55 không đọc được giá trị cũ. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
 
 - **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)
+- **Cần có trước** —; **Mở khóa** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E51](P-E51-nen-tren-man-menh-de.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 40–140 | 40–140 | 286 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–200 | 1–200 | 821 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–200 | 1–200 | 838 |
 | 3 | `docs/phieu/P-A84-diem-noi-chung-cua-lenh.md` | dòng 24–80 | 24–80 | 1.317 |
 
 ## Mục tiêu

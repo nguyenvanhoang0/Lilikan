@@ -84,7 +84,7 @@ export const SAMPLE_DOCS: readonly SampleDoc[] = [
   CHAPTER_10,
 ];
 
-// Không gian mở đầu: tab viết Một khung, Chương 12 là bản chính đang sửa.
+// Không gian mở đầu: tab viết Một khung, Chương 12 là khung Chính đang sửa.
 export function sampleWorkspace(): Workspace {
   const { docId, title, label, role } = CHAPTER_12;
   const space = createWorkspace();

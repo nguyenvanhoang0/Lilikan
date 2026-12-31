@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 290–297 | 290–297 | 219 |
 | 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–386 | 366–386 | 666 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–176 | 1–176 | 884 |
-| 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 496 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–176 | 1–176 | 939 |
+| 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 565 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 363 |
-| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 205 |
-| 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 424 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 95 |
-| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 264 |
+| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 410 |
+| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 227 |
+| 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 394 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 91 |
+| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 311 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
-| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 520 |
-| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 170 |
+| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 519 |
+| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 141 |
 
 ## Mục tiêu
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 10:15 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, Phiên bản, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
@@ -33,13 +33,15 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Hộp Ghi lần đăng | mỗi nơi một ô đánh dấu, chọn sẵn các nơi của lần ghi trước ở Truyện này, lần đầu thì nơi mặc định; nơi nào Chương này **đã có** lần đăng thì không chọn sẵn, tác giả tự đánh dấu mới là bản cập nhật; mỗi nơi một ô liên kết; ngày và bản dùng chung, đổi riêng được |
+| 2 | Hộp Ghi lần đăng, Truyện có từ hai nơi (một nơi thì không có ô đánh dấu, ghi vào nơi đó như nay) | mỗi nơi một ô đánh dấu, chọn sẵn các nơi của lần ghi trước ở Truyện này, lần đầu thì nơi mặc định; nơi nào Chương này **đã có** lần đăng thì không chọn sẵn, tác giả tự đánh dấu mới là bản cập nhật; mỗi nơi một ô liên kết; ngày dùng chung, đổi riêng được; bản chọn sẵn tính **theo từng nơi** (ca 2b) |
+| 2b | Chương 12 xác nhận sẵn sàng v1 cho «Trang tác giả», sửa thêm rồi xác nhận v2 cho «Diễn đàn»; đánh dấu cả hai | «Trang tác giả» chọn sẵn v1, «Diễn đàn» v2; hai nơi khác bản thì phần chọn bản của từng nơi tự mở ra |
 | 3 | Chương đã đăng ở một trong hai nơi | nơi đó ghi rõ «đã đăng v1 · 01/12»; ghi tiếp là bản cập nhật ở nơi đó |
 | 4 | Đầu trang Tiến độ khi có từ hai nơi | ô chọn nơi, nhớ theo Truyện; số, nhóm, lọc theo nơi đang chọn |
 | 5 | Một Chương ở hai nơi khác bản nhau | trang đọc kê từng nơi: «Trang tác giả · v2», «Diễn đàn · v1 · đã sửa sau khi đăng» |
 | 6 | Xác nhận sẵn sàng | chọn được nhiều nơi; thu hồi riêng từng nơi |
 | 6b | Sẵn sàng ở «Trang tác giả», rồi sẵn sàng ở «Diễn đàn»; hoàn tác lần sau | cả hai kho đều có Chương; hoàn tác thì kho của «Trang tác giả» còn nguyên |
-| 7 | «Ghi nhiều Chương đã đăng…» | chọn một nơi như P-F57, bất kỳ nơi nào |
+| 7 | «Ghi nhiều Chương đã đăng…» | chọn một nơi như P-F57, bất kỳ nơi nào; đổi nơi trong hộp thì xem trước tính lại |
+| 7b | 32 Chương đã đăng ở «Trang tác giả», nay ghi cả 32 cho «Diễn đàn» | không Chương nào bị bỏ ra |
 | 8 | Dấu «Đã đăng» ở trang Truyện, trang Quyển, cột Phiên bản | có khi đã đăng ở ít nhất một nơi; chú giải kê các nơi |
 | 9 | Đổi tên nơi; đặt mặc định khác | lần cũ giữ nguyên nơi |
 | 10 | Hoàn tác khi một trong hai lần đã được sửa ngày, liên kết hay bản | `conflict.state`, nêu nơi đó, không bỏ nửa lượt |

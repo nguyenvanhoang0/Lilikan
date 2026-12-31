@@ -4,16 +4,16 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md), MD-248. Đặc tả 09 dòng 315, 1153. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) đã gộp #1474); **Mở khóa** —
 
 ## Mục lục đọc
 
-**1 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G58`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**1 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G58`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 225–420 | 225–420 | 734 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 225–420 | 225–420 | 768 |
 
 ## Mục tiêu
 

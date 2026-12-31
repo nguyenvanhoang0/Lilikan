@@ -5,18 +5,18 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md); **Mở khóa** —
+- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F82`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F82`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 80–140 | 80–140 | 119 |
-| 2 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 1–120 | 1–120 | 471 |
+| 1 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 80–140 | 80–140 | 115 |
+| 2 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 1–120 | 1–120 | 453 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 1–60 | 1–60 | 410 |
-| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 684 |
+| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 646 |
 
 ## Mục tiêu
 

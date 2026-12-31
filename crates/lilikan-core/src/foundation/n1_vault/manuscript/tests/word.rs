@@ -360,7 +360,7 @@ fn reports_what_is_dropped() {
             "Chữ",
             "Trước hộp sau hộp",
             "Trong hộp",
-            "tođỏgạchnganglinkx+1",
+            "tođỏ<u>gạch</u>~~ngang~~linkx+1",
             "漢字(かんじ)",
         ]
     );
@@ -370,8 +370,6 @@ fn reports_what_is_dropped() {
         (Loss::HeaderFooter, 2),
         (Loss::HiddenText, 1),
         (Loss::TextStyle, 2),
-        (Loss::Underline, 1),
-        (Loss::Strikethrough, 1),
         (Loss::Link, 1),
         (Loss::TextBox, 1),
         (Loss::Equation, 1),

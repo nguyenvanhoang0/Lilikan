@@ -13,6 +13,7 @@ lilikan-core = { path = "../crates/lilikan-core" }
 serde.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
+tauri-plugin-opener.workspace = true
 uuid.workspace = true
 toml.workspace = true
 fs2.workspace = true

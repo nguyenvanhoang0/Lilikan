@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
-| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–233 | 1–233 | 505 |
+| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–233 | 1–233 | 635 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–104 | 1–104 | 457 |
 
 ## Mục tiêu

@@ -8,11 +8,12 @@ use uuid::Uuid;
 
 use super::{
     empty_items::empty_volume,
-    storage::{creation_recorded, require_volume, sort_key_between, story_context},
+    storage::{creation_recorded, require_volume, story_context},
     structure::{Change, publish_creation, publish_move, record_changes},
     volume_lifecycle::{
         VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation, move_placements,
     },
+    volume_order::volume_key_before,
 };
 use crate::{
     common::{
@@ -88,6 +89,16 @@ pub fn lib_volume_create(
     req: LibVolumeCreateReq,
     now: UtcMs,
 ) -> Result<LibVolumeCreateRes, AppError> {
+    lib_volume_create_with_hooks(vault, req, now, &[])
+}
+
+/// Như [`lib_volume_create`], nhưng Quyển mà một điểm nối còn giữ mục thì không phải Quyển trống.
+pub fn lib_volume_create_with_hooks(
+    vault: &Vault,
+    req: LibVolumeCreateReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<LibVolumeCreateRes, AppError> {
     let volume_id = VolumeId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
         if creation_recorded(tx, req.op_id, "volume", req.story_id)? {
@@ -97,7 +108,7 @@ pub fn lib_volume_create(
             });
         }
         let context_id = story_context(tx, req.story_id, None)?;
-        if let Some(volume_id) = empty_volume(tx, req.story_id)? {
+        if let Some(volume_id) = empty_volume(tx, req.story_id, hooks)? {
             return Ok(LibVolumeCreateRes {
                 volume_id,
                 reused: true,
@@ -133,12 +144,7 @@ pub(super) fn insert_volume(
     story_id: StoryId,
     now: UtcMs,
 ) -> Result<String, AppError> {
-    let previous_key: Option<String> = tx.query_row(
-        "SELECT MAX(sort_key) FROM volumes WHERE story_id = ?1",
-        [story_id.to_bytes()],
-        |row| row.get(0),
-    )?;
-    let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    let sort_key = volume_key_before(tx, story_id, None, None)?;
     create_object(tx, volume_id.0, "volume", Some(story_id.0), now)?;
     tx.execute(
         "INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms)

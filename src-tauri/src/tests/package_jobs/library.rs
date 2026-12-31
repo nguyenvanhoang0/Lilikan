@@ -1,0 +1,127 @@
+//! Gói cả Thư viện do «Sao lưu ngay» tạo ra, xem trước và nhập qua IPC (P-E28).
+
+use serde_json::Value;
+
+use super::*;
+use crate::tests::{op, text_content};
+
+const PANE: &str = "import-library";
+
+fn type_text(app: &Harness, doc: &Value, text: &str) {
+    let opened = app.call(
+        "ed_doc_open",
+        json!({"context_id": doc["context_id"], "doc_id": doc["doc_id"], "pane_id": PANE,
+            "is_main_pane": true, "workspace_key": "import-library"}),
+    );
+    app.call(
+        "ed_doc_save",
+        json!({"op_id": op(), "context_id": doc["context_id"], "doc_id": doc["doc_id"],
+            "pane_id": PANE, "expected_rev": opened["revision_id"], "save_kind": "manual",
+            "content": text_content(text)}),
+    );
+}
+
+fn library_package(app: &Harness, destination: &std::path::Path) -> Value {
+    let job = Uuid::new_v4();
+    app.call(
+        "vault_backup_now",
+        json!({"op_id": job, "destination": destination, "scope": {"kind": "library"},
+            "policy_version": 1, "config_version": 1}),
+    );
+    let status = finish(app, job);
+    assert_eq!(status["phase"], "done", "{status}");
+    let list = app.call(
+        "vault_backup_list",
+        json!({"destination": destination, "scope": {"kind": "library"}}),
+    );
+    let directory = std::path::Path::new(list["generations"][0]["directory"].as_str().unwrap());
+    json!(directory.join("package"))
+}
+
+fn import(app: &Harness, package: &Value, decisions: Value) -> Value {
+    let job = Uuid::new_v4();
+    app.call(
+        "vault_import",
+        json!({"op_id": job, "package_path": package, "decisions": decisions,
+            "allow_partial": false}),
+    );
+    finish(app, job)
+}
+
+#[test]
+fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
+    // Duyệt vòng 1 #1571: màn đọc đúng các khóa này để gom theo Chương (`import-source.ts`).
+    let root = tempfile::tempdir().unwrap();
+    let [folder, other_folder, destination] = ["vault", "other", "backup"].map(|name| {
+        let path = root.path().join(name);
+        std::fs::create_dir(&path).unwrap();
+        path
+    });
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id": op()}))["story_id"].clone();
+    let context = app.call("lib_story_get", json!({"story_id": story}))["context_id"].clone();
+    // Chương còn trống thì lượt tạo sau dùng lại, nên viết vào từng Chương.
+    let [before, edited, renamed] = [(); 3].map(|()| {
+        let mut chapter = app.call(
+            "lib_chapter_create",
+            json!({"op_id": op(), "story_id": story, "context_id": context, "volume_id": null}),
+        );
+        chapter["context_id"] = context.clone();
+        type_text(&app, &chapter, "Chữ đầu");
+        chapter
+    });
+    let package = library_package(&app, &destination);
+    let preview = |app: &Harness| {
+        app.call(
+            "vault_import_preview",
+            json!({"op_id": op(), "package_path": package}),
+        )
+    };
+
+    type_text(&app, &before, "Sửa trước khi xem");
+    let own = preview(&app);
+    assert_eq!(own["other_library"], false);
+    assert_eq!(own["items"].as_array().unwrap().len(), 1);
+    type_text(&app, &edited, "Sửa sau khi xem");
+    for chapter in [&edited, &renamed] {
+        app.call(
+            "lib_chapter_update",
+            json!({"op_id": op(), "story_id": story, "chapter_id": chapter["chapter_id"],
+                "title": "Nước lên"}),
+        );
+    }
+    let kept = before["chapter_id"].as_str().unwrap();
+    let status = import(&app, &package, json!({ kept: "keep_local" }));
+    assert_eq!(status["phase"], "done", "{status}");
+    let left: std::collections::BTreeSet<String> = status["receipt"]["unresolved_items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| {
+            let key = item["item_key"].as_str().unwrap();
+            // ID phiên bản không cần cho việc gom.
+            key.split(",\"version_id\"").next().unwrap().to_owned()
+        })
+        .collect();
+    let [edited_id, renamed_id, context_id, doc_id] = [
+        &edited["chapter_id"],
+        &renamed["chapter_id"],
+        &context,
+        &edited["doc_id"],
+    ];
+    let expected = [
+        format!("chapter:{{\"chapter_id\":{edited_id}}}"),
+        format!("chapter:{{\"chapter_id\":{renamed_id}}}"),
+        format!("doc_head:{{\"context_id\":{context_id},\"doc_id\":{doc_id}}}"),
+        format!("doc_version_tip:{{\"context_id\":{context_id},\"doc_id\":{doc_id}"),
+    ];
+    assert_eq!(left, expected.into());
+
+    let other = Harness::with_picker(&root.path().join("other-data"), Some(other_folder));
+    other.open_vault();
+    assert_eq!(preview(&other)["other_library"], true);
+    let refused = import(&other, &package, json!({}));
+    assert_eq!(refused["phase"], "failed");
+    assert_eq!(refused["error"]["code"], "conflict.state");
+}

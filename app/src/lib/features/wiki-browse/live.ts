@@ -21,6 +21,15 @@ export const profileHref = (id: string) =>
   "#/p/wiki-profile?" + new URLSearchParams({ id }).toString();
 export const editHref = (id: string) =>
   "#/p/wiki-edit?" + new URLSearchParams({ id }).toString();
+// Thay địa chỉ và giữ đường về của trang này, để Quay lại không về trang trống hay hồ sơ đã gộp đi.
+export function replaceWithProfile(id: string): void {
+  const { history, location } = globalThis;
+  const oldURL = location.href;
+  history.replaceState(history.state, "", profileHref(id));
+  globalThis.dispatchEvent(
+    new HashChangeEvent("hashchange", { oldURL, newURL: location.href }),
+  );
+}
 export const typesOf = (types: WikiTypeEntry[]) =>
   types.map(({ code, name, hidden }) => ({ type_code: code, name, hidden }));
 export function rowOf(item: WikiProfileListItem): WikiProfileRow {

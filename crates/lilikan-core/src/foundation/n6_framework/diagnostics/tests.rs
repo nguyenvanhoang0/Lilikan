@@ -627,6 +627,7 @@ fn codes_match_catalog() {
         ("ready_mark", ReadyMark::CODES),
         ("resume_result", ResumeResult::CODES),
         ("resume_entry", ResumeEntry::CODES),
+        ("ui_recovery_result", UiRecovery::CODES),
     ] {
         let actual = codes[key]
             .as_array()
@@ -844,6 +845,41 @@ fn search_index_samples_keep_only_known_codes() {
     );
 }
 
+// Nghiệm thu P-G40 ca 8: mỗi mốc hỏng một dòng, chỉ có mã trong danh mục; đã tắt ghi thì không ghi.
+#[test]
+fn damaged_revision_samples_keep_only_known_codes() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    recorder.damaged_revision("db.integrity");
+    recorder.damaged_revision("Chương 12");
+    recorder.set_enabled(false);
+    recorder.damaged_revision("io.unreadable");
+    recorder.shutdown();
+    let conn = database(&dir);
+    let mut stmt = conn
+        .prepare(
+            "SELECT result_code FROM diag_samples
+             WHERE sample_kind = 'damaged_revision' ORDER BY rowid",
+        )
+        .unwrap();
+    let codes: Vec<String> = stmt
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(codes, ["db.integrity", "internal.bug"]);
+}
+
+// Nghiệm thu P-G40 ca 8: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_damaged_revisions_without_flagging_marks() {
+    let (recorder, receiver) = full_recorder();
+    recorder.damaged_revision("db.integrity");
+    assert!(!recorder.has_missing_observations());
+    assert!(matches!(receiver.try_recv(), Ok(Event::Ready(..))));
+    assert!(receiver.try_recv().is_err());
+}
+
 // Nghiệm thu P-G26 ca 7: hàng đợi đầy thì bỏ mẫu của chỉ mục, không báo thiếu số đo mở app.
 #[test]
 fn a_full_queue_drops_search_samples_without_flagging_marks() {
@@ -883,6 +919,49 @@ fn a_live_search_reporter_does_not_hold_shutdown() {
     reporter.failed("db.busy");
     SearchIndexReporter::default().failed("db.busy");
     assert!(search_samples(&dir).is_empty());
+}
+
+// Nghiệm thu P-G42 ca 14: màn báo và lượt tự tải lại mỗi thứ để một dòng, chỉ có loại; gửi lại không thêm dòng.
+#[test]
+fn ui_recovery_samples_keep_only_the_kind() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let request =
+        serde_json::json!({"op_id": OpId::new(), "observation": {"kind": "startup_failed"}});
+    for _ in 0..2 {
+        let request = serde_json::from_value(request.clone()).unwrap();
+        assert!(recorder.cfg_diag_mark(request).unwrap().accepted);
+    }
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    recorder.sample_reporter().crash_report_option_rejected();
+    recorder.set_enabled(false);
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    recorder.shutdown();
+
+    let conn = database(&dir);
+    let mut stmt = conn
+        .prepare(
+            "SELECT result_code, value_ms FROM diag_samples
+             WHERE sample_kind = 'ui_recovery' ORDER BY rowid",
+        )
+        .unwrap();
+    let samples: Vec<(String, Option<i64>)> = stmt
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        samples,
+        [
+            ("startup_failed".into(), None),
+            ("unresponsive_reload".into(), None),
+            ("contract.version".into(), None),
+        ]
+    );
 }
 
 fn coded_samples(directory: &TempDir) -> Vec<(String, String, i64, i64)> {
@@ -933,6 +1012,20 @@ fn failure_samples_keep_kind_code_and_duration() {
             row("restore_failed", "io.unreadable"),
         ]
     );
+}
+
+// Nghiệm thu P-G42 ca 14: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_ui_recovery_without_flagging_marks() {
+    let (recorder, _receiver) = full_recorder();
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    let request =
+        serde_json::json!({"op_id": OpId::new(), "observation": {"kind": "startup_failed"}});
+    let request = serde_json::from_value(request).unwrap();
+    assert!(!recorder.cfg_diag_mark(request).unwrap().accepted);
+    assert!(!recorder.has_missing_observations());
 }
 
 // Nghiệm thu P-G41 ca 5d: báo muộn thì dòng vẫn mang giờ của lượt lỗi cuối, không phải giờ báo.

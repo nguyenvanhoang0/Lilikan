@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
@@ -48,7 +48,7 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/foundation/n2_library/` (nhãn tiến độ) và bộ thử; `src-tauri/src/` (hai lệnh); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `pub_story_progress_get`, hai lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Một migration của N2 ở `docs/phat-trien/sqlite/workspace/nen/` (số kế trong khoảng của N2, phiếu cho phép) thêm `batch_id` vào `work_progress`, và cột đó trong phần gói của N2.
+`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/foundation/n2_library/` (nhãn tiến độ) và bộ thử; `src-tauri/src/` (ba lệnh); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `pub_story_progress_get`, ba lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Một migration của N2 ở `docs/phat-trien/sqlite/workspace/nen/` (số kế trong khoảng của N2, phiếu cho phép) thêm `batch_id` vào `work_progress`, và cột đó trong phần gói của N2.
 
 ## Hợp đồng
 

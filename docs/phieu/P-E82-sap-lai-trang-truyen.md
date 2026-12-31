@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
-- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md).
+- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1266 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
@@ -20,12 +20,12 @@
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 95 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 359 |
-| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 117 |
+| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 384 |
+| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 107 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 32 |
+| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 25 |
 
 ## Mục tiêu
 
@@ -40,7 +40,7 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 | 3 | Truyện trống | một khối: câu của A0, «+ Chương 1» là nút chính, «+ Quyển»; không ba câu «chưa có» |
 | 4 | Mô tả: bấm sửa, Esc, Enter, xóa trống, lỗi lưu | như ô tên; trống thì gửi chuỗi rỗng (`null` nghĩa là giữ mô tả cũ), hiện «Thêm mô tả», mở lại vẫn trống |
 | 5 | Điểm Viết tiếp ở một bản thảo của Truyện; có Quyển mà chưa có Chương | «Viết tiếp · <tên hoặc dòng đầu>»; đầu trang không có «Viết tiếp» |
-| 6 | Có Quyển và có Chương ngoài Quyển | Quyển, rồi Chương ngoài Quyển, rồi Bản thảo; xếp lại và xen đúng chỗ do [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) |
+| 6 | Có Quyển và có Chương ngoài Quyển | tab đầu: Quyển, rồi Chương ngoài Quyển; «Bản thảo» là một tab riêng, có số (A21 mục 2); xếp lại và xen đúng chỗ do [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) |
 | 7 | Chưa có Quyển | danh sách Chương lên đầu |
 | 8 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ, không câu nhỏ cạnh nút |
 | 9 | Dời, gom, Hoàn tác một Chương đang khuất | cuộn tới và focus đúng Chương đó |
@@ -49,6 +49,7 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 | 12 | Cuộn thì mất hàng tab; đổi tab thì hàng tab nhảy 400 px khỏi chỗ con trỏ (HD-304) | hàng tab dính ở trên, dùng cách dính của [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md); đổi tab khi đang dính thì nó đứng yên |
 | 13 | Tên 150 chữ cái, mô tả bốn đoạn: bìa bị kéo cao, mất tỉ lệ 2:3 (HD-305) | bìa giữ 2:3 |
 | 14 | ⋯ của Chương không có «Mở ở khung Phụ» (HD-306) | có, cùng «Đổi tên…» (F2, HD-309), và nút «Mở cạnh» ở trang đọc, dùng lối mở khung phụ của P-E84 |
+| 14b | Tab «Cần xử lý» không có số dù đang có 52 việc (MD-276) | có số việc đang mở, cùng cách đếm với thanh trạng thái; không có việc thì không có số |
 
 ## Phạm vi sửa
 

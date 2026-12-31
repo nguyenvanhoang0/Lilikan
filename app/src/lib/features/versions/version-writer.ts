@@ -52,7 +52,8 @@ export interface VersionWriteHost {
   readonly shownVersionId: () => string | undefined;
   readonly caret: () => Caret | null;
   // Chốt từ đang ghép rồi khép phiên viết. `keepMark`: bản vừa chốt phải có trong «Các mốc», kể cả khi chữ đã tự lưu
-  // từ trước. `false`: lưu lỗi, khung vẫn gõ được.
+  // từ trước. `false`: lưu lỗi, khung vẫn gõ được. Ném khi chưa giữ được bản cũ: khung đã tự mở lại, chưa ghi gì, làm
+  // lại từ đầu được.
   readonly endSession: (keepMark: boolean) => Promise<boolean>;
   // Mở bản đang viết (`workspace_key: null`) và dựng phiên mới.
   readonly reopen: () => Promise<unknown>;
@@ -86,7 +87,7 @@ const appError = (code: "conflict.stale" | "op.timeout"): AppError => ({
   detail: null,
 });
 
-async function answered<T>(sent: Promise<T>): Promise<T> {
+export async function answered<T>(sent: Promise<T>): Promise<T> {
   const result = await withDeadline(sent);
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Quá hạn đi chung nhánh lỗi với AppError.
   if (result === TIMED_OUT) throw appError("op.timeout");
@@ -206,10 +207,12 @@ export class VersionWriter {
     prepare: () => Promise<{ request: Request; undo: VersionAction | null }>,
   ): Promise<VersionWriteResult> {
     const host = this.#host;
-    if (!(await host.endSession(keepMark))) return { status: "unsaved" };
-    const caret = host.caret();
     let ready: Awaited<ReturnType<typeof prepare>> | null = null;
+    let ended = false;
     try {
+      ended = await host.endSession(keepMark);
+      if (!ended) return { status: "unsaved" };
+      const caret = host.caret();
       ready = await prepare();
       const list = await this.#write(ready.request);
       if (list) await this.#moveResume(list, caret);
@@ -223,7 +226,7 @@ export class VersionWriter {
         retry: sent && (() => this.#once(false, () => Promise.resolve(sent))),
       };
     } finally {
-      await host.reopen();
+      if (ended) await host.reopen();
     }
   }
 

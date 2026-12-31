@@ -26,6 +26,22 @@ pub struct ImportCopyBlock {
     pub reason_key: String,
 }
 
+/// Số mục của một loại trong gói so với kho.
+#[derive(Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportKindCount {
+    /// Loại mục ở nguồn.
+    pub kind: String,
+    /// Chưa có ở kho.
+    pub new: usize,
+    /// Giống hệt, dùng lại.
+    pub same: usize,
+    /// Khác nội dung, cần chọn.
+    pub different: usize,
+    /// Trùng định danh phiên bản nhưng khác nội dung.
+    pub collides: usize,
+}
+
 /// Mục cần quyết định hoặc phải giữ vì trùng định danh.
 #[derive(Debug, serde::Serialize, ts_rs::TS)]
 #[ts(export)]
@@ -94,7 +110,9 @@ pub(super) struct Summary {
     pub(super) story_title: Option<String>,
     pub(super) new_count: usize,
     pub(super) same_count: usize,
+    pub(super) kind_counts: Vec<ImportKindCount>,
     pub(super) items: Vec<ImportItem>,
+    pub(super) story_copy_blocked: Option<ImportCopyBlock>,
 }
 
 #[derive(Default)]
@@ -382,6 +400,29 @@ impl PreviewRows<'_> {
         for r in self.restrictions {
             restrictions.entry(owner(r.source_id)).or_insert(r);
         }
+        // Cha có thể là chính mục đang xét hoặc không nằm trong danh sách lệch.
+        let block = |id: Uuid, own: Option<&String>| -> Result<Option<ImportCopyBlock>, AppError> {
+            let Some(r) = restrictions.get(&id) else {
+                return Ok(None);
+            };
+            let parent_title = match roots.get(&r.parent_id) {
+                _ if r.parent_id == id => own.cloned(),
+                Some((_, parent, Some(codec))) => codec.preview_metadata(db, parent)?.title,
+                Some((_, parent, None)) => title(parent),
+                None => None,
+            };
+            Ok(Some(ImportCopyBlock {
+                parent_id: r.parent_id,
+                parent_kind: r.parent_kind.clone(),
+                reason_key: r.reason_key.clone(),
+                parent_title: parent_title.filter(|s| !s.is_empty()),
+            }))
+        };
+        // Truyện giống hệt không thành một mục, nên lý do chặn sao chép cả Truyện báo riêng.
+        if let PackageScope::Story(id) = self.scope {
+            summary.story_copy_blocked = block(id, summary.story_title.as_ref())?;
+        }
+        let mut counts = BTreeMap::<&str, ImportKindCount>::new();
         let mut story_query = db.prepare_cached("SELECT title FROM stories WHERE story_id=?1")?;
         for (&id, &(kind, row, codec)) in &roots {
             let state = read_object(db, id)?.and_then(|obj| obj.import_state());
@@ -389,6 +430,13 @@ impl PreviewRows<'_> {
                 continue;
             }
             let diff = changes.remove(&id);
+            let count = counts.entry(kind).or_insert_with(|| ImportKindCount {
+                kind: kind.to_owned(),
+                new: 0,
+                same: 0,
+                different: 0,
+                collides: 0,
+            });
             // Một dòng giữ chỗ chưa có thân để so. Chỉ xung đột kiểu trường
             // hoặc định danh có thể cần báo ngay cả khi đích chưa có mục.
             if (state != Some(ImportLocalState::Present) || plan.unfinished_object(id))
@@ -397,12 +445,19 @@ impl PreviewRows<'_> {
                     .is_some_and(|d| d.identity || d.field_conflict)
             {
                 summary.new_count += 1;
+                count.new += 1;
                 continue;
             }
             let Some(diff) = diff else {
                 summary.same_count += 1;
+                count.same += 1;
                 continue;
             };
+            if diff.identity {
+                count.collides += 1;
+            } else {
+                count.different += 1;
+            }
             let meta = if let Some(info) = metadata.remove(&id) {
                 info
             } else if let Some(codec) = codec {
@@ -429,23 +484,7 @@ impl PreviewRows<'_> {
                     });
                 }
             }
-            let copy_blocked = if let Some(r) = restrictions.get(&id) {
-                // Cha có thể là chính mục đang xét hoặc không nằm trong danh sách lệch.
-                let parent_title = match roots.get(&r.parent_id) {
-                    _ if r.parent_id == id => meta.title.clone(),
-                    Some((_, parent, Some(codec))) => codec.preview_metadata(db, parent)?.title,
-                    Some((_, parent, None)) => title(parent),
-                    None => None,
-                };
-                Some(ImportCopyBlock {
-                    parent_id: r.parent_id,
-                    parent_kind: r.parent_kind.clone(),
-                    reason_key: r.reason_key.clone(),
-                    parent_title: parent_title.filter(|s| !s.is_empty()),
-                })
-            } else {
-                None
-            };
+            let copy_blocked = block(id, meta.title.as_ref())?;
             summary.items.push(ImportItem {
                 id,
                 kind: kind.into(),
@@ -461,6 +500,7 @@ impl PreviewRows<'_> {
                 copy_blocked,
             });
         }
+        summary.kind_counts = counts.into_values().collect();
         summary.items.sort_by(|a, b| {
             let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
             rank(a)

@@ -1,6 +1,7 @@
 //! Bộ thử theo Bảng ca của phiếu P-G34. Mẫu `.docx` dựng bằng mã, đúng cấu trúc Word sinh ra.
 
 mod files;
+mod marks;
 mod rejects;
 mod scale;
 mod texts;
@@ -29,6 +30,8 @@ const STYLES: &str = r#"<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:asciiThe
 
 struct Docx {
     body: String,
+    /// Quan hệ trỏ ra ngoài của thân tệp, như Word ghi cho liên kết.
+    links: String,
     styles: String,
     parts: Vec<(&'static str, Vec<u8>)>,
 }
@@ -37,6 +40,7 @@ impl Docx {
     fn new(body: impl Into<String>) -> Self {
         Self {
             body: body.into(),
+            links: String::new(),
             styles: STYLES.into(),
             parts: Vec::new(),
         }
@@ -44,6 +48,11 @@ impl Docx {
 
     fn part(mut self, name: &'static str, content: impl Into<Vec<u8>>) -> Self {
         self.parts.push((name, content.into()));
+        self
+    }
+
+    fn link(mut self, id: &str, target: &str) -> Self {
+        self.links.push_str(&external(id, target));
         self
     }
 
@@ -72,7 +81,7 @@ impl Docx {
                 r#"<Relationship Id="r-{kind}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{kind}" Target="{target}"/>"#
             )
         };
-        let mut links = relation("styles.xml");
+        let mut links = relation("styles.xml") + &self.links;
         for (name, _) in &self.parts {
             if let Some(name) = name
                 .strip_prefix("word/")
@@ -81,11 +90,6 @@ impl Docx {
                 links.push_str(&relation(name));
             }
         }
-        let relationships = |links: &str| {
-            format!(
-                r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{links}</Relationships>"#
-            )
-        };
         let main = r#"<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>"#;
         let mut add = |name: &str, content: &[u8]| {
             // Ảnh đã nén sẵn nên Word để nguyên; phần chữ thì nén.
@@ -128,6 +132,18 @@ impl Docx {
     fn read(&self) -> Result<Manuscript, AppError> {
         read_bytes(self.bytes(), "Mua gio.docx")
     }
+}
+
+fn external(id: &str, target: &str) -> String {
+    format!(
+        r#"<Relationship Id="{id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="{target}" TargetMode="External"/>"#
+    )
+}
+
+fn relationships(links: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{links}</Relationships>"#
+    )
 }
 
 fn read_bytes(bytes: impl Into<Vec<u8>>, name: &str) -> Result<Manuscript, AppError> {
@@ -182,7 +198,8 @@ fn content(manuscript: &Manuscript, chapter: &SplitChapter) -> Value {
     value
 }
 
-/// Mỗi khối một dòng gọn: `## đề mục`, `***`, chữ có `*nghiêng*` và `**đậm**`, `/` là xuống dòng mềm.
+/// Mỗi khối một dòng gọn: `## đề mục`, `***`, `/` là xuống dòng mềm; mỗi nút chữ có cặp dấu riêng
+/// như Markdown, theo thứ tự trong JSON.
 fn lines(manuscript: &Manuscript, chapter: &SplitChapter) -> Vec<String> {
     let value = content(manuscript, chapter);
     value["content"]
@@ -202,13 +219,21 @@ fn lines(manuscript: &Manuscript, chapter: &SplitChapter) -> Vec<String> {
                     line.push('/');
                     continue;
                 };
-                let marks: String = inline["marks"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .map(|mark| if mark["type"] == "bold" { "**" } else { "*" })
-                    .collect();
-                line.push_str(&format!("{marks}{text}{marks}"));
+                let (mut open, mut close) = (String::new(), String::new());
+                for mark in inline["marks"].as_array().into_iter().flatten() {
+                    let href = mark["attrs"]["href"].as_str().unwrap_or_default();
+                    let (start, end) = match mark["type"].as_str().unwrap() {
+                        "bold" => ("**", "**".to_owned()),
+                        "italic" => ("*", "*".to_owned()),
+                        "underline" => ("<u>", "</u>".to_owned()),
+                        "strike" => ("~~", "~~".to_owned()),
+                        "link" => ("[", format!("]({href})")),
+                        other => panic!("{other}"),
+                    };
+                    open.push_str(start);
+                    close.insert_str(0, &end);
+                }
+                line.push_str(&format!("{open}{text}{close}"));
             }
             line
         })

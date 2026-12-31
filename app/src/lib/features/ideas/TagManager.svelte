@@ -19,6 +19,8 @@
     // Phạm vi của tag mới. Có `onscope` thì danh sách cũng chỉ gồm phạm vi này.
     scope?: string;
     onscope?: (scopeId: string) => void;
+    // Phạm vi Thư viện: tag ở đó nằm được ở ý của mọi Truyện, nên số ý không kể riêng của phạm vi nào.
+    library?: string;
     loading?: boolean;
     // Câu nói vì sao không đọc hoặc không ghi được ở phạm vi này.
     problem?: string;
@@ -32,6 +34,7 @@
     writable,
     scope = $bindable(""),
     onscope,
+    library,
     loading = false,
     problem,
     onretry,
@@ -54,6 +57,10 @@
   const rows = $derived(tagsByScope(tags, scopes));
   const scopeId = $derived(scope || (scopes[0]?.id ?? ""));
   const targetScope = $derived(scopeLabel(scopes, target?.scope_id ?? scopeId));
+
+  const everywhere = $derived(
+    library !== undefined && target?.scope_id === library,
+  );
 
   // Phải biết số ý bị ảnh hưởng rồi mới cho bỏ.
   async function count(tag: ScopedTag): Promise<void> {
@@ -194,8 +201,18 @@
   {:else}
     <p>
       {usedBy > 0
-        ? t("ideas.tags.remove_count", { count: usedBy, scope: targetScope })
-        : t("ideas.tags.remove_unused", { scope: targetScope })}
+        ? t(
+            everywhere
+              ? "ideas.tags.remove_count_library"
+              : "ideas.tags.remove_count",
+            { count: usedBy, scope: targetScope },
+          )
+        : t(
+            everywhere
+              ? "ideas.tags.remove_unused_library"
+              : "ideas.tags.remove_unused",
+            { scope: targetScope },
+          )}
     </p>
   {/if}
   {#if error}<p role="alert">{error}</p>{/if}

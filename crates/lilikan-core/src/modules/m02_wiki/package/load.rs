@@ -2,7 +2,7 @@
 
 mod fields;
 
-pub(super) use fields::local_field_kind;
+pub(super) use fields::local_field;
 
 use std::collections::{BTreeMap, BTreeSet};
 

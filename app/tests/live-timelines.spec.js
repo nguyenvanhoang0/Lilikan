@@ -204,7 +204,7 @@ test("timelines of a story come before the standalone ones", async ({
   await expect(rows(p)).toContainText(["Mùa gió chướng", "Vùng nước"]);
   // Quay lại thì đứng đúng Timeline vừa mở.
   await expect(rows(p).last()).toHaveAttribute("aria-selected", "true");
-  await expect(reader(p)).toContainText("Không gắn Truyện · 0 sự kiện");
+  await expect(reader(p)).toContainText("Không gắn Truyện · 0 mục");
   await expect(reader(p)).toContainText(
     "Timeline này còn trống. Mở ra để thêm cảnh hoặc sự kiện đầu tiên.",
   );
@@ -319,7 +319,7 @@ test("P-F73 a standalone timeline shows its last three events", async ({
   ]);
   await rows(p).first().click();
   await expect(lastScenes(p)).toHaveText(events.slice(1));
-  await expect(reader(p)).toContainText("Không gắn Truyện · 4 sự kiện");
+  await expect(reader(p)).toContainText("Không gắn Truyện · 4 mục");
   await expect(reader(p)).not.toContainText("Dự kiến");
 });
 

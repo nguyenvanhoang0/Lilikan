@@ -1,13 +1,18 @@
 //! Gộp hồ sơ, đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
-use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind};
+use crate::contracts::profile_merge::{
+    ProfileMerge, ProfileMergeHook, ProfileMergeLog, ReviewItem, ReviewKind,
+};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
+use super::{
+    PROFILE_KIND, candidates::sync_reviews, invalid, profile::emit_profile_changed,
+    require_wiki_enabled,
+};
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -18,6 +23,7 @@ use crate::{
 
 mod bodies;
 mod preview;
+pub(super) use preview::has_incoming_uses;
 pub use preview::{
     MergeBlock, MergeEntry, MergePreview, MergeSide, MergeTotals, list_merges, preview_merge,
 };
@@ -290,6 +296,7 @@ fn merge(
                 merge_id.as_bytes()
             ],
         )?;
+        sync_reviews(tx, &BTreeSet::new(), now)?;
         append_core_event(
             tx,
             &NewCoreEvent {
@@ -424,6 +431,7 @@ pub fn undo_merge_with_hooks(
             "UPDATE wiki_merges SET undone_utc_ms = ?2 WHERE merge_id = ?1",
             params![merge_id.as_bytes(), now],
         )?;
+        sync_reviews(tx, &BTreeSet::new(), now)?;
         // Cả hai đích tìm kiếm đổi: tên nguồn về ID cũ và rời khỏi hồ sơ từng giữ nó.
         emit_profile_changed(tx, OpId(merge_id), scope_id, log.source, now)?;
         emit_profile_changed(tx, OpId(merge_id), scope_id, log.destination, now)
@@ -505,4 +513,19 @@ fn read_merge(conn: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError>
 
 fn state_conflict(detail: &str) -> AppError {
     AppError::new("conflict.state").with_detail(detail)
+}
+
+impl ProfileMergeLog for super::WikiReadProvider {
+    fn merge_ids(&self, tx: &Transaction<'_>, scope_id: Uuid) -> Result<Vec<Uuid>, AppError> {
+        Ok(tx
+            .prepare(
+                "SELECT m.merge_id FROM wiki_merges m
+                 JOIN objects o ON o.object_id = m.kept_profile_id
+                 WHERE o.owner_scope_id = ?1 ORDER BY m.merge_id",
+            )?
+            .query_map([scope_id.as_bytes()], |row| {
+                row.get(0).map(Uuid::from_bytes)
+            })?
+            .collect::<rusqlite::Result<_>>()?)
+    }
 }

@@ -15,13 +15,17 @@ use lilikan_core::{
 };
 use tauri::{
     AppHandle, Emitter, EventTarget, Listener, Manager, RunEvent, Runtime, WebviewWindow,
-    WindowEvent,
+    WindowEvent, utils::config::WindowConfig,
 };
 
 use crate::{default_parameter, state::AppState};
 
 #[cfg(any(test, windows))]
 mod activation;
+#[cfg(any(test, windows))]
+mod crash_dumps;
+#[cfg(any(test, windows))]
+mod hang;
 #[cfg(windows)]
 mod incident_window;
 #[cfg(test)]
@@ -39,6 +43,8 @@ pub(crate) use activation::ActivationControl;
 pub(crate) use activation::{
     activate_existing, listen as listen_for_activation, resume_activation,
 };
+#[cfg(any(test, windows))]
+pub(crate) use hang::webview_unresponsive;
 #[cfg(all(test, windows))]
 pub(crate) use windows::{
     ReplacementControl, simulate_browser_failure, simulate_renderer_failure, unresponsive_visible,
@@ -94,6 +100,8 @@ struct Lifecycle {
     webview: webview::WebviewRecovery,
     #[cfg(any(test, windows))]
     activation: activation::Activation,
+    #[cfg(any(test, windows))]
+    hang: hang::Hang,
     #[cfg(windows)]
     activation_generation: u32,
     #[cfg(windows)]
@@ -203,6 +211,7 @@ impl Lifecycle {
         }) {
             self.close = None;
         }
+        self.hang.close();
         self.webview.failed(browser_exited, limit)
     }
 }
@@ -212,8 +221,10 @@ pub(crate) struct WindowRecovery {
     clock: SystemClock,
     acknowledgement_timeout: Duration,
     outcome_timeout: Duration,
-    #[cfg(windows)]
+    #[cfg(any(test, windows))]
     activation_timeout: Duration,
+    #[cfg(any(test, windows))]
+    hang_limit: Duration,
     #[cfg(any(test, windows))]
     automatic_reloads: u32,
     #[cfg(test)]
@@ -237,8 +248,10 @@ impl WindowRecovery {
             clock: SystemClock::default(),
             acknowledgement_timeout: timeout("cua_so", "xac_nhan_dong_toi_da")?,
             outcome_timeout: timeout("chan_doan", "cho_ghi_ket_cuc_toi_da")?,
-            #[cfg(windows)]
+            #[cfg(any(test, windows))]
             activation_timeout: timeout("cua_so", "hoi_giao_dien_toi_da")?,
+            #[cfg(any(test, windows))]
+            hang_limit: timeout("cua_so", "giao_dien_treo_toi_da")?,
             #[cfg(any(test, windows))]
             automatic_reloads: u32::try_from(default_parameter(
                 "cua_so",
@@ -252,6 +265,14 @@ impl WindowRecovery {
 
     pub(crate) fn reloaded(&self) -> u32 {
         self.lifecycle.lock().map_or(0, |state| state.reloaded)
+    }
+
+    /// Hạn ngắn để bộ thử đi hết một đợt treo.
+    #[cfg(test)]
+    pub(crate) fn with_hang_limits(mut self, limit: Duration, grace: Duration) -> Self {
+        self.hang_limit = limit;
+        self.activation_timeout = grace;
+        self
     }
 
     #[cfg(test)]
@@ -319,6 +340,25 @@ fn perform_webview_action<R: Runtime>(
     perform(app, action);
 }
 
+// Cấu hình Tauri giữ tiêu đề, viền và bóng; `create: false` để adapter tự dựng (P-G42).
+fn main_config<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<&WindowConfig> {
+    app.config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == MAIN_WINDOW)
+        .ok_or(tauri::Error::WindowNotFound)
+}
+
+/// Dựng cửa sổ chính. Gọi sau `setup_desktop`, khi đã có thư mục dữ liệu và chỗ ghi chẩn đoán.
+pub(crate) fn create_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    #[cfg(windows)]
+    windows::create(app)?;
+    #[cfg(not(windows))]
+    tauri::WebviewWindowBuilder::from_config(app, main_config(app)?)?.build()?;
+    Ok(())
+}
+
 pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
     let handle = app.clone();
     app.listen(CLOSE_ACKNOWLEDGED, move |event| {
@@ -383,6 +423,8 @@ pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
         });
     });
 
+    #[cfg(any(test, windows))]
+    hang::listen(app);
     #[cfg(windows)]
     windows::listen(app);
 }

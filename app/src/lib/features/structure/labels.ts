@@ -10,6 +10,7 @@ import {
 import { isPublished } from "./stages";
 import type {
   ChapterKind,
+  MoveDone,
   SavedRevision,
   Structure,
   StructureChapter,
@@ -36,12 +37,15 @@ export function volumeShort(structure: Structure, id: VolumeId): string {
   return t("structure.volume.number", { number: volumeNumber(structure, id) });
 }
 
-export function volumeLabel(structure: Structure, id: TargetVolume): string {
+// `newNumber`: số mà Quyển mới sẽ mang; không có thì Quyển mới ở cuối danh sách.
+export function volumeLabel(
+  structure: Structure,
+  id: TargetVolume,
+  newNumber = structure.volumes.length + 1,
+): string {
   if (id === null) return t("structure.volume.outside");
   if (id === "new")
-    return t("structure.volume.new_number", {
-      number: structure.volumes.length + 1,
-    });
+    return t("structure.volume.new_number", { number: newNumber });
   const volume = structure.volumes.find((item) => item.volume_id === id);
   return volume?.title
     ? t("structure.volume.titled", {
@@ -51,6 +55,18 @@ export function volumeLabel(structure: Structure, id: TargetVolume): string {
     : t("structure.volume.full_untitled", {
         number: volumeNumber(structure, id),
       });
+}
+
+// Tên Quyển để báo sau khi ghi: Quyển trống được lõi mở lại thì gọi đúng tên nó, không gọi là Quyển mới.
+export function reachedVolume(
+  structure: Structure,
+  { reused_volume_id: reused }: MoveDone,
+  chosen: string,
+): string {
+  if (reused === undefined) return chosen;
+  return structure.volumes.some((item) => item.volume_id === reused)
+    ? volumeLabel(structure, reused)
+    : t("structure.volume.reused");
 }
 
 // «Sau Chương 5 · Bến cũ (Quyển 1)», chỗ đứng trong thứ tự kể của cả Truyện; Chương ngoài Quyển không có phần ngoặc.
