@@ -755,3 +755,140 @@ test("P-E84 case 7: beside a Library draft the cell offers the Library's other d
   );
   await expect(title(page)).toHaveText("Nước ròng.");
 });
+
+// ---------- tìm ra chức năng (phiếu P-F70) ----------
+
+for (const [typed, address] of [
+  ["thư viện", "#/library"],
+  ["tim kiem", "#/search"],
+  ["cài đặt", "#/settings"],
+  ["phim tat", "#/settings/keys"],
+  ["sao lưu", "#/settings/data"],
+  ["tro giup", "#/settings/help"],
+  ["lưu trữ", "#/p/archive"],
+])
+  test(`P-F70 case 1, 3: «${typed}» saves the last words, then opens ${address}`, async ({
+    page,
+  }) => {
+    await openStory(page, 2, 2);
+    await writing(page).click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" Vừa gõ.");
+    await page.keyboard.press("Control+Shift+P");
+    await page.keyboard.type(typed);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe(address);
+    await expect(page.locator("[data-frame]")).toHaveCount(0);
+    const saves = (await ipcOf(page).calls()).filter(
+      ({ command }) => command === "edDocSave",
+    );
+    expect(JSON.stringify(saves.at(-1).req.content)).toContain("Vừa gõ.");
+    if (address.startsWith("#/settings/")) {
+      const group = { keys: "Phím tắt", data: "Dữ liệu", help: "Trợ giúp" };
+      await expect(
+        page.locator("[data-settings-sidebar] [aria-current=page]"),
+      ).toContainText(group[address.split("/").at(-1)]);
+    }
+  });
+
+test("P-F70 case 1c: the palette opens the Phiên bản column and names a new planned scene", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await runCommand(page, "so sanh");
+  await expect(page.locator('[data-tool-button="versions"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await runCommand(page, "canh du kien");
+  const name = page.locator("[data-scene-panel] input");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("Qua cầu");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-scene-panel]")).toContainText("Qua cầu");
+});
+
+test("P-F70 case 1c: «gắn cảnh» opens the scene form for the paragraph being written", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await writing(page).click();
+  await runCommand(page, "gan canh");
+  const form = page.getByRole("dialog");
+  await expect(form).toContainText("Tạo cảnh");
+  await expect(form.getByRole("textbox").first()).toHaveValue(
+    /^Chữ của Chương 2/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(writing(page)).toBeFocused();
+});
+
+test("P-F70 case 1c: «gắn cảnh» on an empty paragraph says why no form opens", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("Enter");
+  await runCommand(page, "gan canh");
+  const notice = page.getByText("Đoạn có con trỏ chưa có chữ.");
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await writing(page).click();
+  await page.keyboard.type("Nước lên.");
+  await expect(notice).toHaveCount(0);
+});
+
+test("P-F70 case 1c, 4: without Timeline its commands are gone", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const off = { value: false, source: { kind: "catalog" } };
+    const patch = { features: { "tl.lin": off, "lang.term": off } };
+    for (let index = 0; index < 5; index += 1)
+      globalThis.lilikanSample.faults.push({ command: "cfgScopeGet", patch });
+  });
+  await openStory(page, 2, 2);
+  await expect(page.locator('[data-tool-button="versions"]')).toBeVisible();
+  await expect(page.locator('[data-tool-button="scene-panel"]')).toHaveCount(0);
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">canh du kien");
+  await expect(palette(page, "Bảng lệnh")).toContainText(
+    "Không có kết quả khớp.",
+  );
+});
+
+test("P-F70 case 4: a read-only vault dims the planned scene with its reason", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2, { query: "?vault=read-only" });
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">canh du kien");
+  await expect(rows(page).first()).toContainText("Kho chỉ đọc");
+});
+
+test("P-F70 case 1e, 2: a resting mouse lights no second row, a moving one takes the choice", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">");
+  expect(await rows(page).count()).toBeGreaterThan(20);
+  const lit = () =>
+    rows(page).evaluateAll((all) => {
+      const plain = "rgba(0, 0, 0, 0)";
+      return all
+        .filter((row) => getComputedStyle(row).backgroundColor !== plain)
+        .map((row) => row.dataset.row);
+    });
+  const third = await rows(page).nth(3).boundingBox();
+  await page.mouse.move(third.x + 40, third.y + 10);
+  await page.mouse.move(third.x + 44, third.y + 12);
+  expect(await lit()).toEqual(["3"]);
+  // Đi quá mép dưới để danh sách cuộn dưới con chuột đứng yên.
+  for (let step = 0; step < 15; step += 1)
+    await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(200);
+  expect(await lit()).toEqual(["18"]);
+  await expect(rows(page).nth(18)).toHaveAttribute("aria-selected", "true");
+});

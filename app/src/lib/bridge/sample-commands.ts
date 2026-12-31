@@ -236,6 +236,8 @@ export interface SampleOptions {
   // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
   readonly terms?: "on" | "design";
   readonly wikiOff?: boolean;
+  // Mã bản dựng (phiếu P-F70); thiếu là bản dựng trên máy người làm.
+  readonly commit?: string;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -445,6 +447,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
           ? "on"
           : undefined,
     wikiOff: params.get("wiki") === "off",
+    commit: params.get("commit") ?? undefined,
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -1642,6 +1645,9 @@ export function sampleCommands(
           );
         return {};
       }),
+    // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
+    vaultAppInfoGet: () =>
+      Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),

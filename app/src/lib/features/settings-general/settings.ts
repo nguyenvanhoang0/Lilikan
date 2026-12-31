@@ -64,6 +64,25 @@ export interface SettingEntry {
   readonly id?: string;
 }
 
+// Trang mà một mục Trợ giúp mở được. `keys`, `data` là nhóm của Cài đặt.
+export type HelpPage = "archive" | "data" | "features" | "keys";
+
+export interface HelpTopic {
+  readonly id: string;
+  // `version`: sao chép dòng phiên bản ngay trên trang.
+  readonly page: Exclude<HelpPage, "keys"> | "version";
+}
+
+// Sáu mục cho người không rành máy (phiếu P-F70, ca 6).
+export const HELP_TOPICS: readonly HelpTopic[] = [
+  { id: "backup_place", page: "data" },
+  { id: "recover_text", page: "archive" },
+  { id: "other_machine", page: "data" },
+  { id: "more_tools", page: "features" },
+  { id: "report_problem", page: "version" },
+  { id: "your_data", page: "data" },
+];
+
 const row = (group: Group, id: string): SettingEntry => ({
   group,
   id,
@@ -107,7 +126,9 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
   { group: "keys", id: "filter", labelKey: "settings_general.group.keys" },
   { group: "data", labelKey: "settings_general.group.data" },
   row("help", "guide"),
+  row("help", "feature_library"),
   row("help", "shortcuts"),
+  ...HELP_TOPICS.map(({ id }) => row("help", id)),
   row("help", "font_license"),
   row("help", "software_license"),
 ];
@@ -135,6 +156,8 @@ export interface SoftwareLicense {
   readonly synthesized?: boolean;
   // Địa chỉ mã nguồn, bắt buộc với MPL-2.0.
   readonly source?: string;
+  // Địa chỉ điều khoản của phần không phải mã nguồn mở (phiếu P-F70).
+  readonly terms?: string;
 }
 export const DEFAULT_APPEARANCE: AppearanceValues = {
   theme: DEFAULT_THEME,

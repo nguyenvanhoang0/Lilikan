@@ -13,12 +13,14 @@
     GROUPS,
     type AppearanceValues,
     type Group,
+    type HelpPage,
     type SettingEntry,
     type SoftwareLicense,
     type StatusItem,
   } from "./settings";
   import type { Bindings } from "./shortcuts";
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
+  import type { AppVersion } from "./version";
   import WriteGroup from "./WriteGroup.svelte";
 
   interface Props {
@@ -35,6 +37,9 @@
     onappearance: (values: AppearanceValues) => void;
     onbindings: (bindings: Bindings) => void;
     onback: () => void;
+    // Trang ngoài Cài đặt mà một mục Trợ giúp nói tới (phiếu P-F70).
+    onopen?: (page: "archive" | "features") => void;
+    readVersion?: () => Promise<AppVersion>;
     // Nội dung của hai nhóm do phiếu khác dựng (P-B78, P-B26); nhận cờ khóa lệnh ghi.
     write?: Snippet<[boolean]>;
     data?: Snippet<[boolean]>;
@@ -54,6 +59,8 @@
     onappearance,
     onbindings,
     onback,
+    onopen,
+    readVersion,
     write,
     data,
   }: Props = $props();
@@ -105,6 +112,12 @@
       content?.querySelector<HTMLElement>("h2");
     target?.scrollIntoView({ block: "nearest" });
     target?.focus();
+  }
+
+  function openPage(page: HelpPage): void {
+    if (page === "keys") void show("keys", "filter");
+    else if (page === "data") void show("data");
+    else onopen?.(page);
   }
 
   const open = (entry: SettingEntry) => void show(entry.group, entry.id);
@@ -232,7 +245,8 @@
           <HelpGroup
             live={!!visibleRows}
             {licenses}
-            onshortcuts={() => void show("keys", "filter")}
+            onopen={openPage}
+            {readVersion}
           />
         {/if}
       {/if}

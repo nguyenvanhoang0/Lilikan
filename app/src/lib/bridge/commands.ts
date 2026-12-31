@@ -159,6 +159,7 @@ import {
   vaultImportPreview,
   vaultJobCancel,
   vaultJobStatus,
+  vaultAppInfoGet,
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,
@@ -187,6 +188,7 @@ export interface WritingCommands {
   readonly libProgressRevoke: typeof libProgressRevoke;
 
   readonly vaultLastGet: typeof vaultLastGet;
+  readonly vaultAppInfoGet: typeof vaultAppInfoGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
@@ -349,6 +351,7 @@ export interface WritingCommands {
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
+  vaultAppInfoGet,
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,

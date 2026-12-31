@@ -76,6 +76,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
     builder.invoke_handler(tauri::generate_handler![
         vault::vault_open,
         vault::vault_last_get,
+        vault::vault_app_info_get,
         vault::known::vault_registry_list,
         vault::known::vault_registry_set_primary,
         vault::desktop::vault_folder_pick,
@@ -433,7 +434,7 @@ fn setup_desktop<R: tauri::Runtime>(
                 started,
                 true,
                 RunKind::Cold,
-                env!("CARGO_PKG_VERSION"),
+                vault::APP_VERSION,
                 capacity,
             )
         });

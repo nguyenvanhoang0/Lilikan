@@ -14,6 +14,7 @@
     ProfileItem,
   } from "../lib/features/command-palette/palette";
   import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
+  import type { PlaceName } from "../lib/features/command-palette/commands";
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
@@ -71,6 +72,7 @@
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
+  import { visibleTools } from "../lib/features/tool-rail/rail";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { inArchive, resumeNotice } from "../lib/features/resume/resume";
@@ -91,7 +93,11 @@
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
-  import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
+  import {
+    realFeatureViews,
+    type FeatureView,
+    type WritingAid,
+  } from "../lib/shell/registry";
   import ViewStateNotice from "../lib/shell/ViewStateNotice.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
@@ -126,10 +132,16 @@
   import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import { PROFILE_VIEW, type DocPaneApi, type SceneOpening } from "./doc-pane";
+  import {
+    PROFILE_VIEW,
+    type AidOpening,
+    type DocPaneApi,
+    type SceneOpening,
+  } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
   import StudioStatus from "./StudioStatus.svelte";
+  import type { Route } from "./router";
   import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
   import { settleSelection } from "../lib/editor/selection";
@@ -165,6 +177,8 @@
     searchOpening: SearchOpenTarget | null;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
+    // Cột hay bảng mở kèm, chạy một lần khi Doc đó mở xong.
+    aidOpening: AidOpening | null;
     status: StudioStatusOptions;
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
@@ -241,6 +255,7 @@
     resume,
     searchOpening,
     sceneOpening,
+    aidOpening,
     status,
     features,
     oneditable,
@@ -1725,6 +1740,80 @@
     });
   }
 
+  const PLACE_ROUTES: Readonly<Record<PlaceName, Route>> = {
+    library: { page: "library" },
+    search: { page: "search" },
+    settings: { page: "settings" },
+    shortcuts: { page: "settings", group: "keys" },
+    backup: { page: "settings", group: "data" },
+    help: { page: "settings", group: "help" },
+  };
+  // Bảng đang tắt hoặc tác giả đã ẩn khỏi ray thì không mở được từ Bảng lệnh (phiếu P-F70).
+  const shownTools = $derived(
+    new Set(visibleTools(tools, toolMemory.arrangement).map(({ id }) => id)),
+  );
+
+  // «Thư viện chức năng» đưa về nơi đang viết kèm một cột hay bảng (phiếu P-F70). Khung vừa dựng còn đặt con trỏ vào bài
+  // ở khung hình kế: chạy sau lượt ấy, để ô tìm giữ focus và khung lệnh biết chỗ trả focus về.
+  let aided: AidOpening | null = null;
+  $effect(() => {
+    const opening = aidOpening;
+    if (opening === null || opening === aided) return;
+    const frame = frames.find(
+      (shown) => docKey(targetOf(shown)) === docKey(opening.target),
+    );
+    const found = frame && panes.get(frame.id);
+    if (!found?.isShown() || !found.editor() || !found.canFind()) return;
+    aided = opening;
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive && aidOpening === opening) runAid(opening.aid, found);
+      });
+    });
+  });
+
+  function runAid(aid: WritingAid, found: DocPaneApi) {
+    switch (aid) {
+      case "versions":
+      case "writing-checks":
+        toolRail?.show(aid);
+        break;
+      case "commands":
+      case "quick":
+        focusWriting();
+        openPalette(aid);
+        break;
+      case "find":
+        // Khung chỉ xem thì tìm được, không thay được.
+        void found.find(found.openedDoc()?.can_edit === true);
+        break;
+      case "two_panes":
+        // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
+        if (activeTab?.layout === "one")
+          studioTabs?.runCommand({ layout: "col2" }, null);
+    }
+  }
+
+  // Hộp tạo cảnh nằm ở khung đang sửa và chỉ có sau khi đọc xong cảnh của Chương.
+  async function attachScene() {
+    toolRail?.show("scene-panel");
+    const writing = formatEditor?.editor;
+    const frame = frames.find(({ id }) => id === current.editFrameId);
+    if (!writing || !frame) return;
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (home?.kind !== "chapter") return;
+    await scenes.load({
+      context_id: doc.context_id,
+      chapter_id: home.chapter_id,
+      volume_id: null,
+    });
+    await tick();
+    if (!alive || writing.isDestroyed || !editPane?.isShown()) return;
+    if (scenes.creator(doc.doc_id)?.(null, writing.view.dom) === false)
+      copyNotice = t("scene_forms.create.empty_paragraph");
+  }
+
   // Ô đổi tên nằm trên giấy của khung Chính: khung đang khuất thì đưa ra trước (phiếu P-F63).
   async function renameMain() {
     if (!mainTarget || !(await showDoc(mainTarget))) return;
@@ -1754,6 +1843,13 @@
           params: new URLSearchParams({ story: writtenStory }),
         });
     },
+    openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
+    openVersions: () => toolRail?.show("versions"),
+    planScene: () => {
+      toolRail?.show("scene-panel");
+      scenes.planAsked = true;
+    },
+    attachScene: () => void attachScene(),
   };
 
   async function putOnClipboard(text: string): Promise<boolean> {
@@ -2396,6 +2492,10 @@
           isWritable(palettePlace.frame),
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
+        hasVersions: shownTools.has("versions"),
+        hasScenes:
+          shownTools.has("scene-panel") &&
+          places.get(docKey(near))?.kind === "chapter",
       }}
       {readOnly}
       paneEditable={formatEditor !== null}

@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5c792f316b1ef64ed496d145f0317fb3071e4eb0f5882ee69da42af47178a91b
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5040f1aa4461628294a99fd24a1a20dc901a56404a295985b867e8b799134d82
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -461,6 +461,8 @@ import type { TrTranslationCreateReq } from "../../types/gen/TrTranslationCreate
 import type { TrTranslationCreateRes } from "../../types/gen/TrTranslationCreateRes";
 import type { TrTranslationListReq } from "../../types/gen/TrTranslationListReq";
 import type { TrTranslationListRes } from "../../types/gen/TrTranslationListRes";
+import type { VaultAppInfoGetReq } from "../../types/gen/VaultAppInfoGetReq";
+import type { VaultAppInfoGetRes } from "../../types/gen/VaultAppInfoGetRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveDocGetReq } from "../../types/gen/VaultArchiveDocGetReq";
@@ -1595,6 +1597,10 @@ export function trTranslationCreate(req: TrTranslationCreateReq): Promise<TrTran
 
 export function trTranslationList(req: TrTranslationListReq): Promise<TrTranslationListRes> {
   return invoke<TrTranslationListRes>("tr_translation_list", { req }).catch(throwAppError);
+}
+
+export function vaultAppInfoGet(req: VaultAppInfoGetReq): Promise<VaultAppInfoGetRes> {
+  return invoke<VaultAppInfoGetRes>("vault_app_info_get", { req }).catch(throwAppError);
 }
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {

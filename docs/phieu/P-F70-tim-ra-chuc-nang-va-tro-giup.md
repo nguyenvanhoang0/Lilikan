@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** Bảng lệnh, Trợ giúp, câu ở màn trống.
 - **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [đối chiếu giao diện 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2312-bang-lenh.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–161 | 55–161 | 361 |
-| 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 76–90 | 76–90 | 60 |
-| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 207–256 | 207–256 | 212 |
+| 1 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–161 | 55–161 | 384 |
+| 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 76–90 | 76–90 | 71 |
+| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 207–256 | 207–256 | 283 |
 | 4 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–63 | 1–63 | 288 |
-| 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 232 |
+| 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 244 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 160–170 | 160–170 | 60 |
-| 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 572 |
-| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 46 |
+| 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 650 |
+| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 47 |
 | 9 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 137–158 | 137–158 | 58 |
-| 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 114 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 137–158 | 137–158 | 54 |
+| 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 133 |
 
 ## Mục tiêu
 
@@ -118,18 +118,18 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Phần 3
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Phần 3
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
-- [ ] Phần 2: Ca ở Mục tiêu; kho chưa mở vẫn hiện.
-- [ ] Phần 2: Số phiên bản ở Trợ giúp bằng số ghi trong tệp chẩn đoán và số ghi vào kho (hai nơi đó không ghi commit).
-- [ ] Phần 3: Mỗi việc 1 đến 5 có một phép kiểm đỏ trước khi sửa; việc 6 có một ca Playwright.
+- [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
+- [x] Phần 2: Ca ở Mục tiêu; kho chưa mở vẫn hiện.
+- [x] Phần 2: Số phiên bản ở Trợ giúp bằng số ghi trong tệp chẩn đoán và số ghi vào kho (hai nơi đó không ghi commit).
+- [x] Phần 3: Mỗi việc 1 đến 5 có một phép kiểm đỏ trước khi sửa; việc 6 có một ca Playwright.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -138,4 +138,24 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11.
+- **Phần chính:** bảy trang của vỏ là lệnh «Mở …»; địa chỉ mới `#/settings/look`, `/keys`, `/help`. Thư viện chức năng là màn `feature-library`, lấy tên và công tắc từ danh mục Bộ công cụ; bộ thử đỏ khi có màn thật mà danh mục chưa nhắc.
+- **Phần 2:** `vault_app_info_get`; Trợ giúp mở được khi chưa có kho, kho bị giữ, kho hỏng.
+- **Phần 3:** `nsis_tauri_utils` 0.5.3 là bản tauri-cli 2.11.5 tải về. Điều khoản WebView2: `developer.microsoft.com/microsoft-edge/api/eula/webview2`.
+- **Quyết định TL 31/12:** ca 5 giữ theo P-E75; câu ở trang gỡ cài rút còn ba dòng. Sau vòng 1: danh mục thêm bốn chức năng TL nêu, «Nhập gói» và các từ hay gõ; «Mở» về bài đang viết kèm đúng cột, chưa viết gì thì mờ; «Dữ liệu của bạn» nói bản chụp bộ nhớ (MD-290).
+- **Câu hỏi cho TL, «Đổi sang máy khác» lệch câu TL đề nghị:** «Phục hồi toàn Thư viện…» chỉ liệt kê gói ở nơi lưu đang dùng, không cho chọn thư mục vừa chép. Câu mới chỉ «Mở kho khác…» (P-G43); có ca đi đủ từng nút.
+- **Bốn mục Nên sửa vòng 1:** đã làm, xem thân PR.
+- **Ngoài phạm vi:** bốn tệp mã `scene-forms/` (ca 1c mở form cảnh); `shell/registry.ts` («Mở» mang theo cột cần mở).
+- **Còn thiếu:** chưa thử trên Windows; chỗ gửi lỗi chưa chốt; chưa ghi «tắt được» (P-F51), câu về mạng (P-C30).
+- **Người kiểm (Windows):** trang xác nhận gỡ cài hiện đủ câu, không bị cắt.
+- **Kiểm:** mọi lệnh ở `AGENTS.md`, `cargo test` (5.658), 3.251 ca Playwright, `node --test` đạt. Ba ca `p_c13_*` cần chạy không có quyền root; ca «20,000 words…» chỉ đỏ khi máy nặng tải.
+- **Tiêu hao:** ba phiên.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Thứ tự kết quả lệnh | theo danh mục | ba bậc khớp, đúng dấu trước | HD-273 |
+| Nền dòng rê chuột | có | không có | HD-277 |
+| Thư viện chức năng | số lần dùng, lọc, kỳ đếm | chỉ danh mục, ô tìm, chọn Truyện | chủ dự án 30/12 |
+| Trợ giúp | Hướng dẫn, Giấy phép | thêm Phiên bản, Câu hỏi thường gặp | phiếu chốt |
