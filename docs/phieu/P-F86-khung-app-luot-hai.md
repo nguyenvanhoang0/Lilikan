@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:15 (UTC+07:00)
 - **Ảnh hưởng đến** khung app.
-- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 10:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1009-khung-app.md), HD-335 đến HD-338.
+- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 10:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1009-khung-app.md), HD-335 đến HD-338. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -28,7 +28,7 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 | 2 | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích (HD-336) | bề rộng thanh như nhau ở mọi trang, năm chủ đề |
 | 3 | Cỡ Gọn: trình đọc màn hình không biết nút dẫn về Chương nào (HD-337) | có phần mô tả «Chương 1 · Cầu Bến Gió», như ở cỡ rộng |
 | 4 | Tương phản cao: rê chuột lên mục của thanh không đổi gì (HD-338) | viền `Highlight` 1 px trong ô, như ba nút khung |
-| 5 | Tiêu đề cửa sổ ở Soạn thảo chỉ là «Lilikan» trên thanh tác vụ | «Mùa gió chướng · Chương 12», đổi theo tab; phần P-F63 đã làm thì chỉ thêm ca thử |
+| 5 | Tiêu đề cửa sổ ở Soạn thảo | P-F63 (đã gộp #1521) làm rồi, theo «Truyện · Quyển · Chương 12 · tên», bản thảo ghi tên bản thảo. Phiếu này chỉ thêm ca thử: đổi tab thì tiêu đề trên thanh tác vụ đổi theo |
 
 ## Phạm vi sửa
 
