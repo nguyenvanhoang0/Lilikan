@@ -1425,3 +1425,210 @@ fn an_edit_across_the_border_gives_each_scene_its_own_words() {
         &[("a", "1(Người gọi nhau. )12(Chợ vắng.)2")],
     ]);
 }
+
+/// Mọi vị trí đầu từ của một đoạn, kèm cuối đoạn.
+fn word_starts(text: &str) -> Vec<usize> {
+    let chars: Vec<_> = text.chars().collect();
+    (0..=chars.len())
+        .filter(|&at| at == 0 || at == chars.len() || (chars[at - 1] == ' ' && chars[at] != ' '))
+        .collect()
+}
+
+/// Mọi bản sau khi bôi xóa từ một đầu từ của đoạn `first` tới một đầu từ của đoạn `last`.
+fn cuts(texts: &[(String, String)], first: usize, last: usize) -> Vec<Vec<(String, String)>> {
+    let mut found = Vec::new();
+    for from in word_starts(&texts[first].1) {
+        for to in word_starts(&texts[last].1) {
+            if first == last && from >= to {
+                continue;
+            }
+            let head = texts[first].1.chars().take(from);
+            let tail = texts[last].1.chars().skip(to);
+            let mut left = texts[..first].to_vec();
+            left.push((texts[first].0.clone(), head.chain(tail).collect()));
+            left.extend_from_slice(&texts[last + 1..]);
+            found.push(left);
+        }
+    }
+    found
+}
+
+// Quyết định TL vòng 3 #1462 (B3; Bất biến 3, 4): bôi xóa qua ranh giới hai cảnh, lưu, hoàn tác, lưu.
+// Quét mọi cặp đầu từ, mỗi đoạn một vị trí: hai cảnh luôn về đúng chỗ, cùng neo, không còn việc nào.
+#[test]
+fn undoing_any_cut_across_two_scenes_restores_both() {
+    let pairs = [
+        (
+            "1(Bến chờ về sông người bến đến.)1",
+            "2(Bay nắng về ngồi.)2",
+        ),
+        ("1(Trời mưa suốt đêm.)1", "2(Bà Tư đến ngồi chờ đò.)2"),
+        (
+            "1(Sáu nhìn bến, gió lên.)1",
+            "2(Đò sang sông, Sáu nhìn theo.)2",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (above, below) in pairs {
+        let full: Paragraphs<'_> = &[("c", above), ("e", below), ("z", "Hết.")];
+        let texts = unmark(full).0;
+        for cut in cuts(&texts, 0, 1) {
+            let mut scenes = Scenes::new(full);
+            scenes.send(cut).unwrap();
+            let between = scenes.shown();
+            scenes.send(texts.clone()).unwrap();
+            let after = scenes.shown();
+            let is_back = after
+                .iter()
+                .map(|(id, text)| (&**id, &**text))
+                .eq(full.iter().copied());
+            if !is_back || scenes.tallies()[1..] != [0, 0] {
+                wrong.push((between, after));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
+// Ca kề của B3: cảnh đã sửa sau khi gắn, cảnh nhiều đoạn, xóa trùm cảnh ở giữa, cảnh lồng nhau, hai cảnh
+// cùng đoạn. Xóa rồi hoàn tác lặp lại trên cùng một kho; xóa rồi khôi phục mốc.
+#[test]
+fn undoing_or_restoring_a_cut_works_whatever_happened_before() {
+    let z = ("z", "Hết.");
+    let cases: [(&[Paragraphs<'_>], usize, usize); 6] = [
+        (
+            &[
+                &[
+                    ("c", "1(Bến đợi về sông.)1"),
+                    ("e", "2(Mây nắng về ngồi.)2"),
+                    z,
+                ],
+                &[
+                    ("c", "1(Bến chờ về sông.)1"),
+                    ("e", "2(Bay nắng về ngồi.)2"),
+                    z,
+                ],
+            ],
+            0,
+            1,
+        ),
+        // Chữ ngoài cảnh 2 đổi sau lần gắn, nên cả đoạn không còn giống lần đó mà phần của cảnh thì còn.
+        (
+            &[
+                &[
+                    ("c", "1(Bến chờ về sông.)1"),
+                    ("e", "2(Bay nắng về.)2 3(Mưa rơi.)3"),
+                ],
+                &[
+                    ("c", "1(Bến chờ về sông.)1"),
+                    ("e", "2(Bay nắng về.)2 3(Mưa to.)3"),
+                ],
+            ],
+            0,
+            1,
+        ),
+        (
+            &[
+                &[
+                    ("a", "1(Gió lên."),
+                    ("c", "Bến đợi về sông.)1"),
+                    ("e", "2(Mây nắng về."),
+                    ("f", "Chợ vắng.)2"),
+                ],
+                &[
+                    ("a", "1(Gió lên."),
+                    ("c", "Bến chờ về sông.)1"),
+                    ("e", "2(Bay nắng về."),
+                    ("f", "Chợ vắng.)2"),
+                ],
+            ],
+            1,
+            2,
+        ),
+        (
+            &[&[
+                ("c", "1(Bến chờ về sông.)1"),
+                ("m", "3(Mưa rơi.)3"),
+                ("e", "2(Bay nắng về ngồi.)2"),
+            ]],
+            0,
+            2,
+        ),
+        (
+            &[&[
+                ("c", "Gió. 1(Bến chờ về.)1"),
+                ("e", "2(Bay 3(nắng về)3 ngồi.)2 Mưa."),
+            ]],
+            0,
+            1,
+        ),
+        (
+            &[
+                &[("c", "1(Bến đợi về sông. )12(Mây nắng về ngồi.)2"), z],
+                &[("c", "1(Bến chờ về sông. )12(Bay nắng về ngồi.)2"), z],
+            ],
+            0,
+            0,
+        ),
+    ];
+    for (steps, first, last) in cases {
+        let full = *steps.last().unwrap();
+        let cuts = cuts(&unmark(full).0, first, last);
+        let mut scenes = walk(steps);
+        for cut in &cuts {
+            scenes.send(cut.clone()).unwrap();
+            move_to(&mut scenes, full);
+            assert_eq!(scenes.tallies()[1..], [0, 0], "{cut:?}");
+        }
+        for cut in cuts.into_iter().step_by(5) {
+            let mut scenes = walk(steps);
+            let before = scenes.revision;
+            scenes.send(cut).unwrap();
+            scenes.restore(before, full);
+            assert_eq!(scenes.tallies()[1..], [0, 0]);
+        }
+    }
+}
+
+// Ca kề của B3: bôi xóa qua ranh giới, lưu, xóa nốt phần còn lại, lưu, rồi hoàn tác cả hai một lượt.
+#[test]
+fn undoing_a_cut_and_a_deletion_together_restores_both_scenes() {
+    let full: Paragraphs<'_> = &[
+        ("c", "1(Tư sông. gió bến bà Đò)1"),
+        ("d", "2(Tư Tư gió chợ)2"),
+        ("z", "Hết."),
+    ];
+    for cut in cuts(&unmark(full).0, 0, 1) {
+        let mut scenes = Scenes::new(full);
+        scenes.send(cut).unwrap();
+        move_to(&mut scenes, &[("z", "Hết.")]);
+        move_to(&mut scenes, full);
+        assert_eq!(scenes.tallies()[1..], [0, 0]);
+    }
+}
+
+// Quyết định TL vòng 3 #1462, giới hạn của luật: chữ giống một lần gắn trước mà cảnh còn chữ ở đoạn khác thì không co lại;
+// trong Chương có đoạn khác cùng nguyên văn thì không dùng luật này.
+#[test]
+fn a_verbatim_paragraph_is_not_enough_on_its_own() {
+    walk(&[
+        &[("a", "1(Một.)1")],
+        &[("a", "1(Một. Hai.)1")],
+        &[("a", "1(Một."), ("b", "Hai.)1")],
+    ]);
+    // Hai đoạn của cảnh trở lại mà đảo thứ tự.
+    walk(&[
+        &[("a", "1(Một."), ("b", "Hai.)1")],
+        &[("a", "1(Một.Hai.)1")],
+        &[("b", "Hai."), ("a", "1(Một.)1")],
+    ]);
+    let twin = ("w", "Bay nắng về ngồi.");
+    let mut scenes = Scenes::new(&[
+        ("c", "1(Bến chờ về sông.)1"),
+        ("e", "2(Bay nắng về ngồi.)2"),
+        twin,
+    ]);
+    scenes.save(&[("c", "Bến ngồi."), twin]);
+    scenes.save(&[("c", "Bến chờ về sông."), ("e", "Bay nắng về ngồi."), twin]);
+    assert_ne!(scenes.binding(2).range.start.paragraph_id, "e");
+}

@@ -23,6 +23,7 @@ mod flow;
 mod hunks;
 mod rebind;
 mod span;
+mod verbatim;
 use edit::ParagraphEdit;
 
 /// Lý do dấu biên chưa đủ để tự gắn lại.

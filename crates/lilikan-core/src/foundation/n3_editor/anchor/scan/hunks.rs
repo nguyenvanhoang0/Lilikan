@@ -1,7 +1,10 @@
 //! Các khúc khác nhau giữa hai dãy chữ (P-G36). So phần đầu, phần cuối trước; phần giữa so theo từ để
 //! nhiều chỗ sửa trong một lượt lưu không gộp thành một khúc lớn.
 
-use std::{collections::HashMap, ops::Range};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+};
 
 use super::edit::{common_prefix, common_suffix, is_word};
 
@@ -138,6 +141,14 @@ fn word_by_word(
 /// Số chữ thuộc từ, không tính khoảng trắng và dấu câu.
 pub(super) fn word_chars(text: &[char]) -> usize {
     text.iter().filter(|&&c| is_word(c)).count()
+}
+
+/// Các từ khác nhau trong một khoảng chữ.
+pub(super) fn word_set(text: &[char]) -> HashSet<&[char]> {
+    words(text, 0..text.len())
+        .into_iter()
+        .map(|word| &text[word])
+        .collect()
 }
 
 fn words(text: &[char], within: Range<usize>) -> Vec<Range<usize>> {

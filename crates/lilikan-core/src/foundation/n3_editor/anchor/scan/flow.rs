@@ -241,6 +241,21 @@ impl<'a> Alignment<'a> {
         })
     }
 
+    /// Lượt sửa nối đoạn chứa một mép của vùng lên đoạn trên, hoặc xóa một khúc ở mép đó. Hỏi sau
+    /// khi đã dời vùng.
+    pub(super) fn cuts_edge(&self, span: &Range<usize>) -> bool {
+        [(span.start, Side::Start), (span.end, Side::End)]
+            .into_iter()
+            .any(|(at, side)| {
+                let index = self.old.paragraph_at(at);
+                self.pairs[index].is_none()
+                    || self
+                        .flows
+                        .get(&index)
+                        .is_some_and(|flow| flow.cuts(at, side, self.old, &self.marks))
+            })
+    }
+
     /// Khi mọi đoạn còn lại của vùng cùng bị kéo đi: các đoạn vẫn đúng thứ tự với nhau.
     fn moved_together(&self, first: usize, last: usize) -> Option<Vec<bool>> {
         if self.in_order[first..=last].contains(&true) {
@@ -498,6 +513,32 @@ impl<'a> Alignment<'a> {
 }
 
 impl Flow {
+    /// Các khúc sửa liền nhau bỏ từ của chính vùng và chữ bên kia mép. Ở ranh giới hai vùng thì chỉ bỏ
+    /// phần đầu của vùng sau cũng tính, vì chữ thêm lại ở đó thuộc vùng trước.
+    fn cuts(&self, at: usize, side: Side, old: &Flat, marks: &Marks) -> bool {
+        let mut cut: Option<(Range<usize>, bool)> = None;
+        for hunk in &self.hunks {
+            match &mut cut {
+                Some((cut, only_removes)) if cut.end == hunk.old.start => {
+                    cut.end = hunk.old.end;
+                    *only_removes &= hunk.new.is_empty();
+                }
+                _ if hunk.old.start > at => break,
+                cut => *cut = Some((hunk.old.clone(), hunk.new.is_empty())),
+            }
+        }
+        cut.is_some_and(|(cut, only_removes)| {
+            let crosses = cut.start < at && at < cut.end;
+            match side {
+                Side::Start => {
+                    (crosses || (cut.start == at && only_removes && marks.joins(at)))
+                        && word_chars(&old.chars[at..cut.end]) > 0
+                }
+                Side::End => crosses && word_chars(&old.chars[cut.start..at]) > 0,
+            }
+        })
+    }
+
     /// Vị trí mới của một mép vùng. Mép ở đầu hay cuối đoạn bám mép đoạn; chữ thêm đúng chỗ hai vùng
     /// giáp nhau thuộc vùng trước, tới chỗ xuống đoạn đầu tiên; chữ thêm sát ngoài một vùng đứng riêng
     /// thì không thuộc vùng đó, trừ chữ dính vào từ đầu hay từ cuối của vùng.

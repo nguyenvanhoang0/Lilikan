@@ -15,6 +15,7 @@ use super::{
     flow::{Alignment, Flat, Marks},
     hunks::{hunks, word_chars},
     rebind,
+    verbatim::Verbatim,
 };
 use crate::{
     common::{breakpoint::breakpoint, error::AppError},
@@ -223,40 +224,15 @@ fn follow_all(
                 })
                 .map(|(span, shrunk)| Place {
                     keeps_previous: shrunk
+                        || alignment.cuts_edge(origin)
                         || [(origin.start, span.start), (origin.end, span.end)]
                             .iter()
                             .any(|&(from, to)| !old.is_blank_at(from) && next.is_blank_at(to)),
                     span,
                 });
         }
-        if !next.ids().any(|id| returned(&old, next, id)) {
-            continue;
-        }
-        let mut earlier = Vec::new();
-        for &(index, _) in &group {
-            for binding in bindings_back(sources.tx, &live[index])?.into_iter().skip(1) {
-                let AnchorRange { start, end, .. } = &binding.range;
-                if returned(&old, next, &start.paragraph_id)
-                    || returned(&old, next, &end.paragraph_id)
-                {
-                    earlier.push(Earlier { index, binding });
-                }
-            }
-        }
-        let mut widest: BTreeMap<usize, Range<usize>> = BTreeMap::new();
-        for (Earlier { index, .. }, back) in earlier
-            .iter()
-            .zip(places_in(sources, flats, next, &earlier)?)
-        {
-            let kept = places[*index]
-                .as_ref()
-                .and_then(|place| kept_part(&old, next, &place.span));
-            for span in [back.exact, back.followed].into_iter().flatten() {
-                if kept.as_ref().is_none_or(|kept| contains(&span, kept)) {
-                    keep_widest(widest.entry(*index).or_default(), span);
-                }
-            }
-        }
+        let mut widest =
+            restore_paragraphs(sources, flats, (&old, next), live, &group, &mut places)?;
         // Xét mọi vùng cùng lúc để kết quả không theo thứ tự ID; bỏ một vùng có thể làm vùng khác vướng.
         loop {
             let spans: Vec<_> = group
@@ -287,6 +263,148 @@ fn follow_all(
         }
     }
     Ok(places)
+}
+
+/// Vùng rộng nhất của từng neo khi có đoạn của lần gắn trước trở lại. Neo có đoạn trở lại đúng nguyên
+/// văn thì đặt luôn vào `places`; các neo khác trả về để xét tranh chỗ.
+fn restore_paragraphs(
+    sources: &mut Sources<'_>,
+    flats: &mut Flats,
+    (old, next): (&Flat, &Flat),
+    live: &[Item],
+    group: &[(usize, &Range<usize>)],
+    places: &mut [Option<Place>],
+) -> Result<BTreeMap<usize, Range<usize>>, AppError> {
+    let is_back = |binding: &AnchorBinding| {
+        returned(old, next, &binding.range.start.paragraph_id)
+            || returned(old, next, &binding.range.end.paragraph_id)
+    };
+    let any_returned = next.ids().any(|id| returned(old, next, id));
+    let verbatim = Verbatim::new(old, next);
+    let mut earlier = Vec::new();
+    for &(index, origin) in group {
+        if any_returned || edges_changed(old, next, origin) {
+            earlier.extend(
+                bindings_back(sources.tx, &live[index])?
+                    .into_iter()
+                    .skip(1)
+                    .filter(|binding| is_back(binding) || verbatim.may_return(binding))
+                    .map(|binding| Earlier { index, binding }),
+            );
+        }
+    }
+    let mut widest: BTreeMap<usize, Range<usize>> = BTreeMap::new();
+    if earlier.is_empty() {
+        return Ok(widest);
+    }
+    let backs = places_in(sources, flats, next, &earlier)?;
+    for (Earlier { index, binding }, back) in earlier.iter().zip(&backs) {
+        if !is_back(binding) {
+            continue;
+        }
+        let kept = places[*index]
+            .as_ref()
+            .and_then(|place| kept_part(old, next, &place.span));
+        for span in [&back.exact, &back.followed].into_iter().flatten() {
+            if kept.as_ref().is_none_or(|kept| contains(span, kept)) {
+                keep_widest(widest.entry(*index).or_default(), span.clone());
+            }
+        }
+    }
+
+    // Lần gắn có cả hai mép trở lại đi trước lần chỉ có một mép; cùng mức thì lấy vùng rộng nhất.
+    let mut found: BTreeMap<usize, (bool, Range<usize>)> = BTreeMap::new();
+    for (Earlier { index, binding }, back) in earlier.iter().zip(&backs) {
+        let Some(bound) = flats.get(binding.range.revision_id) else {
+            continue;
+        };
+        let now = places[*index].as_ref().map(|place| &place.span);
+        let others = [widest.get(index).or(now), back.followed.as_ref()];
+        let mut others = others.into_iter().flatten();
+        let back = match verbatim.returned(binding, &bound) {
+            // Hai đoạn trở lại theo thứ tự ngược thì không còn là một vùng.
+            [Some(start), Some(end)] => (start < end).then_some((true, start..end)),
+            [Some(start), None] => others
+                .find(|span| start < span.end)
+                .map(|span| (false, start..span.end)),
+            [None, Some(end)] => others
+                .find(|span| span.start < end)
+                .map(|span| (false, span.start..end)),
+            [None, None] => None,
+        };
+        let origin = group.iter().find(|(at, _)| at == index);
+        if let (Some((both, span)), Some((_, origin))) = (back, origin)
+            && now.is_none_or(|now| verbatim.keeps_own_words(origin, now, &span))
+            && found
+                .get(index)
+                .is_none_or(|(known, best)| (both, span.len()) > (*known, best.len()))
+        {
+            found.insert(*index, (both, span));
+        }
+    }
+    let found = found
+        .into_iter()
+        .map(|(index, (_, span))| (index, span))
+        .collect();
+    for index in place_verbatim(next, group, found, places) {
+        widest.remove(&index);
+    }
+    Ok(widest)
+}
+
+/// Đặt các vùng vừa trở lại đúng nguyên văn, vùng khác đã lan sang thì nhường. Trả các neo đã đặt: neo
+/// tranh chỗ với neo khác cũng vừa trở lại, hay chỗ đó đang trùm một neo khác, thì không đủ căn cứ.
+fn place_verbatim(
+    next: &Flat,
+    group: &[(usize, &Range<usize>)],
+    mut found: BTreeMap<usize, Range<usize>>,
+    places: &mut [Option<Place>],
+) -> Vec<usize> {
+    let origins: BTreeMap<_, _> = group.iter().copied().collect();
+    let apart = |a: usize, b: usize| a != b && !overlaps(origins[&a], origins[&b]);
+    let all = found.clone();
+    found.retain(|&index, span| {
+        origins
+            .keys()
+            .filter(|&&other| apart(index, other))
+            .all(|other| match (all.get(other), &places[*other]) {
+                (Some(taken), _) => !overlaps(taken, span),
+                (None, Some(place)) => {
+                    give_way(next, &place.span, span).is_some_and(|left| !overlaps(&left, span))
+                }
+                (None, None) => true,
+            })
+    });
+    for (&index, span) in &found {
+        for &other in origins.keys() {
+            if apart(index, other)
+                && !found.contains_key(&other)
+                && let Some(place) = &mut places[other]
+                && let Some(left) = give_way(next, &place.span, span)
+            {
+                place.span = left;
+            }
+        }
+    }
+    found
+        .into_iter()
+        .map(|(index, span)| {
+            places[index] = Some(Place {
+                span,
+                keeps_previous: false,
+            });
+            index
+        })
+        .collect()
+}
+
+/// Đoạn chứa mép đầu hay mép cuối của vùng đã đổi chữ.
+fn edges_changed(old: &Flat, next: &Flat, origin: &Range<usize>) -> bool {
+    [origin.start, origin.end].iter().any(|&at| {
+        let index = old.paragraph_at(at);
+        next.index_of(old.id(index))
+            .is_none_or(|to| next.chars[next.paragraph(to)] != old.chars[old.paragraph(index)])
+    })
 }
 
 /// Đoạn có chữ ở bản mới mà ở bản cũ không có hoặc trống.
@@ -489,7 +607,7 @@ struct CameBack {
 }
 
 /// Neo đã mất có chữ vừa về trong lượt lưu này. Lượt sửa cuối trước khi mất có thể đã đổi hoặc cắt bớt
-/// chữ, nên xét mọi lần gắn trước và nhận vùng rộng nhất.
+/// chữ, nên xét mọi lần gắn trước: đoạn trở lại đúng nguyên văn đi trước, rồi tới vùng rộng nhất.
 fn came_back(
     sources: &mut Sources<'_>,
     flats: &mut Flats,
@@ -518,11 +636,13 @@ fn came_back(
         );
     }
     let mut found: Vec<Option<CameBack>> = lost.iter().map(|_| None).collect();
+    let mut best = vec![(false, 0); lost.len()];
     if earlier.is_empty() {
         return Ok(found);
     }
     let now = places_in(sources, flats, next, &earlier)?;
     let before = places_in(sources, flats, parent, &earlier)?;
+    let verbatim = Verbatim::new(parent, next);
     for ((Earlier { index, binding }, now), before) in earlier.iter().zip(now).zip(before) {
         let AnchorRange { start, end, .. } = &binding.range;
         // ID đoạn đã mất chỉ quay lại khi hoàn tác hay khôi phục mốc. Đoạn vẫn còn thì xét chữ.
@@ -543,6 +663,9 @@ fn came_back(
             paragraph_returned
                 || (resembles(next, &now.followed) && !resembles(parent, &before.followed))
         });
+        let is_verbatim = flats
+            .get(binding.range.revision_id)
+            .is_some_and(|bound| matches!(verbatim.returned(binding, &bound), [Some(_), Some(_)]));
         for (span, exact) in [(exact, true), (followed, false)] {
             let Some(span) = span else { continue };
             let back = found[*index].get_or_insert_with(|| CameBack {
@@ -550,7 +673,9 @@ fn came_back(
                 exact,
                 excerpts: std::mem::take(&mut excerpts[*index]),
             });
-            if span.len() > back.span.len() {
+            let rank = (exact && is_verbatim, span.len());
+            if rank > best[*index] {
+                best[*index] = rank;
                 (back.span, back.exact) = (span, exact);
             }
         }

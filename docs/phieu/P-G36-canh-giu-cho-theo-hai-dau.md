@@ -102,10 +102,11 @@ Gắn lại bằng tay ([P-G38](P-G38-gan-lai-va-bo-gan-canh.md)).
 - **Ca đỏ** 20 ca đỏ trên mã cũ, gồm ca 1, 2, 4, 5, 7, đều qua `ed_doc_save`. Ba ca xanh sẵn: không lấy chữ của cảnh khác, cảnh đã bỏ gắn không về, số lần đọc bản cũ.
 - **Kỳ vọng đổi** P-A47: ca 4, đuôi ca 2. P-M72: ca 4, bất biến 2. Lý do ở thân PR.
 - **Ngoài phạm vi** Kỳ vọng của năm ca ở `src-tauri/src/tests/` (`version.rs` ba, `idea.rs` một, `wiki/text_links.rs` một), vì chúng kiểm luật cũ.
-- **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 cảnh, đo lại sau vòng 2, ba lượt chạy): gõ khoảng 26 ms, luật cũ 52 ms; dời cả 500 cảnh 35–49 ms, luật cũ 152–156 ms. Chưa đo Windows.
-- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux; ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. CI của lượt sửa vòng 2 chưa chạy.
-- **Tiêu hao** 3 phiên (làm, sửa vòng 1, sửa vòng 2); không đo được % hạn mức.
-- **Sửa vòng 1, vòng 2** Trả lời từng mục ở bình luận PR #1462. Vòng 2 (báo cáo trên `c7d82d3`): khúc sửa chia theo từ (`scan/hunks.rs`), nên từ của cảnh nào ở lại cảnh đó, dấu câu và chỗ xuống đoạn đứng riêng; mép ở khúc thêm xuống đoạn thì về chỗ xuống đoạn (`scan/flow.rs`). Bốn ca mới ở cuối `anchor_save/spans.rs` đỏ trên mã trước khi sửa.
+- **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 cảnh, đo lại sau vòng 3, ba lượt chạy): gõ 47–48 ms, luật cũ 70–72 ms; dời cả 500 cảnh 67–68 ms, luật cũ 199–204 ms. Chưa đo Windows.
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux; ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Tiêu hao** 4 phiên (làm, sửa vòng 1, 2, 3); không đo được % hạn mức.
+- **Sửa vòng 1, vòng 2** Trả lời từng mục ở bình luận PR #1462.
+- **Sửa vòng 3 (B3, Quyết định TL hướng A)** Đoạn trở lại đúng nguyên văn của một lần gắn trước thì cảnh về lần gắn đó trước khi xét chữ đang giữ (`scan/verbatim.rs`); đoạn có bản giống hệt trong Chương thì theo luật cũ. Lượt nối đoạn hay xóa qua ranh giới giữ lại lần gắn trước đó, để cảnh đã sửa sau khi gắn cũng về được. Quét 117 cặp vị trí: mã cũ 42 lượt sai, nay 0. Bốn ca mới ở cuối `anchor_save/spans.rs`.
 - **Còn hở, có từ trước vòng 2** Tách đoạn ngay trước cảnh, sửa, lưu, rồi hoàn tác mọi bước trong một lượt lưu: cảnh có thể thành «Cần gắn lại» dù chữ đã về đủ (câu 5).
 
 **Câu hỏi cho TL** (đã chọn cách hẹp)
@@ -115,3 +116,4 @@ Gắn lại bằng tay ([P-G38](P-G38-gan-lai-va-bo-gan-canh.md)).
 3. Chữ lặp làm hai cách xóa ra cùng một bản: chọn cách không làm mất cảnh, khi có cách đó.
 4. `MAX_WORD_EDITS` = 512 là chặn chi phí so trong mã, không đưa vào `tham_so_mac_dinh.toml`.
 5. Cảnh mất đoạn ở chính lượt lưu mà chữ gốc trở lại (đoạn đích còn chữ nên không tính là đoạn trở lại) thì chỉ tìm nguyên văn của lần gắn mới nhất. Có mở rộng sang các lần gắn trước không? Chưa làm vì là cơ chế thêm.
+6. Sửa một chữ ở cảnh sau rồi xóa qua ranh giới trong **cùng** một lượt lưu, sau đó chỉ hoàn tác phần xóa: chữ trở lại chưa từng được lưu nên không khớp nguyên văn lần gắn nào, cảnh sau vẫn có thể nằm trên chữ cảnh trước như B3. Đoạn có bản giống hệt trong Chương cũng vậy. Có mở rộng luật cho hai ca này không?
