@@ -137,11 +137,12 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 - **Đã đọc** 12/12 mục bước, 18/18 mục phiếu, 1/1 TypeScript, mô phỏng #1357. Ngoài mục lục: `caret.ts` (mở lại), `extensions.ts` (dấu phân cảnh), `scrollbars.css` (bề rộng thanh cuộn).
 - **Đã xong** Phần 1: `.ProseMirror` rộng hết khung bằng đệm, không tự bắt chuột; `endRoom` (1/3 khung) vừa là đệm cuối vừa là lề cuộn dưới, chỉ khi con trỏ ở khối cuối; bấm dưới dấu phân cảnh cuối bài thêm một đoạn. Thanh trạng thái sát mép và Mở nhanh không đẩy khung: P-F63 vào `main` trước đã làm, ở đây chỉ giữ ca đo. Phần 2: tờ giấy `data-sheet` 827 px đứng giữa, chữ 685 px. Phần 3: hai biến bóng là `none` ở Trang giấy và Phẳng.
 - **Kiểm** Ca mới `studio-paper.spec.js` (24), `studio-palette` 1, `wiki-edit` 1, đều 10/10. Trên mã cũ đỏ đúng lỗi: ca 1, 2, 3, 5, 7, 8, 9, giấy một khung, bóng, thanh trạng thái, Mở nhanh; hồi quy xanh: ca 6, 7b, ô Wiki. Ca Ctrl+Enter ở vùng cao 503 px, ca hai khung và ca đổi một hay hai khung viết sau khi sửa, chưa chạy trên mã cũ. Toàn bộ thử giao diện đạt trước khi lấy P-F63; sau đó chạy lại nhóm Soạn thảo, đạt. Rust chạy trước khi lấy `main` lần cuối (PR không sửa Rust): đạt, trừ ba ca `p_c13_…` chỉ đỏ khi chạy bằng root.
+- **Sửa vòng 1** Lề cuộn 1/3 khung không còn áp cho giao dịch do chuột (cờ `pointer` của ProseMirror): bấm, kéo, bấm đúp ở đoạn cuối gần mép dưới không cuộn, gõ thì vẫn cuộn. Ca đo giấy so với `70ch` đo tại máy, không ghi cứng px. Shift+bấm dưới dấu phân cảnh cuối bài thì bôi, không thêm đoạn. Thêm 8 ca; 7 đỏ trên commit `aa6f2ac1` (năm kiểu bôi, bấm rồi gõ, Shift+bấm dưới dấu), ca kho chỉ đọc là hồi quy. Bề rộng giấy và bóng khung phụ đo ở sáu chủ đề.
 - **Tương phản viền** với nền bàn 1,22 đến 1,87 (số của mô phỏng, màu không đổi), không chủ đề nào tới 3:1.
 - **Điểm nối** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md): khoảng trống cuối bài nằm trong đệm của `.ProseMirror`, nên hàng «Chương sau» phải chuyển biến `--end-room` xuống dưới hàng đó. Kiểu tên bài ở lớp `.title` của `PaperHead`, dùng chung hai loại thẻ.
 - **Còn mở** Ba ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F01.md).
 - **Tiêu hao** Một phiên; không có số đo hạn mức.
-- **Câu hỏi cho TL** 1) Bấm đúp ngay dưới dấu phân cảnh cuối bài chỉ thêm một đoạn (từ lần bấm đầu). Giữ vậy không? 2) Khung một ô đang hiện hồ sơ Wiki cũng nằm trong tờ giấy 827 px. Có cần chừa ngoại lệ không?
+- **Câu hỏi cho TL** Khung một ô đang hiện hồ sơ Wiki cũng nằm trong tờ giấy 827 px. Có cần chừa ngoại lệ không?
 
 ### Chỗ lệch bản sao
 
