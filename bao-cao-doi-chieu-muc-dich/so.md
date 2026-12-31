@@ -133,7 +133,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-123 | 🟠 | Đăng kỳ, tiến độ từng Chương | Lưu trữ Quyển hay Chương đã đăng thì lần đăng biến mất khỏi Tiến độ; kho vẫn giữ | TL nhận: P-F56, lõi P-G22 |
 | MD-124 | 🟠 | Đăng kỳ, tiến độ từng Chương | Từ Soạn thảo muốn ghi lần đăng phải bấm 7 lần và chọn lại Chương đang mở; P-F05 chưa nhắc mục này | TL nhận: P-F05 |
 | MD-125 | 🟡 | Đăng kỳ, tiến độ từng Chương | Lịch đăng, gỡ và đăng lại không có trong bảng đợt nào, mà hộp đã nhắc tới ngày lịch | TL nhận: Kế hoạch đợt 6 |
-| MD-126 | 🔴 | Dịch và đối chiếu, thuật ngữ | Tài liệu nào cũng là «tiếng Việt» và không đổi được: không dịch được truyện tiếng Anh sang tiếng Việt, bản dịch dán sẵn không gắn được | TL nhận: P-G24 |
+| MD-126 | 🔴 | Dịch và đối chiếu, thuật ngữ | Tài liệu nào cũng là «tiếng Việt» và không đổi được: không dịch được truyện tiếng Anh sang tiếng Việt, bản dịch dán sẵn không gắn được | TL nhận: P-G24 (lõi xong 31/12), P-F05, P-F58 |
 | MD-127 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch là bản thảo rời, không thuộc Chương: lẫn vào danh sách nháp, không đi theo Chương, không xuất và không ghi đăng được | TL nhận: P-G25 |
 | MD-128 | 🟠 | Dịch và đối chiếu, thuật ngữ | Báo «Cần rà» nhưng không cho biết bản gốc đã đổi chỗ nào; lõi có đủ, chưa phiếu nào nhận | TL nhận: P-F59 |
 | MD-129 | 🟠 | Dịch và đối chiếu, thuật ngữ | Dịch cả Truyện phải tạo từng Chương, không nơi nào cho biết Chương nào đã dịch, chưa dịch, cần rà | TL nhận: P-F60, lõi P-G25 |
@@ -257,9 +257,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | TL nhận: P-F61 ca 10 |
 | MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | TL nhận: P-G58 |
 | MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | TL nhận: P-F51 ca 5b |
-| MD-250 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa một câu sau khi xác nhận sẵn sàng: ghi lần đăng từ Kho thì nút mờ, chọn «Bản v1» lại ghi bản vừa sửa; Kho không nói Chương đã đổi; P-F57 chưa có ca này | mở |
-| MD-251 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa Chương đã đăng thì không nơi nào nói Chương nào nay khác bản trên mạng; «chờ đăng» chỉ có khi tự xác nhận lại từng Chương | mở |
-| MD-252 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đặt nhãn từng Chương: 28 Chương là 56 lần bấm; phần này của MD-120 chưa phiếu nào nhận, nên vào phần chọn nhiều của P-E91 | mở |
+| MD-250 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa một câu sau khi xác nhận sẵn sàng: ghi lần đăng từ Kho thì nút mờ, chọn «Bản v1» lại ghi bản vừa sửa; Kho không nói Chương đã đổi; P-F57 chưa có ca này | TL nhận: P-F57 ca 2b, P-G61 |
+| MD-251 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa Chương đã đăng thì không nơi nào nói Chương nào nay khác bản trên mạng; «chờ đăng» chỉ có khi tự xác nhận lại từng Chương | TL nhận: P-F57 ca 3c, P-G61 |
+| MD-252 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đặt nhãn từng Chương: 28 Chương là 56 lần bấm; phần này của MD-120 chưa phiếu nào nhận, nên vào phần chọn nhiều của P-E91 | TL nhận: P-E91 Phần 3 ca 7, P-G61 |
+| MD-253 | 🟠 | Dịch và đối chiếu, thuật ngữ | Kiểm tra và ô đếm coi bản tiếng Anh là tiếng Việt: 85 từ mà báo «“the” × 12», «“and” × 5»; TL hứa đổi khi P-G24 gộp, nay đã gộp mà chưa phiếu nào ghi | mở |
+| MD-254 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch còn trống hay mới dịch vài câu hiện «Khớp với VI v2» ở danh sách Chương (P-F60), đọc như đã xong; lõi P-G25 chưa trả bản có chữ hay chưa | mở |
+| MD-255 | 🟠 | Dịch và đối chiếu, thuật ngữ | Truyện tiếng Anh đã có 40 Chương thì phải đổi ngôn ngữ từng Chương; ô ở P-F05 chỉ áp cho Chương tạo sau | mở |
+| MD-256 | 🟠 | Dịch và đối chiếu, thuật ngữ | Wiki không có chỗ ghi tên tiếng Anh; ghi ở Tên khác thì Thuật ngữ vẫn báo «chưa có tên đích»; «Tên theo ngôn ngữ» (A15) chưa phiếu nào nhận | mở |
+| MD-257 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch chỉ ghi «Heart Sword» cho hồ sơ, không ghi đó là «Kiếm Tâm»; P-E35 mới sửa dòng thuật ngữ | mở |
+| MD-258 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đổi cách dịch của một tên thì không có lối tới các Chương đã dịch theo cách cũ; chưa phiếu nào nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -301,8 +307,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | Xóa: có, hỏi lại trước khi xóa, 31/12 08:53: P-G60; tắt ghi: P-F51 Phần 2 |
 | 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa; Kế hoạch mục 4 câu 13; nhắc lại 31/12 0912 |
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa; Kế hoạch mục 4 câu 14; nhắc lại 31/12 0912 |
-| 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
-| 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
+| 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa; Kế hoạch mục 4 câu 15; nhắc lại 31/12 1021 |
+| 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa; Kế hoạch mục 4 câu 16; nhắc lại 31/12 1021 |
 | 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | Có, 30/12 14:09: P-F62 |
 | 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | Có, 30/12 14:09: P-F62 |
 | 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | Có công tắc, mặc định tắt, 30/12 14:09: P-E57 |
