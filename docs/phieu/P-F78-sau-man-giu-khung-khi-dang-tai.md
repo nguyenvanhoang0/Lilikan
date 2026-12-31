@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** Timeline, Hành trình viết, Tiến độ, Cần xử lý, Xuất Markdown, Bộ công cụ; [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md).
 - **Bản sửa của** Không có. Gộp P-F86 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Không có. Tách 31/12 từ [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532): HD-172, [HD-232](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md), [HD-235](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md), [HD-244](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md), [HD-262](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md), [HD-271](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 360–440 | 360–440 | 293 |
-| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–260 | 225–260 | 100 |
-| 3 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 400–425 | 400–425 | 77 |
-| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 715–745 | 715–745 | 70 |
+| 1 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 360–440 | 360–440 | 298 |
+| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–260 | 225–260 | 106 |
+| 3 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 400–425 | 400–425 | 52 |
+| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 715–745 | 715–745 | 77 |
 | 5 | `app/src/lib/features/review-queue/QueuePanel.svelte` | dòng 100–165 | 100–165 | 130 |
-| 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 220 |
-| 7 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 205–240 | 205–240 | 92 |
+| 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 296 |
+| 7 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 205–240 | 205–240 | 91 |
 | 8 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 104 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 179 |
+| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 115 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 202 |
 
 ## Mục tiêu
 
@@ -88,15 +88,15 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, mỗi màn hai ca: đang tải và đọc lỗi; đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca, mỗi màn hai ca: đang tải và đọc lỗi; đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
-- [ ] Phần 2: Mọi ca của Bảng ca.
+- [x] Phần 2: Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -105,8 +105,23 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **PR** #1716. Đã đọc: 10/10. Đọc thêm phần nối lệnh của sáu màn (`Journal`, `DailyGoal`, `LiveTimeline`, `StoryProgress`, `LiveQueue`, `ExportMarkdownView`, `StoryToolset`): khung mất ở đó, không phải ở thành phần vẽ.
+- **Kết quả:** sáu màn vẽ khung ngay khi mở; đọc lỗi thì câu lỗi và «Thử lại» đứng ở chỗ danh sách. Thanh điều hướng đủ năm ca.
+- **Ca thử:** chạy lặp 10/10 (350 lượt). `loading-frames.spec.js`, năm nhóm «P-F78 row» ở `navbar.spec.js`. 32 ca đỏ trên mã cũ; ca 5 của Phần 2 (tiêu đề cửa sổ) là hồi quy.
+- **Ca cũ đổi kỳ vọng:** P-E56 số 8 ở `live-review.spec.js`: focus ở lại ô lọc. «a failed first read can be retried» ở `live-timeline.spec.js`: khung còn khi lỗi.
+- **Chọn cách hẹp:**
+  - «Chưa có gì bị đổi.» chỉ hiện khi trước đó không ghi gì. Cần xử lý vừa ghi xong mà đọc lại lỗi thì không nói câu này.
+  - Bảng Timeline đã đọc được mà đọc lại lỗi thì giữ bảng cũ và dải báo ở trên, như trước.
+  - Chỗ của Bản đồ Chương lấy theo chiều cao lúc rời màn (`map_height` trong địa chỉ).
+  - Khóa chữ mới: `journey.scope.story`, `progress.unchanged`, `toolset.page.back`.
+- **Chạm phiếu khác:** `ExportMarkdownView.svelte` dài đúng 153 dòng; Mục lục đọc của P-A90 trỏ tới dòng 153, ngắn hơn thì `check_phieu_doc.py` đỏ.
 
-## Bàn giao
+- **Kiểm tại máy:** cargo fmt, clippy, test; các bộ kiểm Python; svelte-check, lint, format, `node --test`. Playwright: 42 bộ có chạm vùng sửa, 1.239 ca đạt. Chưa chạy hết 3.248 ca, phần còn lại do CI.
 
-Điền trước khi mở PR.
+**Câu hỏi cho TL**
+
+1. Tiến độ của Truyện **chưa có nơi đăng**: khung lúc tải có nút «Ghi lần đăng…», đọc xong nút mất nên hàng tab nhích lên. Hết nhích thì phải đổi hình khi đã đọc xong, là điều phiếu cấm. Giữ như vậy được không? Ca 8 đo trên Truyện đã có nơi đăng.
+
+**Còn mở:** hình trên Windows ([nợ hình](../phat-trien/no-hinh/P-F78.md)).
+
+- Tiêu hao: một phiên; không đo được % hạn mức.
