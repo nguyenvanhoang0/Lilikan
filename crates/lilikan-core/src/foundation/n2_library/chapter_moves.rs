@@ -15,8 +15,12 @@ use ts_rs::TS;
 
 use super::{
     Chapter, NarrativeChange, NarrativeChangeHook, NarrativeKind, VolumeLifecycleHook,
-    chapter::{find_chapter, move_before, move_changes, place_chapter, read_chapters, same_order},
+    chapter::{
+        find_chapter, move_before, move_changes, order_after_steps, place_chapter, read_chapters,
+        same_order,
+    },
     empty_items::{empty_volume, held_by_modules, is_empty_volume},
+    narrative::{Listeners, in_order},
     storage::{creation_recorded, require_volume, story_context},
     structure::{Change, publish_creation, publish_move, record_changes},
     volume::insert_volume,
@@ -178,6 +182,9 @@ pub fn move_chapters_with_hooks(
             return Err(AppError::new("conflict.stale")
                 .with_detail("Narrative order changed since the preview"));
         }
+        let listeners = Listeners::before_move(tx, context_id, &before, &moved, hooks, || {
+            order_after_steps(&before, &req.moves)
+        })?;
         let (volume_id, volume_created) = target_volume(tx, &req, now, volume_hooks)?;
 
         // Tập Chương thấy được không đổi trong lượt. Chỉ khóa đổi, nên không đọc lại sau mỗi bước.
@@ -224,7 +231,7 @@ pub fn move_chapters_with_hooks(
             (req.op_id, req.story_id, context_id, now),
             (&before, &after),
             &moved,
-            hooks,
+            listeners,
         )?;
         Ok(LibChaptersMoveRes {
             volume_id,
@@ -273,6 +280,10 @@ pub fn undo_move_chapters(
 
         let group: HashSet<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
         let occupied = occupied_keys(tx, context_id, &group)?;
+        let moved: Vec<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
+        let listeners = Listeners::before_move(tx, context_id, &before, &moved, hooks, || {
+            Some(order_after_undo(&before, &origin.chapters, &occupied))
+        })?;
         let mut deferred = Vec::new();
         for (chapter, from) in planned {
             if occupied.contains(&from.sort_key) {
@@ -292,7 +303,6 @@ pub fn undo_move_chapters(
             )?;
         }
 
-        let moved: Vec<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
         let after = read_chapters(tx, context_id)?;
         let mut changes = move_changes(context_id, &before, &after, &moved)?;
         for change in &changes[..moved.len()] {
@@ -331,7 +341,7 @@ pub fn undo_move_chapters(
             (op_id, origin.story_id, context_id, now),
             (&before, &after),
             &moved,
-            hooks,
+            listeners,
         )
     })
 }
@@ -379,17 +389,12 @@ fn notify_moved(
     (op_id, story_id, context_id, now): (OpId, StoryId, ContextId, UtcMs),
     (before, after): (&[Chapter], &[Chapter]),
     moved: &[ChapterId],
-    hooks: &[&dyn NarrativeChangeHook],
+    listeners: Listeners,
 ) -> Result<(), AppError> {
     if same_order(before, after) {
         return Ok(());
     }
-    let moved: HashSet<_> = moved.iter().collect();
-    let told = after
-        .iter()
-        .map(|chapter| chapter.chapter_id)
-        .filter(|id| moved.contains(id))
-        .collect();
+    let told = in_order(after.iter().map(|chapter| chapter.chapter_id), moved);
     NarrativeChange {
         op_id,
         story_id,
@@ -397,7 +402,29 @@ fn notify_moved(
         now,
         kind: NarrativeKind::Moved(told),
     }
-    .notify(tx, hooks)
+    .notify(tx, listeners)
+}
+
+/// Thứ tự kể sau khi mọi Chương của lượt về khóa cũ. Khóa cũ đang bị giữ thì đứng ngay trước khóa đó.
+fn order_after_undo(
+    before: &[Chapter],
+    group: &[(ChapterId, Place, Place)],
+    occupied: &HashSet<String>,
+) -> Vec<ChapterId> {
+    let former: HashMap<_, _> = group.iter().map(|(id, from, _)| (*id, from)).collect();
+    let mut order: Vec<_> = before
+        .iter()
+        .map(|chapter| match former.get(&chapter.chapter_id) {
+            Some(from) => (
+                &from.sort_key,
+                !occupied.contains(&from.sort_key),
+                chapter.chapter_id,
+            ),
+            None => (&chapter.sort_key, true, chapter.chapter_id),
+        })
+        .collect();
+    order.sort_unstable();
+    order.into_iter().map(|(_, _, id)| id).collect()
 }
 
 fn still_empty(

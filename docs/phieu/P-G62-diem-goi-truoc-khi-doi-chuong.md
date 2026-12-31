@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện; Mệnh đề, Dữ kiện theo mốc về sau.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md), mục 9: N2 chỉ báo **sau khi** đã ghi vị trí mới, nên P-E51 Phần 2 và P-G55 không đọc được giá trị cũ. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1634](https://github.com/nguyenvanhoang0/Lilikan/pull/1634).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1634 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1634 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E51](P-E51-nen-tren-man-menh-de.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)
 
 ## Mục lục đọc
@@ -67,14 +67,14 @@ Một mô-đun đăng ký nghe mạch kể. Tác giả dời Chương 24 lên tr
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3 với kho nhiều Quyển.
-- [ ] Bộ thử của P-A84, P-M69, P-M70 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3 với kho nhiều Quyển.
+- [x] Bộ thử của P-A84, P-M69, P-M70 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,4 +83,14 @@ Mở việc nào ở Cần xử lý.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 9/9.** Đọc thêm: thân `lib_chapter_move_with_hooks`, `move_before`, `place_chapter` (`chapter.rs`), `delete_volume` (`volume.rs`), `apply`, `undo_position` (`narrative.rs`) vì phiếu sửa chính các chỗ này; `volume_undo.rs` để biết hoàn tác xóa Quyển không đổi mạch kể; bộ thử `narrative.rs`, `chapter_moves.rs`, `m04_tl/tests/scene_change.rs`, `src-tauri/src/tests/module_hooks.rs`; báo cáo #1634.
+- **Điểm nối.** `NarrativeChangeHook` và `SceneChangeHook` thêm hai hàm có thân mặc định: `before` (mặc định không giữ gì) và `apply_after` (mặc định gọi `apply`). Mô-đun cần giá trị cũ thì khai cả hai; mô-đun đang có không phải sửa. `before` của Chương nhận `(tx, context_id, chapters)`, của cảnh nhận `(tx, context_id)`.
+- **Lượt dời Chương** tính thứ tự kể mới trong bộ nhớ trước khi ghi (`order_after_steps`, `order_after_undo`). Nhờ vậy lượt không đổi gì thì không gọi lần nào, và `chapters` đúng bằng danh sách `Moved` ở lần sau. Phiếu sau dời Chương bằng đường mới ([P-A99](P-A99-chia-chuong-loi.md)) thì gọi `Listeners::before_move` trước khi ghi.
+- **Lưu trữ, khôi phục** truyền `chapters` rỗng theo Hợp đồng: rỗng nghĩa là chưa biết, không phải là không có Chương nào đổi.
+- **Ca 1b, đổi chỗ Quyển:** lệnh không nhận danh sách điểm nối nên không gọi được; có ca IPC giữ điều này.
+- **Bất biến 1, phần «không ghi gì»** là giao ước ghi ở chú thích hàm. Lõi không chặn mô-đun ghi ở lần gọi trước.
+- **Bộ thử:** `n2_library/tests/narrative_before.rs`, `m04_tl/tests/scene_change/before.rs`, một ca IPC ở `module_hooks.rs`. Bảng «ca → bộ thử → đỏ» ở thân PR.
+- **Ngoài Phạm vi sửa:** không. `src-tauri/src/module_hooks.rs` không phải đổi.
+- **Kiểm tại máy:** xem thân PR. Ba ca `n5_search::rebuild_faults` đỏ khi chạy bằng root vì root bỏ qua quyền chỉ đọc; chạy bằng người dùng thường thì đạt.
+- **Câu hỏi cho TL:** không có câu nào chặn. Lưu trữ thật ra tính trước được danh sách Chương; đã giữ rỗng theo Hợp đồng, phiếu nào cần thì mở rộng sau.
+- **Tiêu hao:** một phiên; phần trăm hạn mức không đọc được từ phiên tự động.
