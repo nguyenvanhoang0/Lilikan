@@ -2,20 +2,25 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md). TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 9. Ca 5b thêm 30/12 từ câu 2, 3 của [#1333](https://github.com/nguyenvanhoang0/Lilikan/pull/1333). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md). TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 9. Ca 5b thêm 30/12 từ câu 2, 3 của [#1333](https://github.com/nguyenvanhoang0/Lilikan/pull/1333). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1662](https://github.com/nguyenvanhoang0/Lilikan/pull/1662). TL sửa 31/12 theo mô phỏng [#1675](https://github.com/nguyenvanhoang0/Lilikan/pull/1675).
 
-- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N7), Hợp đồng · **Mô phỏng** #1675 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**8 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–91 | 28–91 | 1.063 |
 | 2 | `app/src/lib/features/search/results.ts` | dòng 1–273 | 1–273 | 992 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 1–20 | 1–20 | 125 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 75–76 | 75–76 | 147 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 60–110 | 60–110 | 249 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 185–240 | 185–240 | 222 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 95–160 | 95–160 | 293 |
+| 7 | `app/src/lib/bridge/tauri-search.ts` | dòng 130–180 | 130–180 | 194 |
+| 8 | `src-tauri/src/tests/search.rs` | dòng 1–60 | 1–60 | 162 |
 
 ## Mục tiêu
 
@@ -45,13 +50,17 @@ Rà mọi chỗ nhắc Hạnh ở Truyện 96 Chương có tên: danh sách đ�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/` (lệnh Tìm kiếm); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `search_query`, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/search/`, `app/tests/`; tệp sinh. Không đổi DDL.
+`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; các nơi đang dựng thẳng `SearchQueryReq`, gồm `crates/lilikan-core/src/modules/m01_idea/search.rs` (chỉ thêm trường trống); `src-tauri/src/` (lệnh Tìm kiếm, `main.rs`); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `search_query`, hai lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/search/`, `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Không đổi DDL.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Đếm theo Chương là **một yêu cầu riêng**, chỉ chạy khi tác giả chuyển sang «Theo Chương», không dừng ở 1.000, hủy được, có mức thời gian riêng do kế hoạch đo và nêu; lượt tìm đầu giữ tốc độ của P-C35, nơi mã nay dừng đếm và trả số Chương bằng 0; con trỏ trang mang thế hệ chỉ mục **và** số thứ tự sự kiện chỉ mục đã áp tới (lưu một Chương không đổi thế hệ). Số này cũng tăng khi lưu ở Truyện khác: lệch thì tìm lại rồi so, chỉ báo «đã đổi» khi kết quả trong phạm vi khác đi.
 - Ca 7: `search_query` nhận thêm `aliases` (tối đa 20 cách gọi); vắng thì như nay. Cầu nối thật (`tauri-search.ts`) nay bỏ qua trường này.
 - Ca 7: mỗi cách gọi luôn khớp **nguyên cụm**, kể cả khi [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md) đổi mặc định của câu nhiều từ.
+- **Đếm theo Chương:** `search_chapter_counts` nhận đúng bộ lọc của `search_query` kèm `request_id`, trả từng Chương với số đoạn (dòng khớp tiêu đề đếm riêng) và tổng; `search_chapter_counts_cancel` { `op_id`, `request_id` }, loại `mutation` như `vault_job_cancel`. Màn ghi «Đang đếm…» kèm «Thôi»; thôi thì giữ kết quả của lượt đầu.
+- `cursor`, `aliases` là trường không bắt buộc. `indexed_seq` trống (chỉ mục cũ) thì con trỏ chỉ mang thế hệ. `aliases`: bỏ cách gọi trống và trùng; quá 20 (`toi_da_cach_goi` ở `[tim]`) thì `input.invalid`.
+- Ca 5b: k / N ở cả hai cấp theo thứ tự đoạn **trong Chương**; thay câu «không cần thống nhất» của P-F32. Ca 5c sửa ở mọi chỗ đang đếm `hits.length`, cả số của Quyển, cách xếp theo số đoạn và dải mật độ.
+- Ca 8: vạch chỉ hiện khi xếp theo thứ tự truyện. [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) sửa cùng màn: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -60,7 +69,6 @@ Rà mọi chỗ nhắc Hạnh ở Truyện 96 Chương có tên: danh sách đ�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

@@ -3,11 +3,12 @@
 use std::ops::Range;
 
 use rusqlite::{Statement, params};
+use unicode_normalization::UnicodeNormalization;
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::common::error::AppError;
 
-use super::analyzer::{fold_accents, keep_accents};
+use super::analyzer::fold_accents;
 
 /// Tìm vùng đầu tiên do FTS5 đánh dấu trên khóa đã đối chiếu. Vị trí sai trả `db.integrity`.
 pub(super) fn match_range(
@@ -18,7 +19,6 @@ pub(super) fn match_range(
     source: &str,
     folded: bool,
 ) -> Result<Range<usize>, AppError> {
-    let analyze = if folded { fold_accents } else { keep_accents };
     // Dấu mở và đóng dùng chung một chuỗi không thể có trong khóa, kể cả với tiêu đề
     // chứa ký tự điều khiển. U+0001 chỉ đứng đầu để hai dấu không chồng nhau.
     let tails = key.split('\u{1}').skip(1);
@@ -36,21 +36,31 @@ pub(super) fn match_range(
         return Err(AppError::new("db.integrity").with_detail("Missing FTS match offsets"));
     };
     let bytes = prefix.len()..prefix.len() + matched.len();
-    source_range(source, bytes, analyze)
+    source_range(source, key, bytes, folded)
         .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid FTS match offsets"))
 }
 
 fn source_range(
     source: &str,
+    key: &str,
     bytes: Range<usize>,
-    analyze: fn(&str) -> String,
+    folded: bool,
 ) -> Option<Range<usize>> {
+    // Dời dấu thanh giữa hai cụm đổi số byte của từng cụm («ùy» thành «uỳ») nhưng không đổi số ký tự
+    // NFC. Vì vậy lấy độ dài từ chính khóa, không phân tích lại từng cụm rời.
+    let mut key_chars = key.chars();
     let mut byte_start = 0;
     let mut utf16_start = 0;
     let mut range: Option<Range<usize>> = None;
     // Dùng biên cụm gốc để biên khớp luôn bao trọn dấu kết hợp và cụm emoji.
     for grapheme in source.graphemes(true) {
-        let byte_end = byte_start + analyze(grapheme).len();
+        let key_length = if folded {
+            fold_accents(grapheme).len()
+        } else {
+            let chars = key_chars.by_ref().take(grapheme.nfc().count());
+            chars.map(char::len_utf8).sum()
+        };
+        let byte_end = byte_start + key_length;
         let utf16_end = utf16_start + grapheme.encode_utf16().count();
         if byte_start < byte_end && byte_start < bytes.end && bytes.start < byte_end {
             range.get_or_insert(utf16_start..utf16_end).end = utf16_end;

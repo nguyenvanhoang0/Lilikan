@@ -1,6 +1,6 @@
 //! Ca dùng Truyện và phần Truyện trên Kệ Thư viện.
 
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::{Deserialize, Serialize};
@@ -17,13 +17,14 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, LibraryId, OpId, StoryId},
+        id::{ChapterId, ContextId, LibraryId, OpId, StoryId},
     },
     foundation::{
         n1_vault::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
+        n5_search::fold_accents,
         n6_framework::configuration::{receive_story_defaults, refresh_story_defaults},
     },
 };
@@ -94,16 +95,50 @@ pub enum ShelfSort {
     TitleAsc,
     TitleDesc,
     CreatedUtcMs,
+    /// Lần sửa cuối (`last_edited`), mới nhất trước; Truyện chưa viết đứng sau mọi Truyện đã viết.
+    EditedUtcMs,
 }
 
 /// Các Truyện trên trang Kệ.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibShelfListRes {
-    pub stories: Vec<Story>,
+    pub stories: Vec<ShelfStory>,
     pub total_stories: i64,
     pub library_context_id: Option<ContextId>,
     pub library_id: Option<LibraryId>,
+}
+
+/// Truyện trên Kệ, kèm số liệu của thẻ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ShelfStory {
+    #[serde(flatten)]
+    pub story: Story,
+    /// Số Quyển còn trong mạch.
+    pub volume_count: i64,
+    /// Số Chương còn trong mạch chính, như danh sách Chương của Truyện.
+    pub chapter_count: i64,
+    pub last_edited: ShelfEdit,
+}
+
+/// Lần sửa cuối của Truyện: lần ghi nội dung mới nhất của các Doc đang dùng, trừ loại `body`.
+/// Chưa ghi lần nào thì là `updated_utc_ms` của Truyện.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ShelfEdit {
+    pub utc_ms: UtcMs,
+    /// Chương vừa sửa, trống khi vừa sửa bản thảo hoặc chưa viết gì.
+    pub chapter: Option<ShelfChapter>,
+}
+
+/// Chương ghi trên thẻ ở Kệ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ShelfChapter {
+    /// Số Chương như `lib_chapter_list`, trống khi loại Chương không đánh số.
+    pub chapter_no: Option<i64>,
+    pub title: String,
 }
 
 /// Mở lại Truyện còn trống, hoặc tạo Truyện và chụp mặc định Thư viện trong một giao dịch.
@@ -253,7 +288,7 @@ pub(super) fn default_shelf_page_size() -> Result<i64, AppError> {
         .clone()
 }
 
-fn shelf_page(
+pub(super) fn shelf_page(
     conn: &Connection,
     req: &LibShelfListReq,
     offset: i64,
@@ -265,10 +300,15 @@ fn shelf_page(
          ORDER BY s.sort_key, s.created_utc_ms, s.story_id"
     ))?;
     let query = normalize_shelf_title(req.title_filter.as_deref().unwrap_or_default().trim());
+    // Gõ không dấu thì so bỏ dấu; gõ có dấu thì giữ dấu để thu hẹp kết quả.
+    let unaccented = fold_accents(&query) == query;
     let mut stories = Vec::new();
     for story in stmt.query_map([], read_story)? {
         let story = story?;
-        if query.is_empty() || normalize_shelf_title(&story.title).contains(&query) {
+        if query.is_empty()
+            || normalize_shelf_title(&story.title).contains(&query)
+            || (unaccented && fold_accents(&story.title).contains(&query))
+        {
             stories.push(story);
         }
     }
@@ -282,15 +322,33 @@ fn shelf_page(
         Some(ShelfSort::CreatedUtcMs) => {
             stories.sort_by_key(|story| (std::cmp::Reverse(story.created_utc_ms), story.story_id));
         }
-        None => {}
+        Some(ShelfSort::EditedUtcMs) | None => {}
     }
     let total_stories = i64::try_from(stories.len())
         .map_err(|_| AppError::new("db.integrity").with_detail("Story count overflow"))?;
-    let stories = stories
-        .into_iter()
-        .skip(usize::try_from(offset).unwrap_or(usize::MAX))
-        .take(usize::try_from(limit).unwrap_or(usize::MAX))
-        .collect();
+    let cut = |stories: Vec<Story>| -> Vec<Story> {
+        stories
+            .into_iter()
+            .skip(usize::try_from(offset).unwrap_or(usize::MAX))
+            .take(usize::try_from(limit).unwrap_or(usize::MAX))
+            .collect()
+    };
+    // Sắp theo lần sửa cần mốc của mọi Truyện khớp tên; thứ tự khác chỉ cần của trang.
+    let (stories, edits) = if matches!(req.sort, Some(ShelfSort::EditedUtcMs)) {
+        let edits = read_last_edits(conn, &stories)?;
+        stories.sort_by_key(|story| {
+            let edit = edits.get(&story.story_id);
+            let edited = edit.map_or(story.updated_utc_ms, |edit| edit.utc_ms);
+            // Truyện chưa viết đứng sau mọi Truyện đã viết, kể cả khi vừa đổi tên hay bìa.
+            (edit.is_none(), std::cmp::Reverse(edited), story.story_id)
+        });
+        (cut(stories), edits)
+    } else {
+        let stories = cut(stories);
+        let edits = read_last_edits(conn, &stories)?;
+        (stories, edits)
+    };
+    let stories = shelf_cards(conn, stories, &edits)?;
     // Kho cũ chưa có phạm vi Thư viện trả rỗng như các phép đọc theo scope.
     let (library_context_id, library_id) = conn
         .query_row(
@@ -314,6 +372,160 @@ fn shelf_page(
         library_id,
     })
 }
+
+struct LastEdit {
+    utc_ms: UtcMs,
+    chapter_id: Option<ChapterId>,
+}
+
+fn json_ids(ids: impl Iterator<Item = Uuid>) -> String {
+    let ids: Vec<_> = ids.map(|id| id.simple().to_string()).collect();
+    serde_json::json!(ids).to_string()
+}
+
+fn story_ids(stories: &[Story]) -> String {
+    json_ids(stories.iter().map(|story| story.story_id.0))
+}
+
+/// Doc vừa ghi nội dung sau cùng của mỗi Truyện. Truyện chưa ghi lần nào thì không có trong kết quả.
+fn read_last_edits(
+    conn: &Connection,
+    stories: &[Story],
+) -> Result<HashMap<StoryId, LastEdit>, AppError> {
+    // `CROSS JOIN` giữ thứ tự nối đi từ Truyện, như `SHELF_CHAPTERS`.
+    // Mọi nhánh còn dùng đều là sửa Truyện; Chương của Doc lấy theo mạch chính, nơi Kệ đếm Chương.
+    let mut stmt = conn.prepare(
+        "SELECT story_id, edited, chapter_id FROM (
+           SELECT main.scope_id AS story_id, h.last_content_write_utc_ms AS edited, cd.chapter_id,
+                  ROW_NUMBER() OVER (
+                    PARTITION BY main.scope_id
+                    ORDER BY h.last_content_write_utc_ms DESC, cd.chapter_id IS NULL,
+                             COALESCE(cd.chapter_id, h.doc_id)
+                  ) AS place
+           FROM contexts main
+           CROSS JOIN contexts c ON c.scope_id = main.scope_id
+           CROSS JOIN objects co ON co.object_id = c.context_id
+             AND co.lifecycle = 'active' AND co.presence = 'present'
+           CROSS JOIN doc_heads h ON h.context_id = c.context_id
+           CROSS JOIN docs d ON d.doc_id = h.doc_id AND d.doc_kind <> 'body'
+           CROSS JOIN objects o ON o.object_id = h.doc_id
+             AND o.lifecycle = 'active' AND o.presence = 'present'
+           LEFT JOIN chapter_docs cd ON cd.context_id = main.context_id AND cd.doc_id = h.doc_id
+           LEFT JOIN chapters ch ON ch.chapter_id = cd.chapter_id
+           LEFT JOIN objects cho ON cho.object_id = cd.chapter_id
+           LEFT JOIN chapter_placements p
+             ON p.context_id = cd.context_id AND p.chapter_id = cd.chapter_id
+           LEFT JOIN doc_placements dp ON dp.context_id = h.context_id AND dp.doc_id = h.doc_id
+           LEFT JOIN volumes v ON v.volume_id = COALESCE(p.volume_id, dp.volume_id)
+           LEFT JOIN objects vo ON vo.object_id = v.volume_id
+           WHERE main.context_kind = 'main'
+             AND main.scope_id IN (SELECT unhex(value) FROM json_each(?1))
+             AND h.last_content_write_utc_ms IS NOT NULL
+             AND (cd.chapter_id IS NULL
+                  OR (ch.detached = 0 AND cho.lifecycle = 'active' AND cho.presence = 'present'))
+             AND (v.volume_id IS NULL
+                  OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
+         ) WHERE place = 1",
+    )?;
+    Ok(stmt
+        .query_map([story_ids(stories)], |row| {
+            Ok((
+                StoryId::from_bytes(row.get(0)?),
+                LastEdit {
+                    utc_ms: row.get(1)?,
+                    chapter_id: row
+                        .get::<_, Option<[u8; 16]>>(2)?
+                        .map(ChapterId::from_bytes),
+                },
+            ))
+        })?
+        .collect::<Result<_, _>>()?)
+}
+
+/// Gắn số liệu của thẻ vào các Truyện của trang, với số câu SQL không theo số Truyện.
+fn shelf_cards(
+    conn: &Connection,
+    stories: Vec<Story>,
+    edits: &HashMap<StoryId, LastEdit>,
+) -> Result<Vec<ShelfStory>, AppError> {
+    let ids = story_ids(&stories);
+    let count = |sql: &str| -> Result<HashMap<StoryId, i64>, AppError> {
+        Ok(conn
+            .prepare(sql)?
+            .query_map([&ids], |row| {
+                Ok((StoryId::from_bytes(row.get(0)?), row.get(1)?))
+            })?
+            .collect::<Result<_, _>>()?)
+    };
+    let volumes = count(
+        "SELECT v.story_id, COUNT(*) FROM volumes v JOIN objects o ON o.object_id = v.volume_id
+         WHERE v.story_id IN (SELECT unhex(value) FROM json_each(?1))
+           AND v.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
+         GROUP BY v.story_id",
+    )?;
+    let chapters = count(&format!(
+        "SELECT p.story_id, COUNT(*) {SHELF_CHAPTERS} GROUP BY p.story_id"
+    ))?;
+    let edited = json_ids(
+        stories
+            .iter()
+            .filter_map(|story| edits.get(&story.story_id)?.chapter_id)
+            .map(|id| id.0),
+    );
+    // Số đếm trên cả Truyện như `read_chapters`, rồi mới lọc Chương cần ghi.
+    let named: HashMap<ChapterId, ShelfChapter> = conn
+        .prepare(&format!(
+            "SELECT chapter_id, chapter_no, title FROM (
+               SELECT c.chapter_id, c.title,
+                      CASE k.numbering
+                        WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
+                        WHEN 'own_seq' THEN COUNT(*) OVER kind
+                      END AS chapter_no
+               {SHELF_CHAPTERS}
+               WINDOW story AS (PARTITION BY p.context_id ORDER BY p.sort_key, c.chapter_id),
+                      kind AS (PARTITION BY p.context_id, c.kind_id ORDER BY p.sort_key, c.chapter_id)
+             ) WHERE chapter_id IN (SELECT unhex(value) FROM json_each(?2))"
+        ))?
+        .query_map([&ids, &edited], |row| {
+            Ok((
+                ChapterId::from_bytes(row.get(0)?),
+                ShelfChapter {
+                    chapter_no: row.get(1)?,
+                    title: row.get(2)?,
+                },
+            ))
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(stories
+        .into_iter()
+        .map(|story| {
+            let edit = edits.get(&story.story_id);
+            ShelfStory {
+                volume_count: volumes.get(&story.story_id).copied().unwrap_or_default(),
+                chapter_count: chapters.get(&story.story_id).copied().unwrap_or_default(),
+                last_edited: ShelfEdit {
+                    utc_ms: edit.map_or(story.updated_utc_ms, |edit| edit.utc_ms),
+                    chapter: edit.and_then(|edit| named.get(&edit.chapter_id?)).cloned(),
+                },
+                story,
+            }
+        })
+        .collect())
+}
+
+/// Chương còn trong mạch chính của các Truyện ở `?1`, cùng điều kiện với `read_chapters`.
+/// `CROSS JOIN` giữ thứ tự nối đi từ Truyện: để SQLite tự chọn thì nó quét mọi đối tượng của kho.
+const SHELF_CHAPTERS: &str = "FROM contexts main
+     CROSS JOIN chapter_placements p ON p.context_id = main.context_id
+     CROSS JOIN chapters c ON c.chapter_id = p.chapter_id
+     CROSS JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
+     CROSS JOIN objects o ON o.object_id = c.chapter_id
+     LEFT JOIN volumes v ON v.volume_id = p.volume_id
+     LEFT JOIN objects vo ON vo.object_id = v.volume_id
+     WHERE main.context_kind = 'main'
+       AND main.scope_id IN (SELECT unhex(value) FROM json_each(?1))
+       AND c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
+       AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))";
 
 // Theo thứ tự dấu tiếng Việt: ngang, huyền, hỏi, ngã, sắc, nặng.
 const VOWEL_TONES: [(char, &str); 12] = [

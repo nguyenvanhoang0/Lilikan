@@ -49,7 +49,7 @@ async function openBox(page) {
 // Tạo một Truyện, trả mã của nó.
 async function story(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(page).toHaveURL(/#\/story\//);
   return (await page.evaluate(() => location.hash)).split("/")[2];
 }
@@ -312,11 +312,11 @@ test("case 8: ideas off or a read-only vault says why and opens nothing", async 
   page,
 }) => {
   await page.goto("/?ideas=off");
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   await page.keyboard.press(KEY);
   await expect(toast(page)).toContainText("Ý tưởng đang tắt ở Thư viện");
   await expect(box(page)).toBeHidden();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(
     page.getByRole("heading", { name: "Truyện chưa đặt tên", level: 1 }),
   ).toBeVisible();
@@ -368,7 +368,7 @@ for (const [name, body, wanted] of [
 ])
   test(`case 9: a dialog led by a ${name}`, async ({ page }) => {
     await page.goto("/");
-    await expect(button(page, "Truyện mới")).toBeVisible();
+    await expect(button(page, "+ Tạo Truyện")).toBeVisible();
     const focused = await page.evaluate(async (html) => {
       const { ModalFocus } = await import("/src/lib/ui/overlay/modal.ts");
       const node = document.createElement("dialog");

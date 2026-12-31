@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `moc.v1`, codec M7.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4. Chủ dự án chốt 31/12 08:03, câu 35 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4. Chủ dự án chốt 31/12 08:03, câu 35 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** M7 bước 2 (đợt 6)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** M7 bước 2 (đợt 6)
 
 ## Mục lục đọc
 
@@ -58,7 +58,7 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 - Biên nhận thêm `world` (phút) và `event` (ID sự kiện, trước hoặc sau).
 - Phải xong cùng lúc ba việc: đường đọc nhận hai dạng (`READABLE` nay bỏ qua lặng lẽ), `moc.v1` có dạng biên và lý do mới, codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) mang được.
 - Giờ đọc qua `lich.v1` (`events_get` theo ID, `scene_times`), không đọc bảng M5. Sự kiện ở Lưu trữ nhận ra lúc đọc qua `lifecycle`: kết quả «không rõ», lý do riêng; việc Cần gắn lại tạo ở lượt xét lại kế tiếp, không đòi P-M90 báo.
-- **Cần chốt khi mở:** `moc.v1` thêm trường tùy chọn hay lên `v2`; TL quyết theo số bên đọc lúc đó.
+- `moc.v1` thêm trường không bắt buộc, giữ `v1`, cùng cách với P-G14 (TL chốt 31/12).
 
 ## Miền hỗ trợ
 

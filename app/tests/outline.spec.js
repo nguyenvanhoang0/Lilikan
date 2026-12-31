@@ -523,7 +523,7 @@ test.describe("9b the Timeline column of the studio", () => {
   // Truyện mới có một Chương trong hoặc ngoài Quyển, và hai cảnh ở Chưa phân bổ.
   async function studio(page, inVolume) {
     await page.goto("/");
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await button(page, "Chương mới").click();
     await expect(page.locator(".ProseMirror").first()).toBeFocused();
     await page.keyboard.insertText("Hạnh bước lên cầu.");

@@ -1,0 +1,152 @@
+{
+ "phien_ban": 2,
+ "mo_ta": "Phép quy hai cách đặt dấu thanh (P-G16), dùng chung cho bo_dau.py, lõi Rust và giao diện. 'bang' là mọi cặp chữ thường được quy; 'ca' là chữ vào và chữ giữ dấu sau NFC rồi quy.",
+ "bang": [
+  {
+   "dau_truoc": "òa",
+   "dau_sau": "oà"
+  },
+  {
+   "dau_truoc": "óa",
+   "dau_sau": "oá"
+  },
+  {
+   "dau_truoc": "ỏa",
+   "dau_sau": "oả"
+  },
+  {
+   "dau_truoc": "õa",
+   "dau_sau": "oã"
+  },
+  {
+   "dau_truoc": "ọa",
+   "dau_sau": "oạ"
+  },
+  {
+   "dau_truoc": "òe",
+   "dau_sau": "oè"
+  },
+  {
+   "dau_truoc": "óe",
+   "dau_sau": "oé"
+  },
+  {
+   "dau_truoc": "ỏe",
+   "dau_sau": "oẻ"
+  },
+  {
+   "dau_truoc": "õe",
+   "dau_sau": "oẽ"
+  },
+  {
+   "dau_truoc": "ọe",
+   "dau_sau": "oẹ"
+  },
+  {
+   "dau_truoc": "ùy",
+   "dau_sau": "uỳ"
+  },
+  {
+   "dau_truoc": "úy",
+   "dau_sau": "uý"
+  },
+  {
+   "dau_truoc": "ủy",
+   "dau_sau": "uỷ"
+  },
+  {
+   "dau_truoc": "ũy",
+   "dau_sau": "uỹ"
+  },
+  {
+   "dau_truoc": "ụy",
+   "dau_sau": "uỵ"
+  }
+ ],
+ "ca": [
+  {
+   "vao": "Hòa",
+   "quy": "Hoà"
+  },
+  {
+   "vao": "Hoà",
+   "quy": "Hoà"
+  },
+  {
+   "vao": "HÒA",
+   "quy": "HOÀ"
+  },
+  {
+   "vao": "HOÀ",
+   "quy": "HOÀ"
+  },
+  {
+   "vao": "Hòa",
+   "quy": "Hoà"
+  },
+  {
+   "vao": "Hoà",
+   "quy": "Hoà"
+  },
+  {
+   "vao": "khỏe khoẻ",
+   "quy": "khoẻ khoẻ"
+  },
+  {
+   "vao": "Thúy, thủy; Thuý, thuỷ",
+   "quy": "Thuý, thuỷ; Thuý, thuỷ"
+  },
+  {
+   "vao": "hòan hoàn",
+   "quy": "hoàn hoàn"
+  },
+  {
+   "vao": "húyt huýt",
+   "quy": "huýt huýt"
+  },
+  {
+   "vao": "ngòeo ngoèo",
+   "quy": "ngoèo ngoèo"
+  },
+  {
+   "vao": "giòa gioà",
+   "quy": "gioà gioà"
+  },
+  {
+   "vao": "quý quỳ quỷ quỹ quỵ",
+   "quy": "quý quỳ quỷ quỹ quỵ"
+  },
+  {
+   "vao": "qúy QÙY",
+   "quy": "qúy QÙY"
+  },
+  {
+   "vao": "quà quả què quẻ",
+   "quy": "quà quả què quẻ"
+  },
+  {
+   "vao": "mùa của cúi hỏi hói",
+   "quy": "mùa của cúi hỏi hói"
+  },
+  {
+   "vao": "hoa hoe huy",
+   "quy": "hoa hoe huy"
+  },
+  {
+   "vao": "bò ao, tủ y",
+   "quy": "bò ao, tủ y"
+  },
+  {
+   "vao": "ngoằn hoẵng hồa hừy",
+   "quy": "ngoằn hoẵng hồa hừy"
+  },
+  {
+   "vao": "òå",
+   "quy": "òå"
+  },
+  {
+   "vao": "",
+   "quy": ""
+  }
+ ]
+}

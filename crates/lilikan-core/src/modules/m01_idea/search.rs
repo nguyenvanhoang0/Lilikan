@@ -3,7 +3,6 @@
 use std::{
     collections::{HashMap, HashSet},
     num::NonZeroU32,
-    sync::OnceLock,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -28,8 +27,7 @@ use crate::{
         },
         n5_search::{
             SearchProjection, SearchProjector, SearchQueryReq, SearchScope, SearchSegment,
-            SearchSources, SearchTarget, fold_accents, has_accents, keep_accents, search_query,
-            search_status,
+            SearchSources, SearchTarget, read_search_index, search_query,
         },
         n6_framework::configuration::read_scope_features,
     },
@@ -311,67 +309,32 @@ pub(super) fn index_hits(
     context_id: Option<ContextId>,
     query: &str,
 ) -> Result<Vec<(Uuid, String, Uuid)>, AppError> {
-    let vault_id: Option<[u8; 16]> = workspace
-        .query_row(
-            "SELECT vault_id FROM vault_info WHERE singleton = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?;
-    let Some(vault_id) = vault_id else {
-        return Ok(Vec::new());
-    };
-    let analyzer_version = configured_analyzer_version()?;
-    if search_status(vault)?.analyzer_version != Some(analyzer_version) {
-        return Ok(Vec::new());
-    }
-    let (column, term) = if has_accents(query) {
-        ("body", keep_accents(query))
-    } else {
-        ("body_folded", fold_accents(query))
-    };
-    let pattern = format!("{column}: \"{}\"", term.replace('"', "\"\""));
-    vault.read(DbFile::Index, |index| {
+    // Luật bộ phân tích đi theo chỉ mục đang đọc, nên ý tưởng không trống trong lúc dựng lại sau khi
+    // nâng cấp (phiếu P-G16).
+    let hits = read_search_index(vault, workspace, query, |index, generation, pattern| {
         let mut query = index.prepare(
             "SELECT DISTINCT s.context_id,s.source_kind,s.source_id
              FROM search_postings JOIN search_sources s ON s.fts_rowid = search_postings.rowid
-             JOIN search_meta m ON m.generation = s.generation AND m.singleton = 1
-             WHERE search_postings MATCH ?1 AND ((?2 IS NULL AND s.source_kind='doc' AND s.source_part='n3')
-             OR ((?2 IS NULL OR s.context_id=?2) AND s.source_part=?3))
-               AND m.vault_id = ?4 AND m.analyzer_version = ?5",
+             WHERE search_postings MATCH ?1 AND s.generation = ?4
+               AND ((?2 IS NULL AND s.source_kind='doc' AND s.source_part='n3')
+                 OR ((?2 IS NULL OR s.context_id=?2) AND s.source_part=?3))",
         )?;
         let hits = query.query_map(
             params![
                 pattern,
-                context_id.map(|id|id.to_bytes()),
+                context_id.map(|id| id.to_bytes()),
                 IDEA_PART,
-                vault_id,
-                analyzer_version
+                generation
             ],
-            |row| Ok((Uuid::from_bytes(row.get(0)?),row.get(1)?,Uuid::from_bytes(row.get(2)?))),
+            |row| {
+                Ok((
+                    Uuid::from_bytes(row.get(0)?),
+                    row.get(1)?,
+                    Uuid::from_bytes(row.get(2)?),
+                ))
+            },
         )?;
         Ok(hits.collect::<rusqlite::Result<_>>()?)
-    })
-}
-
-fn configured_analyzer_version() -> Result<i64, AppError> {
-    // Bộ thử của N5 đối chiếu phiên bản mã với cùng tham số này.
-    static VERSION: OnceLock<Result<i64, AppError>> = OnceLock::new();
-    VERSION
-        .get_or_init(|| {
-            let defaults: toml::Value = toml::from_str(include_str!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
-            )))
-            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-            defaults
-                .get("tim")
-                .and_then(|search| search.get("phien_ban_bo_phan_tich"))
-                .and_then(|entry| entry.get("gia_tri"))
-                .and_then(toml::Value::as_integer)
-                .ok_or_else(|| {
-                    AppError::new("internal.bug").with_detail("Missing search analyzer version")
-                })
-        })
-        .clone()
+    })?;
+    Ok(hits.unwrap_or_default())
 }

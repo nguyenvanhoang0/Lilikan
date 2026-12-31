@@ -47,7 +47,7 @@ const stream = async (page) =>
 async function openStory(page, ...titles) {
   // Hai mươi mốt ca chạy qua nhiều Chương: tạo bằng thao tác thật của tác giả, không dựng kho tay.
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   const docs = {};
   for (const title of titles) {
     await button(page, "Chương mới").click();

@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F65`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F65`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 195 |
 | 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 512 |
 | 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 360 |
-| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 47 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 143 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
 
 ## Mục tiêu
@@ -35,6 +35,7 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
 | 6b | Cảnh | hàng có tên, Truyện, Quyển hoặc Chương cũ (cảnh ở Timeline độc lập thì tên Timeline); trang đọc hiện tóm tắt |
 | 6d | Timeline độc lập đã cất ([P-G68](P-G68-timeline-doc-lap-doi-ten-cat-xoa.md)) | có hàng riêng, ghi số mục; mục bên trong đã cất riêng thì ghi «Timeline đang ở Lưu trữ», Khôi phục mờ. P-G68 chưa gộp thì để bên gộp sau nối |
+| 6e | Lấy lại một Chương ở tab Lưu trữ của Thư viện | số trên tab, thẻ Truyện ở Kệ và danh sách bản thảo cùng đổi một lúc; nay chỉ số trên tab đổi, thẻ vẫn ghi số Chương cũ. Kho chỉ còn một Truyện đang cất ([P-G31](P-G31-luu-tru-ca-truyen.md)) thì lấy lại xong không hiện màn «kho trống» |
 | 6c | Cảnh thuộc một Chương đang ở Lưu trữ | hàng và thông báo khôi phục ghi «Chương 9 đang ở Lưu trữ, lấy lại Chương thì cảnh mới hiện»; không có hộp hỏi |
 | 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
 | 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)) |

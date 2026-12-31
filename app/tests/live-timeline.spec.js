@@ -527,7 +527,7 @@ test("the back button returns to where the timeline was opened", async ({
   await expect(page).toHaveURL(new RegExp(`#/story/${STORY}$`));
 
   await page.goto("/#/library");
-  await page.getByRole("tab", { name: "Timeline", exact: true }).click();
+  await page.getByRole("tab", { name: /^Timeline/ }).click();
   await page.locator("[data-item]").first().dblclick();
   await expect(chapter(page)).toHaveCount(2);
   await button(page, "Quay lại").click();

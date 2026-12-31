@@ -20,9 +20,12 @@ import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
 import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
+import type { LibraryId } from "../../types/gen/LibraryId";
 import type { OpId } from "../../types/gen/OpId";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
 import { PARAMS } from "../../types/gen/params";
+import type { ShelfSort } from "../../types/gen/ShelfSort";
+import type { ShelfStory } from "../../types/gen/ShelfStory";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { Volume } from "../../types/gen/Volume";
@@ -36,13 +39,17 @@ export interface ShelfQuery {
   // Trang bắt đầu từ 1. Cỡ trang trống dùng `lib.page_size`.
   readonly page: number;
   readonly page_size: number | null;
+  // Vắng là mọi Truyện, theo thứ tự Kệ.
+  readonly title_filter?: string;
+  readonly sort?: ShelfSort | null;
 }
 
 export interface ShelfPage {
-  readonly stories: Story[];
+  readonly stories: ShelfStory[];
   readonly total_stories: number;
   readonly page: number;
   readonly page_size: number;
+  readonly library_id: LibraryId | null;
   // Trống ở kho chỉ đọc chưa có phạm vi Thư viện: không có nơi chứa bản thảo độc lập.
   readonly library_context_id: ContextId | null;
 }
@@ -245,13 +252,13 @@ export function libraryAdapter(
 
   return {
     readStory,
-    async listShelf({ page, page_size }) {
+    async listShelf({ page, page_size, title_filter, sort }) {
       const size = page_size ?? DEFAULT_SHELF_PAGE_SIZE;
       const res = await commands.libShelfList({
         offset: (page - 1) * size,
         limit: size,
-        title_filter: null,
-        sort: null,
+        title_filter: title_filter || null,
+        sort: sort ?? null,
       });
       return { ...res, page, page_size: size };
     },
