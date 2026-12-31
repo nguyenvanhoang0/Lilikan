@@ -71,6 +71,10 @@ pub(crate) mod module_hooks;
 
 // Lần đầu mở app tự có kho (P-E78).
 mod first_run;
+
+// Phục hồi cạnh kho đang có, danh sách kho và kho chính (P-G43).
+mod side_vault;
+
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;

@@ -1518,6 +1518,13 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
+    vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultRegistrySetPrimary: ({ vault_folder, take_backup_destination }) => {
+      const result = backup.setPrimary(vault_folder, take_backup_destination);
+      return result === null
+        ? rejectWith(appError("vault.not_found"))
+        : Promise.resolve(result);
+    },
     vaultOpen: ({ vault_folder, create_new }) => {
       if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
         return Promise.resolve({ status: "cancelled" });

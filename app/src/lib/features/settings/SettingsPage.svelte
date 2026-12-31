@@ -31,6 +31,9 @@
     type BackupErrorAction,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
+  import VaultList from "./VaultList.svelte";
+  import type { VaultListSource } from "./vault-list";
+  import { parentFolder } from "./vault-path";
 
   interface Props {
     active: boolean;
@@ -42,6 +45,8 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Các kho trên máy và lối mở kho khác (phiếu P-G43).
+    vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
     onexport?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
@@ -67,6 +72,7 @@
     returnLabel,
     onreturn,
     onopen,
+    vaults,
     onexport,
     grouped = false,
     embedded = false,
@@ -102,8 +108,13 @@
   let settingsError = $state<AppError | null>(null);
   let errorOpen = $state(false);
   let restoreOpen = $state(false);
-  let restoreFolder = $state<string | null>(null);
+  // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
+  let restoreParent = $state<string | null>(null);
   let restored = $state<string | null>(null);
+  const besideVault = $derived.by(() => {
+    const current = sample?.folder() ?? vaultFolder;
+    return current === null ? null : parentFolder(current);
+  });
   const run = new JobRun<Intent>();
   const job = $derived(run.job);
   let minimized = $state(false);
@@ -455,9 +466,8 @@
     }
   }
 
-  function startRestore(folder: string | null = null) {
+  function startRestore() {
     restored = null;
-    restoreFolder = folder;
     restoreOpen = true;
   }
 
@@ -465,15 +475,29 @@
     if (!sample || run.busy) return;
     run.busy = true;
     try {
-      const folder = await sample.chooseFolder("restore");
-      if (folder !== null && job === current) {
+      const parent = await sample.chooseFolder("restore");
+      if (parent !== null && job === current) {
         run.job = null;
-        startRestore(folder);
+        restoreParent = parent;
+        startRestore();
       }
     } catch (reason) {
       showSettingsError(reason);
     } finally {
       run.busy = false;
+    }
+  }
+
+  async function chooseRestoreParent(): Promise<string | null> {
+    if (!sample) return null;
+    try {
+      const parent = await sample.chooseFolder("restore");
+      if (parent !== null) restoreParent = parent;
+      return parent;
+    } catch (reason) {
+      restoreOpen = false;
+      showSettingsError(reason);
+      return null;
     }
   }
 
@@ -639,6 +663,14 @@
               {/if}
               {#if vaultNote}
                 <p class="note" data-vault-note>{t(vaultNote)}</p>
+              {/if}
+              {#if vaults}
+                <VaultList
+                  source={vaults}
+                  current={vaultFolder}
+                  added={restored}
+                  {onopen}
+                />
               {/if}
             </section>
             {#if sample}
@@ -1028,11 +1060,14 @@
   generations={libraryRow.listing.generations}
   {restored}
   {backupDisabled}
-  onrestore={(generation: BackupGeneration) =>
+  parent={restoreParent ?? besideVault}
+  taken={vaults?.items.map((item) => item.vault_folder) ?? []}
+  onchoose={chooseRestoreParent}
+  onrestore={(generation: BackupGeneration, folder: string) =>
     void submit({
       kind: "restore",
       directory: generation.directory,
-      folder: restoreFolder,
+      folder,
     })}
   onbackup={() => beginBackup(libraryRow)}
   {onopen}

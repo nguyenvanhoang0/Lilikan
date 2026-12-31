@@ -103,6 +103,11 @@
         />
       {/if}
       {#if registered !== null}
+        <!-- Bản sao lưu của chính một kho trên máy: vẫn dựng được kho thứ hai từ nó (P-G43, ca 9b). -->
+        <Button
+          label={t("shell.vault.found.restore_copy")}
+          onclick={onrestore}
+        />
         <Button
           variant="primary"
           label={t("shell.vault.found.open_registered")}

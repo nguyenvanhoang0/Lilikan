@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 a76ce3a20ca4ec94cc14d967c386e881bcb3a400fa6e047df330ada26a1ed22a
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ba4d1992a435f4b219f339865772d9302132d8ce21f230100c3a3c03e4441a69
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 0d3a9ff35c13023928779696db49cd3b2441304df748bd630d3c01a4dac3059e
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -397,6 +397,10 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
+import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq";
+import type { VaultRegistryListRes } from "../../types/gen/VaultRegistryListRes";
+import type { VaultRegistrySetPrimaryReq } from "../../types/gen/VaultRegistrySetPrimaryReq";
+import type { VaultRegistrySetPrimaryRes } from "../../types/gen/VaultRegistrySetPrimaryRes";
 import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
 import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
@@ -1351,6 +1355,14 @@ export function vaultOpen(req: VaultOpenReq): Promise<VaultOpenRes> {
 
 export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultRebuildFolderRes> {
   return invoke<VaultRebuildFolderRes>("vault_rebuild_folder", { req }).catch(throwAppError);
+}
+
+export function vaultRegistryList(req: VaultRegistryListReq): Promise<VaultRegistryListRes> {
+  return invoke<VaultRegistryListRes>("vault_registry_list", { req }).catch(throwAppError);
+}
+
+export function vaultRegistrySetPrimary(req: VaultRegistrySetPrimaryReq): Promise<VaultRegistrySetPrimaryRes> {
+  return invoke<VaultRegistrySetPrimaryRes>("vault_registry_set_primary", { req }).catch(throwAppError);
 }
 
 export function vaultRestore(req: VaultRestoreReq): Promise<VaultRestoreRes> {

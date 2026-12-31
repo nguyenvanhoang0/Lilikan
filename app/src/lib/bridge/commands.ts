@@ -150,6 +150,8 @@ import {
   edCheckDismissalList,
   edCheckDismissalRemove,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
 import type { OpId } from "../types/gen/OpId";
@@ -175,6 +177,8 @@ export interface WritingCommands {
   readonly edCheckDismissalList: typeof edCheckDismissalList;
   readonly edCheckDismissalRemove: typeof edCheckDismissalRemove;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultRegistryList: typeof vaultRegistryList;
+  readonly vaultRegistrySetPrimary: typeof vaultRegistrySetPrimary;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
   readonly vaultArchivePreview: typeof vaultArchivePreview;
@@ -320,6 +324,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edCheckDismissalList,
   edCheckDismissalRemove,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
   vaultArchive,
   vaultArchiveList,
   vaultArchivePreview,
