@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
 
 ## Mục lục đọc
 
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 1–154 | 1–154 | 529 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 100–240 | 100–240 | 498 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–146 | 1–146 | 479 |
+| 1 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 1–154 | 1–154 | 535 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 100–240 | 100–240 | 513 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–146 | 1–146 | 475 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress_commands.rs` | dòng 1–140 | 1–140 | 506 |
 
 ## Mục tiêu
@@ -34,7 +34,7 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Đã đăng v1, đang viết v2 khác v1 | «đã sửa sau khi đăng»; đã có lần đăng v2 thì so với lần gần nhất ở nơi mặc định |
+| 2 | Đã đăng v1, đang viết v2 khác v1 | «đã sửa sau khi đăng»; đã có lần đăng v2 thì so với lần gần nhất ở cùng nơi đăng |
 | 3 | Lần đăng chưa gắn bản nào; bản đã đăng không còn đọc được | cờ trống, không đoán |
 | 4 | Xác nhận sẵn sàng rồi viết thêm trong cùng buổi | cờ «đã sửa sau khi xác nhận» đúng; trả kèm giờ lưu và tên của bản đã xác nhận |
 | 5 | Chỉ đổi tên Chương, thêm ghi chú | không là sửa chữ |
