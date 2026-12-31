@@ -34,6 +34,8 @@ export interface AppearanceValues {
   readonly pageTarget: (typeof PAGE_TARGETS)[number];
   readonly frameGap: (typeof FRAME_GAPS)[number];
   readonly statusItems: Readonly<Record<StatusItem, boolean>>;
+  // `ed.restore_tabs`: mở lại tab và khung của lần trước (phiếu P-E68).
+  readonly restoreTabs: boolean;
 }
 
 // `id` trùng `data-setting` của dòng chứa điều khiển; không có `id` thì mở nhóm và focus vào tiêu đề nhóm.
@@ -99,6 +101,7 @@ export const DEFAULT_APPEARANCE: AppearanceValues = {
   pageSize: `${DEFAULT_SHELF_PAGE_SIZE}`,
   pageTarget: "page",
   frameGap: "gap",
+  restoreTabs: true,
   statusItems: {
     words: true,
     chars: false,

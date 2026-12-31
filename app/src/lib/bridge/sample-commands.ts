@@ -39,6 +39,7 @@ import {
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
+  INITIAL_VAULT,
   sampleBackup,
   type BackupSampleOptions,
   type SampleBackupRun,
@@ -117,6 +118,7 @@ type ErrorCode = keyof typeof ERROR_CODE;
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
 const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000e8";
+const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
 // `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
@@ -193,8 +195,8 @@ interface SampleState {
   space_point: ResumePoint | null;
   // Mở gần nhất ở khung chính, mới trước. Trống ở bản mẫu đã lưu trước P-B96.
   recent?: RecentDoc[];
-  // Bố cục Soạn thảo của kho mẫu (P-E68). Trống khi chưa ghi lần nào.
-  layout?: string;
+  // Bố cục Soạn thảo theo mã kho (P-E68). Trống khi chưa ghi lần nào.
+  layouts?: Record<string, string>;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
@@ -948,6 +950,8 @@ export function sampleCommands(
             : null,
     };
   }
+  const openVaultId = () =>
+    backup.folder() === INITIAL_VAULT ? SAMPLE_VAULT_ID : OTHER_VAULT_ID;
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
@@ -2300,16 +2304,17 @@ export function sampleCommands(
       })),
     edLayoutGet: () =>
       Promise.resolve({
-        vault_id: SAMPLE_VAULT_ID,
-        layout: state.layout ?? null,
+        vault_id: openVaultId(),
+        layout: state.layouts?.[openVaultId()] ?? null,
       }),
     edLayoutSet: (req) =>
       once(req.op_id, () => {
         const saved =
-          req.vault_id === SAMPLE_VAULT_ID &&
+          req.vault_id === openVaultId() &&
           new TextEncoder().encode(req.layout).length <=
             PARAMS.luu.bo_cuc_toi_da * 1024;
-        if (saved) state.layout = req.layout;
+        if (saved)
+          state.layouts = { ...state.layouts, [req.vault_id]: req.layout };
         return { saved };
       }),
     edResumeGet: (req) =>

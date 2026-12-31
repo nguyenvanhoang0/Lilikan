@@ -113,9 +113,10 @@
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import { EditHandover } from "../lib/workspace/edit-handover";
+  import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import type { DocPaneApi, SceneOpening } from "./doc-pane";
+  import { PROFILE_VIEW, type DocPaneApi, type SceneOpening } from "./doc-pane";
   import DocPane from "./DocPane.svelte";
   import DocTitle from "./DocTitle.svelte";
   import StudioStatus from "./StudioStatus.svelte";
@@ -133,6 +134,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Có khi lượt mở này trở lại bố cục của lần mở app trước (phiếu P-E68), kèm chỗ của các Doc trong đó.
+    restored: readonly DocPlace[] | null;
     // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
     onwrite: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
@@ -211,6 +214,7 @@
     version,
     space,
     onspace,
+    restored,
     onwrite,
     frameGap,
     onframegap,
@@ -248,8 +252,12 @@
     minute: "2-digit",
     hourCycle: "h23",
   });
+  const docKey = (doc: DocTarget) =>
+    JSON.stringify([doc.context_id, doc.doc_id]);
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
-  const places = new SvelteMap<string, LibDocPlaceGetRes>();
+  const places = new SvelteMap<string, LibDocPlaceGetRes>(
+    untrack(() => restored)?.map(({ doc, home }) => [docKey(doc), home]),
+  );
   const placeErrors = new SvelteMap<string, AppError>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
@@ -282,8 +290,6 @@
   // Lượt mở của vỏ đã giao cho bộ chuyển quyền; còn lệch thì chưa khung nào được tự mở.
   let requested = $state<number | null>(null);
 
-  const docKey = (doc: DocTarget) =>
-    JSON.stringify([doc.context_id, doc.doc_id]);
   // Mọi khung của app thật đều có ngữ cảnh; bản mẫu thì không.
   const targetOf = (frame: Frame) =>
     ({
@@ -316,8 +322,6 @@
     else studioTabs?.focusWriting(focusedId);
   }
 
-  // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
-  const PROFILE_VIEW = "wiki-profile";
   const profileFrame = (id: string, title: string): NewFrame => ({
     docId: "",
     screen: { id: PROFILE_VIEW, params: { id } },
@@ -335,8 +339,9 @@
   let reopeningKey = $state<string | null>(null);
 
   // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết, trừ khi Lùi, Tiến về
-  // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99).
+  // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99). Mở lại bố cục đã nhớ thì không gian đã đúng chỗ.
   const openTarget: SpaceChange = (now) => {
+    if (restored) return now;
     if (search) return placeDoc(now, docFrame(target));
     return returnToTab(returnToDoc(now, docFrame(target)));
   };

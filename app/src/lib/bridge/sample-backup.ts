@@ -18,7 +18,7 @@ import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 
-const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
+export const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
 const DEFAULT_DESTINATION = "D:\\Sao lưu\\Lilikan";
 const STORAGE_KEY = "lilikan.backup-sample";
 

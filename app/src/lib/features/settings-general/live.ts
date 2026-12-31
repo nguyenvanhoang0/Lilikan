@@ -24,6 +24,7 @@ const keys = {
   pageSize: "lib.page_size",
   statusItems: "ui.status_items",
   frameGap: "ui.frame_gap",
+  restoreTabs: "ed.restore_tabs",
 } as const;
 type Field = keyof typeof keys;
 const fields = Object.keys(keys) as Field[];
@@ -33,6 +34,7 @@ function parse({
   pageSize,
   statusItems,
   frameGap,
+  restoreTabs,
 }: Partial<Record<Field, unknown>>) {
   return {
     theme: THEMES.find((v) => v === theme) ?? DEFAULT_THEME,
@@ -43,6 +45,10 @@ function parse({
     statusItems: readStatusItems(statusItems) ?? DEFAULT_APPEARANCE.statusItems,
     frameGap:
       FRAME_GAPS.find((v) => v === frameGap) ?? DEFAULT_APPEARANCE.frameGap,
+    restoreTabs:
+      typeof restoreTabs === "boolean"
+        ? restoreTabs
+        : DEFAULT_APPEARANCE.restoreTabs,
   };
 }
 const stored = (field: Field, values: AppearanceValues) =>
@@ -106,7 +112,7 @@ export function liveSettings(
   async function load() {
     unread.clear();
     let failed = false;
-    const [theme, scrollbar, pageSize, statusItems, frameGap] =
+    const [theme, scrollbar, pageSize, statusItems, frameGap, restoreTabs] =
       await Promise.all(
         fields.map(async (field) => {
           const value = await read(field);
@@ -119,7 +125,14 @@ export function liveSettings(
       );
     saved = {
       ...defaults,
-      ...parse({ theme, scrollbar, pageSize, statusItems, frameGap }),
+      ...parse({
+        theme,
+        scrollbar,
+        pageSize,
+        statusItems,
+        frameGap,
+        restoreTabs,
+      }),
     };
     display(saved);
     remember();

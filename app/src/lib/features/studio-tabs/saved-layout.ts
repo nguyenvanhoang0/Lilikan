@@ -1,6 +1,8 @@
 // Dạng lưu của tab và khung ở Soạn thảo, nhớ theo máy cho từng kho (phiếu P-E68). Mỗi tab, mỗi khung kiểm riêng:
 // phần nào hỏng, lạ hay trỏ nơi không còn thì chỉ bỏ đúng phần đó.
 import type { ContextId } from "../../types/gen/ContextId";
+import type { DocId } from "../../types/gen/DocId";
+import type { DocTarget } from "../../types/gen/DocTarget";
 import type { StoryId } from "../../types/gen/StoryId";
 import {
   INITIAL_RATIOS,
@@ -34,6 +36,8 @@ export interface SavedLayout {
   readonly space: Workspace;
   // Chỗ đang đọc theo ID khung.
   readonly reading: ReadonlyMap<string, ReadingPlace>;
+  // Doc của điểm Viết tiếp lúc ghi. Điểm không đổi từ đó thì Doc ngoài bố cục là khung tác giả đã tự đóng.
+  readonly resume: DocTarget | null;
 }
 
 export type LayoutRead =
@@ -67,12 +71,13 @@ function idOf(value: unknown, prefix: "t" | "f"): string | null {
 
 // ---------- ghi ----------
 
-export function writeLayout({ space, reading }: SavedLayout): string {
+export function writeLayout({ space, reading, resume }: SavedLayout): string {
   return JSON.stringify({
     v: VERSION,
     active: space.activeId,
     edit: space.editFrameId,
     seq: space.seq,
+    resume: resume && { context: resume.context_id, doc: resume.doc_id },
     tabs: space.tabs.map((tab) => ({
       id: tab.id,
       name: tab.customName,
@@ -146,6 +151,13 @@ function readFrame(value: unknown, known: KnownViews): Frame | null {
           name: textOf(snapshot.name) ?? "",
         },
       };
+}
+
+function readDoc(value: unknown): DocTarget | null {
+  const { context, doc } = fieldsOf(value);
+  const context_id = textOf(context) as ContextId | null;
+  const doc_id = textOf(doc) as DocId | null;
+  return context_id === null || doc_id === null ? null : { context_id, doc_id };
 }
 
 function readReading(value: unknown): ReadingPlace | null {
@@ -254,7 +266,9 @@ export function readLayout(text: string | null, known: KnownViews): LayoutRead {
     frameGap: "gap",
     seq: Math.max(isCount(saved.seq) ? saved.seq : 0, highest + 1),
   });
-  return space ? { kind: "layout", space, reading } : none;
+  return space
+    ? { kind: "layout", space, reading, resume: readDoc(saved.resume) }
+    : none;
 }
 
 // ---------- bỏ khung, và điểm Viết tiếp ----------

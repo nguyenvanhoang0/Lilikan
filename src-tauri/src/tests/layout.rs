@@ -129,3 +129,45 @@ fn needs_an_open_vault() {
     let error = app.invoke("ed_layout_get", json!({})).unwrap_err();
     assert_eq!(error["code"], "conflict.state");
 }
+
+// Cùng chuỗi lệnh chạy trên cầu mẫu ở `saved-layout.test.js`: hai bên phải trả cùng hình dạng và mã lỗi.
+#[test]
+fn matches_the_sample_bridge() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), None);
+    open(&app, &vault_folder(root.path(), "a"));
+    let vault = app.call("ed_layout_get", json!({}))["vault_id"].clone();
+    let context = app.call(
+        "lib_shelf_list",
+        json!({ "offset": 0, "limit": 1, "title_filter": null, "sort": null }),
+    )["library_context_id"]
+        .clone();
+    let oversized = "x".repeat(1024 * 1024);
+    let filled = |value: &Value| -> Value {
+        let Value::Object(fields) = value else {
+            return value.clone();
+        };
+        let fields = fields.iter().map(|(name, field)| {
+            let field = match field.as_str() {
+                Some("$op") => json!(op()),
+                Some("$vault") => vault.clone(),
+                Some("$other") => json!(uuid::Uuid::new_v4()),
+                Some("$context") => context.clone(),
+                Some("$oversized") => json!(oversized),
+                _ => field.clone(),
+            };
+            (name.clone(), field)
+        });
+        Value::Object(fields.collect())
+    };
+
+    let steps: Vec<Value> =
+        serde_json::from_str(include_str!("../../../app/tests/fixtures/p-e68/ipc.json")).unwrap();
+    for step in &steps {
+        let result = app.invoke(step["command"].as_str().unwrap(), filled(&step["req"]));
+        match step.get("error") {
+            Some(code) => assert_eq!(&result.unwrap_err()["code"], code, "{step}"),
+            None => assert_eq!(result.unwrap(), filled(&step["res"]), "{step}"),
+        }
+    }
+}

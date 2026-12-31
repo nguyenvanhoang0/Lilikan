@@ -63,3 +63,6 @@ export interface DocPaneApi extends EditPane {
   // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
   screenText(): Promise<string | null>;
 }
+
+// Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
+export const PROFILE_VIEW = "wiki-profile";
