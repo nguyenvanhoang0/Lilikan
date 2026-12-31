@@ -73,7 +73,7 @@ Số dòng của A15, A20, F7, A11 là bản chữ ở `docs/thiet-ke/van-ban/`;
 | Chỗ | Nên | App |
 |---|---|---|
 | Viền nút «Soạn» | như nút ⋯ cạnh nó; P-E55 chốt viền nút từ 3 : 1 | 1,28 đến 1,35 : 1 ở bốn chủ đề sáng, 1,62 : 1 ở Tối; ⋯ là 3,63 đến 4,83 : 1. Lệnh chính lại mờ hơn lệnh phụ |
-| Tên hồ sơ dài (97 ký tự, cửa sổ 1.100) | nhãn đọc liền một dòng | «Nhân vật» bị bóp thành hai dòng «Nhân / vật» |
+| Tên hồ sơ dài (96 ký tự, cửa sổ 1.100) | nhãn đọc liền một dòng | «Nhân vật» bị bóp thành hai dòng «Nhân / vật» |
 | ⋯ khi kho chỉ đọc | một cách ghi lý do | hai lệnh «Dùng trong Truyện…», «Sao chép sang Truyện…» lặp «Kho đang mở chỉ đọc», năm lệnh kia mờ không lý do |
 
 - **Đề xuất** «Soạn» dùng màu viền của `Button`. Nhãn không xuống dòng. Dải đầu trang đã nói lý do chỉ đọc, nên bỏ hai dòng lặp, hoặc ghi cho cả nhóm.
