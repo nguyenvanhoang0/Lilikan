@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md), [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
@@ -64,6 +64,21 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu gi�
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương, 5.000 quan hệ.
 - **Ngoài miền:** báo khi trạng thái **dùng ở** Chương bị dời khác trước ([P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)); vị trí cất đồ.
+
+## Phần 2 · Cất Chương thì mốc của bậc và kỹ năng cũng được lo
+
+Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đọc ra bậc 2 kèm dấu chưa chắc, không việc nào ở Cần xử lý, hộp cất Chương cũng không nhắc.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 11 | Ca trên; kỹ năng học ở Chương 5 cũng vậy | Chương 6 trở đi vẫn bậc 3, kèm «không chắc» ở đúng mốc đó; một việc ở Cần xử lý; khôi phục Chương thì hết dấu, việc tự đóng |
+| 12 | Mốc «chỉ trong Chương này» ở Chương bị cất | bỏ qua khi đọc, không mở việc |
+| 13 | Chuyển mốc của Chương 5 sang Chương 6 | một giao dịch, một Hoàn tác, gồm cả bậc lẫn kỹ năng; trả số mốc đã chuyển |
+| 14 | Hỏi số mốc đang trỏ một Chương | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
+
+- Phạm vi thêm: `crates/lilikan-core/src/modules/m03_rel/ranks/`, `skills/`; lệnh `rel_chapter_marks_move`, `rel_chapter_marks_count` ở `lenh_nen_v0.toml` (phiếu cho phép). Không migration.
+- Cùng luật với dữ kiện ở [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md): mốc ở Chương đã cất tính là Chương kế còn lại. Dùng hàm đọc đơn vị kể kèm Lưu trữ của phiếu đó; chưa gộp thì bên gộp sau nối.
+- Hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md) cộng số này vào dòng «điều đổi ở Chương».
 
 ## Tiến độ
 

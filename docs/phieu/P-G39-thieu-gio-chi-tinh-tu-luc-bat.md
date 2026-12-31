@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1633](https://github.com/nguyenvanhoang0/Lilikan/pull/1633).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1633](https://github.com/nguyenvanhoang0/Lilikan/pull/1633). TL sửa 31/12 theo mô phỏng [#1645](https://github.com/nguyenvanhoang0/Lilikan/pull/1645).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Mô phỏng** #1633 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Mô phỏng** #1645 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp) ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**16 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,9 @@
 | 11 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 60–85 | 60–85 | 146 |
 | 12 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 290–330 | 290–330 | 191 |
 | 13 | `src-tauri/src/calendar.rs` | dòng 110–165 | 110–165 | 102 |
+| 14 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 110–200 | 110–200 | 270 |
+| 15 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 215–260 | 215–260 | 185 |
+| 16 | `docs/phat-trien/hop-dong/json/timeline.v1.schema.json` | dòng 1–40 | 1–40 | 84 |
 
 ## Mục tiêu
 
@@ -67,7 +70,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/`; `crates/lilikan-core/src/foundation/n2_library/review.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đặt mốc trong cùng giao dịch đổi công cụ); `crates/lilikan-core/src/foundation/n1_vault/import/` (chỉ khóa `cal.time_review_since`, ca 12); `crates/lilikan-core/src/contracts/timeline.rs`, `contracts/fixture.rs`, mô tả đọc và bản giả `timeline.v1` ở `docs/phat-trien/hop-dong/` (một trường tùy chọn, phiếu cho phép); bộ thử (đổi kỳ vọng ca 1, 7, 8 của P-M89, kể tên ở Bàn giao); `src-tauri/src/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa `cal.time_review_since`, phiếu cho phép), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. **Một** migration ở `docs/phat-trien/sqlite/workspace/m04_tl/` (số kế tiếp, nay là `0003`); `crates/lilikan-core/src/modules/m04_tl/` chỗ gắn bản văn và phần gói của nó (chỉ cột này).
+`crates/lilikan-core/src/modules/m05_cal/`; `crates/lilikan-core/src/foundation/n2_library/review.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đặt mốc trong cùng giao dịch đổi công cụ); `crates/lilikan-core/src/foundation/n1_vault/import/` (chỉ khóa `cal.time_review_since`, ca 12); `crates/lilikan-core/src/contracts/timeline.rs`, `contracts/fixture.rs`, mô tả đọc, `json/timeline.v1.schema.json` và bản giả của `timeline.v1` ở `docs/phat-trien/hop-dong/` (một trường tùy chọn, phiếu cho phép); các bộ thử đang dựng thẳng `NarrativeUnit` ở `m03_rel`, `m06_prop`, `m07_facts` và `crates/lilikan-core/tests/` (chỉ thêm trường trống); bộ thử (đổi kỳ vọng ca 1, 7, 8 của P-M89, kể tên ở Bàn giao); `src-tauri/src/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa `cal.time_review_since`, phiếu cho phép), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. **Một** migration ở `docs/phat-trien/sqlite/workspace/m04_tl/` (số kế tiếp, nay là `0003`); `crates/lilikan-core/src/modules/m04_tl/` chỗ gắn bản văn và phần gói của nó (chỉ cột này).
 
 ## Hợp đồng
 
@@ -81,8 +84,9 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 - Phân biệt «bật theo gói» và «tác giả tự bật» bằng chỗ đã ghi thiết lập, không thêm cột; nêu ở kế hoạch.
 - `NarrativeUnit` của `timeline.v1` thêm `first_text_utc_ms` tùy chọn: Lịch đọc qua hợp đồng, không đọc bảng của Timeline.
 - `scope_settings` thuộc N6. N6 thêm một hàm ghi thiết lập **trong giao dịch đang mở**; Lịch và lượt đổi công cụ cùng gọi hàm đó, không ghi thẳng bảng. Khóa này không tính vào `has_story_overrides` (ca 2b).
-- **Ca 5:** lượt đổi công cụ trả danh sách Truyện vừa từ tắt sang bật; `cfg_tools_change` nay chỉ xét lại khi đích là một Truyện, sửa để xét lại đúng danh sách đó.
-- **Ca 6:** `Turn` ở `tool_history.rs` giữ thêm mốc cũ. Hoàn tác đưa mốc về như cũ, nên việc của cảnh viết giữa hai lượt cũng đóng; bật lại thì tính từ lần bật mới. Lượt quét giữ mốc cũ theo cùng cách; gửi lại `cal_scene_time_scan` cùng `op_id` thì trả `added` cũ.
+- **Ca 5:** lượt đổi công cụ trả danh sách Truyện vừa từ tắt sang bật (chỉ dùng trong lõi và adapter, không vào `CfgToolsChangeRes`); `cfg_tools_change` nay chỉ xét lại khi đích là một Truyện, sửa để xét lại đúng danh sách đó.
+- **Ca 6:** `Turn` ở `tool_history.rs` giữ thêm mốc cũ **theo từng Truyện**, vì bật ở Thư viện đổi nhiều Truyện một lượt. Hoàn tác đưa mốc về như cũ, nên việc của cảnh viết giữa hai lượt cũng đóng; bật lại thì tính từ lần bật mới. Lượt quét giữ mốc cũ theo cùng cách; gửi lại `cal_scene_time_scan` cùng `op_id` thì trả `added` cũ.
+- `cal.time_review_since` là khóa nội bộ: `cfg_scope_set` vẫn từ chối nó.
 
 ## Miền hỗ trợ
 

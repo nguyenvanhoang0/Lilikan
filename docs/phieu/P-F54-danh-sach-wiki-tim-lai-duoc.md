@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-375 đến HD-377, HD-381, HD-382.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -42,10 +42,15 @@
 | 11 | Đọc lần lượt 12 nhân vật thì lần nào cũng phải về danh sách | mở từ danh sách thì đầu trang có «‹ 3 / 12 ›» theo đúng thứ tự và bộ lọc đang có, qua được ranh giới trang; đầu, cuối thì nút mờ; mở từ nơi khác thì không hiện. ‹ › thay địa chỉ tại chỗ: «Quay lại» sau mười lần › về thẳng danh sách, hàng vừa đọc nằm trong khung nhìn, kể cả đã sang trang khác. Mở một hồ sơ ở trường Người thân thì theo hàng 1, ở đó ‹ › ẩn (MD-204, 16 dòng 151) |
 | 12 | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi | hỏi như khi đã chọn nhãn; hộp có thêm «Tạo hồ sơ» đứng trước «Bỏ trang mới» (MD-206) |
 | 13 | Hồ sơ chưa có tóm tắt thì hàng không có dòng nào nói đó là ai | hiện dòng đầu của bài, lõi đã trả `body_line` (MD-31) |
+| 14 | Hồ sơ Dùng chung đang dùng ở hai Truyện: hộp Lưu trữ, Đổi tên, Nhãn không nói gì (HD-375) | thêm câu «Đang dùng ở Mùa gió chướng và Bến cũ. Đổi ở đây là đổi cho cả hai.»; trang Soạn có một dải cùng câu, kèm «Sao chép để chỉnh riêng» |
+| 15 | Hộp «Tên khác»: gõ tên rồi bấm «Xong» hay Esc thì mất, không hỏi (HD-376) | «Xong» khi còn chữ thì ghi rồi mới đóng; trùng tên hay lỗi thì ở lại. Esc lần đầu chỉ thôi sửa dòng đang mở |
+| 16 | Tạo hồ sơ xong đứng ở trang đọc trống (HD-377) | mở thẳng trang Soạn, theo A15; «Quay lại» vẫn về danh sách |
+| 17 | Hồ sơ ở Lưu trữ thiếu lối tới Lưu trữ (HD-381) | dải của hàng 10 có nút «Xem trong Lưu trữ» |
+| 18 | Viền nút «Soạn» 1,28 đến 1,62 : 1; nhãn loại xuống hai dòng khi tên dài; ⋯ chỉ đọc ghi lý do ở hai trong bảy lệnh (HD-382) | viền của `Button`; nhãn một dòng; bỏ hai dòng lý do lặp, dải đầu trang đã nói |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-browse/`, `app/src/app/App.svelte` (đường quay lại, và truyền cỡ trang qua `app/src/lib/shell/`), `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/ui/` (bảy hình, ở chỗ biểu tượng đang có), hằng số trang của `archive`, `progress`, `review-queue`; `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/wiki-browse/`, `app/src/lib/features/wiki-edit/` (hàng 14, một dải), `app/src/app/App.svelte` (đường quay lại, và truyền cỡ trang qua `app/src/lib/shell/`), `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/ui/` (bảy hình, ở chỗ biểu tượng đang có), hằng số trang của `archive`, `progress`, `review-queue`; `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện.
 - **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo mô phỏng [#1485](https://github.com/nguyenvanhoang0/Lilikan/pull/1485). TL chốt 30/12 theo mô phỏng vòng 2 [#1494](https://github.com/nguyenvanhoang0/Lilikan/pull/1494). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -120,15 +120,19 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, có gõ Telex chưa xong tổ hợp.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1564 đã duyệt Đạt).
 - [x] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
 - [x] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
 - [x] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
 - [x] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
 - [x] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
 - [ ] Phần 3: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1564 đã duyệt Đạt.
 
 ## Không làm
 
@@ -157,3 +161,5 @@ Kiểu xem danh sách.
 1. Mục tiêu cần gõ «gio» ra «Mùa gió chướng», nhưng phép so tên của lõi giữ dấu. Đã chọn: gõ không dấu thì so bỏ dấu, gõ có dấu thì vẫn giữ dấu.
 2. Sửa ở nhánh có tính là sửa Truyện không? Đã chọn có; số Chương lấy theo mạch chính.
 3. Ở tab Wiki, Timeline của kho chỉ đọc có bỏ dải riêng của màn không? Phiếu này giữ, vì hai màn đó còn dùng ở nơi khác.
+
+**Đóng phiếu (TL, 31/12):** PR #1564 đã gộp vào `main` qua PR ghép #1627. Khi ghép đợt, hai bộ thử của P-F07, P-F27 đổi sang tên nút «+ Tạo Truyện».
