@@ -1236,7 +1236,7 @@ fn moved_documents(
     }
     for record in records
         .iter()
-        .filter(|record| record["kind"] == "chapter_doc" || record["kind"] == "doc_placement")
+        .filter(|record| record["kind"] == "chapter_doc")
     {
         let doc = require_uuid(record, "doc_id")?;
         if metadata::is_present(db, doc)? && metadata::has_other_place(db, record)? {

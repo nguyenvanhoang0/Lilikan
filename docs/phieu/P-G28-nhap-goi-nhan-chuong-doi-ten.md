@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập gói.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1528](https://github.com/nguyenvanhoang0/Lilikan/pull/1528). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL chốt 31/12 theo mô phỏng vòng 2 [#1550](https://github.com/nguyenvanhoang0/Lilikan/pull/1550). Chủ dự án chốt 31/12 08:03, câu 28 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1550 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1550 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,10 +73,10 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 
 ## Tiến độ
 
-- [ ] Kế hoạch
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -89,4 +89,28 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 9/9. Đọc thêm cả `import/` (`reconcile.rs`, `records.rs`, `apply/children.rs`), codec M10 và `import-source.ts`, vì phép phân loại phải dùng chung cho xem trước và nhập.
+
+**Đã xong**
+
+- `import/reconcile/metadata.rs`: phân loại một lần trước khi ghi; xem trước và nhập đọc cùng kết quả. «Nhận từ gói» lấy chữ và tên; vị trí, nhãn, ngôn ngữ, bản chính giữ như máy này.
+- Mục bị khóa giữ trọn bản máy, kể cả chữ, và luôn có lý do. Đủ bốn mã khóa, ba mã `kept_local`; màn nhập có câu cho từng mã.
+- Nhập lần hai cùng gói không hỏi lại phần đã giữ, tra từ biên nhận của lượt trước.
+- `take_chapter_title` (N2), `take_doc_title` (N3) nhận `&Transaction`.
+- Bản thảo đã thành Chương ở nhà mà nhập gói cũ: chỉ nhận chữ; tên, vị trí theo Chương. Trước đây bản thảo trong Quyển mà không đổi chữ làm gãy cả lượt nhập.
+
+**Ca cũ đã đổi:** P-A64 ở `resume.rs` (đổi tên thành đổi vòng Doc của ba Chương); P-A25 ca 3b (nay nhận tên); P-A45 `does_not_load_children…` (đổi trường khác từ `title` sang `count_rule`).
+
+**Ngoài Phạm vi sửa:** `package/codecs.rs` và `m10_tr/codec.rs`, mỗi nơi một hàm `language_pair`, vì N1 không được biết bản ghi của M10 mà ca 10 cần hai đầu liên kết. `features/transfer/`, `sample-import.ts`: câu ở màn nhập, theo Hợp đồng.
+
+**Chỗ chạm:** #1650 (P-A89) ở `import/`, `ImportItem`, `codecs.rs`: bên gộp sau lấy main.
+
+**Kiểm:** xem thân PR.
+
+**Câu hỏi cho TL**
+
+1. Chỉ khác vị trí, nhãn hay bản chính: mục khóa `chapter_structure`, theo P-A25 ca 3c. Chỉ khác ngôn ngữ thì không khóa.
+2. Gói có tên trống, máy này đã đặt tên: Nhận thì tên thành trống, đúng chữ của Bất biến 1. Có nên giữ tên máy này không?
+3. Mốc «Sẵn sàng đăng» mới có bản ghi của M9 dựa vào thì vẫn nạp khi chỉ nhận tên, vì bỏ nó là lượt nhập gãy.
+
+**Tiêu hao:** 1 phiên.

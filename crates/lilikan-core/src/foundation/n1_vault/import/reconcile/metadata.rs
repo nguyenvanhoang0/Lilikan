@@ -23,11 +23,13 @@ pub(in crate::foundation::n1_vault::import) const FIELD_CONFLICT: &str = "field_
 /// Hàng cùng khóa ở hai bên khác nhau ở đâu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::foundation::n1_vault::import) enum MetadataChange {
-    /// Khác tên, có thể kèm khác ngôn ngữ.
-    Title {
+    /// Hàng của chính Chương hoặc Doc, chỉ khác các phần này. `placement`: bản thảo của gói nay là nội dung
+    /// Chương ở kho, tên nằm ở Chương nên không nhận.
+    Own {
+        title: bool,
         language: bool,
+        placement: bool,
     },
-    Language,
     Placement,
     /// Cùng chữ, khác bản chính hay phiên bản đang viết.
     MainVersion,
@@ -155,9 +157,18 @@ impl<'a> Reconciliation<'a> {
                 ("work_progress", Match::New) if self.is_new_label(db, record)? => {
                     MetadataChange::NewLabel
                 }
+                // Kho không cho một Doc vừa là bản thảo vừa là nội dung Chương.
+                ("doc_placement", Match::New) if is_chapter_text(db, address.1)? => {
+                    MetadataChange::Placement
+                }
                 (_, Match::New) => continue,
                 ("work_progress", _) => MetadataChange::Label,
-                ("chapter" | "doc", _) => own_change(db, probe, &mapped)?,
+                ("chapter", _) => own_change(db, probe, &mapped, false)?,
+                ("doc", _) => {
+                    let placement =
+                        !self.chapters.contains_key(&address.1) && is_chapter_text(db, address.1)?;
+                    own_change(db, probe, &mapped, placement)?
+                }
                 _ => MetadataChange::Placement,
             };
             let item = match address.0 {
@@ -165,9 +176,9 @@ impl<'a> Reconciliation<'a> {
                 _ => self.item_of(address.1),
             };
             match change {
-                MetadataChange::Title { .. } | MetadataChange::Language => {
-                    self.metadata.offer(item);
-                }
+                MetadataChange::Own {
+                    title, language, ..
+                } if title || language => self.metadata.offer(item),
                 MetadataChange::Fixed(reason) => self.metadata.lock(item, reason),
                 _ => {}
             }
@@ -178,7 +189,7 @@ impl<'a> Reconciliation<'a> {
             };
             let settled = !matches!(
                 change,
-                MetadataChange::Title { .. } | MetadataChange::Fixed(_)
+                MetadataChange::Own { title: true, .. } | MetadataChange::Fixed(_)
             ) && accepted.kept.contains(&key);
             self.metadata
                 .rows
@@ -240,10 +251,13 @@ impl<'a> Reconciliation<'a> {
             _ if settled || decision == Some(ImportDecision::KeepLocal) => {
                 MetadataAction::KeepLocal
             }
-            MetadataChange::Title { .. } if takes => MetadataAction::TakeTitle,
-            MetadataChange::Language if takes => MetadataAction::KeepLocal,
+            MetadataChange::Own { title: true, .. } if takes => MetadataAction::TakeTitle,
+            MetadataChange::Own { language: true, .. } if takes => MetadataAction::KeepLocal,
             // Không có gì khác để nhận thì Lấy bản gói không làm được gì, nên vẫn kể lại.
-            MetadataChange::Placement | MetadataChange::MainVersion | MetadataChange::Label
+            MetadataChange::Own { .. }
+            | MetadataChange::Placement
+            | MetadataChange::MainVersion
+            | MetadataChange::Label
                 if takes && self.metadata.offers.contains(&item) =>
             {
                 MetadataAction::KeepLocal
@@ -262,11 +276,19 @@ pub(super) fn is_present(db: &Connection, id: Uuid) -> Result<bool, AppError> {
         .is_some_and(|local| local.import_state() == Some(ImportLocalState::Present)))
 }
 
-/// So lại hàng Chương hoặc Doc sau khi thay phần được phép khác bằng giá trị ở kho.
+fn is_chapter_text(db: &Connection, doc: Uuid) -> Result<bool, AppError> {
+    Ok(db
+        .prepare_cached("SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id = ?1)")?
+        .query_row([doc.as_bytes()], |row| row.get(0))?)
+}
+
+/// So lại hàng Chương hoặc Doc sau khi thay phần được phép khác bằng giá trị ở kho. `moved_to_chapter` khi
+/// bản thảo của gói nay là nội dung Chương ở kho.
 fn own_change(
     db: &Connection,
     probe: &mut CompareRows,
     record: &Value,
+    moved_to_chapter: bool,
 ) -> Result<MetadataChange, AppError> {
     let id = require_uuid(record, "id")?;
     let is_doc = record["kind"] == "doc";
@@ -293,6 +315,7 @@ fn own_change(
     let other_title = record["title"] != title.as_str();
     // Tên mà lệnh đổi tên không nhận thì coi là trường không nhận được, để lượt nhập không gãy giữa chừng.
     if other_title
+        && !moved_to_chapter
         && !record["title"]
             .as_str()
             .is_some_and(|raw| checked_title(raw).is_ok_and(|title| title == raw))
@@ -309,16 +332,16 @@ fn own_change(
     }
     Ok(if probe.compare(db, &same)?.state != Match::Same {
         MetadataChange::Fixed(fixed)
-    } else if other_title {
-        MetadataChange::Title {
-            language: other_language,
-        }
     } else {
-        MetadataChange::Language
+        MetadataChange::Own {
+            title: other_title && !moved_to_chapter,
+            language: other_language,
+            placement: other_title && moved_to_chapter,
+        }
     })
 }
 
-/// Doc đổi Chương, đổi vai, hay đổi giữa Chương và bản thảo trong cùng ngữ cảnh kể từ khi xuất gói.
+/// Doc của một Chương trong gói nay ở Chương khác, vai khác, hay là bản thảo trong cùng ngữ cảnh.
 /// Chương chỉ có trong gói thì chưa xét ở đây: Doc của nó đi cùng Chương mới.
 pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, AppError> {
     let context = require_uuid(record, "context_id")?;
@@ -331,9 +354,6 @@ pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, A
             Ok((row.get(0)?, row.get(1)?))
         })
         .optional()?;
-    if record["kind"] == "doc_placement" {
-        return Ok(local.is_some());
-    }
     let chapter = require_uuid(record, "chapter_id")?;
     if !is_present(db, chapter)? {
         return Ok(false);

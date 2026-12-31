@@ -750,3 +750,76 @@ fn the_main_version_stays_local_when_taking_a_title() {
         m.assert_nothing_new(&package);
     }
 }
+
+// Kề P-G28 ca 3, 6: bản thảo đã thành Chương ở nhà. Chữ viết thêm vẫn nhận được; tên và vị trí theo Chương ở
+// nhà, không ghi vào tên của Doc. Trước đây bản thảo trong Quyển mà không đổi chữ làm gãy cả lượt nhập.
+#[test]
+fn a_draft_that_became_a_chapter_at_home_takes_only_text() {
+    use lilikan_core::foundation::n2_library::{LibDraftToChapterReq, lib_draft_to_chapter};
+    for (in_volume, text) in [(false, true), (false, false), (true, true), (true, false)] {
+        let mut draft = None;
+        let m = TwoMachines::prepared(1, |f, chapters| {
+            let context_id = chapters[0].1.context_id;
+            let volume_id = in_volume.then(|| {
+                let story_id = f.read(|db| {
+                    db.query_row("SELECT story_id FROM stories", [], |row| {
+                        row.get(0).map(StoryId::from_bytes)
+                    })
+                });
+                let op_id = OpId::new();
+                lib_volume_create(&f.vault, LibVolumeCreateReq { op_id, story_id }, 30)
+                    .unwrap()
+                    .volume_id
+            });
+            let created = Editor::new(f.vault.clone())
+                .ed_doc_create(EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id,
+                    volume_id,
+                    title: "Nháp".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                })
+                .unwrap();
+            let target = DocTarget {
+                context_id,
+                doc_id: created.doc_id,
+            };
+            write(f, target, "Chữ của nháp");
+            draft = Some(target);
+        });
+        let draft = draft.unwrap();
+        if text {
+            write(&m.laptop, draft, "Viết thêm vào nháp");
+        }
+        let package = m.package();
+        let req = LibDraftToChapterReq {
+            op_id: OpId::new(),
+            context_id: draft.context_id,
+            doc_id: draft.doc_id,
+            volume_id: None,
+            after_chapter_id: None,
+        };
+        lib_draft_to_chapter(&m.home.vault, req, 70).unwrap();
+        let item = m.only_item(&package);
+        assert_eq!(
+            (item.id, item.kept_local),
+            (draft.doc_id.0, vec!["placement".into()])
+        );
+        assert_eq!(
+            item.take_incoming_blocked.as_deref(),
+            (!text).then_some("chapter_structure")
+        );
+        let before = state(&m.home);
+        assert!(!m.import(&package, &[]).is_empty());
+        assert_eq!(m.import(&package, &[(item.id, KEEP)]), [""; 0]);
+        assert_eq!(state(&m.home), before);
+        if text {
+            assert_eq!(m.import(&package, &[(item.id, TAKE)]), [""; 0]);
+            assert_eq!(words(&m.home, draft), "Viết thêm vào nháp");
+            assert_eq!(doc_row(&m.home, draft.doc_id).0, "");
+            assert_eq!(chapter_title(&m.home, m.chapters[0].0), "");
+        }
+        m.assert_nothing_new(&package);
+    }
+}

@@ -154,13 +154,15 @@ impl Difference {
 
     fn differ(&mut self, change: MetadataChange) {
         match change {
-            MetadataChange::Title { language } => {
-                self.offers = true;
+            MetadataChange::Own {
+                title,
+                language,
+                placement,
+            } => {
+                self.offers |= title || language;
                 self.language |= language;
-            }
-            MetadataChange::Language => {
-                self.offers = true;
-                self.language = true;
+                self.place |= placement;
+                self.placement |= placement;
             }
             MetadataChange::Placement => {
                 self.place = true;

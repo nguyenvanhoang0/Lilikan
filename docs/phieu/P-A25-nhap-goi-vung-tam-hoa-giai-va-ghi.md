@@ -53,7 +53,7 @@ Revision đích và kết quả theo khóa nguồn đã ghi cùng giao dịch l�
 | 2e | 3 | Sau 2d, đầu đích đã chuyển sang R3 có nội dung khác hoặc dùng gói khác có cùng chữ | nhập lượt mới | Kiểm đầu hiện tại và dấu gói, áp quyết định lượt mới, giữ xung đột nếu thiếu căn cứ dùng lại |
 | 3 | 4 | Cùng ID khác nội dung, `keep_local` | không ngắt | Giữ bản đang có và ghi `keep_local` |
 | 3a | 4 | Cùng ID khác nội dung, chưa có quyết định | lô cuối | Giữ đầu cũ, job `Done` trả mục xung đột với khóa nguồn. Đọc lại job và biên nhận lượt cho cùng kết quả. Lượt `keep_local` có kết quả riêng, không lẫn vào danh sách này |
-| 3b | 4 | Cùng ID Chương, khác tên, cùng nội dung Doc | `take_incoming` rồi `keep_local` | Giữ tên cũ, lượt đầu báo xung đột, lượt sau ghi `keep_local` |
+| 3b | 4 | Cùng ID Chương, khác tên, cùng nội dung Doc | `take_incoming` rồi `keep_local` | `take_incoming` nhận tên mới, `keep_local` giữ tên cũ; không sinh bản chữ mới (đổi theo [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md)) |
 | 3c | 4 | Nguồn dời Chương vào Quyển, đích vẫn ở cấp Truyện | nhập với `keep_local`, thiếu quyết định hoặc `take_incoming` | Giữ vị trí đích trong cả ba lượt; `keep_local` có biên nhận riêng, hai lựa chọn còn lại báo xung đột metadata |
 | 4 | 5 | Như 3, `take_incoming` | không ngắt | Revision mới trên chuỗi hiện có |
 | 5 | 6 | Như 3, `copy` | không ngắt | ID mới, đích nội bộ ánh xạ đúng |
