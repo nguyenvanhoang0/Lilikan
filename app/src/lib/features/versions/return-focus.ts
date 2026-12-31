@@ -1,8 +1,21 @@
-// Hàng đã mở trang so sánh (phiếu P-B82; A24 mục 9 «Đóng về hàng»). Vỏ dựng lại màn khi quay về, nên phải nhớ ở mức
+// Hàng đã mở trang so sánh hay khung mốc (phiếu P-B82; A24 mục 9 «Đóng về hàng»). Vỏ dựng lại màn khi quay về, nên phải nhớ ở mức
 // mô-đun.
 export interface OpenedRow {
   readonly versionId: string;
-  readonly command: "open" | "compare";
+  // Nút «Mở ở khung Phụ», «So sánh», hoặc mã của mốc trong «Các mốc».
+  readonly command: string;
+}
+
+// Nút đã mở, ở cột đang thấy; `undefined` khi cột đã đóng hoặc nút không còn bấm được.
+export function openerButton(
+  page: Document,
+  { versionId, command }: OpenedRow,
+): HTMLElement | undefined {
+  return Array.from(
+    page.querySelectorAll<HTMLButtonElement>(
+      `[data-version="${versionId}"] [data-command="${command}"] button`,
+    ),
+  ).find((button) => !button.disabled && button.checkVisibility());
 }
 
 let opened: OpenedRow | undefined;

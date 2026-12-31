@@ -21,7 +21,7 @@ export interface StudioStories {
 // Trang ứng dụng mở thành tab; nội dung còn là chỗ trống. `id` có tiền tố riêng để không trùng màn do vỏ gom.
 export type StudioPageEntry = Pick<FeatureView, "id" | "titleKey">;
 
-// Lối mở lại bản chính ở ô trống khi không gian không còn bản chính (phiếu P-F10).
+// Lối mở lại khung Chính ở ô trống khi không gian không còn khung Chính (phiếu P-F10).
 export interface MainReopener {
   // Điểm Viết tiếp đã lưu; null khi chưa có hoặc chưa đọc xong.
   readonly resume: { readonly name: string; readonly open: () => void } | null;

@@ -29,13 +29,15 @@
     docTitle={studio.homeOf(target).place?.title ?? ""}
     situation={book.readOnly ? "read_only" : "normal"}
     gone={book.gone}
+    source={book.writesTo(target)}
+    expanded={book.expanded}
     blocked={book.readOnly || book.canWrite(target)
       ? undefined
       : t("versions.panel.elsewhere")}
     writing={book.writing}
     oncreate={(label: string | null) =>
       void book.write(target, { kind: "create", label })}
-    onsetmain={(versionId: string) =>
+    onsetmain={(versionId: string | null) =>
       void book.write(target, { kind: "set_main", versionId })}
     onopen={(versionId: string) => void book.openVersion(target, versionId)}
     oncompare={(versionId: string) => void book.compare(target, versionId)}

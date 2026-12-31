@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 446 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 387 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 392 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 241 |

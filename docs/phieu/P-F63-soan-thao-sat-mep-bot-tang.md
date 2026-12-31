@@ -13,18 +13,18 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 256 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 209 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 236 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 241 |
 | 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 45 |
 | 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 117 |
 | 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 730 |
 | 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 313 |
 | 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1386–1402 | 1386–1402 | 63 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 990–1059 | 990–1059 | 243 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 990–1059 | 990–1059 | 248 |
 | 10 | `app/src/app/DocTitle.svelte` | dòng 1–77 | 1–77 | 285 |
 | 11 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 146 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 664–676 | 664–676 | 70 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 664–676 | 664–676 | 55 |
 
 ## Mục tiêu
 

@@ -442,7 +442,10 @@ for (const [size, height] of [
       const all = await page
         .locator("[data-status-item]")
         .evaluateAll((nodes) => nodes.map((node) => node.dataset.statusItem));
-      expect(visible).toEqual(all.slice(0, visible.length));
+      // Phiên bản vào ⋯ sau cùng (phiếu P-F69), các mục khác vào từ cuối.
+      const others = (ids) => ids.filter((id) => id !== "version");
+      expect(visible).toContain("version");
+      expect(others(visible)).toEqual(others(all).slice(0, visible.length - 1));
       await expect(more).toHaveCount(visible.length < all.length ? 1 : 0);
       counts.push(visible.length);
     }
