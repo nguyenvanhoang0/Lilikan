@@ -85,7 +85,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Tên tệp:** thành phần `PascalCase.svelte`; mô-đun TS `kebab-case.ts`; ví dụ catalog `Ten.catalog.svelte`.
 - **Tên trong mã:** `camelCase` cho biến, hàm; `PascalCase` cho kiểu, thành phần; `SCREAMING_SNAKE_CASE` cho hằng cấp mô-đun.
 - **Kiểu:** TypeScript `strict`; không `any`; kiểu dữ liệu từ lõi chỉ lấy ở `app/src/lib/types/gen/`, lệnh gọi qua `app/src/lib/bridge/`.
-- **Svelte 5:** dùng runes (`$state`, `$derived`, `$props`); không dùng store cũ cho trạng thái mới.
+- **Svelte 5:** dùng runes (`$state`, `$derived`, `$props`); không dùng store cũ cho trạng thái mới. **Tệp `.svelte` quá khoảng 800 dòng** thì phần mới đặt ở tệp `.svelte.ts` riêng có bộ thử, không chép thêm vào tệp lớn; phiếu chạm phần nào của `StudioPage.svelte`, `App.svelte` thì dời được phần đó ra (31/12).
 - **CSS:** chỉ biến token của `app/src/lib/ui/token/`; không mã màu, cỡ chữ, khoảng cách cứng.
 - **Chữ hiện cho tác giả:** không viết cứng trong thành phần. Gọi `t('<khóa>', { tham_so })` với khóa tiếng Anh theo dạng `<vùng>.<thành phần>.<ý>` (`library.empty.title`, `error.db.busy`); nội dung tiếng Việt ở `app/src/lib/i18n/vi.json`. Không ghép câu bằng cộng chuỗi; câu có số dùng tham số. Hạ tầng `t()` dựng ở P-B02.
 - **Chữ của màn mới** (22/12): từ khi P-B62 gộp, màn đăng ký ở `app/src/lib/features/<tên>/` để chữ trong `vi.json` của chính thư mục đó, khóa bắt đầu bằng tên thư mục (gạch nối đổi thành gạch dưới). Khóa trùng giữa hai tệp làm bộ thử đỏ.
