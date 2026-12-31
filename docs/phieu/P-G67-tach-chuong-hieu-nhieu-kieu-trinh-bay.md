@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập bản thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-269 đến MD-272. P-G34 đã đóng; TL tách riêng phần tách Chương để làm song song với P-G35. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo mô phỏng [#1648](https://github.com/nguyenvanhoang0/Lilikan/pull/1648).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1648 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1648 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
@@ -81,6 +81,7 @@ Bộ 60 Chương trình bày kiểu sách in: dòng «CHƯƠNG 1», dòng dướ
 - [x] Mọi ca của Bảng ca; ca 1, 1b, 3, 4 đỏ trước khi sửa.
 - [x] Bộ thử của P-G34 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1668 đã duyệt Đạt.
 
 ## Không làm
 
@@ -111,3 +112,5 @@ Màn xem trước ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 4. Thêm «Lời tựa», «Lời kết», «Prologue», «Epilogue» vào tên không số không?
 5. «KẾT» cuối truyện, sau nó không còn chữ, nay thành Chương rỗng theo ca 5 (người duyệt hỏi chủ dự án). Giữ hay để trong bài?
 6. Trần độ dài cho ô chữ đầu dòng (gợi ý của người duyệt) cần một số chưa có ở danh mục. Đặt ở P-G35?
+
+**Đóng phiếu (TL, 1/1):** PR #1668 đã gộp vào `main` qua PR ghép #1761. Hiểu tên Chương ở dòng dưới, «Chap 1», «[Chương 1]», nhiều tệp nhiều Chương. Dòng «KẾT» cuối truyện không có chữ theo sau: hàng 12 của P-F94.
