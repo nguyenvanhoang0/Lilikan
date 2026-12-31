@@ -55,7 +55,7 @@
       content,
       label,
       lang,
-      spellcheck: typing().spellcheck,
+      spellcheck: typing().spellcheck === "all",
       sceneBreakBackspace,
       autoPair: autoPair ?? typing().autoPair,
       quoteStyle: quoteStyle ?? typing().quoteStyle,
@@ -76,7 +76,7 @@
     instance?.setLang(lang);
   });
   $effect(() => {
-    instance?.setSpellcheck(typing().spellcheck);
+    instance?.setSpellcheck(typing().spellcheck === "all");
   });
   $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.

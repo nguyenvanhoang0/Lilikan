@@ -7,8 +7,12 @@ import {
   type QuoteStyle,
 } from "./auto-pair";
 
+// `not_vi` của danh mục («Trừ bản tiếng Việt») là việc của P-F79; tới lúc đó đọc ra thì coi như tắt.
+export const SPELLCHECK_MODES = ["off", "all"] as const;
+export type SpellcheckMode = (typeof SPELLCHECK_MODES)[number];
+
 export interface TypingSettings {
-  readonly spellcheck: boolean;
+  readonly spellcheck: SpellcheckMode;
   readonly autoPair: boolean;
   readonly quoteStyle: QuoteStyle;
 }
@@ -17,7 +21,7 @@ const KEY = Symbol("typing-settings");
 
 // Gạch chân chính tả tắt: tên riêng tiếng Việt và tên tự đặt bị gạch đỏ khắp trang (MD-140).
 export const DEFAULT_TYPING: TypingSettings = {
-  spellcheck: false,
+  spellcheck: "off",
   autoPair: DEFAULT_AUTO_PAIR,
   quoteStyle: DEFAULT_QUOTE_STYLE,
 };

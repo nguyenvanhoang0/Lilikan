@@ -1,6 +1,7 @@
 // Nhóm Soạn thảo của Cài đặt nối tới vùng viết thật (phiếu P-E57), trên bộ lệnh mẫu.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { paperName } from "./support/paper-name";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc";
 
 const row = (page, id) => page.locator(`[data-setting="${id}"]`);
@@ -106,15 +107,20 @@ test("font, size and chapter length reach the open chapter and stay after a rest
   ]);
 });
 
-test("the spellcheck switch reaches the editor and is off by default", async ({
+test("the spellcheck choice reaches the editor and is off by default", async ({
   page,
 }) => {
   await openChapter(page, "Nguyễn");
   await expect(writing(page)).toHaveAttribute("spellcheck", "false");
   const chapter = await page.evaluate(() => location.hash);
   await openWriting(page);
-  await row(page, "spellcheck").getByRole("switch").click();
-  await expect.poll(() => writesOf(page, "ed.spellcheck")).toEqual([true]);
+  const choices = row(page, "spellcheck").getByRole("radio");
+  await expect(choices).toHaveCount(2);
+  await expect(
+    row(page, "spellcheck").getByRole("radio", { name: "Tắt" }),
+  ).toBeChecked();
+  await row(page, "spellcheck").getByRole("radio", { name: "Mọi bản" }).click();
+  await expect.poll(() => writesOf(page, "ed.spellcheck")).toEqual(["all"]);
   await page.evaluate((hash) => (location.hash = hash), chapter);
   await expect(writing(page)).toHaveAttribute("spellcheck", "true");
 });
@@ -185,10 +191,10 @@ test("two open frames change together without losing caret, text or undo", async
   page,
 }) => {
   await openChapter(page, "Chữ ở khung bên.");
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type("Mười một");
   await page.keyboard.press("Enter");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await button(page, "Chương mới").click();
   await expect(page.locator(".ProseMirror")).toHaveText("");
   await expect(writing(page)).toBeFocused();
@@ -222,8 +228,10 @@ test("two open frames change together without losing caret, text or undo", async
     await applyText(page, font, size);
   for (const editor of await writing(page).all())
     expect((await textStyle(editor)).size).toBeCloseTo(21, 1);
+  // Tên bài ở khung phụ là `h2`, ở khung Chính là ô đổi tên (P-F63): cùng phông, cùng cỡ.
   const title = await textStyle(page.locator("[data-frame] .paper h2").first());
   expect(title.family).toMatch(/^"?Segoe UI Variable Text/);
+  expect(await textStyle(paperName(page))).toEqual(title);
   await page.waitForTimeout(1500);
   expect((await callsOf(page, "edDocSave")).length).toBe(before);
   await page.keyboard.insertText("X");
@@ -362,7 +370,8 @@ for (const width of [1440, 1100])
     await page.goto("/?vault=read-only#/settings");
     await openWritingGroup(page);
     await expect(row(page, "font_size").getByRole("combobox")).toBeDisabled();
-    await expect(row(page, "spellcheck").getByRole("switch")).toBeDisabled();
+    for (const radio of await row(page, "spellcheck").getByRole("radio").all())
+      await expect(radio).toBeDisabled();
     await expect(
       row(page, "chapter_length").getByRole("textbox"),
     ).toBeDisabled();

@@ -602,7 +602,7 @@ interface SampleExportJob {
 const CATALOG_DEFAULTS: Readonly<Record<string, string | number | boolean>> = {
   "ed.font": "serif",
   "ed.font_size": "medium",
-  "ed.spellcheck": false,
+  "ed.spellcheck": "off",
   "ed.auto_pair": true,
   "ed.quote_style": "curly",
   "ed.chapter_length": 2000,

@@ -1,4 +1,5 @@
 import { QUOTE_STYLES } from "../../editor/auto-pair";
+import { SPELLCHECK_MODES } from "../../editor/typing-settings";
 import { newOpId, type WritingCommands } from "../../bridge/commands";
 import {
   applyEditorText,
@@ -68,9 +69,8 @@ function parse({
     fontSize:
       EDITOR_FONT_SIZES.find((v) => v === fontSize) ?? DEFAULT_EDITOR_FONT_SIZE,
     spellcheck:
-      typeof spellcheck === "boolean"
-        ? spellcheck
-        : DEFAULT_APPEARANCE.spellcheck,
+      SPELLCHECK_MODES.find((v) => v === spellcheck) ??
+      DEFAULT_APPEARANCE.spellcheck,
     autoPair:
       typeof autoPair === "boolean" ? autoPair : DEFAULT_APPEARANCE.autoPair,
     quoteStyle:

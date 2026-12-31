@@ -30,7 +30,6 @@ import {
 import { createFinder, type Finder } from "./find-replace";
 import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
-import { DEFAULT_TYPING } from "./typing-settings";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
 export type DocContent = JSONContent;
@@ -44,7 +43,7 @@ export interface EditorOptions {
   readonly label: string;
   // Ngôn ngữ tài liệu BCP 47, tách khỏi ngôn ngữ giao diện (04 §2); kiểm chính tả theo ngôn ngữ này.
   readonly lang: string;
-  // Thiết lập `ed.spellcheck`: gạch chân lỗi chính tả.
+  // Gạch chân lỗi chính tả hay không, nơi gọi tính từ thiết lập `ed.spellcheck`; vắng thì tắt.
   readonly spellcheck?: boolean;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
@@ -145,7 +144,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     "aria-multiline": "true",
     role: "textbox",
     lang: options.lang,
-    spellcheck: String(options.spellcheck ?? DEFAULT_TYPING.spellcheck),
+    spellcheck: String(options.spellcheck ?? false),
   };
 
   // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.

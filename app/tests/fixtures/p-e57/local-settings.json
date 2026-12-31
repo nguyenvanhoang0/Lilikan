@@ -17,7 +17,7 @@
     "command": "cfg_local_get",
     "key": "ed.spellcheck",
     "result": {
-      "value": false
+      "value": "off"
     }
   },
   {
@@ -68,13 +68,25 @@
   {
     "command": "cfg_local_set",
     "key": "ed.spellcheck",
-    "value": true
+    "value": "not_vi"
   },
   {
     "command": "cfg_local_get",
     "key": "ed.spellcheck",
     "result": {
-      "value": true
+      "value": "not_vi"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.spellcheck",
+    "value": "all"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.spellcheck",
+    "result": {
+      "value": "all"
     }
   },
   {

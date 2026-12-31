@@ -2,6 +2,7 @@
      Quy ước biên tập và Bộ danh sách còn ở màn mẫu (`WritingSettings.svelte`). -->
 <script lang="ts">
   import { QUOTE_STYLES } from "../../editor/auto-pair";
+  import { SPELLCHECK_MODES } from "../../editor/typing-settings";
   import { t } from "../../i18n/translate";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
@@ -99,13 +100,19 @@
     label={t("settings_writing.spellcheck.label")}
     description={t("settings_writing.spellcheck.text")}
   >
-    <Switch
-      label={t("settings_writing.spellcheck.label")}
-      hideLabel
-      checked={values.spellcheck}
-      {disabled}
-      onchange={(spellcheck: boolean) => set({ spellcheck })}
-    />
+    <div class:locked={disabled}>
+      <SegmentedControl
+        label={t("settings_writing.spellcheck.label")}
+        options={SPELLCHECK_MODES.map((value) => ({
+          value,
+          label: t(`settings_writing.spellcheck.${value}`),
+          disabled,
+        }))}
+        value={values.spellcheck}
+        onchange={(spellcheck: AppearanceValues["spellcheck"]) =>
+          set({ spellcheck })}
+      />
+    </div>
   </SettingRow>
   <SettingRow
     id="auto_pair"
