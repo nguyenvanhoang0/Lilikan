@@ -1,6 +1,8 @@
 //! Gộp hồ sơ, đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
-use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind};
+use crate::contracts::profile_merge::{
+    ProfileMerge, ProfileMergeHook, ProfileMergeLog, ReviewItem, ReviewKind,
+};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -505,4 +507,19 @@ fn read_merge(conn: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError>
 
 fn state_conflict(detail: &str) -> AppError {
     AppError::new("conflict.state").with_detail(detail)
+}
+
+impl ProfileMergeLog for super::WikiReadProvider {
+    fn merge_ids(&self, tx: &Transaction<'_>, scope_id: Uuid) -> Result<Vec<Uuid>, AppError> {
+        Ok(tx
+            .prepare(
+                "SELECT m.merge_id FROM wiki_merges m
+                 JOIN objects o ON o.object_id = m.kept_profile_id
+                 WHERE o.owner_scope_id = ?1 ORDER BY m.merge_id",
+            )?
+            .query_map([scope_id.as_bytes()], |row| {
+                row.get(0).map(Uuid::from_bytes)
+            })?
+            .collect::<rusqlite::Result<_>>()?)
+    }
 }

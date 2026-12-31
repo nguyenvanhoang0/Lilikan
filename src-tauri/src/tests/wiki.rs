@@ -16,7 +16,7 @@ mod bodies;
 mod merge;
 mod text_links;
 
-fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
+pub(super) fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("source");
     std::fs::create_dir(&folder).unwrap();

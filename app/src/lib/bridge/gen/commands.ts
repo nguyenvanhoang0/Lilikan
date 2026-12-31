@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 888e980ffc57ed6db0f1ddcc1ef3b59e5abbd5d938442058039f13ae5bd3beac
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 eeebab3f681e0b4c9abd38d3c97b3d6373a15fee4b2e4aea537ae7c4cdb0a518
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 09606f8a758772ffe64ef08495e7e88a4fd9bca2a708a388f6cb11b6a6835d63
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -491,6 +491,42 @@ type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelFamilyGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelFamilyGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelKinshipGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelKinshipGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelListReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelListRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelOccupantsListReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelOccupantsListRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelPlaceTreeReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelPlaceTreeRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemovalPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemovalPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemovedListReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelRemovedListRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelSpansSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelSpansSetRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeListReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeListRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRemovalPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRemovalPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeSeedReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelTypeSeedRes = unknown; // Chờ ts-rs sinh kiểu.
+type RelUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type RelUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -1125,6 +1161,78 @@ export function pubTargetDefaultSet(req: PubTargetDefaultSetReq): Promise<PubTar
 
 export function pubTargetRename(req: PubTargetRenameReq): Promise<PubTargetRenameRes> {
   return invoke<PubTargetRenameRes>("pub_target_rename", { req }).catch(throwAppError);
+}
+
+export function relCreate(req: RelCreateReq): Promise<RelCreateRes> {
+  return invoke<RelCreateRes>("rel_create", { req }).catch(throwAppError);
+}
+
+export function relFamilyGet(req: RelFamilyGetReq): Promise<RelFamilyGetRes> {
+  return invoke<RelFamilyGetRes>("rel_family_get", { req }).catch(throwAppError);
+}
+
+export function relKinshipGet(req: RelKinshipGetReq): Promise<RelKinshipGetRes> {
+  return invoke<RelKinshipGetRes>("rel_kinship_get", { req }).catch(throwAppError);
+}
+
+export function relList(req: RelListReq): Promise<RelListRes> {
+  return invoke<RelListRes>("rel_list", { req }).catch(throwAppError);
+}
+
+export function relOccupantsList(req: RelOccupantsListReq): Promise<RelOccupantsListRes> {
+  return invoke<RelOccupantsListRes>("rel_occupants_list", { req }).catch(throwAppError);
+}
+
+export function relPlaceTree(req: RelPlaceTreeReq): Promise<RelPlaceTreeRes> {
+  return invoke<RelPlaceTreeRes>("rel_place_tree", { req }).catch(throwAppError);
+}
+
+export function relRemovalPreview(req: RelRemovalPreviewReq): Promise<RelRemovalPreviewRes> {
+  return invoke<RelRemovalPreviewRes>("rel_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relRemove(req: RelRemoveReq): Promise<RelRemoveRes> {
+  return invoke<RelRemoveRes>("rel_remove", { req }).catch(throwAppError);
+}
+
+export function relRemovedList(req: RelRemovedListReq): Promise<RelRemovedListRes> {
+  return invoke<RelRemovedListRes>("rel_removed_list", { req }).catch(throwAppError);
+}
+
+export function relRestore(req: RelRestoreReq): Promise<RelRestoreRes> {
+  return invoke<RelRestoreRes>("rel_restore", { req }).catch(throwAppError);
+}
+
+export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
+  return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
+}
+
+export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {
+  return invoke<RelTypeCreateRes>("rel_type_create", { req }).catch(throwAppError);
+}
+
+export function relTypeList(req: RelTypeListReq): Promise<RelTypeListRes> {
+  return invoke<RelTypeListRes>("rel_type_list", { req }).catch(throwAppError);
+}
+
+export function relTypeRemovalPreview(req: RelTypeRemovalPreviewReq): Promise<RelTypeRemovalPreviewRes> {
+  return invoke<RelTypeRemovalPreviewRes>("rel_type_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relTypeRemove(req: RelTypeRemoveReq): Promise<RelTypeRemoveRes> {
+  return invoke<RelTypeRemoveRes>("rel_type_remove", { req }).catch(throwAppError);
+}
+
+export function relTypeRestore(req: RelTypeRestoreReq): Promise<RelTypeRestoreRes> {
+  return invoke<RelTypeRestoreRes>("rel_type_restore", { req }).catch(throwAppError);
+}
+
+export function relTypeSeed(req: RelTypeSeedReq): Promise<RelTypeSeedRes> {
+  return invoke<RelTypeSeedRes>("rel_type_seed", { req }).catch(throwAppError);
+}
+
+export function relUpdate(req: RelUpdateReq): Promise<RelUpdateRes> {
+  return invoke<RelUpdateRes>("rel_update", { req }).catch(throwAppError);
 }
 
 export function searchIndexRebuild(req: SearchIndexRebuildReq): Promise<SearchIndexRebuildRes> {

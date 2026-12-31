@@ -162,6 +162,24 @@ tl_arc_member_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ cảnh hoặ
 tl_arc_list = { loai = "query", buoc = 7, mo_ta = "Arc có thành viên đang dùng thuộc một Quyển qua list_volume_arcs (P-M49); đọc được khi Timeline tắt (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ Arc qua archive_arc, giữ thành viên (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
 tl_arc_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục Arc qua restore_arc (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
+rel_type_seed = { loai = "mutation", buoc = 7, mo_ta = "Gieo loại mẫu còn thiếu của một Truyện qua seed_types, gọi lại không gieo thêm; màn gọi khi mở hộp thêm quan hệ (dùng: E36, E38; TL 31/12)" }
+rel_type_list = { loai = "query", buoc = 7, mo_ta = "Loại quan hệ của một Truyện, kèm loại đã bỏ khi include_removed; không tự gieo, đọc được ở kho chỉ đọc và khi tắt tính năng (dùng: E36, E38; TL 31/12)" }
+rel_type_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo loại tự đặt qua create_relation_type_as; op_id là ID loại (dùng: E36, E38; TL 31/12)" }
+rel_type_removal_preview = { loai = "query", buoc = 7, mo_ta = "Quan hệ đang dùng một loại qua preview_type_removal, kể cả đã gỡ riêng (dùng: E36, E38; TL 31/12)" }
+rel_type_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ loại qua remove_type, gỡ hoặc chuyển quan hệ sang loại khác; trả quan hệ trùng lúc của loại nhận (dùng: E36, E38; TL 31/12)" }
+rel_type_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại loại đã bỏ qua restore_type; trả số quan hệ ở lại loại mới và quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
+rel_list = { loai = "query", buoc = 7, mo_ta = "Quan hệ hai chiều của tối đa 100 hồ sơ, trả theo từng hồ sơ kèm tên đầu kia và cờ trùng lúc; đọc được khi tắt Quan hệ (dùng: E36, E38; TL 31/12)" }
+rel_create = { loai = "mutation", buoc = 7, mo_ta = "Thêm quan hệ qua create_relation; op_id là ID quan hệ; existing khi cặp không hướng đã có; hồ sơ Dùng chung trả lý do shared_profile; trả quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
+rel_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa biến thể, ghi chú, mức quan trọng qua edit_relation_seen; khác seen trả conflict.stale; trả quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
+rel_spans_set = { loai = "mutation", buoc = 7, mo_ta = "Thay tập khoảng qua replace_spans_seen; khác seen trả conflict.stale; trả quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
+rel_removal_preview = { loai = "query", buoc = 7, mo_ta = "Cặp sắp gỡ và thái độ chọn gỡ kèm được qua preview_removal (dùng: E36, E38; TL 31/12)" }
+rel_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ quan hệ và thái độ được chọn qua remove_relation; gửi lại khác tập thái độ trả conflict.state (dùng: E36, E38; TL 31/12)" }
+rel_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại cả lượt gỡ qua restore_removed; trả quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
+rel_removed_list = { loai = "query", buoc = 7, mo_ta = "Quan hệ đã gỡ của một hồ sơ, chỉ gốc của lượt gỡ, không gồm cạnh do gộp hồ sơ cất đi (dùng: E36, E38; TL 31/12)" }
+rel_family_get = { loai = "query", buoc = 7, mo_ta = "Cây gia đình tại một Chương qua family_tree, kèm hai đầu mỗi cạnh và hồ sơ thiếu giới tính, thiếu thứ bậc (dùng: E36, E38; TL 31/12)" }
+rel_kinship_get = { loai = "query", buoc = 7, mo_ta = "Vai và từ xưng hô tại một Chương qua kinship, thứ bậc tuổi là chưa biết (dùng: E36, E38; TL 31/12)" }
+rel_place_tree = { loai = "query", buoc = 7, mo_ta = "Cây nơi chốn tại một Chương qua place_tree (dùng: E36, E38; TL 31/12)" }
+rel_occupants_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang ở hoặc đặt tại một nơi và các nơi trong nó qua occupants (dùng: E36, E38; TL 31/12)" }
 cal_list = { loai = "query", buoc = 7, mo_ta = "Mọi lịch của một Truyện kèm tên, mẫu, giờ tạo, đang dùng hay ở Lưu trữ; đọc được khi tl.cal tắt (dùng: E39; E40, TL 29/12)" }
 cal_get = { loai = "query", buoc = 7, mo_ta = "Trọn một lịch qua load_calendar: bậc, tên gọi, mẫu, neo; parts là bản chụp để hoàn tác dựng lại; tl.cal tắt trả module.off (dùng: E39; E40, TL 29/12)" }
 cal_template_list = { loai = "query", buoc = 7, mo_ta = "Bốn mẫu lịch Cơ bản đi cùng ứng dụng, không đọc kho (dùng: E39; E40, TL 29/12)" }
