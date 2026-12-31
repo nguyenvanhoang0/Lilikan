@@ -360,9 +360,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | TL nhận: P-F42 (hàng 2k) |
 | HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | TL nhận: P-F88 (hàng 15b) |
 | HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | TL nhận: P-F33 (hàng 13) |
-| HD-353 | 🟠 | Cài đặt › Dữ liệu | Mất thư mục kho: mọi Truyện ghi «Chưa có» gói, hộp phục hồi báo «Chưa có gói Toàn Thư viện»; nên vẽ thêm ở B4; nên vào P-F71 | mở |
-| HD-354 | 🟠 | Cài đặt › Dữ liệu | Dựng lại bộ tệp khóa cả app, không hủy được; nối lại rồi rời trang thì mất báo lỗi; nên bổ sung B4 mục 7; chưa có phiếu | mở |
-| HD-355 | 🟡 | Cài đặt › Dữ liệu | Hộp «Dựng lại bộ tệp» không điền sẵn nơi tạo như B4, «Dựng lại» mờ tới khi chọn; chưa có phiếu | mở |
-| HD-356 | 🟡 | Cài đặt › Dữ liệu | Dựng lại xong, đóng hộp kết quả thì focus về `body`; nên vào P-F42 | mở |
-| HD-357 | 🟡 | Cài đặt › Dữ liệu | «Không thấy thư mục kho» cùng cỡ, cùng màu với câu mô tả, không có dấu báo; nên vẽ thêm ở B4 | mở |
-| HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | mở |
+| HD-353 | 🟠 | Cài đặt › Dữ liệu | Mất thư mục kho: mọi Truyện ghi «Chưa có» gói, hộp phục hồi báo «Chưa có gói Toàn Thư viện»; nên vẽ thêm ở B4; nên vào P-F71 | TL nhận: P-F42 (Phần 2) |
+| HD-354 | 🟠 | Cài đặt › Dữ liệu | Dựng lại bộ tệp khóa cả app, không hủy được; nối lại rồi rời trang thì mất báo lỗi; nên bổ sung B4 mục 7; chưa có phiếu | TL nhận: P-F42 (Phần 2) |
+| HD-355 | 🟡 | Cài đặt › Dữ liệu | Hộp «Dựng lại bộ tệp» không điền sẵn nơi tạo như B4, «Dựng lại» mờ tới khi chọn; chưa có phiếu | TL nhận: P-F42 (Phần 2) |
+| HD-356 | 🟡 | Cài đặt › Dữ liệu | Dựng lại xong, đóng hộp kết quả thì focus về `body`; nên vào P-F42 | TL nhận: P-F42 (Phần 2) |
+| HD-357 | 🟡 | Cài đặt › Dữ liệu | «Không thấy thư mục kho» cùng cỡ, cùng màu với câu mô tả, không có dấu báo; nên vẽ thêm ở B4 | TL nhận: P-F42 (Phần 2) |
+| HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | TL nhận: P-F42 (hàng 2l) |
+| HD-359 | 🟡 | Cài đặt soạn thảo (mẫu) | Công tắc không có chữ «Bật», «Tắt» (A1.1); P-F42 mới nhận cho nhóm Dữ liệu; nên sửa một lần ở `Switch`, vào P-F42 | mở |
+| HD-360 | 🟡 | Cài đặt soạn thảo (mẫu) | Hai dòng ngoặc ngược thứ tự A0; P-E57 chưa nói đặt ở khối nào; nên thêm một câu vào P-E57 | mở |
