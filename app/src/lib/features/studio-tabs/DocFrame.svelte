@@ -3,6 +3,7 @@
   (phiếu P-B63; A0 `.frame`, A24 mục 3 cho ⋯ khung Phụ). Khung không giữ quyền sửa thì chỉ đọc.
 -->
 <script lang="ts">
+  import { iconTip } from "../../ui/overlay/icon-tip.svelte";
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { MenuItem } from "../../ui/overlay/menu";
@@ -162,7 +163,12 @@
       -->
       {#if canSwap}
         {@const label = t("studio_tabs.frame.swap_hint", { doc: frame.label })}
-        <button type="button" aria-label={label} title={label} onclick={onswap}>
+        <button
+          type="button"
+          aria-label={label}
+          {@attach iconTip(label)}
+          onclick={onswap}
+        >
           ⇆
         </button>
       {/if}
@@ -178,7 +184,7 @@
       <button
         type="button"
         aria-label={t("studio_tabs.frame.close", { doc: frame.label })}
-        title={t("studio_tabs.frame.close", { doc: frame.label })}
+        {@attach iconTip(t("studio_tabs.frame.close", { doc: frame.label }))}
         onclick={onclose}
       >
         <LineGlyph shape="close" size={9} />

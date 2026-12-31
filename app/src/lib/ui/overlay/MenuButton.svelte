@@ -6,6 +6,7 @@
   import type { Snippet } from "svelte";
   import Floating from "./Floating.svelte";
   import MenuList from "./MenuList.svelte";
+  import { iconTip } from "./icon-tip.svelte";
   import type { MenuItem, MenuStart } from "./menu";
 
   interface Props {
@@ -68,7 +69,7 @@
   aria-expanded={open}
   aria-controls={`${id}-menu`}
   aria-label={children ? label : undefined}
-  title={children ? hint : undefined}
+  {@attach children ? iconTip(hint) : undefined}
   onclick={() => (open ? close() : show("first"))}
   onkeydown={onKeydown}
 >

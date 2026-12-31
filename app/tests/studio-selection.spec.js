@@ -198,15 +198,16 @@ test.describe("1 · dọn Soạn thảo", () => {
   }) => {
     await openChapter(page);
     const bold = button(formatBar(page), "Đậm");
-    await expect(bold).toHaveAttribute("title", "Đậm (Ctrl+B)");
+    await expect(bold).toHaveAccessibleDescription("Đậm (Ctrl+B)");
     await page.keyboard.press("Control+t");
     await expect(bold).toHaveAttribute("aria-disabled", "true");
-    await expect(bold).toHaveAttribute(
-      "title",
+    await expect(bold).toHaveAccessibleDescription(
       "Đậm (Ctrl+B) · Quyền sửa đang ở khung khác",
     );
     await reopen(page, "vault=read-only");
-    await expect(bold).toHaveAttribute("title", "Đậm (Ctrl+B) · Kho chỉ đọc");
+    await expect(bold).toHaveAccessibleDescription(
+      "Đậm (Ctrl+B) · Kho chỉ đọc",
+    );
     await bold.focus();
     await expect(bold).toBeFocused();
   });

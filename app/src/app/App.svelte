@@ -3,6 +3,7 @@
      rồi đọc điểm Viết tiếp của không gian; có điểm thì vào Studio, không thì vào Thư viện. Địa chỉ đã chỉ định
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
+  import IconTipLayer from "../lib/ui/overlay/IconTipLayer.svelte";
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import {
     hasPendingSaves,
@@ -565,6 +566,8 @@
     helpOpen = false;
   });
   const readVersion = () => commands.vaultAppInfoGet({});
+  const readFailures = async () =>
+    (await commands.cfgDiagReportGet({})).failures;
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
   // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.
@@ -2122,6 +2125,7 @@
   onkeydown={windowKeys}
   onmousedowncapture={rememberPress}
 />
+<IconTipLayer />
 
 {#if !inShell}
   <div class="window">
@@ -2144,7 +2148,11 @@
           bind:this={pane}
         >
           {#if helpOpen}
-            <VaultHelp {readVersion} onback={() => (helpOpen = false)} />
+            <VaultHelp
+              {readVersion}
+              {readFailures}
+              onback={() => (helpOpen = false)}
+            />
           {:else if vaultGate !== null}
             <VaultGate
               bind:this={gateView}
@@ -2282,6 +2290,7 @@
             onbindings={() => undefined}
             onback={() => navigate(settingsReturn)}
             {readVersion}
+            {readFailures}
             onopen={(page: "archive" | "features") =>
               navigate({
                 page: "feature",

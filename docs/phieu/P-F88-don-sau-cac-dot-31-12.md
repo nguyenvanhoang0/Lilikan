@@ -83,8 +83,8 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca: xong hàng 1, 1b, 2, 3, 4, 4b, 4c, 4d, 4e, 5, 6, 10, 12, 13, 14, 15, 16, 22, 23, phần lõi của 20, 20b
-- [ ] Phần chính: còn 15b, 17, 18, 19, nút của 20, 21, 24, 24b
+- [ ] Ca đỏ theo Bảng ca: xong hàng 1, 1b, 2, 3, 4, 4b, 4c, 4d, 4e, 5, 6, 10, 12, 13, 14, 15, 15b, 16, 18, 19, 20, 20b, 22, 23
+- [ ] Phần chính: còn 17, 21, 24, 24b
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -99,7 +99,7 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Bàn giao
 
-Phiên 1 và 2 đều dừng ở mốc 150k token. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #1672, `VaultGate.svelte`, `job-run.svelte.ts`, `known.rs`, `foreign-content.ts` (chỗ sửa trực tiếp).
+Phiên 1, 2 và 3 đều dừng ở mốc 150k token. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #1672, `VaultGate.svelte`, `job-run.svelte.ts`, `known.rs`, `foreign-content.ts` (chỗ sửa trực tiếp).
 
 **Đã làm → bộ thử**
 
@@ -110,24 +110,26 @@ Phiên 1 và 2 đều dừng ở mốc 150k token. Đã đọc 11/11. Đọc th�
 - **6:** ba ca hồi quy, mã cũ đã đúng.
 - **12, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks.spec.js`. Thẻ `<u>` trong liên kết là gạch chân tác giả đặt nên giữ. Địa chỉ có `@` thì không tự thêm `https://`.
 - **13:** thêm chờ 700 ms.
-- **20, 20b (lõi):** lệnh `cfg_diag_report_get`, chữ ở `failure-report.ts`. Nút nối ở mục «Báo lỗi» của #1588: bên gộp sau gọi `failureReport(dòng phiên bản, failures)`.
+- **20, 20b:** lệnh `cfg_diag_report_get`; nút «Sao chép báo lỗi» ở mục «Báo lỗi», cả khi kho chưa mở. Không đọc được sổ lỗi thì vẫn chép số phiên bản và nói rõ. `help`, `vault-gate`, `settings-general`.
+- **15b, 19 (phiên 3):** ô lọc theo tên ở danh sách giấy phép; dòng «Tập trung» ở Thư viện chức năng. `live-settings`, `help`, `feature-library.test.js`.
+- **18 (phiên 3):** `ui/overlay/icon-tip.svelte.ts`, `IconTipLayer.svelte` (vỏ gắn một lần), thay `title` của `MenuButton`, nút quay lại, thanh định dạng, nút của khung và của cột công cụ. `icon-tip.spec.js` đi Tab qua mọi nút chỉ có hình. Bút chì sát tên bài không làm.
 - **4c, 4d (phiên 2):** đổi sang nơi chưa có gói Toàn Thư viện thì chạy ngay một lượt (đang có lượt khác thì chờ lượt đó xong); dòng «Các bản trước vẫn ở…» giữ tới khi rời app hoặc về lại nơi cũ. `backup-settings.spec.js`.
 - **5:** hồi quy, mã cũ đã đúng: `side_vault.rs` (mở lại vào kho vừa phục hồi), `first-run.spec.js` (đi hết đường trên màn).
 - **10:** hạn tổng 60 giây (`package_jobs::WAIT`), chờ có nghỉ 5 ms thay vì quay vòng; `editor.spec.js` chờ chữ chốt.
 - **22, 23:** `ui/overlay/modal.ts` tìm lại nút đang chọn sau khi vẽ xong và trả con trỏ vùng viết khi đóng hộp; `NewTimelineDialog` vào ô Tên khi kho chưa có Truyện. `live-timelines`, `studio-profiles`. Ca 23 mới bấm chuột «Thôi» và ×; «Mở ở tab mới», «Thay khung phụ đang mở» chưa có ca gõ tiếp.
 - Hợp đồng: dời hai hằng ở `sample-commands.ts`; sửa dòng 42, 43 của Hợp đồng giao tiếp.
 
-**Còn lại:** 17 (chờ câu hỏi 1), 18, 21, 24, 24b. Hàng 15b, 19 và nút của 20 chờ #1588, #1435. Hàng 24 định làm: thêm `last_written_utc_ms` vào `RegistryEntry`, ghi ở lượt lưu đầu có revision mới của phiên và lúc đóng kho.
+**Còn lại:** 17 (chờ câu hỏi 1), 21, 24, 24b. Hàng 24 định làm: thêm `last_written_utc_ms` vào `RegistryEntry` (`vault.rs`), ghi ở lượt lưu đầu có revision mới của phiên (`editor.rs`, cạnh `note_saved`) và lúc đóng kho; dải là `VaultCopyStrip.svelte`, đọc từ `vault_registry_list`.
 
-**Đổi kỳ vọng ca cũ:** «refreshes coverage… after changing the backup destination» và «ca 3, 8» của P-E75 nay có một lượt sao lưu tự chạy (4c). «P-E71 a failed restore can run again» nay chọn sẵn thế hệ cũ hơn, nút «Chọn bản khác…».
+**Đổi kỳ vọng ca cũ:** «refreshes coverage… after changing the backup destination» và «ca 3, 8» của P-E75 nay có một lượt sao lưu tự chạy (4c). «P-E71 a failed restore can run again» nay chọn sẵn thế hệ cũ hơn, nút «Chọn bản khác…». Ca giấy phép bằng bàn phím có thêm một điểm Tab (ô lọc); ba chỗ xét `title` nay xét mô tả truy cập (18).
 
-**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` thêm `onchange` (hàng 15 cần biết lúc rời ô).
+**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` thêm `onchange` (hàng 15 cần biết lúc rời ô); `ui/basic/SelectableList.svelte` bỏ cột đầu khi không mục nào có (15b); `shell/registry.ts` thêm `focus` vào `WritingAid` (19).
 
 **Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
 
-**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb, của 4c, 4d, 22, 23 đỏ trên 5897d444; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
+**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb, của 4c, 4d, 22, 23 đỏ trên 5897d444; ca của 15b, 18, 19, 20 là hành vi mới, chưa chạy riêng trên mã cũ; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
 
 **Câu hỏi cho TL**
 
-1. Hàng 17 cho sửa `kiem.yml`, còn `lam-tu-dong.md` mục 5 cấm sửa CI. Cả hai phiên đã để lại; có được làm không?
+1. Hàng 17 cho sửa `kiem.yml`, còn `lam-tu-dong.md` mục 5 cấm sửa CI. Cả ba phiên đã để lại; có được làm không?
 2. Hàng 1b: chọn đúng thư mục của một kho có trong sổ thì app mở kho đó như P-E71, không hiện danh sách bản sao lưu. Giữ vậy?

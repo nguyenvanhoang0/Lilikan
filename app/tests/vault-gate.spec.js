@@ -152,6 +152,17 @@ async function start(
               };
             case "cfg_diag_mark":
               return { accepted: true };
+            case "cfg_diag_report_get":
+              return {
+                failures: [
+                  {
+                    kind: "restore_failed",
+                    code: "io.unreadable",
+                    duration_ms: 2_000,
+                    recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+                  },
+                ],
+              };
             case "vault_app_info_get":
               return {
                 version: "0.1.0",
@@ -2011,6 +2022,13 @@ for (const [name, results, last, screen] of [
     await expect(helpPage(page)).toContainText("Đã sao chép.");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "Lilikan 0.1.0 · a1b2c3d",
+    );
+
+    // P-F88, ca 20b: sổ lỗi nằm ngoài kho nên chép được cả lúc này.
+    await button(setting(page, "report_problem"), "Sao chép báo lỗi").click();
+    await expect(setting(page, "report_problem")).toContainText("Đã sao chép.");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Lilikan 0.1.0 · a1b2c3d\n31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
     );
 
     // Trang cần kho thì mờ kèm lý do; nội dung vẫn đọc được.

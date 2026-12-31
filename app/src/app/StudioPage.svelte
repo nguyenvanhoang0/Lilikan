@@ -3,6 +3,7 @@
      (P-B57); bản thảo chưa đặt tên thì hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59).
      Quyền sửa đổi khung qua `EditHandover`, lưu xong mới đổi (P-B95). -->
 <script lang="ts">
+  import { iconTip } from "../lib/ui/overlay/icon-tip.svelte";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { appCommands } from "../lib/bridge/app-commands";
@@ -1944,6 +1945,9 @@
         // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
         if (activeTab?.layout === "one")
           studioTabs?.runCommand({ layout: "col2" }, null);
+        break;
+      case "focus":
+        void setFocusMode(true);
     }
   }
 
@@ -2429,7 +2433,7 @@
             class="back"
             href={back.href}
             aria-label={back.label}
-            title={back.label}
+            {@attach iconTip(back.label)}
             bind:this={backLink}
           >
             <span aria-hidden="true">←</span>

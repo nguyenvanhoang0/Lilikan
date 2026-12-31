@@ -4,6 +4,7 @@
   bàn phím thì focus ở lại nút, trừ lệnh chèn. Chỗ chứa hẹp thì các nút cuối dồn vào ⋯.
 -->
 <script lang="ts">
+  import { iconTip } from "../ui/overlay/icon-tip.svelte";
   import { onMount, tick } from "svelte";
   import { t } from "../i18n/translate";
   import { nextIndex } from "../ui/basic/roving";
@@ -234,7 +235,7 @@
         data-slot={slot}
         class={slot}
         aria-label={labelOf(slot)}
-        title={tipOf(slot)}
+        {@attach iconTip(tipOf(slot))}
         aria-pressed={slot === "bold" || slot === "italic"
           ? snapshot[slot]
           : undefined}

@@ -238,6 +238,7 @@ export interface SampleOptions {
   readonly wikiOff?: boolean;
   // Mã bản dựng (phiếu P-F70); thiếu là bản dựng trên máy người làm.
   readonly commit?: string;
+  readonly failures?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -448,6 +449,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
           : undefined,
     wikiOff: params.get("wiki") === "off",
     commit: params.get("commit") ?? undefined,
+    failures: params.get("failures") === "1",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -1648,6 +1650,26 @@ export function sampleCommands(
     // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
     vaultAppInfoGet: () =>
       Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
+    // `?failures=1`: máy đã ghi một lần lưu và một lần phục hồi lỗi.
+    cfgDiagReportGet: () =>
+      Promise.resolve({
+        failures: options.failures
+          ? [
+              {
+                kind: "save_recovered",
+                code: "db.disk_full",
+                duration_ms: 40_200,
+                recorded_utc_ms: new Date(2026, 11, 30, 21, 40).getTime(),
+              },
+              {
+                kind: "restore_failed",
+                code: "io.unreadable",
+                duration_ms: 2_000,
+                recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+              },
+            ]
+          : [],
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),

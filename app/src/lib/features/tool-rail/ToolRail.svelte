@@ -4,6 +4,7 @@
   Đặt trong một khung `display: flex` cùng vùng viết; cột tự đứng ở phía đối diện thanh điều hướng.
 -->
 <script lang="ts">
+  import { iconTip } from "../../ui/overlay/icon-tip.svelte";
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import type { FeatureView } from "../../shell/registry";
@@ -307,7 +308,9 @@
           type="button"
           class="close"
           aria-label={t("tool_rail.close", { name: t(view.titleKey) })}
-          title={t("tool_rail.close_tip", { name: t(view.titleKey) })}
+          {@attach iconTip(
+            t("tool_rail.close_tip", { name: t(view.titleKey) }),
+          )}
           aria-keyshortcuts="Control+Shift+L"
           onclick={closeTool}
         >
