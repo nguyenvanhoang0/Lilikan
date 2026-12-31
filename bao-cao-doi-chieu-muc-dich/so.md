@@ -64,14 +64,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
 | MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6, hàng «M3 bước 2» |
 | MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | đã sửa 30/12: P-F26 |
-| MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | TL nhận: P-F27, cột ở P-F14 |
+| MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | đã sửa 31/12: P-F27 |
 | MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | chờ chủ dự án (câu 30/12 0115) |
 | MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | đã sửa 30/12: P-F14 |
 | MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | đã sửa 30/12: P-F26 |
-| MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | TL nhận: P-F27 |
+| MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | đã sửa 31/12: P-F27 |
 | MD-62 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chỉ biết cảnh xảy ra trước hay sau cảnh khác thì không ghi được, phải bịa ngày giờ | chờ chủ dự án (câu 30/12 0115) |
-| MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | TL nhận: P-F27 |
-| MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | TL nhận: P-F27, P-T24 |
+| MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | đã sửa 31/12: P-F27 |
+| MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | đã sửa 31/12: P-F27; tên gọi khi có sự kiện: P-T24 |
 | MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
 | MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | TL nhận: P-G07 (luật xếp, #1411 chờ duyệt), P-G10 (nhãn), hộp ở P-E40, sự kiện ở P-T24 |
 | MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | TL nhận: P-G10 |
@@ -226,10 +226,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | TL nhận: P-F24, P-F30, P-E38 |
 | MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G48 (lõi), P-F24 ca 5b, P-F30 ca 6b |
 | MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | TL nhận: Kế hoạch đợt 6 |
-| MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | TL nhận một phần: Kế hoạch đợt 6 (tô màu theo loại); tên loại ở dòng cảnh còn mở |
+| MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | đã sửa 31/12: P-F27 (tên loại, lọc); tô màu ở Kế hoạch đợt 6; chỗ đặt ô lọc: MD-324 |
 | MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67; cất cả Chương cũng vậy (31/12 1518) | TL nhận: P-F67 |
-| MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | TL nhận một phần: Kế hoạch đợt 6 (mốc mở, khép); «Thuộc Arc…» cho Chương còn mở |
-| MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | mở |
+| MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | đã sửa 31/12: P-F27 («Thuộc Arc…» cho Chương); mốc mở, khép ở Kế hoạch đợt 6 |
+| MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | đã sửa 31/12: P-F27 |
 | MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | TL nhận: P-F74 |
 | MD-224 | 🟠 | Lịch hư cấu, thời gian thế giới | Chưa cảnh nào có giờ thì Bộ lịch không đọc được ngày nào; màn mẫu hỏng, P-E40 không nhắc tình huống này | TL nhận: P-E40 |
 | MD-225 | 🟠 | Lịch hư cấu, thời gian thế giới | Chương chưa chia cảnh không ghi được giờ, và giờ cuối của cảnh trước chạy qua luôn các Chương đó; chưa phiếu nào nhận | TL nhận: P-F80 |
@@ -325,10 +325,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-315 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Sửa một lỗi chính tả là Chương trở lại «chưa duyệt» dù không còn tên nào để hỏi; Chương còn sót hai tên lại tính là xong; nên sửa P-F29 ca 2b trước khi có người nhận, và P-E48 | TL nhận: P-E48 ca 13, P-F29 ca 2b |
 | MD-316 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Thu về trên bến» thành một chỗ của nhân vật Thu và app đề xuất Nhận; chỉ nên đề xuất khi Chương có ít nhất một chỗ chắc; nên vào P-E48 | TL nhận: P-E48 (gom chỗ mơ hồ) |
 | MD-317 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Đang duyệt dở mà đổi công cụ hay sang tab khác tra thì lựa chọn không giữ được, trái A7; nên vào P-E48 | TL nhận: P-E48 (giữ lựa chọn theo Chương) |
-| MD-318 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Nhân vật đổi nơi ở: thêm nơi mới thì bị từ chối, câu báo khuyên gỡ nơi ở cũ, làm theo là các Chương trước không còn biết ở đâu; «Chuyển cho…» của P-G13 chỉ lo đồ vật; nên vào P-G13, P-F37, P-E38 | mở |
-| MD-319 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chú mất, đóng hôn nhân thì thím, mẹ chồng không còn vai nào (thử ở lõi); A18 vẫn tính; lời nhắc «phải cùng sống» của đợt 6 sẽ đẩy tác giả vào đúng chỗ này | mở, chờ chủ dự án |
-| MD-320 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mẹ kế, em chồng, em vợ có trong cây gia đình mà không có từ nào, và không có lối ghi thay; nên vào một phiếu lõi cùng P-G56, P-E64 thêm ca «không có từ» | mở |
-| MD-321 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hai nhân vật gọi nhau là gì, đổi từ Chương nào: 02 có nêu, không phiếu nào nhận; lõi của P-M68 dùng được | mở, chờ chủ dự án |
+| MD-318 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Nhân vật đổi nơi ở: thêm nơi mới thì bị từ chối, câu báo khuyên gỡ nơi ở cũ, làm theo là các Chương trước không còn biết ở đâu; «Chuyển cho…» của P-G13 chỉ lo đồ vật; nên vào P-G13, P-F37, P-E38 | TL nhận: P-G13 ca 6b, P-F37 ca 4c, P-E38 |
+| MD-319 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chú mất, đóng hôn nhân thì thím, mẹ chồng không còn vai nào (thử ở lõi); A18 vẫn tính; lời nhắc «phải cùng sống» của đợt 6 sẽ đẩy tác giả vào đúng chỗ này | chờ chủ dự án, Kế hoạch mục 4 câu 48 |
+| MD-320 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mẹ kế, em chồng, em vợ có trong cây gia đình mà không có từ nào, và không có lối ghi thay; nên vào một phiếu lõi cùng P-G56, P-E64 thêm ca «không có từ» | TL nhận: P-G56 Phần 2, P-E64 hàng 11 |
+| MD-321 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hai nhân vật gọi nhau là gì, đổi từ Chương nào: 02 có nêu, không phiếu nào nhận; lõi của P-M68 dùng được | chờ chủ dự án, Kế hoạch mục 4 câu 49 |
+| MD-322 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Dàn ý phải xếp từng cảnh, từng bước: đưa cảnh 30 lên thứ ba là 54 lần bấm, «Chuyển tới…» không có chỗ trong cùng nhóm, không chọn được nhiều cảnh, gom 8 cảnh vào Arc là 32 lần bấm; nên có phiếu mới sau P-F82 | mở |
+| MD-323 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết Quyển 3 trước thì Timeline xếp Quyển 3, Quyển 1, Quyển 2; P-G74 chỉ sửa thứ tự Chương, không sửa chỗ này; nên thêm một ca vào P-G74 | mở |
+| MD-324 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Ô lọc «Loại cảnh» nằm trong cột Arc nên người không dùng Arc không thấy, đóng cột là mất lọc; nên đặt cạnh ô tìm của P-F82 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -397,5 +400,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa; Kế hoạch mục 4 câu 45 |
 | 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa; Kế hoạch mục 4 câu 46 |
 | 01/01 0024 | Sao chép hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (nay không; P-F16 chỉ nói «liên kết trong bài vẫn ở bản cũ») | Có, chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, nói trước số chỗ, có Hoàn tác; nên trả lời trước khi P-E38 có người nhận | chưa; Kế hoạch mục 4 câu 47 |
-| 01/01 0222 | Một người mất thì họ hàng bên người đó (thím, mẹ chồng, bố vợ) có còn vai như cũ không (P-M71: hôn nhân kết thúc là hết; chốt 30/12 14:09 về con nuôi theo cùng luật) | Qua đời thì còn, chia tay thì hết như nay; nên trả lời trước hàng «M3 bước 2» của đợt 6 | chưa |
-| 01/01 0222 | Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (02 `:222`; P-M71 để ngoài miền) | Có, không bắt buộc, để đợt 6 | chưa |
+| 01/01 0222 | Một người mất thì họ hàng bên người đó (thím, mẹ chồng, bố vợ) có còn vai như cũ không (P-M71: hôn nhân kết thúc là hết; chốt 30/12 14:09 về con nuôi theo cùng luật) | Qua đời thì còn, chia tay thì hết như nay; nên trả lời trước hàng «M3 bước 2» của đợt 6 | chưa; Kế hoạch mục 4 câu 48 |
+| 01/01 0222 | Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (02 `:222`; P-M71 để ngoài miền) | Có, không bắt buộc, để đợt 6 | chưa; Kế hoạch mục 4 câu 49 |
+| 01/01 0313 | Có cho đặt cảnh dự kiến vào giữa hai Chương đã viết không (A1.2 #33 có dấu +; P-M72, P-B70, P-F14: luôn sau Chương cuối của Quyển) | Có, sau bản beta: thêm «Đứng sau Chương…», không bắt buộc | chưa |
