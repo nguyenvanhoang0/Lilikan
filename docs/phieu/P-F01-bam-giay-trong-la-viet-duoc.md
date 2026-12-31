@@ -4,32 +4,32 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu. TL sửa 30/12 theo mô phỏng [#1357](https://github.com/nguyenvanhoang0/Lilikan/pull/1357). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 123 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–179 | 139–179 | 133 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 293–311 | 293–311 | 25 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 218 |
+| 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 142 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–179 | 139–179 | 99 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 293–311 | 293–311 | 33 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 257 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
 | 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 291 |
-| 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 146 |
+| 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 148 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
 | 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
 | 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
-| 11 | `app/src/lib/ui/token/tokens.css` | dòng 326–419 | 326–419 | 321 |
+| 11 | `app/src/lib/ui/token/tokens.css` | dòng 326–419 | 326–419 | 346 |
 | 12 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
 | 13 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
-| 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 166 |
+| 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 165 |
 | 15 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 73–86 | 73–86 | 45 |
 | 16 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 184–224 | 184–224 | 96 |
-| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 205 |
+| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 230 |
 | 18 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3799–3805 | 3799–3805 | 176 |
 
 ## Mục tiêu
@@ -114,9 +114,9 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -134,4 +134,18 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 18/18 mục phiếu, 1/1 TypeScript, mô phỏng #1357. Ngoài mục lục: `caret.ts` (mở lại), `extensions.ts` (dấu phân cảnh), `scrollbars.css` (bề rộng thanh cuộn).
+- **Đã xong** Phần 1: `.ProseMirror` rộng hết khung bằng đệm, không tự bắt chuột; `endRoom` (1/3 khung) vừa là đệm cuối vừa là lề cuộn dưới, chỉ khi con trỏ ở khối cuối; bấm dưới dấu phân cảnh cuối bài thêm một đoạn. Thanh trạng thái sát mép và Mở nhanh không đẩy khung: P-F63 vào `main` trước đã làm, ở đây chỉ giữ ca đo. Phần 2: tờ giấy `data-sheet` 827 px đứng giữa, chữ 685 px. Phần 3: hai biến bóng là `none` ở Trang giấy và Phẳng.
+- **Kiểm** Ca mới `studio-paper.spec.js` (24), `studio-palette` 1, `wiki-edit` 1, đều 10/10. Trên mã cũ đỏ đúng lỗi: ca 1, 2, 3, 5, 7, 8, 9, giấy một khung, bóng, thanh trạng thái, Mở nhanh; hồi quy xanh: ca 6, 7b, ô Wiki. Ca Ctrl+Enter ở vùng cao 503 px, ca hai khung và ca đổi một hay hai khung viết sau khi sửa, chưa chạy trên mã cũ. Toàn bộ thử giao diện đạt trước khi lấy P-F63; sau đó chạy lại nhóm Soạn thảo, đạt. Rust chạy trước khi lấy `main` lần cuối (PR không sửa Rust): đạt, trừ ba ca `p_c13_…` chỉ đỏ khi chạy bằng root.
+- **Sửa vòng 1** Lề cuộn 1/3 khung không còn áp cho giao dịch do chuột (cờ `pointer` của ProseMirror): bấm, kéo, bấm đúp ở đoạn cuối gần mép dưới không cuộn, gõ thì vẫn cuộn. Ca đo giấy so với `70ch` đo tại máy, không ghi cứng px. Shift+bấm dưới dấu phân cảnh cuối bài thì bôi, không thêm đoạn. Thêm 8 ca; 7 đỏ trên commit `aa6f2ac1` (năm kiểu bôi, bấm rồi gõ, Shift+bấm dưới dấu), ca kho chỉ đọc là hồi quy. Bề rộng giấy và bóng khung phụ đo ở sáu chủ đề.
+- **Tương phản viền** với nền bàn 1,22 đến 1,87 (số của mô phỏng, màu không đổi), không chủ đề nào tới 3:1.
+- **Điểm nối** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md): khoảng trống cuối bài nằm trong đệm của `.ProseMirror`, nên hàng «Chương sau» phải chuyển biến `--end-room` xuống dưới hàng đó. Kiểu tên bài ở lớp `.title` của `PaperHead`, dùng chung hai loại thẻ.
+- **Còn mở** Ba ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F01.md).
+- **Tiêu hao** Một phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** Khung một ô đang hiện hồ sơ Wiki cũng nằm trong tờ giấy 827 px. Có cần chừa ngoại lệ không?
+
+### Chỗ lệch bản sao
+
+- Đệm giấy: A0 trái 76, phải 64 px; mã chia đều 70 px, vì app không có đường lề đỏ và phiếu đòi đứng giữa.
+- Khoảng trên tiêu đề trong bài: A0 10 px; mã giữ 32 px theo phiếu.
+- Một khung: A0 vẽ viền nhấn quanh khung; mã không vẽ, theo phiếu.

@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** sao lưu tự động.
 - **Bản sửa của** Không có. Gộp P-G17 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332). TL chốt 30/12 theo mô phỏng vòng 2 [#1343](https://github.com/nguyenvanhoang0/Lilikan/pull/1343).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Mô phỏng** #1343 đã duyệt 30/12 (Phần 2: #1372) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Mô phỏng** #1343 đã duyệt 30/12 (Phần 2: #1372) · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp) ([P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) đã gộp #1400); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–528 | 1–528 | 2.068 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–528 | 1–528 | 2.168 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 647 |
-| 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 474 |
-| 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 228 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 619 |
+| 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 486 |
+| 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 236 |
 | 6 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 172 |
 | 7 | `src-tauri/src/journal/worker.rs` | dòng 285–345 | 285–345 | 270 |
-| 8 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 88 |
-| 9 | `src-tauri/src/backup/automatic.rs` | dòng 351–379 | 351–379 | 123 |
-| 10 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 85 |
-| 11 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–41 | 10–41 | 90 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 136 |
+| 9 | `src-tauri/src/backup/automatic.rs` | dòng 351–379 | 351–379 | 116 |
+| 10 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 95 |
+| 11 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–41 | 10–41 | 103 |
 
 ## Mục tiêu
 
@@ -111,18 +111,18 @@ Thư viện có gói sao lưu 25 giờ tuổi, tác giả mở app rồi đi qua
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 5 đỏ trước khi sửa.
-- [ ] Hai mươi ca của P-B61 đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 5 đỏ trước khi sửa.
+- [x] Hai mươi ca của P-B61 đạt, không sửa kỳ vọng.
 - [ ] **Người kiểm:** ca 1 và 7 trên Windows.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
-- [ ] Phần 2: Chạy trọn bộ thử Tauri không còn dòng `Search index update failed: io.unreadable` lạc ở `wiki_volumes`.
+- [x] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
+- [x] Phần 2: Chạy trọn bộ thử Tauri không còn dòng `Search index update failed: io.unreadable` lạc ở `wiki_volumes`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -131,4 +131,16 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11. Đọc thêm: `search/worker.rs` (khuôn luồng), `manual.rs` (`vault_backup_list` gọi `first_failure`), `save_doc` của N3 (khi nào có revision mới), `sample-backup.ts`, báo cáo mô phỏng #1343, #1372, lượt duyệt #1322.
+- **Đã xong**
+  - Ngừng gõ 10 phút thì sao lưu mọi Truyện vừa viết, mỗi lần ngừng một lượt. Luồng hẹn giờ ở `src-tauri/src/backup/automatic/idle.rs` (tệp mới, tách khỏi `automatic.rs` cho gọn), ngủ tới hạn, không giữ kho, dừng trong `close()`.
+  - Nơi lưu lỗi thì Doc trở lại tập vừa viết; hẹn giờ không tự chạy lại. Bản thảo dời Truyện giữa lượt lỗi thì trả về theo chỗ mới.
+  - Khép phiên không có chữ mới không xóa `compared_at`: ba lần rời trang chụp để so một lần (mã cũ: ba lần).
+  - Hỏi dòng Toàn Thư viện thì lỗi của chính nó đi trước lỗi của bản thảo. Sửa ở `first_failure` và cầu mẫu; `SettingsPage.svelte` không phải đổi.
+- **Ngoài Phạm vi sửa:** `vault.rs` (`vault_open` nối sự kiện báo màn, vì lượt này không do lệnh nào gọi), `manual.rs` (truyền dòng đang hỏi), `sample-backup.ts` và một ca Playwright.
+- **Kiểm:** `cargo fmt`, `clippy` đạt; `cargo test` đạt, trừ ba ca `rebuild_faults::p_c13_round_…` chỉ đỏ khi chạy bằng root (chạy lại bằng người dùng thường: đạt); `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt; `backup-failure.spec.js` 12/12, ca mới 10/10. Bốn lượt phá mã làm đỏ đúng ca tương ứng: bỏ luồng, bỏ trả Doc, đặt lại giờ khi lỗi, bỏ cờ lưu lỗi, bỏ `compared_at`. Hồi quy, xanh trên mã cũ: ca 4, Phần 2 ca 2, 3, 4. Trọn bộ Playwright để CI chạy.
+- **Còn chờ Người kiểm:** ca 1 và 7 trên Windows.
+- **Còn mở:** dòng `Search index update failed: io.unreadable` hết ở `wiki_volumes`, còn ở `archive_doc` và `relation` do cùng thứ tự khai trường, ngoài phiếu. Rời trang mà màn gửi lượt `session_end` không có chữ mới thì mốc cuối phiên mới vẫn ra thêm một thế hệ, như trước phiếu; [P-F44](P-F44-khep-phien-luon-co-moc.md) sẽ gặp thường hơn.
+- **Tiêu hao:** không đo được hạn mức; một phiên.
+
+**Câu hỏi cho TL:** cờ lưu lỗi là một cờ chung theo Hợp đồng, nên Doc khác lưu được cũng hạ cờ. Có cần giữ theo từng Doc không?

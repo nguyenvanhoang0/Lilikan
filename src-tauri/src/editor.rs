@@ -224,9 +224,11 @@ pub(crate) fn ed_doc_save(
     req: EdDocSaveReq,
 ) -> Result<EdDocSaveRes, AppError> {
     let session = state.session()?;
-    session
+    let saved = session
         .save_outages
-        .observe(req.target, || save(&session, req))
+        .observe(req.target, || save(&session, req));
+    session.automatic.note_save_result(saved.is_ok());
+    saved
 }
 
 fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
@@ -247,16 +249,17 @@ fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> 
         save_kind: req.save_kind.into(),
         content: req.content,
     });
-    let written = session_end
-        || saved
-            .as_ref()
-            .is_ok_and(|res| res.revision_id != req.expected_rev);
+    let changed = saved
+        .as_ref()
+        .is_ok_and(|res| res.revision_id != req.expected_rev);
     let clock = SystemClock::default();
     // Vòng tự lưu có thể đã ghi hết trước khi rời trang, khi đó không có lượt `session_end` nào. Vì vậy
     // nhớ mọi lượt đã ghi bền; giao diện chỉ báo rời Studio sau khi lượt chốt thành công (P-B61).
     let res = Backup::new(&session.vault, &clock).after_save(saved, || {
-        if written {
+        if changed {
             session.automatic.note_saved(req.target);
+        } else if session_end {
+            session.automatic.note_session_end(req.target);
         }
     })?;
     // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương

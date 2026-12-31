@@ -14,16 +14,16 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 150–168 | 150–168 | 48 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 160 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 209 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 28–60 | 28–60 | 152 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 446 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 392 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 394 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
-| 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 285 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 289 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 30–62 | 30–62 | 152 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 52 |
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 138 |

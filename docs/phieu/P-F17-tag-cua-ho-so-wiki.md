@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Wiki, Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1429](https://github.com/nguyenvanhoang0/Lilikan/pull/1429).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
 
-**19 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
+**19 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,20 +18,20 @@
 | 3 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 188–214 | 188–214 | 65 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 110 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 229–269 | 229–269 | 203 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 279 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 158 |
-| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 378 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 292 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 163 |
+| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 429 |
 | 9 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 50–100 | 50–100 | 224 |
 | 10 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 190–235 | 190–235 | 80 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 714–718 | 714–718 | 79 |
 | 12 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 73–87 | 73–87 | 76 |
 | 13 | `crates/lilikan-core/src/common/tag_name.rs` | dòng 1–12 | 1–12 | 41 |
-| 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 137 |
-| 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 97 |
+| 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 153 |
+| 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 98 |
 | 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 284 |
 | 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 42 |
-| 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 169 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 184 |
 
 ## Mục tiêu
 
@@ -82,10 +82,10 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi và lệnh
-- [ ] Trang hồ sơ và bộ lọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi và lệnh
+- [x] Trang hồ sơ và bộ lọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -100,4 +100,38 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã sửa theo góp ý vòng 1, chờ duyệt vòng 2.** Gắn, bỏ, lọc tag chạy qua hai lệnh mới. Đã đọc 19/19 và mô phỏng vòng 2.
+
+**Mã ở đâu**
+
+- Lõi `m02_wiki/tags.rs`: `set_profile_tag`, `list_tags`, `read_tags` (một câu SQL cho cả lô).
+- Màn `wiki-browse/`: `ProfileTags.svelte`, `TagDialog.svelte`; bộ lọc ở `browse.ts`, `WikiBrowse.svelte`; ghi và Hoàn tác ở `profile-writer.ts`. Khóa so tên: `bridge/tag-key.ts`, dùng chung với cầu mẫu.
+
+**Kiểm:** ca lõi ở `tests/tags.rs`, sao lưu và sao chép Truyện ở `package_tests/copies.rs`, ca 1, 7, 11 qua IPC ở `src-tauri/src/tests/wiki/tags.rs`, màn ở `wiki-tags.spec.js`. Bảng ca → bộ thử và kết quả ở thân PR.
+
+**Sửa vòng 1**
+
+- Chặn: dữ liệu ca «the 600th profile…» thiếu `tags`, đã thêm; `wiki-sharing.spec.js` từ `main` thiếu cùng trường, cũng đã thêm.
+- Đã lấy `main` có P-F16 (#1581).
+- Ca so cầu mẫu với lõi: 10 ca ở `docs/phat-trien/hop-dong/mau-tag-wiki/`, IPC trên kho thật và `sample-wiki.test.js` cùng đọc. Cầu mẫu lệch lõi bốn chỗ, đã sửa theo lõi (kể ở PR).
+- Danh sách đọc dở vì lỗi thì giữ tag đang lọc, không về «Mọi tag».
+- Cầu mẫu còn khác một chỗ: gỡ tag có ở cả hồ sơ đã gộp thì mất hẳn.
+
+**Đã chọn khi phiếu chưa nói**
+
+- `wiki_tag_list` trả tên, không trả ID, vì gắn theo tên.
+- Gói cũ có thể để hai tag cùng khóa trong một phạm vi: hiện một viên, bỏ thì gỡ cả hai.
+- Trùng `op_id` khác tên chỉ nhận ra khi lượt đầu đã tạo tag (ID tag là `op_id`); lượt đầu chỉ gắn tag có sẵn thì không có dấu để so.
+- Tag của hồ sơ đã gộp vẫn có trong menu «Thêm tag…», để gắn thẳng cho hồ sơ giữ lại.
+- Hồ sơ Lưu trữ và khung bên của Soạn thảo: tag chỉ là chữ, không có nút.
+- Bấm tag thì các bộ lọc khác về mặc định, để hồ sơ vừa xem luôn có trong danh sách.
+
+**Chạm ngoài Phạm vi sửa:** `features/command-palette/sample.ts` thêm `tags: []`, vì kiểu dòng danh sách có trường mới; `docs/phat-trien/hop-dong/mau-tag-wiki/` và một mục ở `hop-dong/README.md` cho ca so cầu mẫu với lõi.
+
+**Nợ hình:** `docs/phat-trien/no-hinh/P-F17.md`.
+
+**Chưa kiểm:** Unikey thật trên Windows (ô Người kiểm).
+
+**Tiêu hao:** 2 phiên; phần trăm hạn mức không đọc được từ phiên tự động.
+
+**Câu hỏi cho TL:** không có câu nào chặn.

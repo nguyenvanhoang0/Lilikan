@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,11 +19,11 @@
 | 4 | `app/src/lib/features/tool-rail/notes.ts` | dòng 1–36 | 1–36 | 186 |
 | 5 | `app/src/lib/features/tool-rail/note-book.ts` | dòng 1–60 | 1–60 | 213 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2171–2181 | 2171–2181 | 158 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 61–64 | 61–64 | 118 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 61–64 | 61–64 | 160 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–91 | 34–91 | 317 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 67–110 | 67–110 | 305 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 440–486 | 440–486 | 201 |
-| 11 | `src-tauri/src/editor.rs` | dòng 236–247 | 236–247 | 36 |
+| 11 | `src-tauri/src/editor.rs` | dòng 236–247 | 236–247 | 34 |
 | 12 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4048–4052 | 4048–4052 | 121 |
 | 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 488–549 | 488–549 | 241 |
 

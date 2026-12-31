@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 28–70 | 28–70 | 940 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 80–112 | 80–112 | 904 |
 | 3 | `app/src/lib/features/translation/model.ts` | dòng 1–120 | 1–120 | 484 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 740–820 | 740–820 | 320 |
-| 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–62 | 1–62 | 386 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 740–820 | 740–820 | 287 |
+| 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–62 | 1–62 | 379 |
 | 6 | `docs/phieu/P-B86-doi-chieu-ban-dich-o-khung-phu.md` | dòng 24–70 | 24–70 | 1.038 |
 
 ## Mục tiêu

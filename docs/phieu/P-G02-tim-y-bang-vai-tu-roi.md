@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 257–304 | 257–304 | 170 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 40–56 | 40–56 | 51 |
 | 9 | `app/src/lib/features/ideas/ideas.ts` | dòng 70–150 | 70–150 | 270 |
-| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 120–160 | 120–160 | 175 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 120–160 | 120–160 | 181 |
 
 ## Mục tiêu
 

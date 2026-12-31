@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–141 | 1–141 | 617 |
 | 9 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
 | 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 397 |
-| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 412 |
+| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 410 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 90–145 | 90–145 | 230 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 42–102 | 42–102 | 253 |
 

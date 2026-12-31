@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–78 | 1–78 | 394 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
 | 5 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–157 | 1–157 | 672 |
-| 6 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 30–91 | 30–91 | 1.041 |
+| 6 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 30–91 | 30–91 | 1.058 |
 | 7 | `docs/phieu/P-F14-cot-cong-cu-va-cot-timeline.md` | dòng 24–75 | 24–75 | 917 |
 
 ## Mục tiêu

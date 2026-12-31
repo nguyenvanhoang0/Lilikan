@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 92–132 | 92–132 | 209 |
 | 2 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 395–440 | 395–440 | 108 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 51–134 | 51–134 | 396 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 51–134 | 51–134 | 437 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 175–290 | 175–290 | 368 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 1–160 | 1–160 | 469 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/compare_pasted.rs` | dòng 335–350 | 335–350 | 78 |

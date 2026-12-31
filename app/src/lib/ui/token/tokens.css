@@ -32,6 +32,12 @@
   --line-height-label: 16px;
   --font-size-writing: 18.5px;
   --line-height-writing: 32px;
+  /* Chữ của vùng viết theo `ed.font`, `ed.font_size` (phiếu P-E57). Tách khỏi `--font-writing`, `--font-size-writing`
+     vì tiêu đề của nhiều màn dùng hai biến đó. Mọi cỡ giữ tỉ lệ chiều cao dòng của cỡ Vừa. */
+  --editor-font: var(--font-writing);
+  --editor-scale: 1;
+  --editor-font-size: calc(var(--font-size-writing) * var(--editor-scale));
+  --editor-line-height: calc(var(--line-height-writing) * var(--editor-scale));
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-strong: 600;
@@ -39,6 +45,9 @@
   --label-tracking: 0.1em;
   /* Vùng viết khoảng 70 ký tự mỗi dòng. */
   --writing-measure: 70ch;
+  /* Đầu tờ giấy trong Soạn thảo (A0 `.fpaper`): dòng nhỏ và khoảng dưới tên bài. Bản dịch giữ biến theo kiểu. */
+  --studio-kicker-size: 11px;
+  --studio-title-gap: 18px;
   /* Thụt đầu dòng của đoạn thường (A0) và độ giãn ba dấu ✦ của dấu phân cảnh (T1). */
   --writing-indent: 1.4em;
   --scene-break-tracking: 0.6em;
@@ -94,6 +103,28 @@
   --color-rail-hover-text: var(--color-rail-text);
   /* Ba nút khung cửa sổ: đậm bằng chữ chính, không theo chữ mờ của thanh điều hướng. */
   --color-frame-icon: var(--color-rail-hover-text);
+}
+
+/* Nhỏ 16,5 px, Vừa 18,5 px, Lớn 21 px, Rất lớn 26 px. */
+:root[data-ed-font="segoe"][data-kieu] {
+  --editor-font: var(--font-ui);
+}
+
+:root[data-ed-font="system"][data-kieu] {
+  --editor-font:
+    system-ui, "Yu Gothic UI", "Malgun Gothic", "Microsoft YaHei", sans-serif;
+}
+
+:root[data-ed-font-size="small"][data-kieu] {
+  --editor-scale: calc(16.5 / 18.5);
+}
+
+:root[data-ed-font-size="large"][data-kieu] {
+  --editor-scale: calc(21 / 18.5);
+}
+
+:root[data-ed-font-size="xlarge"][data-kieu] {
+  --editor-scale: calc(26 / 18.5);
 }
 
 /*
@@ -346,9 +377,8 @@
   --radius-paper: 3px;
   --radius-chrome: 0;
   --color-chrome: var(--color-bg);
-  --shadow-paper:
-    0 22px 66px rgb(var(--shadow-rgb) / 0.085),
-    0 2px 12px rgb(var(--shadow-rgb) / 0.045);
+  /* Trang giấy và khung chỉ có viền (A1.2 #120); hai biến còn lại cho kiểu Bàn nổi. */
+  --shadow-paper: none;
   --shadow-chrome: none;
   --paper-max-width: 680px;
   --paper-padding: 57px 73px 28px;

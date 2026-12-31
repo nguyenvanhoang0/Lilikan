@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–128 | 1–128 | 441 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 101–146 | 101–146 | 142 |
-| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 139–154 | 139–154 | 914 |
+| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 139–154 | 139–154 | 832 |
 
 ## Mục tiêu
 

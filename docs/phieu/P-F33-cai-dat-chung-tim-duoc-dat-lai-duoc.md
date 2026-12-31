@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–82 | 1–82 | 311 |
-| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 645 |
+| 1 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–82 | 1–82 | 350 |
+| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 679 |
 | 3 | `app/src/lib/features/settings-general/ShortcutsGroup.svelte` | dòng 28–116 | 28–116 | 275 |
 | 4 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 40–184 | 40–184 | 255 |
 | 5 | `app/src/lib/ui/basic/SegmentedControl.svelte` | dòng 1–120 | 1–120 | 331 |
 | 6 | `app/src/lib/features/settings-general/SettingRow.svelte` | dòng 1–93 | 1–93 | 206 |
 | 7 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 36–131 | 36–131 | 170 |
-| 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 362 |
-| 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 95 |
-| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 376 |
+| 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
+| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 60 |
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 166 |
-| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 515 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 535 |
 
 ## Mục tiêu
 

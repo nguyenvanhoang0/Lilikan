@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,8 +17,8 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 310–460 | 310–460 | 563 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 46–136 | 46–136 | 317 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–270 | 150–270 | 489 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 608 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 777 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 717 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 791 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 41–158 | 41–158 | 277 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 15–55 | 15–55 | 199 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–361 | 326–361 | 137 |

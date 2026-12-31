@@ -23,9 +23,9 @@
 | 8 | `app/src/lib/features/relations/sample.ts` | dòng 1–320 | 1–320 | 1.166 |
 | 9 | `app/tests/relations.spec.js` | dòng 142–169 | 142–169 | 102 |
 | 10 | `app/tests/relations.spec.js` | dòng 333–397 | 333–397 | 277 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 32 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 113 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 114 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 42 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 91 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 126 |
 | 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 11–37 | 11–37 | 101 |
 | 15 | `app/tests/relations.spec.js` | dòng 75–85 | 75–85 | 49 |
 | 16 | `app/src/lib/features/relations/RelationList.svelte` | dòng 31–83 | 31–83 | 114 |
