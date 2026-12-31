@@ -1,0 +1,56 @@
+{
+  "chapter": {
+    "point": null,
+    "reason": {
+      "code": "notfound.archived",
+      "retry": false,
+      "detail": null,
+      "fields": null
+    },
+    "recent": [],
+    "resume_relocated": false,
+    "point_source": null,
+    "fallback": null,
+    "lost_version_id": null,
+    "lost_archive_item": {
+      "kind": "chapter",
+      "id": "<item>"
+    }
+  },
+  "volume": {
+    "point": null,
+    "reason": {
+      "code": "notfound.archived",
+      "retry": false,
+      "detail": null,
+      "fields": null
+    },
+    "recent": [],
+    "resume_relocated": false,
+    "point_source": null,
+    "fallback": null,
+    "lost_version_id": null,
+    "lost_archive_item": {
+      "kind": "volume",
+      "id": "<item>"
+    }
+  },
+  "doc": {
+    "point": null,
+    "reason": {
+      "code": "notfound.archived",
+      "retry": false,
+      "detail": null,
+      "fields": null
+    },
+    "recent": [],
+    "resume_relocated": false,
+    "point_source": null,
+    "fallback": null,
+    "lost_version_id": null,
+    "lost_archive_item": {
+      "kind": "doc",
+      "id": "<item>"
+    }
+  }
+}

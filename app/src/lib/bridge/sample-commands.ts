@@ -1181,6 +1181,10 @@ export function sampleCommands(
     rows: () => archive.rows,
     fail,
   });
+  // Như `require_target` của lõi: mở theo không gian hay đặt điểm vào Doc đã cất thì bị từ chối (phiếu P-F20).
+  const requireInUse = ({ doc_id }: DocTarget) => {
+    if (removal.holding(doc_id)) fail("notfound.archived");
+  };
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
@@ -2442,6 +2446,7 @@ export function sampleCommands(
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
         const doc = findDoc(target);
+        if (req.workspace_key !== null) requireInUse(target);
         if (req.is_main_pane) {
           const key = targetKey(target);
           const others = (state.recent ?? []).filter(
@@ -2541,41 +2546,50 @@ export function sampleCommands(
           req.scope.kind === "space"
             ? state.space_point
             : (state.doc_points[targetKey(req.scope.target)] ?? null);
+        const recent = (state.recent ?? []).filter(
+          ({ target }) => removal.holding(target.doc_id) === null,
+        );
         if (saved === null) {
           return {
             point: null,
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: null,
           };
         }
+        const held = removal.holding(saved.target.doc_id);
         try {
+          if (held) fail("notfound.archived");
           return {
             point: pointOn(saved.target, saved),
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: "saved_point",
           };
         } catch (error) {
           return {
             point: null,
             reason: error as AppError,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: held,
             point_source: null,
           };
         }
       }),
     edResumeSet: (req) =>
-      once(req.op_id, () => {
+      versionWrite(req.op_id, () => {
+        requireInUse(req.point.target);
         if (req.scope.kind === "space") state.space_point = req.point;
         else state.doc_points[targetKey(req.scope.target)] = req.point;
         return { point: req.point };

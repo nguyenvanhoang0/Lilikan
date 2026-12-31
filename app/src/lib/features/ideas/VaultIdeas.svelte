@@ -61,8 +61,14 @@
   let captureDialog = $state<{ show(scope: string): Promise<void> }>(),
     naming = $state(false);
   let bodyField = $state<HTMLTextAreaElement>();
-  // Lần đóng cửa sổ trước đã phải ở lại vì trang này.
+  // Lần đóng cửa sổ trước đã phải ở lại vì trang này. Hết phần chưa lưu ở cả ý đang mở lẫn hộp «Ghi ý» thì quên, để
+  // lần lỗi sau lại ở lại trước như lần đầu (phiếu P-F20, hàng 7).
   let refused = false;
+  $effect(() => {
+    const { text: words, unlinked } = desk.capture;
+    if (!editor?.dirty && words.trim() === "" && unlinked.length === 0)
+      refused = false;
+  });
   let searching = false,
     delay: ReturnType<typeof globalThis.setTimeout>,
     generation = 0,
@@ -285,10 +291,7 @@
     const field = bodyField && bodyField === activeElement ? bodyField : null;
     const edited = editor ? editor.settle(field ?? undefined) : true;
     field?.blur();
-    if (await edited) {
-      refused = false;
-      return "done";
-    }
+    if (await edited) return "done";
     // Ở lại: trả focus về ô đang gõ khi chưa nơi nào nhận.
     await tick();
     if (globalThis.document.activeElement === globalThis.document.body)

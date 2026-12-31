@@ -2444,7 +2444,17 @@
         (() => chooseVaultFolder("restore", "library"))}
     >
       {#snippet resume(head: Snippet<[ResumeHead]>)}
-        <LiveResumeCard {commands} onresume={resumeFromCard} children={head} />
+        <LiveResumeCard
+          {commands}
+          onresume={resumeFromCard}
+          onarchive={(focus: string) =>
+            navigate({
+              page: "feature",
+              id: "archive",
+              params: new URLSearchParams({ focus }),
+            })}
+          children={head}
+        />
       {/snippet}
     </LibraryPage>
   {:else if route.page === "story"}

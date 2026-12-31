@@ -73,7 +73,7 @@
   import { provideChecksHost } from "../lib/features/tool-rail/context";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
-  import { resumeNotice } from "../lib/features/resume/resume";
+  import { inArchive, resumeNotice } from "../lib/features/resume/resume";
   import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
   import { versionName, versionNumber } from "../lib/features/versions/labels";
   import {
@@ -425,12 +425,26 @@
   const resumeCase = untrack(() =>
     resume ? resumeNotice(resume.outcome) : null,
   );
-  const resumePane = $derived(
+  // Hàng của Lưu trữ đang giữ tài liệu của điểm; `null` thì dải không có nút (phiếu P-F20).
+  const resumeArchive = untrack(() =>
+    resume && inArchive(resume.outcome)
+      ? resume.outcome.lost_archive_item
+      : null,
+  );
+  const resumePanes = $derived(
     frames
       .filter((frame) => docKey(targetOf(frame)) === resumeKey)
       .map(({ id }) => panes.get(id))
-      .find((found) => found !== undefined),
+      .filter((found) => found !== undefined),
   );
+  const resumePane = $derived(resumePanes[0]);
+  // Viết tiếp và đã lưu được ở đúng tài liệu vừa mở tới thì dải hết việc. Nhớ ở đây chứ không đọc lại từ khung: đổi
+  // tab dựng khung mới, giờ lưu của khung mới lại trống (phiếu P-F20, hàng 1).
+  let resumeSaved = $state(false);
+  $effect(() => {
+    if (resumePanes.some((found) => found.savedAt() !== null))
+      resumeSaved = true;
+  });
   // `undefined` là chưa đọc xong: dải chờ tên phiên bản để câu không đổi trước mắt tác giả.
   let resumeVersions = $state.raw<VerListRes | null | undefined>();
   // Đoạn đã mở tới, chụp một lần để câu không đổi theo con trỏ.
@@ -1378,6 +1392,7 @@
   });
   const showsResume = $derived(
     resumeCase !== null &&
+      !resumeSaved &&
       resumeParagraph !== null &&
       resumeVersions !== undefined &&
       resumePane !== undefined,
@@ -2175,7 +2190,17 @@
               {/if}
 
               {#if showsResume && resumeCase !== null}
-                <ResumeNotice name={resumeCase} labels={resumeLabels} />
+                <ResumeNotice
+                  name={resumeCase}
+                  labels={resumeLabels}
+                  onarchive={resumeArchive
+                    ? () =>
+                        onopenview(
+                          "archive",
+                          new URLSearchParams({ focus: resumeArchive.id }),
+                        )
+                    : undefined}
+                />
               {/if}
               {#if otherWorking}
                 <div class="working" role="status" data-working-notice>

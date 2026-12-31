@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40. TL nhập P-F40 vào phiếu này 31/12 (chủ dự án 30/12 16:50: gom phiếu nhỏ). TL chốt 31/12 theo mô phỏng vòng 2 [#1563](https://github.com/nguyenvanhoang0/Lilikan/pull/1563). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1563 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1563 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
@@ -89,15 +89,15 @@ Chương đang viết hôm qua đã vào Lưu trữ. Mở lại app: dải nói 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Phần 2: ca 8 đến 12, ca 8 qua lệnh thật.
-- [ ] Phần 1: sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
-- [ ] Bộ thử của P-B76, P-E26 đạt, trừ ca «folds from the end» đổi theo hàng 3, kể tên ở Bàn giao.
+- [x] Phần 2: ca 8 đến 12, ca 8 qua lệnh thật.
+- [x] Phần 1: sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
+- [x] Bộ thử của P-B76, P-E26 đạt, trừ ca «folds from the end» đổi theo hàng 3, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -107,4 +107,17 @@ Thêm mục mới vào thanh.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 21/21 mục phiếu, 1/1 Rust, 1/1 TypeScript, mô phỏng #1563.
+- **Đã xong** Phần 1: sáu hàng. Phần 2: `ed_resume_get` trả `lost_archive_item`; điểm, khung chính và Mở gần nhất không còn nhận Chương đã vào Lưu trữ. Lượt lưu không đổi; `ed_doc_open` có `workspace_key` tới Chương đã cất nay trả `notfound.archived`, cầu mẫu cũng vậy. Dải và dòng Viết tiếp ở đầu Thư viện (P-E73) có «Xem trong Lưu trữ». `?focus=` đọc tiếp tới đúng trang; không thấy thì báo «Mục này đã được lấy lại».
+- **Kiểm** Lõi `resume_archive.rs` 6 ca, IPC `tests/resume_archive.rs` 3 ca, cầu mẫu 3 ca, hai bên so cùng `mau-viet-tiep/resume-archive.json`. Giao diện: `resume-reopen.spec.js` 15 ca, `archive-live` 2, `pending-saves` 1. Trên mã cũ 5 ca lõi, 15 ca giao diện đỏ đúng lỗi. Ca mới lặp 10/10. Bộ kiểm đầy đủ đạt sau khi lấy `main`; ba ca `p_c13_…` của N5 đỏ khi chạy bằng root, xanh bằng người dùng thường.
+- **Sửa bộ thử cũ** `resume.spec.js`: «folds from the end» (Số tiếng, Phiên bản ở lại sau cùng); hai ca phiên bản, Chương ở Lưu trữ (nút theo hàng, ca 10). `resume.test.js`: `inArchive`, gấp mục. `versions-live.spec.js`: ở 620 px mục vào ⋯ là Khung Chính.
+- **Ngoài phạm vi** `app/src/lib/bridge/sample-*.ts`: cầu mẫu phải trả trường mới như lõi. `docs/phat-trien/hop-dong/`: tệp mẫu, một mục README. `App.svelte`, `LibraryPage.svelte`, `resume-head.ts`: nối ca 8b và focus vào đầu trang của P-E73.
+- **Điểm nối** [P-G31](P-G31-luu-tru-ca-truyen.md): thêm `story` ở `find_archive_item`.
+- **Còn mở** Ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F20.md).
+- **Tiêu hao** Một phiên; không đo hạn mức.
+- **Câu hỏi cho TL** 1) Mục của công cụ đang tắt không có trong danh sách, nên `?focus=` tới nó cũng báo «đã được lấy lại». Giữ vậy không? 2) Không đọc được tên mục đã cất thì ghi «Chỗ viết lần trước đã vào Lưu trữ» (câu tôi đặt). Đúng chữ chưa? 3) Hàng 3 giữ Số tiếng sau cùng, P-F69 giữ Phiên bản sau cùng. Tôi để Phiên bản ở lại lâu nhất, kế là Số tiếng. Đúng chưa?
+
+### Chỗ lệch bản sao
+
+- A24 có «Xem trong Lưu trữ» khi phiên bản đã cất; phiếu (ca 10) bỏ nút vì trang Lưu trữ chưa có hàng.
+- Dòng Viết tiếp của mục đã cất không có trong bản sao, dựng theo dòng của P-E73, nút phụ đứng cùng dòng.
