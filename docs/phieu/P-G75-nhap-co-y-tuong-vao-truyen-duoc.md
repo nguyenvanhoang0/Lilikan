@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Ghi ý, đưa bản thảo vào Truyện, cột Ý tưởng ở Soạn thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`. TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 31/12 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 1/1 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 31/12 theo mô phỏng [#1737](https://github.com/nguyenvanhoang0/Lilikan/pull/1737). TL sửa 1/1 theo mô phỏng [#1737](https://github.com/nguyenvanhoang0/Lilikan/pull/1737).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1737 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1737 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
