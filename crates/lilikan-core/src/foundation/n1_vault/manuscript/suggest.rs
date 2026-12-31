@@ -7,7 +7,7 @@ use super::{
     label::{LabelKind, heading_label},
     limits::Limits,
     model::{Block, BlockKind, Manuscript, ManuscriptFormat},
-    plan::{FilePlan, Plan},
+    plan::{FilePlan, Piece, Plan},
     split::SplitBy,
 };
 use crate::common::error::AppError;
@@ -186,18 +186,19 @@ fn recommend(
     }
 }
 
-// Tách theo dòng ra đủ các Chương của cách tách theo đề mục, cộng thêm «Mở đầu», «Vĩ thanh»
-// mà tác giả gõ bằng đoạn thường.
+// Tách theo dòng ra đủ các Chương của cách tách theo đề mục, và chỉ thêm «Mở đầu», «Vĩ thanh»
+// mà tác giả gõ bằng đoạn thường. Thêm bất cứ dòng nào khác, như «Phần 1» trong bài, thì cách
+// tách theo dòng có thể cắt đôi một Chương đang đúng.
 fn adds_unnumbered(headings: &[FilePlan], lines: &FilePlan) -> bool {
-    let heads = |plan: &FilePlan| -> Vec<usize> {
-        plan.pieces.iter().filter_map(|piece| piece.head).collect()
-    };
-    let lines = heads(lines);
-    let headings: Vec<usize> = headings.iter().flat_map(heads).collect();
-    lines.len() > headings.len()
-        && headings
-            .iter()
-            .all(|head| lines.binary_search(head).is_ok())
+    let pieces = headings.iter().flat_map(|plan| &plan.pieces);
+    let headings: Vec<usize> = pieces.filter_map(|piece| piece.head).collect();
+    let heads = lines.pieces.iter().filter(|piece| piece.head.is_some());
+    let (kept, added): (Vec<&Piece>, Vec<&Piece>) = heads.partition(|piece| {
+        piece
+            .head
+            .is_some_and(|head| headings.binary_search(&head).is_ok())
+    });
+    kept.len() == headings.len() && !added.is_empty() && added.iter().all(|piece| piece.unnumbered)
 }
 
 // Tệp Word có đúng một đề mục cấp cao nhất đứng ngay trước đề mục cấp dưới: đó là tên

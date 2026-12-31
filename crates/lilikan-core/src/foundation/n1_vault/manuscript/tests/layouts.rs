@@ -300,6 +300,58 @@ fn splits_unnumbered_chapters() {
     assert_eq!(whole(&manuscript), ["Mở đầu", BODY, "Kết", BODY]);
 }
 
+// P-G67, bất biến 2 và 3 (duyệt vòng 1): Chương là Heading 1, dòng «Phần 1» trong bài không cắt
+// đôi Chương, kể cả khi tệp còn có «Vĩ thanh» gõ bằng đoạn thường.
+#[test]
+fn keeps_part_lines_inside_heading_chapters() {
+    let story = |inside: &[String], ending: &str| -> Manuscript {
+        let inside: String = inside.iter().map(|line| line.clone() + &p(BODY)).collect();
+        let body = h1("Chương 1: Lũ")
+            + &p(BODY)
+            + &h1("Chương 2: Hạn")
+            + &inside
+            + &h1("Chương 3: Gió")
+            + &p(BODY)
+            + ending;
+        Docx::new(body).read().unwrap()
+    };
+    let typed = |lines: &[&str]| -> Vec<String> { lines.iter().map(|line| p(line)).collect() };
+    let ending = p("Vĩ thanh") + &p(BODY);
+    let cases = [
+        (vec!["Phần 1", "Phần 2"], typed(&["Phần 1", "Phần 2"]), ""),
+        (vec!["Phần hai"], typed(&["Phần hai"]), ""),
+        (vec!["Tập 5"], typed(&["Tập 5"]), ""),
+        (vec!["Quyển 2"], typed(&["Quyển 2"]), ""),
+        (vec!["## Phần 1"], vec![styled("u2", "Phần 1")], ""),
+        (vec!["Phần 1"], typed(&["Phần 1"]), ending.as_str()),
+    ];
+    // Nhiều tệp: mỗi tệp chọn như khi đứng một mình.
+    let files = [0, 1].map(|_| story(&typed(&["Phần 1"]), ""));
+    let mut wrong: Vec<_> = cases
+        .iter()
+        .map(|(parts, inside, ending)| (parts.clone(), suggest_split(&story(inside, ending))))
+        .chain([(vec!["two files"], suggest_split_files(&files))])
+        .map(|(case, suggestion)| (case, suggestion.unwrap().recommended))
+        .collect();
+    wrong.retain(|(_, by)| *by != SplitBy::Heading(1));
+    assert!(wrong.is_empty(), "{wrong:?}");
+    for (parts, inside, ending) in cases {
+        let manuscript = story(&inside, ending);
+        let split = suggested(&manuscript);
+        assert!(split.volumes.is_empty(), "{parts:?}");
+        assert_eq!(titles(&split), [Some("Lũ"), Some("Hạn"), Some("Gió")]);
+        let expected: Vec<_> = parts.iter().flat_map(|part| [*part, BODY]).collect();
+        assert_eq!(lines(&manuscript, &split.chapters[1]), expected);
+        let last = lines(&manuscript, &split.chapters[2]);
+        let kept: &[&str] = if ending.is_empty() {
+            &[BODY]
+        } else {
+            &[BODY, "Vĩ thanh", BODY]
+        };
+        assert_eq!(last, kept);
+    }
+}
+
 // Nghiệm thu P-G67, ca 5b: câu kể bắt đầu bằng «Kết» và mục lục gõ tay ở đầu tệp.
 #[test]
 fn ignores_prose_and_typed_contents() {

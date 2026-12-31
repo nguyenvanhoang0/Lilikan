@@ -88,24 +88,26 @@ Màn xem trước ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 ## Bàn giao
 
-**Trạng thái:** đủ các ca, chờ duyệt vòng 1 ở PR #1668. Đã đọc 3/3.
+**Trạng thái:** đã sửa góp ý vòng 1, chờ duyệt vòng 2 ở PR #1668. Đã đọc 3/3.
 
-- **Điểm nối cho P-G35, P-F66** (`n1_vault/manuscript/`): `split_files_by(files, by)`, `suggest_split_files(files)` (cách tách kèm số Chương, cách chọn sẵn của cả lượt); `SplitBy::LinePrefix(chữ)`; `SplitBy::Whole` với nhiều tệp là «Mỗi tệp một Chương». `SplitChapter` có `source_number` (`text`, `value`), `unnumbered`; `Split::numbers` có khoảng số, `repeated`, `jumps` theo từng Quyển.
-- **Mã:** `cut.rs` cắt một tệp, `plan.rs` đếm chung cả lượt rồi nhận tên, `prefix.rs` chữ đầu dòng, `numbers.rs` số gốc, `suggest.rs` gợi ý (chuyển từ `split.rs`).
-- **Bộ thử:** `tests/layouts.rs`, `tests/numbers.rs`; bảng ca → bộ thử ở thân PR. Bộ thử P-G34 không đổi kỳ vọng; hàm phụ trong `tests/mod.rs` đổi vì `SplitBy` hết `Copy`.
-- **Ca 6:** bản phát hành, máy ảo Linux 4 nhân, năm lượt xen kẽ: trung vị 2,08 giây so với 2,06 giây của mã cũ; bộ nhớ thêm 57–58 MB so với 54–55 MB.
+- **Sửa vòng 1:** `adds_unnumbered` (`suggest.rs`) chỉ đổi cách chọn sẵn sang «Chương N» khi mọi dòng thêm vào là «Mở đầu», «Vĩ thanh»… Ca `keeps_part_lines_inside_heading_chapters`: bảy trường hợp đều đỏ trên `026b7ee8`, xanh sau khi sửa.
+- **Hệ quả:** Chương là Heading 1 mà tệp có «Phần N», «Quyển N» gõ tay thì hai loại dòng này và «Vĩ thanh» gõ tay ở lại trong bài, như P-G34; tác giả vẫn chọn được cách «Chương N».
+- **Điểm nối cho P-G35, P-F66:** `split_files_by(files, by)`, `suggest_split_files(files)`; `SplitBy::LinePrefix(chữ)`; `SplitBy::Whole` với nhiều tệp là «Mỗi tệp một Chương». `SplitChapter` có `source_number` (`text`, `value`), `unnumbered`; `Split::numbers` có khoảng số, `repeated`, `jumps` theo từng Quyển.
+- **Mã:** `cut.rs` cắt một tệp, `plan.rs` đếm cả lượt rồi nhận tên, `prefix.rs` chữ đầu dòng, `numbers.rs` số gốc, `suggest.rs` gợi ý.
+- **Bộ thử:** `tests/layouts.rs`, `tests/numbers.rs`; bảng ca ở thân PR. Bộ thử P-G34 không đổi kỳ vọng.
+- **Ca 6:** trung vị 2,08 giây, mã cũ 2,06 giây.
 - **Cách hẹp nhất đã chọn:**
-  - Heading 2 ngay dưới «Chương N» là tên khi ở quá nửa số Chương như vậy nó là đề mục duy nhất cấp đó. Chương có «Sáng», «Chiều» thì cả hai ở trong bài.
-  - Tệp Lilikan xuất: đề mục nhỏ đầu bài cũng không thành tên, để giữ kết quả của P-G34.
-  - «Mở đầu» ngay dưới «Chương N» chỉ là tên khi quá nửa số Chương có tên ở dòng dưới; không thì là Chương riêng.
-  - `#` không khớp `##`; `1.` không khớp «1.5 triệu»; chữ hoa, chữ thường phải đúng như gõ.
-- **Mở ngoài mục lục:** phần còn lại của `manuscript/`; `export/naming.rs` (tên tệp xuất).
+  - Heading 2 ngay dưới «Chương N» là tên khi ở quá nửa số Chương như vậy nó là đề mục duy nhất cấp đó.
+  - Tệp Lilikan xuất: đề mục nhỏ đầu bài không thành tên.
+  - «Mở đầu» ngay dưới «Chương N» chỉ là tên khi quá nửa số Chương có tên ở đó.
+  - `#` không khớp `##`; `1.` không khớp «1.5 triệu»; phân biệt hoa thường.
 - **Chưa thử** với tệp Word thật.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:**
 
-1. `Quyển 1.docx`: tên Quyển để trống, vì «Quyển 1» chỉ là nhãn số như P-G34 làm với dòng trong tệp; `Quyển 2 – Mùa lũ.docx` thì tên là «Mùa lũ». Có muốn giữ nguyên «Quyển 1» làm tên không?
-2. «QUYỂN MỘT» rồi «MÙA GIÓ» ở dòng dưới, và «Ngoại truyện 1» rồi tên ở dòng dưới: phiếu chỉ nói «Chương N» nên chưa nhận. Có làm không?
+1. `Quyển 1.docx`: tên Quyển để trống, `Quyển 2 – Mùa lũ.docx` thì là «Mùa lũ». Có giữ «Quyển 1» làm tên không?
+2. Tên ở dòng dưới «QUYỂN MỘT», «Ngoại truyện 1»: phiếu chưa nói nên chưa nhận. Có làm không?
 3. Cách tách theo chữ đầu dòng vẫn nhận dòng «Quyển N» làm Quyển. Đúng ý không?
-4. Chỉ nhận đúng bốn tên không số ở ca 5. Có thêm «Lời tựa», «Lời kết», «Prologue», «Epilogue» không?
+4. Thêm «Lời tựa», «Lời kết», «Prologue», «Epilogue» vào tên không số không?
+5. «KẾT» cuối truyện, sau nó không còn chữ, nay thành Chương rỗng theo ca 5 (người duyệt hỏi chủ dự án). Giữ hay để trong bài?
+6. Trần độ dài cho ô chữ đầu dòng (gợi ý của người duyệt) cần một số chưa có ở danh mục. Đặt ở P-G35?
