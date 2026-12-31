@@ -6,6 +6,7 @@ pub mod v1 {
 
     use serde::{Deserialize, Deserializer, Serialize, de::Error};
     use serde_json::Number;
+    use ts_rs::TS;
     use uuid::Uuid;
 
     use crate::common::error::AppError;
@@ -54,7 +55,20 @@ pub mod v1 {
         pub event_ids: Vec<Uuid>,
     }
 
-    /// Lịch và giá trị phút thế giới cần quy đổi.
+    /// Dạng của nhãn.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+    #[ts(export)]
+    #[serde(rename_all = "snake_case")]
+    pub enum LabelStyle {
+        /// Đủ thứ, can chi, mùa, tuần của lịch.
+        #[default]
+        Full,
+        /// Chỉ số và tên của các bậc, luôn có năm.
+        Short,
+    }
+
+    /// Lịch, giá trị phút thế giới cần quy đổi và dạng nhãn. Thiếu cả ba trường tùy chọn thì nhãn
+    /// đủ mọi bậc.
     #[derive(Clone, Debug, PartialEq, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct FormatRequest {
@@ -62,6 +76,17 @@ pub mod v1 {
         pub calendar_id: Uuid,
         /// Giá trị phút thế giới cần quy đổi.
         pub world_min: f64,
+        /// Bậc nhỏ nhất cần hiện, là bậc nhập được của chính lịch này. Không gửi cùng
+        /// `length_min`.
+        #[serde(default)]
+        pub min_level: Option<String>,
+        /// Độ dài của mốc, theo phút: nhãn dừng ở bậc nhỏ nhất dài ít nhất bằng nó. Từ một phút
+        /// trở xuống là mốc chính xác.
+        #[serde(default)]
+        pub length_min: Option<f64>,
+        /// Dạng nhãn, thiếu là đầy đủ.
+        #[serde(default)]
+        pub style: Option<LabelStyle>,
     }
 
     /// Loại dòng thời gian theo hợp đồng đọc Lịch.
@@ -253,7 +278,8 @@ pub mod v1 {
             request: EventsGetRequest,
         ) -> Result<EventsGetResult, AppError>;
 
-        /// Quy đổi phút thế giới sang nhãn của lịch. Lịch ở Lưu trữ trả `notfound.archived`.
+        /// Quy đổi phút thế giới sang nhãn của lịch. Lịch ở Lưu trữ trả `notfound.archived`; gửi cả
+        /// `min_level` lẫn `length_min`, bậc lạ hoặc độ dài sai trả `input.invalid`.
         fn format(&self, tx: &Tx, request: FormatRequest) -> Result<Label, AppError>;
     }
 }

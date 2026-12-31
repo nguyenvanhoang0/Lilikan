@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo mô phỏng [#1632](https://github.com/nguyenvanhoang0/Lilikan/pull/1632). TL sửa 31/12 theo mô phỏng [#1643](https://github.com/nguyenvanhoang0/Lilikan/pull/1643).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1643 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1643 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
@@ -79,14 +79,14 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đến 5, 7 đỏ trước khi sửa.
-- [ ] Bộ thử nhãn của P-M98 đổi kỳ vọng theo Bảng ca, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1 đến 5, 7 đỏ trước khi sửa.
+- [x] Bộ thử nhãn của P-M98 đổi kỳ vọng theo Bảng ca, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -95,4 +95,22 @@ Màn ([P-E40](P-E40-noi-man-lich.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13. Đọc thêm: phần còn lại của `m05_cal` (phép đo độ dài nằm ở đó) và bộ thử, mô phỏng #1643.
+- **Đã xong:** nhãn dừng ở bậc đã ghi, có số năm, theo tên bậc hiện hành. Chữ của bốn mẫu ở bảng `DATES` (`label.rs`), chọn lúc đọc; `templates.json` không đổi, chuỗi trong kho chỉ để nhận ra mẫu.
+- **Điểm nối cho P-E40, P-F31:**
+  - `cal_convert`, chiều sang chữ: từng mục nhận `min_level` hoặc `length_min`, `style` (`full`, `short`), `omit_same_year`. Chiều sang phút trả `length_min`, trống khi chính xác hoặc khi thiếu bậc giữa.
+  - Nút «Trước năm 1»: số năm = 1 − n (`year_before_anchor`, áp hai lần ra số cũ).
+- **Dạng ngắn:** Gregory «03/09/1999 · 4 giờ», Âm dương «15 tháng Tám năm 61», hai lịch đếm ngày «ngày 278 · 4 giờ». Bỏ năm: «03/09», «15 tháng Tám». Chỉ biết năm thì giữ năm, nếu không nhãn trống.
+- **Đã chọn:**
+  - Độ dài so với độ dài thật của đơn vị chứa mốc (tháng 28 đến 31 ngày), bỏ qua lệch dưới 1 ms do neo lẻ.
+  - `parts` vẫn đủ mọi bậc, chỉ chữ dừng.
+  - Tháng nhuận chỉ ở năm dài hơn năm thường: 13,5 tháng thì năm 13 tháng không nhuận, năm 14 tháng có.
+  - Mẫu hiển thị riêng (như kho mẫu): gọi không kèm gì thì như nay, có bậc hay dạng thì ghi «ngày 3 tháng 2 năm 5».
+- **Kiểm:** `fmt`, `clippy`, SQLite, hợp đồng, mọi `tools/check_*.py`, `svelte-check`, `lint`, `format:check` đạt. `cargo test`: `src-tauri` 757 ca, lõi 4.508 ca, tích hợp 400 ca đạt; ba ca `p_c13_round_*` đỏ khi chạy bằng root, đạt khi chạy bằng tài khoản thường. `node --test`: 606 ca. Playwright để CI chạy.
+- **Bộ thử cũ đổi kỳ vọng:** `lunar_months_shift_only_in_long_years`, `gregorian_and_plain_day_labels` (P-M98); nhãn Âm dương ở `tests/scene_times.rs`; `conversion_reports_each_mark_on_its_own` (P-E39) thêm `length_min`; bản giả `lich.v1` thêm một ca.
+- **Ngoài ngoặc ở Phạm vi sửa:** `m05_cal/conversion.rs`, tách phép đo độ dài để dùng chung.
+- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL:**
+1. Mốc dài hơn một ngày xem ở lịch chỉ đếm ngày: theo đúng chữ «chỉ hiện bậc lớn nhất» thì «năm 812» ra «ngày 296.212». Có cần chữ khác, ví dụ «khoảng ngày…»?
+2. «Không năm», biết tới giờ, dạng đầy đủ: đang ghi «ngày 278 · Mùa Lặng · tuần 40 · 4 giờ», vì đã biết ngày. Đúng ý ca 2b không?
