@@ -82,6 +82,7 @@ mod side_vault;
 mod missing_folder;
 mod package_jobs;
 mod relation;
+mod restore_journal;
 mod search;
 mod search_sources;
 mod timeline;

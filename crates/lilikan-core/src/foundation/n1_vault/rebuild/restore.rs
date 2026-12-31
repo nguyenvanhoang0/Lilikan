@@ -18,6 +18,7 @@ use super::{
     },
     files::{restore_assets, verify_restored_assets},
     folder::resolved_destination,
+    journal::{JournalRestore, restore_journal},
     payload,
 };
 use crate::common::{
@@ -59,6 +60,7 @@ pub struct VerifiedWorkspace<'a> {
     identity: &'a RestoreIdentity,
     vault_id: Uuid,
     directory: &'a Path,
+    journal: JournalRestore,
 }
 
 impl VerifiedWorkspace<'_> {
@@ -75,6 +77,11 @@ impl VerifiedWorkspace<'_> {
     /// Vùng tạm đã xác thực, cùng ổ với bản làm việc chính thức.
     pub fn directory(&self) -> &Path {
         self.directory
+    }
+
+    /// Kết quả nhật ký viết. Sổ phải lưu bền trước khi công bố kho, để gửi lại vẫn trả đúng lý do.
+    pub fn journal(&self) -> JournalRestore {
+        self.journal
     }
 }
 
@@ -209,6 +216,13 @@ pub(super) fn restore_vault(
     payload::verify(&vault, &source, codecs, vault_id, &identity.vault_folder)?;
     verify_restored_assets(&stage.directory, &source.package.manifest, clock)?;
     drop(vault);
+    let journal = restore_journal(
+        &source_directory,
+        identity.manifest_sha256,
+        &stage.directory,
+        vault_id,
+        clock,
+    )?;
     breakpoint!("rebuild.after_validate", {
         stage.keep = true;
     });
@@ -219,6 +233,7 @@ pub(super) fn restore_vault(
         identity: &identity,
         vault_id,
         directory: &stage.directory,
+        journal,
     })?;
     breakpoint!("rebuild.after_register");
 

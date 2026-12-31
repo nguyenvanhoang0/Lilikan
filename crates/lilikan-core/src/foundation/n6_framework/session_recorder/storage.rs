@@ -141,6 +141,20 @@ pub(super) fn unmeasured_gaps(
     })
 }
 
+/// Khoảng tắt ghi chưa khép, theo từng phạm vi.
+pub(super) fn open_recording_off(vault: &Vault) -> Result<Vec<(String, Uuid)>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT DISTINCT scope_kind, scope_id FROM act_unmeasured
+             WHERE reason_code = ?1 AND end_utc_ms IS NULL",
+        )?;
+        let rows = query.query_map([RECORDING_OFF], |row| {
+            Ok((row.get(0)?, Uuid::from_bytes(row.get(1)?)))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
 pub(super) fn count_details(vault: &Vault, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
     vault.read(DbFile::Journal, |db| {
         let mut query = db.prepare(

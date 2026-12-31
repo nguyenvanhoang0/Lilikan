@@ -25,7 +25,9 @@ pub use discovery::{
 pub(super) use owner::holds_only_other_vaults;
 use owner::{Check, FolderOwner, folder_owner};
 pub(super) use publications::publish_rebuilt_library;
-pub(in crate::foundation::n1_vault) use publications::published_with;
+pub(in crate::foundation::n1_vault) use publications::{
+    BackupJournal, JOURNAL, backup_journal, published_with, sync_directory,
+};
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 pub use support::check_location;
@@ -41,6 +43,11 @@ mod support;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(in crate::foundation::n1_vault) fn hash_for_test(path: &Path) -> String {
+    publications::hash_file(path).unwrap()
+}
 
 /// Chính sách đã chốt của một lượt sao lưu.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]

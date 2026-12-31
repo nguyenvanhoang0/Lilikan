@@ -36,7 +36,7 @@ const PUBLICATION: &str = "publication.json";
 pub(super) const MANIFEST: &str = "manifest.json";
 const CURRENT: &str = "current.json";
 const TEMP_CURRENT: &str = ".tmp-current";
-pub(super) const JOURNAL: &str = "journal.sqlite3";
+pub(in crate::foundation::n1_vault) const JOURNAL: &str = "journal.sqlite3";
 
 #[derive(Clone, Copy)]
 pub(super) struct Source {
@@ -752,6 +752,54 @@ pub(in crate::foundation::n1_vault) fn published_with(
         .map(|info| info.published_utc_ms))
 }
 
+/// Nhật ký viết đi kèm gói, đọc từ thư mục thế hệ chứa gói (P-G65).
+pub(in crate::foundation::n1_vault) enum BackupJournal {
+    NotIncluded,
+    Missing,
+    /// Không còn căn cứ để tin tệp nhật ký: kê khai của thế hệ hỏng hoặc thuộc gói khác.
+    Damaged,
+    Present {
+        path: PathBuf,
+        sha256: String,
+    },
+}
+
+/// Không trả lỗi: nhật ký không đọc được thì truyện vẫn phục hồi.
+pub(in crate::foundation::n1_vault) fn backup_journal(
+    package: &Path,
+    manifest_sha256: [u8; 32],
+    io: StagingIo<'_>,
+) -> BackupJournal {
+    let Some(generation) = package.parent() else {
+        return BackupJournal::NotIncluded;
+    };
+    let publication = generation.join(PUBLICATION);
+    let path = generation.join(JOURNAL);
+    let info = match read_json::<Publication>(io, &publication) {
+        Ok(Some(info)) => info,
+        // Gói chép rời không có kê khai của thế hệ, nên không có nhật ký đi kèm.
+        Ok(None) if matches!(managed_metadata(io, &publication), Ok(None)) => {
+            return BackupJournal::NotIncluded;
+        }
+        _ => return BackupJournal::Damaged,
+    };
+    let Some(sha256) = info.journal_hash else {
+        return BackupJournal::NotIncluded;
+    };
+    let manifest: String = manifest_sha256
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if info.manifest_hash != manifest {
+        return BackupJournal::Damaged;
+    }
+    match managed_metadata(io, &path) {
+        Ok(None) => BackupJournal::Missing,
+        Ok(Some(metadata)) if metadata.is_file() => BackupJournal::Present { path, sha256 },
+        _ => BackupJournal::Damaged,
+    }
+}
+
 /// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
 /// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
 pub(super) fn stale(
@@ -857,7 +905,10 @@ pub(super) fn sync_tree(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> 
     sync_directory(io, path)
 }
 
-pub(super) fn sync_directory(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> {
+pub(in crate::foundation::n1_vault) fn sync_directory(
+    io: StagingIo<'_>,
+    path: &Path,
+) -> Result<(), AppError> {
     // NTFS xác nhận đổi tên sau khi tệp đã flush. Unix còn đồng bộ mục thư mục.
     #[cfg(unix)]
     io.run(|| File::open(path)?.sync_all())?;

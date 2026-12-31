@@ -140,6 +140,39 @@ fn read_local_setting(
     })
 }
 
+/// Tắt ghi hoạt động ở từng phạm vi. Truyện, Quyển trong Lưu trữ vẫn giữ lựa chọn tắt;
+/// phạm vi không có trong kho thì bỏ qua.
+pub(in crate::foundation) fn turn_recording_off(
+    vault: &Vault,
+    scopes: &[(String, Uuid)],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if scopes.is_empty() {
+        return Ok(());
+    }
+    let off = Value::Bool(false).to_string();
+    vault.write(DbFile::Workspace, |tx| {
+        for (kind, id) in scopes {
+            if kind == "library" {
+                tx.execute(
+                    "INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES (?1, ?2, ?3)
+                     ON CONFLICT (setting_key) DO UPDATE SET value = excluded.value, updated_utc_ms = excluded.updated_utc_ms",
+                    params![JOURNAL_ENABLED, off, now],
+                )?;
+                continue;
+            }
+            tx.execute(
+                "INSERT INTO local_scope_settings (setting_key, target_kind, target_id, value, updated_utc_ms)
+                 SELECT ?1, ?2, object_id, ?4, ?5 FROM objects WHERE object_id = ?3 AND kind = ?2
+                 ON CONFLICT (setting_key, target_kind, target_id) DO UPDATE SET value = excluded.value,
+                     updated_utc_ms = excluded.updated_utc_ms",
+                params![JOURNAL_ENABLED, kind, id.as_bytes(), off, now],
+            )?;
+        }
+        Ok(())
+    })
+}
+
 /// Ghi đúng kiểu trong một giao dịch. Null chỉ xóa lựa chọn journal.enabled.
 /// Khóa hay giá trị sai trả `input.invalid`. Gửi lại cùng giá trị giữ nguyên dấu thời gian.
 pub fn cfg_local_set(

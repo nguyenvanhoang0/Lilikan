@@ -102,13 +102,18 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Bàn giao
 
-- **Trạng thái:** chưa có mã, chưa có ca đỏ, chưa chạy bộ thử nào. Phiên 31/12 đọc đủ 11/11 mục rồi dừng ở mốc cứng của `phien-code.md` §3: ngữ cảnh khoảng 265k token, vượt mốc 150k, trước khi viết dòng mã đầu tiên.
-- **Đọc ngoài mục lục (cần cho thiết kế):** `backup/runner.rs`, `publications.rs`, `retention.rs`, `library.rs`, `discovery.rs`; `rebuild/restore.rs`; `storage/mod.rs`, `migration.rs`; `session_recorder/storage.rs`; `src-tauri/src/backup/automatic.rs`, `manual.rs`, `jobs.rs`, `vault/restore.rs`; `RestoreDialog.svelte`, `VaultRestore.svelte`.
-- **Kế hoạch:** ở thân PR #1679, gồm thứ tự làm và bảng nào của nhật ký đổi hay giữ. Phiên sau đọc phần đó trước, chỉ mở đoạn mã cần sửa.
-- **Điều phiếu chưa nói tới, đã thấy trong mã:**
-  1. Không đường mã sản phẩm nào ghi hàng `journal_info`; chỉ bộ thử chèn. Ca 1d và ca 2 cần hàng này.
-  2. Tệp do `VACUUM INTO` tạo không ở chế độ WAL (thử bằng SQLite 3.55), còn `validate_file` từ chối tệp không WAL. Phải đổi chế độ trên tệp tạm trước khi mở.
-  3. `compared_at` ở `automatic.rs` chặn so lại trong cùng phiên khi chưa có Doc nào lưu, nên mục tiêu đặt sau lượt so đầu không vào gói (ca 1b).
-- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; máy có sẵn Chromium ở `/opt/pw-browsers/chromium`. `cargo test --no-run` chưa biên dịch xong khi dừng.
-- **Câu hỏi cho TL:** phiếu có nên tách hai không: (a) phục hồi nhật ký, ca 1, 1c, 2 đến 11; (b) gói tạo vì nhật ký, ca 1b, 1d và phần so trùng, dọn của 4b? Riêng phần đọc đã vượt mốc 150k.
-- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 265k.
+- **Trạng thái:** phần phục hồi ở lõi và lệnh đã xong; phần sao lưu và giao diện chưa làm. Phiên TIẾP 311623-32486 dừng ở mốc cứng 150k token. Đã đọc 11/11.
+- **Đã xong:** ca 1, 2, 4, 5, 6, 7, 7b, 8, 9, 11; ca 3 và 4c ở phía lệnh (kết quả `not_included`, `missing`). Bộ thử: `rebuild/tests/restore/journal.rs` (lõi), `src-tauri/src/tests/restore_journal.rs` (IPC thật).
+- **Điểm nối cho phiên sau:**
+  - `rebuild::JournalRestore` là kết quả nhật ký; sổ phục hồi lưu ở `Entry.journal` cùng lần lưu `Phase::Verified`; biên nhận `vault_job_status` có trường `journal` (null là lượt của bản app cũ).
+  - `backup_journal()` ở `publications.rs` đọc tình trạng nhật ký của một thế hệ, dùng lại được cho danh sách bản sao lưu.
+- **Còn lại, theo thứ tự nên làm:**
+  1. Tình trạng nhật ký và giờ ghi cuối ở danh sách bản sao lưu, `publication.json` (ca 1c, 3, 4b, 4c), rồi `RestoreDialog.svelte` và câu kết quả đọc `receipt.journal`.
+  2. Gói tạo vì nhật ký (ca 1b, 1d; so trùng và dọn của 4b). `compared_at` ở `automatic.rs` phải nhớ cả dấu nhật ký. Ca 1d cần N6 ghi hàng `journal_info` khi mở bộ ghi; nay hàng này mới được ghi lúc phục hồi.
+  3. Ca 10: số đo 100.000 phiên và tiến độ của lượt phục hồi.
+- **Lệch với phiếu:** `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói, như `published_with` đang làm, để không phải sửa hơn 30 bộ thử đang dựng kiểu này.
+- **Câu hỏi cho TL:**
+  1. Ca 11: khi đóng kho, bộ ghi tự khép khoảng tắt. Gói chụp sau lúc đó không còn dấu «đang tắt», nên máy mới sẽ bật ghi lại. Có cho ghi lựa chọn tắt vào `publication.json` lúc tạo gói không?
+  2. Có tách mục 2 ở trên (ca 1b, 1d) thành phiếu riêng không? Câu này còn từ phiên trước.
+- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; dùng Chromium ở `/opt/pw-browsers/chromium`. Dựng bộ thử lõi lần đầu mất khoảng 6 phút.
+- **Tiêu hao:** 2 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).

@@ -209,9 +209,9 @@ fn run_restore(
             Ok(search_job_id)
         },
     )?;
-    let folder = registry
+    let (folder, journal) = registry
         .registered_job(job_id)?
-        .and_then(|job| job.vault_folder)
+        .and_then(|job| Some((job.vault_folder?, job.journal)))
         .ok_or_else(|| {
             AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
         })?;
@@ -224,6 +224,8 @@ fn run_restore(
             "unsupported_codecs": restored.unsupported_codecs,
             "diagnostic": restored.diagnostic.map(diagnostic_key),
             "search_job_id": search_job_id,
+            // Trống: lượt do bản app cũ làm, chưa biết nhật ký có về không.
+            "journal": journal,
         })),
     })
 }

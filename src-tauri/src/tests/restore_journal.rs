@@ -1,0 +1,157 @@
+//! P-G65 qua IPC thật: sao lưu, phục hồi ở máy mới, rồi đọc nhật ký qua lệnh của Hành trình viết.
+
+use std::{fs, path::PathBuf};
+
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use uuid::Uuid;
+
+use super::{
+    Harness, journey,
+    vault_discovery::{back_up, open, restore, story_count},
+};
+
+struct OldMachine {
+    root: TempDir,
+    folder: PathBuf,
+    /// Thư mục thế hệ của gói Toàn Thư viện.
+    backup: PathBuf,
+    journey: Value,
+}
+
+/// Mọi điều tác giả đọc được ở Hành trình viết sau khi viết, đặt mục tiêu, cột mốc và ghi chú phiên.
+fn read_journey(app: &Harness) -> Value {
+    let sessions = app.call(
+        "jour_session_list",
+        json!({ "from_day": "1970-01-01", "through_day": "9999-12-31", "filter": "all" }),
+    );
+    let session = &sessions["sessions"][0]["session_id"];
+    json!({
+        "notes": app.call("jour_note_list", json!({ "session_id": session })),
+        "milestones": app.call("jour_milestone_list", json!({ "filter": "personal" })),
+        "goals": app.call("jour_goal_list", json!({ "today": journey::TODAY, "include_archived": false })),
+        "sessions": sessions,
+    })
+}
+
+fn old_machine() -> OldMachine {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("Kho cũ");
+    fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("old"), Some(folder.clone()));
+    app.open_vault();
+    journey::set_enabled(&app, true);
+    let story = app.create_story(1);
+    app.type_twice_in_one_save(&story.docs[0]);
+    app.state()
+        .session()
+        .unwrap()
+        .journal
+        .as_ref()
+        .unwrap()
+        .close();
+    let sessions = app.call(
+        "jour_session_list",
+        json!({ "from_day": "1970-01-01", "through_day": "9999-12-31", "filter": "all" }),
+    );
+    app.call(
+        "jour_note_add",
+        json!({ "op_id": Uuid::new_v4(), "session_id": sessions["sessions"][0]["session_id"], "body": "Xong cảnh cầu" }),
+    );
+    app.call(
+        "jour_milestone_create",
+        json!({ "op_id": Uuid::new_v4(), "scope": "personal", "name": "Bản thảo đầu" }),
+    );
+    app.call(
+        "jour_goal_create",
+        journey::goal_create(&Uuid::new_v4().to_string()),
+    );
+    let journey = read_journey(&app);
+    assert_eq!(journey["notes"]["notes"][0]["body"], "Xong cảnh cầu");
+    back_up(&app, &folder);
+    drop(app);
+    let found = Harness::with_picker(&root.path().join("probe"), None);
+    let backup = open(&found, &folder, false)["backup"]["generations"][0]["directory"].clone();
+    OldMachine {
+        root,
+        folder,
+        backup: backup.as_str().unwrap().into(),
+        journey,
+    }
+}
+
+impl OldMachine {
+    fn restore_into(&self, app: &Harness, job: Uuid) -> Value {
+        let target = self.root.path().join("Kho mới");
+        fs::create_dir(&target).unwrap();
+        let done = restore(app, job, &json!(self.backup), &target);
+        assert_eq!(done["phase"], "done", "{done}");
+        done["receipt"].clone()
+    }
+}
+
+fn open_restored(app: &Harness, receipt: &Value) {
+    let folder = PathBuf::from(receipt["vault_folder"].as_str().unwrap());
+    assert_eq!(open(app, &folder, false)["status"], "opened");
+    journey::set_enabled(app, true);
+}
+
+// Nghiệm thu P-G65, ca 1: máy mới đọc được đúng phiên, ghi chú, cột mốc, mục tiêu của máy cũ.
+#[test]
+fn a_new_machine_reads_the_journey_of_the_old_one() {
+    let old = old_machine();
+    let app = Harness::with_picker(&old.root.path().join("new"), None);
+    let receipt = old.restore_into(&app, Uuid::new_v4());
+    assert_eq!(receipt["journal"], "restored");
+    open_restored(&app, &receipt);
+    assert_eq!(story_count(&app), 1);
+    assert_eq!(read_journey(&app), old.journey);
+}
+
+// Nghiệm thu P-G65, ca 4, 7b: nhật ký sai băm thì truyện vẫn về đủ; mở lại app vẫn đọc được đúng lý do.
+#[test]
+fn a_damaged_journal_is_reported_and_remembered() {
+    let old = old_machine();
+    let journal = old.backup.join("journal.sqlite3");
+    let mut bytes = fs::read(&journal).unwrap();
+    let last = bytes.len() - 1;
+    bytes[last] ^= 1;
+    fs::write(&journal, bytes).unwrap();
+
+    let data = old.root.path().join("new");
+    let job = Uuid::new_v4();
+    let app = Harness::with_picker(&data, None);
+    let receipt = old.restore_into(&app, job);
+    assert_eq!(receipt["journal"], "damaged");
+    drop(app);
+
+    let app = Harness::with_picker(&data, None);
+    let status = app.call("vault_job_status", json!({ "job_id": job }));
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(status["receipt"]["journal"], "damaged");
+    let target = old.root.path().join("Kho mới");
+    let again = restore(&app, job, &json!(old.backup), &target);
+    assert_eq!(again["receipt"]["journal"], "damaged", "{again}");
+    open_restored(&app, &receipt);
+    assert_eq!(story_count(&app), 1);
+}
+
+// Nghiệm thu P-G65, ca 8: phục hồi cạnh kho đang viết; mỗi kho giữ nhật ký riêng.
+#[test]
+fn the_open_vault_keeps_its_own_journal() {
+    let old = old_machine();
+    let app = Harness::with_picker(&old.root.path().join("old"), None);
+    assert_eq!(open(&app, &old.folder, false)["status"], "opened");
+    app.call(
+        "jour_milestone_create",
+        json!({ "op_id": Uuid::new_v4(), "scope": "personal", "name": "Chỉ ở kho đang viết" }),
+    );
+    let current = read_journey(&app);
+    assert_ne!(current, old.journey);
+
+    let receipt = old.restore_into(&app, Uuid::new_v4());
+    assert_eq!(receipt["journal"], "restored");
+    assert_eq!(read_journey(&app), current);
+    open_restored(&app, &receipt);
+    assert_eq!(read_journey(&app), old.journey);
+}

@@ -908,6 +908,40 @@ fn open_database(path: &Path, file: DbFile) -> Result<Connection, AppError> {
     Ok(conn)
 }
 
+/// Nhận nhật ký của bản sao lưu trên tệp tạm chưa công bố: nâng định dạng, đổi mã kho, đóng.
+/// `created_utc_ms` giữ nguyên; tệp chưa có hàng danh tính thì lấy giờ dựng của chính tệp.
+/// Tệp do app mới hơn tạo trả `vault.format_newer`.
+pub(super) fn adopt_journal(path: &Path, vault_id: Uuid) -> Result<(), AppError> {
+    {
+        // VACUUM INTO không giữ WAL, còn phép kiểm lúc mở chỉ nhận tệp đang ở WAL.
+        let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        conn.pragma_update_and_check(None, "journal_mode", "WAL", |_| Ok(()))?;
+    }
+    let mut conn = open_database(path, DbFile::Journal)?;
+    if quick_check(&conn, None)? {
+        return Err(AppError::new("io.unreadable").with_detail("Invalid journal in backup"));
+    }
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let stored = tx.execute(
+        "INSERT INTO journal_info (singleton, vault_id, format_version, created_utc_ms)
+         SELECT 1, ?1, ?2, min(applied_utc_ms) FROM schema_migrations WHERE owner = 'nen' AND seq = 1
+         ON CONFLICT (singleton) DO UPDATE SET vault_id = excluded.vault_id",
+        rusqlite::params![vault_id.as_bytes(), SUPPORTED_FORMAT_VERSION],
+    )?;
+    if stored != 1 {
+        return Err(AppError::new("io.unreadable").with_detail("Journal has no identity"));
+    }
+    tx.commit()?;
+    // Gộp WAL về một tệp để chỉ cần đổi tên một lần.
+    let busy: bool = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))?;
+    if busy {
+        return Err(AppError::new("db.busy").with_detail("Journal checkpoint"));
+    }
+    conn.close().map_err(|(_, error)| error)?;
+    OpenOptions::new().write(true).open(path)?.sync_all()?;
+    Ok(())
+}
+
 fn open_checked_connection(
     path: &Path,
     file: DbFile,

@@ -502,6 +502,16 @@ pub struct SessionRecorder<'a> {
     retry: Option<Batch>,
 }
 
+/// Kho vừa nhận lại nhật ký: phạm vi nào còn khoảng tắt ghi chưa khép thì tắt ghi ở đúng phạm vi đó,
+/// trước khi bộ ghi mở phiên nào (P-G65). Lựa chọn tắt nằm ở thiết lập máy nên không đi theo gói.
+pub(in crate::foundation) fn keep_recording_off(
+    vault: &Vault,
+    now: crate::common::UtcMs,
+) -> Result<(), AppError> {
+    let scopes = storage::open_recording_off(vault)?;
+    super::configuration::turn_recording_off(vault, &scopes, now)
+}
+
 impl<'a> SessionRecorder<'a> {
     /// Khép các phiên và khoảng chưa đo còn mở từ lần mở kho trước.
     /// Lỗi ghi dùng mã của Vault.

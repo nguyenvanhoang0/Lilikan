@@ -9,7 +9,10 @@ use std::{
 use lilikan_core::{
     common::error::{AppError, FieldError},
     foundation::n1_vault::{
-        rebuild::{RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace},
+        rebuild::{
+            JournalRestore, RestoreIdentity, RestoreRegistration, RestoreRegistry,
+            VerifiedWorkspace,
+        },
         storage::Vault,
     },
 };
@@ -33,6 +36,9 @@ struct Entry {
     phase: Phase,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     copy_of: Option<CopyOf>,
+    /// Kết quả nhật ký viết (P-G65). Hàng do bản app cũ ghi không có: chưa biết.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    journal: Option<JournalRestore>,
 }
 
 /// Ý định và kết quả phục hồi, nằm trong lần thay tệp sổ của P-B11.
@@ -105,6 +111,8 @@ pub(crate) struct RegistryRestore<'a>(pub(crate) &'a Path);
 pub(crate) struct RestoreJob {
     pub(crate) vault_id: Uuid,
     pub(crate) vault_folder: Option<String>,
+    /// Trống khi lượt phục hồi do bản app cũ làm.
+    pub(crate) journal: Option<JournalRestore>,
 }
 
 impl RegistryRestore<'_> {
@@ -134,6 +142,7 @@ impl RegistryRestore<'_> {
             .map(|entry| RestoreJob {
                 vault_id: entry.vault_id,
                 vault_folder: (entry.phase == Phase::Registered).then(|| entry.folder.clone()),
+                journal: entry.journal,
             }))
     }
 }
@@ -332,6 +341,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 vault_id,
                 phase: Phase::Reserved,
                 copy_of,
+                journal: None,
             },
         );
         registry.save()?;
@@ -355,6 +365,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
             .0
             .get_mut(&identity.job_id)
             .ok_or_else(conflict)?;
+        entry.journal = Some(workspace.journal());
         entry.phase = Phase::Verified;
         registry.save()?;
         registry.finish_restore(identity.job_id)?;

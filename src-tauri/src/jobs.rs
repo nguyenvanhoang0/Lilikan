@@ -286,6 +286,7 @@ fn status_from_disk(state: &AppState, job_id: Uuid) -> Result<VaultJobStatusRes,
             json!({
                 "vault_id": job.vault_id,
                 "vault_folder": folder,
+                "journal": job.journal,
             })
         });
         return Ok(JobStatus {

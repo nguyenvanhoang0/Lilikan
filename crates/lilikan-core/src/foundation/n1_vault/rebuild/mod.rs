@@ -3,11 +3,13 @@
 pub(in crate::foundation) mod asset_records;
 mod files;
 mod folder;
+mod journal;
 mod payload;
 mod restore;
 pub(in crate::foundation) mod rows;
 
 pub use folder::{RebuildFolderRequest, vault_folder_relink, vault_rebuild_folder};
+pub use journal::JournalRestore;
 pub use restore::{
     RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest, RestoredVault,
     VerifiedWorkspace, vault_backup_restore,
