@@ -16,7 +16,7 @@ use crate::foundation::n1_vault::{
 };
 
 use super::{
-    analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
+    analyzer::{ANALYZER_VERSION, Analyzer, fold_accents, keep_accents},
     doc::DocProjector,
     index::{DOC_PART, IndexMeta, read_index_meta},
 };
@@ -305,11 +305,17 @@ pub(super) fn insert_projection(
         if segment.text.trim().is_empty() {
             continue;
         }
+        let original = keep_accents(&segment.text);
+        let body = Analyzer::CURRENT.accented(&segment.text);
+        // Nguồn của mô-đun hiện thẳng chữ trong chỉ mục, nên phải giữ cách đặt dấu tác giả đã gõ.
+        // Doc hiện chữ đọc từ kho, không cần chép thêm.
+        let original =
+            (projector.source_part() != DOC_PART && original != body).then_some(original);
         let rowid = index.query_row(
             "INSERT INTO search_sources
                (source_part, source_kind, source_id, context_id, source_revision_id, segment_key,
-                source_stamp, generation, rule_version)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                source_stamp, generation, rule_version, original_text)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              RETURNING fts_rowid",
             params![
                 projector.source_part(),
@@ -320,17 +326,14 @@ pub(super) fn insert_projection(
                 segment.key,
                 result.stamp,
                 generation,
-                ANALYZER_VERSION
+                ANALYZER_VERSION,
+                original
             ],
             |row| row.get::<_, i64>(0),
         )?;
         index.execute(
             "INSERT INTO search_postings (rowid, body, body_folded) VALUES (?1, ?2, ?3)",
-            params![
-                rowid,
-                keep_accents(&segment.text),
-                fold_accents(&segment.text)
-            ],
+            params![rowid, body, fold_accents(&segment.text)],
         )?;
     }
     Ok(())

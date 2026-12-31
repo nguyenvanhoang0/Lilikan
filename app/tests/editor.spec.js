@@ -3476,3 +3476,27 @@ test("P-E56 case 6 selecting several paragraphs leaves the query empty", async (
   await page.keyboard.press("Control+f");
   await expect(findInput(page)).toHaveValue("");
 });
+
+// Nghiệm thu P-G16 ca 6: Ctrl+F nhận cả hai cách đặt dấu; Thay chỉ đổi vùng khớp, chỗ khác giữ nguyên cách đặt dấu.
+test("P-G16 case 6 finds both tone placements and replaces only the matches", async ({
+  page,
+}) => {
+  const decomposed = "Hoà".normalize("NFD");
+  await mountEditor(
+    page,
+    docOf(
+      block("a", "Hòa gặp Hoà, khỏe khoẻ"),
+      block("b", `${decomposed} thủy thuỷ`),
+    ),
+  );
+  await search(page, "Hòa");
+  await expect(page.locator(".find-hit")).toHaveText([
+    "Hòa",
+    "Hoà",
+    decomposed,
+  ]);
+  expect(await finder(page, "replaceAll", "Lan")).toBe(3);
+  expect(await getContent(page)).toEqual(
+    docOf(block("a", "Lan gặp Lan, khỏe khoẻ"), block("b", "Lan thủy thuỷ")),
+  );
+});

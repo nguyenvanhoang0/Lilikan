@@ -32,17 +32,20 @@ use super::{
 };
 
 mod cancel_targets;
+mod chapter_titles;
 mod common_words;
 mod counts;
 mod index_check;
 mod projectors;
 mod rebuild_faults;
 mod rebuild_jobs;
+mod rebuild_speed;
 mod row_by_row;
 mod runner;
 mod scopes;
 mod support;
 mod target;
+mod tone_styles;
 mod unicode;
 mod workflows;
 

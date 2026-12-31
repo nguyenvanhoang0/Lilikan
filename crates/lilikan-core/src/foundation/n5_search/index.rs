@@ -12,7 +12,11 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault},
 };
 
-use super::{analyzer::ANALYZER_VERSION, projectors::SearchProjectors, rebuild::ActiveRebuild};
+use super::{
+    analyzer::{ANALYZER_VERSION, Analyzer},
+    projectors::SearchProjectors,
+    rebuild::ActiveRebuild,
+};
 
 pub(super) const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
@@ -95,8 +99,15 @@ pub(super) struct IndexMeta {
 }
 
 impl IndexMeta {
+    /// Chỉ mục đúng kho và đúng luật đang ghi, nên được cập nhật tiếp chứ không phải dựng lại.
     pub(super) fn matches(&self, vault_id: [u8; 16]) -> bool {
         self.vault_id == vault_id && self.analyzer_version == ANALYZER_VERSION
+    }
+
+    /// Luật để đọc chỉ mục này. Rộng hơn `matches`: chỉ mục của phiên bản trước vẫn trả kết quả cho
+    /// tới khi chỉ mục mới được công bố, và mãi mãi ở kho chỉ đọc (phiếu P-G16).
+    pub(super) fn reader(&self, vault_id: [u8; 16]) -> Option<Analyzer> {
+        Analyzer::for_version(self.analyzer_version).filter(|_| self.vault_id == vault_id)
     }
 }
 
