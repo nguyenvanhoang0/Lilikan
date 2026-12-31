@@ -2,24 +2,26 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. Gộp P-F87 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
+- **Bản sửa của** Không có. Gộp P-F87 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1695](https://github.com/nguyenvanhoang0/Lilikan/pull/1695).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1695 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**9 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 10–85 | 10–85 | 948 |
 | 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 140–160 | 140–160 | 529 |
-| 3 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–336 | 1–336 | 1.275 |
-| 4 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
-| 5 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
-| 6 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
-| 7 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
+| 3 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
+| 4 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
+| 5 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
+| 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
+| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.033 |
+| 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 671 |
+| 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 134 |
 
 ## Mục tiêu
 
@@ -53,6 +55,8 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 - **Câu có tên đó ở hai thứ tiếng** (A28) cần lõi trả dữ liệu: chưa làm, không vẽ khối trống, ghi Chỗ lệch.
 - Duyệt vẫn không chép tên về Wiki; câu nhắc ở cuối trang đọc.
 - A28 còn ghi «Mới luôn là đề xuất» và nút «Thêm đề xuất», trái chốt 31/12 16:06: ghi Chỗ lệch, làm theo ca 6b.
+- Ca 6b2: dò riêng mục **đã duyệt** trùng tên gốc; `duplicateOf` trả mục trùng đầu tiên nên không dùng thẳng. Ca 4: đọc nhóm «Chưa có tên đích» ngay lúc mở màn; còn trang sau thì ghi «Hiện 50 / 120 hồ sơ» ở trang đọc.
+- Không sửa khung danh sách chung: ⋯ chỉ ở đầu trang đọc (không có menu chuột phải trên hàng), nhãn «đã lưu trữ, không vào gói» đủ ở trang đọc, ở hàng chỉ có chấm. Ghi Chỗ lệch với A28.
 
 ## Miền hỗ trợ
 

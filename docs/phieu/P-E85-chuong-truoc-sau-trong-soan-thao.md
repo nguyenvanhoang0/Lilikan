@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F72 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
+- **Bản sửa của** Không có. Gộp P-F72 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** —
@@ -72,13 +72,13 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 | 1 | Ca ở Mục tiêu, bằng phím và bằng Bảng lệnh («mục lục», «muc luc») | như Mục tiêu |
 | 2 | Chương có Tiêu đề 1, Tiêu đề 2 và dấu phân cảnh | theo thứ tự trong bài, tiêu đề 2 thụt vào; phần giữa hai dấu cảnh lấy mấy chữ đầu |
 | 2b | Tiêu đề đứng ngay sau dấu phân cảnh | một dòng, lấy tên tiêu đề |
-| 3 | Phần trống giữa hai dấu cảnh | «(trống)»; chọn thì tới và chọn chính dấu phân cảnh đó, không chèn đoạn mới |
+| 3 | Phần trống giữa hai dấu cảnh | «(trống)»; chọn thì tới và chọn chính dấu phân cảnh đó, không chèn đoạn mới; dấu gõ tay (ca 8b) thì đặt con trỏ ở cuối dòng, không bôi chọn |
 | 4 | Mở danh sách | dòng đang chọn sẵn là phần chứa con trỏ |
 | 5 | Gõ chữ | lọc như Mở nhanh, có dấu và không dấu |
 | 6 | Enter; Esc | con trỏ ở đầu phần đó, cuộn vào khung nhìn; về đúng chỗ cũ |
 | 7 | Khung chỉ đọc, bản cũ, bản dịch | cuộn tới, không nhận quyền sửa |
 | 8 | Chương không có tiêu đề, dấu cảnh nào | «Chương này chưa có tiêu đề hay dấu phân cảnh.» |
-| 8b | Tác giả ngăn cảnh bằng dòng chỉ có `***`, `* * *`, `---` hay `#`, gõ tay hoặc dán từ Word (MD-296) | tính là ranh giới cảnh như dấu phân cảnh, cùng luật với bộ đọc tệp Word (P-G34); không đổi chữ của tác giả |
+| 8b | Tác giả ngăn cảnh bằng dòng chỉ có `***`, `* * *`, `---`, `___` hay `#`, gõ tay hoặc dán từ Word (MD-296) | tính là ranh giới cảnh như dấu phân cảnh, cùng luật với bộ đọc tệp Word (P-G34); không đổi chữ của tác giả |
 | 9 | Cảnh trong Timeline đã đặt tên cho phần đó | hiện tên cảnh ở phần mà cảnh **bắt đầu**, phần có nhiều cảnh thì cảnh đầu kèm «+1»; Timeline tắt thì như ca 2 |
 | 10 | Chương 20.000 tiếng, 200 phần; đang ghép Telex | mở dưới 100 ms; phím không cướp chữ đang ghép |
 
@@ -91,7 +91,7 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 - Dùng lại khung của Mở nhanh, không dựng hộp thứ hai. Danh mục đã có `more.outline`: nối việc cho nó.
 - Đọc từ bản văn đang mở của **khung đang có con trỏ**, không từ kho; tên cảnh lấy từ danh sách mà cột Cảnh đã đọc, chưa đọc thì bỏ qua.
 - Chưa cần bảng riêng trên cột công cụ (T2 vẽ): ghi Chỗ lệch.
-- Ca 8b: luật dòng ngăn cảnh nay ở `n1_vault/manuscript/label.rs`; giao diện viết lại đúng luật đó, kèm bảng ca chung. Gõ `:canh:` để chèn dấu phân cảnh để sau bản beta.
+- Ca 8b: luật dòng ngăn cảnh nay ở `n1_vault/manuscript/label.rs`; giao diện viết lại đúng luật đó, kèm bảng ca chung mà bộ thử của `label.rs` cũng đọc, như `word_count_cases.json` (được sửa bộ thử Rust đó). Gõ `:canh:` để chèn dấu phân cảnh để sau bản beta.
 
 ### Miền hỗ trợ
 

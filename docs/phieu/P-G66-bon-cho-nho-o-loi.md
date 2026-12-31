@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Mệnh đề, Wiki, Quan hệ.
-- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1687](https://github.com/nguyenvanhoang0/Lilikan/pull/1687).
+- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1687](https://github.com/nguyenvanhoang0/Lilikan/pull/1687). TL sửa 31/12 theo mô phỏng [#1692](https://github.com/nguyenvanhoang0/Lilikan/pull/1692). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1687 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1692 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) đã gộp #1595); **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**14 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,6 +25,8 @@
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 228 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 178 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 158–180 | 158–180 | 130 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |
+| 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 195 |
 
 ## Mục tiêu
 
@@ -50,11 +52,11 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 | 8 | Ca đếm số câu SQL của `rel_list`, `rel_removed_list` (`m03_rel/tests/direct/commands.rs`) so 0 với 0: móc đếm gắn ở một kết nối, lệnh đọc ở kết nối khác | — | đếm trên đúng kết nối đang đọc, kiểm số lớn hơn 0; thêm một câu đọc cho mỗi quan hệ thì ca đỏ |
 | 9 | `wiki_review_next` hỏi kèm một hồ sơ, Truyện 1.000 Chương, mỗi Chương 3.000 tiếng | — | lọc trước các Chương có chứa một tên của hồ sơ đó rồi mới dò kỹ; dưới 200 ms ở bản phát hành, ghi số đo. Kết quả như cũ. Nay giải nén và dò mọi tên ở mọi Chương |
 | 10 | `lib_shelf_list` ở kho 500 Truyện, mỗi Truyện 200 Chương; gọi từ ô chọn Truyện, trang Lưu trữ, màn xuất, nhập gói | — | chỉ trang Kệ mới xin số Quyển, số Chương và lần sửa cuối; nơi khác không phải chờ tính. Một trang ở Kệ dưới 100 ms, «Sửa gần nhất» dưới 200 ms, ghi số đo. Nay khoảng 70 ms và 0,9 giây, tính cho mọi nơi gọi |
-| 11 | Số Chương ở Kệ, trang Truyện, Ý tưởng, màn nhập gói | — | cùng một đoạn SQL ở N2; một ca so cả bốn nơi. Nay bốn câu chép nhau |
+| 11 | Số Chương ở Kệ, trang Truyện, Ý tưởng, màn nhập gói | — | cùng một đoạn SQL ở N2; một ca so cả bốn nơi. Nay bốn câu chép nhau. Trang Lưu trữ giữ cách tính riêng, vì Chương ở đó đã rời mạch |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/storage/`, `crates/lilikan-core/src/foundation/n5_search/`, `crates/lilikan-core/src/modules/m06_prop/` (thứ tự đáp án, `reader.rs`), `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs`, `candidates.rs`, `candidates/scan.rs` (ca 6, 9), `crates/lilikan-core/src/modules/m03_rel/` (phần gói) và bộ thử. `crates/lilikan-core/src/foundation/n2_library/` (`story.rs`, `chapter.rs`), `n1_vault/import/items.rs`, `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` (ca 10, 11); mô tả `lib_shelf_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một trường không bắt buộc, phiếu cho phép), `app/src/lib/features/library/` (chỗ gọi), `app/src/lib/bridge/`; tệp sinh. Không migration, không lệnh mới, không đổi hình.
+`crates/lilikan-core/src/foundation/n1_vault/storage/`, `crates/lilikan-core/src/foundation/n5_search/`, `crates/lilikan-core/src/modules/m06_prop/` (thứ tự đáp án, `reader.rs`), `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs`, `candidates.rs`, `candidates/scan.rs` (ca 6, 9), `crates/lilikan-core/src/modules/m03_rel/` (phần gói) và bộ thử. `crates/lilikan-core/src/foundation/n2_library/` (`story.rs`, `chapter.rs`), `n1_vault/import/items.rs`, `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` (ca 10, 11); mô tả `lib_shelf_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (đổi hình `LibShelfListReq`, `ShelfStory`, phiếu cho phép), `app/src/lib/features/library/` (chỗ gọi), `app/src/lib/bridge/`, `src-tauri/src/import_export.rs` (một chỗ dựng yêu cầu); tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
@@ -64,8 +66,8 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 - Ca 7 chạy trước trên mã nay: đã đúng thì chỉ thêm ca thử.
 - Ca 1: hạn «90 ngày sự kiện» lấy từ tham số giữ sự kiện sẵn có, không ghi số trong mã.
 - Ca 6: thêm ở N5 một hàm công khai quy hai cách đặt dấu rồi hạ chữ thường; `keep_accents` giữ nguyên nghĩa vì nơi khác cần đúng vị trí dấu. Ba nơi dùng hàm mới: `m06_prop/reader.rs`, `wiki_reader.rs`, `candidates/scan.rs`.
-- Ca 9: lọc trước bằng chỉ mục **chỉ khi** chỉ mục đã đủ và đúng nguồn; không thì dò mọi Chương như nay. Thà chậm, không bỏ sót.
-- Ca 10: `lib_shelf_list` nhận `include_stats`, mặc định sai; ba số ở mỗi Truyện chỉ có khi xin. Sắp theo lần sửa cuối mà không xin số vẫn chạy, chỉ tính lần sửa cuối. Ca 11: giữ `CROSS JOIN` ở `story.rs`, bỏ là chậm lại.
+- Ca 9: lọc trước bằng chỉ mục **chỉ khi** chỉ mục đã đủ và đúng nguồn; không thì dò mọi Chương như nay. Thà chậm, không bỏ sót. Thêm một hàm nội bộ ở `n5_search` trả lời «chỉ mục đủ và đúng nguồn chưa», cùng điều kiện với ca 1 đến 3, gọi ngoài lượt đọc Workspace.
+- Ca 10: `lib_shelf_list` nhận `include_stats`, mặc định sai; là trường không bắt buộc ở cả lõi lẫn kiểu TS, nên mười nơi gọi khác không phải sửa; ba số ở mỗi Truyện thành trường có thể trống, chỉ có khi xin. Sắp theo lần sửa cuối mà không xin số vẫn chạy: chỉ tính trong lõi để sắp, vẫn trả trống. Ca 11: giữ `CROSS JOIN` ở `story.rs`, bỏ là chậm lại.
 
 ## Miền hỗ trợ
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1685](https://github.com/nguyenvanhoang0/Lilikan/pull/1685).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1685](https://github.com/nguyenvanhoang0/Lilikan/pull/1685). TL sửa 31/12 theo mô phỏng [#1694](https://github.com/nguyenvanhoang0/Lilikan/pull/1694).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1685 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1694 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**12 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 49–121 | 49–121 | 207 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 198 |
 | 11 | `src-tauri/src/library.rs` | dòng 593–653 | 593–653 | 149 |
+| 12 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–40 | 1–40 | 211 |
 
 ## Mục tiêu
 
@@ -66,8 +67,8 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 - Cất Truyện là đổi trạng thái của **Truyện**, nơi đọc lọc theo đó; không đi đổi trạng thái từng mục, để giữ Bất biến 1. Chỗ nào nay chỉ xét trạng thái của chính mục thì kê ở thân PR.
 - A20 bảng «Khôi phục về đâu», dòng Truyện, ghi trùng tên thì «giữ trong Lưu trữ»: ca 13 thắng, ghi Chỗ lệch.
 - Ca 11b, 14, 14b làm sau cùng, một commit riêng: cất và khôi phục Truyện phải xanh trước.
-- Trường mới (được đổi kiểu trả về): `VaultArchivePreviewRes` thêm biến thể Truyện; `vault_archive_list` nhận `story_id`, có nó thì xếp theo thứ tự kể và con trỏ trang theo thứ tự đó; mỗi hàng thêm `story_archived`, hàng cảnh thêm `summary`, `volume`, `chapter`, `chapter_archived`, `timeline`; `tl_scene_restore` trả `archived_chapter`.
-- Ca 4: quyền sửa nay kiểm một tài liệu; cất Truyện thì kiểm **mọi** tài liệu của Truyện, còn chữ chưa lưu là từ chối, không tự xả khóa.
+- Trường mới (được đổi kiểu trả về, mọi trường đều **không bắt buộc** ở cả kiểu TS như `first_line`, vì phiếu không sửa `app/`): `VaultArchivePreviewRes` thêm biến thể Truyện; `vault_archive_list` nhận `story_id`, có nó thì xếp theo thứ tự kể và con trỏ trang theo thứ tự đó; gửi cả `story_id` lẫn `scope_id` thì `input.invalid`; mỗi hàng thêm `story_archived`, hàng cảnh thêm `summary`, `volume`, `chapter`, `chapter_archived`, `timeline`; `tl_scene_restore` trả `archived_chapter`.
+- Ca 4: quyền sửa nay kiểm một tài liệu; cất Truyện thì kiểm **mọi** tài liệu của Truyện, còn khung nào giữ quyền sửa là từ chối `conflict.edit_rights`, không tự xả khóa. Ca 14: cảnh không có cột Chương, đi qua `tl_scene_parts` rồi `text_anchors`. Mục tiêu viết nằm ở kho nhật ký: đọc danh sách Truyện đã cất ở Workspace trước rồi lọc.
 
 ## Miền hỗ trợ
 
