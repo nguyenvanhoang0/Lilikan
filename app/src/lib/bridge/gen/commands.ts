@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d0e0fa6364b142f21587ddcc596f57dbf95ebac20a5a0676efcde48fd105237f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4f96a510ea9dcb991099c7a66c6ec87f7e98991cc59d489ad725230fe16a273c
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -66,6 +66,8 @@ import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { CfgDiagReportGetReq } from "../../types/gen/CfgDiagReportGetReq";
+import type { CfgDiagReportGetRes } from "../../types/gen/CfgDiagReportGetRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
 import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
@@ -769,6 +771,10 @@ export function cfgActivityMark(req: CfgActivityMarkReq): Promise<CfgActivityMar
 
 export function cfgDiagMark(req: CfgDiagMarkReq): Promise<CfgDiagMarkRes> {
   return invoke<CfgDiagMarkRes>("cfg_diag_mark", { req }).catch(throwAppError);
+}
+
+export function cfgDiagReportGet(req: CfgDiagReportGetReq): Promise<CfgDiagReportGetRes> {
+  return invoke<CfgDiagReportGetRes>("cfg_diag_report_get", { req }).catch(throwAppError);
 }
 
 export function cfgIncidentGet(req: CfgIncidentGetReq): Promise<CfgIncidentGetRes> {

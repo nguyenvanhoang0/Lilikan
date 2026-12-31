@@ -1014,6 +1014,46 @@ fn failure_samples_keep_kind_code_and_duration() {
     );
 }
 
+// Nghiệm thu P-F88 ca 20: đọc lại đúng bốn loại lỗi, cũ trước, trong hạn giữ; máy chưa ghi gì thì rỗng. Đọc được
+// khi bộ ghi còn mở.
+#[test]
+fn failure_lines_list_recent_failures_only() {
+    let dir = TempDir::new();
+    assert_eq!(failure_lines(&dir.0).unwrap(), []);
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.sample_reporter();
+    let start = Instant::now();
+    for (kind, code, ended) in [
+        (SampleKind::RestoreFailed, "io.unreadable", 3_000),
+        (SampleKind::SaveRecovered, "db.disk_full", 1_000),
+        (SampleKind::SearchIndex, "db.busy", 1_500),
+        (SampleKind::BackupFailed, "io.disk_full", 2_000),
+    ] {
+        reporter.failed(kind, code, start, start + Duration::from_millis(ended));
+    }
+    recorder.shutdown();
+    let lines = failure_lines(&dir.0).unwrap();
+    let mut found: Vec<_> = lines
+        .iter()
+        .map(|line| (line.kind, line.code.as_str(), line.duration_ms))
+        .collect();
+    found.sort_by_key(|(_, _, duration)| *duration);
+    assert_eq!(
+        found,
+        [
+            (SampleKind::SaveRecovered, "db.disk_full", 1_000),
+            (SampleKind::BackupFailed, "io.disk_full", 2_000),
+            (SampleKind::RestoreFailed, "io.unreadable", 3_000),
+        ]
+    );
+    assert!(lines.is_sorted_by_key(|line| line.recorded_utc_ms));
+    let after_retention = utc_now_ms() + 15 * 24 * 3_600_000;
+    assert_eq!(
+        super::storage::failure_lines(&dir.0, after_retention).unwrap(),
+        []
+    );
+}
+
 // Nghiệm thu P-G42 ca 14: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
 #[test]
 fn a_full_queue_drops_ui_recovery_without_flagging_marks() {

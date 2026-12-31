@@ -10,8 +10,8 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, pa
 use uuid::Uuid;
 
 use super::{
-    Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis,
-    report_directory,
+    DiagFailureLine, Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart,
+    SampleKind, millis, report_directory,
 };
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
@@ -52,6 +52,41 @@ pub(super) fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome
     serde_json::from_value(serde_json::Value::String(code))
         .map(Some)
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+}
+
+pub(super) fn failure_lines(directory: &Path, now: i64) -> Result<Vec<DiagFailureLine>, AppError> {
+    const KINDS: [SampleKind; 4] = [
+        SampleKind::SaveRecovered,
+        SampleKind::SaveUnrecovered,
+        SampleKind::BackupFailed,
+        SampleKind::RestoreFailed,
+    ];
+    let file = report_directory(directory).join("diagnostics.sqlite3");
+    if !file.try_exists()? {
+        return Ok(Vec::new());
+    }
+    let since = now - limits()?.retention_ms;
+    let connection = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut statement = connection.prepare(
+        "SELECT result_code, value_ms, recorded_utc_ms FROM diag_samples
+         WHERE sample_kind = ?1 AND recorded_utc_ms >= ?2 AND result_code IS NOT NULL",
+    )?;
+    let mut lines = Vec::new();
+    for kind in KINDS {
+        let rows = statement.query_map(params![kind.code(), since], |row| {
+            Ok(DiagFailureLine {
+                kind,
+                code: row.get(0)?,
+                duration_ms: row.get::<_, Option<i64>>(1)?.unwrap_or(0),
+                recorded_utc_ms: row.get(2)?,
+            })
+        })?;
+        for row in rows {
+            lines.push(row?);
+        }
+    }
+    lines.sort_by_key(|line| line.recorded_utc_ms);
+    Ok(lines)
 }
 
 fn limits() -> Result<Limits, AppError> {
