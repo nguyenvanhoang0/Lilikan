@@ -916,3 +916,34 @@ for (const width of [1100, 1440])
     await expect(writing(page)).toBeFocused();
     expect((await writing(page).boundingBox()).width).toBeCloseTo(paper, 0);
   });
+
+test("a tool column covering the paper is put away and comes back as it was", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await openLong(page);
+  const column = rail(page).locator("[data-tool-body]");
+  await rail(page).locator("[data-tool-button]").first().click();
+  await expect(rail(page)).toHaveAttribute("data-tool-overlay", "true");
+  await expect(column).toBeVisible();
+  await placeCaret(page, 40);
+  const [top, { width }] = [
+    await lineTop(page, 40),
+    await writing(page).boundingBox(),
+  ];
+  await page.keyboard.press("F11");
+  await entered(page);
+  await expect(column).toBeHidden();
+  // Esc thuộc về ô ghi ý rồi tới Tập trung, không tới bảng đang bị cất.
+  await page.keyboard.press("Control+Shift+I");
+  await expect(page.locator("[data-quick-idea]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-quick-idea]")).toBeHidden();
+  await expect(exit(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await left(page);
+  await expect(rail(page)).toHaveAttribute("data-tool-overlay", "true");
+  await expect(column).toBeVisible();
+  expect((await writing(page).boundingBox()).width).toBeCloseTo(width, 0);
+  expect(Math.abs((await lineTop(page, 40)) - top)).toBeLessThanOrEqual(1);
+});

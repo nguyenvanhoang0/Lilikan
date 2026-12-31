@@ -536,3 +536,43 @@ test("a profile link in the wiki page still goes by address", async ({
     page.getByRole("link", { name: "Hạnh", exact: true }),
   ).toHaveAttribute("href", `#/p/wiki-profile?id=${HANH.id}`);
 });
+
+// Chế độ Tập trung (phiếu P-E87): khung hồ sơ không phải bài viết.
+test("focus mode keeps the text, not the profile beside it, and brings both back", async ({
+  page,
+}) => {
+  const exit = page.locator("[data-focus-exit]");
+  const shown = page.locator("[data-frame]:not([inert])");
+  await openStudio(page);
+  await page.keyboard.press("F11");
+  await expect(exit).toBeVisible();
+  // Mở hồ sơ cạnh bài cần hai khung nên ra khỏi Tập trung trước.
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await expect(exit).toHaveCount(0);
+  await expect(shown).toHaveCount(2);
+  await side(page, "Ông Sáu").getByText("Nâu sẫm").click();
+  await page.keyboard.press("F11");
+  await expect(exit).toBeVisible();
+  await expect(shown).toHaveCount(1);
+  await expect(shown.locator(".ProseMirror")).toHaveText("Mắt màu gì.");
+  await page.keyboard.press("Escape");
+  await expect(exit).toHaveCount(0);
+  await expect(shown).toHaveCount(2);
+  await expect(named(page, "Ông Sáu")).toBeVisible();
+});
+
+test("a tab holding only a profile has no focus mode", async ({ page }) => {
+  await openStudio(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await openPalette(page, "@ông sáu");
+  await page.keyboard.press("Control+Enter");
+  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
+  await expect(named(page, "Ông Sáu")).toBeVisible();
+  await page.keyboard.press("F11");
+  await openPalette(page, "tập trung", "Control+Shift+P");
+  await expect(
+    anyPalette(page).getByRole("option", { name: /^Tập trung/ }),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-focus-exit]")).toHaveCount(0);
+  await expect(named(page, "Ông Sáu")).toBeVisible();
+});

@@ -939,20 +939,22 @@
   // ---------- Tập trung (phiếu P-E87) ----------
 
   const shownTab = $derived(activeTab(current));
+  // Khung chứa màn (hồ sơ Wiki, P-F15) không phải bài viết, nên không bao giờ là khung duy nhất còn hiện.
+  const focusFrames = $derived(shownTab.frames.filter(({ screen }) => !screen));
   // Tab là một màn hoặc còn trống thì không có Tập trung.
   const canFocusMode = $derived(
-    shownTab.viewId === null && shownTab.frames.length > 0,
+    shownTab.viewId === null && focusFrames.length > 0,
   );
   // Khung được chọn để xem; không nằm ở tab đang mở thì tính lại: khung đang sửa, rồi khung có focus.
   let viewedChoice = $state<string | null>(null);
   const viewedId = $derived.by(() => {
     const holds = (id: string | null) =>
-      shownTab.frames.some((frame) => frame.id === id) ? id : null;
+      focusFrames.some((frame) => frame.id === id) ? id : null;
     return (
       holds(viewedChoice) ??
       holds(current.editFrameId) ??
       holds(focusedId) ??
-      shownTab.frames[0]?.id ??
+      focusFrames[0]?.id ??
       null
     );
   });
@@ -989,7 +991,7 @@
       if (!alive || focusing === on || (on && !canFocusMode)) return;
       if (on) {
         const inTab = (id: string | null) =>
-          shownTab.frames.some((frame) => frame.id === id);
+          focusFrames.some((frame) => frame.id === id);
         viewedChoice = inTab(current.editFrameId) ? current.editFrameId : null;
         if (viewedChoice === null && inTab(focusedId)) viewedChoice = focusedId;
         await focusHold.enter(
@@ -2342,7 +2344,7 @@
         outsideFocus(() => studioTabs?.requestFrame(docFrame(doc)))}
       onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
       onprofilebeside={({ id, title }: ProfileItem) =>
-        studioTabs?.requestFrame(profileFrame(id, title))}
+        outsideFocus(() => studioTabs?.requestFrame(profileFrame(id, title)))}
       onclose={() => (paletteMode = null)}
     />
   {/if}
