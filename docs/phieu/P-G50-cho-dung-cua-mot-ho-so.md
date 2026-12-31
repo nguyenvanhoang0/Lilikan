@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 07:05 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Quan hệ, Mệnh đề, Dữ kiện theo mốc.
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1568](https://github.com/nguyenvanhoang0/Lilikan/pull/1568) (P-E30): phiếu đó cấm sửa Rust nên chưa vẽ được thẻ «Đang được dùng».
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1568](https://github.com/nguyenvanhoang0/Lilikan/pull/1568) (P-E30): phiếu đó cấm sửa Rust nên chưa vẽ được thẻ «Đang được dùng». TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E30](P-E30-noi-gop-ho-so-wiki.md); **Mở khóa** —
+- **Cần có trước** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-E30](P-E30-noi-gop-ho-so-wiki.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/preview.rs` | dòng 1–160 | 1–160 | 897 |
-| 2 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–178 | 1–178 | 911 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/preview.rs` | dòng 1–160 | 1–160 | 890 |
+| 2 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–178 | 1–178 | 924 |
 | 3 | `docs/phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md` | dòng 20–60 | 20–60 | 599 |
 
 ## Mục tiêu
@@ -24,7 +24,7 @@ Mở hồ sơ Ông Sáu: thẻ «Đang được dùng» ghi «14 chỗ trong 6 C
 ## Bất biến
 
 1. Số ở thẻ bằng số dòng khi mở nhóm đó.
-2. Số khớp với `wiki_merge_preview` của cùng hồ sơ: dùng chung hàm đếm, không viết phép đếm thứ hai.
+2. Quan hệ, mệnh đề, dữ kiện dùng **chung câu lọc** với `wiki_merge_preview`, để thành hàm chung. Bậc và kỹ năng đếm đủ của hồ sơ, có thể lớn hơn số ở hộp Gộp, vì hộp Gộp chỉ đếm phần chuyển được sang hồ sơ đích.
 3. Chỉ đọc; không mô-đun nào đọc bảng của mô-đun khác: mỗi mô-đun trả phần của mình qua `contracts/`.
 
 ## Bảng ca
@@ -38,6 +38,7 @@ Mở hồ sơ Ông Sáu: thẻ «Đang được dùng» ghi «14 chỗ trong 6 C
 | 5 | Hồ sơ Dùng chung | đếm theo từng Truyện đang dùng |
 | 6 | 5.000 chỗ | danh sách theo trang 50; thẻ dưới 200 ms, ghi số đo |
 | 7 | Đọc lỗi một nhóm | báo tại nhóm đó kèm Thử lại, các nhóm khác vẫn hiện |
+| 8 | Có ba bậc, một bậc trùng mốc với hồ sơ đích | thẻ ghi 3, hộp Gộp ghi 2 |
 
 ## Phạm vi sửa
 
@@ -46,7 +47,9 @@ Mở hồ sơ Ông Sáu: thẻ «Đang được dùng» ghi «14 chỗ trong 6 C
 ## Hợp đồng
 
 - `wiki_profile_uses_get` { `profile_id` } trả số theo nhóm; `wiki_profile_use_list` { `profile_id`, `group`, `cursor`, `limit` } trả từng chỗ kèm đích mở.
-- Danh sách «Nhắc tới ở Chương nào» là của [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md): nhóm chữ trong Chương dùng lại lệnh đó khi đã gộp.
+- Thẻ có thêm nhóm bậc, kỹ năng, và trường của hồ sơ khác trỏ tới; nhóm trống thì ẩn.
+- Nhóm nào chưa có màn thật (Quan hệ [P-E38](P-E38-noi-man-quan-he.md), Mệnh đề [P-E42](P-E42-noi-man-menh-de.md), Dữ kiện [P-E44](P-E44-noi-wiki-x-timeline.md)) thì dòng chỉ để đọc; bên gộp sau nối.
+- Danh sách «Nhắc tới ở Chương nào» là của [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md): nhóm chữ lấy thẳng số của phiếu đó; bản thảo rời và Lưu trữ ghi riêng phía sau.
 - Hộp cất hồ sơ dùng cùng số này.
 
 ## Miền hỗ trợ
@@ -62,7 +65,7 @@ Mở hồ sơ Ông Sáu: thẻ «Đang được dùng» ghi «14 chỗ trong 6 C
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; Bất biến 2 có ca so hai lệnh trên cùng kho.
+- [ ] Mọi ca của Bảng ca; Bất biến 2 có ca so hai lệnh trên cùng kho cho quan hệ, mệnh đề, dữ kiện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 

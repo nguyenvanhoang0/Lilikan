@@ -35,6 +35,8 @@ struct ChildCodec {
     declare_nested: bool,
     /// Con mà codec quyết định không nạp.
     skips: Vec<Uuid>,
+    /// Codec khai rằng thiếu con vẫn đúng, kể cả khi cha là mới.
+    may_skip: bool,
 }
 
 impl PackageCodec for ChildCodec {
@@ -74,6 +76,10 @@ impl RestoreCodec for ChildCodec {
 
     fn import_parent(&self, _: &Value) -> Option<(&'static str, &'static str)> {
         Some(("doc_id", "doc"))
+    }
+
+    fn may_skip_child(&self, kind: &str) -> bool {
+        self.may_skip && kind == "test_source"
     }
 
     fn import_working_version(&self, _: &Value) -> Option<(&'static str, &'static str)> {
@@ -537,6 +543,22 @@ fn skipping_a_child_of_a_new_parent_is_still_a_bug() {
     let error = package.apply(&target, Uuid::new_v4(), None).unwrap_err();
     assert_eq!(error.code, "internal.bug");
     assert_eq!(rows(&target), []);
+}
+
+// Nghiệm thu P-K14 ca 5: codec cho bỏ loại con này thì cha mới vẫn nạp, biên nhận ghi `keep_local`.
+#[test]
+fn a_new_parent_can_lose_a_child_the_codec_may_skip() {
+    let mut package = Package::new();
+    let (target, _) = package.target(false, false);
+    let [skipped, loaded] = [0, 1].map(|index| package.codec.records[index].id);
+    package.codec.skips = vec![skipped];
+    package.codec.may_skip = true;
+    let job = Uuid::new_v4();
+    package.apply(&target, job, None).unwrap();
+    let ids: Vec<_> = rows(&target).into_iter().map(|child| child.id).collect();
+    assert!(ids.contains(&loaded) && !ids.contains(&skipped));
+    let key = format!("test_sources:test_source:{skipped}");
+    assert!(items(&target, job).contains(&(key, "keep_local".to_owned(), None)));
 }
 
 // Nghiệm thu P-A45 ca 2: Giữ Doc máy và dữ liệu con trên máy.

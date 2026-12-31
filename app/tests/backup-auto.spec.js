@@ -285,14 +285,16 @@ test("ca 8: a failed report opens no dialog and leaves the library usable", asyn
 });
 
 for (const chosen of [true, false]) {
-  test(`ca 19: the missing-folder screen says backups are paused ${chosen ? "at the chosen destination" : "in the vault folder"}`, async ({
+  test(`ca 19: the missing-folder screen ${chosen ? "does not claim a pause at the chosen destination" : "says backups in the vault folder are paused"}`, async ({
     page,
   }) => {
     if (chosen) await saveDestination(page);
     await start(page, "/?backup-missing=workspace");
     // Chưa chọn nơi lưu riêng thì nơi lưu là chính thư mục đang mất (P-E75).
-    const text =
+    // Nơi lưu riêng ở ổ khác thì sao lưu vẫn chạy (P-E90, ca 8b).
+    const paused =
       "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
+    const text = chosen ? "Bản làm việc vẫn mở được." : paused;
     await expect(page.getByText(text, { exact: true })).toBeVisible();
     await button(page, "Để sau, vẫn viết").click();
     await link(page, "Cài đặt").click();
@@ -300,6 +302,9 @@ for (const chosen of [true, false]) {
       .locator("[data-settings-general] nav button")
       .filter({ hasText: "Dữ liệu" })
       .click();
-    await expect(page.getByText(text, { exact: true })).toBeVisible();
+    await expect(page.locator("[data-vault-missing]")).toBeVisible();
+    await expect(page.getByText(paused, { exact: true })).toHaveCount(
+      chosen ? 0 : 1,
+    );
   });
 }

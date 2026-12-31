@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
+- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
 | 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 326 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 193 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 210 |
 | 8 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 9 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
 
@@ -84,15 +84,19 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 | 3b | Thư viện đang tắt | ô riêng ở Truyện, Quyển mờ, kèm «Bật ở Thư viện trước»: phần đọc của lõi coi khoảng tắt của Thư viện phủ mọi Truyện, nên bật riêng sẽ cho số sai |
 | 4 | Tắt «Mục tiêu, phiên viết» ở Bộ công cụ | hộp nói «Nhật ký vẫn được ghi. Tắt ghi ở Cài đặt › Dữ liệu.» kèm lối tới đó |
 | 5 | Đang tắt ghi mà có mục tiêu viết | mục tiêu nói vì sao số không chạy, không ghi 0 như chưa viết |
+| 5b | Tắt ghi một phút buổi sáng, viết 200 tiếng trong ngày (MD-249): nay mục tiêu bỏ cả ngày | trả 200 tiếng kèm «đo một phần», như Sản lượng; tuần cũng cộng ngày đó |
+| 5c | Tắt riêng Truyện «Nhật ký», mục tiêu «Mọi Truyện» 800 tiếng, viết 900 ở Truyện khác | 900 / 800; nay ngày nào cũng «chưa đo đủ» |
+| 5d | Cả ngày tắt ghi ở chính phạm vi hoặc phạm vi cha, không có số nào | «Tạm dừng do tắt theo dõi», không tính vào chỉ tiêu tuần, tháng |
 | 6 | Kho chỉ đọc; lưu thiết lập lỗi | mờ kèm lý do; ô về giá trị cũ, báo tại chỗ |
 
 ### Phạm vi sửa
 
-`app/src/lib/features/settings/`, `app/src/lib/features/journey/`, `app/src/lib/features/toolset/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `src-tauri/src/configuration.rs`, `src-tauri/src/journal.rs` và bộ thử; `m08_journey/` chỉ khi thiếu hàm khép khoảng của một phạm vi. Không lệnh mới, không migration.
+`app/src/lib/features/settings/`, `app/src/lib/features/journey/`, `app/src/lib/features/toolset/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `src-tauri/src/configuration.rs`, `src-tauri/src/journal.rs` và bộ thử; `crates/lilikan-core/src/modules/m08_journey/` (`goal_progress.rs` cho ca 5b đến 5d, và hàm khép khoảng nếu thiếu). Không lệnh mới, không migration.
 
 ### Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch.** Lưu `journal.enabled` xong thì adapter báo cho bộ ghi phiên, đúng phạm vi vừa đổi; nay bộ ghi chỉ biết khi có Chương được mở sau đó.
+- Ca 5b đến 5d: mục tiêu dùng đúng luật «đo một phần» của Sản lượng (P-M95). Ca thử `marks_volume_gap_as_partial_for_story_and_all` đổi kỳ vọng. A27 dòng 68 ghi khác: ghi Chỗ lệch.
 - Bản đầu không ghi ngày bắt đầu tắt: mỗi lần mở kho tạo một khoảng tắt mới, lấy khoảng cuối sẽ ra ngày mở app.
 - **Bật riêng** khi Thư viện tắt: cần phiếu lõi sửa cách đọc khoảng tắt, để sau.
 - Dùng lệnh đọc, ghi thiết lập sẵn có; công tắc theo [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md).

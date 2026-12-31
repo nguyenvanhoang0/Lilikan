@@ -12,7 +12,7 @@ use rfd::{MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::{background, perform};
+use super::{dress_incident, perform};
 use crate::{
     state::AppState,
     window_recovery::{
@@ -98,12 +98,13 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
     thread::spawn(move || {
         let notify = on_choice.clone();
         let label = format!("{UNRESPONSIVE_PREFIX}{id}");
+        let (query, background) = dress_incident(&app, "incident=unresponsive");
         let window = incident_window::build(
             &app,
             &label,
-            "incident=unresponsive",
+            &query,
             &text.window_title,
-            background(&app),
+            background,
             move |app, label, choice| {
                 if matches!(choice, Choice::Close | Choice::Wait | Choice::Reload)
                     && let Some(window) = app.get_webview_window(label)
@@ -281,11 +282,11 @@ pub(crate) fn unresponsive_visible<R: Runtime>(app: &AppHandle<R>) -> bool {
     active.is_some_and(|dialog| dialog.window.visible())
 }
 
+// Chỉ mở thư mục phần chẩn đoán, không mở gốc nơi có bản làm việc của mọi kho (P-F28).
 pub(super) fn open_logs<R: Runtime>(app: &AppHandle<R>) {
-    let directory = app.state::<AppState>();
-    let _ = Command::new("explorer.exe")
-        .arg(directory.data_directory())
-        .spawn();
+    if let Ok(directory) = app.state::<AppState>().report_directory() {
+        let _ = Command::new("explorer.exe").arg(directory).spawn();
+    }
 }
 
 pub(super) fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
@@ -302,12 +303,13 @@ pub(super) fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
     let app = app.clone();
     thread::spawn(move || {
         let label = format!("incident-crash-{count}");
+        let (query, background) = dress_incident(&app, &format!("incident=crash&count={count}"));
         let window = incident_window::build(
             &app,
             &label,
-            &format!("incident=crash&count={count}"),
+            &query,
             &text.window_title,
-            background(&app),
+            background,
             choose_after_crash,
         );
         let handle = app.clone();

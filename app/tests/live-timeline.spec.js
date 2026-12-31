@@ -196,7 +196,7 @@ test("a first arc makes the timeline once even after a timeout", async ({
   expect(requests[0]).toEqual(requests[1]);
   expect(requests[0].name).toBe("Mùa gió chướng");
   await page.goto("/?chapters=14#/p/timelines");
-  await expect(page.locator("[data-timeline]")).toHaveCount(1);
+  await expect(page.locator("[data-item]")).toHaveCount(1);
 });
 
 test("200 chapters are one call, and a lost answer is sent again as it was", async ({
@@ -528,7 +528,7 @@ test("the back button returns to where the timeline was opened", async ({
 
   await page.goto("/#/library");
   await page.getByRole("tab", { name: /^Timeline/ }).click();
-  await page.locator("[data-timeline]").first().click();
+  await page.locator("[data-item]").first().dblclick();
   await expect(chapter(page)).toHaveCount(2);
   await button(page, "Quay lại").click();
   await expect(page).toHaveURL(/#\/library/);

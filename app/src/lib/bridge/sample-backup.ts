@@ -308,9 +308,10 @@ export function sampleBackup(
       const { path, follows, unavailable } = active();
       const place = destination ?? (unavailable === null ? path : null);
       const listings = place === null ? undefined : destinations.get(place);
-      const failure = folderAvailable
-        ? failures.find((item) => item.destination === path)
-        : undefined;
+      const failure =
+        unavailable === "missing"
+          ? undefined
+          : failures.find((item) => item.destination === path);
       return Promise.resolve({
         destination: path,
         follows_vault: follows,
@@ -325,7 +326,7 @@ export function sampleBackup(
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
       if (prior) return prior;
-      if (!folderAvailable) {
+      if (active().unavailable === "missing") {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
         throw error("conflict.state");
       }
@@ -453,6 +454,7 @@ export function sampleBackup(
     chooseFolder: folderPicker,
     folder: () => activeFolder,
     folderAvailable: () => folderAvailable,
+    folderExists: () => Promise.resolve(folderAvailable),
     hasDestination: () => active().path !== null,
     stories,
     registered: (folder: string) => vaultBackups.has(folder),

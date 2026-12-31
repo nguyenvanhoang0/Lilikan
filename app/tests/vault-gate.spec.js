@@ -33,6 +33,8 @@ async function start(
     lookupError = null,
     pickerErrors = [],
     resumePoint = null,
+    // Sổ không ghi lượt mở vừa lỗi.
+    staleAttempt = false,
     // Kết quả của từng lượt phục hồi: lỗi, hoặc thư mục kho mới (P-E71).
     restores = [],
   } = {},
@@ -49,6 +51,7 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      staleAttempt,
       restores,
     }) => {
       window.vaultRequests = [];
@@ -102,7 +105,7 @@ async function start(
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
               if (result.status === "unknown") return result;
-              if (args.req.vault_folder !== null) {
+              if (args.req.vault_folder !== null && !staleAttempt) {
                 mostRecentAttempt = {
                   vault_folder: args.req.vault_folder,
                   folder_exists:
@@ -192,6 +195,7 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      staleAttempt,
       restores,
     },
   );
@@ -374,7 +378,8 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
     await expect(page.getByText(attempted, { exact: true })).toBeVisible();
     await expect(page.getByText(recent, { exact: true })).toHaveCount(0);
     if (result.status === "opened") {
-      await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+      await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+      await button(page, "Để sau, vẫn viết").focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Enter");
       await page.evaluate(() => window.finishIncidentRead());
@@ -505,12 +510,18 @@ for (const [result, parent, label] of [
     await start(page, [result], folder(recent), folder(attempted));
     const primary =
       result.status === "opened"
-        ? "Để sau, vẫn viết"
+        ? "Chỉ chỗ mới…"
         : result.code === "vault.not_found"
           ? "Mở kho khác…"
           : "Thử lại";
     await expect(button(page, primary)).toBeFocused();
     await page.keyboard.press("Tab");
+    if (result.status === "opened") {
+      await expect(
+        button(page, "Dựng lại bộ tệp từ bản làm việc…"),
+      ).toBeFocused();
+      await page.keyboard.press("Tab");
+    }
     await expect(button(page, label)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect
@@ -671,7 +682,7 @@ test("B36 retries a generic open failure for the selected vault", async ({
   );
   await button(page, "Mở kho khác…").click();
   await expect(page.getByRole("alert")).toBeVisible();
-  await button(page, "Mở kho").click();
+  await button(page, "Thử lại").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [startup, selected, retry] = await page.evaluate(
     () => window.vaultRequests,
@@ -686,7 +697,8 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
 }) => {
   await start(page, [opened(false)], folder(recent), folder(attempted, false));
   await expect(missingHeading(page)).toBeVisible();
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+  await button(page, "Để sau, vẫn viết").focus();
   await page.keyboard.press("Enter");
   await expect(libraryHeading(page)).toBeVisible();
   await expect
@@ -710,7 +722,7 @@ test("P-E76 4c retries with the original operation and lands on the resume point
     folder(attempted, false),
   );
   const retry = button(page, "Thử lại");
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(retry).toBeFocused();
   // Ổ vẫn vắng thì ở lại 4c, đường dẫn không đổi.
@@ -773,9 +785,8 @@ test("P-E76 4c opens another vault from the secondary link", async ({
     other,
     { resumePoint: savedResume },
   );
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Tab");
   await expect(button(page, "Mở kho khác…")).toBeFocused();
   expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
   await page.keyboard.press("Enter");
@@ -845,7 +856,7 @@ for (const [code, message] of [
     await expect(page.getByRole("alert")).toContainText(message);
     expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
     const pick = button(page, "Mở kho khác…");
-    const open = button(page, "Mở kho");
+    const open = button(page, "Thử lại");
     await pick.click();
     await expect
       .poll(() => page.evaluate(() => window.folderRequests))
@@ -898,8 +909,8 @@ for (const width of [1000, 360]) {
     const [first, second, title] = await Promise.all(
       [
         button(page, "Mở kho khác…"),
-        button(page, "Mở kho"),
-        page.getByRole("heading", { name: "Chưa mở kho" }),
+        button(page, "Thử lại"),
+        page.getByRole("heading", { name: "Chưa mở được kho" }),
       ].map((locator) => locator.boundingBox()),
     );
     expect(first).toMatchObject({ x: title.x, height: 32 });
@@ -915,7 +926,7 @@ for (const width of [1000, 360]) {
 
 for (const [name, result, primary] of [
   ["closed-workspace", missing, "Mở kho khác…"],
-  ["open-workspace", opened(false), "Để sau, vẫn viết"],
+  ["open-workspace", opened(false), "Chỉ chỗ mới…"],
 ]) {
   for (const width of [1000, 360]) {
     test(`B36 4c geometry for ${name} at ${width} px`, async ({
@@ -966,7 +977,18 @@ for (const [name, result, primary] of [
         expect(other.x).toBeGreaterThan(footer.x + footer.width);
         expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
       }
-      expect(footer.y - row.y - row.height).toBe(18);
+      if (result.status === "opened") {
+        // «Dựng lại…» đứng riêng một dòng giữa hàng nút và các liên kết phụ (P-E90).
+        const rebuild = await button(
+          page,
+          "Dựng lại bộ tệp từ bản làm việc…",
+        ).boundingBox();
+        expect(rebuild.x).toBe(row.x);
+        expect(rebuild.y).toBeGreaterThanOrEqual(row.y + row.height);
+        expect(footer.y - rebuild.y - rebuild.height).toBe(18);
+      } else {
+        expect(footer.y - row.y - row.height).toBe(18);
+      }
       expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
       await page.screenshot({ path });
@@ -1230,15 +1252,16 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     folder(recent),
     "Mở kho khác…",
     missingHeading,
-    "Để sau, vẫn viết",
+    "Chỉ chỗ mới…",
   ],
   [
     "the general error screen",
     [error("io.unreadable", false)],
     folder(recent),
-    "Mở kho",
-    (page) => page.getByRole("heading", { name: "Chưa mở kho", exact: true }),
-    null,
+    "Mở kho khác…",
+    (page) =>
+      page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+    "Thử lại",
   ],
 ]) {
   test(`P-E71 asks before creating and cancels back to ${name} (2)`, async ({
@@ -1291,7 +1314,7 @@ test("P-E71 agreeing to create reuses the operation (2, 8)", async ({
   await button(asked(page, CREATE_HERE), "Tạo kho mới").click();
   // Mất phản hồi: gửi lại đúng yêu cầu, kể cả lựa chọn tạo.
   await expect(page.getByRole("status")).toContainText("quá nhiều thời gian");
-  await button(page, "Mở kho").click();
+  await button(page, "Thử lại").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [, probe, create, retry] = await vaultCalls(page);
   expect(probe.create_new).toBeUndefined();
@@ -1564,4 +1587,128 @@ test("P-E75 the closed screen says where the text is and what the folder holds",
       { exact: true },
     ),
   ).toBeVisible();
+});
+
+// Nghiệm thu P-F28 hàng 6: màn lỗi mở kho nói kho nào, vì sao, và nút chính là việc có ích.
+for (const [code, message, primary, secondary] of [
+  ["io.unreadable", "Không đọc được tệp này.", "Thử lại", "Mở kho khác…"],
+  ["io.permission", "Máy không cho phép", "Thử lại", "Mở kho khác…"],
+  [
+    "vault.format_newer",
+    "do bản Lilikan mới hơn tạo",
+    "Mở kho khác…",
+    "Thử lại",
+  ],
+]) {
+  test(`P-F28 row 6: ${code} names the vault and offers the useful action`, async ({
+    page,
+  }) => {
+    await start(page, [error(code, false), opened(true)]);
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+    ).toBeVisible();
+    await expect(main.locator("[data-vault-badge]")).toHaveText("!");
+    await expect(main.getByText(attempted, { exact: true })).toBeVisible();
+    await expect(main.getByRole("alert")).toContainText(message);
+    await expect(
+      page.getByRole("navigation", { name: "Điều hướng chính" }),
+    ).toBeVisible();
+    await expect(main.locator("[data-vault-actions] button")).toHaveText([
+      secondary,
+      primary,
+    ]);
+    await expect(button(page, primary)).toBeFocused();
+    if (primary !== "Thử lại") return;
+    await page.keyboard.press("Enter");
+    await expect(libraryHeading(page)).toBeVisible();
+    const [first, second] = await page.evaluate(() => window.vaultRequests);
+    expect(second).toEqual(first);
+  });
+}
+
+test("P-F28 row 6: an unreadable vault list only hides the path", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("io.unreadable", false)],
+    folder(recent),
+    folder(attempted),
+    null,
+    { lookupError: error("io.unreadable", true) },
+  );
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await expect(page.getByText(attempted)).toHaveCount(0);
+  await expect(button(page, "Thử lại")).toBeFocused();
+});
+
+// Duyệt vòng 1 của P-F28: lõi chưa ghi lượt mở khi thư mục vừa chọn lỗi ngay lúc xem, sổ còn giữ kho trước.
+test("P-F28 row 6: the screen names the folder just chosen, not the last recorded one", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, error("io.permission", false)],
+    folder(recent),
+    folder(attempted),
+    "F:\\Kho không đọc được",
+    { staleAttempt: true },
+  );
+  await button(page, "Mở kho…").click();
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("F:\\Kho không đọc được", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(attempted)).toHaveCount(0);
+});
+
+// Nghiệm thu P-F28 hàng 9.
+test("P-F28 row 9: errors and links keep 16 px, in one size", async ({
+  page,
+}) => {
+  await start(page, [cancelled], folder(recent), folder(attempted), null, {
+    pickerErrors: [error("io.permission", false)],
+  });
+  const main = page.getByRole("main");
+  const reopenLink = button(page, "Mở lại");
+  const restoreLink = button(page, "Phục hồi từ bản sao lưu…");
+  await button(page, "Mở kho…").click();
+  await expect(main.getByRole("alert")).toBeVisible();
+  const boxes = await Promise.all(
+    [
+      main.locator("[data-vault-actions]"),
+      main.locator("p", { has: reopenLink }),
+      restoreLink,
+      main.getByRole("alert"),
+    ].map((locator) => locator.boundingBox()),
+  );
+  // Dòng «Kho lần trước» giữ 18 px như hình 4c (B36).
+  for (const [index, gap] of [18, 16, 16].entries())
+    expect(
+      boxes[index + 1].y - boxes[index].y - boxes[index].height,
+    ).toBeCloseTo(gap, 0);
+  const size = (locator) =>
+    locator.evaluate((el) => getComputedStyle(el).fontSize);
+  expect(await size(restoreLink)).toBe(await size(reopenLink));
+});
+
+test("P-F28 row 9: the badge keeps its ring in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await start(page, [error("vault.locked", true)]);
+  const badge = page.locator("[data-vault-badge]");
+  await expect(badge).toHaveText("!");
+  expect(
+    await badge.evaluate((el) => {
+      const { borderTopWidth, borderTopStyle } = getComputedStyle(el);
+      return [borderTopWidth, borderTopStyle];
+    }),
+  ).toEqual(["1px", "solid"]);
 });
