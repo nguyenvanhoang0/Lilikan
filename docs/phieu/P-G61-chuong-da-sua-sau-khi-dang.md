@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 1–154 | 1–154 | 529 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 100–240 | 100–240 | 498 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–146 | 1–146 | 479 |
+| 1 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 1–154 | 1–154 | 535 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 100–240 | 100–240 | 513 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–146 | 1–146 | 475 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress_commands.rs` | dòng 1–140 | 1–140 | 506 |
 
 ## Mục tiêu
