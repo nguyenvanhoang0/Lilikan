@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271.
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1542 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
@@ -64,7 +64,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 ## Hợp đồng
 
 - **Dòng trống (ca 5c):** cả hai lệnh nhận `drop_blank_paragraphs`; bản xem trước trả thêm `has_blank_paragraphs` và `suggest_drop_blank`, tính chung cho mọi tệp của lượt; biên nhận ghi lựa chọn đã dùng. Ca: đổi ô rồi Nhập, Chương trong kho giống bản xem trước.
-- `vault_file_import_preview`: nhận đường dẫn và cách tách; bỏ trống đường dẫn thì mở hộp của hệ điều hành để chọn một `.docx`, `.txt` hay nhiều `.md`, `.txt`; trả đường dẫn, dấu băm, các cách tách kèm số Chương, danh sách Quyển và Chương (tên, loại, số tiếng, tối đa 300 ký tự đầu), và báo cáo những gì không giữ được. Không trả toàn văn.
+- `vault_file_import_preview`: nhận đường dẫn và cách tách; bỏ trống đường dẫn thì mở hộp của hệ điều hành để chọn **một hay nhiều** tệp ở cả ba định dạng `.docx`, `.md`, `.txt`; trả đường dẫn, dấu băm, các cách tách kèm số Chương, danh sách Quyển và Chương (tên, loại, số tiếng, tối đa 300 ký tự đầu), và báo cáo những gì không giữ được. Không trả toàn văn.
 - `vault_file_import`: nhận `op_id`, đường dẫn, dấu băm, cách tách, danh sách chỉnh, đích; chạy thành việc nền như `vault_export`, theo dõi bằng `vault_job_status`, biên nhận có ID Truyện, Quyển, Chương đầu tiên.
 - Đọc và nén nội dung **ngoài** giao dịch; ghi trong **một** giao dịch. Khung khác tự lưu đúng lúc đó thì chờ rồi lưu được, không mất chữ, không báo lỗi. Hủy được trong lúc đọc, nén và giữa các Chương trong vòng ghi, trước khi giao dịch xong.
 - Nguồn gốc ghi ở `import_receipts`; loại giao dịch là `import`, đã có trong danh mục.
@@ -74,6 +74,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.
 - Sửa dòng «Nhập tệp .docx, .md · đề xuất» ở đặc tả 02/12 §6 theo ba phiếu nhập tệp, bỏ chữ «đề xuất».
 - Bộ thử đếm tiếng ở `manuscript/words.rs` đọc thẳng `app/src/lib/editor/word-count-cases.json` và kiểm `rule_version`, thay cho bảy ca chép tay. Phiếu cho phép thêm **đúng một dòng** tệp này vào danh sách ở `tools/ci_scope.sh`.
+- Từ [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md): mỗi Chương ở kết quả xem trước có số gốc trong tệp, kèm chỗ trùng, chỗ nhảy; cách tách nhận thêm «Dòng bắt đầu bằng…» với chữ do tác giả gõ. P-G67 chưa gộp thì để bên gộp sau nối.
 
 ## Miền hỗ trợ
 
