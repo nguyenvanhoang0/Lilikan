@@ -3,6 +3,7 @@
 mod apply;
 pub(super) mod archive;
 pub(super) mod directory;
+mod discovery;
 mod foreign;
 mod items;
 pub(super) mod legacy;
@@ -20,6 +21,7 @@ pub use super::object_registry::ImportLocalState;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
 };
+pub use discovery::{FoundPackage, FoundPackages, discover_packages};
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::{

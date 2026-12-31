@@ -35,6 +35,15 @@ export function editedAt(ms: number, now = Date.now()): string {
     : day(date, now);
 }
 
+// Giờ công bố của gói trong danh sách: luôn có giờ, vì một ngày có thể có nhiều gói.
+export function publishedAt(ms: number, now = Date.now()): string {
+  const date = new Date(ms);
+  const clock = `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return date.toDateString() === new Date(now).toDateString()
+    ? t("transfer.import.found_today", { clock })
+    : t("transfer.import.found_day", { clock, day: day(date, now) });
+}
+
 // Loại mới của lõi mà màn chưa có tên thì gọi chung.
 export function kindName(kind: string): string {
   const key = `transfer.kind.${kind}`;

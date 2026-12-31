@@ -274,3 +274,123 @@ fn only_a_finished_export_has_a_folder() {
     vault.enqueue_job(queued).unwrap();
     assert_eq!(folder(backup).unwrap_err(), "conflict.state");
 }
+
+fn back_up(app: &Harness, folder: &Path, scope: &Value) {
+    let job_id = Uuid::new_v4();
+    app.call(
+        "vault_backup_now",
+        json!({"op_id": job_id, "destination": folder, "scope": scope}),
+    );
+    let status = finish(app, job_id);
+    assert_eq!(status["phase"], "done", "{status}");
+}
+
+// Xem trước thư mục tác giả vừa chọn ở «Chọn thư mục gói…».
+fn preview_folder(app: &Harness, folder: &Path) -> Result<Value, Value> {
+    app.invoke(
+        "vault_import_preview",
+        json!({"op_id": op(), "package_path": folder, "source": "folder"}),
+    )
+}
+
+// Nghiệm thu P-A90: ca 14, chỉ vào nơi lưu thì tìm được gói một Truyện mới nhất bên trong.
+#[test]
+fn choosing_a_backup_folder_finds_the_story_inside() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("noi-luu");
+    fs::create_dir(&folder).unwrap();
+    let written = write_story(root.path(), Box::new(|_| None));
+    let app = &written.app;
+    let nothing = json!({"status": "found", "packages": [], "other_library": false});
+    assert_eq!(preview_folder(app, &folder).unwrap(), nothing);
+
+    let scope = json!({"kind": "story", "id": written.story_id});
+    back_up(app, &folder, &scope);
+    save_text(
+        app,
+        &written.context_id,
+        &written.chapter["doc_id"],
+        "Gió đã đổi chiều.",
+    );
+    back_up(app, &folder, &scope);
+    let ready = preview_folder(app, &folder).unwrap();
+    assert_eq!(ready["status"], "ready", "{ready}");
+    assert_eq!(ready["story_title"], "Mùa gió chướng");
+    // Gói mới nhất: trùng hệt kho lúc này. Chỉ vào thẳng thế hệ đó cũng nhận ra.
+    assert_eq!(ready["new_count"], 0, "{ready}");
+    assert_eq!(ready["items"], json!([]), "{ready}");
+    let package = PathBuf::from(ready["package_path"].as_str().unwrap());
+    let generation = preview_folder(app, package.parent().unwrap()).unwrap();
+    assert_eq!(generation["package_path"], ready["package_path"]);
+
+    // Gói rời nằm một mình, đuôi viết hoa; tệp lạ và gói hỏng bên cạnh không cản.
+    let alone = root.path().join("USB");
+    fs::create_dir(&alone).unwrap();
+    let file = alone.join("Mùa gió chướng.LILIKAN");
+    export(app, &written.story_id, Some(&file));
+    fs::write(alone.join("ghi chú.txt"), "x").unwrap();
+    fs::write(alone.join("hỏng.lilikan"), "x").unwrap();
+    let ready = preview_folder(app, &alone).unwrap();
+    assert_eq!(ready["package_path"], file.to_str().unwrap());
+    // Chỉ còn gói hỏng thì nói gói hỏng, không nói chưa thấy.
+    fs::remove_file(&file).unwrap();
+    assert_eq!(
+        preview_folder(app, &alone).unwrap_err()["code"],
+        "io.unreadable"
+    );
+}
+
+// Nghiệm thu P-A90: ca 14 và 14b, nhiều gói thì trả danh sách; Toàn Thư viện của kho khác chỉ được nhắc.
+#[test]
+fn several_packages_come_back_as_a_list() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("noi-luu");
+    fs::create_dir(&folder).unwrap();
+    let written = write_story(root.path(), Box::new(|_| None));
+    let app = &written.app;
+    let library = json!({"kind": "library"});
+    back_up(app, &folder, &library);
+    // Riêng gói cả Thư viện của kho này thì vẫn hỏi, không tự chọn.
+    let found = preview_folder(app, &folder).unwrap();
+    assert_eq!(found["status"], "found", "{found}");
+    assert_eq!(found["packages"].as_array().unwrap().len(), 1);
+    assert_eq!(found["packages"][0]["scope"], library);
+    assert_eq!(found["other_library"], false);
+
+    let second = app.call("lib_story_create", json!({"op_id": op()}));
+    let second = json!({"kind": "story", "id": second["story_id"]});
+    back_up(app, &folder, &second);
+    back_up(
+        app,
+        &folder,
+        &json!({"kind": "story", "id": written.story_id}),
+    );
+    let found = preview_folder(app, &folder).unwrap();
+    let packages = found["packages"].as_array().unwrap();
+    let names: Vec<_> = packages.iter().map(|row| &row["story_title"]).collect();
+    assert_eq!(
+        names,
+        [&json!("Mùa gió chướng"), &Value::Null, &Value::Null]
+    );
+    assert_eq!(packages[1]["scope"], second);
+    assert_eq!(packages[2]["scope"], library);
+    let times: Vec<_> = packages
+        .iter()
+        .map(|row| row["published_utc_ms"].as_i64().unwrap())
+        .collect();
+    assert!(times.is_sorted_by(|left, right| left >= right), "{times:?}");
+    // Dòng nào cũng gửi lại được cho lượt xem trước.
+    for row in packages {
+        let ready = app.call(
+            "vault_import_preview",
+            json!({"op_id": op(), "package_path": row["path"]}),
+        );
+        assert_eq!(ready["status"], "ready", "{ready}");
+        assert_eq!(ready["scope"], row["scope"]);
+    }
+
+    let other = open(root.path(), "target", Box::new(|_| None));
+    let found = preview_folder(&other, &folder).unwrap();
+    assert_eq!(found["packages"].as_array().unwrap().len(), 2, "{found}");
+    assert_eq!(found["other_library"], true);
+}

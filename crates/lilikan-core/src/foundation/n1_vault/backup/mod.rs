@@ -19,6 +19,7 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
+pub(super) use discovery::newest_packages;
 pub use discovery::{
     FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
 };

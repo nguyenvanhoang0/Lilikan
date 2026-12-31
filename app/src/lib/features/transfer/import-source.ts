@@ -6,11 +6,13 @@ import type { DocId } from "../../types/gen/DocId";
 import type { ImportCopyBlock } from "../../types/gen/ImportCopyBlock";
 import type { ImportItem as CoreItem } from "../../types/gen/ImportItem";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { VaultImportPackage } from "../../types/gen/VaultImportPackage";
 import type { VaultImportReady } from "../../types/gen/VaultImportReady";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-import { fieldKindName, kindName, partName } from "./labels";
+import { fieldKindName, kindName, partName, publishedAt } from "./labels";
 import {
   importedKinds,
+  type FoundPackage,
   type ImportItem,
   type ImportPreview,
   type ImportRequest,
@@ -98,6 +100,24 @@ export function importPreview(ready: VaultImportReady): ImportPreview {
         : null,
     other_library: ready.other_library,
     unsupported: ready.unsupported_codecs.map(partName),
+  };
+}
+
+export function foundPackage({
+  path,
+  scope,
+  story_title,
+  published_utc_ms,
+}: VaultImportPackage): FoundPackage {
+  return {
+    path,
+    title:
+      scope.kind === "story"
+        ? story_title || t("library.story.untitled")
+        : scope.kind === "library"
+          ? t("transfer.import.found_library")
+          : t("transfer.import.scope_draft"),
+    published: publishedAt(published_utc_ms),
   };
 }
 

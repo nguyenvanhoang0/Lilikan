@@ -56,6 +56,21 @@ export interface ImportPreview {
   readonly unsupported: readonly string[];
 }
 
+// Một gói nhận ra trong thư mục vừa chọn (P-A90, ca 14).
+export interface FoundPackage {
+  readonly path: string;
+  readonly title: string;
+  // Giờ công bố, dạng đọc được.
+  readonly published: string;
+}
+
+export interface FoundPackages {
+  // Gói công bố sau đứng trước.
+  readonly packages: readonly FoundPackage[];
+  // Có bản sao lưu cả Thư viện của kho khác, chỉ phục hồi được ở kho mới.
+  readonly other_library: boolean;
+}
+
 export interface ImportRequest {
   readonly decisions: Readonly<Record<string, VaultImportDecision>>;
   readonly allow_partial: boolean;

@@ -189,6 +189,90 @@ test("the folder button asks for a folder", async ({ page }) => {
   expect(request).toMatchObject({ package_path: null, source: "folder" });
 });
 
+const found = (packages, other_library = false) => ({
+  status: "found",
+  packages,
+  other_library,
+});
+const foundRow = (n, title, published_utc_ms, scope) => ({
+  path: `D:\\Sao lưu\\${n}`,
+  scope: scope ?? { kind: "story", id: id(n) },
+  story_title: title,
+  published_utc_ms,
+});
+const TODAY = new Date().setHours(7, 10, 0, 0);
+
+// P-A90, ca 14 và 14b: thư mục vừa chọn chứa nhiều gói.
+test("a folder with several packages asks which one", async ({ page }) => {
+  const packages = [
+    foundRow(1, null, TODAY, { kind: "library" }),
+    foundRow(2, "Mùa gió chướng", LOCAL_MS),
+    foundRow(3, null, INCOMING_MS),
+  ];
+  const ipc = await open(page, {
+    faults: [
+      {
+        command: "vaultImportPreview",
+        callNumber: 1,
+        replace: found(packages, true),
+      },
+      { command: "vaultImportPreview", callNumber: 2, code: "io.unreadable" },
+      { command: "vaultImportPreview", callNumber: 3, replace: ready() },
+    ],
+  });
+  await button(page, "Chọn thư mục gói…").click();
+  const list = page.getByRole("list", { name: "Gói trong thư mục" });
+  await expect(list.getByRole("button")).toHaveText([
+    "Toàn Thư viện · 7:10 hôm nay",
+    /^Mùa gió chướng · 9:00 ngày 07\/12/u,
+    "Truyện chưa đặt tên · 9:00 ngày 05/12/2024",
+  ]);
+  await expect(heading(page)).toBeFocused();
+  await expect(
+    page.getByText("Thư mục còn bản sao lưu cả kho của máy khác."),
+  ).toBeVisible();
+
+  // Gói vừa chọn hỏng thì danh sách còn đó; chọn gói khác bằng bàn phím.
+  await list.getByRole("button").first().click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Không đọc được tệp này.",
+  );
+  await list.getByRole("button").nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText("Nhập gói · xem trước");
+  const requests = await ipc.requests("vaultImportPreview");
+  expect(requests.map(({ package_path }) => package_path)).toEqual([
+    null,
+    packages[0].path,
+    packages[1].path,
+  ]);
+});
+
+for (const [name, other, sentence] of [
+  ["an empty folder", false, "Chưa thấy gói nào ở đây."],
+  [
+    "a folder holding only another vault",
+    true,
+    "Đây là bản sao lưu cả kho của máy khác. Dùng Phục hồi ở kho mới.",
+  ],
+]) {
+  test(`${name} says so and picks again`, async ({ page }) => {
+    await open(page, {
+      faults: [
+        {
+          command: "vaultImportPreview",
+          callNumber: 1,
+          replace: found([], other),
+        },
+      ],
+    });
+    await button(page, "Chọn thư mục gói…").click();
+    await expect(page.getByRole("status")).toContainText(sentence);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await pick(page);
+  });
+}
+
 test("a cancelled picker returns to the two buttons", async ({ page }) => {
   await open(page, { preview: { status: "cancelled" } });
   await button(page, "Chọn tệp gói…").click();

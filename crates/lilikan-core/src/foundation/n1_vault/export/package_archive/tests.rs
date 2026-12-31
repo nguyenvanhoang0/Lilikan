@@ -74,7 +74,8 @@ fn read_folder(root: &Path) -> Files {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(root, &path, files);
-            } else {
+            } else if !path.to_string_lossy().ends_with("-shm") {
+                // Windows khóa chỉ mục bộ nhớ chung của WAL khi kho đang mở; nó cũng không phải dữ liệu.
                 let name = path.strip_prefix(root).unwrap().to_str().unwrap();
                 files.insert(name.replace('\\', "/"), fs::read(&path).unwrap());
             }
@@ -399,10 +400,7 @@ fn data_without_a_codec_is_refused_by_module() {
 }
 
 fn vault_bytes(vault: &Vault) -> Files {
-    let mut files = read_folder(vault.directory());
-    // Chỉ mục bộ nhớ chung của WAL đổi cả khi chỉ đọc; không phải dữ liệu.
-    files.retain(|name, _| !name.ends_with("-shm"));
-    files
+    read_folder(vault.directory())
 }
 
 // Nghiệm thu P-A90: ca 10 và 13, kho chỉ đọc xuất được cả hai dạng, kho không đổi một byte.

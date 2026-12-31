@@ -106,8 +106,8 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 ## Tiến độ
 
 - [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4.5)
-- [ ] Ca đỏ theo Bảng ca: ca 1–8, 10–13 có bộ thử lõi hoặc IPC; còn ca 9 (đo) và ca 14
-- [ ] Phần chính: lõi và lệnh ca 1–13 xong; còn ca 14
+- [ ] Ca đỏ theo Bảng ca: ca 1, 2, 4–8, 10–14, 14b có bộ thử; còn ca riêng của ca 3 và số đo ca 9
+- [x] Phần chính: lõi, lệnh và ca 14 ở màn Nhập gói
 - [ ] Phần 2: nút, phiên việc, câu chữ, cầu mẫu, ca Playwright, nợ hình
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -135,14 +135,15 @@ Phục hồi thẳng từ `.zip`.
 - `package/held.rs`, `archive_output.rs`: ghi thẳng ZIP từ ảnh chụp đang giữ, chung bộ cắt lô với gói thư mục. Vượt tỷ lệ 20:1 thì ghi lại không nén từ cùng mốc; vượt trần nhập trả `input.too_large`.
 - Kho chỉ đọc: `prepare_markdown_export` giữ mốc Markdown trong bộ nhớ (ca 13).
 - Lệnh `vault_package_export`, `vault_job_folder_show`; hộp lưu nhớ theo `op_id`.
+- Ca 14, 14b: `import/discovery.rs` tìm gói mới nhất của từng phạm vi trong nơi lưu, thư mục kho, hoặc tệp `.lilikan` nằm rời. Đúng một Truyện thì xem trước luôn; còn lại `vault_import_preview` trả `found` và màn Nhập gói liệt kê theo giờ công bố. Cả Thư viện của kho khác chỉ được nhắc.
 
 **Còn lại, theo thứ tự**
 
-1. Ca 14: `vault_import_preview` với `source: folder`. `discover_backup` (P-E71) chỉ trả `StoriesOnly`, chưa trả danh sách gói. Cần hàm dò chỉ đọc trả gói mới nhất của từng Truyện, kèm tệp `.lilikan` nằm một mình; một Truyện thì xem trước luôn, nhiều thì trả danh sách; rồi nối ở `transfer/`.
-2. Phần 2 cả khối, gồm ca so cầu mẫu với lõi thật. Lệnh trả `{ status, job_id, path }`: khi gặp `exists` và tác giả đồng ý, gửi lại `path` đó với `replace_existing: true`, `op_id` mới.
+1. Phần 2 cả khối (nợ hình ghi cả danh sách gói ở màn Nhập gói, bản sao B4 chưa vẽ), gồm ca so cầu mẫu với lõi thật. Lệnh trả `{ status, job_id, path }`: khi gặp `exists` và tác giả đồng ý, gửi lại `path` đó với `replace_existing: true`, `op_id` mới.
+2. Ca riêng của ca 3: hồ sơ Dùng chung, ảnh bìa, mục ở Lưu trữ. Đang dựa vào bộ chụp chung với sao lưu.
 3. Ca 9 ở đúng 20 triệu từ, bản release, trên Windows. Mới đo bản debug, Linux: 100 mốc lưu × 200.000 từ của một Chương (20 triệu từ tính theo lịch sử), gói 33,5 MB, 31,4 giây (`measures_a_large_story`). Chưa đo bộ nhớ.
 
-**Ngoài Phạm vi sửa:** `import/limits.rs`, `import/mod.rs`: mở quyền dùng trong N1 và thêm `verify_archive`, để lượt xuất kiểm bằng đúng bộ đọc của lượt nhập.
+**Ngoài Phạm vi sửa:** `import/limits.rs`, `import/mod.rs`: mở quyền dùng trong N1 và thêm `verify_archive`, để lượt xuất kiểm bằng đúng bộ đọc của lượt nhập. `import/discovery.rs` (tệp mới) và `backup/discovery.rs` (`newest_packages`): ca 14 dùng lại phép đọc thế hệ của P-E71, vốn chỉ dùng được bên trong `backup/`.
 
 `tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs`: hai chỗ chỉ có ở Windows gọi `setup_desktop`, nay nhận `Pickers`.
 
@@ -154,5 +155,6 @@ Phục hồi thẳng từ `.zip`.
 
 1. `vault_package_export` trả thêm `path` ngoài `job_id`, vì hộp lưu ở lõi nên giao diện không biết tệp nào để gửi lại khi đồng ý thay. Được không?
 2. Truyện đang ở Lưu trữ: đang từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
+3. Ca 14: mỗi Truyện chỉ hiện gói mới nhất; muốn gói cũ hơn thì chỉ thẳng vào thư mục của bản đó hoặc chọn tệp. Đủ chưa?
 
-**Tiêu hao:** 1 phiên; ngữ cảnh vượt mốc 150k trước khi dừng.
+**Tiêu hao:** 2 phiên; cả hai dừng ở mốc ngữ cảnh 150k.
