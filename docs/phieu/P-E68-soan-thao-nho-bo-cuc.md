@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-E49. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378). TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
@@ -91,9 +91,13 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 3 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1587 đã duyệt Đạt).
 - [ ] Bộ thử của P-B95 đạt, chỉ sửa ca 22.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1587 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1587 đã duyệt Đạt.
 - [ ] **Người kiểm:** đóng, mở lại app trên Windows với ba tab.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -117,3 +121,5 @@ Mở Wiki, Timeline trong khung (P-E49).
 - **Môi trường:** Playwright chạy bằng Chromium có sẵn qua cấu hình ngoài repo, không commit.
 - **Đọc ngoài mục lục:** `DocPane.svelte`, `caret.ts`, `tool-rail/reading-place.ts` (đường mở và chỗ cuộn), `version-writer.ts` (nơi dời điểm), `SettingsGeneral.svelte`.
 - **Tiêu hao:** bốn phiên; ngữ cảnh khoảng 150k token mỗi phiên.
+
+**Đóng phiếu (TL, 1/1):** PR #1587 đã gộp vào `main` qua PR ghép #1680. Soạn thảo nhớ bố cục. Khung bản cũ, So sánh, hồ sơ mở lại từ đầu bài: giữ như PR. Hai mục Nên sửa ở hàng 2 của P-F94.

@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 734 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 186 |
+| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 705 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 223 |
 
 ## Mục tiêu
 

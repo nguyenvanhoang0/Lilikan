@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Timeline, Tiến độ, bộ thử.
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo mô phỏng [#1530](https://github.com/nguyenvanhoang0/Lilikan/pull/1530). TL chốt 31/12 theo mô phỏng vòng 2 [#1553](https://github.com/nguyenvanhoang0/Lilikan/pull/1553).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -70,6 +70,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 - [x] Mọi hàng của Bảng ca; hàng 1, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1570 đã duyệt Đạt.
 
 ## Không làm
 
@@ -97,3 +98,5 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 **Câu hỏi cho TL** (hàng 8): lần đăng cũ không có giờ ghi, không kèm mốc nào của nó, mà mốc tác giả trùng bản thì `owned_mark` vẫn gỡ mốc đó khi bỏ, như trước. Đã giữ nguyên; có cần đổi không?
 
 **Câu hỏi cho chủ dự án:** Không có.
+
+**Đóng phiếu (TL, 1/1):** PR #1570 đã gộp vào `main` qua PR ghép #1680. Dọn sau đợt #1478. Hàng 8 giữ như PR. Gợi ý thêm ca thử ở hàng 8 của P-F94.

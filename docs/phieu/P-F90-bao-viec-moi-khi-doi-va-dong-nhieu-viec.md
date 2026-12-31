@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 334–564 | 334–564 | 835 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 61 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 69 |
 
 ## Mục tiêu
 

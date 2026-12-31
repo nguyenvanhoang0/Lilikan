@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu tự động.
 - **Bản sửa của** Không có. Gộp P-G17 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332). TL chốt 30/12 theo mô phỏng vòng 2 [#1343](https://github.com/nguyenvanhoang0/Lilikan/pull/1343).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Mô phỏng** #1343 đã duyệt 30/12 (Phần 2: #1372) · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Mô phỏng** #1343 đã duyệt 30/12 (Phần 2: #1372) · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp) ([P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) đã gộp #1400); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -121,9 +121,11 @@ Thư viện có gói sao lưu 25 giờ tuổi, tác giả mở app rồi đi qua
 - [x] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 5 đỏ trước khi sửa.
 - [x] Hai mươi ca của P-B61 đạt, không sửa kỳ vọng.
 - [ ] **Người kiểm:** ca 1 và 7 trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
 - [x] Phần 2: Chạy trọn bộ thử Tauri không còn dòng `Search index update failed: io.unreadable` lạc ở `wiki_volumes`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1637 đã duyệt Đạt.
 
 ## Không làm
 
@@ -144,3 +146,5 @@ Giao diện.
 - **Tiêu hao:** không đo được hạn mức; một phiên.
 
 **Câu hỏi cho TL:** cờ lưu lỗi là một cờ chung theo Hợp đồng, nên Doc khác lưu được cũng hạ cờ. Có cần giữ theo từng Doc không?
+
+**Đóng phiếu (TL, 1/1):** PR #1637 đã gộp vào `main` qua PR ghép #1680. Ngừng gõ 10 phút thì tự sao lưu. Hai mục Nên sửa ở hàng 4 của P-F94.
