@@ -25,7 +25,7 @@ use crate::{
 };
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde_json::json;
-use std::collections::HashSet;
+use std::{any::Any, collections::HashSet};
 use uuid::Uuid;
 
 /// Yêu cầu theo gốc của lượt, mặc định ở ngữ cảnh chính.
@@ -52,41 +52,118 @@ pub struct NarrativeChange {
     pub now: UtcMs,
     pub kind: NarrativeKind,
 }
-/// Mô-đun nhận trạng thái sau ghi, lỗi làm quay lui toàn bộ lượt.
+/// Mô-đun nghe mạch kể trước và sau khi ghi. Lỗi ở lần nào cũng quay lui toàn bộ lượt.
 pub trait NarrativeChangeHook {
+    /// Đọc phần mô-đun cần giữ khi kho còn ở trạng thái cũ, trong cùng giao dịch. Không được ghi.
+    /// `chapters` là các Chương sẽ đổi chỗ, theo thứ tự kể sau khi dời; Lưu trữ và khôi phục
+    /// chưa biết trước nên truyền rỗng. Lượt không đổi mạch kể thì thứ trả về bị bỏ.
+    fn before(
+        &self,
+        _tx: &Transaction<'_>,
+        _context_id: ContextId,
+        _chapters: &[ChapterId],
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        Ok(None)
+    }
     /// Ghi phần thuộc mô-đun trong giao dịch N2, chuyển nguyên lỗi nghiệp vụ cho bên gọi.
     fn apply(&self, tx: &Transaction<'_>, change: &NarrativeChange) -> Result<(), AppError>;
+    /// N2 gọi sau khi ghi, `held` là đúng thứ [`Self::before`] trả về ở lượt này.
+    fn apply_after(
+        &self,
+        tx: &Transaction<'_>,
+        change: &NarrativeChange,
+        _held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
+        self.apply(tx, change)
+    }
 }
 
 impl NarrativeChange {
+    /// Trả cho mỗi mô-đun đúng thứ nó đã giữ, theo thứ tự danh sách.
     pub(super) fn notify(
         &self,
         tx: &Transaction<'_>,
-        hooks: &[&dyn NarrativeChangeHook],
+        listeners: Listeners,
     ) -> Result<(), AppError> {
-        for hook in hooks {
-            hook.apply(tx, self)?;
+        let mut held = listeners.held.into_iter();
+        for hook in listeners.hooks {
+            hook.apply_after(tx, self, held.next().flatten())?;
         }
         Ok(())
     }
 }
 
-pub(super) struct Sequence {
+/// Các mô-đun của một lượt và thứ chúng giữ từ lần gọi trước. Bỏ giá trị này là bỏ thứ đã giữ.
+pub(super) struct Listeners<'a> {
+    hooks: &'a [&'a dyn NarrativeChangeHook],
+    held: Vec<Option<Box<dyn Any>>>,
+}
+impl<'a> Listeners<'a> {
+    /// Gọi lần trước. Bên gọi chưa được ghi gì trong lượt.
+    fn call(
+        tx: &Transaction<'_>,
+        context_id: ContextId,
+        chapters: &[ChapterId],
+        hooks: &'a [&'a dyn NarrativeChangeHook],
+    ) -> Result<Self, AppError> {
+        let held = hooks
+            .iter()
+            .map(|hook| hook.before(tx, context_id, chapters))
+            .collect::<Result<_, _>>()?;
+        Ok(Self { hooks, held })
+    }
+
+    /// Lần gọi trước của lượt dời `moved`. `foretell` tính thứ tự kể sẽ có mà không đọc kho; thứ tự
+    /// không đổi, hoặc lượt sắp bị từ chối (`None`), thì không gọi mô-đun nào.
+    pub(super) fn before_move(
+        tx: &Transaction<'_>,
+        context_id: ContextId,
+        before: &[Chapter],
+        moved: &[ChapterId],
+        hooks: &'a [&'a dyn NarrativeChangeHook],
+        foretell: impl FnOnce() -> Option<Vec<ChapterId>>,
+    ) -> Result<Self, AppError> {
+        let order = if hooks.is_empty() { None } else { foretell() };
+        match order {
+            Some(order) if !before.iter().map(|c| &c.chapter_id).eq(&order) => {
+                Self::call(tx, context_id, &in_order(order, moved), hooks)
+            }
+            _ => Ok(Self {
+                hooks,
+                held: vec![],
+            }),
+        }
+    }
+}
+
+/// Các Chương `moved` theo thứ tự kể `order`.
+pub(super) fn in_order(
+    order: impl IntoIterator<Item = ChapterId>,
+    moved: &[ChapterId],
+) -> Vec<ChapterId> {
+    let moved: HashSet<_> = moved.iter().collect();
+    order.into_iter().filter(|id| moved.contains(id)).collect()
+}
+
+pub(super) struct Sequence<'a> {
     story_id: StoryId,
     context_id: ContextId,
     op_id: OpId,
     now: UtcMs,
     before: Vec<Chapter>,
+    listeners: Listeners<'a>,
 }
-impl Sequence {
+impl<'a> Sequence<'a> {
+    /// Gọi lần trước rồi giữ dãy Chương đang kể. Chạy trước khi lượt ghi.
     pub(super) fn capture(
         tx: &Transaction<'_>,
         story_id: StoryId,
         context_id: ContextId,
         op_id: OpId,
         now: UtcMs,
-        hooks: &[&dyn NarrativeChangeHook],
+        hooks: &'a [&'a dyn NarrativeChangeHook],
     ) -> Result<Self, AppError> {
+        let listeners = Listeners::call(tx, context_id, &[], hooks)?;
         let before = if hooks.is_empty() {
             vec![]
         } else {
@@ -98,15 +175,11 @@ impl Sequence {
             op_id,
             now,
             before,
+            listeners,
         })
     }
-    pub(super) fn finish(
-        self,
-        tx: &Transaction<'_>,
-        restoring: bool,
-        hooks: &[&dyn NarrativeChangeHook],
-    ) -> Result<(), AppError> {
-        if hooks.is_empty() {
+    pub(super) fn finish(self, tx: &Transaction<'_>, restoring: bool) -> Result<(), AppError> {
+        if self.listeners.hooks.is_empty() {
             return Ok(());
         }
         let after = read_chapters(tx, self.context_id)?;
@@ -135,7 +208,7 @@ impl Sequence {
                 NarrativeKind::Archived(changed)
             },
         }
-        .notify(tx, hooks)
+        .notify(tx, self.listeners)
     }
 }
 
@@ -474,7 +547,7 @@ fn apply(
                 ],
             )?;
         }
-        seq.finish(tx, action.restoring(), hooks)
+        seq.finish(tx, action.restoring())
     })
 }
 
