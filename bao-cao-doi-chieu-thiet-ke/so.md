@@ -84,14 +84,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | TL nhận: P-F01 |
 | HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F20 |
 | HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở, chờ chủ dự án |
-| HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | TL nhận: P-F22 |
-| HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | TL nhận: P-E81 |
-| HD-79 | 🟠 | Khung app | Hồ sơ Wiki, Lưu trữ: không mục nào trên thanh được đánh dấu đang ở | TL nhận: P-F22 |
-| HD-80 | 🟠 | Khung app | Chưa mở kho: Cài đặt và Trợ giúp trên thanh đều mờ, không nêu lý do, nút 22 px | TL nhận: P-F22 |
+| HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | đã sửa 31/12 (P-F22) |
+| HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | đã sửa 31/12 (P-E81) |
+| HD-79 | 🟠 | Khung app | Hồ sơ Wiki, Lưu trữ: không mục nào trên thanh được đánh dấu đang ở | đã sửa 31/12 (P-F22) |
+| HD-80 | 🟠 | Khung app | Chưa mở kho: Cài đặt và Trợ giúp trên thanh đều mờ, không nêu lý do, nút 22 px | đã sửa 31/12 (P-F22) |
 | HD-81 | 🟡 | Khung app | Không đổi được vị trí và cỡ thanh điều hướng; chưa có phiếu, nên quyết cùng HD-76 | mở, chờ chủ dự án |
-| HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | TL nhận: P-F22 |
-| HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | TL nhận: P-F22 |
-| HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | TL nhận: P-F22 |
+| HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | đã sửa 31/12 (P-F22) |
+| HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | đã sửa 31/12 (P-F22) |
+| HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | đã sửa 31/12 (P-F22) |
 | HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | TL nhận: P-F28 |
 | HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | TL nhận: P-F28 |
 | HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | TL nhận: P-F28; gói chẩn đoán vào Kế hoạch đợt 6 |
@@ -339,5 +339,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | TL nhận: P-F05 |
 | HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F85 |
 | HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | mở |
-| HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | mở |
-| HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | mở |
+| HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
+| HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
+| HD-334 | 🟠 | Khung app | F6 chỉ chạy ở Soạn thảo; ở Thư viện, Truyện, Tìm kiếm, Cài đặt, Lưu trữ bấm không có gì; nên vào P-F33 | mở |
+| HD-335 | 🟠 | Khung app | Cửa sổ dưới 840 px, tên Chương dài: nhãn nổi ẩn đẩy cả app cuộn ngang tới 332 px, nút Đóng trôi khỏi mép; chưa có phiếu | mở |
+| HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | mở |
+| HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | mở |
+| HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | mở |
