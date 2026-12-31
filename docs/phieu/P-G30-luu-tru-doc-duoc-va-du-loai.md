@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Timeline.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151, MD-152, MD-153. Gom ba mục cùng một danh sách để giảm lượt CI (chủ dự án 29/12 21:23). TL sửa 30/12 theo mô phỏng [#1420](https://github.com/nguyenvanhoang0/Lilikan/pull/1420). TL chốt 30/12 theo mô phỏng vòng 2 [#1427](https://github.com/nguyenvanhoang0/Lilikan/pull/1427). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1427 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1427 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp); **Mở khóa** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-G31](P-G31-luu-tru-ca-truyen.md)
 
 ## Mục lục đọc
@@ -81,6 +81,7 @@ Cắt Chương 9 từ tháng trước, nay cần lại đoạn tả bến sông:
 
 - [x] Mọi ca của Bảng ca; ca 1, 4, 6 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1511 đã duyệt Đạt.
 
 ## Không làm
 
@@ -116,3 +117,5 @@ Giao diện ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)).
 2. `members` đếm mọi thành viên, kể cả Chương, cảnh đang ở Lưu trữ, vì khôi phục Arc trả lại đủ. Đề xuất: giữ.
 
 **Tiêu hao:** một phiên; ngữ cảnh vượt mốc 150k khi viết bộ thử, làm nốt vì chỉ còn kiểm.
+
+**Đóng phiếu (TL, 30/12):** PR #1511 đã gộp vào `main` qua PR ghép #1589. Hai câu ở Bàn giao đã trả lời ở PR.

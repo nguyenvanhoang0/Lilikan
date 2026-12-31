@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–176 | 60–176 | 394 |
-| 2 | `app/src/app/App.svelte` | dòng 1131–1164 | 1131–1164 | 159 |
+| 2 | `app/src/app/App.svelte` | dòng 1131–1164 | 1131–1164 | 207 |
 | 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 265–325 | 265–325 | 129 |
 | 4 | `app/src/lib/features/search/results.ts` | dòng 101–270 | 101–270 | 647 |
 | 5 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |

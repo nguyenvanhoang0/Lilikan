@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 430–580 | 430–580 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 140–230 | 140–230 | 402 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 494 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 80–170 | 80–170 | 312 |
-| 4 | `src-tauri/src/backup/automatic.rs` | dòng 300–370 | 300–370 | 251 |
+| 4 | `src-tauri/src/backup/automatic.rs` | dòng 326–394 | 326–394 | 260 |
 
 ## Mục tiêu
 
@@ -44,6 +44,7 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 | 9 | 24 Truyện báo «đã đổi» liền nhau | — | giao diện hỏi lại Toàn Thư viện **một** lần |
 | 10 | Truyện không có gì mới | — | không báo «đã đổi» |
 | 11 | Phục hồi từ bản chưa kiểm | — | kiểm đủ trước khi phục hồi, như nay |
+| 12 | Tác giả tự chọn đúng thư mục kho làm nơi lưu, rồi nối kho sang thư mục mới (P-A93, P-E90) | — | nơi lưu theo sang thư mục kho mới, có một câu báo; không bao giờ ghi vào thư mục cũ nay là bộ tệp của kho khác |
 
 ## Phạm vi sửa
 

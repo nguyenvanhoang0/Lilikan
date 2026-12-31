@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đóng app khi lưu lỗi, mở lại sau sự cố, mở kho lỗi.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1, 8, 9. TL sửa 30/12 theo mô phỏng [#1317](https://github.com/nguyenvanhoang0/Lilikan/pull/1317). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md)
 
 ## Mục lục đọc
@@ -80,7 +80,9 @@
 - [x] Chín hàng đạt; hàng 1, 3, 4, 6, 7 có ca đỏ trước khi sửa.
 - [x] Được đổi kỳ vọng ở `vault-gate.spec.js`, `page-scroll.spec.js`, `window-frame.spec.js` (tên nút «Mở kho», tiêu đề, vị trí nút), `incident.spec.js` (các ca từ Thư viện chờ Soạn thảo), `writing-flow.spec.js` (tên hộp). Kể tên ở Bàn giao.
 - [ ] **Người kiểm:** trên Windows, cửa sổ Sự cố kéo được, đúng chủ đề; «Mở thư mục báo lỗi» mở đúng chỗ.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Tại máy đã đạt, trừ ba ca chỉ đỏ khi chạy bằng root, xem thân PR; CI chờ sau khi đẩy.)
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1535 đã duyệt Đạt.
 
 ## Không làm
 
@@ -106,3 +108,5 @@ PR #1535. Đã đọc 16/16. Đọc thêm: `state.rs`, `configuration/local.rs`,
 
 1. App lưu xong trong lúc hộp còn mở thì tiêu đề «Chưa lưu được…» thành sai, nên hộp đổi sang «Đã lưu xong phần đang viết». Giữ câu này không?
 2. Mã Rust đọc `tokens.css` thì `tools/ci_scope.sh` phải liệt kê tệp đó, mà phiên làm không được sửa `tools/`. Nên «ca so hai bên» của hàng 7 thành hai ca ghi cố định cùng năm màu.
+
+**Đóng phiếu (TL, 30/12):** PR #1535 đã gộp vào `main` qua PR ghép #1589. Không còn mục nào; hàng 8f, 8g, 8h của P-F77 đã làm ở đây. Người kiểm trên Windows còn trống.

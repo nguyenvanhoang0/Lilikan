@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1395](https://github.com/nguyenvanhoang0/Lilikan/pull/1395). TL chốt 30/12 theo mô phỏng vòng 2 [#1404](https://github.com/nguyenvanhoang0/Lilikan/pull/1404). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1404 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1404 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
@@ -89,7 +89,9 @@
 
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử gộp, hoàn tác sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1488 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1488 đã duyệt Đạt.
 
 ## Không làm
 
@@ -122,3 +124,5 @@ Giao diện; lệnh xem trước ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 1. Mục «Từ hồ sơ …» được tác giả **đổi tên** rồi mới hoàn tác: đang gỡ mục, vì Bất biến 8 chỉ kể trường, mục nhỏ, bài mới. Có muốn giữ mục lại không?
 2. Hồ sơ nguồn chỉ có chữ ở trường thì trường không sang đích, đúng như trước; để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
 3. `wiki_profile_merge` trả số bài bị khuất nhưng chưa trả **mục nào** đang ẩn; lõi đã có ở `hidden_bodies`. Nút «Hiện mục» của [P-E30](P-E30-noi-gop-ho-so-wiki.md) cần mã mục: thêm trường đó vào lệnh ở P-E30?
+
+**Đóng phiếu (TL, 30/12):** PR #1488 đã gộp vào `main` qua PR ghép #1589. Ca bài đã ẩn sẵn ở hồ sơ nguồn: P-F77.
