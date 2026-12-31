@@ -32,6 +32,8 @@
   const visible = new SvelteSet<string>();
   // Mốc đọc lỗi: để trống số tiếng, không đọc lại mãi.
   const failed = new SvelteSet<string>();
+  // Bản đang viết được đọc lại một lần: thiếu số của nó thì không hàng nào có số chênh.
+  let retried: string | undefined;
   let reading = $state(false);
   // Giữ số cũ của bản đang viết trong lúc đọc bản vừa lưu, để hàng không nháy sau mỗi lần tự lưu.
   let workingWords = $state<number>();
@@ -52,9 +54,13 @@
     );
     if (next === undefined) return;
     reading = true;
+    const retry = next === workingId && retried !== next;
     void actions
       .count(next)
-      .catch(() => failed.add(next))
+      .catch(() => {
+        if (retry) retried = next;
+        else failed.add(next);
+      })
       .finally(() => (reading = false));
   });
 

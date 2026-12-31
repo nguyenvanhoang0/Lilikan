@@ -92,13 +92,14 @@
 - **Lõi:** `retention.rs` có `select_day_history`, chọn mốc 10 phút và 12 lần tự lưu cuối; lượt dọn và `ver_list` cùng gọi. `ver_list` trả thêm `last_day`; `ver_list_at` nhận giờ cho bộ thử. Vượt trần thì bỏ mốc 10 phút, rồi mốc phiên, rồi lần tự lưu.
 - **Mốc cuối phiên** gắn vào bản được giữ trong ngày thì ở lại cùng. Bỏ riêng mốc phiên thì lượt dọn sau coi bản đó là lần tự lưu thường và đẩy mất một lần tự lưu khác.
 - **Ca 12:** hai câu nối thêm `doc_id`; `ver_revision_get` chỉ đọc đầu Doc. Đo ở bản phát hành, Truyện 1.000 Doc, 303.000 mốc: trung vị khoảng 5 ms, lâu nhất 7,8 ms.
-- **Giao diện:** `DayMarks.svelte` trong «Các mốc»; đọc lần lượt mốc nằm trong vùng thấy được, đóng nhóm là thôi. Bản cuối của phiên bản không kê vì là chữ đang có. `content-words.ts` trích chữ từ JSON rồi đếm.
+- **Giao diện:** `DayMarks.svelte` trong «Các mốc»; đọc lần lượt mốc nằm trong vùng thấy được, đóng nhóm là thôi. Bản đang viết đọc lỗi thì đọc lại đúng một lần, vì thiếu nó thì không hàng nào có số chênh. Bản cuối của phiên bản không kê vì là chữ đang có. `content-words.ts` trích chữ từ JSON rồi đếm.
 - **Ca đỏ:** ca 1, 2, 3, 3b, 5, 8, 10 đỏ khi bỏ phần mốc 10 phút khỏi lượt dọn (luật cũ), ca 12 đỏ khi bỏ `doc_id`. Ca 4, 6, 11 là hồi quy, xanh cả khi bỏ. Ca 9 kiểm danh sách mới, mã cũ chưa có. Ca 7 ở `versions-live.spec.js`.
 - **Bộ thử cũ:** hai ca đếm của P-A08 không phải đổi, vì 12 lần tự lưu nằm chung một khung 10 phút. `review_a08_q1_…` dọn muộn thêm 5 giờ: trong 24 giờ, phiên cũ nay được giữ theo Bất biến 1.
 - **Cầu mẫu và lõi:** cùng đọc `app/tests/fixtures/versions-last-day.json` (thêm một dòng ở `tools/ci_scope.sh`).
+- **Duyệt vòng 1:** ca 3.000 Chương của `studio-palette.spec.js` tràn `sessionStorage` vì sổ mẫu giữ thêm mốc; `openStory` nay bỏ sổ phiên bản khi nhân Doc, vẫn 3.000 Chương. Ca đó và hai ca «P-E95: … current text», «… keeps failing» đỏ trước khi sửa; ba ca mới lặp 10/10.
 - **Đọc ngoài mục lục:** `n4_versions/{mod,storage,restore,relocation}.rs`, `retention/storage.rs`, vì phiếu sửa phần này.
 - **Chỗ lệch bản sao:** nhóm mới chưa có mẫu. Nợ hình: [P-E95](../phat-trien/no-hinh/P-E95.md).
 - **Câu hỏi cho TL:**
   1. Đồng hồ lùi để lại mốc mang giờ tương lai. Tôi giữ từng khung tới 24 giờ phía trước, xa hơn thì dồn vào một khung. Đồng ý không?
   2. `ver_list` không xét ghim và neo khi đếm 12 lần tự lưu cuối, vì phải đọc nhiều bảng; mốc có ghim, neo luôn được giữ nên không kê mốc sắp mất. Đủ chưa?
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.

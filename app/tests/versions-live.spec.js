@@ -994,3 +994,62 @@ test("P-E95 case 7: words are read only while the group is open, and a pruned po
     .poll(async () => (await callsOf(page, "verList")).length)
     .toBeGreaterThan(lists);
 });
+
+test("P-E95: one failed read of the current text does not hide every word gap", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 20, 0));
+  await openColumn(page);
+  await writeAt(page, new Date(2026, 11, 29, 20, 15), "Hai ba.");
+  await writeAt(page, new Date(2026, 11, 29, 20, 35), "Bốn.");
+  // Bản đang viết luôn được đọc trước.
+  await ipcOf(page).fail("verRevisionGet", 1, "db.busy");
+  await openDayMarks(page);
+  await expect(dayRows(page, "day").first()).toHaveText(
+    /^\s*v1 · 20:15\s*\+1 tiếng\s*$/,
+  );
+});
+
+test("P-E95: a working text that keeps failing is read twice, then left alone", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 20, 0));
+  await openColumn(page);
+  await writeAt(page, new Date(2026, 11, 29, 20, 15), "Hai ba.");
+  await writeAt(page, new Date(2026, 11, 29, 20, 35), "Bốn.");
+  for (const call of [1, 2])
+    await ipcOf(page).fail("verRevisionGet", call, "db.busy");
+  await openDayMarks(page);
+  const working = async () => {
+    const calls = await callsOf(page, "verRevisionGet");
+    const first = calls[0]?.req.revision_id;
+    return calls.filter(({ req }) => req.revision_id === first).length;
+  };
+  // Đọc hỏng cả hai lần thì sang mốc kế, không quay lại.
+  await expect
+    .poll(async () => {
+      const calls = await callsOf(page, "verRevisionGet");
+      return new Set(calls.map(({ req }) => req.revision_id)).size;
+    })
+    .toBeGreaterThan(1);
+  expect(await working()).toBe(2);
+  await expect(dayRows(page, "day").first()).toHaveText(/^\s*v1 · 20:15\s*$/);
+});
+
+test("P-E95: opening a point pruned a moment ago says so and reads the list again", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 20, 0));
+  await openColumn(page);
+  await writeAt(page, new Date(2026, 11, 29, 20, 15), "Hai ba.");
+  await writeAt(page, new Date(2026, 11, 29, 20, 35), "Bốn.");
+  await openDayMarks(page);
+  await expect(dayRows(page, "day").first()).toContainText("+1 tiếng");
+  const lists = (await callsOf(page, "verList")).length;
+  await ipcOf(page).fail("verRevisionGet", undefined, "notfound.object");
+  await button(dayMarks(page), "Mở mốc v1 · 20:15").click();
+  await expect(page.getByText("Không còn mốc này.").first()).toBeVisible();
+  await expect
+    .poll(async () => (await callsOf(page, "verList")).length)
+    .toBeGreaterThan(lists);
+});
