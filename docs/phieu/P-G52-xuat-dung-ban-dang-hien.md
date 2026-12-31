@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1684](https://github.com/nguyenvanhoang0/Lilikan/pull/1684).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1684](https://github.com/nguyenvanhoang0/Lilikan/pull/1684). TL sửa 31/12 theo mô phỏng [#1702](https://github.com/nguyenvanhoang0/Lilikan/pull/1702). TL sửa 1/1 theo mô phỏng [#1702](https://github.com/nguyenvanhoang0/Lilikan/pull/1702).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1684 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1702 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
@@ -55,6 +55,8 @@ Bản chính là v1, đang viết v2. Bấm ⋯ › «Xuất Markdown…» ở S
 - Lệnh và bản chép lưu cho lượt xuất lại không đổi: xuất lại cả Truyện sau đó vẫn theo bản chính.
 - Xuất cả Truyện, Quyển theo bản nào khi đang viết dở v2 là câu 7 ở [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md), không thuộc phiếu này.
 - Ca 10: `lib_doc_place_get` trả thêm vai của tài liệu (`role_code`), vì nay bản dịch và Doc chính trả giống nhau. Chú giải ở ⋯ dùng `detail` sẵn có. Tên bản («v2») lấy từ `ver_list`. Ca 6 giữ câu hỏi thay tệp đang có, vốn đã nói «nội dung khác».
+- `role_code` chỉ thêm ở nhánh Chương của `LibDocPlaceGetRes`; nhánh bản thảo giữ nguyên.
+- [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md) (#1588) sửa cùng `StudioPage.svelte`, `command-palette/`: bên gộp sau lấy `main`.
 - Ca 8: `revision_id` nằm trong phần so lượt gửi lại ở `import_export.rs`.
 
 ## Miền hỗ trợ

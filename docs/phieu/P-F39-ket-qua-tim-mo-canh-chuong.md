@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 31/12 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1686 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1703 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
@@ -47,7 +47,7 @@
 | # | Đang có | Mở ở |
 |---|---|---|
 | 1 | Không có khung nào mở được để viết | khung Chính, sửa được, như nay |
-| 1b | Kết quả ở **mốc cũ**, kể cả mốc cũ của chính Chương đang viết | khóa bằng Doc cộng mốc và chỉ đọc như khung mốc của P-E25, nhưng vẫn dựng `DocPane` (không dựng `RevisionFrame`, vốn không nhận đoạn khớp và không có «Mở bản hiện hành»), rồi theo hàng 4 đến 8; khung đang viết giữ nguyên |
+| 1b | Kết quả ở **mốc cũ**, kể cả mốc cũ của chính Chương đang viết | khóa bằng Doc cộng mốc và chỉ đọc như khung mốc của P-E25, nhưng vẫn dựng `DocPane` (không dựng `RevisionFrame`, vốn không nhận đoạn khớp và không có «Mở bản chính hiện tại»), rồi theo hàng 4 đến 8; khung đang viết giữ nguyên. Khung mốc của P-E25 đang mở đúng mốc đó thì vẫn mở khung riêng: nó không tô được đoạn khớp |
 | 2 | Kết quả thuộc đúng Chương đang viết | khung đang viết, tới đoạn khớp; dòng «← Về chỗ đang viết» trả con trỏ cũ, mất khi gõ hoặc bấm |
 | 3 | Chương đó đã mở ở một khung, kể cả ở tab khác | tới khung đó, không đổi vai trò hay quyền sửa; có lối về |
 | 4 | Có khung phụ do Tìm kiếm mở trước đó, chưa bật quyền sửa | thay ngay tại khung đó |
@@ -63,7 +63,7 @@
 |---|---|---|
 | 1 | Tám hàng ở Chọn chỗ, ở 1.440 và 1.920 px; 1.100 px chỉ hàng 1 đến 4 và 8 (không bao giờ đủ Hai cột) | đúng hàng; đủ chỗ theo `planFrame`, không đặt ngưỡng thứ hai |
 | 2 | Mở liền năm kết quả ở năm Chương, mỗi lần quay lại Tìm kiếm | vẫn hai khung; khung phụ là kết quả cuối |
-| 3 | Kết quả ở mốc cũ | khung phụ hiện đúng mốc đó, «Mở bản hiện hành» chỉ đổi khung phụ |
+| 3 | Kết quả ở mốc cũ | khung phụ hiện đúng mốc đó, «Mở bản chính hiện tại» chỉ đổi khung phụ |
 | 4 | «Trở lại vùng viết», Esc ở Tìm kiếm | Chương 80, con trỏ cũ; khung phụ còn mở |
 | 5 | Đóng khung phụ | về một khung; chữ và Hoàn tác từ lúc trở lại còn |
 | 6 | Bấm «Sửa ở đây» ở khung phụ, gõ | theo luật chuyển quyền của P-B95; Chương 12 thành nơi đang viết |
@@ -89,7 +89,9 @@
 - **Ca 12, 13:** chủ dự án chốt 30/12 21:05 (câu 21). Chỗ cũ giữ bằng vị trí đi theo giao dịch của trình soạn, không ghi kho, không thành điểm Viết tiếp. Thêm `app/src/lib/editor/` vào Phạm vi. Chưa có trong bản thiết kế: ghi Chỗ lệch.
 - `planFrame` nay chọn tab đang xem: nhận thêm tab đích, vắng thì như nay.
 - Dấu «do Tìm kiếm mở» chỉ sống trong phiên app, không ghi vào bố cục của P-E68.
-- Ca 11c: dùng cùng luật với hàng 4 của Chọn chỗ, dấu «do «@» mở» theo khung.
+- Ca 11c: dùng cùng luật với hàng 4 của Chọn chỗ, dấu «do «@» mở» theo khung. Ở Soạn thảo `onprofilebeside` nay chỉ đến từ «@», không phải sửa `command-palette/`.
+- Khung do Tìm kiếm mở mang dấu riêng, không dùng `frame.snapshot` (chỗ rẽ sang `RevisionFrame`). `searchOpening` tra theo **ID khung**, không theo Doc: mốc cũ của đúng Chương đang viết thì hai khung cùng Doc.
+- Ca 14: chỗ nhớ nằm trong `app/src/lib/features/search/`, đổi kho thì trống.
 
 ## Miền hỗ trợ
 
@@ -98,7 +100,7 @@
 
 ## Phần 2 · Ctrl+F trong bài: về lại chỗ đang viết, tìm được chữ trong ngoặc
 
-Một commit riêng. Phạm vi: `app/src/lib/editor/`.
+Một commit riêng. Phạm vi: `app/src/lib/editor/`, `app/src/lib/i18n/vi.json` (câu ở ca 12).
 
 | # | Tình huống | Được |
 |---|---|---|
@@ -125,7 +127,7 @@ Một commit riêng. Phạm vi: `app/src/lib/features/search/`.
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1 (hàng 4 đến 7), 2, 5, 10 đỏ trước khi sửa; đi hết Mục tiêu chỉ bằng bàn phím.
-- [ ] Hai ca ở `search-b29.spec.js` mở Doc trước rồi mới tìm (mở kết quả ở khung chính, và ở mốc cũ) đổi theo bảng này, kể tên ở Bàn giao; ca khác không đổi kỳ vọng.
+- [ ] Hai ca ở `search-b29.spec.js` («opens the resolved revision at its UTF-16 caret», «opens the actual older revision read-only») đổi theo bảng này, kể tên ở Bàn giao; ca khác không đổi kỳ vọng.
 - [ ] **Người kiểm:** thử trên Windows ở hai cỡ cửa sổ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
