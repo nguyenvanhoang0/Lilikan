@@ -511,6 +511,7 @@ test("the profile box reads one page, finds by name and drops shared ones", asyn
               updated_utc_ms: 0,
               shared: true,
               other_names: [],
+              tags: [],
             },
           ],
           next: "more",

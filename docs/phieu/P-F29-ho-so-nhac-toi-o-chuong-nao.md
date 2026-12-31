@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F29`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 434 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 164 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 103–172 | 103–172 | 222 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 103–172 | 103–172 | 198 |
 | 4 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
 
 ## Mục tiêu

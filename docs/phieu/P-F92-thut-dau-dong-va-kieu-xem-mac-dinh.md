@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F92`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F92`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 36–131 | 36–131 | 170 |
-| 2 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 362 |
-| 3 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 95 |
-| 4 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 2 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 376 |
+| 3 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
+| 4 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 5 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 60 |
 | 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 166 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 515 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 535 |
 
 ## Mục tiêu
 

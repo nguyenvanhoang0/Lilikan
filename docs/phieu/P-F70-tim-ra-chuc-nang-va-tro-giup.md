@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 232 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 160–170 | 160–170 | 60 |
 | 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 572 |
-| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 48 |
+| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 46 |
 | 9 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
 | 10 | `app/src/app/Navbar.svelte` | dòng 137–158 | 137–158 | 58 |
 | 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 114 |

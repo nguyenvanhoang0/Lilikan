@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 594 |
 | 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 96 |
-| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 355 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 205 |
+| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 392 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 175 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 202 |
 | 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 142 |
 | 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 66 |

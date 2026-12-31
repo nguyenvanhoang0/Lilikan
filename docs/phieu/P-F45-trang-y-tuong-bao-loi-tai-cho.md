@@ -16,8 +16,8 @@
 | 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 116 |
 | 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 331 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 362 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 297 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 93 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 296 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 96 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
 | 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |

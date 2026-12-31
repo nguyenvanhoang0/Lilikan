@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/autosave.ts` | dòng 153–386 | 153–386 | 1.012 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 382–472 | 382–472 | 429 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 382–472 | 382–472 | 438 |
 | 3 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 172 |
 | 4 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
 

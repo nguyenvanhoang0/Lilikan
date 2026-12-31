@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 422 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 413 |
-| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 137 |
+| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 477 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 438 |
+| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 141 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 36–75 | 36–75 | 104 |
 | 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 169 |
 | 6 | `app/src/lib/editor/FindBar.svelte` | dòng 378–451 | 378–451 | 133 |
 | 7 | `app/src/lib/ui/basic/LineGlyph.svelte` | dòng 1–81 | 1–81 | 363 |
-| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 
 ## Mục tiêu

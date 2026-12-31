@@ -10,7 +10,7 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,8 +21,8 @@
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 262 |
 | 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 236 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
-| 8 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 113 |
-| 9 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 209 |
+| 8 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 102 |
+| 9 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 181 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 25–99 | 25–99 | 336 |
 | 11 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–415 | 301–415 | 223 |
 | 12 | `app/src/app/LiveResumeCard.svelte` | dòng 1–157 | 1–157 | 558 |

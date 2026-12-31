@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–528 | 1–528 | 2.068 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 647 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 600 |
 | 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 474 |
 | 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 228 |
 | 6 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 172 |

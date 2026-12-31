@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 277 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 77 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 272 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 96 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 115 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 224 |
-| 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 72 |
+| 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 73 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 85 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
 | 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 276 |
@@ -31,7 +31,7 @@
 | 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 71 |
 | 17 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 467–524 | 467–524 | 245 |
 | 18 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 733–755 | 733–755 | 81 |
-| 19 | `app/src/lib/workspace/writing-session.ts` | dòng 505–552 | 505–552 | 216 |
+| 19 | `app/src/lib/workspace/writing-session.ts` | dòng 505–552 | 505–552 | 241 |
 | 20 | `app/src/lib/features/resume/resume.ts` | dòng 110–135 | 110–135 | 111 |
 | 21 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 115–205 | 115–205 | 365 |
 

@@ -43,6 +43,8 @@
     scope?: Snippet;
     // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
     note?: string;
+    // Hàng Tag dưới tên và loại.
+    tags?: Snippet;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
     focusTitle?: boolean;
     // Địa chỉ trang soạn; bỏ trống thì không có nút «Soạn» (phiếu P-E31).
@@ -71,6 +73,7 @@
     items,
     scope,
     note,
+    tags,
     focusTitle = false,
     editHref,
     oncommand,
@@ -265,6 +268,7 @@
         </MenuButton>{/if}
     </header>
     {@render lead?.()}
+    {@render tags?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {@render lines?.()}

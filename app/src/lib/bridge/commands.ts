@@ -109,6 +109,7 @@ import {
   wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
+  wikiTagList,
   libShelfList,
   libStoryCreate,
   libReviewList,
@@ -136,6 +137,7 @@ import {
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
+  wikiProfileTagSet,
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
@@ -209,6 +211,7 @@ export interface WritingCommands {
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
+  readonly wikiProfileTagSet: typeof wikiProfileTagSet;
   readonly wikiAliasAdd: typeof wikiAliasAdd;
   readonly wikiAliasEdit: typeof wikiAliasEdit;
   readonly wikiAliasRemove: typeof wikiAliasRemove;
@@ -341,6 +344,7 @@ export interface WritingCommands {
   readonly wikiCitationList: typeof wikiCitationList;
   readonly wikiProfileGet: typeof wikiProfileGet;
   readonly wikiProfileList: typeof wikiProfileList;
+  readonly wikiTagList: typeof wikiTagList;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -370,6 +374,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
+  wikiProfileTagSet,
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
@@ -509,4 +514,5 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
+  wikiTagList,
 };
