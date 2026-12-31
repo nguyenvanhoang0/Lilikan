@@ -2,20 +2,22 @@
 
 - **Tạo lúc** 2027-01-01 04:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, cây gia đình, bảng xưng hô.
-- **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
+- **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1756](https://github.com/nguyenvanhoang0/Lilikan/pull/1756).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1756 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G78`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G78`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–449 | 1–449 | 1.573 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–159 | 1–159 | 521 |
 | 3 | `docs/phieu/P-M71-cay-gia-dinh-va-xung-ho.md` | dòng 32–84 | 32–84 | 1.035 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–165 | 1–165 | 536 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 1–196 | 1–196 | 802 |
 
 ## Mục tiêu
 
@@ -42,14 +44,18 @@ Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người �
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `src-tauri/src/relation.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `rel_family_get`, `rel_kinship_get`), `docs/phat-trien/hop-dong/doc/rel.v1.toml` nếu xưng hô đi qua đó, phiếu cho phép; tệp sinh. Không migration, không giao diện.
+`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `src-tauri/src/relation.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `rel_family_get`, `rel_kinship_get`), phiếu cho phép; tệp sinh. Không migration, không giao diện.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Đường đi là danh sách chặng { `role`: `father`, `mother`, `parent`, `child`, `spouse`, `sibling`, `ended` }, tính từ người đang nhìn, tối đa bốn chặng; quá thì trống. Trả cho mọi người có trong cây mà không có vai, và cho ca 2.
-- Từ mới thêm vào bảng từ sẵn có ở `terms.rs`, tiếng Việt và tiếng Anh.
-- [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) (#1743) đang vẽ câu «vợ của em chồng» trên dữ liệu mẫu: P-E38 nối vào trường này.
+- Đường đi là danh sách chặng { `role`: `father`, `mother`, `parent`, `child`, `spouse`, `sibling`; `ended`: có hay không; `gender?` của người ở cuối chặng, để màn chọn «vợ» hay «chồng» }, tính từ người đang nhìn. Lên rồi xuống qua cùng cha mẹ thì gộp thành một chặng `sibling`; tối đa **bốn chặng sau khi gộp**, quá thì trống.
+- Gắn vào đâu: `path` ở từng người của `rel_family_get`, trống khi người đó đã có vai; `extra_path` ở từng người của `rel_kinship_get`, chỉ dùng cho ca 2 (vai «mẹ kế», «cha dượng» bị vai cũ che).
+- Vai mới thêm vào **cuối** bảng thứ tự vai, mẹ kế trước, anh chị em của vợ chồng sau. Ca 3 so tuổi với người vợ, người chồng ở giữa. Ca 6: chắc chắn trước, chưa rõ sau, đã kết thúc sau cùng; rồi ít chặng hơn; rồi theo mã quan hệ.
+- Con riêng của mẹ kế sau khi ly hôn vẫn có đường đi, chặng vợ chồng mang `ended`.
+- `rel_family_get` nay đọc đồ thị ba lần: được gộp còn một lần để giữ ca 8.
+- Từ mới là giá trị mới của kiểu `Term` ở `family/types.rs`, chọn ở `terms.rs`; lõi không chứa chữ tiếng Việt.
+- [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) (#1743) còn nháp, sẽ vẽ câu «vợ của em chồng» trên dữ liệu mẫu: P-E38 nối vào trường này.
 
 ## Miền hỗ trợ
 
