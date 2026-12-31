@@ -1118,7 +1118,17 @@
     };
     page.addEventListener("pointerdown", drop, true);
     page.addEventListener("beforeinput", drop, true);
-    return stop;
+    return () => {
+      stop();
+      // Rời bài khi chưa bấm vào bài: sau lượt này không còn gì gỡ chỗ tô (phiếu P-F71).
+      const { picked } = scenes;
+      if (
+        picked?.chapterId === chapter_id &&
+        picked.key === scene_id &&
+        !page.querySelector("[data-scene-panel]")
+      )
+        scenes.pick(chapter_id, null);
+    };
   });
 
   // ---------- phiên bản (phiếu P-E25) ----------

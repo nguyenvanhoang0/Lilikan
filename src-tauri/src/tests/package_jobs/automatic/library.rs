@@ -76,7 +76,7 @@ impl Desk {
         );
     }
 
-    fn back_up_now(&self, scope: Value) -> Uuid {
+    pub(super) fn back_up_now(&self, scope: Value) -> Uuid {
         let job = Uuid::new_v4();
         self.app
             .call("vault_backup_now", json!({"op_id": job, "scope": scope}));

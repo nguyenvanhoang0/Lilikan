@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Timeline, Tiến độ, bộ thử.
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo mô phỏng [#1530](https://github.com/nguyenvanhoang0/Lilikan/pull/1530). TL chốt 31/12 theo mô phỏng vòng 2 [#1553](https://github.com/nguyenvanhoang0/Lilikan/pull/1553).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,14 +61,14 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi: hàng 2, 4, 8, 9, 10
-- [ ] Màn: hàng 1, 3, 5, 6, 7, 11
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi: hàng 2, 4, 8, 9, 10
+- [x] Màn: hàng 1, 3, 5, 6, 7 (hàng 11 bỏ qua theo phiếu)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 3, 5, 6, 8 đỏ trước khi sửa.
+- [x] Mọi hàng của Bảng ca; hàng 1, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -77,4 +77,23 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10, cùng mã phiếu sửa và báo cáo mô phỏng #1530, #1553.
+- **Đã xong**: mọi hàng của Bảng ca (hàng 11 bỏ qua theo phiếu).
+  - Hàng 2: thư mục kho mất khi đang dùng nơi khác thì ghi «Không thấy thư mục kho ở {đường dẫn}. Bản sao lưu vẫn ghi vào nơi bạn chọn.»
+  - Hàng 7: `timeline/labels.ts` xuất lại `shownName` vì `scene-forms` (ngoài phạm vi) còn dùng.
+  - Hàng 8: gỡ mốc chồng cũ **trước khi** đổi bản của lần đăng; không có giờ ghi thì giữ mốc.
+- **Lượt ghép 31/12** (sau #1589, #1612, #1660)
+  - P-E90: giữ `backupPaused`, bỏ `folderMissing`; `active_destination` đọc trạng thái kho một lần. Tự chọn đúng thư mục kho rồi nó mất: «Chờ sao lưu», câu tạm dừng hiện một lần, cả sau lượt sao lưu tay lỗi.
+  - P-G24: `replaced_progress` giữ điều kiện ngôn ngữ cùng luật giờ xác nhận; nhận mốc của lần đăng theo ngôn ngữ hiện tại của Doc.
+  - P-F27: `writtenSceneLabel` không đổi, không có gì phải chép.
+  - Hai mục Nên sửa của lượt duyệt: đã sửa.
+- **Ca đỏ**: hàng 1, 3, 5, 6, 8, 10, phần giao diện hàng 2 và bốn ca giao diện của lượt ghép. Còn lại là hồi quy; hàng 4, ca Rust hàng 2, ca «không có giờ ghi», hai ca đổi ngôn ngữ chưa chạy trên mã cũ.
+- **Kiểm** (lượt ghép): `fmt`, `clippy` sạch; `cargo test` lõi 4.501, vỏ 753 ca đạt (bỏ `dac_override` vì chạy bằng root); bộ kiểm Python, `check`, `lint`, `format:check`, `node --test` 679 ca đạt. Playwright chạy các nhóm liên quan, đều đạt; không chạy cả bộ. Chưa chạy trên Windows.
+- **Còn mở**
+  - Gói cũ có hai mốc trùng đúng một mili-giây: chưa chữa được (phiếu đã chốt).
+  - Lần đăng gắn bản sau khi ghi, trên mã trước P-G22: vẫn có thể sót mốc.
+  - Phần hình: `docs/phat-trien/no-hinh/P-F71.md`.
+
+**Câu hỏi cho TL** (hàng 8): lần đăng cũ không có giờ ghi, không kèm mốc nào của nó, mà mốc tác giả trùng bản thì `owned_mark` vẫn gỡ mốc đó khi bỏ, như trước. Đã giữ nguyên; có cần đổi không?
+
+**Câu hỏi cho chủ dự án:** Không có.

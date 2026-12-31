@@ -32,13 +32,19 @@ export interface BackupSampleOptions {
   failOnce?: boolean;
   picker?: string;
   missing?: "workspace" | "no-workspace";
-  // Thư mục kho ở nơi đồng bộ: chưa có nơi lưu nào dùng được (P-E75).
-  synced?: boolean;
+  // Vì sao thư mục kho không làm nơi lưu được, kể cả khi đang có mặt (P-E75, P-F71).
+  vault?: VaultBackupUnavailable;
   // Nơi lưu cùng ổ với vùng dữ liệu của Lilikan.
   sameDrive?: boolean;
   // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
   found?: VaultFolderBackup["kind"] | "registered";
 }
+
+const VAULT_PROBLEMS: readonly VaultBackupUnavailable[] = [
+  "synced",
+  "no_folder",
+  "not_local",
+];
 
 const FOUND_KINDS = [
   "library",
@@ -54,6 +60,7 @@ export function backupSampleOptions(
   const count = params.get("backup-generations");
   const missing = params.get("backup-missing");
   const found = params.get("backup-found");
+  const vault = params.get("backup-vault");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -66,7 +73,7 @@ export function backupSampleOptions(
       missing === "workspace" || missing === "no-workspace"
         ? missing
         : undefined,
-    synced: params.get("backup-vault") === "synced",
+    vault: VAULT_PROBLEMS.find((problem) => problem === vault),
     sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
   };
@@ -200,19 +207,29 @@ export function sampleBackup(
     folderAvailable = true;
   }
 
+  function vaultProblem(): VaultBackupUnavailable | null {
+    return folderAvailable ? (options.vault ?? null) : "missing";
+  }
+
   function active(): {
     path: string | null;
     follows: boolean;
     unavailable: VaultBackupUnavailable | null;
   } {
     const chosen = settings["backup.destination"];
+    const unavailable = vaultProblem();
     if (chosen !== "")
-      return { path: chosen, follows: false, unavailable: null };
-    if (!folderAvailable)
-      return { path: activeFolder, follows: true, unavailable: "missing" };
-    if (options.synced)
-      return { path: null, follows: false, unavailable: "synced" };
-    return { path: activeFolder, follows: true, unavailable: null };
+      return {
+        path: chosen,
+        follows: false,
+        // Như lõi: tác giả tự chọn đúng thư mục kho thì thư mục mất cũng là tạm dừng (P-E90).
+        unavailable:
+          chosen === activeFolder && unavailable === "missing"
+            ? unavailable
+            : null,
+      };
+    const follows = unavailable === null || unavailable === "missing";
+    return { path: follows ? activeFolder : null, follows, unavailable };
   }
   const fixtureTime = Date.UTC(2026, 11, 12, 4, 44);
   const failingStory = options.failOnce ? stories()[1]?.id : undefined;
@@ -387,7 +404,11 @@ export function sampleBackup(
     },
     vaultBackupList({ scope, destination }) {
       const { path, follows, unavailable } = active();
-      const place = destination ?? (unavailable === null ? path : null);
+      // Như lõi: gửi đúng nơi đang tạm dừng thì cũng không đọc thư mục đang mất.
+      const place =
+        unavailable !== null && (destination ?? path) === path
+          ? null
+          : (destination ?? path);
       const listings = place === null ? undefined : destinations.get(place);
       const failure =
         unavailable === "missing" ? undefined : firstFailure(scope, path);
@@ -396,6 +417,7 @@ export function sampleBackup(
         follows_vault: follows,
         same_drive: path === null ? null : options.sameDrive === true,
         unavailable,
+        vault_folder_unavailable: vaultProblem(),
         ...(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP),
         failure: failure
           ? { scope: failure.scope, title: failure.title, error: failure.error }
@@ -435,6 +457,10 @@ export function sampleBackup(
       return queue(
         op_id,
         () => {
+          if (!folderAvailable && path === activeFolder) {
+            listings.set(key, original);
+            return { error: error("io.unreadable", "target_lost") };
+          }
           if (failure) {
             listings.set(key, { ...original, state: "failed" });
             record(scope, title, failure);
@@ -610,6 +636,10 @@ export function sampleBackup(
     onchanged(handler: () => void) {
       watchers.add(handler);
       return () => void watchers.delete(handler);
+    },
+    // Cho bộ thử: ổ chứa thư mục kho bị rút khi app đang mở.
+    loseFolder() {
+      folderAvailable = false;
     },
     // Cho bộ thử: kết thúc một lượt tự động ở nơi lưu đang dùng, vì cầu mẫu không tự sao lưu.
     settle({
