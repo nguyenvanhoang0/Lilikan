@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Ghi ý, đưa bản thảo vào Truyện, cột Ý tưởng ở Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`. TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -36,9 +36,11 @@ Viết ba tháng trong một nháp rời, dọc đường ghi mười ý. Quyế
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu, dời một bài | — | bài vào Truyện; mười ý còn gắn; Truyện dùng chung các ý của Thư viện đó, như lúc gắn tay |
-| 2 | Ý đã gỡ khỏi nháp; ý ở Lưu trữ | — | dời được, lịch sử còn |
+| 2 | Ý đã gỡ khỏi nháp; ý ở Lưu trữ còn đang gắn, sau đó lấy ra | — | dời được, lịch sử còn; ý lấy ra thì Truyện thấy |
 | 3 | Dời 35 nháp một lượt, ba nháp có ý | — | cả lượt chạy |
-| 4 | Hoàn tác lượt dời; đã gắn thêm một ý sau khi dời | — | về như trước; ý gắn thêm đi theo bài |
+| 4 | Hoàn tác lượt dời; sau khi dời đã gắn thêm một ý **của Thư viện** | — | về như trước; ý gắn thêm đi theo bài |
+| 4b | Như vậy nhưng ý gắn thêm là ý **của Truyện** (ghi ngay trong Soạn thảo) | — | từ chối, nêu tên: «Bản thảo đang gắn ý «lá thư» của Truyện. Gỡ ý đó rồi hoàn tác.» Lượt đã gỡ thì không chặn, ở lại lịch sử của Truyện |
+| 4c | Ý vừa được dùng chung nhờ lượt dời, nay đã gắn vào Chương 3; Hoàn tác | — | bài về Thư viện; Truyện vẫn dùng chung ý đó |
 | 5 | Truyện nhận đã dùng chung sẵn một ý trong đó | — | không thêm dòng; Hoàn tác không thôi dùng chung |
 | 6 | Gửi lại cùng `op_id`; ngắt giữa hai lượt ghi | trước khi chốt | một kết quả; không dời nửa chừng |
 | 7 | Ý gắn vào **đoạn** của nháp | — | neo vẫn trỏ đúng đoạn |
@@ -56,6 +58,8 @@ Viết ba tháng trong một nháp rời, dọc đường ghi mười ý. Quyế
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - N2 mở một điểm nối cho lượt dời bản thảo, cùng khuôn `VolumeLifecycleHook`; M1 đăng ký ở `module_hooks.rs`, tự đổi `context_id` của lượt dùng và tự cho Truyện dùng chung. N2 không ghi bảng của M1. Mô-đun đã đăng ký điểm nối thì không còn nằm trong danh sách từ chối.
+- **Dùng chung:** ghi cho mọi ý **còn đang gắn**, kể cả ý ở Lưu trữ (`add_shared_ref` nay từ chối ý ở Lưu trữ, cần một lối riêng cho lượt dời). Ý chỉ còn lượt đã gỡ thì không thêm. Hoàn tác chỉ thôi dùng chung khi chính lượt này đã thêm **và** Truyện không còn nơi dùng nào khác.
+- Ca 7: lõi chưa có lệnh gắn theo đoạn; bộ thử dựng sẵn dòng có neo, không thêm lệnh.
 - Ca 10: lọc theo một Chương thì tính cả ý gắn vào Doc chính của Chương đó. Chỉ đổi cách đọc, không ghi lại dòng nào, để Hoàn tác «Tạo Chương» của [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) không vướng.
 - [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) (#1688) đang sửa hàm lọc ý; [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) sửa lượt tạo Chương: bên gộp sau lấy `main`.
 - Dấu «Ý đã để dành» ở ⋯ của cảnh trên Timeline: để phiếu Timeline sau. A25, A26 chưa vẽ ca 12: ghi Chỗ lệch.
