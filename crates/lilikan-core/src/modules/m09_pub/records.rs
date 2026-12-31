@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use super::{
     check_date, invalid,
+    language::{editable_language_sql, in_language_sql, record_language_sql},
     marks::{confirm_latest_bound, owned_mark},
     replayed, require_enabled, target_in_context,
 };
@@ -132,12 +133,15 @@ fn next_recorded_time(
     now: UtcMs,
 ) -> Result<UtcMs, AppError> {
     let last: Option<i64> = tx.query_row(
-        "SELECT max(recorded_utc_ms) FROM pub_records
-         WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3 AND edition_id IS NULL",
+        &format!(
+            "SELECT max(recorded_utc_ms) FROM pub_records record
+             WHERE context_id = ?1 AND {} AND chapter_id = ?3 AND edition_id IS NULL",
+            in_language_sql(&record_language_sql("record"))
+        ),
         params![
             scope.context_id.to_bytes(),
+            scope.language_tag,
             scope.chapter_id.to_bytes(),
-            scope.language_tag
         ],
         |row| row.get(0),
     )?;
@@ -268,7 +272,8 @@ pub(super) fn matches_recorded(
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
-/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu.
+/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu. Doc chính đã đổi ngôn ngữ
+/// sau lần đăng vẫn gắn được, lần đăng giữ ngôn ngữ lúc ghi.
 /// ID thiếu trả `notfound.object`, đã gắn hoặc đã bỏ trả `conflict.state`, mốc sai trả `input.invalid`,
 /// tính năng tắt trả `module.off`.
 pub fn bind_publication(
@@ -280,10 +285,12 @@ pub fn bind_publication(
     vault.write(DbFile::Workspace, |tx| {
         let ((context_id, chapter_id, language_tag, target_id), unbound, voided) = tx
             .query_row(
-                "SELECT context_id, chapter_id, language_tag, target_id, unbound,
-                        voided_utc_ms IS NOT NULL
-                 FROM pub_records
-                 WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                &format!(
+                    "SELECT context_id, chapter_id, {}, target_id, unbound, voided_utc_ms IS NOT NULL
+                     FROM pub_records record
+                     WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                    editable_language_sql("record")
+                ),
                 [publication_id.as_bytes()],
                 |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?, row.get::<_, bool>(5)?)),
             )
@@ -371,11 +378,11 @@ pub(super) fn write_revisions(
 ) -> Result<Option<PublishedRevision>, AppError> {
     let mut seen_docs = HashSet::new();
     let mut first_main = None;
-    let mut validate = tx.prepare(
-        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d USING (doc_id)
-         WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND d.language_tag = ?3
-           AND d.doc_id = ?4",
-    )?;
+    let mut validate = tx.prepare(&format!(
+        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d ON d.doc_id = cd.doc_id
+         WHERE cd.context_id = ?1 AND {} AND cd.chapter_id = ?3 AND d.doc_id = ?4",
+        in_language_sql("d.language_tag")
+    ))?;
     let mut insert = tx.prepare(
         "INSERT INTO pub_record_revisions (publication_id, position, doc_id, revision_id)
          VALUES (?1, ?2, ?3, ?4)",
@@ -385,8 +392,8 @@ pub(super) fn write_revisions(
             .query_row(
                 params![
                     scope.context_id.to_bytes(),
-                    scope.chapter_id.to_bytes(),
                     scope.language_tag,
+                    scope.chapter_id.to_bytes(),
                     revision.doc_id.to_bytes()
                 ],
                 |row| row.get(0),

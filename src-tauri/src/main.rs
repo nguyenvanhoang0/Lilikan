@@ -291,6 +291,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_open,
         editor::ed_doc_save,
         editor::ed_doc_rename,
+        editor::ed_doc_language_set,
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,

@@ -8,9 +8,9 @@ use lilikan_core::{
         n3_editor::{
             self, DocTarget, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
             EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
-            EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
-            EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
-            EdResumeSetRes, SaveKind,
+            EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocLanguageSetReq,
+            EdDocLanguageSetRes, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
+            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
         },
     },
 };
@@ -19,7 +19,10 @@ use serde_json::Value;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::state::{AppState, EditGrant, Session};
+use crate::{
+    module_hooks,
+    state::{AppState, EditGrant, Session},
+};
 
 mod outages;
 pub(crate) use outages::SaveOutages;
@@ -275,6 +278,26 @@ pub(crate) fn ed_doc_rename(
     req: EdDocRenameReq,
 ) -> Result<EdDocRenameRes, AppError> {
     state.session()?.editor.ed_doc_rename(req)
+}
+
+/// Đổi ngôn ngữ của Chương hoặc Bản thảo. Như đổi tên, không chạm quyền sửa nên chữ chưa lưu vẫn lưu tiếp được.
+#[tauri::command]
+pub(crate) fn ed_doc_language_set(
+    state: State<'_, AppState>,
+    req: EdDocLanguageSetReq,
+) -> Result<EdDocLanguageSetRes, AppError> {
+    let session = state.session()?;
+    let target = DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    };
+    let res = session
+        .editor
+        .ed_doc_language_set(req, module_hooks::DOC_LANGUAGE)?;
+    if matches!(res, EdDocLanguageSetRes::Saved { .. }) {
+        session.automatic.note_saved(target);
+    }
+    Ok(res)
 }
 
 #[tauri::command]

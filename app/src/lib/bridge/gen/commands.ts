@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 b8a6c09f545fc6656cf0bbfa29d278219f988937f974c87d9c0dee8fbf229159
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 edc763aeb37ca04c0412f94723d887c5c4bfebb4c03bf68a4580a20713de2927
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 import { invoke } from "@tauri-apps/api/core";
@@ -86,6 +86,8 @@ import type { EdCheckDismissalRemoveReq } from "../../types/gen/EdCheckDismissal
 import type { EdCheckDismissalRemoveRes } from "../../types/gen/EdCheckDismissalRemoveRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
+import type { EdDocLanguageSetReq } from "../../types/gen/EdDocLanguageSetReq";
+import type { EdDocLanguageSetRes } from "../../types/gen/EdDocLanguageSetRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
 import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
 import type { EdDocRenameReq } from "../../types/gen/EdDocRenameReq";
@@ -701,6 +703,10 @@ export function edCheckDismissalRemove(req: EdCheckDismissalRemoveReq): Promise<
 
 export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {
   return invoke<EdDocCreateRes>("ed_doc_create", { req }).catch(throwAppError);
+}
+
+export function edDocLanguageSet(req: EdDocLanguageSetReq): Promise<EdDocLanguageSetRes> {
+  return invoke<EdDocLanguageSetRes>("ed_doc_language_set", { req }).catch(throwAppError);
 }
 
 export function edDocOpen(req: EdDocOpenReq): Promise<EdDocOpenRes> {
