@@ -82,7 +82,8 @@ Giao diện.
 
 - **Đã đọc:** 9/9, mô phỏng vòng 2, Quyết định TL 31/12 trên #1576. Đọc thêm: phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
 - **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có). Tài liệu 11, dòng M6.
-- **Ba điểm TL thêm:** `stored_place` ở mỗi lượt; `sort` khi sửa lượt; dời lượt chạm số cảnh khác thì đánh lại số. Số đẩy ra xa chỗ cũ, không đánh lại từ 1, để `sort` cũ của Hoàn tác còn đúng.
+- **Ba điểm TL thêm:** `stored_place` ở mỗi lượt; `sort` khi sửa lượt; dời lượt chạm số cảnh khác thì đánh lại số.
+- **Sửa vòng 1 duyệt:** `make_room` chỉ chạy khi chính lượt vừa dời chạm số cảnh khác, và không bao giờ đổi số ở chỗ cũ. Việc các cảnh khác đã chen số nhau từ trước thì để nguyên. Chú thích thứ tự đáp án ghi đúng cách lõi đang xếp.
 - **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đã đọc từ danh sách. Ô của bảng chỉ mang `shown` khi khác `held`.
 - **Ca đỏ:** bốn ca đỏ khi trả ba chỗ sửa về mã cũ; hai ca đỏ khi bỏ phép đánh lại số; ba ca đỏ với hai đột biến ở phần mới.
 - **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`.
@@ -97,3 +98,5 @@ Giao diện.
 2. Bỏ được cả đáp án cuối cùng còn lại, vì phiếu chỉ cấm khi có lượt dùng, dù lúc tạo phải có ít nhất một. Giữ vậy không?
 3. Gửi lại `prop_create` mà bỏ `first_turn` thì vẫn thành công: không phân biệt được với lượt tác giả thêm sau, vì phiếu không cho dựng sổ biên nhận.
 4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`; phiếu chỉ nói dấu và phép lọc tính tại đó.
+5. **Hoàn tác khi Timeline tắt** (duyệt vòng 1, câu 1): dời việc khỏi cảnh sang Chương khác rồi Hoàn tác thì gửi cảnh cũ bị `module.off`, chỉ gửi Chương thì mất gắn cảnh. Giữ luật 23/12. TL chọn: cho nhận lại cảnh cũ, hay P-E42 báo trước khi dời?
+6. Sửa chữ một đáp án thì đáp án đó xuống cuối danh sách, có từ trước phiếu này. TL mở phiếu riêng để xếp theo lần tạo đầu không?

@@ -1,5 +1,5 @@
 //! Ghi lượt của mệnh đề (phiếu P-M41). Lượt mất cảnh theo P-M70.
-use super::turn_read::{NarrativeOrder, Position, owned_turn, start_of, stored_turn};
+use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
 use std::collections::{HashMap, HashSet};
 
@@ -519,7 +519,7 @@ pub(super) fn create_turn_in<'a>(
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
 /// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
 /// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
-/// Số mới chạm số của cảnh khác trong Chương thì các việc của Chương được đánh lại số.
+/// Số mới chạm số của cảnh khác trong Chương thì đánh lại số quanh lượt này, trừ các việc ở chỗ cũ.
 /// Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
 #[allow(
     clippy::too_many_arguments,
@@ -556,11 +556,14 @@ pub fn update_turn(
     })
 }
 
-/// Giữ số của các việc trong một Chương tăng theo cảnh, để tắt Timeline vẫn đọc đúng thứ tự.
-/// Lượt vừa dời mà số chạm số của cảnh khác thì đẩy số ra xa chỗ cũ của nó: dời lên thì các việc
-/// đứng trước lùi xuống, dời xuống thì các việc đứng sau tăng lên. Nhờ vậy số quanh chỗ cũ không
-/// đổi, và Hoàn tác bằng `sort` cũ đưa lượt về đúng vị trí. Lượt không đổi chỗ, hoặc Timeline tắt, thì không
-/// làm gì.
+/// Giữ số của lượt vừa dời nằm giữa số của cảnh trước và cảnh sau trong Chương, để tắt Timeline
+/// thì nó vẫn đứng đúng cảnh. Chỉ làm khi chính lượt này chạm số của cảnh khác: các cảnh có thể đã
+/// chen số nhau từ trước vì tác giả quay lại thêm việc vào cảnh cũ.
+///
+/// Số ở chỗ cũ không bao giờ đổi, để Hoàn tác bằng `sort` cũ đưa lượt về đúng vị trí: dời lên thì
+/// lượt và các việc đứng trước nó lùi xuống, dời xuống hoặc từ Chương khác tới thì lượt và các
+/// việc đứng sau nó tăng lên. Thứ tự trong từng cảnh giữ nguyên. Lượt không đổi chỗ, không đổi
+/// số, hoặc Timeline tắt, thì không làm gì.
 fn make_room(
     tx: &Transaction,
     order: &NarrativeOrder,
@@ -583,37 +586,40 @@ fn make_room(
             turns.push((at, r.get::<_, i64>(3)?, uuid(r, 4)?));
         }
     }
-    let Some(here) = turns.iter().find(|t| t.2 == id).map(|t| t.0) else {
+    let Some(&(here, sort, _)) = turns.iter().find(|t| t.2 == id) else {
         return Ok(());
     };
+    let was = old.place().and_then(|place| order.position_of(place));
+    if was == Some(here) && old.sort == sort {
+        return Ok(());
+    }
     turns.retain(|t| t.0.0 == here.0);
     turns.sort_unstable();
-    let was = old.place().and_then(|place| order.position_of(place));
-    let crosses = |w: &[(Position, i64, Uuid)]| w[0].0 != w[1].0 && w[0].1 >= w[1].1;
-    if was == Some(here) || !turns.windows(2).any(crosses) {
+    let earlier = turns.iter().filter(|t| t.0 < here).map(|t| t.1).max();
+    let later = turns.iter().filter(|t| t.0 > here).map(|t| t.1).min();
+    if earlier.is_none_or(|earlier| earlier < sort) && later.is_none_or(|later| sort < later) {
         return Ok(());
     }
     let Some(k) = turns.iter().position(|t| t.2 == id) else {
         return Ok(());
     };
     let mut sorts: Vec<_> = turns.iter().map(|t| t.1).collect();
-    if was.is_some_and(|was| was.0 == here.0 && was > here)
-        && let Some(next) = turns.get(k + 1)
-        && next.0 != here
-    {
-        sorts[k] = sorts[k].min(next.1 - 1);
-    }
     // Trong cùng một cảnh, số bằng nhau xếp theo ID nên chỉ phải tách khi hàng kề vừa đổi số.
     let apart =
         |a: usize, b: usize, sorts: &[i64]| turns[a].0 != turns[b].0 || sorts[a] != turns[a].1;
-    for i in k + 1..turns.len() {
-        if apart(i - 1, i, &sorts) {
-            sorts[i] = sorts[i].max(sorts[i - 1] + 1);
+    if was.is_some_and(|was| was.0 == here.0 && was > here) {
+        sorts[k] = later.map_or(sort, |later| sort.min(later - 1));
+        for i in (0..k).rev() {
+            if apart(i + 1, i, &sorts) {
+                sorts[i] = sorts[i].min(sorts[i + 1] - 1);
+            }
         }
-    }
-    for i in (0..k).rev() {
-        if apart(i + 1, i, &sorts) {
-            sorts[i] = sorts[i].min(sorts[i + 1] - 1);
+    } else {
+        sorts[k] = earlier.map_or(sort, |earlier| sort.max(earlier + 1));
+        for i in k + 1..turns.len() {
+            if apart(i - 1, i, &sorts) {
+                sorts[i] = sorts[i].max(sorts[i - 1] + 1);
+            }
         }
     }
     let mut update = tx.prepare_cached("UPDATE prop_turns SET sort=?2 WHERE turn_id=?1")?;

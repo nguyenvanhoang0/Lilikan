@@ -330,7 +330,7 @@ pub struct PropProposition {
     pub start: PropPlace,
     /// Đang đóng.
     pub closed: bool,
-    /// Đáp án theo thứ tự tạo.
+    /// Đáp án theo lúc ghi phiên bản hiện hành: mới tạo thì đúng thứ tự tạo, sửa chữ thì xuống cuối.
     pub answers: Vec<PropAnswer>,
     /// Người tham gia.
     pub participants: Vec<PropParticipant>,

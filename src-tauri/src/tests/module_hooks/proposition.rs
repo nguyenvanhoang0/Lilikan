@@ -305,14 +305,8 @@ fn turns_change_and_come_back() {
 /// Chương 2 có hai cảnh liền nhau, mỗi cảnh ba việc theo thứ tự tạo.
 fn two_scenes() -> (Desk, [Value; 2], Vec<Value>) {
     let d = Desk::new();
-    let doc = d.c.doc(d.c.chapters[1]);
-    let mut second = d.c.scene_request(&doc, &d.c.revision(&doc));
-    second["start"] = json!({"paragraph_id":"p-viet","offset":3});
-    second["end"] = json!({"paragraph_id":"p-viet","offset":5});
-    let second = d.c.app.call("tl_scene_create_from_text", second)["scene_id"].clone();
     let first = d.at(1, Some(0));
-    let mut later = first.clone();
-    later["scene_id"] = second;
+    let later = d.next_scene(3, 5);
     let mut ids = d.ids();
     for (place, count) in [(&first, 2), (&later, 3)] {
         for _ in 0..count {
@@ -323,6 +317,42 @@ fn two_scenes() -> (Desk, [Value; 2], Vec<Value>) {
     (d, [first, later], ids)
 }
 impl Desk {
+    /// Tạo thêm một cảnh ở Chương 2 trên đoạn `p-viet`, trả chỗ của cảnh đó.
+    fn next_scene(&self, start: u64, end: u64) -> Value {
+        let doc = self.c.doc(self.c.chapters[1]);
+        let mut request = self.c.scene_request(&doc, &self.c.revision(&doc));
+        request["start"] = json!({"paragraph_id":"p-viet","offset":start});
+        request["end"] = json!({"paragraph_id":"p-viet","offset":end});
+        let mut place = self.at(1, None);
+        let made = self.c.app.call("tl_scene_create_from_text", request);
+        place["scene_id"] = made["scene_id"].clone();
+        place
+    }
+    /// Đặt lại số của mọi việc, để mỗi ca bắt đầu từ cùng một kho.
+    fn reset_sorts(&self, sorts: &[(Uuid, i64)]) {
+        self.c.write(|tx| {
+            for (turn, sort) in sorts {
+                tx.execute(
+                    "UPDATE prop_turns SET sort=?2 WHERE turn_id=?1",
+                    (turn.as_bytes(), sort),
+                )?;
+            }
+            Ok(())
+        });
+    }
+    /// Thứ tự khi Timeline bật là `expected`. Khi tắt, việc `turn` vẫn đứng giữa đúng những việc
+    /// đó, dù các việc khác có thể đã chen nhau từ trước.
+    fn assert_stands(&self, turn: &Value, expected: &[Value], what: &str) {
+        let [on, off] = self.both_orders();
+        assert_eq!(on, expected, "{what}");
+        let before = |order: &[Value]| {
+            let at = order.iter().position(|id| id == turn).unwrap();
+            let mut ids: Vec<_> = order[..at].iter().map(Value::to_string).collect();
+            ids.sort();
+            ids
+        };
+        assert_eq!(before(&off), before(&on), "timeline off, {what}");
+    }
     /// Dời lượt như màn gửi: đủ bộ trường, chỗ mới, có hoặc không có `sort`.
     fn move_to(&self, turn: &Value, place: &Value, sort: Option<&Value>) {
         let old = self.turn(turn);
@@ -382,6 +412,48 @@ fn undoing_a_move_returns_to_the_same_position() {
         assert_eq!(d.both_orders(), [moved.clone(), moved], "move {i}");
         d.move_to(turn, from, Some(&sort));
         assert_eq!(d.both_orders(), [ids.clone(), ids.clone()], "undo {i}");
+    }
+}
+
+// Duyệt vòng 1 #1576: tác giả quay lại thêm việc vào cảnh trước nên số của các cảnh chen nhau từ
+// trước lúc dời. Mọi việc, dời tới mọi chỗ khác, rồi Hoàn tác.
+#[test]
+fn undoing_a_move_survives_turns_added_later_to_earlier_scenes() {
+    let d = Desk::new();
+    let places = [
+        d.at(1, Some(0)),
+        d.next_scene(3, 5),
+        d.next_scene(5, 7),
+        d.at(2, Some(1)),
+    ];
+    let mut scenes = [d.ids(), vec![], vec![], vec![]];
+    for (scene, count) in [(0, 1), (1, 2), (2, 2), (0, 2), (1, 1), (3, 1)] {
+        for _ in 0..count {
+            scenes[scene].push(d.say(places[scene].clone()));
+        }
+    }
+    let ids = scenes.concat();
+    assert_eq!(d.ids(), ids);
+    let sort_of = |turn: &Value| d.turn(turn)["sort"].clone();
+    let sorts: Vec<_> = ids
+        .iter()
+        .map(|turn| (id(turn), sort_of(turn).as_i64().unwrap()))
+        .collect();
+    for (from, turns) in scenes.iter().enumerate() {
+        for (i, turn) in turns.iter().enumerate() {
+            for to in (0..places.len()).filter(|to| *to != from) {
+                d.reset_sorts(&sorts);
+                let what = format!("scene {from}, turn {i}, to {to}");
+                let sort = sort_of(turn);
+                d.move_to(turn, &places[to], None);
+                let mut moved = scenes.clone();
+                moved[from].remove(i);
+                moved[to].push(turn.clone());
+                d.assert_stands(turn, &moved.concat(), &format!("move {what}"));
+                d.move_to(turn, &places[from], Some(&sort));
+                d.assert_stands(turn, &ids, &format!("undo {what}"));
+            }
+        }
     }
 }
 
