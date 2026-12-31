@@ -97,6 +97,7 @@ while IFS= read -r path; do
     # Kiểu sinh từ Rust và tệp của app mà mã Rust đọc (tools/test_ci_scope.py dò danh sách này).
     app/src/lib/types/gen/*|app/src/lib/bridge/gen/*) rust=true; giao_dien=true ;;
     app/src/lib/i18n/vi.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;
     app/*) giao_dien=true ;;
     crates/*|src-tauri/*|Cargo.toml|Cargo.lock) rust=true ;;
     */*) rust=true; giao_dien=true ;;
