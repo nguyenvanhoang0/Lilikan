@@ -296,8 +296,11 @@ impl ImportRun<'_> {
                     if target.is_some_and(|id| skipped.contains(&((*kind).to_owned(), id))) {
                         if let Some(parent) = *parent {
                             // Con chỉ được bỏ khi cha đang Lấy: phần con dựa vào có thể
-                            // không vào kho cùng cha. Cha mới hay bản sao thì luôn đủ.
-                            if !context.takes_incoming(plan.remap_object(parent.1)) {
+                            // không vào kho cùng cha. Cha mới hay bản sao thì luôn đủ, trừ loại
+                            // mà codec khai rằng thiếu vẫn đúng.
+                            if !context.takes_incoming(plan.remap_object(parent.1))
+                                && !codec.may_skip_child(kind)
+                            {
                                 return Err(AppError::new("internal.bug")
                                     .with_detail(format!("Codec skipped a child record: {key}")));
                             }

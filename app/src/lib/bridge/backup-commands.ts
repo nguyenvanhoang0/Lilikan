@@ -131,7 +131,8 @@ export interface BackupStory {
 export interface BackupSettingsSource {
   commands: BackupSettingsCommands;
   folder(): string | null;
-  folderAvailable(): boolean;
+  // Thư mục kho còn dùng được không, đọc lại lúc gọi vì ổ có thể rút hay cắm lại khi app đang mở (P-E90).
+  folderExists(): Promise<boolean>;
   stories(): BackupStory[];
   loadStories?(): Promise<BackupStory[]>;
   chooseFolder(kind: "backup" | "restore"): Promise<string | null>;

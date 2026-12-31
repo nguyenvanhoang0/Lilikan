@@ -11,10 +11,17 @@
   interface Props {
     kind: IncidentNotice;
     resumedWriting?: boolean;
+    // Ngoài Soạn thảo app không biết phần nào chưa kịp lưu (P-F28).
+    unsavedMayBeLost?: boolean;
     onacknowledge: () => void;
   }
 
-  let { kind, resumedWriting = false, onacknowledge }: Props = $props();
+  let {
+    kind,
+    resumedWriting = false,
+    unsavedMayBeLost = false,
+    onacknowledge,
+  }: Props = $props();
   const prefix = $derived(
     kind === "reloaded" ? "incident.reloaded" : "incident.forced_close",
   );
@@ -28,6 +35,8 @@
     {t(`${prefix}.body`)}
     {#if kind === "reloaded" && resumedWriting}
       {t("incident.reloaded.resume")}
+    {:else if kind === "reloaded" && unsavedMayBeLost}
+      {t("incident.reloaded.unsaved")}
     {/if}
   </p>
   <div class="actions">

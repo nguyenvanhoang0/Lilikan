@@ -25,6 +25,7 @@ use crate::{
 };
 
 mod file_ops;
+mod relink;
 mod restore;
 pub(crate) use restore::revision_order;
 
@@ -476,6 +477,8 @@ fn rejects_a_nonempty_destination_before_staging() {
         .err()
         .unwrap();
     assert_eq!(error.code, "conflict.state");
+    // Nghiệm thu P-E90, ca 6: nói rõ là thư mục đã có tệp.
+    assert_eq!(error.fields.unwrap()[0].reason_key, "folder_not_empty");
     assert_eq!(fs::read(destination.join("keep.txt")).unwrap(), b"keep");
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 1);
     assert_no_staging(&fixture.0);

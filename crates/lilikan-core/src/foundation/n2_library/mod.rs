@@ -7,6 +7,8 @@ pub use chapter_moves::*;
 pub use chapter_stages::*;
 mod archive_commands;
 pub use archive_commands::*;
+mod archive_doc;
+pub use archive_doc::*;
 mod archive_list;
 pub use archive_list::*;
 mod archive_preview;

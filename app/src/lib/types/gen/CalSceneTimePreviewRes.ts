@@ -10,6 +10,10 @@ export type CalSceneTimePreviewRes = {
  */
 end_world_min: number | null, 
 /**
+ * Độ dài của giờ cuối đó. Trống là chính xác tới phút.
+ */
+end_length_min: number | null, 
+/**
  * Cảnh kế trong mạch kể.
  */
 next_scene_id: string | null, 

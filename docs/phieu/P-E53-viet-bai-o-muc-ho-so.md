@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1167–1237 | 1167–1237 | 318 |
+| 1 | `app/src/app/App.svelte` | dòng 1167–1237 | 1167–1237 | 347 |
 | 2 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.345 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1330–1330 | 1330–1330 | 1 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1330–1330 | 1330–1330 | 4 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |

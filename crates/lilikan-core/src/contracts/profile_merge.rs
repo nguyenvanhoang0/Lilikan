@@ -67,9 +67,9 @@ pub struct MergeCounts {
     pub text_places: u32,
     /// Trường của hồ sơ khác đang trỏ tới.
     pub referring_fields: u32,
-    /// Bài viết của các mục.
+    /// Bài viết sẽ chuyển. Bài chưa từng có chữ ở lại nguồn nên không đếm.
     pub bodies: u32,
-    /// Phần của `bodies` đang hiện mà mục cùng mã ở hồ sơ đích đang ẩn.
+    /// Phần của `bodies` đang hiện ở nguồn mà sang đích thì khuất vì mục ở đó đang ẩn.
     pub bodies_into_hidden: u32,
 }
 
