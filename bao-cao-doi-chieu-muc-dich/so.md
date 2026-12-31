@@ -23,11 +23,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | TL nhận: P-E95 |
 | MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | đã sửa 30/12: P-E93 |
 | MD-15 | 🟡 | Giữ bản thảo | Bộ tệp sao lưu toàn mã và JSON; không có Lilikan thì khó tìm, khó đọc truyện | TL nhận: P-A94 |
-| MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | TL nhận: P-A96 |
+| MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | đã sửa 31/12: P-A96; Quyển còn trống thì xem MD-301 |
 | MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | đã sửa 30/12: P-F06 |
 | MD-18 | 🟠 | Cấu trúc Truyện | Đưa bản thảo vào nhầm Truyện hay Quyển thì không dời ra, không hoàn tác được; chưa có phiếu | TL nhận: P-A97 (lõi, đã gộp), P-F08 |
 | MD-19 | 🟠 | Cấu trúc Truyện | Nhiều nháp phải đưa từng cái, 5 đến 8 lần bấm; bản thảo không sắp thứ tự được | TL nhận: P-A97 (lõi, đã gộp), P-F08 |
-| MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | TL nhận: P-A96, menu ở P-E91 |
+| MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | lõi đã sửa 31/12: P-A96; menu ở P-E91, xem MD-302 |
 | MD-21 | 🟠 | Cấu trúc Truyện | Không đánh dấu được ngoại truyện nên số Chương chính bị nhảy; chưa có phiếu | TL nhận: P-F13 |
 | MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | TL nhận: P-E91 (dời nhiều Chương), P-A99, P-F05 Phần 2 (chia Chương); gộp Chương để sau bản đầu |
 | MD-23 | 🔴 | Ghi ý, tìm lại, dùng ý | Lỡ bấm Esc hay × ở hộp «Ghi ý» thì mất cả đoạn đang ghi, không lấy lại được | TL nhận: P-F11 |
@@ -305,9 +305,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-295 | 🟠 | Viết hằng ngày | Mở Chương khác bằng Mở nhanh hay từ trang Truyện để tra thì không có lối về Chương đang viết; «Trở lại vùng viết» trỏ vào chính Chương vừa mở, gõ tiếp là vào nhầm Chương; nên vào P-F39 | TL nhận: P-F39 hàng 11b |
 | MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | TL nhận: P-F72 ca 8b |
 | MD-297 | 🟠 | Viết hằng ngày | Bấm chuột trong hộp «Không đủ chỗ để mở thêm khung» xong thì vùng viết sáng viền mà chữ gõ tiếp mất, không báo; nên vào P-F88 | TL nhận: P-F88 hàng 23 |
-| MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | mở |
-| MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | mở |
-| MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | mở |
+| MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | TL nhận: P-G72 |
+| MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | TL nhận: P-F88 hàng 24 |
+| MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | TL nhận: P-G73 |
+| MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | mở |
+| MD-302 | 🟠 | Cấu trúc Truyện | «Đưa lên trước» của Quyển (P-E91) chỉ đổi danh sách, Chương bên trong vẫn kể và xuất ở chỗ cũ; nên quyết trước khi mở P-E91 | mở |
+| MD-303 | 🟠 | Cấu trúc Truyện | Quyển ngoại truyện chiếm số Quyển; Chương mới trong đó vẫn vào dãy số chính, phải đánh dấu từng Chương; nên thêm một ca vào P-F13 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -373,3 +376,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | Theo từng Truyện, Truyện mới lấy mặc định của máy, 31/12 16:06: P-G69 |
 | 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | Có, mặc định 1, 31/12 16:06: P-G69 |
 | 31/12 2016 | Tra hồ sơ liên tiếp bằng «@» thì có tự thay khung hồ sơ mở gần nhất không (chốt A1.2 #116: hết chỗ thì hỏi mỗi lần; 09 `:370` muốn một khung phụ linh hoạt) | Có, chỉ với khung hồ sơ mở để đọc; khung Chương vẫn hỏi | chưa |
+| 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa |
+| 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa |
