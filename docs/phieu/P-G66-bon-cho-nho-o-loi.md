@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Mệnh đề, Wiki, Quan hệ.
-- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần.
+- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** —
@@ -30,7 +30,7 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 
 | # | Tình huống | Ngắt ở đâu | Được |
 |---|---|---|---|
-| 1 | Ca ở Mục tiêu: sau khi thay, tệp chỉ mục **cũ** quay lại (ổ mất lượt đổi tên) | ngay sau lượt đổi tên | lần mở sau nhận ra chỉ mục cũ hơn Workspace, làm lại đúng phần thiếu |
+| 1 | Ca ở Mục tiêu: sau khi thay, tệp chỉ mục **cũ** quay lại (ổ mất lượt đổi tên) | ngay sau lượt đổi tên | lần mở sau nhận ra chỉ mục cũ hơn Workspace, làm lại đúng phần thiếu. Tệp cũ khác phiên bản bộ phân tích, khác bộ nguồn, hoặc quá 90 ngày sự kiện thì dựng lại từ đầu, không báo đã đủ |
 | 2 | Như ca 1 mà tệp chỉ mục không còn; tệp tạm còn lại | trước và sau lượt đổi tên | dựng lại từ đầu; dọn tệp tạm |
 | 3 | Không có ngắt nào | — | mở kho không chậm hơn, không dựng lại thừa |
 | 4 | Mệnh đề có ba đáp án, sửa chữ đáp án thứ nhất; sửa hai lần; sao lưu rồi phục hồi | — | vẫn đứng thứ nhất |
@@ -46,7 +46,7 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1: so dấu nguồn của chỉ mục với Workspace, không tin riêng lượt đổi tên; thử bằng cách đặt lại tệp cũ sau khi thay.
-- Ca 4 cần thêm cột mới giữ được thứ tự thì dừng, nêu ở PR, làm các ca kia trước.
+- Ca 4, 5: phiên bản mới của đáp án chép `created_utc_ms` của phiên bản liền trước (`revise_answer`), câu đọc giữ nguyên. Không xếp theo phiên bản đầu, vì sẽ xếp lại mệnh đề cũ, trái ca 5.
 - Ca 7 chạy trước trên mã nay: đã đúng thì chỉ thêm ca thử.
 
 ## Miền hỗ trợ
