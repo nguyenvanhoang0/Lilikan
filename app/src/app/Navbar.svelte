@@ -100,10 +100,11 @@
       aria-current={active ? "page" : undefined}
       aria-label={label}
       title={iconOnly ? undefined : hint}
+      {...iconOnly && hint !== label ? { "aria-description": hint } : {}}
       {...handlers}
     >
       {@render icon(path)}
-      <span data-nav-label>{label}</span>
+      <span data-nav-label={label}>{label}</span>
       {@render tip(hint)}
     </a>
   {:else}
@@ -116,7 +117,7 @@
       title={iconOnly ? undefined : hint}
     >
       {@render icon(path)}
-      <span data-nav-label>{label}</span>
+      <span data-nav-label={label}>{label}</span>
       {@render tip(hint)}
     </button>
   {/if}
@@ -137,7 +138,9 @@
       title={iconOnly ? undefined : t("shell.nav.library")}
     >
       <span class="library-logo"><LogoMark size={28} /></span>
-      <span data-nav-label>{t("shell.nav.library")}</span>
+      <span data-nav-label={t("shell.nav.library")}>
+        {t("shell.nav.library")}
+      </span>
       {@render tip(t("shell.nav.library"))}
     </a>
     {@render navItem(
@@ -303,6 +306,19 @@
     outline-color: var(--color-rail-active-text);
   }
 
+  /* Mục đang ở chữ đậm hơn: giữ sẵn bề rộng của chữ đậm để thanh rộng như nhau ở mọi trang (HD-336). */
+  [data-nav-label] {
+    display: inline-grid;
+  }
+
+  [data-nav-label]::after {
+    content: attr(data-nav-label);
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--font-weight-strong);
+  }
+
   .spacer {
     flex: 1;
   }
@@ -321,7 +337,12 @@
     inset-block-start: 50%;
     inset-inline-start: calc(100% + var(--space-3));
     translate: 0 -50%;
-    visibility: hidden;
+    /* Ẩn thì không chiếm chỗ; hiện thì không rộng hơn phần cửa sổ bên cạnh thanh, tên dài cắt bằng «…» (HD-335). */
+    display: none;
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 2 * var(--rail-target));
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: var(--space-1) var(--space-2);
     /* Tương phản cao bỏ bóng và nền: viền trong suốt khi đó hiện thành đường bao. */
     border: var(--border-width) solid transparent;
@@ -352,7 +373,7 @@
   }
 
   .item:is(:hover, :focus-visible) .tip {
-    visibility: visible;
+    display: block;
   }
 
   /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px
@@ -398,6 +419,12 @@
     /* Giữ cặp Highlight/HighlightText cho cả liên kết, thay vì để trình duyệt dùng LinkText. */
     .rail {
       forced-color-adjust: none;
+    }
+
+    /* Nền rê chuột không còn thấy: viền trong ô, như ba nút khung (HD-338). */
+    .item:not([aria-disabled="true"], :focus-visible):hover {
+      outline: var(--border-width) solid Highlight;
+      outline-offset: calc(var(--border-width) * -1);
     }
   }
 </style>
