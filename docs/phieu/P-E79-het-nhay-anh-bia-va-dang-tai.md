@@ -150,7 +150,7 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
   - Ca 5 thêm Ý tưởng, Lưu trữ, dòng Viết tiếp.
 - **Gộp `main` 31/12 có P-E73:** giữ đầu trang, thẻ và cách tìm của P-E73. Bộ nhớ của Kệ thêm chữ tìm, cách sắp và số trên tab; số trên tab cùng nhịp hiện đầu. Kệ hiện trước khi bản thảo đọc xong (ca 4), trừ khi không có Truyện nào. Dòng Viết tiếp giữ sẵn chỗ khi đọc chậm; đọc lại lỗi thì dòng và nút ở lại.
 - **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts`, `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte`, `structure/LiveChapters.svelte`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier đạt; `cargo test`, `node --test` và toàn bộ Playwright đang chạy.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier đạt; `node --test` 679 ca, Playwright 3.256 ca xanh sau khi gộp `main`; 15 ca mới lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
 - **Tiêu hao:** không đo được % hạn mức; 4 phiên.
 
 **Câu hỏi cho TL:**
