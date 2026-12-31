@@ -52,8 +52,10 @@ async function openResolve(page, query) {
   await expect(table(page)).toBeVisible();
 }
 
-// Chọn bằng nhãn như chuột của tác giả; ô radio nằm trong suốt trên nhãn.
-const select = (radio) => radio.check({ force: true });
+// Chọn bằng nhãn như chuột của tác giả; ô radio nằm trong suốt trên nhãn. `force` không chờ hàng đứng yên: danh sách
+// vừa vẽ còn dời thì cú bấm trượt, bấm lại.
+const select = (radio) =>
+  expect(() => radio.check({ force: true, timeout: 2000 })).toPass();
 
 async function expectChoices(page, expected) {
   for (const [title, name] of Object.entries(expected))
