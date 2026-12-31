@@ -153,9 +153,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-F62 hàng 11, nút dời ở P-E57 hoặc P-F62 |
 | MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | TL nhận: P-E57 |
 | MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | TL nhận: P-G28 |
-| MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | TL nhận: P-G29 |
+| MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | đã sửa 30/12: P-G29 (#1523) |
 | MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | TL nhận: P-F05 |
-| MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 1 |
+| MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 6, sau beta, trước bản bán đầu |
 | MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | TL nhận: P-A90 |
 | MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | TL nhận: P-A90, P-E28 |
 | MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | TL nhận: P-G30, P-F65 |
@@ -272,10 +272,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-262 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tự bật công cụ rồi mới chọn gói thì phần nâng cao của gói vẫn tắt, app nói «Không có công cụ nào đổi» (Đối chiếu bản dịch rồi gói Dịch: không có Thuật ngữ) | TL nhận: P-F62 hàng 19 |
 | MD-263 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bộ đã áp chỉ lưu tên: đổi danh mục ở bản sau thì Truyện đang dùng đổi theo; cột phiên bản mà 17 §4.1 đòi chưa phiếu nào nhận | TL nhận: P-F62 hàng 20 |
 | MD-264 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói «Truyện ngắn, Tản văn» không thêm gì mà không nói; câu «hợp với Viết tự do» của A10 bị bỏ | TL nhận: P-F62 hàng 3 |
-| MD-265 | 🟠 | Cài đặt và mặc định | Kiểu ngoặc kép đặt cho cả máy, tài liệu 04, 10 ghi theo tác phẩm; phím " nay luôn ra ngoặc cong nên Chương đang dùng ngoặc thẳng bị lẫn hai kiểu; nên sửa ở P-E57 trước khi có người nhận | mở |
-| MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | mở |
-| MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | mở |
-| MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | mở |
+| MD-265 | 🟠 | Cài đặt và mặc định | Kiểu ngoặc kép đặt cho cả máy, tài liệu 04, 10 ghi theo tác phẩm; phím " nay luôn ra ngoặc cong nên Chương đang dùng ngoặc thẳng bị lẫn hai kiểu; nên sửa ở P-E57 trước khi có người nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 42, chờ chủ dự án |
+| MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | TL nhận: P-F39 |
+| MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | TL nhận: P-F79 |
+| MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | TL nhận: P-F88 |
+| MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | mở |
+| MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | mở |
+| MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | mở |
+| MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -339,3 +343,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | Không dời, 31/12 08:03: P-F46 |
 | 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | chưa |
 | 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | chưa |
+| 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | chưa |
