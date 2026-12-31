@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1664](https://github.com/nguyenvanhoang0/Lilikan/pull/1664). TL sửa 31/12 theo mô phỏng [#1671](https://github.com/nguyenvanhoang0/Lilikan/pull/1671).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1664](https://github.com/nguyenvanhoang0/Lilikan/pull/1664). TL sửa 31/12 theo mô phỏng [#1671](https://github.com/nguyenvanhoang0/Lilikan/pull/1671). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Mô phỏng** #1671 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 447 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 307 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 177 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 252 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
 | 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 947 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
@@ -52,13 +52,15 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 2 | Điểm chia giữa một đoạn | — | nửa trước giữ ID đoạn, nửa sau nhận ID mới; các đoạn khác giữ ID |
 | 3 | Điểm chia đúng đầu một đoạn | — | đoạn đó sang Chương sau nguyên vẹn |
 | 4 | Một cảnh vắt qua điểm chia | — | cảnh giữ ID, có hai phần ở hai Chương, mỗi phần theo hai đầu mút của [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) |
-| 4b | Như ca 4 khi Timeline tắt; khi cảnh đang ở Lưu trữ | vẫn chia như ca 4 |
-| 4c | Cảnh, tên hay ghi chú đã «Cần gắn lại» từ trước | ở lại Chương đầu, việc đang mở giữ nguyên; không chặn lượt chia; xem trước nêu số lượng |
+| 4b | Như ca 4 khi Timeline tắt; khi cảnh đang ở Lưu trữ | — | vẫn chia như ca 4 |
+| 4c | Cảnh, tên hay ghi chú đã «Cần gắn lại» từ trước | — | ở lại Chương đầu, việc đang mở giữ nguyên; không chặn lượt chia; xem trước nêu số lượng |
 | 5 | Liên kết tên, trích đoạn, ghi chú vắt qua điểm chia | — | ở Chương chứa **đầu** của nó, biên cuối rút về điểm chia; xem trước nêu số lượng |
 | 6 | Dữ kiện theo mốc bắt đầu hay kết thúc ở cảnh, ở đoạn | — | đi theo cảnh, theo đoạn; mốc gắn cả Chương thì ở Chương đầu |
-| 6b | Lượt, điểm bắt đầu, chỗ đóng của mệnh đề | gắn cảnh: đi theo cảnh; gắn cả Chương: ở Chương đầu | xem trước nêu «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14» (MD-229) |
+| 6b | Lượt, điểm bắt đầu, chỗ đóng của mệnh đề | — | gắn cảnh: đi theo cảnh; gắn cả Chương: ở Chương đầu, xem trước nêu «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14» (MD-229) |
 | 6c | Quan hệ, dữ kiện có khoảng **kết thúc** ở Chương bị chia: «Cha Hạnh giữ Lá thư đến hết Chương 14» | — | biên cuối chuyển sang Chương sau, cùng giao dịch; Hoàn tác trả lại. Bậc và kỹ năng chỉ có chỗ bắt đầu, nên ở lại Chương đầu |
 | 6d | Điều ghi «Chỉ trong Chương này» ở Chương bị chia ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md)) | — | ở lại Chương đầu; xem trước nêu số lượng như ca 6b. Hai phiếu đó chưa gộp thì để bên gộp sau nối |
+| 6e | Arc gắn cả Chương; góc nhìn, có mặt ghi cho cả Chương | — | cả hai Chương cùng có; Hoàn tác bỏ dòng mới; xem trước nêu một câu |
+| 6f | Chỗ đã bỏ qua ở cột Kiểm tra, tên Wiki đã «để sau», ở nửa sau | — | «Chỗ này» đi theo đoạn, đoạn bị cắt đôi thì theo ID mới; «Cả Chương» và «để sau» chép cho cả hai Chương. Không gì đã bỏ qua hiện lại |
 | 7 | Điểm chia ở đầu hoặc cuối bài; một nửa chỉ có đoạn trống | — | `input.invalid`, không ghi |
 | 8 | Bản văn đã đổi từ lúc xem trước | — | `conflict.stale`, không ghi |
 | 9 | Chương có bản dịch, có lần đăng, có phiên bản khác bản đang viết | — | tất cả ở lại Chương đầu; xem trước nêu; bản dịch vào Cần rà như khi bản gốc đổi |
@@ -71,6 +73,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 15 | Sao lưu, phục hồi, nhập gói sau khi chia | — | hai Chương và neo khớp |
 | 16 | Chương 50.000 tiếng, 500 neo | — | dưới 1 giây trên máy đo |
 | 17 | Khôi phục một mốc trước lúc chia (MD-246) | — | được, không chặn; mốc tạo lúc chia mang nhãn «Trước khi chia», và lệnh đọc mốc trả được «mốc này có trước lượt chia với Chương 15» để hộp Khôi phục nói trước rằng nửa sau sẽ có ở hai Chương |
+| 17b | Như ca 17 sau khi đã Hoàn tác lượt chia; khi Chương 15 đã đổi số; khi Chương 15 ở Lưu trữ hoặc đã mất | — | Hoàn tác gỡ nhãn trong cùng giao dịch; màn lấy số Chương lúc mở hộp; «phần nay nằm ở một Chương trong Lưu trữ»; không trả nhãn |
 
 ## Phạm vi sửa
 
@@ -79,7 +82,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- **Bảng giữ neo** (đã đối chiếu DDL): N1 `chapter_notes`; N3 `relation_evidence`, `doc_notes` (không có số lần gắn); M1 `idea_uses`, `idea_use_milestones`; M2 `wiki_text_links`, `wiki_citations`, `wiki_adoptions` (cột `source_anchor_id`); M4 `tl_scene_parts`, `tl_mentions`, `tl_anchor_issues`; M7 `moc_fact_states`, `moc_relation_states`, `moc_knowledge`, `moc_reveals`. N4 `branch_meta` (`fork_anchor_id`, điểm rẽ nhánh; nhánh ngoài miền nhưng neo vẫn phải chuyển đúng). M3, M6 chỉ giữ Chương và cảnh.
+- **Bảng giữ neo** (đã đối chiếu DDL): N1 `chapter_notes`; N3 `relation_evidence`, `doc_notes` (không có số lần gắn); M1 `idea_uses`, `idea_use_milestones`; M2 `wiki_text_links`, `wiki_citations`, `wiki_adoptions` (cột `source_anchor_id`); M4 `tl_scene_parts`, `tl_mentions`, `tl_anchor_issues`; ngoài neo còn các bảng ghi theo Chương hay tài liệu: `tl_arc_members`, `check_dismissals` (N3), `wiki_suggestion_marks` (M2); M7 `moc_fact_states`, `moc_relation_states`, `moc_knowledge`, `moc_reveals`. N4 `branch_meta` (`fork_anchor_id`, điểm rẽ nhánh; nhánh ngoài miền nhưng neo vẫn phải chuyển đúng). M3, M6 chỉ giữ Chương và cảnh.
 - **M10** `tr_alignment_members`: bản dịch ở lại Chương đầu, neo cũ giữ nguyên, vào Cần rà (ca 9); không chuyển sang Chương sau. Neo đó thuộc mốc trước khi chia, không tính là mất chỗ (Bất biến 3).
 - **Ca 17:** `doc_pins.reason_code` có `CHECK IN`: cùng migration dựng lại bảng, bỏ `CHECK`, thêm mã `before_split` (`reason_part` là `n4`), ID Chương sau nằm ở `reason_ref` sẵn có; `ver_list` trả hai điều này.
 - **Neo không đổi Doc được:** `anchor_revisions` khóa theo (`anchor_id`, `doc_id`). Vì vậy tạo neo **mới** ở Doc sau cho từng neo thuộc nửa sau, N3 trả bảng «neo cũ, lần gắn cũ → neo mới, lần gắn mới», rồi mỗi phần chủ đổi tham chiếu của mình qua điểm nối, theo khuôn `ProfileMergeHook`. Neo cũ giữ lịch sử, không ai trỏ tới nữa thì không tính là mất.
@@ -97,7 +100,6 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

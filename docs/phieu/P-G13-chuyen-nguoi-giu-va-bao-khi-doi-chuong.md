@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md), [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) đã gộp #1638) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
@@ -39,6 +39,7 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu gi�
 | 4 | Người giữ cũ đã có khoảng kết thúc sau Chương chuyển; người giữ về sau (Chương 20) đã ghi | cắt đúng chỗ; khoảng mới kết thúc trước Chương 20 |
 | 5 | Biên «Chưa rõ», «Trước truyện» | chuyển được nếu khoảng phủ chắc chắn Chương đó; không thì nói vì sao |
 | 6 | Loại khác: sở hữu; vợ chồng; loại không giới hạn | dùng cho «sở hữu»; hai loại sau `input.invalid` (vợ chồng không có hướng, đó là kết thúc rồi thêm mới) |
+| 6b | «đang ở», «đặt tại», «nằm trong»: tối đa một ở **đầu nguồn** (MD-318). Hạnh ở Bến Gió từ Chương 1, chuyển tới Kinh thành từ Chương 9 | giữ nhân vật, đổi nơi: Bến Gió hết Chương 8, Kinh thành từ Chương 9, một lượt, một Hoàn tác. Nay `max_count_exceeded` |
 | 7 | Dời Chương làm đầu đứng sau cuối; Lưu trữ Chương là biên; khôi phục | một việc mỗi quan hệ, lý do `empty_range`, `boundary_missing`; đóng khi hết |
 | 7b | Dời Chương 8, chỗ Cha Hạnh thôi giữ, ra sau: hai người cùng giữ | lý do `conflict`, khi vượt số người tối đa của loại |
 | 7c | Loại tối đa một người, hai lần giữ liền nhau; dời Chương 9 ra sau Chương 13 khi Ông Sáu còn giữ tiếp | lý do mới `gap`: Chương 10 đến 13 không ai giữ. Trước lượt dời đã hở sẵn thì không báo |

@@ -38,6 +38,8 @@
     chordOf,
   } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
+  import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
+  import { provideTyping } from "../lib/editor/typing-settings";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import {
@@ -123,6 +125,7 @@
     findStartupResume,
     isWindowClosing,
     onScreensAsked,
+    onWindowClosing,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -132,7 +135,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import type { SceneOpening } from "./doc-pane";
+  import { PROFILE_VIEW, type AidOpening, type SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -155,6 +158,7 @@
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
+  import VaultHelp from "./VaultHelp.svelte";
   import type { VaultPurpose } from "./vault-purpose";
   import VaultCopyStrip from "./VaultCopyStrip.svelte";
   import VaultQuestion from "./VaultQuestion.svelte";
@@ -170,9 +174,21 @@
     storyTabViews,
     type FeatureView,
     type OpenedScene,
+    type WritingAid,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
+  import {
+    writeLayout,
+    type ReadingPlace,
+  } from "../lib/features/studio-tabs/saved-layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import { LayoutKeeper } from "../lib/workspace/layout-keeper";
+  import {
+    openLayout,
+    reopenStudio,
+    type DocPlace,
+    type OpenedLayout,
+  } from "../lib/workspace/open-layout";
   import {
     focusPane,
     releasePane,
@@ -373,6 +389,39 @@
   function keepSpace(next: Workspace) {
     writingPlace.spaceChanged(studioSpace, next);
     studioSpace = next;
+    rememberLayout(next);
+  }
+
+  // Bố cục nhớ theo máy cho từng kho, để lần mở app sau trở lại đúng tab và khung (phiếu P-E68).
+  const layoutKeeper = untrack(() => new LayoutKeeper(commands));
+  let openedLayout: OpenedLayout | null = null;
+  // Doc của điểm Viết tiếp cấp không gian, theo lượt lưu bền gần nhất.
+  let pointDoc: DocTarget | null = null;
+  // Có khi Soạn thảo đang mở lại bố cục đã nhớ: giữ nguyên vai trò và khung đang sửa, không đi theo địa chỉ. Kèm chỗ
+  // của các Doc vừa đọc lúc mở kho.
+  let restoredPlaces = $state.raw<readonly DocPlace[] | null>(null);
+
+  // Chỗ đang đọc theo ID khung: còn nguyên khi sang màn khác rồi về, và ghi cùng bố cục.
+  let readingPlaces: ReadonlyMap<string, ReadingPlace> = new Map();
+
+  function rememberLayout(space: Workspace) {
+    layoutKeeper.changed(() =>
+      writeLayout({ space, reading: readingPlaces, resume: pointDoc }),
+    );
+  }
+
+  function keepReading(frameId: string, place: ReadingPlace | null) {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Chỉ đọc lúc mở khung và lúc ghi, không vẽ theo.
+    const next = new Map(readingPlaces);
+    if (place === null) next.delete(frameId);
+    else next.set(frameId, place);
+    readingPlaces = next;
+    if (studioSpace) rememberLayout(studioSpace);
+  }
+
+  function docWritten(target: DocTarget) {
+    pointDoc = target;
+    writingPlace.write(target);
   }
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
@@ -502,6 +551,17 @@
       ? phase
       : null,
   );
+  // Kho chưa mở được thì vẫn có thanh điều hướng với «Trợ giúp» (phiếu P-F70).
+  const vaultClosed = $derived(
+    vaultGate !== null && route.page !== "vault_status",
+  );
+  let helpOpen = $state(false);
+  // Trợ giúp thay chỗ màn đang đứng; sang màn khác thì đóng.
+  $effect(() => {
+    void phase;
+    helpOpen = false;
+  });
+  const readVersion = () => commands.vaultAppInfoGet({});
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
   // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.
@@ -518,19 +578,24 @@
         if (next.pageSize !== appearance.pageSize) shelfPage = 1;
         appearance = next;
       },
-      (operation) =>
+      (operation, retry) =>
         showToast({
           message: t(
             operation === "read"
               ? "settings_general.read_failed"
               : "settings_general.save_failed",
           ),
+          ...(retry && {
+            viewLabel: t("settings_general.retry"),
+            onview: retry,
+          }),
         }),
       () => vaultReadOnly,
     ),
   );
+  provideTyping(() => appearance);
   let group = $state<Group>(
-    untrack(() => (route.page === "settings" && route.data ? "data" : "look")),
+    untrack(() => (route.page === "settings" && route.group) || "look"),
   );
   let settingsQuery = $state("");
   const dataActive = $derived(
@@ -801,6 +866,8 @@
 
   // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
   let sceneOpening = $state.raw<SceneOpening | null>(null);
+  // Cột hay bảng mở kèm khi «Thư viện chức năng» đưa về nơi đang viết (phiếu P-F70).
+  let aidOpening = $state.raw<AidOpening | null>(null);
 
   // Ghi chỗ đang xem vào mục lịch sử của màn trước khi đi, nên Lùi và nút quay lại đều về đúng chỗ.
   function openFromFeature(
@@ -808,11 +875,13 @@
     target: DocTarget,
     scene: OpenedScene | null,
     returnTo: URLSearchParams,
+    aid?: WritingAid,
   ) {
     if (route.page !== "feature" || route.id !== id || isWindowClosing())
       return;
     setFeatureParams(id, returnTo);
     sceneOpening = scene && { target, scene };
+    aidOpening = aid ? { target, aid } : null;
     openDoc(target);
   }
 
@@ -925,6 +994,7 @@
     if (draftDialog !== null) reopenedBehindDialog = true;
     if (!searchOpening?.snapshot) searchOpening = null;
     startupResume = null;
+    restoredPlaces = null;
     routeVersion += 1;
   }
 
@@ -989,7 +1059,11 @@
 
   function draftWritten({ target }: DraftMoved) {
     movedDocs.set(target.doc_id, target.context_id);
-    if (studioSpace) studioSpace = rehomeDoc(studioSpace, target);
+    if (pointDoc) pointDoc = settled(pointDoc);
+    if (studioSpace) {
+      studioSpace = rehomeDoc(studioSpace, target);
+      rememberLayout(studioSpace);
+    }
     trail = trail.map(settle);
     if (lastStudio) lastStudio = settle(lastStudio);
     writingPlace.rehome(settled);
@@ -1265,10 +1339,12 @@
     if (next.page === "studio") {
       // Sang Doc khác từ Studio giữ nơi đã mở Doc trước; quay về từ Tìm kiếm, Cài đặt lấy lại đường cũ.
       if (route.page === "studio") return trail;
+      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó. Xét trước lượt cắt: cảnh có thể
+      // thuộc chính Chương vừa viết, đã nằm trên đường; chỉ bỏ mục cũ của Chương đó.
+      if (isTimeline(route))
+        return [route, ...trail.filter((place) => !samePlace(place, next))];
       const back = trail.findIndex((place) => samePlace(place, next));
       if (back >= 0) return trail.slice(back + 1);
-      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó.
-      if (isTimeline(route)) return [route, ...trail];
       return inLibrary ? [route] : [];
     }
     if (
@@ -1297,7 +1373,7 @@
   function show(received: Route) {
     const next = settle(received);
     settingsQuery = "";
-    if (next.page === "settings" && next.data) group = "data";
+    if (next.page === "settings" && next.group) group = next.group;
     draftDialog = null;
     reopenedBehindDialog = false;
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
@@ -1372,7 +1448,14 @@
       docHref(sceneOpening.target) !== routeHref(next)
     )
       sceneOpening = null;
+    if (
+      next.page !== "studio" ||
+      aidOpening === null ||
+      docHref(aidOpening.target) !== routeHref(next)
+    )
+      aidOpening = null;
     if (next.page === "studio") visitStudio(next);
+    else if (route.page === "studio") void layoutKeeper.flush();
     route = next;
     routeVersion += 1;
     startupResume =
@@ -1381,6 +1464,7 @@
         ? cardResume
         : null;
     if (startupResume) writingPlace.write(startupResume.target);
+    restoredPlaces = null;
     cardResume = null;
     draftRequest = null;
     draftError = null;
@@ -1478,7 +1562,27 @@
     }
     try {
       const resume = await read();
-      if (resume !== null && !staysPut()) {
+      // Không có điểm thì ở Thư viện như trước, bố cục chờ tới lúc vào Soạn thảo. Đích dự phòng không phải nơi tác giả
+      // vừa viết, nên không mở thêm khung.
+      const point = resume === null || resume.fallback ? null : resume.target;
+      const reopened =
+        resume === null || openedLayout === null || staysPut()
+          ? null
+          : reopenStudio(openedLayout, point, t("studio.page.title"));
+      if (point !== null) pointDoc = point;
+      if (resume !== null && openedLayout !== null && reopened !== null) {
+        const { space, address, editing } = reopened;
+        studioSpace = space;
+        restoredPlaces = openedLayout.places;
+        // Điểm Viết tiếp chỉ đặt con trỏ, và chỉ ở khung đang sửa.
+        startupResume =
+          editing !== null && sameDoc(editing, resume.target) ? resume : null;
+        const place: StudioRoute = { page: "studio", target: address };
+        route = place;
+        visitStudio(place);
+        writingPlace.write(editing ?? address);
+        replaceRoute(route);
+      } else if (resume !== null && !staysPut()) {
         startupResume = resume;
         const place: StudioRoute = { page: "studio", target: resume.target };
         route = place;
@@ -1515,6 +1619,7 @@
 
   const studioStatus = $derived<StudioStatusOptions>({
     enabled: appearance.statusItems,
+    chapterLength: appearance.chapterLength,
     ontoggle: (id: StatusItemId) =>
       preferences.change({
         ...appearance,
@@ -1528,7 +1633,7 @@
     backupChanges,
     onreview: (story: StoryId) =>
       navigate({ page: "story", storyId: story, tab: "review-queue" }),
-    onbackup: () => navigate({ page: "settings", data: true }),
+    onbackup: () => navigate({ page: "settings", group: "data" }),
     recovery: settingsBackup,
     vaultFolder,
     onconnected: folderConnected,
@@ -1597,6 +1702,7 @@
     damage.reset();
     try {
       await preferences.drain();
+      await layoutKeeper.flush();
       let opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
       if (
@@ -1643,6 +1749,28 @@
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
+      restoredPlaces = null;
+      openedLayout = await openLayout(
+        commands,
+        layoutKeeper,
+        {
+          tab: (id) => realFeatureViews("tab").some((view) => view.id === id),
+          frame: (id) => id === PROFILE_VIEW,
+        },
+        appearance.restoreTabs,
+      );
+      studioSpace = openedLayout.space;
+      pointDoc = openedLayout.resume;
+      readingPlaces = openedLayout.reading;
+      if (openedLayout.dropped > 0) {
+        showToast({
+          message: t("studio.page.frames_dropped", {
+            count: openedLayout.dropped,
+          }),
+        });
+        // Ghi lại bố cục đã bớt khung, để lần mở sau không báo lại.
+        if (studioSpace) rememberLayout(studioSpace);
+      }
       lastStudio =
         landing === "startup" && route.page === "studio" ? route : null;
       writingPlace.reset(lastStudio?.target ?? null);
@@ -1999,7 +2127,12 @@
       () => undefined,
     );
     void start();
-    return onScreensAsked(askToDrop);
+    const stopAsking = onScreensAsked(askToDrop);
+    const stopWriting = onWindowClosing(() => layoutKeeper.flush());
+    return () => {
+      stopAsking();
+      stopWriting();
+    };
   });
 </script>
 
@@ -2015,10 +2148,16 @@
 {#if !inShell}
   <div class="window">
     <TitleBar {frame} {place} railOnLeft={false} />
-    {#if vaultGate !== null && route.page !== "vault_status"}
+    {#if vaultClosed}
       <div class="vault-gate-layout">
         <div class="rail-slot">
-          <Navbar {inLibrary} {libraryHref} vaultClosed />
+          <Navbar
+            {inLibrary}
+            {libraryHref}
+            vaultClosed
+            inHelp={helpOpen}
+            onhelp={() => (helpOpen = !helpOpen)}
+          />
         </div>
         <div
           class="scroll-pane"
@@ -2026,37 +2165,44 @@
           onblur={releasePane}
           bind:this={pane}
         >
-          <VaultGate
-            bind:this={gateView}
-            screen={vaultGate}
-            folder={vaultGate === "closed"
-              ? vaultTargets?.last_opened?.folder_exists
-                ? vaultTargets.last_opened.vault_folder
-                : null
-              : vaultGate === "failed"
-                ? retryFolder
-                : (vaultTargets?.last_attempt?.vault_folder ?? null)}
-            {workspaceOpened}
-            backupPaused={gateBackupPaused}
-            recovery={settingsBackup}
-            onconnected={folderConnected}
-            openingVault={activeVaultAction !== null || restoring}
-            vaultLookupError={vaultGate === "failed" ? null : vaultLookupError}
-            pickError={vaultPickError}
-            canRetry={vaultGate === "failed" || retryFolder !== null}
-            failure={startError}
-            {damage}
-            firstVaultError={vaultGate === "closed" ? startError : null}
-            unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ?? null}
-            neverOpened={vaultTargets !== null &&
-              vaultTargets.last_opened === null}
-            open={() => chooseVaultFolder("open")}
-            create={() => chooseVaultFolder("create")}
-            restore={settingsBackup && (() => chooseVaultFolder("restore"))}
-            {reopen}
-            retry={retryOpening}
-            continueWriting={() => void runVaultAction(continueStartup)}
-          />
+          {#if helpOpen}
+            <VaultHelp {readVersion} onback={() => (helpOpen = false)} />
+          {:else if vaultGate !== null}
+            <VaultGate
+              bind:this={gateView}
+              screen={vaultGate}
+              folder={vaultGate === "closed"
+                ? vaultTargets?.last_opened?.folder_exists
+                  ? vaultTargets.last_opened.vault_folder
+                  : null
+                : vaultGate === "failed"
+                  ? retryFolder
+                  : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+              {workspaceOpened}
+              backupPaused={gateBackupPaused}
+              recovery={settingsBackup}
+              onconnected={folderConnected}
+              openingVault={activeVaultAction !== null || restoring}
+              vaultLookupError={vaultGate === "failed"
+                ? null
+                : vaultLookupError}
+              pickError={vaultPickError}
+              canRetry={vaultGate === "failed" || retryFolder !== null}
+              failure={startError}
+              {damage}
+              firstVaultError={vaultGate === "closed" ? startError : null}
+              unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ??
+                null}
+              neverOpened={vaultTargets !== null &&
+                vaultTargets.last_opened === null}
+              open={() => chooseVaultFolder("open")}
+              create={() => chooseVaultFolder("create")}
+              restore={settingsBackup && (() => chooseVaultFolder("restore"))}
+              {reopen}
+              retry={retryOpening}
+              continueWriting={() => void runVaultAction(continueStartup)}
+            />
+          {/if}
         </div>
       </div>
     {:else}
@@ -2144,6 +2290,7 @@
               "page_size",
               "status_items",
               "frame_gap",
+              "restore_tabs",
             ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
@@ -2157,7 +2304,22 @@
             onappearance={preferences.change}
             onbindings={() => undefined}
             onback={() => navigate(settingsReturn)}
-          />
+            {readVersion}
+            onopen={(page: "archive" | "features") =>
+              navigate({
+                page: "feature",
+                id: page === "features" ? "feature-library" : page,
+                params: new URLSearchParams(),
+              })}
+          >
+            {#snippet write(disabled: boolean)}
+              <LiveWritingSettings
+                values={appearance}
+                {disabled}
+                onchange={preferences.change}
+              />
+            {/snippet}
+          </SettingsGeneral>
         {/if}
         <SettingsPage
           grouped
@@ -2420,7 +2582,7 @@
       needsBackup={noDestination && !backupNoticeHidden}
       {vaultSynced}
       failedBackup={backupFailure && failedName(backupFailure)}
-      onchoosebackup={() => navigate({ page: "settings", data: true })}
+      onchoosebackup={() => navigate({ page: "settings", group: "data" })}
       onhidebackup={() => (backupNoticeHidden = true)}
       {sameDrive}
       onhidesamedrive={hideSameDrive}
@@ -2431,7 +2593,17 @@
         (() => chooseVaultFolder("restore", "library"))}
     >
       {#snippet resume(head: Snippet<[ResumeHead]>)}
-        <LiveResumeCard {commands} onresume={resumeFromCard} children={head} />
+        <LiveResumeCard
+          {commands}
+          onresume={resumeFromCard}
+          onarchive={(focus: string) =>
+            navigate({
+              page: "feature",
+              id: "archive",
+              params: new URLSearchParams({ focus }),
+            })}
+          children={head}
+        />
       {/snippet}
     </LibraryPage>
   {:else if route.page === "story"}
@@ -2529,7 +2701,10 @@
       version={routeVersion}
       space={studioSpace}
       onspace={keepSpace}
-      onwrite={(target: DocTarget) => writingPlace.write(target)}
+      onwrite={docWritten}
+      restored={restoredPlaces}
+      readingOf={(frameId: string) => readingPlaces.get(frameId) ?? null}
+      onreading={keepReading}
       frameGap={appearance.frameGap}
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
@@ -2543,9 +2718,14 @@
       resume={startupResume}
       {searchOpening}
       {sceneOpening}
+      {aidOpening}
       status={studioStatus}
       features={scopeFeatures}
-      oneditable={vaultUsable}
+      oneditable={() => {
+        // Mở lại bố cục mà khung đang sửa không phải Doc của điểm Viết tiếp: vẫn là lúc viết được.
+        if (restoredPlaces !== null) markReady(commands, "resume_editable");
+        vaultUsable();
+      }}
       onopenmain={openMainFromSnapshot}
       readOnly={vaultReadOnly}
       {libraryHref}
@@ -2584,7 +2764,8 @@
             target: DocTarget,
             scene: OpenedScene | null,
             returnTo: URLSearchParams,
-          ) => openFromFeature(id, target, scene, returnTo)}
+            aid?: WritingAid,
+          ) => openFromFeature(id, target, scene, returnTo, aid)}
           onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
         />
       {/key}

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -18,10 +18,10 @@
 | 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 284 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 580–684 | 580–684 | 446 |
-| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
-| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
-| 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 235 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 580–684 | 580–684 | 442 |
+| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 64 |
+| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 136 |
+| 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 228 |
 | 10 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 64–108 | 64–108 | 170 |
 | 11 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 178–213 | 178–213 | 56 |
 

@@ -123,6 +123,7 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
         follows_vault: res.follows_vault,
         same_drive: res.same_drive,
         unavailable: res.unavailable,
+        vault_folder_unavailable: res.vault_folder_unavailable,
         state: res.state,
         // P-A35 trả thế hệ từ cũ tới mới; giao diện chọn phần tử đầu làm bản mới nhất.
         generations: [...res.generations].reverse(),

@@ -129,15 +129,29 @@
       : t("command_palette.foot");
   });
 
-  // Bộ gõ sửa dấu của cùng một chữ («sau» → «sáu») không đổi kết quả, nên dòng đang chọn phải đứng yên.
+  // Bộ gõ sửa dấu của cùng một chữ («sau» → «sáu») không đổi tập kết quả, chỉ có thể đổi thứ tự lệnh: dòng tác giả đã
+  // chọn phải đứng yên, còn chưa chọn thì vẫn là dòng đầu.
+  let picked: PaletteRow | undefined;
   const searchKey = $derived(`${mode}/${parsed.scope}/${parsed.text}`);
   $effect.pre(() => {
     void searchKey;
     untrack(() => {
       active = 0;
+      picked = undefined;
       if (results) results.scrollTop = 0;
     });
   });
+  $effect.pre(() => {
+    void parsed.accented;
+    untrack(() => {
+      const at = picked === undefined ? -1 : rows.indexOf(picked);
+      if (at >= 0) active = at;
+    });
+  });
+  function pick(at: number): void {
+    active = at;
+    picked = rows[at];
+  }
 
   // Ctrl+P khi Bảng lệnh đang mở (và ngược lại) đổi khung sang lối kia với ô trống.
   let shownMode = untrack(() => mode);
@@ -275,7 +289,7 @@
   }
 
   function move(step: 1 | -1): void {
-    active = stepRow(rows.length, active, step);
+    pick(stepRow(rows.length, active, step));
     // Về dòng đầu thì cuộn hẳn lên để thấy cả tên nhóm.
     if (active === 0) results?.scrollTo({ top: 0 });
     else
@@ -375,6 +389,7 @@
               aria-selected={at === active}
               aria-disabled={off !== null || undefined}
               onmousedown={(event) => event.preventDefault()}
+              onpointermove={() => pick(at)}
               onclick={() => choose(row)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -562,7 +577,7 @@
     cursor: pointer;
   }
 
-  .row:hover,
+  /* Không có nền rê chuột riêng: chuột di chuyển thì dời dòng đang chọn, như `Dropdown` (HD-277). */
   .row[aria-selected="true"] {
     background: var(--color-selected);
   }

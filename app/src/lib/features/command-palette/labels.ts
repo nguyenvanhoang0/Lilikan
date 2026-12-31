@@ -10,12 +10,13 @@ import type {
 } from "./palette";
 
 export function labelCommand(command: PaletteCommand): LabeledCommand {
-  const { labelKey, viewTitleKey, menuKey } = command;
+  const { labelKey, viewTitleKey, aliasKey, menuKey } = command;
   return {
     kind: "command",
     command,
     label: t(labelKey, viewTitleKey ? { view: t(viewTitleKey) } : {}),
     menu: t(menuKey),
+    ...(aliasKey ? { alias: t(aliasKey) } : {}),
   };
 }
 

@@ -720,3 +720,43 @@ fn a75_merge_parts_follow_their_codec() {
         None
     );
 }
+// Nghiệm thu P-F17: tag gắn bằng ca dùng đi qua sao lưu, phục hồi và sao chép Truyện.
+#[test]
+fn tags_set_by_the_author_survive_restore_and_story_copy() {
+    use super::super::{
+        commands::{WikiProfileGetReq, WikiTagListReq, wiki_profile_get, wiki_tag_list},
+        tags::set_profile_tag,
+    };
+    let (f, s) = pair();
+    set_wiki_level(&f.vault, ScopeTarget::Story(StoryId(s)), ModuleLevel::Basic);
+    for (profile, name) in [(H, "Bến Gió"), (Y, "bến gió"), (Y, "Lái đò")] {
+        set_profile_tag(&f.vault, OpId::new(), profile, name, true, 9).unwrap();
+    }
+    let check = |f: &Fixture, scope_id: Uuid| {
+        let sau = id(
+            f,
+            "SELECT profile_id FROM wiki_profiles JOIN objects ON object_id=profile_id
+             WHERE owner_scope_id=?1 AND title='Ông Sáu'",
+            scope_id,
+        );
+        let tags = |profile_id| {
+            wiki_profile_get(&f.vault, WikiProfileGetReq { profile_id })
+                .unwrap()
+                .tags
+                .into_iter()
+                .map(|tag| tag.name)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(tags(hanh(f, scope_id)), ["Bến Gió"]);
+        assert_eq!(tags(sau), ["Bến Gió", "Lái đò"]);
+        let used = wiki_tag_list(&f.vault, WikiTagListReq { scope_id }).unwrap();
+        assert_eq!(used.tags, ["Bến Gió", "Lái đò"]);
+    };
+    check(
+        &Fixture::restore(&f.capture(s, &WikiCodec), &WikiCodec).unwrap(),
+        s,
+    );
+    copy(&f, s);
+    check(&f, s);
+    check(&f, other(&f, s));
+}

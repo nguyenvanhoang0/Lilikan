@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 07:05 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-395 đến HD-397.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 80–140 | 80–140 | 115 |
 | 2 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 1–120 | 1–120 | 453 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 1–60 | 1–60 | 410 |
-| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 646 |
+| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 651 |
 
 ## Mục tiêu
 
@@ -35,6 +35,9 @@
 | 6b | Chỉ bàn phím: gõ, Enter hai lần, Esc, Enter; Enter khi đang ghép chữ | mở đúng cảnh thứ hai; Enter thuộc về bộ gõ |
 | 7 | Ctrl+F ở trang Timeline; ở tab Timeline trong Soạn thảo khi có Chương đang sửa ở tab khác | vào ô này; cũng vậy, không mở thanh Tìm của Chương đang bị ẩn |
 | 8 | 3.000 cảnh | gõ không giật, ghi số đo |
+| 9 | Chọn Arc tên 103 ký tự ở cửa sổ 1.100 px: dòng cảnh cao 756 px, tên cảnh mỗi hàng một chữ cái (HD-395) | tên Arc ở dòng cảnh tối đa nửa dòng, một dòng, có «…» và chú giải, đúng kiểu dòng Chương đang làm |
+| 10 | Đang bật «Chỉ hiện Arc này» mà tạo Arc mới; chọn một Arc trống; gỡ cảnh cuối khỏi Arc đang lọc: cả Timeline trống trơn (HD-396) | tạo Arc thì tắt công tắc; mọi lượt lọc ra trống có một câu kèm «Bỏ lọc», focus vào nút đó |
+| 11 | Từ 9 Arc, «Loại cảnh», công tắc và «+ Arc» trôi khỏi màn hình (HD-397) | chỉ danh sách Arc cuộn; phạm vi, tìm, loại cảnh ở trên, công tắc và «+ Arc» ở chân cột; ô chọn không co lại |
 
 ## Phạm vi sửa
 
@@ -45,6 +48,7 @@
 - Tìm trên bảng mà màn đang vẽ, bỏ dấu bằng `foldVi`; không gọi lệnh mới.
 - Ca 7: `findKeys` ở `StudioPage.svelte` nghe cả cửa sổ. Một luật: tab đang xem là một màn thì `findKeys` không nhận phím; [P-F19](P-F19-trang-ung-dung-thanh-tab.md) dùng lại luật này.
 - Bản thiết kế chỉ vẽ «Tìm Arc»: ghi Chỗ lệch.
+- Hàng 11 chưa có trong A25: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 

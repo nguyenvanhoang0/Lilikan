@@ -186,8 +186,11 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     const expectOne = async (name) => {
+      // Đổi nhóm thì khung cuộn đổi theo sau một nhịp vẽ: đợi yên rồi mới đếm.
+      await expect
+        .poll(async () => (await gutters(page)).length, { message: name })
+        .toBeLessThanOrEqual(1);
       const found = await gutters(page);
-      expect(found.length, name).toBeLessThanOrEqual(1);
       for (const { top } of found)
         expect(top, name).toBeGreaterThanOrEqual(FRAME);
       expect(await frameBoxes(page), name).toEqual(flush(width));
@@ -356,7 +359,10 @@ const openDataSettings = async (page) => {
   await page.goto("/");
   const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
   await rail.getByRole("link", { name: "Cài đặt" }).click();
-  await page.locator("aside nav button").nth(2).click();
+  await page
+    .getByRole("navigation", { name: "Nhóm cài đặt" })
+    .getByRole("button", { name: "Dữ liệu" })
+    .click();
 };
 const openSearchResults = async (page) => {
   await page.goto("/#/search");

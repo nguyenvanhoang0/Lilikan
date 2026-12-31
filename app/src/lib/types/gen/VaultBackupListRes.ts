@@ -17,4 +17,8 @@ follows_vault: boolean,
 /**
  * Nơi lưu cùng ổ với vùng dữ liệu của Lilikan. Trống khi không so được.
  */
-same_drive: boolean | null, unavailable: VaultBackupUnavailable | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };
+same_drive: boolean | null, unavailable: VaultBackupUnavailable | null, 
+/**
+ * Vì sao chính thư mục kho không làm nơi lưu được, tính cả khi tác giả đang dùng nơi khác.
+ */
+vault_folder_unavailable: VaultBackupUnavailable | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };

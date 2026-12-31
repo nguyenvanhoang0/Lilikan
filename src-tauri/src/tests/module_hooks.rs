@@ -1,5 +1,8 @@
 //! Nghiệm thu P-A84 qua IPC: một danh sách điểm nối cho mọi lệnh, và lượt xét lại sau khi nhập.
-use std::cell::{Cell, RefCell};
+use std::{
+    any::Any,
+    cell::{Cell, RefCell},
+};
 
 use lilikan_core::{
     common::{
@@ -49,7 +52,15 @@ thread_local! {
     static FAILS: Cell<bool> = const { Cell::new(false) };
     /// Các việc đang mở lúc điểm nối lỗi được gọi, để biết mô-đun đứng trước đã ghi.
     static OPEN_AT_FAILURE: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// Thứ tự kể ở lần gọi trước và lần gọi sau của mỗi lượt đổi mạch kể.
+    static ORDERS: RefCell<Vec<(String, String)>> = const { RefCell::new(vec![]) };
 }
+
+/// Khóa của mọi Chương rồi mọi cảnh, theo thứ tự.
+const ORDER: &str = "SELECT coalesce(group_concat(hex(id)),'') FROM (
+    SELECT id FROM (SELECT 0 part,sort_key place,chapter_id id FROM chapter_placements
+                    UNION ALL SELECT 1,plan_sort_key,scene_id FROM tl_scenes)
+    ORDER BY part,place,id)";
 
 /// Mọi việc đang mở trong một chuỗi. So danh sách, không so số lượng: một lượt có thể vừa mở vừa đóng việc.
 const OPEN_WORK: &str = "SELECT coalesce(group_concat(source_part||dedupe_key||payload,char(10)
@@ -66,6 +77,19 @@ impl Probe {
             return Err(AppError::new("db.busy").with_detail("probe"));
         }
         CALLS.with_borrow_mut(|calls| calls.push(call));
+        Ok(())
+    }
+    fn order(tx: &Transaction<'_>) -> Result<String, AppError> {
+        Ok(tx.query_row(ORDER, [], |row| row.get(0))?)
+    }
+    fn keep(tx: &Transaction<'_>) -> Result<Option<Box<dyn Any>>, AppError> {
+        Ok(Some(Box::new(Self::order(tx)?)))
+    }
+    fn compare(tx: &Transaction<'_>, held: Option<Box<dyn Any>>) -> Result<(), AppError> {
+        let old = held.and_then(|held| held.downcast::<String>().ok());
+        let old = *old.expect("the first call kept the order");
+        let new = Self::order(tx)?;
+        ORDERS.with_borrow_mut(|orders| orders.push((old, new)));
         Ok(())
     }
 }
@@ -86,6 +110,23 @@ impl VolumeLifecycleHook for Probe {
     }
 }
 impl NarrativeChangeHook for Probe {
+    fn before(
+        &self,
+        tx: &Transaction<'_>,
+        _: ContextId,
+        _: &[ChapterId],
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        Self::keep(tx)
+    }
+    fn apply_after(
+        &self,
+        tx: &Transaction<'_>,
+        change: &NarrativeChange,
+        held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
+        Self::compare(tx, held)?;
+        NarrativeChangeHook::apply(self, tx, change)
+    }
     fn apply(&self, tx: &Transaction<'_>, change: &NarrativeChange) -> Result<(), AppError> {
         let (kind, ids) = match &change.kind {
             NarrativeKind::Moved(ids) => ("moved", ids),
@@ -97,6 +138,18 @@ impl NarrativeChangeHook for Probe {
     }
 }
 impl SceneChangeHook for Probe {
+    fn before(&self, tx: &Transaction<'_>, _: ContextId) -> Result<Option<Box<dyn Any>>, AppError> {
+        Self::keep(tx)
+    }
+    fn apply_after(
+        &self,
+        tx: &Transaction<'_>,
+        change: &SceneChange<'_>,
+        held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
+        Self::compare(tx, held)?;
+        SceneChangeHook::apply(self, tx, change)
+    }
     fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError> {
         Self::record(tx, format!("scene {:?}", change.scenes))
     }
@@ -592,6 +645,39 @@ fn a_moved_scene_opens_work_with_the_time_of_the_move() {
     request["op_id"] = json!(op());
     c.app.call("tl_scene_move", request);
     assert_eq!(calls(), Vec::<String>::new());
+}
+
+// Nghiệm thu P-G62 qua IPC: ca 1, 3 đọc được thứ tự cũ rồi thứ tự mới; ca 1b đổi chỗ Quyển không
+// gọi mô-đun nào.
+#[test]
+fn modules_see_the_order_before_and_after_a_command() {
+    let c = Case::new();
+    let (first, second) = twin_scenes(&c);
+    let order = || c.write(Probe::order);
+    let mut scene_move = c.on_scene(second);
+    scene_move["position"] = json!({"volume_id":null,"before_scene_id":first});
+    let chapter_move = c.move_chapter(c.chapters[3], Some(c.volume), Some(c.chapters[1]));
+    for (command, request) in [
+        ("lib_chapter_move", chapter_move),
+        ("tl_scene_move", scene_move),
+        ("vault_archive", c.archive(c.chapters[0])),
+    ] {
+        ORDERS.take();
+        let old = order();
+        c.twice(command, request);
+        assert_eq!(ORDERS.take(), [(old.clone(), order())], "{command}");
+        assert_eq!(old == order(), command == "vault_archive", "{command}");
+    }
+
+    let other = c.app.call(
+        "lib_volume_create",
+        json!({"op_id":op(),"story_id":c.story}),
+    );
+    calls();
+    let request = json!({"op_id":op(),"story_id":c.story,"volume_id":other["volume_id"],
+        "before_volume_id":c.volume});
+    assert_eq!(c.twice("lib_volume_move", request), Vec::<String>::new());
+    assert_eq!(ORDERS.take(), []);
 }
 
 // Nghiệm thu P-A84: ca 6.

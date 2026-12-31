@@ -140,15 +140,8 @@
     else focusCard();
   }
 
-  function viewArchive(doc: OpenedDoc): void {
-    showToast({
-      message: t(
-        doc.notice === "lost_doc"
-          ? "resume.sample.archive_doc"
-          : "resume.sample.archive_version",
-        { no: doc.chapterNo, version: doc.labels.version ?? "" },
-      ),
-    });
+  function viewArchive(): void {
+    showToast({ message: t("resume.sample.archive_doc") });
   }
 </script>
 
@@ -192,7 +185,7 @@
           <ResumeNotice
             name={doc.notice}
             labels={doc.labels}
-            onarchive={() => viewArchive(doc)}
+            onarchive={doc.archived ? viewArchive : undefined}
           />
         {/if}
         {#if doc.fromToc}

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 21:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Lưu trữ, Thư viện.
-- **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp); **Mở khóa** —
@@ -33,6 +33,8 @@
 | 4b | Đổi sang kho khác rồi về | danh sách nhớ trống ở mỗi lần mở kho: hai kho có thể dùng chung ID Truyện ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md)) |
 | 4c | Gom ba Chương, dời một Chương trong đó, Ctrl+Z hai lần | cả hai lượt về đúng chỗ, lần hai không bị báo «đã sửa tiếp» |
 | 4d | Dời ở trang Quyển, đã sang trang Truyện | trang đang đứng tự đọc lại; focus ở lại trang này |
+| 4e | Khôi phục Chương 9 ở Thư viện › Lưu trữ, bấm Ctrl+Z ngay tại đó | Chương 9 về lại Lưu trữ, thông báo nêu tên Truyện. Sang trang của Truyện đó bấm thì cũng được |
+| 4f | Cất một bản thảo độc lập ở Thư viện, bấm Ctrl+Z | bản thảo về chỗ cũ |
 | 5 | Lượt không còn hoàn tác được vì đã sửa tiếp | nói rõ lý do như nút «Hoàn tác» nay nói, không đổi gì |
 | 6 | Không còn lượt nào | câu ngắn «Không còn gì để hoàn tác ở đây.» |
 | 7 | Hộp thoại, menu đang mở; đang ghép chữ Telex; giữ phím lặp | không chạy; lặp phím chỉ tính một lần |
@@ -48,6 +50,7 @@
 - **Đổi tên** nay không có Hoàn tác: nhớ tên cũ, hoàn tác bằng chính lệnh đổi tên, chỉ khi tên chưa bị đổi tiếp.
 - **Dời một Chương** nay hoàn tác bằng một lượt dời mới nên không trả đúng khóa thứ tự cũ (ca 4c): cho đi qua `lib_chapters_move` và `lib_chapters_move_undo`.
 - Hoàn tác «Tạo Chương từ bản thảo» do [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) nối. Nhớ tối đa 20 lượt mỗi Truyện trong bộ nhớ, không ghi kho.
+- Mỗi lượt nhớ kèm Truyện (hoặc «Thư viện») và trang đã làm. Ở trang Truyện, Quyển: lượt gần nhất của Truyện đó. Ở Thư viện: lượt gần nhất **làm tại Thư viện**, của bất kỳ Truyện nào.
 - Bấm «Hoàn tác» ở thông báo thì lượt đó cũng ra khỏi danh sách nhớ.
 - Hiện Ctrl+Z ở danh sách phím tắt và ở gợi ý của nút «Hoàn tác».
 - **Lịch sử cấu trúc** (hoàn tác qua phiên, bảng ở ⋯ của Truyện) để bản thử thứ hai, như A20 §5; không thuộc phiếu này.
@@ -82,7 +85,7 @@ Truyện có Quyển 1, Quyển 2, bấm «Chương mới» ở đầu trang Tru
 ### Hợp đồng
 
 - Chỉ sửa giao diện: `StoryPage.svelte` đang luôn gửi «không Quyển». A0 đặt vào Quyển cuối danh sách, dễ rơi vào Quyển còn trống: ghi Chỗ lệch. Câu ở ca 7 có trong A21 mục 1: ghi Chỗ lệch. Thông báo theo phiếu này, thêm vế «Chương 7 đến 12 đổi số» của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) khi có. Quyển chưa có tên vẫn ghi số.
-- #1296 ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md)) đang sửa cùng chỗ: bên gộp sau lấy `main`. [P-E82](P-E82-sap-lai-trang-truyen.md) đổi hình nút này sau, giữ nơi đến.
+[P-E82](P-E82-sap-lai-trang-truyen.md) đổi hình nút này sau, giữ nơi đến.
 
 ## Tiến độ
 

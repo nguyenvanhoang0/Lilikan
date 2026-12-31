@@ -101,6 +101,7 @@ Quay kho đang tốt về một bản sao lưu cũ.
 - Thiết lập chỉ lấy ở bản cũ còn mang đúng mã kho, không thì lấy tệp chép.
 - Ca 6 có thêm bộ thử riêng cho Windows: giữ tệp không cho đổi tên. Chỉ CI Windows chạy được ca này.
 - Ngoài Phạm vi sửa: `app/src/lib/workspace/writing-session.ts`, một hàm bỏ phiên, vì cổng kết phiên nằm ở đó.
+- Đã lấy `main` 1/1 3:00 và gỡ xung đột ở `App.svelte` (màn Trợ giúp của P-F70 bọc màn «Chưa mở được kho»), `sample-backup.ts` và tệp sinh `gen/commands.ts`: giữ đủ hai bên, không đổi cách làm.
 
 **Cách làm**
 - Phép kiểm hỏng: `Vault::check_workspace` (`storage/probe.rs`), trả `Sound`, `Damaged`, `Busy`. Chỉ `Damaged` mở đường thay kho; tệp bị giữ thì thử lại theo ngân sách sẵn có rồi trả `Busy`.

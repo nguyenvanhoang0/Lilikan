@@ -14,6 +14,7 @@
   import {
     DEFAULT_PAGE_SIZE,
     filterRows,
+    tagOptions,
     typeOptions,
     type WikiFilter,
   } from "./browse";
@@ -25,6 +26,8 @@
     rows: readonly WikiProfileRow[];
     types: readonly WikiTypeEntry[];
     situation: ViewState;
+    // Mới đọc được một phần: tag đang lọc có thể nằm ở phần chưa đọc.
+    partial?: boolean;
     profileHref: (id: string) => string;
     memory?: BrowseState;
     // Nhận nguồn đang lọc, để hồ sơ mới vào đúng nơi đang xem.
@@ -37,6 +40,7 @@
     rows,
     types,
     situation,
+    partial = false,
     profileHref,
     oncreate,
     onretry,
@@ -54,6 +58,16 @@
   let composing = false;
   let query = $state(untrack(() => browseState.view.query));
 
+  const tags = $derived(tagOptions(rows));
+  // Tag đang lọc vừa rời khỏi hồ sơ cuối cùng thì trở về mọi tag.
+  const tag = $derived(
+    tags.some(({ value }) => value === view.tag) ? view.tag : "",
+  );
+  $effect(() => {
+    // Danh sách trống hoặc thiếu trang có thể là chưa đọc xong, chưa nói được tag đã mất.
+    if (rows.length > 0 && !partial && view.tag !== tag) filterBy({ tag });
+  });
+
   const matches = $derived(
     situation === "no_match"
       ? []
@@ -61,6 +75,7 @@
           query,
           type: view.type,
           source: view.source,
+          tag,
         }),
   );
   const pages = $derived(
@@ -181,6 +196,17 @@
         onchange={(value: string) =>
           filterBy({ source: value as WikiFilter["source"] })}
       />
+      {#if tags.length > 0}
+        <Dropdown
+          label={t("wiki_browse.filter.tag")}
+          options={[
+            { value: "", label: t("wiki_browse.filter.tag_all") },
+            ...tags,
+          ]}
+          value={tag}
+          onchange={(value: string) => filterBy({ tag: value })}
+        />
+      {/if}
     </div>
     {#if visible.length === 0}
       <EmptyState
