@@ -120,8 +120,8 @@ Giao diện ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đề xuất giá tr�
   - Xuống dòng trong đoạn không nối hai tiếng thành một tên.
   - Việc tác giả đã bỏ qua vẫn đóng khi hồ sơ gộp sang hồ sơ khác.
   - Viết lại chữ sát cả hai bên chỗ đã từ chối thì N3 báo mất neo, chỗ đó được hỏi lại (P-M93, bất biến 5).
+- **TL đã trả lời 31/12:** lượt không ghi biên nhận thì màn giữ dấu và trạng thái duyệt trước đó từ danh sách đã đọc; đã nêu ở mô tả `wiki_candidate_decide`.
 - **Câu hỏi cho TL:**
-  1. Gửi lại lượt đã ghi thì «dấu và trạng thái duyệt trước đó» là trạng thái sau lượt đầu. Đề xuất màn giữ hai thứ đó từ `wiki_candidate_list` (có sẵn `later`, `reviewed`).
-  2. Mốc đã duyệt bị dọn khỏi lịch sử trước khi hoàn tác thì Chương về «chưa duyệt». Được không?
-  3. Kỹ năng đã học của hồ sơ vừa tạo không giữ hồ sơ lại khi hoàn tác, vì hợp đồng gộp không đếm nó khi chưa có đích. Có cần tính không?
+  1. Mốc đã duyệt bị dọn khỏi lịch sử trước khi hoàn tác thì Chương về «chưa duyệt». Được không?
+  2. Kỹ năng đã học của hồ sơ vừa tạo không giữ hồ sơ lại khi hoàn tác, vì hợp đồng gộp không đếm nó khi chưa có đích. Có cần tính không?
 - **Tiêu hao:** hai phiên; phiên này vượt mốc 150k token trước khi chạy xong bộ kiểm, không đo được số chính xác và % hạn mức.
