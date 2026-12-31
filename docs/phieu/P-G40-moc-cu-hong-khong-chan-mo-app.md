@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Khởi động, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ). TL sửa 30/12 theo mô phỏng [#1484](https://github.com/nguyenvanhoang0/Lilikan/pull/1484). TL chốt 30/12 theo mô phỏng vòng 2 [#1493](https://github.com/nguyenvanhoang0/Lilikan/pull/1493). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -67,14 +67,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,4 +83,16 @@ Phục hồi từ bản sao lưu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8, mô phỏng #1484, #1493. Ca 1b: `ed_doc_open` dùng cùng phép dò.
+- **Đã xong** Mốc cũ hỏng thì Viết tiếp mở bản mới nhất ở đầu bài, để lại một dòng `damaged_revision` cho mỗi mốc. Màn đọc điểm lỗi có thêm «Mở Thư viện».
+- **Giao dịch** Lỗi đọc đĩa làm SQLite tự lùi giao dịch; trang hỏng cấu trúc (`io.unreadable`, gặp ở Chương dài) làm nó từ chối commit. `n3_editor/history.rs` gặp mốc hỏng kiểu nào cũng bỏ giao dịch, chạy lại lượt mở một lần, bỏ qua mốc đó.
+- **Vòng 1** Sửa 1 Chặn (`io.unreadable`), 1 Nên sửa (ca 4 ở kho chỉ đọc). Ca mới `a_malformed_page_in_history_still_opens`; ca 1b, 2, 3, 7 chạy cả hai kiểu hỏng. `cargo test -p lilikan-core --lib continue_writing` trước khi sửa đỏ bốn ca (ca mới, 1b, 2, 7) vì «database disk image is malformed», sau khi sửa xanh. Kịch bản của người duyệt đạt ở 3.000 đến 10.000 chữ.
+- **Điểm nối** `Editor::take_damaged_history()` trả mã chưa báo; adapter gọi sau `ed_resume_get`, `ed_doc_open`. `Recorder::damaged_revision(code)`. Kiểu trả của lệnh không đổi.
+- **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
+- **Ca đỏ** trên mã cũ: ca 1, 2, 7, lỗi đĩa ở lõi; ca 3, 4, 6 ở Playwright. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng. Hồi quy: ca 3 ở lõi, ca 5.
+- **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
+- **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho» cũ. Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
+- **Kiểm** (Linux) bộ kiểm ở `AGENTS.md` đạt, trừ ba ca lõi `p_c13_…` tệp chỉ đọc đỏ vì máy chạy bằng root, đạt bằng người dùng thường. Playwright 232 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243, không phải bản ghim); cả bộ chờ CI.
+- **Còn mở** CI ở commit cuối. Đã lấy `main` có #1578: `damaged_revision` nay nằm trong bảng `SampleKind` của P-G41. Còn chạm #1556 (`diagnostics/`), #1487, #1565 (danh mục), #1435, #1521, #1545, #1570 (`App.svelte`, `vi.json`).
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** Tên `damaged_revision` do người làm đặt; giữ không?

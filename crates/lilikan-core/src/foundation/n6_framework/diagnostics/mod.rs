@@ -128,6 +128,8 @@ codes! {
         RestoreFailed => "restore_failed",
         /// Giao diện phải tự mở lại; không có khoảng thời gian (P-G42).
         UiRecovery => "ui_recovery",
+        /// Mốc cũ hỏng mà lượt mở Viết tiếp đã bỏ qua (P-G40).
+        DamagedRevision => "damaged_revision",
     }
 }
 
@@ -472,6 +474,16 @@ impl Recorder {
     /// Cấp tay cầm báo lỗi chỉ mục tìm; giữ được qua lúc bộ ghi đóng.
     pub fn search_index_reporter(&self) -> SearchIndexReporter {
         SearchIndexReporter(self.sample_reporter())
+    }
+
+    /// Ghi mã lỗi của một mốc cũ hỏng mà lượt mở đã bỏ qua (P-G40).
+    pub fn damaged_revision(&self, code: &str) {
+        self.sample_reporter().send(
+            SampleKind::DamagedRevision,
+            known_code(code),
+            None,
+            utc_now_ms(),
+        );
     }
 
     /// Xử lý cfg_diag_mark. Từ chối thời lượng âm trước khi đưa vào hàng đợi.

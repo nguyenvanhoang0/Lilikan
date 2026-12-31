@@ -62,6 +62,9 @@ mod rename;
 mod drafts;
 mod edit_rights;
 
+// Mốc cũ hỏng không chặn lượt mở (P-G40).
+mod damaged_history;
+
 mod idea;
 
 // Ảnh bìa: nhập, liệt kê và đọc ảnh (P-B58).
