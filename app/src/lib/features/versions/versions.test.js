@@ -230,7 +230,25 @@ test("a scene break is drawn but does not count as a position", () => {
 
 test("text keeps its format when split for drawing", () => {
   const node = p("a", "đậm", [{ type: "bold" }, { type: "italic" }]);
-  assert.deepEqual(runsOf(node), [{ text: "đậm", bold: true, italic: true }]);
+  const plain = {
+    bold: false,
+    italic: false,
+    underline: false,
+    strike: false,
+    link: false,
+  };
+  assert.deepEqual(runsOf(node), [
+    { ...plain, text: "đậm", bold: true, italic: true },
+  ]);
+  // P-F07 ca 6: ba dấu mới cũng hiện khi so hai phiên bản.
+  const linked = p("b", "bến", [
+    { type: "link", attrs: { href: "https://example.com/" } },
+    { type: "underline" },
+    { type: "strike" },
+  ]);
+  assert.deepEqual(runsOf(linked), [
+    { ...plain, text: "bến", underline: true, strike: true, link: true },
+  ]);
 });
 
 test("assigning ids keeps untouched paragraphs in unchanged and leaves only real edits", () => {

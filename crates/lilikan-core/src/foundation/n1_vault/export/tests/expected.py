@@ -16,6 +16,9 @@ import tempfile
 from pathlib import Path
 
 
+SITE = "https://lilikan.vn"
+
+
 def file_bytes(title, *blocks):
     return ("\n\n".join((f"# {title}", *blocks)) + "\n").encode("utf-8")
 
@@ -55,6 +58,36 @@ def expected():
             "&#32;&#32;&#32;&#32;a\u0302\u0301&#32;&#32;" + "\\\n" + "&#32;&#32;B&#9;",
             "&#32;&#9;&#32;", r"\&#32; x  y",
         ),
+        "mark_nesting": file_bytes(
+            "Ra khơi",
+            f"<u>gió</u> ~~chướng~~ [trang]({SITE})",
+            f"[<u>~~***đủ***~~</u>]({SITE})",
+            f"[xem **trang** này]({SITE})",
+            "<u>A<!---->*(b)*<!---->c</u>",
+            "a<!---->~~(b)~~<!---->c",
+            "a ~~b~~ c",
+            f"[<u>một</u>]({SITE})" + "\\\n" + f"[<u>hai</u>]({SITE})",
+            "[a](https://a.vn)[b](https://b.vn)",
+            f"!<!---->[a]({SITE})",
+            "~~**a**~~<!---->b",
+            "a~<!---->~~b~~",
+            "Ký: <u>   </u>.",
+        ),
+        "mark_literals": file_bytes(
+            "Ra khơi",
+            r"\~\~x\~\~ \<u\>y\</u\> \[a\](https://a.vn) ~5",
+            r"\~\~\~ a",
+        ),
+        "link_addresses": file_bytes(
+            "Ra khơi",
+            f"[{chr(92)}[a{chr(92)}](b)]({SITE})",
+            "[gió](<https://vi.wikipedia.org/wiki/Gió_(thơ)>)",
+            "[a](https://a.vn/?a=1&amp;copy;=2&b=3)",
+            r"[a](https://a.vn/x\\y)",
+            r"[a](<https://a.vn/a b\<c\>>)",
+            "[a](mailto:lan@a.vn)",
+            "[a](HTTPS://A.vn)",
+        ),
         "001-Gặp lại.md": file_bytes("Gặp lại", "a\u0302\u0301 | ấ 👩‍💻\u00a0X\u202fY\u2007Z"),
         "002-Chương 2 Ra khơi.md": file_bytes("Chương 2: Ra khơi?", "Ren trả kiếm."),
         "003-Gặp lại.md": file_bytes("Gặp lại", "trước", "* * *", "sau"),
@@ -87,6 +120,7 @@ def verify(directory):
 
     verify_review(directory, commonmark)
     verify_emoji(directory, commonmark)
+    verify_marks(directory)
 
 
 def verify_review(directory, commonmark):
@@ -142,6 +176,53 @@ def verify_emoji(directory, commonmark):
     readings = (("Python CommonMark", commonmark.commonmark(source)), ("Pandoc", pandoc.stdout))
     for reader, html in readings:
         assert html.replace("<!---->", "") == expected_html, (reader, html)
+
+
+def verify_marks(directory):
+    def html(case):
+        result = subprocess.run(
+            ["pandoc", "-f", "commonmark+strikeout", "-t", "html", "--wrap=preserve"],
+            input=(directory / case).read_bytes().decode("utf-8"),
+            encoding="utf-8",
+            capture_output=True,
+            check=True,
+        )
+        return result.stdout.replace("<!---->", "").splitlines()
+
+    def link(label, address=SITE):
+        return f'<a href="{address}">{label}</a>'
+
+    assert html("mark_nesting") == [
+        "<h1>Ra khơi</h1>",
+        f"<p><u>gió</u> <del>chướng</del> {link('trang')}</p>",
+        f"<p>{link('<u><del><em><strong>đủ</strong></em></del></u>')}</p>",
+        f"<p>{link('xem <strong>trang</strong> này')}</p>",
+        "<p><u>A<em>(b)</em>c</u></p>",
+        "<p>a<del>(b)</del>c</p>",
+        "<p>a <del>b</del> c</p>",
+        f"<p>{link('<u>một</u>')}<br />",
+        f"{link('<u>hai</u>')}</p>",
+        f"<p>{link('a', 'https://a.vn')}{link('b', 'https://b.vn')}</p>",
+        f"<p>!{link('a')}</p>",
+        "<p><del><strong>a</strong></del>b</p>",
+        "<p>a~<del>b</del></p>",
+        "<p>Ký: <u> </u>.</p>",
+    ]
+    assert html("mark_literals") == [
+        "<h1>Ra khơi</h1>",
+        "<p>~~x~~ &lt;u&gt;y&lt;/u&gt; [a](https://a.vn) ~5</p>",
+        "<p>~~~ a</p>",
+    ]
+    assert html("link_addresses") == [
+        "<h1>Ra khơi</h1>",
+        f"<p>{link('[a](b)')}</p>",
+        f"<p>{link('gió', 'https://vi.wikipedia.org/wiki/Gió_(thơ)')}</p>",
+        f"<p>{link('a', 'https://a.vn/?a=1&amp;copy;=2&amp;b=3')}</p>",
+        f"<p>{link('a', 'https://a.vn/x' + chr(92) + 'y')}</p>",
+        f"<p>{link('a', 'https://a.vn/a b&lt;c&gt;')}</p>",
+        f"<p>{link('a', 'mailto:lan@a.vn')}</p>",
+        f"<p>{link('a', 'HTTPS://A.vn')}</p>",
+    ]
 
 
 def run():

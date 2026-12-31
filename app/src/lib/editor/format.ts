@@ -5,11 +5,17 @@ import { closeHistory, redoDepth, undoDepth } from "@tiptap/pm/history";
 import { TextSelection } from "@tiptap/pm/state";
 import { STRUCTURAL_META } from "./activity-marks";
 import type { HeadingLevel } from "./extensions";
+import { linkTarget, linkText, type LinkTarget } from "./link";
 import { selectedText } from "./selection";
 
 // `null` ở `level` là đoạn thường.
 export type FormatCommand =
-  | { readonly type: "undo" | "redo" | "bold" | "italic" | "sceneBreak" }
+  | { readonly type: "undo" | "redo" | "sceneBreak" }
+  | { readonly type: "bold" | "italic" | "underline" | "strike" }
+  // Bỏ mọi dấu ở vùng chọn, giữ kiểu đoạn.
+  | { readonly type: "clear" }
+  // Mở hộp Liên kết.
+  | { readonly type: "link" }
   | { readonly type: "style"; readonly level: HeadingLevel | null }
   | { readonly type: "symbol"; readonly symbol: string }
   // Bọc phần chữ đang chọn; vùng chọn vẫn là chữ cũ.
@@ -21,6 +27,8 @@ export interface FormatSnapshot {
   readonly canRedo: boolean;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strike: boolean;
   // Cấp chung của mọi khối chữ trong vùng chọn; `undefined` khi các khối khác kiểu hoặc không có khối chữ.
   readonly level: HeadingLevel | null | undefined;
 }
@@ -31,6 +39,8 @@ export const LOCKED_FORMAT: FormatSnapshot = {
   canRedo: false,
   bold: false,
   italic: false,
+  underline: false,
+  strike: false,
   level: undefined,
 };
 
@@ -42,6 +52,10 @@ export interface Formatter {
   run(command: FormatCommand, focusEditor: boolean): void;
   // IME vừa kết thúc một lượt soạn: áp các lệnh đang chờ.
   settle(): void;
+  // Phần chữ mà hộp Liên kết sắp tác động.
+  linkTarget(): LinkTarget;
+  setLink(target: LinkTarget, href: string, label: string): void;
+  removeLink(target: LinkTarget): void;
 }
 
 function selectedLevel(editor: Editor): HeadingLevel | null | undefined {
@@ -99,6 +113,7 @@ function wrapText(editor: Editor, open: string, close: string): void {
 export function createFormatter(
   editor: Editor,
   beforeTyping: () => void,
+  requestLink: () => void,
 ): Formatter {
   let waiting: { command: FormatCommand; focusEditor: boolean }[] = [];
 
@@ -126,6 +141,24 @@ export function createFormatter(
         break;
       case "italic":
         editor.commands.toggleItalic();
+        break;
+      case "underline":
+        editor.commands.toggleUnderline();
+        break;
+      case "strike":
+        editor.commands.toggleStrike();
+        break;
+      case "clear":
+        separately(() => {
+          const { state, view } = editor;
+          const { tr } = state;
+          for (const { $from, $to } of state.selection.ranges)
+            tr.removeMark($from.pos, $to.pos);
+          view.dispatch(tr.setStoredMarks([]));
+        });
+        break;
+      case "link":
+        requestLink();
         break;
       case "symbol":
         separately(() => {
@@ -177,6 +210,8 @@ export function createFormatter(
       canRedo: redoDepth(editor.state) > 0,
       bold: editor.isActive("bold"),
       italic: editor.isActive("italic"),
+      underline: editor.isActive("underline"),
+      strike: editor.isActive("strike"),
       level: selectedLevel(editor),
     }),
     subscribe: (listener) => {
@@ -195,6 +230,23 @@ export function createFormatter(
       const ready = waiting;
       waiting = [];
       for (const { command, focusEditor } of ready) run(command, focusEditor);
+    },
+    linkTarget: () => linkTarget(editor.state),
+    setLink: (target, href, label) => {
+      if (!usable()) return;
+      separately(() => {
+        beforeTyping();
+        editor.view.dispatch(
+          linkText(editor.state, target, href, label).scrollIntoView(),
+        );
+      });
+    },
+    removeLink: ({ from, to }) => {
+      if (!usable()) return;
+      separately(() => {
+        const { schema, tr } = editor.state;
+        editor.view.dispatch(tr.removeMark(from, to, schema.marks.link));
+      });
     },
   };
 }

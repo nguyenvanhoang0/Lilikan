@@ -332,7 +332,13 @@ fn desktop_builder<R: tauri::Runtime>(
             window_recovery::activate_existing(app);
         }));
     Ok(register_commands(
-        builder.plugin(tauri_plugin_dialog::init()),
+        builder.plugin(tauri_plugin_dialog::init()).plugin(
+            // Đoạn mã có sẵn của plugin mở mọi liên kết `target="_blank"` khi bấm thường; trong bài chỉ Ctrl+bấm
+            // mới mở (phiếu P-F07).
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        ),
     ))
 }
 

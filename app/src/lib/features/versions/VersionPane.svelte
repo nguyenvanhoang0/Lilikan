@@ -97,9 +97,12 @@
             </span>
           {/if}
           <p>
-            {#each runsOf(node) as { text, bold, italic }, run (run)}<span
+            {#each runsOf(node) as { text, bold, italic, underline, strike, link }, run (run)}<span
                 class:bold
                 class:italic
+                class:underline={underline || link}
+                class:strike
+                class:link
               >
                 {text}
               </span>{/each}
@@ -219,6 +222,22 @@
 
   .italic {
     font-style: italic;
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .strike {
+    text-decoration-line: line-through;
+  }
+
+  .underline.strike {
+    text-decoration-line: underline line-through;
+  }
+
+  .link {
+    color: var(--color-accent);
   }
 
   hr {
