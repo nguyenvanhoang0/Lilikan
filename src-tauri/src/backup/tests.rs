@@ -362,3 +362,17 @@ fn a_restored_vault_without_its_index_is_not_a_failed_restore() {
         },
     );
 }
+
+// Nghiệm thu P-M85: M7 không có dòng trong sổ đối tượng, nên thiếu codec thì sao lưu vẫn báo
+// xong mà bỏ mọi dữ kiện. Đăng ký lại bị từ chối nghĩa là codec đã có mặt ở cả hai chiều.
+#[test]
+fn fact_codec_is_registered_for_backup_and_restore() {
+    use lilikan_core::modules::m07_facts::FactPackageCodec;
+    let (mut capture, mut restore) = package_codecs().unwrap();
+    for result in [
+        capture.register(&FactPackageCodec),
+        restore.register(&FactPackageCodec),
+    ] {
+        assert_eq!(result.unwrap_err().code, "input.invalid");
+    }
+}
