@@ -49,7 +49,7 @@ fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
 }
 
 pub(super) fn database(directory: &TempDir) -> Connection {
-    Connection::open(directory.0.join("diagnostics.sqlite3")).unwrap()
+    Connection::open(report_directory(&directory.0).join("diagnostics.sqlite3")).unwrap()
 }
 
 fn full_recorder() -> (Recorder, crossbeam_channel::Receiver<Event>) {
@@ -312,19 +312,40 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
 }
 
 #[test]
+fn f28_diagnostics_live_in_their_own_folder() {
+    // Nghiệm thu P-F28 hàng 4: thư mục báo lỗi chỉ có phần chẩn đoán; tệp cũ ở gốc để yên.
+    let dir = TempDir::new();
+    fs::create_dir_all(dir.0.join("vaults")).unwrap();
+    fs::write(dir.0.join("diagnostics.sqlite3"), b"old").unwrap();
+    recorder(&dir.0).shutdown();
+    let names: Vec<_> = fs::read_dir(dir.0.join("diagnostics"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    assert!(names.contains(&"diagnostics.sqlite3".to_owned()));
+    assert!(
+        names
+            .iter()
+            .all(|name| name.starts_with("diagnostics.sqlite3"))
+    );
+    assert_eq!(fs::read(dir.0.join("diagnostics.sqlite3")).unwrap(), b"old");
+}
+
+#[test]
 fn rejected_diagnostics_does_not_block_workspace_transactions() {
     // Nghiệm thu P-C05, A10-1 và A10-Q2: lỗi mở chẩn đoán chỉ làm bộ ghi báo thiếu.
     for case in ["corrupt", "foreign_metadata", "newer_format"] {
         let dir = TempDir::new();
-        fs::create_dir_all(&dir.0).unwrap();
-        let path = dir.0.join("diagnostics.sqlite3");
+        let reports = report_directory(&dir.0);
+        fs::create_dir_all(&reports).unwrap();
+        let path = reports.join("diagnostics.sqlite3");
         match case {
             "corrupt" => fs::write(&path, b"corrupt").unwrap(),
             "foreign_metadata" => Connection::open(&path)
                 .unwrap()
                 .execute_batch("PRAGMA journal_mode = DELETE; PRAGMA user_version = 7;")
                 .unwrap(),
-            _ => open_machine_file(&dir.0, DbFile::Diagnostics)
+            _ => open_machine_file(&reports, DbFile::Diagnostics)
                 .unwrap()
                 .pragma_update(None, "user_version", 2)
                 .unwrap(),
@@ -862,4 +883,85 @@ fn a_live_search_reporter_does_not_hold_shutdown() {
     reporter.failed("db.busy");
     SearchIndexReporter::default().failed("db.busy");
     assert!(search_samples(&dir).is_empty());
+}
+
+fn coded_samples(directory: &TempDir) -> Vec<(String, String, i64, i64)> {
+    let conn = database(directory);
+    let mut stmt = conn
+        .prepare(
+            "SELECT sample_kind, result_code, value_ms, recorded_utc_ms FROM diag_samples
+             ORDER BY rowid",
+        )
+        .unwrap();
+    stmt.query_map([], |row| {
+        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+// Nghiệm thu P-G41 ca 5, 6, 8: mỗi loại một dòng gồm mã trong danh mục và thời lượng; tự hủy không ghi.
+#[test]
+fn failure_samples_keep_kind_code_and_duration() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.sample_reporter();
+    let started = Instant::now();
+    let ended = started + Duration::from_millis(40);
+    for (kind, code) in [
+        (SampleKind::SaveRecovered, "db.busy"),
+        (SampleKind::SaveUnrecovered, "Chương 12"),
+        (SampleKind::BackupFailed, "op.cancelled"),
+        (SampleKind::BackupFailed, "io.disk_full"),
+        (SampleKind::RestoreFailed, "io.unreadable"),
+    ] {
+        reporter.failed(kind, code, started, ended);
+    }
+    recorder.shutdown();
+    let rows: Vec<_> = coded_samples(&dir)
+        .into_iter()
+        .map(|(kind, code, value, _)| (kind, code, value))
+        .collect();
+    let row = |kind: &str, code: &str| (kind.to_owned(), code.to_owned(), 40);
+    assert_eq!(
+        rows,
+        [
+            row("save_recovered", "db.busy"),
+            row("save_unrecovered", "internal.bug"),
+            row("backup_failed", "io.disk_full"),
+            row("restore_failed", "io.unreadable"),
+        ]
+    );
+}
+
+// Nghiệm thu P-G41 ca 5d: báo muộn thì dòng vẫn mang giờ của lượt lỗi cuối, không phải giờ báo.
+#[test]
+fn a_late_report_keeps_the_time_of_the_failure() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let failed_at = Instant::now();
+    let before = utc_now_ms();
+    thread::sleep(Duration::from_millis(300));
+    recorder
+        .sample_reporter()
+        .failed(SampleKind::SaveUnrecovered, "db.busy", failed_at, failed_at);
+    recorder.shutdown();
+    let recorded = coded_samples(&dir)[0].3;
+    assert!(
+        (before - 50..before + 200).contains(&recorded),
+        "{before} {recorded}"
+    );
+}
+
+// Nghiệm thu P-G41 ca 7: hàng đợi đầy thì bỏ mẫu ngay, không chờ và không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_failure_samples_without_waiting() {
+    let (recorder, receiver) = full_recorder();
+    let now = Instant::now();
+    let reporter = recorder.sample_reporter();
+    reporter.failed(SampleKind::SaveRecovered, "db.busy", now, now);
+    assert!(!recorder.has_missing_observations());
+    assert!(matches!(receiver.try_recv(), Ok(Event::Ready(..))));
+    assert!(receiver.try_recv().is_err());
 }

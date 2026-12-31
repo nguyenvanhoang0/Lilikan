@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 176 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 173 |
 | 2 | `docs/phieu/P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md` | dòng 24–70 | 24–70 | 828 |
 | 3 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | dòng 24–60 | 24–60 | 1.195 |
 

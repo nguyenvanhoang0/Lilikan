@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 88–118 | 88–118 | 484 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 248–280 | 248–280 | 474 |
+| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 88–118 | 88–118 | 519 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 248–280 | 248–280 | 497 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
 | 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–60 | 28–60 | 146 |
 | 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 90–175 | 90–175 | 320 |

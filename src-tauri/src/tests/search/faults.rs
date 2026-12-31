@@ -201,7 +201,7 @@ impl Desk {
 }
 
 fn samples(directory: &Path) -> Vec<(String, Option<i64>)> {
-    let db = rusqlite::Connection::open(directory.join("diagnostics.sqlite3")).unwrap();
+    let db = rusqlite::Connection::open(directory.join("diagnostics/diagnostics.sqlite3")).unwrap();
     let mut rows = db
         .prepare(
             "SELECT result_code, value_ms FROM diag_samples
@@ -419,7 +419,7 @@ fn a_slow_close_leaves_its_duration() {
 fn an_unwritable_log_changes_nothing_for_the_author() {
     in_child("an_unwritable_log_changes_nothing_for_the_author", || {
         let root = tempfile::tempdir().unwrap();
-        let log = root.path().join("machine/diagnostics.sqlite3");
+        let log = root.path().join("machine/diagnostics/diagnostics.sqlite3");
         std::fs::create_dir_all(&log).unwrap();
         let mut desk = Desk::recorded(root.path(), false);
         let failing = desk.fail_commits();

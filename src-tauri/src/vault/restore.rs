@@ -57,12 +57,13 @@ impl Restores {
     }
 }
 
-fn same_folder(a: &str, b: &str) -> bool {
+/// Cùng một thư mục, kể cả khi một bên đi qua liên kết. Thư mục không còn thì chỉ so đường dẫn.
+pub(crate) fn same_folder(a: impl AsRef<Path>, b: impl AsRef<Path>) -> bool {
+    let (a, b) = (a.as_ref(), b.as_ref());
     a == b
-        || Path::new(a)
-            .canonicalize()
+        || a.canonicalize()
             .ok()
-            .zip(Path::new(b).canonicalize().ok())
+            .zip(b.canonicalize().ok())
             .is_some_and(|(a, b)| a == b)
 }
 

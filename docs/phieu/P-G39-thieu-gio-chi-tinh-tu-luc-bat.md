@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-30 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp) ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–86 | 42–86 | 1.134 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 335–408 | 335–408 | 300 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 600–755 | 600–755 | 523 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 371–444 | 371–444 | 300 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 693–873 | 693–873 | 614 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
 | 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 147 |
-| 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 196 |
+| 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 209 |
 
 ## Mục tiêu
 
@@ -29,7 +29,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 1. **Tắt cả** `tl.world` và `tl.cal`: không việc thiếu giờ nào hiện, không thêm việc mới. Dữ liệu giờ giữ nguyên.
 2. **Bật một trong hai:** cảnh đang dùng, đã có bản văn, chưa có giờ đầu và được **viết từ lần bật gần nhất** trở đi (tạo từ vùng chữ, hoặc cảnh dự kiến nay mới gắn bản văn lần đầu) thì là một việc, dù Truyện chưa có cảnh nào ghi giờ. Ngoại lệ: công cụ bật **theo gói** thì mốc là lúc ghi giờ cho cảnh đầu tiên (ca 2).
 3. Cảnh đã có bản văn trước lần bật đó không bao giờ tự thành việc, kể cả khi gắn giờ cho cảnh khác, dời Chương, mở lại kho. Chỉ lượt quét của tác giả mới thêm chúng.
-4. **Giờ cuối** chỉ xét cảnh từ mốc trở đi (đã quét thì xét cả cảnh cũ), và chỉ thành việc khi cảnh có giờ đầu mà cảnh kế sớm hơn, hoặc xa quá ngưỡng của Truyện. Cảnh kế chưa có giờ, hay chỉ ghi tới ngày, thì không: việc nằm ở cảnh kế, không nhắc hai lần.
+4. **Giờ cuối** chỉ xét cảnh từ mốc trở đi (đã quét thì xét cả cảnh cũ), và chỉ thành việc khi cảnh có giờ đầu mà cảnh kế sớm hơn. Cảnh kế xa quá quy ước nhảy thời gian của Truyện thì không: đó là chủ ý ([P-G53](P-G53-khoang-nhay-thoi-gian.md)). Cảnh kế chưa có giờ, hay chỉ ghi tới ngày, thì không: việc nằm ở cảnh kế, không nhắc hai lần.
 5. Việc tác giả đã bỏ qua không mở lại vì bật, tắt hay quét.
 
 ## Bảng ca
@@ -49,7 +49,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 | 8 | Chia một đoạn văn cũ thành cảnh sau khi bật | tính là cảnh mới |
 | 9 | Khôi phục cảnh đã cất từ trước khi bật; dời Chương; gắn giờ cho cảnh thứ 5 trong 60 cảnh cũ | không thêm việc nào |
 | 9b | Cảnh cũ mất chỗ, gắn lại, kể cả sang Chương khác; bỏ gắn rồi gắn lại | không thêm việc nào |
-| 10 | Có giờ đầu; cảnh kế sớm hơn; xa quá ngưỡng; chưa có giờ; là cảnh cuối | có việc; có việc; không; không |
+| 10 | Có giờ đầu; cảnh kế sớm hơn; xa quá quy ước; chưa có giờ; là cảnh cuối | có việc; không; không; không |
 | 10b | Giữa hai cảnh có Chương chưa chia cảnh: cảnh ở Chương 1 ngày 5, cảnh kế ở Chương 9 ngày 40 (MD-225) | **không** lấy giờ cuối qua các Chương đó; lý do mới `chapter_between`, «Chương ở giữa chưa có giờ», không thành việc. Nay cảnh đầu «kéo dài 35 ngày» |
 | 11 | Sao lưu rồi phục hồi | mốc và việc như cũ |
 | 11b | Phục hồi, nhập gói tạo trước khi có cột này, rồi gắn lại một cảnh cũ | không thêm việc nào |

@@ -11,4 +11,4 @@ export type EdDocOpenRes = { revision_id: string, version_id: string, can_edit: 
 /**
  * Điểm Viết tiếp khi adapter cấp không gian.
  */
-resume: ResumePoint | null, resume_relocated: boolean, fallback: ResumeFallback | null, lost_version_id: string | null, };
+resume: ResumePoint | null, resume_relocated: boolean, fallback: ResumeFallback | null, lost_version_id: string | null, language_tag: string, };

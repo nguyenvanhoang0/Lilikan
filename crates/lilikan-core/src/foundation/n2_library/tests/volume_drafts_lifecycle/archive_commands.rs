@@ -787,4 +787,5 @@ fn failed_title_keeps_row() {
     assert_eq!(page.counts[0].count, 1);
 }
 
+mod doc;
 mod preview;

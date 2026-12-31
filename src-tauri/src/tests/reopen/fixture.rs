@@ -694,7 +694,7 @@ mod startup_test;
 pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
     // Đọc kết cục của đúng dòng đầu. Bộ quan sát không tham gia ghi hay chạy migration.
     let db = Connection::open_with_flags(
-        data.join("diagnostics.sqlite3"),
+        data.join("diagnostics/diagnostics.sqlite3"),
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .unwrap();

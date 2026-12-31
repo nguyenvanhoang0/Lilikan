@@ -41,8 +41,13 @@ mod activity;
 // Hỏi trước khi lưu trữ, hoàn tác xóa Quyển trống (P-A83).
 mod archive_preview;
 
+// Đọc bản văn, dòng đầu và Arc ở Lưu trữ (P-G30).
+mod archive_doc;
+
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
+// Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
+mod scope_setting;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
@@ -75,6 +80,9 @@ mod wiki;
 mod wiki_defaults;
 mod wiki_volumes;
 pub(crate) use package_jobs::finish;
+
+// Lưu, sao lưu, phục hồi lỗi để lại một dòng chẩn đoán (P-G41).
+mod save_outages;
 
 #[cfg(windows)]
 mod reopen;
@@ -171,6 +179,66 @@ impl Harness {
             json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true }),
         )
     }
+}
+
+/// Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca cần nó chạy trong tiến trình con.
+/// `test` là đường dẫn đầy đủ của ca.
+pub(crate) fn with_recorder(test: &str, body: impl FnOnce(&Path, Recorder)) {
+    const CHILD: &str = "LILIKAN_G41_TEST_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let root = tempfile::tempdir().unwrap();
+        let recorder = Recorder::start(
+            &root.path().join("machine"),
+            Instant::now(),
+            true,
+            RunKind::Cold,
+            "test",
+            NonZeroUsize::new(64).unwrap(),
+        );
+        body(root.path(), recorder.unwrap());
+        return;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test])
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && report.contains("1 passed"),
+        "{report}\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// `(loại, mã, mili giây)` của các dòng P-G41 trong nhật ký ở `root`, theo thứ tự ghi. Gọi sau khi bộ ghi đã đóng.
+pub(crate) fn failure_lines(root: &Path) -> Vec<(String, String, u64)> {
+    let db =
+        rusqlite::Connection::open(root.join("machine/diagnostics/diagnostics.sqlite3")).unwrap();
+    let mut rows = db
+        .prepare(
+            "SELECT sample_kind, result_code, value_ms FROM diag_samples
+             WHERE sample_kind IN
+                ('save_recovered', 'save_unrecovered', 'backup_failed', 'restore_failed')
+             ORDER BY rowid",
+        )
+        .unwrap();
+    rows.query_map([], |row| {
+        let millis: i64 = row.get(2)?;
+        Ok((row.get(0)?, row.get(1)?, millis.try_into().unwrap()))
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+/// Loại và mã của `failure_lines`, cho ca không xét thời gian.
+pub(crate) fn failure_codes(root: &Path) -> Vec<(String, String)> {
+    let lines = failure_lines(root);
+    lines
+        .into_iter()
+        .map(|(kind, code, _)| (kind, code))
+        .collect()
 }
 
 fn op() -> String {
@@ -393,7 +461,7 @@ fn records_ready_marks_and_resume_sample() {
     assert_eq!(res["accepted"], json!(true));
     app.webview.state::<AppState>().finish_recorder();
 
-    let conn = rusqlite::Connection::open(machine.join("diagnostics.sqlite3")).unwrap();
+    let conn = rusqlite::Connection::open(machine.join("diagnostics/diagnostics.sqlite3")).unwrap();
     let count = |kind: &str| -> i64 {
         conn.query_row(
             "SELECT count(*) FROM diag_samples WHERE sample_kind = ?1",
