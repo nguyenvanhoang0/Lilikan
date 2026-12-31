@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271.
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1542 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
@@ -50,6 +50,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 | 5c | Tệp Word chừa một dòng trống sau mỗi đoạn | tùy chọn «Bỏ dòng trống giữa các đoạn», chọn sẵn khi quá nửa số chỗ giữa hai đoạn là dòng trống. Hai dòng trống liền nhau thì còn một; dấu ngăn cảnh giữ nguyên |
 | 6 | Trùng tên với Chương đang có | vẫn thêm mới, bản xem trước đánh dấu |
 | 7 | «Ngoại truyện» khi [P-F13](P-F13-ngoai-truyen-so-rieng.md) đã gộp; chưa gộp | đúng loại; là Chương thường, có kể ra |
+| 7b | «Mở đầu» rồi Chương 1 đến 60 (từ P-G67) | «Mở đầu» không lấy số; Chương 1 vẫn là Chương 1 |
 | 8 | Hủy giữa chừng; hết chỗ đĩa; tệp nguồn bị xóa lúc đang nhập | kho như trước, báo đúng lý do |
 | 9 | Gửi lại cùng `op_id` | một lượt |
 | 10 | Kho chỉ đọc; Truyện ở Lưu trữ | từ chối theo luật sẵn có |
@@ -74,7 +75,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.
 - Sửa dòng «Nhập tệp .docx, .md · đề xuất» ở đặc tả 02/12 §6 theo ba phiếu nhập tệp, bỏ chữ «đề xuất».
 - Bộ thử đếm tiếng ở `manuscript/words.rs` đọc thẳng `app/src/lib/editor/word-count-cases.json` và kiểm `rule_version`, thay cho bảy ca chép tay. Phiếu cho phép thêm **đúng một dòng** tệp này vào danh sách ở `tools/ci_scope.sh`.
-- Từ [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md): mỗi Chương ở kết quả xem trước có số gốc trong tệp, kèm chỗ trùng, chỗ nhảy; cách tách nhận thêm «Dòng bắt đầu bằng…» với chữ do tác giả gõ. P-G67 chưa gộp thì để bên gộp sau nối.
+- Từ [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md): mỗi Chương ở kết quả xem trước có số gốc trong tệp, kèm chỗ trùng, chỗ nhảy; cách tách nhận thêm «Dòng bắt đầu bằng…» với chữ do tác giả gõ. Chương có cờ không số (Mở đầu, Vĩ thanh…) ghi bằng một loại Chương có `numbering = none`, thêm loại ở lần dùng đầu như P-F13 làm với `side`; Quyển đếm lại từ 1 thì khoảng số trả theo từng Quyển. P-G67 chưa gộp thì để bên gộp sau nối.
 
 ## Miền hỗ trợ
 

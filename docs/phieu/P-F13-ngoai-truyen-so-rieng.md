@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Quyển, Soạn thảo, Lưu trữ và mọi chỗ hiện số Chương.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), UI/UX, Hợp đồng · **Mô phỏng** #1279 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -62,6 +62,7 @@ Truyện đã đăng tới Chương 80. Thêm «Đêm hội đèn» sau Chương
 | 10 | Mất phản hồi, gửi lại cùng `op_id`; Chương ở Lưu trữ; kho chỉ đọc | không ghi lần hai; cùng `op_id` mà khác loại hay khác Chương: `conflict.state`, như `lib_chapter_move`; `notfound.archived`; mục mờ kèm lý do |
 | 11 | Chương 1 và Ngoại truyện 1 cùng có dữ liệu ở Mệnh đề, Timeline; mở Mở nhanh gõ «1» | không gom chung; khoảng đúng; ra hai hàng |
 | 12 | Hoàn tác khi Chương đã vào Lưu trữ | `notfound.archived`, có câu báo |
+| 13 | Chương không số do nhập tệp («Mở đầu», «Vĩ thanh» của [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)) | ⋯ có «Đổi lại thành Chương thường» như ca 2; mọi nơi hiện tên, không hiện số |
 
 ## Phạm vi sửa
 
@@ -69,7 +70,7 @@ Truyện đã đăng tới Chương 80. Thêm «Đêm hội đèn» sau Chương
 
 ## Hợp đồng
 
-- Lệnh `lib_chapter_kind_set` nhận Chương và `main` hoặc `side`, trả danh sách Chương có số mới. Hoàn tác là gọi lại với loại cũ. Thêm loại nếu thiếu, đổi loại, ghi lịch sử, phát `structure.moved` trong một giao dịch. Đã đúng loại đó: trả danh sách, không ghi, không phát. Loại `side` có sẵn mà cách đánh số khác: không ghi đè.
+- Lệnh `lib_chapter_kind_set` nhận Chương và `main` hoặc `side` (loại không số có sẵn thì đổi về được `main`, và Hoàn tác trả lại), trả danh sách Chương có số mới. Hoàn tác là gọi lại với loại cũ. Thêm loại nếu thiếu, đổi loại, ghi lịch sử, phát `structure.moved` trong một giao dịch. Đã đúng loại đó: trả danh sách, không ghi, không phát. Loại `side` có sẵn mà cách đánh số khác: không ghi đè.
 - Lịch sử: `renumber` mới có ở lược đồ, chưa có hàm ghi; `chapter_snapshot` thêm `kind_id`. Không gọi điểm nối của [P-A84](P-A84-diem-noi-chung-cua-lenh.md): thứ tự kể không đổi.
 - Đánh dấu thì **không hỏi trước**, chỉ có thông báo «Chương 22–81 thành 21–80 · Hoàn tác» (chờ chủ dự án xác nhận, làm theo hướng này).
 - Loại dựng sẵn: `side`, tên «Ngoại truyện», `counts_in_order = 1`, `numbering = own_seq`. Mã này đã dùng ở cầu mẫu và bộ thử gói. Tên hiện qua khóa dịch, không lấy tên lưu trong kho.
