@@ -133,6 +133,7 @@
   "archive.toast.changed": "«{name}» đã đổi ở nơi khác nên chưa khôi phục. Danh sách đã được đọc lại.",
   "archive.toast.chapter_undone": "Đã hoàn tác. Chương {number} trở lại {volume}.",
   "archive.toast.deleted": "Đã xóa {name}.",
+  "archive.toast.gone": "Mục này đã được lấy lại.",
   "archive.toast.purged": "Đã xóa vĩnh viễn «{name}».",
   "archive.toast.restore_both_undone": "Đã hoàn tác. {volume} và «{name}» trở lại Lưu trữ.",
   "archive.toast.restore_undone": "Đã hoàn tác. «{name}» trở lại Lưu trữ.",

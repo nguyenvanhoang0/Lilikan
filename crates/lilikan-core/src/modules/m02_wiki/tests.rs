@@ -26,6 +26,7 @@ mod read_model;
 mod section;
 mod section_body;
 mod summary;
+mod tags;
 mod text_links;
 mod value;
 mod wiki_reader;

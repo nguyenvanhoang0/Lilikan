@@ -1,0 +1,32 @@
+[
+  {
+    "command": "ed_layout_get",
+    "req": {},
+    "res": { "vault_id": "$vault", "layout": null }
+  },
+  {
+    "command": "ed_layout_set",
+    "req": { "op_id": "$op", "vault_id": "$vault", "layout": "{\"v\":1}" },
+    "res": { "saved": true }
+  },
+  {
+    "command": "ed_layout_set",
+    "req": { "op_id": "$op", "vault_id": "$other", "layout": "{\"v\":2}" },
+    "res": { "saved": false }
+  },
+  {
+    "command": "ed_layout_set",
+    "req": { "op_id": "$op", "vault_id": "$vault", "layout": "$oversized" },
+    "res": { "saved": false }
+  },
+  {
+    "command": "ed_layout_get",
+    "req": {},
+    "res": { "vault_id": "$vault", "layout": "{\"v\":1}" }
+  },
+  {
+    "command": "lib_doc_place_get",
+    "req": { "context_id": "$context", "doc_id": "$other" },
+    "error": "notfound.object"
+  }
+]

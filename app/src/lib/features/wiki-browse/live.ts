@@ -45,6 +45,8 @@ export function rowOf(item: WikiProfileListItem): WikiProfileRow {
   };
 }
 
+const tagNames = ({ tags }: WikiProfileGetRes) => tags.map(({ name }) => name);
+
 export interface ListData {
   // Chỉ có khi mới đọc được một phần và cần cho phép thử lại.
   retryError?: unknown;
@@ -126,6 +128,7 @@ function remember(
   const row = rowOf({
     ...profile,
     types: profile.type_codes,
+    tags: tagNames(profile),
     story_title: storyTitle,
   });
   current.data = {
@@ -200,7 +203,12 @@ export function pageOf(p: WikiProfileGetRes, story_title: string | null) {
     const fields = s.fields.flatMap(fieldOf);
     if (fields.length) contents.push({ section_code: s.code, fields });
   }
-  const row = rowOf({ ...p, types: p.type_codes, story_title });
+  const row = rowOf({
+    ...p,
+    types: p.type_codes,
+    tags: tagNames(p),
+    story_title,
+  });
   const result: WikiProfileResult = p.redirected_from
     ? {
         kind: "merged",

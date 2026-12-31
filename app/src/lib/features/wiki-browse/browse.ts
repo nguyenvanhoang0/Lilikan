@@ -1,4 +1,5 @@
 // Lọc danh sách và chia nhóm trang hồ sơ (phiếu P-B65); không đọc bộ mẫu.
+import { tagKey } from "../../bridge/tag-key";
 import { foldVi } from "../../text/fold-vi";
 import type {
   WikiOtherName,
@@ -16,6 +17,8 @@ export interface WikiFilter {
   type: string;
   // Trống là mọi nguồn.
   source: "" | WikiProfileRow["source"]["kind"];
+  // Khóa `tagKey`, trống là mọi tag.
+  tag: string;
 }
 
 export interface WikiMatch {
@@ -28,13 +31,15 @@ const TITLE_COLLATOR = new Intl.Collator("vi");
 
 export function filterRows(
   rows: readonly WikiProfileRow[],
-  { query, type, source }: WikiFilter,
+  { query, type, source, tag }: WikiFilter,
 ): WikiMatch[] {
   const needle = foldVi(query.trim());
+  const keyOf = cachedTagKey();
   const matches: WikiMatch[] = [];
   for (const row of rows) {
     if (type !== "" && !row.types.includes(type)) continue;
     if (source !== "" && row.source.kind !== source) continue;
+    if (tag !== "" && !row.tags.some((name) => keyOf(name) === tag)) continue;
     const matched =
       needle === ""
         ? []
@@ -45,6 +50,29 @@ export function filterRows(
   return matches.sort((a, b) =>
     TITLE_COLLATOR.compare(a.row.title, b.row.title),
   );
+}
+
+// Hàng nghìn hồ sơ dùng chung vài chục tag, nên mỗi tên chỉ tính khóa một lần trong một lượt lọc.
+function cachedTagKey(): (name: string) => string {
+  const keys = new Map<string, string>();
+  return (name) => {
+    let key = keys.get(name);
+    if (key === undefined) keys.set(name, (key = tagKey(name)));
+    return key;
+  };
+}
+
+// Tag của các hồ sơ trong danh sách. Trùng tên ở hai nơi là một mục, hiện cách viết đứng trước.
+export function tagOptions(
+  rows: readonly WikiProfileRow[],
+): { value: string; label: string }[] {
+  const names = new Set(rows.flatMap(({ tags }) => tags));
+  const options = new Map<string, string>();
+  for (const name of [...names].sort(TITLE_COLLATOR.compare)) {
+    const key = tagKey(name);
+    if (!options.has(key)) options.set(key, name);
+  }
+  return [...options].map(([value, label]) => ({ value, label }));
 }
 
 export function typeOptions(types: readonly WikiTypeEntry[]): WikiTypeEntry[] {

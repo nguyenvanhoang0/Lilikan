@@ -14,7 +14,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
-    chapter_marks, incoming,
+    chapter_marks, cited, incoming,
     records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
@@ -70,7 +70,8 @@ pub(super) fn load_replacing(
             | Record::Link(_)
             | Record::Adoption(_)
             | Record::Mark(_)
-            | Record::Review(_) => {}
+            | Record::Review(_)
+            | Record::Citation(_) => {}
         }
     }
     for record in &records {
@@ -112,6 +113,11 @@ pub(super) fn load_replacing(
             _ => {}
         }
     }
+    let citations = records.iter().filter_map(|record| match record {
+        Record::Citation(citation) => Some(citation),
+        _ => None,
+    });
+    cited::load_all(tx, citations, context, &profile_ids)?;
     if !importing {
         // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
         for record in &records {
@@ -438,6 +444,7 @@ pub(super) fn verify(
             }
             Record::Link(link) => link.is_stored(db)?,
             Record::Adoption(adoption) => adoption.is_stored(db)?,
+            Record::Citation(citation) => citation.is_stored(db)?,
             // Lượt nhập đã loại hàng bị bỏ khỏi hậu kiểm, nên ở đó phải khớp tuyệt đối.
             Record::Mark(mark) if context.is_some() => mark.is_stored(db)?,
             Record::Mark(mark) => mark.is_restored(db)?,
@@ -458,6 +465,7 @@ pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError
         Record::Profile(_, profile) => verify_profile(db, &profile, Check::Incoming),
         Record::Link(link) => link.is_stored(db),
         Record::Adoption(adoption) => adoption.is_stored(db),
+        Record::Citation(citation) => citation.is_stored(db),
         Record::Mark(mark) => mark.matches(db),
         Record::Review(review) => review.is_stored(db),
         // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.

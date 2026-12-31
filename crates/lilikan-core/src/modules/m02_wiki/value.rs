@@ -160,6 +160,8 @@ pub(super) fn write_attribute_in(
         }
         record_ref_replacement(tx, req.id)?;
         tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id=?", [id])?;
+        // Nguồn của trường đi theo trường. Màn giữ danh sách đã đọc để Hoàn tác gắn lại.
+        tx.execute("DELETE FROM wiki_citations WHERE attribute_id=?", [id])?;
         tx.execute("DELETE FROM wiki_attributes WHERE attribute_id=?", [id])?;
         order(true)?;
         return Ok(true);

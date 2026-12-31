@@ -90,7 +90,7 @@ impl Calendar {
         k
     }
 
-    fn level(&self, id: &str) -> Result<&Level> {
+    pub(super) fn level(&self, id: &str) -> Result<&Level> {
         self.data.levels.get(id).ok_or_else(range)
     }
     fn chain(&self) -> Result<Vec<&str>> {
@@ -271,10 +271,8 @@ impl Calendar {
         let last = self.count_at(id, self.first_unit(parent, at + 1, depth)? - 1)?;
         Ok((k - first, Some(last - first + 1)))
     }
-    /// Độ dài, theo phút, của bậc nhỏ nhất trong `p`, tại đơn vị chứa phút `w` của `p`. Trống khi
-    /// `p` đã tới bậc nhỏ nhất nhập được của lịch hoặc tới phút. Bậc không liền nhau từ bậc lớn
-    /// nhất trả input.invalid.
-    pub(super) fn entered_length(&self, p: &Position, w: f64) -> Result<Option<f64>> {
+    /// Các bậc nhập được, từ lớn nhất tới nhỏ nhất.
+    pub(super) fn enterable_levels(&self) -> Result<Vec<&str>> {
         let mut order = self.chain()?;
         order.reverse();
         let parts = self.data.levels.iter();
@@ -283,6 +281,54 @@ impl Calendar {
                 .filter(|(_, l)| matches!(l.spec, Spec::Sub { input: true, .. }))
                 .map(|(id, _)| id.as_str()),
         );
+        Ok(order)
+    }
+    /// Bậc nhỏ nhất nhập được mà đơn vị chứa phút `w` dài ít nhất `length` phút, trống khi mọi bậc
+    /// đều ngắn hơn. Sai số dưới 1 ms của neo lẻ không tính là ngắn hơn.
+    pub(super) fn level_covering(&self, w: f64, length: f64) -> Result<Option<&str>> {
+        let order = self.enterable_levels()?;
+        let x = self.base_unit(w)?;
+        for (i, id) in order.iter().enumerate().rev() {
+            let unit = match self.level(id)?.spec {
+                Spec::Sub { divide, .. } => self.data.rate / divide as f64,
+                _ => self.unit_length(&order[..=i], x)?,
+            };
+            if unit + 1. / MS_PER_MINUTE as f64 >= length {
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
+    }
+    /// Độ dài, theo phút, của đơn vị nhỏ nhất trong `levels` (từ bậc lớn nhất) chứa đơn vị gốc `x`.
+    fn unit_length(&self, levels: &[&str], x: i128) -> Result<f64> {
+        let depth = self.data.levels.len();
+        let mut start = i128::MIN;
+        for id in levels {
+            start = start.max(self.first_unit(id, self.count_at(id, x)?, depth)?);
+        }
+        self.length_from(levels, start, x)
+    }
+    // Bảng chia có thể dài hơn bậc chứa nó, nên đoạn kết thúc ở ranh giới sớm nhất sau `x`.
+    fn length_from(&self, levels: &[&str], start: i128, x: i128) -> Result<f64> {
+        let depth = self.data.levels.len();
+        let mut next = i128::MAX;
+        for id in levels {
+            next = next.min(self.first_unit(id, self.count_at(id, x)? + 1, depth)?);
+        }
+        let (start, end) = (self.boundary(start), self.boundary(next));
+        // Neo lẻ làm hiệu bị làm tròn. Giữ đầu + độ dài không vượt đầu đơn vị kế, để hai ngày liền
+        // nhau không chồng lên nhau.
+        let mut length = end - start;
+        while start + length > end {
+            length = length.next_down();
+        }
+        Ok(length)
+    }
+    /// Độ dài, theo phút, của bậc nhỏ nhất trong `p`, tại đơn vị chứa phút `w` của `p`. Trống khi
+    /// `p` đã tới bậc nhỏ nhất nhập được của lịch hoặc tới phút. Bậc không liền nhau từ bậc lớn
+    /// nhất trả input.invalid.
+    pub(super) fn entered_length(&self, p: &Position, w: f64) -> Result<Option<f64>> {
+        let order = self.enterable_levels()?;
         let (entered, rest) = order.split_at(p.len().min(order.len()));
         if entered.is_empty() || !entered.iter().all(|id| p.contains_key(*id)) {
             return Err(range());
@@ -291,20 +337,7 @@ impl Calendar {
             return Ok(None);
         }
         let x = self.base_unit(w)?;
-        let depth = self.data.levels.len();
-        // Bảng chia có thể dài hơn bậc chứa nó, nên đoạn kết thúc ở ranh giới sớm nhất.
-        let mut next = i128::MAX;
-        for id in entered {
-            next = next.min(self.first_unit(id, self.count_at(id, x)? + 1, depth)?);
-        }
-        let (start, end) = (self.boundary(x), self.boundary(next));
-        // Neo lẻ làm hiệu bị làm tròn. Giữ đầu + độ dài không vượt đầu đơn vị kế, để hai ngày liền
-        // nhau không chồng lên nhau.
-        let mut length = end - start;
-        while start + length > end {
-            length = length.next_down();
-        }
-        Ok(Some(length))
+        self.length_from(entered, x, x).map(Some)
     }
 }
 /// Tính phút từ vị trí hợp lệ. Trả input.invalid nếu ngoài miền hoặc thuộc đoạn rỗng.

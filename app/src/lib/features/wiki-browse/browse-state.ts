@@ -14,7 +14,7 @@ export interface BrowseState {
 }
 
 export const newState = (): BrowseState => ({
-  view: { query: "", type: "", source: "", page: 1 },
+  view: { query: "", type: "", source: "", tag: "", page: 1 },
   opened: null,
 });
 export const browseState = newState();

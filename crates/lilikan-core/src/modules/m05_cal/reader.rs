@@ -1,5 +1,5 @@
 //! Bên cung cấp hợp đồng đọc `lich.v1` (phiếu P-M98).
-use super::{event_list, events::context_story, scene_times::SWITCHES, *};
+use super::{event_list, events::context_story, label::LabelForm, scene_times::SWITCHES, *};
 use crate::contracts::{
     MAX_SAFE_INTEGER, calendar::v1 as contract, timeline::v1::TimelineProvider, validate_id_batch,
 };
@@ -202,8 +202,12 @@ where
             Some("archived") => return Err(AppError::new("notfound.archived")),
             _ => return Err(AppError::new("notfound.object")),
         }
+        let form = LabelForm::new(request.min_level, request.length_min, request.style)?;
         let minute = || invalid("world_min", "out_of_range");
-        let (text, parts) = calendar.label(request.world_min).map_err(|_| minute())?;
+        calendar
+            .base_unit(request.world_min)
+            .map_err(|_| minute())?;
+        let (text, parts) = calendar.label(request.world_min, &form)?;
         // MHT-01: bậc cao của lịch có bậc dưới rất ngắn có thể vượt trần số nguyên an toàn.
         let parts = parts
             .into_iter()

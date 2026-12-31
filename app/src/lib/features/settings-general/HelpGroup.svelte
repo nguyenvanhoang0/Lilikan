@@ -1,4 +1,5 @@
-<!-- Nhóm Trợ giúp (A22 `s_s_help`). Toàn văn đi cùng bản dựng nên đọc được khi mất mạng và khi kho khóa. -->
+<!-- Nhóm Trợ giúp (A22 `s_s_help`). Toàn văn đi cùng bản dựng nên đọc được khi mất mạng, khi kho khóa và khi kho chưa
+     mở được (phiếu P-F70). -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
@@ -8,15 +9,36 @@
   import fontLicense from "../../ui/token/fonts/OFL.txt?raw";
   import SettingRow from "./SettingRow.svelte";
   import { loadLicenses } from "./licenses";
-  import type { SoftwareLicense } from "./settings";
+  import {
+    HELP_TOPICS,
+    type HelpPage,
+    type HelpTopic,
+    type SoftwareLicense,
+  } from "./settings";
+  import {
+    COPY_RESULT_KEYS,
+    type AppVersion,
+    type CopyResult,
+  } from "./version";
+  import VersionLine from "./VersionLine.svelte";
 
   interface Props {
     live?: boolean;
     licenses: readonly SoftwareLicense[];
-    onshortcuts: () => void;
+    // Mở một trang mà mục hướng dẫn nói tới.
+    onopen: (page: HelpPage) => void;
+    // Kho chưa mở: trang cần kho thì mờ, chỉ «Thư viện chức năng» còn mở được.
+    closed?: boolean;
+    readVersion?: () => Promise<AppVersion>;
   }
 
-  let { live = false, licenses, onshortcuts }: Props = $props();
+  let {
+    live = false,
+    licenses,
+    onopen,
+    closed = false,
+    readVersion,
+  }: Props = $props();
 
   type Reading = "guide" | "font_license" | "software_license";
 
@@ -26,6 +48,9 @@
   const text = (key: string) => t(`settings_general.help.${key}`);
 
   let region = $state<HTMLElement>();
+  let versionLine = $state<{ copy(): Promise<CopyResult | null> }>();
+  // Nút «Sao chép phiên bản» có thể đứng xa dòng phiên bản ở đầu trang nên hiện kết quả ngay dưới nút.
+  let reported = $state<CopyResult | null>(null);
   let bundled = $state.raw<readonly SoftwareLicense[] | null>(null);
   let failed = $state(false);
   // Mục đang chọn giữ nguyên khi đọc toàn văn, để quay lại đúng chỗ trong danh sách.
@@ -41,7 +66,7 @@
     })),
   );
   let generation = 0;
-  async function load() {
+  async function load(): Promise<boolean> {
     const id = ++generation;
     failed = false;
     bundled = null;
@@ -51,6 +76,18 @@
     } catch {
       if (id === generation) failed = true;
     }
+    return id === generation;
+  }
+  // Nút «Thử lại» biến mất khi đọc lại: focus sang danh sách, hoặc về nút mới nếu lại lỗi.
+  async function retry() {
+    const current = await load();
+    await tick();
+    if (!current || !open || detail) return;
+    region?.querySelector<HTMLElement>('[tabindex="0"], button')?.focus();
+  }
+  async function reportVersion() {
+    reported = null;
+    reported = (await versionLine?.copy()) ?? null;
   }
   function read(next: Reading) {
     if (live && next === "software_license") void load();
@@ -73,16 +110,60 @@
   }
 </script>
 
-{#snippet row(id: string, onclick: () => void)}
-  <SettingRow {id} label={text(id)} description={text(`${id}.description`)}>
-    <Button label={text(`${id}.open`)} {onclick} />
+{#snippet row(
+  id: string,
+  onclick: () => void,
+  needsVault = false,
+  prose = false,
+  result: CopyResult | null | undefined = undefined,
+)}
+  <SettingRow
+    {id}
+    label={text(id)}
+    description={text(`${id}.description`)}
+    {prose}
+  >
+    <div class="action">
+      <Button
+        label={text(`${id}.open`)}
+        disabled={needsVault && closed}
+        {onclick}
+      />
+      {#if needsVault && closed}<small>{text("needs_vault")}</small>{/if}
+      {#if result !== undefined}
+        <small role="status">
+          {#if result !== null}{t(COPY_RESULT_KEYS[result])}{/if}
+        </small>
+      {/if}
+    </div>
   </SettingRow>
 {/snippet}
 
+{#snippet topic({ id, page }: HelpTopic)}
+  {#if page === "version"}
+    {#if readVersion}
+      {@render row(id, () => void reportVersion(), false, true, reported)}
+    {/if}
+  {:else}
+    {@render row(id, () => onopen(page), page !== "features", true)}
+  {/if}
+{/snippet}
+
+{#if readVersion}
+  <section class="block">
+    <h3>{text("block.version")}</h3>
+    <VersionLine bind:this={versionLine} read={readVersion} />
+  </section>
+{/if}
 <section class="block">
   <h3>{text("block.guide")}</h3>
   {@render row("guide", () => read("guide"))}
-  {@render row("shortcuts", onshortcuts)}
+  {@render row("feature_library", () => onopen("features"))}
+  {@render row("shortcuts", () => onopen("keys"), true)}
+</section>
+<section class="block">
+  <h3>{text("block.topics")}</h3>
+  {#each HELP_TOPICS as item (item.id)}{@render topic(item)}{/each}
 </section>
 <section class="block">
   <h3>{text("block.license")}</h3>
@@ -118,13 +199,20 @@
           })}
         </p>
       {/if}
+      {#if detail.terms}
+        <p>
+          {t("settings_general.help.software_license.terms", {
+            url: detail.terms,
+          })}
+        </p>
+      {/if}
       {#if detail.synthesized}<p>{text("software_license.synthesized")}</p>{/if}
       {#each detail.texts as body, index (index)}
         <div class="license">{body}</div>
       {/each}
     {:else if reading === "software_license"}
       {#if live && failed}<p>{text("failed")}</p>
-        <Button label={text("retry")} onclick={() => void load()} />
+        <Button label={text("retry")} onclick={() => void retry()} />
       {:else if shown}
         <SelectableList
           label={text("software_license.title")}
@@ -146,6 +234,19 @@
 </Dialog>
 
 <style>
+  .action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+  small {
+    max-inline-size: 28ch;
+    text-align: end;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
   .back {
     margin-block-end: var(--space-2);
   }

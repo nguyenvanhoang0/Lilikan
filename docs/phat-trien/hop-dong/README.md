@@ -12,11 +12,21 @@ Thư mục này giữ hợp đồng giao tiếp v0 (`lenh_nen_v0.toml`, `loi.tom
 
 `mau-ke/shelf_edited_sort.json`: cách sắp «Sửa gần nhất» của Kệ và lần sửa cuối trên thẻ. Bộ thử `tests/shelf.rs` của N2 giữ đáp án theo lõi; cầu mẫu của giao diện đọc cùng tệp (phiếu P-E73).
 
+`mau-bo-cuc/ipc.json`: chuỗi lệnh `ed_layout_get`, `ed_layout_set`, `lib_doc_place_get` cùng bản trả hay mã lỗi (P-E68). `layout.rs` của adapter chạy trên lõi, `saved-layout.test.js` chạy trên cầu mẫu.
+
 ## Ca chung của Timeline (P-F27)
 
 `mau-timeline/tl_write_cases.json`: một chuỗi lệnh ghi của Timeline, cảnh và Arc, kèm kết quả hoặc mã lỗi của từng lượt và bảng đọc lại sau cùng. Bộ thử `timeline.rs` của `src-tauri` chạy chuỗi này trên kho thật; cầu mẫu của giao diện chạy cùng tệp ở `sample-timelines.test.js`.
 
 `mau-tim/khoa_doan.json`: khóa từng đoạn có chữ của một mốc. Bộ thử `tests/unicode.rs` của N5 giữ đúng khóa mà lệnh tìm trả về; Xem nhanh của màn Tìm kiếm chạy cùng tệp ở `search-lines-keys.spec.js` (P-F43).
+
+## Ca chung của tag Wiki (P-F17)
+
+`mau-tag-wiki/wiki_tag_cases.json`: mỗi ca bắt đầu từ kho có hai Truyện `story` (hồ sơ `sau`, `hai`) và `other` (hồ sơ `khach`), làm lần lượt `steps` (gắn, bỏ, lưu trữ, sao chép sang `other`; `error` là mã lỗi phải nhận) rồi so tag của từng hồ sơ và danh sách tag đang dùng ở hai Truyện. `src-tauri/src/tests/wiki/tags.rs` giữ đáp án qua IPC trên kho thật; `sample-wiki.test.js` chạy cùng ca trên cầu mẫu.
+
+## Ca chung của Viết tiếp khi chỗ đang viết đã vào Lưu trữ (P-F20)
+
+`mau-viet-tiep/resume-archive.json`: bản trả của `ed_resume_get` khi Chương, Quyển hay bản thảo đang viết đã vào Lưu trữ; ID của mục thay bằng `<item>`. Bộ thử `resume_archive.rs` của `src-tauri` giữ đáp án theo lõi thật; cầu mẫu của giao diện so cùng tệp ở `sample-resume.test.js`.
 
 ## Bộ truy vấn tìm mẫu (P-D04)
 

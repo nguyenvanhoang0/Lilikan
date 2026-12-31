@@ -1543,3 +1543,130 @@ test.describe("P-E75", () => {
     await expect(place(page)).not.toContainText("Hỏi khi sao lưu");
   });
 });
+
+test.describe("P-F71", () => {
+  const PAUSED =
+    "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
+  const place = (page) => page.locator("[data-backup-destination]");
+  const card = (page) => page.locator("[data-backup-card]");
+  const reason = (page) => page.locator("[data-vault-folder-reason]");
+  const loseFolder = (page) =>
+    page.evaluate(() => globalThis.lilikanSample.loseVaultFolder());
+
+  for (const queued of [false, true]) {
+    test(`row 1: losing the vault folder ${queued ? "during" : "before"} a manual backup pauses it`, async ({
+      page,
+    }) => {
+      const ipc = await settings(page);
+      await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+      if (!queued) await loseFolder(page);
+      await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+      if (queued) {
+        await expect
+          .poll(async () => (await requests(ipc, "vaultBackupNow")).length)
+          .toBe(1);
+        await loseFolder(page);
+      }
+      await expect(page.getByText(PAUSED, { exact: true })).toBeVisible();
+      await expect(row(page, "Toàn Thư viện")).toContainText("Chờ sao lưu");
+      await expect(card(page)).not.toContainText("lỗi");
+    });
+  }
+
+  for (const [code, text] of [
+    [
+      "synced",
+      "Kho đang ở trong thư mục đồng bộ nên không dùng làm nơi sao lưu được.",
+    ],
+    [
+      "not_local",
+      "Kho không nằm ở ổ trên máy này nên không dùng làm nơi sao lưu được.",
+    ],
+    ["no_folder", "Kho chưa có thư mục nên không dùng làm nơi sao lưu được."],
+  ]) {
+    for (const width of [1440, 1100]) {
+      test(`row 2: ${code} replaces the vault folder button with its reason at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await settings(page, `?backup-vault=${code}&backup-picker=local-other`);
+        await expect(place(page)).toHaveText("Hỏi khi sao lưu");
+        await button(page, "Đổi nơi lưu…").click();
+        await expect(place(page)).toHaveText("E:\\Sao lưu");
+        await expect(reason(page)).toHaveText(text);
+        await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+        expect(await pageWidth(page)).toBe(width);
+      });
+    }
+  }
+
+  // Đọc lại khi cửa sổ được chọn lại, như lúc tác giả vừa rút ổ rồi quay về Lilikan.
+  const refocus = (page) =>
+    page.evaluate(() => globalThis.dispatchEvent(new Event("focus")));
+
+  for (const [when, first] of [
+    ["before", "lose"],
+    ["after", "choose"],
+  ]) {
+    test(`row 2: a vault folder lost ${when} another destination is chosen does not claim backups are paused`, async ({
+      page,
+    }) => {
+      await settings(page, "?backup-picker=local-other");
+      if (first === "lose") await loseFolder(page);
+      await button(page, "Đổi nơi lưu…").click();
+      await expect(place(page)).toHaveText("E:\\Sao lưu");
+      if (first === "choose") {
+        await expect(button(page, "Dùng thư mục kho")).toBeVisible();
+        await loseFolder(page);
+        await refocus(page);
+      }
+      await expect(reason(page)).toHaveText(
+        "Không thấy thư mục kho ở D:\\Viết\\Kho Lilikan. Bản sao lưu vẫn ghi vào nơi bạn chọn.",
+      );
+      await expect(page.getByText(/tạm dừng/i)).toHaveCount(0);
+      await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+      await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+      await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    });
+  }
+
+  // Ca chung với P-E90: nơi lưu tác giả chọn chính là thư mục kho.
+  for (const notice of ["refocusing", "a manual backup"]) {
+    test(`row 2: losing the vault folder chosen as the destination says so once after ${notice}`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() =>
+        sessionStorage.setItem(
+          "lilikan.backup-sample",
+          JSON.stringify({
+            "backup.destination": "D:\\Viết\\Kho Lilikan",
+            "journal.in_backup": true,
+          }),
+        ),
+      );
+      await settings(page);
+      await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+      await loseFolder(page);
+      if (notice === "refocusing") await refocus(page);
+      else await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+      await expect(page.getByText(/tạm dừng/i)).toHaveCount(1);
+      await expect(page.getByText(PAUSED, { exact: true })).toBeVisible();
+      await expect(reason(page)).toHaveCount(0);
+      await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+      await expect(row(page, "Toàn Thư viện")).toContainText("Chờ sao lưu");
+      await expect(card(page)).not.toContainText("lỗi");
+    });
+  }
+
+  test("row 3: focus moves to the change button after dropping the destination", async ({
+    page,
+  }) => {
+    await settings(page, "?backup-picker=local-other");
+    await button(page, "Đổi nơi lưu…").click();
+    await button(page, "Dùng thư mục kho").focus();
+    await page.keyboard.press("Enter");
+    await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+    await expect(place(page)).toHaveText("Thư mục kho");
+    await expect(button(page, "Đổi nơi lưu…")).toBeFocused();
+  });
+});

@@ -91,6 +91,7 @@ pub(super) fn decode(
         match &mut record {
             Record::Link(link) => link.remap(db, ctx)?,
             Record::Adoption(adoption) => adoption.remap(db, ctx)?,
+            Record::Citation(citation) => citation.remap(ctx),
             Record::Mark(mark) => mark.remap(db, ctx)?,
             _ => {}
         }

@@ -23,8 +23,6 @@ use crate::{
 
 /// Lượt gộp quanh hồ sơ ở gói khác ở máy.
 const MERGE_STATE: &str = "merge_state";
-/// Hàng con sắp bỏ còn được bảng gói chưa mang trỏ tới.
-const IN_USE: &str = "in_use";
 /// Mục ở máy đã có bài, còn gói bỏ mục đó hoặc trỏ nó tới bài khác.
 const BODY_UNLINKED: &str = "body_unlinked";
 
@@ -43,7 +41,11 @@ pub(super) fn support(
     let profile = match Record::decode(record)? {
         Record::Profile(_, profile) => profile,
         // Bản ghi con thay từng hàng, nên không chặn lựa chọn Lấy của Doc hay ý.
-        Record::Link(_) | Record::Adoption(_) | Record::Mark(_) | Record::Review(_) => {
+        Record::Link(_)
+        | Record::Adoption(_)
+        | Record::Mark(_)
+        | Record::Review(_)
+        | Record::Citation(_) => {
             return Ok(IncomingSupport::Allowed);
         }
         _ => return Ok(IncomingSupport::Unsupported),
@@ -129,15 +131,6 @@ fn profile_support(
             format!("Wiki profile {} is merged differently here", profile.id),
         );
     }
-    if let Some(table) = table_in_use(db, profile.id, details)? {
-        return blocked(
-            IN_USE,
-            format!(
-                "{table} still uses rows the package drops from {}",
-                profile.id
-            ),
-        );
-    }
     if let Some(code) = unlinked_body(db, profile.id, details)? {
         return blocked(
             BODY_UNLINKED,
@@ -178,32 +171,6 @@ fn local_links(db: &Connection, id: Uuid) -> Result<BTreeSet<Link>, AppError> {
         Ok((id(0)?, id(1)?, id(2)?))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
-}
-
-/// Bảng đầu tiên còn trỏ tới hàng con mà gói bỏ. Bài của mục do `unlinked_body` xét.
-fn table_in_use(
-    db: &Connection,
-    id: Uuid,
-    details: &Details,
-) -> Result<Option<&'static str>, AppError> {
-    let used = |sql: &str| -> Result<Vec<Uuid>, AppError> {
-        let mut query = db.prepare_cached(sql)?;
-        let rows = query.query_map([id.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?;
-        Ok(rows.collect::<Result<_, _>>()?)
-    };
-    let fields: BTreeSet<_> = details
-        .attributes
-        .iter()
-        .map(|item| item.attribute_id)
-        .collect();
-    let citations = used(
-        "SELECT DISTINCT c.attribute_id FROM wiki_attributes a
-         JOIN wiki_citations c ON c.attribute_id=a.attribute_id WHERE a.profile_id=?1",
-    )?;
-    Ok(citations
-        .iter()
-        .any(|id| !fields.contains(id))
-        .then_some("wiki_citations"))
 }
 
 /// Sửa hàng gốc, bỏ hàng con gói không có và gỡ các liên kết để bước nạp ghi lại.
@@ -284,6 +251,7 @@ pub(super) fn prepare(
     )?;
 
     let fields = details.attributes.iter().map(|item| hex(item.attribute_id));
+    let fields = fields.collect::<Vec<_>>();
     let names = details.names.iter().map(|item| hex(item.name_id));
     let sections = details
         .sections
@@ -291,6 +259,13 @@ pub(super) fn prepare(
         .map(|item| item.section_code.clone());
     let names = names.collect::<Vec<_>>();
     for (sql, keep) in [
+        (
+            // Nguồn đi theo trường. Nguồn của hồ sơ và của trường còn lại thì ở lại.
+            "DELETE FROM wiki_citations WHERE attribute_id IN
+                (SELECT attribute_id FROM wiki_attributes WHERE profile_id=?1
+                 AND lower(hex(attribute_id)) NOT IN (SELECT value FROM json_each(?2)))",
+            fields.clone(),
+        ),
         (
             // Như gỡ bí danh bằng tay: liên kết ở lại, chỉ thôi ghi tên.
             "UPDATE wiki_text_links SET name_id=NULL WHERE name_id IN
@@ -301,7 +276,7 @@ pub(super) fn prepare(
         (
             "DELETE FROM wiki_attributes WHERE profile_id=?1
                 AND lower(hex(attribute_id)) NOT IN (SELECT value FROM json_each(?2))",
-            fields.collect::<Vec<_>>(),
+            fields,
         ),
         (
             "DELETE FROM wiki_names WHERE profile_id=?1

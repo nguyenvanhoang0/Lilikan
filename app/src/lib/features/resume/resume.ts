@@ -4,7 +4,11 @@ import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 
 export type ResumeOutcome = Pick<
   EdResumeGetRes,
-  "point_source" | "fallback" | "reason" | "lost_version_id"
+  | "point_source"
+  | "fallback"
+  | "reason"
+  | "lost_version_id"
+  | "lost_archive_item"
 >;
 
 export const RESUME_CASES = [
@@ -121,9 +125,10 @@ export function placeMessage(place: CardPlace): NoticeMessage {
     : { key: "resume.card.place", params: { story, no, chapter, version } };
 }
 
-// Chỉ hai ca này còn thứ để xem trong Lưu trữ.
-export const inArchive = (name: ResumeCase): boolean =>
-  name === "archived" || name === "lost_doc";
+// Chỉ mở Lưu trữ khi trang đó có hàng để tô: phiên bản đã cất chưa có hàng nào (phiếu P-F20, ca 10).
+export const inArchive = ({
+  lost_archive_item: item,
+}: Pick<ResumeOutcome, "lost_archive_item">): boolean => item !== null;
 
 export interface WritingPoint {
   readonly docId: string;

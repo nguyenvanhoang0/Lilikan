@@ -19,11 +19,19 @@ import check_licenses as rules
 
 TARGET = "x86_64-pc-windows-msvc"
 
-LICENSE_FILE = re.compile(r"(licen[cs]e|copying|copyright|unlicense|notice|patents|ofl)([-_.].*)?", re.I)
+LICENSE_FILE = re.compile(
+    r"(licen[cs]e|copying|copyright|unlicense|notices?|patents|ofl|third[-_]party[-_](licen[cs]es?|notices?))([-_.].*)?",
+    re.I)
+# Tên có chữ của giấy phép nhưng không khớp mẫu trên: không lấy, chỉ in ra để người chạy xem lại.
+LOOKS_LIKE_LICENSE = re.compile(r"licen[cs]e|copying|copyright|notice|patents", re.I)
 NOT_A_LICENSE = {".rs", ".js", ".ts", ".yml", ".yaml", ".toml", ".json", ".spdx"}
 SKIPPED_DIRS = {".git", ".github", "target", "node_modules"}
 # Kho dùng SQLite thường, không dùng SQLCipher.
 UNUSED = {("libsqlite3-sys", "sqlcipher")}
+# Thư viện cho chọn một trong hai giấy phép: bỏ văn bản của vế không chọn, ghi một dòng thay chỗ (phiếu P-F70).
+DECLINED = {
+    ("zstd-sys", "zstd/COPYING"): "Zstandard cho chọn giấy phép BSD hoặc GPL-2.0. Lilikan dùng theo giấy phép BSD.",
+}
 
 # Nhận ra văn bản theo câu đặc trưng, vì tên tệp không nói đủ (`LICENSE` có thể là bất cứ giấy phép nào).
 GRANT_MIT = "permission is hereby granted, free of charge, to any person obtaining a copy of this software"
@@ -156,6 +164,17 @@ freely, subject to the following restrictions:
   3. This notice may not be removed or altered from any source
      distribution."""
 
+# Nguồn: LICENSE_MIT ở nhãn nsis_tauri_utils-v0.5.3 của github.com/tauri-apps/nsis-tauri-utils («Apache-2.0 OR MIT»).
+# Số phiên bản là bản mà tauri-cli 2.11.5 tải về lúc đóng gói (đường dẫn tải ghi trong tauri-bundler của bản đó).
+NSIS_UTILS_VERSION = "0.5.3"
+NSIS_UTILS_COPYRIGHT = "Copyright (c) 2019 - 2022 Tauri Programme within The Commons Conservancy"
+
+# `tauri.conf.json` chọn `offlineInstaller` nên trình cài của Microsoft nằm trong bộ cài.
+WEBVIEW2_RUNTIME_TERMS = "https://developer.microsoft.com/microsoft-edge/api/eula/webview2"
+WEBVIEW2_RUNTIME_TEXT = """\
+Bộ cài Lilikan mang theo trình cài WebView2 Runtime. Đây là phần mềm của Microsoft, không phải mã nguồn mở, và dùng theo
+điều khoản của Microsoft."""
+
 # Nguồn: COPYRIGHT-library.html đi cùng bộ công cụ Rust («Apache-2.0 OR MIT», The Rust Project Developers).
 RUST_COPYRIGHT = "Copyright (c) The Rust Project Developers (see https://thanks.rust-lang.org)"
 
@@ -223,18 +242,25 @@ def js_packages() -> list[dict]:
     ]
 
 
-def license_files(package: dict) -> tuple[list[str], list[str]]:
-    """Văn bản ở gốc gói, và văn bản của mã ngoài nằm ở thư mục con."""
-    top, nested = [], []
+def license_files(package: dict) -> tuple[list[str], list[str], list[str]]:
+    """Văn bản ở gốc gói, văn bản của mã ngoài nằm ở thư mục con, và tệp trông như giấy phép mà không lấy."""
+    top, nested, skipped = [], [], []
     for folder, children, names in os.walk(package["folder"]):
         inside = Path(folder).relative_to(package["folder"])
         children[:] = sorted(c for c in children
                              if c not in SKIPPED_DIRS and (package["name"], (inside / c).as_posix()) not in UNUSED)
         for name in sorted(names):
-            if LICENSE_FILE.fullmatch(name) and Path(name).suffix.lower() not in NOT_A_LICENSE:
-                text = clean((Path(folder) / name).read_bytes().decode("utf-8", "replace"))
-                (top if inside == Path(".") else nested).append(text)
-    return top, nested
+            if Path(name).suffix.lower() in NOT_A_LICENSE:
+                continue
+            path = (inside / name).as_posix()
+            if not LICENSE_FILE.fullmatch(name):
+                if LOOKS_LIKE_LICENSE.search(name):
+                    skipped.append(f"{package['name']} {package['version']}: {path}")
+                continue
+            text = DECLINED.get((package["name"], path)) or clean(
+                (Path(folder) / name).read_bytes().decode("utf-8", "replace"))
+            (top if inside == Path(".") else nested).append(text)
+    return top, nested, skipped
 
 
 def clean(text: str) -> str:
@@ -296,13 +322,19 @@ def manual_entries(packages: list[dict]) -> list[tuple[dict, list[str]]]:
         ({"name": "Rust standard library", "version": "", "license": "Apache-2.0 OR MIT"},
          [f"{RUST_COPYRIGHT}\n\n{MIT_BODY}"]),
         ({"name": "NSIS", "version": "", "license": "Zlib"}, [NSIS_TEXT]),
+        ({"name": "nsis_tauri_utils", "version": NSIS_UTILS_VERSION, "license": "Apache-2.0 OR MIT"},
+         [f"{NSIS_UTILS_COPYRIGHT}\n\n{MIT_BODY}"]),
+        ({"name": "Microsoft Edge WebView2 Runtime", "version": "", "license": rules.MICROSOFT_TERMS,
+          "terms": WEBVIEW2_RUNTIME_TERMS}, [WEBVIEW2_RUNTIME_TEXT]),
     ]
 
 
-def build() -> dict:
+def build() -> tuple[dict, list[str]]:
     packages = rust_packages() + js_packages()
+    skipped = []
     for package in packages:
-        package["top"], package["nested"] = license_files(package)
+        package["top"], package["nested"], ignored = license_files(package)
+        skipped += ignored
     shared = {}
     for package in sorted(packages, key=lambda p: (p["name"], p["version"])):
         for text in package["top"]:
@@ -326,20 +358,23 @@ def build() -> dict:
         "packages": listed,
         "texts": [{"covers": covers(text), "text": text} for text in indexes],
     }
-    return {"digest": rules.list_digest(data), **data}
+    return {"digest": rules.list_digest(data), **data}, sorted(skipped)
 
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        data = build()
+        data, skipped = build()
     except Refused as error:
         print(f"DỪNG, chưa ghi danh sách:\n{error}")
         return 1
     rules.LIST.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Đã ghi {rules.LIST.relative_to(rules.ROOT).as_posix()}: "
           f"{len(data['packages'])} mục, {len(data['texts'])} văn bản.")
+    if skipped:
+        print("Tệp trông như giấy phép mà không lấy, cần xem lại:")
+        print("\n".join(f"  {line}" for line in skipped))
     return 0
 
 
