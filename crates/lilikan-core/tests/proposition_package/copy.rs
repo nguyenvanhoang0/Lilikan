@@ -62,3 +62,30 @@ fn copying_one_proposition_keeps_its_implied_target() {
     let after = c.state();
     assert!(source.iter().all(|row| after.contains(row)));
 }
+
+// Nghiệm thu P-A89: Phần 2 hàng 1. «Chìa khóa» giống hệt nhưng ngụ ý «Ai đốt ghe», nên chép riêng
+// «Ai đốt ghe» là phải chọn cho nó. Làm đúng theo danh sách xem trước thì nhập được.
+#[test]
+fn preview_names_the_proposition_pulled_in_by_a_copy() {
+    let theirs = Case::new();
+    let ours = theirs.twin();
+    let i = ours.id;
+    assert!(ours.preview(&theirs.package()).items.is_empty());
+    edit_question(&theirs.v, i.ctx, i.fire, "Ai đốt chiếc ghe?").unwrap();
+    let package = theirs.package();
+    let preview = ours.preview(&package);
+    assert_eq!(preview.items.len(), 1);
+    assert_eq!(preview.items[0].id, i.fire);
+    assert!(preview.items[0].pulled_by.is_empty());
+    let [pulled] = &preview.pulled_items[..] else {
+        panic!("{:?}", preview.pulled_items);
+    };
+    assert_eq!((pulled.id, &pulled.pulled_by[..]), (i.key, &[i.fire][..]));
+    assert!(pulled.take_incoming_allowed);
+
+    let copy = [(i.fire, Copy)];
+    let error = ours.import(&package, &copy).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    ours.import(&package, &[copy[0], (pulled.id, KeepLocal)])
+        .unwrap();
+}

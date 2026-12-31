@@ -73,6 +73,8 @@ export interface WritingSessionOptions {
 let activeSession: WritingSession | null = null;
 // Phiên đã làm hủy một lần đóng cửa sổ vì lưu lỗi.
 let closeRefusedBy: WritingSession | null = null;
+// Việc ghi nốt của vỏ lúc đóng, chạy sau khi phiên viết đã khép; tự có hạn giờ và không bao giờ bị từ chối.
+let lastWrite: (() => Promise<void>) | null = null;
 // Yêu cầu đóng đang xử lý; yêu cầu chồng lên nhận cùng Promise.
 let closing: Promise<boolean> | null = null;
 
@@ -126,6 +128,14 @@ export function onScreensAsked(ask: () => void): () => void {
   askAboutScreens = ask;
   return () => {
     if (askAboutScreens === ask) askAboutScreens = null;
+  };
+}
+
+// Bố cục Soạn thảo (P-E68): lỗi ghi không giữ cửa sổ lại, nên không đi qua các màn đã đăng ký lưu.
+export function onWindowClosing(write: () => Promise<void>): () => void {
+  lastWrite = write;
+  return () => {
+    if (lastWrite === write) lastWrite = null;
   };
 }
 
@@ -225,7 +235,7 @@ function dropAndMeasure(generation: number): Promise<boolean> {
 }
 
 async function measure(generation: number): Promise<boolean> {
-  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
+  await Promise.all([sendPendingMeasures(), sendPendingMarks(), lastWrite?.()]);
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
@@ -510,7 +520,11 @@ export interface StartupResume {
   // Để nơi mở tới nói vì sao không về đúng chỗ (dải báo, phiếu P-E26).
   readonly outcome: Pick<
     EdResumeGetRes,
-    "point_source" | "fallback" | "reason" | "lost_version_id"
+    | "point_source"
+    | "fallback"
+    | "reason"
+    | "lost_version_id"
+    | "lost_archive_item"
   >;
   readonly measure: ResumeMeasure;
 }
@@ -542,6 +556,7 @@ export async function findStartupResume(
         fallback: res.fallback,
         reason: res.reason,
         lost_version_id: res.lost_version_id,
+        lost_archive_item: res.lost_archive_item,
       },
       measure,
     };

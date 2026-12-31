@@ -9,6 +9,7 @@ use uuid::Uuid;
 use super::{
     super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
     chapter_marks::{ChapterReview, SuggestionMark},
+    cited::Citation,
     placed::{Adoption, TextLink},
 };
 use crate::common::{UtcMs, error::AppError};
@@ -20,6 +21,8 @@ pub(super) const MERGE: &str = "wiki_merge";
 pub(super) const TEXT_LINK: &str = "wiki_text_link";
 /// Bản ghi con của ý: một hàng `wiki_adoptions`.
 pub(super) const ADOPTION: &str = "wiki_adoption";
+/// Bản ghi riêng, không khai cha: một hàng `wiki_citations`.
+pub(super) const CITATION: &str = "wiki_citation";
 /// Bản ghi con của Doc: một hàng `wiki_suggestion_marks`.
 pub(super) const SUGGESTION_MARK: &str = "wiki_suggestion_mark";
 /// Bản ghi con của Doc: một hàng `wiki_chapter_reviews`.
@@ -32,6 +35,7 @@ pub(super) enum Record {
     Merge(Merge),
     Link(TextLink),
     Adoption(Adoption),
+    Citation(Citation),
     Mark(SuggestionMark),
     Review(ChapterReview),
 }
@@ -102,6 +106,11 @@ impl Record {
                 let adoption: Adoption = decode(value)?;
                 adoption.validate()?;
                 Ok(Self::Adoption(adoption))
+            }
+            Some(CITATION) => {
+                let citation: Citation = decode(value)?;
+                citation.validate()?;
+                Ok(Self::Citation(citation))
             }
             Some(SUGGESTION_MARK) => {
                 let mark: SuggestionMark = decode(value)?;
@@ -299,6 +308,9 @@ pub(super) struct Definition {
     pub builtin: bool,
     pub sort: i64,
     pub created_utc_ms: UtcMs,
+    // Gói xuất trước P-G14 không có, đọc là một giá trị.
+    #[serde(default, with = "flag")]
+    pub many: bool,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]

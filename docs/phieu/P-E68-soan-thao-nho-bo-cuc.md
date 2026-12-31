@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-E49. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378). TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,15 +18,15 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–176 | 1–176 | 939 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 565 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 385 |
-| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 225 |
+| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 395 |
+| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 181 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 394 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 91 |
-| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 311 |
-| 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 136 |
+| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 365 |
+| 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 156 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
-| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 471 |
-| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 184 |
+| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 554 |
+| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 107 |
 
 ## Mục tiêu
 
@@ -82,17 +82,22 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần 1: lệnh, dạng lưu, ghi, mở lại
+- [x] Phần 2: chỗ đang đọc (ca 12), công tắc, câu báo (ca 2)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 3 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1587 đã duyệt Đạt).
 - [ ] Bộ thử của P-B95 đạt, chỉ sửa ca 22.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1587 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1587 đã duyệt Đạt.
 - [ ] **Người kiểm:** đóng, mở lại app trên Windows với ba tab.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -100,4 +105,21 @@ Mở Wiki, Timeline trong khung (P-E49).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Xong cả hai Phần 31/12** (chia theo Quyết định TL 31/12, #1587). Đã đọc 14/14.
+
+- **Nằm ở:**
+  - `workspace/open-layout.ts`: `openLayout` đọc bố cục, chỗ của mọi Doc, chỗ đang đọc và số khung bị bỏ; `reopenStudio` cộng Doc của điểm Viết tiếp.
+  - `workspace/frame-reading.ts`: `followReading` nhớ đoạn đầu tiên đang thấy và đưa khung về đó; đầu giấy, dải báo hiện sau thì vẫn giữ, tác giả cuộn thì thôi.
+  - `App.svelte`: `rememberLayout` ghi ở mỗi lần đổi bố cục và mỗi lần cuộn, gộp theo nhịp; `readingPlaces` giữ chỗ đọc khi sang màn khác; `openVault` ghi nốt rồi mới đổi kho, và báo số khung không mở lại.
+  - `WriteGroup.svelte`: nhóm Cài đặt › Soạn thảo của kho đang mở, đúng một công tắc. [P-E57](P-E57-cai-dat-soan-thao-that.md) thêm dòng ở đây và thêm mã dòng vào `visibleRows`.
+- **Chỗ đọc và con trỏ:** chỉ khung không sửa được mới về đoạn đang đọc. Khung đang sửa, lượt Viết tiếp và kết quả Tìm kiếm giữ chỗ riêng.
+- **Điểm Viết tiếp:** điểm không đổi từ lượt ghi bố cục thì không mở thêm tab. Ghi hay khôi phục phiên bản cũng dời điểm, nay đã báo vỏ app nên khung đã đóng không mở lại.
+- **Bộ thử:** `tests/studio-layout.spec.js` có đủ ca 1–4, 6–12, công tắc, khung tự đóng, tắt ngang; ca 5 ở `saved-layout.test.js`. `docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json` chạy trên cả cầu mẫu và lõi. Ca «đoạn không còn» và «khung đang sửa theo con trỏ» là hồi quy, xanh trên mã cũ. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt. `page-scroll.spec.js` chọn nhóm Dữ liệu theo tên, vì Cài đặt có thêm nhóm.
+- **Câu hỏi cho TL:**
+  1. Mở Chương B chỉ để xem rồi đóng app thì nay mở lại vào B, trước đây vào Chương đang viết. Làm theo Bất biến 1.
+  2. Khung bản cũ, So sánh và hồ sơ Wiki mở lại từ đầu, chưa nhớ chỗ đọc; ca 12 chỉ nêu Chương.
+- **Môi trường:** Playwright chạy bằng Chromium có sẵn qua cấu hình ngoài repo, không commit.
+- **Đọc ngoài mục lục:** `DocPane.svelte`, `caret.ts`, `tool-rail/reading-place.ts` (đường mở và chỗ cuộn), `version-writer.ts` (nơi dời điểm), `SettingsGeneral.svelte`.
+- **Tiêu hao:** bốn phiên; ngữ cảnh khoảng 150k token mỗi phiên.
+
+**Đóng phiếu (TL, 1/1):** PR #1587 đã gộp vào `main` qua PR ghép #1680. Soạn thảo nhớ bố cục. Khung bản cũ, So sánh, hồ sơ mở lại từ đầu bài: giữ như PR. Hai mục Nên sửa ở hàng 2 của P-F94.

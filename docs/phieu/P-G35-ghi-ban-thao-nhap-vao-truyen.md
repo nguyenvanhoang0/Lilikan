@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo mô phỏng [#1622](https://github.com/nguyenvanhoang0/Lilikan/pull/1622). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo mô phỏng [#1622](https://github.com/nguyenvanhoang0/Lilikan/pull/1622). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 515 |
-| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 550 |
+| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 562 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 259 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 533 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 872 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 530 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 917 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
-| 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 580 |
+| 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 595 |
 
 ## Mục tiêu
 
@@ -69,7 +69,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - `vault_file_import`: nhận `op_id`, đường dẫn, dấu băm, cách tách, danh sách chỉnh, đích; chạy thành việc nền như `vault_export`, theo dõi bằng `vault_job_status`, biên nhận có ID Truyện, Quyển, Chương đầu tiên.
 - Đọc và nén nội dung **ngoài** giao dịch; ghi trong **một** giao dịch. Khung khác tự lưu đúng lúc đó thì chờ rồi lưu được, không mất chữ, không báo lỗi. Hủy được trong lúc đọc, nén và giữa các Chương trong vòng ghi, trước khi giao dịch xong.
 - Nguồn gốc ghi ở `import_receipts`; loại giao dịch là `import`, đã có trong danh mục.
-- Mỗi Chương có một mốc đầu «Nhập từ Mua gio chuong.docx», không bị dọn: revision `save_kind = 'import'`, nhãn ghi ở `doc_versions.label` của v1. Không dùng `doc_checkpoints` (bị dọn) hay thêm mã mới vào `doc_pins`.
+- Mỗi Chương có một mốc đầu «Nhập từ Mua gio chuong.docx», không bị dọn: revision `save_kind = 'import'`, `is_content_write` bằng 1 (Chương nhập là Chương đã có chữ, P-F29 dựa vào đó), nhãn ghi ở `doc_versions.label` của v1. Không dùng `doc_checkpoints` (bị dọn) hay thêm mã mới vào `doc_pins`.
 - `vault_file_import_preview` khai `mutation` như `vault_import_preview`, vì mở hộp chọn tệp. `import_receipts.result` là JSON { `story_id`, `volume_ids`, `chapter_ids`, `draft_ids`, `initial_revision_ids`, `drop_blank_paragraphs` }: `vault_file_import_discard` so với kho bằng danh sách này.
 - `n1_vault` không gọi ngược lên N2, N3.
 - `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.

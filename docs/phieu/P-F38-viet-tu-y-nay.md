@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 617–673 | 617–673 | 226 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 145–185 | 145–185 | 111 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 145–185 | 145–185 | 110 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 284 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
 | 6 | `app/src/app/DocPane.svelte` | dòng 580–684 | 580–684 | 446 |
-| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
-| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
+| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 62 |
+| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 131 |
 | 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 235 |
 | 10 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 64–108 | 64–108 | 170 |
 | 11 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 178–213 | 178–213 | 56 |
@@ -58,7 +58,7 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 - Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`; phần thân **không** tự thêm Truyện vào danh sách dùng chung như `attach_idea_use` nay làm. `Req` { `op_id`, `idea_id`, `scope_id` }, `Res` { `context_id`, `doc_id`, `use_id` }; kiểm `op_id` **trước** khi tạo hay ghi Doc, để gửi lại sau khi tác giả đã gõ vẫn ra kết quả cũ; cùng `op_id` mà khác ý hay nơi nhận thì `conflict.state`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, loại `prose`: gọi `create_doc` rồi `write_doc`, ngôn ngữ mặc định theo nơi nhận. **Không** dùng `body.rs` (chỉ nhận `body`) và **không** tự sinh `op_id`: mã của Doc suy từ `op_id` của lệnh, nếu không ca 6 tạo hai bản thảo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
 - Con trỏ ở cuối: một yêu cầu dùng một lần khi mở, giữ ở `app/src/lib/workspace/` theo { `context_id`, `doc_id` }; màn Ý tưởng ghi rồi mở địa chỉ, `DocPane` lấy ra, đặt con trỏ rồi bỏ; không ghi điểm Viết tiếp giả.
-- Nút ở trang của ý và ở menu ⋯ của ý trong danh sách. Danh sách chưa có ⋯: phiếu này thêm.
+- Nút ở trang của ý và ở menu ⋯ **đầu cột chi tiết** của trang Ý tưởng, không thêm ⋯ vào từng hàng: khung danh sách chung chỉ có ⋯ ở trang đọc, và [P-E61](P-E61-duyet-nhanh-that.md) giữ nguyên menu này.
 - Hộp ở ca 1b dùng lại `StoryDialog` của [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md); [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đang dời hộp đó ra `ui/overlay/`: bên gộp sau lấy `main`.
 - Đoạn ở bản thảo mới nhận ID đoạn **mới**: ý và bản thảo trùng ID đoạn thì phần gắn lại theo đoạn dán đoán sai.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).

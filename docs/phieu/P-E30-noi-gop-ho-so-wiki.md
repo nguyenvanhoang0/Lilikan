@@ -49,7 +49,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 | 10 | Mở từ «Ông lái đò» (9 chỗ dùng), chọn «Ông Sáu» (30 chỗ dùng) | mặc định giữ «Ông Sáu» (A1.2 #73: bên có nhiều trường và liên kết hơn); có «Đổi bên giữ lại», đổi xong xem trước tính lại |
 | 11 | Nhãn trong hộp | ô chọn «Hồ sơ sẽ gộp với «Ông Sáu»»; dưới ô luôn có dòng «Giữ «Ông Sáu». «Ông lái đò» thành bí danh.»; nút «Gộp vào «Ông Sáu»» |
 | 12 | Muốn biết hồ sơ bị gộp đang dùng ở đâu | danh sách nhóm mở được, dùng lại `PlaceGroups.svelte` của hộp Lưu trữ |
-| 13 | Hai hồ sơ không có quan hệ với nhau và tên, bí danh không chung từ nào (so sau khi bỏ dấu) | hỏi lần hai, nêu đúng hai lý do đó; không hiện điểm số. Chưa xét «cùng cảnh»: chưa có hợp đồng đọc cho việc này |
+| 13 | Hai hồ sơ không có quan hệ với nhau và tên, bí danh không chung từ nào (so sau khi bỏ dấu) | hỏi lần hai, nêu đúng hai lý do đó; không hiện điểm số. Chưa xét «cùng cảnh»: chưa có hợp đồng đọc cho việc này (TL 31/12: phần «không có quan hệ» viết ngược với F7, sửa ở hàng 10 của [P-K22](P-K22-gop-ho-so-giu-du-truong.md)) |
 | 14 | Hồ sơ đang ở Lưu trữ | không có Gộp; ⋯ chỉ còn «Khôi phục» như P-E05 |
 
 ## Phạm vi sửa

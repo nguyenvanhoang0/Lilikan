@@ -5,7 +5,7 @@ import type { Draft } from "../../types/gen/Draft";
 import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { StoryId } from "../../types/gen/StoryId";
-import { writtenSceneLabel } from "../timeline/labels";
+import { writtenSceneLabel } from "../../text/scene-label";
 import type { AttachTarget, IdeaUse, TargetKind, UseCode } from "./ideas";
 
 const KINDS: Readonly<Record<string, TargetKind>> = {

@@ -908,3 +908,6 @@ fn taking_an_unchanged_chapter_replaces_the_same_binding() {
     );
     assert!(here.preview(&package).items.is_empty());
 }
+
+#[path = "wiki_placed_package/citations.rs"]
+mod citations;

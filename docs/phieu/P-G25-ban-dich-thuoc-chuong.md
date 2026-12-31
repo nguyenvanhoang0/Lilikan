@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch, Thư viện, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254. TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
@@ -25,7 +25,7 @@
 | 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–407 | 335–407 | 205 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 25–59 | 25–59 | 112 |
 | 12 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 108–126 | 108–126 | 119 |
-| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 175 |
+| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 206 |
 
 ## Mục tiêu
 
@@ -81,6 +81,7 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 - #1296, #1365, #1401, #1409, #1411, #1423, #1424 chạm cùng tệp: bên gộp sau lấy `main`.
 - Danh sách bản dịch lấy theo vai `translation`, không lọc theo nguồn: bản chưa có nguồn vẫn hiện, trạng thái `unsourced`.
 - **Gửi lại `tr_source_clear_undo`:** hoàn tác xong thì hai cột `cleared_*` trống lại, không còn dấu để nhận ra lượt gửi lại. Ghi lượt hoàn tác thành một sự kiện ở `core_events` theo khuôn lượt đổi công cụ của N6; nhận lại cùng lệnh thì trả kết quả cũ. Thêm một ca mất phản hồi rồi gửi lại.
+- Lượt tạo Chương ghi lại các bản dịch đã đưa vào, để [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) hoàn tác được cả bộ (ca 11c ở đó).
 
 ## Miền hỗ trợ
 

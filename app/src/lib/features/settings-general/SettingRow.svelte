@@ -12,6 +12,8 @@
     explanation?: string;
     // Điều khiển rộng nằm dưới tên, như nhóm ô chọn của thanh trạng thái.
     stacked?: boolean;
+    // Mục hướng dẫn hai, ba câu (phiếu P-F70), không theo luật mô tả một dòng của thiết lập.
+    prose?: boolean;
     children: Snippet;
   }
 
@@ -21,6 +23,7 @@
     description,
     explanation,
     stacked = false,
+    prose = false,
     children,
   }: Props = $props();
 </script>
@@ -33,7 +36,7 @@
         <HelpTip subject={label} text={explanation} />
       {/if}
     </div>
-    <p data-description>{description}</p>
+    <p data-description={prose ? undefined : ""}>{description}</p>
   </div>
   <div class="control" data-control>
     {@render children()}

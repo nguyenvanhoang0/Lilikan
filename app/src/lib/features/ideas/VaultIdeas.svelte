@@ -56,6 +56,7 @@
     readonly items: IdeaSummary[];
     readonly next: IdeaCursor | null;
     readonly total: number;
+    readonly updating: boolean;
     readonly openId: string | null;
   }
   const memory = remembered<Seen>(api, "ideas.list");
@@ -77,6 +78,7 @@
     next = $state.raw<IdeaCursor | null>(seen?.next ?? null);
   let total = $state(seen?.total ?? 0),
     loading = $state(seen === null),
+    updating = $state(seen?.updating ?? false),
     busy = $state(false);
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
@@ -89,12 +91,20 @@
   let bodyField = $state<HTMLTextAreaElement>();
   // Ý vừa đóng vì đang rời trang.
   let leftOpen = $state<string | null>(null);
-  // Lần đóng cửa sổ trước đã phải ở lại vì trang này.
+  // Lần đóng cửa sổ trước đã phải ở lại vì trang này. Hết phần chưa lưu ở cả ý đang mở lẫn hộp «Ghi ý» thì quên, để
+  // lần lỗi sau lại ở lại trước như lần đầu (phiếu P-F20, hàng 7).
   let refused = false;
+  $effect(() => {
+    const { text: words, unlinked } = desk.capture;
+    if (!editor?.dirty && words.trim() === "" && unlinked.length === 0)
+      refused = false;
+  });
   let searching = false,
     delay: ReturnType<typeof globalThis.setTimeout>,
+    recheck: ReturnType<typeof globalThis.setTimeout>,
     generation = 0,
     selection = 0;
+  const INDEX_RECHECK_MS = 1000;
   type Failure = { target: string; problem: string; retry: () => void };
   let failures = $state.raw<Failure[]>([]);
   const locked = $derived(
@@ -149,9 +159,11 @@
     }
     await list;
   }
-  // `quiet`: đọc lại ngầm khi bản lần trước đang hiện, nên không đổi màn sang trạng thái đang tải.
+  // `quiet`: đọc lại ngầm khi bản lần trước đang hiện hay khi chỉ mục đang cập nhật, nên không đổi màn sang trạng
+  // thái đang tải. Hai việc đó dùng chung lượt đọc và số lượt này: lượt mới bỏ lượt cũ cùng hẹn đọc lại của nó.
   async function load(cursor?: IdeaCursor, keep = 0, quiet = false) {
     clearFailure("list");
+    globalThis.clearTimeout(recheck);
     const current = ++generation;
     loading = !quiet;
     try {
@@ -184,12 +196,19 @@
         next = res.next;
         listed = true;
         loading = false;
+        updating = res.index_updating;
+        if (updating)
+          recheck = globalThis.setTimeout(
+            () => void load(undefined, items.length, true),
+            INDEX_RECHECK_MS,
+          );
       });
     } catch (error) {
       settleList(() => {
         if (current !== generation) return;
         failure(error, () => void load(cursor, keep), "list");
         loading = false;
+        updating = false;
       });
     }
   }
@@ -263,6 +282,7 @@
       items,
       next,
       total,
+      updating,
       openId: editor?.data.idea.id ?? leftOpen,
     };
   });
@@ -355,10 +375,7 @@
     const field = bodyField && bodyField === activeElement ? bodyField : null;
     const edited = editor ? editor.settle(field ?? undefined) : true;
     field?.blur();
-    if (await edited) {
-      refused = false;
-      return "done";
-    }
+    if (await edited) return "done";
     // Ở lại: trả focus về ô đang gõ khi chưa nơi nào nhận.
     await tick();
     if (globalThis.document.activeElement === globalThis.document.body)
@@ -463,6 +480,7 @@
     const unregister = registerPendingSave(drain);
     return () => {
       globalThis.clearTimeout(delay);
+      globalThis.clearTimeout(recheck);
       generation++;
       selection++;
       unregister();
@@ -470,6 +488,14 @@
     };
   });
 </script>
+
+{#snippet reading()}
+  {#if loading}
+    <LoadingState label={t("ideas.live.loading")} />
+  {:else if updating}
+    <p role="status">{t("ideas.live.updating")}</p>
+  {/if}
+{/snippet}
 
 {#snippet captureButton()}
   <Button
@@ -645,9 +671,9 @@
           />{/if}
       </div>
       <!-- Dưới danh sách, để lượt đọc lại không đẩy các hàng đang hiện (phiếu P-E79). -->
-      {#if loading}<LoadingState label={t("ideas.live.loading")} />{/if}
-    {:else if loading}
-      <LoadingState label={t("ideas.live.loading")} />
+      {@render reading()}
+    {:else if loading || updating}
+      {@render reading()}
     {:else if !failures.length}
       {#if scope || tag || life !== "all" || use !== "all" || text}
         <EmptyState
@@ -698,6 +724,7 @@
       <label>
         {t("ideas.detail.body")}
         <textarea
+          class="body"
           rows="5"
           bind:this={bodyField}
           readonly={readonly || idea.archived || !idea.revision_id || busy}
@@ -962,5 +989,12 @@
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     resize: vertical;
+  }
+
+  /* Nội dung ý tưởng là vùng viết: cùng phông, cỡ với trang giấy (P-E57). */
+  textarea.body {
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
   }
 </style>

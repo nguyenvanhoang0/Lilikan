@@ -37,7 +37,7 @@
   import type { ShelfSort } from "../../types/gen/ShelfSort";
   import type { ShelfStory } from "../../types/gen/ShelfStory";
   import { editedText } from "./draft-text";
-  import type { ResumeHead } from "./resume-head";
+  import type { ResumeFailure, ResumeHead } from "./resume-head";
   import {
     PAGE_SIZE_CHOICES,
     type ShelfFilter,
@@ -834,6 +834,14 @@
   {/if}
 </section>
 
+{#snippet resumeFailed(failed: ResumeFailure | null)}
+  {#if failed !== null}
+    <div data-resume-failed>
+      <ErrorState error={failed.error} onretry={failed.retry} />
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet head({ state: point, busy, open }: ResumeHead)}
   {@const ready = error === null && shelf !== null}
   <div class="page-head">
@@ -848,9 +856,16 @@
           {t("library.resume.line", { place: point.line })}
           {#if point.note !== null}<span>{point.note}</span>{/if}
         </p>
-        {#if point.failed !== null}
-          <ErrorState error={point.failed.error} onretry={point.failed.retry} />
-        {/if}
+        {@render resumeFailed(point.failed)}
+      {:else if ready && point.kind === "archived"}
+        <div class="archived" data-resume-line>
+          <span>{point.line}</span>
+          <Button
+            label={t("resume.notice.view_archive")}
+            onclick={point.view}
+          />
+        </div>
+        {@render resumeFailed(point.failed)}
       {:else if ready && point.kind === "error"}
         <div data-resume-line>
           <ErrorState error={point.error} onretry={point.retry} />
@@ -861,16 +876,20 @@
       <div class="actions">
         {#if !empty}
           {#if point.kind === "point"}
-            <Button
-              variant="primary"
-              label={t("resume.card.resume")}
-              {busy}
-              onclick={open}
-            />
+            <span class="resume-action" data-resume-action>
+              <Button
+                variant="primary"
+                label={t("resume.card.resume")}
+                {busy}
+                onclick={open}
+              />
+            </span>
           {/if}
           <NewDraftButton
             label={t("library.draft.new")}
-            variant={point.kind === "none" ? "primary" : "secondary"}
+            variant={point.kind === "none" || point.kind === "archived"
+              ? "primary"
+              : "secondary"}
             busy={creatingDraft}
             locked={draftLocked}
             shortcut
@@ -999,6 +1018,23 @@
 
   .resume span::before {
     content: "· ";
+  }
+
+  .archived {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* Chỉ để tìm lại nút khi trả focus. */
+  .resume-action {
+    display: contents;
   }
 
   h1 {

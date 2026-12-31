@@ -1,10 +1,16 @@
 <!-- Điểm Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Không tự vẽ thẻ: đọc điểm rồi đưa xuống đầu trang Thư
      viện, nơi có một dòng dưới tiêu đề và nút «Viết tiếp» (phiếu P-E73, quyết định TL 31/12). -->
 <script lang="ts">
+  import { tick } from "svelte";
   import { appCommands } from "../lib/bridge/app-commands";
   import type { WritingCommands } from "../lib/bridge/commands";
+  import { rowName } from "../lib/features/archive/labels";
+  import { findRow } from "../lib/features/archive/vault-list";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
-  import type { ResumeHead } from "../lib/features/library/resume-head";
+  import type {
+    ResumeHead,
+    ResumeState,
+  } from "../lib/features/library/resume-head";
   import type { Snippet } from "svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
@@ -17,29 +23,36 @@
     commands: WritingCommands;
     // Mở chỗ đang viết; `false` khi điểm không còn.
     onresume: () => Promise<boolean>;
+    // Mở trang Lưu trữ ở đúng hàng của mục.
+    onarchive: (id: string) => void;
     children: Snippet<[ResumeHead]>;
   }
-  interface Point {
-    readonly line: string;
-    readonly detail: string;
-    readonly note: string | null;
-  }
-
-  let { commands, onresume, children }: Props = $props();
+  let { commands, onresume, onarchive, children }: Props = $props();
 
   const TIME = new Intl.DateTimeFormat("vi", {
     dateStyle: "short",
     timeStyle: "short",
   });
 
-  // `point` trống ở bộ nhớ là đã đọc và máy này không có điểm; `undefined` là chưa đọc xong lần nào trong phiên
-  // (phiếu P-E79).
-  const memory = remembered<{ readonly point: Point | null }>(
-    appCommands(),
-    "resume.card",
-  );
+  // Điểm đọc được gần nhất, giữ trong phiên (phiếu P-E79). Mục ở Lưu trữ giữ mã chứ không giữ hàm mở: hàm thuộc
+  // về lần dựng này.
+  type Found =
+    | { readonly kind: "none" }
+    | {
+        readonly kind: "archived";
+        readonly line: string;
+        readonly id: string;
+      }
+    | {
+        readonly kind: "point";
+        readonly line: string;
+        readonly detail: string;
+        readonly note: string | null;
+      };
+  const memory = remembered<Found>(appCommands(), "resume.card");
   const settle = paintPart(memory.data !== null);
-  let point = $state.raw<Point | null | undefined>(memory.data?.point);
+  // `null`: chưa đọc xong lần nào trong phiên.
+  let found = $state.raw<Found | null>(memory.data);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -62,12 +75,25 @@
     return draftStandIn(line);
   }
 
-  async function read(): Promise<Point | null> {
+  async function read(): Promise<Found> {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
       scope: { kind: "space" },
     });
-    if (res.point === null) return null;
+    if (res.point === null) {
+      const item = res.lost_archive_item;
+      if (item === null) return { kind: "none" };
+      // Chỗ viết lần trước đã vào Lưu trữ và không còn tài liệu nào khác để mở (phiếu P-F20, ca 8b). Không đọc được
+      // tên thì vẫn chỉ được đường tới Lưu trữ.
+      const row = await findRow(commands, item.kind, item.id).catch(() => null);
+      return {
+        kind: "archived",
+        line: row
+          ? t("resume.card.archived", { name: rowName(row) })
+          : t("resume.card.archived_unnamed"),
+        id: item.id,
+      };
+    }
     const { target, version_id, revision_id } = res.point;
     const [home, versions] = await Promise.all([
       commands.libDocPlaceGet(target),
@@ -99,6 +125,7 @@
     }
     const name = version ? versionName(version) : "";
     return {
+      kind: "point",
       line,
       detail: saved
         ? t("library.resume.detail", {
@@ -117,16 +144,33 @@
     };
   }
 
+  // Thay nội dung đầu trang. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của chỗ viết tiếp, không còn gì thì
+  // tới tiêu đề Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
+  async function show(next: Found): Promise<void> {
+    const { document } = globalThis;
+    const held =
+      document.activeElement?.closest(
+        "[data-resume-line], [data-resume-failed]",
+      ) != null;
+    memory.data = next;
+    found = next;
+    error = null;
+    await tick();
+    if (!held || document.activeElement !== document.body) return;
+    const target =
+      document.querySelector<HTMLElement>(
+        "[data-resume-line] button, [data-resume-action] button",
+      ) ?? document.getElementById("library-title");
+    target?.focus();
+  }
+
   $effect(() => {
     void attempt;
     let stopped = false;
     read().then(
-      (found) =>
+      (next) =>
         settle(() => {
-          if (stopped) return;
-          memory.data = { point: found };
-          point = found;
-          error = null;
+          if (!stopped) void show(next);
         }),
       (received: unknown) =>
         settle(() => {
@@ -154,12 +198,17 @@
   const failed = $derived(
     error === null ? null : { error, retry: () => (attempt += 1) },
   );
+  function stateOf(known: Found | null): ResumeState {
+    if (known?.kind === "point") return { ...known, failed };
+    if (known?.kind === "archived") {
+      const { kind, line, id } = known;
+      return { kind, line, view: () => onarchive(id), failed };
+    }
+    if (failed) return { kind: "error", ...failed };
+    return { kind: known === null ? "loading" : "none" };
+  }
   const head = $derived<ResumeHead>({
-    state: point
-      ? { kind: "point", ...point, failed }
-      : failed
-        ? { kind: "error", ...failed }
-        : { kind: point === undefined ? "loading" : "none" },
+    state: stateOf(found),
     busy,
     open: () => void open(),
   });

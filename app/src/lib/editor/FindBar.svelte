@@ -137,6 +137,11 @@
     if (event.key === "Enter") enterUp();
   }
 
+  // Esc khi focus không ở thanh (P-E87).
+  export function dismiss(): void {
+    close();
+  }
+
   function close(): void {
     unsubscribe?.();
     unsubscribe = undefined;

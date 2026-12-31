@@ -1,0 +1,68 @@
+# P-F94 · Dọn sau đợt #1680: ô độ dài Chương, khung bản cũ khi mở lại, tự sao lưu khi rút ổ
+
+- **Tạo lúc** 2027-01-01 03:00 (UTC+07:00)
+- **Ảnh hưởng đến** Cài đặt, Soạn thảo, sao lưu.
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1605](https://github.com/nguyenvanhoang0/Lilikan/pull/1605), [#1587](https://github.com/nguyenvanhoang0/Lilikan/pull/1587), [#1569](https://github.com/nguyenvanhoang0/Lilikan/pull/1569), [#1637](https://github.com/nguyenvanhoang0/Lilikan/pull/1637), [#1649](https://github.com/nguyenvanhoang0/Lilikan/pull/1649), [#1593](https://github.com/nguyenvanhoang0/Lilikan/pull/1593), [#1588](https://github.com/nguyenvanhoang0/Lilikan/pull/1588), [#1570](https://github.com/nguyenvanhoang0/Lilikan/pull/1570), [#1688](https://github.com/nguyenvanhoang0/Lilikan/pull/1688), gom một phiếu để chạy CI một lần. TL sửa 1/1 theo [đối chiếu thiết kế 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0310-tien-do.md), HD-427. Hàng 11 từ các lượt CI đỏ của #1735, #1716. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 12 từ báo cáo duyệt [#1668](https://github.com/nguyenvanhoang0/Lilikan/pull/1668).
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md), [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) ([P-G02](P-G02-tim-y-bang-vai-tu-roi.md) đã gộp #1688); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F94`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 480–640 | 480–640 | 569 |
+| 2 | `src-tauri/src/backup/automatic/idle.rs` | dòng 1–90 | 1–90 | 371 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 356 |
+
+## Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Cài đặt › Soạn thảo: gõ «99» ở ô độ dài, Tab, rồi đổi phông: ô về 2.000 mà vẫn báo «Chưa lưu số này»; dấu ngoặc nằm trong nhóm «Chữ» | báo lỗi mất theo; khối riêng «Quy ước biên tập», «Kiểu ngoặc kép» trước «Tự đóng ngoặc» (HD-360). Thêm ca cho phông ở cột So sánh và cho gạch chân chính tả đổi khi bài đang mở |
+| 2 | Mở lại app: khung bản cũ ghi «Tài liệu» thay vì «Phụ», mất ghi chú của mốc; mọi khung đều mất thì câu «Không mở lại 2 khung…» lặp mỗi lần mở | ghi đúng «Phụ», còn ghi chú, không bao giờ nhận quyền sửa; câu chỉ hiện một lần |
+| 3 | Bộ lệnh mẫu của lượt gộp hồ sơ (`sample-wiki-merge.ts`) không mang tag sang hồ sơ giữ lại | như lõi: hợp tag của hai bên |
+| 4 | Lượt tạo bù đang chụp Truyện A thì hết 10 phút ngừng gõ, A xếp lại; tạo bù xong thả nhầm lượt chờ, rồi ổ bị rút: thẻ báo lỗi mà rời Soạn thảo không sao lưu nữa | chỉ lượt do đồng hồ ngừng gõ xếp mới được thả dấu của nó. Lượt lúc **rời** Soạn thảo mà lỗi thì cũng trả Doc lại như lượt ngừng gõ |
+| 5 | Ca dời cảnh của P-G62 có hai Chương đều ngoài Quyển | thêm ca hai Chương ở hai Quyển khác nhau |
+| 6 | Thẻ Viết tiếp: bấm «Viết tiếp» mà chỗ đó vừa vào Lưu trữ thì mất focus | focus ở lại dòng báo |
+| 7 | Đã ẩn «Phiên bản» hay «Kiểm tra» khỏi cột công cụ: bấm «Mở» ở Thư viện chức năng thì về bài mà không cột nào mở, không nói gì | nút mờ kèm «Cột này đang ẩn. Mở Sắp xếp để hiện lại.» |
+| 8 | Bỏ điều kiện ngôn ngữ ở `replaced_progress` mà không ca nào đỏ | thêm ca: hai ngôn ngữ của một Chương xác nhận cùng một mili giây, hoàn tác một |
+| 9 | Trang Ý tưởng khi chỉ mục đang dựng lại: mỗi giây đọc lại mọi trang đã mở | giãn dần 1, 2, 5 giây; xong thì đọc một lượt cuối |
+| 10 | Bảng lệnh trong Soạn thảo gõ «tiến độ», «lần đăng», «cần xử lý» không ra gì (HD-427) | mở đúng tab ở Truyện của khung vừa viết; công cụ tắt thì ẩn |
+| 11 | Khung bên mở lại thỉnh thoảng không về đúng đoạn đang đọc: `studio-layout.spec.js` ca 12 đỏ rải rác trên máy CI chậm | hai bộ «giữ chỗ đang đọc» (`followReading` ở `workspace/frame-reading.ts`, `keepReadingPlace` ở `tool-rail/reading-place.ts`) gộp về một, một điểm đo ở cột chữ; chỗ do app tự cuộn không tính là tác giả cuộn. Đầu giấy hiện muộn vẫn bù đúng đoạn. Chạy ca này 30 lượt với CPU chậm sáu lần để thấy đỏ trước; không nới hạn chờ của ca thử |
+| 12 | Nhập bản thảo Word có dòng «KẾT» cuối cùng, sau nó không còn chữ: thành một Chương trống | dòng đó ở lại trong bài của Chương cuối. «Kết», «Vĩ thanh» có chữ theo sau thì vẫn tách như P-G67 ca 5 (TL chốt 1/1) |
+
+## Phạm vi sửa
+
+`app/src/lib/features/settings-writing/`, `settings-general/`, `studio-tabs/`, `library/`, `ideas/`, `command-palette/`, `app/src/app/` (hàng 2, 6, 7, 10, 11), `app/src/lib/editor/`, `workspace/`, `features/tool-rail/` (hàng 11), `crates/lilikan-core/src/foundation/n1_vault/manuscript/` (hàng 12), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/` và bộ thử; bộ thử ở `m04_tl/`, `n2_library/` (hàng 5, 8). Không migration, không lệnh.
+
+## Hợp đồng
+
+- Hàng 1 đến 3: P-F88 (#1706) sửa cùng thư mục; bên gộp sau lấy `main`. P-E79 (#1594) đang sửa `VaultIdeas.svelte`: hàng 9 làm sau.
+- Hàng nào không dựng lại được ca đỏ thì ghi rõ ở PR, không sửa đoán.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-07; 1.100 và 1.440 px; chuột, bàn phím.
+- **Ngoài miền:** đổi nhịp sao lưu; đổi hình Cài đặt.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi hàng đạt, hàng 1, 2, 4, 7 đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Chức năng mới.
+
+## Bàn giao
+
+Điền trước khi mở PR.
