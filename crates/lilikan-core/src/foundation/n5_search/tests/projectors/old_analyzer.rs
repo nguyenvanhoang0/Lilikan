@@ -20,7 +20,7 @@ struct OldIndex {
 }
 
 /// Hai bản thảo và một hồ sơ gõ hai cách đặt dấu, chỉ mục như bản trước P-G16 để lại: khóa có dấu chỉ
-/// qua NFC, chưa có cột và dòng sổ của index/0003.
+/// qua NFC, chưa có hai cột và dòng sổ của index/0003.
 fn old_index(read_only: bool) -> OldIndex {
     let mut workspace = Workspace::new();
     let (index, _) = notes_index(&workspace, false);
@@ -63,6 +63,7 @@ fn old_index(read_only: bool) -> OldIndex {
         "UPDATE search_meta SET analyzer_version = 1;
          UPDATE search_sources SET rule_version = 1;
          ALTER TABLE search_sources DROP COLUMN original_text;
+         ALTER TABLE search_meta DROP COLUMN indexed_seq;
          DELETE FROM schema_migrations WHERE seq = 3;",
     )
     .unwrap();

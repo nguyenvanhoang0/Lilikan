@@ -8,7 +8,7 @@ use rusqlite::{Connection, OptionalExtension};
 
 use crate::common::{UtcMs, error::AppError};
 use crate::foundation::n1_vault::{
-    core_events::advance_event_consumer,
+    core_events::{advance_event_consumer, rewind_event_consumer},
     storage::{DbFile, Vault},
 };
 
@@ -96,6 +96,8 @@ pub(super) struct IndexMeta {
     pub(super) analyzer_version: i64,
     /// Tập nguồn của lần dựng, theo `SearchProjectors::source_set`. None khi chưa biết.
     pub(super) projected_sources: Option<String>,
+    /// Sự kiện cuối cùng chỉ mục đã chứa, ghi cùng giao dịch với lô. None khi chỉ mục có trước P-G16.
+    pub(super) indexed_seq: Option<i64>,
 }
 
 impl IndexMeta {
@@ -121,22 +123,24 @@ pub(super) fn read_index_meta(conn: &Connection) -> Result<Option<IndexMeta>, Ap
     if !has_schema {
         return Ok(None);
     }
-    // Kho chỉ đọc bỏ qua migration nên có thể chưa có cột của index/0002.
-    let has_sources: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM pragma_table_info('search_meta')
-                        WHERE name = 'projected_sources')",
+    // Kho chỉ đọc bỏ qua migration nên có thể chưa có cột của index/0002 và index/0003.
+    let (has_sources, has_mark): (bool, bool) = conn.query_row(
+        "SELECT count(*) FILTER (WHERE name = 'projected_sources'),
+                count(*) FILTER (WHERE name = 'indexed_seq')
+         FROM pragma_table_info('search_meta')",
         [],
-        |row| row.get(0),
+        |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
     let sources = if has_sources {
         "projected_sources"
     } else {
         "NULL"
     };
+    let mark = if has_mark { "indexed_seq" } else { "NULL" };
     Ok(conn
         .query_row(
             &format!(
-                "SELECT vault_id, generation, analyzer_version, {sources}
+                "SELECT vault_id, generation, analyzer_version, {sources}, {mark}
                  FROM search_meta WHERE singleton = 1"
             ),
             [],
@@ -146,6 +150,7 @@ pub(super) fn read_index_meta(conn: &Connection) -> Result<Option<IndexMeta>, Ap
                     generation: row.get(1)?,
                     analyzer_version: row.get(2)?,
                     projected_sources: row.get(3)?,
+                    indexed_seq: row.get(4)?,
                 })
             },
         )
@@ -180,7 +185,35 @@ pub(super) fn event_head(conn: &Connection) -> Result<i64, AppError> {
     )?)
 }
 
+/// Chỗ con trỏ phải đứng để lô kế tiếp nối đúng vào phần chỉ mục đang có, hoặc `None` khi phải dựng lại.
+/// Hai tệp không ghi bền cùng lúc, nên con trỏ không chứng minh được chỉ mục đã chứa tới đâu; mốc trong
+/// chính chỉ mục mới nói được điều đó (P-G16 Phần 2).
+fn align_cursor(
+    vault: &Vault,
+    meta: &IndexMeta,
+    cursor: i64,
+    now: UtcMs,
+) -> Result<Option<i64>, AppError> {
+    let Some(mark) = meta.indexed_seq else {
+        return Ok(None);
+    };
+    if mark < cursor {
+        // Mất các lô cuối: làm lại từ mốc nếu nhật ký còn đủ sự kiện.
+        let rewound = vault.write(DbFile::Workspace, |tx| {
+            rewind_event_consumer(tx, CONSUMER, cursor, mark, now)
+        })?;
+        return Ok(rewound.then_some(mark));
+    }
+    // Đi trước con trỏ là lô đã vào chỉ mục mà chưa kịp xác nhận: làm lại từ con trỏ, ghi đè cùng nguồn.
+    // Mốc mà kho chưa từng cấp thì không thuộc lịch sử của kho này.
+    if mark > cursor && mark > vault.read(DbFile::Workspace, event_head)? {
+        return Ok(None);
+    }
+    Ok(Some(cursor))
+}
+
 /// Kiểm đủ tệp chỉ mục nếu lượt mở này chưa kiểm, rồi xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
+/// Chỉ mục lùi sau con trỏ thì lùi con trỏ về mốc của chỉ mục trước khi đọc lô.
 /// Dùng sổ đã chốt của kho và ghi Index ngoài hàng ghi Workspace.
 /// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
 pub fn update_search_index(
@@ -218,27 +251,27 @@ pub(super) fn update_batch(
     };
 
     let consumer = vault.read(DbFile::Workspace, consumer_state)?;
-    let state = consumer.as_ref().map(|(state, _)| state.as_str());
-    if state == Some("paused") {
+    if matches!(&consumer, Some((state, _)) if state == "paused") {
         return Ok(());
     }
     // Kiểm trước mọi lượt đọc hay thay tệp: thay tệp phải mở tệp cũ để xả WAL nếu cờ dùng được còn bật.
     vault.check_index(cancel)?;
     let meta = vault.read_index(read_index_meta)?.flatten();
-    let rebuild_sources = match &meta {
-        Some(meta) => sources_changed(vault, meta)?,
-        None => false,
+    let usable = match (meta, consumer) {
+        (Some(meta), Some((state, cursor)))
+            if meta.matches(id) && state == "running" && !sources_changed(vault, &meta)? =>
+        {
+            align_cursor(vault, &meta, cursor, now)?.map(|cursor| (meta, (state, cursor)))
+        }
+        _ => None,
     };
-    let Some(meta) = meta
-        .as_ref()
-        .filter(|meta| meta.matches(id) && state == Some("running") && !rebuild_sources)
-    else {
+    let Some((meta, consumer)) = usable else {
         let (task, _) = search.rebuild.queue(vault)?;
         return super::rebuild::drive(index, &task, limit, now, cancel);
     };
     // Lấy lô trước snapshot đọc Doc để không xác nhận sự kiện mới hơn dữ liệu đã đọc.
     let batch = vault.read_core_events(CONSUMER, limit)?;
-    if consumer.as_ref() != Some(&(batch.state, batch.last_seq)) {
+    if consumer != (batch.state, batch.last_seq) {
         return Err(AppError::new("conflict.state").with_detail("Search cursor changed"));
     }
     let Some(seq) = batch.events.last().map(|event| event.seq) else {
@@ -246,7 +279,9 @@ pub(super) fn update_batch(
     };
 
     let confirm_workspace = |workspace: &Connection| {
-        if vault_id(workspace)? != Some(id) || consumer_state(workspace)? != consumer {
+        if vault_id(workspace)? != Some(id)
+            || consumer_state(workspace)?.as_ref() != Some(&consumer)
+        {
             return Err(AppError::new("conflict.state").with_detail("Search snapshot changed"));
         }
         Ok(())
@@ -255,14 +290,18 @@ pub(super) fn update_batch(
         confirm_workspace(source)?;
         search
             .projectors
-            .apply_events(vault, source, &batch.events, meta, cancel)
+            .apply_events(vault, source, &batch.events, seq, &meta, cancel)
     })?;
 
+    let committed = IndexMeta {
+        indexed_seq: Some(seq),
+        ..meta
+    };
     crate::common::breakpoint::breakpoint!("search.after_index_commit");
     vault.write(DbFile::Workspace, |workspace| {
         confirm_workspace(workspace)?;
         let current = vault.read_index(read_index_meta)?.flatten();
-        if current.as_ref() != Some(meta) {
+        if current.as_ref() != Some(&committed) {
             return Err(AppError::new("conflict.state").with_detail("Search generation changed"));
         }
         advance_event_consumer(workspace, CONSUMER, batch.last_seq, seq, now)

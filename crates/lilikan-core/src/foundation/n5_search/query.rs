@@ -133,7 +133,7 @@ pub struct SearchStatus {
     pub analyzer_version: Option<i64>,
 }
 
-/// Đọc trạng thái dựng, độ trễ con trỏ và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
+/// Đọc trạng thái dựng, độ trễ con trỏ, mốc của chỉ mục và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
 pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
     let (pending, meta) = read_progress(vault)?;
     Ok(SearchStatus {
@@ -171,9 +171,12 @@ fn read_progress(vault: &Vault) -> Result<(bool, Option<IndexMeta>), AppError> {
                 && (needs_check
                     || rebuild_sources
                     || !meta.as_ref().is_some_and(|meta| meta.matches(id))
-                    || !consumer
-                        .as_ref()
-                        .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
+                    // Con trỏ ở đầu sự kiện mà mốc của chỉ mục khác nó thì lô cuối đã mất (P-G16).
+                    || !consumer.as_ref().is_some_and(|(state, seq)| {
+                        state == "running"
+                            && *seq == event_head
+                            && meta.as_ref().and_then(|meta| meta.indexed_seq) == Some(*seq)
+                    }));
         Ok((pending, meta))
     })
 }

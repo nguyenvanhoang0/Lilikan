@@ -136,7 +136,8 @@ pub fn start_search_rebuild(
     Ok(task.id)
 }
 
-/// Khởi động dựng sau khi bản làm việc đã đăng ký. Trả None nếu Index hợp lệ và đủ nguồn đã chốt.
+/// Khởi động dựng sau khi bản làm việc đã đăng ký. Trả None nếu Index hợp lệ, đủ nguồn đã chốt và có
+/// mốc do chính kho này cấp; Index chỉ lùi sau con trỏ thì lượt bắt kịp thường lo.
 /// Kho chưa có ID trả `conflict.state`.
 pub fn start_search_after_restore(
     index: &SearchIndex,
@@ -144,11 +145,14 @@ pub fn start_search_after_restore(
     now: UtcMs,
 ) -> Result<Option<Uuid>, AppError> {
     let vault = index.vault();
-    let id = vault
-        .read(DbFile::Workspace, vault_id)?
-        .ok_or_else(|| AppError::new("conflict.state").with_detail("Missing vault identity"))?;
+    let (id, head) = vault.read(DbFile::Workspace, |conn| {
+        Ok((vault_id(conn)?, event_head(conn)?))
+    })?;
+    let id =
+        id.ok_or_else(|| AppError::new("conflict.state").with_detail("Missing vault identity"))?;
     if let Some(meta) = vault.read_index(read_index_meta)?.flatten()
         && meta.matches(id)
+        && meta.indexed_seq.is_some_and(|seq| seq <= head)
         && !sources_changed(vault, &meta)?
     {
         return Ok(None);
@@ -226,9 +230,9 @@ fn rebuild(
             projectors.write_snapshot(source, staged, generation, limit, report, &check_cancel)?;
             check_cancel()?;
             staged.execute(
-                "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms, projected_sources)
-                 VALUES (1, ?1, ?2, ?3, ?4, ?5)",
-                params![id, generation, ANALYZER_VERSION, now, projectors.source_set()],
+                "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms, projected_sources, indexed_seq)
+                 VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)",
+                params![id, generation, ANALYZER_VERSION, now, projectors.source_set(), seq],
             )?;
             Ok(())
         })?;
@@ -257,7 +261,9 @@ fn rebuild(
     vault.write(DbFile::Workspace, |workspace| {
         confirm_workspace(workspace)?;
         let current = vault.read_index(read_index_meta)?.flatten();
-        if !current.is_some_and(|meta| meta.matches(id) && meta.generation == generation) {
+        if !current.is_some_and(|meta| {
+            meta.matches(id) && meta.generation == generation && meta.indexed_seq == Some(seq)
+        }) {
             return Err(AppError::new("conflict.state").with_detail("Search generation changed"));
         }
         match &consumer {

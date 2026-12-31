@@ -136,3 +136,56 @@ fn retry_across_publish_boundaries_keeps_one_id() {
         );
     }
 }
+
+// Nghiệm thu P-G16 Phần 2 ca 6: gói Toàn Thư viện giữ ID kho, nên bản làm việc cũ còn nằm ở đó, kèm chỉ mục
+// và mốc của nó, thì phục hồi dừng chứ không trộn vào.
+#[test]
+fn a_leftover_workspace_with_the_same_id_blocks_the_restore() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let [directory, source_folder] = ["vault-folder", "source"].map(|name| {
+        let path = root.path().join(name);
+        fs::create_dir(&path).unwrap();
+        path
+    });
+    let (vault, opened) = vault_open(VaultOpenReq {
+        op_id: lilikan_core::common::id::OpId::new(),
+        workspace_directory: utf8(&root.path().join("source-workspace")).unwrap(),
+        vault_folder: Some(utf8(&source_folder).unwrap()),
+    })
+    .unwrap();
+    let job_id = Uuid::new_v4();
+    let package = capture_package(
+        &vault,
+        &CaptureRequest {
+            destination: &source_folder,
+            job_id,
+            scope: PackageScope::Library,
+            history: HistoryPolicy::Full,
+            policy_version: 1,
+            config_version: 1,
+        },
+        &CodecRegistry::default(),
+        || false,
+    )
+    .unwrap();
+    let registry = RegistryRestore(&data);
+    let leftover = registry.workspace(opened.vault_id.unwrap());
+    fs::create_dir_all(&leftover).unwrap();
+    fs::write(leftover.join("index.sqlite3"), "old index").unwrap();
+    let staging = registry.staging_root();
+    let request = RestoreVaultRequest {
+        job_id,
+        package_directory: &package.directory,
+        vault_folder: &directory,
+        staging_root: &staging,
+    };
+    let error =
+        vault_backup_restore(&request, &RestoreCodecRegistry::default(), &registry).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(
+        fs::read(leftover.join("index.sqlite3")).unwrap(),
+        b"old index"
+    );
+    assert!(Registry::peek(&data).unwrap().file.vaults.is_empty());
+}

@@ -121,11 +121,14 @@ impl SearchProjectors {
         sources.into_iter().collect::<Vec<_>>().join("\n")
     }
 
+    /// Chiếu một lô và ghi mốc `through`, sự kiện cuối của lô, trong cùng giao dịch Index.
+    /// Lô không đổi nguồn nào vẫn ghi mốc: thiếu nó thì lần mở sau tưởng chỉ mục còn thiếu.
     pub(super) fn apply_events(
         &self,
         vault: &Vault,
         source: &Connection,
         events: &[CoreEvent],
+        through: i64,
         meta: &IndexMeta,
         cancel: &AtomicBool,
     ) -> Result<(), AppError> {
@@ -135,19 +138,19 @@ impl SearchProjectors {
             events,
             cancel,
         )?;
-        if updates.is_empty() {
-            return Ok(());
-        }
-
         vault.write(DbFile::Index, |index| {
             // Đọc lại trong giao dịch ghi, sau khi đã lấy khóa SQLite.
-            // Lượt cũ mất quyền công bố nếu căn cước hay thế hệ đã đổi lúc tính.
+            // Lượt cũ mất quyền công bố nếu căn cước, thế hệ hay mốc đã đổi lúc tính.
             if read_index_meta(index)?.as_ref() != Some(meta) {
                 return Err(
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
             write_updates(index, meta.generation, updates, cancel)?;
+            index.execute(
+                "UPDATE search_meta SET indexed_seq = ?1 WHERE singleton = 1",
+                [through],
+            )?;
             #[cfg(test)]
             super::tests::before_commit();
             // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.

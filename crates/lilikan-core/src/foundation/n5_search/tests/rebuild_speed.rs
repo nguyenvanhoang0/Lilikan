@@ -10,7 +10,9 @@ use std::{
 use serde_json::json;
 
 use crate::foundation::{
-    n1_vault::storage::DbFile, n2_library::LibChapterCreateRes, n3_editor::DocTarget,
+    n1_vault::storage::{DbFile, Vault},
+    n2_library::LibChapterCreateRes,
+    n3_editor::DocTarget,
 };
 
 use super::super::{SearchScope, run_search_index, search_status};
@@ -105,4 +107,71 @@ fn rebuilding_three_thousand_chapters_leaves_saving_free() {
     eprintln!("lưu trong lúc dựng: {}", summary(saves));
     eprintln!("tìm trong lúc dựng: {}", summary(searches));
     assert_eq!(search_status(vault).unwrap().analyzer_version, Some(2));
+}
+
+/// Số Chương của phép đo mở kho ở Phần 2.
+const SMALL_VAULT: usize = 200;
+const ROUNDS: usize = 7;
+
+// Nghiệm thu P-G16 Phần 2: đo lập chỉ mục 200 Chương, bắt kịp từng lần lưu, và mở lại kho đã đủ chỉ mục.
+#[test]
+#[ignore = "measurement, about a minute"]
+fn opening_and_indexing_two_hundred_chapters() {
+    let mut fixture = SearchFixture::new();
+    let chapters: Vec<_> = (0..SMALL_VAULT).map(|_| fixture.chapter(None)).collect();
+    let run = |fixture: &SearchFixture| {
+        let started = Instant::now();
+        run_search_index(fixture.workspace.search(), BATCH, NOW, &Arc::default()).unwrap();
+        started.elapsed()
+    };
+    run(&fixture);
+    let [
+        mut drains,
+        mut saves,
+        mut single,
+        mut quiet,
+        mut opens,
+        mut checks,
+    ] = [const { Vec::new() }; 6];
+    for round in 0..ROUNDS {
+        for (n, chapter) in chapters.iter().enumerate() {
+            let started = Instant::now();
+            save_chapter(&fixture, chapter, round * SMALL_VAULT + n);
+            saves.push(started.elapsed());
+        }
+        drains.push(run(&fixture));
+        for (n, chapter) in chapters.iter().enumerate().take(10) {
+            save_chapter(&fixture, chapter, n);
+            single.push(run(&fixture));
+            // Lô không đổi nguồn nào: trước Phần 2 không chạm tệp chỉ mục.
+            fixture
+                .workspace
+                .vault()
+                .write(DbFile::Workspace, |tx| {
+                    tx.execute(
+                        "INSERT INTO core_events (event_kind, committed_utc_ms)
+                         VALUES ('xyz.changed', ?1)",
+                        [NOW],
+                    )?;
+                    Ok(())
+                })
+                .unwrap();
+            quiet.push(run(&fixture));
+        }
+        for _ in 0..3 {
+            fixture.workspace.close();
+            let started = Instant::now();
+            fixture.workspace.vault = Some(Vault::open(&fixture.workspace.directory).unwrap());
+            search_status(fixture.workspace.vault()).unwrap();
+            opens.push(started.elapsed());
+            checks.push(run(&fixture));
+        }
+    }
+    eprintln!("lưu một Chương: {}", summary(saves));
+    eprintln!("bắt kịp {SMALL_VAULT} Chương: {}", summary(drains));
+    eprintln!("bắt kịp một lần lưu: {}", summary(single));
+    eprintln!("lô không đổi nguồn: {}", summary(quiet));
+    eprintln!("mở kho và hỏi trạng thái: {}", summary(opens));
+    eprintln!("lượt nền sau khi mở: {}", summary(checks));
+    assert!(!search_status(fixture.workspace.vault()).unwrap().updating);
 }
