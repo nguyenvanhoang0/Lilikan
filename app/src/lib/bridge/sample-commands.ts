@@ -111,6 +111,7 @@ import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
+import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -176,6 +177,8 @@ interface SampleState {
   wiki?: WikiProfileGetRes[];
   wikiShares?: SampleWikiShare[];
   wikiFields?: Record<string, SampleFieldBook>;
+  wikiUses?: SampleWikiUses;
+  wikiMerges?: SampleWikiMerge[];
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];
@@ -235,9 +238,9 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 }
 
 // Từ chối như lõi: bên gọi nhận đúng `AppError`, `attempt`/`libraryRead` đổi thành Promise bị từ chối.
-export function fail(code: ErrorCode): never {
+export function fail(code: ErrorCode, detail?: string): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
-  throw appError(code);
+  throw appError(code, detail);
 }
 
 // Tên như `checked_title` của lõi: từ chối ký tự điều khiển và tên quá dài, rồi bỏ khoảng trắng hai đầu.
