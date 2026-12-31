@@ -107,6 +107,30 @@ test("P-E60 case 2, 9, 12: a busy vault keeps the window, the next close asks on
   await reopened(page, "Chữ chưa lưu");
 });
 
+test("P-F20 row 7: after a retry has saved, the next failed close stays again before asking", async ({
+  page,
+}) => {
+  await openIdea(page);
+  await fault(page, busy);
+  await body(page).fill("Chữ lần một");
+  await close(page);
+  await expect.poll(() => closes(page)).toEqual([false]);
+  await button(page.locator("[data-idea-detail]"), "Thử lại").click();
+  await expect.poll(() => calls(page, "ideaUpdate")).toHaveLength(2);
+  await expect(
+    button(page.locator("[data-idea-detail]"), "Thử lại"),
+  ).toHaveCount(0);
+
+  await fault(page, busy, busy);
+  await body(page).fill("Chữ lần hai");
+  await close(page);
+  await expect.poll(() => closes(page)).toEqual([false, false]);
+  await expect(question(page)).toBeHidden();
+  await expect(body(page)).toHaveValue("Chữ lần hai");
+  await close(page);
+  await expect(question(page)).toBeVisible();
+});
+
 test("P-E60 case 9: dropping the unsaved words finishes the close without another save", async ({
   page,
 }) => {

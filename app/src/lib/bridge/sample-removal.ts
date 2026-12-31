@@ -5,6 +5,7 @@ import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
+import type { LostArchiveItem } from "../types/gen/LostArchiveItem";
 import type { StoryId } from "../types/gen/StoryId";
 import type { VaultArchiveItem } from "../types/gen/VaultArchiveItem";
 import type { VaultArchivePreviewRes } from "../types/gen/VaultArchivePreviewRes";
@@ -248,5 +249,21 @@ export function sampleRemoval<C extends RemovableChapter>(host: Host<C>) {
     );
   }
 
-  return { preview, remove, putBack };
+  // Mục gốc đang giữ một Doc ở Lưu trữ, như `lost_archive_item` của lõi (phiếu P-F20).
+  function holding(docId: DocId): LostArchiveItem | null {
+    for (const [id, { chapters, docs: drafts, volume }] of Object.entries(
+      removed,
+    ))
+      if (
+        drafts.includes(docId) ||
+        chapters.some(({ doc_id }) => doc_id === docId)
+      )
+        return {
+          kind: volume ? "volume" : drafts.includes(docId) ? "doc" : "chapter",
+          id,
+        };
+    return null;
+  }
+
+  return { preview, remove, putBack, holding };
 }

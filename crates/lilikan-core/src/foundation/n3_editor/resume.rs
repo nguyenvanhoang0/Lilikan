@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::{DocTarget, Editor, read_context_scope, read_doc_scope, utc_now};
+use super::{DocTarget, Editor, read_context_scope, read_doc_scope, require_available, utc_now};
 use crate::{
     common::{
         UtcMs,
@@ -133,6 +133,17 @@ pub struct EdResumeGetRes {
     pub point_source: Option<ResumeSource>,
     pub fallback: Option<ResumeFallback>,
     pub lost_version_id: Option<Uuid>,
+    /// Hàng của Lưu trữ đang giữ tài liệu của điểm; rỗng khi mất vì lý do khác hay mất phiên bản.
+    pub lost_archive_item: Option<LostArchiveItem>,
+}
+
+/// Mục gốc của lượt lưu trữ đã đưa tài liệu của điểm vào Lưu trữ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LostArchiveItem {
+    /// `volume`, `chapter` hay `doc`, như `VaultArchiveItem.item_kind`.
+    pub kind: String,
+    pub id: Uuid,
 }
 
 /// Nơi lấy đích của điểm Viết tiếp (09 "Mở tài liệu và Viết tiếp", P-B12).
@@ -204,24 +215,31 @@ impl Editor {
         validate_workspace_key(&req.workspace_key)?;
         self.vault.read(DbFile::Workspace, |conn| {
             let recent = read_recent(conn)?;
-            let (outcome, reason) = match req.scope {
+            let (outcome, lost) = match req.scope {
                 ResumeScope::Doc(target) => {
                     match destination(conn, &req.workspace_key, target, true) {
                         Ok(result) => (Some((result, ResumeSource::SavedPoint)), None),
-                        Err(error) if is_lost_target(&error) => (None, Some(error)),
+                        Err(error) if is_lost_target(&error) => (None, Some((target, error))),
                         Err(error) => return Err(error),
                     }
                 }
                 ResumeScope::Space => space_resume(conn, &req.workspace_key)?,
             };
+            let lost_archive_item = match &lost {
+                Some((target, error)) if error.code == "notfound.archived" => {
+                    find_archive_item(conn, *target)?
+                }
+                _ => None,
+            };
             let mut result = EdResumeGetRes {
                 point: None,
-                reason,
+                reason: lost.map(|(_, error)| error),
                 recent,
                 resume_relocated: false,
                 point_source: None,
                 fallback: None,
                 lost_version_id: None,
+                lost_archive_item,
             };
             if let Some((dest, source)) = outcome {
                 result.point = Some(dest.point);
@@ -230,6 +248,10 @@ impl Editor {
                 result.reason = result.reason.or(dest.reason);
                 result.fallback = dest.fallback;
                 result.lost_version_id = dest.lost_version_id;
+                // Đích dự phòng cũng mất phiên bản thì dải nói về phiên bản, không về mục ở Lưu trữ.
+                if result.lost_version_id.is_some() {
+                    result.lost_archive_item = None;
+                }
             }
             Ok(result)
         })
@@ -460,9 +482,12 @@ fn is_lost_target(error: &AppError) -> bool {
     matches!(error.code.as_str(), "notfound.archived" | "notfound.object")
 }
 
-type SpaceResume = (Option<(Destination, ResumeSource)>, Option<AppError>);
+type SpaceResume = (
+    Option<(Destination, ResumeSource)>,
+    Option<(DocTarget, AppError)>,
+);
 
-/// Điểm cấp không gian, kèm lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
+/// Điểm cấp không gian, kèm đích và lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
 /// hoặc điểm mất hiệu lực) thì dùng Doc ở khung chính (09, A09-Q2; duyệt #86 C4).
 fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, AppError> {
     // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn điểm trước khi đọc neo.
@@ -481,11 +506,11 @@ fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, A
             },
         )
         .optional()?;
-    let mut reason = None;
+    let mut lost = None;
     if let Some(target) = target {
         match destination(conn, workspace_key, target, true) {
             Ok(result) => return Ok((Some((result, ResumeSource::SavedPoint)), None)),
-            Err(error) if is_lost_target(&error) => reason = Some(error),
+            Err(error) if is_lost_target(&error) => lost = Some((target, error)),
             Err(error) => return Err(error),
         }
     }
@@ -495,13 +520,58 @@ fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, A
                 .map(|dest| (dest, ResumeSource::MainPane))
         })
         .transpose()?;
-    Ok((fallback, reason))
+    Ok((fallback, lost))
+}
+
+/// Điều kiện «Chương chứa Doc này còn đang dùng» cho câu đọc nhiều Doc. Lưu trữ Chương hay Quyển chỉ đánh dấu ở
+/// Chương, không ở Doc của nó, nên chỉ xem `doc.lifecycle` là chưa đủ (P-F20). Doc ngoài Chương luôn qua.
+fn chapter_in_use(context_id: &str, doc_id: &str) -> String {
+    format!(
+        "NOT EXISTS (
+            SELECT 1 FROM chapter_docs AS held JOIN objects AS chapter ON chapter.object_id = held.chapter_id
+            WHERE held.context_id = {context_id} AND held.doc_id = {doc_id}
+              AND NOT (chapter.lifecycle = 'active' AND chapter.presence = 'present'))"
+    )
+}
+
+/// Mục gốc của lượt lưu trữ đang giữ Doc hoặc Chương của nó, khi trang Lưu trữ có hàng cho mục đó (cùng điều kiện
+/// với `vault_archive_list`). Chương đứng trước vì hàng của Chương mới là thứ tác giả đã cất.
+fn find_archive_item(
+    conn: &Connection,
+    target: DocTarget,
+) -> Result<Option<LostArchiveItem>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT root.kind, root.object_id
+             FROM objects AS item
+             JOIN archive_ops AS op ON op.op_id = item.archive_op_id
+             JOIN objects AS root ON root.object_id = op.root_object_id AND root.archive_op_id = op.op_id
+             JOIN objects AS scope ON scope.object_id = root.owner_scope_id
+             WHERE item.object_id IN (?2, (SELECT chapter_id FROM chapter_docs
+                                           WHERE context_id = ?1 AND doc_id = ?2))
+               AND item.lifecycle = 'archived' AND root.lifecycle = 'archived'
+               AND op.op_kind = 'archive' AND op.done_utc_ms IS NOT NULL
+               AND root.kind IN ('volume', 'chapter', 'doc')
+               AND scope.lifecycle = 'active' AND scope.presence = 'present'
+               AND NOT EXISTS (SELECT 1 FROM docs AS body
+                               WHERE body.doc_id = root.object_id AND body.doc_kind = 'body')
+             ORDER BY item.kind = 'doc' LIMIT 1",
+            params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
+            |row| {
+                Ok(LostArchiveItem {
+                    kind: row.get(0)?,
+                    id: Uuid::from_bytes(row.get(1)?),
+                })
+            },
+        )
+        .optional()?)
 }
 
 fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<DocTarget>, AppError> {
+    let in_use = chapter_in_use("pane.context_id", "pane.target_id");
     Ok(conn
         .query_row(
-            "SELECT pane.context_id, pane.target_id FROM local_panes AS pane
+            &format!("SELECT pane.context_id, pane.target_id FROM local_panes AS pane
              LEFT JOIN local_workspace_tabs AS tab
                ON tab.workspace_key = pane.workspace_key AND tab.tab_no = pane.tab_no
              JOIN doc_heads AS head ON head.context_id = pane.context_id AND head.doc_id = pane.target_id
@@ -511,7 +581,8 @@ fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<Doc
                AND (tab.is_active = 1 OR pane.tab_no IS NULL)
                AND doc.lifecycle = 'active' AND doc.presence = 'present'
                AND context.lifecycle = 'active' AND context.presence = 'present'
-             ORDER BY (tab.is_active IS 1) DESC, pane.pane_id LIMIT 1",
+               AND {in_use}
+             ORDER BY (tab.is_active IS 1) DESC, pane.pane_id LIMIT 1"),
             [workspace_key],
             |row| {
                 Ok(DocTarget {
@@ -638,7 +709,18 @@ fn saved_resume(
 fn require_target(conn: &Connection, target: DocTarget) -> Result<(), AppError> {
     read_context_scope(conn, target.context_id)?;
     read_doc_scope(conn, target.doc_id)?;
-    Ok(())
+    // `read_doc_scope` dùng cho cả lượt lưu nên không xét Chương ở đó: chữ chưa kịp lưu của Chương vừa vào Lưu trữ
+    // vẫn phải ghi được (P-F20).
+    let chapter = conn
+        .query_row(
+            "SELECT chapter.lifecycle, chapter.presence
+             FROM chapter_docs AS held JOIN objects AS chapter ON chapter.object_id = held.chapter_id
+             WHERE held.context_id = ?1 AND held.doc_id = ?2",
+            params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
+            |row| Ok(((), row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    chapter.map_or(Ok(()), |row| require_available(Some(row)))
 }
 
 fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppError> {
@@ -731,7 +813,8 @@ pub(super) fn record_main_pane(
 }
 
 fn read_recent(conn: &Connection) -> Result<Vec<RecentDoc>, AppError> {
-    let mut statement = conn.prepare(
+    let in_use = chapter_in_use("opened.context_id", "opened.doc_id");
+    let mut statement = conn.prepare(&format!(
         "SELECT opened.context_id, opened.doc_id, opened.last_opened_utc_ms, opened.open_count
          FROM local_doc_opens AS opened
          JOIN doc_heads AS head ON head.doc_id = opened.doc_id AND head.context_id = opened.context_id
@@ -739,8 +822,9 @@ fn read_recent(conn: &Connection) -> Result<Vec<RecentDoc>, AppError> {
          JOIN objects AS context ON context.object_id = opened.context_id
          WHERE doc.lifecycle = 'active' AND doc.presence = 'present'
            AND context.lifecycle = 'active' AND context.presence = 'present'
-         ORDER BY opened.rowid DESC",
-    )?;
+           AND {in_use}
+         ORDER BY opened.rowid DESC"
+    ))?;
     let rows = statement.query_map([], |row| {
         Ok(RecentDoc {
             target: DocTarget {

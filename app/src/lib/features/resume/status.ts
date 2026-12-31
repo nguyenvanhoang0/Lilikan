@@ -118,11 +118,17 @@ export interface StatusText {
   readonly params?: Readonly<Record<string, string | number>>;
 }
 
+// Tab mang tên của chính tài liệu thì chỉ ghi một lần.
+const isOneName = ({ editDoc, editTab }: StatusValues): boolean =>
+  editTab === "" || editDoc === editTab;
+
 export function itemText(id: StatusItemId, values: StatusValues): StatusText {
   const key = `resume.status.item.${id}`;
   switch (id) {
     case "edit_right":
-      return { key, params: { doc: values.editDoc, tab: values.editTab } };
+      return isOneName(values)
+        ? { key: `${key}_doc`, params: { doc: values.editDoc } }
+        : { key, params: { doc: values.editDoc, tab: values.editTab } };
     case "main_version":
       return { key, params: { tab: values.mainTab } };
     case "words":
@@ -165,22 +171,51 @@ export function itemText(id: StatusItemId, values: StatusValues): StatusText {
   }
 }
 
-// Số mục đầu tiên còn đứng được trên thanh; phần còn lại vào ⋯, từ cuối lên. `available` là chỗ còn lại sau
-// những thứ luôn hiện. Mỗi mục tốn thêm một khe.
-export function fitCount(
-  widths: readonly number[],
+// Chú giải của một mục. Mục mang tên bị cắt bằng «…» khi thiếu chỗ, nên chú giải ghi đủ tên (phiếu P-F20).
+export function itemTip(id: StatusItemId, values: StatusValues): StatusText {
+  const key = `resume.status.tip.${id}`;
+  if (id === "edit_right")
+    return isOneName(values)
+      ? { key: `${key}_doc`, params: { doc: values.editDoc } }
+      : {
+          key: `${key}_doc_tab`,
+          params: { doc: values.editDoc, tab: values.editTab },
+        };
+  if (id === "main_version")
+    return { key: `${key}_tab`, params: { tab: values.mainTab } };
+  return { key };
+}
+
+// Hai mục mang tên bài, tên tab: thiếu chỗ thì co tới bề rộng này trước khi mục nào phải vào ⋯.
+const NAME_ITEMS: readonly StatusItemId[] = ["edit_right", "main_version"];
+export const NAME_MIN = 160;
+
+export const canShrink = (id: StatusItemId, width: number): boolean =>
+  NAME_ITEMS.includes(id) && width > NAME_MIN;
+
+export interface MeasuredItem {
+  readonly id: StatusItemId;
+  // Bề rộng khi đủ chữ.
+  readonly width: number;
+}
+
+// Các mục phải vào ⋯: từ cuối lên, riêng Số tiếng sau cùng. `available` là chỗ còn lại sau những thứ luôn hiện. Mỗi
+// mục tốn thêm một khe.
+export function foldedItems(
+  items: readonly MeasuredItem[],
   gap: number,
   available: number,
   moreWidth: number,
-): number {
-  const total = widths.reduce((sum, width) => sum + width + gap, 0);
-  if (total <= available) return widths.length;
+): StatusItemId[] {
+  const least = ({ id, width }: MeasuredItem) =>
+    (canShrink(id, width) ? NAME_MIN : width) + gap;
+  const total = items.reduce((sum, item) => sum + least(item), 0);
+  if (total <= available) return [];
   let left = available - moreWidth - gap;
-  let count = 0;
-  for (const width of widths) {
-    left -= width + gap;
-    if (left < 0) break;
-    count += 1;
-  }
-  return count;
+  const byWorth = items.toSorted(
+    (a, b) => Number(b.id === "words") - Number(a.id === "words"),
+  );
+  const kept = byWorth.findIndex((item) => (left -= least(item)) < 0);
+  const folded = new Set(byWorth.slice(kept).map(({ id }) => id));
+  return items.map(({ id }) => id).filter((id) => folded.has(id));
 }

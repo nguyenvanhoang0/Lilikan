@@ -2298,35 +2298,43 @@ export function sampleCommands(
           req.scope.kind === "space"
             ? state.space_point
             : (state.doc_points[targetKey(req.scope.target)] ?? null);
+        const recent = (state.recent ?? []).filter(
+          ({ target }) => removal.holding(target.doc_id) === null,
+        );
         if (saved === null) {
           return {
             point: null,
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: null,
           };
         }
+        const held = removal.holding(saved.target.doc_id);
         try {
+          if (held) fail("notfound.archived");
           return {
             point: pointOn(saved.target, saved),
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: "saved_point",
           };
         } catch (error) {
           return {
             point: null,
             reason: error as AppError,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: held,
             point_source: null,
           };
         }

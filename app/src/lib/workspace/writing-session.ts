@@ -510,7 +510,11 @@ export interface StartupResume {
   // Để nơi mở tới nói vì sao không về đúng chỗ (dải báo, phiếu P-E26).
   readonly outcome: Pick<
     EdResumeGetRes,
-    "point_source" | "fallback" | "reason" | "lost_version_id"
+    | "point_source"
+    | "fallback"
+    | "reason"
+    | "lost_version_id"
+    | "lost_archive_item"
   >;
   readonly measure: ResumeMeasure;
 }
@@ -542,6 +546,7 @@ export async function findStartupResume(
         fallback: res.fallback,
         reason: res.reason,
         lost_version_id: res.lost_version_id,
+        lost_archive_item: res.lost_archive_item,
       },
       measure,
     };

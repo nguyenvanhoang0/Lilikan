@@ -371,6 +371,8 @@ fn lost_version(archived: bool) {
         })
     );
     case.check(&editor, &case.main, Some("main_version"));
+    // P-F20 ca 10: trang Lưu trữ chưa có hàng cho phiên bản.
+    assert_eq!(got.lost_archive_item, None);
     for result in [json!(got), json!(open(&editor, case.target, true))] {
         assert_eq!(result["lost_version_id"], json!(case.point.version_id));
     }
@@ -500,6 +502,7 @@ fn main_pane_keeps_both_failures() {
     assert_eq!(json!(got)["point_source"], "main_pane");
     assert_eq!(json!(got)["lost_version_id"], json!(case.point.version_id));
     assert_eq!(json!(got)["fallback"], "main_version");
+    assert_eq!(got.lost_archive_item, None);
     assert_eq!(open(&editor, case.target, true).resume, got.point);
 }
 

@@ -2023,7 +2023,16 @@
       onhidebackup={() => (backupNoticeHidden = true)}
     >
       {#snippet resumeCard()}
-        <LiveResumeCard {commands} onresume={resumeFromCard} />
+        <LiveResumeCard
+          {commands}
+          onresume={resumeFromCard}
+          onarchive={(focus: string) =>
+            navigate({
+              page: "feature",
+              id: "archive",
+              params: new URLSearchParams({ focus }),
+            })}
+        />
       {/snippet}
     </LibraryPage>
   {:else if route.page === "story"}

@@ -1,7 +1,10 @@
-<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm hoặc đọc điểm lỗi; Kệ đã có
-     trạng thái đang tải riêng nên thẻ không chen thêm. -->
+<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm, điểm đã vào Lưu trữ hoặc
+     đọc điểm lỗi; Kệ đã có trạng thái đang tải riêng nên thẻ không chen thêm. -->
 <script lang="ts">
+  import { tick } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
+  import { rowName } from "../lib/features/archive/labels";
+  import { findRow } from "../lib/features/archive/vault-list";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
   import type { CardPlace } from "../lib/features/resume/resume";
   import ResumeCard from "../lib/features/resume/ResumeCard.svelte";
@@ -15,6 +18,8 @@
     commands: WritingCommands;
     // Mở chỗ đang viết; `false` khi điểm không còn.
     onresume: () => Promise<boolean>;
+    // Mở trang Lưu trữ ở đúng hàng của mục.
+    onarchive: (id: string) => void;
   }
   interface Point {
     readonly place: CardPlace;
@@ -22,15 +27,26 @@
     readonly savedAt?: string;
     readonly standIn?: "no_point" | "lost_point";
   }
+  // Chỗ viết lần trước đã vào Lưu trữ và không còn tài liệu nào khác để mở (phiếu P-F20, ca 8b).
+  interface Archived {
+    readonly id: string;
+    readonly name: string | null;
+  }
+  interface Found {
+    readonly point: Point | null;
+    readonly archived: Archived | null;
+  }
 
-  let { commands, onresume }: Props = $props();
+  let { commands, onresume, onarchive }: Props = $props();
 
   const TIME = new Intl.DateTimeFormat("vi", {
     dateStyle: "short",
     timeStyle: "short",
   });
 
+  let host = $state<HTMLElement>();
   let point = $state.raw<Point | null>(null);
+  let archived = $state.raw<Archived | null>(null);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -53,12 +69,21 @@
     return draftStandIn(line);
   }
 
-  async function read(): Promise<Point | null> {
+  async function read(): Promise<Found> {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
       scope: { kind: "space" },
     });
-    if (res.point === null) return null;
+    if (res.point === null) {
+      const item = res.lost_archive_item;
+      if (item === null) return { point: null, archived: null };
+      // Không đọc được tên thì vẫn chỉ được đường tới Lưu trữ.
+      const row = await findRow(commands, item.kind, item.id).catch(() => null);
+      return {
+        point: null,
+        archived: { id: item.id, name: row && rowName(row) },
+      };
+    }
     const { target, version_id, revision_id } = res.point;
     const [home, versions] = await Promise.all([
       commands.libDocPlaceGet(target),
@@ -100,13 +125,31 @@
       };
     }
     return {
-      place,
-      version: version ? versionName(version) : "",
-      savedAt: saved && TIME.format(saved.saved_utc_ms),
-      ...(res.point_source === "main_pane"
-        ? { standIn: res.reason === null ? "no_point" : "lost_point" }
-        : {}),
+      point: {
+        place,
+        version: version ? versionName(version) : "",
+        savedAt: saved && TIME.format(saved.saved_utc_ms),
+        ...(res.point_source === "main_pane"
+          ? { standIn: res.reason === null ? "no_point" : "lost_point" }
+          : {}),
+      },
+      archived: null,
     };
+  }
+
+  // Thay nội dung thẻ. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của thẻ, hết điểm thì tới tiêu đề
+  // Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
+  async function show(found: Found): Promise<void> {
+    const { document } = globalThis;
+    const held = host?.contains(document.activeElement) ?? false;
+    ({ point, archived } = found);
+    error = null;
+    await tick();
+    if (!held || document.activeElement !== document.body) return;
+    const next =
+      host?.querySelector<HTMLElement>("button") ??
+      document.getElementById("library-title");
+    next?.focus();
   }
 
   $effect(() => {
@@ -114,9 +157,7 @@
     let stopped = false;
     read().then(
       (found) => {
-        if (stopped) return;
-        point = found;
-        error = null;
+        if (!stopped) void show(found);
       },
       (received: unknown) => {
         if (!stopped) error = received;
@@ -140,8 +181,24 @@
   }
 </script>
 
-{#if error !== null}
-  <ErrorState {error} onretry={() => (attempt += 1)} />
-{:else if point !== null}
-  <ResumeCard story="" {point} {busy} onresume={() => void open()} />
-{/if}
+<div bind:this={host}>
+  {#if error !== null}
+    <ErrorState {error} onretry={() => (attempt += 1)} />
+  {:else if point !== null || archived !== null}
+    <ResumeCard
+      story=""
+      {point}
+      {archived}
+      {busy}
+      onresume={() => void open()}
+      onarchive={() => archived && onarchive(archived.id)}
+    />
+  {/if}
+</div>
+
+<style>
+  /* Chỉ để biết focus có đang ở trong thẻ không; thẻ vắng thì không để lại khe nào. */
+  div {
+    display: contents;
+  }
+</style>

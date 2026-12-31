@@ -7,8 +7,11 @@
   import { t } from "../../i18n/translate";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
-    fitCount,
+    canShrink,
+    foldedItems,
     itemText,
+    itemTip,
+    NAME_MIN,
     STATUS_ITEMS,
     visibleItems,
     type SaveState,
@@ -73,13 +76,15 @@
   let message = $state<HTMLElement>();
   let more = $state<HTMLElement>();
   let fixed = $state<HTMLElement>();
-  let shown = $state<number>(STATUS_ITEMS.length);
+  let folded = $state.raw<readonly StatusItemId[]>([]);
+  // Mục mang tên dài: co được, cắt bằng «…» (phiếu P-F20).
+  let long = $state.raw<readonly StatusItemId[]>([]);
 
   const visible = $derived(!hidden || save === "error" || backupError);
   const items = $derived(
     visibleItems(enabled, values).filter((id) => offered.includes(id)),
   );
-  const overflow = $derived(items.slice(shown));
+  const overflow = $derived(items.filter((id) => folded.includes(id)));
   const saveText = $derived.by(() => {
     if (save === "saved" && values.writing && savedAt !== undefined)
       return t("resume.status.save.saved_at", { time: savedAt });
@@ -96,10 +101,15 @@
   };
 
   // Chú giải của Phiên bản nói về việc khi bấm; mục không bấm được thì chỉ nêu tên.
-  const tip = (id: StatusItemId): string =>
-    id === "version" && !actions.includes(id)
-      ? t("resume.status.name.version")
-      : t(`resume.status.tip.${id}`);
+  const tip = (id: StatusItemId): string => {
+    if (id === "version" && !actions.includes(id))
+      return t("resume.status.name.version");
+    const { key, params } = itemTip(id, values);
+    return t(key, params);
+  };
+
+  const isSame = (left: readonly string[], right: readonly string[]) =>
+    left.length === right.length && left.every((id, at) => id === right[at]);
 
   // Mục đã vào ⋯ vẫn nằm trong thanh (ẩn, không chiếm chỗ) nên đo được bề rộng thật của nó: nới chỗ chứa thì
   // mục trở lại đúng ngưỡng, không nhảy qua lại.
@@ -119,25 +129,43 @@
       clipped -
       width(fixed) -
       gap;
-    const next = fitCount(
-      Array.from(bar.querySelectorAll("[data-status-item]"), width),
-      gap,
-      available,
-      width(more),
+    // Tên đang bị cắt thì cộng lại phần khuất, để ngưỡng không đổi theo việc đang co hay không.
+    const measured = Array.from(
+      bar.querySelectorAll<HTMLElement>("[data-status-item]"),
+      (node) => {
+        const words = node.querySelector("[data-status-text]");
+        const hidden = words ? words.scrollWidth - words.clientWidth : 0;
+        return {
+          id: node.dataset.statusItem as StatusItemId,
+          width: width(node) + hidden,
+        };
+      },
     );
-    const fits = next >= items.length;
+    const next = foldedItems(measured, gap, available, width(more));
+    const fits = next.length === 0;
+    const names = measured
+      .filter((item) => canShrink(item.id, item.width))
+      .map(({ id }) => id);
+    if (!isSame(names, long)) long = names;
     // Đang mở ⋯ thì giữ nút tới khi menu đóng; `onfocusout` gọi lại hàm này lúc đó.
     if (fits && more.querySelector('[aria-expanded="true"]')) return;
-    const first = shown;
+    const returned = folded;
     const focused = more.contains(more.ownerDocument.activeElement);
-    shown = next;
-    // Nút ⋯ đang giữ focus mà không cần nữa: chuyển sang mục đầu tiên vừa trở lại.
+    if (!isSame(next, folded)) folded = next;
+    // Nút ⋯ đang giữ focus mà không cần nữa: chuyển sang mục đầu tiên vừa trở lại mà bấm được, không có thì về vùng
+    // viết.
     if (fits && focused)
       void tick().then(() => {
-        const buttons = bar?.querySelectorAll<HTMLElement>(
-          "[data-status-item] button",
+        const buttons = Array.from(
+          bar?.querySelectorAll<HTMLElement>("[data-status-item] button") ?? [],
         );
-        buttons?.[Math.min(first, next - 1)]?.focus();
+        const back = buttons.find((button) =>
+          returned.some(
+            (id) => button.closest(`[data-status-item="${id}"]`) !== null,
+          ),
+        );
+        if (back ?? buttons[0]) (back ?? buttons[0])?.focus();
+        else onleave();
       });
   }
 
@@ -207,10 +235,12 @@
         />
       {/if}
     </div>
-    {#each items as id, index (id)}
+    {#each items as id (id)}
       <div
         class="item"
-        class:out={index >= shown}
+        class:out={folded.includes(id)}
+        class:long={long.includes(id) && !folded.includes(id)}
+        style:min-inline-size={long.includes(id) ? `${NAME_MIN}px` : undefined}
         class:end={id === "last_backup"}
         data-status-item={id}
       >
@@ -231,7 +261,12 @@
     >
       <MenuButton
         label={t("resume.status.more")}
-        items={overflow.map((id) => ({ id, label: text(id) }))}
+        items={overflow.map((id) => ({
+          id,
+          label: text(id),
+          // Mục không có việc để làm thì chỉ để đọc.
+          disabled: !actions.includes(id),
+        }))}
         onselect={(id: string) => onitem(id as StatusItemId)}
       >
         <span aria-hidden="true">⋯</span>
@@ -316,11 +351,11 @@
     inline-size: var(--space-2);
     block-size: var(--space-2);
     margin-inline: var(--space-1);
-    border-radius: var(--radius-pill);
     background: currentColor;
   }
 
   .message {
+    font-weight: var(--font-weight-strong);
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -364,6 +399,11 @@
     display: flex;
     flex: none;
     align-items: center;
+  }
+
+  /* Nhường chỗ trước câu lỗi lưu dài. */
+  .long {
+    flex: 0 1000 auto;
   }
 
   .end,
