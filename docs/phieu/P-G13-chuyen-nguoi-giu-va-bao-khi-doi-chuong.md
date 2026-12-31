@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–332 | 1–332 | 1.142 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–332 | 1–332 | 1.182 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 72–173 | 72–173 | 340 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 1–120 | 1–120 | 369 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 1–120 | 1–120 | 372 |
 | 4 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 
 ## Mục tiêu
@@ -61,7 +61,7 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu gi�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương, 5.000 quan hệ.
-- **Ngoài miền:** báo khi trạng thái **dùng ở** Chương bị dời khác trước (chờ chủ dự án); vị trí cất đồ.
+- **Ngoài miền:** báo khi trạng thái **dùng ở** Chương bị dời khác trước ([P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)); vị trí cất đồ.
 
 ## Tiến độ
 

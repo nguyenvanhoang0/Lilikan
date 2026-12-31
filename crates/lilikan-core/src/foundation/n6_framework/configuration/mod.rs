@@ -7,6 +7,7 @@ mod module;
 pub(in crate::foundation) mod rebuild_rows;
 mod received;
 mod scope;
+mod setting;
 mod tool_edit;
 mod tool_history;
 mod tool_rows;
@@ -35,6 +36,7 @@ pub(in crate::foundation) use scope::read_scope_setting_including_archived;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
 };
+pub use setting::{CfgScopeSetReq, CfgScopeSetRes, cfg_scope_set};
 
 pub use tools::{
     AppliedKit, ChangeToolsReq, ChangeToolsRes, ReadToolsRes, ToolsAction, ToolsEdit, ToolsState,

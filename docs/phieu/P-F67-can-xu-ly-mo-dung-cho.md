@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, cột Timeline, trang hồ sơ.
-- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo duyệt [#1534](https://github.com/nguyenvanhoang0/Lilikan/pull/1534).
+- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo duyệt [#1534](https://github.com/nguyenvanhoang0/Lilikan/pull/1534). TL sửa 31/12 theo [đối chiếu giao diện 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) ([P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) đã gộp #1476); **Mở khóa** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) đã gộp #1476) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–113 | 1–113 | 381 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 100–145 | 100–145 | 140 |
-| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 137–148 | 137–148 | 570 |
+| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 137–148 | 137–148 | 594 |
 
 ## Mục tiêu
 
@@ -33,6 +33,7 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Cảnh mất chỗ | nút «Gắn lại…» mở hộp dựng từ hộp chọn đoạn của P-B81: bên trái là chữ cũ của cảnh (`tl_scene_lost_get` ở Phần 2), bên phải chọn **đoạn đầu và đoạn cuối**, đoạn nào còn thì chọn sẵn; một đoạn thì bấm một lần. Đổi được sang Chương khác. Cảnh mất nhiều phần thì gắn lần lượt, hàng chỉ rời khi không còn phần nào mất; có Hoàn tác. Hộp có thêm «Bỏ gắn, giữ cảnh ở Timeline», cũng có Hoàn tác. Cùng lối đó ở cảnh «Cần gắn lại» trong cột Timeline |
+| 2d | Cảnh «Cần gắn lại» ở cột Timeline trông như cảnh thường (HD-327) | dòng phụ có dấu cảnh báo và màu cảnh báo, kèm «Gắn lại…»; đầu cột ghi «2 cảnh · 1 cần gắn lại» |
 | 3 | Việc của hồ sơ; của cảnh; của Chương, Quyển, bản thảo | mở trang hồ sơ; mở Timeline đúng cảnh; như nay |
 | 4 | Đích đã vào Lưu trữ | nút mở trang Lưu trữ |
 | 5 | Cảnh, ý chưa có tên | dòng đầu hoặc «Cảnh chưa đặt tên», không hiện tên Truyện; lõi chưa trả dòng đầu (P-G37) thì «Cảnh chưa đặt tên» |

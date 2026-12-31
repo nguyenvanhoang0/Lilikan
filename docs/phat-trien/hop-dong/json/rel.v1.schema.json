@@ -80,6 +80,10 @@
             "string",
             "null"
           ]
+        },
+        "before_story": {
+          "type": "boolean",
+          "description": "Đã kết thúc trước Chương đầu, hai biên là unknown; vắng là false"
         }
       }
     },

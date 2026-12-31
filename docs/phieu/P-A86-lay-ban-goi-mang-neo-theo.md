@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 713–733 | 713–733 | 67 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1240–1279 | 1240–1279 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–231 | 125–231 | 606 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–231 | 125–231 | 596 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 118 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–65 | 45–65 | 175 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–199 | 62–199 | 400 |

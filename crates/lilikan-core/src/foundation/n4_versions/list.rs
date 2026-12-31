@@ -1,6 +1,6 @@
 //! Ảnh chụp phiên bản và mốc của Doc trong một ngữ cảnh.
 
-use rusqlite::{Connection, Row, params, types::Type};
+use rusqlite::{Connection, OptionalExtension, Row, params, types::Type};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -107,29 +107,17 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
             main_version_id: head.main_version_id,
             main_auto: head.main_auto,
             working_revision_id: head.working_revision_id,
-            versions: query_history(
-                conn,
-                req,
-                "SELECT version_id, version_no, label, source_revision_id, revision_id, created_utc_ms
-                 FROM visible_versions ORDER BY version_no",
-                |row| {
-                    Ok(DocVersionInfo {
-                        version_id: uuid_at(row, 0)?,
-                        version_no: row.get(1)?,
-                        label: row.get(2)?,
-                        source_revision_id: optional_uuid_at(row, 3)?,
-                        tip_revision_id: uuid_at(row, 4)?,
-                        created_utc_ms: row.get(5)?,
-                    })
-                },
-            )?,
+            versions: read_versions(conn, req)?,
             revisions: query_history(
                 conn,
                 req,
-                &format!("SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
+                &format!(
+                    "SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
                         r.is_content_write, r.saved_utc_ms
                  FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
-                 WHERE r.context_id IN history ORDER BY v.version_no, r.{}", super::revision_write_order(conn)?),
+                 WHERE r.context_id IN history ORDER BY v.version_no, r.{}",
+                    super::revision_write_order(conn)?
+                ),
                 |row| {
                     Ok(RevisionInfo {
                         revision_id: uuid_at(row, 0)?,
@@ -163,6 +151,44 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
             )?,
         })
     })
+}
+
+/// Các phiên bản đang có của Doc, theo số tăng dần, trong ngữ cảnh yêu cầu. Không xét Doc hay Chương của nó
+/// có ở Lưu trữ không: bên gọi đã kiểm quyền đọc.
+fn read_versions(conn: &Connection, req: VerListReq) -> Result<Vec<DocVersionInfo>, AppError> {
+    query_history(
+        conn,
+        req,
+        "SELECT version_id, version_no, label, source_revision_id, revision_id, created_utc_ms
+         FROM visible_versions ORDER BY version_no",
+        |row| {
+            Ok(DocVersionInfo {
+                version_id: uuid_at(row, 0)?,
+                version_no: row.get(1)?,
+                label: row.get(2)?,
+                source_revision_id: optional_uuid_at(row, 3)?,
+                tip_revision_id: uuid_at(row, 4)?,
+                created_utc_ms: row.get(5)?,
+            })
+        },
+    )
+}
+
+/// Bản chính và các phiên bản của Doc thuộc một mục ở Lưu trữ (phiếu P-G30), chỉ đọc. Khác `ver_list`, hàm
+/// không chặn Doc đã lưu trữ, nên bên gọi phải kiểm mục trước. Thiếu Doc trong ngữ cảnh trả `notfound.object`.
+pub(in crate::foundation) fn archived_versions(
+    conn: &Connection,
+    req: VerListReq,
+) -> Result<(Uuid, Vec<DocVersionInfo>), AppError> {
+    let main = conn
+        .query_row(
+            "SELECT main_version_id FROM doc_heads WHERE context_id = ?1 AND doc_id = ?2",
+            params![req.context_id.to_bytes(), req.doc_id.to_bytes()],
+            |row| uuid_at(row, 0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    Ok((main, read_versions(conn, req)?))
 }
 
 fn query_history<T>(

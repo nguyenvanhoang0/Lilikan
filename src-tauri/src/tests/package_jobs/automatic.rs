@@ -23,6 +23,7 @@ use lilikan_core::{
             storage::DbFile,
         },
         n3_editor::{DocKind, EdDocCreateReq},
+        n6_framework::diagnostics::Recorder,
     },
 };
 use rusqlite::Connection;
@@ -31,8 +32,10 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod diagnostics;
 mod failure;
 mod library;
+mod recovery;
 mod vault_folder;
 
 const WAIT: Duration = Duration::from_secs(15);
@@ -131,8 +134,12 @@ struct Chapter {
 
 impl Desk {
     fn open(root: &Path, folder: &str) -> Self {
+        Self::recorded(root, folder, None)
+    }
+
+    fn recorded(root: &Path, folder: &str, recorder: Option<Recorder>) -> Self {
         let codec = Arc::new(HeldCapture::default());
-        let mut state = AppState::new(root.join("data"), Box::new(|| None), None);
+        let mut state = AppState::new(root.join("data"), Box::new(|| None), recorder);
         state.backup_codec = Some(codec.clone());
         let desk = Self {
             app: Harness::start(state),
@@ -671,10 +678,9 @@ fn every_story_written_since_the_last_departure_is_backed_up() {
 
 #[test]
 fn a_missing_vault_folder_pauses_backups_without_a_failure() {
-    // Ca 19.
-    let (root, destination) = root_with_backup();
+    // Ca 19; nơi lưu là thư mục kho (P-E90 đổi luật cho nơi lưu riêng, ca 8b).
+    let (root, _) = root_with_backup();
     let desk = Desk::open(root.path(), "vault");
-    desk.choose(&destination);
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
     fs::remove_dir_all(root.path().join("vault")).unwrap();
@@ -689,10 +695,9 @@ fn a_missing_vault_folder_pauses_backups_without_a_failure() {
 fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
     // Ca 19, kề bên: tập vừa viết chỉ được quên khi đã có lượt nhận nó, trước hay sau lượt tạo bù.
     for caught_up in [true, false] {
-        let (root, destination) = root_with_backup();
+        let (root, _) = root_with_backup();
         let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
         let desk = Desk::open(root.path(), "vault");
-        desk.choose(&destination);
         let chapter = desk.chapter();
         if caught_up {
             desk.report("opened");
@@ -721,11 +726,10 @@ fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
 #[test]
 fn text_written_in_a_launch_without_the_folder_is_backed_up_by_the_next_launch() {
     // Phiếu P-E76, ca 1: app tự mở kho khi ổ vắng, viết, đóng; hôm sau cắm ổ lại thì sao lưu chạy tiếp.
-    let (root, destination) = root_with_backup();
+    let (root, _) = root_with_backup();
     let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
     let chapter = {
         let desk = Desk::open(root.path(), "vault");
-        desk.choose(&destination);
         desk.chapter()
     };
     let picker = || panic!("The picker opened by itself");
@@ -758,18 +762,19 @@ fn text_written_in_a_launch_without_the_folder_is_backed_up_by_the_next_launch()
 
 #[test]
 fn scopes_left_when_the_folder_disappears_resume_when_it_returns() {
-    // Ca 19, kề bên: thư mục mất giữa hai phạm vi thì phần còn lại chờ, không bị bỏ.
+    // Ca 19, kề bên: thư mục mất ngay khi sang phạm vi sau thì phạm vi đó chờ, không bị bỏ.
     for trigger in ["opened", "left_studio"] {
-        let (root, destination) = root_with_backup();
+        let (root, _) = root_with_backup();
         let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
         let desk = Desk::open(root.path(), "vault");
-        desk.choose(&destination);
         let second = desk.chapter();
         desk.save(&second.target, "B", "auto");
         let first = desk.chapter();
         desk.save(&first.target, "A", "auto");
-        let held = desk.codec.hold_next();
+        let (before, held) = (desk.codec.hold_next(), desk.codec.hold_next());
         desk.report("opened");
+        before.entered();
+        before.release();
         held.entered();
         fs::rename(&folder, &away).unwrap();
         held.release();

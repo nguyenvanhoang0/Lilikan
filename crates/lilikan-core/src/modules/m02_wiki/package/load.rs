@@ -14,7 +14,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
-    incoming,
+    chapter_marks, incoming,
     records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
@@ -66,7 +66,11 @@ pub(super) fn load_replacing(
                 }
             }
             Record::Catalog(catalog) => load_catalog(tx, catalog)?,
-            Record::Merge(_) | Record::Link(_) | Record::Adoption(_) => {}
+            Record::Merge(_)
+            | Record::Link(_)
+            | Record::Adoption(_)
+            | Record::Mark(_)
+            | Record::Review(_) => {}
         }
     }
     for record in &records {
@@ -96,11 +100,15 @@ pub(super) fn load_replacing(
         }
     }
     settle_wiki_ref_reviews(tx, &returned, true, now)?;
-    // Sau mọi hồ sơ và tên của lô, vì hai bảng này có khóa ngoại tới chúng.
+    chapter_marks::clear_taken(tx, &records, context)?;
+    // Sau mọi hồ sơ và tên của lô: liên kết và lượt đưa ý có khóa ngoại tới chúng, còn dấu ở
+    // gợi ý phải biết hồ sơ nào thật sự có ở kho.
     for record in &records {
         match record {
             Record::Link(link) => link.load(tx, context)?,
             Record::Adoption(adoption) => adoption.load(tx, context)?,
+            Record::Mark(mark) => mark.load(tx, context)?,
+            Record::Review(review) => review.load(tx, context)?,
             _ => {}
         }
     }
@@ -430,6 +438,11 @@ pub(super) fn verify(
             }
             Record::Link(link) => link.is_stored(db)?,
             Record::Adoption(adoption) => adoption.is_stored(db)?,
+            // Lượt nhập đã loại hàng bị bỏ khỏi hậu kiểm, nên ở đó phải khớp tuyệt đối.
+            Record::Mark(mark) if context.is_some() => mark.is_stored(db)?,
+            Record::Mark(mark) => mark.is_restored(db)?,
+            Record::Review(review) if context.is_some() => review.is_stored(db)?,
+            Record::Review(review) => review.is_restored(db)?,
         };
         if !same {
             return Err(unreadable("Wiki package record differs from workspace"));
@@ -445,6 +458,8 @@ pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError
         Record::Profile(_, profile) => verify_profile(db, &profile, Check::Incoming),
         Record::Link(link) => link.is_stored(db),
         Record::Adoption(adoption) => adoption.is_stored(db),
+        Record::Mark(mark) => mark.matches(db),
+        Record::Review(review) => review.is_stored(db),
         // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.
         _ => Ok(false),
     }

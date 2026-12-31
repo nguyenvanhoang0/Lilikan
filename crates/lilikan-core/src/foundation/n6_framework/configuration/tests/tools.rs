@@ -775,6 +775,143 @@ fn undo_may_return_to_a_root_that_was_already_missing() {
     assert_eq!(test.rows(), before);
 }
 
+// Nghiệm thu P-C40 phần 2 ca 1: Quyển thiếu Wiki vì Truyện đổi sau lượt này, không phải vì hoàn tác.
+#[test]
+fn undo_ignores_a_root_that_the_story_removed_later() {
+    let test = Tools::new();
+    let volume = ToolsTarget::Volume(test.volume("a"));
+    test.apply(volume, &switch(REL, false));
+    test.apply(volume, &switch(REL, true));
+    let before = test.rows();
+    let (op_id, _) = test.apply(volume, &switch(JOURNEY, true));
+    let (_, freed) = test.apply(test.at(), &style("free", &[]));
+    assert_eq!(freed.volumes[0].after.missing_dependencies[REL], [WIKI]);
+
+    let story = |rows: Rows| -> Rows {
+        rows.into_iter()
+            .filter(|row| row[0] == SqlValue::Blob(test.story.to_bytes().to_vec()))
+            .collect()
+    };
+    let story_rows = story(test.rows());
+    let back = test.undo(volume, op_id).unwrap();
+    assert_eq!(back.after.modules[JOURNEY], OFF);
+    assert_eq!(back.after.modules[REL], BASIC);
+    assert_eq!(back.after.missing_dependencies[REL], [WIKI]);
+    // Chỉ dòng của Hành trình viết đổi: Quyển về đúng các dòng trước lượt, Truyện giữ nguyên.
+    let rows = test.rows();
+    assert_eq!(story(rows.clone()), story_rows);
+    assert_eq!(
+        rows.into_iter()
+            .filter(|row| !story_rows.contains(row))
+            .collect::<Rows>(),
+        before
+    );
+}
+
+// Nghiệm thu P-C40 phần 2 ca 1, 2: một công cụ thiếu hai mô-đun gốc từ hai nguồn, nên phải xét từng cặp.
+#[test]
+fn undo_checks_each_missing_root_on_its_own() {
+    let test = Tools::new();
+    let at = test.at();
+    let volume_id = test.volume("a");
+    let volume = ToolsTarget::Volume(volume_id);
+    test.apply(at, &style("free", &[]));
+    test.apply(at, &switch(TIMELINE, true));
+    // Lệnh cũ ghim Dữ kiện ở Quyển mà không bật Wiki: thiếu Wiki từ trước lượt.
+    let req = CfgModuleSetReq {
+        op_id: OpId::new(),
+        target: ScopeTarget::Volume(volume_id),
+        change: ModuleChange::Feature {
+            feature_key: "moc.know".into(),
+            enabled: true.into(),
+        },
+    };
+    cfg_module_set(test.vault(), req, 9).unwrap();
+    let (op_id, done) = test.apply(volume, &switch(JOURNEY, true));
+    assert_eq!(done.before.missing_dependencies[FACTS], [WIKI]);
+    assert!(done.after.missing_dependencies.is_empty());
+    // Timeline mất ở Truyện sau lượt đó.
+    let (_, freed) = test.apply(at, &reset(TIMELINE));
+    assert_eq!(
+        freed.volumes[0].after.missing_dependencies[FACTS],
+        [TIMELINE]
+    );
+    let back = test.undo(volume, op_id).unwrap();
+    assert_eq!(
+        back.after.missing_dependencies[FACTS],
+        [WIKI.to_owned(), TIMELINE.to_owned()]
+    );
+    assert_eq!(back.after.modules[JOURNEY], OFF);
+}
+
+// Nghiệm thu P-C40 phần 2 ca 2: hồi quy, xanh trên mã cũ. Chỗ thiếu sẵn không mở đường cho chỗ thiếu mới.
+#[test]
+fn undo_that_adds_a_missing_root_is_still_refused() {
+    let test = Tools::new();
+    let volume = ToolsTarget::Volume(test.volume("a"));
+    test.apply(test.at(), &style("free", &[]));
+    let (relations, _) = test.apply(volume, &switch(REL, true));
+    test.apply(volume, &switch(PROP, true));
+    let before = (test.rows(), test.events());
+    assert_eq!(
+        test.undo(volume, relations).unwrap_err().code,
+        "conflict.state"
+    );
+    assert_eq!((test.rows(), test.events()), before);
+}
+
+/// Bộ có mục tự chỉnh `wiki.relx`, rồi đặt lại Quan hệ: lượt chỉ đổi phần tự chỉnh của bộ.
+fn reset_manual_relations(test: &Tools) -> OpId {
+    let mut chosen = kit("mix", &[]);
+    chosen.manual.insert("wiki.relx".into(), true);
+    apply_kit(test.vault(), ScopeTarget::Story(test.story), chosen);
+    test.apply(test.at(), &reset(REL)).0
+}
+
+// Nghiệm thu P-C40 phần 2 ca 3, 4: khóa tự chỉnh trong bộ cũng là dòng đã chạm.
+#[test]
+fn undo_of_a_reset_yields_to_a_later_level_of_the_same_module() {
+    let test = Tools::new();
+    let at = test.at();
+    let story = ScopeTarget::Story(test.story);
+    let undone = reset_manual_relations(&test);
+    // Ca 4: hồi quy, xanh trên mã cũ. Đặt mô-đun khác thì hoàn tác được.
+    write_module(test.vault(), story, IDEA, ADV);
+    test.undo(at, undone).unwrap();
+    assert_eq!(test.state(at).modules[REL], ADV);
+
+    let (again, _) = test.apply(at, &reset(REL));
+    write_module(test.vault(), story, REL, BASIC);
+    let before = (test.rows(), test.events());
+    assert_eq!(test.undo(at, again).unwrap_err().code, "conflict.state");
+    assert_eq!((test.rows(), test.events()), before);
+    assert_eq!(test.state(at).modules[REL], BASIC);
+}
+
+// Nghiệm thu P-C40 phần 2 ca 3, 4 với lượt đổi công cụ thay cho lệnh đặt mức cũ.
+#[test]
+fn undo_of_a_reset_yields_to_a_later_tool_change_of_the_same_module() {
+    let test = Tools::new();
+    let at = test.at();
+    let undone = reset_manual_relations(&test);
+    test.apply(at, &switch(JOURNEY, true));
+    let (raised, _) = test.apply(at, &level(REL, ADV));
+    let before = (test.rows(), test.events());
+    assert_eq!(test.undo(at, undone).unwrap_err().code, "conflict.state");
+    assert_eq!((test.rows(), test.events()), before);
+    // Lượt chạm đã hoàn tác thì không còn chặn; lượt ở mô-đun khác không chặn.
+    test.undo(at, raised).unwrap();
+    let op_id = OpId::new();
+    let action = ToolsAction::Undo { op_id: undone };
+    let back = test.send(op_id, at, None, action.clone()).unwrap();
+    assert!(back.after.features["wiki.relx"]);
+    // Ca 5: hồi quy, xanh trên mã cũ. Gửi lại lượt hoàn tác không ghi thêm.
+    let after = (test.rows(), test.events());
+    assert_eq!(test.send(op_id, at, None, action).unwrap(), back);
+    test.undo(at, undone).unwrap();
+    assert_eq!((test.rows(), test.events()), after);
+}
+
 #[test]
 fn a_story_with_one_hundred_volumes_is_answered_quickly() {
     let test = Tools::new();

@@ -3,4 +3,4 @@
 /**
  * Lý do hai hồ sơ không gộp được, cũng là `reason` trong `detail` của `conflict.state`.
  */
-export type WikiMergeBlock = "other_scope" | "archived" | "other_type" | "source_has_body";
+export type WikiMergeBlock = "other_scope" | "archived" | "other_type";
