@@ -194,7 +194,8 @@ fn an_occupied_name_needs_consent() {
 // Nghiệm thu P-A90: ca 4, lỗi ở từng bước ghi trả đúng mã và giữ tệp cũ.
 #[test]
 fn a_failed_write_keeps_the_old_file_and_leaves_no_temporary() {
-    let full = || Fault::DiskFull { bytes_written: 100 };
+    // Tiền tố phải ngắn hơn lần ghi đầu, vốn chỉ là đầu mục của tệp nén.
+    let full = || Fault::DiskFull { bytes_written: 1 };
     for (point, fault, code) in [
         (
             "package_export.create",

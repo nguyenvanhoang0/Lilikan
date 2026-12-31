@@ -140,9 +140,13 @@ Phục hồi thẳng từ `.zip`.
 
 1. Ca 14: `vault_import_preview` với `source: folder`. `discover_backup` (P-E71) chỉ trả `StoriesOnly`, chưa trả danh sách gói. Cần hàm dò chỉ đọc trả gói mới nhất của từng Truyện, kèm tệp `.lilikan` nằm một mình; một Truyện thì xem trước luôn, nhiều thì trả danh sách; rồi nối ở `transfer/`.
 2. Phần 2 cả khối, gồm ca so cầu mẫu với lõi thật. Lệnh trả `{ status, job_id, path }`: khi gặp `exists` và tác giả đồng ý, gửi lại `path` đó với `replace_existing: true`, `op_id` mới.
-3. Ca 9: `cargo test -p lilikan-core --lib measures_a_large_story -- --ignored --nocapture`, ghi số vào đây.
+3. Ca 9 ở đúng 20 triệu từ, bản release, trên Windows. Mới đo bản debug, Linux: 100 mốc lưu × 200.000 từ của một Chương (20 triệu từ tính theo lịch sử), gói 33,5 MB, 31,4 giây (`measures_a_large_story`). Chưa đo bộ nhớ.
 
 **Ngoài Phạm vi sửa:** `import/limits.rs`, `import/mod.rs`: mở quyền dùng trong N1 và thêm `verify_archive`, để lượt xuất kiểm bằng đúng bộ đọc của lượt nhập.
+
+`tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs`: hai chỗ chỉ có ở Windows gọi `setup_desktop`, nay nhận `Pickers`.
+
+**Bộ thử tại máy:** ba ca `rebuild_faults::p_c13_round_*` đỏ khi chạy bằng root (quyền chỉ đọc không có tác dụng), xanh bằng tài khoản thường.
 
 **Đọc ngoài mục lục:** `package/{mod,batches,holds,staging_io}.rs`, `export/{files,naming,snapshot}.rs`, `backup/{runner,discovery}.rs`, `vault/desktop.rs`: phiếu sửa hoặc dùng lại trực tiếp.
 

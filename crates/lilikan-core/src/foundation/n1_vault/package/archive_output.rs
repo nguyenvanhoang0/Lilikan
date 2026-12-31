@@ -25,7 +25,7 @@ struct RetryFile<'a> {
     failure: Failure,
 }
 
-/// Lỗi ghi đầu tiên. Bộ nén có thể gói lại hay thay lỗi gốc, nên mã như `io.disk_full` giữ riêng.
+/// Lỗi ghi đầu tiên, giữ nguyên mã như `io.disk_full`.
 type Failure = Rc<RefCell<Option<AppError>>>;
 
 impl Write for RetryFile<'_> {
@@ -120,7 +120,7 @@ impl<'a> ArchiveOutput<'a> {
     }
 }
 
-/// Lỗi ghi đã gặp luôn thắng, kể cả khi bộ nén báo thành công: nó thử lại phần đệm nên có thể nuốt lỗi.
+/// Lỗi ghi đã gặp luôn thắng, để mã gốc không phụ thuộc cách bộ nén gói lỗi.
 fn settle<T>(failure: &Failure, result: Result<T, AppError>) -> Result<T, AppError> {
     match failure.take() {
         Some(error) => Err(error),
