@@ -218,16 +218,8 @@ fn archived_or_foreign_profiles_are_left_out() {
 
 #[test]
 fn reads_the_sample_chapter() {
-    // Ca 15: Chương mẫu của Kiểm tra, đọc thẳng từ tệp của giao diện.
-    let source =
-        include_str!("../../../../../../../../app/src/lib/features/writing-checks/sample.ts");
-    let start = source.find("const CHAPTER = [").unwrap();
-    let chapter = &source[start..start + source[start..].find("\n];").unwrap()];
-    let paragraphs: Vec<&str> = chapter
-        .lines()
-        .skip(1)
-        .map(|line| line.trim().trim_start_matches('"').trim_end_matches("\","))
-        .collect();
+    // Ca 15: chữ của Chương mẫu ở màn Kiểm tra (`writing-checks/sample.ts`), mỗi dòng một đoạn.
+    let paragraphs: Vec<&str> = include_str!("sample_chapter.txt").lines().collect();
     assert_eq!(paragraphs.len(), 14);
     let (case, _) = chapter_case(&paragraphs);
     case.profile("Hạnh");

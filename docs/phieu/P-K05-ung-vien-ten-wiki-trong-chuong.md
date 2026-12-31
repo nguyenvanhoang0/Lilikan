@@ -121,6 +121,7 @@ Giao diện ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đề xuất giá tr�
   - Việc tác giả đã bỏ qua vẫn đóng khi hồ sơ gộp sang hồ sơ khác.
   - Viết lại chữ sát cả hai bên chỗ đã từ chối thì N3 báo mất neo, chỗ đó được hỏi lại (P-M93, bất biến 5).
 - **TL đã trả lời 31/12:** lượt không ghi biên nhận thì màn giữ dấu và trạng thái duyệt trước đó từ danh sách đã đọc; đã nêu ở mô tả `wiki_candidate_decide`.
+- **Sửa vòng 1:** lấy main; ca 15 đọc `sample_chapter.txt` cạnh bộ thử, không đọc tệp của `app/` nữa, nên không cần sửa `tools/ci_scope.sh`.
 - **Câu hỏi cho TL:**
   1. Mốc đã duyệt bị dọn khỏi lịch sử trước khi hoàn tác thì Chương về «chưa duyệt». Được không?
   2. Kỹ năng đã học của hồ sơ vừa tạo không giữ hồ sơ lại khi hoàn tác, vì hợp đồng gộp không đếm nó khi chưa có đích. Có cần tính không?
