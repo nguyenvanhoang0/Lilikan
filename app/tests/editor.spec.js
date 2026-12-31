@@ -631,7 +631,8 @@ test("updates label and language on the open editor", async ({ page }) => {
   });
   const area = page.getByRole("textbox", { name: "vùng viết" });
   await expect(area).toHaveAttribute("lang", "en");
-  await expect(area).toHaveAttribute("spellcheck", "true");
+  // Mặc định tắt (P-E57, MD-140).
+  await expect(area).toHaveAttribute("spellcheck", "false");
   expect(await getText(page)).toBe("Giữ nguyên");
   expect(
     await page.evaluate(() => window.sameEditor === window.docEditor.editor),

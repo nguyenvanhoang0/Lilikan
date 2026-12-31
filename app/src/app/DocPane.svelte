@@ -861,7 +861,7 @@
     inline-size: 100%;
     max-inline-size: var(--writing-measure);
     margin-inline: auto;
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
   }
 </style>

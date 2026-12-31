@@ -12,6 +12,8 @@
     type SceneBreakBackspace,
   } from "./extensions";
 
+  import { spellcheckSetting } from "./spellcheck";
+
   interface Props {
     content?: DocContent;
     label: string;
@@ -25,6 +27,7 @@
   let { content, label, lang, sceneBreakBackspace, onChange, topInset }: Props =
     $props();
 
+  const spellcheck = spellcheckSetting();
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
 
@@ -40,6 +43,7 @@
       content,
       label,
       lang,
+      spellcheck: spellcheck(),
       sceneBreakBackspace,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
@@ -58,6 +62,9 @@
     instance?.setLang(lang);
   });
   $effect(() => {
+    instance?.setSpellcheck(spellcheck());
+  });
+  $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
     instance?.setSceneBreakBackspace(
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
@@ -69,9 +76,9 @@
 
 <style>
   .doc-editor {
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
-    line-height: var(--line-height-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
     color: var(--color-text);
   }
 

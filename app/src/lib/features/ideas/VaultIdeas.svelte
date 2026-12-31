@@ -622,6 +622,7 @@
       <label>
         {t("ideas.detail.body")}
         <textarea
+          class="body"
           rows="5"
           bind:this={bodyField}
           readonly={readonly || idea.archived || !idea.revision_id || busy}
@@ -886,5 +887,12 @@
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     resize: vertical;
+  }
+
+  /* Nội dung ý tưởng là vùng viết: cùng phông, cỡ với trang giấy (P-E57). */
+  textarea.body {
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
   }
 </style>

@@ -158,9 +158,9 @@
     padding: var(--space-5);
     /* A24 `.paper.ro` dùng `--bg2` để tách khỏi trang viết; chưa có token riêng nên lấy nền trang. */
     background: var(--color-bg);
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
-    line-height: var(--line-height-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
   }
 
   .text:focus-visible {

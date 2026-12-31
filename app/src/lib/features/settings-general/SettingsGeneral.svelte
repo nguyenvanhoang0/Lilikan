@@ -75,11 +75,13 @@
   const searching = $derived(query.trim() !== "");
   const results = $derived(
     searching
-      ? findSettings(query, t).filter(
-          (entry) =>
-            !visibleRows ||
-            (entry.group !== "write" &&
-              (entry.group !== "look" || visibleRows.includes(entry.id ?? ""))),
+      ? findSettings(query, t).filter((entry) =>
+          // Nhóm Soạn thảo: bản thật tìm ra từng dòng, màn mẫu chỉ tìm ra cả nhóm.
+          entry.group === "write"
+            ? Boolean(entry.id) === Boolean(visibleRows)
+            : !visibleRows ||
+              entry.group !== "look" ||
+              visibleRows.includes(entry.id ?? ""),
         )
       : [],
   );
@@ -121,7 +123,7 @@
       bind:value={query}
     />
     <nav aria-label={t("settings_general.groups")}>
-      {#each GROUPS.filter((item) => !visibleRows || item !== "write") as item (item)}
+      {#each GROUPS as item (item)}
         <button
           type="button"
           class="group"
@@ -137,8 +139,8 @@
           <span>
             <strong>{t(`settings_general.group.${item}`)}</strong>
             <small>
-              {visibleRows && item === "keys"
-                ? t("settings_general.keys.summary")
+              {visibleRows && (item === "keys" || item === "write")
+                ? t(`settings_general.${item}.summary`)
                 : t(`settings_general.group.${item}.description`)}
             </small>
           </span>

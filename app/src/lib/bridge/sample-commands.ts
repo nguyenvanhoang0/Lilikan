@@ -592,6 +592,14 @@ interface SampleExportJob {
   fileNames: string[];
 }
 
+// Mặc định của danh mục cho thiết lập soạn thảo (P-E57); lõi thật so cùng tệp mẫu `app/tests/fixtures/p-e57`.
+const CATALOG_DEFAULTS: Readonly<Record<string, string | number | boolean>> = {
+  "ed.font": "serif",
+  "ed.font_size": "medium",
+  "ed.spellcheck": false,
+  "ed.chapter_length": 2000,
+};
+
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
@@ -1079,7 +1087,7 @@ export function sampleCommands(
       ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
       // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
-        value: stored ?? (key === "ed.chapter_length" ? 2000 : null),
+        value: stored ?? CATALOG_DEFAULTS[key] ?? null,
       });
     },
     edCheckDismissalList: ({ context_id, doc_id }) =>

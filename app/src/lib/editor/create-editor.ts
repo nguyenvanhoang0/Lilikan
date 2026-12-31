@@ -24,6 +24,7 @@ import {
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
 import { createFormatter, type Formatter } from "./format";
+import { DEFAULT_SPELLCHECK } from "./spellcheck";
 import { INVALID_TEXT } from "./text-guard";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
@@ -38,6 +39,8 @@ export interface EditorOptions {
   readonly label: string;
   // Ngôn ngữ tài liệu BCP 47, tách khỏi ngôn ngữ giao diện (04 §2); kiểm chính tả theo ngôn ngữ này.
   readonly lang: string;
+  // Thiết lập `ed.spellcheck`: gạch chân lỗi chính tả.
+  readonly spellcheck?: boolean;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
   // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2). `marks` là dấu thao tác của các giao
@@ -67,6 +70,7 @@ export interface DocEditor {
   // Đổi trên editor đang mở, không dựng lại (17 §5.2).
   setLabel(label: string): void;
   setLang(lang: string): void;
+  setSpellcheck(on: boolean): void;
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
   destroy(): void;
 }
@@ -128,7 +132,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     "aria-multiline": "true",
     role: "textbox",
     lang: options.lang,
-    spellcheck: "true",
+    spellcheck: String(options.spellcheck ?? DEFAULT_SPELLCHECK),
   };
 
   // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.
@@ -341,6 +345,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     focus: () => void editor.commands.focus(),
     setLabel: (label) => setAttribute("aria-label", label),
     setLang: (lang) => setAttribute("lang", lang),
+    setSpellcheck: (on) => setAttribute("spellcheck", String(on)),
     setSceneBreakBackspace: (value) => {
       sceneBreakBackspace = value;
     },

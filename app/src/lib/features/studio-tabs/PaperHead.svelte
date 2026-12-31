@@ -24,8 +24,8 @@
 
   h2 {
     margin: 0 0 var(--space-4);
-    font-family: var(--font-writing);
-    font-size: var(--paper-title-size);
+    font-family: var(--editor-font);
+    font-size: calc(var(--paper-title-size) * var(--editor-scale));
     font-weight: var(--paper-title-weight);
     letter-spacing: var(--paper-title-tracking);
     line-height: 1.2;

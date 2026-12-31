@@ -62,6 +62,7 @@
     onwords,
     enabled,
     ontoggle,
+    chapterLength,
     readBackup,
     backupChanges,
     onreview,
@@ -85,7 +86,6 @@
 
   let versions = $state.raw<VerListRes | null>(null);
   let reviewCount = $state(0);
-  let goal = $state<number | null>(null);
   let todayGoal = $state<string | null>(null);
   let backup = $state.raw<LastBackup | null>(null);
   // Tăng khi tác giả trở lại cửa sổ: số có thể đã đổi ở nơi khác, hoặc đã sang ngày mới.
@@ -168,16 +168,6 @@
     );
   });
 
-  $effect(() => {
-    void visit;
-    return load(
-      () => commands.cfgLocalGet({ key: "ed.chapter_length", target: null }),
-      (value) =>
-        // Kho chưa đặt thì lõi trả mặc định của danh mục.
-        (goal = typeof value?.value === "number" ? value.value : null),
-    );
-  });
-
   // Chuỗi như `docKey`. Bản thảo độc lập là một phạm vi sao lưu riêng.
   const backupKey = $derived.by(() => {
     if (story === undefined || !target) return null;
@@ -235,7 +225,7 @@
     language: "",
     languages: 0,
     reviewCount,
-    goal,
+    goal: chapterLength,
     todayGoal,
     ideas: 0,
     sessionMinutes: 0,
