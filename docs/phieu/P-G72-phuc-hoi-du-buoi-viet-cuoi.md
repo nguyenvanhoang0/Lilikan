@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 22:00 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Phục hồi, lần đầu mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-298 (mức đỏ). TL đã đối chiếu `backup/library.rs`, `backup/discovery.rs`. TL sửa 31/12 theo mô phỏng [#1693](https://github.com/nguyenvanhoang0/Lilikan/pull/1693). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 31/12 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-298 (mức đỏ). TL đã đối chiếu `backup/library.rs`, `backup/discovery.rs`. TL sửa 31/12 theo mô phỏng [#1693](https://github.com/nguyenvanhoang0/Lilikan/pull/1693). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 31/12 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1700 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) đã gộp #1273) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -53,12 +53,15 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 | 6 | Tác giả chọn một bản cả kho **cũ hơn** để quay về lúc trước khi sửa hỏng | — | không tự lấy gói mới hơn; ô «Lấy cả phần viết sau bản này» bỏ chọn sẵn. Chọn bản mới nhất thì ô chọn sẵn |
 | 7 | Gói của kho khác nằm chung thư mục; giờ gói ở tương lai; Truyện có 180 thế hệ mà không gói nào mới hơn gói cả kho | — | bỏ qua; so bằng `snapshot_commit_seq` trong kê khai, giờ chỉ để hiện; không thêm câu nào |
 | 8 | Bị ngắt | đang ghép; đang dựng; sau khi đăng ký kho | như lượt phục hồi nay: chưa đăng ký thì không để lại kho dở, làm lại cùng `op_id` ra đúng một kho |
-| 9 | Hồ sơ Dùng chung hay ý ở Thư viện sửa trong ngày | — | không có ở gói nào khác: hộp nói «Phần ở Thư viện tới 7:10 hôm qua» |
+| 9 | Hồ sơ Dùng chung hay ý ở Thư viện sửa trong ngày | — | không có ở gói nào khác: hộp nói «Phần ở Thư viện và nhật ký viết tới 7:10 hôm qua»; bản không kèm nhật ký thì bỏ vế đó |
 | 10 | Phục hồi thành kho bản sao cạnh kho đang viết (P-G43); lần đầu mở app; Cài đặt › Dữ liệu | — | cùng một luật |
 | 11 | Kho 20 triệu từ, 40 gói Truyện mới hơn | — | có tiến độ; đọc từng gói rồi bỏ, không giữ cả 40 trong bộ nhớ; ghi số đo thời gian và bộ nhớ |
 | 11b | Bộ bản ghi đã ghép không qua được phép kiểm (gói cả kho trỏ tới thứ gói Truyện không còn) | — | bỏ phần ghép của Truyện đó, dựng theo gói cả kho, báo như ca 5; không bao giờ ra kho hỏng hay không ra kho |
 | 11c | Hồ sơ Dùng chung có trong hai gói Truyện chụp khác giờ | — | lấy bản của gói có `snapshot_commit_seq` lớn hơn |
+| 11d | Ý «lá thư» của Thư viện gắn ở Truyện A và Truyện B; tối qua chỉ viết Truyện A | — | tên, chữ, thẻ của ý theo gói A; nơi dùng ở A theo gói A, nơi dùng ở B **còn nguyên** theo gói cả kho |
+| 11e | Như 11d, cả A và B đều có gói mới hơn | — | nơi dùng của mỗi Truyện theo gói của Truyện đó |
 | 12 | Buổi tối đưa một bản thảo ở Thư viện vào Truyện rồi viết tiếp; chia Chương; đổi bản chính | — | chữ và chỗ đứng theo gói Truyện; bản thảo không còn bản thứ hai ở Thư viện |
+| 12b | Có gói bản thảo rời lúc 20:30, rồi bản thảo đó được đưa vào Truyện, có gói Truyện lúc 21:30; và như vậy khi gói 21:30 hỏng, phải lùi | — | bài ở Truyện, chữ của 21:30; gói lùi mà cũ hơn gói bản thảo thì lấy gói bản thảo. Bài chỉ có một chỗ đứng |
 | 13 | Buổi tối dời ba Chương, chuyển một Chương sang Quyển khác, cất một Chương | — | thứ tự, Quyển, loại Chương, bản chính, trạng thái Lưu trữ đều theo gói |
 
 ## Phạm vi sửa
@@ -71,6 +74,7 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 - Lúc dò thư mục, lõi trả thêm các gói Truyện và bản thảo rời **của cùng kho**, công bố sau gói cả kho đang chọn. Nay lõi chỉ biết «có hay không».
 - **Ghép trước, dựng sau** (TL chốt 1/1, thay cách nhập đè sau khi dựng): đọc gói cả kho, rồi với mỗi Truyện hay bản thảo có gói mới hơn thì bỏ mọi bản ghi thuộc phạm vi đó của gói cả kho, đặt bản ghi của gói mới vào. Bộ bản ghi đã ghép đi qua đúng `populate` và `verify` đang có. Không chạm đường Nhập gói, không thêm hàm ghi đè ở N2, N3, N4.
 - Cùng một mục có ở nhiều gói thì bản có `snapshot_commit_seq` lớn nhất thắng. Doc đã chuyển từ Thư viện vào Truyện (ca 12) thì bản ghi của nó ở phạm vi Thư viện cũng bỏ. Phần của mô-đun, nội dung và ảnh ghép cùng luật. `commit_seq` của kho mới là số lớn nhất trong các gói đã lấy.
+- **Mục của Thư viện chỉ có một phần trong gói Truyện:** gói Truyện chép ý và hồ sơ Dùng chung nhưng chỉ kèm phần **trong Truyện đó** (nơi dùng, chỗ gắn). Phần thuộc Truyện nào thì theo gói của Truyện đó, còn lại theo gói cả kho; chỉ phần chung của mục mới theo bản mới nhất. `verify` so với chính bộ đã ghép nên không bắt được lỗi này: thêm phép đếm «không dòng nào của Truyện khác mất đi». Thân PR có bảng: loại bản ghi nào trong gói Truyện là một phần, xét **mọi** mô-đun.
 - Ca 5b: lúc dò trả mọi thế hệ mới hơn của từng Truyện; lúc ghép kiểm từng gói, hỏng thì lùi dần. Ca 6: mỗi bản cả kho có danh sách mới hơn riêng. Ca 9: câu về Thư viện chỉ hiện khi có gói mới hơn được lấy.
 - Ca 5, khi kho chưa mở: chỉ hiện câu hướng dẫn và nút «Mở kho» sẵn có, không mở thẳng hộp Nhập gói. Không thêm nút hủy: lượt phục hồi nay cũng không hủy được.
 - Giữ nhịp 24 giờ của P-A92; không sao lưu dày hơn.
