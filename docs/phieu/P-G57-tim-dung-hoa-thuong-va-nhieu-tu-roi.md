@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
@@ -37,10 +37,12 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 | 3 | Gõ «lan» chữ thường | có công tắc «Phân biệt hoa thường»; nút «Chỉ đúng…» chỉ hiện khi câu gõ có chữ hoa hoặc có dấu |
 | 4 | «Ông Sáu» và «Phân biệt hoa thường» | cả cụm đúng hoa thường |
 | 5 | «đèn mưa», cả hai ở một đoạn, cách nhau ba câu | ra; tô cả hai chỗ; cụm liền nhau đứng trước, rồi tới gần nhau nhất |
+| 5b | Dòng đếm của câu nhiều từ | «12 đoạn đúng cụm · 40 đoạn có đủ từ», bấm được để chỉ xem đúng cụm; «Theo Chương» theo lựa chọn đó |
 | 6 | «đèn» ở đoạn 3, «mưa» ở đoạn 9 | không ra: phạm vi là một đoạn |
 | 7 | «"đèn mưa"» trong nháy kép, kể cả ngoặc cong | chỉ cụm liền nhau, như nay |
 | 8 | Một từ lặp («từ từ»); từ rất hay gặp («và đèn») | đòi đủ hai lần; vẫn trong mức thời gian của P-C35 |
 | 9 | Dòng khớp tên Chương, nhóm Hồ sơ Wiki, «Theo Chương» | cùng cách tìm đang chọn |
+| 9b | «Tìm chỗ nhắc tên và bí danh» của ông Sáu; đoạn «ông Bảy về lúc sáu giờ» | cách gọi luôn là nguyên cụm: đoạn này không ra |
 | 10 | Ctrl+F trong bài | có «Phân biệt hoa thường»; nhiều từ vẫn là cụm liền nhau như nay |
 | 11 | Đổi cách tìm rồi quay lại từ Chương | giữ cách tìm và chỗ đang xem |
 | 12 | Kho 20 triệu từ | ghi số đo cho ca 1, 5, 8 |
@@ -52,7 +54,9 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `search_query` nhận thêm `match_case` và cách ghép từ (cụm, đủ từ). Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc.
+- `search_query` nhận thêm hai cờ riêng `match_case`, `match_accents` và cách ghép từ (cụm, đủ từ). «Phân biệt hoa thường» bật cờ đầu; «Chỉ đúng «Lan»» bật cả hai, nên «Lăn» cũng bị loại.
+- Kết quả trả **danh sách** vùng tô thay cho một vùng; vùng đầu là chỗ mở tới.
+- Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc.
 - Câu có từ hai từ và không có nháy kép: «đủ từ», cụm liền nhau xếp trước. Đây là đổi mặc định cho câu nhiều từ: kể tên ca mẫu đổi thứ tự ở Bàn giao; không câu nào được **mất** kết quả đang có.
 - Hai phép quy của [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) vẫn áp trước khi so.
 
