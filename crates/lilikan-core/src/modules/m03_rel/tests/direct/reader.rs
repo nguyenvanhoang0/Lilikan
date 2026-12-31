@@ -303,6 +303,16 @@ fn all_bounds() {
             ],
         )
         .unwrap();
+        tx.execute(
+            "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,before_story)
+             VALUES(?1,?2,?3,'unknown','unknown',1)",
+            params![
+                Uuid::from_u128(3).as_bytes(),
+                CTX.to_bytes(),
+                EDGE.as_bytes()
+            ],
+        )
+        .unwrap();
         let data = checked("RelationItem", r.relations_of(tx, profile(0x21)).unwrap());
         let spans = &data[0]["spans"];
         assert_eq!(spans[0]["start"]["mode"], "chapter");
@@ -312,6 +322,10 @@ fn all_bounds() {
         assert_eq!(spans[1]["end"]["mode"], "world");
         assert_eq!(spans[1]["end"]["world_min"], 12.75);
         assert_eq!(spans[2]["start"]["mode"], "unknown");
+        // Nghiệm thu P-G06: 5, vế hợp đồng: cờ tách khoảng chưa rõ khỏi «Trước truyện».
+        assert_eq!(spans[2]["before_story"], false);
+        assert_eq!(spans[3]["before_story"], true);
+        assert_eq!(spans[3]["end"]["mode"], "unknown");
         assert_eq!(
             spans,
             &checked(

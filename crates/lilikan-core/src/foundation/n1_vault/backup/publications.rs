@@ -23,6 +23,7 @@ use crate::foundation::n1_vault::{
 use super::{
     BackupCoverage, BackupPolicy, BackupState, BackupStatus,
     discovery::{FoundGeneration, damaged},
+    owner::Check,
     support,
 };
 
@@ -270,28 +271,27 @@ pub(super) fn latest_full_library(
         .rfind(|item| item.manifest.history_level == "full"))
 }
 
-pub(super) fn foreign_library_manifest(
-    base: &Path,
-    expected_id: Uuid,
-    codecs: &CodecRegistry<'_>,
+/// Xét một thế hệ ở độ sâu `check`. Trả lỗi của chính gói đó, trống khi gói đạt (P-E90).
+pub(super) fn check_generation(
+    path: PathBuf,
+    generation: Generation,
+    source: Source,
+    check: Check<'_>,
     io: StagingIo<'_>,
-) -> Result<Option<PackageManifest>, AppError> {
-    for (vault_id, vault_folder) in uuid_directories(&base.join("backup"), io)? {
-        if vault_id == expected_id {
-            continue;
-        }
-        for (scope_id, root) in uuid_directories(&vault_folder.join("library"), io)? {
-            let source = Source {
-                vault_id,
-                scope_id,
-                scope: PackageScope::Library,
-            };
-            if let Some(generation) = latest_full_library(&root, source, codecs, io)? {
-                return Ok(Some(generation.manifest));
+) -> Result<Option<AppError>, AppError> {
+    Ok(match check {
+        Check::Manifest => {
+            match peek_generation(&path, generation, source.vault_id, source.scope, io)? {
+                Peeked::Readable(_) => None,
+                Peeked::Unreadable(error) => Some(error),
             }
         }
-    }
-    Ok(None)
+        Check::Package(codecs) => match verify(path, generation, source, codecs, io) {
+            Ok(Some(_)) => None,
+            Ok(None) => Some(damaged("Backup generation is damaged")),
+            Err(error) => Some(error),
+        },
+    })
 }
 
 /// Liệt kê thế hệ theo tên thư mục, không mở tệp nào.

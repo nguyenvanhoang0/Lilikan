@@ -1,6 +1,7 @@
 // Phần của thanh trạng thái mà vỏ app giữ (phiếu P-E26): mục đang bật, giờ và lỗi sao lưu, hai nơi bấm tới.
 import type {
   BackupFailure,
+  BackupRecoverySource,
   BackupScope,
   BackupSettingsCommands,
 } from "../lib/bridge/backup-commands";
@@ -12,6 +13,8 @@ export interface LastBackup {
   // Giờ công bố của thế hệ gần nhất; `null` khi chưa có bản nào hoặc nơi lưu không đọc được.
   readonly at: number | null;
   readonly failed: boolean;
+  // Nơi lưu là thư mục kho và thư mục đó đang mất (P-E90).
+  readonly paused: boolean;
 }
 
 export interface StudioStatusOptions {
@@ -25,6 +28,10 @@ export interface StudioStatusOptions {
   readonly backupChanges: number;
   readonly onreview: (story: StoryId) => void;
   readonly onbackup: () => void;
+  // Nối lại hoặc dựng lại thư mục kho ngay ở Soạn thảo; vắng thì thanh chỉ báo.
+  readonly recovery: BackupRecoverySource | undefined;
+  readonly vaultFolder: string | null;
+  readonly onconnected: (folder: string) => void;
 }
 
 // Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi không có nơi lưu nào dùng được.
@@ -44,6 +51,7 @@ export async function readLastBackup(
   return {
     at: scope === null || times.length === 0 ? null : Math.max(...times),
     failed: listings.some(({ failure }) => failure !== null),
+    paused: listings.some(({ unavailable }) => unavailable === "missing"),
   };
 }
 

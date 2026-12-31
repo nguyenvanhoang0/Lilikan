@@ -60,7 +60,9 @@ impl Restores {
     }
 }
 
-fn same_folder(a: &str, b: &str) -> bool {
+/// Cùng một thư mục, kể cả khi một bên đi qua liên kết. Thư mục không còn thì chỉ so đường dẫn.
+pub(crate) fn same_folder(a: impl AsRef<Path>, b: impl AsRef<Path>) -> bool {
+    let (a, b) = (a.as_ref(), b.as_ref());
     a == b
         || real_folder(a)
             .zip(real_folder(b))
@@ -69,8 +71,7 @@ fn same_folder(a: &str, b: &str) -> bool {
 
 /// Đường dẫn đã giải liên kết. Thư mục đang mất (ổ rút ra, chưa tạo) thì giải thư mục cha, để hai lối viết
 /// của cùng một chỗ vẫn khớp nhau. NTFS không phân biệt hoa thường (MHT-07).
-fn real_folder(folder: &str) -> Option<PathBuf> {
-    let path = Path::new(folder);
+fn real_folder(path: &Path) -> Option<PathBuf> {
     if let Ok(real) = path.canonicalize() {
         return Some(real);
     }

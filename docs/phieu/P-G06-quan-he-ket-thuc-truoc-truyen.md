@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai). TL sửa 30/12 theo mô phỏng [#1453](https://github.com/nguyenvanhoang0/Lilikan/pull/1453). TL chốt 30/12 theo mô phỏng vòng 2 [#1469](https://github.com/nguyenvanhoang0/Lilikan/pull/1469). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1469 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1469 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
@@ -77,16 +77,17 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ, theo `lam-tu-dong.md` mục 4.5)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M52, P-M53, P-M71, P-M84, P-G05 đạt. Chỉ được đổi kỳ vọng ở các ca đòi `max_count_exceeded` trên «sư phụ của», «vợ chồng» (mười chỗ, kể tên ở Bàn giao): chuyển sang một loại vẫn chặn, hoặc đòi ghi được kèm nhắc.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-M42, P-M52, P-M53, P-M71, P-M84, P-G05 đạt. Chỉ được đổi kỳ vọng ở các ca đòi `max_count_exceeded` trên «sư phụ của», «vợ chồng» (mười chỗ, kể tên ở Bàn giao): chuyển sang một loại vẫn chặn, hoặc đòi ghi được kèm nhắc.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1499 đã duyệt Đạt.
 
 ## Không làm
 
@@ -94,4 +95,24 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 12/12 mục phiếu, 12/12 mục bước, 1/1 mục `ma-rust`.** Đọc thêm: phần còn lại của `m03_rel/direct*`, `ranks/read.rs`, `package/`, `m07_facts/relations.rs` và bộ thử của chúng, vì kiểu `Span` đổi ở đó; mô phỏng #1453, #1469.
+- **Đã xong:**
+  - `Span` có `period` là `BeforeStory` hoặc `Between`; `Span::from_parts` là chỗ duy nhất ghép từ dạng phẳng và từ chối «vừa Trước truyện vừa có biên». Migration `0007` thêm cột `before_story` kèm `CHECK`.
+  - Vòng cha mẹ (`Rules::timeless`): cạnh «Trước truyện» hay có đầu «Chưa rõ» góp đường đi ở mọi lát, không chiếm chỗ; dùng ở cả `graph.rs` và `removal/batch.rs`.
+  - `limit_policy` ở `contracts/rel.rs`; `overlapping_relations` ở `direct/overlaps.rs`, P-E36 gọi hàm này.
+  - Vai đã kết thúc nhường vai còn hiệu lực (ca 9). Gói cũ thiếu trường thì coi là 0; nhật ký gộp cũ đọc được.
+- **Bộ thử:** `tests/direct/before_story.rs` (ca 1, 4, 5, 6b, 6d, 8–8d), `tests/direct/family/before_story.rs` (1–4, 9), `places.rs` (6c), `reader.rs` (hợp đồng), `tests/relation_package.rs` (6), `tests/relations_at.rs` (7, 8d). Bỏ từng luật thì đúng ca của nó đỏ. Ca 8c là hồi quy.
+- **Kỳ vọng cũ đã đổi, chỉ đổi loại, giữ câu kiểm:** sang «chỉ huy trực tiếp» ở `limits_target`, `includes_last_chapter`, `restores_only_without_overlap`, `single_chapter_counts…` (ba chỗ), `zero_boundaries…`, `names_incoming_conflict`, `earlier_limit_before_duplicate`; `limits_both_ends…` dùng loại tự đặt không hướng. Ngoài mười chỗ phiếu kể: `limit`, `retry` ở `tests/profile_merge.rs` cũng dựa vào sư phụ bị chặn.
+- **Ngoài Phạm vi sửa:** một dòng ở `m07_facts/tests/states/relation_cases.rs`, vì `rel::Span` thêm trường; `app/src/lib/samples/workspace.json` thêm `before_story: 0` ở sáu khoảng, vì dữ liệu mẫu phải đủ cột sau mọi migration.
+- **Sửa theo duyệt vòng 1 (301724-24183):**
+  - Chặn, dữ liệu mẫu thiếu cột: trước khi sửa, `node --test` hai tệp `workspace-world`, `workspace-round-four` đỏ 10 ca, nay 63/63.
+  - Nên sửa, vòng «Chưa rõ» có sẵn chặn mọi lượt chuyển sang cha mẹ: `removal/batch.rs` chỉ báo vòng có đi qua cặp đang chuyển, như `graph::validate`. Bộ thử `an_old_cycle_does_not_block_an_unrelated_conversion`, đỏ `cycle` trên mã cũ. Lấy lại từ Lưu trữ giữ như câu hỏi 2.
+- **Bộ kiểm tại máy:** đạt, trừ ba ca `p_c13_…read_only…`, `…denies_effective_index_write…` ở `rebuild_faults.rs`: phiên chạy bằng root nên tệp chỉ đọc vẫn ghi được; chạy bằng tài khoản thường thì đạt.
+- **Trùng tệp:** #1473 ở `merge.rs`, #1411 ở `kiem_hop_dong.py`, #1498 và #1411 ở `workspace.json`. Bên gộp sau lấy `main`.
+- **Câu hỏi cho TL:**
+  1. Cha mẹ **ruột** «Trước truyện» vẫn là cha mẹ ở mọi mốc trong gia đình, theo luật P-G05; M7 thì không tính. Đúng ý không?
+  2. Vòng cha mẹ có đầu «Chưa rõ» nay bị chặn. Kho cũ lỡ có vòng đó vẫn mở và đọc được, nhưng lấy lại từ Lưu trữ thì báo vòng. Chấp nhận không?
+  3. Bảng loại mẫu trong đặc tả 30/11 §4.3 còn ghi vợ chồng, sư phụ «tối đa 1»; cần thêm «chỉ nhắc».
+- **Tiêu hao:** 1 phiên, không có số đo. Ngữ cảnh ước tính đã qua mốc 150k token; làm nốt vì phần còn lại chỉ là bộ kiểm.
+
+**Đóng phiếu (TL, 30/12):** PR #1499 đã gộp vào `main` qua PR ghép #1589. Hai câu của vòng 1 đã chốt 30/12: vợ chồng, sư phụ thứ hai chỉ nhắc, không chặn.

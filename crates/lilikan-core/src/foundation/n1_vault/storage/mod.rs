@@ -161,7 +161,7 @@ struct VaultStorage {
     active_jobs: Mutex<HashSet<Uuid>>,
     writers: Option<VaultWriters>,
     index: RwLock<IndexAccess>,
-    folder_origin: OnceLock<PathBuf>,
+    folder_origin: Mutex<Option<PathBuf>>,
     search_state: SearchState,
     unknown_capabilities: Vec<String>,
     // Giữ khóa đến sau khi đóng kết nối ghi. Hệ điều hành nhả khóa nếu tiến trình bị ngắt.
@@ -282,7 +282,7 @@ impl Vault {
             clock,
             writers,
             index: RwLock::new(IndexAccess::new(index_available)),
-            folder_origin: OnceLock::new(),
+            folder_origin: Mutex::default(),
             search_state: OnceLock::new(),
             unknown_capabilities: policy.unknown_capabilities,
             _process_lock: process_lock,
@@ -322,10 +322,21 @@ impl Vault {
 
     /// Giữ đích chuẩn hóa quan sát được để nhận ra liên kết đổi đích trong cùng lượt mở.
     pub(super) fn matches_folder_origin(&self, path: &Path) -> bool {
-        self.storage
+        let mut origin = self
+            .storage
             .folder_origin
-            .get_or_init(|| path.to_path_buf())
-            == path
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        origin.get_or_insert_with(|| path.to_path_buf()) == path
+    }
+
+    /// Nhận đích vừa nối, để cùng lượt mở dùng được ngay (P-E90). Chỉ gọi sau khi đã ghi đích vào Workspace.
+    pub(super) fn set_folder_origin(&self, path: PathBuf) {
+        *self
+            .storage
+            .folder_origin
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(path);
     }
 
     /// Khả năng đã ghi mà bản lõi này chưa nhận biết.

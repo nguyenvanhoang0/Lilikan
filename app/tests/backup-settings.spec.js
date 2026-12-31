@@ -527,11 +527,11 @@ test.describe("review round 1", () => {
     expect(attempts[0].op_id).not.toBe(attempts[1].op_id);
   });
 
-  test("B2 keeps writing and pauses backups until the vault folder is recovered", async ({
+  test("B2 keeps writing and backing up to a separate destination while the vault folder is away", async ({
     page,
   }) => {
     await page.addInitScript(installSampleHook);
-    // Câu «sao lưu tạm dừng» chỉ đúng khi kho đã có nơi lưu (P-B61).
+    // Nơi lưu riêng không phụ thuộc thư mục kho (P-E90, ca 8b). Nơi lưu theo thư mục kho: P-E75 ca 5 ở dưới.
     await page.addInitScript(() =>
       sessionStorage.setItem(
         "lilikan.backup-sample",
@@ -553,12 +553,12 @@ test.describe("review round 1", () => {
       .filter({ hasText: "Dữ liệu" })
       .click();
     const scope = row(page, "Mùa gió chướng");
-    await expect(button(scope, "Sao lưu ngay")).toBeDisabled();
-    await expect(
-      page.getByText(/sao lưu tạm dừng tới khi nối lại thư mục/i),
-    ).toBeVisible();
+    await expect(page.locator("[data-vault-missing]")).toBeVisible();
+    await expect(page.getByText(/sao lưu tạm dừng/i)).toHaveCount(0);
     await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
-    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
+    await button(scope, "Sao lưu ngay").click();
+    await expect(scope).toContainText("Đã sao lưu");
+    expect(await requests(ipc, "vaultBackupNow")).toHaveLength(1);
   });
 
   test("B2 relinking re-enables backups and keeps existing coverage", async ({

@@ -151,6 +151,11 @@ fn expected(
         rejoin(&mut row, end);
     }
     let relation = id(&row, "id")?;
+    for span in row["spans"].as_array_mut().into_iter().flatten() {
+        if span.get(BEFORE_STORY).is_none() {
+            span[BEFORE_STORY] = json!(0);
+        }
+    }
     if context.is_some_and(|ctx| ctx.copy_origin(relation).is_some())
         && let Some(spans) = row["spans"].as_array_mut()
     {

@@ -153,7 +153,11 @@ export function backupError(error: AppError, restoring = false) {
       action: "retry",
       label: t("settings.job.restart"),
     } as const;
-  if (reason === "folder_not_empty" || reason === "folder_in_use")
+  if (
+    reason === "no_backup" ||
+    reason === "folder_not_empty" ||
+    reason === "folder_in_use"
+  )
     return {
       message,
       action: "choose",
