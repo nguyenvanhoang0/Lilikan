@@ -14,6 +14,10 @@
     libraryHref: string;
     searchHref?: string;
     writeHref?: string;
+    // Tên tài liệu mà «Trở lại vùng viết» dẫn về; `null` khi chưa đọc được.
+    writeName?: string | null;
+    // Đang ở Soạn thảo: bấm là đưa focus về vùng viết, không đổi địa chỉ (phiếu P-E81).
+    onwrite?: () => void;
     inSearch?: boolean;
     inStudio?: boolean;
     settingsHref?: string;
@@ -27,6 +31,8 @@
     libraryHref,
     searchHref,
     writeHref,
+    writeName = null,
+    onwrite,
     inSearch = false,
     inStudio = false,
     settingsHref,
@@ -34,6 +40,23 @@
     vaultClosed = false,
     position = "left",
   }: Props = $props();
+
+  // Bấm chuột không lấy focus khỏi vùng viết, nên từ đang ghép và con trỏ còn nguyên.
+  const inPlace = $derived(
+    onwrite && {
+      onmousedown: (event: MouseEvent) => event.preventDefault(),
+      onclick: (event: MouseEvent) => {
+        event.preventDefault();
+        onwrite();
+      },
+    },
+  );
+
+  const writeHint = $derived(
+    writeName === null
+      ? t("shell.nav.write")
+      : t("shell.nav.write_doc", { doc: writeName }),
+  );
 
   // Cùng ngưỡng với @media ở phần kiểu dáng.
   const compact = new MediaQuery("width < 840px");
@@ -68,6 +91,7 @@
   hint: string,
   reason: string | undefined,
   path: string,
+  handlers: typeof inPlace = undefined,
 )}
   {#if href}
     <a
@@ -76,6 +100,7 @@
       aria-current={active ? "page" : undefined}
       aria-label={label}
       title={iconOnly ? undefined : hint}
+      {...handlers}
     >
       {@render icon(path)}
       <span data-nav-label>{label}</span>
@@ -127,9 +152,10 @@
       writeHref,
       inStudio,
       t("shell.nav.write"),
-      writeHref ? t("shell.nav.write") : t("shell.nav.write_unavailable"),
+      writeHref ? writeHint : t("shell.nav.write_unavailable"),
       t("shell.nav.write_unavailable"),
       "M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4",
+      inPlace,
     )}
     <span class="spacer"></span>
   {/if}

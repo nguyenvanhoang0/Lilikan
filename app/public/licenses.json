@@ -1,12 +1,12 @@
 {
  "digest": "e5e9a942463a742dc1fdb6c5653aef01e0fc29d9db7abfa90e7e7857938c6211",
  "inputs": {
-  "Cargo.lock": "c276ce996e4527de387a8bb70e916ed145512f29e756d71da5bd5ffc141fd3f3",
+  "Cargo.lock": "d93479ddf2c65ce12eed1338cedbc415c54c199423d9e130b646beb8a6732ba1",
   "app/pnpm-lock.yaml": "571cfda635225fc7338839c11798f1ffd30e3a70696e94c19ce3d27c59345d36",
-  "Cargo.toml": "0e6cc52d9cd83426fef6a3c1d4be74ecf2b41f631c5a249e19ee8bef6b696730",
+  "Cargo.toml": "d179953f56e0d09f33564378761abea606f7df5fc2d298d798c5e793b32aa699",
   "src-tauri/Cargo.toml": "2f5b02ccb64296d8f30e602cd764e799a2f6ae338ebe67f42536dfcc27f6e8cb",
   "src-tauri/src/webview2/Cargo.toml": "b967499bf31d8b2bfab02b393081c391b7421c72f699ca556d714fcdccf6a682",
-  "crates/lilikan-core/Cargo.toml": "9761b07b7ff28b0e050153073a427c62253f38ca8f5b9756775e57541db9e2eb",
+  "crates/lilikan-core/Cargo.toml": "94418f53f964561341a149b9aad6931c660e1c3bb40dc2f3e0d39090909ac441",
   "vendor/tauri-plugin-single-instance/Cargo.toml": "455cf25fada8376c9116035024fbae59ac8e22735b14cf4f4aaceab315546133",
   "app/package.json": "0bb8b6d9dd0aea911d9e5bf666bf969e471681be17af95a0b027f19c44b008d8"
  },

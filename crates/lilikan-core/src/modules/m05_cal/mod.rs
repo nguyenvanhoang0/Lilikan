@@ -361,11 +361,13 @@ pub use event_time::{EventTime, set_event_time};
 mod event_order;
 pub use event_order::{EventOrder, set_event_order};
 mod event_list;
-pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
+pub use event_list::{
+    EventConflict, EventList, ListedEvent, event_conflict, list_archived_events, list_events,
+};
 mod reader;
 pub use reader::CalendarReader;
 mod origins;
-pub use origins::{StoryOrigins, set_story_origins};
+pub use origins::{StoryOrigins, set_story_origins, story_origins};
 mod package;
 pub use package::CalendarPackageCodec;
 mod removal;

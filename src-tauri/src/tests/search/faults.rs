@@ -257,10 +257,11 @@ fn a_refused_thread_does_not_block_the_vault() {
         assert_eq!(desk.hits("Mùa đông"), 1);
 
         // Chỉ mục đã đủ mà không có luồng: vẫn báo kẹt, vì chữ sắp lưu sẽ không vào chỉ mục.
+        // P-C36: cũng không ai kiểm đủ tệp chỉ mục của lượt mở này, nên còn «đang cập nhật».
         refused.store(true, Ordering::Release);
         desk.app.state().close_vault();
         assert_eq!(desk.app.open_vault()["status"], "opened");
-        assert_eq!(desk.status(), (flag(false), flag(true)));
+        assert_eq!(desk.status(), (flag(true), flag(true)));
 
         desk.app.state().close_vault();
         refused.store(false, Ordering::Release);
@@ -465,4 +466,72 @@ fn a_read_only_vault_is_stalled_only_while_its_index_is_behind() {
             desk.hits("Mùa đông");
         }
     }
+}
+
+/// Độn chỉ mục tới khi phép kiểm đủ dài gấp đôi hạn đóng, để lượt đóng chắc chắn rơi vào giữa.
+fn slow_down_index_check(vault: &Vault, limit: Duration) {
+    let mut last = 1_000_000;
+    let mut rows = 4_000;
+    loop {
+        let check = vault
+            .write(DbFile::Index, |tx| {
+                // Hàng không có nguồn: phép kiểm đọc tới, lượt tìm thì không thấy.
+                tx.execute(
+                    "WITH RECURSIVE
+                       word(w) AS (SELECT 1 UNION ALL SELECT w + 1 FROM word WHERE w < 60),
+                       filler(body) AS (SELECT group_concat('t' || w, ' ') FROM word),
+                       n(i) AS (SELECT ?1 UNION ALL SELECT i + 1 FROM n WHERE i < ?2)
+                     INSERT INTO search_postings (rowid, body, body_folded)
+                     SELECT i, i || ' ' || body, i || ' ' || body FROM n, filler",
+                    [last + 1, last + rows],
+                )?;
+                Ok(())
+            })
+            .and_then(|()| {
+                vault.read(DbFile::Index, |index| {
+                    let start = Instant::now();
+                    let checked: String =
+                        index.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+                    assert_eq!(checked, "ok");
+                    Ok(start.elapsed())
+                })
+            })
+            .unwrap();
+        if check > limit * 2 {
+            return;
+        }
+        last += rows;
+        rows *= 2;
+    }
+}
+
+// Nghiệm thu P-C36 ca 4, 6: đóng giữa phép kiểm thì xong trong hạn và không để lại dòng lỗi nào;
+// mở lại, không gõ gì, vẫn tìm được ngay và hết «đang cập nhật» khi kiểm xong.
+#[test]
+fn closing_during_the_index_check_is_quiet_and_the_next_opening_settles() {
+    in_child(
+        "closing_during_the_index_check_is_quiet_and_the_next_opening_settles",
+        || {
+            let root = tempfile::tempdir().unwrap();
+            let mut desk = Desk::recorded(root.path(), false);
+            desk.save_and_settle("Mùa đông");
+            let limit = crate::default_parameter("tim", "cho_dong_worker_tim").unwrap();
+            let session = desk.app.state().session().unwrap();
+            slow_down_index_check(&session.vault, Duration::from_millis(limit as u64));
+            drop(session);
+            desk.app.state().close_vault();
+
+            desk.app.open_vault();
+            assert_eq!(desk.hits("Mùa đông"), 1);
+            assert_eq!(desk.status(), (flag(true), flag(false)));
+            desk.app.state().close_vault();
+
+            desk.app.open_vault();
+            assert_eq!(desk.hits("Mùa đông"), 1);
+            desk.settle();
+            assert_eq!(desk.status(), (flag(false), flag(false)));
+            assert_eq!(desk.hits("Mùa đông"), 1);
+            assert_eq!(desk.finish(), []);
+        },
+    );
 }

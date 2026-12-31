@@ -388,6 +388,7 @@ impl Story {
             to: vec![silent(to)],
             answer: None,
             implication: None,
+            quote: String::new(),
             place: place(Some(self.chapters[0]), Some(self.s20_1)),
         }
     }
@@ -608,7 +609,7 @@ fn every_kind_follows_the_field_table() {
         }),
         ..f.say(pot, worker, lan)
     };
-    // Mỗi cảnh chỉ nhận một lượt nên mỗi lượt hợp lệ ở một cảnh riêng.
+    // Mỗi lượt hợp lệ ở một cảnh riêng để đọc lại theo cảnh.
     let accepts = |r: &TurnContent| {
         f.create(
             pot,
@@ -1547,60 +1548,56 @@ fn timeline_off_compares_the_start_by_chapter() {
     f.refuses(late, &same, "chapter_id");
 }
 
-// Duyệt vòng 1 #605 mục A (MD-02): mỗi cảnh, hoặc Chương chưa chia cảnh, một lượt.
+// P-G09 Bất biến 1, thay luật một lượt mỗi cảnh của #605 mục A: cảnh chứa nhiều sự việc.
 #[test]
-fn a_scene_holds_one_turn_per_proposition() {
+fn a_scene_holds_many_turns_per_proposition() {
     let f = Story::new();
     let pot = f.pot();
     let reader = TurnSubject::Reader;
     let at = |scene| TurnContent {
         ..f.witness(reader).in_scene(Some(scene))
     };
-    let first = f.create(pot, &at(f.s20_1)).unwrap();
-    // Khác loại lượt vẫn là cùng một cột của bảng.
-    let evidence = TurnContent {
+    let evidence = |scene| TurnContent {
         kind: TurnKind::Evidence,
-        ..at(f.s20_1)
+        ..at(scene)
     };
-    f.refuses(pot, &evidence, "scene_id");
-    // Lượt đang tắt vẫn giữ chỗ để bật lại không thành hai lượt.
+    let first = f.create(pot, &at(f.s20_1)).unwrap();
+    let second = f.create(pot, &evidence(f.s20_1)).unwrap();
+    // Ca 5: việc đang ẩn không cản việc khác và vẫn giữ thứ tự khi hiện lại.
     f.hide(pot, first, true).unwrap();
-    f.refuses(pot, &evidence, "scene_id");
+    let third = f.create(pot, &at(f.s20_1)).unwrap();
+    assert_eq!(f.ids(pot), [first, second, third]);
     f.hide(pot, first, false).unwrap();
+    assert_eq!(f.ids(pot), [first, second, third]);
 
-    // Dời sang cảnh đã có lượt bị từ chối, sửa tại chỗ và dời sang cảnh trống thì được.
-    let second = f.create(pot, &at(f.s20_2)).unwrap();
-    let rows = f.rows();
-    rejects(f.update(pot, second, &at(f.s20_1)), "scene_id");
-    assert_eq!(f.rows(), rows);
-    f.update(pot, first, &evidence).unwrap();
-    f.update(pot, second, &at(f.s20_3)).unwrap();
-    f.create(pot, &at(f.s20_2)).unwrap();
+    // Dời sang cảnh đã có việc.
+    let moved = f.create(pot, &at(f.s20_2)).unwrap();
+    f.update(pot, moved, &at(f.s20_1)).unwrap();
+    assert_eq!(f.ids(pot), [first, second, third, moved]);
 
     // Cảnh đổi Chương vẫn là cảnh đó.
+    let before = f.create(pot, &at(f.s20_3)).unwrap();
     f.move_scene(f.s20_3, Some(f.chapters[1]));
-    f.refuses(
-        pot,
-        &TurnContent {
-            ..at(f.s20_3).in_chapter(f.chapters[1])
-        },
-        "scene_id",
-    );
-    // Mệnh đề khác có lượt riêng ở cùng cảnh.
-    let other = f.proposition("Ai quét sân?", None, &["Dũng"]);
-    f.create(other, &at(f.s20_1)).unwrap();
+    let after = f
+        .create(
+            pot,
+            &TurnContent {
+                ..at(f.s20_3).in_chapter(f.chapters[1])
+            },
+        )
+        .unwrap();
+    assert_eq!(f.ids(pot), [first, second, third, moved, before, after]);
 }
 
-// Duyệt vòng 1 #605 mục A: Chương chưa chia cảnh, Timeline bật và tắt.
+// P-G09 Bất biến 1: Chương chưa chia cảnh, Timeline bật và tắt.
 #[test]
-fn a_chapter_holds_one_turn_per_proposition() {
+fn a_chapter_holds_many_turns_per_proposition() {
     let f = Story::new();
     let pot = f.pot();
     let reader = TurnSubject::Reader;
     let whole = |chapter_id| TurnContent {
         ..f.witness(reader).in_chapter(chapter_id).in_scene(None)
     };
-    // Hai cảnh khác nhau của Chương 20 còn là hai lượt khi Timeline tắt che cảnh.
     let first = f.create(pot, &f.witness(reader)).unwrap();
     let second = f
         .create(
@@ -1610,30 +1607,25 @@ fn a_chapter_holds_one_turn_per_proposition() {
             },
         )
         .unwrap();
-    let in_21 = f.create(pot, &whole(f.chapters[1])).unwrap();
+    let mut in_21 = vec![f.create(pot, &whole(f.chapters[1])).unwrap()];
     for off in [false, true] {
         *f.timeline_off.borrow_mut() = off;
-        f.refuses(
-            pot,
-            &TurnContent {
-                kind: TurnKind::Evidence,
-                ..whole(f.chapters[1])
-            },
-            "chapter_id",
-        );
-        f.update(pot, in_21, &whole(f.chapters[1])).unwrap();
+        let evidence = TurnContent {
+            kind: TurnKind::Evidence,
+            ..whole(f.chapters[1])
+        };
+        in_21.push(f.create(pot, &evidence).unwrap());
+        f.update(pot, in_21[0], &whole(f.chapters[1])).unwrap();
     }
     for id in [first, second] {
         f.update(pot, id, &whole(f.chapters[0])).unwrap();
     }
-    // Đổi Chương lúc Timeline tắt làm lượt bỏ cảnh, nên đích là cả Chương 21 đã có lượt.
-    let rows = f.rows();
-    rejects(f.update(pot, first, &whole(f.chapters[1])), "chapter_id");
-    assert_eq!(f.rows(), rows);
-    f.update(pot, first, &whole(f.chapters[2])).unwrap();
+    // Đổi Chương lúc Timeline tắt làm lượt bỏ cảnh và đứng cuối Chương 21.
+    f.update(pot, first, &whole(f.chapters[1])).unwrap();
     *f.timeline_off.borrow_mut() = false;
-    assert_eq!(f.ids(pot), [second, in_21, first]);
+    assert_eq!(f.ids(pot), [second, in_21[0], in_21[1], in_21[2], first]);
     assert_eq!(f.turn(pot, second).scene, Some(f.s20_3));
+    assert_eq!(f.turn(pot, first).scene, None);
 }
 
 // Duyệt vòng 1 #605 mục B: bỏ `sort` khi gửi lại chỉ khớp số mà lõi đã tự gán.
@@ -1831,4 +1823,5 @@ mod answers;
 mod before_story;
 mod note;
 mod orphans;
+mod quote;
 mod start_chapter;

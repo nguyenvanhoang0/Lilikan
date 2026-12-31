@@ -44,6 +44,15 @@ fn confirmed(t: &Connection, context: ContextId, event: Uuid) -> Result<Option<P
     .optional()?)
 }
 
+/// Phút đầu và phút cuối đang dùng của sự kiện, trống khi chưa có giờ.
+pub(super) fn event_minutes(
+    t: &Connection,
+    context: ContextId,
+    event: Uuid,
+) -> Result<Option<(f64, Option<f64>)>> {
+    Ok(confirmed(t, context, event)?.map(|p| p.minutes))
+}
+
 /// Đặt, đổi hoặc xóa giờ của sự kiện, trả giờ cũ theo phút thế giới. Mốc theo lịch quy đổi một
 /// lần lúc ghi. Mỗi sự kiện chỉ có một giờ đang dùng và không để lại điểm mồ côi. Giờ trái
 /// với thứ tự vẫn ghi được. Ghi lại đúng giờ cũ thì không phát sự kiện. Trả `input.invalid`

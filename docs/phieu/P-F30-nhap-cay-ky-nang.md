@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md); **Mở khóa** —
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–61 | 20–61 | 477 |
+| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–61 | 20–61 | 490 |
 | 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.172 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 272–302 | 272–302 | 481 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 1–60 | 1–60 | 253 |
@@ -32,6 +32,7 @@ Tác giả bấm «Tạo cây kỹ năng…», đặt tên «Kiếm thuật», t
 | 4 | Đổi tên, xóa kỹ năng có người từng học, hoặc là điều kiện của kỹ năng khác | theo luật của lõi, nói rõ ai, kỹ năng nào |
 | 5 | «Đã học…» khi còn thiếu điều kiện | nói thiếu gì, vẫn cho ghi |
 | 6 | «Đã mất…»; học lại; xóa một lần ghi | đúng thứ tự; có Hoàn tác |
+| 6b | Chương 9 hồi tưởng: «Chưa biết Kiếm khí», «Chỉ trong Chương này» | Chương 9 ghi chưa biết, Chương 10 vẫn biết; hàng ở lịch sử có chữ «chỉ Chương 9» |
 | 7 | Hai màn cùng sửa điều kiện | `conflict.stale`: đọc lại, giữ điều đang nhập |
 | 8 | Kho chỉ đọc; `wiki.stat` tắt | nút mờ kèm lý do; ẩn cả phần |
 

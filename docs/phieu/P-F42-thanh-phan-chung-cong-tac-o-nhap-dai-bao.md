@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn.
-- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1541](https://github.com/nguyenvanhoang0/Lilikan/pull/1541). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md).
+- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1541](https://github.com/nguyenvanhoang0/Lilikan/pull/1541). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 3:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0309-thu-vien.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [đối chiếu giao diện 6:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0613-soan-thao.md). TL sửa 31/12 theo duyệt [#1568](https://github.com/nguyenvanhoang0/Lilikan/pull/1568).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1541 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 138 |
 | 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 252 |
 | 13 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 1–60 | 1–60 | 205 |
-| 14 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–80 | 1–80 | 328 |
+| 14 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–80 | 1–80 | 352 |
 
 ## Mục tiêu
 
@@ -39,13 +39,20 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 | 1 | Công tắc khóa không đổi hình | cả khung, nền, nút tròn mờ 50 %, con trỏ chuột như nút mờ |
 | 2 | Tương phản cao: công tắc mất nút tròn | nút tròn `ButtonText`, khi bật nền `Highlight`; bật và tắt khác nhau |
 | 2d | Tương phản cao: dấu × của mọi hộp là hai vạch có màu nền nên mất hẳn | hai vạch dùng `ButtonText` khi `forced-colors` (HD-291) |
+| 2e | Tương phản cao: danh sách chọn đánh ✓ **mọi** mục, bấm ↑ ↓ không thấy đang ở đâu (HD-292) | ✓ chỉ ở mục đang chọn; mục đang trỏ có `outline` màu `Highlight` |
+| 2f | Tương phản cao: tab nào cũng gạch chân; nút đã tới giới hạn trông như bấm được (HD-293) | chỉ tab đang chọn có gạch chân; `atLimit` dùng `GrayText` |
+| 2g | Tương phản cao: ô bìa trống trơn, không biết là nút (HD-310) | viền `ButtonText` 1 px |
+| 2h | Tương phản cao: Đậm, Nghiêng bật và tắt giống hệt nhau ở thanh định dạng và thanh nổi (HD-314) | nút `aria-pressed="true"` dùng nền `Highlight`, chữ `HighlightText` |
 | 3 | Tương phản cao: sáu ô màu mất màu, mất vòng chọn | `forced-color-adjust: none` ở ô màu, vòng chọn bằng `outline` |
 | 4 | Viền ô nhập 1,28 đến 1,60 : 1; chữ gợi ý xám của trình duyệt | `--color-control-line`, chữ gợi ý `--color-text-muted`; từ 3 : 1 và 4,5 : 1 ở sáu chủ đề |
 | 4b | Hai `textarea` của Ý tưởng cũng viền mờ | để [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md), không sửa ở đây |
+| 4c | Thẻ lựa chọn: vòng tròn chưa chọn 1,28 đến 1,61 : 1 (HD-295) | vòng tròn `--color-control-line`, 1,5 px |
 | 5 | Dải kho chỉ đọc, dải trùng tên nền hồng, giống dải lỗi | `--color-warning-bg`, `--color-warning`; đổi `ViewStateNotice` rồi mọi tệp còn pha `--color-warm` cho dải báo |
+| 5b | Khối lỗi nằm trong trang (`ErrorState` kiểu `toast`) có bóng như hộp nổi (HD-302) | bỏ bóng, giữ viền; `shell/Toast.svelte` không đổi |
 | 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
 | 6b | Hộp đổi tên mở ra với con trỏ ở cuối chữ cũ, phải tự bôi mới gõ đè được (HD-204, 211, 222, 230) | thêm `selectOnOpen` cho `Dialog`, bật ở các hộp **đổi tên**: con trỏ ở ô nhập, bôi sẵn chữ cũ. Mặc định giữ như P-F11 đã làm (con trỏ ở cuối), để mở lại «Ghi ý» còn chữ dở mà gõ thì không mất chữ |
 | 6c | Danh sách của `Dropdown` có tên 93 ký tự rộng 765 px, tràn khỏi hộp (HD-239) | rộng tối đa 420 px và không quá hộp; tên dài cắt bằng «…», có chú giải đủ tên |
+| 6d | Nhãn dài của `Dropdown` không co: tên hồ sơ 52 ký tự đẩy mất giá trị đang chọn | nhãn cắt bằng «…», giá trị đang chọn luôn thấy |
 | 7 | Mục đã ẩn mờ 50 %, tên chỉ 2,92 : 1 | chữ `--color-text-muted`, bỏ độ mờ; «Đã ẩn» ở dòng phụ đủ phân biệt |
 
 ## Phạm vi sửa
@@ -106,6 +113,19 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 200 Truyện.
 - **Ngoài miền:** «Hoạt động trên máy này» ([P-F51](P-F51-muc-tieu-theo-ky.md) làm, đưa lại thanh tab), «Thống kê sử dụng», dựng lại chỉ mục, «Mở thư mục kho» (chưa có lệnh; không thuộc bản đầu, TL 30/12).
+
+## Phần 3 · Nút, danh sách, tab có phản hồi khi rê; nút nguy hiểm một kiểu (HD-294, 296, 297)
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Rê chuột lên `Button`, `MenuButton`, `Dropdown`, `Tabs`, số trang, `SelectableList`, `SelectionCards`: không đổi gì | nền `--color-selected` như `Picker`; nút chính sáng thêm 10 %. Nút mờ, nút tới giới hạn, mục đang chọn: không đổi |
+| 2 | Mở bằng chuột: `Dropdown`, `MenuButton` giữ viền cũ, `Picker` đổi | cả ba dùng viền `--color-accent` khi đang mở |
+| 3 | Menu: gõ «d» không tới mục «Đổi tên» | bỏ dấu khi so bằng `foldVi`, như `Dropdown`; phím đang do bộ gõ giữ thì vẫn bỏ qua |
+| 4 | «Gỡ quan hệ» là nút xanh; mỗi hộp tự tô nút đỏ | `Button` thêm kiểu `danger`, dùng ở hộp Gỡ quan hệ, Xóa cảnh, xem trước ở Lưu trữ và hộp của P-F28 (#1535) khi đã gộp. «Bỏ tag» giữ nút thường vì thẻ lấy lại được |
+
+- Phạm vi thêm: các thành phần trên ở `ui/basic/`, `ui/overlay/`, và chỗ dùng nút nguy hiểm. `SegmentedControl` để [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md).
+- Ca 4 đổi câu TL ở P-F28 «không thêm kiểu cho `Button`», vì nay đã có bốn chỗ.
+- Chỉ đổi màu, không đổi kích thước: ca chụp chiều cao, vị trí phải giữ nguyên.
 
 ## Tiến độ
 
