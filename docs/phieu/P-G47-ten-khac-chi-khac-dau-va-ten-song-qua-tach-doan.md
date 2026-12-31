@@ -88,7 +88,7 @@ Giao diện gắn lại tên ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
 - **Kỳ vọng đổi** `wiki-write.spec.js`: «ong sau» không còn báo trùng «Ông Sáu» (ca 10); «hanh», «hat» đổi thành «HẠNH», «hạt». `adoption.rs`: hai bí danh chỉ khác dấu nay giữ cả hai.
 - **Ngoài phạm vi** Một dòng tên tệp mẫu ở `tools/ci_scope.sh` (phien-code.md §3 cho phép).
 - **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 tên, 10 tên mỗi đoạn; mã cũ một lượt, mã mới ba lượt): gõ 33 ms → 33–53 ms; Enter giữa đoạn 32 → 68–79 ms (mã cũ mất 5 tên, nay 0); nối lại 32 → 53–72 ms. Cả 500 tên trong một đoạn: gõ 2,1 → 1,6–2,5 s, tách 0,7 → 1,2–1,5 s (mã cũ mất 250 tên). Chưa đo Windows.
-- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 126 ca Wiki và tên đạt, ca mới 10/10; không chạy cả bộ giao diện. Chưa có kết quả CI.
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 152 ca Wiki, Bảng lệnh và tên đạt, ca mới 10/10; không chạy cả bộ giao diện. Chưa có kết quả CI.
 - **Tiêu hao** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp)
