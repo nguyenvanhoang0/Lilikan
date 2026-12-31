@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện; Mệnh đề, Dữ kiện theo mốc về sau.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md), mục 9: N2 chỉ báo **sau khi** đã ghi vị trí mới, nên P-E51 Phần 2 và P-G55 không đọc được giá trị cũ. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1634](https://github.com/nguyenvanhoang0/Lilikan/pull/1634).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1634 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1634 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E51](P-E51-nen-tren-man-menh-de.md), [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md)
 
 ## Mục lục đọc
@@ -76,6 +76,7 @@ Một mô-đun đăng ký nghe mạch kể. Tác giả dời Chương 24 lên tr
 - [x] Mọi ca của Bảng ca; ca 1, 3 với kho nhiều Quyển.
 - [x] Bộ thử của P-A84, P-M69, P-M70 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1649 đã duyệt Đạt.
 
 ## Không làm
 
@@ -94,3 +95,5 @@ Mở việc nào ở Cần xử lý.
 - **Kiểm tại máy:** xem thân PR. Ba ca `n5_search::rebuild_faults` đỏ khi chạy bằng root vì root bỏ qua quyền chỉ đọc; chạy bằng người dùng thường thì đạt.
 - **Câu hỏi cho TL:** không có câu nào chặn. Lưu trữ thật ra tính trước được danh sách Chương; đã giữ rỗng theo Hợp đồng, phiếu nào cần thì mở rộng sau.
 - **Tiêu hao:** một phiên; phần trăm hạn mức không đọc được từ phiên tự động.
+
+**Đóng phiếu (TL, 1/1):** PR #1649 đã gộp vào `main` qua PR ghép #1680. Mô-đun đọc được trạng thái trước khi mạch kể đổi. Ca thử với kho nhiều Quyển: hàng 5 của P-F94.

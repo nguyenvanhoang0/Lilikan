@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, sao lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K02. Ca 6b, 6c do TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** [P-K23](P-K23-nguon-cua-du-kien.md), [P-F53](P-F53-gan-nguon-cho-ho-so.md)
 
 ## Mục lục đọc
@@ -91,7 +91,9 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 4, 6, 7 qua đường thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1584 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1584 đã duyệt Đạt.
 
 ## Không làm
 
@@ -122,3 +124,5 @@ Gạch chân trong bản văn.
 **Câu hỏi cho TL:** lệnh `wiki_profile_copy` (P-F16) báo hồ sơ và trường bị bỏ, chưa báo nguồn bị bỏ (`Omissions::omitted_citations` đã có ở lõi). Đưa vào hộp «Đã sao chép» ở P-F53? Chưa đổi, vì ngoài Phạm vi sửa.
 
 **Tiêu hao:** một phiên; ngữ cảnh vượt mốc 150k token vì đọc phần nhập gói của N1.
+
+**Đóng phiếu (TL, 1/1):** PR #1584 đã gộp vào `main` qua PR ghép #1680. Hồ sơ nhớ được lấy từ đoạn nào của Chương nào.

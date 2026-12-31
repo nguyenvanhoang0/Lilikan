@@ -243,6 +243,7 @@ graph LR
 | 2 | [P-G27](../phieu/P-G27-nguon-tim-theo-cong-cu.md) | Nguồn tìm theo công cụ (lõi) (thêm 30/12) | P-B87 |
 | 1 | [P-C40](../phieu/P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Thiết lập của Truyện; hoàn tác đổi công cụ (lõi) (gộp 30/12) | — |
 | 2 | [P-K22](../phieu/P-K22-gop-ho-so-giu-du-truong.md) | Gộp hồ sơ giữ đủ trường, chọn trường khi khác nhau (gộp 30/12) | P-K09, P-G32, P-E30 |
+| 3 | [P-K25](../phieu/P-K25-viec-can-xem-sau-khi-gop-ho-so.md) | Việc cần xem sau khi gộp hồ sơ (đợt 3, thêm 1/1) | P-K22, P-F67 |
 | 4 | [P-G21](../phieu/P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc ngoài Soạn thảo (thêm 30/12) | P-F49 |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu, chỉ mục khi mất điện (lõi) (gộp 30/12) | — |
 | 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |

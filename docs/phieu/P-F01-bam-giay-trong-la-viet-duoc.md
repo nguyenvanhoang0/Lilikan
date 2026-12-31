@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu. TL sửa 30/12 theo mô phỏng [#1357](https://github.com/nguyenvanhoang0/Lilikan/pull/1357). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -121,12 +121,19 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 7 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1606 đã duyệt Đạt).
 - [ ] **Người kiểm:** ca 1, 9 trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Phần 2: Đo ở 1.440, 1.100, 760 px, sáu chủ đề: bề rộng giấy, viền, tâm; đổi giữa một và hai khung không mất con trỏ, chỗ cuộn.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1606 đã duyệt Đạt).
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Phần 3: Đo `box-shadow` của trang giấy, khung chính, khung phụ, thanh ở sáu chủ đề: `none`. Menu, hộp, thông báo, bìa không đổi.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1606 đã duyệt Đạt).
 - [ ] Phần 3: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1606 đã duyệt Đạt.
 
 ## Không làm
 
@@ -149,3 +156,5 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 - Đệm giấy: A0 trái 76, phải 64 px; mã chia đều 70 px, vì app không có đường lề đỏ và phiếu đòi đứng giữa.
 - Khoảng trên tiêu đề trong bài: A0 10 px; mã giữ 32 px theo phiếu.
 - Một khung: A0 vẽ viền nhấn quanh khung; mã không vẽ, theo phiếu.
+
+**Đóng phiếu (TL, 1/1):** PR #1606 đã gộp vào `main` qua PR ghép #1680. Tờ giấy trong Soạn thảo, bấm chỗ trống là viết được. Hồ sơ Wiki mở một mình sẽ dùng hết bề ngang: hàng 8 của P-F91.

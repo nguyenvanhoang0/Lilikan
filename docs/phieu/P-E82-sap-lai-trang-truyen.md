@@ -20,12 +20,12 @@
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 77 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 622 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 456 |
-| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 221 |
+| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 466 |
+| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 223 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 31 |
+| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 43 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 30–75 | 30–75 | 144 |
 | 14 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 200–290 | 200–290 | 280 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–60 | 25–60 | 118 |
@@ -33,8 +33,8 @@
 | 17 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 262 |
 | 18 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 236 |
 | 19 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
-| 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 102 |
-| 21 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 181 |
+| 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 141 |
+| 21 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 135 |
 | 22 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 25–99 | 25–99 | 336 |
 | 23 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–415 | 301–415 | 223 |
 | 24 | `app/src/app/LiveResumeCard.svelte` | dòng 1–157 | 1–157 | 643 |

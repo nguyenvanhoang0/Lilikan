@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng lệnh, Trợ giúp, câu ở màn trống.
 - **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [đối chiếu giao diện 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2312-bang-lenh.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -131,6 +131,7 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 - [x] Phần 2: Số phiên bản ở Trợ giúp bằng số ghi trong tệp chẩn đoán và số ghi vào kho (hai nơi đó không ghi commit).
 - [x] Phần 3: Mỗi việc 1 đến 5 có một phép kiểm đỏ trước khi sửa; việc 6 có một ca Playwright.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1588 đã duyệt Đạt.
 
 ## Không làm
 
@@ -159,3 +160,5 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 | Nền dòng rê chuột | có | không có | HD-277 |
 | Thư viện chức năng | số lần dùng, lọc, kỳ đếm | chỉ danh mục, ô tìm, chọn Truyện | chủ dự án 30/12 |
 | Trợ giúp | Hướng dẫn, Giấy phép | thêm Phiên bản, Câu hỏi thường gặp | phiếu chốt |
+
+**Đóng phiếu (TL, 1/1):** PR #1588 đã gộp vào `main` qua PR ghép #1680. Bảng lệnh tìm được chức năng, Trợ giúp chỉ đúng chỗ. Mục Nên sửa ở hàng 7 của P-F94.

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40. TL nhập P-F40 vào phiếu này 31/12 (chủ dự án 30/12 16:50: gom phiếu nhỏ). TL chốt 31/12 theo mô phỏng vòng 2 [#1563](https://github.com/nguyenvanhoang0/Lilikan/pull/1563). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1563 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1563 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
@@ -99,7 +99,9 @@ Chương đang viết hôm qua đã vào Lưu trữ. Mở lại app: dải nói 
 - [x] Phần 1: sáu hàng đạt; hàng 1, 3, 6, 7 có ca đỏ trước khi sửa. Hàng 3 thử tên 63 chữ cái, hai khung, 1.100 và 1.440 px.
 - [x] Bộ thử của P-B76, P-E26 đạt, trừ ca «folds from the end» đổi theo hàng 3, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1593 đã duyệt Đạt.
 
 ## Không làm
 
@@ -121,3 +123,5 @@ Thêm mục mới vào thanh.
 
 - A24 có «Xem trong Lưu trữ» khi phiên bản đã cất; phiếu (ca 10) bỏ nút vì trang Lưu trữ chưa có hàng.
 - Dòng Viết tiếp của mục đã cất không có trong bản sao, dựng theo dòng của P-E73, nút phụ đứng cùng dòng.
+
+**Đóng phiếu (TL, 1/1):** PR #1593 đã gộp vào `main` qua PR ghép #1680. Dải báo khi mở lại, thanh trạng thái, thẻ Viết tiếp. Thứ tự gấp của thanh hẹp giữ như PR: Phiên bản còn lại sau cùng, kề trước là Số tiếng. Gợi ý về focus ở hàng 6 của P-F94.

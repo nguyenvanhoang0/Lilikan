@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1429](https://github.com/nguyenvanhoang0/Lilikan/pull/1429).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
@@ -90,9 +90,13 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 7, 11 qua lệnh thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1569 đã duyệt Đạt).
 - [ ] Sao lưu, phục hồi và Sao chép Truyện giữ đủ tag vừa gắn (một ca, dùng codec sẵn có).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1569 đã duyệt Đạt).
 - [ ] **Người kiểm:** gắn, bỏ, lọc tag trên Windows bằng Unikey.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1569 đã duyệt Đạt.
 
 ## Không làm
 
@@ -135,3 +139,5 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 **Tiêu hao:** 2 phiên; phần trăm hạn mức không đọc được từ phiên tự động.
 
 **Câu hỏi cho TL:** không có câu nào chặn.
+
+**Đóng phiếu (TL, 1/1):** PR #1569 đã gộp vào `main` qua PR ghép #1680. Hồ sơ Wiki gắn được tag. Bộ dữ liệu mẫu của lượt gộp hồ sơ chưa mang tag: hàng 3 của P-F94.

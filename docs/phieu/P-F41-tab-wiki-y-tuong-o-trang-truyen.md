@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,9 +25,9 @@
 | 10 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 400 |
 | 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 453 |
-| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 601 |
-| 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 124 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 327 |
+| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 620 |
+| 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 107 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 279 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
 | 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 424 |
 

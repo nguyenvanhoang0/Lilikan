@@ -9,17 +9,20 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**10 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1167–1237 | 1167–1237 | 230 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.334 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1330–1330 | 1330–1330 | 2 |
-| 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
-| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
-| 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
-| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–153 | 1–153 | 716 |
+| 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.334 |
+| 2 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
+| 3 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
+| 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
+| 5 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–212 | 1–212 | 939 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–50 | 1–50 | 244 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 20–58 | 20–58 | 194 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 118–150 | 118–150 | 129 |
+| 9 | `src-tauri/src/wiki.rs` | dòng 171–205 | 171–205 | 76 |
+| 10 | `app/src/lib/features/wiki-edit/LiveEditor.svelte` | dòng 60–95 | 60–95 | 90 |
 
 ## Mục tiêu
 

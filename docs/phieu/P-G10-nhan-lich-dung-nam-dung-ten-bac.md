@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo mô phỏng [#1632](https://github.com/nguyenvanhoang0/Lilikan/pull/1632). TL sửa 31/12 theo mô phỏng [#1643](https://github.com/nguyenvanhoang0/Lilikan/pull/1643).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1643 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1643 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
@@ -88,6 +88,7 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 - [x] Mọi ca của Bảng ca; ca 1 đến 5, 7 đỏ trước khi sửa.
 - [x] Bộ thử nhãn của P-M98 đổi kỳ vọng theo Bảng ca, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1677 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +115,5 @@ Màn ([P-E40](P-E40-noi-man-lich.md)).
 **Câu hỏi cho TL:**
 1. Mốc dài hơn một ngày xem ở lịch chỉ đếm ngày: theo đúng chữ «chỉ hiện bậc lớn nhất» thì «năm 812» ra «ngày 296.212». Có cần chữ khác, ví dụ «khoảng ngày…»?
 2. «Không năm», biết tới giờ, dạng đầy đủ: đang ghi «ngày 278 · Mùa Lặng · tuần 40 · 4 giờ», vì đã biết ngày. Đúng ý ca 2b không?
+
+**Đóng phiếu (TL, 1/1):** PR #1677 đã gộp vào `main` qua PR ghép #1680. Nhãn lịch đúng năm, đúng tên bậc. Tên bậc viết hoa bị hạ chữ đầu: P-F31 quyết khi cho sửa tên.
