@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang Truyện.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/router.ts` | dòng 1–111 | 1–111 | 745 |
-| 2 | `app/src/app/App.svelte` | dòng 1084–1136 | 1084–1136 | 278 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 112–145 | 112–145 | 218 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 384 |
+| 2 | `app/src/app/App.svelte` | dòng 1084–1136 | 1084–1136 | 268 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 112–145 | 112–145 | 224 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 374 |
 
 ## Mục tiêu
 
@@ -30,15 +30,16 @@ Từ trang Truyện bấm «Hành trình viết»: vào Soạn thảo, đúng ta
 | 2 | Mở từ trang Truyện khi chưa mở Chương nào; Truyện trống | tab mở một mình, dải tab thật có «+»; không báo lỗi mở bài |
 | 3 | Đang viết Truyện A, mở từ trang Truyện B | tab của Truyện B; khung viết của A giữ nguyên |
 | 4 | Địa chỉ cũ `#/p/journey?story=…`, `#/p/translation-terms?story=…` | tab thật, không phải dải tab giả |
-| 5 | Địa chỉ cũ thiếu Truyện; Truyện không còn | về Thư viện, có câu báo |
+| 5 | Địa chỉ cũ thiếu Truyện, Truyện không còn: Thuật ngữ; Hành trình viết | về Thư viện, có câu báo; mở với phạm vi «Tất cả» |
 | 6 | Bấm một Chương từ «+» khi tab đang đứng một mình | Chương mở, tab còn |
 | 7 | Tải lại; Lùi, Tiến | về đúng tab; không khép phiên viết hai lần |
 | 8 | Thuật ngữ tắt ở Truyện; Hành trình viết tắt ở Thư viện, hay chỉ tắt riêng ở Truyện | liên kết Thuật ngữ ẩn; liên kết Hành trình viết ẩn khi tắt ở Thư viện, tắt riêng ở Truyện thì vẫn hiện. Cả hai đọc `feature`, `featureScope` ở `register.ts`. Địa chỉ cũ hiện câu «đang tắt» |
 | 9 | Hôm qua để ba tab; mở app rồi bấm «Hành trình viết» từ trang Truyện (sau P-E68) | nạp bố cục đã lưu rồi thêm tab vào, ba tab còn đủ. Chưa có bố cục, hoặc `ed.restore_tabs` tắt: tab mở một mình và **không ghi đè** bố cục cũ tới khi có một khung bản thảo được mở |
+| 10 | Chỉ có nháp rời, chưa có Truyện (MD-247): nay «+» và Bảng lệnh giấu «Hành trình viết» | có ở «+», ở Bảng lệnh («hanh trinh», «muc tieu»), và một liên kết ở trang Thư viện cạnh Wiki, Ý tưởng, Lưu trữ, chỉ khi công cụ bật. Phạm vi mặc định «Tất cả»; danh sách phạm vi chỉ có «Tất cả» và «Bản thảo độc lập». «Mục tiêu viết…» ẩn tới khi [P-F51](P-F51-muc-tieu-theo-ky.md) có «Mọi Truyện» |
 
 ## Phạm vi sửa
 
-`app/src/app/router.ts`, `App.svelte`, `StudioPage.svelte`; `app/src/lib/shell/`, `app/src/lib/features/studio-tabs/`, `app/src/lib/features/library/StoryPage.svelte` (chỉ hai liên kết), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/app/router.ts`, `App.svelte`, `StudioPage.svelte`; `app/src/lib/shell/`, `app/src/lib/features/studio-tabs/`, `app/src/lib/features/library/StoryPage.svelte`, `LibraryPage.svelte` (chỉ các liên kết), `app/src/lib/features/journey/` (chạy khi không có Truyện), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
