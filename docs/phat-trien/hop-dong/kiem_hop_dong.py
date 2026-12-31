@@ -222,21 +222,38 @@ def cal_scene_times(db, context_id, scene_ids):
     def gio(sid):
         # line_id trống nghĩa là dòng chính; hợp đồng trả ID đã giải (Kế hoạch đợt 4, hàng 8B-2 mục c).
         return db.execute("SELECT coalesce(t.line_id, (SELECT w.line_id FROM cal_world_lines w WHERE w.context_id = t.context_id "
-                          "AND w.line_kind = 'main')), start_world_min, end_world_min, shown_calendar_id, calendar_link_hidden "
+                          "AND w.line_kind = 'main')), start_world_min, end_world_min, shown_calendar_id, calendar_link_hidden, "
+                          'start_length_min, end_length_min '
                           'FROM cal_scene_times t WHERE context_id = ? AND scene_id = ?', (ctx, B(sid))).fetchone()
+
+    def is_before(a, a_length, b):
+        # Mốc là khoảng: bắt đầu trước và kết thúc không muộn hơn lúc bên kia bắt đầu.
+        return a < b and a + (a_length or 0) <= b
+
+    # Điểm xếp trên trục: mốc chưa đủ bậc đứng cùng điểm với cảnh gần nhất đã kể trước nằm trong khoảng của nó.
+    axis = {}
+    for sid in thu_tu:
+        r = gio(sid)
+        if r and r[1] is not None:
+            within = [p for p in axis.values() if r[5] is not None and r[1] <= p < r[1] + r[5]]
+            axis[sid] = within[-1] if within else r[1]
     out = []
     for sid in scene_ids:
         r = gio(sid)
         if not r:
-            out.append({'scene_id': sid, 'line_id': None, 'start_world_min': None, 'end_world_min': None, 'end_inferred': False,
+            out.append({'scene_id': sid, 'line_id': None, 'start_world_min': None, 'end_world_min': None,
+                        'start_length_min': None, 'end_length_min': None, 'axis_world_min': None, 'end_inferred': False,
                         'calendar_id': None, 'calendar_link_hidden': False})
             continue
-        end, inferred = r[2], False
+        end, end_length, inferred = r[2], r[6], False
         if end is None and r[1] is not None and sid in thu_tu and thu_tu.index(sid) + 1 < len(thu_tu):
             nx = gio(thu_tu[thu_tu.index(sid) + 1])
-            if nx and nx[1] is not None and nx[0] == r[0] and nx[1] >= r[1] and (gap is None or nx[1] - r[1] <= gap):
-                end, inferred = nx[1], True
-        out.append({'scene_id': sid, 'line_id': U(r[0]), 'start_world_min': r[1], 'end_world_min': end, 'end_inferred': inferred,
+            if nx and nx[1] is not None and nx[0] == r[0]:
+                clear = is_before(r[1], r[5], nx[1]) or (r[5] is None and nx[5] is None and nx[1] == r[1])
+                if clear and (gap is None or nx[1] - (r[1] + (r[5] or 0)) <= gap):
+                    end, end_length, inferred = nx[1], nx[5], True
+        out.append({'scene_id': sid, 'line_id': U(r[0]), 'start_world_min': r[1], 'end_world_min': end,
+                    'start_length_min': r[5], 'end_length_min': end_length, 'axis_world_min': axis.get(sid, r[1]), 'end_inferred': inferred,
                     'calendar_id': None if r[4] else U(r[3]), 'calendar_link_hidden': bool(r[4])})
     return out
 
@@ -288,8 +305,8 @@ REL_BIEN = '{0}_mode, {0}_chapter_id, {0}_scene_id, {0}_world_min'
 def _rel_khoang(db, ctx, rid):
     def bien(m, c, s, w):
         return {'mode': m, 'chapter_id': U(c), 'scene_id': U(s), 'world_min': w}
-    return [{'id': U(r[0]), 'start': bien(*r[1:5]), 'end': bien(*r[5:9]), 'note': r[9]} for r in db.execute(
-        f"SELECT span_id, {REL_BIEN.format('start')}, {REL_BIEN.format('end')}, note FROM rel_spans "
+    return [{'id': U(r[0]), 'start': bien(*r[1:5]), 'end': bien(*r[5:9]), 'note': r[9], 'before_story': bool(r[10])} for r in db.execute(
+        f"SELECT span_id, {REL_BIEN.format('start')}, {REL_BIEN.format('end')}, note, before_story FROM rel_spans "
         'WHERE context_id = ? AND relation_id = ? ORDER BY rowid', (ctx, rid))]
 
 

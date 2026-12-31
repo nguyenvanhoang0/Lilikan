@@ -51,6 +51,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | N6 bước 3 | Đổi phím tắt (chủ dự án chốt để đợt 6, 30/12 14:09): hộp Gán phím (P-B77 đã dựng mẫu) và lệnh đọc, ghi `local_keybindings` (MD-142); giãn dòng, bề rộng cột chữ, phóng to cả giao diện (MD-141); độ dài Chương dự kiến riêng cho mỗi Truyện; ngưỡng riêng cho Kiểm tra trong lúc viết (MD-169) | 2–3 | P-F33, P-E57 |
 | M2 bước 3 | Bộ lọc «Chưa nhắc tới» ở danh sách Wiki, chỉ tính tên đã xác nhận (MD-205, sau P-E48); Phần trang soạn hồ sơ đang ẩn vì lõi chưa ghi được: trích dẫn (có «Bỏ trích dẫn» và Hoàn tác, không trích trùng, HD-160), mục nhỏ viết tại chỗ sửa và xóa được ở cả hai cách soạn (HD-159), Tách thành hồ sơ, Ẩn trường (mỗi loại một dòng đếm, HD-162) | 2–3 | P-E31, P-E53 |
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
+| N5 bước 2 | Tìm cảnh theo Arc, góc nhìn, nhân vật (TK-04 đến TK-07; ô tìm theo tên đã có ở P-F82); tìm trong bản cũ của Chương (MD-239, 241) | 2–3 | P-G08, P-F82 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |
 | Chuyển đoạn sang Chương khác | Đã viết [P-G45](../phieu/P-G45-chuyen-doan-sang-chuong-khac.md): cảnh, tên, ý, ghi chú đi theo đoạn. Sau beta và trước bản bán đầu (chủ dự án chốt 30/12 22:42) | 1 | P-A99, P-C30 |
@@ -68,8 +69,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 7. Đang viết lại dở (v2 mới có vài câu) thì bản nào được xuất, tìm, đếm chữ. TL đề xuất giữ chốt 02/12 (bản có chữ mới nhất), thêm ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» ở hộp Tạo phiên bản.
 8. Lưu một phiên bản có tên cho cả Truyện, ví dụ «Nháp 1». TL đề xuất có, sau bản đầu.
 9. Ý tưởng mức Nâng cao (IDEA-09): «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên, gợi ý tên trong ý: sau bản đầu (HD-139).
-10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). TL đề xuất có.
-11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F51). TL đề xuất có, hỏi lại trước khi xóa.
+10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). **Đã chốt 31/12 08:53:** có; mặc định vẫn là số tiếng mỗi ngày.
+11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F51). **Đã chốt 31/12 08:53:** có, hỏi lại trước khi xóa (P-G60).
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
 13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
 14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
@@ -84,11 +85,17 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 23. **Đã chốt 30/12 22:42: có, sau beta** (P-G45). Lệnh «Chuyển đoạn đã chọn sang Chương khác», cảnh và liên kết đi theo (MD-194).
 24. Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có ở mức Cơ bản không (MD-58). Lõi đã ở P-F67 Phần 2; còn lối bấm ở thanh nổi. TL đề xuất có; chia một cảnh ra nhiều phần vẫn ở Nâng cao.
 25. Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không (MD-62). TL đề xuất có.
-26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). TL đề xuất có, không bắt buộc; chưa xếp thì hiện cả hai từ.
-27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. TL đề xuất: bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau.
-28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). TL đề xuất vẫn nhận, ghi rõ ở bản xem trước.
-29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). TL đề xuất: tự bật thì nhắc ngay như đã chốt; bật theo gói thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên.
-30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). TL đề xuất có; mặc định vẫn là cảnh không dời.
-31. Ngưỡng nhảy thời gian mặc định. TL đề xuất 3 ngày như A16, đổi được khi có màn.
-32. Một câu hỏi của mệnh đề có hai đáp án cuối (hai hung thủ) thì người mới biết một đã tính là biết chưa (MD-230). Nay là rồi. TL đề xuất chưa: hiện «Biết một phần», biết đủ mới là «Biết» và mới gợi ý «Sáng tỏ».
-33. Bí mật nhân vật đã biết từ trước nhưng tới Chương sau mới kể thì tính biết từ lúc nào (MD-74; P-E51, P-F34). TL đề xuất: từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể.
+26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). **Đã chốt 31/12 08:03:** có, không bắt buộc; chưa xếp thì hiện cả hai từ (P-G56).
+27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. **Đã chốt 31/12 08:03:** bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau beta.
+28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). **Đã chốt 31/12 08:03:** vẫn nhận, ghi rõ ở bản xem trước (P-G28).
+29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). **Đã chốt 31/12 08:03:** tự bật thì nhắc ngay; bật theo gói thì chỉ nhắc từ lúc ghi giờ cho cảnh đầu tiên (P-G39).
+30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). **Đã chốt 31/12 08:03:** có; mặc định vẫn là cảnh không dời (P-F31).
+31. **Đã chốt 31/12 07:59:** không có số ngày mặc định. Dài bao nhiêu cũng là nhảy, 30 phút cũng vậy; Lilikan chỉ tự gắn khi hai đầu đều chắc chắn; tác giả tự đánh dấu và tự đặt quy ước (P-G53).
+32. Một câu hỏi của mệnh đề có hai đáp án cuối (hai hung thủ) thì người mới biết một đã tính là biết chưa (MD-230). Nay là rồi. **Đã chốt 31/12 08:03:** chưa tính là biết: «Biết một phần», biết đủ mới là «Biết» và mới gợi ý «Sáng tỏ» (P-G54).
+33. Bí mật nhân vật đã biết từ trước nhưng tới Chương sau mới kể thì tính biết từ lúc nào (MD-74; P-E51, P-F34). **Đã chốt 31/12 08:03:** từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể (P-F34).
+34. Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong Chương đó, app có báo không (P-G13). **Đã chốt 31/12 08:03:** có, một việc gộp cho cả Chương, chỉ xét hồ sơ có tên đã xác nhận (P-G55).
+35. Chương hồi tưởng đọc trạng thái theo lúc việc xảy ra hay theo số Chương (P-K01). **Đã chốt 31/12 08:03:** cảnh có giờ thì theo lúc xảy ra; chưa có giờ thì theo số Chương, có dấu báo (P-K01 Phần 2).
+36. Sức khỏe và Đồ mang theo có bật sẵn «Nhiều điều cùng lúc» không (P-G14). **Đã chốt 31/12 08:03:** có (P-G14).
+37. Tên riêng trùng chữ thường («Lan» khớp cả lần, lăn, lan can; «Hạnh» khớp cả «hạnh phúc»): có lựa chọn «Phân biệt hoa thường» và nút «Chỉ đúng «Lan»» không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, mặc định như nay (P-G57).
+38. Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, cụm liền nhau đứng trước; trong nháy kép thì đúng nguyên cụm (P-G57).
+39. Đang viết v2 mà đặt v1 làm bản chính thì chỗ viết có chuyển sang v1 không (P-F46 ca 12; luật nay là có, 09 dòng 282). **Đã chốt 31/12 08:03:** không dời: đặt bản chính chỉ đổi bản để đọc, xuất, đếm (P-F46).

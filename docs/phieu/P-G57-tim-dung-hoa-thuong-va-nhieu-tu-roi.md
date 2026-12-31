@@ -1,0 +1,83 @@
+# P-G57 · Tìm kiếm: chỉ đúng «Lan», và tìm đoạn có đủ các từ dù không liền nhau
+
+- **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
+- **Ảnh hưởng đến** Tìm kiếm.
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+
+- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.038 |
+| 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 378 |
+| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 454 |
+
+## Mục tiêu
+
+Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấm «Chỉ đúng «Lan»»: còn đúng những chỗ viết «Lan». Tìm một cảnh chỉ nhớ có «đèn» và «mưa»: gõ «đèn mưa» ra đoạn có đủ hai từ dù cách nhau, đoạn có cụm «đèn mưa» liền nhau đứng trước.
+
+## Bất biến
+
+1. Mặc định như nay với một từ: không phân biệt hoa thường, không dấu thì khớp cả có dấu.
+2. Số ở dòng đếm bằng số đoạn tìm được, ở mọi cách tìm.
+3. Vùng tô trỏ đúng chữ gốc.
+4. Không dựng lại chỉ mục, không đổi bộ phân tích.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | «Chỉ đúng «Lan»»; từ đứng đầu câu | khớp đúng hoa thường và đúng dấu. «Lan can» ở đầu câu vẫn ra: màn ghi «có thể gồm chữ đầu câu» |
+| 3 | Gõ «lan» chữ thường | có công tắc «Phân biệt hoa thường»; nút «Chỉ đúng…» chỉ hiện khi câu gõ có chữ hoa hoặc có dấu |
+| 4 | «Ông Sáu» và «Phân biệt hoa thường» | cả cụm đúng hoa thường |
+| 5 | «đèn mưa», cả hai ở một đoạn, cách nhau ba câu | ra; tô cả hai chỗ; cụm liền nhau đứng trước, rồi tới gần nhau nhất |
+| 6 | «đèn» ở đoạn 3, «mưa» ở đoạn 9 | không ra: phạm vi là một đoạn |
+| 7 | «"đèn mưa"» trong nháy kép, kể cả ngoặc cong | chỉ cụm liền nhau, như nay |
+| 8 | Một từ lặp («từ từ»); từ rất hay gặp («và đèn») | đòi đủ hai lần; vẫn trong mức thời gian của P-C35 |
+| 9 | Dòng khớp tên Chương, nhóm Hồ sơ Wiki, «Theo Chương» | cùng cách tìm đang chọn |
+| 10 | Ctrl+F trong bài | có «Phân biệt hoa thường»; nhiều từ vẫn là cụm liền nhau như nay |
+| 11 | Đổi cách tìm rồi quay lại từ Chương | giữ cách tìm và chỗ đang xem |
+| 12 | Kho 20 triệu từ | ghi số đo cho ca 1, 5, 8 |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- `search_query` nhận thêm `match_case` và cách ghép từ (cụm, đủ từ). Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc.
+- Câu có từ hai từ và không có nháy kép: «đủ từ», cụm liền nhau xếp trước. Đây là đổi mặc định cho câu nhiều từ: kể tên ca mẫu đổi thứ tự ở Bàn giao; không câu nào được **mất** kết quả đang có.
+- Hai phép quy của [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) vẫn áp trước khi so.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; kho 20 triệu từ.
+- **Ngoài miền:** «hoặc», «trừ», ký tự đại diện; tìm trong nhiều Truyện; tự phân biệt tên riêng với chữ đầu câu.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 5 đỏ trước khi sửa; ca 1, 5, 7 qua lệnh thật.
+- [ ] 52 câu hỏi mẫu: không câu nào mất kết quả.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Tìm theo nghĩa.
+
+## Bàn giao
+
+Điền trước khi mở PR.

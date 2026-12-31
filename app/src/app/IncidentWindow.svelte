@@ -52,7 +52,8 @@
   aria-labelledby="incident-title"
   aria-describedby="incident-body incident-detail"
 >
-  <header class="frame">
+  <!-- Kéo được ở mọi chỗ trên dải; nút Đóng không phải vùng kéo (P-F28). -->
+  <header class="frame" data-tauri-drag-region="deep">
     <span class="mark" aria-hidden="true"><LogoMark size={16} /></span>
     <span>{t("incident.window.title")}</span>
     <button

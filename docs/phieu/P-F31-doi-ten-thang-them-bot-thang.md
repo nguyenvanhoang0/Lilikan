@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ lịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7. Chủ dự án chốt 31/12 08:03, câu 30 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -23,6 +23,11 @@
 
 Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió», «Trăng Lúa»… cho từng trăng. Timeline ghi «ngày 11 Trăng Lúa năm 3». Nay chỉ đổi được chữ «tháng», còn «tháng Tám» thì giữ của mẫu.
 
+## Bất biến
+
+1. Sửa lịch và dời giờ nằm trong một giao dịch; Hoàn tác trả đúng từng phút cũ.
+2. Không cảnh nào mất giờ, và không cảnh nào dời mà hộp chưa nói trước.
+
 ## Bảng ca
 
 | # | Tình huống | Được |
@@ -38,6 +43,9 @@ Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió�
 | 6 | Hoàn tác từng việc sửa | như bảy việc sẵn có |
 | 7 | Tên dài, trùng nhau, có dấu, Telex | nhận; trùng thì nhắc, không chặn |
 | 8 | Sao lưu, nhập gói; kho chỉ đọc | giữ nguyên; mờ kèm lý do |
+| 9 | Đã ghi giờ cho 40 cảnh, rồi đổi năm từ 365 thành 360 ngày, hay bớt một tháng | hộp nêu số cảnh đổi ngày và hai lựa chọn: «Giữ thời điểm» (chọn sẵn, như nay: cảnh không dời, con số đổi) và «Giữ ngày đã ghi» (con số giữ, cảnh dời trên trục). Một Hoàn tác |
+| 9b | «Giữ ngày đã ghi» mà lịch mới không có ngày đó | những cảnh ấy giữ thời điểm, hộp kể tên trước khi bấm, tối đa năm tên rồi «và n cảnh khác» |
+| 9c | Cảnh ghi bằng Thời gian thế giới; cảnh chỉ ghi tới năm; sự kiện; hai mốc gốc | không đổi; tính lại cả độ dài của [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); như cảnh; như cảnh |
 
 ## Phạm vi sửa
 
@@ -47,6 +55,7 @@ Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió�
 
 - Một việc sửa mới «danh sách tên của bậc», cùng khuôn lịch sử và Hoàn tác với bảy việc đang có.
 - Giao diện: mỗi tên một ô, Enter sang ô kế, dán nhiều dòng thì điền lần lượt.
+- Ca 9 áp cho **mọi** việc sửa lịch làm đổi con số, kể cả bảy việc của P-M46, không riêng tháng. Lõi trả trước số cảnh đổi và danh sách cảnh không có ngày; ghi lại giờ trong cùng giao dịch với lượt sửa lịch.
 
 ## Miền hỗ trợ
 

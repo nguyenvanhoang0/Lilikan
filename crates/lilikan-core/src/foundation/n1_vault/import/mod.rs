@@ -204,7 +204,8 @@ impl ImportLoadContext<'_> {
 
     /// Đánh dấu bản ghi được đưa vào `load_import` mà codec quyết định không nạp, theo loại và ID
     /// đích. N1 ghi `keep_local` vào biên nhận từng mục và không đưa nó vào hậu kiểm. Bản ghi con
-    /// chỉ được đánh dấu khi cha đang được Lấy (`takes_incoming`), còn lại cả lô bị từ chối.
+    /// chỉ được đánh dấu khi cha đang được Lấy (`takes_incoming`) hoặc codec cho loại đó
+    /// (`RestoreCodec::may_skip_child`), còn lại cả lô bị từ chối.
     pub fn skip_record(&self, kind: &str, id: Uuid) {
         self.skipped.borrow_mut().insert((kind.to_owned(), id));
     }

@@ -62,7 +62,8 @@ const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
     let directory = tempfile::tempdir().unwrap();
-    let connection = open_machine_file(directory.path(), DbFile::Diagnostics).unwrap();
+    let connection =
+        open_machine_file(directory.path().join("diagnostics"), DbFile::Diagnostics).unwrap();
     connection
         .execute(
             "INSERT INTO diag_runs (run_id, run_kind, app_version, platform, started_utc_ms, outcome)
@@ -343,7 +344,7 @@ fn b16_window_child() {
     }
     wait_for(|| {
         rusqlite::Connection::open_with_flags(
-            directory.join("diagnostics.sqlite3"),
+            directory.join("diagnostics/diagnostics.sqlite3"),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )
         .and_then(|connection| {
@@ -2231,7 +2232,7 @@ fn try_exercise_exit_with_return(
         assert!(wait.pending.is_none(), "{}", detail());
     }
     let connection = rusqlite::Connection::open_with_flags(
-        directory.path().join("diagnostics.sqlite3"),
+        directory.path().join("diagnostics/diagnostics.sqlite3"),
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .unwrap();
@@ -2280,7 +2281,7 @@ fn try_exercise_exit_with_return(
         wait_for(|| backfill.0.try_wait().unwrap().is_some());
         assert!(backfill.0.wait().unwrap().success(), "{}", detail());
         let connection = rusqlite::Connection::open_with_flags(
-            directory.path().join("diagnostics.sqlite3"),
+            directory.path().join("diagnostics/diagnostics.sqlite3"),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )
         .unwrap();

@@ -945,7 +945,7 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
     let destination = root.path().join("destination");
     std::fs::create_dir(&folder).unwrap();
     std::fs::create_dir(&destination).unwrap();
-    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder.clone()));
     let opened = app.open_vault();
     let job_id = Uuid::new_v4();
     let request = json!({"op_id": job_id, "destination": destination, "policy_version": 1, "config_version": 1});
@@ -962,13 +962,30 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
         json!({"op_id": Uuid::new_v4(), "job_id": job_id}),
     );
     assert_eq!(cancel, json!({"cancelled": false}));
-    let occupied = Uuid::new_v4();
-    app.call(
-        "vault_rebuild_folder",
-        json!({"op_id": occupied, "destination": destination,
-        "policy_version": 1, "config_version": 1}),
-    );
-    assert_eq!(finish(&app, occupied)["error"]["code"], "conflict.state");
+    // Nghiệm thu P-E90, ca 6, 7: thư mục cũ còn thì chỉ dựng, chưa nối. Thư mục cũ mất rồi thì lượt sau vào
+    // cùng đích bỏ bước dựng và nối; đích khác có tệp lạ vẫn bị từ chối.
+    assert_eq!(status["receipt"]["vault_folder"], serde_json::Value::Null);
+    let rebuild = |destination: &std::path::Path| {
+        let job = Uuid::new_v4();
+        app.call(
+            "vault_rebuild_folder",
+            json!({"op_id": job, "destination": destination,
+            "policy_version": 1, "config_version": 1}),
+        );
+        finish(&app, job)
+    };
+    assert_eq!(rebuild(&destination)["error"]["code"], "conflict.state");
+    std::fs::remove_dir(&folder).unwrap();
+    let occupied = root.path().join("occupied");
+    std::fs::create_dir(&occupied).unwrap();
+    std::fs::write(occupied.join("ghi chú.txt"), "của tác giả").unwrap();
+    let error = &rebuild(&occupied)["error"];
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(error["fields"][0]["reason_key"], "folder_not_empty");
+    assert_eq!(std::fs::read_dir(&occupied).unwrap().count(), 1);
+    let connected = rebuild(&destination);
+    assert_eq!(connected["phase"], "done", "{connected}");
+    assert_eq!(connected["receipt"]["vault_folder"], json!(destination));
 }
 
 #[test]

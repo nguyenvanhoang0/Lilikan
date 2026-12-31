@@ -277,6 +277,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_doc_place_get,
         library::lib_draft_list,
         library::vault_archive_list,
+        library::vault_archive_doc_get,
         library::vault_archive_preview,
         library::vault_archive,
         library::vault_restore,

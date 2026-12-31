@@ -472,10 +472,12 @@ fn store_scene_time(tx: &Transaction<'_>, r: &SceneTime, import: Import<'_>) -> 
     };
     tx.execute(
         "INSERT INTO cal_scene_times(context_id,scene_id,start_mark,end_mark,start_world_min,
-         end_world_min,shown_calendar_id,calendar_link_hidden,updated_utc_ms)
-         VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(context_id,scene_id) DO UPDATE SET
+         end_world_min,shown_calendar_id,calendar_link_hidden,updated_utc_ms,start_length_min,
+         end_length_min)
+         VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(context_id,scene_id) DO UPDATE SET
          start_mark=excluded.start_mark,end_mark=excluded.end_mark,
          start_world_min=excluded.start_world_min,end_world_min=excluded.end_world_min,
+         start_length_min=excluded.start_length_min,end_length_min=excluded.end_length_min,
          shown_calendar_id=excluded.shown_calendar_id,
          calendar_link_hidden=excluded.calendar_link_hidden,updated_utc_ms=excluded.updated_utc_ms",
         params![
@@ -487,7 +489,9 @@ fn store_scene_time(tx: &Transaction<'_>, r: &SceneTime, import: Import<'_>) -> 
             r.end_world_min,
             r.shown_calendar_id.map(Uuid::into_bytes),
             hidden,
-            r.updated_utc_ms
+            r.updated_utc_ms,
+            r.start_length_min,
+            r.end_length_min
         ],
     )?;
     Ok(())

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1395](https://github.com/nguyenvanhoang0/Lilikan/pull/1395). TL chốt 30/12 theo mô phỏng vòng 2 [#1404](https://github.com/nguyenvanhoang0/Lilikan/pull/1404). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1404 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1404 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
@@ -80,16 +80,18 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4, viết mã ngay)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử gộp, hoàn tác sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1488 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1488 đã duyệt Đạt.
 
 ## Không làm
 
@@ -101,4 +103,26 @@ Giao diện; lệnh xem trước ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm: `section/body.rs`, `edit.rs` (hàm dùng lại); `package/load.rs`, `incoming.rs`, `mod.rs` và `n1_vault/import/reconcile/copies.rs` (Doc nào đi theo bản sao); `n1_vault/archive.rs` (mục đi cùng một lượt Lưu trữ).
+- **Đã làm.** Gộp mang mọi bài có chữ sang đích, hoàn tác trả đúng mục cũ kể cả bài đã sửa. Phần chính ở `lifecycle/bodies.rs`. Nhật ký thêm `moved_bodies`, `added_sections`; không có bài chuyển thì không ghi khóa nào, nhật ký cũ hoàn tác như trước.
+- **Kết quả gộp** có thêm `hidden_bodies`: mã mục đang ẩn ở đích và số bài vốn hiện ở nguồn nay bị khuất. Gửi lại cùng lượt ra cùng kết quả. Lệnh và màn chưa dùng.
+- **Bài rỗng nhường chỗ** đi theo hồ sơ đích qua sao lưu, Lưu trữ, khôi phục, xóa vĩnh viễn, kể cả khi đích đã gộp tiếp vào hồ sơ khác. `purge.rs` không phải sửa: N1 xóa đúng các mục của lượt Lưu trữ.
+- **Chỉ chép hồ sơ nguồn lúc nhập gói:** bài vẫn ở đích gốc, nên hoàn tác ở bản sao không lấy bài nào.
+- **Ca cũ phải bỏ:** `merging_a_profile_with_a_body_is_refused` của P-K07, vì ca này chốt đúng chỗ từ chối mà phiếu yêu cầu bỏ.
+- **Ca đỏ:** 17 ca mới đều đỏ khi trả lại chỗ từ chối cũ. Vì mọi ca cùng đỏ ở một chỗ, đã gài thêm chín lỗi riêng, lỗi nào cũng bị bắt.
+- **Chỗ lệch:** danh mục mục không có «Ngoại hình» (đó là một trường), bộ thử dùng `status` thay. Hoàn tác giữ đúng thứ tự mục, nhưng số `position` có thể được đánh lại liền nhau.
+- **Kiểm tại máy** (Linux, đã lấy `main` 30/12): fmt, clippy, bộ kiểm tài liệu và ranh giới đạt. `cargo test` chỉ đỏ ba ca `p_c13` khi chạy bằng root; ba ca này xanh khi chạy bằng tài khoản thường. Windows chưa chạy, chờ CI.
+- **Vòng 2** (Quyết định TL 30/12 17:14, lấy `main` có [P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md)):
+  - Giữ phép kiểm dấu xem trước; bỏ lý do chặn `source_has_body` ở mã, kiểu sinh và mô tả trong `loi.toml`, `lenh_nen_v0.toml`.
+  - Xem trước đếm bằng đúng luật của lượt gộp: bài chưa từng có chữ không đếm; bài khuất tính cả mục lớn đang ẩn. Mọi ca gộp của phiếu nay so số xem trước với số bài thật chuyển.
+  - Kiểm lại toàn bộ trên Linux: kết quả như vòng 1, vẫn chỉ ba ca `p_c13` cần tài khoản thường.
+  - Hoàn tác kiểm đích đã nhả bài rồi mới ghi nguồn: ca nhập gói chỉ Sao chép hồ sơ đích trả `conflict.state`, không đổi gì. Lượt gộp đó vẫn chưa hoàn tác được; làm cho hoàn tác được thì để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
+- **Tiêu hao:** hai phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Câu hỏi cho TL**
+
+1. Mục «Từ hồ sơ …» được tác giả **đổi tên** rồi mới hoàn tác: đang gỡ mục, vì Bất biến 8 chỉ kể trường, mục nhỏ, bài mới. Có muốn giữ mục lại không?
+2. Hồ sơ nguồn chỉ có chữ ở trường thì trường không sang đích, đúng như trước; để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
+3. `wiki_profile_merge` trả số bài bị khuất nhưng chưa trả **mục nào** đang ẩn; lõi đã có ở `hidden_bodies`. Nút «Hiện mục» của [P-E30](P-E30-noi-gop-ho-so-wiki.md) cần mã mục: thêm trường đó vào lệnh ở P-E30?
+
+**Đóng phiếu (TL, 30/12):** PR #1488 đã gộp vào `main` qua PR ghép #1589. Ca bài đã ẩn sẵn ở hồ sơ nguồn: P-F77.

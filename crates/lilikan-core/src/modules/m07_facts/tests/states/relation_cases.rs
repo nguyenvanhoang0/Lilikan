@@ -59,6 +59,7 @@ fn span_bound_without_its_id_is_a_bug() {
                 start: bound(start),
                 end: bound(end),
                 note: None,
+                before_story: false,
             });
             relations_at(
                 tx,

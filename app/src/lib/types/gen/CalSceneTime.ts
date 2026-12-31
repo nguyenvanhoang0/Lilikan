@@ -19,6 +19,14 @@ saved: CalSceneTimeRow | null,
  */
 end_world_min: number | null, 
 /**
+ * Độ dài của giờ cuối đó. Trống là chính xác tới phút.
+ */
+end_length_min: number | null, 
+/**
+ * Điểm xếp trên trục thế giới, trống khi chưa có giờ. Xếp theo điểm này rồi theo thứ tự kể.
+ */
+axis_world_min: number | null, 
+/**
  * Giờ cuối là suy ra.
  */
 end_inferred: boolean, 
