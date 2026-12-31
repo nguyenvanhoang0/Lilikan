@@ -242,6 +242,7 @@ export function sampleTerms(source: TermSource): Commands {
     updated_utc_ms: 0,
     shared: shared === true,
     other_names: [],
+    tags: [],
   });
 
   return {
@@ -447,6 +448,7 @@ export function sampleTerms(source: TermSource): Commands {
           redirected_from: null,
           types: [],
           other_names: [],
+          tags: [],
           sections: [],
           suggestions: [],
           used_in: [],

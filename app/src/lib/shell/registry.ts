@@ -16,6 +16,10 @@ export interface OpenedScene {
   readonly scene_id: string;
 }
 
+// Cột, bảng hay việc làm kèm khi mở một Doc từ «Thư viện chức năng» (phiếu P-F70).
+export type WritingAid =
+  "versions" | "writing-checks" | "commands" | "quick" | "find" | "two_panes";
+
 export interface FeatureViewProps {
   // Phần sau dấu `?` của tuyến.
   params: URLSearchParams;
@@ -27,6 +31,7 @@ export interface FeatureViewProps {
     target: DocTarget,
     scene: OpenedScene | null,
     returnTo: URLSearchParams,
+    aid?: WritingAid,
   ) => void;
 }
 

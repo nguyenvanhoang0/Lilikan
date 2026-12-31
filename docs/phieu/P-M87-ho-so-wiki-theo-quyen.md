@@ -133,4 +133,4 @@ Màn Wiki ở trang Quyển, ô chọn Quyển khi tạo hồ sơ (phiếu nối
 3. Quyển chưa đặt tên và chỉ có hồ sơ hay ý tưởng vẫn bị `lib_volume_create` coi là trống và mở lại (`empty_items.rs`, N2, ngoài phạm vi). Có cần phiếu riêng không?
 4. Đặt chỗ không đổi `updated_utc_ms` của hồ sơ, theo Hợp đồng; Ý tưởng thì có đổi.
 
-**Đóng phiếu (TL, 29/12):** PR #1197 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 giữ; câu 2 màn tự giữ chỗ cũ, ghi ở [P-E32](P-E32-wiki-o-trang-quyen.md); câu 3 làm ở Phần 2 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ca 6; câu 4 giữ.
+**Đóng phiếu (TL, 29/12):** PR #1197 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 giữ; câu 2 màn tự giữ chỗ cũ, ghi ở [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md); câu 3 làm ở Phần 2 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ca 6; câu 4 giữ.

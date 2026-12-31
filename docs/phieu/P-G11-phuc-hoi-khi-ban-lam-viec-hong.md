@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). Phần «lưu lỗi thì để lại một dòng» tách ra P-G41 (báo cáo 18:30 mục 6). TL sửa 30/12 theo [đối chiếu mục đích 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1658](https://github.com/nguyenvanhoang0/Lilikan/pull/1658).
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). Phần «lưu lỗi thì để lại một dòng» tách ra P-G41 (báo cáo 18:30 mục 6). TL sửa 30/12 theo [đối chiếu mục đích 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1658](https://github.com/nguyenvanhoang0/Lilikan/pull/1658). TL sửa 31/12 theo mô phỏng [#1670](https://github.com/nguyenvanhoang0/Lilikan/pull/1670).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1658 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1670 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) đã gộp #1535); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -57,7 +57,7 @@
 
 ## Phạm vi sửa
 
-`src-tauri/src/vault.rs`, `vault/` (`restore`, sổ kho), `src-tauri/src/backup.rs`, `backup/manual.rs`, `configuration.rs` (hai chỗ ghi thiết lập máy, ca 10b), `jobs.rs`, `main.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (một hàm đọc mọi thiết lập của máy); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép), tệp sinh; `crates/lilikan-core/src/foundation/n1_vault/` (phần phục hồi) và bộ thử; `app/src/app/` (`VaultGate`, `App`), `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không migration.
+`src-tauri/src/vault.rs`, `vault/` (`restore`, sổ kho), `src-tauri/src/backup.rs`, `backup/manual.rs`, `configuration.rs` (cùng `vault/known.rs`: ba chỗ ghi thiết lập máy, ca 10b), `jobs.rs`, `main.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (một hàm đọc mọi thiết lập của máy); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép), tệp sinh; `crates/lilikan-core/src/foundation/n1_vault/` (phần phục hồi) và bộ thử; `app/src/app/` (`VaultGate`, `App`), `app/src/lib/features/settings/`, `app/src/lib/bridge/` (cầu mẫu cho hai lệnh), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không migration.
 
 ## Hợp đồng
 
@@ -66,8 +66,8 @@
 - `check_restore`, `reserve` nay từ chối khi sổ có mã kho của gói hoặc thư mục bản làm việc còn đó: chỉ nới cho đúng ca hỏng hoặc mất.
 - Dùng lại hộp phục hồi và phần chạy việc của [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md); lối vào ở màn kho hỏng của [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md), hàng 6. Với kho hỏng thì **không** hiện «Mở kho đang có».
 - Dòng nói nơi cất bản cũ có nút mở thư mục.
-- Lệnh mới: `vault_workspace_check` (chỉ đọc) trả `ok`, `damaged` hoặc `busy`, màn lỗi đọc Chương gọi ở ca 6c; `vault_replaced_folder_show` mở thư mục cất bản cũ, lõi tự lấy đường dẫn, không nhận từ giao diện.
-- **Nhật ký:** dời **nguyên** bản cũ, rồi chép `journal.sqlite3` của nó sang bản mới khi tệp mở được, như [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) cần. Không mở được thì để P-G65 lo.
+- Lệnh mới: `vault_workspace_check` (chỉ đọc) trả `ok`, `damaged` hoặc `busy`, màn lỗi đọc Chương gọi ở ca 6c; `vault_replaced_folder_show` (loại `query`, không ghi kho) mở bản cũ cất gần nhất của kho đang mở, không còn thì mở thư mục cất chung; lõi tự lấy đường dẫn, không nhận từ giao diện.
+- **Nhật ký:** dời **nguyên** bản cũ, rồi chép `journal.sqlite3` của nó sang bản mới khi tệp mở được (kèm `-wal`, `-shm`, vì kho hỏng giữa phiên thì phần cuối còn nằm ở đó), như [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) cần. Không mở được thì để P-G65 lo.
 
 ## Miền hỗ trợ
 

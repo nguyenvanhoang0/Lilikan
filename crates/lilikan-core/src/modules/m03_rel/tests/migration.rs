@@ -654,3 +654,82 @@ fn upgrades_skill_learned() {
         })
         .unwrap();
 }
+
+// Nghiệm thu P-G48 bất biến 2: mở kho 0007 lên 0008, hàng cũ thành hàng thường và giữ nguyên.
+#[test]
+fn upgrades_rows_to_ordinary_ones() {
+    let directory = TestWorkspace::new();
+    legacy_workspace(&directory, 1, true);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 7).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let scope =
+                Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
+            let (system, tree) = (Uuid::new_v4(), Uuid::new_v4());
+            for (id, kind) in [(system, "rel_rank_system"), (tree, "rel_skill_tree")] {
+                create_object(tx, id, kind, Some(scope), 1)?;
+            }
+            for (sql, id) in [
+                (
+                    "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
+                     VALUES(?1,?2,'S','character',1)",
+                    system,
+                ),
+                (
+                    "INSERT INTO rel_skill_trees(tree_id,scope_id,name,created_utc_ms)
+                     VALUES(?1,?2,'T',1)",
+                    tree,
+                ),
+            ] {
+                tx.execute(sql, params![id.as_bytes(), scope.as_bytes()])?;
+            }
+            tx.execute(
+                "INSERT INTO rel_skill_nodes(tree_id,node_id,name) VALUES(?,'a','A')",
+                [tree.as_bytes()],
+            )?;
+            for (mode, world) in [("world", Some(7.75)), ("unknown", None)] {
+                tx.execute(
+                    "INSERT INTO rel_rank_holdings
+                     SELECT randomblob(16),context_id,?1,NULL,NULL,holder_id,holder_kind,
+                            ?2,NULL,NULL,?3 FROM rel_goals",
+                    params![system.as_bytes(), mode, world],
+                )?;
+                tx.execute(
+                    "INSERT INTO rel_skill_learned
+                     SELECT randomblob(16),context_id,?1,'a',holder_id,holder_kind,
+                            ?2,NULL,NULL,?3,0 FROM rel_goals",
+                    params![tree.as_bytes(), mode, world],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+    let tables = ["rel_rank_holdings", "rel_skill_learned"];
+    let snapshot = || {
+        let db = directory.snapshot();
+        tables.map(|table| rows(&db, &format!("SELECT * FROM {table} ORDER BY 1")))
+    };
+    let mut expected = snapshot();
+    for row in expected.iter_mut().flatten() {
+        row.push(Value::Integer(0));
+    }
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 8).unwrap();
+    assert_eq!(applied_sequence(&directory.snapshot()), 8);
+    assert_eq!(snapshot(), expected);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            // Cờ chỉ nhận 0, 1 và chỉ ở mốc Chương; chỉ mục cũ vẫn chặn hai hàng thường cùng mốc.
+            for table in tables {
+                for value in [1, 2] {
+                    let sql = format!("UPDATE {table} SET only_here={value}");
+                    assert!(tx.execute(&sql, []).is_err(), "{sql}");
+                }
+                let sql = format!("UPDATE {table} SET from_mode='unknown',from_world_min=NULL");
+                assert!(tx.execute(&sql, []).is_err(), "{sql}");
+            }
+            assert!(rows(tx, "PRAGMA foreign_key_check").is_empty());
+            Ok(())
+        })
+        .unwrap();
+}

@@ -45,7 +45,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
-| 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 324 |
+| 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 326 |
 | 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
@@ -103,7 +103,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 126–131 | 255 |
-| 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 324 |
+| 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 326 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 
 Đọc thêm mục Bất biến, Bảng ca của phiếu (nằm ngay trong tệp phiếu, `--print` không in).

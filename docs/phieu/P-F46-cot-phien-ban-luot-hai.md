@@ -22,7 +22,7 @@
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
 | 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 55 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–140 | 1–140 | 560 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 233 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 262 |
 | 11 | `app/src/lib/features/versions/version-writer.ts` | dòng 118–294 | 118–294 | 654 |
 | 12 | `app/src/lib/features/versions/version-writer.test.js` | dòng 165–295 | 165–295 | 525 |
 | 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 145 |

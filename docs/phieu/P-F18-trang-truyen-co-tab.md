@@ -64,7 +64,7 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** trang Quyển ([P-E32](P-E32-wiki-o-trang-quyen.md)); nhiều tab cùng lúc.
+- **Ngoài miền:** trang Quyển ([P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md)); nhiều tab cùng lúc.
 
 ## Tiến độ
 

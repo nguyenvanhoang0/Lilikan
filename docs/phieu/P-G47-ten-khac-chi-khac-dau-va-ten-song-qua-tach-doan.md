@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E48](P-E48-man-duyet-wiki-sau-chuong.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
+- **Bản sửa của** Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo mô phỏng [#1732](https://github.com/nguyenvanhoang0/Lilikan/pull/1732). TL sửa 1/1 theo mô phỏng [#1732](https://github.com/nguyenvanhoang0/Lilikan/pull/1732).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1732 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G47`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G47`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 417–467 | 417–467 | 221 |
 | 3 | `app/src/lib/editor/extensions.ts` | dòng 197–227 | 197–227 | 113 |
 | 4 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 26–70 | 26–70 | 891 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 356 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 449 |
 
 ## Mục tiêu
 
@@ -43,7 +43,7 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 | 7 | Tách đúng giữa một tên («Ông / Sáu») | mất chỗ, vì chữ không còn nguyên |
 | 8 | Hồ sơ «Thanh», thêm tên khác «Thành»; «Tú» thêm «Tư»; «Hòa» thêm «Hoà» | thêm được |
 | 8b | **Sửa** tên khác «Thanh Lan» thành «Thành Lan» khi tên chính là «Thanh Lan» | được |
-| 9 | «thanh», «THANH», cùng chữ ở dạng tổ hợp khác | vẫn là trùng, trả `status` như nay |
+| 9 | «thanh», «THANH», cùng chữ ở dạng tổ hợp khác | vẫn là trùng, trả như nay (`wiki_alias_add`: `name_id`; `wiki_alias_edit`: `conflict.state`) |
 | 10 | Tạo hồ sơ mới tên «Thành» khi đã có «Thanh» | không báo trùng; gõ tìm «thanh» ra cả hai. Màn tạo hồ sơ nay lấy kết quả tìm đầu tiên: chỉ coi là trùng khi `exact` |
 
 ## Phạm vi sửa
@@ -53,7 +53,8 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Ca 1 đến 3 dùng lại phép tách, nối đoạn mà [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) viết thành hàm chung cho cảnh; không viết phép thứ hai.
+- Ca 1 đến 3 dùng lại phép tách, nối đoạn mà [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) viết thành hàm chung cho cảnh; không viết phép thứ hai. Gọi thẳng phép so đoạn ở `anchor/scan/flow.rs`; **không** thêm `wiki_name` vào `span_roles()`, vì luật đó giữ chỗ cả khi chữ bên trong đổi, trái ca 7.
+- Ca 4: đoạn dán giống hệt và chỉ có một chỗ thì mọi tên trong đoạn giữ nguyên vị trí trong đoạn, kể cả hai chỗ «Hạnh» cùng đoạn.
 - Ca 8 đến 10: so tên của Wiki theo dạng chuẩn NFC và chữ thường, **giữ dấu**, như [P-F17](P-F17-tag-cua-ho-so-wiki.md) đã chốt cho tag. Phép bỏ dấu chỉ còn dùng cho tìm kiếm.
 - Dời đoạn sang Chương khác: [P-A99](P-A99-chia-chuong-loi.md), [P-G45](P-G45-chuyen-doan-sang-chuong-khac.md).
 
@@ -76,10 +77,6 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 ## Không làm
 
 Giao diện gắn lại tên ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
-
-## Bàn giao
-
-Điền trước khi mở PR.
 
 ## Bàn giao
 

@@ -225,6 +225,7 @@
           behind={behind?.(frame.id)}
           canSwap={cellCount > 1 && tab.frames.length > 1}
           {flat}
+          single={cellCount === 1}
           onmain={() => onmain(frame.id)}
           onedit={() => onedit(frame.id)}
           onswap={() => onswap(frame.id, cellCount)}

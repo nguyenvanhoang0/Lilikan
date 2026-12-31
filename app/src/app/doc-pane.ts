@@ -1,7 +1,7 @@
 // Phần của khung viết `DocPane` mà Studio dùng (phiếu P-B95): nhận quyền sửa, và những gì đầu trang, menu ⋯ đọc.
 import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
-import type { OpenedScene } from "../lib/shell/registry";
+import type { OpenedScene, WritingAid } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
@@ -20,6 +20,12 @@ export interface SavedOpening {
   readonly revisionId: string;
   readonly versionNo: number;
   readonly publishedUtcMs: number | null;
+}
+
+// Về nơi đang viết kèm một cột hay bảng, từ «Thư viện chức năng» (phiếu P-F70).
+export interface AidOpening {
+  readonly target: DocTarget;
+  readonly aid: WritingAid;
 }
 
 export interface SavedBody {
@@ -77,3 +83,6 @@ export interface DocPaneApi extends EditPane {
   // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).
   rename(): void;
 }
+
+// Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
+export const PROFILE_VIEW = "wiki-profile";

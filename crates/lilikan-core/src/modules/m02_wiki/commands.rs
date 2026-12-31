@@ -7,6 +7,7 @@ use super::{
         read_type_catalog, suggest,
     },
     summary,
+    tags::{self, WikiProfileTag, read_tags},
 };
 use crate::{
     common::{
@@ -63,6 +64,8 @@ pub struct WikiProfileListItem {
     pub shared: bool,
     /// Tên khác đã xác nhận và tên của các hồ sơ đã gộp vào, xếp theo chuỗi.
     pub other_names: Vec<WikiOtherName>,
+    /// Tên các tag, gồm tag của hồ sơ đã gộp vào, xếp theo tên bỏ dấu.
+    pub tags: Vec<String>,
     /// Quyển đang dùng mà hồ sơ được xếp vào, vắng khi chưa xếp Quyển.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -193,6 +196,8 @@ pub struct WikiProfileGetRes {
     pub sections: Vec<WikiProfileSection>,
     /// Mục gợi ý theo loại, gồm cả mục đã có trên trang. Trống khi Wiki tắt.
     pub suggestions: Vec<WikiSectionSuggestion>,
+    /// Tag của hồ sơ và của các hồ sơ đã gộp vào, xếp theo tên bỏ dấu.
+    pub tags: Vec<WikiProfileTag>,
     /// Các Truyện đang dùng hồ sơ Dùng chung, xếp theo lúc thêm. Trống với hồ sơ của một Truyện.
     pub used_in: Vec<WikiUsingStory>,
     /// Hồ sơ nguồn khi hồ sơ này là bản sao.
@@ -236,6 +241,7 @@ pub fn wiki_profile_get(
                 .unwrap_or_default(),
             sections: read_page(conn, p.scope_id, p.id)?,
             suggestions: suggest(conn, p.scope_id, p.id)?,
+            tags: read_tags(conn, &[p.id])?.remove(&p.id).unwrap_or_default(),
             used_in: sharing::used_in(conn, p.id)?,
             copied_from: sharing::copied_from(conn, p.id)?,
         })
@@ -312,6 +318,7 @@ pub(super) fn read_profile_list(
     let ids: Vec<_> = page.items.iter().map(|p| p.id).collect();
     let mut overviews = read_overviews(conn, &ids)?;
     let mut other_names = read_other_names(conn, &ids)?;
+    let mut tags = read_tags(conn, &ids)?;
     Ok(WikiProfileListRes {
         next: page.next,
         types,
@@ -325,6 +332,12 @@ pub(super) fn read_profile_list(
                     scope_id: overview.scope_id,
                     story_title: overview.story_title,
                     other_names: other_names.remove(&p.id).unwrap_or_default(),
+                    tags: tags
+                        .remove(&p.id)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|tag| tag.name)
+                        .collect(),
                     id: p.id,
                     title: p.title,
                     types: p.types,
@@ -368,6 +381,59 @@ pub fn wiki_profile_volume_set(
     let previous_volume_id =
         placement::place_profile(vault, req.op_id, req.profile_id, req.volume_id, now)?;
     Ok(WikiProfileVolumeSetRes { previous_volume_id })
+}
+
+/// Yêu cầu gắn hoặc gỡ một tag của hồ sơ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTagSetReq {
+    /// ID lượt ghi, cũng là ID của tag khi lượt này tạo tag.
+    pub op_id: OpId,
+    /// ID hồ sơ.
+    pub profile_id: Uuid,
+    /// Tên tag; so không phân biệt hoa thường và khoảng trắng thừa, có phân biệt dấu.
+    pub name: String,
+    /// Gắn khi đúng, gỡ khi sai.
+    pub linked: bool,
+}
+
+/// Kết quả gắn hoặc gỡ tag.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTagSetRes {}
+
+/// Gắn hoặc gỡ một tag. Chuyển nguyên lỗi từ ca dùng tag.
+pub fn wiki_profile_tag_set(
+    vault: &Vault,
+    req: WikiProfileTagSetReq,
+    now: UtcMs,
+) -> Result<WikiProfileTagSetRes, AppError> {
+    tags::set_profile_tag(vault, req.op_id, req.profile_id, &req.name, req.linked, now)?;
+    Ok(WikiProfileTagSetRes {})
+}
+
+/// Yêu cầu liệt kê tag đang dùng của một phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiTagListReq {
+    /// Phạm vi Truyện hoặc Thư viện.
+    pub scope_id: Uuid,
+}
+
+/// Kết quả liệt kê tag.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiTagListRes {
+    /// Tên các tag đang có hồ sơ dùng, xếp theo tên bỏ dấu.
+    pub tags: Vec<String>,
+}
+
+/// Liệt kê tag để chọn khi gắn. Đọc cả khi Wiki tắt. Phạm vi thiếu trả `notfound.object`.
+pub fn wiki_tag_list(vault: &Vault, req: WikiTagListReq) -> Result<WikiTagListRes, AppError> {
+    let tags = vault.read(DbFile::Workspace, |conn| {
+        tags::list_tags(conn, req.scope_id)
+    })?;
+    Ok(WikiTagListRes { tags })
 }
 
 /// Yêu cầu tìm theo tên và bí danh.
@@ -695,9 +761,11 @@ pub fn wiki_profile_restore(
 
 mod adoption;
 mod candidates;
+mod citations;
 mod fields;
 mod text_links;
 pub use adoption::*;
+pub use citations::*;
 pub use fields::*;
 mod merge;
 pub use merge::*;

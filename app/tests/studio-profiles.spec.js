@@ -49,6 +49,7 @@ const profile = (number, title, extra = {}) => ({
   shared: false,
   aliases: [],
   other_names: [],
+  tags: [],
   updated_utc_ms: 0,
   redirected_from: null,
   sections: [],
@@ -151,6 +152,7 @@ async function openStudio(
         id: "00000000-0000-0000-0002-" + String(at).padStart(12, "0"),
         title: `Người ${at}`,
         other_names: [],
+        tags: [],
         sections: [],
       }));
       // Truyện đang viết dùng mọi hồ sơ Dùng chung của ca.

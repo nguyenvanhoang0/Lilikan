@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8fa6584add3ec5789f1621e25c715e5ffb4ef88156d6dd00a05f6d190af28010
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 fa7c41cacb7346f1fdaf5350fd02e822d99193d444ef9db8d7889a62f63c0970
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -96,6 +96,10 @@ import type { EdDocRenameReq } from "../../types/gen/EdDocRenameReq";
 import type { EdDocRenameRes } from "../../types/gen/EdDocRenameRes";
 import type { EdDocSaveReq } from "../../types/gen/EdDocSaveReq";
 import type { EdDocSaveRes } from "../../types/gen/EdDocSaveRes";
+import type { EdLayoutGetReq } from "../../types/gen/EdLayoutGetReq";
+import type { EdLayoutGetRes } from "../../types/gen/EdLayoutGetRes";
+import type { EdLayoutSetReq } from "../../types/gen/EdLayoutSetReq";
+import type { EdLayoutSetRes } from "../../types/gen/EdLayoutSetRes";
 import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
@@ -457,6 +461,8 @@ import type { TrTranslationCreateReq } from "../../types/gen/TrTranslationCreate
 import type { TrTranslationCreateRes } from "../../types/gen/TrTranslationCreateRes";
 import type { TrTranslationListReq } from "../../types/gen/TrTranslationListReq";
 import type { TrTranslationListRes } from "../../types/gen/TrTranslationListRes";
+import type { VaultAppInfoGetReq } from "../../types/gen/VaultAppInfoGetReq";
+import type { VaultAppInfoGetRes } from "../../types/gen/VaultAppInfoGetRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveDocGetReq } from "../../types/gen/VaultArchiveDocGetReq";
@@ -531,6 +537,12 @@ import type { WikiCandidateDecideReq } from "../../types/gen/WikiCandidateDecide
 import type { WikiCandidateDecideRes } from "../../types/gen/WikiCandidateDecideRes";
 import type { WikiCandidateListReq } from "../../types/gen/WikiCandidateListReq";
 import type { WikiCandidateListRes } from "../../types/gen/WikiCandidateListRes";
+import type { WikiCitationAddReq } from "../../types/gen/WikiCitationAddReq";
+import type { WikiCitationAddRes } from "../../types/gen/WikiCitationAddRes";
+import type { WikiCitationListReq } from "../../types/gen/WikiCitationListReq";
+import type { WikiCitationListRes } from "../../types/gen/WikiCitationListRes";
+import type { WikiCitationRemoveReq } from "../../types/gen/WikiCitationRemoveReq";
+import type { WikiCitationRemoveRes } from "../../types/gen/WikiCitationRemoveRes";
 import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
@@ -571,6 +583,8 @@ import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
 import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
+import type { WikiProfileTagSetReq } from "../../types/gen/WikiProfileTagSetReq";
+import type { WikiProfileTagSetRes } from "../../types/gen/WikiProfileTagSetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
@@ -591,6 +605,8 @@ import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
 import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
 import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
 import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
+import type { WikiTagListReq } from "../../types/gen/WikiTagListReq";
+import type { WikiTagListRes } from "../../types/gen/WikiTagListRes";
 import type { WikiTextLinkDecideReq } from "../../types/gen/WikiTextLinkDecideReq";
 import type { WikiTextLinkDecideRes } from "../../types/gen/WikiTextLinkDecideRes";
 import type { WikiTextLinkListReq } from "../../types/gen/WikiTextLinkListReq";
@@ -839,6 +855,14 @@ export function edDocRename(req: EdDocRenameReq): Promise<EdDocRenameRes> {
 
 export function edDocSave(req: EdDocSaveReq): Promise<EdDocSaveRes> {
   return invoke<EdDocSaveRes>("ed_doc_save", { req }).catch(throwAppError);
+}
+
+export function edLayoutGet(req: EdLayoutGetReq): Promise<EdLayoutGetRes> {
+  return invoke<EdLayoutGetRes>("ed_layout_get", { req }).catch(throwAppError);
+}
+
+export function edLayoutSet(req: EdLayoutSetReq): Promise<EdLayoutSetRes> {
+  return invoke<EdLayoutSetRes>("ed_layout_set", { req }).catch(throwAppError);
 }
 
 export function edNoteAdd(req: EdNoteAddReq): Promise<EdNoteAddRes> {
@@ -1577,6 +1601,10 @@ export function trTranslationList(req: TrTranslationListReq): Promise<TrTranslat
   return invoke<TrTranslationListRes>("tr_translation_list", { req }).catch(throwAppError);
 }
 
+export function vaultAppInfoGet(req: VaultAppInfoGetReq): Promise<VaultAppInfoGetRes> {
+  return invoke<VaultAppInfoGetRes>("vault_app_info_get", { req }).catch(throwAppError);
+}
+
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
 }
@@ -1729,6 +1757,18 @@ export function wikiCandidateList(req: WikiCandidateListReq): Promise<WikiCandid
   return invoke<WikiCandidateListRes>("wiki_candidate_list", { req }).catch(throwAppError);
 }
 
+export function wikiCitationAdd(req: WikiCitationAddReq): Promise<WikiCitationAddRes> {
+  return invoke<WikiCitationAddRes>("wiki_citation_add", { req }).catch(throwAppError);
+}
+
+export function wikiCitationList(req: WikiCitationListReq): Promise<WikiCitationListRes> {
+  return invoke<WikiCitationListRes>("wiki_citation_list", { req }).catch(throwAppError);
+}
+
+export function wikiCitationRemove(req: WikiCitationRemoveReq): Promise<WikiCitationRemoveRes> {
+  return invoke<WikiCitationRemoveRes>("wiki_citation_remove", { req }).catch(throwAppError);
+}
+
 export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<WikiDefinitionCreateRes> {
   return invoke<WikiDefinitionCreateRes>("wiki_definition_create", { req }).catch(throwAppError);
 }
@@ -1809,6 +1849,10 @@ export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<Wi
   return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
+export function wikiProfileTagSet(req: WikiProfileTagSetReq): Promise<WikiProfileTagSetRes> {
+  return invoke<WikiProfileTagSetRes>("wiki_profile_tag_set", { req }).catch(throwAppError);
+}
+
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
 }
@@ -1847,6 +1891,10 @@ export function wikiSectionMove(req: WikiSectionMoveReq): Promise<WikiSectionMov
 
 export function wikiSectionRename(req: WikiSectionRenameReq): Promise<WikiSectionRenameRes> {
   return invoke<WikiSectionRenameRes>("wiki_section_rename", { req }).catch(throwAppError);
+}
+
+export function wikiTagList(req: WikiTagListReq): Promise<WikiTagListRes> {
+  return invoke<WikiTagListRes>("wiki_tag_list", { req }).catch(throwAppError);
 }
 
 export function wikiTextLinkDecide(req: WikiTextLinkDecideReq): Promise<WikiTextLinkDecideRes> {

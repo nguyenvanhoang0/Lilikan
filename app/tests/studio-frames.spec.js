@@ -390,8 +390,10 @@ test("case 13: every frame of a read-only vault stays read-only", async ({
 test("case 14: continue writing opens one tab with one frame at the last place", async ({
   page,
 }) => {
-  await openPair(page);
-  await type(page, "Mười hai", " Cuối.");
+  await openStory(page, "Mười một", "Mười hai");
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Cuối.");
   await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect.poll(async () => (await state(page)).space_point).not.toBeNull();
   await reopenApp(page);
@@ -581,7 +583,8 @@ test("case 20: keeping on writing after a close request during the move leaves t
   await expect(text(page, "Mười hai")).toContainText("Đang chuyển. Tiếp.");
 });
 
-// Quyết định TL 28/12: Viết tiếp theo khung đang sửa, địa chỉ vẫn theo bản chính.
+// Quyết định TL 28/12: Viết tiếp theo khung đang sửa, địa chỉ vẫn theo bản chính. Từ P-E68 mở lại app trở về đúng các
+// khung lúc đóng, nên khung tác giả đã đóng không mở lại (Quyết định TL 31/12, #1587).
 for (const closed of [false, true]) {
   test(`continue writing follows the frame edited last${closed ? ", also after that frame was closed" : ""}`, async ({
     page,
@@ -608,14 +611,15 @@ for (const closed of [false, true]) {
     await requestClose(page);
     await expect.poll(() => closeResults(page)).toEqual([true]);
     await reopenApp(page);
-    await expect(mainTitle(page)).toHaveText("Mười một");
-    await expect(writing(page)).toBeFocused();
-    await page.keyboard.type(" Nối.");
-    await expect(writing(page)).toHaveText(
-      "Chữ của Mười một. Gõ sau cùng. Nối.",
-    );
+    await expect(mainTitle(page)).toHaveText("Mười hai");
     await expect(page.getByRole("tab")).toHaveCount(1);
-    await expect(page.locator("[data-frame]")).toHaveCount(1);
+    await expect(page.locator("[data-frame]")).toHaveCount(closed ? 1 : 2);
+    const shown = closed ? writing(page) : text(page, "Mười một");
+    await expect(shown).toBeFocused();
+    await page.keyboard.type(" Nối.");
+    await expect(shown).toHaveText(
+      closed ? "Chữ của Mười hai. Nối." : "Chữ của Mười một. Gõ sau cùng. Nối.",
+    );
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
@@ -775,8 +779,11 @@ test("F6 goes from the tab strip to the format bar, the frames, then the tools a
 test("the startup place is used once, not again when the frame is rebuilt", async ({
   page,
 }) => {
-  const docs = await openPair(page);
-  await type(page, "Mười hai", " X.");
+  // Một khung lúc đóng, để mở lại chỉ có Doc của điểm Viết tiếp.
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" X.");
   await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect.poll(async () => (await state(page)).space_point).not.toBeNull();
   await reopenApp(page);

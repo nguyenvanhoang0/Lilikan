@@ -235,6 +235,8 @@ pub(crate) struct VaultBackupListRes {
     /// Nơi lưu cùng ổ với vùng dữ liệu của Lilikan. Trống khi không so được.
     same_drive: Option<bool>,
     unavailable: Option<VaultBackupUnavailable>,
+    /// Vì sao chính thư mục kho không làm nơi lưu được, tính cả khi tác giả đang dùng nơi khác.
+    vault_folder_unavailable: Option<VaultBackupUnavailable>,
     state: VaultBackupState,
     generations: Vec<VaultBackupGeneration>,
     coverage: Option<VaultBackupCoverage>,
@@ -285,6 +287,7 @@ pub(crate) fn vault_backup_list(
         follows_vault: active.follows_vault,
         same_drive,
         unavailable: active.unavailable,
+        vault_folder_unavailable: active.vault_folder_unavailable,
         state,
         generations: Vec::new(),
         coverage: None,
@@ -317,7 +320,7 @@ pub(crate) fn vault_backup_list(
     // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
     let failed = session.automatic.has_failed(scope, destination);
     let failure = match current {
-        Some(current) => session.automatic.first_failure(&backup, current)?,
+        Some(current) => session.automatic.first_failure(&backup, current, scope)?,
         None => None,
     }
     .map(|(scope, title, error)| VaultBackupFailure {
@@ -372,6 +375,8 @@ pub(super) struct ActiveDestination {
     pub(super) path: Option<String>,
     follows_vault: bool,
     unavailable: Option<VaultBackupUnavailable>,
+    /// Lý do của chính thư mục kho, tính cả khi đang dùng nơi khác.
+    vault_folder_unavailable: Option<VaultBackupUnavailable>,
 }
 
 impl ActiveDestination {
@@ -412,6 +417,7 @@ pub(super) fn active_destination(vault: &Vault) -> Result<ActiveDestination, App
         AppError::new("internal.bug").with_detail("Invalid backup destination setting")
     })?;
     let status = opening::vault_status(vault, VaultStatusReq::default())?;
+    let vault_folder_unavailable = vault_folder_problem(&status);
     if !chosen.is_empty() {
         return Ok(ActiveDestination {
             path: Some(chosen.to_owned()),
@@ -419,9 +425,24 @@ pub(super) fn active_destination(vault: &Vault) -> Result<ActiveDestination, App
             // Tác giả tự chọn đúng thư mục kho: mất thì cũng tạm dừng như khi nơi lưu theo thư mục kho.
             unavailable: is_missing_vault_folder(&status, Path::new(chosen))
                 .then_some(VaultBackupUnavailable::Missing),
+            vault_folder_unavailable,
         });
     }
-    let unavailable = match &status.vault_folder {
+    let follows_vault = matches!(
+        vault_folder_unavailable,
+        None | Some(VaultBackupUnavailable::Missing)
+    );
+    Ok(ActiveDestination {
+        path: status.vault_folder.filter(|_| follows_vault),
+        follows_vault,
+        unavailable: vault_folder_unavailable,
+        vault_folder_unavailable,
+    })
+}
+
+/// Vì sao thư mục kho không làm nơi lưu được, theo trạng thái kho vừa đọc.
+fn vault_folder_problem(status: &VaultStatusRes) -> Option<VaultBackupUnavailable> {
+    match &status.vault_folder {
         None => Some(VaultBackupUnavailable::NoFolder),
         // Xét trước nơi đồng bộ: thư mục đang mất thì chỉ tạm dừng, không nhắc chọn nơi khác.
         Some(_) if !status.folder_exists => Some(VaultBackupUnavailable::Missing),
@@ -437,13 +458,7 @@ pub(super) fn active_destination(vault: &Vault) -> Result<ActiveDestination, App
                 VaultBackupUnavailable::NotLocal
             }
         }),
-    };
-    let follows_vault = matches!(unavailable, None | Some(VaultBackupUnavailable::Missing));
-    Ok(ActiveDestination {
-        path: status.vault_folder.filter(|_| follows_vault),
-        follows_vault,
-        unavailable,
-    })
+    }
 }
 
 /// Nơi tác giả đã chọn, không thì thư mục kho khi thư mục đó dùng làm nơi lưu được.

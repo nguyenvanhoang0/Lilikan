@@ -415,7 +415,7 @@ test("P-C35 says more than the cap and hides unfinished counts", async ({
   await search(page);
   const counts = page.locator("[data-search-column] .counts");
   await expect(counts).toContainText(
-    "Bản thảo · hơn 1.000 đoạn (trong 40 Chương của phạm vi)",
+    "Chương và bản thảo · hơn 1.000 đoạn (trong 40 Chương của phạm vi)",
   );
   await expect(counts.locator("strong")).toHaveText(["1.000"]);
   await expect(page.locator("[data-search-column] .partial")).toContainText(
@@ -806,7 +806,7 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
   await search(page);
   await pickScope(page, /^Thư viện ·/);
   await expect(
-    page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
+    page.getByText("Chương và bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Nháp Thư viện", { exact: true }).first(),
@@ -852,7 +852,7 @@ test("R2 searches the current independent draft before offering the Library scop
   await expect(scope).toHaveText("Nháp");
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   await expect(
-    page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
+    page.getByText("Chương và bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
   ).toBeVisible();
   expect(await calls(page, "lib_story_get")).toHaveLength(storyCalls);
   expect(await calls(page, "lib_chapter_list")).toHaveLength(chapterCalls);

@@ -18,7 +18,8 @@ import type { SavedOpening } from "./doc-pane";
 export type Route =
   | { page: "library" }
   | { page: "search" }
-  | { page: "settings"; data?: boolean }
+  // `group`: nhóm mở sẵn; thiếu thì giữ nhóm đang chọn.
+  | { page: "settings"; group?: SettingsGroup }
   // `tab`: màn đang mở trong hàng tab (phiếu P-F18), thiếu là «Quyển và Chương». `lenient`: tới bằng địa chỉ cũ
   // `#/p/<id>?story=`, Truyện không còn thì về Thư viện thay vì hiện lỗi.
   | { page: "story"; storyId: StoryId; tab?: string; lenient?: true }
@@ -32,6 +33,10 @@ export type Route =
   // Màn thử lệnh `vault_status` của P-B01, giữ cho bộ thử IPC; không có trên thanh điều hướng.
   | { page: "vault_status" }
   | { page: "not_found" };
+
+// Nhóm của Cài đặt có địa chỉ riêng.
+const SETTINGS_GROUPS = ["look", "keys", "data", "help"] as const;
+export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 const VAULT_STATUS_PATH = "vault-status";
 const FEATURE_PATH = "p";
@@ -54,7 +59,10 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "library") return { page: "library" };
   if (path === "search") return { page: "search" };
   if (path === "settings") return { page: "settings" };
-  if (path === "settings/data") return { page: "settings", data: true };
+  const settings = SETTINGS_GROUPS.find(
+    (group) => path === `settings/${group}`,
+  );
+  if (settings) return { page: "settings", group: settings };
   if (path === VAULT_STATUS_PATH) return { page: "vault_status" };
   if (path === FEATURE_PATH && previewsAvailable())
     return { page: "feature_list" };
@@ -159,7 +167,7 @@ export function routeHref(route: Route): string {
     case "search":
       return "#/search";
     case "settings":
-      return route.data ? "#/settings/data" : "#/settings";
+      return route.group ? `#/settings/${route.group}` : "#/settings";
     case "story":
       return `#/story/${encodeURIComponent(route.storyId)}${route.tab === undefined ? "" : `?tab=${route.tab}`}`;
     case "volume":

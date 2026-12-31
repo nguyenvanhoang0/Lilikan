@@ -28,6 +28,7 @@ function profile(id, title, scope_id, extra = {}) {
     suggestions: [],
     aliases: [],
     other_names: [],
+    tags: [],
     used_in: [],
     copied_from: null,
     ...extra,

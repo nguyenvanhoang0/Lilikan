@@ -15,6 +15,7 @@ mod adoption;
 mod bodies;
 mod merge;
 mod sharing;
+mod tags;
 mod text_links;
 
 pub(super) fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
@@ -27,6 +28,10 @@ pub(super) fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
         app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone(),
     )
     .unwrap();
+    turn_wiki_on(&app, story, level);
+    (root, app, story)
+}
+fn turn_wiki_on(app: &Harness, story: Uuid, level: ModuleLevel) {
     cfg_module_set(
         &app.state().session().unwrap().vault,
         CfgModuleSetReq {
@@ -40,7 +45,6 @@ pub(super) fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
         utc_now_ms().unwrap(),
     )
     .unwrap();
-    (root, app, story)
 }
 pub(super) fn create(app: &Harness, scope: Uuid, title: &str) -> String {
     let id = op();

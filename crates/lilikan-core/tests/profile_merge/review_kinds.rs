@@ -92,7 +92,7 @@ impl Case {
             )?;
             for (op, who) in [(OpId(HOLDING), SOURCE), (OpId::new(), DESTINATION)] {
                 let from = Chapter(f.ch[2].0);
-                ranks.hold_rank(op, f.c.0, system, f.p[who], Some(&captain), from)?;
+                ranks.hold_rank(op, f.c.0, system, f.p[who], Some(&captain), from, false)?;
             }
             if skill {
                 let skills = Skills::new(tx, &WikiReadProvider, &f.timeline);
@@ -100,7 +100,7 @@ impl Case {
                 let node = Uuid::new_v4().to_string();
                 skills.upsert_skill(tree, &node, "Khinh công", None, 1)?;
                 for (op, who) in [(OpId(LEARNED), SOURCE), (OpId::new(), DESTINATION)] {
-                    skills.record_skill(op, f.c.0, tree, &node, f.p[who], Unknown, false)?;
+                    skills.record_skill(op, f.c.0, tree, &node, f.p[who], Unknown, false, false)?;
                 }
             }
             Ok(())
