@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md), MD-187. Đặc tả 03 dòng 31 và 09 dòng 350 xếp mức P0; phím Ctrl+Shift+O chốt 22/12 (A1.2 #97); chưa phiếu nào làm. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md), MD-187. Đặc tả 03 dòng 31 và 09 dòng 350 xếp mức P0; phím Ctrl+Shift+O chốt 22/12 (A1.2 #97); chưa phiếu nào làm. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-296.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F15](P-F15-goi-ho-so-khi-dang-viet.md) đã gộp #1434); **Mở khóa** —
@@ -35,6 +35,7 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 | 6 | Enter; Esc | con trỏ ở đầu phần đó, cuộn vào khung nhìn; về đúng chỗ cũ |
 | 7 | Khung chỉ đọc, bản cũ, bản dịch | cuộn tới, không nhận quyền sửa |
 | 8 | Chương không có tiêu đề, dấu cảnh nào | «Chương này chưa có tiêu đề hay dấu phân cảnh.» |
+| 8b | Tác giả ngăn cảnh bằng dòng chỉ có `***`, `* * *`, `---` hay `#`, gõ tay hoặc dán từ Word (MD-296) | tính là ranh giới cảnh như dấu phân cảnh, cùng luật với bộ đọc tệp Word (P-G34); không đổi chữ của tác giả |
 | 9 | Cảnh trong Timeline đã đặt tên cho phần đó | hiện tên cảnh ở phần mà cảnh **bắt đầu**, phần có nhiều cảnh thì cảnh đầu kèm «+1»; Timeline tắt thì như ca 2 |
 | 10 | Chương 20.000 tiếng, 200 phần; đang ghép Telex | mở dưới 100 ms; phím không cướp chữ đang ghép |
 
@@ -47,6 +48,7 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 - Dùng lại khung của Mở nhanh, không dựng hộp thứ hai. Danh mục đã có `more.outline`: nối việc cho nó.
 - Đọc từ bản văn đang mở của **khung đang có con trỏ**, không từ kho; tên cảnh lấy từ danh sách mà cột Cảnh đã đọc, chưa đọc thì bỏ qua.
 - Chưa cần bảng riêng trên cột công cụ (T2 vẽ): ghi Chỗ lệch.
+- Ca 8b: luật dòng ngăn cảnh nay ở `n1_vault/manuscript/label.rs`; giao diện viết lại đúng luật đó, kèm bảng ca chung. Gõ `:canh:` để chèn dấu phân cảnh để sau bản beta.
 
 ## Miền hỗ trợ
 
