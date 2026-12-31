@@ -120,6 +120,37 @@ fn record_attempt(state: &AppState, folder: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Số ở Trợ giúp và số ghi vào tệp chẩn đoán là một.
+pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Không cần kho đang mở.
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultAppInfoGetReq {}
+
+/// Phiên bản và mã bản dựng để tác giả dán vào báo lỗi (P-F70).
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultAppInfoGetRes {
+    version: String,
+    /// Trống khi dựng trên máy người làm: chỉ workflow bộ cài đặt `LILIKAN_BUILD_COMMIT`.
+    commit: Option<String>,
+}
+
+/// Đọc số đã đóng vào bản dựng nên không lỗi, kể cả khi kho khóa hoặc hỏng.
+#[tauri::command]
+pub(crate) fn vault_app_info_get(req: VaultAppInfoGetReq) -> Result<VaultAppInfoGetRes, AppError> {
+    let VaultAppInfoGetReq {} = req;
+    Ok(VaultAppInfoGetRes {
+        version: APP_VERSION.to_owned(),
+        commit: build_commit(env!("LILIKAN_BUILD_COMMIT")),
+    })
+}
+
+fn build_commit(variable: &str) -> Option<String> {
+    (!variable.is_empty()).then(|| variable.to_owned())
+}
+
 /// Yêu cầu mở kho qua IPC: như ca dùng lõi nhưng không có `workspace_directory`, adapter tự điền (B05-Q1).
 #[derive(Debug, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -665,4 +696,15 @@ pub(crate) fn vault_status(
         read_only: status.read_only,
         last_backup_utc_ms: status.last_backup_utc_ms,
     })
+}
+
+#[cfg(test)]
+mod app_info_tests {
+    use super::build_commit;
+
+    #[test]
+    fn a_build_without_a_commit_says_so() {
+        assert_eq!(build_commit(""), None);
+        assert_eq!(build_commit("a1b2c3d4"), Some("a1b2c3d4".to_owned()));
+    }
 }

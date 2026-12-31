@@ -343,3 +343,38 @@ fn a_running_restore_keeps_its_reservation() {
         "Reserved"
     );
 }
+
+// Nghiệm thu P-F70, Phần 2: đọc được khi chưa có kho, và trùng số lõi ghi vào kho.
+#[test]
+fn the_app_version_needs_no_vault_and_matches_the_one_stored_in_it() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("Kho");
+    fs::create_dir(&folder).unwrap();
+    let data = root.path().join("data");
+    let app = Harness::with_picker(&data, Some(folder));
+    let info = app.call("vault_app_info_get", json!({}));
+    let commit = env!("LILIKAN_BUILD_COMMIT");
+    assert_eq!(
+        info["commit"],
+        if commit.is_empty() {
+            Value::Null
+        } else {
+            json!(commit)
+        }
+    );
+
+    let opened = app.open_vault();
+    assert_eq!(app.call("vault_app_info_get", json!({})), info);
+    let stored: String = rusqlite::Connection::open_with_flags(
+        data.join("vaults")
+            .join(opened["vault_id"].as_str().unwrap())
+            .join("workspace.sqlite3"),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap()
+    .query_row("SELECT created_app_version FROM vault_info", [], |row| {
+        row.get(0)
+    })
+    .unwrap();
+    assert_eq!(info["version"], json!(stored));
+}
