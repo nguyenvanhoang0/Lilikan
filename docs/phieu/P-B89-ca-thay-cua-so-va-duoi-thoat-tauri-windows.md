@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
 - **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380); **Mở khóa** —
 
 ## Mục lục đọc
@@ -15,12 +15,12 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md` | Bất biến | 24–30 | 118 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–70 | 40–70 | 73 |
-| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 51–68 | 51–68 | 62 |
+| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 51–68 | 51–68 | 42 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | dòng 140–144 | 140–144 | 258 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
-| 7 | `src-tauri/src/tests/incident.rs` | dòng 2125–2205 | 2125–2205 | 262 |
-| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–112 | 29–112 | 397 |
+| 7 | `src-tauri/src/tests/incident.rs` | dòng 2125–2205 | 2125–2205 | 294 |
+| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–112 | 29–112 | 411 |
 
 TL điền lại mục lục khi P-B52 gộp.
 
@@ -80,17 +80,18 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Chẩn đoán b34
-- [ ] Sửa b34
-- [ ] 30 lượt, Bàn giao
+- [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
+- [x] Chẩn đoán b34, b17: `StorSvc` trên máy ảo CI, tắt thì hết đỏ
+- [x] Sửa: tắt `StorSvc` ở `quiet-windows` (Quyết định TL 30/12)
+- [x] 30 lượt, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảy ca của Bảng ca đạt.
-- [ ] Bảng mốc của ca đỏ ở cửa sổ thay ở ít nhất một lượt đỏ và một lượt xanh, nêu mốc bị thiếu.
-- [ ] Ca hồi quy cho mốc đó đỏ trước khi sửa, xanh sau khi sửa.
-- [ ] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
+- [x] Bảy ca của Bảng ca đạt.
+- [x] Bảng mốc của ca đỏ ở cửa sổ thay ở ít nhất một lượt đỏ và một lượt xanh, nêu mốc bị thiếu.
+- [x] Ca hồi quy cho mốc đó đỏ trước khi sửa, xanh sau khi sửa.
+  - Không có ca này. Nguyên nhân là dịch vụ của máy ảo CI, bộ thử không dựng lại được. [Quyết định TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8223122762) nhận hai chuỗi 30 lượt, bật và tắt dịch vụ, thay cho ca hồi quy.
+- [x] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,3 +99,38 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 Đổi hạn sản phẩm; tách job CI ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md)); gỡ quy tắc tạm (TL làm khi đóng phiếu).
 
 ## Bàn giao
+
+**Trạng thái: chờ duyệt.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
+
+**Nguyên nhân: dịch vụ `StorSvc` (Storage Service) của Windows trên máy ảo CI.** Ba chuỗi 30 lượt ở #1286:
+
+| | Bật, `6bcff92f` | Tắt, `c872d12f` | Tắt, dựng cửa sổ như sản phẩm, `b656984e` |
+|---|---|---|---|
+| Lượt đỏ | 8 trên 30 | **0 trên 30** | **0 trên 30** |
+| Tải trang trên 10 giây | 8 trên 988 | 0 trên 990 | không đo |
+| Tải chậm nhất | 21,7 giây | 8,6 giây | không đo |
+| `b33_native_close_latency` đỏ | 3 | 0 | 0 |
+
+**Mốc của cửa sổ thay**, mili giây từ lúc gọi điều hướng, chuỗi `6bcff92f`:
+
+| Mốc | Đỏ: lượt 30, `b89_05_late_mark_…` | Xanh: lượt 2, ca 5a |
+|---|---|---|
+| WebView2 bắt đầu | 1.558 | 119 |
+| WebView2 xin trang | **19.849** | 493 |
+| WebView2 kết thúc | 21.675 | 536 |
+| Trang sẵn sàng | 21.682 | 546 |
+
+Hạn của lượt đỏ là 16.569, nên lúc đó thiếu mốc xin trang.
+
+**Đã sửa:** `quiet-windows` tắt thêm `StorSvc`, áp cho mọi job Windows; lỗi ở bước này chỉ cảnh báo. Không nới hạn chờ, không đổi sản phẩm.
+
+**Giữ lại để đo lần sau:** `navigation.rs` phân loại ca 1–6 (`B89_NAVIGATION`), phép kiểm `before_exit` của ca 7, job lặp `[đo Windows]`. Đã gỡ phần ghi tải của máy; bản đó còn ở nhánh của #1286.
+
+**CI thường đỏ hai lần khi `StorSvc` còn bật:**
+
+- `b656984e`: `b17_an_external_vault_holder_still_produces_vault_locked`, `vault_open` không trả lời trong 15 giây, chưa tới lúc dựng WebView.
+- `b466c0f0`: `b33_native_close_latency`, con sống quá 5.000 ms sau `before_exit`. Đây là đuôi thoát của phiếu, không gặp trong cả ba chuỗi.
+
+**Còn mở:** đuôi thoát của b33 gặp lại khi dịch vụ đã tắt thì tách phiếu riêng ([TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8225835757)). Đóng #1286 sau khi #1275 gộp, giữ nhánh.
+
+**Câu hỏi cho TL:** không có.

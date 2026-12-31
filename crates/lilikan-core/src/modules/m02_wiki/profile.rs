@@ -70,7 +70,7 @@ pub struct Profile {
 pub(super) struct ProfileHead {
     pub(super) id: Uuid,
     pub(super) scope: Uuid,
-    title: String,
+    pub(super) title: String,
     pub(super) archived: bool,
 }
 
