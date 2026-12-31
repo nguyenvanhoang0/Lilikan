@@ -3,6 +3,7 @@ import { t } from "../../i18n/translate";
 import {
   formatDay,
   type ProgressChapter,
+  type ProgressVolume,
   type PublicationRecord,
 } from "./progress";
 import type { RecordChoice } from "./record-choice";
@@ -11,13 +12,29 @@ const LANGUAGES = new Intl.DisplayNames("vi", { type: "language" });
 
 export const chapterName = (
   chapter: Pick<ProgressChapter, "chapter_no" | "title">,
-): string =>
-  chapter.chapter_no === null
-    ? chapter.title
-    : t("progress.chapter", {
-        number: chapter.chapter_no,
-        title: chapter.title,
-      });
+): string => {
+  const { chapter_no: number, title } = chapter;
+  if (title.trim() === "")
+    return number === null
+      ? t("progress.chapter_unnamed")
+      : t("progress.chapter_untitled", { number });
+  return number === null ? title : t("progress.chapter", { number, title });
+};
+
+// Số Quyển theo thứ tự của `volumes`; Quyển chưa đặt tên vẫn có số để nhận ra.
+export function volumeName(
+  volumes: readonly ProgressVolume[],
+  volumeId: string | null,
+): string {
+  const index = volumes.findIndex((item) => item.volume_id === volumeId);
+  const volume = volumes[index];
+  if (!volume) return t("progress.no_volume");
+  const { title } = volume;
+  const number = index + 1;
+  return title.trim() === ""
+    ? t("progress.volume_untitled", { number })
+    : t("progress.volume", { number, title });
+}
 
 export const languageName = (tag: string): string => LANGUAGES.of(tag) ?? tag;
 

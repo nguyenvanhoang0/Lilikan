@@ -49,6 +49,8 @@ export interface Readiness {
   readonly chapter_id: string;
   readonly target_id: string;
   readonly revision_id: string;
+  // Chương đã đăng ở đích này nên mốc chờ là bản cập nhật. Thiếu thì suy từ lần đăng (việc chưa gửi, màn mẫu).
+  readonly is_update?: boolean;
 }
 
 // Mốc đặt lúc Đăng kỳ tắt nên không có đích. Đăng kỳ bật lại thì chỉ thu hồi được, không đặt mới (P-M62).
@@ -72,6 +74,12 @@ export interface PublicationRecord {
   readonly published_link: string | null;
   // `null` là lần đăng chưa gắn bản, hoặc lần gỡ.
   readonly revision_id: string | null;
+  // Có mặt khi Chương đang ở Lưu trữ, nên `chapters` không có Chương đó.
+  readonly archived_chapter?: {
+    readonly title: string;
+    readonly chapter_no: number | null;
+    readonly version_no: number | null;
+  };
 }
 
 export interface ProgressData {
@@ -405,6 +413,23 @@ export interface ChapterStatus {
   readonly untargeted: UntargetedMark | null;
 }
 
+// Lần đăng còn hiệu lực gần nhất trong các đích đang xét.
+export function liveRecord(
+  data: ProgressData,
+  chapterId: string,
+  target: string,
+): PublicationRecord | null {
+  return (
+    newestFirst(
+      data.targets.flatMap(({ target_id }) => {
+        if (target !== ALL && target !== target_id) return [];
+        const latest = latestRecord(data, chapterId, target_id);
+        return latest && latest.record_kind !== "unpublish" ? [latest] : [];
+      }),
+    )[0] ?? null
+  );
+}
+
 // `target` là `ALL` thì Đã đăng khi ít nhất một đích còn đăng.
 export function chapterStatus(
   data: ProgressData,
@@ -412,14 +437,7 @@ export function chapterStatus(
   target: string,
 ): ChapterStatus {
   const inScope = (id: string) => target === ALL || target === id;
-  const live =
-    newestFirst(
-      data.targets.flatMap(({ target_id }) => {
-        if (!inScope(target_id)) return [];
-        const latest = latestRecord(data, chapter.chapter_id, target_id);
-        return latest && latest.record_kind !== "unpublish" ? [latest] : [];
-      }),
-    )[0] ?? null;
+  const live = liveRecord(data, chapter.chapter_id, target);
   const ready =
     data.readiness.find(
       (item) =>
@@ -503,12 +521,18 @@ export function chapterMatches(
 // Câu đếm ở đầu trang (phiếu P-F57 phần 2; đặc tả 09, ca 60/48/32/16).
 // `stock` là Chương chờ đăng lần đầu, không gồm bản cập nhật của Chương đã đăng.
 export const LEVELS = ["draft_done", "edited", "published", "stock"] as const;
-export type LevelCounts = Record<(typeof LEVELS)[number], number>;
+export type LevelCounts = Record<(typeof LEVELS)[number] | "archived", number>;
 
 // Đếm từ mức đó trở lên, theo mức cao hơn giữa nhãn hiện hành và lần đăng. Chương đặt lại «Đang viết» hay «Dự kiến»
 // thì mốc sẵn sàng cũ chỉ còn được tính vào kho.
 export function levelCounts(data: ProgressData, target: string): LevelCounts {
-  const counts = { draft_done: 0, edited: 0, published: 0, stock: 0 };
+  const counts = {
+    draft_done: 0,
+    edited: 0,
+    published: 0,
+    stock: 0,
+    archived: 0,
+  };
   for (const chapter of data.chapters) {
     const { live, ready, untargeted } = chapterStatus(data, chapter, target);
     const published = live !== null || untargeted?.stage === "published";
@@ -521,8 +545,46 @@ export function levelCounts(data: ProgressData, target: string): LevelCounts {
     if (published) counts.published += 1;
     if (waiting && !published) counts.stock += 1;
   }
+  // Chương ở Lưu trữ không còn nhãn để đọc, chỉ còn lần đăng.
+  const archived = new Set(
+    data.records.flatMap((item) =>
+      item.archived_chapter ? [item.chapter_id] : [],
+    ),
+  );
+  for (const chapterId of archived)
+    if (liveRecord(data, chapterId, target)) counts.archived += 1;
+  counts.published += counts.archived;
   return counts;
 }
+
+// Chương của một lần đăng, kể cả khi Chương đang ở Lưu trữ.
+export function recordChapter(
+  data: ProgressData,
+  record: PublicationRecord,
+): ProgressChapter | undefined {
+  const chapter = data.chapters.find(
+    (item) => item.chapter_id === record.chapter_id,
+  );
+  const archived = record.archived_chapter;
+  if (chapter || !archived) return chapter;
+  const { title, chapter_no, version_no } = archived;
+  const { chapter_id, revision_id } = record;
+  return {
+    chapter_id,
+    chapter_no,
+    title,
+    volume_id: null,
+    stage: null,
+    revisions:
+      revision_id !== null && version_no !== null
+        ? [{ revision_id, version_no, pickable: false }]
+        : [],
+  };
+}
+
+export const isUpdate = (data: ProgressData, ready: Readiness): boolean =>
+  ready.is_update ??
+  liveRecord(data, ready.chapter_id, ready.target_id) !== null;
 
 export const defaultTarget = (
   targets: readonly PublishTarget[],

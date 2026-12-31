@@ -328,9 +328,9 @@
       {:else if chapter}
         <p class="note" role="status">{t("progress.dialog.no_revision")}</p>
       {/if}
-      {#if bound}
+      {#if bound || targets.length === 1}
         {@render fixed(t("progress.dialog.target"), targetName)}
-        {#if start.kind !== "edit"}
+        {#if bound && start.kind !== "edit"}
           {@render fixed(t("progress.dialog.day"), day)}
         {/if}
       {:else}

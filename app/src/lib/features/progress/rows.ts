@@ -5,6 +5,8 @@ import type { PublicationRecord } from "./progress";
 export interface RowDetail {
   readonly crumb: string;
   readonly lines: readonly string[];
+  // Liên kết của lần đăng, mở ở trình duyệt mặc định.
+  readonly link?: string;
   // Chữ của nút việc; bỏ trống khi hàng không có việc.
   readonly action?: string;
   readonly disabled?: boolean;
@@ -19,6 +21,10 @@ export interface RowView {
   readonly label: string | null;
   readonly tone: "accent" | "warm" | "muted" | "plain";
   readonly pending: boolean;
+  // Lần ghi vừa bị lỗi. Chữ của nút đi tiếp: gửi lại, hoặc bỏ qua việc lõi không nhận.
+  readonly failed?: string;
+  // Câu đầu nhóm; các hàng cùng nhóm đứng liền nhau.
+  readonly group?: string;
   readonly action: string;
   readonly actionDisabled?: boolean;
   readonly detail: RowDetail | null;

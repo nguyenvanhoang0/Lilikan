@@ -3,6 +3,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import { openLink } from "../../editor/open-link";
   import Button from "../../ui/basic/Button.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { RowView } from "./rows";
@@ -14,9 +15,20 @@
     // Việc chính của hàng: nút trong chi tiết, hoặc nút của hàng khi không có chi tiết.
     onaction: () => void;
     oncommand: (id: string) => void;
+    // Nút ở dấu «Chưa ghi được».
+    onfailed: () => void;
   }
 
-  let { row, open, ontoggle, onaction, oncommand }: Props = $props();
+  let { row, open, ontoggle, onaction, oncommand, onfailed }: Props = $props();
+
+  let linkFailed = $state(false);
+
+  // Trong ứng dụng, liên kết phải ra trình duyệt mặc định chứ không thay trang đang mở.
+  function follow(event: MouseEvent, link: string): void {
+    event.preventDefault();
+    linkFailed = false;
+    openLink(link).catch(() => (linkFailed = true));
+  }
 
   let actionSlot: HTMLSpanElement;
   let detailBox = $state<HTMLDivElement>();
@@ -57,6 +69,10 @@
     {#if row.pending}
       <span class="pending">{t("progress.pending")}</span>
     {/if}
+    {#if row.failed}
+      <span class="failed">{t("progress.not_saved")}</span>
+      <Button label={row.failed} onclick={onfailed} />
+    {/if}
   </span>
   <span class="actions">
     <span bind:this={actionSlot}>
@@ -90,6 +106,14 @@
       {#each row.detail.lines as line, index (index)}
         <p>{line}</p>
       {/each}
+      {#if row.detail.link}
+        {@const link = row.detail.link}
+        <p>
+          {t("progress.detail.link_label")}
+          <a href={link} onclick={(event) => follow(event, link)}>{link}</a>
+        </p>
+        {#if linkFailed}<p role="alert">{t("progress.link_failed")}</p>{/if}
+      {/if}
       <div class="detail-actions">
         <Button label={t("progress.back")} onclick={() => void back()} />
         {#if row.detail.action}
@@ -177,12 +201,24 @@
   }
 
   .warm {
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    /* 6%: chữ nhỏ trên Giấy ấm đạt 4,5 : 1. */
+    background: color-mix(in srgb, var(--color-warm) 6%, var(--color-paper));
     color: var(--color-warm);
   }
 
   .muted {
     color: var(--color-text-muted);
+  }
+
+  .failed {
+    color: var(--color-error);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  a {
+    color: var(--color-accent);
+    overflow-wrap: anywhere;
   }
 
   .actions {

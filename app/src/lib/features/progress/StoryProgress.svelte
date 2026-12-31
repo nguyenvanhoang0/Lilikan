@@ -18,14 +18,23 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ProgressPage from "./ProgressPage.svelte";
   import { prepare, attempt } from "./progress-write";
-  import type { ProgressAction, ProgressData } from "./progress";
+  import { isComposing } from "../../ui/overlay/keyboard";
+  import {
+    chaptersOfAction,
+    type ProgressAction,
+    type ProgressData,
+  } from "./progress";
   let { params }: FeatureViewProps = $props();
   const story = untrack(() => params.get("story")) as StoryId | null;
   const app = appCommands();
   const vault = app.vaultFolder();
   let context: ContextId;
   let data = $state.raw<PubStoryProgressGetRes>();
-  let page = $state<{ flush: () => void }>();
+  let page = $state<{
+    flush: () => void;
+    keepFocus: (prefer?: "record") => Promise<void>;
+  }>();
+  let failedChapters = $state.raw<readonly string[]>([]);
   let adding = $state(false),
     name = $state(""),
     saving = $state(false),
@@ -40,7 +49,10 @@
   let refused = false;
   let disposed = false;
   let loadingError = $state(false);
-  const queue: (ReturnType<typeof prepare> & { done: () => void })[] = [];
+  type Job = ReturnType<typeof prepare> & {
+    readonly chapters: readonly string[];
+  };
+  const queue: (Job & { done: () => void })[] = [];
   let running: Promise<void> | undefined;
   const view = $derived(
     data
@@ -132,6 +144,7 @@
       if (problem) {
         page?.flush();
         failed = work.name;
+        failedChapters = work.chapters;
         retryable = !!(problem as AppError).retry;
         if (!retryable) queue.shift();
         waiting = queue
@@ -168,10 +181,13 @@
     return running;
   }
   function capture(action: ProgressAction) {
-    const job = prepare(app, context, data!, action);
+    const job = {
+      ...prepare(app, context, data!, action),
+      chapters: chaptersOfAction(action),
+    };
     return () => enqueue(job);
   }
-  function enqueue(job: ReturnType<typeof prepare>) {
+  function enqueue(job: Job) {
     warned = false;
     return new Promise<void>((done) => {
       queue.push({ ...job, done });
@@ -197,8 +213,10 @@
   function retry() {
     error = "";
     failed = "";
+    failedChapters = [];
     waiting = "";
     warned = false;
+    void page?.keepFocus();
     if (loadingError)
       void load().then(() => {
         if (!loadingError && queue.length) void start(retryable);
@@ -236,6 +254,7 @@
       adding = false;
       name = "";
       await load();
+      await page?.keepFocus("record");
     } catch (e) {
       addError = describe(e);
       noteRefusal(e);
@@ -243,6 +262,20 @@
       saving = false;
     }
   }
+  function submitTarget() {
+    if (!saving && name.trim()) creating = add();
+  }
+  function submitOnEnter(event: KeyboardEvent) {
+    if (event.key !== "Enter" || isComposing(event)) return;
+    event.preventDefault();
+    submitTarget();
+  }
+  // Trường bị khóa lúc đang gửi nên mất focus: gửi lỗi thì trả lại để sửa ngay.
+  let targetField = $state<HTMLDivElement>();
+  $effect(() => {
+    if (addError && !saving && !uncertainTarget)
+      targetField?.querySelector("input")?.focus();
+  });
   onMount(() => {
     void load();
     const unregister = registerPendingSave(drain);
@@ -275,6 +308,17 @@
     data={view}
     situation={!data.enabled ? "off" : app.readOnly() ? "read_only" : "normal"}
     blocked={!!error}
+    failure={failedChapters.length
+      ? {
+          chapters: failedChapters,
+          label: t(
+            retryable || loadingError
+              ? "ui.basic.error_state.retry"
+              : "progress.continue",
+          ),
+        }
+      : undefined}
+    memoryKey={story ?? undefined}
     {warning}
     {capture}
     onretry={retry}
@@ -284,13 +328,18 @@
   />
 {:else if error}{@render warning()}{:else}<LoadingState />{/if}
 <Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
-  <TextField
-    label={t("progress.target_name")}
-    bind:value={name}
-    disabled={saving || uncertainTarget}
-    required
-  />
-  {#if addError}<p role="alert">{addError}</p>{/if}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div bind:this={targetField} onkeydown={submitOnEnter}>
+    <TextField
+      label={t("progress.target_name")}
+      bind:value={name}
+      error={(!uncertainTarget && addError) || undefined}
+      disabled={saving || uncertainTarget}
+      required
+    />
+  </div>
+  <!-- Chưa rõ lõi đã tạo hay chưa thì trường bị khóa: đây là lỗi của lượt gửi, không phải của chữ đã gõ. -->
+  {#if uncertainTarget && addError}<p role="alert">{addError}</p>{/if}
   {#snippet footer()}
     <Button
       label={t("progress.dialog.cancel")}
@@ -305,10 +354,9 @@
       label={uncertainTarget
         ? t("ui.basic.error_state.retry")
         : t("progress.add")}
+      variant="primary"
       disabled={saving || !name.trim()}
-      onclick={() => {
-        creating = add();
-      }}
+      onclick={submitTarget}
     />
   {/snippet}
 </Dialog>

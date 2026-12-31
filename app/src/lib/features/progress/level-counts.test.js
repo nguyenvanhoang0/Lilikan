@@ -56,6 +56,7 @@ test("60 drafts, 48 edited, 32 published, 16 in stock", () => {
     edited: 48,
     published: 32,
     stock: 16,
+    archived: 0,
   });
 });
 
@@ -70,6 +71,7 @@ test("a published chapter counts as edited; its update is not stock", () => {
     edited: 1,
     published: 1,
     stock: 0,
+    archived: 0,
   });
 });
 
@@ -89,6 +91,32 @@ test("a removed publication no longer counts", () => {
   assert.equal(levelCounts(value, ALL).edited, 0);
 });
 
+test("a published chapter in the archive still counts, once, and is named", () => {
+  const archived_chapter = { title: "", chapter_no: 9, version_no: 1 };
+  const value = data({
+    chapters: [chapter(1, null)],
+    records: [
+      record("c1"),
+      record("gone", { archived_chapter }),
+      record("gone", {
+        archived_chapter,
+        publication_id: "again",
+        published_utc_ms: 20,
+      }),
+      record("off", { archived_chapter }),
+      record("off", {
+        archived_chapter,
+        publication_id: "off-2",
+        record_kind: "unpublish",
+        published_utc_ms: 90_000_000,
+      }),
+    ],
+  });
+  const { published, archived } = levelCounts(value, ALL);
+  assert.deepEqual({ published, archived }, { published: 2, archived: 1 });
+  assert.equal(levelCounts(value, "elsewhere").archived, 0);
+});
+
 test("a chapter set back to writing leaves edited and stays in stock", () => {
   const value = data({
     chapters: [chapter(1, "writing"), chapter(2, "edited")],
@@ -99,5 +127,6 @@ test("a chapter set back to writing leaves edited and stays in stock", () => {
     edited: 1,
     published: 0,
     stock: 1,
+    archived: 0,
   });
 });

@@ -178,7 +178,7 @@ for (const second of [false, true])
       expect(await writes(page)).toHaveLength(2);
       return;
     }
-    await button(page, "Thử lại").click();
+    await button(page.getByRole("alert"), "Thử lại").click();
     await expect.poll(() => writes(page)).toHaveLength(4);
     const [, , manual, b] = await writes(page);
     expect(manual).toEqual(a);
@@ -345,7 +345,10 @@ test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi r�
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox").fill("Blog");
   await button(dialog, "Thêm").click();
-  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(dialog.getByRole("textbox")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
   await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
   await button(dialog, "Thêm").click();
   await record(page, "https://example.com/post");
@@ -484,7 +487,10 @@ for (const key of ["Escape", "×"])
     if (key === "Escape") await page.keyboard.press(key);
     else await dialog.locator(".close").click({ force: true });
     await hook.release("pubTargetCreate", 1);
-    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.getByRole("textbox")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
     expect(await close(page)).toBe(false);
     await dialog.getByRole("button", { name: /^(Thêm|Thử lại)$/ }).click();
@@ -654,10 +660,10 @@ test("Thử lại A thành công nhưng đọc lỗi vẫn nêu B", async ({ pag
   const closing = close(page);
   await hook.release("pubRecordAdd", 1);
   expect(await closing).toBe(false);
-  await button(page, "Thử lại").click();
+  await button(page.getByRole("alert"), "Thử lại").click();
   await expect(page.getByRole("alert")).toContainText("https://example.com/B");
   expect(await writes(page)).toHaveLength(3);
-  await button(page, "Thử lại").click();
+  await button(page.getByRole("alert"), "Thử lại").click();
   await expect.poll(() => writes(page)).toHaveLength(4);
   expect((await writes(page))[3].published_link).toMatch(/B$/);
 });
