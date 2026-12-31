@@ -87,6 +87,9 @@ async function pasteClosingBreak(page) {
 // Bài 30 đoạn, dòng cuối nằm ngay trên mép dưới khung, con trỏ ở đầu bài.
 async function lastLineAtEdge(page) {
   await openNewChapter(page);
+  // Đầu giấy và chân khung chờ đọc xong tên bài; hiện sau lúc cuộn thì đẩy dòng cuối ra khỏi khung.
+  await expect(page.locator("[data-cell] [data-paper-name]")).toBeVisible();
+  await expect(page.locator("[data-cell] footer.foot")).toBeVisible();
   await typeParagraphs(page, 30);
   await page.keyboard.press("Control+Home");
   await body(page).evaluate((area) => {
