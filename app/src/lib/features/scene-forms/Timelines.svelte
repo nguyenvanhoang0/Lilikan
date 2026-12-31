@@ -1,14 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { FeatureViewProps } from "../../shell/registry";
-  import Button from "../../ui/basic/Button.svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
   import type { OpId } from "../../types/gen/OpId";
+  import { lastEvents, lastStoryScenes, type LastScene } from "./last-scenes";
+  import type { TimelineItem } from "./scenes";
   import TimelineList from "./TimelineList.svelte";
 
   let { params }: FeatureViewProps = $props();
@@ -17,7 +18,7 @@
   const memory = remembered<TlTimelineAllListRes>(app, "scene-forms.timelines");
   let data = $state.raw(memory.data);
   let reading = 0;
-  let error = $state("");
+  let error = $state.raw<unknown>();
   const stories = $derived(
     data?.stories.map((s) => ({
       ...s,
@@ -27,13 +28,23 @@
   const timelines = $derived(
     data?.timelines.map((r) => ({ ...r, count: r.scene_count })) ?? [],
   );
-  const errorText = (e: unknown) =>
-    t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
-  function openTimeline(timeline: string): boolean {
+  function openTimeline(timeline: string): void {
     const query = new URLSearchParams({ timeline });
     globalThis.location.hash = `#/p/timeline?${query.toString()}`;
-    return true;
   }
+
+  async function readScenes({
+    timeline_id,
+  }: TimelineItem): Promise<readonly LastScene[]> {
+    const row = data?.timelines.find((r) => r.timeline_id === timeline_id);
+    if (!row) return [];
+    return row.story_id === null
+      ? lastEvents(
+          await app.tlViewGet({ context_id: row.context_id, timeline_id }),
+        )
+      : lastStoryScenes(await app.tlNarrativeList({ story_id: row.story_id }));
+  }
+
   // Lượt đọc sau thắng: kết quả về muộn của lượt cũ không đè danh sách vừa có thêm Timeline.
   async function read(): Promise<void> {
     const turn = ++reading;
@@ -41,8 +52,8 @@
     if (turn === reading) data = memory.data = value;
   }
   function load() {
-    error = "";
-    read().catch((e: unknown) => (error = errorText(e)));
+    error = undefined;
+    read().catch((e: unknown) => (error = e));
   }
   onMount(load);
 
@@ -69,24 +80,26 @@
       return timeline.timeline_id;
     } catch (e) {
       data = memory.data = null;
-      error = errorText(e);
+      error = e;
     }
   }
 </script>
 
-{#if error}
-  <p role="alert">{error}</p>
-  <Button label={t("ui.basic.error_state.retry")} onclick={load} />
+<!-- Đọc lại ngầm mà lỗi thì danh sách đang hiện ở lại, lỗi đứng trên nó. -->
+{#if data && error !== undefined}
+  <ErrorState {error} onretry={load} />
 {/if}
-{#if data || !error}
-  {#key params}
-    <TimelineList
-      {stories}
-      {timelines}
-      situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
-      independentEnabled={!!data?.enabled && !!data.library_context_id}
-      onopentimeline={openTimeline}
-      oncreate={create}
-    />
-  {/key}
-{/if}
+{#key params}
+  <TimelineList
+    view={`timelines:${app.vaultFolder() ?? ""}`}
+    {stories}
+    {timelines}
+    situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
+    error={data ? undefined : error}
+    onretry={load}
+    independentEnabled={!!data?.enabled && !!data.library_context_id}
+    onopentimeline={openTimeline}
+    oncreate={create}
+    readscenes={readScenes}
+  />
+{/key}

@@ -178,7 +178,7 @@ test("ca 8: no destination and a missing vault folder are not failures", async (
 });
 
 test("ca 8: a paused vault keeps the known failure quiet", async ({ page }) => {
-  await start(page, { query: "?backup-missing=workspace" });
+  await start(page, { destination: "", query: "?backup-missing=workspace" });
   await button(page, "Để sau, vẫn viết").click();
   await settle(page, { scope: LIBRARY, error: LOST });
   const scope = await write(page);

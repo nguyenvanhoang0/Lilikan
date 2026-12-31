@@ -65,10 +65,7 @@ fn operation(op: &ProfileMerge, id: Uuid, action: &str) -> archive::ArchiveOpera
 }
 
 fn same_periods(a: &[Span], b: &[Span]) -> bool {
-    let subset = |x: &[Span], y: &[Span]| {
-        x.iter()
-            .all(|s| y.iter().any(|t| s.start == t.start && s.end == t.end))
-    };
+    let subset = |x: &[Span], y: &[Span]| x.iter().all(|s| y.iter().any(|t| s.period == t.period));
     subset(a, b) && subset(b, a)
 }
 
@@ -167,8 +164,11 @@ pub(in crate::modules::m03_rel) fn remap_log(
             }
             for span in &mut r.spans {
                 span.id = copied_span(r.id, span.id);
-                span.start = bound(std::mem::replace(&mut span.start, Bound::Unknown));
-                span.end = bound(std::mem::replace(&mut span.end, Bound::Unknown));
+                if let Period::Between { start, end } = &mut span.period {
+                    for b in [start, end] {
+                        *b = bound(std::mem::replace(b, Bound::Unknown));
+                    }
+                }
             }
             // Nhật ký giữ khoảng theo thứ tự ID để so khi hoàn tác.
             r.spans.sort_by_key(|span| span.id);

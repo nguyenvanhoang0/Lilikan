@@ -266,7 +266,7 @@ test("P-E79 part 2 case 2: returning to the Timeline tab shows its list in every
   await installLatency(page, 25);
   await page.goto("/#/");
   const tab = (name) => page.getByRole("tab", { name, exact: true });
-  const rows = page.locator("[data-timeline]");
+  const rows = page.locator("[data-item]");
   await tab("Timeline").click();
   await expect(rows.first()).toBeVisible();
   const scroll = () =>
@@ -285,7 +285,7 @@ test("P-E79 part 2 case 2: returning to the Timeline tab shows its list in every
       '[role="tab"][aria-selected="true"]',
     );
     return selected?.textContent.trim() === "Timeline"
-      ? document.querySelectorAll("[data-timeline]").length
+      ? document.querySelectorAll("[data-item]").length
       : null;
   });
   await tab("Timeline").click();
@@ -304,16 +304,18 @@ test("P-E79 part 2 case 5: a failed background read keeps the Timeline list and 
   await installLatency(page, 0);
   await page.goto("/#/");
   const tab = (name) => page.getByRole("tab", { name, exact: true });
-  const rows = page.locator("[data-timeline]");
+  const rows = page.locator("[data-item]");
   await tab("Timeline").click();
   await expect(rows.first()).toBeVisible();
   await tab("Wiki").click();
   await ipc(page).fail("tlTimelineAllList", undefined, "db.busy");
   await tab("Timeline").click();
-  const alert = page.getByRole("tabpanel").getByRole("alert");
-  await expect(alert).toBeVisible();
+  const retry = page
+    .getByRole("tabpanel")
+    .getByRole("button", { name: "Thử lại", exact: true });
+  await expect(retry).toBeVisible();
   await expect(rows.first()).toBeVisible();
-  await button(page, "Thử lại").click();
-  await expect(alert).toHaveCount(0);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
   await expect(rows.first()).toBeVisible();
 });
