@@ -380,7 +380,7 @@ test("leaving the embedded library tab waits for a failed update", async ({
 }) => {
   await start(page);
   await page.goto("/#/library");
-  await page.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
+  await page.getByRole("tab", { name: /^Ý tưởng/ }).click();
   await capture(page);
   await fault(page, { command: "ideaUpdate", hold: true, code: "db.busy" });
   await editor(page).fill("Chữ trong tab");

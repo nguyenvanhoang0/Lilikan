@@ -180,8 +180,9 @@ graph LR
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E65 |
 | 5 | [P-F34](../phieu/P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề sửa được sau khi tạo (thêm 30/12) | P-E42, P-E38 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Mệnh đề: lượt «Nền»; dời Chương làm đổi ai biết (gộp 30/12) | P-E41, P-E42 |
-| 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-G14, P-M85 |
+| 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-G71 |
 | 2 | [P-G14](../phieu/P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Nhiều điều cùng lúc, chỉ trong Chương này (lõi) (thêm 30/12) | P-M85 |
+| 3 | [P-G71](../phieu/P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Bản ghi kề bên khi gỡ, sửa, cất Chương (lõi) (tách 31/12) | P-G14 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |

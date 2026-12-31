@@ -38,6 +38,7 @@ const CHAPTER_URL = `#/studio/${STORY.context_id}/${CHAPTER.doc_id}`;
 const DRAFT_URL = `#/studio/${DRAFT.context_id}/${DRAFT.doc_id}`;
 const SAMPLE_KEY = "lilikan.sample";
 const LOCKED = messages["library.draft.locked"];
+const READ_ONLY = messages["loi.vault.read_only"];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(installSampleHook);
@@ -51,7 +52,7 @@ const calls = async (page, command) =>
 const heading = (page) => page.getByRole("heading", { level: 1 });
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-const draftTab = (page) => page.getByRole("tab", { name: /^Bản thảo · / });
+const draftTab = (page) => page.getByRole("tab", { name: /^Bản thảo / });
 const rows = (page) => page.getByRole("tabpanel").getByRole("listitem");
 const section = (page) => page.getByRole("region", { name: /^Bản thảo · / });
 const nameField = (page) => page.getByRole("textbox", { name: /^Đổi tên / });
@@ -91,8 +92,8 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   await expect(
     page
       .getByRole("main")
-      .getByRole("button", { name: /^(Tạo nháp|Truyện mới)$/ }),
-  ).toHaveText(["Tạo nháp", "Truyện mới"]);
+      .getByRole("button", { name: /^(Tạo nháp|\+ Tạo Truyện)$/ }),
+  ).toHaveText(["Tạo nháp", "+ Tạo Truyện"]);
   await expect(button(page, "Tạo nháp")).toHaveClass(/primary/);
 
   await button(page, "Tạo nháp").click();
@@ -124,7 +125,7 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   await page.keyboard.press("ArrowLeft");
 
   await back(page).click();
-  await expect(draftTab(page)).toHaveText("Bản thảo · 1");
+  await expect(draftTab(page)).toHaveText("Bản thảo 1");
   await expect(
     page.getByRole("heading", { name: /Chưa có gì trong/ }),
   ).toHaveCount(0);
@@ -148,8 +149,8 @@ test("B59-1 a named draft keeps its name and the Library action comes first", as
   await page.goto("/");
   const actions = page.getByRole("main").getByRole("button");
   await expect(actions.nth(0)).toHaveText("+ Tạo nháp");
-  await expect(actions.nth(1)).toHaveText("Truyện mới");
-  await expect(draftTab(page)).toHaveText("Bản thảo · 1");
+  await expect(actions.nth(1)).toHaveAccessibleName("Thêm thao tác Thư viện");
+  await expect(draftTab(page)).toHaveText("Bản thảo 1");
   await expect(rows(page)).toContainText("Ghi chép về Bến Gió");
   // Dải tab nằm dưới nhóm Truyện như bảng B1.
   const shelf = await page
@@ -167,7 +168,7 @@ test("B59-2 creating again while the first draft is blank reopens it", async ({
   await expect(editor(page)).toBeFocused();
   const first = page.url();
   await back(page).click();
-  await expect(draftTab(page)).toHaveText("Bản thảo · 1");
+  await expect(draftTab(page)).toHaveText("Bản thảo 1");
   await expect(rows(page)).toContainText("Bản thảo chưa đặt tên");
   await button(page, "+ Tạo nháp").click();
   await expect(editor(page)).toBeFocused();
@@ -376,6 +377,8 @@ test("B59-6 a read-only vault locks the buttons and Ctrl+N and says why", async 
     // Kho trống. Đứng cuối vì kho mẫu giữ trong sessionStorage của tab.
     ["&sample=empty#/library", "Tạo nháp"],
   ]) {
+    // Thư viện đã có dải báo chỉ đọc nên nút và Ctrl+N nói đúng câu của dải đó (P-E73).
+    const why = hash.startsWith("#/story") ? LOCKED : READ_ONLY;
     await page.goto("about:blank");
     if (name === "Tạo nháp") {
       await page.goto("/");
@@ -386,10 +389,10 @@ test("B59-6 a read-only vault locks the buttons and Ctrl+N and says why", async 
     await expect(button(page, name)).toBeDisabled();
     await expect(
       page.getByRole("group", { name, exact: true }),
-    ).toHaveAccessibleDescription(LOCKED);
+    ).toHaveAccessibleDescription(why);
     await page.keyboard.press("Control+n");
     await expect(
-      page.getByRole("status").filter({ hasText: LOCKED }),
+      page.locator("[data-toast]").filter({ hasText: why }),
     ).toBeVisible();
     expect(await calls(page, "edDocCreate")).toEqual([]);
   }
@@ -398,7 +401,7 @@ test("B59-6 a read-only vault locks the buttons and Ctrl+N and says why", async 
 test("B59-7 twenty-five drafts show 10, then 20, then 25", async ({ page }) => {
   await page.goto("/");
   await expect(draftTab(page)).toBeVisible();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(heading(page)).toHaveText("Truyện chưa đặt tên");
   await page.evaluate(
     ([key, context]) => {
@@ -423,7 +426,7 @@ test("B59-7 twenty-five drafts show 10, then 20, then 25", async ({ page }) => {
   await page.goto("about:blank");
   await page.goto("/#/library");
   const more = button(page, "Hiện thêm");
-  await expect(draftTab(page)).toHaveText("Bản thảo · 25");
+  await expect(draftTab(page)).toHaveText("Bản thảo 25");
   await expect(rows(page)).toHaveCount(10);
   await expect(rows(page).first()).toContainText("Nháp 1");
   await more.click();
@@ -548,7 +551,7 @@ test("B59-9 a failed draft list leaves the shelf usable", async ({ page }) => {
   await expect(page.getByText(messages["loi.db.busy"])).toBeVisible();
   await expect(draftTab(page)).toHaveCount(0);
   await button(page, "Thử lại").click();
-  await expect(draftTab(page)).toHaveText("Bản thảo · 1");
+  await expect(draftTab(page)).toHaveText("Bản thảo 1");
 });
 
 test("B59-9 a failed draft list leaves the Story and Volume pages usable", async ({

@@ -442,7 +442,7 @@ const written = (page) =>
 async function openChapter(page, next = PLAIN) {
   await page.addInitScript(installSampleHook);
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(writing(page)).toBeFocused();
   await writing(page).evaluate(

@@ -1,6 +1,7 @@
 use std::{
     collections::BTreeSet,
     fs,
+    num::NonZeroU32,
     path::{Path, PathBuf},
 };
 
@@ -16,10 +17,11 @@ use crate::{
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, capture_package,
             },
-            rebuild::tests::{add_draft, workspace_request},
+            rebuild::tests::{add_draft, cursor, index_generation, workspace_request},
             storage::{DbFile, Vault},
         },
         n2_library::{LibStoryCreateReq, create_story_fixture},
+        n5_search::{SearchIndex, SearchProjectors, search_status, update_search_index},
     },
 };
 
@@ -268,4 +270,49 @@ fn rejects_invalid_configuration_without_registering_a_vault() {
         assert_eq!(fixture.registry().registered(), 0);
         assert!(!fixture.stage().exists());
     }
+}
+
+// Nghiệm thu P-G16 Phần 2 ca 6: kho phục hồi giữ ID của kho cũ nên ID không phân biệt được hai chỉ mục.
+// Chỉ mục phải mới tinh, kể cả khi lượt dựng dở trước để lại tệp của kho cũ trong vùng tạm.
+#[test]
+fn a_restored_library_never_starts_from_the_old_index() {
+    let mut fixture = RestoreFixture::new("goi-truyen");
+    let folder = fixture.root.folder("original");
+    let snapshots = fixture.root.folder("snapshots");
+    let (source, opened) = vault_open(workspace_request(
+        &fixture.root.0,
+        "original-workspace",
+        Some(&folder),
+    ))
+    .unwrap();
+    add_draft(&source);
+    let limit = NonZeroU32::new(100).unwrap();
+    let index = SearchIndex::bind(&source, SearchProjectors::default()).unwrap();
+    update_search_index(&index, limit, 1).unwrap();
+    assert_eq!(index_generation(&source), 1);
+    fixture.source = capture(&source, &snapshots);
+    drop((index, source));
+    fs::create_dir_all(fixture.stage()).unwrap();
+    fs::copy(
+        fixture.root.0.join("original-workspace/index.sqlite3"),
+        fixture.stage().join("index.sqlite3"),
+    )
+    .unwrap();
+
+    let result =
+        vault_backup_restore(&fixture.request(), &fixture_codecs(), &fixture.registry()).unwrap();
+    assert_eq!(Some(result.vault_id), opened.vault_id);
+    let restored = fixture.registry().opened(result.vault_id);
+    let status = search_status(&restored).unwrap();
+    assert_eq!((status.updating, status.generation), (true, None));
+
+    let index = SearchIndex::bind(&restored, SearchProjectors::default()).unwrap();
+    update_search_index(&index, limit, 1).unwrap();
+    let mark: i64 = restored
+        .read(DbFile::Index, |db| {
+            Ok(db.query_row("SELECT indexed_seq FROM search_meta", [], |row| row.get(0))?)
+        })
+        .unwrap();
+    assert_eq!(cursor(&restored), ("running".to_owned(), mark));
+    assert!(!search_status(&restored).unwrap().updating);
 }

@@ -48,6 +48,9 @@ mod wiki;
 #[path = "import_package/config.rs"]
 mod config;
 
+#[path = "import_package/shelf.rs"]
+mod shelf;
+
 #[path = "import_package/story_copy.rs"]
 mod story_copy;
 
