@@ -159,7 +159,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-149 | 🟠 | Wiki: danh sách, hồ sơ | Đổi «Số mục mỗi trang» không có tác dụng, danh sách luôn 24 hàng | TL nhận: P-F54 |
 | HD-150 | 🟠 | Wiki: danh sách, hồ sơ | Không khớp: không có «Bỏ lọc», Esc không xóa chữ tìm; P-E05 chỉ thêm «+ Tạo hồ sơ» | TL nhận: P-F54 |
 | HD-151 | 🟠 | Wiki: danh sách, hồ sơ | Sang trang vẫn đứng ở cuối danh sách; tới trang cuối bằng bàn phím thì focus về `body` (`Pagination` dùng chung) | TL nhận: P-F54 |
-| HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | TL nhận: P-F54 |
+| HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | TL nhận: P-F54; con trỏ ở trang hồ sơ đã sửa, danh sách còn |
 | HD-153 | 🟡 | Wiki: danh sách, hồ sơ | Đang tải: mất ô tìm và bộ lọc, không `aria-busy`; nên vào P-E79 | TL nhận: P-F54 |
 | HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | TL nhận: P-F54 |
 | HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | TL nhận: P-F54 |
@@ -282,7 +282,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | TL nhận: P-F62 |
 | HD-273 | 🟠 | Bảng lệnh và Mở nhanh | Dòng chọn sẵn là lệnh khớp giữa từ: gõ «ghi» rồi Enter thì bật chữ nghiêng, «>mở» chọn «Một khung»; nên sửa cả thiết kế | TL nhận: P-F70 |
 | HD-274 | 🟠 | Bảng lệnh và Mở nhanh | «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» không ra gì dù hai cột đã chạy thật; chưa phiếu nào nhận | TL nhận: P-F70; vế menu P-F05 |
-| HD-275 | 🟠 | Bảng lệnh và Mở nhanh | Dòng «Đổi tên» ghi F2, nhưng F2 bấm từ vùng viết không làm gì | mở, TL gửi chủ dự án ở #1521 |
+| HD-275 | 🟠 | Bảng lệnh và Mở nhanh | Dòng «Đổi tên» ghi F2, nhưng F2 bấm từ vùng viết không làm gì | TL nhận: P-F63 hàng 6 (đã gộp, chưa xem lại trên màn) |
 | HD-276 | 🟡 | Bảng lệnh và Mở nhanh | Menu nguồn sai: «Tìm và thay · Thêm» mà Soạn thảo không có menu «Thêm»; nên thêm vào P-F05 | TL nhận: P-F05 |
 | HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | TL nhận: P-F70 |
 | HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | TL nhận: P-F70 |
@@ -375,10 +375,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-365 | 🟡 | Ý tưởng | Nơi chứa và «Sao chép từ…» dính thành một câu dưới tên ý; nên vào P-F45 | TL nhận: P-F45 (hàng 9g) |
 | HD-366 | 🟡 | Ý tưởng | Ý chưa đặt tên: đầu hộp in lại cả ý, 600 ký tự chiếm chín dòng | TL nhận: P-F45 (hàng 9h) |
 | HD-367 | 🟡 | Ý tưởng | Kho chưa có Truyện: «Dùng trong Truyện…», «Sao chép để dùng riêng…» mờ mà không nói vì sao | TL nhận: P-F45 (hàng 9i) |
-| HD-368 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Trang Tìm kiếm: Esc đóng hộp «Ghi ý» thì rời luôn trang, chữ gõ tiếp vào bản thảo (`SearchPage.svelte:729`); chưa có phiếu | mở |
-| HD-369 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Hộp «Gắn nơi dùng» mở ra với con trỏ ở ×: Enter là đóng, chưa gắn; nên vào P-F45 hàng 9c | mở |
-| HD-370 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Tab, Shift+Tab ra khỏi ô ghi ý: con trỏ sang thanh trạng thái, ray; hàng 10 của P-F45 làm đúng chữ thì bàn phím không tới được «Gắn vào», cần sửa | mở |
-| HD-371 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Kho chỉ đọc: Ctrl+Shift+I trong Soạn thảo im lặng, ⋯ mất lệnh «Ghi ý nhanh» thay vì mờ; nên vào P-F45 | mở |
-| HD-372 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Đang ghi ý: ô không có dấu gì, chữ gõ thêm bị bỏ; nên vào P-F45 | mở |
-| HD-373 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Nháp chưa đặt tên: ô ghi ý ghi «Bản thảo chưa đặt tên» trong khi tab ghi dòng đầu; nên vào P-F45 | mở |
-| HD-374 | 🟡 | Ghi ý nhanh, cột Ý tưởng | «Xem ý của cả Truyện» ở Truyện chưa có ý: «Không có mục khớp bộ lọc.», không nút nào; nên vào P-F45 | mở |
+| HD-368 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Trang Tìm kiếm: Esc đóng hộp «Ghi ý» thì rời luôn trang, chữ gõ tiếp vào bản thảo (`SearchPage.svelte:729`); chưa có phiếu | TL nhận: P-F45 |
+| HD-369 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Hộp «Gắn nơi dùng» mở ra với con trỏ ở ×: Enter là đóng, chưa gắn; nên vào P-F45 hàng 9c | TL nhận: P-F45 |
+| HD-370 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Tab, Shift+Tab ra khỏi ô ghi ý: con trỏ sang thanh trạng thái, ray; hàng 10 của P-F45 làm đúng chữ thì bàn phím không tới được «Gắn vào», cần sửa | TL nhận: P-F45 |
+| HD-371 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Kho chỉ đọc: Ctrl+Shift+I trong Soạn thảo im lặng, ⋯ mất lệnh «Ghi ý nhanh» thay vì mờ; nên vào P-F45 | TL nhận: P-F45 |
+| HD-372 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Đang ghi ý: ô không có dấu gì, chữ gõ thêm bị bỏ; nên vào P-F45 | TL nhận: P-F45 |
+| HD-373 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Nháp chưa đặt tên: ô ghi ý ghi «Bản thảo chưa đặt tên» trong khi tab ghi dòng đầu; nên vào P-F45 | TL nhận: P-F45 |
+| HD-374 | 🟡 | Ghi ý nhanh, cột Ý tưởng | «Xem ý của cả Truyện» ở Truyện chưa có ý: «Không có mục khớp bộ lọc.», không nút nào; nên vào P-F45 | TL nhận: P-F45 |
+| HD-375 | 🟠 | Wiki: danh sách, hồ sơ | Hồ sơ Dùng chung: Lưu trữ, Đổi tên, Nhãn và trang Soạn không nói sẽ đổi cho mọi Truyện đang dùng; chưa phiếu nào nhận | mở |
+| HD-376 | 🟠 | Wiki: danh sách, hồ sơ | Hộp «Tên khác»: gõ tên rồi bấm «Xong» hay Esc thì mất, không hỏi; nên vào P-F54 cạnh hàng 12 | mở |
+| HD-377 | 🟠 | Wiki: danh sách, hồ sơ | Tạo hồ sơ xong đứng ở trang đọc trống, phải bấm «Soạn» mới viết được (A15); chưa phiếu nào nhận | mở |
+| HD-378 | 🟠 | Wiki: danh sách, hồ sơ | Wiki tắt: chỉ «Tính năng này đang tắt ở đây.», không có «Mở Bộ công cụ» (A20); nên vào P-F62 cùng HD-171 | mở |
+| HD-379 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: hồ sơ khác nhãn vẫn chọn được, bị chặn rồi vẫn hiện chiều gộp và năm nhóm số 0; nên vào P-K22 | mở |
+| HD-380 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: «Thử lại» xong focus về `body` | mở |
+| HD-381 | 🟡 | Wiki: danh sách, hồ sơ | Hồ sơ ở Lưu trữ thiếu nút «Xem trong Lưu trữ»; nên vào P-F54 hàng 10 | mở |
+| HD-382 | 🟡 | Wiki: danh sách, hồ sơ | Viền nút «Soạn» 1,28 đến 1,62 : 1; nhãn loại xuống dòng khi tên dài; ⋯ chỉ đọc ghi lý do ở hai trong bảy lệnh | mở |
