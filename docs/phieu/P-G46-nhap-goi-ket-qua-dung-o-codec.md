@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, Wiki, Lịch; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-E28](P-E28-noi-man-nhap-goi.md).
-- **Bản sửa của** Không có. Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md).
+- **Bản sửa của** Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo mô phỏng [#1721](https://github.com/nguyenvanhoang0/Lilikan/pull/1721). TL sửa 1/1 theo mô phỏng [#1721](https://github.com/nguyenvanhoang0/Lilikan/pull/1721).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1721 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,9 @@
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 118 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 200 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 144–215 | 144–215 | 207 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–260 | 215–260 | 129 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 24–70 | 24–70 | 117 |
 
 ## Mục tiêu
 
@@ -56,9 +59,11 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1, 2: bản ghi gộp giống hệt máy thì codec trả «dùng lại» như các bản ghi khác, để biên nhận không tính là đã lấy. Không sửa `resume.rs` để cho qua.
 - Ca 2b, 2c: cùng một lượt gộp mà chỉ khác trạng thái hoàn tác thì theo máy, codec trả «dùng lại», hậu kiểm dùng chung luật đó. **Lấy** bản gói của hồ sơ liên quan thì vẫn chặn bằng `merge_state` như ca 8 của P-M88.
-- Ca 4: codec của M5 biết cha được Lấy mà gói không có con thì bỏ con ở máy.
+- Ca 4: `RestoreCodec` thêm hai hàm **có sẵn cách làm mặc định**, chỉ M5 viết lại: «cha này ở máy có con mà gói không có không», dùng lúc xem trước; và «bỏ các con đó», gọi cho mọi cha được Lấy **kể cả khi gói không có bản ghi nào của mô-đun**. Nay `load_import` chỉ được gọi khi có gì để nạp.
+- Ca 7: giữ nguyên `unresolved_items`, thêm `leftover_items`: [{ `kind`, `id`, `title?`, `story_title?`, `reason` }], đã gom theo mục. Tên của Truyện, Quyển, Chương, bản thảo N1 đọc từ bảng lõi, kể cả ở Lưu trữ (ca 7b); tên của mục thuộc mô-đun lấy qua một hàm nữa của `RestoreCodec`, vắng thì để trống và màn ghi theo loại.
+- Ca 2b: hậu kiểm ở `m02_wiki/package/load.rs` không đòi chuyển hướng khi máy đã hoàn tác lượt gộp đó.
 - Ca 6: lấy từ `import_receipts.target_scope_id` khi chạy tiếp.
-- [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md), #1411, #1488 chạm cùng thư mục: bên gộp sau lấy `main`.
+- [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md), [P-F88](P-F88-don-sau-cac-dot-31-12.md) (#1706) chạm cùng thư mục: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -79,11 +84,7 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 ## Không làm
 
-Giao diện; phục hồi.
-
-## Bàn giao
-
-Điền trước khi mở PR.
+Đổi bố cục màn nhập (chỉ đổi phần đọc ở `import-source.ts`); phục hồi.
 
 ## Bàn giao
 
