@@ -174,3 +174,73 @@ fn search_finds_the_text_of_a_translation() {
     assert_eq!(found["hits"][0]["language_tag"], "en");
     assert_eq!(search("cối xay")["hits"][0].get("language_tag"), None);
 }
+
+// Ca 4: dời Chương rồi hoàn tác, dời Quyển, Lưu trữ và khôi phục Quyển: bản dịch luôn ở Chương của nó.
+#[test]
+fn a_translation_follows_every_structure_change() {
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let chapter = p.chapter();
+    p.write(&json!(p.vi), "Chương một.");
+    let doc = p.app.call("tr_translation_create", p.creation())["doc_id"].clone();
+    let volume = p.app.call(
+        "lib_volume_create",
+        json!({"op_id":op(),"story_id":p.story}),
+    )["volume_id"]
+        .clone();
+    let stamp = p.app.call(
+        "lib_chapter_list",
+        json!({"story_id":p.story,"context_id":p.context,"scope":"story","volume_id":null}),
+    )["stamp"]
+        .clone();
+    let moved = json!({"op_id":op(),"story_id":p.story,"context_id":p.context,"stamp":stamp,
+        "volume":{"kind":"existing","volume_id":volume},
+        "moves":[{"chapter_id":chapter,"before_chapter_id":null}]});
+    let expect = |volume: &Value| {
+        let place = p.place(&doc);
+        assert_eq!(place["chapter_id"], chapter);
+        assert_eq!(place["role_code"], "translation");
+        assert_eq!(&place["volume_id"], volume);
+        assert_eq!(p.status()[0]["translations"][0]["doc_id"], doc);
+    };
+    p.app.call("lib_chapters_move", moved.clone());
+    expect(&volume);
+    p.app.call(
+        "lib_chapters_move_undo",
+        json!({"op_id":op(),"move_op_id":moved["op_id"]}),
+    );
+    expect(&Value::Null);
+
+    p.app.call(
+        "lib_chapter_move",
+        json!({"op_id":op(),"story_id":p.story,"context_id":null,"chapter_id":chapter,
+            "volume_id":volume,"before_chapter_id":null}),
+    );
+    // Quyển thứ hai để lượt dời Quyển thật sự đổi thứ tự.
+    p.app.call(
+        "lib_volume_create",
+        json!({"op_id":op(),"story_id":p.story}),
+    );
+    p.app.call(
+        "lib_volume_move",
+        json!({"op_id":op(),"story_id":p.story,"volume_id":volume,"before_volume_id":null}),
+    );
+    expect(&volume);
+    p.app.call(
+        "lib_volume_delete",
+        json!({"op_id":op(),"story_id":p.story,"volume_id":volume,"mode":"archive"}),
+    );
+    assert_eq!(p.status(), json!([]));
+    assert_eq!(
+        p.app.call(
+            "lib_draft_list",
+            json!({"context_id":p.context,"volume_id":null,"offset":null,"limit":null}),
+        )["total"],
+        1
+    );
+    p.app.call(
+        "vault_restore",
+        json!({"op_id":op(),"object_id":volume,"outside_volume":false}),
+    );
+    expect(&volume);
+}

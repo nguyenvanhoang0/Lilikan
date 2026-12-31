@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Đối chiếu bản dịch, Thư viện, sao lưu.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254. TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
@@ -90,14 +90,14 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 4, 5, 7 đỏ trước khi sửa.
-- [ ] Số đo lượt đọc trạng thái ở 1.000 Chương.
+- [x] Số đo lượt đọc trạng thái ở 1.000 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -106,4 +106,32 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** phần lõi và lệnh xong, chờ duyệt. Giao diện ở [P-F58](P-F58-noi-mo-va-tao-ban-dich.md). Đã đọc 13/13.
+
+**Đã có**
+
+- N2 `translation_places.rs`: `attach_translation`, `detach_translation`, `chapter_of_doc`, điểm nối `DraftChapterHook`. M10 `placement.rs` quyết đích: bản gốc ở Chương nào thì bản dịch ở đó, kể cả bản dịch của bản dịch.
+- N4 `VersionHook`: phiên bản mới mang mốc nguồn mà bản cũ đang đúng với, «chưa rà»; hoàn tác lượt tạo phiên bản vẫn được.
+- Ba lệnh `tr_source_clear`, `tr_source_clear_undo`, `tr_story_status`; migration `m10_tr/0003`; gói ghi hai cột chỉ khi có.
+- Chỗ cũ của các bản dịch đã theo vào Chương nằm ở `after.translations` của lượt `chapter_from_doc`, cho [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md).
+- **Số đo** `tr_story_status`, bản debug, 1.001 Chương, 20.001 bản dịch: 0,82 đến 0,87 giây.
+
+**Cách hiểu đã chọn**
+
+- Doc chính, phần của Chương bị đánh dấu là bản dịch: `input.invalid` ở `translated_doc_id`.
+- Nguồn ngoài: không đổi chỗ của Doc, trạng thái `unreviewed`. Bản thảo chỉ có nguồn ngoài vẫn thành Chương được.
+- Bản gốc vừa có v2 mà chữ chưa khác: có dấu `source_has_newer_version`, chưa «cần rà».
+- Bản dịch có vào số đếm của Tìm kiếm, vì nay là kết quả ở Chương; đổi kỳ vọng P-C18 của `counts_only_prose_in_chapter_roles`.
+- Đổi kỳ vọng của P-B50 ở ba ca (Quyển của bản dịch, hai ca danh sách bản thảo): bản dịch của Chương không còn là bản thảo.
+
+**Ngoài Phạm vi sửa:** `n3_editor/language.rs`, một điều kiện: câu báo trùng ngôn ngữ phải gọi bản dịch bằng tên riêng, không thì ca P-G24 hỏng.
+
+**Chưa có bộ thử:** xóa vĩnh viễn (ca 4) và Sao chép Truyện (ca 11), vì app chưa có lệnh nào làm hai việc này; nhập gói có hai cột mới vào kho đã có dữ liệu chỉ được giữ bằng bộ thử codec sẵn có.
+
+**Câu hỏi cho TL**
+
+1. Lượt Hoàn tác cần một sự kiện ở `core_events` nhưng danh mục chưa có mã riêng. Đang dùng `structure.moved` kèm `undo_of`. Có cần mã riêng không?
+2. Bỏ đánh dấu một bản ở Chương mà không có nguồn nào: không có dòng để giữ `cleared_op_id`, nên không hoàn tác được và gửi lại trả `notfound.object`. Chấp nhận không?
+3. Khi nhật ký sự kiện đã dọn, gửi lại một lượt Hoàn tác cũ trả `conflict.state`. Chấp nhận không?
+
+**Tiêu hao:** một phiên, vượt mốc 150k token.

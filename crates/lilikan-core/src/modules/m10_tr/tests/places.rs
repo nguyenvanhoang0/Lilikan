@@ -18,6 +18,7 @@ use crate::{
             lib_chapter_create, lib_chapter_move, lib_doc_place_get, lib_draft_list,
             lib_draft_to_chapter_with_hooks, lib_drafts_move,
         },
+        n2_library::{LibStoryCreateReq, LibStoryGetReq, lib_story_create, lib_story_get},
         n3_editor::EdDocRenameReq,
         n4_versions::{
             VerCreateReq, VerCreateUndoReq, VerListReq, ver_create_undo_with_hooks,
@@ -606,6 +607,53 @@ fn replaying_a_creation_ignores_the_clock() {
     f.save(f.vi_doc, "Chương một, sửa.");
     bind(&f, made.doc_id, made.version_id, f.vi_doc).unwrap();
     assert_eq!(create_translation(&f.vault, &req, 2_000).unwrap(), made);
+}
+
+// Việc còn lại của duyệt #1175: gửi lại lượt tạo từ ngữ cảnh khác thì từ chối, không trả Doc của nơi kia.
+#[test]
+fn replaying_a_creation_from_another_context_is_refused() {
+    let f = Fixture::new();
+    let req = CreateTranslationReq {
+        op_id: OpId::new(),
+        context_id: f.context_id,
+        source_doc_id: f.vi_doc,
+        source_revision_id: f.versions(f.vi_doc)[0].tip_revision_id,
+        language_tag: "en".into(),
+        title: String::new(),
+    };
+    create_translation(&f.vault, &req, 10).unwrap();
+    let story = lib_story_create(&f.vault, LibStoryCreateReq { op_id: OpId::new() }, 11)
+        .unwrap()
+        .story_id;
+    let elsewhere = lib_story_get(&f.vault, LibStoryGetReq { story_id: story })
+        .unwrap()
+        .context_id;
+    let again = CreateTranslationReq {
+        context_id: elsewhere,
+        ..req
+    };
+    let error = create_translation(&f.vault, &again, 12).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+}
+
+// Việc còn lại của duyệt #1175: mốc nguồn không còn thì giờ lưu của nó trống, bản dịch vẫn hiện.
+#[test]
+fn a_missing_source_revision_has_no_saved_time() {
+    let f = Fixture::new();
+    let bound = f.save(f.vi_doc, "Chương một.");
+    let made = make(&f, f.vi_doc, "en");
+    f.save(f.vi_doc, "Chương một, đã sửa.");
+    f.simulate_missing_revision(bound);
+    let rows = list_translations(&f.vault, f.context_id, f.vi_doc)
+        .unwrap()
+        .translations;
+    assert_eq!(rows[0].doc_id, made);
+    assert_eq!(rows[0].source_saved_utc_ms, None);
+    assert_eq!(rows[0].source.status, Some(SourceStatus::SourceMissing));
+    assert_eq!(
+        status_of(&f, made).status,
+        TrTranslationStatus::SourceMissing
+    );
 }
 
 // Ca 9: số câu SQL không theo số Chương hay số bản dịch.

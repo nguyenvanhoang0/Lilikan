@@ -70,16 +70,16 @@ pub fn clear_source(
 /// Bật lại đúng các liên kết mà lượt `target_op_id` đã gỡ, nên dấu «đã rà» còn nguyên, rồi đưa Doc về Chương
 /// của bản gốc. Gửi lại cùng `op_id` không ghi thêm. Lượt không có, đã hoàn tác bằng lượt khác, hoặc giữa
 /// chừng Doc đã gắn nguồn khác hay thành Chương trả `conflict.state`; Doc hay Chương ở Lưu trữ trả
-/// `notfound.archived`.
+/// `notfound.archived`. Kèm ngữ cảnh của Doc để adapter ghi nhận Doc vừa đổi.
 pub fn undo_clear_source(
     vault: &Vault,
     req: &TrSourceClearUndoReq,
     now: UtcMs,
-) -> Result<TrSourceClearUndoRes, AppError> {
+) -> Result<(ContextId, TrSourceClearUndoRes), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        if let Some((doc_id, target)) = undo_of(tx, "op_id", req.op_id)? {
+        if let Some((context, doc_id, target)) = undo_of(tx, "op_id", req.op_id)? {
             return if target == req.target_op_id {
-                Ok(TrSourceClearUndoRes { doc_id })
+                Ok((context, TrSourceClearUndoRes { doc_id }))
             } else {
                 Err(conflict("Undo op_id already used"))
             };
@@ -104,7 +104,7 @@ pub fn undo_clear_source(
         )?;
         follow_source(tx, req.op_id, context, doc_id, now)?;
         record_undo(tx, req, context, doc_id, now)?;
-        Ok(TrSourceClearUndoRes { doc_id })
+        Ok((context, TrSourceClearUndoRes { doc_id }))
     })
 }
 
@@ -156,26 +156,34 @@ fn record_undo(
     Ok(())
 }
 
-/// Lượt hoàn tác bỏ đánh dấu có `field` là `id`: Doc và lượt đã được hoàn tác. `field` là hằng trong mã.
-fn undo_of(conn: &Connection, field: &str, id: OpId) -> Result<Option<(DocId, OpId)>, AppError> {
-    let found: Option<([u8; 16], String)> = conn
+/// Lượt hoàn tác bỏ đánh dấu có `field` là `id`: ngữ cảnh, Doc và lượt đã được hoàn tác. `field` là hằng trong mã.
+fn undo_of(
+    conn: &Connection,
+    field: &str,
+    id: OpId,
+) -> Result<Option<(ContextId, DocId, OpId)>, AppError> {
+    let found: Option<([u8; 16], [u8; 16], String)> = conn
         .query_row(
             &format!(
-                "SELECT object_id, json_extract(payload, '$.undo_of') FROM core_events
+                "SELECT context_id, object_id, json_extract(payload, '$.undo_of') FROM core_events
                  WHERE event_kind = 'structure.moved' AND object_kind = 'doc'
                    AND json_extract(payload, '$.undo_of') IS NOT NULL
                    AND json_extract(payload, '$.{field}') = ?1
                  LIMIT 1"
             ),
             [id.0.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
     found
-        .map(|(doc, target)| {
+        .map(|(context, doc, target)| {
             let target = Uuid::parse_str(&target)
                 .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
-            Ok((DocId::from_bytes(doc), OpId(target)))
+            Ok((
+                ContextId::from_bytes(context),
+                DocId::from_bytes(doc),
+                OpId(target),
+            ))
         })
         .transpose()
 }

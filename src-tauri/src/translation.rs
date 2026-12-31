@@ -97,7 +97,13 @@ pub(crate) fn tr_source_clear_undo(
     state: State<'_, AppState>,
     req: TrSourceClearUndoReq,
 ) -> Result<TrSourceClearUndoRes, AppError> {
-    undo_clear_source(&state.session()?.vault, &req, utc_now_ms()?)
+    let session = state.session()?;
+    let (context_id, res) = undo_clear_source(&session.vault, &req, utc_now_ms()?)?;
+    session.automatic.note_saved(DocTarget {
+        context_id,
+        doc_id: res.doc_id,
+    });
+    Ok(res)
 }
 
 /// Trạng thái dịch của mọi Chương. Chạy ngoài luồng cửa sổ vì đọc cả Truyện.
