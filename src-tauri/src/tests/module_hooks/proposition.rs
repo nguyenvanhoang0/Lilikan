@@ -354,7 +354,7 @@ impl Desk {
         assert_eq!(before(&off), before(&on), "timeline off, {what}");
     }
     /// Dời lượt như màn gửi: đủ bộ trường, chỗ mới, có hoặc không có `sort`.
-    fn move_to(&self, turn: &Value, place: &Value, sort: Option<&Value>) {
+    fn move_request(&self, turn: &Value, place: &Value, sort: Option<&Value>) -> Value {
         let old = self.turn(turn);
         let mut content = self.lie(place.clone());
         if old["kind"] == "witness" {
@@ -366,7 +366,10 @@ impl Desk {
         if let Some(sort) = sort {
             content["sort"] = sort.clone();
         }
-        self.set("prop_turn_update", json!({"turn_id":turn,"turn":content}));
+        json!({"op_id":op(),"turn_id":turn,"turn":content})
+    }
+    fn move_to(&self, turn: &Value, place: &Value, sort: Option<&Value>) {
+        self.set("prop_turn_update", self.move_request(turn, place, sort));
     }
     /// Thứ tự khi Timeline bật, rồi khi tắt.
     fn both_orders(&self) -> [Vec<Value>; 2] {
@@ -450,8 +453,12 @@ fn undoing_a_move_survives_turns_added_later_to_earlier_scenes() {
                 moved[from].remove(i);
                 moved[to].push(turn.clone());
                 d.assert_stands(turn, &moved.concat(), &format!("move {what}"));
-                d.move_to(turn, &places[from], Some(&sort));
+                let undo = d.move_request(turn, &places[from], Some(&sort));
+                d.on("prop_turn_update", undo.clone());
                 d.assert_stands(turn, &ids, &format!("undo {what}"));
+                // Gửi lại thì lưu đúng `sort` cũ, thứ tự khi Timeline bật không đổi.
+                d.on("prop_turn_update", undo);
+                assert_eq!(d.ids(), ids, "resent undo {what}");
             }
         }
     }

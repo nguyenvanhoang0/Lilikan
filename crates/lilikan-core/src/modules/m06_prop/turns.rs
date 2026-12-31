@@ -562,8 +562,8 @@ pub fn update_turn(
 ///
 /// Số ở chỗ cũ không bao giờ đổi, để Hoàn tác bằng `sort` cũ đưa lượt về đúng vị trí: dời lên thì
 /// lượt và các việc đứng trước nó lùi xuống, dời xuống hoặc từ Chương khác tới thì lượt và các
-/// việc đứng sau nó tăng lên. Thứ tự trong từng cảnh giữ nguyên. Lượt không đổi chỗ, không đổi
-/// số, hoặc Timeline tắt, thì không làm gì.
+/// việc đứng sau nó tăng lên. Thứ tự trong từng cảnh giữ nguyên. Lượt không đổi chỗ, hoặc
+/// Timeline tắt, thì không làm gì: đặt rõ `sort` tại chỗ được lưu đúng số đó.
 fn make_room(
     tx: &Transaction,
     order: &NarrativeOrder,
@@ -590,7 +590,7 @@ fn make_room(
         return Ok(());
     };
     let was = old.place().and_then(|place| order.position_of(place));
-    if was == Some(here) && old.sort == sort {
+    if was == Some(here) {
         return Ok(());
     }
     turns.retain(|t| t.0.0 == here.0);
