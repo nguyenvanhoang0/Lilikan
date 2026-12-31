@@ -104,9 +104,11 @@
     });
   });
 
+  // Chỉ bộ nhớ chung mới giữ ảnh sau khi khung đóng; bộ nhớ riêng đi cùng khung nên phải thu hồi hết.
   onDestroy(() => {
-    release(current, true);
-    release(next, true);
+    const keep = covers !== undefined;
+    release(current, keep);
+    release(next, keep);
   });
 
   function decoded(layer: Layer): void {
