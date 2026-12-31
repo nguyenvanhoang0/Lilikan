@@ -53,6 +53,7 @@ export function sampleImportPreview(
       copy_blocked: null,
       take_incoming_allowed: true,
       take_incoming_blocked: null,
+      kept_local: [],
       settled_by_keeping: [],
     })),
     conflicts: [],

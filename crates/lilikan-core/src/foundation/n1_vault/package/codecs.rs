@@ -149,6 +149,12 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
         Ok(Default::default())
     }
+    /// Bản dịch và bản gốc mà bản ghi đang nối, theo ID nguồn. Trống khi bản ghi không nối hai Doc
+    /// hoặc liên kết đã hết hiệu lực. Xem trước dùng để báo hai bên đang cùng ngôn ngữ.
+    fn language_pair(&self, _record: &Value) -> Option<(Uuid, Uuid)> {
+        None
+    }
+
     /// Bản ghi này lấy được bản gói không. `group` là mọi bản ghi cùng codec trong gói;
     /// cả hai theo ID nguồn. Chỉ đọc. Xem trước dùng để mờ lựa chọn, đường nhập gọi lại
     /// trước lô đầu nên kết quả chỉ phụ thuộc kho và gói. Lỗi đọc kho truyền nguyên.

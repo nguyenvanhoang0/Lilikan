@@ -138,9 +138,9 @@ fn c03_completion_receipt_reports_persisted_unresolved_items() {
     assert_eq!(target.number("SELECT count(*) FROM doc_revisions"), 1);
 }
 
-// Nghiệm thu P-A25 ca 3b: cùng nội dung vẫn giữ xung đột metadata nếu chọn nhận.
+// Nghiệm thu P-A25 ca 3b, đổi theo P-G28 ca 2: cùng nội dung, chọn nhận thì lấy tên, không sinh bản chữ mới.
 #[test]
-fn c03_take_incoming_keeps_metadata_conflicts_visible() {
+fn c03_take_incoming_takes_the_title_of_the_same_text() {
     let source = Fixture::new();
     let chapter = ChapterPackage::capture(&source);
     let target = Fixture::from_package(&chapter.path).unwrap();
@@ -159,37 +159,25 @@ fn c03_take_incoming_keeps_metadata_conflicts_visible() {
         .unwrap();
     let codecs = CodecRegistry::default();
     let package = source.package(chapter.story, &codecs);
-    let receipt = assert_receipt(
-        &target,
-        target
-            .import(
-                &package,
-                &codecs,
-                &[(chapter.chapter, "take_incoming")],
-                false,
-            )
-            .unwrap(),
-    );
-    assert_eq!(
-        receipt["unresolved_items"],
-        json!([{
-            "item_key": format!("chapter:{{\"chapter_id\":\"{}\"}}", chapter.chapter),
-            "outcome": {"code": "conflict.state"}
-        }])
-    );
-    assert_eq!(head(&target), local);
-    let title: String =
-        target.read(|db| db.query_row("SELECT title FROM chapters", [], |row| row.get(0)));
-    assert!(title.is_empty());
-    let kept = target
-        .import(&package, &codecs, &[(chapter.chapter, "keep_local")], false)
-        .unwrap();
-    assert_eq!(assert_receipt(&target, kept)["unresolved_items"], json!([]));
-    assert!(
-        results(&target, latest_job(&target))
-            .iter()
-            .any(|(key, result)| key.starts_with("chapter:") && result == "keep_local")
-    );
+    let title = || -> String {
+        target.read(|db| db.query_row("SELECT title FROM chapters", [], |row| row.get(0)))
+    };
+    for (choice, expected) in [("keep_local", ""), ("take_incoming", "Lời mở")] {
+        let imported = target
+            .import(&package, &codecs, &[(chapter.chapter, choice)], false)
+            .unwrap();
+        assert_eq!(
+            assert_receipt(&target, imported)["unresolved_items"],
+            json!([])
+        );
+        assert!(
+            results(&target, latest_job(&target))
+                .iter()
+                .any(|(key, result)| key.starts_with("chapter:") && result == choice)
+        );
+        assert_eq!(title(), expected);
+        assert_eq!(head(&target), local);
+    }
 }
 
 // Nghiệm thu P-A25 ca 9: chỉ gói Toàn Thư viện cùng mã kho được hòa giải.
