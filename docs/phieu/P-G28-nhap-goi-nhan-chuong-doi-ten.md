@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 235 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 418 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 246 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 419 |
 | 3 | `docs/phieu/P-A64-xem-truoc-goi-du-du-lieu.md` | dòng 30–70 | 30–70 | 927 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 136 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 100–120 | 100–120 | 54 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 438–470 | 438–470 | 179 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 159 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 100–120 | 100–120 | 76 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 438–470 | 438–470 | 181 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 288–323 | 288–323 | 121 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 28–58 | 28–58 | 83 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/resume.rs` | dòng 849–915 | 849–915 | 211 |

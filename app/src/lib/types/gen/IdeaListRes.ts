@@ -23,6 +23,10 @@ library_id: string | null,
  */
 tag_names: Array<string> | null, 
 /**
+ * Có chữ tìm mà chỉ mục chưa kịp theo kho, nên trang này có thể thiếu ý vừa sửa.
+ */
+index_updating: boolean, 
+/**
  * Trang kết quả.
  */
 items: Array<IdeaSummary>, };

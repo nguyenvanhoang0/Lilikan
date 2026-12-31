@@ -243,7 +243,7 @@ pub(super) fn search_in(
 
 /// Thế hệ đang công bố và luật để đọc nó, hoặc `None` khi chỉ mục của kho khác hay phiên bản lạ. Phải
 /// đọc trong cùng ảnh chụp với câu tìm: chỉ mục mới công bố xen giữa thì luật cũng đổi theo.
-fn readable_index(
+pub(super) fn readable_index(
     index: &Connection,
     vault_id: [u8; 16],
 ) -> Result<Option<(IndexMeta, Analyzer)>, AppError> {
@@ -251,28 +251,6 @@ fn readable_index(
         let analyzer = meta.reader(vault_id)?;
         Some((meta, analyzer))
     }))
-}
-
-/// Cho mô-đun tự truy vấn thế hệ đang công bố, cả khi đó là chỉ mục của phiên bản trước.
-/// `read` nhận ảnh chụp chỉ mục, số thế hệ và cụm FTS5 của `query` theo đúng luật của chỉ mục đó.
-/// Trả `None` khi chưa có chỉ mục đọc được; lỗi đọc dùng mã của Vault.
-pub fn read_search_index<T>(
-    vault: &Vault,
-    workspace: &Connection,
-    query: &str,
-    read: impl FnOnce(&Connection, i64, &str) -> Result<T, AppError>,
-) -> Result<Option<T>, AppError> {
-    let Some(id) = vault_id(workspace)? else {
-        return Ok(None);
-    };
-    let result = vault.read_index(|index| {
-        let Some((meta, analyzer)) = readable_index(index, id)? else {
-            return Ok(None);
-        };
-        let pattern = Pattern::new(query, analyzer);
-        read(index, meta.generation, &pattern.matching).map(Some)
-    })?;
-    Ok(result.flatten())
 }
 
 /// Gộp phạm vi, bộ lọc và mô-đun đang bật thành danh sách nguồn mà câu truy vấn chỉ mục nhận.

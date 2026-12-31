@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, cây gia đình.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 26 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-52. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 26 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-52. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Phần 2 chuyển thành [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md).
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** —
@@ -57,17 +57,6 @@ Cha Hạnh và chú Tám đều là con ông Sáu. Ở cây gia đình, tác gi�
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; tối đa 30 con.
 - **Ngoài miền:** so với tuổi, ngày sinh (lõi chưa có năm sinh); thứ tự giữa các họ hàng xa theo vai vế dòng họ.
-
-## Phần 2 · Mẹ kế, em chồng, em vợ có tên gọi (MD-320)
-
-Một commit riêng, cùng sửa `m03_rel/direct/family.rs` và `terms.rs`. Nay những người này có trong cây mà app không nói là gì.
-
-| # | Tình huống | Được |
-|---|---|---|
-| 11 | Cha Hạnh lấy vợ kế ở Chương 30; nhìn từ Hạnh | «mẹ kế»; chồng sau của mẹ là «cha dượng». Chỉ khi người đó không phải cha mẹ đã ghi |
-| 12 | Anh chị em của chồng, của vợ | «anh chồng», «chị chồng», «em chồng», «anh vợ», «chị vợ», «em vợ»; chưa biết ai lớn hơn thì hai từ như ca 2 |
-| 13 | Hôn nhân đã kết thúc | theo luật sẵn có của hôn nhân đã kết thúc |
-| 14 | Vợ của em chồng, cụ, con riêng của mẹ kế | không có từ: trả đường đi để màn ghi như ca 11 của [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) |
 
 ## Tiến độ
 

@@ -38,10 +38,14 @@ pub(super) struct Pattern {
 impl Pattern {
     /// Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
     pub fn new(query: &str, analyzer: Analyzer) -> Self {
+        Self::with_folding(query, analyzer, !has_accents(query))
+    }
+
+    /// `folded` do nơi gọi chọn, khi cụm chỉ là một phần của ô tìm.
+    pub fn with_folding(query: &str, analyzer: Analyzer, folded: bool) -> Self {
         let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
         let folded_key = fold_accents(query);
         let accented = phrase("body", &analyzer.accented(query));
-        let folded = !has_accents(query);
         Self {
             matching: if folded {
                 phrase("body_folded", &folded_key)

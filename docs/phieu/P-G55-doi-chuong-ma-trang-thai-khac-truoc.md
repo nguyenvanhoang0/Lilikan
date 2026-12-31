@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Quan hệ, Cần xử lý.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–200 | 1–200 | 742 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 369 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 394 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–160 | 1–160 | 661 |
 | 4 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
 
@@ -42,7 +42,7 @@ Hạnh nhận con dao của cha ở Chương 14 và dùng nó ở Chương 18. T
 | 5 | Giá trị trước và sau đều «Chưa xác định» | không báo |
 | 6 | Quan hệ «đang giữ», «đang ở», bậc: người giữ khác trước | vào cùng việc của Chương |
 | 7 | Chính bản ghi bắt đầu ở Chương bị dời | theo việc sẵn có của P-M69, không báo hai lần |
-| 8 | Trường không đổi theo thời gian; công cụ tắt; hồ sơ ở Lưu trữ | không xét |
+| 8 | Trường không có bản ghi theo mốc nào (không xét dấu `time_varying` cũ); công cụ tắt; hồ sơ ở Lưu trữ | không xét |
 | 9 | Mở từ Cần xử lý | tới Chương đó, danh sách điều khác trước ở cạnh, mỗi điều mở được hồ sơ |
 | 10 | 3.000 Chương, dời 50 Chương, 200 hồ sơ | số câu SQL không theo số Chương; ghi số đo |
 

@@ -23,7 +23,7 @@ use crate::{
         },
         definition::{
             NewDefinition, ValueKind, create_definition, get_definition, rename_definition,
-            set_definition_hidden,
+            set_definition_hidden, set_definition_many,
         },
         profile::{NewProfile, create_profile},
         section::add_catalog_section,
@@ -397,4 +397,19 @@ fn wiki_off_or_a_read_only_vault_blocks_picking_only() {
         pick(&vault, STORY, "voice").unwrap_err().code,
         "vault.read_only"
     );
+}
+
+// Nghiệm thu P-G14: Sức khỏe, Đồ mang theo tạo từ nay bật sẵn «Nhiều điều cùng lúc»; trường khác thì không.
+#[test]
+fn health_and_belongings_start_with_many_things() {
+    let (_directory, vault) = vault();
+    for (code, many) in [("health", true), ("belongings", true), ("voice", false)] {
+        pick(&vault, STORY, code).unwrap();
+        let field = get_definition(&vault, STORY, code).unwrap();
+        assert_eq!((field.many, field.builtin), (many, true), "{code}");
+    }
+    // Chọn lại trường tác giả đã đổi về một giá trị thì giữ lựa chọn đó.
+    set_definition_many(&vault, STORY, "health", false).unwrap();
+    pick(&vault, STORY, "health").unwrap();
+    assert!(!get_definition(&vault, STORY, "health").unwrap().many);
 }
