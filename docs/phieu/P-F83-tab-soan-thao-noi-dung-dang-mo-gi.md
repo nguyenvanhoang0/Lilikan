@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 31/12 7:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0711-soan-thao-tab.md), HD-316 đến HD-321. TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** —
 
 ## Mục lục đọc
 

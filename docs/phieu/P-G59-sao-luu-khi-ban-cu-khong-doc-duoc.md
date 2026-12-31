@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Sao lưu tự động, Cài đặt, thanh trạng thái.
-- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
+- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -41,7 +41,7 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 | 4c | Lỗi đọc đĩa ở một tệp của bản cũ, thư mục của phạm vi còn liệt kê được | — | như ca 1 |
 | 5 | Lần sau đọc lại được | — | trở lại bình thường, hết ghi chú |
 | 6 | Nơi lưu mất giữa lúc kiểm bản cũ | ngay sau tệp đầu | dừng, báo mất nơi lưu, không ghi gì |
-| 7 | Bản cũ sai băm | — | như nay |
+| 7 | Bản cũ sai băm; riêng tệp nhật ký sai băm | — | như nay; theo ca 4b của [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), P-G65 chưa gộp thì như nay |
 | 8 | Hỏi trạng thái của một Truyện, của Toàn Thư viện | — | chỉ đọc kê khai, không ghi, không dọn, không đổi chỉ dấu; phép kiểm đủ chỉ chạy lúc tạo bản và phục hồi |
 | 9 | 24 Truyện báo «đã đổi» liền nhau | — | giao diện hỏi lại Toàn Thư viện **một** lần |
 | 8b | Ngắt ngay sau khi công bố, mở lại | ngay sau công bố | lượt sao lưu kế ghi độ phủ đúng một lần |
