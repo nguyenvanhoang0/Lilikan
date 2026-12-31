@@ -183,7 +183,9 @@ test("HD-170 the retry at the top of the page also clears the toast", async ({
   await expect(toast(page)).toContainText(STALE);
   await button(page.getByRole("alert"), "Thử lại").click();
   await expect(scene(page, "Tên mới")).toHaveCount(1);
-  await expect(toast(page)).toHaveText(/^\s*Đã lưu cảnh «Tên mới»\.\s*Hoàn tác\s*$/);
+  await expect(toast(page)).toHaveText(
+    /^\s*Đã lưu cảnh «Tên mới»\.\s*Hoàn tác\s*$/,
+  );
   await expect(title(page)).toBeFocused();
 });
 
