@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 204 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 159 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 105 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 165 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 104 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 49 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 150 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 41 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 108 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 224 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
 

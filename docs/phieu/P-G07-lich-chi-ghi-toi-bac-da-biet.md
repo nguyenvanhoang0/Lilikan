@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, trục thế giới.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66 (đỏ), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa và tách 30/12 theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310): phần nhãn sang P-G10. Vòng 2 [#1319](https://github.com/nguyenvanhoang0/Lilikan/pull/1319): TL chốt nốt; dời số dòng khi P-E39 gộp. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 1 đến 4. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 4 đến 6.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
@@ -88,6 +88,7 @@ Cảnh 4 lúc 4:40 ngày 278. Tác giả gắn cho cảnh 5 cùng ngày, chưa q
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 8 đỏ trước khi sửa.
 - [x] Bộ thử của P-M46, P-M89, P-M90, P-M97, P-M98, P-M99 đạt; chỉ đổi kỳ vọng ở ca coi bậc trống là 0, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1411 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +115,5 @@ Màn ([P-E40](P-E40-noi-man-lich.md)).
 - **Phiếu kế:** P-G10, P-E40. **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** xem trước với mốc theo lịch thì màn lấy độ dài ở đâu? `cal_scene_time_preview` chỉ nhận phút, còn `cal_convert` phải giữ như nay. Ghi «năm 812» rồi xem trước mà không gửi độ dài thì hộp báo khác kết quả lưu. Đề xuất: P-G10 (đang sửa `cal_convert`) trả thêm độ dài cho mỗi mốc; lõi đã có `mark_extent` để dùng.
+
+**Đóng phiếu (TL, 30/12):** PR #1411 đã gộp vào `main` qua PR ghép #1589. Không còn mục nào.

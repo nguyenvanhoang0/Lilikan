@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai). TL sửa 30/12 theo mô phỏng [#1453](https://github.com/nguyenvanhoang0/Lilikan/pull/1453). TL chốt 30/12 theo mô phỏng vòng 2 [#1469](https://github.com/nguyenvanhoang0/Lilikan/pull/1469). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1469 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1469 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
@@ -87,6 +87,7 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
 - [x] Bộ thử của P-M42, P-M52, P-M53, P-M71, P-M84, P-G05 đạt. Chỉ được đổi kỳ vọng ở các ca đòi `max_count_exceeded` trên «sư phụ của», «vợ chồng» (mười chỗ, kể tên ở Bàn giao): chuyển sang một loại vẫn chặn, hoặc đòi ghi được kèm nhắc.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1499 đã duyệt Đạt.
 
 ## Không làm
 
@@ -113,3 +114,5 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
   2. Vòng cha mẹ có đầu «Chưa rõ» nay bị chặn. Kho cũ lỡ có vòng đó vẫn mở và đọc được, nhưng lấy lại từ Lưu trữ thì báo vòng. Chấp nhận không?
   3. Bảng loại mẫu trong đặc tả 30/11 §4.3 còn ghi vợ chồng, sư phụ «tối đa 1»; cần thêm «chỉ nhắc».
 - **Tiêu hao:** 1 phiên, không có số đo. Ngữ cảnh ước tính đã qua mốc 150k token; làm nốt vì phần còn lại chỉ là bộ kiểm.
+
+**Đóng phiếu (TL, 30/12):** PR #1499 đã gộp vào `main` qua PR ghép #1589. Hai câu của vòng 1 đã chốt 30/12: vợ chồng, sư phụ thứ hai chỉ nhắc, không chặn.

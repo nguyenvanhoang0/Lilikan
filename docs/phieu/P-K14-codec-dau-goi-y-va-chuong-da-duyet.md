@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144). P-M34 để hai bảng cho «phiếu codec sau», P-K04 không nhận. TL sửa 30/12 theo mô phỏng [#1482](https://github.com/nguyenvanhoang0/Lilikan/pull/1482). TL chốt 30/12 theo mô phỏng vòng 2 [#1491](https://github.com/nguyenvanhoang0/Lilikan/pull/1491).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)
 
 ## Mục lục đọc
@@ -71,8 +71,11 @@ Tác giả để «Lan» lại sau ở Chương 20 và đã duyệt Chương 19.
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa trừ ca 6 (dữ liệu dựng bằng SQL trong bộ thử, vì chưa mã nào ghi hai bảng).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1547 đã duyệt Đạt).
 - [ ] Bộ thử gói của M2 đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1547 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1547 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,3 +98,5 @@ Ghi hai bảng (P-K05); giao diện.
 1. Nhận đầu cùng nội dung như trên có đúng ý ca 5 («không trỏ sang bản khác») không? Đã hiểu «bản khác» là khác chữ.
 2. Lấy Chương đã đổi mà gói duyệt một mốc **cũ hơn** đầu: N1 chưa đưa mốc đó vào, nên lượt duyệt bị bỏ và nêu ở biên nhận; nhập lại lần nữa rồi Lấy thì có. Chấp nhận không?
 3. Doc đang Lấy mà gói không có hàng nào của hai bảng thì dấu của máy ở lại, vì không phân biệt được với gói cũ (ca 6). Có cần phân biệt không?
+
+**Đóng phiếu (TL, 30/12):** PR #1547 đã gộp vào `main` qua PR ghép #1589. Ba câu ở Bàn giao đã trả lời ở PR.

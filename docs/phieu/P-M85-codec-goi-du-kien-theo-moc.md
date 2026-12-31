@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có dữ kiện theo mốc; lệnh và giao diện Wiki × Timeline 9-7 (dự kiến).
 - **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ. Sửa 28/12 (TL) theo mô phỏng #1004, chủ dự án đồng ý 28/12 21:11: chỗ kiểm `profile_kind`, dạng của `value`, kho đích có hàng chưa mang được, ID dạng 16 byte trong nhật ký gộp, liên kết tới việc Cần xử lý ở bản sao. Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** ; [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** 9-7 (Kế hoạch đợt 4), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K23](P-K23-nguon-cua-du-kien.md)
 
 ## Mục lục đọc
@@ -104,6 +104,7 @@
 - [x] Bộ thử codec của M1, M2, M3, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [x] 20.000 dữ kiện: ghi số đo sao lưu, phục hồi ở Bàn giao; số câu SQL lúc chụp không theo số hồ sơ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1536 đã duyệt Đạt.
   Lệnh kiểm tại máy đã đạt, chờ CI.
 
 ## Không làm
@@ -126,3 +127,5 @@ Lệnh và giao diện 9-7; luật gộp giá trị quan hệ trùng ([P-M82](P-
 **Câu hỏi cho TL:** ba câu vòng 1 đã có Quyết định TL 30/12. Còn một câu mới, ngoài phạm vi phiếu:
 
 1. Gói có một lượt gộp hồ sơ, nhập lần hai vào cùng kho và giữ bản máy cho mọi mục khác nhau: lượt nhập đã chốt xong nhưng N1 vẫn báo `db.integrity` «Invalid import commit evidence». Bản ghi `wiki_merge` của M2 được ghi nhận `take_incoming` dù kho không đổi. Cũng gặp khi nhập lại sau `conflict.state` ở trên, vì lô M2 đã ghi trước M7. Mã M2, N1 không thuộc phiếu này. Có mở phiếu sửa không?
+
+**Đóng phiếu (TL, 30/12):** PR #1536 đã gộp vào `main` qua PR ghép #1589. Câu của người làm đã có P-G46 nhận.
