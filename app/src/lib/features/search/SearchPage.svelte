@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type {
     DraftResults,
@@ -11,6 +11,7 @@
     WikiType,
   } from "../../bridge/search";
   import { t } from "../../i18n/translate";
+  import type { StoryId } from "../../types/gen/StoryId";
   import { PARAMS } from "../../types/gen/params";
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
@@ -20,8 +21,11 @@
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { isComposing, stepIndex } from "../../ui/overlay/keyboard";
   import ConditionChip from "./ConditionChip.svelte";
+  import SearchElsewhere from "./SearchElsewhere.svelte";
   import SearchPreview from "./SearchPreview.svelte";
   import SearchResults from "./SearchResults.svelte";
+  import { withStoryScopes } from "../../bridge/search";
+  import { choiceOf, pickScope, storyOf } from "./scopes";
   import {
     CONDITIONS,
     DOC_KINDS,
@@ -39,6 +43,7 @@
     groupWiki,
     matchMode,
     readSegments,
+    splitTitles,
     withoutAccents,
     type Condition,
     type ResultRow,
@@ -72,7 +77,9 @@
   const limit = Math.max(...PAGE_SIZES);
   const wikiLimit = 20;
 
-  let scopes = $state<ScopeOption[]>([]);
+  let scopes = $state.raw<ScopeOption[]>([]);
+  // Truyện đang có Quyển ở «Trong».
+  let scopesOf = $state<StoryId>();
   let index = $state<SampleIndexStatus | null>(null);
   let data = $state.raw<DraftResults | null>(null);
   let wiki = $state.raw<WikiRow[]>([]);
@@ -115,11 +122,15 @@
   );
   const size = $derived(advanced ? preferences.size : PAGE_SIZES[0]);
   const scope = $derived(
-    (preferences.preferCurrentDraft
-      ? scopes.find((option) => option.kind === "draft")
-      : undefined) ??
-      scopes.find((option) => option.kind === preferences.scope) ??
-      scopes[0],
+    pickScope(scopes, preferences.scope, preferences.preferCurrentDraft),
+  );
+  const scopeStory = $derived(scope && storyOf(scope));
+  // Truyện không có Quyển thì không có phạm vi nào hẹp hơn để khuyên chọn.
+  const canNarrow = $derived(
+    scope?.kind === "story" &&
+      scopes.some(
+        (option) => option.kind === "volume" && storyOf(option) === scopeStory,
+      ),
   );
   const mode = $derived(preferences.override ?? matchMode(query));
   const opposite = $derived(mode === "accented" ? "folded" : "accented");
@@ -184,10 +195,13 @@
   const visibleConditions = $derived(
     CONDITIONS.filter((key) => key !== "wiki_type" || types.length > 0),
   );
-  const pageRows = $derived(data ? draftRows(data, unit, sort) : []);
+  const split = $derived(data && splitTitles(data));
+  const body = $derived(split?.body ?? null);
+  const titles = $derived(split?.titles ?? []);
+  const pageRows = $derived(body ? draftRows(body, unit, sort) : []);
   const density = $derived(
-    data
-      ? groupChapters(data.rows).filter((row) => row.hits[0].kind === "chapter")
+    body
+      ? groupChapters(body.rows).filter((row) => row.hits[0].kind === "chapter")
       : [],
   );
   // Lõi chỉ trả về một phần đoạn khớp khi quá nhiều; lúc đó không ghi số tính từ phần đã đọc.
@@ -203,19 +217,20 @@
     densityVolumes(densityBars(data?.chapters ?? [], density, complete)),
   );
   const volumeTotals = $derived(
-    data && complete
+    body && complete
       ? // Nháp có nhóm riêng trong danh sách, không tính vào «Ngoài Quyển».
         draftRows(
-          { ...data, rows: data.rows.filter(({ kind }) => kind === "chapter") },
+          { ...body, rows: body.rows.filter(({ kind }) => kind === "chapter") },
           "volume",
           "story",
         ).filter((row) => row.kind === "volume")
       : [],
   );
   const storyTitle = $derived(
-    scope?.kind === "library" || scope?.kind === "draft"
-      ? undefined
-      : scopes.find((option) => option.kind === "story")?.title,
+    scopeStory &&
+      scopes.find(
+        (option) => option.kind === "story" && storyOf(option) === scopeStory,
+      )?.title,
   );
   const maxDensity = $derived(
     Math.max(1, ...density.map((row) => row.hits.length)),
@@ -225,9 +240,12 @@
   const visibleRows = $derived(
     pageRows.slice((currentPage - 1) * size, currentPage * size),
   );
-  const rows = $derived<ResultRow[]>([...wiki, ...visibleRows]);
+  const rows = $derived<ResultRow[]>([...titles, ...wiki, ...visibleRows]);
   const selected = $derived(
-    rows.find((row) => row.key === selectedKey) ?? visibleRows[0] ?? wiki[0],
+    rows.find((row) => row.key === selectedKey) ??
+      visibleRows[0] ??
+      titles[0] ??
+      wiki[0],
   );
   // Khóa của dòng cấp Đoạn có thêm mã đoạn, nên Chương đang xem lấy từ chính chỗ khớp.
   const viewedChapter = $derived(
@@ -235,16 +253,14 @@
   );
   // Cấp Đoạn có mỗi đoạn một dòng, nên k / N và ← → đi theo các đoạn của Chương chứa nó.
   const siblings = $derived(
-    !data || !selected || !("hits" in selected)
+    !body || !selected || !("hits" in selected)
       ? []
-      : unit === "segment"
-        ? chapterHits(data.rows, selected.hits[0].hit.source_id)
+      : selected.kind === "segment"
+        ? chapterHits(body.rows, selected.hits[0].hit.source_id)
         : selected.hits,
   );
   const segmentPosition = $derived(
-    unit === "segment" && selected && "hits" in selected
-      ? siblings.indexOf(selected.hits[0])
-      : segment,
+    selected?.kind === "segment" ? siblings.indexOf(selected.hits[0]) : segment,
   );
   const visibleKeys = $derived(resultView?.visibleKeys() ?? []);
   const selectedIndex = $derived(visibleKeys.indexOf(selected?.key ?? ""));
@@ -295,9 +311,11 @@
             ? index.index.updating
               ? "building"
               : "missing"
-            : index.index.updating
-              ? "updating"
-              : "ready",
+            : index.index.stalled
+              ? "stalled"
+              : index.index.updating
+                ? "updating"
+                : "ready",
   );
 
   function typeTitle(code: string) {
@@ -361,9 +379,38 @@
     const selectedHint = hint;
     if (!adapter) return;
     let current = true;
-    void adapter.searchScopes(selectedHint).then(
+    const chosen = untrack(() => preferences.scope.storyId);
+    void adapter.searchScopes({ ...selectedHint, chosen }).then(
       (next) => {
-        if (current) scopes = next;
+        if (!current) return;
+        scopes = next;
+        const part = next.find(
+          ({ kind }) => kind === "volume" || kind === "doc",
+        );
+        // Truyện không có phần nào thì đọc lại một lần ở lượt dưới, kết quả vẫn trống.
+        scopesOf = part && storyOf(part);
+      },
+      (received: unknown) => {
+        if (current) error = received;
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  // Chọn Truyện khác thì đọc Quyển của Truyện đó.
+  $effect(() => {
+    void retry;
+    const adapter = commands;
+    const story = scopeStory;
+    if (!adapter || !story || story === scopesOf) return;
+    let current = true;
+    void adapter.searchStoryScopes({ story_id: story, hint }).then(
+      (parts) => {
+        if (!current) return;
+        scopes = withStoryScopes(scopes, story, parts);
+        scopesOf = story;
       },
       (received: unknown) => {
         if (current) error = received;
@@ -410,6 +457,7 @@
           !previous ||
           previous.rebuilding !== next.rebuilding ||
           previous.index.updating !== next.index.updating ||
+          previous.index.stalled !== next.index.stalled ||
           previous.index.generation !== next.index.generation
         )
           index = next;
@@ -418,11 +466,15 @@
         if (
           next.rebuilding ||
           next.index.updating ||
+          next.index.stalled ||
           next.index.generation === null
         )
           poll = globalThis.setTimeout(
             () => void readStatus(),
-            SAMPLE_STATUS_INTERVAL_MS,
+            // Đang kẹt thì chờ thưa hơn: lõi chỉ thử lại khi có câu tìm mới (phiếu P-G26).
+            next.index.stalled
+              ? PARAMS.tim.hoi_lai_khi_ket
+              : SAMPLE_STATUS_INTERVAL_MS,
           );
       } catch (received) {
         if (current) statusError = received;
@@ -635,9 +687,9 @@
   }
 
   function showChapter(key: string, focus = true) {
-    if (!data) return;
+    if (!body) return;
     preferences.unit = "chapter";
-    const index = draftRows(data, "chapter", sort).findIndex(
+    const index = draftRows(body, "chapter", sort).findIndex(
       (item) => item.key === key,
     );
     if (index < 0) return;
@@ -846,20 +898,22 @@
       <Dropdown
         label={t("search.scope.label")}
         variant="field"
-        value={scope?.kind ?? ""}
+        value={scope?.key ?? ""}
         disabled={!scopes.length}
         options={scopes.map((option) => ({
-          value: option.kind,
+          value: option.key,
           label: scopeTitle(option),
+          indented: option.kind === "volume" || option.kind === "doc",
           description:
-            option.kind === "draft"
+            option.kind === "draft" ||
+            (option.kind === "story" && !option.current)
               ? undefined
               : t(`search.scope.${option.kind}_detail`),
         }))}
         onchange={(value) => {
-          const next = scopes.find((option) => option.kind === value);
+          const next = scopes.find((option) => option.key === value);
           if (next) {
-            preferences.scope = next.kind;
+            preferences.scope = choiceOf(next);
             preferences.preferCurrentDraft = false;
           }
           editing = undefined;
@@ -995,8 +1049,10 @@
       />
     </div>
   {/if}
-  {#if indexState === "updating"}
-    <div class="banner" role="status">{t("search.index.updating_note")}</div>
+  {#if indexState === "updating" || indexState === "stalled"}
+    <div class="banner" role="status">
+      {t(`search.index.${indexState}_note`)}
+    </div>
   {/if}
 
   <div class="grid" data-search-grid>
@@ -1105,15 +1161,15 @@
         {/if}
         {#if data && partial && !searching}
           <p class="partial" role="status">
-            {data.counts_capped
-              ? t("search.results.partial_capped", {
-                  shown: segmentsRead,
-                  total: formatCount(data.counts.segments),
-                })
-              : t("search.results.partial", {
-                  shown: segmentsRead,
-                  total: data.counts.segments,
-                })}
+            {t(
+              `search.results.partial${data.counts_capped ? "_capped" : ""}${canNarrow ? "" : "_only"}`,
+              {
+                shown: segmentsRead,
+                total: data.counts_capped
+                  ? formatCount(data.counts.segments)
+                  : data.counts.segments,
+              },
+            )}
           </p>
         {/if}
         {#if advanced && density.length}
@@ -1202,6 +1258,7 @@
           {#if rows.length}
             <SearchResults
               bind:this={resultView}
+              {titles}
               {wiki}
               drafts={visibleRows}
               {selected}
@@ -1236,6 +1293,7 @@
                     onclick={clearFilters}
                   />{/if}
               </div>
+              <SearchElsewhere {query} owner={scope.owner} />
             </div>
           {/if}
         </section>

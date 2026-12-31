@@ -1345,7 +1345,10 @@
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
-      else if (lastStudio) searchHint = { target: lastStudio.target };
+      // Chưa mở Truyện nào thì không giữ gợi ý của lần trước, để «Truyện đang mở» luôn đúng.
+      else searchHint = lastStudio ? { target: lastStudio.target } : {};
+      const { kind } = searchPreferences.scope;
+      searchPreferences.scope = { kind, key: null };
     }
     if (
       next.page !== "studio" ||

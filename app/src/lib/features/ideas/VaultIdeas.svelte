@@ -44,8 +44,9 @@
     life = $state("all"),
     use = $state("all"),
     tag = $state(""),
-    typed = $state(""),
-    text = $state("");
+    // `?q=`: câu mang theo từ «Tìm trong Ý tưởng» ở Tìm kiếm (phiếu P-F43).
+    typed = $state(untrack(() => params.get("q") ?? "")),
+    text = $state(untrack(() => typed.trim()));
   let tags = $state.raw<string[]>([]),
     items = $state.raw<IdeaSummary[]>([]),
     next = $state.raw<IdeaCursor | null>(null);

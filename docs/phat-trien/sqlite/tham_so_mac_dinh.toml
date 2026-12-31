@@ -91,6 +91,7 @@ lo_cap_nhat_chi_muc = { gia_tri = 200, don_vi = "sự kiện", trang_thai = "thu
 cho_dong_worker_tim = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 20/12, P-B54 (mô phỏng #443)", mo_ta = "Hạn ghi chẩn đoán «worker đóng chậm» khi đóng phiên; phải dưới hạn đóng của nhóm ca b33. Đóng phiên đặt cờ hủy ngay, lô đang chạy rollback, không có commit sau khi đóng phiên bắt đầu (sửa 21/12, P-B54)" }
 thu_lai_chi_muc_ket = { gia_tri = 30000, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-G26 (#1409)", mo_ta = "Chỉ mục đang kẹt: câu tìm mới chỉ thử lại khi lần thử do tìm trước đó đã cách ít nhất bấy lâu" }
 hien_dang_tim = { gia_tri = 200, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-F32", mo_ta = "Chờ bấy lâu mà lượt tìm chưa xong thì màn Tìm kiếm hiện «Đang tìm» và làm mờ danh sách cũ; nút mở khóa ngay khi câu đổi" }
+hoi_lai_khi_ket = { gia_tri = 5000, don_vi = "ms", trang_thai = "thu", nguon = "TL 31/12, P-F43 (#1661)", mo_ta = "Chỉ mục đang kẹt: màn Tìm kiếm đọc lại trạng thái mỗi bấy lâu, hết kẹt thì dải báo tự tắt" }
 
 [hieu_nang]
 # Mục tiêu nghiệm thu (12, 17 §8)

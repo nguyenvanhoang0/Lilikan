@@ -9,6 +9,8 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Highlight from "./Highlight.svelte";
+  import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
+  import { previewPassages, readPassages, type Passage } from "./passages";
   import {
     docTitle,
     nameRange,
@@ -77,6 +79,37 @@
   const current = $derived(
     row && "hits" in row ? row.hits[segment] : undefined,
   );
+  // Mốc của kết quả, đọc khi chọn; đi giữa các đoạn của cùng mốc thì không đọc lại.
+  const revisionKey = $derived(
+    current && current.hit.segment_key
+      ? JSON.stringify({
+          revision_id: current.hit.revision_id,
+          context_id: current.hit.context_id,
+          doc_id: current.hit.source_id,
+        } satisfies VerRevisionGetReq)
+      : "",
+  );
+  let passages = $state.raw<readonly Passage[]>([]);
+  $effect(() => {
+    const key = revisionKey;
+    passages = [];
+    if (!key) return;
+    let open = true;
+    void commands
+      .verRevisionGet(JSON.parse(key) as VerRevisionGetReq)
+      .then(({ content }) => {
+        if (open) passages = readPassages(content);
+      })
+      // Mốc đã dọn hay Chương đã dời: chỉ ẩn đoạn kề, đoạn trích vẫn còn.
+      .catch(() => undefined);
+    return () => {
+      open = false;
+    };
+  });
+  const shownPassages = $derived(
+    row && "hits" in row ? previewPassages(row.hits, segment, passages) : [],
+  );
+
   // «Truyện › Quyển · Đoạn k»: phần nào thiếu thì bỏ cùng dấu ngăn của nó.
   const path = $derived.by(() => {
     if (!current) return "";
@@ -278,21 +311,26 @@
     {#if current}
       <h2>{docTitle(current)}</h2>
       {#if path}<p class="path">{path}</p>{/if}
-      {#if row && "hits" in row}
-        {#each row.hits.slice(Math.max(0, segment - 1), segment + 2) as item (item.hit.segment_key)}
-          {@const selected = current === item}
-          <p
-            class:current={selected}
-            data-current-segment={selected ? "" : undefined}
-          >
-            <Highlight
-              text={item.hit.excerpt}
-              range={item.hit.match_utf16}
-              current={selected}
-            />
+      {#each shownPassages as { key, text, hit, gapBefore } (key)}
+        {@const selected = current === hit}
+        {#if gapBefore !== null}
+          <p class="path" data-preview-gap>
+            {t("search.preview.gap", { number: gapBefore })}
           </p>
-        {/each}
-      {/if}
+        {/if}
+        <p
+          class:current={selected}
+          class:beside={!hit}
+          data-current-segment={selected ? "" : undefined}
+          data-beside={hit ? undefined : ""}
+        >
+          {#if hit}
+            <Highlight {text} range={hit.hit.match_utf16} current={selected} />
+          {:else}
+            {text}
+          {/if}
+        </p>
+      {/each}
       {#if current.match !== "accented"}
         <p class="path">{t(`search.preview.${current.match}`)}</p>
       {/if}
@@ -476,6 +514,10 @@
     border-inline-start: var(--focus-ring-width) solid var(--color-accent);
     border-radius: var(--radius-control);
     background: var(--color-selected);
+  }
+  .body .beside {
+    color: var(--color-text-muted);
+    white-space: pre-line;
   }
   .path,
   dl {

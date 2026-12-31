@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import workspace from "../src/lib/samples/workspace.json" with { type: "json" };
 import {
   freezePageClock,
   installSampleHook,
@@ -22,6 +23,7 @@ async function pickScope(page, name) {
   await page
     .getByRole("listbox", { name: "Trong" })
     .getByRole("option", { name })
+    .first()
     .click();
 }
 
@@ -369,7 +371,12 @@ test("ignores a late query response after a newer result has rendered", async ({
 test("scopes results to a chapter or the library and filters draft kinds before counting", async ({
   page,
 }) => {
-  await search(page);
+  // «Chương» chỉ có khi vào Tìm kiếm từ một Chương đang mở (phiếu P-F43).
+  const { stories, docs } = workspace;
+  await page.goto(`/#/studio/${stories[0].context_id}/${docs[0].doc_id}`);
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ông Sáu");
   await pickScope(page, /^Chương ·/);
   await expect(
     page.getByText("Bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
@@ -378,11 +385,12 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await pickScope(page, /^Thư viện ·/);
   await expect(results(page)).toContainText("Ghi chép về Bến Gió");
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   await pickScope(page, /^Quyển ·/);
   await expect(
     page.getByText("Bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
   ).toBeVisible();
-  await pickScope(page, /^Truyện ·/);
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
@@ -572,7 +580,7 @@ test("R1 counts omit the chapter denominator in the Library and for draft-only f
   await expect.soft(counts).not.toContainText("Chương");
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await expect(page.locator("[data-search-density]")).toHaveCount(0);
-  await pickScope(page, /^Truyện ·/);
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   const dialog = await addCondition(page, "Loại bản thảo");
   const chapter = dialog.getByRole("checkbox", { name: "Chương", exact: true });
   const draft = dialog.getByRole("checkbox", { name: "Nháp", exact: true });
@@ -802,8 +810,8 @@ test("P-E13 row 20: the scope dropdown works from the keyboard and returns focus
   await page.keyboard.press("Enter");
   const list = page.getByRole("listbox", { name: "Trong" });
   await expect(list).toBeVisible();
-  await expect(list.getByRole("option").first()).toContainText(
-    "Truyện đang mở",
+  await expect(list.getByRole("option").first()).toHaveText(
+    /^\s*Truyện · Mùa gió chướng\s*$/,
   );
   // Esc chỉ đóng danh sách, không rời trang.
   await page.keyboard.press("Escape");

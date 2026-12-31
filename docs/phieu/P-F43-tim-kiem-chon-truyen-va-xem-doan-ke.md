@@ -88,8 +88,8 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Phần 1 (hàng 1 đến 9): ca đỏ, mã, bộ kiểm
+- [ ] Phần 2 (hàng 10 đến 16): chưa bắt đầu
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -104,4 +104,17 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đang dở: Phần 1 xong, Phần 2 (hàng 10 đến 16) chưa viết dòng nào.** Dừng vì chạm mốc ngữ cảnh ở phien-code.md §3, không vướng kỹ thuật. Đã đọc 11/11.
+
+- **Đã có.** `lib_shelf_list` trả `context_id`. «Trong» có khóa riêng từng mục, đủ các trang Kệ, Quyển thụt dưới Truyện đang chọn (`scopes.ts`, `withStoryScopes`). Xem nhanh đọc mốc khi chọn (`passages.ts`). Dòng khớp tên là khối riêng (`splitTitles`). Kẹt chỉ mục hỏi lại mỗi 5 giây. Không có kết quả: `SearchElsewhere.svelte`.
+- **Ca thử.** `search-story-scope.spec.js` (cầu mẫu) và các ca `P-F43` ở `search-b29.spec.js` (bộ lệnh thật giả lập). Mọi ca mới đỏ trên `35d4586c`. Hàng 2b, 2c là hồi quy ở lõi (`edited_sort_puts_unwritten_stories_after_written_ones`); ca màn kiểm cầu có xin xếp `edited_utc_ms`.
+- **Ngoài Phạm vi sửa.** `ui/overlay/choice.ts`, `Dropdown.svelte`: thêm `indented`, vì Dropdown chưa có cách thụt mục.
+- **Chỗ lệch bản sao.** B5 chỉ vẽ Quyển đang mở, nay có mọi Quyển của Truyện. Phần hình: `no-hinh/P-F43.md`.
+- **Cho phiên sau.** Còn thiếu ca so khóa đoạn của `passages.ts` với lõi thật (phien-code.md §3). Hàng 10 sửa `scopeTitle` ở dòng Phạm vi; hàng 12 cần `App.svelte` truyền tên nơi sẽ về; phần mới để tệp riêng, `SearchPage.svelte` đã hơn 1.800 dòng. Cầu mẫu chỉ nhận một tham số mỗi lệnh. Chạy bằng root thì ba ca `rebuild_faults::p_c13_round_*` đỏ vì root bỏ qua quyền chỉ đọc; chạy bằng người dùng thường thì xanh.
+
+**Câu hỏi cho TL**
+
+1. Khối khớp tên đang đứng trên cả nhóm Hồ sơ Wiki; đúng ý «trên đầu» không?
+2. Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
+
+Tiêu hao: 1 phiên, ngữ cảnh vượt mốc 150k trước khi xong Phần 1.

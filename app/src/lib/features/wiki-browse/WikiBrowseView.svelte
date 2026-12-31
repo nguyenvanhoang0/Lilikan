@@ -3,6 +3,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { WikiFilter } from "./browse";
+  import { newState } from "./browse-state";
   import WikiBrowse from "./WikiBrowse.svelte";
   import { session, typesOf, rowOf, profileHref, type ListData } from "./live";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -10,6 +11,23 @@
   let { params }: FeatureViewProps = $props();
   const commands = appCommands();
   const cache = $derived(session(commands));
+  // `?q=`: câu mang theo từ «Tìm trong Wiki» ở Tìm kiếm (phiếu P-F43). Dùng xong thì bỏ khỏi địa chỉ, để quay lại từ một
+  // hồ sơ vẫn gặp bộ lọc tác giả vừa sửa.
+  untrack(() => {
+    const query = params.get("q");
+    if (query === null) return;
+    const { view } = newState();
+    cache.view.view = { ...view, query };
+    cache.view.opened = null;
+    params.delete("q");
+    const rest = params.toString();
+    const [place] = globalThis.location.hash.split("?");
+    globalThis.history.replaceState(
+      globalThis.history.state,
+      "",
+      rest ? `${place}?${rest}` : place,
+    );
+  });
   // Hàng phải có ngay lúc WikiBrowse gắn vào DOM để khôi phục focus và vị trí cuộn.
   let data = $derived(cache.data);
   let error = $derived(data?.retryError);
