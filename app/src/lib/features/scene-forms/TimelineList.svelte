@@ -96,6 +96,7 @@
   {:else if timelines.length === 0}
     <EmptyState
       title={t("scene_forms.timelines.empty")}
+      description={t("scene_forms.timelines.empty_hint")}
       level={3}
       actions={add}
     />

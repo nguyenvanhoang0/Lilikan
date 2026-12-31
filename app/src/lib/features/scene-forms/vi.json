@@ -45,6 +45,7 @@
   "scene_forms.passage.single": "{first}",
   "scene_forms.timelines.add": "+ Timeline",
   "scene_forms.timelines.empty": "Chưa có Timeline nào.",
+  "scene_forms.timelines.empty_hint": "Xếp cảnh theo thứ tự kể, hoặc ghi lịch sử của thế giới trước khi có Chương.",
   "scene_forms.timelines.events": "Không gắn Truyện · {count} sự kiện",
   "scene_forms.timelines.independent": "Độc lập",
   "scene_forms.timelines.new.cancel": "Hủy",

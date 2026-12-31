@@ -406,7 +406,8 @@ for (const width of [1440, 1100, 840]) {
     const end = sizes.area.right - sizes.frame.right;
     expect(Math.abs(start - end)).toBeLessThanOrEqual(1);
     expect(Math.min(start, end)).toBeGreaterThanOrEqual(16);
-    expect(sizes.rows).toHaveLength(8);
+    // «>» chưa có chữ hiện hết lệnh, cuộn trong khung (phiếu P-F70).
+    expect(sizes.rows.length).toBeGreaterThan(8);
     expect(Math.min(...sizes.rows)).toBeGreaterThanOrEqual(40);
     expect(sizes.small).toEqual([]);
     expect(sizes.overflow).toBe(0);

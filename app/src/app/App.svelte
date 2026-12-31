@@ -136,6 +136,7 @@
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
+  import VaultHelp from "./VaultHelp.svelte";
   import type { VaultPurpose } from "./vault-purpose";
   import VaultQuestion from "./VaultQuestion.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
@@ -396,6 +397,17 @@
       ? phase
       : null,
   );
+  // Kho chưa mở được thì vẫn có thanh điều hướng với «Trợ giúp» (phiếu P-F70).
+  const vaultClosed = $derived(
+    route.page !== "vault_status" && (vaultGate !== null || phase === "failed"),
+  );
+  let helpOpen = $state(false);
+  // Trợ giúp thay chỗ màn đang đứng; sang màn khác thì đóng.
+  $effect(() => {
+    void phase;
+    helpOpen = false;
+  });
+  const readVersion = () => commands.vaultAppInfoGet({});
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
   // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.
@@ -423,7 +435,7 @@
     ),
   );
   let group = $state<Group>(
-    untrack(() => (route.page === "settings" && route.data ? "data" : "look")),
+    untrack(() => (route.page === "settings" && route.group) || "look"),
   );
   let settingsQuery = $state("");
   const dataActive = $derived(
@@ -1156,7 +1168,7 @@
   function show(received: Route) {
     const next = settle(received);
     settingsQuery = "";
-    if (next.page === "settings" && next.data) group = "data";
+    if (next.page === "settings" && next.group) group = next.group;
     draftDialog = null;
     reopenedBehindDialog = false;
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
@@ -1367,7 +1379,7 @@
     backupChanges,
     onreview: (story: StoryId) =>
       navigate({ page: "story", storyId: story, tab: "review-queue" }),
-    onbackup: () => navigate({ page: "settings", data: true }),
+    onbackup: () => navigate({ page: "settings", group: "data" }),
   });
 
   async function showVaultGate(
@@ -1688,10 +1700,16 @@
 {#if !inShell}
   <div class="window">
     <TitleBar {frame} {place} railOnLeft={false} />
-    {#if vaultGate !== null && route.page !== "vault_status"}
+    {#if vaultClosed}
       <div class="vault-gate-layout">
         <div class="rail-slot">
-          <Navbar {inLibrary} {libraryHref} vaultClosed />
+          <Navbar
+            {inLibrary}
+            {libraryHref}
+            vaultClosed
+            inHelp={helpOpen}
+            onhelp={() => (helpOpen = !helpOpen)}
+          />
         </div>
         <div
           class="scroll-pane"
@@ -1699,29 +1717,35 @@
           onblur={releasePane}
           bind:this={pane}
         >
-          <VaultGate
-            bind:this={gateView}
-            screen={vaultGate}
-            folder={vaultGate === "closed"
-              ? vaultTargets?.last_opened?.folder_exists
-                ? vaultTargets.last_opened.vault_folder
-                : null
-              : (vaultTargets?.last_attempt?.vault_folder ?? null)}
-            {workspaceOpened}
-            hasDestination={gateHasDestination}
-            {backupSample}
-            openingVault={activeVaultAction !== null || restoring}
-            {vaultLookupError}
-            canRetry={retryFolder !== null}
-            neverOpened={vaultTargets !== null &&
-              vaultTargets.last_opened === null}
-            open={() => chooseVaultFolder("open")}
-            create={() => chooseVaultFolder("create")}
-            restore={settingsBackup && (() => chooseVaultFolder("restore"))}
-            {reopen}
-            retry={retryLocked}
-            continueWriting={() => void runVaultAction(continueStartup)}
-          />
+          {#if helpOpen}
+            <VaultHelp {readVersion} onback={() => (helpOpen = false)} />
+          {:else if vaultGate !== null}
+            <VaultGate
+              bind:this={gateView}
+              screen={vaultGate}
+              folder={vaultGate === "closed"
+                ? vaultTargets?.last_opened?.folder_exists
+                  ? vaultTargets.last_opened.vault_folder
+                  : null
+                : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+              {workspaceOpened}
+              hasDestination={gateHasDestination}
+              {backupSample}
+              openingVault={activeVaultAction !== null || restoring}
+              {vaultLookupError}
+              canRetry={retryFolder !== null}
+              neverOpened={vaultTargets !== null &&
+                vaultTargets.last_opened === null}
+              open={() => chooseVaultFolder("open")}
+              create={() => chooseVaultFolder("create")}
+              restore={settingsBackup && (() => chooseVaultFolder("restore"))}
+              {reopen}
+              retry={retryLocked}
+              continueWriting={() => void runVaultAction(continueStartup)}
+            />
+          {:else}
+            {@render gate()}
+          {/if}
         </div>
       </div>
     {:else}
@@ -1795,6 +1819,13 @@
             onappearance={preferences.change}
             onbindings={() => undefined}
             onback={() => navigate(settingsReturn)}
+            {readVersion}
+            onopen={(page: "archive" | "features") =>
+              navigate({
+                page: "feature",
+                id: page === "features" ? "feature-library" : page,
+                params: new URLSearchParams(),
+              })}
           />
         {/if}
         <SettingsPage
@@ -2019,7 +2050,7 @@
       needsBackup={noDestination && !backupNoticeHidden}
       {vaultSynced}
       failedBackup={backupFailure && failedName(backupFailure)}
-      onchoosebackup={() => navigate({ page: "settings", data: true })}
+      onchoosebackup={() => navigate({ page: "settings", group: "data" })}
       onhidebackup={() => (backupNoticeHidden = true)}
     >
       {#snippet resumeCard()}

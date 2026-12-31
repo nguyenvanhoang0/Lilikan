@@ -189,7 +189,7 @@ test("B59-3 a draft made in a Volume is listed only there", async ({
   page,
 }) => {
   await page.goto(`/${VOLUME_URL}`);
-  await expect(section(page)).toContainText("Chưa có bản thảo nào.");
+  await expect(section(page)).toContainText("Chưa có bài nào để ngoài Chương.");
   await button(page, "+ Bản thảo").click();
   await expect(editor(page)).toBeFocused();
   expect(await calls(page, "edDocCreate")).toMatchObject([
@@ -573,7 +573,9 @@ test("B59-9 a failed draft list leaves the Story and Volume pages usable", async
 
     // Thử lại chỉ đọc lại bản thảo; focus không rơi khỏi mục.
     await drafts.getByRole("button", { name: "Thử lại" }).click();
-    await expect(section(page)).toContainText("Chưa có bản thảo nào.");
+    await expect(section(page)).toContainText(
+      "Chưa có bài nào để ngoài Chương.",
+    );
     await expect(section(page).getByRole("heading")).toBeFocused();
     expect(await calls(page, "libDraftList")).toHaveLength(2);
     expect(await calls(page, "libChapterList")).toHaveLength(before);

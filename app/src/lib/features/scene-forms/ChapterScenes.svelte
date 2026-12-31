@@ -37,6 +37,7 @@
     neighbourChapter,
     sceneGaps,
     sceneItems,
+    scenesOfChapter,
     type SceneGap,
     type SceneItem,
     type WritingPlace,
@@ -430,6 +431,24 @@
       adding = false;
     }
   }
+
+  // Lượt xin từ Bảng lệnh (phiếu P-F70): như bấm nút, và mở ô tên vì tác giả vừa gọi lệnh. Không thêm được thì cột
+  // tự nói lý do.
+  $effect(() => {
+    if (!book.planAsked) return;
+    if (failing) book.planAsked = false;
+    if (place === null || situation === "loading") return;
+    book.planAsked = false;
+    if (situation !== "normal" || place.kind === "draft") return;
+    untrack(() => {
+      const planned = scenesOfChapter(
+        scenes ?? [],
+        chapter?.chapter_id ?? null,
+      ).filter((scene) => scene.passage === null).length;
+      root?.focus();
+      void addPlan(t("scene_forms.panel.plan_name", { number: planned + 1 }));
+    });
+  });
 </script>
 
 <div

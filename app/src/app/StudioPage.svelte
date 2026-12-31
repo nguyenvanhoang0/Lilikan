@@ -14,6 +14,7 @@
     ProfileItem,
   } from "../lib/features/command-palette/palette";
   import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
+  import type { PlaceName } from "../lib/features/command-palette/commands";
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
@@ -63,6 +64,7 @@
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
+  import { visibleTools } from "../lib/features/tool-rail/rail";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
@@ -117,6 +119,7 @@
   import DocPane from "./DocPane.svelte";
   import DocTitle from "./DocTitle.svelte";
   import StudioStatus from "./StudioStatus.svelte";
+  import type { Route } from "./router";
   import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
   import { settleSelection } from "../lib/editor/selection";
@@ -1546,6 +1549,38 @@
     });
   }
 
+  const PLACE_ROUTES: Readonly<Record<PlaceName, Route>> = {
+    library: { page: "library" },
+    search: { page: "search" },
+    settings: { page: "settings" },
+    shortcuts: { page: "settings", group: "keys" },
+    backup: { page: "settings", group: "data" },
+    help: { page: "settings", group: "help" },
+  };
+  // Bảng đang tắt hoặc tác giả đã ẩn khỏi ray thì không mở được từ Bảng lệnh (phiếu P-F70).
+  const shownTools = $derived(
+    new Set(visibleTools(tools, toolMemory.arrangement).map(({ id }) => id)),
+  );
+
+  // Hộp tạo cảnh nằm ở khung đang sửa và chỉ có sau khi đọc xong cảnh của Chương.
+  async function attachScene() {
+    toolRail?.show("scene-panel");
+    const writing = formatEditor?.editor;
+    const frame = frames.find(({ id }) => id === current.editFrameId);
+    if (!writing || !frame) return;
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (home?.kind !== "chapter") return;
+    await scenes.load({
+      context_id: doc.context_id,
+      chapter_id: home.chapter_id,
+      volume_id: null,
+    });
+    await tick();
+    if (alive && !writing.isDestroyed && editPane?.isShown())
+      scenes.creator(doc.doc_id)?.(null, writing.view.dom);
+  }
+
   const paletteActions: StudioActions = {
     format: (command) => formatEditor?.format.run(command, true),
     findReplace: () => void editPane?.find(true),
@@ -1568,6 +1603,13 @@
           params: new URLSearchParams({ story: writtenStory }),
         });
     },
+    openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
+    openVersions: () => toolRail?.show("versions"),
+    planScene: () => {
+      toolRail?.show("scene-panel");
+      scenes.planAsked = true;
+    },
+    attachScene: () => void attachScene(),
   };
 
   async function putOnClipboard(text: string): Promise<boolean> {
@@ -2136,6 +2178,10 @@
         canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
+        hasVersions: shownTools.has("versions"),
+        hasScenes:
+          shownTools.has("scene-panel") &&
+          places.get(docKey(near))?.kind === "chapter",
       }}
       {readOnly}
       paneEditable={formatEditor !== null}

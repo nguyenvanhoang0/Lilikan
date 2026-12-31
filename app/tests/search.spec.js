@@ -372,7 +372,7 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await search(page);
   await pickScope(page, /^Chương ·/);
   await expect(
-    page.getByText("Bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
+    page.getByText("Chương và bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
   ).toBeVisible();
   await expect(results(page).locator("[data-search-result]")).toHaveCount(1);
   await pickScope(page, /^Thư viện ·/);
@@ -380,14 +380,16 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
   await pickScope(page, /^Quyển ·/);
   await expect(
-    page.getByText("Bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
+    page.getByText("Chương và bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
   ).toBeVisible();
   await pickScope(page, /^Truyện ·/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
   await page.getByRole("checkbox", { name: "Chương", exact: true }).click();
-  await expect(page.getByText("Bản thảo · 1 đoạn trong 1 nháp")).toBeVisible();
+  await expect(
+    page.getByText("Chương và bản thảo · 1 đoạn trong 1 nháp"),
+  ).toBeVisible();
   await expect(results(page)).toContainText("Nháp ở bến");
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
 });
@@ -566,10 +568,10 @@ test("R1 counts omit the chapter denominator in the Library and for draft-only f
   await search(page);
   const counts = page
     .locator("[data-search-column] p")
-    .filter({ hasText: /Bản thảo · .* đoạn/ });
+    .filter({ hasText: /Chương và bản thảo · .* đoạn/ });
   await pickScope(page, /^Thư viện ·/);
   await expect.soft(counts).toContainText("1 đoạn trong 1 nháp");
-  await expect.soft(counts).not.toContainText("Chương");
+  await expect.soft(counts).not.toContainText(/trong \d+ Chương/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await expect(page.locator("[data-search-density]")).toHaveCount(0);
   await pickScope(page, /^Truyện ·/);
@@ -579,7 +581,7 @@ test("R1 counts omit the chapter denominator in the Library and for draft-only f
   if (await chapter.isChecked()) await chapter.click();
   if (!(await draft.isChecked())) await draft.click();
   await expect.soft(counts).toContainText("1 đoạn trong 1 nháp");
-  await expect.soft(counts).not.toContainText("Chương");
+  await expect.soft(counts).not.toContainText(/trong \d+ Chương/);
   await chapter.click();
   await draft.click();
   await expect(counts).toContainText("52 đoạn trong 20 Chương (trên 21)");
@@ -816,7 +818,7 @@ test("P-E13 row 20: the scope dropdown works from the keyboard and returns focus
   await expect(scope).toBeFocused();
   await expect(scope).toHaveText(/^\s*Quyển ·/);
   await expect(
-    page.getByText("Bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
+    page.getByText("Chương và bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
   ).toBeVisible();
 });
 

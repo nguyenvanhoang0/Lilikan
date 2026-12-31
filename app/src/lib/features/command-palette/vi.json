@@ -1,4 +1,5 @@
 {
+  "command_palette.alias.wiki_new": "Wiki mới",
   "command_palette.command.document.export_markdown": "Xuất Markdown…",
   "command_palette.command.document.history": "Lịch sử",
   "command_palette.command.document.language": "Ngôn ngữ",
@@ -8,7 +9,6 @@
   "command_palette.command.document.versions": "Phiên bản…",
   "command_palette.command.format.clear": "Xóa định dạng",
   "command_palette.command.format.strike": "Gạch ngang",
-  "command_palette.command.help.feature_library": "Thư viện chức năng",
   "command_palette.command.insert.image": "Ảnh từ tệp",
   "command_palette.command.insert.symbol.arrow": "Mũi tên →",
   "command_palette.command.insert.symbol.dash": "Gạch dài —",
@@ -42,6 +42,7 @@
   "command_palette.command.side_frame.make_main": "Đặt làm chính",
   "command_palette.command.side_frame.return_to_tab": "Ghép về tab",
   "command_palette.command.side_frame.swap": "Đổi chỗ",
+  "command_palette.command.story.export_markdown": "Xuất cả Truyện ra Markdown…",
   "command_palette.command.story.toolset": "Mở Bộ công cụ của Truyện này",
   "command_palette.command.tab.close": "Đóng tab",
   "command_palette.command.tab.new_editor": "Tab soạn thảo mới",

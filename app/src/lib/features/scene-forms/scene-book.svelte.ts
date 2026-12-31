@@ -30,8 +30,9 @@ export interface SceneRead {
   readonly error: AppError | null;
 }
 
-// Mở hộp tạo cảnh trên khung đang sửa bài; `from` là nút nhận lại focus khi Hủy.
-export type OpenCreate = (passage: Passage, from: HTMLElement) => void;
+// Mở hộp tạo cảnh trên khung đang sửa bài; `passage` trống là chữ đang bôi, không bôi thì đoạn có con trỏ (P-F70).
+// `from` là nơi nhận lại focus khi Hủy.
+export type OpenCreate = (passage: Passage | null, from: HTMLElement) => void;
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, index) => id === b[index]);
@@ -61,6 +62,8 @@ export class SceneBook {
   stepped = $state.raw<{ from: string; chapterId: ChapterId } | null>(null);
   // Hàng đang tô: `key` là ID cảnh, hoặc `gap_id` của dải chưa gắn cảnh.
   picked = $state.raw<{ chapterId: ChapterId; key: string } | null>(null);
+  // Bảng lệnh xin thêm một cảnh dự kiến (P-F70); cột làm khi đã đọc xong Chương.
+  planAsked = $state(false);
 
   constructor(commands: Commands) {
     this.#commands = commands;
@@ -128,7 +131,9 @@ export class SceneBook {
     this.#columns += 1;
     return () => {
       this.#columns -= 1;
-      if (this.#columns === 0) this.picked = null;
+      if (this.#columns > 0) return;
+      this.picked = null;
+      this.planAsked = false;
     };
   }
 
