@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
-import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
+import {
+  freezePageClock,
+  isWorkingProbe,
+  sampleIpc,
+} from "./support/sample-ipc.js";
 
 // Luồng viết của phiếu P-B10 trên bộ lệnh mẫu (dữ liệu giữ trong sessionStorage của tab, như kho trên máy).
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
@@ -41,14 +45,18 @@ const heldCount = (page) =>
   page.evaluate(() => window.lilikanSample.held.length);
 const releaseHeld = (page) =>
   page.evaluate(() => window.lilikanSample.held.shift()());
-const calls = (page, command) =>
-  page.evaluate(
+const calls = async (page, command) => {
+  const sent = await page.evaluate(
     (name) =>
       window.lilikanSample.calls
         .filter((call) => call.command === name)
         .map((call) => call.req),
     command,
   );
+  return command === "edDocOpen"
+    ? sent.filter((req) => !isWorkingProbe(req))
+    : sent;
+};
 const pageTitle = (page) => page.getByRole("heading", { level: 1 });
 
 const sampleState = (page) =>

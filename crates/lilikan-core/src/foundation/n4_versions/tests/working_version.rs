@@ -255,3 +255,111 @@ fn a_stale_working_request_only_succeeds_at_the_requested_version() {
     assert_eq!(error.code, "notfound.object");
     assert_eq!(desk.list().working_revision_id, typed);
 }
+
+// Cầu mẫu chạy cùng tệp này ở `app/src/lib/bridge/sample-versions.test.js`: cùng chuỗi lệnh thì cùng danh sách và cùng
+// mã lỗi. `next` là số hộp Tạo sẽ ghi, kể cả sau khi đã bỏ một phiên bản.
+#[test]
+fn version_commands_match_the_cases_shared_with_the_sample() {
+    let cases: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/hop-dong/mau-ke/version_commands.json"
+    )))
+    .unwrap();
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let start = write_text(&editor, target, "Gió");
+
+    for (index, step) in cases["steps"].as_array().unwrap().iter().enumerate() {
+        let list = history(&vault, target);
+        let id_of = |no: &serde_json::Value| {
+            let version = list
+                .versions
+                .iter()
+                .find(|v| Some(v.version_no) == no.as_i64());
+            version.map(|v| (v.version_id, v.tip_revision_id))
+        };
+        let (context_id, doc_id, op_id) = (target.context_id, target.doc_id, OpId::new());
+        let expected_rev = match step["rev"].as_str() {
+            Some("start") => start,
+            _ => list.working_revision_id,
+        };
+        let chosen = id_of(&step["version"]).map(|(version_id, _)| version_id);
+        let sent = match step["run"].as_str().unwrap() {
+            "create" => ver_create(
+                &vault,
+                VerCreateReq {
+                    op_id,
+                    context_id,
+                    doc_id,
+                    expected_rev,
+                    source_revision_id: None,
+                    label: None,
+                },
+                20,
+            )
+            .map(drop),
+            "undo_create" => ver_create_undo(
+                &editor,
+                VerCreateUndoReq {
+                    op_id,
+                    context_id,
+                    doc_id,
+                    version_id: chosen.unwrap(),
+                    return_revision_id: id_of(&step["back"]).unwrap().1,
+                },
+                20,
+            )
+            .map(drop),
+            "set_main" => ver_set_main(
+                &vault,
+                VerSetMainReq {
+                    op_id,
+                    context_id,
+                    doc_id,
+                    expected_rev,
+                    version_id: chosen,
+                },
+                20,
+            )
+            .map(drop),
+            "set_working" => ver_set_working(
+                &vault,
+                VerSetWorkingReq {
+                    op_id,
+                    context_id,
+                    doc_id,
+                    expected_rev,
+                    version_id: chosen.unwrap(),
+                },
+                20,
+            )
+            .map(drop),
+            other => panic!("unknown step {other}"),
+        };
+        let error = sent.err().map(|error| error.code.to_string());
+        assert_eq!(error.as_deref(), step["error"].as_str(), "step {index}");
+
+        let list = history(&vault, target);
+        let no_of = |id: Uuid| {
+            let version = list.versions.iter().find(|v| v.version_id == id);
+            version.map(|v| v.version_no)
+        };
+        let working = list
+            .revisions
+            .iter()
+            .find(|r| r.revision_id == list.working_revision_id);
+        let numbers: Vec<_> = list.versions.iter().map(|v| v.version_no).collect();
+        let actual = json!({
+            "versions": numbers,
+            "main": no_of(list.main_version_id),
+            "main_auto": list.main_auto,
+            "working": working.and_then(|r| no_of(r.version_id)),
+            "next": list.next_version_no,
+        });
+        for (key, value) in actual.as_object().unwrap() {
+            assert_eq!(value, &step[key], "step {index}: {key}");
+        }
+    }
+}

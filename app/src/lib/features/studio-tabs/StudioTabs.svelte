@@ -111,6 +111,7 @@
     pages?: readonly StudioPageEntry[];
     bareSingle?: boolean;
     readOnly?: boolean;
+    behind?: (frameId: string) => boolean;
     // Các vùng ngoài thành phần này mà F6 đi qua: trước dải tab và sau các khung, theo thứ tự.
     regionsBefore?: readonly FocusRegion[];
     regionsAfter?: readonly FocusRegion[];
@@ -140,6 +141,7 @@
     pages = [],
     bareSingle = false,
     readOnly = false,
+    behind,
     regionsBefore = [],
     regionsAfter = [],
   }: Props = $props();
@@ -750,6 +752,7 @@
             active={shown}
             {bareSingle}
             {readOnly}
+            {behind}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>
               update(setRatios(space, tab.id, layout, ratios))}
             onchild={(frameId: string, cellCount: number) =>

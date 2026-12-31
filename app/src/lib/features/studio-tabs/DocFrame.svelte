@@ -24,6 +24,8 @@
     bare: boolean;
     // Kho chỉ đọc: không khung nào nhận được quyền sửa.
     readOnly: boolean;
+    // Bài hiện bản khác với bản đang viết: chọn bản để viết ở dải báo, không nhận quyền sửa tại đây (phiếu P-F46).
+    behind?: boolean;
     canSwap: boolean;
     // Liền khung và Một khung: quyền sửa báo bằng chấm ở đầu khung thay viền.
     flat: boolean;
@@ -43,6 +45,7 @@
     alone,
     bare,
     readOnly,
+    behind = false,
     canSwap,
     flat,
     onmain,
@@ -128,7 +131,7 @@
           {t("studio_tabs.frame.make_main")}
         </button>
       {/if}
-      {#if writable && !editing}
+      {#if writable && !editing && !behind}
         <button
           type="button"
           class="link"
@@ -172,6 +175,7 @@
   <div
     class="body"
     class:comparing
+    class:saved={frame.snapshot !== undefined}
     role="group"
     aria-label={t("studio_tabs.frame.content", { doc: frame.label })}
     tabindex={editing ? -1 : 0}
@@ -369,6 +373,11 @@
     display: block;
     block-size: var(--space-5);
     content: "";
+  }
+
+  /* Bản cũ và So sánh tự cuộn bên trong: khoảng trống này đẩy ra thanh cuộn thứ hai. */
+  .body.saved::before {
+    content: none;
   }
 
   .body:focus-visible {

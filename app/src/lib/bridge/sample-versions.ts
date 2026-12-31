@@ -5,6 +5,7 @@ import {
   createVersion,
   recordWrite,
   isUntouched,
+  nextVersionNo,
   removeVersion,
   renameVersion,
   setMain,
@@ -127,7 +128,10 @@ export const publishableRevisions = (list: VerListRes) => {
     }));
 };
 
-export const listVersions = (doc: VersionedDoc): VerListRes => bookOf(doc).list;
+export const listVersions = (doc: VersionedDoc): VerListRes => {
+  const { list } = bookOf(doc);
+  return { ...list, next_version_no: nextVersionNo(list) };
+};
 
 // Đầu của một phiên bản, `null` là bản chính.
 export function versionTip(doc: VersionedDoc, versionId: string | null) {

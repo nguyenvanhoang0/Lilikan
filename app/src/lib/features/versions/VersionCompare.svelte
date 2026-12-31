@@ -13,7 +13,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import type { Place, PlaceKind } from "./compare";
+  import type { Place, PlaceKind, TextRange } from "./compare";
   import { versionName, versionNumber } from "./labels";
   import VersionPane from "./VersionPane.svelte";
 
@@ -63,6 +63,17 @@
         return position === null ? [] : [[position, item.kinds] as const];
       }),
     );
+  const wordsOf = (side: "before" | "after") =>
+    new Map<number, readonly TextRange[]>(
+      places.flatMap((item) => {
+        const position = item[side];
+        return position === null || !item.words
+          ? []
+          : [[position, item.words[side]] as const];
+      }),
+    );
+  const beforeWords = $derived(wordsOf("before"));
+  const afterWords = $derived(wordsOf("after"));
   const beforeMarks = $derived(marksOf("before"));
   const afterMarks = $derived(marksOf("after"));
 
@@ -192,6 +203,7 @@
         heading={before.name ?? versionName(before.version)}
         content={before.content}
         marks={beforeMarks}
+        words={beforeWords}
         {place}
         side="before"
         compared
@@ -200,6 +212,7 @@
         heading={after.name ?? versionName(after.version)}
         content={after.content}
         marks={afterMarks}
+        words={afterWords}
         {place}
         side="after"
         compared

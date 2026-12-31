@@ -80,6 +80,14 @@ fn list(vault: &Vault, target: DocTarget) -> VerListRes {
     ver_list(vault, req).unwrap()
 }
 
+// Danh sách phải có sau khi v3 bị bỏ: như trước lúc tạo, trừ số kế tiếp vì số của v3 không cấp lại.
+fn list_without_v3(vault: &Vault, target: DocTarget) -> VerListRes {
+    VerListRes {
+        next_version_no: Some(4),
+        ..list(vault, target)
+    }
+}
+
 fn write(vault: &Vault, target: DocTarget, text: &str) -> Uuid {
     let editor = Editor::new(vault.clone());
     let edit_token = editor.acquire_edit_rights(target, PANE).unwrap();
@@ -253,7 +261,7 @@ const KEPT: [(i64, Option<&str>); 2] = [(1, None), (2, Some("Sửa đoạn kết
 fn restore_keeps_labels_and_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
 
@@ -268,7 +276,7 @@ fn restore_keeps_labels_and_the_removed_mark() {
 fn import_into_another_vault_keeps_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
     let path = s.capture();
@@ -287,7 +295,7 @@ fn import_into_another_vault_keeps_the_removed_mark() {
 fn story_copy_keeps_labels_and_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
 
@@ -392,7 +400,7 @@ fn an_unchanged_document_does_not_bring_back_a_removed_version() {
 fn an_older_package_does_not_bring_back_a_removed_version() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     let other = empty();
     receive(&other, &s.capture(), None);

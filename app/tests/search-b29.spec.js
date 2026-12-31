@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isWorkingProbe } from "./support/sample-ipc.js";
 
 const id = (number) =>
   `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
@@ -346,6 +347,9 @@ const calls = (page, command) =>
     (name) => window.searchIpc.filter((call) => call.command === name),
     command,
   );
+// Các lượt mở Doc, bỏ lượt chỉ hỏi bản đang viết: khung Chính hỏi thêm nó khi nhận quyền sửa (P-F46, ca 12c).
+const opens = async (page) =>
+  (await calls(page, "ed_doc_open")).filter(({ req }) => !isWorkingProbe(req));
 const search = async (page) => {
   await queryBox(page).fill("ông Sáu");
 };
@@ -537,7 +541,7 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
     { hit, version: "hit_revision" },
     { hit, version: "main_tip" },
   ]);
-  expect(await calls(page, "ed_doc_open")).toEqual([
+  expect(await opens(page)).toEqual([
     {
       command: "ed_doc_open",
       req: expect.objectContaining({ is_main_pane: true }),
@@ -650,7 +654,7 @@ for (const sideEdits of [true, false])
       "contenteditable",
       String(!sideEdits),
     );
-    expect((await calls(page, "ed_doc_open")).at(-1)?.req).toMatchObject({
+    expect((await opens(page)).at(-1)?.req).toMatchObject({
       doc_id: docId,
       is_main_pane: !sideEdits,
     });
@@ -745,10 +749,7 @@ test("P-B95 case 21: a side frame takes the right from an old revision, and open
     "true",
   );
   expect(
-    (await calls(page, "ed_doc_open")).map(({ req }) => [
-      req.doc_id,
-      req.is_main_pane,
-    ]),
+    (await opens(page)).map(({ req }) => [req.doc_id, req.is_main_pane]),
   ).toEqual([
     [otherDraftId, false],
     [otherDraftId, true],

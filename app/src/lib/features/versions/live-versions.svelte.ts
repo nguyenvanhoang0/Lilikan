@@ -46,16 +46,18 @@ export interface MarkFrame {
   readonly opener?: OpenedRow;
 }
 
+type WritePane = Pick<
+  VersionWriteHost,
+  "shownVersionId" | "caret" | "endSession" | "reopen"
+>;
+
 export interface LiveVersionsHost {
   readonly commands: WritingCommands;
   readonly readOnly: () => boolean;
   // Khung đang giữ quyền sửa của Doc này; `null` khi khung khác giữ.
-  readonly pane: (
-    target: DocTarget,
-  ) => Pick<
-    VersionWriteHost,
-    "shownVersionId" | "caret" | "endSession" | "reopen"
-  > | null;
+  readonly pane: (target: DocTarget) => WritePane | null;
+  // Khung đang hiện bản khác với bản đang viết, kể cả khi khung khác giữ quyền sửa.
+  readonly behind: (target: DocTarget) => WritePane | null;
   // Giữ mọi thao tác đổi quyền sửa tới khi `run` xong.
   readonly exclusive: <T>(run: () => Promise<T>) => Promise<T>;
   // Lưu phần đang sửa của Doc nếu có khung đang sửa nó; lỗi thì ném.
@@ -115,6 +117,10 @@ export class LiveVersions {
 
   canWrite(target: DocTarget): boolean {
     return !this.readOnly && this.#host.pane(target) !== null;
+  }
+
+  isBehind(target: DocTarget): boolean {
+    return this.#host.behind(target) !== null;
   }
 
   // Bản mà lượt ghi kế tiếp sẽ chép hay ghi vào: bản đang hiện ở khung, vì `VersionWriter` dời chỗ viết về đó trước.
@@ -218,8 +224,10 @@ export class LiveVersions {
     action: VersionAction,
     undoing: boolean,
   ): Promise<boolean> {
-    if (this.writing || !this.canWrite(target)) return false;
-    const pane = this.#host.pane(target);
+    if (this.writing || this.readOnly) return false;
+    const pane =
+      this.#host.pane(target) ??
+      (action.kind === "set_working" ? this.#host.behind(target) : null);
     if (!pane) return false;
     const before = this.listOf(target);
     const writer = new VersionWriter({

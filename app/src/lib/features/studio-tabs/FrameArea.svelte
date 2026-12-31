@@ -42,6 +42,8 @@
     // Còn đúng một khung và là khung Chính thì không cần đầu khung (P-B95).
     bareSingle: boolean;
     readOnly: boolean;
+    // Khung hiện bản khác với bản đang viết, theo `id` của khung.
+    behind?: (frameId: string) => boolean;
     onratios: (layout: LayoutId, ratios: LayoutRatios | null) => void;
     onchild: (frameId: string, cellCount: number) => void;
     onopen: (doc: NewFrame) => void;
@@ -64,6 +66,7 @@
     active,
     bareSingle,
     readOnly,
+    behind,
     onratios,
     onchild,
     onopen,
@@ -219,6 +222,7 @@
           alone={tab.frames.length === 1}
           bare={bareSingle && single && frame.role === "main"}
           {readOnly}
+          behind={behind?.(frame.id)}
           canSwap={cellCount > 1 && tab.frames.length > 1}
           {flat}
           onmain={() => onmain(frame.id)}

@@ -1107,8 +1107,16 @@
   const editingPane = (doc: DocTarget) =>
     docKey(doc) === editKey ? editPane : undefined;
 
-  // Khép phiên, rồi mở lại đúng khung đó ở bản đang viết.
-  const versionPane = (pane: DocPaneApi, doc: DocTarget) => ({
+  // Khung của Doc đang hiện bản khác với bản đang viết (phiếu P-F46, ca 12c).
+  const behindFrame = (doc: DocTarget) =>
+    frames.find(
+      (frame) =>
+        docKey(targetOf(frame)) === docKey(doc) &&
+        panes.get(frame.id)?.isBehind(),
+    );
+
+  // Khép phiên, rồi mở lại đúng khung đó ở bản đang viết. `frameId`: khung chưa giữ quyền sửa, mở lại thì nhận.
+  const versionPane = (pane: DocPaneApi, doc: DocTarget, frameId?: string) => ({
     shownVersionId: () => pane.openedDoc()?.version_id,
     caret: () => pane.caret(),
     async endSession(keepMark: boolean) {
@@ -1130,9 +1138,16 @@
     },
     reopen() {
       pane.openWorkingNext();
-      return handover.resume();
+      return frameId === undefined
+        ? handover.resume()
+        : handover.request((now) => takeEdit(now, frameId));
     },
   });
+  const behindPane = (doc: DocTarget) => {
+    const frame = moving === null ? behindFrame(doc) : undefined;
+    const pane = frame && panes.get(frame.id);
+    return pane ? versionPane(pane, doc, frame.id) : null;
+  };
 
   const versionBook = new LiveVersions({
     commands: untrack(() => commands),
@@ -1140,8 +1155,11 @@
     pane(doc) {
       // Quyền sửa đang chuyển sang khung khác thì chưa ghi: hai việc cùng khép và mở phiên.
       const pane = moving === null ? editingPane(doc) : undefined;
-      return pane?.openedDoc()?.can_edit ? versionPane(pane, doc) : null;
+      if (pane?.openedDoc()?.can_edit) return versionPane(pane, doc);
+      // Không khung nào đang sửa thì lượt ghi chép hay ghi vào đúng bản trên màn.
+      return current.editFrameId === null ? behindPane(doc) : null;
     },
+    behind: behindPane,
     exclusive: runExclusive,
     async save(doc) {
       await editingPane(doc)?.save();
@@ -1216,27 +1234,22 @@
     return () => versionBook.dropUndo();
   });
 
-  // Mở từ mục lục thì khung hiện bản chính, còn chỗ viết có thể ở bản khác.
+  // Mở từ mục lục thì khung hiện bản chính chỉ đọc, còn chỗ viết ở bản khác: tác giả chọn bản để viết.
   const otherWorking = $derived.by(() => {
-    const doc = editPane?.openedDoc();
-    if (!doc?.can_edit || versionBook.writing || editKey === "") return null;
-    const [context_id, doc_id] = JSON.parse(editKey) as [
-      DocTarget["context_id"],
-      DocTarget["doc_id"],
-    ];
-    const list = versionBook.listOf({ context_id, doc_id });
+    const frame = behindFrame(near);
+    const doc = frame && panes.get(frame.id)?.openedDoc();
+    if (!doc || versionBook.writing || moving !== null) return null;
+    const list = versionBook.listOf(near);
     const working = list && versionOf(list, workingVersionId(list) ?? "");
     const shown = list && versionOf(list, doc.version_id);
-    return working && shown && working !== shown ? { working, shown } : null;
+    return working && shown && working !== shown
+      ? { frameId: frame.id, working, shown }
+      : null;
   });
 
-  function openWorking() {
-    const pane = editPane;
-    if (!pane || exclusive !== null || moving !== null) return;
-    const steps = versionPane(pane, near);
-    void runExclusive(async () => {
-      if (await steps.endSession(false)) await steps.reopen();
-    });
+  function openWorking(frameId: string) {
+    panes.get(frameId)?.openResumeNext();
+    void askEdit((now) => takeEdit(now, frameId));
   }
   let quickIdea = $state<{ show(): Promise<void> }>();
   let canQuickIdea = $state(false);
@@ -2117,6 +2130,7 @@
         }}
         bareSingle
         {readOnly}
+        behind={(frameId: string) => panes.get(frameId)?.isBehind() ?? false}
         {regionsBefore}
         {regionsAfter}
         menu={stripMenu}
@@ -2181,7 +2195,15 @@
                     label={t("versions.working.open", {
                       version: versionNumber(otherWorking.working),
                     })}
-                    onclick={openWorking}
+                    onclick={() => openWorking(otherWorking.frameId)}
+                  />
+                  <Button
+                    label={t("versions.panel.write_here")}
+                    onclick={() =>
+                      void versionBook.write(near, {
+                        kind: "set_working",
+                        versionId: otherWorking.shown.version_id,
+                      })}
                   />
                 </div>
               {/if}

@@ -65,8 +65,9 @@ export function canSetMain(list: VerListRes, versionId: string): boolean {
   return list.main_auto || list.main_version_id !== versionId;
 }
 
-// Số của phiên bản sắp tạo. Lõi có thể cấp số lớn hơn khi một phiên bản mới hơn đã bị bỏ.
+// Số của phiên bản sắp tạo, theo lõi: số của phiên bản đã bỏ không cấp lại. Lõi không báo thì là số kế tiếp trên màn.
 export const nextVersionNo = (list: VerListRes): number =>
+  list.next_version_no ??
   Math.max(0, ...list.versions.map((item) => item.version_no)) + 1;
 
 export function tipContent(book: VersionBook, versionId: string): JsonValue {
@@ -111,6 +112,7 @@ export function createVersion(
     list: {
       ...list,
       working_revision_id: revision_id,
+      next_version_no: version.version_no + 1,
       versions: [...list.versions, version],
       revisions: [...list.revisions, revision],
     },

@@ -65,7 +65,11 @@
     expanded={book.expanded}
     blocked={book.readOnly || book.canWrite(target)
       ? undefined
-      : t("versions.panel.elsewhere")}
+      : t(
+          book.isBehind(target)
+            ? "versions.panel.behind"
+            : "versions.panel.elsewhere",
+        )}
     writing={book.writing}
     oncreate={(label: string | null, kept?: string | null) =>
       void book.create(target, label, kept)}

@@ -2620,18 +2620,19 @@ export function sampleCommands(
           context_id: req.context_id,
           doc_id: req.doc_id,
         });
-        if (doc.revision_id !== req.revision_id) fail("notfound.object");
+        // Như lõi: mốc nào còn đọc được cũng xuất được, kể cả bản chính khi đang viết bản khác.
+        const content = sampleRevision(doc, req.revision_id, fail);
         const chapter = state.chapters.find(
           (item) => item.doc_id === req.doc_id,
         );
         const title = chapter?.title ?? doc.title ?? "";
-        const body = sampleText(doc.content);
+        const body = sampleText(content);
         const markdown =
           body.length > 0 ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
         return chapter
           ? {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
               story_id: chapter.story_id,
               chapter_id: chapter.chapter_id,
@@ -2639,7 +2640,7 @@ export function sampleCommands(
             }
           : {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
             };
       }),

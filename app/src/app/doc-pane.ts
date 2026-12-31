@@ -68,6 +68,10 @@ export interface DocPaneApi extends EditPane {
   markSaved(): Promise<void>;
   // Lượt nhận quyền kế tiếp mở bản đang viết thay bản chính, giữ con trỏ (phiếu P-E25).
   openWorkingNext(): void;
+  // Như trên, nhưng con trỏ về điểm Viết tiếp của bản đang viết.
+  openResumeNext(): void;
+  // Khung hiện bản chính còn chỗ viết ở bản khác: chỉ đọc tới khi tác giả chọn bản để viết (phiếu P-F46, ca 12c).
+  isBehind(): boolean;
   // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
   screenText(): Promise<string | null>;
   // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).

@@ -6,6 +6,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    create::next_version_no,
     history_contexts,
     storage::{optional_uuid_at, read_head, uuid_at},
 };
@@ -96,6 +97,10 @@ pub struct VerListRes {
     pub versions: Vec<DocVersionInfo>,
     pub revisions: Vec<RevisionInfo>,
     pub checkpoints: Vec<CheckpointInfo>,
+    /// Số mà lượt `ver_create` kế tiếp sẽ cấp, tính cả phiên bản đã bỏ. Thiếu khi không cấp thêm được.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub next_version_no: Option<i64>,
 }
 
 /// Đọc các phiên bản đang có, theo số phiên bản tăng dần, cùng các mốc và mốc phiên đã lưu.
@@ -149,6 +154,7 @@ pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> 
                     })
                 },
             )?,
+            next_version_no: next_version_no(conn, req.doc_id).ok(),
         })
     })
 }

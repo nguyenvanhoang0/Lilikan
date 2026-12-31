@@ -86,8 +86,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính (ca 14 chờ P-A99)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -102,16 +102,17 @@ Ghi đã gửi cho ai (P-F48).
 
 ## Bàn giao
 
-**Trạng thái:** làm dở ở PR nháp #1678, dừng lần hai vì chạm mốc ngữ cảnh. Đã đọc 16/16. Phần đã làm có bộ thử xanh.
+**Trạng thái:** đủ các ca, trừ ca 14. Đã đọc 16/16. Hai Quyết định TL 31/12 và bốn mục HD-411…414 đã làm.
 
-- **Xong:** ca 1, 2, 3, 3b, 3c, 4, 5, 6, 7, 9, 11, 12, 12b, 13; lệnh `ver_set_working`; `ver_set_main` không dời chỗ viết.
-- **Chưa làm:** ca 8, 14; ca 10 mới có ở hai lệnh của khung bản cũ, chưa có bộ thử riêng; **hai Quyết định TL 31/12 22:08 ở PR**: ca 12c (mở Chương từ mục lục khi đang viết bản khác thì khung chỉ đọc) và lõi trả số phiên bản kế tiếp cho hộp Tạo; ca so cầu mẫu với lõi thật; tệp nợ hình; ảnh chụp.
-- **Cách làm, lượt hai:** Tiến độ mở bản cũ bằng địa chỉ Soạn thảo có `?revision=&version=&published=`; vỏ bỏ phần đó sau khi nhận. Cột tính lần đăng ở `versions/published.ts` từ `pub_story_progress_get`. `planMark` (trước là `planComparison`): mọi khung mốc thiếu chỗ thì sang tab mới, không hỏi.
-- **Kho sẵn sàng:** nút hàng mở thẳng bản đã lưu, nên «Ghi lần đăng…» chuyển vào ⋯. Lần đăng của Chương ở Lưu trữ nay có hàng, kèm lý do chưa mở được.
-- **Cách làm, lượt một:** đặt bản chính không khép phiên viết. Tự lưu chen giữa thì thử lại tối đa 3 lượt. Tạo từ bản trên màn gửi thẳng `source_revision_id`; Hoàn tác về đúng mốc đang viết lúc trước.
-- **Điểm nối:** ca 12c dùng `otherWorking`, `openWorking` ở `StudioPage.svelte` và `ver_set_working`. Ca 8 nối vào `buildPlaces` (`compare.ts`) và `VersionPane.svelte`.
-- **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (`undo_after_leaving…`), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js`; `progress.spec.js` (Kho sẵn sàng, «Mở bản v2»).
-- **Ngoài Phạm vi sửa, chỉ bộ thử:** `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`.
-- **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên. Hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
-- **Câu hỏi cho TL:** Ca 6 ghi 1.440 px, nhưng ở 1.440 px với cột Phiên bản mở, vùng viết vẫn đủ hai khung (từ 950 px) nên bản cũ mở cạnh Chương; hẹp hơn mới sang tab mới (ca thử chạy ở 1.240 px). Có đúng ý không?
-- **Tiêu hao:** 2 phiên; ngữ cảnh ước lượng trên 150k; không đo được % hạn mức.
+- **Ca 14 chưa làm:** [P-A99](P-A99-chia-chuong-loi.md) chưa gộp nên chưa có nhãn mốc; bên gộp sau nối, đúng mục Hợp đồng.
+- **Ca 12c:** khung chính đọc thêm bản đang viết lúc nhận quyền; khác bản trên màn thì chỉ đọc, không dựng phiên viết. «Mở v2» về điểm Viết tiếp của v2. Áp cho mọi đường mở Chương, kể cả kết quả Tìm kiếm. Tạo, Khôi phục từ khung đó vẫn chép hay ghi vào bản trên màn như [P-E25](P-E25-noi-cot-phien-ban.md); khung khác đang giữ quyền sửa thì chỉ còn hai nút của dải báo.
+- **Số kế tiếp:** `ver_list` trả thêm `next_version_no` (không bắt buộc), tính cả phiên bản đã bỏ.
+- **Ca 8:** so theo tiếng ở `changedWords` (`compare.ts`). «Khác gần hết» hiểu là chung chưa tới nửa số tiếng.
+- **Cầu mẫu và lõi:** cùng chạy `hop-dong/mau-ke/version_commands.json` (11 bước, cả mã lỗi). Cầu mẫu từng báo «Không tìm thấy mục này» khi mở bản chính lúc đang viết bản khác; đã sửa theo lõi.
+- **Cách làm, lượt trước:** Tiến độ mở bản cũ bằng địa chỉ có `?revision=&version=&published=`; `planMark`: thiếu chỗ thì sang tab mới, không hỏi. Đặt bản chính không khép phiên viết.
+- **Kho sẵn sàng:** nút hàng mở thẳng bản đã lưu, «Ghi lần đăng…» vào ⋯.
+- **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (2 ca), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js` (`case 12`: bản chính mở ra chỉ đọc), `progress.spec.js`.
+- **Ngoài Phạm vi sửa:** bộ thử `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`; tệp ca `version_commands.json`.
+- **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên; hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
+- **Câu hỏi cho TL:** ngưỡng «nửa số tiếng» ở ca 8 có đúng ý «khác gần hết» không?
+- **Tiêu hao:** 3 phiên; không đo được % hạn mức.

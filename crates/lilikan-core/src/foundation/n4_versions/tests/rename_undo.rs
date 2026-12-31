@@ -195,7 +195,15 @@ fn undo_hides_the_version_and_never_reuses_its_number() {
     let res = ver_create_undo(&f.editor, req, 7).unwrap();
     assert_eq!(res.working_revision_id, v2_tip);
     assert_eq!(res.working_version_id, before.versions[1].version_id);
-    assert_eq!(f.list(), before);
+    let list = f.list();
+    assert_eq!(list.next_version_no, Some(4));
+    assert_eq!(
+        VerListRes {
+            next_version_no: before.next_version_no,
+            ..list
+        },
+        before
+    );
     assert_eq!(count_event(&f.vault, "version.removed", req.op_id.0), 1);
     let pins: i64 = f
         .vault
