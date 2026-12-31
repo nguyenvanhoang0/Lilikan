@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). Chủ dự án chốt 31/12 08:03, câu 36 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624). Phần 2 (ca 11 đến 16b) tách sang [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) 31/12.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). Chủ dự án chốt 31/12 08:03, câu 36 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624). Phần 2 (ca 11 đến 16b) tách sang [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) 31/12. TL sửa 31/12 theo mô phỏng [#1630](https://github.com/nguyenvanhoang0/Lilikan/pull/1630).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1624 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1630 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G14`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**8 mục · khoảng 7.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G14`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,9 +19,8 @@
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 300–496 | 300–496 | 728 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–290 | 205–290 | 303 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 60–210 | 60–210 | 562 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 425–495 | 425–495 | 288 |
-| 9 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 100–140 | 100–140 | 162 |
+| 7 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 100–140 | 100–140 | 162 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 60–495 | 60–495 | 1.570 |
 
 ## Mục tiêu
 
@@ -67,6 +66,10 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 - Năm chỗ của M2 đang kê cứng cột của bảng định nghĩa trường (`package/capture.rs`, `package/load/fields.rs`, `package/records.rs`, `shared_stamp.rs`, `copy/fields.rs`): thêm cột mới ở cả năm, gói cũ thiếu thì là một giá trị.
 - **Sức khỏe, Đồ mang theo bật sẵn** «Nhiều điều cùng lúc» ở trường gợi ý của Lilikan, tức với trường tạo từ nay. Trường đã tạo ở Truyện cũ giữ một giá trị, tác giả tự đổi được (ca 7).
 - Bậc, kỹ năng «Chỉ trong Chương này» tách sang [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md), cùng nghĩa và cùng chữ.
+- `NewDefinition` và `WikiDefinition` giữ nguyên trường: tạo trường mới mặc định là một giá trị, trừ gợi ý có cờ; đưa cờ ra màn là việc của P-E43. Như vậy không phải chạm bộ thử ngoài `m02_wiki/` và `app/`.
+- Schema của `moc.v1`, `wiki.v1` cấm trường lạ: thêm trường thì sửa schema và bản giả cùng lượt. `package/records.rs` cần giá trị mặc định cho gói cũ.
+- Thêm cột vào dấu của hồ sơ Dùng chung (`shared_stamp.rs`) làm đổi dấu của hồ sơ có sẵn. Chỉ đưa cờ vào dấu khi cờ **bật**, để hồ sơ cũ giữ dấu cũ và không bị coi là đã đổi; có một ca so dấu trước và sau nâng cấp.
+- [P-K20](P-K20-nguon-cua-ho-so.md) (#1584) đang sửa ba trong năm chỗ kê cột: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -81,8 +84,8 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 11, 12, 13, 15 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, không đổi kỳ vọng, trừ các ca về biên mất và biên chưa rõ, kể tên ở Bàn giao.
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
+- [ ] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
