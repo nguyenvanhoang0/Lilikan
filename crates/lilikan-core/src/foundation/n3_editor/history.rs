@@ -1,11 +1,7 @@
 //! Đọc mốc cũ chỉ để dò chỗ con trỏ (P-G40). Mốc hỏng thì coi như không tìm ra đoạn, và để lại mã lỗi cho
 //! adapter ghi chẩn đoán.
 
-use std::{
-    cell::{Cell, RefCell},
-    collections::HashSet,
-    sync::PoisonError,
-};
+use std::{cell::RefCell, collections::HashSet, sync::PoisonError};
 
 use rusqlite::Connection;
 use serde_json::Value;
@@ -25,14 +21,14 @@ pub(super) struct DamagedHistory {
 #[derive(Default)]
 pub(super) struct HistoryProbe {
     damaged: RefCell<Option<(Uuid, String)>>,
-    transaction_lost: Cell<bool>,
 }
 
 impl HistoryProbe {
-    /// Nội dung của mốc cũ, hoặc `None` khi mốc hỏng. Lỗi bận và mã khác vẫn trả lên.
+    /// Nội dung của mốc cũ, hoặc `None` khi lượt trước đã gặp mốc hỏng. Lỗi bận và mã khác vẫn trả lên.
     ///
-    /// Lỗi đọc ổ đĩa làm SQLite tự lùi cả giao dịch đang mở, nên khi đó trả lỗi để `probe_history` chạy lại
-    /// từ đầu; lượt sau bỏ qua mốc này.
+    /// Gặp mốc hỏng thì luôn trả lỗi để bỏ giao dịch và `probe_history` chạy lại từ đầu. Không dùng tiếp giao
+    /// dịch đó: lỗi đọc ổ đĩa làm SQLite tự lùi nó, còn trang hỏng cấu trúc làm SQLite từ chối mọi lượt ghi và
+    /// commit cho tới khi lùi.
     pub(super) fn read_old_content(
         &self,
         conn: &Connection,
@@ -47,12 +43,7 @@ impl HistoryProbe {
             Err(error) if is_damaged(&error) => {
                 self.damaged
                     .replace(Some((revision_id, error.code.clone())));
-                self.transaction_lost.set(conn.is_autocommit());
-                if self.transaction_lost.get() {
-                    Err(error)
-                } else {
-                    Ok(None)
-                }
+                Err(error)
             }
             Err(error) => Err(error),
         }
@@ -72,7 +63,7 @@ impl Editor {
     ) -> Result<T, AppError> {
         let probe = HistoryProbe::default();
         let mut result = run(&probe);
-        if probe.transaction_lost.get() {
+        if probe.damaged.borrow().is_some() {
             result = run(&probe);
         }
         if let Some((revision_id, code)) = probe.damaged.into_inner() {

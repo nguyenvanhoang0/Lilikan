@@ -1,4 +1,8 @@
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    io::{Seek, SeekFrom, Write},
+    path::PathBuf,
+};
 
 use rusqlite::params;
 use uuid::Uuid;
@@ -72,6 +76,40 @@ impl TestDirectory {
             .unwrap();
         let length = wal.metadata().unwrap().len();
         wal.set_len(length - 4096).unwrap();
+    }
+
+    /// Xóa trắng trang tràn đầu tiên của nội dung một mốc: SQLite đọc tới đó thì báo tệp hỏng nhưng **không** lùi
+    /// giao dịch. Mọi `Vault` phải đóng trước.
+    pub(super) fn zero_page_of(&self, revision_id: Uuid) {
+        let path = self.0.join("workspace.sqlite3");
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        // Đủ dài để còn trang tràn phía sau. Chỉ blob này có trang tràn.
+        let changed = conn
+            .execute(
+                "UPDATE content_blobs SET payload = randomblob(20000), stored_bytes = 20000
+                 WHERE content_key = (SELECT content_key FROM doc_revisions WHERE revision_id = ?1)",
+                [revision_id.as_bytes()],
+            )
+            .unwrap();
+        assert_eq!(changed, 1);
+        let busy: i64 = conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(busy, 0);
+        let (page, count): (u32, i64) = conn
+            .query_row(
+                "SELECT pageno, count(*) OVER () FROM dbstat
+                 WHERE name = 'content_blobs' AND pagetype = 'overflow' ORDER BY path LIMIT 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(count, 4);
+        drop(conn);
+        let mut file = fs::OpenOptions::new().write(true).open(path).unwrap();
+        file.seek(SeekFrom::Start(u64::from(page - 1) * 4096))
+            .unwrap();
+        file.write_all(&[0; 4096]).unwrap();
     }
 }
 

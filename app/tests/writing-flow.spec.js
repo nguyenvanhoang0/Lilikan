@@ -453,12 +453,12 @@ test.describe("P-G40 resume read keeps failing", () => {
   const openLibrary = (page) =>
     page.getByRole("button", { name: "Mở Thư viện" });
 
-  async function restartWith(page, faults) {
+  async function restartWith(page, faults, url = "/") {
     await page.evaluate(
       ([key, items]) => sessionStorage.setItem(key, JSON.stringify(items)),
       [FAULTS_KEY, faults],
     );
-    await page.goto("/");
+    await page.goto(url);
     await expect(readAgain(page)).toBeVisible();
   }
 
@@ -491,6 +491,27 @@ test.describe("P-G40 resume read keeps failing", () => {
     await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
     await page.getByRole("button", { name: "Chương mới" }).click();
     await expect(editor(page)).toBeFocused();
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await expect(pageTitle(page)).toHaveText("Cài đặt");
+  });
+
+  test("case 7: a read-only vault opens the library the same way", async ({
+    page,
+  }) => {
+    const point = await writeOneChapter(page);
+    await restartWith(page, Array(2).fill(readFault), "/?vault=read-only");
+    const alert = page.getByRole("alert");
+    const message = await alert.innerText();
+    await openLibrary(page).click();
+    await expect(pageTitle(page)).toHaveText("Thư viện");
+    await expect(alert).toContainText(message.split("\n")[0]);
+    expect((await sampleState(page)).space_point).toEqual(point);
+
+    await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+    await expect(pageTitle(page)).toHaveText("Truyện chưa đặt tên");
+    await expect(
+      page.getByRole("button", { name: "Chương mới" }),
+    ).toBeDisabled();
     await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
     await expect(pageTitle(page)).toHaveText("Cài đặt");
   });

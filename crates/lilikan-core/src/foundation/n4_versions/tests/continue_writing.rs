@@ -531,6 +531,15 @@ fn damage(dir: &TestDirectory, revision_id: Uuid) {
         .unwrap();
 }
 
+type Damage = fn(&TestDirectory, Uuid);
+
+/// Hai kiểu hỏng để lại giao dịch khác nhau: hash không khớp thì giao dịch còn dùng được; trang hỏng cấu trúc thì
+/// SQLite không cho commit nữa. Mọi `Vault` phải đóng trước.
+const DAMAGES: [(Damage, &str); 2] = [
+    (damage, "db.integrity"),
+    (TestDirectory::zero_page_of, "io.unreadable"),
+];
+
 /// Lưu một tip mới không còn đoạn thứ tư, là đoạn chứa con trỏ của điểm đã lưu.
 fn drop_caret_paragraph(case: &Fixture, editor: &Editor, target: DocTarget) -> ResumePoint {
     let mut body = case.body.clone();
@@ -581,53 +590,90 @@ fn damaged_history_is_not_purged() {
 // Nghiệm thu P-G40 ca 1b: mở từ trang Truyện (không phải Viết tiếp) đọc bản chính nhưng dùng cùng phép dò.
 #[test]
 fn damaged_history_opens_from_the_story_page() {
-    let case = Fixture::new(true);
-    let editor = Editor::new(case.dir.open());
-    remember(&editor, ResumeScope::Doc(case.target), &case.point).unwrap();
-    let start = drop_caret_paragraph(&case, &editor, case.target);
-    damage(&case.dir, case.point.revision_id);
-    let opened = open(&editor, case.target, false);
-    assert_eq!(opened.revision_id, start.revision_id);
-    assert_eq!(opened.resume, Some(start));
-    assert_eq!(json!(opened)["fallback"], "document_start");
+    for (damage, code) in DAMAGES {
+        let case = Fixture::new(true);
+        let editor = Editor::new(case.dir.open());
+        remember(&editor, ResumeScope::Doc(case.target), &case.point).unwrap();
+        let start = drop_caret_paragraph(&case, &editor, case.target);
+        drop(editor);
+        damage(&case.dir, case.point.revision_id);
+
+        let editor = Editor::new(case.dir.open());
+        let opened = open(&editor, case.target, false);
+        assert_eq!(opened.revision_id, start.revision_id);
+        assert_eq!(opened.resume, Some(start));
+        assert_eq!(json!(opened)["fallback"], "document_start");
+        assert_eq!(editor.take_damaged_history(), [code]);
+    }
 }
 
 // Nghiệm thu P-G40 ca 2: mốc hỏng nằm trên đường kế thừa của nhánh.
 #[test]
 fn damaged_inherited_history_opens_at_the_start() {
-    let case = Fixture::new(false);
-    let branch = super::resume::inherited_branch(
-        &case.dir.open(),
-        case.target,
-        case.main.version_id,
-        case.point.revision_id,
-    );
-    let editor = Editor::new(case.dir.open());
-    let point = ResumePoint {
-        target: branch,
-        ..case.point.clone()
-    };
-    remember(&editor, ResumeScope::Space, &point).unwrap();
-    let start = drop_caret_paragraph(&case, &editor, branch);
-    damage(&case.dir, case.point.revision_id);
+    for (damage, code) in DAMAGES {
+        let case = Fixture::new(false);
+        let branch = super::resume::inherited_branch(
+            &case.dir.open(),
+            case.target,
+            case.main.version_id,
+            case.point.revision_id,
+        );
+        let editor = Editor::new(case.dir.open());
+        let point = ResumePoint {
+            target: branch,
+            ..case.point.clone()
+        };
+        remember(&editor, ResumeScope::Space, &point).unwrap();
+        let start = drop_caret_paragraph(&case, &editor, branch);
+        drop(editor);
+        damage(&case.dir, case.point.revision_id);
 
-    let got = get(&editor, branch, true);
-    assert_eq!(got.point.as_ref(), Some(&start));
-    assert_eq!(json!(got)["fallback"], "document_start");
-    assert_eq!(open(&editor, branch, true).resume, Some(start));
-    assert!(revision_exists(&case.dir, case.point.revision_id));
+        let editor = Editor::new(case.dir.open());
+        let got = get(&editor, branch, true);
+        assert_eq!(got.point.as_ref(), Some(&start));
+        assert_eq!(json!(got)["fallback"], "document_start");
+        assert_eq!(open(&editor, branch, true).resume, Some(start));
+        assert_eq!(editor.take_damaged_history(), [code]);
+        assert!(revision_exists(&case.dir, case.point.revision_id));
+    }
 }
 
 // Nghiệm thu P-G40 ca 7: kho chỉ đọc cũng mở được ở đầu bài.
 #[test]
 fn damaged_history_opens_in_a_read_only_vault() {
+    for (damage, code) in DAMAGES {
+        let case = Fixture::new(false);
+        let start = drop_caret_paragraph(&case, &Editor::new(case.dir.open()), case.target);
+        damage(&case.dir, case.point.revision_id);
+
+        let editor = Editor::new(case.dir.open_read_only());
+        assert_eq!(get(&editor, case.target, true).point.as_ref(), Some(&start));
+        assert_eq!(open(&editor, case.target, true).resume, Some(start));
+        assert_eq!(editor.take_damaged_history(), [code]);
+    }
+}
+
+// Nghiệm thu P-G40 ca 1: một trang giữa của mốc cũ hỏng cấu trúc (Chương dài). SQLite giữ giao dịch mở nhưng từ
+// chối mọi lượt ghi và commit sau đó, nên phải bỏ giao dịch rồi mở lại.
+#[test]
+fn a_malformed_page_in_history_still_opens() {
     let case = Fixture::new(false);
     let start = drop_caret_paragraph(&case, &Editor::new(case.dir.open()), case.target);
-    damage(&case.dir, case.point.revision_id);
+    case.dir.zero_page_of(case.point.revision_id);
 
-    let editor = Editor::new(case.dir.open_read_only());
-    assert_eq!(get(&editor, case.target, true).point.as_ref(), Some(&start));
-    assert_eq!(open(&editor, case.target, true).resume, Some(start));
+    let editor = Editor::new(case.dir.open());
+    let got = get(&editor, case.target, true);
+    assert_eq!(got.point.as_ref(), Some(&start));
+    assert_eq!(json!(got)["fallback"], "document_start");
+    let opened = open(&editor, case.target, true);
+    assert_eq!(opened.revision_id, start.revision_id);
+    assert_eq!(opened.resume.as_ref(), Some(&start));
+    assert_eq!(editor.take_damaged_history(), ["io.unreadable"]);
+    assert_eq!(case.stored_space_revision(), case.point.revision_id);
+    // Lượt bị bỏ không để lại dấu: lịch sử mở có đúng một lượt, và lưu tiếp được.
+    let recent = get(&editor, case.target, true).recent;
+    assert_eq!((recent.len(), recent[0].open_count), (1, 1));
+    save_content(&editor, case.target, case.body.clone(), SaveKind::Auto);
 }
 
 // Nghiệm thu P-G40 ca 1: chỗ hỏng trên ổ làm SQLite trả lỗi đọc và tự lùi cả giao dịch đang mở. Lượt mở vẫn
@@ -688,17 +734,20 @@ fn each_damaged_revision_is_handed_over_once() {
 // Nghiệm thu P-G40 ca 3, bất biến 2: hồi quy, xanh trên mã cũ. Bản đang viết hỏng thì vẫn báo lỗi.
 #[test]
 fn a_damaged_working_revision_is_still_an_error() {
-    let case = Fixture::new(false);
-    let editor = Editor::new(case.dir.open());
-    damage(&case.dir, case.point.revision_id);
-    let error = editor
-        .ed_resume_get(EdResumeGetReq {
-            workspace_key: KEY.into(),
-            scope: ResumeScope::Space,
-        })
-        .unwrap_err();
-    assert_eq!(error.code, "db.integrity");
-    assert_eq!(case.stored_space_revision(), case.point.revision_id);
+    for (damage, code) in DAMAGES {
+        let case = Fixture::new(false);
+        damage(&case.dir, case.point.revision_id);
+        let editor = Editor::new(case.dir.open());
+        let error = editor
+            .ed_resume_get(EdResumeGetReq {
+                workspace_key: KEY.into(),
+                scope: ResumeScope::Space,
+            })
+            .unwrap_err();
+        assert_eq!(error.code, code);
+        assert!(editor.take_damaged_history().is_empty());
+        assert_eq!(case.stored_space_revision(), case.point.revision_id);
+    }
 }
 
 // P-A61 R1: chỉ mốc kế thừa trên đường từ tip của nhánh mới cho thứ tự cũ.
