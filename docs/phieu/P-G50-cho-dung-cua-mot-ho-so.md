@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/preview.rs` | dòng 1–160 | 1–160 | 890 |
 | 2 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–178 | 1–178 | 952 |
-| 3 | `docs/phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md` | dòng 20–60 | 20–60 | 821 |
+| 3 | `docs/phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md` | dòng 20–60 | 20–60 | 849 |
 
 ## Mục tiêu
 

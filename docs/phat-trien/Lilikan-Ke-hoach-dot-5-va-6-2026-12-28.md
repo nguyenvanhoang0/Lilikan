@@ -87,7 +87,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 24. Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có ở mức Cơ bản không (MD-58). Lõi đã ở P-F67 Phần 2; còn lối bấm ở thanh nổi. TL đề xuất có; chia một cảnh ra nhiều phần vẫn ở Nâng cao.
 25. Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không (MD-62). TL đề xuất có.
 26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). **Đã chốt 31/12 08:03:** có, không bắt buộc; chưa xếp thì hiện cả hai từ (P-G56).
-27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. **Đã chốt 31/12 08:03:** bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau beta.
+27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề, dữ kiện theo mốc không. **Đã chốt 31/12 08:03:** bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau beta.
 28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). **Đã chốt 31/12 08:03:** vẫn nhận, ghi rõ ở bản xem trước (P-G28).
 29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). **Đã chốt 31/12 08:03:** tự bật thì nhắc ngay; bật theo gói thì chỉ nhắc từ lúc ghi giờ cho cảnh đầu tiên (P-G39).
 30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). **Đã chốt 31/12 08:03:** có; mặc định vẫn là cảnh không dời (P-F31).
@@ -112,3 +112,5 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 49. Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (MD-321). TL đề xuất có, không bắt buộc, để đợt 6.
 50. Có cho đặt một cảnh dự kiến vào giữa hai Chương đã viết không (báo cáo mục đích 1/1 3:13). Nay cảnh dự kiến chỉ thuộc Quyển, luôn đứng sau Chương cuối. TL đề xuất có, sau bản beta: thêm «Đứng sau Chương…», không bắt buộc, để trống thì như nay; cần thêm một cột.
 51. Sự kiện chỉ biết năm («Vỡ đê», năm 812) thì app có nhớ là chỉ biết năm không (báo cáo mục đích 1/1 4:17). Chốt 28/12 là không nhớ cách nhập; nay app đọc thành 1 tháng 1 lúc 0 giờ, báo trái thứ tự và ghi «trước truyện» khi chưa đủ căn cứ. TL đề xuất có, làm như cảnh ở P-G07, cho cả hai mốc gốc; một phiếu lõi trước màn Sự kiện.
+52. Chương hồi tưởng có giờ thì «ai biết gì» (Mệnh đề) có tính theo lúc xảy ra, như đã chốt cho Dữ kiện theo mốc, không (MD-331). TL đề xuất có, với nhân vật; Độc giả vẫn tính theo thứ tự kể; cảnh chưa có giờ thì theo số Chương, có dấu. Phiếu lõi M6 sau P-K01, để sau bản beta.
+53. Nhận một hồ sơ hay ý tưởng từ gói thì bản trong kho bị thay hẳn, không lấy lại được (HD-435). App có nên giữ bản cũ để lấy lại không? TL đề xuất có, sau bản beta: trước lượt nhập có mục loại này bị thay thì tạo một bản sao lưu của Truyện. Trước mắt P-F98 nói rõ trên màn.

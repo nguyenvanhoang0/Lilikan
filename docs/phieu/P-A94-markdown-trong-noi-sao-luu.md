@@ -2,10 +2,11 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** nơi sao lưu.
-- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo mô phỏng [#1749](https://github.com/nguyenvanhoang0/Lilikan/pull/1749).
+- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo mô phỏng [#1749](https://github.com/nguyenvanhoang0/Lilikan/pull/1749). TL sửa 31/12 theo mô phỏng [#1755](https://github.com/nguyenvanhoang0/Lilikan/pull/1755).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1749 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
+- **Tạm giữ** (TL 1/1): chờ #1679 ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md)) và #1698 ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md)) gộp, vì sửa cùng `backup/`. TL gỡ dòng này khi hai PR đó vào `main`.
 
 ## Mục lục đọc
 
@@ -64,6 +65,7 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 - Kèm một tệp kê các tệp do Lilikan ghi và tổng kiểm của chúng: nhờ đó biết tệp nào được đổi hay xóa.
 - Tệp kê là `.lilikan.json` nằm trong thư mục `Đọc bằng Markdown - …`, ghi cả tên và tổng kiểm của tệp «Đọc trước» (ca 7e).
 - Tên thư mục kho cũng cắt ở 40 ký tự. Nơi lưu quá dài làm một Chương vượt trần đường dẫn thì bỏ riêng Chương đó, «Đọc trước» ghi một dòng; không làm hỏng lượt sao lưu.
+- Hai kho trùng tên: tệp «Đọc trước» cũng thêm bốn ký tự đầu của mã. Chính tệp này không ghi được thì theo Bất biến 3.
 - Ca 7c: «khác bản chính» so bằng khóa nội dung; «sửa sau cùng» theo thứ tự lượt lưu, không theo giờ máy.
 - [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) (#1679), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) (#1698) đang sửa cùng `backup/`: bắt đầu sau khi hai PR đó gộp.
 - Tệp kê ghi **mã kho**: tìm bộ của kho theo mã này, không theo tên thư mục (ca 7e).
