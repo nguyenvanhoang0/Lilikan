@@ -12,7 +12,7 @@ pub use lilikan_core::{
             archive::ArchiveOperation,
             import::{
                 ImportDecision::{self, *},
-                ImportItem, ImportPreview, ImportRequest, stage_import_package, vault_import,
+                ImportPreview, ImportRequest, stage_import_package, vault_import,
                 vault_import_preview,
             },
             object_registry::create_object,
@@ -774,7 +774,7 @@ impl Case {
         let mut ids: Vec<_> = preview
             .items
             .iter()
-            .filter(|item| item.kind == "prop_proposition" && item.pulled_by.is_empty())
+            .filter(|item| item.kind == "prop_proposition")
             .map(|item| item.id)
             .collect();
         ids.sort();

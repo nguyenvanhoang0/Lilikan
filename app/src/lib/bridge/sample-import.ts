@@ -56,6 +56,7 @@ export function sampleImportPreview(
       settled_by_keeping: [],
       pulled_by: [],
     })),
+    pulled_items: [],
     conflicts: [],
     story_copy_blocked: null,
     other_library: false,

@@ -55,8 +55,8 @@ pub struct ImportItem {
     /// Số chương đang hiển thị ở kho.
     #[ts(type = "number | null")]
     pub chapter_no: Option<i64>,
-    /// Mục đang giống hệt, chỉ phải chọn khi một trong các mục này được Sao chép: nó trỏ vào
-    /// phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+    /// Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
+    /// trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
     pub pulled_by: Vec<Uuid>,
     /// Các Truyện tham chiếu tại kho.
     pub using_stories: Vec<ImportStory>,
@@ -115,6 +115,7 @@ pub(super) struct Summary {
     pub(super) same_count: usize,
     pub(super) kind_counts: Vec<ImportKindCount>,
     pub(super) items: Vec<ImportItem>,
+    pub(super) pulled_items: Vec<ImportItem>,
     pub(super) story_copy_blocked: Option<ImportCopyBlock>,
 }
 
@@ -426,12 +427,9 @@ impl PreviewRows<'_> {
         if let PackageScope::Story(id) = self.scope {
             summary.story_copy_blocked = block(id, summary.story_title.as_ref())?;
         }
-        let pulled = self.pulled(db, plan, codecs, &roots, &changes, &owner, |id| {
+        let mut pulled = self.pulled(db, plan, codecs, &roots, &changes, &owner, |id| {
             restrictions.contains_key(&id)
         })?;
-        for (&id, (_, support)) in &pulled {
-            changes.entry(id).or_default().restrict(support);
-        }
         let mut counts = BTreeMap::<&str, ImportKindCount>::new();
         let mut story_query = db.prepare_cached("SELECT title FROM stories WHERE story_id=?1")?;
         for (&id, &(kind, row, codec)) in &roots {
@@ -458,16 +456,26 @@ impl PreviewRows<'_> {
                 count.new += 1;
                 continue;
             }
-            let Some(diff) = diff else {
+            let mut pulled_by = Vec::new();
+            let diff = if let Some(diff) = diff {
+                if diff.identity {
+                    count.collides += 1;
+                } else {
+                    count.different += 1;
+                }
+                diff
+            } else {
+                // Mục bị kéo vẫn giống hệt nên đếm như mọi mục giống hệt.
                 summary.same_count += 1;
                 count.same += 1;
-                continue;
+                let Some((by, support)) = pulled.remove(&id) else {
+                    continue;
+                };
+                pulled_by.extend(by);
+                let mut diff = Difference::default();
+                diff.restrict(&support);
+                diff
             };
-            if diff.identity {
-                count.collides += 1;
-            } else {
-                count.different += 1;
-            }
             let meta = if let Some(info) = metadata.remove(&id) {
                 info
             } else if let Some(codec) = codec {
@@ -495,11 +503,14 @@ impl PreviewRows<'_> {
                 }
             }
             let copy_blocked = block(id, meta.title.as_ref())?;
-            summary.items.push(ImportItem {
+            let list = if pulled_by.is_empty() {
+                &mut summary.items
+            } else {
+                &mut summary.pulled_items
+            };
+            list.push(ImportItem {
                 id,
-                pulled_by: pulled
-                    .get(&id)
-                    .map_or_else(Vec::new, |(by, _)| by.iter().copied().collect()),
+                pulled_by,
                 kind: kind.into(),
                 title: meta.title.filter(|s| !s.is_empty()),
                 chapter_no: order.get(&id).and_then(|t| t.1),
@@ -514,15 +525,15 @@ impl PreviewRows<'_> {
             });
         }
         summary.kind_counts = counts.into_values().collect();
-        summary.items.sort_by(|a, b| {
-            let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
-            // Mục bị kéo theo chỉ cần tới khi có Sao chép, nên đứng sau mọi mục đang khác.
-            (!a.pulled_by.is_empty())
-                .cmp(&!b.pulled_by.is_empty())
-                .then_with(|| rank(a).cmp(&rank(b)))
-                .then_with(|| a.kind.cmp(&b.kind))
-                .then_with(|| a.title.cmp(&b.title))
-        });
+        for list in [&mut summary.items, &mut summary.pulled_items] {
+            list.sort_by(|a, b| {
+                let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
+                rank(a)
+                    .cmp(&rank(b))
+                    .then_with(|| a.kind.cmp(&b.kind))
+                    .then_with(|| a.title.cmp(&b.title))
+            });
+        }
         Ok(summary)
     }
 

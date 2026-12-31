@@ -101,14 +101,14 @@ Giao diện; phục hồi.
 - **Đã xong:** N1 kiểm mọi lựa chọn với nhau ngay trước lô đầu và mỗi lần chạy tiếp (`import/apply/choices.rs`). Mục chặn trả `conflict.state`, `detail` là ID, `fields[0]` là `<loại>:<ID>` với `missing_record` như P-M96. M3 (hệ bậc, cây kỹ năng) và M6 (hồ sơ đã gộp ở máy) đã nối. Hai ý chung Doc bị từ chối trước khi chép chữ. `ImportItem` có `pulled_by` (`import/reconcile/pulls.rs`).
 - **Điểm nối:** `RestoreCodec::missing_choice` (cần phần của mục khác), `refused_target` cùng `asks_target_owners` (đích đã gộp). Mặc định không kiểm gì.
 - **Hàng 3 giữ mã `io.unreadable`** của P-K11, vì bộ thử sẵn có khóa mã đó và phiếu cấm sửa kỳ vọng.
-- **Mục bị kéo** đứng cuối danh sách, đếm vào `different`. Cạnh của Lịch và Timeline đủ, không thiếu cạnh nào ở ca đã thử. Hàm `differing` của bộ thử mệnh đề bỏ qua mục bị kéo; kỳ vọng giữ nguyên.
-- **Ngoài phạm vi:** thêm `pulled_by: []` vào `app/src/lib/bridge/sample-import.ts` và `app/tests/import-package.spec.js` cho khớp kiểu sinh.
+- **Mục bị kéo** nằm ở danh sách riêng `pulled_items`, mỗi mục có `pulled_by`. Để chung vào `items` thì bốn ca cũ của Timeline (`items.len()` bằng 1) phải đổi kỳ vọng, và màn hiện tại sẽ hỏi cả mục giống hệt. Cạnh của Lịch và Timeline đủ ở các ca đã thử.
+- **Ngoài phạm vi:** một trường ở `src-tauri/src/import_export.rs` để `pulled_items` tới được giao diện; dữ liệu mẫu khớp kiểu sinh ở `app/src/lib/bridge/sample-import.ts` và `app/tests/import-package.spec.js`.
 - **Đo ca 6** (bản debug): kiểm 5.000 bản ghi thêm 0,16 giây trên 4,1 giây.
 
 **Còn mở**
 
 - M10, và M3 khi một lần giữ bậc đã sang người khác (Lấy người này, Giữ người kia): vẫn từ chối ở lô mô-đun, vì bộ thử sẵn có khóa câu lỗi cũ.
-- Màn nhập chưa đọc `pulled_by`: mục bị kéo hiện như mục khác, chưa có sẵn «Giữ bản máy». P-E28 đã đóng nên cần phiếu mới.
+- Màn nhập chưa đọc `pulled_items`, nên tác giả chưa thấy mục bị kéo và lượt nhập vẫn báo `conflict.state` như trước. P-E28 đã đóng nên cần phiếu mới.
 
 **Câu hỏi cho TL**
 

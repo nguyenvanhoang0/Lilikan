@@ -83,6 +83,9 @@ pub struct ImportPreview {
     pub kind_counts: Vec<ImportKindCount>,
     /// Mục khác nhau hoặc xung đột định danh.
     pub items: Vec<ImportItem>,
+    /// Mục giống hệt nhưng phải chọn nếu một mục trong `items`, hay một mục khác ở đây, được
+    /// Sao chép (`ImportItem::pulled_by`). Đã đếm trong `same_count`.
+    pub pulled_items: Vec<ImportItem>,
     /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
     pub story_copy_blocked: Option<ImportCopyBlock>,
     /// Gói cả Thư viện của kho khác: xem được nhưng `vault_import` luôn từ chối.

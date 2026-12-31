@@ -23,6 +23,11 @@ title: string | null,
  */
 chapter_no: number | null, 
 /**
+ * Mục đang giống hệt, chỉ phải chọn khi một trong các mục này được Sao chép: nó trỏ vào
+ * phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+ */
+pulled_by: Array<string>, 
+/**
  * Các Truyện tham chiếu tại kho.
  */
 using_stories: Array<ImportStory>, 

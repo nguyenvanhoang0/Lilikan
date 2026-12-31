@@ -74,25 +74,18 @@ fn preview_names_the_proposition_pulled_in_by_a_copy() {
     edit_question(&theirs.v, i.ctx, i.fire, "Ai đốt chiếc ghe?").unwrap();
     let package = theirs.package();
     let preview = ours.preview(&package);
-    let item = |id| preview.items.iter().find(|item| item.id == id).unwrap();
-    assert!(item(i.fire).pulled_by.is_empty());
-    assert_eq!(item(i.key).pulled_by, [i.fire]);
-    assert!(item(i.key).take_incoming_allowed);
-    let counted: usize = preview
-        .kind_counts
-        .iter()
-        .map(|c| c.different + c.collides)
-        .sum();
-    assert_eq!(counted, preview.items.len());
-
-    let choose = |item: &ImportItem| {
-        let choice = if item.pulled_by.is_empty() {
-            Copy
-        } else {
-            KeepLocal
-        };
-        (item.id, choice)
+    assert_eq!(preview.items.len(), 1);
+    assert_eq!(preview.items[0].id, i.fire);
+    assert!(preview.items[0].pulled_by.is_empty());
+    let [pulled] = &preview.pulled_items[..] else {
+        panic!("{:?}", preview.pulled_items);
     };
-    let choices: Vec<_> = preview.items.iter().map(choose).collect();
-    ours.import(&package, &choices).unwrap();
+    assert_eq!((pulled.id, &pulled.pulled_by[..]), (i.key, &[i.fire][..]));
+    assert!(pulled.take_incoming_allowed);
+
+    let copy = [(i.fire, Copy)];
+    let error = ours.import(&package, &copy).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    ours.import(&package, &[copy[0], (pulled.id, KeepLocal)])
+        .unwrap();
 }

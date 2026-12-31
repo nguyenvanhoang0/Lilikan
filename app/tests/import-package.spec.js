@@ -73,6 +73,7 @@ function ready(extra = {}) {
       { kind: "wiki_profile", new: 0, same: 0, different: 3, collides: 0 },
     ],
     items: PROFILES,
+    pulled_items: [],
     conflicts: [],
     story_copy_blocked: null,
     other_library: false,
