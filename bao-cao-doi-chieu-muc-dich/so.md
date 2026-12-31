@@ -91,12 +91,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-81 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Người chưa có hồ sơ thì phải bỏ dở hộp để đi tạo; như MD-51 nhưng ở Mệnh đề | TL nhận: P-F34 |
 | MD-82 | 🟡 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Không ghi được nhân vật quên, hay thôi tin mà chưa tin điều khác | TL nhận: Kế hoạch đợt 5 và 6 |
 | MD-83 | 🔴 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ và khung bên hiện giá trị nền dưới tên «Tình trạng tại mốc»; giá trị ghi theo Chương không tới đó, chưa phiếu nào nhận | TL nhận: P-F36 |
-| MD-84 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hai vết thương cùng lúc: ghi «sốt» thì «gãy tay» biến mất; ghi hai khoảng thì báo «Cần đối chiếu» | TL nhận: P-G14, màn ở P-E43, P-E44 |
-| MD-85 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương hồi tưởng đọc trạng thái hiện tại, không có dấu báo; sửa riêng Chương đó thì các Chương sau đổi theo | TL nhận: P-G14, P-E43, P-E44 (phần 1) |
-| MD-86 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Mốc chỉ chọn được là Chương có chữ: không ghi được giữa Chương, trước truyện, hay khi chưa có Chương | TL nhận: P-E44, P-K20 |
+| MD-84 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hai vết thương cùng lúc: ghi «sốt» thì «gãy tay» biến mất; ghi hai khoảng thì báo «Cần đối chiếu» | lõi đã sửa 01/01: P-G14; màn ở P-E43, P-E44; giá trị nền xem MD-334 |
+| MD-85 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương hồi tưởng đọc trạng thái hiện tại, không có dấu báo; sửa riêng Chương đó thì các Chương sau đổi theo | phần 1 lõi đã sửa 01/01: P-G14, màn ở P-E44; phần 2 ở P-K01, xem MD-332 |
+| MD-86 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Mốc chỉ chọn được là Chương có chữ: không ghi được giữa Chương, trước truyện, hay khi chưa có Chương | TL nhận: P-E44; «Trước truyện» xem MD-335 |
 | MD-87 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Giao món đồ phải kết thúc lần giữ cũ rồi mới thêm người mới; ba nơi cùng nói ai giữ mà không nối nhau | TL nhận: P-G13, P-F37 |
 | MD-88 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Dời Chương giao đồ thì món đồ không còn ai giữ ở các Chương sau, Cần xử lý không có việc nào | TL nhận: P-G13, P-F37 |
-| MD-89 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường đã có giá trị nền mà ghi thêm từ Chương 12 thì Chương 1–11 thành ô trống, phải nhập lại | TL nhận: P-G14, P-E43, P-E44 |
+| MD-89 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường đã có giá trị nền mà ghi thêm từ Chương 12 thì Chương 1–11 thành ô trống, phải nhập lại | lõi đã sửa 01/01: P-G14; màn ở P-E43, P-E44 |
 | MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | TL nhận: Kế hoạch đợt 5 và 6 |
 | MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K23 (nguồn; màn ở MD-236) |
 | MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | đã sửa 30/12: P-K18 (lõi) |
@@ -239,10 +239,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | TL nhận: P-A99 |
 | MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | TL nhận: P-G54 (chủ dự án chốt 31/12 08:03) |
 | MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | TL nhận: P-F34 |
-| MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | TL nhận: P-E44 |
-| MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | TL nhận: P-E44 |
-| MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | TL nhận: P-E44 |
-| MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | TL nhận: P-E44 |
+| MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | TL nhận: P-G71 (lõi), P-E43, P-E44 |
+| MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | TL nhận: P-G71 (lõi), P-E43, P-E44 |
+| MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | TL nhận: P-G71 (lõi), P-E43, P-E44 |
+| MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | TL nhận: P-G71, P-G77 (lõi), P-E44 |
 | MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | TL nhận: P-E44 |
 | MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | TL nhận: P-F39 |
 | MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | TL nhận: P-F43 |
@@ -336,9 +336,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-326 | 🟠 | Lịch hư cấu, thời gian thế giới | Đã ghi giờ bằng Thời gian thế giới rồi mới dựng lịch: muốn truyện ở năm 812 phải tự tính neo «296010 ngày trước mốc 0»; nên có «Đặt ngày cho lúc này…» | TL nhận: P-F96 |
 | MD-327 | 🟠 | Lịch hư cấu, thời gian thế giới | Truyện thứ hai trong cùng thế giới phải dựng lại lịch từ mẫu; nên có «Lấy từ Truyện khác…»; sự kiện dùng chung chưa đợt nào nhận | TL nhận: P-F96; sự kiện dùng chung ở Kế hoạch đợt 6 |
 | MD-328 | 🟡 | Lịch hư cấu, thời gian thế giới | «Năm 812» xem ở lịch chỉ đếm ngày thành «ngày 296212»; TL đã chọn thêm «khoảng» ở #1677 nhưng P-E40 chưa ghi | TL nhận: P-E40 |
-| MD-329 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo câu hỏi ở Chương 14 rồi ghi manh mối ở Chương 4: lõi từ chối vì trước chỗ bắt đầu, không nói lý do; lõi có hàm lùi chỗ bắt đầu mà chưa phiếu nào nối vào; P-F34 hàng 12 cũng vấp | mở |
-| MD-330 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi người giữ một điều: loại Minh thì quên đã loại Dũng, nhắc lại «không phải Dũng» bị gọi là «Nói bừa mà đúng»; nghi hai người cũng mất một; nên thêm hai ca vào P-G54 | mở |
-| MD-331 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chương hồi tưởng tính theo số Chương: Lan thời trẻ bị coi là đã biết, lời thật lòng thành «Nói dối»; chốt câu 35 mới có Dữ kiện nhận, Mệnh đề chưa | mở; chờ chủ dự án (câu 01/01 0516) |
+| MD-329 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo câu hỏi ở Chương 14 rồi ghi manh mối ở Chương 4: lõi từ chối vì trước chỗ bắt đầu, không nói lý do; lõi có hàm lùi chỗ bắt đầu mà chưa phiếu nào nối vào; P-F34 hàng 12 cũng vấp | TL nhận: P-F34 |
+| MD-330 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi người giữ một điều: loại Minh thì quên đã loại Dũng, nhắc lại «không phải Dũng» bị gọi là «Nói bừa mà đúng»; nghi hai người cũng mất một; nên thêm hai ca vào P-G54 | TL nhận: P-G54 |
+| MD-331 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chương hồi tưởng tính theo số Chương: Lan thời trẻ bị coi là đã biết, lời thật lòng thành «Nói dối»; chốt câu 35 mới có Dữ kiện nhận, Mệnh đề chưa | mở; chờ chủ dự án, Kế hoạch mục 4 câu 52 |
+| MD-332 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ mà vẫn cắt bản ghi theo số Chương: ghi ở một Chương hồi tưởng thì cả Truyện đọc sai; truyện hai mạch xen kẽ đang đúng thành sai; sửa cùng vòng 2 của phiếu | mở |
+| MD-333 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chia Chương (P-A99 ca 6c) chuyển biên cuối của dữ kiện như của quan hệ: mọi điều đổi ở Chương bị chia thành «Cần đối chiếu»; phiếu đang `san_sang`, sửa trước khi có người nhận | mở |
+| MD-334 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường nhiều điều: hồ sơ có «con dao, đèn bão», thêm «lá thư» từ Chương 3 thì hai món kia biến mất (lõi, đã thử) | mở |
+| MD-335 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | «Trước truyện» ở ô Hiệu lực từ (P-E44) ghi đè giá trị chung của hồ sơ, nên đổi cả các Chương trong truyện; ở Quan hệ cùng chữ này nghĩa ngược lại | mở |
+| MD-336 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Quên chọn «Chỉ trong Chương này» thì hộp Sửa không đổi lại được: lõi từ chối, hoặc các Chương sau thành trống; chiều ngược lại ra «Cần đối chiếu» | mở |
+| MD-337 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ Dùng chung ở Wiki × Timeline chỉ có câu «chưa ghi được», thiếu nút «Sao chép để chỉnh riêng» như ở Quan hệ | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -411,4 +417,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 0222 | Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (02 `:222`; P-M71 để ngoài miền) | Có, không bắt buộc, để đợt 6 | chưa; Kế hoạch mục 4 câu 49 |
 | 01/01 0313 | Có cho đặt cảnh dự kiến vào giữa hai Chương đã viết không (A1.2 #33 có dấu +; P-M72, P-B70, P-F14: luôn sau Chương cuối của Quyển) | Có, sau bản beta: thêm «Đứng sau Chương…», không bắt buộc | chưa; Kế hoạch mục 4 câu 50 |
 | 01/01 0417 | Sự kiện chỉ biết năm có được nhớ là chỉ biết năm không (P-M90, chốt 28/12: không nhớ cách nhập; nay báo trái thứ tự và «trước truyện» khi chưa đủ căn cứ) | Có, làm như cảnh ở P-G07, cho cả hai mốc gốc; gộp trước màn Sự kiện | chưa; Kế hoạch mục 4 câu 51 |
-| 01/01 0516 | Chương hồi tưởng có giờ thì «ai biết gì» có tính theo lúc xảy ra không, như chốt câu 35 cho Dữ kiện theo mốc (nay theo số Chương) | Có, với nhân vật; Độc giả theo thứ tự kể; chưa có giờ thì theo số Chương, có dấu báo | chưa |
+| 01/01 0516 | Chương hồi tưởng có giờ thì «ai biết gì» có tính theo lúc xảy ra không, như chốt câu 35 cho Dữ kiện theo mốc (nay theo số Chương) | Có, với nhân vật; Độc giả theo thứ tự kể; chưa có giờ thì theo số Chương, có dấu báo | chưa; Kế hoạch mục 4 câu 52 |
