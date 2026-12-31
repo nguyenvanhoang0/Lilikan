@@ -314,13 +314,13 @@ fn an_overdue_library_without_changes_is_compared_at_most_once() {
     let (root, destination, desk, chapter) = backed_up();
     desk.age_library_package(&destination, 25);
     let desk = reopened(root.path(), desk);
-    // Mở Chương làm mốc của kho tăng dù không viết gì.
-    desk.app.call(
-        "ed_doc_open",
-        json!({"context_id": chapter.target["context_id"], "doc_id": chapter.target["doc_id"],
-               "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY}),
-    );
     for trigger in ["opened", "left_studio", "left_studio"] {
+        // Mở Chương làm mốc của kho tăng dù không viết gì, nên chỉ dấu đã so chặn được lượt chụp sau.
+        desk.app.call(
+            "ed_doc_open",
+            json!({"context_id": chapter.target["context_id"], "doc_id": chapter.target["doc_id"],
+                   "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY}),
+        );
         desk.report(trigger);
         desk.wait_idle();
     }
@@ -329,6 +329,68 @@ fn an_overdue_library_without_changes_is_compared_at_most_once() {
 
     // Viết thật thì không còn là lượt chụp chỉ để so.
     desk.save(&chapter.target, "Viết thêm", "session_end");
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.library_policies(), ["session_end", "session_end"]);
+}
+
+#[test]
+fn ending_a_session_without_new_text_does_not_compare_the_library_again() {
+    // P-E97 Phần 2 ca 1, 2: gõ rồi xóa đúng chỗ đó thì lượt khép phiên gửi lại đúng chữ cũ.
+    let (_root, destination, desk, chapter) = backed_up();
+    desk.age_library_package(&destination, 25);
+    let captures = desk.library_captures();
+    for _ in 0..3 {
+        desk.save(&chapter.target, "Bản đầu", "session_end");
+        desk.report("left_studio");
+        desk.wait_idle();
+    }
+    assert_eq!(desk.library_captures(), captures + 1);
+    assert_eq!(desk.library_policies().len(), 1);
+
+    desk.save(&chapter.target, "Bản sau", "session_end");
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.library_policies(), ["session_end", "session_end"]);
+}
+
+#[test]
+fn text_saved_during_a_comparison_is_captured_next_time() {
+    // P-E97 Phần 2 ca 3 (hồi quy).
+    let (_root, destination, desk, chapter) = backed_up();
+    desk.age_library_package(&destination, 25);
+    let held = desk.codec.hold_next_library();
+    desk.report("left_studio");
+    held.entered();
+    desk.save(&chapter.target, "Viết xen giữa", "auto");
+    held.release();
+    desk.wait_idle();
+    let captures = desk.library_captures();
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.library_captures(), captures + 1);
+    assert_eq!(desk.library_policies(), ["session_end", "session_end"]);
+}
+
+#[test]
+fn creating_a_version_lets_the_library_be_compared_again() {
+    // P-E97 Phần 2 ca 4 (hồi quy): tạo phiên bản luôn là thay đổi thật dù chữ không đổi.
+    let (_root, destination, desk, chapter) = backed_up();
+    desk.age_library_package(&destination, 25);
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.library_policies().len(), 1);
+    let doc = desk.app.call(
+        "ed_doc_open",
+        json!({"context_id": chapter.target["context_id"], "doc_id": chapter.target["doc_id"],
+               "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY}),
+    );
+    desk.app.call(
+        "ver_create",
+        json!({"op_id": Uuid::new_v4(), "context_id": chapter.target["context_id"],
+               "doc_id": chapter.target["doc_id"], "expected_rev": doc["revision_id"],
+               "source_revision_id": null, "label": null}),
+    );
     desk.report("left_studio");
     desk.wait_idle();
     assert_eq!(desk.library_policies(), ["session_end", "session_end"]);

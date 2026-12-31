@@ -183,11 +183,10 @@ impl AutomaticBackup {
         self.0.idle_changed.notify_all();
     }
 
-    /// Lượt khép phiên không ra chữ mới: Truyện vẫn được xét khi rời Studio, nhưng hẹn giờ ngừng gõ không tính lại.
+    /// Lượt khép phiên không ra chữ mới: Truyện vẫn được xét khi rời Studio, nhưng dấu đã so của Toàn Thư viện
+    /// còn đúng và hẹn giờ ngừng gõ không tính lại.
     pub(crate) fn note_session_end(&self, target: DocTarget) {
-        let mut progress = lock(&self.0.progress);
-        progress.library.compared_at = None;
-        progress.remember(target);
+        lock(&self.0.progress).remember(target);
     }
 
     /// Doc vừa dời sang ngữ cảnh khác: đích cũ không còn chủ, để nguyên thì bị xếp nhầm là mục Thư viện (P-B60).
