@@ -445,11 +445,11 @@ test("frame_plan_picks_first_layout_that_fits", () => {
     [
       "col3 too narrow",
       inLayout(writing(), "col3"),
-      { width: 1263, height: 528 },
+      { width: 1231, height: 496 },
       opens("main2"),
     ],
-    ["low but wide", writing(), { width: 1264, height: 527 }, opens("col3")],
-    ["exact minimum", writing(), { width: 928, height: 528 }, opens("main2")],
+    ["low but wide", writing(), { width: 1232, height: 495 }, opens("col3")],
+    ["exact minimum", writing(), { width: 896, height: 496 }, opens("main2")],
     ["empty tab", m.createWorkspace(), NARROW, opens("col2")],
   ]) {
     assert.deepEqual(m.planFrame(space, "x", size), expected, name);
@@ -465,13 +465,13 @@ test("frame_plan_asks_with_reason_when_nothing_fits", () => {
   const asks = (reason) => ({ kind: "ask", tabId: "t1", reason });
   for (const [name, space, size, expected] of [
     ["first side frame", alone(), NARROW, asks("narrow")],
-    ["one px short", alone(), { width: 927, height: 900 }, asks("narrow")],
+    ["one px short", alone(), { width: 895, height: 900 }, asks("narrow")],
     ["second side frame narrow", writing(), NARROW, asks("narrow")],
     ["second side frame low", writing(), LOW, asks("one_side")],
     [
       "one px short both ways",
       writing(),
-      { width: 1263, height: 527 },
+      { width: 1231, height: 495 },
       asks("one_side"),
     ],
     ["three frames", full(), WIDE, asks("full")],

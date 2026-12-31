@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 290–297 | 290–297 | 219 |
 | 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–386 | 366–386 | 666 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–176 | 1–176 | 884 |
-| 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 468 |
+| 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 496 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 285 |
-| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 199 |
+| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 363 |
+| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 205 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 424 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 177 |
-| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 241 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 95 |
+| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 264 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
-| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 377 |
-| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 108 |
+| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 520 |
+| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 170 |
 
 ## Mục tiêu
 
@@ -114,7 +114,7 @@ Mở Wiki, Timeline trong khung (P-E49).
   1. Chỗ đang đọc: `DocPane` ghi đoạn đầu tiên đang thấy theo ID khung, giữ ở `App.svelte`, thay `new Map()` trong `rememberLayout`; lúc mở lấy từ `readLayout` (`openLayout` chưa trả `reading`).
   2. Công tắc ở `SettingsGeneral`, nhóm `write`, đúng một dòng.
   3. Câu báo khi có khung bị bỏ: `openLayout` cần trả số khung đã bỏ.
-- **Bộ thử:** `tests/studio-layout.spec.js` (ca 1, 1b, 2, 2b, 3, 4, 6, 7, 8, 9, 9b, 10, 11, khung tự đóng, tắt ngang), đỏ trên mã cũ; `saved-layout.test.js`; `tests/fixtures/p-e68/ipc.json` chạy trên cả cầu mẫu và lõi. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng về một khung.
+- **Bộ thử:** `tests/studio-layout.spec.js` (ca 1, 1b, 2, 2b, 3, 4, 6, 7, 8, 9, 9b, 10, 11, khung tự đóng, tắt ngang), đỏ trên mã cũ; `saved-layout.test.js`; `tests/fixtures/p-e68/ipc.json` chạy trên cả cầu mẫu và lõi. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng về một khung. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt, vì nay Chương chỉ mở xem cũng mở lại theo Bất biến 1.
 - **Chưa khớp:** ghi hoặc khôi phục phiên bản cũng dời điểm Viết tiếp mà không qua `onwrite`. Làm vậy, không gõ thêm, rồi đóng khung đó thì lần sau khung mở lại ở tab mới.
 - **Môi trường:** Playwright chạy bằng Chromium có sẵn qua cấu hình ngoài repo, không commit.
 - **Đọc ngoài mục lục:** `DocPane.svelte`, `edit-handover.ts`, `writing-place.svelte.ts` (đường mở và điểm Viết tiếp); `version-writer.ts` (nơi dời điểm).

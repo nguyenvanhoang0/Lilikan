@@ -2,6 +2,7 @@
 // `saved-layout.test.js`; tệp theo kho ở `src-tauri/src/tests/layout.rs`.
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
+import { paperName } from "./support/paper-name.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -98,13 +99,13 @@ async function openStory(page, ...titles) {
     await button(page, "Chương mới").click();
     await expect(writing(page)).toBeFocused();
     await page.keyboard.type(`Chữ của ${title}.`);
-    await mainTitle(page).getByRole("button").click();
+    await paperName(page).click();
     await page.keyboard.type(title);
     await page.keyboard.press("Enter");
     await expect(mainTitle(page)).toHaveText(title);
     docs[title] = await chapterUrl(page);
     if (title !== titles.at(-1))
-      await page.getByRole("link", { name: /^← / }).click();
+      await page.getByRole("link", { name: /^(← |Về )/ }).click();
   }
   await expect(writing(page)).toBeVisible();
   return docs;

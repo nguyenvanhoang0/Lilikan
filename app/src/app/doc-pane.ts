@@ -62,6 +62,8 @@ export interface DocPaneApi extends EditPane {
   openWorkingNext(): void;
   // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
   screenText(): Promise<string | null>;
+  // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).
+  rename(): void;
 }
 
 // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.

@@ -389,6 +389,17 @@ test("B10-6 a chapter only viewed does not take over the space resume point", as
   expect(page.url()).not.toBe(chapterA);
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
+  // Khôi phục tab (P-E68) mở lại Chương đang mở lúc đóng; tắt đi để chỉ còn điểm Viết tiếp quyết định nơi mở.
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      JSON.stringify([
+        "lilikan.sample",
+        "D:\\Viết\\Kho Lilikan",
+        "ed.restore_tabs",
+      ]),
+      "false",
+    ),
+  );
 
   await page.goto("/");
   await expect(editor(page)).toHaveText("Đã viết ở A");

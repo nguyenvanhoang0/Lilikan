@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 100–294 | 100–294 | 531 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 100–294 | 100–294 | 543 |
 | 2 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 44–95 | 44–95 | 1.172 |
-| 3 | `app/src/lib/bridge/sample-backup.ts` | dòng 380–410 | 380–410 | 133 |
-| 4 | `src-tauri/src/vault/restore.rs` | dòng 1–99 | 1–99 | 311 |
-| 5 | `src-tauri/src/vault.rs` | dòng 42–205 | 42–205 | 654 |
-| 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 447 |
+| 3 | `app/src/lib/bridge/sample-backup.ts` | dòng 380–410 | 380–410 | 134 |
+| 4 | `src-tauri/src/vault/restore.rs` | dòng 1–99 | 1–99 | 328 |
+| 5 | `src-tauri/src/vault.rs` | dòng 42–205 | 42–205 | 658 |
+| 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 480 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 80–220 | 80–220 | 537 |
 | 8 | `src-tauri/src/vault/desktop.rs` | dòng 1–103 | 1–103 | 292 |
-| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 607 |
+| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 822 |
 | 10 | `app/src/app/VaultQuestion.svelte` | dòng 1–143 | 1–143 | 362 |
 | 11 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–120 | 1–120 | 456 |
-| 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 395 |
-| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 59 |
+| 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 397 |
+| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 76 |
 
 ## Mục tiêu
 

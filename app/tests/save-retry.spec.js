@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang + 100;
@@ -62,7 +63,7 @@ async function newChapter(page, title, words) {
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type(words);
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -250,7 +251,7 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   await page.goto("/");
   await button(page, "Truyện mới").click();
   await newChapter(page, "Một", "Chữ của Một.");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Hai", "Chữ của Hai.");
   await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
   await page

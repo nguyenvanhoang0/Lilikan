@@ -6,6 +6,7 @@
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?timeline=off` tắt Timeline ở mọi Truyện (P-B48).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+// `?vault=first-run` là kho vừa tự tạo ở Documents trong lần mở đầu; ghép với `?sample=empty` (P-E78).
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleRemoval } from "./sample-removal";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
@@ -117,9 +118,10 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
-const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000e8";
-const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
 // `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
+const SAMPLE_VAULT_ID = "0198f1a2-7c00-7000-8000-000000000078";
+const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
+const FIRST_RUN_VAULT = "C:\\Users\\Hạnh\\Documents\\Lilikan";
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 
@@ -210,6 +212,7 @@ export interface SampleOptions {
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
+  readonly firstRun?: boolean;
   readonly timelineOff?: boolean;
   // `idea.quick` tắt (phiếu P-E29).
   readonly ideasOff?: boolean;
@@ -416,6 +419,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     images: imageSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
+    firstRun: params.get("vault") === "first-run",
     timelineOff: params.get("timeline") === "off",
     ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
@@ -844,7 +848,9 @@ export function sampleCommands(
   );
   const hook = sampleHook();
   if (hook) hook.settleBackup = (run) => backup.settle(run);
-  let hasVaultTarget = options.backup?.missing !== undefined;
+  if (options.firstRun) backup.open(FIRST_RUN_VAULT);
+  let hasVaultTarget =
+    options.backup?.missing !== undefined || options.firstRun === true;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1548,7 +1554,7 @@ export function sampleCommands(
       const target = vaultTarget();
       return Promise.resolve({
         status: "opened",
-        vault_id: null,
+        vault_id: SAMPLE_VAULT_ID,
         format_version: 1,
         unknown_capabilities: [],
         vault_status: {

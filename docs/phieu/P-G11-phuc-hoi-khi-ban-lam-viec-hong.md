@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/vault/restore.rs` | dòng 1–295 | 1–295 | 873 |
 | 2 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 66–97 | 66–97 | 720 |
-| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 324 |
+| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 355 |
 
 ## Mục tiêu
 

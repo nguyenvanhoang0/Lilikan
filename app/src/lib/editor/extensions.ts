@@ -376,7 +376,7 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
 
 export function createExtensions(
   backspace: () => SceneBreakBackspace,
-  autoPair: AutoPairOptions,
+  autoPair: Partial<AutoPairOptions> = {},
 ): Extensions {
   return [
     Document,

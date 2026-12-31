@@ -6,6 +6,7 @@ import {
   installSampleHook,
   sampleIpc,
 } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 // Thẻ Viết tiếp, dải dự phòng và thanh trạng thái trên dữ liệu mẫu (phiếu P-B76).
 
@@ -561,7 +562,7 @@ test.describe("the real studio and library", () => {
   async function newChapter(page, title, words) {
     await button(page, "Chương mới").click();
     await expect(writing(page)).toBeFocused();
-    await heading(page).getByRole("button").click();
+    await paperName(page).click();
     await page.keyboard.type(title);
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText(title);
@@ -822,7 +823,7 @@ test.describe("the real studio and library", () => {
   }) => {
     await newStory(page);
     await newChapter(page, "Một", "Chữ của Một.");
-    await page.getByRole("link", { name: /^← / }).click();
+    await page.getByRole("link", { name: /^(← |Về )/ }).click();
     await newChapter(page, "Hai", "Chữ của Hai đây.");
     await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
     await page
@@ -857,7 +858,7 @@ test.describe("the real studio and library", () => {
   }) => {
     await newStory(page);
     await newChapter(page, "Một", "Chữ của Một.");
-    await page.getByRole("link", { name: /^← / }).click();
+    await page.getByRole("link", { name: /^(← |Về )/ }).click();
     await newChapter(page, "Hai", "Chữ của Hai.");
     await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
     await page

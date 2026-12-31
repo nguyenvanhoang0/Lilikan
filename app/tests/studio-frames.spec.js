@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
 import { sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 const FAULTS_KEY = "lilikan.sample.faults";
@@ -52,13 +53,13 @@ async function openStory(page, ...titles) {
     await button(page, "Chương mới").click();
     await expect(writing(page)).toBeFocused();
     await page.keyboard.type(`Chữ của ${title}.`);
-    await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+    await paperName(page).click();
     await page.keyboard.type(title);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     docs[title] = await chapterUrl(page);
     if (title !== titles.at(-1))
-      await page.getByRole("link", { name: /^← / }).click();
+      await page.getByRole("link", { name: /^(← |Về )/ }).click();
   }
   await expect(writing(page)).toBeVisible();
   return docs;
@@ -865,10 +866,12 @@ test("a frame carries the place and title above the text and a foot at its botto
     [1, "Mười một"],
   ]) {
     const box = frame(page, title);
+    // Tên ở khung Chính là ô đổi tên được (phiếu P-F63), ở khung khác là tiêu đề thường.
+    const name = box.locator(".paper [data-paper-name], .paper h2");
     await expect(box.locator(".kicker")).toHaveText(
       new RegExp(` · Chương ${number}$`),
     );
-    await expect(box.getByRole("heading", { level: 2 })).toHaveText(title);
+    await expect(name).toHaveText(title);
     const foot = box.locator("section > footer");
     await expect(foot).toContainText(`Lilikan · Chương ${number}`);
     await expect(foot).toContainText(`${number} / 2 chương`);
@@ -876,7 +879,7 @@ test("a frame carries the place and title above the text and a foot at its botto
       [
         box,
         box.locator(".kicker"),
-        box.getByRole("heading", { level: 2 }),
+        name,
         box.locator(".ProseMirror p").first(),
         foot,
       ].map((part) => part.boundingBox()),
