@@ -56,6 +56,7 @@
         limits: language && limitsFor(language),
         names,
         dismissals: sample.book.dismissed,
+        off: sample.book.off,
       }),
   );
 

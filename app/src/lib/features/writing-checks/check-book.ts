@@ -45,16 +45,22 @@ export interface FailedWrite {
   readonly error: unknown;
 }
 
-export type WriteResult =
-  | { readonly ok: true }
-  // `shown`: cột đang hiện lỗi kèm Thử lại; không thì nơi gọi báo một lần bằng thông báo ngắn.
-  | { readonly ok: false; readonly error: unknown; readonly shown: boolean };
+interface WriteFailure {
+  readonly ok: false;
+  readonly error: unknown;
+  // Cột đang hiện lỗi kèm Thử lại; không thì nơi gọi báo một lần bằng thông báo ngắn.
+  readonly shown: boolean;
+}
+
+export type WriteResult = { readonly ok: true } | WriteFailure;
 
 interface BookState extends CheckItems {
   readonly doc: string;
   readonly store: CheckStore | null;
   readonly saved: readonly DismissedRow[];
   readonly writes: readonly Write[];
+  // Dòng tác giả đã bấm «Báo lại» khi lượt «Bỏ qua» của nó còn đang ghi.
+  readonly leaving: readonly string[];
   readonly expanded: readonly CheckSectionId[];
 }
 
@@ -67,8 +73,11 @@ export class CheckBook {
     store: null,
     saved: [],
     writes: [],
+    leaving: [],
     expanded: [],
   };
+  // Lượt «Bỏ qua» đang ghi, để «Báo lại» chờ được. Trả về dòng mà kho đã nhận.
+  readonly #adding = new Map<string, Promise<DismissedRow | WriteFailure>>();
   #watchers = 0;
   // Số lượt đã ghi xong, để lượt đọc biết danh sách vừa đọc còn mới không.
   settled = 0;
@@ -103,14 +112,16 @@ export class CheckBook {
 
   // Tính cả lượt đang ghi; lượt hỏng thì trở lại như trước khi bấm.
   get dismissed(): readonly DismissedRow[] {
-    const { saved } = this.#read();
+    const { saved, leaving } = this.#read();
     const going = this.#writesHere().filter(({ error }) => error === undefined);
     const gone = new Set(
       going.filter(({ kind }) => kind === "remove").map(({ row }) => row.id),
     );
     return [
       ...saved.filter(({ id }) => !gone.has(id)),
-      ...going.filter(({ kind }) => kind === "add").map(({ row }) => row),
+      ...going
+        .filter(({ kind, opId }) => kind === "add" && !leaving.includes(opId))
+        .map(({ row }) => row),
     ];
   }
 
@@ -179,10 +190,21 @@ export class CheckBook {
     });
   }
 
-  restore(id: string): Promise<WriteResult> {
-    const { doc, store, saved } = this.#state;
-    const row = saved.find((item) => item.id === id);
-    if (!row) return Promise.resolve({ ok: true });
+  async restore(id: string): Promise<WriteResult> {
+    const { doc, store, saved, leaving } = this.#state;
+    let row = saved.find((item) => item.id === id);
+    const adding = this.#adding.get(id);
+    if (adding) {
+      // Gửi ngay thì kho chưa có dòng để bỏ, và mục vẫn bị bỏ qua sau khi đã báo thành công.
+      this.#write({ leaving: [...leaving, id] });
+      const added = await adding;
+      this.#write({
+        leaving: this.#state.leaving.filter((item) => item !== id),
+      });
+      if ("ok" in added) return added;
+      row = added;
+    }
+    if (!row) return { ok: true };
     const opId = store?.newOpId() ?? `restored-${(localIds += 1)}`;
     return this.#send({ opId, store, doc, kind: "remove", row });
   }
@@ -196,6 +218,19 @@ export class CheckBook {
   }
 
   async #send(write: Write): Promise<WriteResult> {
+    const { opId, kind } = write;
+    const run = this.#run(write);
+    if (kind === "add") this.#adding.set(opId, run);
+    try {
+      const result = await run;
+      return "ok" in result ? result : { ok: true };
+    } finally {
+      if (this.#adding.get(opId) === run) this.#adding.delete(opId);
+    }
+  }
+
+  // Dòng vừa thêm hoặc vừa bỏ, theo bản mà kho đã nhận.
+  async #run(write: Write): Promise<DismissedRow | WriteFailure> {
     const others = () =>
       this.#state.writes.filter(({ opId }) => opId !== write.opId);
     const { store, row, kind, doc } = write;
@@ -212,7 +247,7 @@ export class CheckBook {
         write,
       ],
     });
-    const finish = (done: DismissedRow | null): WriteResult => {
+    const finish = (done: DismissedRow | null): DismissedRow => {
       this.settled += 1;
       const { saved } = this.#state;
       const rest = saved.filter(({ id }) => id !== (done ?? row).id);
@@ -222,7 +257,7 @@ export class CheckBook {
           saved: done ? [...rest, done] : rest,
         }),
       });
-      return { ok: true };
+      return done ?? row;
     };
     if (!store) return finish(kind === "add" ? row : null);
     try {

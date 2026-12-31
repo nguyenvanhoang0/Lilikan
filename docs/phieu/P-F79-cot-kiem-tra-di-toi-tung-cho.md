@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 225–330 | 225–330 | 257 |
-| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 289 |
+| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 288 |
 | 3 | `app/src/lib/features/writing-checks/CheckTotals.svelte` | dòng 1–47 | 1–47 | 100 |
 | 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 124 |
 | 5 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 390 |
-| 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 188 |
+| 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 405 |
+| 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 244 |
 | 8 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 420–480 | 420–480 | 263 |
 | 9 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 80–240 | 80–240 | 498 |
 | 10 | `app/src/lib/features/scene-forms/SceneEntry.svelte` | dòng 190–225 | 190–225 | 58 |
@@ -131,4 +131,28 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng ở mốc 150k token (phien-code.md §3); phiếu còn `dang_lam`, PR còn nháp.** Đã đọc 11/11.
+
+**Xong, có bộ thử:** Phần 1 ca 3, 7, 8, 9, 10, 11, 12, 14, 15, 15b đến 15i, 16, 17. Bộ tính ở `pairs.ts`, `checks.ts`, `sentences.ts` (thử: `checks-pairs.test.js`); cột ở `WritingChecks.svelte`, `check-book.ts`, `send.ts` (thử: `writing-checks-column.spec.js`).
+
+**Còn lại, theo thứ tự nên làm:**
+
+1. Ca 1, 2: «1 / 8», ‹ ›, dòng ở lại khi sửa. Điểm nối: `CheckMarker` ở `live-text.ts` giữ chỗ đang tô; `goTo` ở `LiveWritingChecks.svelte`. Dòng ở lại phải lấy từ `CheckMarker`, không từ `report`.
+2. Ca 4, 4b: `WritingChecks` đã nhận `goal`; còn thiếu trường ở `ChecksHost` và chỗ đọc `ed.chapter_length` (nay ở `StudioStatus.svelte`).
+3. Ca 6. Ca 13: `StudioPage.svelte` đang đặt `lang: pageLanguage()`, `DocPane.svelte` cũng vậy.
+4. Phần 2, sáu ca, chưa bắt đầu.
+5. Chờ PR khác: ca 5 (P-F67), ca 13b (P-E57 #1605), màu chấm (P-F42).
+6. Tệp nợ hình của phiếu; `cargo clippy`, `cargo test` (chưa chạy, phiếu không chạm Rust).
+
+**Câu hỏi cho TL:**
+
+1. Tiếng có lần trong cụm và một, hai lần ở ngoài: phiếu chỉ nói «còn đủ ba lần ở ngoài cụm thì vẫn báo». Đã làm: chỉ đếm và tô các lần ở ngoài cụm, dưới ba thì không báo. Hệ quả: «cảm giác của» × 2 cùng hai «cảm giác» khác thì chỉ còn dòng cụm từ.
+2. Tiếng luôn đứng giữa hai hư từ («không gian của»): ghép với hư từ đứng trước.
+3. Tên nhóm «Từ lặp gần nhau» trùng tên mục, nên chỉ hiện tên hai nhóm khi có cụm từ.
+4. Ca 16 chỉ cho câu của từ lặp; mục độ dài dùng câu cùng kiểu «Đang tắt báo câu và đoạn dài · Bật lại».
+
+**Số đo:** bài mẫu 20.000 tiếng ngang mã cũ (27 đến 34 ms so với 30 đến 36 ms). Bài sinh ngẫu nhiên với rất nhiều cặp lặp: khoảng 1,2 đến 1,3 lần mã cũ, sát hoặc hơi quá hạn 1,2.
+
+**Đọc ngoài mục lục:** `check-book.ts`, `live-checks.ts`, `live-text.ts`, `names.ts`, `labels.ts` (ca 10, 12, 15g sửa chính các tệp này); `StudioStatus.svelte` (ca 4).
+
+**Tiêu hao:** 1 phiên, ngữ cảnh quá 150k; không đo được % hạn mức.

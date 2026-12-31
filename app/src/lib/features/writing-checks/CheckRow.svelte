@@ -45,6 +45,7 @@
           type="button"
           class="go"
           aria-pressed={active}
+          title={row.hint}
           data-go
           onclick={ongo}
         >
@@ -140,6 +141,11 @@
     background: var(--color-selected);
   }
 
+  /* Còn thấy dòng nào đang tô sau khi rời chuột. */
+  .go[aria-pressed="true"] {
+    background: var(--color-selected);
+  }
+
   button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
@@ -155,7 +161,9 @@
   }
 
   b {
+    font-size: var(--font-size-body);
     font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-body);
   }
 
   small {
@@ -178,6 +186,14 @@
     border: var(--focus-ring-width) dashed var(--color-warm);
     border-radius: var(--border-width);
     background: transparent;
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    .dot:not(.pending) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 
   .action,
@@ -218,7 +234,7 @@
   }
 
   .scope {
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
     color: inherit;
   }

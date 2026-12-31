@@ -17,7 +17,7 @@
     type CheckSectionId,
     type WriteResult,
   } from "./check-book";
-  import { CHECK_KINDS } from "./check-items";
+  import { CHECK_KINDS, type CheckKind } from "./check-items";
   import {
     withoutKinds,
     type CheckReport,
@@ -106,6 +106,15 @@
     readonly rows: readonly PlacedRow[];
     readonly totals: readonly TotalItem[];
     readonly note: string;
+    // Loại báo đang tắt làm mục này trống; có thì `note` kèm nút bật lại.
+    readonly off?: readonly CheckKind[];
+    // Từ lặp chia hai nhóm: cụm từ rồi tới từ. Thiếu thì cả mục là một danh sách.
+    readonly groups?: readonly RowGroup[];
+  }
+
+  interface RowGroup {
+    readonly title: string;
+    readonly rows: readonly PlacedRow[];
   }
 
   const id = $props.id();
@@ -220,6 +229,7 @@
       ...text,
       key: finding.key,
       places: finding.places.join(" · "),
+      hint: t("writing_checks.repeat.go"),
       paragraphNos: finding.paragraphNos,
       actions: [
         {
@@ -405,18 +415,34 @@
       };
     }
     if (section === "repeat") {
-      const rows = current.repeats.map(repeatRow);
+      const [phrases, words] = [true, false].map((phrase) =>
+        current.repeats
+          .filter((finding) => finding.phrase === phrase)
+          .map(repeatRow),
+      );
+      const rows = [...phrases, ...words];
       return {
         ...base,
         rows,
-        note:
-          rows.length === 0 && limits && !book.off.includes("word_repeat")
-            ? t("writing_checks.repeat.none", {
-                count: limits.repeatCount,
-                window: limits.repeatWindow,
-                unit,
-              })
-            : "",
+        // Chỉ có từ thì tên mục đã nói đúng điều đó.
+        ...(phrases.length > 0 && {
+          groups: [
+            { title: t("writing_checks.kind.phrase_repeat"), rows: phrases },
+            { title: t("writing_checks.kind.word_repeat"), rows: words },
+          ].filter((group) => group.rows.length > 0),
+        }),
+        ...(rows.length === 0 &&
+          limits &&
+          emptyNote(
+            ["word_repeat", "phrase_repeat"],
+            "writing_checks.repeat.off",
+            (key) => key.startsWith("repeat:"),
+            t("writing_checks.repeat.none", {
+              count: limits.repeatCount,
+              window: limits.repeatWindow,
+              unit,
+            }),
+          )),
       };
     }
     const rows = current.lengths.map(lengthRow);
@@ -424,16 +450,77 @@
       ...base,
       rows,
       totals: lengthTotals(current),
-      note:
-        rows.length === 0 && limits && !book.off.includes("long")
-          ? t("writing_checks.length.none", {
-              sentence: limits.sentenceOver,
-              paragraph: limits.paragraphOver,
-              unit,
-            })
-          : "",
+      ...(rows.length === 0 &&
+        limits &&
+        emptyNote(
+          ["long", "same_start"],
+          "writing_checks.length.off",
+          (key) => /^(?:sentence|paragraph|start):/.test(key),
+          t("writing_checks.length.none", {
+            sentence: limits.sentenceOver,
+            paragraph: limits.paragraphOver,
+            unit,
+          }),
+        )),
     };
   }
+
+  // Mục trống vì tác giả đã tắt hay đã bỏ qua thì nói đúng như vậy, không nói là bài không có. Loại đầu của `kinds`
+  // là loại mà câu «không có» nói tới.
+  function emptyNote(
+    kinds: readonly CheckKind[],
+    offKey: string,
+    mine: (key: string) => boolean,
+    none: string,
+  ): Pick<Section, "note" | "off"> {
+    if (book.off.includes(kinds[0]))
+      return {
+        note: t(offKey),
+        off: kinds.filter((kind) => book.off.includes(kind)),
+      };
+    const count = book.dismissed.filter(({ key }) => mine(key)).length;
+    return {
+      note:
+        count > 0 ? t("writing_checks.none_but_dismissed", { count }) : none,
+    };
+  }
+
+  // Nút «Bật lại» rời cây sau khi bấm.
+  async function turnOn(
+    section: CheckSectionId,
+    kinds: readonly CheckKind[],
+  ): Promise<void> {
+    for (const kind of kinds) book.setOff(kind, false);
+    await tick();
+    (
+      root?.querySelector<HTMLElement>(
+        `[data-check-section="${section}"] [data-go]`,
+      ) ?? root?.querySelector<HTMLElement>("[data-arrange]")
+    )?.focus();
+  }
+
+  // Câu cuối cột chỉ nói các ngưỡng đang dùng.
+  const limitsNote = $derived.by(() => {
+    if (!limits || !language) return t("writing_checks.limits.none");
+    const parts = [
+      ...(book.off.includes("word_repeat") ? [] : ["repeat"]),
+      ...(book.off.includes("long") ? [] : ["long"]),
+    ];
+    if (parts.length === 0) return "";
+    return t(
+      parts.length === 2
+        ? "writing_checks.limits"
+        : `writing_checks.limits.only_${parts[0]}`,
+      {
+        repeat: limits.repeatCount,
+        window: limits.repeatWindow,
+        sentence: limits.sentenceOver,
+        paragraph: limits.paragraphOver,
+        unit,
+        language: t(`writing_checks.limits.${language}`),
+      },
+    );
+  });
 
   const goalPercent = $derived(
     report && goal ? Math.round((report.totals.words / goal) * 100) : 0,
@@ -553,7 +640,11 @@
         {@const hidden = book.hidden.includes(section.id)}
         {@const limit = section.id === "wiki" ? WIKI_ROW_LIMIT : ROW_LIMIT}
         {@const expanded = book.expanded.includes(section.id)}
-        {@const rows = expanded ? section.rows : section.rows.slice(0, limit)}
+        {@const groups = section.groups ?? [{ title: "", rows: section.rows }]}
+        {@const rest = groups.reduce(
+          (sum, group) => sum + Math.max(0, group.rows.length - limit),
+          0,
+        )}
         <section
           aria-labelledby={`${id}-${section.id}`}
           data-check-section={section.id}
@@ -617,22 +708,44 @@
                 <i style:inline-size={`${Math.min(goalPercent, 100)}%`}></i>
               </div>
             {/if}
-            {#if section.note}<p>{section.note}</p>{/if}
-            {#if section.rows.length > 0}
-              <ul>
-                {#each rows as row (row.key)}
-                  <CheckRow
-                    {row}
-                    asking={asking === row.key}
-                    active={active === row.key}
-                    ongo={() => ongo(row.key, row.paragraphNos)}
-                    onask={(open: boolean) =>
-                      (asking = open ? row.key : undefined)}
-                  />
-                {/each}
-              </ul>
+            {#if section.note}
+              <p>
+                {section.note}
+                {#if section.off}
+                  <button
+                    type="button"
+                    class="again"
+                    onclick={() => void turnOn(section.id, section.off ?? [])}
+                  >
+                    {t("writing_checks.turn_on")}
+                  </button>
+                {/if}
+              </p>
             {/if}
-            {#if section.rows.length > limit}
+            {#each groups as group, order (group.title)}
+              {#if group.rows.length > 0}
+                {#if group.title}
+                  <h4 id={`${id}-${section.id}-${order}`}>{group.title}</h4>
+                {/if}
+                <ul
+                  aria-labelledby={group.title
+                    ? `${id}-${section.id}-${order}`
+                    : undefined}
+                >
+                  {#each expanded ? group.rows : group.rows.slice(0, limit) as row (row.key)}
+                    <CheckRow
+                      {row}
+                      asking={asking === row.key}
+                      active={active === row.key}
+                      ongo={() => ongo(row.key, row.paragraphNos)}
+                      onask={(open: boolean) =>
+                        (asking = open ? row.key : undefined)}
+                    />
+                  {/each}
+                </ul>
+              {/if}
+            {/each}
+            {#if rest > 0}
               <button
                 type="button"
                 class="more"
@@ -642,7 +755,7 @@
                 {expanded
                   ? t("writing_checks.less")
                   : t("writing_checks.more", {
-                      count: section.rows.length - limit,
+                      count: rest,
                     })}
               </button>
             {/if}
@@ -699,20 +812,7 @@
         <span aria-hidden="true">›</span>
       </button>
     {/if}
-    <p data-check-limits>
-      {#if limits && language}
-        {t("writing_checks.limits", {
-          repeat: limits.repeatCount,
-          window: limits.repeatWindow,
-          sentence: limits.sentenceOver,
-          paragraph: limits.paragraphOver,
-          unit,
-          language: t(`writing_checks.limits.${language}`),
-        })}
-      {:else}
-        {t("writing_checks.limits.none")}
-      {/if}
-    </p>
+    {#if limitsNote}<p data-check-limits>{limitsNote}</p>{/if}
   {/if}
 </div>
 
@@ -831,7 +931,7 @@
   .chip {
     min-block-size: calc(var(--space-5) + var(--space-1));
     padding-inline: var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-pill);
     background: var(--color-paper);
   }
@@ -852,7 +952,7 @@
   .step {
     inline-size: var(--control-height);
     block-size: var(--control-height);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
   }
 
@@ -874,6 +974,31 @@
     display: block;
     block-size: 100%;
     background: var(--color-accent);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    .bar {
+      border: var(--border-width) solid CanvasText;
+    }
+
+    .bar i {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  h4 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-secondary);
+  }
+
+  .again {
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    padding-inline: var(--space-1);
+    color: var(--color-accent);
   }
 
   .more {

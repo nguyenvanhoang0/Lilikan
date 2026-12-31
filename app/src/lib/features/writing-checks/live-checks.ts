@@ -13,6 +13,7 @@ import {
   parseCheckItems,
   type CheckItems,
 } from "./check-items";
+import { answered } from "./send";
 import type { WikiNames } from "./wiki";
 
 const ITEMS_KEY = "ed.check_items";
@@ -181,23 +182,27 @@ export class LiveChecks {
       add: async ({ scope, key, paragraphIds = [], title, detail }, opId) =>
         rowOf(
           (
-            await commands.edCheckDismissalAdd({
-              op_id: opId as ReturnType<typeof newOpId>,
-              context_id,
-              doc_id,
-              scope,
-              key,
-              paragraph_ids: [...paragraphIds],
-              title,
-              detail,
-            })
+            await answered(
+              commands.edCheckDismissalAdd({
+                op_id: opId as ReturnType<typeof newOpId>,
+                context_id,
+                doc_id,
+                scope,
+                key,
+                paragraph_ids: [...paragraphIds],
+                title,
+                detail,
+              }),
+            )
           ).dismissal,
         ),
       remove: async (id, opId) => {
-        await commands.edCheckDismissalRemove({
-          op_id: opId as ReturnType<typeof newOpId>,
-          dismissal_id: id,
-        });
+        await answered(
+          commands.edCheckDismissalRemove({
+            op_id: opId as ReturnType<typeof newOpId>,
+            dismissal_id: id,
+          }),
+        );
       },
     };
     return this.#load(
@@ -249,12 +254,14 @@ export class LiveChecks {
     this.#write({ itemsWrite: null });
     this.#itemsQueue = this.#itemsQueue.then(async () => {
       try {
-        await this.#commands.cfgLocalSet({
-          op_id: write.opId as ReturnType<typeof newOpId>,
-          key: ITEMS_KEY,
-          target: null,
-          value: write.value,
-        });
+        await answered(
+          this.#commands.cfgLocalSet({
+            op_id: write.opId as ReturnType<typeof newOpId>,
+            key: ITEMS_KEY,
+            target: null,
+            value: write.value,
+          }),
+        );
       } catch (error) {
         // Đã có lựa chọn mới hơn thì lượt hỏng này hết nghĩa.
         if (turn !== this.#itemsTurn) return;

@@ -32,6 +32,13 @@ async function open(page, query = "", id = "writing-checks-page") {
   await expect(page.locator("[data-check-limits]")).toBeVisible();
 }
 
+// Bài mẫu có đúng năm từ lặp; thêm từ thứ sáu để mục có «Xem thêm».
+async function addSixthWord(page) {
+  await caretAtEnd(page, 2);
+  await page.keyboard.insertText(" Quạ kêu. Rồi quạ bay, xong quạ ngủ.");
+  await expect(button(section(page, "repeat"), "Xem thêm 1")).toBeVisible();
+}
+
 // Đặt con trỏ ở cuối một đoạn.
 async function caretAtEnd(page, number) {
   await editor(page).focus();
@@ -111,23 +118,19 @@ test("the four sections come in order and list rows with their counts", async ({
     "Độ dài câu và đoạn",
     "Từ khóa Wiki",
   ]);
-  await expect(rowTitles(page, "repeat")).toHaveText([
+  // Cụm từ đứng trước, rồi tới từ (phiếu P-F79).
+  const words = [
+    "“như người đang” × 2",
     "“gió” × 5",
     "“tre” × 4",
     "“nhìn” × 4",
     "“bỗng” × 3",
     "“lặng” × 3",
-  ]);
-  const more = button(section(page, "repeat"), "Xem thêm 1");
-  await more.click();
-  await expect(rowTitles(page, "repeat").last()).toHaveText(
-    "“như người đang” × 2",
-  );
+  ];
+  await expect(rowTitles(page, "repeat")).toHaveText(words);
   await expect(row(checks(page), "như người đang")).toContainText(
     "cụm từ · trong 44 tiếng · đoạn 1 và 3",
   );
-  await button(section(page, "repeat"), "Thu gọn").click();
-  await expect(rowTitles(page, "repeat")).toHaveCount(5);
 
   await expect(rowTitles(page, "length")).toHaveText([
     "Câu 47 tiếng",
@@ -142,6 +145,15 @@ test("the four sections come in order and list rows with their counts", async ({
   await expect(page.locator("[data-check-limits]")).toHaveText(
     "Báo khi một từ lặp từ 3 lần trong 100 tiếng, câu quá 40, đoạn quá 200 (Tiếng Việt).",
   );
+
+  await addSixthWord(page);
+  // Cùng ba lần thì từ gặp trước đứng trước.
+  const shown = [...words.slice(0, 4), "“quạ” × 3", "“bỗng” × 3"];
+  await expect(rowTitles(page, "repeat")).toHaveText(shown);
+  await button(section(page, "repeat"), "Xem thêm 1").click();
+  await expect(rowTitles(page, "repeat")).toHaveText([...shown, "“lặng” × 3"]);
+  await button(section(page, "repeat"), "Thu gọn").click();
+  await expect(rowTitles(page, "repeat")).toHaveCount(6);
 });
 
 test("dismissing here survives edits but not a new use elsewhere", async ({
@@ -160,6 +172,7 @@ test("typing updates the row and keeps the scroll, caret and open section", asyn
   page,
 }) => {
   await open(page);
+  await addSixthWord(page);
   await button(section(page, "repeat"), "Xem thêm 1").click();
   const column = page.locator("aside", { has: checks(page) });
   const scrolled = await column.evaluate((element) => {
@@ -172,7 +185,7 @@ test("typing updates the row and keeps the scroll, caret and open section", asyn
   await expect(row(section(page, "repeat"), "“tre” × 5")).toBeVisible();
   expect(await column.evaluate((element) => element.scrollTop)).toBe(160);
   await expect(editor(page)).toBeFocused();
-  await expect(rowTitles(page, "repeat")).toHaveCount(6);
+  await expect(rowTitles(page, "repeat")).toHaveCount(7);
   await page.keyboard.insertText(" Rồi thôi.");
   await expect(paragraph(page, 5)).toContainText("Bụi tre im. Rồi thôi.");
 });
@@ -184,7 +197,7 @@ test("focus stays on the same row when typing reorders the list", async ({
   await caretAtEnd(page, 6);
   await page.keyboard.insertText(" Nhìn mãi. Lại nhìn.");
   await go(section(page, "repeat"), "“nhìn” × 4").focus();
-  await expect(rowTitles(page, "repeat").first()).toHaveText("“nhìn” × 6");
+  await expect(rowTitles(page, "repeat").nth(1)).toHaveText("“nhìn” × 6");
   await expect(go(section(page, "repeat"), "“nhìn” × 6")).toBeFocused();
 });
 
@@ -238,6 +251,7 @@ test("editing one marked word keeps the others; the same row or Escape clears", 
   page,
 }) => {
   await open(page);
+  await addSixthWord(page);
   const wind = go(checks(page), "“gió” × 5");
   await wind.click();
   await expect(hits(page)).toHaveCount(5);
@@ -455,7 +469,6 @@ test.describe("situations", () => {
   }) => {
     await open(page, "state=off");
     expect(await sectionIds(page)).toEqual(["totals", "repeat", "length"]);
-    await button(section(page, "repeat"), "Xem thêm 1").click();
     await expect(rowTitles(page, "repeat")).toHaveCount(6);
     // Dòng phụ có thể nhắc tên ở cạnh từ lặp, nên chỉ xét từ được báo.
     await expect(
