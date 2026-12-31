@@ -15,6 +15,7 @@
     asAppError,
     backupError,
     type BackupErrorAction,
+    type RestoredVault,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
 
@@ -54,7 +55,7 @@
   const parent = $derived(
     picked?.generations === generations ? picked.parent : null,
   );
-  let restored = $state<string | null>(null);
+  let restored = $state.raw<RestoredVault | null>(null);
   let minimized = $state(false);
   // Lỗi khi đọc tiến độ hoặc mở hộp chọn, khác lỗi của chính việc phục hồi.
   let readError = $state<AppError | null>(null);
@@ -84,7 +85,10 @@
   function finish(_job: Job<RestoreIntent>, status: BackupJobStatus) {
     minimized = false;
     if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
+      restored = {
+        folder: status.receipt.vault_folder,
+        journal: status.receipt.journal ?? null,
+      };
       run.job = null;
     }
   }

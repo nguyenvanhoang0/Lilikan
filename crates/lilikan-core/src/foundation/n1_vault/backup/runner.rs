@@ -10,6 +10,7 @@ use std::{
 };
 
 use rusqlite::params;
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::common::error::AppError;
@@ -168,7 +169,10 @@ impl Backup<'_> {
                     let journal = if with_journal {
                         // Kiểm trước khi dùng chỗ trên ổ Workspace để đóng băng nhật ký.
                         support::check_space(io, self.vault.directory(), &base, bytes, available)?;
-                        Some(JournalSnapshot::prepare(self.vault)?)
+                        Some(JournalSnapshot::prepare(
+                            self.vault,
+                            req.journal_last_write,
+                        )?)
                     } else {
                         None
                     };
@@ -184,6 +188,9 @@ impl Backup<'_> {
                         manifest_hash: manifest_hash.to_owned(),
                         shared_deps_stamp: stamp.take(),
                         journal_hash: journal.as_ref().map(|snapshot| snapshot.hash.clone()),
+                        journal_through_utc_ms: journal
+                            .as_ref()
+                            .and_then(|snapshot| snapshot.through_utc_ms),
                         story_count,
                         content_day,
                     };
@@ -239,6 +246,7 @@ impl Backup<'_> {
         publications::sync_directory(io, &root)?;
         observe(Boundary::AfterRename)?;
         let verified = Verified {
+            journal: info.intact_journal(),
             path,
             info,
             trusted: false,
@@ -275,6 +283,17 @@ fn read_receipt(
             })?;
         let time = publications::recorded_publication_time(vault, source, generation_id)?;
         fields.insert("published_utc_ms".into(), time.into());
+    }
+    if let Some(fields) = receipt.as_object_mut()
+        && !fields.contains_key("journal")
+    {
+        // Biên nhận của bản app cũ chỉ ghi có kèm hay không.
+        let included = fields.get("journal_included") == Some(&true.into());
+        let journal = match fields.get("published_utc_ms") {
+            Some(time) if included => json!({"status": "present", "through_utc_ms": time}),
+            _ => json!({"status": "not_included"}),
+        };
+        fields.insert("journal".into(), journal);
     }
     serde_json::from_value(receipt)
         .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))

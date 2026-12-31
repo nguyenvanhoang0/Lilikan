@@ -6,21 +6,22 @@ use std::{
 };
 
 use chrono::{Local, Offset};
-use lilikan_core::foundation::n6_framework::configuration::{
-    CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set,
+use lilikan_core::foundation::n6_framework::{
+    configuration::{CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set},
+    session_recorder::last_recorded_utc_ms,
 };
 use lilikan_core::{
     common::{clock::SystemClock, error::AppError, id::OpId},
     foundation::n1_vault::{
         backup::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
-            DependencyStamp, check_location,
+            DependencyStamp, GenerationJournal, JournalLastWrite, check_location,
         },
         opening::{self, VaultStatusReq, VaultStatusRes},
         package::{CodecRegistry, PackageCodec, PackageScope},
         storage::Vault,
     },
-    modules::m02_wiki::shared_wiki_stamp,
+    modules::{m02_wiki::shared_wiki_stamp, m08_journey::last_journey_write_utc_ms},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -186,7 +187,33 @@ pub(crate) struct VaultBackupGeneration {
     directory: PathBuf,
     commit_seq: i64,
     published_utc_ms: i64,
-    journal_included: bool,
+    journal: VaultBackupJournal,
+}
+
+/// Tình trạng nhật ký viết trong bản sao lưu lúc đọc (P-G65).
+#[derive(Debug, Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) enum VaultBackupJournal {
+    NotIncluded,
+    Present {
+        /// Giờ ghi cuối của nhật ký; bản cũ không ghi thì là giờ công bố.
+        through_utc_ms: i64,
+    },
+    /// Tệp nhật ký không còn.
+    Missing,
+    Damaged,
+}
+
+impl From<GenerationJournal> for VaultBackupJournal {
+    fn from(journal: GenerationJournal) -> Self {
+        match journal {
+            GenerationJournal::NotIncluded => Self::NotIncluded,
+            GenerationJournal::Present { through_utc_ms } => Self::Present { through_utc_ms },
+            GenerationJournal::Missing => Self::Missing,
+            GenerationJournal::Damaged => Self::Damaged,
+        }
+    }
 }
 
 impl From<BackupGeneration> for VaultBackupGeneration {
@@ -196,7 +223,7 @@ impl From<BackupGeneration> for VaultBackupGeneration {
             directory: generation.directory,
             commit_seq: generation.commit_seq,
             published_utc_ms: generation.published_utc_ms,
-            journal_included: generation.journal_included,
+            journal: generation.journal.into(),
         }
     }
 }
@@ -481,6 +508,8 @@ pub(super) fn with_backup_request<T>(
         PackageScope::Story(id) => shared_wiki_stamp(tx, id),
         PackageScope::LibraryItem(_) | PackageScope::Library => Ok(None),
     };
+    let journal_last_write: &JournalLastWrite<'_> =
+        &|conn| Ok(last_recorded_utc_ms(conn)?.max(last_journey_write_utc_ms(conn)?));
     action(&BackupRequest {
         destination,
         scope,
@@ -489,6 +518,7 @@ pub(super) fn with_backup_request<T>(
         config_version: 1,
         tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
         shared_dependencies: Some(read_stamp),
+        journal_last_write: Some(journal_last_write),
     })
 }
 

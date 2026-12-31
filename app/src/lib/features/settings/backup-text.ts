@@ -1,7 +1,49 @@
 import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
-import { isAppError } from "../../bridge/backup-commands";
+import type { JournalRestore } from "../../types/gen/JournalRestore";
+import {
+  isAppError,
+  type BackupGeneration,
+} from "../../bridge/backup-commands";
+
+export interface RestoredVault {
+  folder: string;
+  // `null` khi lượt phục hồi do bản app cũ làm: chưa biết nhật ký có về không.
+  journal: JournalRestore | null;
+}
+
+// Tình trạng nhật ký của một thế hệ. Năm chỉ ghi khi khác năm của chính bản sao lưu.
+export function journalState({
+  journal,
+  published_utc_ms,
+}: Pick<BackupGeneration, "journal" | "published_utc_ms">): string {
+  if (journal.status !== "present")
+    return t(`settings.restore.journal_${journal.status}`);
+  const through = new Date(journal.through_utc_ms);
+  const day = through.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  const sameYear =
+    through.getFullYear() === new Date(published_utc_ms).getFullYear();
+  return t("settings.restore.journal_through", {
+    // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
+    day: sameYear ? day.slice(0, "dd/mm".length) : day,
+    clock: through.toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  });
+}
+
+export function journalResult(journal: JournalRestore | null): string | null {
+  return journal === null
+    ? null
+    : t(`settings.restore.journal_result_${journal}`);
+}
 
 export function backupDate(utcMs: number): string {
   const date = new Date(utcMs);

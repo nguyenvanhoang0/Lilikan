@@ -29,6 +29,7 @@
     failedState,
     middlePath,
     type BackupErrorAction,
+    type RestoredVault,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
   import VaultList from "./VaultList.svelte";
@@ -113,7 +114,7 @@
   let restoreOpen = $state(false);
   // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
   let restoreParent = $state<string | null>(null);
-  let restored = $state<string | null>(null);
+  let restored = $state.raw<RestoredVault | null>(null);
   const besideVault = $derived.by(() => {
     const current = sample?.folder() ?? vaultFolder;
     return current === null ? null : parentFolder(current);
@@ -438,7 +439,10 @@
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
+      restored = {
+        folder: status.receipt.vault_folder,
+        journal: status.receipt.journal ?? null,
+      };
       run.job = null;
     }
   }
@@ -671,7 +675,7 @@
                 <VaultList
                   source={vaults}
                   current={vaultFolder}
-                  added={restored}
+                  added={restored?.folder ?? null}
                   {onopen}
                 />
               {/if}

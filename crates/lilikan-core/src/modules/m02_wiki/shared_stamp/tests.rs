@@ -439,6 +439,7 @@ fn backup_is_pending_when_shared_wiki_changes_at_the_same_commit() {
         config_version: 1,
         tz_offset_min: 0,
         shared_dependencies: Some(&read),
+        journal_last_write: None,
     };
     let clock = TestClock::new(100);
     let backup = Backup::new(&fixture.vault, &clock);

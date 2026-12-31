@@ -21,6 +21,7 @@ import {
 } from "./gen/commands";
 import { onBackupChanged } from "./runtime";
 import { pickVaultFolder } from "./vault";
+import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
@@ -48,6 +49,14 @@ function parseSettingValue<K extends keyof BackupSettings>(
   throw invalidSetting(`unexpected local setting value type for ${key}`);
 }
 
+const JOURNAL_RESULTS: readonly JournalRestore[] = [
+  "restored",
+  "not_included",
+  "missing",
+  "damaged",
+  "format_newer",
+];
+
 function parseReceipt(receipt: JsonValue | null): BackupJobStatus["receipt"] {
   if (
     typeof receipt === "object" &&
@@ -56,7 +65,8 @@ function parseReceipt(receipt: JsonValue | null): BackupJobStatus["receipt"] {
     "vault_folder" in receipt &&
     typeof receipt.vault_folder === "string"
   ) {
-    return { vault_folder: receipt.vault_folder };
+    const journal = JOURNAL_RESULTS.find((item) => item === receipt.journal);
+    return { vault_folder: receipt.vault_folder, journal: journal ?? null };
   }
   return null;
 }

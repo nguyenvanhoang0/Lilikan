@@ -8,6 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::super::{
@@ -24,7 +25,8 @@ use crate::{
 const INCOMING: &str = ".tmp-restore-journal.sqlite3";
 
 /// Nhật ký viết của lượt phục hồi: đã về, bản sao lưu không kèm, hoặc lý do chưa về.
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
+#[ts(export)]
 #[serde(rename_all = "snake_case")]
 pub enum JournalRestore {
     Restored,

@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{OptionalExtension, Row, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
 
 use crate::common::error::AppError;
@@ -139,6 +139,16 @@ pub(super) fn unmeasured_gaps(
         let rows = query.query_map(params![kind, id, RECORDING_OFF], read_gap)?;
         Ok(rows.collect::<Result<_, _>>()?)
     })
+}
+
+pub(super) fn last_recorded_utc_ms(journal: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(journal.query_row(
+        "SELECT max(at) FROM (
+           SELECT max(coalesce(ended_utc_ms, started_utc_ms)) AS at FROM act_sessions
+           UNION ALL SELECT max(end_utc_ms) FROM act_spans)",
+        [],
+        |row| row.get(0),
+    )?)
 }
 
 /// Khoảng tắt ghi chưa khép, theo từng phạm vi.

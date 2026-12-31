@@ -284,6 +284,7 @@ pub fn automatic_library(large: &LargeVault, saves: usize, cancel_after: &[Durat
             config_version: 1,
             tz_offset_min: 0,
             shared_dependencies: None,
+            journal_last_write: None,
         };
         let clock = SystemClock::default();
         let codecs = CodecRegistry::default();
@@ -363,6 +364,7 @@ fn back_up(large: &LargeVault, plan: &Plan, groups: &mut Groups) {
             config_version: 1,
             tz_offset_min: 0,
             shared_dependencies: None,
+            journal_last_write: None,
         };
         let codecs = CodecRegistry::default();
         let cancel = AtomicBool::new(false);

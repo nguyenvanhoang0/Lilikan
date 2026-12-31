@@ -253,7 +253,9 @@ export function sampleBackup(
       id,
       directory: `${place}\\${id}`,
       commit_seq: commit,
-      journal_included: settings["journal.in_backup"],
+      journal: settings["journal.in_backup"]
+        ? { status: "present", through_utc_ms: published }
+        : { status: "not_included" },
       published_utc_ms: published,
     };
   }
@@ -493,7 +495,15 @@ export function sampleBackup(
               backup_utc_ms: selected.published_utc_ms,
             },
           });
-          return { receipt: { vault_folder: folder } };
+          return {
+            receipt: {
+              vault_folder: folder,
+              journal:
+                selected.journal.status === "present"
+                  ? "restored"
+                  : selected.journal.status,
+            },
+          };
         }),
       );
     },

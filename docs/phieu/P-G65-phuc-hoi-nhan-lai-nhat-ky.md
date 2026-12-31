@@ -85,9 +85,9 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [ ] Ca đỏ theo Bảng ca (còn 1b, 1d, 10)
 - [ ] Lõi, lượt phục hồi
-- [ ] Hộp và câu kết quả
+- [x] Hộp và câu kết quả
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -102,18 +102,21 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Bàn giao
 
-- **Trạng thái:** phần phục hồi ở lõi và lệnh đã xong; phần sao lưu và giao diện chưa làm. Phiên TIẾP 311623-32486 dừng ở mốc cứng 150k token. Đã đọc 11/11.
-- **Đã xong:** ca 1, 2, 4, 5, 6, 7, 7b, 8, 9, 11; ca 3 và 4c ở phía lệnh (kết quả `not_included`, `missing`). Bộ thử: `rebuild/tests/restore/journal.rs` (lõi), `src-tauri/src/tests/restore_journal.rs` (IPC thật).
+- **Trạng thái:** phần phục hồi, danh sách bản sao lưu và hộp Phục hồi đã xong; còn gói tạo vì nhật ký và số đo. Phiên TIẾP 311924-4770 dừng ở mốc cứng 150k token. Đã đọc 11/11.
+- **Đã xong:** ca 1, 1c, 2, 3, 4, 4b, 4c, 5, 6, 7, 7b, 8, 9, 11. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs` (lõi), `src-tauri/src/tests/restore_journal.rs` (IPC thật), `backup-b28.spec.js` (hộp, và so cầu mẫu với lõi qua `app/tests/backup-journal.json`).
 - **Điểm nối cho phiên sau:**
-  - `rebuild::JournalRestore` là kết quả nhật ký; sổ phục hồi lưu ở `Entry.journal` cùng lần lưu `Phase::Verified`; biên nhận `vault_job_status` có trường `journal` (null là lượt của bản app cũ).
-  - `backup_journal()` ở `publications.rs` đọc tình trạng nhật ký của một thế hệ, dùng lại được cho danh sách bản sao lưu.
+  - `GenerationJournal` (`backup/mod.rs`) là tình trạng nhật ký của một thế hệ: `verify` không loại gói vì nhật ký, `is_covered` và `same_content` chỉ tin gói có nhật ký nguyên.
+  - `BackupRequest.journal_last_write` đọc giờ ghi cuối trên ảnh chụp nhật ký; adapter ghép `last_recorded_utc_ms` (N6) với `last_journey_write_utc_ms` (M8) ở `with_backup_request`. Dấu thay đổi của ca 1b đi cùng đường này.
 - **Còn lại, theo thứ tự nên làm:**
-  1. Tình trạng nhật ký và giờ ghi cuối ở danh sách bản sao lưu, `publication.json` (ca 1c, 3, 4b, 4c), rồi `RestoreDialog.svelte` và câu kết quả đọc `receipt.journal`.
-  2. Gói tạo vì nhật ký (ca 1b, 1d; so trùng và dọn của 4b). `compared_at` ở `automatic.rs` phải nhớ cả dấu nhật ký. Ca 1d cần N6 ghi hàng `journal_info` khi mở bộ ghi; nay hàng này mới được ghi lúc phục hồi.
-  3. Ca 10: số đo 100.000 phiên và tiến độ của lượt phục hồi.
-- **Lệch với phiếu:** `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói, như `published_with` đang làm, để không phải sửa hơn 30 bộ thử đang dựng kiểu này.
+  1. Gói tạo vì nhật ký (ca 1b, 1d). `compared_at` ở `automatic.rs` phải nhớ cả dấu nhật ký. Ca 1d cần N6 ghi hàng `journal_info` khi mở bộ ghi; nay hàng này mới được ghi lúc phục hồi.
+  2. Ca 10: số đo 100.000 phiên và tiến độ của lượt phục hồi.
+- **Lệch với phiếu:**
+  - `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói, như `published_with` đang làm.
+  - Tệp nhật ký mất hẳn thì câu kết quả không ghi «còn trong bản sao lưu», vì câu đó sai ở ca này.
+  - Giờ ghi cuối tính theo phiên, quãng viết và lúc tạo mục tiêu, cột mốc, ghi chú. Sửa hay ẩn một mục không có giờ trong bảng nên không tính.
+- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh` cho tệp mẫu (phien-code.md §3 cho phép); `SelectionCards.catalog.svelte` đổi hai khóa chữ vừa bỏ.
 - **Câu hỏi cho TL:**
   1. Ca 11: khi đóng kho, bộ ghi tự khép khoảng tắt. Gói chụp sau lúc đó không còn dấu «đang tắt», nên máy mới sẽ bật ghi lại. Có cho ghi lựa chọn tắt vào `publication.json` lúc tạo gói không?
-  2. Có tách mục 2 ở trên (ca 1b, 1d) thành phiếu riêng không? Câu này còn từ phiên trước.
-- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; dùng Chromium ở `/opt/pw-browsers/chromium`. Dựng bộ thử lõi lần đầu mất khoảng 6 phút.
-- **Tiêu hao:** 2 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).
+  2. Có tách ca 1b, 1d thành phiếu riêng không? Câu này còn từ hai phiên trước.
+- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; chạy Playwright với `executablePath` là `/opt/pw-browsers/chromium`.
+- **Tiêu hao:** 3 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).

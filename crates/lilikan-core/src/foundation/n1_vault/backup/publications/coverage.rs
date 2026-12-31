@@ -88,6 +88,7 @@ impl Verified {
         let old = &self.manifest;
         if info.shared_deps_stamp != self.info.shared_deps_stamp
             || info.journal_hash.is_some() != self.info.journal_hash.is_some()
+            || !self.journal.is_intact()
             || old.files.len() != staged.files.len()
         {
             return Ok(false);

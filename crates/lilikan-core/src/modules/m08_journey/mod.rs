@@ -1,7 +1,7 @@
 //! M8 · Hành trình viết. M8 sở hữu bảng journey_* trong journal.sqlite3.
 //! Phiên và quãng viết do N6 ghi, M8 chỉ đọc.
 
-use rusqlite::Transaction;
+use rusqlite::{Connection, Transaction};
 use uuid::Uuid;
 
 use crate::{
@@ -34,6 +34,19 @@ pub use sessions::{SessionDoc, SessionReport, SessionTarget, WritingSession};
 
 #[cfg(test)]
 mod tests;
+
+/// Giờ tạo sau cùng của mục tiêu, cột mốc, ghi chú và việc ghi tay, đọc trên một tệp nhật ký bất kỳ.
+pub fn last_journey_write_utc_ms(journal: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(journal.query_row(
+        "SELECT max(at) FROM (
+           SELECT max(created_utc_ms) AS at FROM journey_goals
+           UNION ALL SELECT max(created_utc_ms) FROM journey_milestones
+           UNION ALL SELECT max(created_utc_ms) FROM journey_session_notes
+           UNION ALL SELECT max(created_utc_ms) FROM journey_manual_entries)",
+        [],
+        |row| row.get(0),
+    )?)
+}
 
 /// Ca dùng Hành trình viết trong một kho. Mọi lượt ghi kiểm tính năng tại Thư viện.
 pub struct Journey<'a> {

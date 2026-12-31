@@ -21,7 +21,10 @@ use crate::{
     },
 };
 
-use super::publications::{JOURNAL, Source, hash_file};
+use super::{
+    JournalLastWrite,
+    publications::{JOURNAL, Source, hash_file},
+};
 
 pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppError> {
     vault.read(DbFile::Workspace, |conn| {
@@ -303,10 +306,15 @@ pub(super) struct JournalSnapshot {
     path: PathBuf,
     pub bytes: u64,
     pub hash: String,
+    /// Giờ ghi cuối đọc trong chính ảnh chụp.
+    pub through_utc_ms: Option<i64>,
 }
 
 impl JournalSnapshot {
-    pub fn prepare(vault: &Vault) -> Result<Self, AppError> {
+    pub fn prepare(
+        vault: &Vault,
+        last_write: Option<&JournalLastWrite<'_>>,
+    ) -> Result<Self, AppError> {
         let path = vault.directory().join(JOURNAL_SNAPSHOT);
         // Chỉ lượt đã giữ hàng đợi kho mới sở hữu ảnh chụp cục bộ này.
         File::create_new(&path)?;
@@ -314,6 +322,7 @@ impl JournalSnapshot {
             path,
             bytes: 0,
             hash: String::new(),
+            through_utc_ms: None,
         };
         let target = snapshot.path.to_str().ok_or_else(|| {
             AppError::new("io.unreadable").with_detail("Journal snapshot has no Unicode path")
@@ -330,6 +339,7 @@ impl JournalSnapshot {
         if checked != "ok" {
             return Err(AppError::new("io.unreadable").with_detail("Invalid journal snapshot"));
         }
+        snapshot.through_utc_ms = last_write.map_or(Ok(None), |read| read(&copy))?;
         snapshot.bytes = snapshot.path.metadata()?.len();
         snapshot.hash = hash_file(&snapshot.path)?;
         Ok(snapshot)

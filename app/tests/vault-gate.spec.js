@@ -1161,7 +1161,7 @@ const generation = (id, story_count = 7) => ({
   id,
   directory: `${copied}\\backup\\${id}`,
   commit_seq: 412,
-  journal_included: true,
+  journal: { status: "present", through_utc_ms: Date.UTC(2026, 11, 12, 4, 44) },
   published_utc_ms: Date.UTC(2026, 11, 12, 4, 44),
   story_count,
 });

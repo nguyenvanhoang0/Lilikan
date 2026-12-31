@@ -106,6 +106,7 @@ fn local_only() {
                 config_version: 1,
                 tz_offset_min: 0,
                 shared_dependencies: None,
+                journal_last_write: None,
             },
             &writers,
             &AtomicBool::new(false),

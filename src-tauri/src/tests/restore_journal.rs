@@ -136,6 +136,46 @@ fn a_damaged_journal_is_reported_and_remembered() {
     assert_eq!(story_count(&app), 1);
 }
 
+// Nghiệm thu P-G65, ca 1c, 3, 4b, 4c: danh sách nói đúng tình trạng tệp nhật ký, và lượt phục hồi trả đúng kết
+// quả đó. Playwright dùng cùng tệp mẫu này (`backup-b28.spec.js`).
+#[test]
+fn the_listing_and_the_receipt_match_the_shared_sample() {
+    let sample: Vec<Value> =
+        serde_json::from_str(include_str!("../../../app/tests/backup-journal.json")).unwrap();
+    for case in &sample {
+        let old = old_machine();
+        let journal = old.backup.join("journal.sqlite3");
+        match case["journal"]["status"].as_str().unwrap() {
+            "damaged" => fs::write(&journal, b"broken").unwrap(),
+            "missing" => fs::remove_file(&journal).unwrap(),
+            "not_included" => {
+                let path = old.backup.join("publication.json");
+                let mut info: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+                info["journal_hash"] = Value::Null;
+                fs::write(&path, info.to_string()).unwrap();
+            }
+            _ => {}
+        }
+        let app = Harness::with_picker(&old.root.path().join("new"), None);
+        let found = open(&app, &old.folder, false);
+        let mut listed = found["backup"]["generations"][0].clone();
+        assert_eq!(listed["directory"], json!(old.backup), "{found}");
+        if case["journal"]["status"] == "present" {
+            // Ghi chú, cột mốc, mục tiêu là lượt ghi cuối của máy cũ, trước lúc công bố.
+            let note = old.journey["notes"]["notes"][0]["created_utc_ms"]
+                .as_i64()
+                .unwrap();
+            let through = listed["journal"]["through_utc_ms"].as_i64().unwrap();
+            assert!(note <= through, "{note} {through}");
+            assert!(through < listed["published_utc_ms"].as_i64().unwrap());
+            listed["journal"]["through_utc_ms"] = json!(0);
+        }
+        assert_eq!(listed["journal"], case["journal"]);
+        let receipt = old.restore_into(&app, Uuid::new_v4());
+        assert_eq!(receipt["journal"], case["result"]);
+    }
+}
+
 // Nghiệm thu P-G65, ca 8: phục hồi cạnh kho đang viết; mỗi kho giữ nhật ký riêng.
 #[test]
 fn the_open_vault_keeps_its_own_journal() {

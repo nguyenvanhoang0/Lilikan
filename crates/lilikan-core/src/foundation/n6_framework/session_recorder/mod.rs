@@ -502,6 +502,11 @@ pub struct SessionRecorder<'a> {
     retry: Option<Batch>,
 }
 
+/// Giờ của phiên hoặc quãng viết ghi sau cùng, đọc trên một tệp nhật ký bất kỳ. Trống khi chưa có phiên nào.
+pub fn last_recorded_utc_ms(journal: &rusqlite::Connection) -> Result<Option<i64>, AppError> {
+    storage::last_recorded_utc_ms(journal)
+}
+
 /// Kho vừa nhận lại nhật ký: phạm vi nào còn khoảng tắt ghi chưa khép thì tắt ghi ở đúng phạm vi đó,
 /// trước khi bộ ghi mở phiên nào (P-G65). Lựa chọn tắt nằm ở thiết lập máy nên không đi theo gói.
 pub(in crate::foundation) fn keep_recording_off(

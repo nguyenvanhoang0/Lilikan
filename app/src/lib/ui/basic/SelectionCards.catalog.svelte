@@ -10,7 +10,7 @@
         title: "20:10, 12/12/2026",
         description: t("settings.restore.point", { point: 412 }),
       }),
-      description: t("settings.restore.included"),
+      description: t("settings.backup.library"),
     },
     {
       id: "second",
@@ -18,7 +18,7 @@
         title: "18:02, 05/12/2026",
         description: t("settings.restore.point", { point: 355 }),
       }),
-      description: t("settings.restore.excluded"),
+      description: t("settings.restore.journal_not_included"),
     },
   ];
 </script>
