@@ -424,6 +424,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F78](P-F78-sau-man-giu-khung-khi-dang-tai.md) | Đang tải hay đọc lỗi thì sáu màn giữ nguyên khung: thanh công cụ, tab, tiêu đề không biến mất | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) | Cột Kiểm tra: đi tới từng chỗ lặp, độ dài dự kiến, lối sang Cần xử lý, nét và chữ dễ thấy | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E27 |
 | [P-F80](P-F80-gio-cho-chuong-chua-chia-canh-va-doi-ca-chuoi.md) | Giờ cho Chương chưa chia cảnh; đổi giờ một cảnh thì dời được các cảnh sau | B | Đợt 4 (8B) | M | Thường | UI/UX, Hợp đồng | P-E40, P-F14 |
+| [P-F81](P-F81-thanh-noi-di-theo-chu.md) | Thanh nổi khi bôi chữ: đi theo chữ, Esc tắt được, nói đúng lý do | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-F75 |
+| [P-F82](P-F82-tim-canh-o-timeline.md) | Timeline có ô «Tìm cảnh» theo tên và tóm tắt | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-F27 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-G36, P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-A88, P-C35 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -468,6 +470,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) | Tên trong Wiki: ghi được tên chỉ khác dấu; tên đã xác nhận còn chỗ khi tách, nối, dời đoạn (lõi) | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3) | P-G36 |
 | [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) | Bậc và kỹ năng «Chỉ trong Chương này» (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1), Schema | P-M54, P-M55, P-M96 |
 | [P-G49](P-G49-lenh-cham-kho-khong-dung-luong-cua-so.md) | Lệnh chạm kho không làm cửa sổ đứng: chạy ngoài luồng chính | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2, N3) | — |
+| [P-G50](P-G50-cho-dung-cua-mot-ho-so.md) | Hồ sơ Wiki cho biết đang được dùng ở đâu | D | Đợt 4 (9) | M | Thường | UI/UX, Hợp đồng | P-E30 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G36, P-M85, P-G14 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |

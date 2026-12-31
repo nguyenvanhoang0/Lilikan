@@ -51,6 +51,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | N6 bước 3 | Đổi phím tắt (chủ dự án chốt để đợt 6, 30/12 14:09): hộp Gán phím (P-B77 đã dựng mẫu) và lệnh đọc, ghi `local_keybindings` (MD-142); giãn dòng, bề rộng cột chữ, phóng to cả giao diện (MD-141); độ dài Chương dự kiến riêng cho mỗi Truyện; ngưỡng riêng cho Kiểm tra trong lúc viết (MD-169) | 2–3 | P-F33, P-E57 |
 | M2 bước 3 | Bộ lọc «Chưa nhắc tới» ở danh sách Wiki, chỉ tính tên đã xác nhận (MD-205, sau P-E48); Phần trang soạn hồ sơ đang ẩn vì lõi chưa ghi được: trích dẫn (có «Bỏ trích dẫn» và Hoàn tác, không trích trùng, HD-160), mục nhỏ viết tại chỗ sửa và xóa được ở cả hai cách soạn (HD-159), Tách thành hồ sơ, Ẩn trường (mỗi loại một dòng đếm, HD-162) | 2–3 | P-E31, P-E53 |
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
+| N5 bước 2 | Tìm cảnh theo Arc, góc nhìn, nhân vật (TK-04 đến TK-07; ô tìm theo tên đã có ở P-F82); tìm trong bản cũ của Chương (MD-239, 241) | 2–3 | P-G08, P-F82 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |
 | Chuyển đoạn sang Chương khác | Đã viết [P-G45](../phieu/P-G45-chuyen-doan-sang-chuong-khac.md): cảnh, tên, ý, ghi chú đi theo đoạn. Sau beta và trước bản bán đầu (chủ dự án chốt 30/12 22:42) | 1 | P-A99, P-C30 |
@@ -95,3 +96,5 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 34. Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong Chương đó, app có báo không (P-G13). TL đề xuất có: một việc gộp cho cả Chương, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó.
 35. Chương hồi tưởng đọc trạng thái theo lúc việc xảy ra hay theo số Chương (P-K01). TL đề xuất: cảnh có giờ thì theo lúc xảy ra; chưa có giờ thì theo số Chương, có dấu báo.
 36. Sức khỏe và Đồ mang theo có bật sẵn «Nhiều điều cùng lúc» không (P-G14). TL đề xuất có.
+37. Tên riêng trùng chữ thường («Lan» khớp cả lần, lăn, lan can; «Hạnh» khớp cả «hạnh phúc»): có lựa chọn «Phân biệt hoa thường» và nút «Chỉ đúng «Lan»» không (P-G16, P-F43). TL đề xuất có; mặc định như nay.
+38. Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không (P-G16, P-F43). TL đề xuất có: cụm liền nhau đứng trước; trong nháy kép thì đúng nguyên cụm.
