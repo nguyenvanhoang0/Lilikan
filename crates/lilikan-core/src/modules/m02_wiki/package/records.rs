@@ -299,6 +299,9 @@ pub(super) struct Definition {
     pub builtin: bool,
     pub sort: i64,
     pub created_utc_ms: UtcMs,
+    // Gói xuất trước P-G14 không có, đọc là một giá trị.
+    #[serde(default, with = "flag")]
+    pub many: bool,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]

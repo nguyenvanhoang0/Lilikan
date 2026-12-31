@@ -171,16 +171,17 @@ ranks = { ten = "Thang bậc", ap_dung = ["system"], feature = "wiki.stat" }
 [wiki_field_suggestion]
 # Trường gợi ý theo mục (P-K18). Chỉ thành wiki_attribute_defs (builtin = 1, kiểu text) khi tác giả chọn; mục có feature đang tắt thì không gợi ý.
 # age là chữ, chưa tính gì; đợt 6 đọc theo mã này.
+# nhieu_dieu = true: trường tạo từ gợi ý giữ được nhiều điều cùng lúc theo mốc (P-G14). Vắng là một giá trị.
 birth_date = { muc = "overview", ten = "Ngày sinh" }
 age = { muc = "overview", ten = "Tuổi" }
 open_question = { muc = "sources", ten = "Vấn đề mở" }
 appearance = { muc = "status", ten = "Ngoại hình" }
-health = { muc = "status", ten = "Sức khỏe" }
+health = { muc = "status", ten = "Sức khỏe", nhieu_dieu = true }
 existence = { muc = "status", ten = "Tồn tại" }
 occupation = { muc = "abilities", ten = "Nghề" }
 limits = { muc = "abilities", ten = "Giới hạn" }
 skills = { muc = "abilities", ten = "Năng lực và kỹ năng" }
-belongings = { muc = "abilities", ten = "Đồ mang theo" }
+belongings = { muc = "abilities", ten = "Đồ mang theo", nhieu_dieu = true }
 traits = { muc = "personality", ten = "Tính cách" }
 voice = { muc = "personality", ten = "Giọng nói" }
 desire = { muc = "personality", ten = "Ham muốn" }

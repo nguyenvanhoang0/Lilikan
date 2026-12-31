@@ -406,6 +406,10 @@
     "hidden": {
      "type": "boolean",
      "description": "Trường đang ẩn"
+    },
+    "many": {
+     "type": "boolean",
+     "description": "Giữ nhiều điều cùng lúc theo mốc, chỉ ở kiểu text; vắng là một giá trị"
     }
    }
   },

@@ -26,9 +26,9 @@ impl Copy<'_> {
             let (old, code, mut value) = row?;
             let inserted = self.tx.execute(
                 "INSERT INTO wiki_attribute_defs(scope_id, attribute_code, name, value_kind, ref_kind,
-                 unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms)
+                 unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms, many)
                  SELECT ?2, attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying,
-                 hidden, builtin, sort, ?4
+                 hidden, builtin, sort, ?4, many
                  FROM wiki_attribute_defs WHERE scope_id = ?1 AND attribute_code = ?3
                  ON CONFLICT(scope_id, attribute_code) DO NOTHING",
                 params![self.owner.as_bytes(), self.story.as_bytes(), code, self.now],

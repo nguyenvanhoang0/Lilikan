@@ -367,6 +367,10 @@ impl Chain<'_, '_> {
         let mut next = None;
         let mut cut = vec![];
         for fact in self.series.load(self.tx, self.context_id)? {
+            // Bản ghi «chỉ trong Chương này» đứng ngoài chuỗi: không bị cắt, không chặn khoảng mới.
+            if fact.only_here() {
+                continue;
+            }
             let Some(j) = v.index(fact.start) else {
                 continue;
             };
@@ -396,6 +400,44 @@ impl Chain<'_, '_> {
         rows.push(self.insert(id, value, start, end, now)?);
         Ok((id, rows))
     }
+
+    /// Ghi trọn một Chương, không cắt khoảng nào. Trường một giá trị đã có điều khác chỉ trong
+    /// Chương đó thì trả `conflict.state` kèm ID bản ghi; đã có đúng điều đó thì không ghi gì.
+    fn record_here(
+        &self,
+        id: Uuid,
+        value: &str,
+        chapter: Bound,
+        now: UtcMs,
+        many: bool,
+    ) -> Result<(Uuid, Vec<RowChange>), AppError> {
+        let parsed = validate(value)?;
+        self.view.required(chapter, "start")?;
+        if !many {
+            let mut here = self.series.load(self.tx, self.context_id)?;
+            here.retain(|fact| fact.only_here() && fact.start == chapter);
+            if let Some(other) = here.iter().find(|fact| fact.value != parsed) {
+                return Err(AppError::new("conflict.state").with_detail(other.id.to_string()));
+            }
+            if let Some(same) = here.first() {
+                return Ok((same.id, vec![]));
+            }
+        }
+        let row = self.insert(id, value, chapter, chapter, now)?;
+        Ok((id, vec![row]))
+    }
+}
+
+// Phần chắc chắn phủ của một khoảng nửa mở.
+fn certain_span(v: &View, start: Bound, end: Bound) -> Option<(u64, u64)> {
+    let (first, after) = v.span(start, end);
+    let first = first?;
+    let after = match end {
+        Bound::Ongoing => u64::MAX,
+        Bound::Unknown => first + 1,
+        _ => after?,
+    };
+    Some((first, after))
 }
 
 impl Facts<'_, '_> {
@@ -411,7 +453,61 @@ impl Facts<'_, '_> {
         }
     }
 
+    fn is_many(&self, v: &View) -> bool {
+        v.many.contains(self.attribute_code)
+    }
+
+    // Ở trường nhiều điều, cùng một điều không ghi hai lần cho cùng một chỗ. Lỗi kèm ID bản ghi đã có.
+    fn require_new_item(
+        &self,
+        v: &View,
+        value: &str,
+        start: Bound,
+        end: Bound,
+    ) -> Result<(), AppError> {
+        let value = validate(value)?;
+        let Some((first, after)) = certain_span(v, start, end) else {
+            return Ok(());
+        };
+        for fact in self.load(v.profile)? {
+            if fact.value == value
+                && certain_span(v, fact.start, fact.end)
+                    .is_some_and(|(a, b)| first.max(a) < after.min(b))
+            {
+                return Err(AppError::new("conflict.state").with_detail(fact.id.to_string()));
+            }
+        }
+        Ok(())
+    }
+
+    /// Ghi giá trị chỉ trong một Chương, không đổi giá trị ở Chương nào khác và không cắt khoảng nào.
+    /// Hoàn tác là gỡ một hàng. Chương không có trong mạch kể trả notfound.object.
+    /// Gửi lại cùng `op_id` như [`Self::record_span`]. Trả conflict.state kèm ID bản ghi đang có khi
+    /// trường một giá trị đã có điều khác chỉ trong Chương đó, hay trường nhiều điều đã có điều này.
+    pub fn record_here(
+        &self,
+        op_id: OpId,
+        value: &str,
+        chapter: ChapterId,
+        now: UtcMs,
+    ) -> Result<FactChange, AppError> {
+        let v = self.view(true)?;
+        let bound = Bound::Chapter(chapter);
+        if let Some(id) = self.replayed(&v, op_id, value, bound, Some(bound))? {
+            return self.finish(&v, id, vec![], now);
+        }
+        let many = self.is_many(&v);
+        if many {
+            self.require_new_item(&v, value, bound, bound)?;
+        }
+        let (id, rows) = self
+            .chain(&v)
+            .record_here(op_id.0, value, bound, now, many)?;
+        self.finish(&v, id, rows, now)
+    }
+
     /// Ghi khoảng độc lập, `op_id` làm ID bản ghi. Biên sai thứ tự hoặc ngoài miền trả input.invalid.
+    /// Trường nhiều điều đã có đúng điều đó ở một chỗ của khoảng thì trả conflict.state kèm ID bản ghi.
     /// Gửi lại cùng nội dung trả ID cũ kèm thay đổi trống; khác nội dung trả conflict.state.
     pub fn record_span(
         &self,
@@ -425,6 +521,9 @@ impl Facts<'_, '_> {
         if let Some(id) = self.replayed(&v, op_id, value, start, Some(end))? {
             return self.finish(&v, id, vec![], now);
         }
+        if self.is_many(&v) {
+            self.require_new_item(&v, value, start, end)?;
+        }
         let row = self
             .chain(&v)
             .record_span(op_id.0, value, start, end, now)?;
@@ -433,6 +532,7 @@ impl Facts<'_, '_> {
 
     /// Cắt các khoảng chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid để giữ căn cứ.
     /// Gửi lại cùng `op_id` như [`Self::record_span`]. Trùng đầu thì sửa hàng đang có, không dùng `op_id`.
+    /// Trường nhiều điều thì thêm một điều còn tiếp diễn, không cắt điều nào, lỗi như ghi khoảng.
     /// Bên gọi phải hủy giao dịch khi có lỗi.
     pub fn record_from(
         &self,
@@ -444,6 +544,14 @@ impl Facts<'_, '_> {
         let v = self.view(true)?;
         if let Some(id) = self.replayed(&v, op_id, value, start, None)? {
             return self.finish(&v, id, vec![], now);
+        }
+        if self.is_many(&v) {
+            v.required(start, "start")?;
+            self.require_new_item(&v, value, start, Bound::Ongoing)?;
+            let row = self
+                .chain(&v)
+                .record_span(op_id.0, value, start, Bound::Ongoing, now)?;
+            return self.finish(&v, row.fact_id, vec![row], now);
         }
         let (id, rows) = self.chain(&v).record_from(op_id.0, value, start, now)?;
         self.finish(&v, id, rows, now)

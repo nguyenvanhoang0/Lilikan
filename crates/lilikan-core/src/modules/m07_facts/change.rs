@@ -147,7 +147,9 @@ impl Facts<'_, '_> {
         if end != fact.end && !matches!(end, Bound::Unknown | Bound::Ongoing) {
             v.required(end, "end")?;
         }
+        // Bản ghi «chỉ trong Chương này» chuyển được sang trọn một Chương khác.
         if (start, end) != (fact.start, fact.end)
+            && !(fact.only_here() && only_here(start, end))
             && matches!((v.index(start), v.index(end)), (Some(i), Some(j)) if i >= j)
         {
             return Err(invalid("end", "end_not_after_start"));

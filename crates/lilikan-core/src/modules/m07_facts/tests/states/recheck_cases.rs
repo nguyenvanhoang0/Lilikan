@@ -30,7 +30,7 @@ fn set_state(tx: &Transaction, state: &str) {
     tx.execute("UPDATE review_queue SET state=?", [state])
         .unwrap();
 }
-fn chapter_state(tx: &Transaction, f: &Fixture, n: usize, lifecycle: &str) {
+pub(super) fn chapter_state(tx: &Transaction, f: &Fixture, n: usize, lifecycle: &str) {
     let id = f.chapters[n - 1].to_bytes();
     let op = (lifecycle == "archived").then(|| OpId::new().to_bytes());
     if let Some(op) = op {
@@ -138,8 +138,9 @@ fn settled_work_reopens_only_for_a_new_reason() {
         }
         chapter_state(tx, f, 5, "active");
         tx.execute(
-            "UPDATE moc_fact_states SET end_chapter_id=start_chapter_id",
-            [],
+            // Cuối cùng Chương với đầu là «chỉ trong Chương này» (P-G14), nên khoảng đảo dùng Chương 1.
+            "UPDATE moc_fact_states SET end_chapter_id=?",
+            [f.chapters[0].to_bytes()],
         )
         .unwrap();
         for state in ["done", "dismissed"] {
