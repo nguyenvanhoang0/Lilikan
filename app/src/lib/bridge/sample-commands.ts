@@ -22,6 +22,7 @@ import {
   sampleTerms,
   type TermBook,
 } from "./sample-terms";
+import { PARAMS } from "../types/gen/params";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -115,6 +116,7 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
+const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000e8";
 // `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
@@ -190,6 +192,8 @@ interface SampleState {
   space_point: ResumePoint | null;
   // Mở gần nhất ở khung chính, mới trước. Trống ở bản mẫu đã lưu trước P-B96.
   recent?: RecentDoc[];
+  // Bố cục Soạn thảo của kho mẫu (P-E68). Trống khi chưa ghi lần nào.
+  layout?: string;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
@@ -2293,6 +2297,20 @@ export function sampleCommands(
       attempt(() => ({
         content: sampleRevision(findDoc(req), req.revision_id, fail),
       })),
+    edLayoutGet: () =>
+      Promise.resolve({
+        vault_id: SAMPLE_VAULT_ID,
+        layout: state.layout ?? null,
+      }),
+    edLayoutSet: (req) =>
+      once(req.op_id, () => {
+        const saved =
+          req.vault_id === SAMPLE_VAULT_ID &&
+          new TextEncoder().encode(req.layout).length <=
+            PARAMS.luu.bo_cuc_toi_da * 1024;
+        if (saved) state.layout = req.layout;
+        return { saved };
+      }),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =

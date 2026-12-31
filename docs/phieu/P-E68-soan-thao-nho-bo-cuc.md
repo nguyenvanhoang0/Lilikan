@@ -84,7 +84,7 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [ ] Phần chính (xong phần lưu: hai lệnh, dạng lưu, bộ ghi; còn nối vào màn)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -100,11 +100,21 @@ Mở Wiki, Timeline trong khung (P-E49).
 
 ## Bàn giao
 
-**Dừng giữa chừng 31/12, chưa có mã.** Đã đọc 14/14. Phiên chạm mốc dừng 150k token (phien-code.md §3) ngay sau phần đọc.
+**Dừng giữa chừng 31/12, lần hai.** Phần lưu đã có mã và bộ thử; **chưa nối vào màn**, nên app chưa nhớ bố cục. Đã đọc 14/14.
 
-- **Đã có:** kế hoạch ở thân PR #1587 (dạng lưu, hai lệnh, lúc ghi, thứ tự lúc mở app, bảng ca). Chưa chạy thử điều nào.
-- **Đọc ngoài mục lục:** `StudioPage.svelte`, `DocPane.svelte`, `edit-handover.ts`, `writing-session.ts`, `live.ts`, `vault.rs`, để biết lúc nào khung nhận quyền và chỗ nào ghi nốt.
-- **Bước kế:** hai lệnh ở adapter và bộ thử, rồi lớp ghi ở `lib/workspace/`, rồi đường mở ở `App.svelte`.
-- **Môi trường:** không tải được Chromium đúng bản của gói (mạng chặn). Bộ thử Playwright phải trỏ `/opt/pw-browsers/chromium` qua cấu hình riêng, không commit.
+- **Đã có:**
+  - `src-tauri/src/layout.rs`: `ed_layout_get` trả `vault_id`, `layout`; `ed_layout_set` trả `saved`. Tệp `studio-layouts/<vault_id>.json` trong vùng dữ liệu của app.
+  - `studio-tabs/saved-layout.ts`: `writeLayout`, `readLayout` (trả `layout`, `none` hoặc `newer`), `dropFrames`, `includeResumeDoc`. Mỗi khung có chỗ cho đoạn đang đọc (`reading`).
+  - `workspace/layout-keeper.ts`: `LayoutKeeper` với `follow`, `changed`, `flush`.
+  - Cầu mẫu có hai lệnh; nhịp và cỡ ở `[luu] bo_cuc_gop_ghi`, `bo_cuc_toi_da`.
+- **Bước kế, theo thứ tự:**
+  1. `App.svelte`: `keepSpace` gọi `changed`; `openVault` gọi `flush` trước `commands.vaultOpen`; sau `preferences.load()` gọi `ed_layout_get`, `readLayout`, rồi `follow` (`newer` thì `follow(null, null)`).
+  2. Đường đóng: gọi `flush` ở `measure()` của `writing-session.ts`. Không dùng `registerPendingSave`, vì lỗi ở đó giữ cửa sổ lại.
+  3. Đọc `lib_doc_place_get` cho mọi khung có Doc; `notfound.*` thì `dropFrames`. Đưa kết quả vào `places` của `StudioPage` (ca 11).
+  4. `resumeAtStartup`: địa chỉ là Doc của bản chính; `includeResumeDoc` với điểm Viết tiếp. Lượt mở đầu không được gọi `returnToDoc`.
+  5. Công tắc, chỗ đang đọc (ca 12), câu báo (ca 2), sửa ca 22 của P-B95.
+- **Ca đã có bộ thử:** 8, và phần lưu của 1, 1b, 2, 3, 5, 6. Chưa có ca Playwright nào.
+- **Môi trường:** không tải được Chromium đúng bản của gói; bộ thử Playwright phải trỏ `/opt/pw-browsers/chromium` qua cấu hình riêng, không commit.
+- **Đọc ngoài mục lục:** `vault.rs`, `window_state.rs`, `state.rs` (khuôn ghi tệp, phiên kho); `workspace_marks.rs` (mốc kho ở ca 8); `live.ts`, `SettingsGeneral.svelte` (công tắc).
 - **Câu hỏi cho TL** (chi tiết ở thân PR): khung tác giả tự đóng mà điểm Viết tiếp còn trỏ tới thì có mở lại không; có chia phiếu thành hai Phần không.
-- **Tiêu hao:** một phiên, ngữ cảnh cao nhất khoảng 210k token.
+- **Tiêu hao:** hai phiên, cả hai dừng vì mốc 150k token.

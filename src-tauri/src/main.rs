@@ -12,6 +12,7 @@ mod import_export;
 mod jobs;
 mod journal;
 mod journey;
+mod layout;
 mod library;
 mod module_hooks;
 mod publishing;
@@ -296,6 +297,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,
+        layout::ed_layout_get,
+        layout::ed_layout_set,
         editor::ed_resume_get,
         editor::ed_resume_set,
         version::ver_list,
