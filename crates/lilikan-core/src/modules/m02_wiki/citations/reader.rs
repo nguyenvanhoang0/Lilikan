@@ -139,7 +139,8 @@ fn read_texts(conn: &Connection, profile: Uuid) -> Result<Vec<CitedText>, AppErr
             context_id: ContextId::from_bytes(row.get(5)?),
         };
         // Trường của hồ sơ đã gộp không có ở hồ sơ này, nên nguồn của nó hiện ở cấp hồ sơ.
-        let attribute = optional_id(row.get(2)?).filter(|_| row.get(1).unwrap_or(false));
+        let own: bool = row.get(1)?;
+        let attribute = optional_id(row.get(2)?).filter(|_| own);
         let span = TextSpan {
             start: Boundary {
                 paragraph_id: row.get(14)?,
