@@ -166,7 +166,7 @@ const AIDED = [
 
 async function writeChapter(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(page.locator(".ProseMirror").first()).toBeFocused();
   await page.keyboard.type("Chữ đầu.");

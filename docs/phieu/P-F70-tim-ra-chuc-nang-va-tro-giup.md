@@ -144,7 +144,7 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 - **Phần 2:** `vault_app_info_get`; Trợ giúp mở được ở màn chưa mở kho, kho bị giữ, kho hỏng (màn «Chưa mở được kho» của P-F28).
 - **Phần 3:** `nsis_tauri_utils` 0.5.3 là bản tauri-cli 2.11.5 tải về. Điều khoản WebView2: `developer.microsoft.com/microsoft-edge/api/eula/webview2`. `tools/` sửa theo Phạm vi sửa của phiếu.
 - **Quyết định TL 31/12:** ca 5 giữ theo P-E75. Câu ở trang gỡ cài đã rút, tính ra ba dòng với tên người dùng 20 chữ.
-- **Quyết định TL 31/12 (sau vòng 1):** danh mục thêm Tìm và thay, Mở nhanh, Hai khung, Giao diện, Nhập gói (màn mới của main) và các từ hay gõ. «Mở» đưa về bài đang viết kèm đúng cột, bảng; chưa viết gì thì mờ. «Hai khung» chỉ chia khi tab đang một khung.
+- **Quyết định TL 31/12 (sau vòng 1):** danh mục thêm Tìm và thay, Mở nhanh, Hai khung, Giao diện, Nhập gói (màn mới của main) và các từ hay gõ. «Mở» đưa về bài đang viết kèm đúng cột, bảng; chưa viết gì thì mờ. «Hai khung» chỉ chia khi tab đang một khung. «Dữ liệu của bạn» thêm câu về bản chụp bộ nhớ (MD-290), đã đối chiếu `crash_dumps.rs`.
 - **Lệch câu TL đề nghị ở «Đổi sang máy khác»:** «Phục hồi toàn Thư viện…» chỉ liệt kê gói ở nơi lưu đang dùng, không cho chọn thư mục vừa chép. Lối đúng sau P-G43 là «Mở kho khác…»; có ca đi đủ từng nút.
 - **Bốn mục Nên sửa vòng 1:** đã làm. Phần 3 việc 4 có ca tự thử ở `check_licenses.py`; hai ca hồi quy (Trợ giúp nhường màn kho, giữ dòng đã chọn khi thêm dấu) đỏ khi bỏ đúng đoạn mã.
 - **Đỏ trên mã cũ:** bốn ca mới của `palette.test.js`; 14/16 ca Playwright mang tên P-F70, hai ca còn lại (mở Lưu trữ, tắt Timeline) là hồi quy.
@@ -152,7 +152,7 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 - **Đổi kỳ vọng bộ thử cũ:** nhóm lệnh khi gõ «>» không còn 8 dòng; «Trợ giúp» trên thanh lúc chưa mở kho không còn mờ; các câu ở ca 8, 9.
 - **Đường bấm sáu mục:** đối chiếu nhãn trong mã, chạy nút trên cầu mẫu; chưa thử trên Windows. Chỗ gửi lỗi chưa chốt nên «Báo lỗi» chỉ sao chép phiên bản. Chưa ghi «tắt được» (P-F51), chưa viết câu về mạng (P-C30).
 - **Người kiểm (Windows):** trang xác nhận gỡ cài hiện đủ câu, không bị cắt.
-- **Kiểm:** mọi lệnh ở `AGENTS.md` đạt sau khi lấy main, cả 3.004 ca Playwright và `node --test`. Ba ca `rebuild_faults::p_c13_*` chỉ đỏ khi chạy bằng root, chạy bằng người dùng thường thì đạt; ca «20,000 words…» đỏ khi máy nặng tải, chạy riêng thì đạt.
+- **Kiểm:** mọi lệnh ở `AGENTS.md` đạt sau khi lấy main, `cargo test` (5.658), 3.251 ca Playwright và `node --test`. Ba ca `rebuild_faults::p_c13_*` cần chạy không có quyền root; ca «20,000 words…» đỏ khi máy nặng tải, chạy riêng thì đạt.
 - **Tiêu hao:** ba phiên; phiên đầu vượt mốc 150k, không đo được số chính xác.
 
 **Chỗ lệch bản sao**
