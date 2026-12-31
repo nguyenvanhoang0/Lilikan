@@ -624,6 +624,39 @@ fn copies_one_event_beside_original() {
     assert_eq!(b.count("SELECT count(*) FROM cal_tellings"), 4);
 }
 
+// Nghiệm thu P-A89: Phần 2 hàng 1 với lịch. Chép riêng lịch thì cảnh ghi giờ theo lịch đó phải chọn;
+// cảnh được chép tiếp lại kéo sự kiện kể ở cảnh. Theo đúng danh sách xem trước thì nhập được.
+#[test]
+fn preview_names_scenes_and_events_pulled_in_by_a_copied_calendar() {
+    let s = sample();
+    let b = s.m.twin();
+    s.m.run(|tx| edit_basic(tx, s.calendar, BasicEdit::Rename("Đã đổi"), 7));
+    let package = s.m.pack();
+    let preview = vault_import_preview(&b.v, &package, &writers(), &readers()).unwrap();
+    let pulled_by = |id: Uuid| -> Vec<Uuid> {
+        let item = preview.items.iter().find(|item| item.id == id);
+        item.unwrap().pulled_by.clone()
+    };
+    assert_eq!(preview.items[0].id, s.calendar);
+    assert!(pulled_by(s.calendar).is_empty());
+    for &scene in &s.scenes {
+        assert!(pulled_by(scene).contains(&s.calendar));
+    }
+    let mut tellers = s.scenes[..2].to_vec();
+    tellers.sort();
+    assert_eq!(pulled_by(s.events[0]), tellers);
+    assert!(preview.items.iter().all(|item| item.id != s.events[1]));
+
+    let error = b.try_import(&package, &[(s.calendar, Copy)]).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    let before = b.count("SELECT count(*) FROM tl_scenes");
+    let mut choices = vec![(s.calendar, Copy)];
+    choices.extend(preview.items[1..].iter().map(|item| (item.id, Keep)));
+    b.import(&package, &choices);
+    assert_eq!(b.count("SELECT count(*) FROM cal_calendars"), 2);
+    assert_eq!(b.count("SELECT count(*) FROM tl_scenes"), before);
+}
+
 // Ca 6: dữ liệu codec chưa mang được thì từ chối và nêu đúng chỗ.
 #[test]
 fn refuses_unsupported_data() {

@@ -54,6 +54,7 @@ export function sampleImportPreview(
       take_incoming_allowed: true,
       take_incoming_blocked: null,
       settled_by_keeping: [],
+      pulled_by: [],
     })),
     conflicts: [],
     story_copy_blocked: null,

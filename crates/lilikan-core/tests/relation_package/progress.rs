@@ -462,9 +462,9 @@ fn refuses_before_the_chapters_of_the_package_enter_the_vault() {
         let (chapters, before) = (count(), state(&v));
         let choices = [(w.f.p[1], TAKE), (owner, KEEP)];
         let error = import(&v, &w.f.package(), &choices).unwrap_err();
+        assert_eq!((count(), state(&v)), (chapters, before));
         assert_eq!(error.code, "conflict.state");
         assert_eq!(error.detail.as_deref(), Some(owner.to_string().as_str()));
-        assert_eq!((count(), state(&v)), (chapters, before));
         // Lấy cả hai thì nhập được, và Chương vào kho.
         import(&v, &w.f.package(), &[(w.f.p[1], TAKE), (owner, TAKE)]).unwrap();
         assert_eq!(count(), chapters + 1);

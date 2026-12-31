@@ -148,7 +148,7 @@ impl Case {
     fn new(ranks_here: &str) -> Self {
         let source = Packages::new(OWNER);
         let [ranks, fresh] = [2, 3].map(Uuid::from_u128);
-        for id in [ranks, fresh] {
+        let add = |id| {
             let owner = Some(source.b);
             seed(
                 source.source.vault(),
@@ -159,7 +159,8 @@ impl Case {
                 "active",
                 "present",
             );
-        }
+        };
+        add(ranks);
         let mut person = profile(Z, source.b);
         person["needs"] = json!(ranks);
         let mut system = profile(ranks, source.b);
@@ -171,6 +172,7 @@ impl Case {
         run(&target, &first, &codec, Uuid::new_v4(), &[]).unwrap();
         rename(&target, Z, "Hạnh ở máy");
         rename(&target, ranks, ranks_here);
+        add(fresh);
         let mut path = source.capture(scope, vec![person, system, profile(fresh, source.b)]);
         path = with_object(path, fresh, source.b);
         Self {
@@ -253,11 +255,11 @@ fn refuses_a_choice_that_needs_a_kept_record_before_writing_anything() {
     let error = c
         .import(&[(Z, TakeIncoming), (c.ranks, KeepLocal)])
         .unwrap_err();
+    assert_eq!(content(c.target.vault()), before);
     assert_eq!(error.code, "conflict.state");
     assert_eq!(error.detail.as_deref(), Some(c.ranks.to_string().as_str()));
     let field = &error.fields.unwrap()[0];
     assert_eq!(field.field, format!("{KIND}:{}", c.ranks));
-    assert_eq!(content(c.target.vault()), before);
 }
 
 // Nghiệm thu P-A89: ca 2, 3. Hồi quy, xanh trên mã cũ.
@@ -321,18 +323,57 @@ fn checks_again_when_the_vault_changed_while_the_import_was_stopped() {
 
 // Nghiệm thu P-A89: ca 6. Số đo in ra khi chạy với `--nocapture`; ngưỡng chỉ chặn lỗi bậc hai.
 #[test]
+#[expect(clippy::print_stdout, reason = "kết quả đo là đầu ra")]
 fn checking_five_thousand_records_stays_cheap() {
     let c = Case::new(FULL);
-    let mut rows = vec![];
-    for n in 0..5_000u128 {
-        let mut row = profile(Uuid::from_u128(1_000 + n), c.source.b);
+    let mut rows = vec![
+        profile(Z, c.source.b),
+        profile(c.fresh, c.source.b),
+        profile(c.ranks, c.source.b),
+    ];
+    rows[2]["title"] = json!(FULL);
+    let ids: Vec<_> = (0..5_000).map(|n| Uuid::from_u128(1_000 + n)).collect();
+    c.source
+        .source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            let mut add = tx.prepare(
+                "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,lifecycle,presence,
+                                     created_utc_ms,updated_utc_ms)
+                 VALUES (?1,?2,?3,?4,'active','present',100,120)",
+            )?;
+            for id in &ids {
+                add.execute(params![id.as_bytes(), KIND, OWNER, c.source.b.as_bytes()])?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    for id in ids {
+        let mut row = profile(id, c.source.b);
         row["needs"] = json!(c.ranks);
         rows.push(row);
     }
     let path = c.source.capture(PackageScope::Story(c.source.b), rows);
     let started = std::time::Instant::now();
-    run(&c.target, &path, &c.codec, Uuid::new_v4(), &[]).unwrap();
+    run(
+        &c.target,
+        &path,
+        &c.codec,
+        Uuid::new_v4(),
+        &[(Z, KeepLocal)],
+    )
+    .unwrap();
     let total = started.elapsed();
     println!("import of 5000 records: {total:?}");
+    let loaded: i64 = c
+        .target
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            let sql = "SELECT count(*) FROM wiki_profiles WHERE title='Profile'";
+            Ok(db.query_row(sql, [], |row| row.get(0))?)
+        })
+        .unwrap();
+    // 5.000 hồ sơ của ca đo và một hồ sơ mới của gói.
+    assert_eq!(loaded, 5_001);
     assert!(total.as_secs() < 60, "{total:?}");
 }

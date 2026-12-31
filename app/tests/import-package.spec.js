@@ -38,6 +38,7 @@ function item(n, extra = {}) {
     take_incoming_allowed: true,
     take_incoming_blocked: null,
     settled_by_keeping: [],
+    pulled_by: [],
     ...extra,
   };
 }
