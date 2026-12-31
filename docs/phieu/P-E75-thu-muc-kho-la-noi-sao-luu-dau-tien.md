@@ -81,7 +81,7 @@ Tác giả tạo kho ở `D:\Viết\Kho Lilikan`, viết một Chương rồi v�
 - Dòng nhắc ở Thư viện: khi `no_destination` bật thì `App.svelte` đọc lý do từ `vault_backup_list`, không thêm trường. Câu của ca 4, khóa `library.backup.synced`: «Thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên chưa có bản sao lưu.»
 - Phép so ổ là một hàm nhận hai đường dẫn, thử bằng đường dẫn Windows trong ca `cfg(windows)`; Linux trả «không rõ» và màn không hiện câu.
 - **Cùng ổ:** so ký tự ổ sau khi phân giải đường dẫn; câu chỉ khẳng định khi **cùng** ổ.
-- Đổi nơi lưu hay bỏ nơi lưu riêng thì không tạo bù ngay, chờ lần rời trang viết hoặc lần mở sau, như hôm nay.
+- Đổi nơi lưu hay bỏ nơi lưu riêng thì không tạo bù ngay (P-F88 ca 4c đổi: nơi mới chưa có gói Toàn Thư viện thì sao lưu ngay), chờ lần rời trang viết hoặc lần mở sau, như hôm nay.
 - P-A92, [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md), P-E90 cũng sửa các tệp này: bên gộp sau lấy `main`.
 - `no_destination` chỉ còn đúng khi không có nơi nào dùng được (ca 4). Dòng nhắc ở Thư viện đổi thành câu theo lý do; ca 7 chỉ nhắc ở Cài đặt, không ở Thư viện.
 - «Đổi nơi lưu…» giữ như nay; khi đang có nơi lưu riêng thì có thêm «Dùng thư mục kho».
