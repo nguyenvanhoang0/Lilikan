@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** —
@@ -33,6 +33,8 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 4 | Chương nhiều phiên bản | chọn xem từng bản |
 | 5 | Mục chưa tên | dòng đầu, chữ nhạt như danh sách nháp; gõ «Lan» vào ô tìm thì ra |
 | 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
+| 6b | Cảnh | hàng có tên, Truyện, Quyển hoặc Chương cũ; trang đọc hiện tóm tắt |
+| 6c | Cảnh thuộc một Chương đang ở Lưu trữ | hàng và thông báo khôi phục ghi «Chương 9 đang ở Lưu trữ, lấy lại Chương thì cảnh mới hiện»; không có hộp hỏi |
 | 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
 | 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)) |
 | 9 | Tìm kiếm không có kết quả | thêm «Chưa tìm trong Lưu trữ.» kèm lối mở Lưu trữ |
@@ -41,6 +43,7 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 10c | Khôi phục cả Quyển, từ nút ở hàng Quyển | thông báo có Hoàn tác: lõi đã nhận `undo_of_op_id` từ P-A81. Đường hai bước (Quyển rồi Chương) phải đảo cả hai; chưa làm được thì không hiện nút ở riêng đường này (HD-248) |
 | 10d | Vào bằng «Xem trong Lưu trữ» | mục đó được chọn và nhận focus, tới Khôi phục trong một, hai phím (HD-252) |
 | 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương (`vault_archive_list` với `story_id`, P-G31), bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
+| 11b | Mở Truyện đã cất, muốn dùng lại hồ sơ «Ông Sáu» và ba ý ở truyện mới | có nhóm Hồ sơ, Ý tưởng, mở xem được, «Sao chép sang Truyện…»; không phải khôi phục cả Truyện |
 | 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
 
 ## Phạm vi sửa

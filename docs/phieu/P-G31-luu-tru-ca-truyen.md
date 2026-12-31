@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275.
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
@@ -43,7 +43,9 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 | 10 | Truyện 3.000 Chương | dưới 1 giây ở bản phát hành |
 | 11 | Mở một Chương của Truyện đang ở Lưu trữ để chép một đoạn | đọc được, chỉ đọc, bằng `vault_archive_doc_get` của P-G30, không phải khôi phục Truyện |
 | 12 | Chương đã cất riêng từ trước, Truyện của nó nay cũng ở Lưu trữ | vẫn có trong danh sách Lưu trữ, kèm dấu «Truyện đang ở Lưu trữ»; khôi phục riêng thì theo ca 3 |
-| 11b | Truyện 3.000 Chương đã cất: mở danh sách, đọc Chương 1.500 | `vault_archive_list` nhận `story_id` của Truyện đã cất, trả Quyển, Chương, bản thảo theo thứ tự kể, có phân trang |
+| 11b | Truyện 3.000 Chương đã cất: mở danh sách, đọc Chương 1.500 | `vault_archive_list` nhận `story_id` của Truyện đã cất, trả Quyển, Chương, bản thảo theo thứ tự kể, rồi **hồ sơ và ý** của Truyện, có phân trang; hồ sơ, ý đọc được ở chế độ chỉ xem và sao chép sang Truyện khác được |
+| 14 | Hai cảnh cùng tên đã cất, ở Quyển 1 và Quyển 3 | mỗi hàng cảnh trả tóm tắt, Quyển hoặc Chương cũ, và Chương đó có đang ở Lưu trữ không |
+| 14b | Khôi phục cảnh khi Chương của nó còn ở Lưu trữ | được, kết quả nêu Chương đang ở Lưu trữ |
 | 13 | Khôi phục Truyện khi đã có Truyện khác cùng tên | khôi phục được, vì app cho hai Truyện cùng tên |
 
 ## Phạm vi sửa
