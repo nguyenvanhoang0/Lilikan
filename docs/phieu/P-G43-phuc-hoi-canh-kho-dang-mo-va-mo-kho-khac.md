@@ -105,7 +105,7 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 ## Bàn giao
 
-Đã đọc 13/13, thêm dòng «TL báo · bổ sung» trên PR #1545. Phiên 301723-8270, sửa vòng 1 302323-31775.
+Đã đọc 13/13, thêm dòng «TL báo · bổ sung» trên PR #1545. Phiên 301723-8270, sửa vòng 1 302323-31775, sửa vòng 2 310222-20819.
 
 **Đã có**
 
@@ -119,6 +119,8 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 **Sau duyệt vòng 1:** ca `probing_never_changes_the_workspace` không đọc tệp khóa và `-shm` (Windows khóa cứng khi kho mở; chỉ CI xác nhận được). Hộp chọn không mở được thì báo lỗi; dải mất thì focus về trang.
 
+**Sau duyệt vòng 2:** ca `a_copy_interrupted_before_the_rename_is_finished_on_reopen` chờ lượt dựng chỉ mục rồi thử đổi tên có hạn (Windows không cho đổi tên thư mục còn tệp mở; chỉ CI xác nhận được). Lấy `main` có P-E90, P-F28: màn lỗi mở kho dùng chung `VaultGate`; ca 8b của P-E90 nay thấy đường dẫn mới ở cả dòng thư mục và danh sách kho.
+
 **Chỗ lệch bản sao:** P10 và A19 mục 4 chưa vẽ danh sách kho, dải, hai trường đặt chỗ; ghi ở [nợ hình](../phat-trien/no-hinh/P-G43.md).
 
 **Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Ca có sẵn ở `catch_up/restored.rs`, `empty_items/rebuild.rs` đổi đích theo.
@@ -127,4 +129,4 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 **Câu hỏi cho TL:** nơi đặt kho mới nằm trong thư mục chép từ máy cũ, hay trong thư mục của kho đang mở, đều được nhận. Có cần nhắc hoặc từ chối không? Nay chỉ hiện đường dẫn ở bước xem lại.
 
-**Tiêu hao:** 2 phiên; không đo được % hạn mức.
+**Tiêu hao:** 3 phiên; không đo được % hạn mức.

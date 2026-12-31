@@ -4,6 +4,8 @@ use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
+    thread,
+    time::{Duration, Instant},
 };
 
 use serde_json::{Value, json};
@@ -11,7 +13,7 @@ use tempfile::TempDir;
 use uuid::Uuid;
 
 use super::{
-    Harness, op,
+    Harness, finish, op,
     vault_discovery::{back_up, open, restore, story_count},
 };
 
@@ -94,6 +96,16 @@ impl Desk {
 
     fn registry(&self) -> Value {
         serde_json::from_slice(&fs::read(self.data().join("vaults.json")).unwrap()).unwrap()
+    }
+}
+
+/// Đổi tên thư mục vừa dùng xong. Việc nền báo xong rồi mới đóng tệp, mà Windows từ chối đổi tên thư mục còn
+/// tệp đang mở, nên chờ có hạn.
+fn rename_when_released(from: &Path, to: &Path) {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while let Err(error) = fs::rename(from, to) {
+        assert!(Instant::now() < deadline, "{error}");
+        thread::sleep(Duration::from_millis(5));
     }
 }
 
@@ -212,8 +224,13 @@ fn a_copy_interrupted_before_the_rename_is_finished_on_reopen() {
     let desk = Desk::new();
     let id = Uuid::new_v4();
     let target = desk.base().join("Kho bản sao");
-    let first = restore(&desk.app(), id, &desk.package, &target);
+    let app = desk.app();
+    let first = restore(&app, id, &desk.package, &target);
     assert_eq!(first["phase"], "done", "{first}");
+    // Lượt dựng chỉ mục chạy sau khi phục hồi xong và còn giữ tệp của kho mới.
+    let search_job = serde_json::from_value(first["receipt"]["search_job_id"].clone()).unwrap();
+    assert_eq!(finish(&app, search_job)["phase"], "done");
+    drop(app);
     let vault_id = first["receipt"]["vault_id"].clone();
 
     // Lùi sổ và thư mục về đúng lúc đó: chưa có mục kho, bản làm việc còn ở vùng tạm.
@@ -232,11 +249,10 @@ fn a_copy_interrupted_before_the_rename_is_finished_on_reopen() {
     .unwrap();
     let staging = desk.data().join("vaults.restore").join(id.to_string());
     fs::create_dir_all(staging.parent().unwrap()).unwrap();
-    fs::rename(
-        desk.data().join("vaults").join(vault_id.as_str().unwrap()),
+    rename_when_released(
+        &desk.data().join("vaults").join(vault_id.as_str().unwrap()),
         &staging,
-    )
-    .unwrap();
+    );
 
     let app = desk.app();
     app.open_vault();
