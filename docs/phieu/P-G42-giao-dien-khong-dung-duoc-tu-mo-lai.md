@@ -142,11 +142,11 @@ Sửa cách Vite tải lại trang.
 - **Ngoài Phạm vi sửa:** `Cargo.toml`, `Cargo.lock`, `webview2/Cargo.toml` thêm `windows` (đúng bản `webview2-com` đang dùng) để ép kiểu COM và đọc ngôn ngữ Windows; `licenses.json` sinh lại theo; một ca ở `src-tauri/src/tests/incident.rs`.
 - **Kiểm:** kết quả ở thân PR. Phần Windows ở máy này chỉ biên dịch chéo; ca P1 chạy trên WebView2 thật ở CI Windows. Còn chờ: **Người kiểm**.
 - **P1 đọc lại được tới đâu:** WebView2 không cho hỏi `IsCustomCrashReportingEnabled` từ môi trường đã dựng. Ca thử đọc lại thuộc tính trên tùy chọn đã đưa, kiểm môi trường có `Environment11` (ra cùng bản với tùy chọn), rồi so từng cửa sổ thật có dùng đúng môi trường đó.
-- **Khi gộp:** #1486 đã vào `main` và đã ghép: `create_main_window` dựng cửa sổ ẩn, `window_state::restore` đặt cỡ, chỗ đứng rồi mới hiện. #1546 đổi tay cầm ghi mẫu: `UiRecovery` nối vào `SampleKind`.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+- **Lấy `main` 31/12 (Quyết định TL 00:42, 03:48):**
+  - `ui_recovery` là một loại của `SampleKind`, đi qua `SampleReporter` và `Event::Coded` của P-G41; mẫu không có khoảng thời gian. `CodedSample` mang thêm `op_id` để gửi lại `startup_failed` không thêm dòng.
+  - `main.ts` giữ cả phần nhận chủ đề của P-F28 lẫn phần khởi động.
+  - «Thoát Lilikan» ở cửa sổ «không phản hồi» gửi `quit`, adapter đóng cửa sổ chính theo đường thường. Ca ở `startup.spec.js` đỏ trước khi sửa; ca trên WebView2 thật nằm cuối `g42_window_paths_child`, chỉ chạy ở CI Windows.
+- **Việc sau:** trang treo thật và `Reload()` sang P-G51.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
-**Câu hỏi cho TL**
-
-1. Ca P2 ghi mã nào? Phiếu chỉ cho hai mã. Đã chọn `contract.version` có sẵn ở `loi.toml`, dưới loại `ui_recovery`.
-2. Màn báo của ca 5 và ca 7 cũng ghi `startup_failed` như ca 2. Giữ vậy không?
-3. «Thoát Lilikan» ở màn báo chờ 3 giây rồi mới đóng (đường dự phòng của P-B16, lần mở sau có câu «Lần trước Lilikan đóng khi…»). Có muốn đóng ngay không?
+**Câu hỏi cho TL:** không còn. TL đã trả lời ba câu cũ: giữ `contract.version` cho P2, giữ `startup_failed` cho ca 5 và 7, giữ 3 giây chờ khi thoát.
