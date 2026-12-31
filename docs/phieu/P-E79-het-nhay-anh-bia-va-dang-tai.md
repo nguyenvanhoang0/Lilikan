@@ -120,8 +120,8 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Phần 1: ca đỏ, mã
+- [ ] Phần 2: ca đỏ còn lại (1, 3, 4, 6, 7, 8), Kệ, trang Truyện, Bản thảo, Viết tiếp, Ý tưởng, Lưu trữ, tên Chương ở Soạn thảo
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -140,4 +140,18 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng ở mốc ngữ cảnh 150k** (phien-code.md §3). Phần 1 xong; Phần 2 mới có bộ nhớ chung, bìa và tab Timeline.
+
+- **Đã đọc:** 12/12. Đọc thêm vì phiếu sửa đúng chỗ đó: `StageButton`, `ChapterPanel`, `live-stages.ts` (nhãn), `VaultIdeas`, `VaultArchive`, `vault-list.ts` (chữ chờ).
+- **Đã xong, Phần 1:** `LoadingState` giữ chỗ, chỉ hiện chữ và `role="status"` sau `[cua_so] hien_dang_tai`. `StoredImage` đọc theo giá trị mã ảnh, giữ ảnh cũ tới khi ảnh mới giải mã xong. Nhãn Chương hiện ngay, ghi lỗi thì về nhãn cũ. Ý tưởng bỏ chữ chờ tự vẽ, đọc phạm vi và danh sách cùng lúc.
+- **Đã xong, Phần 2:** `lib/shell/session-memory.ts` (`vaultMemory`, `remembered`), khóa theo kho; Wiki đã chuyển sang dùng. `cover-memory.ts` giữ tối đa 60 bìa. Timeline: ca 2, và ca 5 cho riêng tab này.
+- **Còn lại của Phần 2:** Kệ, trang Truyện, Bản thảo, thẻ Viết tiếp, Ý tưởng, Lưu trữ dùng `remembered(...)` như `Timelines.svelte`; gộp nhịp hiện lần đầu; tên Chương ở khung đầu của Soạn thảo; ca 1, 3, 4, 6, 7, 8; bảng «trước và sau» theo Số đo. `tests/support/frames.js` (`installLatency`, `startFrames`) dùng lại được.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint đạt. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường. Playwright đủ bộ, xanh trừ `catalog.spec.js:196`, đỏ cả trên `main` ở máy này. `flicker.spec.js` 10/10. Mọi ca mới đỏ trên mã cũ trừ ca 4 (hồi quy); ca 5 là hồi quy B58-6 của `cover.spec.js`. Không phải sửa bộ thử sẵn có nào đợi «Đang tải…».
+- **Chạm PR khác** (bên gộp sau lấy `main`): #1296 `ChapterPanel`; #1521 `StoryPage`; #1577 `LibraryPage`; #1534, #1557, #1578, #1589 `Timelines`; #1568, #1569 `wiki-browse/live.ts`; #1556 `tham_so_mac_dinh.toml`.
+- **Tiêu hao:** không đo được % hạn mức; 1 phiên; ngữ cảnh khoảng 150k.
+
+**Câu hỏi cho TL:**
+
+1. Ca 6 ở 150 ms: Lưu trữ cần ba lượt đọc nối nhau (danh sách Truyện, tính năng, mục), chờ thật 450 ms, nên chữ chờ vẫn hiện ở lần mở đầu. Bộ thử chỉ đo Lưu trữ ở 25 ms. Có cần lệnh gộp không?
+2. Hợp đồng ghi «nút khóa như nay», nhưng nút nhãn hiện không khóa trong lúc ghi. Giữ không khóa.
+3. Ca 5 (cuộn khỏi tầm nhìn thì thu hồi) và Bất biến 6 (giữ 60 bìa): chỉ giữ bìa đang hiện lúc rời màn; cuộn khỏi tầm nhìn vẫn thu hồi ngay.
