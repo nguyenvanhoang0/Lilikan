@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Timeline, cột Cảnh, Cần xử lý.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-157 (đỏ). TL đã đọc `anchor.rs`, `anchor/scan.rs`: neo của cảnh giữ nguyên văn cả vùng và khi lưu tìm lại đúng nguyên văn đó. Đổi Bất biến 1, 2 và ca 4 của [P-A47](P-A47-do-neo-khi-luu-doc.md) cho neo của cảnh, theo luật chốt 20/11: không gỡ neo chỉ vì đoạn chứa cảnh vừa được sửa. TL sửa 30/12 theo mô phỏng [#1430](https://github.com/nguyenvanhoang0/Lilikan/pull/1430). TL chốt 30/12 theo mô phỏng vòng 2 [#1441](https://github.com/nguyenvanhoang0/Lilikan/pull/1441). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1441 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
-- **Cần có trước** — ([P-A47](P-A47-do-neo-khi-luu-doc.md), [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp); **Mở khóa** [P-G01](P-G01-ghi-chu-gan-doan.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-G38](P-G38-gan-lai-va-bo-gan-canh.md), [P-A99](P-A99-chia-chuong-loi.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1441 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
+- **Cần có trước** — ([P-A47](P-A47-do-neo-khi-luu-doc.md), [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp); **Mở khóa** [P-G01](P-G01-ghi-chu-gan-doan.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-A99](P-A99-chia-chuong-loi.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
 
@@ -69,7 +69,7 @@ Chia Chương 12 thành sáu cảnh rồi đọc lại, chỉnh mỗi cảnh m�
 - **Trở lại từ chỗ đã mất:** `mark_lost` tăng số lần gắn mà `tl_scene_parts` vẫn trỏ số cũ, nên khớp theo số mới là trúng 0 hàng. Khớp theo `anchor_id`; đưa phần cảnh sang số mới, đóng `tl_anchor_issues` (`relinked`) và gọi `close_anchor_relink` sẵn có ở N2, trong cùng giao dịch. Timeline tắt vẫn làm đủ ba việc này.
 - `Place` và neo trở lại mang cả `paragraph_id`; nhánh trở lại nhận neo nhiều đoạn.
 - Chương không có cảnh đang mất thì không dò toàn văn; có thì một lượt tìm cho mọi cảnh (Bất biến 6).
-- Phím, nơi đi và chữ của việc «Cần gắn lại»: [P-F67](P-F67-can-xu-ly-mo-dung-cho.md); gắn bằng tay: [P-G38](P-G38-gan-lai-va-bo-gan-canh.md).
+- Phím, nơi đi và chữ của việc «Cần gắn lại»: [P-F67](P-F67-can-xu-ly-mo-dung-cho.md); gắn bằng tay: [P-F67](P-F67-can-xu-ly-mo-dung-cho.md).
 - **Lượt lưu chỉ dời đầu mút** thì cập nhật ngay lần gắn mà lượt dò trước đã tạo (vị trí, bản lưu, nguyên văn), miễn là ngoài phần cảnh không bảng nào trỏ tới số đó; có thì tạo lần gắn mới như nay. Nguyên văn luôn theo chữ mới nhất, kể cả khi chỉ sửa ở giữa cảnh, để ca 8 tìm đúng chữ. Cách khác đạt Bất biến 7 thì nêu ở kế hoạch.
 - Khớp theo `anchor_id` chỉ áp cho neo đang `Lost`; neo còn sống vẫn khớp cả số lần gắn như nay.
 
@@ -88,10 +88,11 @@ Chia Chương 12 thành sáu cảnh rồi đọc lại, chỉnh mỗi cảnh m�
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 4, 5, 7 đỏ trước khi sửa, có ca đi qua `ed_doc_save` thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1462 đã duyệt Đạt.
 
 ## Không làm
 
-Gắn lại bằng tay ([P-G38](P-G38-gan-lai-va-bo-gan-canh.md)).
+Gắn lại bằng tay ([P-F67](P-F67-can-xu-ly-mo-dung-cho.md)).
 
 ## Bàn giao
 
@@ -117,3 +118,5 @@ Gắn lại bằng tay ([P-G38](P-G38-gan-lai-va-bo-gan-canh.md)).
 4. `MAX_WORD_EDITS` = 512 là chặn chi phí so trong mã, không đưa vào `tham_so_mac_dinh.toml`.
 5. Cảnh mất đoạn ở chính lượt lưu mà chữ gốc trở lại (đoạn đích còn chữ nên không tính là đoạn trở lại) thì chỉ tìm nguyên văn của lần gắn mới nhất. Có mở rộng sang các lần gắn trước không? Chưa làm vì là cơ chế thêm.
 6. Sửa một chữ ở cảnh sau rồi xóa qua ranh giới trong **cùng** một lượt lưu, sau đó chỉ hoàn tác phần xóa: chữ trở lại chưa từng được lưu nên không khớp nguyên văn lần gắn nào, cảnh sau vẫn có thể nằm trên chữ cảnh trước như B3. Đoạn có bản giống hệt trong Chương cũng vậy. Có mở rộng luật cho hai ca này không?
+
+**Đóng phiếu (TL, 30/12):** PR #1462 đã gộp vào `main` qua PR ghép #1601. Câu 6 và ba mục Nên sửa sang P-G63.

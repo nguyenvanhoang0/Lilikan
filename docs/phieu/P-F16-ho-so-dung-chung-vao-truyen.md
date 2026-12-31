@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-33. Lõi đã có `reference_profile`, `unreference_profile`, `copy_profile`, chưa có lệnh. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 3. TL sửa 30/12 theo mô phỏng [#1518](https://github.com/nguyenvanhoang0/Lilikan/pull/1518). TL chốt 31/12 theo mô phỏng vòng 2 [#1527](https://github.com/nguyenvanhoang0/Lilikan/pull/1527). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1527 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1527 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
 
 ## Mục lục đọc
@@ -74,7 +74,9 @@
 
 - [x] Mọi ca của Bảng ca; ca 1, 3 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1581 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,3 +97,5 @@ Gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 
 - A15 có dải «Hồ sơ Dùng chung · dùng ở 2 Truyện» ở trang soạn; phiếu chỉ sửa trang đọc nên dựng thành dòng mở ra được dưới đầu hồ sơ. Nút «Sao chép để chỉnh riêng» là «Sao chép sang Truyện…» trong ⋯.
 - Các hộp mới không có trong bản sao, dựng theo hộp có sẵn.
+
+**Đóng phiếu (TL, 30/12):** PR #1581 đã gộp vào `main` qua PR ghép #1601. Sao chép từ Dùng chung không hỏi Lưu trữ: giữ. Hai ca thử còn thiếu sang phiếu dọn sau đợt.

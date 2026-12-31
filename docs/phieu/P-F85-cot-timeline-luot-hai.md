@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Timeline.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 31/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md), HD-323 đến HD-326, HD-328, HD-330.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 31/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md), HD-323 đến HD-326, HD-328, HD-330. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -28,7 +28,7 @@
 |---|---|---|
 | 1 | Đọc Chương khác lỗi: cả đầu cột bị thẻ lỗi thay, focus về `body` (HD-323) | hàng ‹ ›, «Đang xem cột…», nút về ở trên thẻ lỗi; câu nêu tên Chương; focus ở nút vừa bấm |
 | 1b | Chương đang xem ở Lưu trữ; Chương đã xóa | cũng giữ đầu cột và nút về |
-| 2 | Thanh «Đang tô…» đẩy danh sách xuống 40 px; bấm lần hai trúng nút khác (HD-324) | danh sách không xê dịch: thanh dính ở đáy cột, ngoài vùng cuộn; luôn thấy «Bỏ tô». Đổi hàng 10 của P-F14 |
+| 2 | Thanh «Đang tô…» đẩy danh sách xuống 40 px; bấm lần hai trúng nút khác (HD-324) | danh sách không xê dịch: thanh nằm ở **chỗ chừa sẵn** ở đáy cột, chưa tô thì để trống, nên vùng cuộn không đổi cỡ; luôn thấy «Bỏ tô». Đổi hàng 10 của P-F14 |
 | 3 | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` (HD-325) | focus về thẻ của cảnh đó ở cột |
 | 4 | «0 cảnh» lúc đang tải; «Timeline này chưa có cảnh» khi chỉ Chương này chưa có (HD-326) | đang tải chỉ hiện tên Chương và số đoạn; «Chương này chưa có cảnh.» |
 | 5 | Kho chỉ đọc: câu báo hiện hai lần cách nhau 112 px, ở cột Timeline, Ý tưởng, Phiên bản (HD-328) | trang đã có dải thì cột và cửa sổ lớn không lặp |
@@ -40,7 +40,7 @@
 
 ## Hợp đồng
 
-- Ca 2 thử bằng bấm đúp ở nửa trên của thẻ, cả khi danh sách đang cuộn.
+- Ca 2 thử bằng bấm đúp ở nửa trên của thẻ, ở thẻ cuối sát đáy, và bỏ tô khi đang cuộn hết cỡ.
 - Ca 6: A0 vẽ viền bằng `--line`: ghi Chỗ lệch.
 - [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) sửa dòng «Cần gắn lại» ở cùng thẻ: bên gộp sau lấy `main`.
 
