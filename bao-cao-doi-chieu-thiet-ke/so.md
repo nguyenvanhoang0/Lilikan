@@ -213,15 +213,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | TL nhận: P-F42 |
 | HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | TL nhận: P-E42 |
 | HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | TL nhận: P-E42 |
-| HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | TL nhận: P-F68 |
-| HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | TL nhận: P-F68 |
-| HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | TL nhận: P-F68 |
-| HD-209 | 🟠 | Wiki × Timeline (mẫu) | Không chọn được phạm vi Quyển, không có cột Gọn: thấy 7 trong 300 Chương; chưa phiếu nào nhận | TL nhận: P-F68 (cột Gọn để đợt 6) |
-| HD-210 | 🟠 | Wiki × Timeline (mẫu) | Timeline hoặc dữ kiện theo mốc tắt: chỉ còn một câu, không có nút mở Công cụ và kiểm tra | TL nhận: P-F68 |
-| HD-211 | 🟡 | Wiki × Timeline (mẫu) | Hộp mở với focus ở nút ×; Hoàn tác gỡ bản ghi xong focus về `body` | TL nhận: P-F68 |
-| HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | TL nhận: P-F68 |
-| HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | TL nhận: P-F68 |
-| HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | TL nhận: P-F68 |
+| HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | đã sửa 31/12 (P-F68) |
+| HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | đã sửa 31/12 (P-F68) |
+| HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | đã sửa 31/12 (P-F68) |
+| HD-209 | 🟠 | Wiki × Timeline (mẫu) | Không chọn được phạm vi Quyển, không có cột Gọn: thấy 7 trong 300 Chương; chưa phiếu nào nhận | đã sửa 31/12 (P-F68); cột Gọn để đợt 6, chưa có phiếu |
+| HD-210 | 🟠 | Wiki × Timeline (mẫu) | Timeline hoặc dữ kiện theo mốc tắt: chỉ còn một câu, không có nút mở Công cụ và kiểm tra | đã sửa 31/12 (P-F68) |
+| HD-211 | 🟡 | Wiki × Timeline (mẫu) | Hộp mở với focus ở nút ×; Hoàn tác gỡ bản ghi xong focus về `body` | đã sửa 31/12 (P-F68) |
+| HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | đã sửa 31/12 (P-F68) |
+| HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | đã sửa 31/12 (P-F68) |
+| HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | đã sửa 31/12 (P-F68) |
 | HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | TL nhận: P-F69 |
 | HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | TL nhận: P-F69 |
 | HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | TL nhận: P-F69 |
@@ -414,3 +414,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-404 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Trục không có thanh cuộn: 1.100 px thì cảnh 8, 9 ngoài khung, chồng 12 cảnh chỉ thấy 5, không có dấu hiệu nào; nên vào P-E40 | mở |
 | HD-405 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tương phản cao: chấm chỉ còn số, chấm gộp trông như một cảnh, thanh giờ thành khoảng đứt của trục; nên vào P-E40 | mở |
 | HD-406 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tên cảnh dài bị cắt trong bảng (199 px ở 1.100 px), không có chú giải; nên vào P-E40 | mở |
+| HD-407 | 🟠 | Wiki × Timeline (mẫu) | Vùng lưới dừng ở 60% cửa sổ (1.920 × 1.080 trống 162 px dưới) và cao thấp theo khung Tại mốc: hàng nút nhảy giữa y = 600 và 760; nên vào P-E44 | mở |
+| HD-408 | 🟡 | Wiki × Timeline (mẫu) | Mọi giá trị cùng một màu băng, A5 mỗi giá trị một màu; TL chọn tô theo giá trị hay sửa thiết kế | mở |
+| HD-409 | 🟡 | Wiki × Timeline (mẫu) | 1.100 px: khung Tại mốc phủ luôn thanh cuộn dọc và cuối thanh cuộn ngang của lưới; nên vào P-E44 | mở |
+| HD-410 | 🟡 | Wiki × Timeline (mẫu) | Tương phản cao: không thấy giá trị kéo tới đâu, chú giải «Giá trị» và «Chưa xác định» giống nhau, mất dấu ô đang chọn; nên vào P-E44 hoặc P-F42 | mở |
