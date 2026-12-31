@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 1.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 1. TL sửa 31/12 theo mô phỏng [#1623](https://github.com/nguyenvanhoang0/Lilikan/pull/1623).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1540 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1623 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
 
 ## Mục lục đọc
@@ -45,13 +45,13 @@
 | 7 | Mở mốc vừa bị dọn | `notfound.object`, đọc lại danh sách |
 | 8 | Xóa nhầm lúc 23:50, mở lúc 0:20 | mốc 23:40 còn trong «24 giờ qua», ghi «hôm qua» |
 | 9 | Viết 8 giờ, chưa dọn lần nào | tối đa 48 dòng, không phải hàng trăm |
-| 10 | Ba phiên ngắn trong một ngày, xóa nhầm ở phiên ba, rồi dọn | bản cuối của phiên một và phiên hai còn (nay luật chỉ giữ một phiên mỗi ngày) |
+| 10 | Ba phiên ngắn trong một ngày, kết thúc ở ba khung 10 phút khác nhau, xóa nhầm ở phiên ba, rồi dọn | bản cuối của phiên một và phiên hai còn (nay luật chỉ giữ một phiên mỗi ngày) |
 | 11 | Viết 20:21 đến 20:28, xóa nhầm, tắt app, 20:31 mở lại | bản còn đủ chữ thấy được trong «Vài phút gần nhất» |
 | 12 | Truyện 1.000 Chương, 302.700 mốc: mỗi lần tự lưu, `ver_list` đọc mốc của **cả Truyện**, khoảng 155 ms | dưới 10 ms ở bản phát hành: hai câu nối thêm `doc_id`; `ver_revision_get` không gọi cả danh sách để biết bài có ở Lưu trữ không. Ca kiểm kế hoạch truy vấn không đi qua `ix_doc_revisions_context` |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n4_versions/retention.rs` và phần đọc mốc của `ver_list` (`list.rs`), `src-tauri/src/version.rs` (ca 12), bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép); 17 §5.3; `app/src/lib/features/versions/`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n4_versions/retention.rs` và phần đọc mốc của `ver_list` (`list.rs`), `src-tauri/src/version.rs` (ca 12), bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép); 17 §5.3; `app/src/lib/features/versions/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
@@ -60,9 +60,10 @@
 - **Số tiếng chênh** không có sẵn trong kho: nhóm hiện giờ trước, rồi màn đọc lần lượt từng mốc **đang thấy** bằng đường mở mốc sẵn có và đếm bằng bộ đếm tiếng của app; đọc xong mốc nào điền mốc đó, đóng nhóm thì thôi đọc. Không thêm cột, không giải nén trong `ver_list`.
 - Mốc 10 phút là một **revision**, không phải `CheckpointInfo`: thêm lời gọi mở nhận revision, không dựng mốc giả. Chưa có trong bản thiết kế: dựng theo kiểu nhóm sẵn có của cột Phiên bản, ghi nợ hình.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- #1511 sửa `list.rs`; #1365, #1486 sửa bảng tham số: bên gộp sau lấy `main`.
 - **Danh sách tự gom:** app chưa chạy lượt dọn nào nên kho còn mọi lần tự lưu. `ver_list` trả thêm một danh sách riêng cho 24 giờ qua, gom ở lõi bằng **đúng hàm** của lượt dọn; danh sách `revisions` cũ giữ nguyên; 12 lần tự lưu cuối nằm ở dòng «Vài phút gần nhất (12)» đầu nhóm, đóng sẵn, mở ra mới kê; ca 9 không tính phần này.
 - Phiếu này **không** nối lượt dọn vào app: [P-G70](P-G70-don-lich-su-chay-that.md) nối.
+- `ver_list` giữ nguyên chữ ký, lấy giờ từ đồng hồ chung (`common/clock.rs`); thêm hàm nhận giờ cho bộ thử. Bốn chỗ gọi khác không phải sửa.
+- `countWords` nhận chữ thuần: trích chữ từ nội dung mốc rồi mới đếm.
 
 ## Miền hỗ trợ
 
