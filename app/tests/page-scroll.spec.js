@@ -574,7 +574,7 @@ test("E18-6 the pane leaves the focus a page or the writing area takes", async (
   await follow(page, "#/p/version-compare-sample");
   await expect(page.locator(".compare")).toBeFocused();
   await follow(page, "#/library");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   const writing = page.getByRole("textbox", { name: "Vùng viết" });
   await expect(writing).toBeFocused();

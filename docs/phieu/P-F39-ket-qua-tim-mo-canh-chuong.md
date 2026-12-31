@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 264 |
+| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 168 |
 | 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 602 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 527 |

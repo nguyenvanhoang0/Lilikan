@@ -17,4 +17,8 @@ next?: string,
 /**
  * Danh mục loại của phạm vi, chỉ có ở trang đầu.
  */
-types?: Array<WikiTypeEntry>, };
+types?: Array<WikiTypeEntry>, 
+/**
+ * Số hồ sơ khớp bộ lọc trên mọi trang, chỉ có ở trang đầu.
+ */
+total?: number, };

@@ -77,13 +77,13 @@ test.describe("a new feature folder", () => {
   }) => {
     await page.goto(`${origin}/#/library`);
     await expect(groups(page).getByRole("tab")).toHaveText([
-      "Bản thảo · 1",
+      "Bản thảo 1",
       "Nhóm dò",
       "Nhóm dò khác",
-      "Wiki",
-      "Ý tưởng",
-      "Lưu trữ",
-      "Timeline",
+      "Wiki 9",
+      "Ý tưởng 0",
+      "Timeline 1",
+      "Lưu trữ 0",
     ]);
     await groups(page)
       .getByRole("tab", { name: "Nhóm dò", exact: true })
@@ -164,7 +164,9 @@ test.describe("a new feature folder", () => {
       };
     });
     await page.goto(`${origin}/#/library`);
-    await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+    await page
+      .getByRole("button", { name: "+ Tạo Truyện", exact: true })
+      .click();
     await page.getByRole("button", { name: "Chương mới" }).click();
     await expect(
       page.getByRole("textbox", { name: "Vùng viết" }),
@@ -243,11 +245,11 @@ test("sample views stay out of the Library", async ({ page }) => {
   await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
   // Chỉ có tab của app thật (P-B59, P-B47, P-B46, P-E01, P-E20).
   await expect(groups(page).getByRole("tab")).toHaveText([
-    "Bản thảo · 1",
-    "Wiki",
-    "Ý tưởng",
-    "Lưu trữ",
-    "Timeline",
+    "Bản thảo 1",
+    "Wiki 9",
+    "Ý tưởng 0",
+    "Timeline 1",
+    "Lưu trữ 0",
   ]);
 });
 
@@ -448,7 +450,7 @@ test("Search and Settings opened from Studio still return to the document", asyn
   const main = page.getByRole("main");
   const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
   await page.goto("/#/library");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   const doc = page.url();
@@ -505,7 +507,7 @@ test("reloading a view keeps the page that opened it", async ({ page }) => {
 
 test("a direct address wins over the resume point", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   await page.keyboard.type("Bến sông");

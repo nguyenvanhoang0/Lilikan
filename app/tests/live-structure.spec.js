@@ -27,7 +27,7 @@ const calls = async (page, command) =>
 async function seed(page, { volumes = [], chapters = [], drafts = [] }) {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Truyện mới", exact: true }),
+    page.getByRole("button", { name: "+ Tạo Truyện", exact: true }),
   ).toBeVisible();
   await page.evaluate(
     ({ key, story, volumes, chapters, docs }) => {

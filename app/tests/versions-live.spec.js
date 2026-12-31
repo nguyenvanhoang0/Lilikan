@@ -61,7 +61,7 @@ const type = async (page, value) => {
 // Một Chương có chữ «Một.» và cột Phiên bản đang mở.
 async function openColumn(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Một.");

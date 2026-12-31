@@ -13,7 +13,6 @@ use super::{
     super::{
         SearchCounts, SearchDocKind, SearchQueryReq, SearchQueryRes, SearchScope, SearchSources,
         index::DOC_PART,
-        matches::Pattern,
         query::{COUNT_CAP, search_in},
         search_query,
     },
@@ -57,7 +56,7 @@ fn traced(fixture: &SearchFixture, req: &SearchQueryReq<'_>) -> (SearchQueryRes,
                     }
                 }),
             );
-            let result = search_in(vault, tx, req, &Pattern::new(req.query));
+            let result = search_in(vault, tx, req);
             tx.trace_v2(TraceEventCodes::empty(), None);
             Ok((result?, DOC_LOOKUPS.get(), CONTENT_READS.get()))
         })
@@ -305,9 +304,9 @@ fn saving_during_a_search_does_not_change_its_result() {
     vault
         .read(DbFile::Workspace, |snapshot| {
             // Câu đọc đầu tiên chốt ảnh chụp; bản lưu sau đó thuộc về lượt tìm kế.
-            let before = search_in(vault, snapshot, &req, &Pattern::new("và"))?;
+            let before = search_in(vault, snapshot, &req)?;
             fixture.save(chapter.doc_id, "mây", 3);
-            let during = search_in(vault, snapshot, &req, &Pattern::new("và"))?;
+            let during = search_in(vault, snapshot, &req)?;
             assert_eq!(before.hits.len(), 3);
             assert_eq!(during.hits, before.hits);
             assert_eq!(during.counts, before.counts);

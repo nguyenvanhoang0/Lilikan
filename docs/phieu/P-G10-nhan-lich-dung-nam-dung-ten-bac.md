@@ -2,23 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo mô phỏng [#1632](https://github.com/nguyenvanhoang0/Lilikan/pull/1632).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1632 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G10`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**11 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G10`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 1–125 | 1–125 | 564 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 186–223 | 186–223 | 111 |
-| 3 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 60–65 | 60–65 | 27 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 320–335 | 320–335 | 37 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–142 | 74–142 | 271 |
-| 6 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 618 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 186–223 | 186–223 | 111 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–142 | 74–142 | 271 |
+| 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 618 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 1–143 | 1–143 | 617 |
+| 5 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 55–68 | 55–68 | 61 |
+| 6 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 140–260 | 140–260 | 227 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 325–444 | 325–444 | 244 |
+| 8 | `crates/lilikan-core/src/modules/m05_cal/commands/convert.rs` | dòng 1–157 | 1–157 | 586 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 260–295 | 260–295 | 222 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 45–99 | 45–99 | 124 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/tests/label.rs` | dòng 1–146 | 1–146 | 670 |
 
 ## Mục tiêu
 
@@ -51,16 +56,19 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` (`label`, `reader`, `templates.json`) và bộ thử; `contracts/calendar.rs`, `contracts/fixture.rs`; mô tả đọc, JSON Schema, bản giả của `lich.v1` ở `docs/phat-trien/hop-dong/` (phiếu cho phép); đặc tả 30/11 §2 (một câu); tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/modules/m05_cal/` (`label`, `reader`, `templates.json`, `commands/convert.rs`) và bộ thử; `crates/lilikan-core/tests/calendar_package.rs`, `crates/lilikan-core/tests/scene_times.rs` (chỗ dựng yêu cầu, một kỳ vọng nhãn); `src-tauri/src/calendar.rs`, `src-tauri/src/tests/module_hooks/calendar.rs`; mô tả `cal_convert` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); `contracts/calendar.rs`, `contracts/fixture.rs`; mô tả đọc, JSON Schema, bản giả của `lich.v1` ở `docs/phat-trien/hop-dong/` (phiếu cho phép); đặc tả 30/11 §2 (một câu); tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
-- Yêu cầu dựng nhãn thêm hai trường tùy chọn: bậc nhỏ nhất cần hiện **hoặc độ dài của mốc**, và dạng (`day`: đầy đủ, hoặc ngắn). Thiếu cả hai thì như nay.
+- `FormatRequest` thêm ba trường tùy chọn: `min_level` (bậc nhỏ nhất cần hiện), `length_min` (độ dài của mốc, phút), `style` (đầy đủ, ngắn). Gửi cả `min_level` lẫn `length_min` thì `input.invalid`. Thiếu cả ba thì như nay.
 - Nút «Trước năm 1» của [P-E40](P-E40-noi-man-lich.md) dùng cùng phép đổi số năm ở ca 7: để thành một hàm.
 - Nhãn tới màn qua `cal_convert` của [P-E39](P-E39-lenh-tauri-lich.md) (không có lệnh riêng): lệnh đó nhận bậc nhỏ nhất và dạng cho từng mốc. Cho phép sửa `src-tauri/src/calendar.rs`, bộ thử của nó và mô tả ở `lenh_nen_v0.toml`.
 - Gửi độ dài thì lõi chọn bậc nhỏ nhất của lịch đang hiện mà dài ít nhất bằng độ dài đó; dài hơn mọi bậc thì chỉ hiện bậc lớn nhất. Màn chỉ biết bậc khi cảnh ghi bằng chính lịch đang hiện.
-- **Dạng ngắn:** luôn có năm; mốc mang cờ «bỏ năm nếu cùng năm với mốc liền trước trong yêu cầu» thì được bỏ, mốc đầu luôn giữ. Bỏ thứ và can chi: «15 tháng Tám», «ngày 278 · 4 giờ». Kế hoạch nêu dạng ngắn cho từng mẫu lịch.
-- `cal_convert` trả thêm **độ dài** của mốc (phút), để màn xem trước giờ theo lịch gọi được `cal_scene_time_preview` (câu hỏi của #1411).
+- **Dạng ngắn:** luôn có năm; `FormatRequest` chỉ có một mốc, nên cờ `omit_same_year` nằm ở từng mục của lô `cal_convert`: cùng năm với mục liền trước trong lô thì bỏ năm, mục đầu luôn giữ. Bỏ thứ và can chi: «15 tháng Tám», «ngày 278 · 4 giờ». Kế hoạch nêu dạng ngắn cho từng mẫu lịch.
+- `cal_convert` chiều đổi sang Thời gian thế giới trả thêm `length_min` (tùy chọn), tính bằng `entered_length` sẵn có, để màn xem trước giờ theo lịch gọi được `cal_scene_time_preview` (câu hỏi của #1411).
+- **Ca 4:** chỉ thay khi lịch còn mang mã một trong bốn mẫu; mã trống thì giữ mọi tên. Chữ cứng trong mẫu nhãn («ngày», «năm», «tuần», «giờ») đứng ngay trước thẻ của bậc nào thì lấy tên hiện hành của bậc đó. Chữ hoa, thường giữ như tên mẫu («Mùa Khô» thành «Vụ Khô»).
+- **Ca 5:** năm có tháng nhuận khi số bậc con không nguyên hoặc lịch có luật nhuận. Không nhuận mà nhiều hơn danh sách tên: các tháng trong danh sách giữ tên, tháng thêm ra ghi số («tháng 13»).
+- **Ca 7** chỉ áp cho bậc năm; «ngày −1.234» của lịch chỉ đếm ngày giữ như nay. «Dài ít nhất bằng» là đúng chữ: tháng 1 Gregory (31 ngày) xem ở Âm dương (29,5 ngày) thì chỉ ra năm, để nhãn không nói chính xác hơn điều tác giả đã ghi.
 
 ## Miền hỗ trợ
 

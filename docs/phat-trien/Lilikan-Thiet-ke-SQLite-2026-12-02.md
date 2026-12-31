@@ -20,7 +20,7 @@ Thiết kế SQLite đầy đủ cho ứng dụng, **đóng làm DDL v0 ngày 03
 | TK-03 | `objects` không xóa dòng, không đổi loại | Trigger chặn; xóa vĩnh viễn để lại `purged_stub` |
 | TK-04 | Tham chiếu sang mô-đun khác dùng cặp `(id, kind)` có FK tới `objects(object_id, kind)` | FK tới sổ của nền, không tới bảng của mô-đun kia: vẫn đúng LT-03, và SQLite kiểm được đích tồn tại, đúng loại |
 | TK-05 | Đích Sẵn sàng đăng chuyển sang `pub_readiness` (M9) | `work_progress` (N2) không còn cột đích, để nền không phụ thuộc M9 |
-| TK-06 | `projection_pending` thay bằng con trỏ `search` trong `event_consumers` | Một cơ chế bắt kịp cho mọi bên nhận |
+| TK-06 | `projection_pending` thay bằng con trỏ `search` trong `event_consumers`, đối chiếu với mốc `search_meta.indexed_seq` của tệp chỉ mục (P-G16) | Một cơ chế bắt kịp cho mọi bên nhận. Hai tệp không ghi bền cùng lúc nên con trỏ một mình không chứng minh chỉ mục đã có đủ: hai số lệch thì làm lại phần thiếu |
 
 ## 2. Tệp và dãy migration
 
@@ -56,7 +56,7 @@ Dãy `nen` của `workspace` chạy theo thứ tự dựng ở tài liệu Chia 
 |---|---|---|
 | `workspace` | `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = FULL`, `busy_timeout = 5000`, `trusted_schema = OFF` | Một tiến trình app giữ quyền ghi; hàng ghi tuần tự (17 §5.2) |
 | `journal` | như trên, `synchronous = NORMAL` | Ghi theo lô từ bộ nhớ, ngoài giao dịch bản văn |
-| `index`, `usage`, `diagnostics` | `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL` | Mất lô cuối khi ngắt điện là chấp nhận được |
+| `index`, `usage`, `diagnostics` | `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL` | Mất lô cuối khi ngắt điện là chấp nhận được; `index` biết mình thiếu nhờ `search_meta.indexed_seq` và tự bắt kịp (P-G16) |
 
 Mỗi tệp đặt `application_id` ở migration đầu và `user_version` bằng phiên bản định dạng; app từ chối mở tệp có `application_id` lạ.
 
@@ -151,7 +151,7 @@ Bật tắt mô-đun theo 12 nguyên tắc LT-01–12 của tài liệu Chia nh�
 | Bảng Wiki Nâng cao, Timeline, sự kiện, bản dịch, lần đăng, nhật ký | Đổi tên theo tiền tố chủ mới | XN-03; danh sách ở tài liệu Chia nhóm §9 |
 | `assets` | `asset_items`, `asset_versions`, `asset_uses`, `asset_packs`, `asset_pack_items` | D-12: mã cố định, phiên bản, chỗ dùng có loại, gói tài nguyên |
 | `work_progress.target_id` | `pub_readiness` (M9) | TK-05 |
-| `projection_pending` | con trỏ `search` | TK-06 |
+| `projection_pending` | con trỏ `search` và `search_meta.indexed_seq` | TK-06 |
 | `timelines`, `world_points` trên một dòng chung | `tl_timelines` (M4, dòng được kể) và `cal_world_lines`, `cal_world_points` (M5, dòng thế giới, mạch, trùng sinh) | Hai trục thuộc hai chủ |
 | `wiki_claims`, `wiki_knowledge`, `wiki_reveals` | `moc_claims`, `moc_knowledge`, `moc_reveals` và nhóm `prop_*` riêng | Mệnh đề (câu hỏi, lượt, đáp án) thuộc M6; ai biết theo mốc thuộc M7 |
 | `share_packages`, `share_items`, `share_item_assets`, `feedback_items` | `chapter_notes` (N1) | XN-02: gửi đọc thử, góp ý là ghi chú tại Chương tác giả thêm tay |
@@ -262,13 +262,15 @@ Bộ kiểm **TS**: đủ trường, nhịp lặng nhỏ hơn nhịp tối đa, 
 
 Đo trên SQLite 3.53.1: tokenizer `unicode61 remove_diacritics 2` bỏ được dấu thanh nhưng **không quy `đ`/`Đ` về `d`** (U+0111 không tách được bằng NFD), nên tìm “duong” không ra “Đường”. Vì vậy giữ thiết kế hai cột và bỏ dấu trước khi ghi:
 
-| Hàm | Quy tắc phiên bản 1 | Dùng cho |
+| Hàm | Quy tắc phiên bản 2 | Dùng cho |
 |---|---|---|
-| `giu_dau` | NFC | Cột `body`, truy vấn có dấu |
+| `giu_dau` | NFC → quy hai cách đặt dấu thanh về một dạng: `òa`→`oà`, `òe`→`oè`, `ùy`→`uỳ`, trừ `u` sau `q` | Cột `body`, truy vấn có dấu |
 | `bo_dau` | NFD → bỏ ký tự loại Mn → `đ`→`d`, `Đ`→`D` → chữ thường Unicode (không casefold) → NFC | Cột `body_folded`, truy vấn không dấu |
 | `co_dau` | `bo_dau(q)` khác chữ thường của `giu_dau(q)` | Chọn cột: có dấu thì tìm đúng dấu, không dấu thì tìm cả hai dạng |
 
 Tokenizer giữ `unicode61 remove_diacritics 0` cho cả hai cột. `bo_dau_mau.json` có 17 ca (chữ hoa, NFD, đ/Đ, ư/ơ, chữ Hy Lạp, ký tự ghép, chuỗi rỗng); lõi Rust phải ra đúng từng ca. Bộ kiểm **BD** chạy các ca đó và 11 lượt tìm thật trên bảng FTS5 (ví dụ “duong”, “Đường”, “đường” ra cùng đoạn; “dương” không ra “đường”). Đổi bất kỳ bước nào thì tăng `phien_ban_bo_phan_tich` và dựng lại chỉ mục.
+
+**Phiên bản 2 (31/12, P-G16)** chỉ thêm bước quy cách đặt dấu ở `giu_dau`, để «Hòa» và «Hoà» là một; `bo_dau` không đổi. Bảng cặp và ca chuẩn dùng chung cho `bo_dau.py`, lõi Rust và giao diện ở `dat_dau_mau.json`. Lõi giữ luật phiên bản 1 để đọc chỉ mục cũ tới khi chỉ mục mới được công bố; kho chỉ đọc dùng mãi chỉ mục cũ.
 
 ### 12.4. Đã duyệt 03/12
 
