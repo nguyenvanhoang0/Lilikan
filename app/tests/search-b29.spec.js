@@ -1480,5 +1480,7 @@ test("P-F43 row 9: the words go to the tools that are on for the chosen story", 
     .poll(async () => (await calls(page, "cfg_scope_get")).at(-1)?.req.target)
     .toEqual({ kind: "library", id: "library" });
   await ideas.click();
-  await expect(page).toHaveURL(/ideas\?q=h%E1%BA%A3i(\+|%20)/);
+  await expect(page.locator("[data-search] input").first()).toHaveValue(
+    "hải đăng xa",
+  );
 });

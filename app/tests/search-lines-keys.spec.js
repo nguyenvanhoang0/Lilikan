@@ -63,6 +63,66 @@ test("row 10: the scope line says the current main text is searched", async ({
   ).toBe(0);
 });
 
+// Bốn cấp thêm chữ thì vẫn trong ba dòng, để danh sách không thấp đi ở cửa sổ hẹp (duyệt vòng 1 #1676).
+for (const [scopeName, scopeText] of [
+  [/^Truyện · Mùa gió chướng/, "Truyện · Mùa gió chướng"],
+  [/^Quyển · Quyển 2/, "Quyển · Quyển 2"],
+])
+  for (const [level, unit] of [
+    ["Cơ bản", undefined],
+    ["Nâng cao", "Đoạn"],
+    ["Nâng cao", "Quyển"],
+  ])
+    test(`row 10: the four levels take three lines at most at 1100 pixels: ${scopeText}, ${unit ?? level}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 620 });
+      await open(page);
+      await page.getByRole("combobox", { name: "Trong", exact: true }).click();
+      await page.getByRole("option", { name: scopeName }).first().click();
+      await choose(page, level);
+      if (unit) await choose(page, unit);
+      const summary = page.getByLabel("Bốn cấp của truy vấn");
+      await expect(summary).toContainText(`${scopeText} · bản chính hiện tại`);
+      await expect(rows(page).first()).toBeVisible();
+      const lines = await summary.evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        // Nhãn và chữ cùng dòng lệch nhau vài px vì khác cỡ chữ.
+        const tops = [...range.getClientRects()]
+          .filter(({ width }) => width > 0)
+          .map(({ bottom }) => bottom)
+          .sort((a, b) => a - b);
+        return tops.filter((top, at) => !at || top - tops[at - 1] > 6).length;
+      });
+      expect(lines).toBeLessThanOrEqual(3);
+    });
+
+test("row 13: a long query keeps the index status on the same line at 1100 pixels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 620 });
+  await open(page, "", "");
+  const top = () =>
+    page
+      .locator("[data-search-grid]")
+      .evaluate((node) => node.getBoundingClientRect().top);
+  await queryBox(page).fill("ông Sáu");
+  await expect(
+    page.locator("[data-search-page] .controls").first(),
+  ).toContainText("«ong Sau»");
+  const short = await top();
+  for (const length of [46, 68, 100]) {
+    const query = LONG.repeat(3).slice(0, length - 1) + "ạ";
+    await queryBox(page).fill(query);
+    await expect(page.locator(".summary [title]")).toHaveAttribute(
+      "title",
+      query,
+    );
+    expect(await top(), `${length}`).toBeLessThanOrEqual(short);
+  }
+});
+
 test("row 11: arrow keys work from an excerpt as from its row", async ({
   page,
 }) => {

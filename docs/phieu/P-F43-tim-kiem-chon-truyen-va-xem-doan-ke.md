@@ -113,9 +113,10 @@ Xong cả hai phần, chờ duyệt. Đã đọc 11/11.
 - **Chỗ lệch bản sao.** B5 chỉ vẽ Quyển đang mở, nay có mọi Quyển của Truyện. Phím của bốn nút nằm trong tên nút («Đoạn khớp sau (→)») vì `Button` chưa có chỗ ghi phím riêng. Phần hình: `no-hinh/P-F43.md`.
 - **Cách hiểu.** Chưa đọc được tên nơi đang viết thì nút ghi «← Trở lại vùng viết»; chưa biết tên trang đã mở thì «← Trở lại trang trước».
 
+- **Sửa vòng 1 (đã lấy `main`).** Bốn cấp chảy nối nhau nên còn ba dòng ở 1.100 px; danh sách cao 130 px ở 1.100 × 500 (`main` 125, bản trước 106). Câu dài không còn đẩy trạng thái chỉ mục xuống dòng. Ý tưởng bỏ `?q=` sau khi đọc. `khoa_doan.json` thêm danh sách lồng nhau và trích dẫn. Ca `P-E70` ở 1.100 × 500 và bốn ca mới hay sửa đỏ trên bản trước, xanh sau khi sửa. Theo TL, ca `P-E70` nay đo ở 1.100 × 620, cỡ thấp nhất app cho phép (`nho_nhat_cao`); Xem nhanh vẫn tràn ở cỡ đó.
+
 **Câu hỏi cho TL**
 
-1. Khối khớp tên đang đứng trên cả nhóm Hồ sơ Wiki; đúng ý «trên đầu» không?
-2. Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
+Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
 
-Tiêu hao: 2 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.
+Tiêu hao: 3 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.

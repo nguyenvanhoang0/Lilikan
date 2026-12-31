@@ -237,7 +237,16 @@ test("row 9: Ideas and Wiki open on the words carried over", async ({
   // Dùng xong thì địa chỉ không giữ câu, để quay lại vẫn gặp bộ lọc vừa sửa.
   await expect(page).toHaveURL(/#\/p\/wiki$/);
   await page.goto("/#/p/ideas?q=h%E1%BA%A3i%20%C4%91%C4%83ng");
-  await expect(page.locator("[data-search] input").first()).toHaveValue(
-    "hải đăng",
-  );
+  const ideas = page.locator("[data-search] input").first();
+  await expect(ideas).toHaveValue("hải đăng");
+  await expect(page).toHaveURL(/#\/p\/ideas$/);
+  await ideas.fill("bến");
+  await page
+    .getByRole("navigation", { name: "Điều hướng chính" })
+    .getByRole("link", { name: "Thư viện", exact: true })
+    .click();
+  await expect(ideas).toHaveCount(0);
+  await page.goBack();
+  await expect(ideas).toBeVisible();
+  await expect(ideas).not.toHaveValue("hải đăng");
 });

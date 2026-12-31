@@ -1498,9 +1498,10 @@
   .switch {
     max-inline-size: 100%;
   }
-  /* Câu dài không đẩy trạng thái chỉ mục xuống dòng ở 1.100 px. */
+  /* Câu dài không đẩy trạng thái chỉ mục xuống dòng ở 1.100 px. Không dùng `min(100%, …)`: có phần trăm thì hàng tính
+     chỗ theo cả câu chưa cắt. */
   .link.switch {
-    max-inline-size: min(100%, calc(var(--space-8) * 3));
+    max-inline-size: calc(var(--space-8) * 3);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1568,21 +1569,19 @@
     min-inline-size: 0;
     min-block-size: 0;
   }
+  /* Bốn cấp chảy nối nhau như chữ: ghi thêm «bản chính hiện tại» không lấy thêm dòng của danh sách ở 1.100 px. */
   .summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
     margin: 0;
     padding: var(--space-2);
     border-radius: var(--radius-control);
     background: var(--color-selected);
     font-size: var(--font-size-secondary);
+    line-height: var(--line-height-label);
     overflow-wrap: anywhere;
   }
   .summary div {
-    min-inline-size: 0;
-    max-inline-size: 100%;
+    display: inline;
+    margin-inline-end: var(--space-2);
   }
   dt {
     display: inline;
