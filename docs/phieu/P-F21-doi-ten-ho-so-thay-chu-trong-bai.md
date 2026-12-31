@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 31/12 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1713 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1723 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
@@ -51,14 +51,15 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/` (mở một hàm hẹp cho đường lưu sẵn có); `docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration, số kế sau tệp của #1651), `so_chu_so_huu.toml`; `src-tauri/src/wiki.rs`, `main.rs`; `app/src/lib/editor/` (giữ con trỏ); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (lệnh xem trước và lệnh thay, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/wiki-browse/` (hộp đổi tên), `app/src/app/` (khung đang mở đọc lại); `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/` (mở một hàm hẹp cho đường lưu sẵn có); `docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration, số kế sau tệp của #1651), `docs/phat-trien/sqlite/so_chu_so_huu.toml`; `src-tauri/src/wiki.rs`, `main.rs`; `app/src/lib/editor/` (giữ con trỏ); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/wiki-browse/` (hộp đổi tên), `app/src/app/` (khung đang mở đọc lại); `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - **Ba lệnh:** `wiki_profile_rename_preview` (chỉ đọc: từng chỗ sẽ thay, chỗ không thay kèm lý do); `wiki_profile_rename` nhận thêm danh sách chỗ cần thay và «giữ tên cũ», vắng thì như nay; `wiki_profile_rename_undo` { `op_id`, `target_op_id` }.
 - **Lưu Chương:** N3 mở một hàm nhận giao dịch, Doc văn xuôi, revision mong đợi, nội dung và các điểm nối neo, đi qua đúng `write_doc`; không cần quyền sửa của khung vì khung đang mở đã lưu trước. Adapter truyền **mọi** điểm nối neo đã đăng ký, để neo của Timeline không lệch.
-- **Dữ liệu hoàn tác** ở bảng mới `wiki_rename_ops` của M2: tên trước, tên khác đã thêm hay gỡ, và từng chỗ (Doc, revision trước và sau, neo, chữ cũ).
+- Mỗi Doc trong lượt dùng một `op_id` con, sinh cố định từ `op_id` của lượt và ID của Doc: N3 lấy `op_id` làm ID mốc nên không dùng lại một mã cho hai Doc. Lượt hoàn tác cũng vậy.
+- **Dữ liệu hoàn tác** ở bảng mới `wiki_rename_ops` của M2: tên trước, tên khác đã thêm hay gỡ, và từng chỗ (Doc, revision trước và sau, neo, chữ cũ). Chỉ dùng ở máy này, không vào gói (`dong_goi = "may"`): sau phục hồi thì không hoàn tác được nữa, chữ và tên vẫn đủ. Số migration kế sau tệp của #1651; #1651 chưa gộp thì chờ.
 - **Hoàn tác là một lượt ở lõi**, không phải đổi tên ngược: trả tên, chữ, và gỡ tên khác do chính lượt đó thêm.
 - Khung đang mở: Ctrl+Z **không** đi qua lượt thay; chỉ nút Hoàn tác của lượt đó trả lại.
 - Khôi phục phiên bản trước lượt thay: [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) chỉ so chữ của lần gắn vừa mất, nên phiếu này tự làm phần thử chữ của lần gắn liền trước, kèm một ca.
