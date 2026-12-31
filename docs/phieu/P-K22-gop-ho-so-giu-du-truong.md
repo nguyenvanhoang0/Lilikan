@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
+- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12.
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E30](P-E30-noi-gop-ho-so-wiki.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473) ([P-K09](P-K09-gop-ho-so-co-bai-viet.md) đã gộp #1488); **Mở khóa** —
@@ -59,6 +59,7 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 - Hàm gộp nhận danh sách lựa chọn theo mã trường; thêm một hàm **chỉ đọc** trả trường bổ sung, trường khác nhau để [P-E30](P-E30-noi-gop-ho-so-wiki.md) hiện ở xem trước.
 - Lõi dùng hàm đọc trường sẵn có, không tự đọc thẳng bảng.
 - **Phần 2 (bảng chọn) phải đi cùng PR:** thiếu nó thì mọi cặp hồ sơ có trường khác nhau bị từ chối mà không có chỗ chọn.
+- `wiki_merge_preview`, `wiki_profile_merge` trả thêm `hidden_bodies`, nêu **đủ** mọi mục phải mở cho mỗi bài (mục lớn và mục nhỏ), để màn bỏ phần tự tìm (`covering` ở `merge.ts`). Kèm ca mục lớn và mục nhỏ cùng ẩn, và một ca so cầu mẫu với lõi thật.
 
 ## Miền hỗ trợ
 
