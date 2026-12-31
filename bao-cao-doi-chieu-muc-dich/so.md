@@ -8,7 +8,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 
 | Mã | Mức | Việc | Tóm tắt | Trạng thái |
 |---|---|---|---|---|
-| MD-01 | 🔴 | Mở app tới chữ đầu tiên | App nói thư mục kho giữ Truyện, nhưng thư mục đó trống; Truyện nằm ở vùng dữ liệu ứng dụng | TL nhận: P-E75 |
+| MD-01 | 🔴 | Mở app tới chữ đầu tiên | App nói thư mục kho giữ Truyện, nhưng thư mục đó trống; Truyện nằm ở vùng dữ liệu ứng dụng | đã sửa 30/12: P-E75 |
 | MD-02 | 🔴 | Mở app tới chữ đầu tiên | «Mở kho…» vào thư mục kho có sẵn ở máy khác ra Thư viện rỗng, không báo có bản sao lưu | đã sửa 30/12: P-E71; thử hai máy thật ở P-C30 |
 | MD-03 | 🟠 | Mở app tới chữ đầu tiên | Lần đầu mở app, hộp chọn thư mục của Windows hiện trước mọi lời giải thích | đã sửa 30/12: P-E71 |
 | MD-04 | 🟡 | Mở app tới chữ đầu tiên | Chưa có Truyện mà hộp «Timeline mới» vẫn chọn sẵn «Thuộc Truyện» | đã sửa 30/12: P-E70 |
@@ -192,8 +192,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | đã sửa 31/12: P-G41; lối lấy ra: MD-289 |
 | MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | TL nhận: P-F70 Phần 3 |
 | MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | đã sửa 31/12: P-F28 |
-| MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | TL nhận: P-G40 |
-| MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | TL nhận: P-E73, P-E78 |
+| MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | đã sửa 31/12: P-G40 |
+| MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | đã sửa 31/12: P-E73, P-E78 |
 | MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
 | MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | TL nhận: P-E68 |
 | MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | TL nhận: P-F39 |
@@ -296,9 +296,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
 | MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
 | MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
-| MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | mở |
+| MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 |
 | MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | mở |
 | MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | mở |
+| MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | mở |
+| MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | mở |
+| MD-294 | 🟡 | Mở app tới chữ đầu tiên | Danh sách gọi nháp bằng câu đầu, hộp «Đưa vào Truyện» và thông báo lại gọi «Chưa đặt tên»: nhiều nháp thì không biết đang dời cái nào; nên vào P-F08 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
