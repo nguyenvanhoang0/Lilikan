@@ -205,7 +205,8 @@ fn shared_profiles_cover_scene_ideas_and_the_archive_travel_along() {
         "wiki_profile_share",
         json!({"op_id": op(), "profile_id": used, "story_id": story_id}),
     );
-    super::wiki::create(&app, library.0, "Người lạ");
+    let stranger = super::wiki::create(&app, library.0, "Người lạ");
+    app.call("wiki_profile_get", json!({"profile_id": stranger}));
     let scene = app.call(
         "tl_scene_create",
         json!({"op_id": op(), "context_id": context_id, "timeline_name": "Timeline chính",
@@ -216,7 +217,7 @@ fn shared_profiles_cover_scene_ideas_and_the_archive_travel_along() {
     let idea = app.call(
         "idea_create",
         json!({"scope_id": story_id, "op_id": op(), "title": "Con đò", "body": "Không người lái"}),
-    )["idea"]["id"]
+    )["idea_id"]
         .clone();
     app.call(
         "idea_use_attach",
@@ -266,20 +267,8 @@ fn shared_profiles_cover_scene_ideas_and_the_archive_travel_along() {
     assert_eq!(profiles.len(), 1, "{profiles:?}");
     assert_eq!(profiles[0]["title"], "Ông Sáu");
     assert_eq!(profiles[0]["shared"], true);
-    let strangers: i64 = other
-        .state()
-        .session()
-        .unwrap()
-        .vault
-        .read(DbFile::Workspace, |conn| {
-            Ok(conn.query_row(
-                "SELECT count(*) FROM wiki_objects WHERE title = 'Người lạ'",
-                [],
-                |row| row.get(0),
-            )?)
-        })
-        .unwrap();
-    assert_eq!(strangers, 0);
+    let missing = other.invoke("wiki_profile_get", json!({"profile_id": stranger}));
+    assert_eq!(missing.unwrap_err()["code"], "notfound.object");
     let uses = other.call("idea_use_list", json!({"idea_id": idea}));
     assert_eq!(uses["uses"][0]["target_id"], scene, "{uses}");
     assert_eq!(uses["uses"][0]["target_title"], "Trả kiếm");
@@ -320,7 +309,7 @@ fn the_sample_bridge_answers_like_the_core() {
             }
         }
         let command = step["command"].as_str().unwrap();
-        let answer = if command == "vault_job_status" {
+        let mut answer = if command == "vault_job_status" {
             finish(
                 &written.app,
                 serde_json::from_value(req["job_id"].clone()).unwrap(),
@@ -331,11 +320,9 @@ fn the_sample_bridge_answers_like_the_core() {
                 .invoke(command, req)
                 .unwrap_or_else(|error| json!({"code": error["code"]}))
         };
-        let text = serde_json::to_string(&step["answer"]).unwrap();
-        let mut expected: Value = serde_json::from_str(&text).unwrap();
+        let mut expected = step["answer"].clone();
         fill(&mut expected, &known, &answer);
-        let mut answer = answer;
-        if let Some(error) = answer["error"].as_object_mut() {
+        if let Some(error) = answer.get_mut("error").and_then(Value::as_object_mut) {
             error.remove("detail");
         }
         assert_eq!(answer, expected, "{step}");

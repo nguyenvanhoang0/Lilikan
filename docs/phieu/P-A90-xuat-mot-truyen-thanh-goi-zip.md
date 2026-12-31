@@ -106,10 +106,10 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 ## Tiến độ
 
 - [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4.5)
-- [ ] Ca đỏ theo Bảng ca: ca 1, 2, 4–8, 10–14, 14b có bộ thử; còn ca riêng của ca 3 và số đo ca 9
+- [ ] Ca đỏ theo Bảng ca: mọi ca có bộ thử, trừ ca 9 mới có số đo và chưa đạt ở bước kiểm lại
 - [x] Phần chính: lõi, lệnh và ca 14 ở màn Nhập gói
-- [ ] Phần 2: nút, phiên việc, câu chữ, cầu mẫu, ca Playwright, nợ hình
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2: nút, phiên việc, câu chữ, cầu mẫu, ca Playwright, nợ hình
+- [ ] Bộ kiểm đầy đủ, Bàn giao (chờ chốt ca 9)
 
 ## Nghiệm thu
 
@@ -127,7 +127,7 @@ Phục hồi thẳng từ `.zip`.
 
 ## Bàn giao
 
-**Trạng thái:** đủ hai phần, đang chạy bộ kiểm đầy đủ. Đã đọc 13/13.
+**Trạng thái:** đủ mã hai phần, PR còn nháp vì **ca 9 chưa đạt** ở bước kiểm lại (câu hỏi 1). Đã đọc 13/13.
 
 **Lõi, lệnh**
 
@@ -141,19 +141,20 @@ Phục hồi thẳng từ `.zip`.
 - «Mở thư mục» ở kết quả và thẻ việc, cả gói lẫn Markdown. Nơi lưu đã mất thì dùng câu `loi.io.unreadable.target_lost`, vì câu của `vault.not_found` nói về thư mục kho.
 - Cầu mẫu và lõi chạy cùng `app/tests/fixtures/p-a90/package-export.json`.
 
-**Chỗ lệch bản sao:** B4 chưa vẽ khối gói và danh sách gói ở Nhập gói. Khối nằm ở màn Xuất Markdown, chưa có dòng riêng ở «Nhập và xuất» của Cài đặt (câu hỏi 4). Nợ hình: `no-hinh/P-A90.md`.
+**Chỗ lệch bản sao:** B4 chưa vẽ khối gói và danh sách gói ở Nhập gói. Khối nằm ở màn Xuất Markdown, chưa có dòng riêng ở «Nhập và xuất» của Cài đặt (câu hỏi 5). Nợ hình: `no-hinh/P-A90.md`.
 
 **Ngoài Phạm vi sửa:** `import/{limits,mod,discovery}.rs`, `backup/discovery.rs` (dùng lại bộ đọc của lượt nhập và phép dò của P-E71); `tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs` (chỗ gọi `setup_desktop` ở Windows); `tools/ci_scope.sh` (một dòng tệp mẫu); `tests/image.rs` (dùng chung ảnh mẫu).
 
-**Ca 9:** mới đo bản debug, Linux: 20 triệu từ tính theo lịch sử, gói 33,5 MB, 31,4 giây (`measures_a_large_story`). Chưa đo bộ nhớ, chưa đo bản release trên Windows.
+**Ca 9, chưa đạt:** đo bản debug, Linux, 20 triệu từ tính theo lịch sử: gói 33,5 MB, 20–31 giây. Bộ nhớ của cả tiến trình khoảng 113 MB trong lúc ghi gói, rồi tăng đều tới 1,26 GB ở bước đọc lại để kiểm: bộ đọc chung với lượt nhập và sao lưu (`open_package_entries`) giữ mọi bản ghi để kiểm tham chiếu chéo. Chưa đo bản release trên Windows.
 
-**Bộ thử tại máy:** đang chạy.
+**Bộ thử tại máy:** Rust 5.875 đạt, 3 đỏ (`rebuild_faults::p_c13_round_*`) vì chạy bằng root; cả ba đạt khi chạy bằng tài khoản thường. clippy, fmt, SQLite, hợp đồng, `tools/check_*.py`, `check`, `lint`, `format:check` đạt. Node 714 đạt. Playwright: các tệp liên quan 144 và 148 đạt, ca mới lặp 10 lần 120/120; chưa chạy cả bộ.
 
 **Câu hỏi cho TL**
 
-1. `vault_package_export` trả thêm `path` để giao diện gửi lại đúng tệp khi tác giả đồng ý thay. Được không?
-2. Truyện ở Lưu trữ đang bị từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
-3. Ca 14: mỗi Truyện chỉ hiện gói mới nhất. Đủ chưa?
-4. Mục tiêu nói nút ở khối Nhập và xuất của Cài đặt, nhưng Phạm vi sửa không có `SettingsPage.svelte`, `App.svelte`. Có cần thêm một dòng «Xuất gói Truyện…» ở khối đó không?
+1. Ca 9 và bước kiểm lại, chọn một: (a) kiểm theo luồng: kê khai, mã băm, cỡ từng tệp, không kiểm lại tham chiếu chéo (đề xuất: nội dung vừa ghi từ ảnh chụp, bộ nhớ nhỏ, nhưng yếu hơn bước kiểm của sao lưu); (b) giữ kiểm đầy đủ như sao lưu và nới ca 9; (c) phiếu riêng cho bộ đọc chung chạy theo luồng.
+2. `vault_package_export` trả thêm `path` để giao diện gửi lại đúng tệp khi tác giả đồng ý thay. Được không?
+3. Truyện ở Lưu trữ đang bị từ chối `notfound.archived`, như xuất Markdown. Giữ vậy?
+4. Ca 14: mỗi Truyện chỉ hiện gói mới nhất. Đủ chưa?
+5. Mục tiêu nói nút ở khối Nhập và xuất của Cài đặt, nhưng Phạm vi sửa không có `SettingsPage.svelte`, `App.svelte`. Có cần thêm một dòng «Xuất gói Truyện…» ở khối đó không?
 
-**Tiêu hao:** 3 phiên; hai phiên đầu dừng ở mốc ngữ cảnh 150k.
+**Tiêu hao:** 3 phiên, đều dừng ở mốc ngữ cảnh 150k.
