@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184). TL sửa 31/12 theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo mô phỏng [#1631](https://github.com/nguyenvanhoang0/Lilikan/pull/1631).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1631 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1631 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
@@ -103,6 +103,7 @@ Giao diện; phục hồi.
 - **Hàng 3 giữ mã `io.unreadable`** của P-K11, vì bộ thử sẵn có khóa mã đó và phiếu cấm sửa kỳ vọng.
 - **Mục bị kéo** nằm ở danh sách riêng `pulled_items`, mỗi mục có `pulled_by`. Để chung vào `items` thì bốn ca cũ của Timeline (`items.len()` bằng 1) phải đổi kỳ vọng, và màn hiện tại sẽ hỏi cả mục giống hệt. Cạnh của Lịch và Timeline đủ ở các ca đã thử.
 - **Ngoài phạm vi:** một trường ở `src-tauri/src/import_export.rs` để `pulled_items` tới được giao diện; dữ liệu mẫu khớp kiểu sinh ở `app/src/lib/bridge/sample-import.ts` và `app/tests/import-package.spec.js`.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, kiểm giao diện đạt; ca màn nhập 20/20. `cargo test` tại máy chỉ đỏ ba ca `p_c13_…` vì chạy bằng root, đạt khi chạy bằng người dùng thường. Chưa chạy trên Windows, chờ CI.
 - **Đo ca 6** (bản debug): kiểm 5.000 bản ghi thêm 0,16 giây trên 4,1 giây.
 
 **Còn mở**
