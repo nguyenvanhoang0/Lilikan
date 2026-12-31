@@ -114,7 +114,7 @@ Mở Wiki, Timeline trong khung (P-E49).
   1. Chỗ đang đọc: `DocPane` ghi đoạn đầu tiên đang thấy theo ID khung, giữ ở `App.svelte`, thay `new Map()` trong `rememberLayout`; lúc mở lấy từ `readLayout` (`openLayout` chưa trả `reading`).
   2. Công tắc ở `SettingsGeneral`, nhóm `write`, đúng một dòng.
   3. Câu báo khi có khung bị bỏ: `openLayout` cần trả số khung đã bỏ.
-- **Bộ thử:** `tests/studio-layout.spec.js` (ca 1, 1b, 2, 2b, 3, 4, 6, 7, 8, 9, 9b, 10, 11, khung tự đóng, tắt ngang), đỏ trên mã cũ; `saved-layout.test.js`; `tests/fixtures/p-e68/ipc.json` chạy trên cả cầu mẫu và lõi. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng về một khung. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt, vì nay Chương chỉ mở xem cũng mở lại theo Bất biến 1.
+- **Bộ thử:** `tests/studio-layout.spec.js` (ca 1, 1b, 2, 2b, 3, 4, 6, 7, 8, 9, 9b, 10, 11, khung tự đóng, tắt ngang), đỏ trên mã cũ; `saved-layout.test.js`; `docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json` chạy trên cả cầu mẫu và lõi. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng về một khung. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt, vì nay Chương chỉ mở xem cũng mở lại theo Bất biến 1.
 - **Chưa khớp:** ghi hoặc khôi phục phiên bản cũng dời điểm Viết tiếp mà không qua `onwrite`. Làm vậy, không gõ thêm, rồi đóng khung đó thì lần sau khung mở lại ở tab mới.
 - **Môi trường:** Playwright chạy bằng Chromium có sẵn qua cấu hình ngoài repo, không commit.
 - **Đọc ngoài mục lục:** `DocPane.svelte`, `edit-handover.ts`, `writing-place.svelte.ts` (đường mở và điểm Viết tiếp); `version-writer.ts` (nơi dời điểm).

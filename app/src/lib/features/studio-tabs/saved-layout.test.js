@@ -360,7 +360,10 @@ test("keeper_retries_a_failed_write_on_flush", async () => {
 test("sample_bridge_matches_the_core", async () => {
   const steps = JSON.parse(
     await readFile(
-      new URL("../../../../tests/fixtures/p-e68/ipc.json", import.meta.url),
+      new URL(
+        "../../../../../docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json",
+        import.meta.url,
+      ),
       "utf8",
     ),
   );

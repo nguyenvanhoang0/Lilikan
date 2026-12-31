@@ -161,8 +161,10 @@ fn matches_the_sample_bridge() {
         Value::Object(fields.collect())
     };
 
-    let steps: Vec<Value> =
-        serde_json::from_str(include_str!("../../../app/tests/fixtures/p-e68/ipc.json")).unwrap();
+    let steps: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json"
+    ))
+    .unwrap();
     for step in &steps {
         let result = app.invoke(step["command"].as_str().unwrap(), filled(&step["req"]));
         match step.get("error") {
