@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use crate::common::{
     UtcMs,
-    id::{ContextId, DocId, OpId},
+    id::{ChapterId, ContextId, DocId, OpId, StoryId},
 };
 
 /// Nguồn ngoài do tác giả ghi lại để tham chiếu.
@@ -40,6 +40,7 @@ pub enum SourceReference {
 /// Yêu cầu gắn nguồn lần đầu hoặc thay nguồn hiện hành có xác nhận.
 #[derive(Debug)]
 pub struct SetSourceReq {
+    pub op_id: OpId,
     pub context_id: ContextId,
     pub translated_doc_id: DocId,
     pub translated_version_id: Uuid,
@@ -275,4 +276,83 @@ pub struct TrReviewUndoReq {
 #[ts(export)]
 pub struct TrReviewUndoRes {
     pub review_id: Uuid,
+}
+
+/// Bỏ đánh dấu bản dịch cho cả tài liệu, mọi phiên bản.
+#[derive(Clone, Copy, Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct TrSourceClearReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+}
+
+/// Doc nay là Bản thảo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrSourceClearRes {
+    pub doc_id: DocId,
+}
+
+/// Hoàn tác lượt `tr_source_clear` mang mã `target_op_id`.
+#[derive(Clone, Copy, Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct TrSourceClearUndoReq {
+    pub op_id: OpId,
+    pub target_op_id: OpId,
+}
+
+/// Doc đã lấy lại các nguồn cũ và chỗ ở Chương.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrSourceClearUndoRes {
+    pub doc_id: DocId,
+}
+
+/// Truyện cần đọc trạng thái dịch, ở một ngữ cảnh của nó.
+#[derive(Clone, Copy, Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct TrStoryStatusReq {
+    pub context_id: ContextId,
+    pub story_id: StoryId,
+}
+
+/// Trạng thái của phiên bản đang viết. Nguồn ngoài không rà theo mốc được nên luôn là `unreviewed`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum TrTranslationStatus {
+    Unreviewed,
+    Reviewed,
+    NeedsReview,
+    SourceMissing,
+    Unsourced,
+}
+
+/// Một bản dịch của Chương. `source_has_newer_version` báo bản gốc đang viết ở phiên bản mới hơn phiên bản
+/// mà bản dịch gắn.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrStoryTranslation {
+    pub doc_id: DocId,
+    pub language_tag: String,
+    pub title: String,
+    pub status: TrTranslationStatus,
+    pub has_text: bool,
+    pub source_has_newer_version: bool,
+}
+
+/// Mọi bản dịch của một Chương, theo lúc tạo. Trống là Chương chưa dịch.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrChapterTranslations {
+    pub chapter_id: ChapterId,
+    pub translations: Vec<TrStoryTranslation>,
+}
+
+/// Các Chương đang dùng của Truyện, theo thứ tự kể.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct TrStoryStatusRes {
+    pub chapters: Vec<TrChapterTranslations>,
 }

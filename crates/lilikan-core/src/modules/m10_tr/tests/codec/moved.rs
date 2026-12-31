@@ -64,6 +64,7 @@ fn package(root: &Path) -> (PathBuf, ContextId, DocId, Uuid) {
     set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: f.versions(f.en_doc)[0].version_id,

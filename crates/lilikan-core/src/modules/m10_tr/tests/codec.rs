@@ -478,6 +478,7 @@ fn save_story_a_scenario(f: &Fixture) -> (Uuid, Uuid, Uuid, Uuid) {
     let ext_id = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -493,6 +494,7 @@ fn save_story_a_scenario(f: &Fixture) -> (Uuid, Uuid, Uuid, Uuid) {
     let rev_id = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -589,6 +591,7 @@ fn p_m38_02_source_change_history_preserves_three_rows_and_single_active() {
     let id1 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -604,6 +607,7 @@ fn p_m38_02_source_change_history_preserves_three_rows_and_single_active() {
     let id2 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -619,6 +623,7 @@ fn p_m38_02_source_change_history_preserves_three_rows_and_single_active() {
     let id3 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -811,6 +816,7 @@ fn p_m38_05_missing_source_revision_is_rejected_without_writes() {
     set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -867,6 +873,7 @@ fn p_m38_06_invalid_records_and_unknown_kind_are_rejected_without_writes() {
     let id = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -989,6 +996,7 @@ fn p_m38_07_first_import_handles_shuffled_active_and_inactive_records() {
     let id1 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1004,6 +1012,7 @@ fn p_m38_07_first_import_handles_shuffled_active_and_inactive_records() {
     let id2 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1092,6 +1101,7 @@ fn p_m38_reimport_into_same_vault_respects_parent_decision() {
     let pkg_binding = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1128,6 +1138,7 @@ fn p_m38_reimport_into_same_vault_respects_parent_decision() {
     let local_binding = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1185,6 +1196,7 @@ fn p_m38_reimport_deactivates_local_only_versions_within_context() {
     let pkg_v2 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1210,6 +1222,7 @@ fn p_m38_reimport_deactivates_local_only_versions_within_context() {
     let local_v1 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -1225,6 +1238,7 @@ fn p_m38_reimport_deactivates_local_only_versions_within_context() {
     let local_v2 = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v2,
@@ -1367,6 +1381,7 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     let binding_a = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -1613,6 +1628,7 @@ fn p_m38_unsupported_tables_handle_library_scope_and_inactive_bindings() {
     let inactive_id = set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -1628,6 +1644,7 @@ fn p_m38_unsupported_tables_handle_library_scope_and_inactive_bindings() {
     set_source(
         &f.vault,
         &SetSourceReq {
+            op_id: OpId::new(),
             context_id: f.context_id,
             translated_doc_id: f.en_doc,
             translated_version_id: en_v1,
@@ -2145,6 +2162,7 @@ mod interrupted_source {
             let local = set_source(
                 &self.vault,
                 &SetSourceReq {
+                    op_id: OpId::new(),
                     context_id: self.request.context_id,
                     translated_doc_id: self.request.translated_doc_id,
                     translated_version_id: self.request.translated_version_id,

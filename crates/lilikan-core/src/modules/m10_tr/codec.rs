@@ -52,6 +52,11 @@ struct TrSourceRecord {
     external_source_ref: Option<ExternalSource>,
     active: u8,
     confirmed_utc_ms: i64,
+    // Lượt bỏ đánh dấu đã gỡ liên kết. Chỉ ghi khi có, để gói không đổi với kho chưa bỏ đánh dấu bản nào.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cleared_op_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cleared_utc_ms: Option<i64>,
 }
 
 /// Codec gói cho `tr_sources`, `tr_reviews` và gói ngữ cảnh (phiên bản 1). Không phụ thuộc cờ `lang.pair`.
@@ -101,7 +106,7 @@ impl PackageCodec for TrPackageCodec {
             "SELECT ts.source_binding_id, ts.context_id, c.scope_id, s.scope_kind,
                     ts.translated_doc_id, ts.translated_version_id,
                     ts.source_doc_id, ts.source_revision_id, ts.external_source_ref,
-                    ts.active, ts.confirmed_utc_ms
+                    ts.active, ts.confirmed_utc_ms, ts.cleared_op_id, ts.cleared_utc_ms
              FROM tr_sources ts
              JOIN contexts c ON c.context_id = ts.context_id
              JOIN scopes s ON s.scope_id = c.scope_id
@@ -151,6 +156,8 @@ impl PackageCodec for TrPackageCodec {
                 external_source_ref,
                 active,
                 confirmed_utc_ms,
+                cleared_op_id: row.get::<_, Option<[u8; 16]>>(11)?.map(Uuid::from_bytes),
+                cleared_utc_ms: row.get(12)?,
             };
             validate_source_shape(&record, "db.integrity")?;
             if let Some(doc_id) = source_doc_id
@@ -279,7 +286,7 @@ impl RestoreCodec for TrPackageCodec {
         let mut statement = workspace.prepare_cached(
             "SELECT context_id, translated_doc_id, translated_version_id,
                     source_doc_id, source_revision_id, external_source_ref,
-                    active, confirmed_utc_ms
+                    active, confirmed_utc_ms, cleared_op_id, cleared_utc_ms
              FROM tr_sources
              WHERE source_binding_id = ?1",
         )?;
@@ -313,6 +320,8 @@ impl RestoreCodec for TrPackageCodec {
                         external_raw,
                         active_raw,
                         confirmed_utc_ms,
+                        row.get::<_, Option<[u8; 16]>>(8)?.map(Uuid::from_bytes),
+                        row.get::<_, Option<i64>>(9)?,
                     ))
                 })
                 .optional()?
@@ -335,7 +344,9 @@ impl RestoreCodec for TrPackageCodec {
                 && found.4 == expected.source_revision_id
                 && external == expected.external_source_ref
                 && found.6 == i64::from(expected.active)
-                && found.7 == expected.confirmed_utc_ms;
+                && found.7 == expected.confirmed_utc_ms
+                && found.8 == expected.cleared_op_id
+                && found.9 == expected.cleared_utc_ms;
             if !matches {
                 return Err(unreadable(format!(
                     "Restored translation binding differs: {}",
@@ -384,6 +395,11 @@ fn parse_record(value: &Value) -> Result<TrSourceRecord, AppError> {
             "Invalid translation active flag: {}",
             record.active
         )));
+    }
+    if record.cleared_op_id.is_some() != record.cleared_utc_ms.is_some()
+        || (record.cleared_op_id.is_some() && record.active == 1)
+    {
+        return Err(unreadable("Invalid cleared translation binding"));
     }
     validate_source_shape(&record, "io.unreadable")?;
     Ok(record)
@@ -556,7 +572,8 @@ fn load_records(
                 tx.execute(
                     "UPDATE tr_sources
                      SET source_doc_id = ?2, source_revision_id = ?3,
-                         external_source_ref = ?4, active = ?5, confirmed_utc_ms = ?6
+                         external_source_ref = ?4, active = ?5, confirmed_utc_ms = ?6,
+                         cleared_op_id = ?7, cleared_utc_ms = ?8
                      WHERE source_binding_id = ?1",
                     params![
                         record.id.as_bytes(),
@@ -565,6 +582,8 @@ fn load_records(
                         external,
                         i64::from(record.active),
                         record.confirmed_utc_ms,
+                        record.cleared_op_id.as_ref().map(Uuid::as_bytes),
+                        record.cleared_utc_ms,
                     ],
                 )
                 .map_err(|error| {
@@ -576,8 +595,8 @@ fn load_records(
         tx.execute(
             "INSERT INTO tr_sources (source_binding_id, context_id, translated_doc_id,
                  translated_version_id, source_doc_id, source_revision_id,
-                 external_source_ref, active, confirmed_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                 external_source_ref, active, confirmed_utc_ms, cleared_op_id, cleared_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             params![
                 record.id.as_bytes(),
                 record.context_id.as_bytes(),
@@ -588,6 +607,8 @@ fn load_records(
                 external,
                 i64::from(record.active),
                 record.confirmed_utc_ms,
+                record.cleared_op_id.as_ref().map(Uuid::as_bytes),
+                record.cleared_utc_ms,
             ],
         )
         .map_err(|error| unreadable(format!("Cannot insert translation binding: {error}")))?;

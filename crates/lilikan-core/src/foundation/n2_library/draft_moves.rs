@@ -19,6 +19,7 @@ use super::{
     draft_placement::{read_placement, require_draft_volume},
     storage::{require_active, require_volume, story_context},
     structure::{Change, publish_draft_move, record_changes},
+    translation_places::{chapter_of_doc, translation_conflict},
     update::invalid_field,
     volume_lifecycle::invalidate_volume_undo_placement,
 };
@@ -450,6 +451,9 @@ fn check_return(
 /// Bản thảo còn hoạt động của ngữ cảnh này, chưa thành Chương.
 fn require_story_draft(conn: &Connection, context: ContextId, doc: DocId) -> Result<(), AppError> {
     require_active(conn, doc.0, "doc")?;
+    if let Some((_, true)) = chapter_of_doc(conn, context, doc)? {
+        return Err(translation_conflict(doc.0.to_string()));
+    }
     let is_draft = has_doc_head(conn, context, doc)?
         && conn.query_row(
             "SELECT doc_kind = 'prose' AND NOT EXISTS (

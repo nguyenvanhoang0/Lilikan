@@ -23,14 +23,19 @@ pub struct EdDocRenameRes {
 }
 
 impl Editor {
-    /// Chỉ đổi tên Bản thảo, không tạo revision. Sai tên hoặc Doc Chương trả `input.invalid`,
+    /// Chỉ đổi tên Bản thảo hoặc bản dịch, không tạo revision. Sai tên hoặc Doc chính của Chương trả `input.invalid`,
     /// đích vắng hoặc đã Lưu trữ trả `notfound.*`.
     pub fn ed_doc_rename(&self, req: EdDocRenameReq) -> Result<EdDocRenameRes, AppError> {
         self.vault.write(DbFile::Workspace, |tx| {
-            let LibDocPlaceGetRes::Draft { title: old, .. } =
-                doc_place(tx, req.context_id, req.doc_id)?
-            else {
-                return Err(invalid_field("doc_id"));
+            // Bản dịch trong Chương vẫn mang tên riêng; chỉ Doc chính và phần lấy tên Chương.
+            let old = match doc_place(tx, req.context_id, req.doc_id)? {
+                LibDocPlaceGetRes::Draft { title, .. }
+                | LibDocPlaceGetRes::Chapter {
+                    title,
+                    role_code: Some(_),
+                    ..
+                } => title,
+                LibDocPlaceGetRes::Chapter { .. } => return Err(invalid_field("doc_id")),
             };
             let title = checked_title(&req.title)?;
             if title != old {

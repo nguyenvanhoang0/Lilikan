@@ -193,6 +193,9 @@ use super::{
     chapter::{LibChapterCreateReq, insert_chapter, key_after, link_main_doc, read_chapters},
     storage::creation_recorded,
     structure::{Change, record_changes},
+    translation_places::{
+        DraftBecameChapter, DraftChapterHook, chapter_of_doc, translation_conflict,
+    },
 };
 use serde_json::json;
 
@@ -202,6 +205,17 @@ pub fn lib_draft_to_chapter(
     vault: &Vault,
     req: LibDraftToChapterReq,
     now: UtcMs,
+) -> Result<LibDraftToChapterRes, AppError> {
+    lib_draft_to_chapter_with_hooks(vault, req, now, &[])
+}
+
+/// [`lib_draft_to_chapter`] kèm các mô-đun giữ bản dịch: bản dịch của Bản thảo vào Chương cùng giao dịch.
+/// Bản thảo đang là bản dịch trả `conflict.state` với lý do `translation` ở `doc_id`.
+pub fn lib_draft_to_chapter_with_hooks(
+    vault: &Vault,
+    req: LibDraftToChapterReq,
+    now: UtcMs,
+    hooks: &[&dyn DraftChapterHook],
 ) -> Result<LibDraftToChapterRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let context = req.context_id;
@@ -227,14 +241,16 @@ pub fn lib_draft_to_chapter(
             }
             return Err(AppError::new("conflict.state"));
         }
-        if recorded
-            || tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE context_id=? AND doc_id=?)",
-                params![ctx, doc],
-                |row| row.get::<_, bool>(0),
-            )?
-        {
+        let place = chapter_of_doc(tx, context, req.doc_id)?;
+        if recorded || matches!(place, Some((_, false))) {
             return Err(AppError::new("conflict.state"));
+        }
+        let mut is_translation = place.is_some();
+        for hook in hooks {
+            is_translation |= hook.is_translation(tx, context, req.doc_id)?;
+        }
+        if is_translation {
+            return Err(translation_conflict("doc_id".into()));
         }
         if let Some(volume) = req.volume_id {
             require_draft_volume(tx, context, volume)?;
@@ -272,16 +288,32 @@ pub fn lib_draft_to_chapter(
         invalidate_volume_undo_placement(tx, context, req.doc_id.0)?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
         crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
+        let joined = DraftBecameChapter {
+            op_id: req.op_id,
+            context_id: context,
+            chapter_id,
+            doc_id: req.doc_id,
+            now,
+        };
+        let mut translations = Vec::new();
+        for hook in hooks {
+            translations.extend(hook.apply(tx, &joined)?);
+        }
+        let mut after = json!({
+            "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
+            "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
+        });
+        // Chỗ cũ của từng bản dịch, để lượt hoàn tác trả được cả bộ.
+        if !translations.is_empty() {
+            after["translations"] = json!(translations);
+        }
         let change = Change {
             object_id: req.doc_id.0,
             kind: "doc",
             before: Some(json!({
                 "context_id": context, "volume_id": volume, "sort_key": key, "title": title
             })),
-            after: Some(json!({
-                "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
-                "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
-            })),
+            after: Some(after),
             neighbors: None,
         };
         record_changes(tx, req.op_id, context, "chapter_from_doc", &[change], now)?;

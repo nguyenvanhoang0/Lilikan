@@ -26,6 +26,7 @@ mod codec;
 mod create;
 mod fixture;
 mod language;
+mod places;
 mod review;
 use fixture::Fixture;
 

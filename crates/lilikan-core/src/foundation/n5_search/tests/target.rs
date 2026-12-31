@@ -147,6 +147,7 @@ fn opens_current_tip_when_moved_revisions_lost_their_lineage() {
         title: None,
         volume_title: None,
         chapter_title: None,
+        language_tag: None,
     };
     assert_eq!(
         resolve_search_target_for_open(workspace.vault(), &hit, SearchTargetVersion::HitRevision)

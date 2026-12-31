@@ -41,6 +41,7 @@ pub mod shared_refs;
 mod storage;
 mod story;
 mod structure;
+mod translation_places;
 pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
@@ -57,6 +58,10 @@ pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use storage::library_scope_id;
 pub use story::*;
+pub use translation_places::{
+    DraftBecameChapter, DraftChapterHook, JoinedTranslation, attach_translation, chapter_of_doc,
+    detach_translation,
+};
 pub use update::*;
 pub use volume::*;
 pub use volume_lifecycle::{
