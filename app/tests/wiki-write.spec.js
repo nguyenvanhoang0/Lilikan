@@ -338,9 +338,13 @@ for (const [typed, message] of [
     // Truyện khác không có hồ sơ này.
     await pickScope(page, "Nhà ga cuối tuyến");
     await expect(page.getByText(message)).toHaveCount(0);
+    // Truyện không có thì tra tiếp ở Dùng chung (phiếu P-F16).
     await expect
-      .poll(async () => (await requests(ipc, "wikiProfileFind")).at(-1))
-      .toEqual({ scope_id: STORIES[1].id, text: typed, limit: 1 });
+      .poll(async () => (await requests(ipc, "wikiProfileFind")).slice(-2))
+      .toEqual([
+        { scope_id: STORIES[1].id, text: typed, limit: 1 },
+        { scope_id: LIBRARY, text: typed, limit: 1 },
+      ]);
     await pickScope(page, "Mùa gió chướng");
     await expect(page.getByText(message)).toBeVisible();
     await button(page, "Vẫn tạo hồ sơ mới").click();
@@ -357,8 +361,8 @@ test("drops a late lookup of the previous name", async ({ page }) => {
   await nameBox(page).fill("Triều");
   const done = async (command, count) =>
     (await sent(ipc, command)).filter((call) => call.done).length === count;
-  // Lượt tra của tên mới về trước, rồi lượt của tên cũ mới về và đọc xong hồ sơ trùng.
-  await expect.poll(() => done("wikiProfileFind", 1)).toBe(true);
+  // Hai lượt tra của tên mới (Truyện, rồi Dùng chung) về trước, rồi lượt của tên cũ mới về và đọc xong hồ sơ trùng.
+  await expect.poll(() => done("wikiProfileFind", 2)).toBe(true);
   await ipc.release("wikiProfileFind", 1);
   await expect.poll(() => done("wikiProfileGet", 1)).toBe(true);
   await expect(page.getByText(/Đã có hồ sơ tên/)).toHaveCount(0);
@@ -527,6 +531,7 @@ test("offers no write in a read-only vault", async ({ page }) => {
     "Nhãn…",
     "Tên khác…",
     "Gộp với hồ sơ khác…",
+    "Sao chép sang Truyện… Kho đang mở chỉ đọc",
     "Lưu trữ…",
   ]);
   for (const item of await page.getByRole("menuitem").all())

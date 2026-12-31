@@ -86,10 +86,10 @@ const USES = {
 async function open(
   page,
   url,
-  { profiles = PAIR, uses = USES, faults = [] } = {},
+  { profiles = PAIR, uses = USES, faults = [], shares = [] } = {},
 ) {
   await page.addInitScript(
-    ({ story, profiles, uses, faults }) => {
+    ({ story, profiles, uses, faults, shares }) => {
       if (!sessionStorage.getItem("lilikan.sample"))
         sessionStorage.setItem(
           "lilikan.sample",
@@ -108,13 +108,17 @@ async function open(
             doc_points: {},
             space_point: null,
             wiki: profiles,
+            wikiShares: shares.map((profile_id) => ({
+              profile_id,
+              story_id: story,
+            })),
             wikiUses: uses,
             archive: { rows: [], restored: {} },
           }),
         );
       window.lilikanSample = { faults, held: [], calls: [] };
     },
-    { story: STORY, profiles, uses, faults },
+    { story: STORY, profiles, uses, faults, shares },
   );
   await page.goto(url);
   return sampleIpc(page.evaluate.bind(page));
@@ -550,6 +554,7 @@ for (const [name, other, reason] of [
   test(`dims Merge from the preview for ${name}`, async ({ page }) => {
     const ipc = await open(page, profileUrl(SAU), {
       profiles: [PAIR[1], profile(HANH, "Bến Gió", other)],
+      shares: other.shared ? [HANH] : [],
     });
     await openMerge(page);
     await pick(page, "Bến Gió");
@@ -613,6 +618,26 @@ test("moves the bodies of the profile merged away, and undo returns them", async
     uuid(7),
   ]);
   expect((await bodiesOf(page, SAU)).map(({ doc }) => doc)).toEqual([uuid(8)]);
+});
+
+test("a story using the shared profile merged away uses the one kept", async ({
+  page,
+}) => {
+  const shared = { scope_id: LIBRARY, shared: true };
+  await open(page, profileUrl(SAU), {
+    profiles: [
+      profile(FERRY, "Ông lái đò", shared),
+      profile(SAU, "Ông Sáu", shared),
+    ],
+    shares: [FERRY],
+  });
+  const stories = page.locator("[data-profile-scope]");
+  await expect(stories).not.toContainText("1 Truyện");
+  await openMerge(page);
+  await pick(page, "Ông lái đò");
+  await submit(page, "Ông Sáu").click();
+  await expect(log(page)).toBeVisible();
+  await expect(stories).toContainText("1 Truyện");
 });
 
 const child = (code, name, extra) =>

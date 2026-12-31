@@ -122,6 +122,9 @@ import {
   wikiMergeList,
   wikiProfileMerge,
   wikiMergeUndo,
+  wikiProfileShare,
+  wikiProfileUnshare,
+  wikiProfileCopy,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -186,6 +189,9 @@ export interface WritingCommands {
   readonly wikiMergeList: typeof wikiMergeList;
   readonly wikiProfileMerge: typeof wikiProfileMerge;
   readonly wikiMergeUndo: typeof wikiMergeUndo;
+  readonly wikiProfileShare: typeof wikiProfileShare;
+  readonly wikiProfileUnshare: typeof wikiProfileUnshare;
+  readonly wikiProfileCopy: typeof wikiProfileCopy;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
@@ -332,6 +338,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiMergeList,
   wikiProfileMerge,
   wikiMergeUndo,
+  wikiProfileShare,
+  wikiProfileUnshare,
+  wikiProfileCopy,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,

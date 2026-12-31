@@ -21,6 +21,10 @@
     size?: "medium" | "preview";
     // Câu báo khi lượt ghi lỗi mà hộp đã bị gỡ cùng màn, vì lúc đó không còn chỗ hiện lỗi. Đã qua t().
     leftMessage?: string;
+    // Nút đóng là lựa chọn nên theo, ví dụ «Giữ bản cũ», nên mang màu của nút chính.
+    closeFirst?: boolean;
+    // Câu cho lỗi ghi; bỏ trống thì theo mã lỗi.
+    explain?: (error: unknown) => string;
     // Trả việc cần làm khi hộp đã đóng hẳn, ví dụ hiện thông báo; `false` là chưa xong, hộp ở lại.
     onsubmit?: () => Promise<Announce | void | false>;
     // Hộp đã đóng hẳn và focus đã về nơi mở. `unsure`: lượt ghi cuối lỗi nên màn cần đọc lại.
@@ -36,6 +40,8 @@
     busy = false,
     size = "medium",
     leftMessage,
+    closeFirst = false,
+    explain = errorText,
     onsubmit,
     onclosed,
     children,
@@ -60,8 +66,9 @@
     error = undefined;
   }
 
+  // Nút đóng luôn đứng đầu, kể cả khi mang màu nút chính.
   export function focusCancel(): void {
-    root.querySelector<HTMLElement>("footer button:not(.primary)")?.focus();
+    root.querySelector<HTMLElement>("footer button")?.focus();
   }
 
   const intoView = (node: HTMLElement) =>
@@ -83,7 +90,7 @@
         showToast({
           message: t("wiki_browse.dialog.left_error", {
             message: leftMessage,
-            reason: errorText(reason),
+            reason: explain(reason),
           }),
         });
     } finally {
@@ -127,20 +134,21 @@
       {@render children()}
       {#if error}
         <div {@attach intoView}>
-          <NoticeBand tone="error" message={errorText(error)} actions={retry} />
+          <NoticeBand tone="error" message={explain(error)} actions={retry} />
         </div>
       {/if}
     </div>
     {#snippet footer()}
       <Button
         label={close}
+        variant={closeFirst ? "primary" : "secondary"}
         disabled={pending || busy}
         onclick={() => (open = false)}
       />
       {#if primary}
         <Button
           label={primary}
-          variant="primary"
+          variant={closeFirst ? "secondary" : "primary"}
           {disabled}
           busy={pending}
           onclick={(event: MouseEvent) => {

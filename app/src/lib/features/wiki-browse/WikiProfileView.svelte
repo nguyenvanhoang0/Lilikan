@@ -12,7 +12,9 @@
   import MergeLog from "./MergeLog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
+  import ProfileScope from "./ProfileScope.svelte";
   import RenameDialog from "./RenameDialog.svelte";
+  import StoryActions from "./StoryActions.svelte";
   import TypesDialog from "./TypesDialog.svelte";
   import WikiProfile from "./WikiProfile.svelte";
   import {
@@ -52,6 +54,7 @@
   let followed = $state(false);
   let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
   let screen = $state<{ focusHeading(): void }>();
+  let stories = $state<{ open(mode: "share" | "copy"): void }>();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
   const page = $derived(read && pageOf(read.profile, read.storyTitle));
@@ -157,6 +160,14 @@
   const items = $derived.by((): MenuItem[] => {
     const blocked = commands.readOnly() || wikiOff;
     const archived = read?.profile.archived === true;
+    // Hồ sơ Dùng chung theo Wiki của từng Truyện, hộp chọn nói Truyện nào đang tắt.
+    const reason = commands.readOnly()
+      ? t("wiki_browse.story.read_only")
+      : archived
+        ? t("wiki_browse.archived")
+        : wikiOff && !read?.profile.shared
+          ? t("wiki_browse.story.off")
+          : undefined;
     return [
       // Lõi từ chối sửa hồ sơ đang ở Lưu trữ.
       ...["rename", "types", "names"].map((command) => ({
@@ -174,6 +185,15 @@
               disabled: blocked,
             },
           ]),
+      ...(read?.profile.shared ? ["share", "copy"] : ["copy"]).map(
+        (command, index) => ({
+          id: command,
+          label: t(`wiki_browse.command.${command}`),
+          detail: reason,
+          disabled: reason !== undefined,
+          separatorBefore: index === 0,
+        }),
+      ),
       {
         id: archived ? "restore" : "archive",
         label: t(`wiki_browse.command.${archived ? "restore" : "archive"}`),
@@ -185,7 +205,13 @@
 
   function run(command: string): void {
     if (command === "restore") writer?.restore();
+    else if (command === "share" || command === "copy") stories?.open(command);
     else dialog = command as typeof dialog;
+  }
+
+  function openBeside(next: string, title: string): void {
+    followed = true;
+    beside?.onopenprofile(next, title);
   }
 
   const hidden = $derived(beside && (wikiOff || isWikiOff(error)));
@@ -208,6 +234,17 @@
   {/if}
 {/snippet}
 
+{#snippet scope()}
+  {#if read && !read.profile.redirected_from}
+    <ProfileScope
+      profile={read.profile}
+      writer={beside ? undefined : writer}
+      locked={commands.readOnly() || read.profile.archived}
+      onopenprofile={beside && openBeside}
+    />
+  {/if}
+{/snippet}
+
 {#key id}
   <WikiProfile
     bind:this={screen}
@@ -224,13 +261,10 @@
     {profileHref}
     {onback}
     {items}
+    {scope}
     {timed}
     beside={beside !== undefined}
-    onopenprofile={beside &&
-      ((next: string, title: string) => {
-        followed = true;
-        beside.onopenprofile(next, title);
-      })}
+    onopenprofile={beside && openBeside}
     oncompose={beside?.oncompose}
     editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
       ? editHrefOf(read.profile.id)
@@ -243,6 +277,15 @@
     error={hidden ? undefined : error}
   />
 {/key}
+
+{#if read && writer}
+  <StoryActions
+    bind:this={stories}
+    profile={read.profile}
+    storyTitle={read.storyTitle}
+    {writer}
+  />
+{/if}
 
 {#if read && writer && merger}
   {#if dialog === "rename"}
