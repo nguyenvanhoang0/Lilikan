@@ -1,7 +1,7 @@
 //! Bộ ghi chẩn đoán tùy chọn của N6, tách khỏi giao dịch nghiệp vụ.
 
 use std::num::NonZeroUsize;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::thread::{self, JoinHandle};
@@ -66,6 +66,12 @@ codes! {
     }
 }
 
+/// Thư mục con chỉ chứa phần chẩn đoán trong vùng dữ liệu của ứng dụng. Tách khỏi bản làm việc của các kho để
+/// nút «Mở thư mục báo lỗi» không đưa tác giả tới đó (P-F28). Tệp cũ ở gốc để yên.
+pub fn report_directory(data_directory: &Path) -> PathBuf {
+    data_directory.join("diagnostics")
+}
+
 /// Đọc kết cục lần chạy mới nhất trước khi bộ ghi bắt đầu lượt hiện tại (P-B16).
 /// `None` khi chưa có lượt. Dòng chưa có kết cục tương ứng với `unknown` của P-C10.
 pub fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppError> {
@@ -105,6 +111,23 @@ codes! {
     ResumeEntry {
         Automatic => "automatic",
         Manual => "manual",
+    }
+}
+
+codes! {
+    /// Loại của mẫu chỉ gồm một mã, một khoảng thời gian và mốc lịch (P-G26, P-G41). Thêm loại mới thì
+    /// thêm khóa `<loại>_kind` ở `danh_muc_ma.toml [diagnostics]`.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+    SampleKind {
+        SearchIndex => "search_index",
+        /// Đợt lỗi lưu của một bài đã qua: khoảng thời gian từ lượt lỗi đầu tới lượt lưu được.
+        SaveRecovered => "save_recovered",
+        /// Đợt lỗi lưu chưa qua khi đóng kho: khoảng thời gian từ lượt lỗi đầu tới lượt lỗi cuối.
+        SaveUnrecovered => "save_unrecovered",
+        BackupFailed => "backup_failed",
+        RestoreFailed => "restore_failed",
+        /// Giao diện phải tự mở lại; không có khoảng thời gian (P-G42).
+        UiRecovery => "ui_recovery",
     }
 }
 
@@ -200,56 +223,90 @@ struct RunStart {
 enum Event {
     Ready(ReadyMark, Stamp),
     Resume(OpId, ResumeSample),
-    SearchIndex(SearchIndexSample),
-    UiRecovery(UiRecoverySample),
+    Coded(CodedSample),
     Finished(RunOutcome, Option<Sender<()>>),
 }
 
-/// Mẫu của chỉ mục tìm: chỉ mã trong danh mục, thời lượng và mốc lịch.
-struct SearchIndexSample {
+/// Mẫu chỉ có mã trong danh mục, thời lượng và mốc lịch.
+struct CodedSample {
+    id: OpId,
+    kind: SampleKind,
     code: &'static str,
     value_ms: Option<i64>,
     utc_ms: i64,
 }
 
-/// Mẫu tự mở lại giao diện: chỉ mã trong danh mục và mốc lịch.
-struct UiRecoverySample {
-    id: OpId,
-    code: &'static str,
-    utc_ms: i64,
-}
-
-impl UiRecoverySample {
-    fn event(id: OpId, code: &'static str) -> Event {
-        Event::UiRecovery(Self {
-            id,
-            code,
-            utc_ms: utc_now_ms(),
-        })
-    }
-}
-
 /// Mã kết quả khi luồng chỉ mục đóng quá hạn (danh_muc_ma.toml `[diagnostics]`).
 const SEARCH_CLOSE_SLOW: &str = "close_slow";
 
-/// Tay cầm để việc nền của chỉ mục tìm báo lỗi (P-G26). Chỉ giữ tham chiếu yếu tới hàng đợi, nên
+/// Mã của `loi.toml` ứng với `code`. Mã lạ thành `internal.bug` để chữ ngoài danh mục không bao giờ
+/// vào nhật ký.
+fn known_code(code: &str) -> &'static str {
+    ERROR_CODES
+        .iter()
+        .find(|(known, _)| *known == code)
+        .map_or("internal.bug", |(known, _)| known)
+}
+
+/// Tay cầm chung để adapter và việc nền báo lỗi (P-G41). Chỉ giữ tham chiếu yếu tới hàng đợi, nên
 /// một phiên kho còn sống không làm `Recorder::shutdown` phải chờ. Không có bộ ghi, bộ ghi đã đóng,
 /// đã tắt ghi hoặc hàng đợi đầy thì bỏ mẫu mà không bật cờ thiếu ghi nhận của HP-01.
 #[derive(Clone, Default)]
-pub struct SearchIndexReporter {
+pub struct SampleReporter {
     sender: Weak<Sender<Event>>,
     enabled: Arc<AtomicBool>,
 }
 
+impl SampleReporter {
+    /// Ghi một lỗi kéo dài từ `started` tới `ended`; dòng mang giờ của `ended`, kể cả khi báo muộn hơn.
+    /// Không chờ. Tác giả tự hủy (`op.cancelled`) không phải lỗi nên không ghi.
+    pub fn failed(&self, kind: SampleKind, code: &str, started: Instant, ended: Instant) {
+        if code == "op.cancelled" {
+            return;
+        }
+        let elapsed = millis(ended.saturating_duration_since(started).as_millis());
+        let utc_ms = utc_now_ms().saturating_sub(millis(ended.elapsed().as_millis()));
+        self.send(kind, known_code(code), Some(elapsed), utc_ms);
+    }
+
+    /// Ghi một lượt adapter tự mở lại giao diện (P-G42).
+    pub fn ui_recovery(&self, reason: UiRecovery) {
+        self.send(SampleKind::UiRecovery, reason.code(), None, utc_now_ms());
+    }
+
+    /// Ghi rằng WebView2 của máy không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+    pub fn crash_report_option_rejected(&self) {
+        self.send(
+            SampleKind::UiRecovery,
+            CRASH_REPORT_OPTION_REJECTED,
+            None,
+            utc_now_ms(),
+        );
+    }
+
+    fn send(&self, kind: SampleKind, code: &'static str, value_ms: Option<i64>, utc_ms: i64) {
+        if self.enabled.load(Ordering::Relaxed)
+            && let Some(sender) = self.sender.upgrade()
+        {
+            let _ = sender.try_send(Event::Coded(CodedSample {
+                id: OpId::new(),
+                kind,
+                code,
+                value_ms,
+                utc_ms,
+            }));
+        }
+    }
+}
+
+/// Tay cầm để việc nền của chỉ mục tìm báo lỗi (P-G26).
+#[derive(Clone, Default)]
+pub struct SearchIndexReporter(SampleReporter);
+
 impl SearchIndexReporter {
-    /// Ghi một lượt chỉ mục lỗi theo mã của `loi.toml`. Mã lạ được ghi là `internal.bug` để chữ
-    /// ngoài danh mục không bao giờ vào nhật ký.
+    /// Ghi một lượt chỉ mục lỗi theo mã của `loi.toml`.
     pub fn failed(&self, code: &str) {
-        let code = ERROR_CODES
-            .iter()
-            .find(|(known, _)| *known == code)
-            .map_or("internal.bug", |(known, _)| known);
-        self.send(code, None);
+        self.send(known_code(code), None);
     }
 
     /// Ghi lượt đóng luồng chỉ mục quá hạn, kèm thời gian từ lúc hủy tới lúc luồng nhả kho.
@@ -258,15 +315,8 @@ impl SearchIndexReporter {
     }
 
     fn send(&self, code: &'static str, value_ms: Option<i64>) {
-        if self.enabled.load(Ordering::Relaxed)
-            && let Some(sender) = self.sender.upgrade()
-        {
-            let _ = sender.try_send(Event::SearchIndex(SearchIndexSample {
-                code,
-                value_ms,
-                utc_ms: utc_now_ms(),
-            }));
-        }
+        self.0
+            .send(SampleKind::SearchIndex, code, value_ms, utc_now_ms());
     }
 }
 
@@ -288,7 +338,7 @@ pub struct Recorder {
     marks: [AtomicBool; 3],
     finished: AtomicBool,
     missing: Arc<AtomicBool>,
-    // Chỉ `Recorder` giữ tham chiếu mạnh lâu dài; tay cầm của chỉ mục giữ tham chiếu yếu.
+    // Chỉ `Recorder` giữ tham chiếu mạnh lâu dài; các tay cầm giữ tham chiếu yếu.
     sender: Option<Arc<Sender<Event>>>,
     worker: Option<JoinHandle<()>>,
 }
@@ -411,30 +461,17 @@ impl Recorder {
         self.enabled.store(enabled, Ordering::Relaxed);
     }
 
-    /// Cấp tay cầm báo lỗi chỉ mục tìm; giữ được qua lúc bộ ghi đóng.
-    pub fn search_index_reporter(&self) -> SearchIndexReporter {
-        SearchIndexReporter {
+    /// Cấp tay cầm báo lỗi; giữ được qua lúc bộ ghi đóng.
+    pub fn sample_reporter(&self) -> SampleReporter {
+        SampleReporter {
             sender: self.sender.as_ref().map(Arc::downgrade).unwrap_or_default(),
             enabled: Arc::clone(&self.enabled),
         }
     }
 
-    /// Ghi một lượt adapter tự mở lại giao diện (P-G42). Không chờ; hàng đợi đầy thì bỏ mẫu.
-    pub fn ui_recovery(&self, reason: UiRecovery) {
-        self.ui_sample(reason.code());
-    }
-
-    /// Ghi rằng WebView2 của máy không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
-    pub fn crash_report_option_rejected(&self) {
-        self.ui_sample(CRASH_REPORT_OPTION_REJECTED);
-    }
-
-    fn ui_sample(&self, code: &'static str) {
-        if self.enabled.load(Ordering::Relaxed)
-            && let Some(sender) = self.sender.as_ref()
-        {
-            let _ = sender.try_send(UiRecoverySample::event(OpId::new(), code));
-        }
+    /// Cấp tay cầm báo lỗi chỉ mục tìm; giữ được qua lúc bộ ghi đóng.
+    pub fn search_index_reporter(&self) -> SearchIndexReporter {
+        SearchIndexReporter(self.sample_reporter())
     }
 
     /// Xử lý cfg_diag_mark. Từ chối thời lượng âm trước khi đưa vào hàng đợi.
@@ -466,7 +503,13 @@ impl Recorder {
             }
             DiagObservation::StartupFailed => {
                 // Mất mẫu này không làm thiếu số đo mở app, nên không bật cờ của HP-01.
-                let event = UiRecoverySample::event(req.op_id, UiRecovery::StartupFailed.code());
+                let event = Event::Coded(CodedSample {
+                    id: req.op_id,
+                    kind: SampleKind::UiRecovery,
+                    code: UiRecovery::StartupFailed.code(),
+                    value_ms: None,
+                    utc_ms: utc_now_ms(),
+                });
                 let accepted = sender.try_send(event).is_ok();
                 return Ok(CfgDiagMarkRes { accepted });
             }

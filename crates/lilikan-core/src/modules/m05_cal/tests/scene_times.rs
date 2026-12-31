@@ -9,10 +9,14 @@ use crate::{
     },
 };
 use rusqlite::trace::TraceEventCodes;
-use std::cell::{Cell, RefCell};
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+};
 mod removal;
 
 mod contract;
+mod known_levels;
 
 /// Mỗi phần tử là một đơn vị kể: cảnh có bản văn, cảnh dự kiến, hoặc Chương chưa chia cảnh.
 #[derive(Clone, Copy)]
@@ -301,7 +305,7 @@ fn input(start: Value, end: Option<Value>) -> Option<SceneTimeInput> {
     Some(SceneTimeInput {
         start: Some(MarkJson(start)),
         end: end.map(MarkJson),
-        shown_calendar_id: None,
+        ..Default::default()
     })
 }
 fn todo(items: &[(Uuid, &str)]) -> BTreeMap<Uuid, String> {
@@ -640,6 +644,7 @@ fn refuses_foreign_calendars_and_impossible_dates() {
             start: Some(MarkJson(json!(["w", 1]))),
             end: None,
             shown_calendar_id: Some(id),
+            ..Default::default()
         };
         assert_eq!(c.fails(s[0], Some(shown)).0, "notfound.object");
     }
@@ -983,7 +988,8 @@ fn either_switch_allows_world_minutes() {
             c.open(),
             todo(&[(s[0], "end"), (s[1], "start"), (s[2], "start")])
         );
-        let at = input(json!(["at", id, {"ngay": 2}]), None);
+        let second = json!({"nam": 1, "thang": 1, "ngay": 2});
+        let at = input(json!(["at", id, second]), None);
         if calendar {
             c.try_set(s[1], at).unwrap();
             assert_eq!(c.view(s[1]).calendar_id, Some(id));
@@ -1066,7 +1072,7 @@ fn preview_matches_the_saved_view() {
     }
     let preview = |scene, start| {
         c.vault().write(DbFile::Workspace, |t| {
-            preview_scene_end(t, &c.timeline, c.context, scene, start)
+            preview_scene_end(t, &c.timeline, c.context, scene, start, None)
         })
     };
     let mut reasons = vec![];

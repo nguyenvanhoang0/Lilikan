@@ -300,6 +300,19 @@ pub(super) fn page_error() -> Option<String> {
     CASE.with(|case| fs::read_to_string(&case.borrow().upgrade()?.page_error).ok())
 }
 
+/// Mã tiến trình của vai đang chạy trong ca hiện tại.
+pub(super) fn running_pid(role: &str) -> Option<u32> {
+    CASE.with(|case| {
+        let case = case.borrow().upgrade()?;
+        let children = case.children.borrow();
+        children.iter().find_map(|child| {
+            let mut child = child.borrow_mut();
+            let running = child.reading.role == role && child.child.try_wait().ok()?.is_none();
+            running.then(|| child.child.id())
+        })
+    })
+}
+
 pub(super) fn readings() -> Vec<Reading> {
     CASE.with(|case| {
         let Some(case) = case.borrow().upgrade() else {

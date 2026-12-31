@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
+- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** —
 
 ## Mục lục đọc
 

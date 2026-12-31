@@ -78,6 +78,7 @@
     {anchor}
     anchorRun={run}
     aboveFrom={frameTop}
+    autoWidth
     returnFocus={undefined}
     onDismiss={ondismiss}
     role="toolbar"

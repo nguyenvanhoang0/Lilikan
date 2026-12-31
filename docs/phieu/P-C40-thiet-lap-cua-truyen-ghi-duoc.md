@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-C37 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1539](https://github.com/nguyenvanhoang0/Lilikan/pull/1539). TL chốt 31/12 theo mô phỏng vòng 2 [#1552](https://github.com/nguyenvanhoang0/Lilikan/pull/1552).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Mô phỏng** #1552 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Mô phỏng** #1552 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -97,16 +97,17 @@ Quyển bật riêng Quan hệ, rồi bật Hành trình viết; Truyện đổi
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
-- [ ] Phần 2: Năm ca đạt; ca 1, 3 đỏ trước khi sửa. 22 ca của P-C25 giữ nguyên kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
+- [x] Phần 2: Năm ca đạt; ca 1, 3 đỏ trước khi sửa. 22 ca của P-C25 giữ nguyên kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1575 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,4 +115,17 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 10/10. Đọc thêm trọn `tool_edit.rs`, `tool_rows.rs`, `kit.rs`, `scope.rs` (phiếu sửa đúng phần này) và `lib_chapter_create` ở `n2_library/chapter.rs` (ca đỏ trỏ vào).
+- **Phần chính:** lệnh `cfg_scope_set`, mã ở `configuration/setting.rs`; chỉ nhận `lang.default` của Truyện, Quyển. Sự kiện `scope.setting_changed` mang `op_id`, `key`, `value`. `common/language.rs` chỉ có `is_well_formed`, đúng tên và chữ ký của #1487.
+- **Phần 2:** hoàn tác xét từng cặp (công cụ, mô-đun gốc), nhận chỗ thiếu có trước lượt cũ hoặc đang thiếu sẵn. Lượt có đổi bộ thì mô-đun của khóa tự chỉnh đã khác cũng tính là đã chạm, với cả lượt đặt mức lẫn lượt đổi công cụ sau đó.
+- **Kiểm:** kết quả từng lệnh và bảng ca → bộ thử ở thân PR.
+- **Tệp ngoài danh sách:** `tests/import_package/config.rs` (ca 7) và `src-tauri/src/tests/wiki.rs` (mở hai hàm dựng cho ca IPC), đều là bộ thử.
+- **Còn mở:** [P-F05](P-F05-menu-tai-lieu-du-lenh.md) nối màn. Chạm #1487 ở `common/language.rs`, `common/mod.rs`, `lenh_nen_v0.toml`, `danh_muc_ma.toml`: bên gộp sau giữ đủ hàm của #1487 và sinh lại tệp TS.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Truyện có Chương cuối còn trống từ trước, tác giả đặt «Tiếng Anh» rồi thêm Chương: lõi mở lại Chương trống đó, vẫn là tiếng Việt (luật có sẵn của P-A59; Bất biến 3 nói không chạm Chương đã có). Bản thảo trống cũng vậy. Có cho tài liệu còn trống theo ngôn ngữ mới không?
+2. Đặt đúng giá trị đang kế thừa vẫn ghi thành lựa chọn riêng, để cấp trên đổi sau không kéo theo. «Giá trị đang có» ở ca 5 được hiểu là dòng riêng của chính phạm vi đó. Đúng ý không?
+
+**Đóng phiếu (TL, 30/12):** PR #1575 đã gộp vào `main` qua PR ghép #1598. Hai câu ở Bàn giao đã trả lời ở PR; ca gửi lại sau khi giá trị đổi ở P-F77 hàng 8m.

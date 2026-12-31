@@ -29,6 +29,16 @@ fn created(r: CopyReport) -> Omissions {
     report
 }
 
+fn ref_ids(r: &Omissions) -> Vec<Uuid> {
+    r.omitted_refs.iter().map(|target| target.id).collect()
+}
+
+fn field_codes(r: &Omissions) -> Vec<&str> {
+    let mut codes: Vec<_> = r.omitted_fields.iter().map(|f| f.code.as_str()).collect();
+    codes.sort_unstable();
+    codes
+}
+
 fn copy(v: &Vault, h: Uuid, s: Uuid) -> Result<CopyReport, AppError> {
     copy_profile(v, OpId(D), h, s, 6)
 }
@@ -335,8 +345,8 @@ fn full_copy() {
     );
     assert_eq!(values(&c, "friends"), [(0, Y), (1, D)]);
     let r = created(r);
-    assert!(r.omitted_refs.contains(&X));
-    assert!(r.omitted_fields.contains(&"role".to_owned()));
+    assert!(ref_ids(&r).contains(&X));
+    assert!(field_codes(&r).contains(&"role"));
     assert_eq!(copy(&v, H, B).unwrap().id, D);
     let stamps = list_provenance(&c.transaction().unwrap(), D).unwrap();
     assert_eq!(stamps.len(), 1);
@@ -364,7 +374,7 @@ fn partial() {
     let r = copy(&v, H, B).unwrap();
     let c = dir.workspace();
     let r = created(r);
-    assert!(r.omitted_refs.contains(&X));
+    assert!(ref_ids(&r).contains(&X));
     assert_eq!(values(&c, "friends"), [(0, Y), (1, D)]);
     assert!(values(&c, "missing").is_empty());
     assert_eq!(
@@ -382,9 +392,8 @@ fn partial() {
 fn incompatible() {
     // Nghiệm thu P-M27 ca 9.
     let (dir, v) = rich();
-    let mut r = created(copy(&v, H, B).unwrap());
-    r.omitted_fields.sort();
-    assert_eq!(r.omitted_fields, ["other", "role"]);
+    let r = created(copy(&v, H, B).unwrap());
+    assert_eq!(field_codes(&r), ["other", "role"]);
     assert_eq!(
         dir.workspace()
             .query_row(
@@ -541,6 +550,7 @@ fn missing_catalog_and_source_duplicates() {
     assert_eq!(tags, ["STRASSE"]);
 }
 mod review;
+mod sharing;
 
 fn gender_copy(custom: bool) {
     use crate::modules::m02_wiki::{catalog::initialize_scope, definition::*};

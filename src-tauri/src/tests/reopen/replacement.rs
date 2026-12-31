@@ -212,6 +212,20 @@ fn b34_5f_old_ready_cannot_unlock_a_ping_to_the_replacement() {
     assert_eq!(observe(data).pings, 1);
 }
 
+// Nghiệm thu P-B89, ca 5: mốc đến muộn của trang đầu không báo cửa sổ thay đã sẵn sàng.
+#[test]
+fn b89_05_late_mark_of_the_old_page_does_not_make_the_replacement_ready() {
+    let mode = "replacement-success";
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
+    let data = data.path();
+    begin_replacement(data, mode);
+    request(data, "late-old-page");
+    await_mark(data, "a-stale-checkpoint");
+    assert!(!data.join("a-replacement-scenario-ready").exists());
+    assert!(!data.join("a-replacement-page-ready").exists());
+    install(data, 500);
+}
+
 // Nghiệm thu P-B34 5g: ACK hợp lệ hủy đúng lượt của cửa sổ thay trước hạn.
 #[test]
 fn b34_5g_close_ack_cancels_the_replacement_probe() {

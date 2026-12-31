@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 12:45 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1528](https://github.com/nguyenvanhoang0/Lilikan/pull/1528). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL chốt 31/12 theo mô phỏng vòng 2 [#1550](https://github.com/nguyenvanhoang0/Lilikan/pull/1550).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1528](https://github.com/nguyenvanhoang0/Lilikan/pull/1528). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL chốt 31/12 theo mô phỏng vòng 2 [#1550](https://github.com/nguyenvanhoang0/Lilikan/pull/1550). Chủ dự án chốt 31/12 08:03, câu 28 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1550 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) đã gộp); **Mở khóa** —
@@ -47,6 +47,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 | 7 | Nhập lần hai cùng gói | báo không có gì mới |
 | 8 | Áp «Nhận từ gói» cho tất cả, có mục bị khóa | mục khóa giữ nguyên, kể tên |
 | 9 | Đổi ngôn ngữ ở một máy, viết thêm ở máy kia | nhận chữ và tên; dấu «Ngôn ngữ giữ như máy này» |
+| 10 | Gói có liên kết dịch mà ở máy này hai bài nay cùng ngôn ngữ ([P-G24](P-G24-doi-ngon-ngu-tai-lieu.md)) | vẫn nhận chữ và liên kết; bản xem trước có dấu «Bản gốc và bản dịch đang cùng ngôn ngữ». Đổi ngôn ngữ một bên sau thì hết dấu; tab Dịch không hỏng |
 
 ## Phạm vi sửa
 
@@ -63,6 +64,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 - [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) sửa cách so tên **phiên bản** ở cùng thư mục: bên gộp sau lấy `main`.
 - Màn do [P-E28](P-E28-noi-man-nhap-goi.md) làm.
 - Thứ tự mốc «Đã đăng» sau khi phục hồi là việc của [P-F71](P-F71-don-sau-dot-1478.md), hàng 10.
+- Ca 10: `kept_local` thêm mã `same_language`; đây là ngoại lệ duy nhất của Bất biến 2 ở P-G24, chỉ cho lượt nhập. [P-E28](P-E28-noi-man-nhap-goi.md) đã gộp trước thì phiếu này thêm luôn câu ở màn nhập.
 
 ## Miền hỗ trợ
 

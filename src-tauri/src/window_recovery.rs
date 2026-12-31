@@ -31,6 +31,8 @@ mod incident_window;
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, windows))]
+mod theme;
+#[cfg(any(test, windows))]
 pub(crate) mod webview;
 #[cfg(windows)]
 mod windows;

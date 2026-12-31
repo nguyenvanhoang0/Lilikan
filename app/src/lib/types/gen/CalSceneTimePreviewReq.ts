@@ -16,4 +16,8 @@ scene_id: string,
 /**
  * Giờ đầu định gắn, phút thế giới.
  */
-start_world_min: number, };
+start_world_min: number, 
+/**
+ * Độ dài của bậc nhỏ nhất đã nhập ở giờ đầu đó. Trống là chính xác tới phút.
+ */
+start_length_min: number | null, };
