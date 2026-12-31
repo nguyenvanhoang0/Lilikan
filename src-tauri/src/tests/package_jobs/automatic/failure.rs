@@ -187,6 +187,8 @@ fn moving_a_failed_draft_drops_its_failure() {
             desk.record_error(scope, &destination, "io.unreadable");
         }
         fs::rename(&away, &destination).unwrap();
+        // Trước mọi lượt mới: lượt Toàn Thư viện bên dưới cũng xóa lỗi của bản thảo nên che mất phép kiểm này.
+        assert_eq!(desk.list_library()["failure"], Value::Null);
         desk.save(&story.target, "Chữ", "session_end");
         desk.leave();
         let listed = desk.list_story(&story.story);
@@ -194,6 +196,44 @@ fn moving_a_failed_draft_drops_its_failure() {
         assert_eq!(listed["state"], "up_to_date");
         assert_ne!(desk.list_library()["state"], "failed");
     }
+}
+
+#[test]
+fn the_library_row_names_its_own_failure_before_a_draft() {
+    // Mục Nên sửa của #1322: lỗi cũ của bản thảo che lỗi mới của chính Toàn Thư viện.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let chapter = desk.chapter();
+    let draft = desk.draft();
+    let item = PackageScope::LibraryItem(id(&draft["doc_id"]));
+    desk.record_error(item, &destination, "io.unreadable");
+    let failure = |listed: Value| listed["failure"].clone();
+    assert_eq!(
+        failure(desk.list_library())["scope"]["kind"],
+        "library_item"
+    );
+    desk.record_error(PackageScope::Library, &destination, "io.disk_full");
+    let library = failure(desk.list_library());
+    assert_eq!(library["scope"]["kind"], "library");
+    assert_eq!(library["error"]["code"], "io.disk_full");
+    // Dòng khác vẫn nhận lỗi đầu tiên (P-E94).
+    assert_eq!(
+        failure(desk.list_story(&chapter.story))["scope"]["kind"],
+        "library_item"
+    );
+    // Truyện lỗi trước thì vẫn được nêu tên trước.
+    let story = PackageScope::Story(id(&chapter.story));
+    for scope in [item, PackageScope::Library] {
+        desk.state().session().unwrap().automatic.settle(
+            scope,
+            destination.to_str().unwrap(),
+            &Ok(()),
+        );
+    }
+    desk.record_error(story, &destination, "io.unreadable");
+    desk.record_error(PackageScope::Library, &destination, "io.disk_full");
+    assert_eq!(failure(desk.list_library())["scope"]["kind"], "story");
 }
 
 #[test]
