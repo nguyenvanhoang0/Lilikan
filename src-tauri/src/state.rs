@@ -33,7 +33,7 @@ use lilikan_core::{
 use uuid::Uuid;
 
 use crate::{
-    backup::automatic::AutomaticBackup,
+    backup::automatic::{AutomaticBackup, idle::IdleWatch},
     default_parameter,
     editor::SaveOutages,
     journal::{Clock, Journal, Timing},
@@ -83,6 +83,8 @@ pub(crate) struct Session {
     search: Option<Indexing>,
     /// Sao lưu tự động của lần mở kho này (P-B61).
     pub(crate) automatic: AutomaticBackup,
+    /// Hẹn giờ sao lưu khi ngừng gõ (P-E97); rỗng khi kho chỉ đọc hoặc không mở được luồng.
+    idle: Option<IdleWatch>,
     /// Lựa chọn của hộp chọn ảnh theo `op_id` (P-B58); rỗng bên trong nghĩa là tác giả đã hủy.
     image_picks: Mutex<HashMap<OpId, ImagePick>>,
     save_picks: Mutex<HashMap<OpId, SavePick>>,
@@ -157,6 +159,9 @@ impl Session {
         // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
         let closing = self.search.as_ref().and_then(Indexing::begin_close);
         self.automatic.cancel();
+        if let Some(idle) = &self.idle {
+            idle.join();
+        }
         if let Some(journal) = &self.journal {
             journal.close();
         }
@@ -428,11 +433,15 @@ impl AppState {
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
-        let session = Arc::new(Session {
+        let automatic = AutomaticBackup::new(self.sample_reporter());
+        let session = Arc::new_cyclic(|session| Session {
             image_picks: Mutex::default(),
             save_picks: Mutex::default(),
             library_id,
-            automatic: AutomaticBackup::new(self.sample_reporter()),
+            idle: (!vault.is_read_only())
+                .then(|| automatic.watch_idle(session.clone(), self.extra_codec()))
+                .flatten(),
+            automatic,
             vault_id,
             editor,
             vault,

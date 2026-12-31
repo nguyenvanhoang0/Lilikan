@@ -21,8 +21,8 @@
 | 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 220 |
 | 7 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 205–240 | 205–240 | 92 |
 | 8 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 104 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 179 |
+| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 109 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 176 |
 
 ## Mục tiêu
 

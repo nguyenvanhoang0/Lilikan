@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Wiki × Timeline.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần màn. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần màn. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7. TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md); **Mở khóa** —
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–61 | 30–61 | 711 |
+| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–61 | 30–61 | 747 |
 | 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–65 | 25–65 | 1.073 |
 | 3 | `app/src/lib/features/relations/RelationList.svelte` | dòng 1–90 | 1–90 | 230 |
 
@@ -30,7 +30,8 @@
 | 3 | Trùng đúng Chương lần giữ cũ bắt đầu | mời sửa lần giữ đó |
 | 4 | Loại không giới hạn số người | không có nút |
 | 4b | Cha Hạnh giữ «tới Chương 8» | ô Chương 8 còn tên Cha Hạnh, ô Chương 9 là Ông Sáu |
-| 5 | Hai hàng trên lưới, **chỉ ở hồ sơ vật phẩm** | chỉ đọc, ghi «từ Quan hệ», bấm thì mở tab Quan hệ; `wiki.rel` tắt thì không có |
+| 4c | Dòng «đang ở» của Nhân vật (MD-318) | có «Chuyển tới…», như «Chuyển cho…» nhưng giữ nhân vật, đổi nơi |
+| 5 | Hai hàng trên lưới, **chỉ ở hồ sơ vật phẩm**; hồ sơ nhân vật có một hàng «Đang ở» | chỉ đọc, ghi «từ Quan hệ», bấm thì mở tab Quan hệ; `wiki.rel` tắt thì không có |
 | 6 | Mất phản hồi, gửi lại; kho chỉ đọc | một lượt; mờ kèm lý do |
 
 ## Phạm vi sửa

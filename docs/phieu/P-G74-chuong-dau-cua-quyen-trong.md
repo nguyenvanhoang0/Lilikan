@@ -9,14 +9,17 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G74`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G74`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 359 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 361 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 290–324 | 290–324 | 125 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–120 | 1–120 | 468 |
-| 4 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 35–90 | 35–90 | 705 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 534–627 | 534–627 | 315 |
+| 4 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 78–126 | 78–126 | 184 |
+| 5 | `app/src/lib/features/structure/renumber.ts` | dòng 70–90 | 70–90 | 106 |
+| 6 | `app/src/lib/features/library/draft-moves.ts` | dòng 85–113 | 85–113 | 154 |
+| 7 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 26–60 | 26–60 | 430 |
 
 ## Mục tiêu
 

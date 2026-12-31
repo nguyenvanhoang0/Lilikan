@@ -8,6 +8,12 @@ export type ResumeState =
       readonly error: unknown;
       readonly retry: () => void;
     }
+  // Chỗ viết lần trước đã vào Lưu trữ, không còn gì khác để viết tiếp (phiếu P-F20, ca 8b).
+  | {
+      readonly kind: "archived";
+      readonly line: string;
+      readonly view: () => void;
+    }
   | {
       readonly kind: "point";
       readonly line: string;

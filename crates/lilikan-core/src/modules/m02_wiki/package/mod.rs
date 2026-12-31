@@ -2,6 +2,7 @@
 
 mod capture;
 mod chapter_marks;
+mod cited;
 mod conflicts;
 mod copies;
 mod incoming;
@@ -28,8 +29,8 @@ use crate::{
 
 use super::PROFILE_KIND;
 use records::{
-    ADOPTION, CHAPTER_REVIEW, IDEA_KIND, MERGE, Record, RefState, SUGGESTION_MARK, TEXT_LINK,
-    unreadable,
+    ADOPTION, CHAPTER_REVIEW, CITATION, IDEA_KIND, MERGE, Record, RefState, SUGGESTION_MARK,
+    TEXT_LINK, unreadable,
 };
 
 /// Đường dẫn tới bài viết của từng mục trong bản ghi hồ sơ.
@@ -64,6 +65,13 @@ impl PackageCodec for WikiPackageCodec {
             Some(MERGE) => &[
                 ("kept_profile_id", PROFILE_KIND),
                 ("merged_profile_id", PROFILE_KIND),
+            ],
+            // N1 đổi `profile_id` theo mọi bản sao: bản của gói được chép thì nguồn theo bản đó.
+            Some(CITATION) => &[
+                ("owner_scope_id", "scope"),
+                ("profile_id", PROFILE_KIND),
+                ("doc_id", "doc"),
+                ("anchor_id", "text_anchor"),
             ],
             Some(kind @ (SUGGESTION_MARK | CHAPTER_REVIEW)) => chapter_marks::references(kind),
             Some(kind) => placed::references(kind),
@@ -254,7 +262,11 @@ impl RestoreCodec for WikiPackageCodec {
                     })
                     .collect());
             }
-            Record::Link(_) | Record::Adoption(_) | Record::Mark(_) | Record::Review(_) => {
+            Record::Link(_)
+            | Record::Adoption(_)
+            | Record::Mark(_)
+            | Record::Review(_)
+            | Record::Citation(_) => {
                 return Ok(Vec::new());
             }
         };

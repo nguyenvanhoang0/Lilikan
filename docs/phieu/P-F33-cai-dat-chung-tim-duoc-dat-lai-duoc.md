@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** Cài đặt.
 - **Bản sửa của** Không có. Gộp P-F92 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 10:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1009-khung-app.md), HD-334. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 13:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1309-cai-dat.md), HD-352.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E57](P-E57-cai-dat-soan-thao-that.md) đã gộp #1605); **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–82 | 1–82 | 311 |
-| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 645 |
+| 1 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–82 | 1–82 | 395 |
+| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 701 |
 | 3 | `app/src/lib/features/settings-general/ShortcutsGroup.svelte` | dòng 28–116 | 28–116 | 275 |
 | 4 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 40–184 | 40–184 | 255 |
 | 5 | `app/src/lib/ui/basic/SegmentedControl.svelte` | dòng 1–120 | 1–120 | 331 |
-| 6 | `app/src/lib/features/settings-general/SettingRow.svelte` | dòng 1–93 | 1–93 | 206 |
+| 6 | `app/src/lib/features/settings-general/SettingRow.svelte` | dòng 1–93 | 1–93 | 230 |
 | 7 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 36–131 | 36–131 | 170 |
-| 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 362 |
-| 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 95 |
-| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 440 |
+| 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
+| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 60 |
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 166 |
-| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 515 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 535 |
 
 ## Mục tiêu
 

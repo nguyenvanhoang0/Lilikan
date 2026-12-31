@@ -12,6 +12,7 @@ mod import_export;
 mod jobs;
 mod journal;
 mod journey;
+mod layout;
 mod library;
 mod module_hooks;
 mod proposition;
@@ -75,6 +76,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
     builder.invoke_handler(tauri::generate_handler![
         vault::vault_open,
         vault::vault_last_get,
+        vault::vault_app_info_get,
         vault::known::vault_registry_list,
         vault::known::vault_registry_set_primary,
         vault::desktop::vault_folder_pick,
@@ -153,6 +155,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_rename,
         wiki::wiki_profile_summary_set,
         wiki::wiki_profile_types_set,
+        wiki::wiki_profile_tag_set,
+        wiki::wiki_tag_list,
         wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
@@ -165,6 +169,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_text_link_list,
         wiki::wiki_text_link_decide,
         wiki::wiki_text_link_relink,
+        wiki::wiki_citation_add,
+        wiki::wiki_citation_remove,
+        wiki::wiki_citation_list,
         wiki::wiki_candidate_list,
         wiki::wiki_candidate_decide,
         wiki::wiki_review_next,
@@ -356,6 +363,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,
+        layout::ed_layout_get,
+        layout::ed_layout_set,
         editor::ed_resume_get,
         editor::ed_resume_set,
         version::ver_list,
@@ -434,7 +443,7 @@ fn setup_desktop<R: tauri::Runtime>(
                 started,
                 true,
                 RunKind::Cold,
-                env!("CARGO_PKG_VERSION"),
+                vault::APP_VERSION,
                 capacity,
             )
         });

@@ -1,5 +1,5 @@
 <!-- Khung trang Cài đặt (A22 mục 2): cột nhóm 272 px và ba nhóm Giao diện, Phím tắt, Trợ giúp. Soạn thảo và Dữ liệu
-     nhận nội dung qua props. -->
+     nhận nội dung qua props; Soạn thảo của kho đang mở có thêm dòng khôi phục tab ở cuối (phiếu P-E68). -->
 <script lang="ts">
   import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
@@ -13,12 +13,15 @@
     GROUPS,
     type AppearanceValues,
     type Group,
+    type HelpPage,
     type SettingEntry,
     type SoftwareLicense,
     type StatusItem,
   } from "./settings";
   import type { Bindings } from "./shortcuts";
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
+  import type { AppVersion } from "./version";
+  import WriteGroup from "./WriteGroup.svelte";
 
   interface Props {
     group?: Group;
@@ -34,6 +37,9 @@
     onappearance: (values: AppearanceValues) => void;
     onbindings: (bindings: Bindings) => void;
     onback: () => void;
+    // Trang ngoài Cài đặt mà một mục Trợ giúp nói tới (phiếu P-F70).
+    onopen?: (page: "archive" | "features") => void;
+    readVersion?: () => Promise<AppVersion>;
     // Nội dung của hai nhóm do phiếu khác dựng (P-B78, P-B26); nhận cờ khóa lệnh ghi.
     write?: Snippet<[boolean]>;
     data?: Snippet<[boolean]>;
@@ -53,6 +59,8 @@
     onappearance,
     onbindings,
     onback,
+    onopen,
+    readVersion,
     write,
     data,
   }: Props = $props();
@@ -75,11 +83,13 @@
   const searching = $derived(query.trim() !== "");
   const results = $derived(
     searching
-      ? findSettings(query, t).filter(
-          (entry) =>
-            !visibleRows ||
-            (entry.group !== "write" &&
-              (entry.group !== "look" || visibleRows.includes(entry.id ?? ""))),
+      ? findSettings(query, t).filter((entry) =>
+          // Nhóm Soạn thảo: bản thật tìm ra từng dòng, màn mẫu chỉ tìm ra cả nhóm.
+          entry.group === "write"
+            ? Boolean(entry.id) === Boolean(visibleRows)
+            : !visibleRows ||
+              entry.group !== "look" ||
+              visibleRows.includes(entry.id ?? ""),
         )
       : [],
   );
@@ -104,6 +114,12 @@
     target?.focus();
   }
 
+  function openPage(page: HelpPage): void {
+    if (page === "keys") void show("keys", "filter");
+    else if (page === "data") void show("data");
+    else onopen?.(page);
+  }
+
   const open = (entry: SettingEntry) => void show(entry.group, entry.id);
 </script>
 
@@ -121,7 +137,7 @@
       bind:value={query}
     />
     <nav aria-label={t("settings_general.groups")}>
-      {#each GROUPS.filter((item) => !visibleRows || item !== "write") as item (item)}
+      {#each GROUPS as item (item)}
         <button
           type="button"
           class="group"
@@ -137,8 +153,8 @@
           <span>
             <strong>{t(`settings_general.group.${item}`)}</strong>
             <small>
-              {visibleRows && item === "keys"
-                ? t("settings_general.keys.summary")
+              {visibleRows && (item === "keys" || item === "write")
+                ? t(`settings_general.${item}.summary`)
                 : t(`settings_general.group.${item}.description`)}
             </small>
           </span>
@@ -192,6 +208,13 @@
       {:else if group === "write" || group === "data"}
         {#if slot}
           {@render slot(locked)}
+          {#if group === "write" && visibleRows}
+            <WriteGroup
+              values={appearance}
+              disabled={locked}
+              onchange={onappearance}
+            />
+          {/if}
         {:else}
           <p class="lead">{t("settings_general.empty_group")}</p>
         {/if}
@@ -222,7 +245,8 @@
           <HelpGroup
             live={!!visibleRows}
             {licenses}
-            onshortcuts={() => void show("keys", "filter")}
+            onopen={openPage}
+            {readVersion}
           />
         {/if}
       {/if}

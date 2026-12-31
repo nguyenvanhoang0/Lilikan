@@ -28,7 +28,7 @@ pub enum SkillState {
     Lost,
 }
 /// `learn_id` là hàng quyết định trạng thái. `missing` tính tại mốc học khi đang có,
-/// tại mốc tra khi chưa học hoặc đã mất.
+/// tại mốc tra khi chưa học, đã mất, hoặc khi hàng quyết định là «chỉ trong Chương này».
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillAt {
     pub node_id: String,
@@ -43,17 +43,23 @@ pub struct SkillsAt {
     pub uncertain: bool,
 }
 
-/// Điều kiện còn thiếu tại `limit`: `all` nêu phần thiếu, `any` nêu cả nhóm.
+/// Điều kiện còn thiếu tại `limit`: `all` nêu phần thiếu, `any` nêu cả nhóm. `chapter` như ở
+/// `History::at`.
 pub(super) fn lacking(
     condition: Option<&SkillCondition>,
     history: &History,
     limit: u64,
+    chapter: Option<Uuid>,
 ) -> Option<SkillCondition> {
     let condition = condition?;
     let node_ids: Vec<_> = condition
         .node_ids
         .iter()
-        .filter(|node| history.at(node, limit).is_none_or(|entry| entry.lost))
+        .filter(|node| {
+            history
+                .at(node, limit, chapter)
+                .is_none_or(|entry| entry.lost)
+        })
         .cloned()
         .collect();
     let unmet = match condition.mode {
@@ -208,6 +214,7 @@ impl Skills<'_, '_> {
             .wiki
             .resolve(self.tx, ResolveRequest { id: learner })?;
         let positions = self.ranks.positions(context, scope)?;
+        let here = positions.chapter_of(&unit);
         let limit = positions.at(unit)?;
         let history = self.history(context, tree, learner, &positions)?;
         let conditions = self.conditions(tree)?;
@@ -217,14 +224,19 @@ impl Skills<'_, '_> {
             .query_map([tree.as_bytes()], |r| r.get::<_, String>(0))?
             .map(|node_id| {
                 let node_id = node_id?;
-                let entry = history.at(&node_id, limit);
-                let (state, moment) = match entry {
-                    None => (SkillState::NotLearned, limit),
-                    Some(entry) if entry.lost => (SkillState::Lost, limit),
-                    Some(entry) => (SkillState::Learned, entry.limit()),
+                let entry = history.at(&node_id, limit, here);
+                let (state, moment, chapter) = match entry {
+                    None => (SkillState::NotLearned, limit, here),
+                    // «Chưa biết» trong Chương này, không phải đã từng có rồi mất.
+                    Some(entry) if entry.only_here && entry.lost => {
+                        (SkillState::NotLearned, limit, here)
+                    }
+                    Some(entry) if entry.lost => (SkillState::Lost, limit, here),
+                    Some(entry) if entry.only_here => (SkillState::Learned, limit, here),
+                    Some(entry) => (SkillState::Learned, entry.limit(), None),
                 };
                 Ok(SkillAt {
-                    missing: lacking(conditions.get(&node_id), &history, moment),
+                    missing: lacking(conditions.get(&node_id), &history, moment, chapter),
                     learn_id: entry.map(|e| e.learn_id),
                     state,
                     node_id,

@@ -8,7 +8,7 @@ use lilikan_core::{foundation::n1_vault::archive, modules::m04_tl::TimelineReadP
 const TABLES: [&str; 7] = [
     "SELECT s.*,lifecycle,archive_op_id FROM rel_rank_systems s JOIN objects ON object_id=system_id ORDER BY system_id",
     "SELECT * FROM rel_ranks ORDER BY system_id,sort,rank_id",
-    "SELECT holding_id,context_id,system_id,rank_id,sub_no,holder_id,from_mode,from_chapter_id,from_scene_id,from_world_min FROM rel_rank_holdings ORDER BY holding_id",
+    "SELECT holding_id,context_id,system_id,rank_id,sub_no,holder_id,from_mode,from_chapter_id,from_scene_id,from_world_min,only_here FROM rel_rank_holdings ORDER BY holding_id",
     "SELECT t.*,lifecycle,archive_op_id FROM rel_skill_trees t JOIN objects ON object_id=tree_id ORDER BY tree_id",
     "SELECT * FROM rel_skill_nodes ORDER BY tree_id,sort,node_id",
     "SELECT * FROM rel_skill_prereqs ORDER BY tree_id,node_id,requires_node_id",
@@ -109,6 +109,7 @@ impl World {
                 self.f.p[person],
                 rank,
                 from,
+                false,
             )
         })
     }
@@ -123,6 +124,7 @@ impl World {
                 self.f.p[1],
                 from,
                 lost,
+                false,
             )
         })
         .learn_id
@@ -729,4 +731,128 @@ fn refuses_malformed_progress_records() {
     });
     check("rel_holder", &|r| r["learned"][0]["lost"] = json!(2));
     check("rel_holder", &|r| r["learned"] = Value::Null);
+    // P-G48: cờ «chỉ trong Chương này» sai kiểu, hoặc ở mốc không phải Chương.
+    check("rel_holder", &|r| {
+        r["holdings"][0]["only_here"] = json!(true)
+    });
+    check("rel_holder", &|r| r["holdings"][0]["only_here"] = json!(2));
+    check("rel_holder", &|r| {
+        let start = r["learned"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|row| row["from_mode"] == "unknown");
+        start.unwrap()["only_here"] = json!(1);
+    });
+}
+
+/// Một hàng thường và một hàng có cờ ở cùng Chương thứ hai, cho cả bậc lẫn kỹ năng.
+fn with_rows_only_here() -> World {
+    let w = World::filled();
+    let (context, from) = (w.f.context.0, Bound::Chapter(w.f.ch[1]));
+    with_ranks(&w.f.v, |r| {
+        let rank = Some(w.ranks[0].as_str());
+        r.hold_rank(
+            OpId::new(),
+            context,
+            w.system,
+            w.f.p[1],
+            rank,
+            from.clone(),
+            true,
+        )
+    });
+    with_skills(&w.f.v, |s| {
+        let node = &w.nodes[1];
+        s.record_skill(
+            OpId::new(),
+            context,
+            w.tree,
+            node,
+            w.f.p[1],
+            from,
+            true,
+            true,
+        )
+    });
+    w
+}
+
+/// Bậc và trạng thái Kiếm khí ở ba Chương.
+fn seen(w: &World, v: &Vault, context: ContextId, who: Uuid) -> Vec<(Option<usize>, SkillState)> {
+    w.f.ch[..3]
+        .iter()
+        .map(|&chapter| {
+            let unit = Bound::Chapter(chapter);
+            let rank = with_ranks(v, |r| r.rank_at(context.0, w.system, who, unit.clone()));
+            let skills = with_skills(v, |s| s.skills_at(context.0, w.tree, who, unit));
+            let rank = rank
+                .rank_id
+                .and_then(|id| w.ranks.iter().position(|r| *r == id));
+            (rank, skills.skills[1].state)
+        })
+        .collect()
+}
+
+// Nghiệm thu P-G48 ca 12: sao lưu, phục hồi, nhập gói, nhập lại và lấy bản gói đều giữ cờ.
+#[test]
+fn carries_rows_only_here() {
+    let w = with_rows_only_here();
+    let expected = [
+        (None, SkillState::Learned),
+        (Some(0), SkillState::NotLearned),
+        (Some(1), SkillState::Learned),
+    ];
+    let path = w.f.package();
+    let (restored, _a) = restore(&path).unwrap();
+    let (imported, _b) = w.imported();
+    import(&imported, &path, &[]).unwrap();
+    for v in [&w.f.v, &restored, &imported] {
+        assert_eq!(state(v), state(&w.f.v));
+        assert_eq!(seen(&w, v, w.f.context, w.f.p[1]), expected);
+    }
+    exec(
+        &imported,
+        "UPDATE rel_rank_holdings SET rank_id=NULL WHERE only_here=1",
+        [],
+    );
+    import(&imported, &path, &[(w.f.p[1], TAKE)]).unwrap();
+    assert_eq!(state(&imported), state(&w.f.v));
+    // Bản sao của Truyện giữ cờ ở hàng mới.
+    import(&w.f.v, &path, &[(w.f.story.0, ImportDecision::Copy)]).unwrap();
+    for table in ["rel_rank_holdings", "rel_skill_learned"] {
+        let sql = format!("SELECT count(DISTINCT context_id) FROM {table} WHERE only_here=1");
+        assert_eq!(dump(&w.f.v, &sql), [[Sql::Integer(2)]]);
+    }
+}
+
+// Nghiệm thu P-G48 ca 12, vế gói cũ: thiếu cờ thì đọc là 0 và nhập lại không coi là khác.
+#[test]
+fn reads_progress_written_before_the_flag() {
+    let w = World::filled();
+    let scene = w.f.scene();
+    w.hold(1, Some(0), Bound::Scene(scene));
+    let codec = Altered(|record: &mut Value| {
+        for list in ["holdings", "learned"] {
+            let rows = record.get_mut(list).and_then(Value::as_array_mut);
+            for row in rows.into_iter().flatten() {
+                row.as_object_mut().unwrap().remove("only_here");
+            }
+        }
+    });
+    let scope = PackageScope::Story(w.f.story.0);
+    let path = w.f.capture_with(scope, &codec).unwrap();
+    assert!(
+        !String::from_utf8(m3_records(&path))
+            .unwrap()
+            .contains("only_here")
+    );
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(state(&v), state(&w.f.v));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        import(&target, &path, &[]).unwrap();
+        assert_eq!(state(&target), state(&w.f.v));
+    }
 }

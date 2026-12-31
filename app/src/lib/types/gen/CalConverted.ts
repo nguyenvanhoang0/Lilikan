@@ -7,7 +7,12 @@ export type CalConverted = { "kind": "world",
 /**
  * Phút thế giới.
  */
-world_min: number, } | { "kind": "position", 
+world_min: number, 
+/**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã gửi. Trống khi vị trí tới phút, tới bậc nhỏ nhất
+ * của lịch, hoặc các bậc không liền nhau từ bậc lớn nhất.
+ */
+length_min: number | null, } | { "kind": "position", 
 /**
  * Số của từng bậc.
  */

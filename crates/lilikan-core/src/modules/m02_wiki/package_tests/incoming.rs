@@ -646,7 +646,7 @@ fn copying_a_target_leaves_its_referrers_alone() {
 
 // Ca 9.
 #[test]
-fn refuses_to_drop_rows_other_tables_use() {
+fn sources_leave_with_their_field() {
     let cite = |tx: &Transaction<'_>, story: Uuid| -> Result<(), AppError> {
         let source = Uuid::new_v4();
         tx.execute(
@@ -671,7 +671,9 @@ fn refuses_to_drop_rows_other_tables_use() {
         "DELETE FROM wiki_attributes WHERE attribute_id=?1",
         [TITLE.as_bytes()],
     );
-    m.refuses(H, "in_use", "wiki_citations");
+    // P-K20 ca 7: nguồn đi theo trường, không còn chặn lượt Lấy.
+    m.take();
+    assert_eq!(m.here.count("SELECT count(*) FROM wiki_citations"), 0);
 }
 
 #[test]

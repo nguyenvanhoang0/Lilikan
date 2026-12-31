@@ -6,9 +6,11 @@ import type { LayoutId } from "../studio-tabs/layout";
 import type { TabCommand } from "../studio-tabs/sources";
 import {
   COMMANDS,
+  PLACES,
   SYMBOL_COMMANDS,
   viewCommands,
   type PaletteCommand,
+  type PlaceName,
 } from "./commands";
 
 export interface StudioActions {
@@ -23,6 +25,11 @@ export interface StudioActions {
   openView(view: FeatureView): void;
   // Bộ công cụ của Truyện của khung vừa viết (phiếu P-E99).
   openToolset(): void;
+  // Phiếu P-F70: trang của vỏ, cột Phiên bản và hai việc của cột Timeline.
+  openPlace(place: PlaceName): void;
+  openVersions(): void;
+  planScene(): void;
+  attachScene(): void;
 }
 
 // Lệnh có nút chỉ hiện ở một số tình huống thì cũng chỉ hiện ở các tình huống đó.
@@ -34,6 +41,9 @@ export interface StudioSituation {
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
   readonly hasStory: boolean;
+  // Cột đang có nút trên ray: công cụ đang tắt hay tác giả đã ẩn thì không có lệnh.
+  readonly hasVersions: boolean;
+  readonly hasScenes: boolean;
 }
 
 interface Wire {
@@ -102,6 +112,24 @@ const WIRES: Readonly<Record<string, Wire>> = {
     run: (actions) => actions.openToolset(),
     needs: "hasStory",
   },
+  "document.versions": {
+    run: (actions) => actions.openVersions(),
+    needs: "hasVersions",
+  },
+  "timeline.plan_scene": {
+    run: (actions) => actions.planScene(),
+    needs: "hasScenes",
+  },
+  "timeline.attach_scene": {
+    run: (actions) => actions.attachScene(),
+    needs: "hasScenes",
+  },
+  ...Object.fromEntries(
+    PLACES.map(({ name }): [string, Wire] => [
+      `place.${name}`,
+      { run: (actions) => actions.openPlace(name) },
+    ]),
+  ),
 };
 
 export const WIRED_CODES: readonly string[] = Object.keys(WIRES);
