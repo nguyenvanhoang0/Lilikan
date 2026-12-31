@@ -21,7 +21,10 @@
   } from "../lib/bridge/backup-commands";
   import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
-  import { backupError } from "../lib/features/settings/backup-text";
+  import {
+    backupError,
+    folderInUse,
+  } from "../lib/features/settings/backup-text";
   import {
     LIVE_STATUS_ITEMS,
     type StatusItemId,
@@ -380,7 +383,11 @@
     purpose: VaultPurpose;
     folder: string;
     backup: VaultFolderBackup;
+    // Thư mục trùng hay lồng với kho đã có trên máy nên không dựng được kho ở đây (phiếu P-F88, ca 4b).
+    refused?: AppError;
   } | null>(null);
+  // Nơi đặt kho mới, giữ khi phải tìm bản sao lưu ở thư mục khác (phiếu P-F88, ca 1b).
+  let restorePlace = $state<string | null>(null);
   let restoreOpen = $state(false);
   let restoreGenerations = $state.raw<VaultFolderGeneration[]>([]);
   let restoring = $state(false);
@@ -389,6 +396,15 @@
   let vaultItemsError = $state.raw<AppError | null>(null);
   let vaultItemsRead = 0;
   const currentVault = $derived(vaultItems.find((item) => item.is_current));
+  // Kho bản sao hay kho cũ đã có dải riêng, không nhắc nơi lưu (phiếu P-F88, ca 4); chưa đọc xong sổ kho thì chưa
+  // biết, nên chưa hiện gì.
+  const shownSameDrive = $derived(
+    sameDrive !== true || vaultItemsError !== null
+      ? sameDrive
+      : currentVault === undefined
+        ? null
+        : currentVault.primary_folder === null,
+  );
   let gateView = $state<{ focusPrimary: () => void }>();
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
@@ -1577,6 +1593,7 @@
     if ((await sendPendingSaves()) !== "done") return;
     // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
     const before = { phase, startError, lastOpen };
+    let attempted = req;
     lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
@@ -1596,6 +1613,7 @@
           vault_folder: opened.vault_folder,
           create_new: true,
         };
+        attempted = request;
         lastOpen = { request, landing, purpose };
         opened = await commands.vaultOpen(request);
         if (activeVaultAction !== action) return;
@@ -1668,6 +1686,29 @@
       }
     } catch (received) {
       if (activeVaultAction !== action) return;
+      if (
+        attempted.create_new &&
+        attempted.vault_folder != null &&
+        folderInUse(received as AppError)
+      ) {
+        // Kho đang mở không bị đụng tới: ở lại màn cũ và cho chọn thư mục khác.
+        vaultQuestion = {
+          request: req,
+          landing,
+          purpose,
+          folder: attempted.vault_folder,
+          backup: { kind: "none" },
+          refused: received as AppError,
+        };
+        lastOpen = before.lastOpen;
+        if (before.phase === "opening") {
+          await showVaultGate("closed", action);
+        } else {
+          startError = before.startError;
+          phase = before.phase;
+        }
+        return;
+      }
       vaultTargets = null;
       vaultLookupError = null;
       workspaceOpened = false;
@@ -1808,6 +1849,7 @@
 
   function closeVaultQuestion() {
     vaultQuestion = null;
+    restorePlace = null;
     void focusBehindVaultDialog();
   }
 
@@ -2093,6 +2135,10 @@
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}
+          onrescan={(place: string | null) => {
+            restorePlace = place;
+            void chooseOtherFolder("restore", "library");
+          }}
           vaults={{
             items: vaultItems,
             error: vaultItemsError,
@@ -2208,6 +2254,7 @@
     folder={vaultQuestion.folder}
     purpose={vaultQuestion.purpose}
     backup={vaultQuestion.backup}
+    refused={vaultQuestion.refused}
     oncancel={closeVaultQuestion}
     oncreate={createAsked}
     onpick={() => void pickAgain()}
@@ -2227,8 +2274,11 @@
     bind:pending={restoring}
     noVault={!inShell}
     taken={vaultItems.map((item) => item.vault_folder)}
+    bind:place={restorePlace}
+    onrescan={() => void chooseOtherFolder("restore")}
     onopen={openFolder}
     onclose={() => {
+      restorePlace = null;
       void readVaultItems();
       void focusBehindVaultDialog();
     }}
@@ -2318,7 +2368,7 @@
       failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
-      {sameDrive}
+      sameDrive={shownSameDrive}
       onhidesamedrive={hideSameDrive}
       vaultFolder={placeHidden || !folderAvailable ? null : vaultFolder}
       onhideplace={hidePlace}

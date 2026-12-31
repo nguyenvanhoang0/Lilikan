@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import { SvelteMap } from "svelte/reactivity";
+  import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import {
     scopeKey,
     type BackupGeneration,
@@ -26,6 +26,7 @@
     asAppError,
     backupDate,
     backupError,
+    restoreError,
     failedState,
     middlePath,
     type BackupErrorAction,
@@ -45,6 +46,8 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Mọi bản sao lưu ở nơi lưu đều hỏng: tìm ở thư mục khác, giữ nơi đặt kho mới đã chọn (phiếu P-F88, ca 1).
+    onrescan: (place: string | null) => void;
     // Các kho trên máy và lối mở kho khác (phiếu P-G43).
     vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
@@ -74,6 +77,7 @@
     returnLabel,
     onreturn,
     onopen,
+    onrescan,
     vaults,
     onexport,
     onimport,
@@ -119,6 +123,8 @@
     return current === null ? null : parentFolder(current);
   });
   const run = new JobRun<Intent>();
+  // Mã các bản đã thử phục hồi mà không đọc được.
+  const unreadable = new SvelteSet<string>();
   const job = $derived(run.job);
   let minimized = $state(false);
   let cancelling = $state(false);
@@ -162,7 +168,14 @@
   const polling = $derived(run.polling);
   const jobError = $derived(
     job?.status.error
-      ? backupError(job.status.error, job.intent.kind === "restore")
+      ? job.intent.kind === "restore"
+        ? restoreError(
+            job.status.error,
+            libraryRow.listing.generations.some(
+              ({ id }) => !unreadable.has(id),
+            ),
+          )
+        : backupError(job.status.error)
       : null,
   );
   const jobTitle = $derived(
@@ -410,6 +423,8 @@
             op_id: opId,
           }),
     );
+    if (intent.kind === "restore" && result !== "cancelled")
+      markUnreadable(intent, result === "accepted" ? null : result);
     if (intent.kind !== "backup" || intent.destination !== destination) return;
     if (result === "cancelled") {
       // Đóng hộp chọn nơi lưu không phải một lượt sao lưu: trả lại cả lý do.
@@ -423,7 +438,17 @@
     }
   }
 
+  function markUnreadable(intent: RestoreIntent, error: AppError | null) {
+    const generation = libraryRow.listing.generations.find(
+      ({ directory }) => directory === intent.directory,
+    );
+    if (generation && error?.code === "io.unreadable")
+      unreadable.add(generation.id);
+  }
+
   function finish(current: Job<Intent>, status: BackupJobStatus) {
+    if (current.intent.kind === "restore")
+      markUnreadable(current.intent, status.error);
     if (current.intent.kind === "backup") {
       const key = scopeKey(current.intent.row.scope);
       if (status.phase === "failed" && current.intent.destination !== "") {
@@ -520,6 +545,8 @@
       run.job = null;
       if (current.intent.kind === "restore") startRestore();
       else void refresh();
+    } else if (action === "rescan") {
+      onrescan(restoreParent ?? besideVault);
     } else {
       run.job = null;
     }
@@ -1074,6 +1101,7 @@
 <RestoreDialog
   bind:open={restoreOpen}
   generations={libraryRow.listing.generations}
+  {unreadable}
   {restored}
   {backupDisabled}
   parent={restoreParent ?? besideVault}

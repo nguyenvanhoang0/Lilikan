@@ -3,6 +3,7 @@
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import { answered } from "../../workspace/idea-writes";
   import type { OpId } from "../../types/gen/OpId";
   import { errorText, shownName } from "./labels";
   import type {
@@ -62,7 +63,7 @@
     ): void {
       const op = newOpId();
       const onundo = () => {
-        void undo(op)
+        void answered(undo(op))
           .then(
             () => notify({ message: t("timeline.toast.undone") }),
             (cause: unknown) => {
@@ -132,7 +133,6 @@
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
-  import { answered } from "../../workspace/idea-writes";
   import {
     readPlace,
     readTimeline,

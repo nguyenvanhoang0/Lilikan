@@ -26,6 +26,8 @@
     content?: DocContent;
     label: string;
     lang: string;
+    // Loại bài, để câu báo nội dung của bản mới hơn gọi đúng tên (phiếu P-F88, ca 14).
+    kind?: "chapter" | "wiki";
     sceneBreakBackspace?: SceneBreakBackspace;
     // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì dùng mặc định.
     autoPair?: boolean;
@@ -38,6 +40,7 @@
   let {
     content,
     label,
+    kind = "chapter",
     lang,
     sceneBreakBackspace,
     autoPair,
@@ -116,7 +119,13 @@
 </script>
 
 {#if foreign}
-  <p class="foreign" role="status">{t("studio.editor.newer_version")}</p>
+  <p class="foreign" role="status">
+    {t(
+      kind === "wiki"
+        ? "studio.editor.newer_version_wiki"
+        : "studio.editor.newer_version",
+    )}
+  </p>
 {/if}
 <div class="doc-editor" bind:this={host}></div>
 {#if linking}

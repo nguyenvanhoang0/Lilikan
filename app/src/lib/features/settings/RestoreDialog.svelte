@@ -19,6 +19,8 @@
   interface Props {
     open: boolean;
     generations: readonly BackupGeneration[];
+    // Bản vừa phục hồi mà không đọc được (phiếu P-F88, ca 1): có nhãn và không được chọn sẵn.
+    unreadable: ReadonlySet<string>;
     restored: string | null;
     // Mở từ màn Chưa mở kho (phiếu P-E71): chữ không nhắc tới kho đang mở, và không có lối sao lưu.
     noVault?: boolean;
@@ -38,6 +40,7 @@
   let {
     open = $bindable(),
     generations,
+    unreadable,
     restored,
     noVault = false,
     backupDisabled = false,
@@ -58,6 +61,7 @@
   let selector = $state<HTMLElement>();
   const selected = $derived(
     generations.find((generation) => generation.id === choice) ??
+      generations.find((generation) => !unreadable.has(generation.id)) ??
       generations[0],
   );
   const name = $derived(
@@ -74,16 +78,21 @@
   );
   const nameValid = $derived(validFolderName(name));
   const cards = $derived(
-    generations.map((generation) => ({
-      id: generation.id,
-      title: backupDate(generation.published_utc_ms),
-      description: t(
+    generations.map((generation) => {
+      const description = t(
         generation.journal_included
           ? "settings.restore.point_with_journal"
           : "settings.restore.point",
         { point: generation.commit_seq },
-      ),
-    })),
+      );
+      return {
+        id: generation.id,
+        title: backupDate(generation.published_utc_ms),
+        description: unreadable.has(generation.id)
+          ? t("settings.restore.point_unreadable", { description })
+          : description,
+      };
+    }),
   );
 
   $effect(() => {

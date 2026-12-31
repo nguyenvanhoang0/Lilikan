@@ -8,6 +8,7 @@
     backupError,
   } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
+  import type { AppError } from "../lib/types/gen/AppError";
   import type { VaultFolderBackup } from "../lib/types/gen/VaultFolderBackup";
   import Button from "../lib/ui/basic/Button.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
@@ -17,6 +18,8 @@
     folder: string;
     purpose: VaultPurpose;
     backup: VaultFolderBackup;
+    // Lỗi khi vừa thử dựng kho ở đây: chỉ còn lối chọn thư mục khác (phiếu P-F88, ca 4b).
+    refused?: AppError;
     oncancel: () => void;
     oncreate: () => void;
     // Chọn thư mục khác cho cùng việc.
@@ -30,6 +33,7 @@
     folder,
     purpose,
     backup,
+    refused,
     oncancel,
     oncreate,
     onpick,
@@ -38,13 +42,15 @@
   }: Props = $props();
 
   const title = $derived(
-    backup.kind === "none"
-      ? t(
-          purpose === "restore"
-            ? "shell.vault.found.nothing_title"
-            : "shell.vault.found.create_title",
-        )
-      : t(`shell.vault.found.${backup.kind}_title`),
+    refused
+      ? t("shell.vault.found.in_use_title")
+      : backup.kind === "none"
+        ? t(
+            purpose === "restore"
+              ? "shell.vault.found.nothing_title"
+              : "shell.vault.found.create_title",
+          )
+        : t(`shell.vault.found.${backup.kind}_title`),
   );
   // Gói cũ không ghi số Truyện: chỉ nêu ngày.
   const summary = $derived.by(() => {
@@ -62,7 +68,9 @@
 
 <Dialog open {title} size="medium" {oncancel}>
   <p class="path">{folder}</p>
-  {#if backup.kind === "library"}
+  {#if refused}
+    <p role="alert">{backupError(refused).message}</p>
+  {:else if backup.kind === "library"}
     <p>{summary}</p>
     {#if backup.newer_unreadable}
       <p>{t("shell.vault.found.newer_unreadable")}</p>
@@ -94,7 +102,13 @@
   {/if}
   {#snippet footer()}
     <Button label={t("settings.common.cancel")} onclick={oncancel} />
-    {#if backup.kind === "library"}
+    {#if refused}
+      <Button
+        variant="primary"
+        label={t("settings.backup.choose_other")}
+        onclick={onpick}
+      />
+    {:else if backup.kind === "library"}
       {@const registered = backup.registered_folder}
       {#if purpose === "create"}
         <Button

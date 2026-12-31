@@ -124,9 +124,9 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
-// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const SAMPLE_VAULT_ID = "0198f1a2-7c00-7000-8000-000000000078";
 const FIRST_RUN_VAULT = "C:\\Users\\Hạnh\\Documents\\Lilikan";
+// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 

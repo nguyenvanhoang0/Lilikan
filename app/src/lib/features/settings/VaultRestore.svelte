@@ -1,6 +1,7 @@
 <!-- Phục hồi từ thư mục vừa chọn, khi chưa mở kho hoặc từ «Mở kho khác…» (phiếu P-E71, P-G43): chọn thế hệ, chạy việc, báo lỗi rồi làm lại được. -->
 <script lang="ts">
   import { untrack } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import type {
     BackupGeneration,
     BackupJobStatus,
@@ -14,8 +15,10 @@
   import {
     asAppError,
     backupError,
+    restoreError,
     type BackupErrorAction,
   } from "./backup-text";
+  import { parentFolder } from "./vault-path";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
 
   interface Props {
@@ -29,6 +32,10 @@
     noVault: boolean;
     // Thư mục của các kho đã có trên máy.
     taken: readonly string[];
+    // Nơi đặt kho mới giữ lại khi đọc danh sách ở thư mục sao lưu khác (phiếu P-F88, ca 1b).
+    place: string | null;
+    // Chọn thư mục khác có bản sao lưu rồi hỏi lại từ danh sách ở đó.
+    onrescan: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
   }
@@ -40,28 +47,47 @@
     pending = $bindable(),
     noVault,
     taken,
+    place = $bindable(),
+    onrescan,
     onopen,
     onclose,
   }: Props = $props();
 
   const run = new JobRun<RestoreIntent>();
   // Nơi đặt kho mới đã chọn. Chỉ dùng cho đúng thư mục sao lưu đang hỏi: hỏi thư mục khác thì `generations`
-  // là danh sách mới, và hỏi lại nơi đặt.
+  // là danh sách mới, và hỏi lại nơi đặt, trừ khi đổi thư mục vì mọi bản ở đó đều hỏng (`place`).
   let picked = $state.raw<{
     generations: readonly BackupGeneration[];
     parent: string;
   } | null>(null);
   const parent = $derived(
-    picked?.generations === generations ? picked.parent : null,
+    picked?.generations === generations ? picked.parent : place,
   );
   let restored = $state<string | null>(null);
   let minimized = $state(false);
   // Lỗi khi đọc tiến độ hoặc mở hộp chọn, khác lỗi của chính việc phục hồi.
   let readError = $state<AppError | null>(null);
   const failure = $derived(run.job?.status.error ?? null);
+  // Mã các bản đã thử mà không đọc được.
+  const unreadable = new SvelteSet<string>();
   const shown = $derived(
-    failure ? backupError(failure, true) : readError && backupError(readError),
+    failure
+      ? restoreError(
+          failure,
+          generations.some(({ id }) => !unreadable.has(id)),
+        )
+      : readError && backupError(readError),
   );
+
+  // Đã sang danh sách của thư mục khác thì thẻ lỗi của lượt trước không còn đúng.
+  let listed = untrack(() => generations);
+  $effect(() => {
+    if (generations === listed) return;
+    listed = generations;
+    untrack(() => {
+      if (failure !== null) run.job = null;
+    });
+  });
 
   $effect(() => {
     pending = run.busy || (run.polling !== null && readError === null);
@@ -81,8 +107,17 @@
     );
   });
 
-  function finish(_job: Job<RestoreIntent>, status: BackupJobStatus) {
+  function markUnreadable(directory: string, error: AppError | null) {
+    const generation = generations.find(
+      (candidate) => candidate.directory === directory,
+    );
+    if (generation && error?.code === "io.unreadable")
+      unreadable.add(generation.id);
+  }
+
+  function finish(job: Job<RestoreIntent>, status: BackupJobStatus) {
     minimized = false;
+    markUnreadable(job.intent.directory, status.error);
     if (status.phase === "done" && status.receipt?.vault_folder) {
       restored = status.receipt.vault_folder;
       run.job = null;
@@ -104,6 +139,7 @@
         }),
     );
     if (result === "cancelled") onclose();
+    else if (result !== "accepted") markUnreadable(request.directory, result);
   }
 
   function dismiss() {
@@ -137,15 +173,24 @@
     }
   }
 
+  function placeOf({ intent }: Job<RestoreIntent>): string | null {
+    return intent.folder === null ? null : parentFolder(intent.folder);
+  }
+
   function act(action: BackupErrorAction) {
     const job = run.job;
     if (run.polling) readError = null;
     else if (action === "choose") void chooseAgain();
     else if (action === "retry" && job) void submit(job.intent);
     else if (action === "review") {
+      // Bản hỏng thì chỉ đổi bản, nơi đặt kho mới vẫn như đã chọn.
+      if (job && failure?.code === "io.unreadable") place = placeOf(job);
+      else picked = null;
       run.job = null;
-      picked = null;
       open = true;
+    } else if (action === "rescan" && job) {
+      place = placeOf(job);
+      onrescan();
     } else dismiss();
   }
 </script>
@@ -195,6 +240,7 @@
   <RestoreDialog
     bind:open
     {generations}
+    {unreadable}
     {restored}
     {noVault}
     {parent}

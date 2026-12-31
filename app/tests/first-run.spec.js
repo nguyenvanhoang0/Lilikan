@@ -214,3 +214,44 @@ test("P-E78 other backup lines come before the same-drive line (11)", async ({
   await expect(notice(page)).toContainText("Sao lưu lỗi");
   await expect(page.getByText(SAME_DRIVE)).toHaveCount(0);
 });
+
+test("P-F88 a vault marked as a copy shows no same-drive line (4)", async ({
+  page,
+}) => {
+  const vaults = (primary_folder) => [
+    {
+      vault_folder: FOLDER,
+      last_opened_utc_ms: 0,
+      folder_exists: true,
+      is_current: true,
+      copy_of: null,
+      primary_folder,
+    },
+  ];
+  await page.addInitScript((copy) => {
+    // Mọi lượt đọc sổ kho đều nói kho này đã có kho khác thay.
+    globalThis.lilikanSample = {
+      calls: [],
+      held: [],
+      faults: Array.from({ length: 20 }, () => ({
+        command: "vaultRegistryList",
+        replace: { vaults: copy },
+      })),
+    };
+  }, vaults("D:\\Viết\\Kho đang viết"));
+  const strip = page.locator("[data-vault-copy]");
+  for (const day of [1, 2, 3, 4]) {
+    await page.clock.setFixedTime(new Date(2026, 11, day, 12));
+    await page.goto("about:blank");
+    await page.goto(`/${DRIVE}#/library`);
+    await expect(strip).toBeVisible();
+    await expect(place(page)).toBeVisible();
+    await expect(page.getByText(SAME_DRIVE)).toHaveCount(0);
+  }
+  // Thôi là bản sao thì nhắc như mọi kho.
+  await page.addInitScript(() => {
+    globalThis.lilikanSample.faults = [];
+  });
+  await openOn(page, 5, DRIVE);
+  await expect(notice(page)).toContainText(SAME_DRIVE);
+});

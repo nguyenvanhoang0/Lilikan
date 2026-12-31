@@ -143,12 +143,37 @@ test("refuses a corrupt generation and keeps the open vault", async ({
   await button(page, "Tiếp").click();
   await button(page, "Phục hồi").click();
   const job = page.getByRole("region", { name: "Việc nền" });
-  await expect(job).toContainText("Tệp có thể bị hỏng");
+  await expect(job).toContainText("Không đọc được bản sao lưu này.");
   await expect(job).not.toContainText("io.unreadable");
   await expect(button(page, "Mở kho mới")).toHaveCount(0);
   expect(
     (await ipc.calls()).filter((call) => call.command === "vaultOpen"),
   ).toHaveLength(1);
+});
+
+// Phiếu P-F88, ca 1: cả ở Cài đặt › Dữ liệu.
+test("P-F88 settings move on to the next package, then to another folder (1)", async ({
+  page,
+}) => {
+  const ipc = await settings(page, "?backup-corrupt=1&backup-generations=2");
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  const dialog = page.getByRole("dialog");
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await button(job, "Chọn bản khác…").click();
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+  await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(button(job, "Chọn thư mục khác…")).toBeVisible();
+  await expect(button(job, "Chọn bản khác…")).toHaveCount(0);
+  const restores = (await ipc.calls()).filter(
+    ({ command }) => command === "vaultBackupRestore",
+  );
+  expect(new Set(restores.map(({ req }) => req.package_directory)).size).toBe(
+    2,
+  );
 });
 
 test("rejects synced destinations without replacing the previous setting", async ({
