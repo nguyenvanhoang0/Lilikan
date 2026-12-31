@@ -55,6 +55,9 @@ pub struct ImportItem {
     /// Số chương đang hiển thị ở kho.
     #[ts(type = "number | null")]
     pub chapter_no: Option<i64>,
+    /// Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
+    /// trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+    pub pulled_by: Vec<Uuid>,
     /// Các Truyện tham chiếu tại kho.
     pub using_stories: Vec<ImportStory>,
     /// Không được thay phiên bản trùng ID khác nội dung.
@@ -85,7 +88,7 @@ use crate::{
     common::error::AppError,
     foundation::n1_vault::{
         object_registry::read_object,
-        package::{IncomingSupport, PackageScope, identity::record_uuid as uuid},
+        package::{IncomingSupport, PackageScope, RestoreCodec, identity::record_uuid as uuid},
     },
 };
 use rusqlite::{Connection, OptionalExtension};
@@ -112,6 +115,7 @@ pub(super) struct Summary {
     pub(super) same_count: usize,
     pub(super) kind_counts: Vec<ImportKindCount>,
     pub(super) items: Vec<ImportItem>,
+    pub(super) pulled_items: Vec<ImportItem>,
     pub(super) story_copy_blocked: Option<ImportCopyBlock>,
 }
 
@@ -138,6 +142,7 @@ impl Difference {
 }
 
 type Changes = BTreeMap<Uuid, Difference>;
+type Roots<'a> = BTreeMap<Uuid, (&'a str, &'a Value, Option<&'a dyn RestoreCodec>)>;
 
 pub(super) struct PreviewRows<'a> {
     pub(super) rows: ImportRows<'a>,
@@ -315,7 +320,7 @@ impl PreviewRows<'_> {
         }
         let owner = |id| owners.get(&id).copied().unwrap_or(id);
         let mut changes = core_changes(db, plan, probe, rows, &owner)?;
-        let mut roots = BTreeMap::new();
+        let mut roots = Roots::new();
         for row in rows {
             let kind = row["kind"].as_str().unwrap_or_default();
             if matches!(kind, "story" | "volume" | "chapter" | "doc" | "asset")
@@ -422,6 +427,9 @@ impl PreviewRows<'_> {
         if let PackageScope::Story(id) = self.scope {
             summary.story_copy_blocked = block(id, summary.story_title.as_ref())?;
         }
+        let mut pulled = self.pulled(db, plan, codecs, &roots, &changes, &owner, |id| {
+            restrictions.contains_key(&id)
+        })?;
         let mut counts = BTreeMap::<&str, ImportKindCount>::new();
         let mut story_query = db.prepare_cached("SELECT title FROM stories WHERE story_id=?1")?;
         for (&id, &(kind, row, codec)) in &roots {
@@ -448,16 +456,26 @@ impl PreviewRows<'_> {
                 count.new += 1;
                 continue;
             }
-            let Some(diff) = diff else {
+            let mut pulled_by = Vec::new();
+            let diff = if let Some(diff) = diff {
+                if diff.identity {
+                    count.collides += 1;
+                } else {
+                    count.different += 1;
+                }
+                diff
+            } else {
+                // Mục bị kéo vẫn giống hệt nên đếm như mọi mục giống hệt.
                 summary.same_count += 1;
                 count.same += 1;
-                continue;
+                let Some((by, support)) = pulled.remove(&id) else {
+                    continue;
+                };
+                pulled_by.extend(by);
+                let mut diff = Difference::default();
+                diff.restrict(&support);
+                diff
             };
-            if diff.identity {
-                count.collides += 1;
-            } else {
-                count.different += 1;
-            }
             let meta = if let Some(info) = metadata.remove(&id) {
                 info
             } else if let Some(codec) = codec {
@@ -485,8 +503,14 @@ impl PreviewRows<'_> {
                 }
             }
             let copy_blocked = block(id, meta.title.as_ref())?;
-            summary.items.push(ImportItem {
+            let list = if pulled_by.is_empty() {
+                &mut summary.items
+            } else {
+                &mut summary.pulled_items
+            };
+            list.push(ImportItem {
                 id,
+                pulled_by,
                 kind: kind.into(),
                 title: meta.title.filter(|s| !s.is_empty()),
                 chapter_no: order.get(&id).and_then(|t| t.1),
@@ -501,13 +525,89 @@ impl PreviewRows<'_> {
             });
         }
         summary.kind_counts = counts.into_values().collect();
-        summary.items.sort_by(|a, b| {
-            let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
-            rank(a)
-                .cmp(&rank(b))
-                .then_with(|| a.kind.cmp(&b.kind))
-                .then_with(|| a.title.cmp(&b.title))
-        });
+        for list in [&mut summary.items, &mut summary.pulled_items] {
+            list.sort_by(|a, b| {
+                let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
+                rank(a)
+                    .cmp(&rank(b))
+                    .then_with(|| a.kind.cmp(&b.kind))
+                    .then_with(|| a.title.cmp(&b.title))
+            });
+        }
         Ok(summary)
+    }
+
+    /// Mục giống hệt mà việc Sao chép một mục trong danh sách sẽ bắt phải chọn, kèm các mục kéo
+    /// nó. Mục bị kéo cũng có thể được Sao chép, nên xét tiếp từ nó.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "dùng lại các bảng của một lượt tóm tắt"
+    )]
+    fn pulled(
+        &self,
+        db: &Connection,
+        plan: &Reconciliation<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+        roots: &Roots<'_>,
+        changes: &Changes,
+        owner: &impl Fn(Uuid) -> Uuid,
+        copy_blocked: impl Fn(Uuid) -> bool,
+    ) -> Result<BTreeMap<Uuid, (BTreeSet<Uuid>, IncomingSupport)>, AppError> {
+        let mut pulled = BTreeMap::<Uuid, (BTreeSet<Uuid>, IncomingSupport)>::new();
+        let present = |id| -> Result<bool, AppError> {
+            Ok(!plan.unfinished_object(id)
+                && read_object(db, id)?.and_then(|object| object.import_state())
+                    == Some(ImportLocalState::Present))
+        };
+        let mut pending = Vec::new();
+        for &id in changes.keys().filter(|id| roots.contains_key(id)) {
+            if present(id)? {
+                pending.push(id);
+            }
+        }
+        if pending.is_empty() || self.rows.modules.is_empty() {
+            return Ok(pulled);
+        }
+        let pulls = plan.copy_pulls(self.rows, codecs)?;
+        let mut members = BTreeMap::<Uuid, Vec<(&dyn RestoreCodec, &Value, &[Value])>>::new();
+        for (name, records) in self.rows.modules {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for record in records {
+                if let Some((kind, id)) = record["kind"].as_str().zip(uuid(record, "id")) {
+                    let item = plan.child_parent(kind, id).map_or(id, |(_, parent)| parent);
+                    let group = members.entry(owner(item)).or_default();
+                    group.push((codec, record, records));
+                }
+            }
+        }
+        // Lấy bản gói của mục bị kéo cũng là thay bản ghi, nên codec phải cho phép.
+        let support = |item: Uuid| -> Result<IncomingSupport, AppError> {
+            for &(codec, record, records) in members.get(&item).into_iter().flatten() {
+                let support = codec.supports_incoming(db, record, records)?;
+                if support != IncomingSupport::Allowed {
+                    return Ok(support);
+                }
+            }
+            Ok(IncomingSupport::Allowed)
+        };
+        while let Some(source) = pending.pop() {
+            if copy_blocked(source) {
+                continue;
+            }
+            for item in pulls.pulled(source).into_iter().map(owner) {
+                if item == source || changes.contains_key(&item) || !roots.contains_key(&item) {
+                    continue;
+                }
+                if let Some((by, _)) = pulled.get_mut(&item) {
+                    by.insert(source);
+                } else if present(item)? {
+                    pulled.insert(item, (BTreeSet::from([source]), support(item)?));
+                    pending.push(item);
+                }
+            }
+        }
+        Ok(pulled)
     }
 }
