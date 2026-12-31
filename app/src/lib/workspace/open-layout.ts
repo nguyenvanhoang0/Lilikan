@@ -38,8 +38,24 @@ const docOf = (frame: Frame | undefined): DocTarget | null =>
 
 const NOTHING: OpenedLayout = { space: null, resume: null, places: [] };
 
+type LayoutCommands = Pick<WritingCommands, "edLayoutGet" | "libDocPlaceGet">;
+
+// Hỏng ở đâu cũng không được chặn lượt mở kho.
 export async function openLayout(
-  commands: Pick<WritingCommands, "edLayoutGet" | "libDocPlaceGet">,
+  commands: LayoutCommands,
+  keeper: LayoutKeeper,
+  known: KnownViews,
+  restore: boolean,
+): Promise<OpenedLayout> {
+  try {
+    return await readStored(commands, keeper, known, restore);
+  } catch {
+    return NOTHING;
+  }
+}
+
+async function readStored(
+  commands: LayoutCommands,
   keeper: LayoutKeeper,
   known: KnownViews,
   restore: boolean,
