@@ -12,6 +12,9 @@ use crate::foundation::n3_editor::{
 use crate::foundation::n4_versions::{VerCreateReq, VerRestoreReq, ver_create, ver_restore};
 use rusqlite::{Connection, Transaction, params};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+mod spans;
 
 const PANE: &str = "main";
 const BASE: &[(&str, &str)] = &[("p3", "ABcdEF"), ("p4", "GHI"), ("p5", "khác")];
@@ -30,13 +33,32 @@ struct SaveFixture {
     part: Uuid,
 }
 
+/// Điểm nối của M4 với luật của neo thường, không phải vùng hai đầu (P-G36, Bất biến 5): các ca về
+/// chữ trích lặp của P-A79 giữ nguyên kỳ vọng.
+struct ExcerptAnchorSave;
+
+impl AnchorSaveHook for ExcerptAnchorSave {
+    fn owner_part(&self) -> &'static str {
+        TimelineAnchorSave.owner_part()
+    }
+
+    fn accepts(&self, tx: &Transaction<'_>, target: DocTarget) -> Result<bool, AppError> {
+        TimelineAnchorSave.accepts(tx, target)
+    }
+
+    fn apply(&self, tx: &Transaction<'_>, notice: &AnchorSaveNotice<'_>) -> Result<(), AppError> {
+        TimelineAnchorSave.apply(tx, notice)
+    }
+}
+
 impl SaveFixture {
     fn new(end: (&str, i64)) -> Self {
+        Self::with_hook(end, Box::new(TimelineAnchorSave))
+    }
+
+    fn with_hook(end: (&str, i64), hook: Box<dyn AnchorSaveHook>) -> Self {
         let fixture = Fixture::new();
-        let editor = Editor::new_with_anchor_hooks(
-            fixture.vault.clone(),
-            vec![Box::new(TimelineAnchorSave)],
-        );
+        let editor = Editor::new_with_anchor_hooks(fixture.vault.clone(), vec![hook]);
         let doc_id = editor
             .ed_doc_create(EdDocCreateReq {
                 op_id: OpId::new(),
@@ -276,7 +298,7 @@ fn relink_moves_part_and_preserves_historical_binding() {
         assert_eq!(parts[0].prose, Some((f.anchor_id, 2)));
         Ok(())
     });
-    f.save(revision, REMOVED);
+    f.save(revision, &[("p5", "khác")]);
     assert_loss(&f, 2, "lost", &[(f.scene, f.part)]);
 }
 
@@ -437,14 +459,19 @@ fn deleting_a_boundary_preserves_the_original_range() {
     assert_eq!(f.counts(), [2, 1, 1, 1]);
 }
 
-// Nghiệm thu P-A47 ca 4: đoạn còn nhưng dấu vùng không còn lần khớp nào.
+// Nghiệm thu P-A47 ca 4: đoạn còn nhưng dấu vùng không còn lần khớp nào. Neo của cảnh giữ chỗ theo
+// hai đầu (P-G36), neo thường thì mất.
 #[test]
-fn editing_inside_the_range_reports_loss() {
+fn editing_inside_the_range_keeps_a_scene_and_loses_an_excerpt() {
+    let edited = &[("p3", "ABxyEF"), ("p4", "GHI"), ("p5", "khác")];
     let f = SaveFixture::new(("p3", 4));
-    f.save(
-        f.initial,
-        &[("p3", "ABxyEF"), ("p4", "GHI"), ("p5", "khác")],
-    );
+    let revision = f.save(f.initial, edited);
+    assert_eq!(f.current().range, range(revision, ("p3", 2), ("p3", 4)));
+    assert_eq!(f.current().boundary_excerpt.as_deref(), Some("xy"));
+    assert_eq!(f.counts(), [2, 0, 0, 0]);
+
+    let f = SaveFixture::with_hook(("p3", 4), Box::new(ExcerptAnchorSave));
+    f.save(f.initial, edited);
     assert_loss(&f, 1, "lost", &[(f.scene, f.part)]);
     assert_eq!(f.counts(), [2, 1, 1, 1]);
 }
@@ -452,7 +479,7 @@ fn editing_inside_the_range_reports_loss() {
 // Nghiệm thu P-A47 ca 5: đoạn còn, vùng cũ đổi và dấu vùng có hai vị trí.
 #[test]
 fn two_matches_in_the_same_paragraph_report_ambiguity() {
-    let f = SaveFixture::new(("p3", 4));
+    let f = SaveFixture::with_hook(("p3", 4), Box::new(ExcerptAnchorSave));
     f.save(
         f.initial,
         &[("p3", "xABcdEFABcdEF"), ("p4", "GHI"), ("p5", "khác")],
@@ -818,7 +845,7 @@ impl Repeated {
 
     /// Mỗi vùng bắt đầu ở q1 tại số thứ nhất và kết thúc ở biên thứ hai.
     fn spanning(paragraphs: &[(&str, &str)], ranges: &[(i64, (&str, i64))]) -> Self {
-        let f = SaveFixture::new(("p3", 4));
+        let f = SaveFixture::with_hook(("p3", 4), Box::new(ExcerptAnchorSave));
         let revision = f.save(f.initial, &with_base(paragraphs));
         let mut this = Self {
             f,

@@ -192,8 +192,9 @@ fn a_scene_without_its_place_goes_last_in_its_chapter() {
     let (many, _) = f.chapter_scenes(None, key, &[("Mất", "p1"), ("Còn", "p2")]);
     let (single, _) = f.chapter_scenes(None, key, &[("Một mình", "p1")]);
     for chapter in [many, single] {
-        // Lưu bản không còn `p1` qua điểm nối của M4, như Soạn thảo thật.
-        save_paragraphs(&f, f.prose(chapter), &[("p2", "abcd"), ("p3", "wxyz")]);
+        // Lưu bản không còn `p1` qua điểm nối của M4, như Soạn thảo thật. Đoạn còn lại khác chữ của `p1`:
+        // còn đúng một chỗ giống thì cảnh theo sang đó (P-G36).
+        save_paragraphs(&f, f.prose(chapter), &[("p2", "efgh"), ("p3", "wxyz")]);
     }
     let found = f.checked();
     assert_eq!(

@@ -72,8 +72,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). **Đã chốt 31/12 08:53:** có; mặc định vẫn là số tiếng mỗi ngày.
 11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F51). **Đã chốt 31/12 08:53:** có, hỏi lại trước khi xóa (P-G60).
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
-13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
-14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
+13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). **Đã chốt 31/12 10:05:** có.
+14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). **Đã chốt 31/12 10:05:** có (P-G64); lịch đăng, gỡ và đăng lại vẫn để sau.
 15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
@@ -99,3 +99,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 37. Tên riêng trùng chữ thường («Lan» khớp cả lần, lăn, lan can; «Hạnh» khớp cả «hạnh phúc»): có lựa chọn «Phân biệt hoa thường» và nút «Chỉ đúng «Lan»» không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, mặc định như nay (P-G57).
 38. Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, cụm liền nhau đứng trước; trong nháy kép thì đúng nguyên cụm (P-G57).
 39. Đang viết v2 mà đặt v1 làm bản chính thì chỗ viết có chuyển sang v1 không (P-F46 ca 12; luật nay là có, 09 dòng 282). **Đã chốt 31/12 08:03:** không dời: đặt bản chính chỉ đổi bản để đọc, xuất, đếm (P-F46).
+40. Đã đặt quy ước nhảy thời gian («hơn 2 ngày») thì khoảng ngắn mà chắc chắn («30 phút sau») có còn nhãn không (P-G53 ca 4b). **Đã chốt 31/12 10:05:** không; có quy ước thì chỉ khoảng dài hơn quy ước mới có nhãn; để trống thì mọi khoảng chắc chắn đều có.

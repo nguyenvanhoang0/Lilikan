@@ -247,12 +247,16 @@ pub fn change_tools(
             if let Some(step) = &back.kit {
                 next.kit = step.load_new(tx)?;
             }
-            // Lượt cũ có thể đã sửa một chỗ thiếu mô-đun gốc; trả về đúng chỗ thiếu đó thì được.
+            // Mô-đun gốc đã thiếu trước lượt cũ, hoặc đang thiếu sẵn, thì không do lượt hoàn tác này.
+            let known = [&turn.open_roots, &open_roots(catalog, &scope.state(&rows)?)];
             let open = open_roots(catalog, &scope.state(&next)?);
-            if open
-                .iter()
-                .any(|(code, roots)| turn.open_roots.get(code) != Some(roots))
-            {
+            if open.iter().any(|(code, roots)| {
+                roots.iter().any(|root| {
+                    !known
+                        .iter()
+                        .any(|open| open.get(code).is_some_and(|roots| roots.contains(root)))
+                })
+            }) {
                 return Err(state_conflict("Undo would leave a module without its root"));
             }
             if back.kit.is_some() {

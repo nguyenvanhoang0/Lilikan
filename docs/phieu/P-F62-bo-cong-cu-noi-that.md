@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 88–118 | 88–118 | 484 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 248–280 | 248–280 | 474 |
+| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 90–120 | 90–120 | 484 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–282 | 250–282 | 474 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
-| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–60 | 28–60 | 146 |
-| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 90–175 | 90–175 | 320 |
+| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 27–71 | 27–71 | 214 |
+| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 154–266 | 154–266 | 266 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 290–335 | 290–335 | 788 |
 
 ## Mục tiêu
