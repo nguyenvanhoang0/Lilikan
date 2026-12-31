@@ -13,6 +13,7 @@
     type StatusItemId,
     type StatusValues,
   } from "../lib/features/resume/status";
+  import { isVietnamese } from "../lib/editor/typing-settings";
   import { appCommands } from "../lib/bridge/app-commands";
   import { readList } from "../lib/features/review-queue/live-list";
   import { versionName, versionNumber } from "../lib/features/versions/labels";
@@ -231,6 +232,7 @@
     language: "",
     languages: 0,
     reviewCount,
+    vietnamese: isVietnamese(opened?.language_tag),
     goal: chapterLength,
     todayGoal,
     ideas: 0,
@@ -263,7 +265,13 @@
     {values}
     enabled={on}
     offered={LIVE_STATUS_ITEMS}
-    actions={["words", "review_queue", "last_backup", "version"]}
+    actions={[
+      "words",
+      "chapter_goal",
+      "review_queue",
+      "last_backup",
+      "version",
+    ]}
     backupError={backup?.failed ?? false}
     backupPaused={backup?.paused ?? false}
     onpaused={recovery ? () => (askRecovery = true) : undefined}
@@ -273,7 +281,7 @@
       if (id === "review_queue" && story) onreview(story);
       else if (id === "last_backup") onbackup();
       else if (id === "version") onversions();
-      else if (id === "words") onwords();
+      else if (id === "words" || id === "chapter_goal") onwords();
     }}
     onretry={() => void pane?.saveAgain()}
     {onbackup}

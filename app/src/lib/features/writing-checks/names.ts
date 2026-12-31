@@ -12,7 +12,8 @@ export interface NamedText {
 
 export interface NameMatch {
   readonly id: string;
-  readonly paragraphNo: number;
+  // Các đoạn có tên, tăng dần, không lặp.
+  readonly paragraphNos: readonly number[];
   readonly ranges: readonly TextRange[];
 }
 
@@ -118,7 +119,10 @@ export function findNames(
   if (names.length === 0) return [];
   const confirmed = patternsByFirstWord(names.filter((name) => name.confirmed));
   const pending = patternsByFirstWord(names.filter((name) => !name.confirmed));
-  const found = new Map<string, { paragraphNo: number; ranges: TextRange[] }>();
+  const found = new Map<
+    string,
+    { paragraphNos: number[]; ranges: TextRange[] }
+  >();
   for (const tokens of paragraphs) {
     const known = placesIn(tokens, confirmed);
     const placeOf = new Map<Token, NamePlace>();
@@ -134,7 +138,9 @@ export function findNames(
     });
     for (const { id, tokens: own } of [...known, ...waiting]) {
       const { paragraph, start } = own[0];
-      const entry = found.get(id) ?? { paragraphNo: paragraph.no, ranges: [] };
+      const entry = found.get(id) ?? { paragraphNos: [], ranges: [] };
+      if (entry.paragraphNos.at(-1) !== paragraph.no)
+        entry.paragraphNos.push(paragraph.no);
       entry.ranges.push({
         paragraphId: paragraph.id,
         start,

@@ -32,6 +32,8 @@ export interface ChecksHost {
   readonly editor: Editor | null;
   // Mã BCP 47 của bài.
   readonly lang: string;
+  // Độ dài Chương dự kiến (`ed.chapter_length`), như thanh trạng thái đọc (phiếu P-F79).
+  readonly chapterLength: number;
   // Null khi chưa đọc được chỗ của bài.
   readonly place: LibDocPlaceGetRes | null;
   readonly placeError: AppError | null;

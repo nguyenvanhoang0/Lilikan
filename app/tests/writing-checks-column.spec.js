@@ -3,7 +3,7 @@ import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";
 import { paperName } from "./support/paper-name.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
-// Cột Kiểm tra trên bài thật của Soạn thảo (phiếu P-F79): ca 3, 7 đến 10, 12, 15 đến 16.
+// Cột Kiểm tra trên bài thật của Soạn thảo (phiếu P-F79): ca 1 đến 4b, 6 đến 10, 12, 13, 15 đến 16.
 const SUDDEN =
   "Trời bỗng tối. Đò bỗng nghiêng, nước bỗng dâng. Hạnh bỗng đứng dậy, đèn bỗng tắt.";
 const LULLABY = "Ầu ơ, gió đưa cây cải về trời.";
@@ -250,4 +250,244 @@ test("forced colors keep the goal bar and the profile dots", async ({
   expect(track.border).toBeGreaterThan(0);
   expect(fill.filled).toBe(true);
   expect(dot.filled || dot.border > 0).toBe(true);
+});
+
+const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
+const hits = (page) => page.locator(".check-hit");
+const here = (page) => page.locator(".check-here");
+const walk = (page) => checks(page).locator("[data-check-walk]");
+
+// Ghi đè chữ đang tô thứ `index`, như tác giả bôi đen rồi gõ.
+async function rewrite(page, index, text) {
+  await hits(page)
+    .nth(index)
+    .evaluate((element) => {
+      element.ownerDocument.defaultView
+        .getSelection()
+        .selectAllChildren(element);
+      element.closest("[contenteditable]").focus();
+    });
+  await page.keyboard.insertText(text);
+}
+
+// Mỗi chỗ «bỗng» ở một đoạn, cách nhau quá một màn hình.
+const TALL = [
+  "Trời bỗng tối.",
+  "Đò bỗng nghiêng.",
+  "Nước bỗng dâng.",
+  "Đèn bỗng tắt.",
+].flatMap((line) => [line, ...Array.from({ length: 24 }, () => "")]);
+
+test("the walk goes through every place, wraps at both ends and keeps focus in the column", async ({
+  page,
+}) => {
+  await openChecks(page, TALL);
+  const row = go(page, "“bỗng” × 4");
+  await row.click();
+  await expect(walk(page)).toContainText("1 / 4");
+  await expect(here(page)).toHaveCount(1);
+  const next = button(walk(page), "Chỗ sau");
+  const placeOf = () =>
+    here(page).evaluate((element) =>
+      [...element.ownerDocument.querySelectorAll(".check-hit")].findIndex(
+        (hit) => hit.contains(element) || element.contains(hit),
+      ),
+    );
+  for (const [text, index] of [
+    ["2 / 4", 1],
+    ["3 / 4", 2],
+    ["4 / 4", 3],
+    ["1 / 4", 0],
+  ]) {
+    await next.click();
+    await expect(walk(page)).toContainText(text);
+    expect(await placeOf()).toBe(index);
+    await expect(here(page)).toBeInViewport();
+    await expect(next).toBeFocused();
+  }
+  await button(walk(page), "Chỗ trước").click();
+  await expect(walk(page)).toContainText("4 / 4");
+  await row.click();
+  await expect(walk(page)).toHaveCount(0);
+  await expect(hits(page)).toHaveCount(0);
+});
+
+test("the row being walked stays while its places are rewritten, until none is left", async ({
+  page,
+}) => {
+  await openChecks(page, [
+    "Có gió mát.",
+    "Rồi gió lặng, và gió nổi.",
+    "Hết gió.",
+  ]);
+  await page.clock.install();
+  const row = go(page, "“gió” × 4");
+  await row.click();
+  await button(walk(page), "Chỗ sau").click();
+  await expect(walk(page)).toContainText("2 / 4");
+
+  // Sửa chỗ đang đứng rồi thêm một chỗ: còn hai, dưới số lần báo mà dòng vẫn ở lại.
+  await rewrite(page, 1, "bão");
+  await expect(walk(page)).toContainText("còn 3 chỗ");
+  await rewrite(page, 0, "nắng");
+  await page.clock.runFor(1000);
+  await expect(walk(page)).toContainText("còn 2 chỗ");
+  const kept = checks(page).locator('[data-go][aria-pressed="true"]');
+  await expect(kept).toContainText("“gió”");
+  await button(walk(page), "Chỗ sau").click();
+  await expect(walk(page)).toContainText("1 / 2");
+  await expect(here(page)).toHaveText("gió");
+
+  // Chữ gõ thêm không tự vào lượt đang đi.
+  await editor(page).locator("p").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText(" Lại gió.");
+  await page.clock.runFor(1000);
+  await expect(walk(page)).toContainText("1 / 2");
+
+  await rewrite(page, 0, "mưa");
+  await rewrite(page, 0, "mưa");
+  await expect(walk(page)).toContainText("Đã sửa hết");
+  await expect(button(walk(page), "Chỗ sau")).toHaveCount(0);
+  await page.clock.runFor(1000);
+  await expect(walk(page)).toContainText("Đã sửa hết");
+  await page.clock.runFor(8000);
+  await expect(walk(page)).toHaveCount(0);
+  await expect(kept).toHaveCount(0);
+});
+
+test("focus goes to the next row when the finished row leaves", async ({
+  page,
+}) => {
+  await openChecks(page, ["Có gió, gió, gió. Rồi mưa, mưa, mưa, mưa."]);
+  await page.clock.install();
+  const titles = await checks(page).locator("[data-go] b").allTextContents();
+  const row = go(page, titles[0]);
+  await row.click();
+  const total = await hits(page).count();
+  for (let left = total; left > 0; left -= 1) await rewrite(page, 0, "ấy");
+  await expect(walk(page)).toContainText("Đã sửa hết");
+  await page.clock.runFor(1000);
+  await checks(page).locator('[data-go][aria-pressed="true"]').focus();
+  await page.clock.runFor(9000);
+  await expect(walk(page)).toHaveCount(0);
+  await expect(checks(page).locator("[data-go]").first()).toBeFocused();
+});
+
+test("the row leaves on Escape, on another row and when its kind is turned off", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN, LULLABY, LULLABY]);
+  const sudden = go(page, "“bỗng” × 5");
+  await sudden.click();
+  await go(page, "“ầu ơ").click();
+  await expect(walk(page)).toHaveCount(1);
+  await expect(walk(page)).toContainText("1 / 2");
+  await page.keyboard.press("Escape");
+  await expect(walk(page)).toHaveCount(0);
+  await sudden.click();
+  await expect(walk(page)).toContainText("1 / 5");
+  await turnOff(page, "Từ lặp gần nhau");
+  await expect(walk(page)).toHaveCount(0);
+  await expect(sudden).toHaveCount(0);
+  await expect(hits(page)).toHaveCount(0);
+});
+
+test("opening another Chapter ends the walk without saying everything is fixed", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  await go(page, "“bỗng” × 5").click();
+  await expect(walk(page)).toContainText("1 / 5");
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
+  await button(page, "Chương mới").click();
+  await expect(editor(page)).toHaveText("");
+  if ((await checks(page).count()) === 0)
+    await button(page, "Kiểm tra").click();
+  await expect(walk(page)).toHaveCount(0);
+  await expect(checks(page)).not.toContainText("Đã sửa hết");
+});
+
+async function showStatusItem(page, name) {
+  await button(page, "Mục trên thanh trạng thái").click();
+  await page.getByRole("menuitemcheckbox", { name, exact: true }).click();
+  await page.keyboard.press("Escape");
+}
+
+test("the expected Chapter length shows in the column, and the status bar item opens it", async ({
+  page,
+}) => {
+  await openChecks(page, [Array(200).fill("tre").join(" ")]);
+  await expect(section(page, "totals")).toContainText(
+    "Dự kiến 2.000 tiếng · 10 %",
+  );
+  await expect(checks(page).locator(".bar")).toBeVisible();
+  await button(page, "Kiểm tra").click();
+  await expect(checks(page)).toHaveCount(0);
+  await showStatusItem(page, "Độ dài chương dự kiến");
+  const goal = page.locator('[data-status-item="chapter_goal"]');
+  await expect(goal).toHaveText("Độ dài 10 %");
+  await expect(goal.getByRole("button")).toHaveAttribute(
+    "title",
+    "200 / 2.000 tiếng · độ dài Chương dự kiến",
+  );
+  await goal.getByRole("button").click();
+  await expect(checks(page)).toBeVisible();
+});
+
+test("a profile row says which paragraphs name it", async ({ page }) => {
+  await page.goto("/#/p/writing-checks-page");
+  const row = section(page, "wiki")
+    .locator("li")
+    .filter({ has: page.locator("b", { hasText: /^Hạnh ·/ }) });
+  await expect(row.locator("small")).toHaveText(/^Nhân vật · đoạn \d/);
+});
+
+// Đặt ngôn ngữ của Chương đang mở ở kho mẫu rồi mở lại app.
+async function reopenAs(page, language) {
+  const doc = (await sent(page, "edDocOpen")).at(-1).req.doc_id;
+  await page.addInitScript(
+    ([id, tag]) => {
+      globalThis.lilikanSample.languages = { [id]: tag };
+    },
+    [doc, language],
+  );
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(editor(page)).toBeVisible();
+}
+
+test("an English Chapter is checked and counted in English", async ({
+  page,
+}) => {
+  await openChecks(page, [
+    "The boat left the shore and the river took the light and the wind.",
+  ]);
+  await reopenAs(page, "en");
+  await expect(editor(page)).toHaveAttribute("lang", "en");
+  if ((await checks(page).count()) === 0)
+    await button(page, "Kiểm tra").click();
+  await expect(section(page, "totals")).toContainText("2.000 từ");
+  await expect(section(page, "repeat").locator("li")).toHaveCount(0);
+  await expect(page.locator('[data-status-item="words"]')).toHaveText("14 từ");
+});
+
+test("the middle spellcheck choice underlines every version but the Vietnamese one", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  const chapter = await page.evaluate(() => globalThis.location.hash);
+  await page.goto("/#/settings");
+  await page
+    .locator("[data-settings-general] nav button")
+    .filter({ hasText: "Soạn thảo" })
+    .click();
+  await page
+    .getByRole("radiogroup", { name: "Gạch chân lỗi chính tả" })
+    .getByRole("radio", { name: "Trừ bản tiếng Việt" })
+    .click();
+  await page.evaluate((hash) => (globalThis.location.hash = hash), chapter);
+  await expect(editor(page)).toHaveAttribute("spellcheck", "false");
+  await reopenAs(page, "en");
+  await expect(editor(page)).toHaveAttribute("spellcheck", "true");
 });

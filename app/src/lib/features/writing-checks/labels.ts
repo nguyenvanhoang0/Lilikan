@@ -30,6 +30,19 @@ export function paragraphList(numbers: readonly number[]): string {
     : t("writing_checks.paragraph.and", { list: parts.join(", "), last });
 }
 
+// Tên nhân vật có thể nằm rải khắp Chương; quá mấy cụm này thì chỉ ghi đoạn đầu và đoạn cuối.
+const MAX_RUNS = 4;
+
+export function paragraphSpan(numbers: readonly number[]): string {
+  const breaks = numbers.filter(
+    (no, index) => index > 0 && numbers[index - 1] !== no - 1,
+  );
+  const [first, last] = [numbers[0], numbers[numbers.length - 1]];
+  return breaks.length < MAX_RUNS
+    ? paragraphList(numbers)
+    : t("writing_checks.paragraph.range", { first, last });
+}
+
 export interface RowText {
   readonly title: string;
   readonly detail: string;

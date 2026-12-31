@@ -92,9 +92,13 @@
   });
 
   function goTo(key: string): void {
+    if (marker?.active?.key === key) {
+      marker.clear();
+      return;
+    }
     flushSync(() => watch?.flush());
     const ranges = report && rangesOf(report, key);
-    if (ranges) marker?.toggle(key, ranges);
+    if (ranges) marker?.start(key, ranges);
   }
 </script>
 
@@ -133,6 +137,7 @@
         showNotice={false}
         ongo={goTo}
         active={marker?.active}
+        onstep={(by: -1 | 1) => marker?.step(by)}
         onclear={() => marker?.clear()}
         bind:report
       />

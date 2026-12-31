@@ -30,6 +30,7 @@
     formatNumber,
     lengthText,
     paragraphList,
+    paragraphSpan,
     repeatText,
     scopeLabel,
     scopesOf,
@@ -38,6 +39,7 @@
     type WritingPlace,
   } from "./labels";
   import { limitsFor, type CheckLanguage } from "./limits";
+  import type { ActiveWalk } from "./live-text";
   import type { CheckRowData, TotalItem } from "./rows";
   import { PARAMS } from "../../types/gen/params";
   import {
@@ -65,8 +67,10 @@
     reviewCount?: number;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
     showNotice?: boolean;
-    // Khóa của dòng đang tô trên trang.
-    active?: string;
+    // Dòng đang tô trên trang và lượt đi qua các chỗ của nó.
+    active?: ActiveWalk;
+    // Sang chỗ trước hay chỗ sau của dòng đang tô.
+    onstep?: (by: -1 | 1) => void;
     // Esc trong cột: thôi tô.
     onclear?: () => void;
     ongo: (key: string, paragraphNos: readonly number[]) => void;
@@ -86,6 +90,7 @@
     reviewCount = 0,
     showNotice = true,
     active,
+    onstep,
     onclear,
     ongo,
     onopen,
@@ -147,9 +152,74 @@
         (arranging || !book.hidden.includes(section)),
     ),
   );
+  const activeKey = $derived(active?.key);
+  const walkDone = $derived(active?.many === true && active.total === 0);
   const sections = $derived(
-    report ? shownIds.map((section) => sectionOf(section, report)) : [],
+    report
+      ? shownIds.map((section) => keepActive(sectionOf(section, report)))
+      : [],
   );
+
+  // Dòng đang đi, như lần cuối bộ tính còn báo. Không phải `$state`: chỉ ghi và đọc khi tính lại `sections`.
+  let kept:
+    | {
+        readonly section: CheckSectionId;
+        readonly group: string;
+        readonly index: number;
+        readonly row: PlacedRow;
+      }
+    | undefined;
+
+  // Sửa vài chỗ thì bộ tính thôi báo, nhưng dòng đang đi vẫn ở đúng chỗ cũ tới khi đi hết (phiếu P-F79).
+  function keepActive(section: Section): Section {
+    const groups = section.groups ?? [{ title: "", rows: section.rows }];
+    for (const { title, rows } of groups) {
+      const index = rows.findIndex(({ key }) => key === activeKey);
+      if (index !== -1) {
+        kept = { section: section.id, group: title, index, row: rows[index] };
+        return section;
+      }
+    }
+    if (kept?.row.key !== activeKey || kept?.section !== section.id)
+      return section;
+    const { group, index, row } = kept;
+    const insert = (rows: readonly PlacedRow[]) =>
+      rows.toSpliced(index, 0, row);
+    const { groups: named, ...rest } = section;
+    const whole = { ...rest, note: "", off: undefined };
+    // Nhóm của dòng đã trống nên không còn trong danh sách nhóm.
+    if (!named) return { ...whole, rows: insert(section.rows) };
+    const own = named.some(({ title }) => title === group)
+      ? named
+      : [...named, { title: group, rows: [] }];
+    return {
+      ...whole,
+      rows: [...section.rows, row],
+      groups: own.map((item) =>
+        item.title === group ? { ...item, rows: insert(item.rows) } : item,
+      ),
+    };
+  }
+
+  // Dòng đang đi luôn thấy, kể cả khi thứ tự mới đẩy nó xuống dưới «Xem thêm».
+  const shownRows = (
+    rows: readonly PlacedRow[],
+    limit: number,
+    expanded: boolean,
+  ): readonly PlacedRow[] =>
+    expanded
+      ? rows
+      : rows.filter(({ key }, index) => index < limit || key === activeKey);
+
+  // «Đã sửa hết» ở lại đủ để đọc, như một thông báo ngắn, rồi dòng mới rời.
+  $effect(() => {
+    if (!walkDone) return;
+    const timer = globalThis.setTimeout(
+      () => onclear?.(),
+      PARAMS.cua_so.thong_bao_tu_an,
+    );
+    return () => globalThis.clearTimeout(timer);
+  });
 
   // Chỉ báo xong sau khi kho đã nhận. Lượt hỏng hiện ở đầu cột; cột không còn mở thì báo bằng thông báo ngắn.
   async function announce(
@@ -304,10 +374,10 @@
           title: t("writing_checks.wiki.pending", params),
           detail: t("writing_checks.wiki.pending_detail", {
             kind: entry.kind,
-            paragraphs: match.paragraphNo,
+            paragraphs: match.paragraphNos[0],
           }),
           dot: "pending",
-          paragraphNos: [match.paragraphNo],
+          paragraphNos: match.paragraphNos.slice(0, 1),
           actions: [
             {
               label: t("writing_checks.wiki.link"),
@@ -337,9 +407,12 @@
           name: entry.name,
           count: match.ranges.length,
         }),
-        detail: entry.kind,
+        detail: t("writing_checks.wiki.mention_detail", {
+          kind: entry.kind,
+          paragraphs: paragraphSpan(match.paragraphNos),
+        }),
         dot: "entry",
-        paragraphNos: [match.paragraphNo],
+        paragraphNos: match.paragraphNos,
         actions: [
           {
             label: t("writing_checks.wiki.open"),
@@ -559,7 +632,7 @@
     element?.closest<HTMLElement>("[data-check-row]")?.dataset.checkRow;
 
   $effect.pre(() => {
-    void [report, book.dismissed, wiki];
+    void [report, book.dismissed, wiki, activeKey];
     const active = root?.ownerDocument.activeElement;
     const key = root?.contains(active ?? null) ? keyOf(active) : undefined;
     held =
@@ -569,7 +642,7 @@
   });
 
   $effect(() => {
-    void [report, book.dismissed, wiki];
+    void [report, book.dismissed, wiki, activeKey];
     const page = root?.ownerDocument;
     const wanted = restored;
     restored = undefined;
@@ -629,7 +702,11 @@
           <Checkbox
             label={t(`writing_checks.kind.${kind}`)}
             checked={!book.off.includes(kind)}
-            onchange={(checked: boolean) => book.setOff(kind, !checked)}
+            onchange={(checked: boolean) => {
+              // Tắt loại nào thì dòng đang đi của loại đó cũng rời.
+              if (!checked) onclear?.();
+              book.setOff(kind, !checked);
+            }}
           />
         {/each}
       </fieldset>
@@ -642,7 +719,10 @@
         {@const expanded = book.expanded.includes(section.id)}
         {@const groups = section.groups ?? [{ title: "", rows: section.rows }]}
         {@const rest = groups.reduce(
-          (sum, group) => sum + Math.max(0, group.rows.length - limit),
+          (sum, group) =>
+            sum +
+            group.rows.length -
+            shownRows(group.rows, limit, false).length,
           0,
         )}
         <section
@@ -732,11 +812,12 @@
                     ? `${id}-${section.id}-${order}`
                     : undefined}
                 >
-                  {#each expanded ? group.rows : group.rows.slice(0, limit) as row (row.key)}
+                  {#each shownRows(group.rows, limit, expanded) as row (row.key)}
                     <CheckRow
                       {row}
                       asking={asking === row.key}
-                      active={active === row.key}
+                      active={active?.key === row.key ? active : undefined}
+                      {onstep}
                       ongo={() => ongo(row.key, row.paragraphNos)}
                       onask={(open: boolean) =>
                         (asking = open ? row.key : undefined)}

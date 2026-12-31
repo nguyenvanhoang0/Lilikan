@@ -102,9 +102,13 @@
 
   function goTo(key: string): void {
     const go = () => {
+      if (marker?.active?.key === key) {
+        marker.clear();
+        return;
+      }
       flushSync(() => watch?.flush());
       const ranges = report && rangesOf(report, key);
-      if (ranges) marker?.toggle(key, ranges);
+      if (ranges) marker?.start(key, ranges);
     };
     if (tools) tools.leaveWindow(go);
     else go();
@@ -153,10 +157,12 @@
     place={host.place?.kind === "chapter" ? "chapter" : "draft"}
     situation={host.readOnly ? "read_only" : "normal"}
     {book}
+    goal={host.place?.kind === "chapter" ? host.chapterLength : undefined}
     wiki={stored?.shown ? stored.names : null}
     showNotice={false}
     ongo={goTo}
     active={marker?.active}
+    onstep={(by: -1 | 1) => marker?.step(by)}
     onclear={() => marker?.clear()}
     onopen={openProfile}
     onlink={() => undefined}
@@ -171,12 +177,22 @@
     background: var(--color-find);
   }
 
+  :global(.ProseMirror .check-here) {
+    background: var(--color-find-current);
+  }
+
   /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
   @media (forced-colors: active) {
     :global(.ProseMirror .check-hit) {
       forced-color-adjust: none;
       background: Mark;
       color: MarkText;
+    }
+
+    :global(.ProseMirror .check-here) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
     }
   }
 </style>
