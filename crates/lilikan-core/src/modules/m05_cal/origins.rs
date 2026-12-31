@@ -82,6 +82,31 @@ pub fn set_story_origins<'db>(
     Ok(())
 }
 
+/// Đọc hai mốc gốc và ngưỡng, kể cả khi `tl.world` tắt; mốc trả theo phút thế giới. Trả
+/// `notfound.object` khi thiếu Truyện, `input.invalid` khi phạm vi không phải Truyện.
+pub fn story_origins(t: &Connection, story_id: StoryId) -> Result<StoryOrigins> {
+    require_story(t, story_id.0)?;
+    let (world_start, narrator, gap_threshold_min): (Option<String>, Option<String>, _) = t
+        .query_row(
+            "SELECT world_start_mark,narrator_mark,gap_threshold_min
+             FROM cal_story_origins WHERE story_id=?",
+            [story_id.to_bytes()],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?
+        .unwrap_or_default();
+    let mark = |stored: Option<String>| {
+        stored
+            .map(|text| read_world(text).map(Mark::World))
+            .transpose()
+    };
+    Ok(StoryOrigins {
+        world_start: mark(world_start)?,
+        narrator: mark(narrator)?,
+        gap_threshold_min,
+    })
+}
+
 /// Phút của mốc truyện bắt đầu kể, trống khi chưa đặt.
 pub(super) fn narrator(t: &Connection, story: StoryId) -> Result<Option<f64>> {
     let stored: Option<String> = t

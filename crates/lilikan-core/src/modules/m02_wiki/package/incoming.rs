@@ -40,8 +40,13 @@ pub(super) fn support(
     record: &Value,
     group: &[Value],
 ) -> Result<IncomingSupport, AppError> {
-    let Record::Profile(_, profile) = Record::decode(record)? else {
-        return Ok(IncomingSupport::Unsupported);
+    let profile = match Record::decode(record)? {
+        Record::Profile(_, profile) => profile,
+        // Bản ghi con thay từng hàng, nên không chặn lựa chọn Lấy của Doc hay ý.
+        Record::Link(_) | Record::Adoption(_) | Record::Mark(_) | Record::Review(_) => {
+            return Ok(IncomingSupport::Allowed);
+        }
+        _ => return Ok(IncomingSupport::Unsupported),
     };
     let links = read_links(group, Some(profile.id), |id| id)?;
     profile_support(db, &profile, &links)
@@ -182,7 +187,6 @@ fn table_in_use(
         let rows = query.query_map([id.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?;
         Ok(rows.collect::<Result<_, _>>()?)
     };
-    let names: BTreeSet<_> = details.names.iter().map(|item| item.name_id).collect();
     let fields: BTreeSet<_> = details
         .attributes
         .iter()
@@ -197,14 +201,8 @@ fn table_in_use(
         "SELECT DISTINCT c.attribute_id FROM wiki_attributes a
          JOIN wiki_citations c ON c.attribute_id=a.attribute_id WHERE a.profile_id=?1",
     )?;
-    let links = used(
-        "SELECT DISTINCT n.name_id FROM wiki_names n
-         JOIN wiki_text_links l ON l.name_id=n.name_id WHERE n.profile_id=?1",
-    )?;
     Ok(if citations.iter().any(|id| !fields.contains(id)) {
         Some("wiki_citations")
-    } else if links.iter().any(|id| !names.contains(id)) {
-        Some("wiki_text_links")
     } else if section_bodies(db, id)?
         .iter()
         .any(|(code, _)| !sections.contains(code.as_str()))
@@ -298,7 +296,15 @@ pub(super) fn prepare(
         .sections
         .iter()
         .map(|item| item.section_code.clone());
+    let names = names.collect::<Vec<_>>();
     for (sql, keep) in [
+        (
+            // Như gỡ bí danh bằng tay: liên kết ở lại, chỉ thôi ghi tên.
+            "UPDATE wiki_text_links SET name_id=NULL WHERE name_id IN
+                (SELECT name_id FROM wiki_names WHERE profile_id=?1
+                 AND lower(hex(name_id)) NOT IN (SELECT value FROM json_each(?2)))",
+            names.clone(),
+        ),
         (
             "DELETE FROM wiki_attributes WHERE profile_id=?1
                 AND lower(hex(attribute_id)) NOT IN (SELECT value FROM json_each(?2))",
@@ -307,7 +313,7 @@ pub(super) fn prepare(
         (
             "DELETE FROM wiki_names WHERE profile_id=?1
                 AND lower(hex(name_id)) NOT IN (SELECT value FROM json_each(?2))",
-            names.collect(),
+            names,
         ),
         (
             "DELETE FROM wiki_sections WHERE profile_id=?1

@@ -2,12 +2,13 @@
 
 use std::{
     fs,
+    path::PathBuf,
     sync::{Mutex, mpsc},
     time::Duration,
 };
 
 use lilikan_core::{
-    common::id::OpId,
+    common::id::{OpId, StoryId},
     foundation::{
         n1_vault::{
             core_events::CoreEvent,
@@ -23,7 +24,7 @@ use lilikan_core::{
 use rusqlite::Connection;
 
 use super::*;
-use crate::tests::{Harness, finish};
+use crate::tests::{Harness, failure_codes, finish, with_recorder};
 
 const WAIT: Duration = Duration::from_secs(15);
 
@@ -38,11 +39,11 @@ impl SearchProjector for HeldProjection {
     }
 
     fn source_part(&self) -> &'static str {
-        "m02_wiki"
+        "test_part"
     }
 
     fn source_kind(&self) -> &'static str {
-        "wiki_profile"
+        "test_kind"
     }
 
     fn event_kinds(&self) -> &'static [&'static str] {
@@ -86,19 +87,11 @@ impl RestoreRegistry for RejectRegistration {
     }
 }
 
-#[test]
-fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
-    // Nghiệm thu P-B24: từ chối tại biên công bố, thử lại qua IPC, rồi hủy C13 tại biên lô.
-    let root = tempfile::tempdir().unwrap();
-    let source_folder = root.path().join("source");
-    let destination = root.path().join("destination");
-    let data = root.path().join("data");
-    fs::create_dir(&source_folder).unwrap();
-    fs::create_dir(&destination).unwrap();
-    fs::create_dir(&data).unwrap();
+/// Gói Toàn Thư viện của một kho có một Truyện.
+fn packaged_story(root: &Path, source_folder: &Path) -> (PathBuf, StoryId) {
     let (source, _) = vault_open(VaultOpenReq {
         op_id: OpId::new(),
-        workspace_directory: root.path().join("source-data").to_str().unwrap().into(),
+        workspace_directory: root.join("source-data").to_str().unwrap().into(),
         vault_folder: Some(source_folder.to_str().unwrap().into()),
     })
     .unwrap();
@@ -109,7 +102,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
         &source,
         &CaptureRequest {
             job_id: Uuid::new_v4(),
-            destination: &source_folder,
+            destination: source_folder,
             scope: PackageScope::Library,
             history: HistoryPolicy::Full,
             policy_version: 1,
@@ -119,11 +112,25 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
         || false,
     )
     .unwrap();
+    (package.directory, story_id)
+}
+
+#[test]
+fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
+    // Nghiệm thu P-B24: từ chối tại biên công bố, thử lại qua IPC, rồi hủy C13 tại biên lô.
+    let root = tempfile::tempdir().unwrap();
+    let source_folder = root.path().join("source");
+    let destination = root.path().join("destination");
+    let data = root.path().join("data");
+    fs::create_dir(&source_folder).unwrap();
+    fs::create_dir(&destination).unwrap();
+    fs::create_dir(&data).unwrap();
+    let (package, story_id) = packaged_story(root.path(), &source_folder);
     let registry = RegistryRestore(&data);
     let staging = registry.staging_root();
     let request = RestoreVaultRequest {
         job_id: Uuid::new_v4(),
-        package_directory: &package.directory,
+        package_directory: &package,
         vault_folder: &destination,
         staging_root: &staging,
     };
@@ -155,7 +162,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     let committed_story = lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap();
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
-    let mut projectors = SearchProjectors::default();
+    let mut projectors = search_projectors().unwrap();
     projectors
         .register(HeldProjection {
             entered,
@@ -171,7 +178,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     let restore = app.call(
         "vault_backup_restore",
         json!({"op_id": request.job_id,
-        "package_directory": package.directory, "vault_folder": destination}),
+        "package_directory": package, "vault_folder": destination}),
     );
     assert_eq!(restore["job_id"], request.job_id.to_string());
     let restored = finish(&app, request.job_id);
@@ -221,8 +228,9 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
 }
 
 // Nghiệm thu P-M84: chỉ cần có loại quan hệ là sao lưu Truyện từng dừng vì thiếu codec m03_rel.
+// Nghiệm thu P-M96: có thêm hệ cấp bậc và cây kỹ năng thì vẫn sao lưu được.
 #[test]
-fn backs_up_a_story_that_has_relation_types() {
+fn backs_up_a_story_that_has_relation_types_and_ranks() {
     use lilikan_core::{
         foundation::{
             n1_vault::package::open_package,
@@ -230,7 +238,11 @@ fn backs_up_a_story_that_has_relation_types() {
                 CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set,
             },
         },
-        modules::m03_rel::seed_types,
+        modules::{
+            m02_wiki::WikiReadProvider,
+            m03_rel::{Ranks, Skills, seed_types},
+            m04_tl::TimelineReadProvider,
+        },
     };
 
     let directory = tempfile::tempdir().unwrap();
@@ -245,7 +257,7 @@ fn backs_up_a_story_that_has_relation_types() {
     let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id;
-    for key in ["wiki.prof", "wiki.rel"] {
+    for key in ["wiki.prof", "wiki.rel", "wiki.stat"] {
         cfg_module_set(
             &vault,
             CfgModuleSetReq {
@@ -261,6 +273,24 @@ fn backs_up_a_story_that_has_relation_types() {
         .unwrap();
     }
     seed_types(&vault, story_id.0, 2).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let (wiki, timeline) = (&WikiReadProvider, &TimelineReadProvider);
+            Ranks::new(tx, wiki, timeline).create_rank_system(
+                OpId::new(),
+                story_id.0,
+                "Cảnh giới tu luyện",
+                "character",
+                3,
+            )?;
+            Skills::new(tx, wiki, timeline).create_skill_tree(
+                OpId::new(),
+                story_id.0,
+                "Kiếm thuật",
+                3,
+            )
+        })
+        .unwrap();
     let (codecs, _) = super::package_codecs().unwrap();
     let package = capture_package(
         &vault,
@@ -277,7 +307,9 @@ fn backs_up_a_story_that_has_relation_types() {
     )
     .unwrap();
     let records = open_package(&package.directory, &codecs).unwrap().records;
-    assert!(records.iter().any(|record| record["kind"] == "rel_type"));
+    for kind in ["rel_type", "rel_rank_system", "rel_skill_tree"] {
+        assert!(records.iter().any(|record| record["kind"] == kind));
+    }
 }
 
 // Nghiệm thu P-M86: thiếu ở một chiều thì một mệnh đề cũng làm hỏng sao lưu hoặc phục hồi.
@@ -289,6 +321,57 @@ fn proposition_codec_is_registered_for_backup_and_restore() {
     for result in [
         capture.register(&PropositionPackageCodec),
         restore.register(&PropositionPackageCodec),
+    ] {
+        assert_eq!(result.unwrap_err().code, "input.invalid");
+    }
+}
+
+// Hợp đồng P-G41: kho đã về đủ mà chỉ mục tìm không khởi động được thì không tính là phục hồi lỗi.
+#[test]
+fn a_restored_vault_without_its_index_is_not_a_failed_restore() {
+    with_recorder(
+        "backup::tests::a_restored_vault_without_its_index_is_not_a_failed_restore",
+        |root, recorder| {
+            let (source, destination) = (root.join("source"), root.join("destination"));
+            let data = root.join("data");
+            for folder in [&source, &destination, &data] {
+                fs::create_dir(folder).unwrap();
+            }
+            let (package, _) = packaged_story(root, &source);
+            // Bảng việc hỏng khóa nên việc dựng chỉ mục không được ghi nhận.
+            let jobs = Jobs::default();
+            let poison = std::panic::AssertUnwindSafe(|| {
+                jobs.start(
+                    Uuid::new_v4(),
+                    json!(null),
+                    None,
+                    false,
+                    || panic!("poison the job table"),
+                    |_| Err(AppError::new("internal.bug")),
+                )
+            });
+            assert!(std::panic::catch_unwind(poison).is_err());
+            let job = Uuid::new_v4();
+            let reporter = recorder.sample_reporter();
+            let error = restore(&data, &package, &destination, &jobs, job, &reporter).unwrap_err();
+            assert_eq!(error.detail.as_deref(), Some("Job table mutex poisoned"));
+            let registered = RegistryRestore(&data).registered_job(job).unwrap();
+            assert!(registered.unwrap().vault_folder.is_some());
+            recorder.shutdown();
+            assert!(failure_codes(root).is_empty());
+        },
+    );
+}
+
+// Nghiệm thu P-M85: M7 không có dòng trong sổ đối tượng, nên thiếu codec thì sao lưu vẫn báo
+// xong mà bỏ mọi dữ kiện. Đăng ký lại bị từ chối nghĩa là codec đã có mặt ở cả hai chiều.
+#[test]
+fn fact_codec_is_registered_for_backup_and_restore() {
+    use lilikan_core::modules::m07_facts::FactPackageCodec;
+    let (mut capture, mut restore) = package_codecs().unwrap();
+    for result in [
+        capture.register(&FactPackageCodec),
+        restore.register(&FactPackageCodec),
     ] {
         assert_eq!(result.unwrap_err().code, "input.invalid");
     }

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Truyện, Đối chiếu bản dịch, Thuật ngữ.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-129, MD-130. Năm lệnh thuật ngữ có sẵn. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-129, MD-130. Năm lệnh thuật ngữ có sẵn. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254, MD-258.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
+- **Cần có trước** [P-F59](P-F59-noi-ra-ban-dich.md) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294) ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–120 | 1–120 | 570 |
-| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 110–126 | 110–126 | 266 |
+| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 114–130 | 114–130 | 266 |
 | 3 | `docs/phieu/P-E12-thuat-ngu-ban-dich.md` | dòng 24–60 | 24–60 | 467 |
 | 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 204–212 | 204–212 | 309 |
 
@@ -26,14 +26,15 @@
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Bật «Bản dịch song song»; Truyện có bản dịch | cột mã ngôn ngữ ở trang Truyện, trang Quyển: «—», «Chưa rà», «Đã rà», «Cần rà»; đọc bằng một lượt của P-G25 |
+| 1 | Bật «Bản dịch song song»; Truyện có bản dịch | cột mã ngôn ngữ ở trang Truyện, trang Quyển: «—», «Trống», «Chưa rà», «Đã rà», «Cần rà»; đọc bằng một lượt của P-G25 |
 | 2 | Nhiều ngôn ngữ | một cột cho mỗi ngôn ngữ đang có, quá hai thì chọn ở ô «Bản dịch» |
-| 3 | Lọc «Cần rà», «Chưa dịch»; bấm một ô | đúng Chương; mở hai khung ở bản dịch đó, chưa có thì mở hộp tạo |
+| 3 | Lọc «Cần rà», «Chưa dịch» (gồm cả bản còn trống); bấm một ô | đúng Chương; mở hai khung ở bản dịch đó, chưa có thì mở hộp tạo |
 | 4 | Công cụ tắt, hay chưa có bản dịch nào | không có cột |
 | 5 | Bôi chữ ở **bản gốc**, chuột phải hoặc thanh nổi | đã có thuật ngữ: hiện cách dịch, ghi chú và «Chèn vào bản dịch» tại con trỏ của khung dịch; chưa có: «Thêm vào thuật ngữ…» với ô Gốc điền sẵn |
 | 6 | Chữ khớp nhiều thuật ngữ; khác hoa thường | liệt kê hết; theo luật khớp của lõi |
 | 7 | Không khung dịch nào đang mở; khung dịch chỉ đọc | có Sao chép, không có Chèn |
 | 8 | Chèn rồi Ctrl+Z | hoàn tác đúng một bước |
+| 8b | Đổi Đích của một thuật ngữ đã duyệt từ «Heart Sword» sang tên khác | thông báo và trang đọc có «Tìm «Heart Sword» trong bản dịch EN», mở Tìm kiếm đã điền tên cũ; không tự thay chữ (cần ca 10b của P-G25) |
 | 9 | 1.000 Chương | trang Truyện mở không chậm hơn nay quá 100 ms |
 
 ## Phạm vi sửa
@@ -47,6 +48,7 @@
 - Chương có hai bản cùng ngôn ngữ: ô hiện trạng thái cần chú ý nhất kèm «2 bản», bấm thì chọn bản. Có nhãn và bộ lọc «Thiếu bản nguồn».
 - **Khớp thuật ngữ ở giao diện** từ `tr_term_list`: cả cụm, bỏ khoảng trắng hai đầu, không phân biệt hoa thường, có phân biệt dấu. Đã duyệt đứng trước; Đề xuất có nhãn và chèn được; Từ chối hiện mờ, không chèn. `lang.term` tắt thì ẩn cả mục.
 - Nhiều khung dịch cùng mở: tra và chèn theo khung dịch đang giữ quyền sửa; không khung nào giữ thì lấy khung dịch dùng gần nhất để tra, chỉ có Sao chép.
+- Bản dịch chưa rà lần nào: cột ghi «Chưa rà», bản chưa có chữ ghi «Trống» (`has_text` của P-G25). Đầu khung vẫn ghi «Khớp với VI v2» theo chốt 28/12: ở đó tác giả đang nhìn thấy bản dịch, còn ở danh sách thì câu ấy đọc như đã xong.
 
 ## Miền hỗ trợ
 

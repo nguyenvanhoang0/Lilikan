@@ -1082,18 +1082,14 @@ fn keeps_progress_and_publications_separate_by_language() {
             before.draft_done,
             before.edited,
             before.published,
-            before.backlog
+            before.backlog.clone()
         ),
         (1, 1, 0, vec![chapter])
     );
-    let wrong_case = f.scope(chapter, target, "VI");
-    assert_eq!(
-        confirm_readiness(&f.vault, wrong_case, vi, 35)
-            .unwrap_err()
-            .code,
-        "input.invalid"
-    );
-    assert!(f.summary(target, "VI").backlog.is_empty());
+    // P-G24 ca 3: hoa thường và biến thể vùng là cùng một ngôn ngữ.
+    for same in ["VI", "vi-VN"] {
+        assert_eq!(f.summary(target, same), before);
+    }
     let en_summary = f.summary(target, "en");
     assert_eq!(
         (
@@ -1234,6 +1230,8 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
 mod b55;
 mod b88;
 mod codec;
+mod g22;
+mod g24;
 mod m80;
 mod moved;
 

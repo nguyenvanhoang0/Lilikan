@@ -3,6 +3,7 @@ import { foldVi } from "../text/fold-vi";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { VolumeId } from "../types/gen/VolumeId";
+import { PARAMS } from "../types/gen/params";
 import { fail, wrapSampleCommands } from "./sample-commands";
 import type {
   DocKindFilter,
@@ -293,6 +294,8 @@ function searchDrafts(
     }
   }
   const segments = rows.length - titleRows;
+  const cap = PARAMS.hieu_nang.tim_tran_dem;
+  const capped = segments > cap;
   return {
     // Quá giới hạn thì lõi giữ các dòng có hạng cao nhất.
     rows:
@@ -300,11 +303,12 @@ function searchDrafts(
         ? rows.sort((a, b) => a.rank - b.rank).slice(0, req.limit)
         : rows,
     counts: {
-      segments,
-      chapters_matched: chaptersMatched,
+      segments: capped ? cap : segments,
+      chapters_matched: capped ? 0 : chaptersMatched,
       chapters_in_scope: chaptersInScope,
-      drafts_matched: draftsMatched,
+      drafts_matched: capped ? 0 : draftsMatched,
     },
+    counts_capped: capped,
     volumes: [...coverage.values()],
     chapters,
   };
@@ -424,6 +428,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
         index: {
           generation,
           updating: Date.now() < updatingUntil,
+          stalled: false,
           analyzer_version: generation,
         },
         rebuilding,

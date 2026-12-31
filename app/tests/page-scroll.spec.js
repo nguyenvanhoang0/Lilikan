@@ -103,7 +103,7 @@ test("E18-1 a gate longer than the window scrolls below the frame", async ({
   await page.setViewportSize({ width: 360, height: 240 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Chưa mở kho" }),
+    page.getByRole("heading", { name: "Chưa mở được kho" }),
   ).toBeVisible();
   expect(await pageOverflow(page)).toBeGreaterThan(0);
   expect(await gutters(page)).toEqual([
@@ -224,7 +224,7 @@ test("E18-4 sticky bars sit right below the frame", async ({ page }) => {
       heading(page).locator("xpath=.."),
       0,
     ],
-    ["#/p/wiki-edit", page.getByRole("toolbar"), 0],
+    ["#/p/wiki-edit-sample", page.getByRole("toolbar"), 0],
     ["#/p/ideas-sample", page.locator("[data-idea-detail]"), 8],
   ]) {
     await page.goto(`/${hash}`);

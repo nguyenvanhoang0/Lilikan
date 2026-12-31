@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 e3324a04b2016c7de153770f4151c7f6192ac2c1898359cd168f5dc990335cde
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 6c148c4403b634aa1e98f0a29dba9199baa2e4d42ad5be0c3f443cf14c75a954
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 export const KIND = {
   "asset": "asset",
@@ -79,6 +79,7 @@ export const EVENT_KIND = {
   "cal.calendar_changed": "cal.calendar_changed",
   "cal.time_changed": "cal.time_changed",
   "doc.created": "doc.created",
+  "doc.language_changed": "doc.language_changed",
   "doc.main_changed": "doc.main_changed",
   "doc.renamed": "doc.renamed",
   "doc.saved": "doc.saved",
@@ -88,6 +89,7 @@ export const EVENT_KIND = {
   "object.purged": "object.purged",
   "object.restored": "object.restored",
   "scope.level_changed": "scope.level_changed",
+  "scope.setting_changed": "scope.setting_changed",
   "structure.created": "structure.created",
   "structure.moved": "structure.moved",
   "structure.updated": "structure.updated",
@@ -95,6 +97,8 @@ export const EVENT_KIND = {
   "tl.order_changed": "tl.order_changed",
   "tl.scene_changed": "tl.scene_changed",
   "version.created": "version.created",
+  "version.removed": "version.removed",
+  "version.renamed": "version.renamed",
   "wiki.profile_changed": "wiki.profile_changed",
   "wiki.profile_merged": "wiki.profile_merged"
 } as const;
@@ -102,12 +106,15 @@ export const EVENT_KIND = {
 export const SETTING_KEY = {
   "local": {
     "backup.destination": "backup.destination",
+    "ed.auto_pair": "ed.auto_pair",
     "ed.chapter_length": "ed.chapter_length",
+    "ed.check_items": "ed.check_items",
     "ed.font": "ed.font",
     "ed.font_size": "ed.font_size",
     "ed.frame_actions": "ed.frame_actions",
     "ed.highlight_roles": "ed.highlight_roles",
     "ed.quick_open_target": "ed.quick_open_target",
+    "ed.quote_style": "ed.quote_style",
     "ed.restore_tabs": "ed.restore_tabs",
     "ed.scene_break_backspace": "ed.scene_break_backspace",
     "journal.enabled": "journal.enabled",

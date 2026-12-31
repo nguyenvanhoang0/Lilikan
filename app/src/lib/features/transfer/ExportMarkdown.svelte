@@ -17,6 +17,7 @@
   import Pane from "./Pane.svelte";
   import {
     asksToReplace,
+    emptyReason,
     existingFiles,
     type ExportEntry,
     type ExportRequest,
@@ -79,8 +80,8 @@
   }: Props = $props();
 
   const SHOWN_FILES = 2;
-  // Số tên tệp đã có mà hộp hỏi liệt kê.
-  const SHOWN_CONFLICTS = 8;
+  // Số tên tệp mà hộp hỏi và danh sách tệp thừa liệt kê.
+  const SHOWN_NAMES = 8;
 
   let storyId = $state(untrack(() => initial.story_id));
   let scope = $state<ExportScope>(untrack(() => initial.scope));
@@ -105,9 +106,16 @@
   const entry = $derived(
     entries.find(({ id }) => id === picked) ?? entries[0] ?? null,
   );
+  // Phạm vi không có gì để xuất thì nói ngay ở biểu mẫu (phiếu P-G29).
+  const empty = $derived(
+    !loaded || scope === "chapter"
+      ? null
+      : emptyReason(scope === "volume" ? entry : story, includeArchived),
+  );
   const ready = $derived(
     !blocked &&
       loaded &&
+      empty === null &&
       directory !== null &&
       (scope === "story" || entry !== null),
   );
@@ -173,6 +181,19 @@
   });
 </script>
 
+{#snippet names(files: readonly string[])}
+  <ul class="names">
+    {#each files.slice(0, SHOWN_NAMES) as file (file)}
+      <li>{file}</li>
+    {/each}
+    {#if files.length > SHOWN_NAMES}
+      <li>
+        {t("transfer.export.more_files", { count: files.length - SHOWN_NAMES })}
+      </li>
+    {/if}
+  </ul>
+{/snippet}
+
 <div class="view">
   <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
   {#if situation === "loading"}
@@ -195,6 +216,15 @@
         {/if}
         {#if result.truncated}
           <p class="note">{t("studio.export.truncated_names")}</p>
+        {/if}
+        {#if result.archived}
+          <p>
+            {t("transfer.export.done_archived", { count: result.archived })}
+          </p>
+        {/if}
+        {#if result.leftovers?.length}
+          <p>{t("transfer.export.leftovers")}</p>
+          {@render names(result.leftovers)}
         {/if}
         {#snippet actions()}
           <Button label={t("settings.common.close")} onclick={onback} />
@@ -256,6 +286,17 @@
               {/if}
             </div>
           {/if}
+          {#if empty !== null}
+            <p role="status">
+              {#if empty === "archived"}
+                {t("transfer.export.empty.archived")}
+              {:else if scope === "volume"}
+                {t("library.volume.chapters_empty")}
+              {:else}
+                {t("transfer.export.empty.chapter")}
+              {/if}
+            </p>
+          {/if}
           <div class="field">
             <span class="label">{t("transfer.export.version")}</span>
             <span>{t("transfer.export.version_text")}</span>
@@ -270,7 +311,12 @@
           </div>
           <div class="field">
             <span class="label">{t("transfer.export.destination")}</span>
-            <span class="path" title={directory} data-path>
+            <span
+              class="path"
+              class:unset={directory === null}
+              title={directory}
+              data-path
+            >
               {directory === null
                 ? t("transfer.export.no_destination")
                 : middlePath(directory)}
@@ -282,7 +328,12 @@
           </div>
           {#snippet actions()}
             <Button label={t("settings.common.cancel")} onclick={onback} />
-            <span bind:this={submitSlot}>
+            <span
+              bind:this={submitSlot}
+              title={directory === null
+                ? t("transfer.export.needs_destination")
+                : undefined}
+            >
               <Button
                 variant="primary"
                 label={t("transfer.export.submit")}
@@ -316,18 +367,7 @@
   oncancel={() => void keepOld()}
 >
   <p>{t("studio.export.replace_description")}</p>
-  <ul class="conflicts">
-    {#each conflicts.slice(0, SHOWN_CONFLICTS) as file (file)}
-      <li>{file}</li>
-    {/each}
-    {#if conflicts.length > SHOWN_CONFLICTS}
-      <li>
-        {t("transfer.export.more_files", {
-          count: conflicts.length - SHOWN_CONFLICTS,
-        })}
-      </li>
-    {/if}
-  </ul>
+  {@render names(conflicts)}
   {#snippet footer()}
     <Button
       label={t("studio.export.keep_old")}
@@ -401,6 +441,10 @@
     white-space: nowrap;
   }
 
+  .path.unset {
+    color: var(--color-text-muted);
+  }
+
   code {
     padding: var(--border-width) var(--space-1);
     border-radius: var(--space-1);
@@ -416,7 +460,7 @@
     cursor: default;
   }
 
-  .conflicts {
+  .names {
     margin: var(--space-2) 0 0;
     padding-inline-start: var(--space-5);
     overflow-wrap: anywhere;

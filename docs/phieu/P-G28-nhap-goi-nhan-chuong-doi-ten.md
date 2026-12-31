@@ -2,21 +2,26 @@
 
 - **Tạo lúc** 2026-12-30 12:45 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1528](https://github.com/nguyenvanhoang0/Lilikan/pull/1528). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL chốt 31/12 theo mô phỏng vòng 2 [#1550](https://github.com/nguyenvanhoang0/Lilikan/pull/1550). Chủ dự án chốt 31/12 08:03, câu 28 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1550 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G28`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G28`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 219 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 1–80 | 1–80 | 243 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 420 |
-| 4 | `docs/phieu/P-A64-xem-truoc-goi-du-du-lieu.md` | dòng 30–70 | 30–70 | 927 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 228 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 405 |
+| 3 | `docs/phieu/P-A64-xem-truoc-goi-du-du-lieu.md` | dòng 30–70 | 30–70 | 927 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 159 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 100–120 | 100–120 | 52 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 438–470 | 438–470 | 179 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 288–323 | 288–323 | 121 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 28–58 | 28–58 | 83 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/resume.rs` | dòng 849–915 | 849–915 | 211 |
 
 ## Mục tiêu
 
@@ -42,17 +47,24 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 | 7 | Nhập lần hai cùng gói | báo không có gì mới |
 | 8 | Áp «Nhận từ gói» cho tất cả, có mục bị khóa | mục khóa giữ nguyên, kể tên |
 | 9 | Đổi ngôn ngữ ở một máy, viết thêm ở máy kia | nhận chữ và tên; dấu «Ngôn ngữ giữ như máy này» |
-| 10 | Phục hồi kho có nhiều lần đăng và mốc «Đã đăng», rồi bỏ lần đăng cuối | mốc trước đó trở lại đúng thứ tự: gói nay xếp `work_progress` theo ID, không theo thứ tự ghi (người làm #1423 thấy khi đọc mã; dựng ca đỏ trước, không đỏ được thì ghi ở Bàn giao và bỏ ca) |
+| 10 | Gói có liên kết dịch mà ở máy này hai bài nay cùng ngôn ngữ ([P-G24](P-G24-doi-ngon-ngu-tai-lieu.md)) | vẫn nhận chữ và liên kết; bản xem trước có dấu «Bản gốc và bản dịch đang cùng ngôn ngữ». Đổi ngôn ngữ một bên sau thì hết dấu; tab Dịch không hỏng |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; hàm đổi tên của N2, N3 (một chủ ghi); trường lý do ở `ImportItem` và tệp sinh; sửa Bất biến 5 của P-A64, ca 3b của P-A25 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; hàm đổi tên của N2, N3 (một chủ ghi); trường lý do và `kept_local` ở `ImportItem` và tệp sinh; sửa Bất biến 5 của P-A64, ca 3b của P-A25 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** kê mọi lý do khóa và mã của chúng.
+- **Mục bị khóa** dùng lại `take_incoming_blocked` của `ImportItem`, nay có cả lý do của N1: `doc_moved` (Chương chia, nhập, đổi Doc chính), `chapter_structure` (cấu trúc Chương khác không giữ được), `identity_conflict` (cùng ID mà là thứ khác), `field_conflict` (trường khác không nhận được). Không để trống khi `take_incoming_allowed` là `false`; codec trả «không hỗ trợ» mà không nêu lý do thì ghi `field_conflict`. Sáu mã này là mã riêng của `ImportItem`, không vào `danh_muc_ma.toml`.
+- **Dấu giữ nguyên:** trường mới `kept_local: Vec<String>` (rỗng khi không có), mã `placement`, `language` (ca 3, 9); [P-E28](P-E28-noi-man-nhap-goi.md) hiện thành câu.
+- **Đổi tên trong giao dịch của lượt nhập:** thêm hàm nhận `&Transaction` ở `n2_library/update.rs` (tên Chương, phát sự kiện như `lib_chapter_update`) và `n3_editor/rename.rs` (tên Doc, nhận cả vai `translation`; `ed_doc_rename` giữ luật cũ).
+- Ca của P-A64 ở `import/tests/resume.rs` đổi tên Chương rồi đòi mục bị khóa: đổi kịch bản sang dời Doc, kể tên ở Bàn giao.
+- #1487, #1511 chạm cùng vùng: bên gộp sau lấy `main`.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) sửa cách so tên **phiên bản** ở cùng thư mục: bên gộp sau lấy `main`.
 - Màn do [P-E28](P-E28-noi-man-nhap-goi.md) làm.
+- Thứ tự mốc «Đã đăng» sau khi phục hồi là việc của [P-F71](P-F71-don-sau-dot-1478.md), hàng 10.
+- Ca 10: `kept_local` thêm mã `same_language`; đây là ngoại lệ duy nhất của Bất biến 2 ở P-G24, chỉ cho lượt nhập. [P-E28](P-E28-noi-man-nhap-goi.md) đã gộp trước thì phiếu này thêm luôn câu ở màn nhập.
 
 ## Miền hỗ trợ
 

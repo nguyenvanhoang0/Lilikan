@@ -9,7 +9,12 @@ const title = (page, name) =>
   page.getByRole("heading", { level: 1, name, exact: true });
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const notice = (page) =>
-  page.getByText("Chưa có bản sao lưu.", { exact: true });
+  page.getByText(
+    "Thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên chưa có bản sao lưu.",
+    { exact: true },
+  );
+// Từ P-E75 chỉ kho ở nơi đồng bộ mới không có nơi lưu nào.
+const SYNCED = "/?backup-vault=synced";
 const SETTINGS_KEY = "lilikan.backup-sample";
 const DESTINATION = "D:\\Sao lưu\\Lilikan";
 
@@ -198,7 +203,7 @@ test("ca 15, 18: a resumed chapter reports opened once it is editable, and a sec
 test("ca 7: the library asks for a destination, and stops asking once one is chosen", async ({
   page,
 }) => {
-  const ipc = await start(page);
+  const ipc = await start(page, SYNCED);
   await expect(notice(page)).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await button(page, "Chọn nơi lưu…").click();
@@ -235,7 +240,7 @@ test("ca 7: the library asks for a destination, and stops asking once one is cho
 test("ca 7: the author can hide the reminder for this opening", async ({
   page,
 }) => {
-  await start(page);
+  await start(page, SYNCED);
   await button(page, "Ẩn dòng nhắc").click();
   await expect(notice(page)).toHaveCount(0);
   await expect(title(page, "Thư viện")).toBeFocused();
@@ -245,10 +250,19 @@ test("ca 7: the author can hide the reminder for this opening", async ({
   await expect(notice(page)).toHaveCount(0);
 });
 
+test("P-E75 ca 1: a vault in an ordinary folder is never asked for a destination", async ({
+  page,
+}) => {
+  const ipc = await start(page);
+  await expect.poll(() => triggers(ipc)).toEqual(["opened"]);
+  await expect(title(page, "Thư viện")).toBeVisible();
+  await expect(page.locator("[data-backup-notice]")).toHaveCount(0);
+});
+
 test("ca 7: an empty vault has nothing to back up, so nothing is asked", async ({
   page,
 }) => {
-  const ipc = await start(page, "/?sample=empty");
+  const ipc = await start(page, "/?sample=empty&backup-vault=synced");
   await expect.poll(() => triggers(ipc)).toEqual(["opened"]);
   await expect(notice(page)).toHaveCount(0);
 });
@@ -271,14 +285,16 @@ test("ca 8: a failed report opens no dialog and leaves the library usable", asyn
 });
 
 for (const chosen of [true, false]) {
-  test(`ca 19: the missing-folder screen ${chosen ? "says backups are paused" : "does not mention backups"}`, async ({
+  test(`ca 19: the missing-folder screen ${chosen ? "does not claim a pause at the chosen destination" : "says backups in the vault folder are paused"}`, async ({
     page,
   }) => {
     if (chosen) await saveDestination(page);
     await start(page, "/?backup-missing=workspace");
+    // Chưa chọn nơi lưu riêng thì nơi lưu là chính thư mục đang mất (P-E75).
+    // Nơi lưu riêng ở ổ khác thì sao lưu vẫn chạy (P-E90, ca 8b).
     const paused =
       "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
-    const text = chosen ? paused : "Bản làm việc vẫn mở được.";
+    const text = chosen ? "Bản làm việc vẫn mở được." : paused;
     await expect(page.getByText(text, { exact: true })).toBeVisible();
     await button(page, "Để sau, vẫn viết").click();
     await link(page, "Cài đặt").click();
@@ -286,6 +302,9 @@ for (const chosen of [true, false]) {
       .locator("[data-settings-general] nav button")
       .filter({ hasText: "Dữ liệu" })
       .click();
-    await expect(page.getByText(text, { exact: true })).toBeVisible();
+    await expect(page.locator("[data-vault-missing]")).toBeVisible();
+    await expect(page.getByText(paused, { exact: true })).toHaveCount(
+      chosen ? 0 : 1,
+    );
   });
 }

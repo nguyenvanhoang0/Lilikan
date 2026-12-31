@@ -423,6 +423,9 @@ test("a planned scene goes under the volume line and can be undone", async ({
   await openChapter(page);
   await tool(page).click();
   await addPlan(page).click();
+  // Tên mở sẵn để gõ (P-F14 hàng 4); Esc giữ tên tạm.
+  await expect(scenes(page).getByRole("textbox")).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(scenes(page)).toHaveText(/Cảnh dự kiến 1\s*Chưa có văn bản/);
   await expect(panel(page).locator("[data-planned-group]")).toHaveText(
     "Chưa phân bổ",
@@ -603,7 +606,7 @@ test("the rail holds only registered tools and keeps the line being written", as
     ...Array.from({ length: 14 }, () => "Nước dâng dưới chân cầu. ".repeat(12)),
     "Dòng cuối.",
   ]);
-  await expect(page.locator("[data-tool-button]")).toHaveCount(3);
+  await expect(page.locator("[data-tool-button]")).toHaveCount(4);
   const last = text(page).locator("p").last();
   await text(page).focus();
   await page.keyboard.press("Control+End");

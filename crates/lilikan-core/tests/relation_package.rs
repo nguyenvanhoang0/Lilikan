@@ -10,7 +10,7 @@ use std::{
 use lilikan_core::{
     common::{error::AppError, id::*},
     foundation::{
-        n1_vault::{import::*, object_registry::create_object, package::*, rebuild::*, storage::*},
+        n1_vault::{import::*, package::*, rebuild::*, storage::*},
         n2_library::*,
         n6_framework::configuration::*,
     },
@@ -26,6 +26,8 @@ use uuid::Uuid;
 
 #[path = "relation_package/imports.rs"]
 mod imports;
+#[path = "relation_package/progress.rs"]
+mod progress;
 
 struct Dir(PathBuf);
 impl Drop for Dir {
@@ -380,8 +382,7 @@ fn capture(
 fn span(start: Bound, end: Bound) -> Span {
     Span {
         id: Uuid::new_v4(),
-        start,
-        end,
+        period: Period::Between { start, end },
         note: Some("giữ nguyên".into()),
     }
 }
@@ -426,7 +427,7 @@ fn restores_builtin_types_without_relations() {
     assert_eq!(relation_rows(&v), relation_rows(&f.v));
     assert_eq!(
         dump(&v, "SELECT 1 FROM rel_types WHERE builtin=1").len(),
-        32
+        34
     );
 }
 
@@ -582,31 +583,23 @@ fn refuses_tables_and_columns_it_does_not_carry() {
         [],
     );
     f.package();
-    // Kho chưa có lệnh ghi cấp bậc nên bộ thử dựng thẳng hàng.
-    let (system, holding) = (Uuid::new_v4(), Uuid::new_v4());
-    f.v.write(DbFile::Workspace, |tx| {
-        create_object(tx, system, "rel_rank_system", Some(f.story.0), 4)?;
-        tx.execute(
-            "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
-             VALUES(?1,?2,'Cảnh giới','[]',4)",
-            params![system.as_bytes(), f.story.0.as_bytes()],
-        )?;
-        tx.execute(
-            "INSERT INTO rel_rank_holdings(holding_id,context_id,system_id,holder_id,holder_kind,
-             from_mode) VALUES(?1,?2,?3,?4,'wiki_profile','unknown')",
-            params![
-                holding.as_bytes(),
-                f.context.to_bytes(),
-                system.as_bytes(),
-                f.p[0].as_bytes()
-            ],
-        )?;
-        Ok(())
-    })
-    .unwrap();
+    // Kho chưa có lệnh ghi mục tiêu nên bộ thử dựng thẳng hàng (đổi ở P-M96).
+    exec(
+        &f.v,
+        "INSERT INTO rel_goals(goal_id,context_id,holder_id,holder_kind,wanted_type_id,
+         wanted_target_id,wanted_target_kind,from_mode)
+         VALUES(?1,?2,?3,'wiki_profile',?4,?5,'wiki_profile','unknown')",
+        params![
+            Uuid::new_v4().as_bytes(),
+            f.context.to_bytes(),
+            f.p[0].as_bytes(),
+            f.ty("sư phụ của").as_bytes(),
+            f.p[1].as_bytes()
+        ],
+    );
     assert_eq!(
         reason(&refuse()),
-        ("io.unreadable", "rel_rank_holdings", "unsupported_table")
+        ("io.unreadable", "rel_goals", "unsupported_table")
     );
 }
 
@@ -635,7 +628,9 @@ fn refuses_malformed_records_before_writing() {
     let f = Case::new();
     f.story_of_the_ferry();
     type Edit = fn(&mut Value);
-    let edits: [Edit; 8] = [
+    let edits: [Edit; 10] = [
+        |r| r["spans"][0]["before_story"] = json!(1),
+        |r| r["spans"][0]["before_story"] = json!(true),
         |r| drop(r.as_object_mut().unwrap().remove("secret")),
         |r| r["spans"][0]["start_mode"] = json!("calendar"),
         |r| r["spans"][0]["start_mode"] = json!("scene"),
@@ -685,4 +680,60 @@ fn accepts_packages_without_relations() {
     let target = empty_vault(&dir);
     imports::import(&target, &path, &[]).unwrap();
     assert_eq!(dump(&target, "SELECT 1 FROM wiki_profiles").len(), 3);
+}
+
+/// Gói ghi trước P-G06: khoảng không có trường `before_story`.
+fn older_package(f: &Case) -> PathBuf {
+    let codec = Altered(|record: &mut Value| {
+        let spans = record.get_mut("spans").and_then(Value::as_array_mut);
+        for span in spans.into_iter().flatten() {
+            span.as_object_mut().unwrap().remove("before_story");
+        }
+    });
+    f.capture_with(PackageScope::Story(f.story.0), &codec)
+        .unwrap()
+}
+
+// Nghiệm thu P-G06: 6. Phục hồi, nhập vào kho chưa có rồi kho đã có quan hệ đó, cả gói cũ.
+#[test]
+fn carries_relations_before_the_story() {
+    let f = Case::new();
+    let both = vec![
+        Span {
+            id: Uuid::new_v4(),
+            period: Period::BeforeStory,
+            note: Some("mười năm trước".into()),
+        },
+        f.chapters(1, 2),
+    ];
+    let edge = f.edge(f.ty("vợ chồng"), 0, 1, both);
+    let path = f.package();
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+    assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        imports::import(&target, &path, &[]).unwrap();
+        assert_eq!(relation_rows(&target), relation_rows(&f.v));
+    }
+}
+
+// Nghiệm thu P-G06: 6, vế gói cũ. Nhập lại vào kho đã có không coi là khác.
+#[test]
+fn reads_packages_written_before_the_flag() {
+    let f = Case::new();
+    f.story_of_the_ferry();
+    let unknown = vec![span(Bound::Unknown, Bound::Unknown)];
+    let edge = f.edge(f.ty("kính trọng"), 0, 1, unknown);
+    let path = older_package(&f);
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+    assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        imports::import(&target, &path, &[]).unwrap();
+        assert_eq!(relation_rows(&target), relation_rows(&f.v));
+    }
 }

@@ -1,14 +1,13 @@
 //! Ca dùng đọc chỉ mục và đối chiếu phạm vi hiện tại của kết quả.
 
 use std::{
-    collections::{HashMap, HashSet, hash_map::Entry},
+    collections::{BinaryHeap, HashSet},
     num::NonZeroU32,
     ops::Range,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -18,16 +17,22 @@ use crate::common::{
 };
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
-    n4_versions::read_content,
-    n6_framework::configuration::{CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get},
+    n6_framework::configuration::{
+        CfgScopeGetReq, CfgScopeGetRes, ModuleLevel, ScopeTarget, cfg_scope_get,
+    },
 };
 
 use super::{
-    analyzer::{fold_accents, has_accents, keep_accents},
-    doc::read_segment,
-    index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id},
+    analyzer::{fold_accents, keep_accents},
+    index::{
+        DOC_PART, IndexMeta, consumer_state, event_head, read_index_meta, sources_changed, vault_id,
+    },
+    matches::{DocKey, Docs, Eligible, Manuscript, Pattern, Posting, docs_in_scope, read_postings},
     positions::match_range,
 };
+
+// Bản sao [hieu_nang] tim_tran_dem trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
+pub(super) const COUNT_CAP: u64 = 1_000;
 
 /// Phạm vi của lần tìm cơ bản trong một ngữ cảnh.
 #[derive(Clone, Copy)]
@@ -41,7 +46,7 @@ pub enum SearchScope {
 }
 
 impl SearchScope {
-    fn context(self) -> ContextId {
+    pub(super) fn context(self) -> ContextId {
         match self {
             Self::Context(id) | Self::Volume(id, _) | Self::Doc(id, _) => id,
         }
@@ -57,21 +62,6 @@ pub enum SearchDocKind {
     Draft,
 }
 
-#[derive(Clone, Copy)]
-enum Manuscript {
-    Chapter(ChapterId),
-    Draft,
-}
-
-impl Manuscript {
-    fn kind(self) -> SearchDocKind {
-        match self {
-            Self::Chapter(_) => SearchDocKind::Chapter,
-            Self::Draft => SearchDocKind::Draft,
-        }
-    }
-}
-
 /// Truy vấn văn bản và số kết quả tối đa do nơi gọi chọn.
 pub struct SearchQueryReq<'a> {
     pub query: &'a str,
@@ -79,9 +69,20 @@ pub struct SearchQueryReq<'a> {
     pub limit: NonZeroU32,
     /// `None` giữ mọi loại Doc. `Some` chỉ giữ các loại có trong danh sách.
     pub doc_kinds: Option<Vec<SearchDocKind>>,
+    /// `None` giữ mọi nguồn.
+    pub sources: Option<SearchSources>,
 }
 
-/// Số đếm bản thảo trong toàn phạm vi của lượt tìm.
+/// Bộ lọc nguồn. Chỉ tìm, đếm và tính `limit` trên các hàng thuộc một nguồn ở `parts`
+/// **hoặc** thuộc một Doc ở `docs`. Cả hai rỗng thì không khớp gì; mã nguồn lạ không báo lỗi.
+#[derive(Clone, Debug, Default)]
+pub struct SearchSources {
+    pub parts: Vec<String>,
+    pub docs: Vec<DocId>,
+}
+
+/// Số đếm bản thảo trong toàn phạm vi của lượt tìm. Khi `SearchQueryRes::counts_capped` bật thì
+/// `segments` là mức trần, còn `chapters_matched` và `drafts_matched` bằng 0 vì chưa đếm hết.
 #[derive(Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SearchCounts {
@@ -100,6 +101,8 @@ pub struct SearchCounts {
 pub struct SearchQueryRes {
     pub hits: Vec<SearchHit>,
     pub counts: SearchCounts,
+    /// Số đoạn khớp vượt mức trần `tim_tran_dem`, nên chỉ biết là «hơn» `counts.segments`.
+    pub counts_capped: bool,
 }
 
 /// Kết quả kèm revision tại lúc lập chỉ mục và vị trí mở đoạn.
@@ -129,32 +132,48 @@ pub struct SearchStatus {
     pub analyzer_version: Option<i64>,
 }
 
-/// Đọc trạng thái dựng và độ trễ con trỏ. Lỗi đọc dùng mã của Vault.
+/// Đọc trạng thái dựng, độ trễ con trỏ và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
 pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
+    let (pending, meta) = read_progress(vault)?;
+    Ok(SearchStatus {
+        updating: pending,
+        generation: meta.as_ref().map(|meta| meta.generation),
+        analyzer_version: meta.as_ref().map(|meta| meta.analyzer_version),
+    })
+}
+
+/// Bên nhận còn việc mà `update_batch` làm được. Vòng bắt kịp dừng theo phép hỏi này, không theo
+/// `SearchStatus::updating`: giá trị kia để màn đọc, đổi nghĩa thì không được kéo theo vòng lặp.
+pub(super) fn has_pending_work(vault: &Vault) -> Result<bool, AppError> {
+    Ok(read_progress(vault)?.0)
+}
+
+/// Còn việc hay không và thế hệ đang dùng, đọc trên một ảnh chụp Workspace.
+fn read_progress(vault: &Vault) -> Result<(bool, Option<IndexMeta>), AppError> {
     vault.read(DbFile::Workspace, |workspace| {
         let Some(id) = vault_id(workspace)? else {
-            return Ok(SearchStatus {
-                updating: false,
-                generation: None,
-                analyzer_version: None,
-            });
+            return Ok((false, None));
         };
         let consumer = consumer_state(workspace)?;
+        // Hỏi trước khi đọc thế hệ: phép kiểm báo hỏng xen giữa thì vẫn tính là còn việc.
+        let needs_check = vault.index_needs_check();
         let meta = vault.read_index(read_index_meta)?.flatten();
         let event_head = event_head(workspace)?;
-        let updating = super::rebuild::rebuild_is_active(vault)?
+        let rebuild_sources = match &meta {
+            Some(meta) => sources_changed(vault, meta)?,
+            None => false,
+        };
+        let pending = super::rebuild::rebuild_is_active(vault)?
             || !consumer
                 .as_ref()
                 .is_some_and(|(state, _)| state == "paused")
-                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                && (needs_check
+                    || rebuild_sources
+                    || !meta.as_ref().is_some_and(|meta| meta.matches(id))
                     || !consumer
                         .as_ref()
                         .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
-        Ok(SearchStatus {
-            updating,
-            generation: meta.as_ref().map(|meta| meta.generation),
-            analyzer_version: meta.as_ref().map(|meta| meta.analyzer_version),
-        })
+        Ok((pending, meta))
     })
 }
 
@@ -165,156 +184,320 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<SearchQuer
     if query.is_empty() {
         return Ok(SearchQueryRes::default());
     }
-    // Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
-    let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
-    let folded = fold_accents(query);
-    let original = phrase("body", &keep_accents(query));
-    let match_folded = !has_accents(query);
-    let analyze = if match_folded {
-        fold_accents
-    } else {
-        keep_accents
-    };
-    let pattern = if match_folded {
-        phrase("body_folded", &folded)
-    } else {
-        original.clone()
-    };
-    let context = req.scope.context();
     vault.read(DbFile::Workspace, |workspace| {
-        let Some(id) = vault_id(workspace)? else {
-            return Ok(SearchQueryRes::default());
-        };
-        let target = config_target(workspace, req.scope)?;
-        let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
-        let mut result = SearchQueryRes::default();
-        result.counts.chapters_in_scope = count_chapters_in_scope(workspace, req.scope)?;
-        let limit = req.limit.get() as usize;
-        vault.read_index(|index| {
-            let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
-                return Ok(());
-            };
-            // MATCH giữ quy tắc hoa/thường của FTS. Khóa không dấu so độ dài đủ của tiêu đề.
-            // Khi tìm không dấu, MATCH trên cột gốc dùng để ưu tiên trước điểm FTS.
-            let mut postings = index.prepare(
-                "SELECT s.source_part, s.source_kind, s.source_id, s.source_revision_id,
-                        s.segment_key, p.rowid,
-                        CASE WHEN s.source_part = ?4 AND ?7 THEN p.body_folded ELSE p.body END
-                 FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
-                 WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
-                 ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
-                          CASE WHEN ?1 <> ?6 THEN p.rowid IN (
-                              SELECT rowid FROM search_postings WHERE search_postings MATCH ?6
-                          ) ELSE 0 END DESC,
-                          p.rank, s.fts_rowid",
-            )?;
-            let mut rows = postings.query(params![
-                pattern,
-                context.to_bytes(),
-                meta.generation,
-                DOC_PART,
-                folded,
-                original,
-                match_folded
-            ])?;
-            let mut highlight = index.prepare(
-                "SELECT highlight(search_postings, ?3, ?4, ?4) FROM search_postings
-                 WHERE search_postings MATCH ?1 AND rowid = ?2",
-            )?;
-            let mut chapters = HashSet::new();
-            let mut drafts = HashSet::new();
-            let mut revision_contents = HashMap::new();
-            while let Some(row) = rows.next()? {
-                let return_hit = result.hits.len() < limit;
-                let part: String = row.get(0)?;
-                if part != DOC_PART
-                    && (!return_hit
-                        || !matches!(req.scope, SearchScope::Context(_))
-                        || !config
-                            .modules
-                            .get(&part)
-                            .is_some_and(|level| level.value != ModuleLevel::Off))
-                {
-                    continue;
-                }
-                let source_id = Uuid::from_bytes(row.get(2)?);
-                let mut hit = SearchHit {
-                    source_part: part,
-                    source_kind: row.get(1)?,
-                    source_id,
-                    context_id: context,
-                    revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
-                    segment_key: row.get(4)?,
-                    excerpt: String::new(),
-                    match_utf16: None,
-                    title: None,
-                    volume_title: None,
-                    chapter_title: None,
-                };
-                let key: String = row.get(6)?;
-                if hit.source_part == DOC_PART {
-                    let Some(doc) = resolve_doc(workspace, &req, &hit)? else {
-                        continue;
-                    };
-                    let is_segment = !hit.segment_key.is_empty();
-                    if !return_hit && (!is_segment || doc.manuscript.is_none()) {
-                        continue;
-                    }
-                    let Some((indexed_text, leading_breaks)) =
-                        doc.segment(workspace, &hit.segment_key, &mut revision_contents, limit)?
-                    else {
-                        continue;
-                    };
-                    // Mọi đoạn phải qua cùng phép đối chiếu, kể cả sau khi đủ số hit để trả.
-                    if analyze(&indexed_text) != key {
-                        continue;
-                    }
-                    if is_segment && let Some(manuscript) = doc.manuscript {
-                        result.counts.segments += 1;
-                        match manuscript {
-                            Manuscript::Chapter(chapter) => {
-                                chapters.insert(chapter);
-                            }
-                            Manuscript::Draft => {
-                                drafts.insert(DocId(hit.source_id));
-                            }
-                        }
-                    }
-                    if !return_hit {
-                        continue;
-                    }
-                    let range = match_range(
-                        &mut highlight,
-                        &pattern,
-                        row.get(5)?,
-                        &key,
-                        &indexed_text,
-                        match_folded,
-                    )?;
-                    hit.title = Some(doc.title);
-                    hit.volume_title = doc.volume_title;
-                    hit.chapter_title = doc.chapter_title;
-                    hit.excerpt = if leading_breaks == 0 {
-                        indexed_text
-                    } else {
-                        "\n".repeat(leading_breaks) + &indexed_text
-                    };
-                    hit.match_utf16 =
-                        Some((range.start + leading_breaks)..(range.end + leading_breaks));
-                } else {
-                    hit.excerpt = key;
-                }
-                result.hits.push(hit);
-            }
-            result.counts.chapters_matched = chapters.len() as u64;
-            result.counts.drafts_matched = drafts.len() as u64;
-            Ok(())
-        })?;
-        Ok(result)
+        search_in(vault, workspace, &req, &Pattern::new(query))
     })
 }
 
-fn config_target(conn: &Connection, scope: SearchScope) -> Result<ScopeTarget, AppError> {
+/// Tìm trên một ảnh chụp của kho. Bản lưu sau ảnh chụp không lẫn vào kết quả.
+pub(super) fn search_in(
+    vault: &Vault,
+    workspace: &Connection,
+    req: &SearchQueryReq<'_>,
+    pattern: &Pattern,
+) -> Result<SearchQueryRes, AppError> {
+    let Some(id) = vault_id(workspace)? else {
+        return Ok(SearchQueryRes::default());
+    };
+    let target = config_target(workspace, req.scope)?;
+    let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
+    let mut result = SearchQueryRes::default();
+    result.counts.chapters_in_scope = count_chapters_in_scope(workspace, req.scope)?;
+    vault.read_index(|index| {
+        let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
+            return Ok(());
+        };
+        let eligible = eligible_sources(workspace, req, config)?;
+        let context_id = req.scope.context();
+        let postings = read_postings(index, context_id, meta.generation, pattern, &eligible)?;
+        let mut reader = Reader {
+            index,
+            pattern,
+            docs: Docs::new(workspace, req),
+        };
+        let mut tally = Tally::default();
+        // Chỉ lấy từ đỉnh đống đủ số kết quả, khỏi xếp hết hàng chục nghìn hàng.
+        let mut ranked = BinaryHeap::from(postings.clone());
+        let mut read = Vec::new();
+        while result.hits.len() < req.limit.get() as usize {
+            let Some(posting) = ranked.pop() else {
+                break;
+            };
+            let row = reader.row(posting)?;
+            read.push((posting.row_id, row.doc));
+            if let Some(hit) = reader.read_hit(row, context_id, &mut tally)? {
+                result.hits.push(hit);
+            }
+        }
+        reader.count(&postings, &read, &mut tally)?;
+        tally.write(&mut result);
+        Ok(())
+    })?;
+    Ok(result)
+}
+
+/// Gộp phạm vi, bộ lọc và mô-đun đang bật thành danh sách nguồn mà câu truy vấn chỉ mục nhận.
+fn eligible_sources(
+    workspace: &Connection,
+    req: &SearchQueryReq<'_>,
+    config: CfgScopeGetRes,
+) -> Result<Eligible, AppError> {
+    let in_scope = docs_in_scope(workspace, req)?;
+    let sources = req.sources.as_ref();
+    let accepts = |part: &str| sources.is_none_or(|s| s.parts.iter().any(|p| p == part));
+    let docs = match sources.filter(|_| !accepts(DOC_PART)) {
+        None => in_scope,
+        Some(SearchSources { docs, .. }) => Some(
+            docs.iter()
+                .copied()
+                .filter(|id| in_scope.as_ref().is_none_or(|scope| scope.contains(id)))
+                .collect(),
+        ),
+    };
+    let module_parts = match req.scope {
+        SearchScope::Context(_) => config
+            .modules
+            .into_iter()
+            .filter(|(part, level)| level.value != ModuleLevel::Off && accepts(part))
+            .map(|(part, _)| part)
+            .collect(),
+        SearchScope::Volume(..) | SearchScope::Doc(..) => Vec::new(),
+    };
+    Ok(Eligible { docs, module_parts })
+}
+
+/// Số đếm đang gom. Dừng được ngay khi vượt trần, vì từ đó chỉ còn nói «hơn».
+#[derive(Default)]
+struct Tally {
+    segments: u64,
+    chapters: HashSet<ChapterId>,
+    drafts: HashSet<Uuid>,
+}
+
+impl Tally {
+    fn add(&mut self, doc: Uuid, manuscript: Manuscript) {
+        self.segments += 1;
+        match manuscript {
+            Manuscript::Chapter(chapter) => {
+                self.chapters.insert(chapter);
+            }
+            Manuscript::Draft => {
+                self.drafts.insert(doc);
+            }
+        }
+    }
+
+    fn is_capped(&self) -> bool {
+        self.segments > COUNT_CAP
+    }
+
+    fn write(self, result: &mut SearchQueryRes) {
+        result.counts_capped = self.is_capped();
+        if result.counts_capped {
+            result.counts.segments = COUNT_CAP;
+        } else {
+            result.counts.segments = self.segments;
+            result.counts.chapters_matched = self.chapters.len() as u64;
+            result.counts.drafts_matched = self.drafts.len() as u64;
+        }
+    }
+}
+
+/// Một hàng khớp đọc đủ từ chỉ mục.
+struct IndexedRow {
+    row_id: i64,
+    source_part: String,
+    source_kind: String,
+    source_id: Uuid,
+    revision_id: Option<Uuid>,
+    segment_key: String,
+    /// Rỗng với nguồn của mô-đun.
+    doc: Option<DocKey>,
+}
+
+struct Reader<'a> {
+    index: &'a Connection,
+    pattern: &'a Pattern,
+    docs: Docs<'a>,
+}
+
+impl Reader<'_> {
+    fn row(&self, posting: Posting) -> Result<IndexedRow, AppError> {
+        let mut statement = self.index.prepare_cached(
+            "SELECT source_part, source_kind, source_id, source_revision_id, segment_key
+             FROM search_sources WHERE fts_rowid = ?1",
+        )?;
+        Ok(statement.query_row([posting.row_id], |row| {
+            let source_part: String = row.get(0)?;
+            let source_id = Uuid::from_bytes(row.get(2)?);
+            let revision_id = row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes);
+            Ok(IndexedRow {
+                row_id: posting.row_id,
+                doc: (source_part == DOC_PART).then_some((DocId(source_id), revision_id)),
+                source_part,
+                source_kind: row.get(1)?,
+                source_id,
+                revision_id,
+                segment_key: row.get(4)?,
+            })
+        })?)
+    }
+
+    /// Khóa trong chỉ mục mà truy vấn đã khớp. Nguồn của mô-đun luôn đọc bản giữ dấu để hiện ra.
+    fn key(&self, row: &IndexedRow) -> Result<String, AppError> {
+        let mut statement = self.index.prepare_cached(
+            "SELECT CASE WHEN ?2 THEN body_folded ELSE body END
+             FROM search_postings WHERE rowid = ?1",
+        )?;
+        let folded = row.doc.is_some() && self.pattern.folded;
+        Ok(statement.query_row(params![row.row_id, folded], |row| row.get(0))?)
+    }
+
+    /// Chữ hiện hành của hàng, hoặc `None` khi nó không còn đúng với khóa trong chỉ mục.
+    /// Mọi đoạn phải qua cùng phép đối chiếu này, kể cả đoạn chỉ để đếm.
+    fn current_text(
+        &mut self,
+        doc: DocKey,
+        row: &IndexedRow,
+        key: &str,
+    ) -> Result<Option<(String, usize)>, AppError> {
+        let analyze = if self.pattern.folded {
+            fold_accents
+        } else {
+            keep_accents
+        };
+        let current = self.docs.segment(doc, &row.segment_key)?;
+        Ok(current.filter(|(text, _)| analyze(text) == key))
+    }
+
+    fn read_hit(
+        &mut self,
+        row: IndexedRow,
+        context_id: ContextId,
+        tally: &mut Tally,
+    ) -> Result<Option<SearchHit>, AppError> {
+        let mut hit = SearchHit {
+            source_part: row.source_part.clone(),
+            source_kind: row.source_kind.clone(),
+            source_id: row.source_id,
+            context_id,
+            revision_id: row.revision_id,
+            segment_key: row.segment_key.clone(),
+            excerpt: String::new(),
+            match_utf16: None,
+            title: None,
+            volume_title: None,
+            chapter_title: None,
+        };
+        let Some(doc) = row.doc else {
+            hit.excerpt = self.key(&row)?;
+            return Ok(Some(hit));
+        };
+        let Some(resolved) = self.docs.resolve(doc)? else {
+            return Ok(None);
+        };
+        hit.title = Some(resolved.title.clone());
+        hit.volume_title.clone_from(&resolved.volume_title);
+        hit.chapter_title.clone_from(&resolved.chapter_title);
+        let manuscript = resolved.manuscript;
+        let key = self.key(&row)?;
+        let Some((text, leading_breaks)) = self.current_text(doc, &row, &key)? else {
+            return Ok(None);
+        };
+        if let Some(manuscript) = manuscript.filter(|_| !row.segment_key.is_empty()) {
+            tally.add(row.source_id, manuscript);
+        }
+        let mut highlight = self.index.prepare_cached(
+            "SELECT highlight(search_postings, ?3, ?4, ?4) FROM search_postings
+             WHERE search_postings MATCH ?1 AND rowid = ?2",
+        )?;
+        let range = match_range(
+            &mut highlight,
+            &self.pattern.matching,
+            row.row_id,
+            &key,
+            &text,
+            self.pattern.folded,
+        )?;
+        hit.excerpt = if leading_breaks == 0 {
+            text
+        } else {
+            "\n".repeat(leading_breaks) + &text
+        };
+        hit.match_utf16 = Some((range.start + leading_breaks)..(range.end + leading_breaks));
+        Ok(Some(hit))
+    }
+
+    /// Đếm tiếp các đoạn không trả về, tới khi vượt trần. `read` là các hàng đã xét để lấy kết quả:
+    /// đoạn cạnh chúng thường thuộc chính bản văn vừa đọc nên xét trước, rồi mới tới phần còn lại.
+    fn count(
+        &mut self,
+        postings: &[Posting],
+        read: &[(i64, Option<DocKey>)],
+        tally: &mut Tally,
+    ) -> Result<(), AppError> {
+        let read: Vec<_> = read
+            .iter()
+            .filter_map(|&(row_id, doc)| {
+                let position = postings.binary_search_by_key(&row_id, |posting| posting.row_id);
+                Some((position.ok()?, doc))
+            })
+            .collect();
+        let mut pending = vec![true; postings.len()];
+        for &(position, _) in &read {
+            pending[position] = false;
+        }
+        for (position, doc) in read.into_iter().filter(|(_, doc)| doc.is_some()) {
+            let mut after = position + 1..postings.len();
+            let mut before = (0..position).rev();
+            let sides: [&mut dyn Iterator<Item = usize>; 2] = [&mut after, &mut before];
+            for side in sides {
+                for neighbor in side {
+                    if tally.is_capped() {
+                        return Ok(());
+                    }
+                    if !pending[neighbor] {
+                        break;
+                    }
+                    let row = self.row(postings[neighbor])?;
+                    if row.doc != doc {
+                        break;
+                    }
+                    pending[neighbor] = false;
+                    self.count_row(&row, tally)?;
+                }
+            }
+        }
+        for (posting, _) in postings.iter().zip(pending).filter(|(_, pending)| *pending) {
+            if tally.is_capped() {
+                break;
+            }
+            let row = self.row(*posting)?;
+            self.count_row(&row, tally)?;
+        }
+        Ok(())
+    }
+
+    fn count_row(&mut self, row: &IndexedRow, tally: &mut Tally) -> Result<(), AppError> {
+        let Some(doc) = row.doc.filter(|_| !row.segment_key.is_empty()) else {
+            return Ok(());
+        };
+        let resolved = self.docs.resolve(doc)?;
+        let Some(manuscript) = resolved.and_then(|doc| doc.manuscript) else {
+            return Ok(());
+        };
+        let key = self.key(row)?;
+        if self.current_text(doc, row, &key)?.is_some() {
+            tally.add(row.source_id, manuscript);
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn config_target(
+    conn: &Connection,
+    scope: SearchScope,
+) -> Result<ScopeTarget, AppError> {
     let volume = match scope {
         SearchScope::Volume(_, volume) => Some(volume),
         _ => None,
@@ -335,7 +518,10 @@ fn config_target(conn: &Connection, scope: SearchScope) -> Result<ScopeTarget, A
     })
 }
 
-fn count_chapters_in_scope(conn: &Connection, scope: SearchScope) -> Result<u64, AppError> {
+pub(super) fn count_chapters_in_scope(
+    conn: &Connection,
+    scope: SearchScope,
+) -> Result<u64, AppError> {
     let (volume, doc) = match scope {
         SearchScope::Context(_) => (None, None),
         SearchScope::Volume(_, id) => (Some(id.to_bytes()), None),
@@ -353,102 +539,4 @@ fn count_chapters_in_scope(conn: &Connection, scope: SearchScope) -> Result<u64,
         params![scope.context().to_bytes(), volume, doc],
         |row| row.get::<_, i64>(0),
     )? as u64)
-}
-
-struct ResolvedDoc {
-    title: String,
-    volume_title: Option<String>,
-    chapter_title: Option<String>,
-    content_key: String,
-    manuscript: Option<Manuscript>,
-}
-
-impl ResolvedDoc {
-    fn segment(
-        &self,
-        conn: &Connection,
-        segment_key: &str,
-        revision_contents: &mut HashMap<String, Value>,
-        limit: usize,
-    ) -> Result<Option<(String, usize)>, AppError> {
-        if segment_key.is_empty() {
-            return Ok(Some((self.title.clone(), 0)));
-        }
-        // Chỉ dùng lại blob đã kiểm trong snapshot của lượt tìm này.
-        // Giới hạn số blob giữ lại khi quét hết phạm vi để đếm.
-        if revision_contents.len() == limit && !revision_contents.contains_key(&self.content_key) {
-            revision_contents.clear();
-        }
-        let content = match revision_contents.entry(self.content_key.clone()) {
-            Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => {
-                let content = read_content(conn, entry.key())?;
-                entry.insert(content)
-            }
-        };
-        Ok(read_segment(content, segment_key))
-    }
-}
-
-fn resolve_doc(
-    conn: &Connection,
-    req: &SearchQueryReq<'_>,
-    hit: &SearchHit,
-) -> Result<Option<ResolvedDoc>, AppError> {
-    let volume = match req.scope {
-        SearchScope::Volume(_, id) => Some(id.to_bytes()),
-        _ => None,
-    };
-    if let SearchScope::Doc(_, doc) = req.scope
-        && doc != DocId(hit.source_id)
-    {
-        return Ok(None);
-    }
-    // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
-    let result = conn.prepare_cached(
-        "SELECT d.title, v.title, ch.title, r.content_key,
-                CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part')
-                     THEN cd.chapter_id END,
-                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL)
-         FROM docs d JOIN doc_heads h USING (doc_id)
-         JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
-                                   (h.context_id, h.doc_id, h.main_version_id)
-         JOIN doc_revisions r ON (r.doc_id, r.revision_id) = (t.doc_id, t.revision_id)
-         JOIN objects o ON o.object_id = d.doc_id
-         LEFT JOIN doc_placements p ON (p.context_id, p.doc_id) = (h.context_id, h.doc_id)
-         LEFT JOIN chapter_docs cd ON (cd.context_id, cd.doc_id) = (h.context_id, h.doc_id)
-         LEFT JOIN chapters ch ON ch.chapter_id = cd.chapter_id
-         LEFT JOIN objects chapter_obj ON chapter_obj.object_id = cd.chapter_id
-         LEFT JOIN chapter_placements cp ON (cp.context_id, cp.chapter_id) = (cd.context_id, cd.chapter_id)
-         LEFT JOIN volumes v ON v.volume_id = coalesce(p.volume_id, cp.volume_id)
-         WHERE d.doc_id = ?1 AND h.context_id = ?2
-           AND o.lifecycle = 'active' AND o.presence = 'present'
-           AND (cd.chapter_id IS NULL OR (chapter_obj.lifecycle = 'active' AND chapter_obj.presence = 'present'))
-           AND (?3 IS NULL OR v.volume_id = ?3) AND t.revision_id = ?4",
-    )?.query_row(
-        params![
-            hit.source_id.as_bytes(),
-            hit.context_id.to_bytes(),
-            volume,
-            hit.revision_id.as_ref().map(Uuid::as_bytes)
-        ],
-        |row| {
-            let chapter = row.get::<_, Option<[u8; 16]>>(4)?.map(ChapterId::from_bytes);
-            let is_draft = row.get::<_, bool>(5)?;
-            let manuscript = chapter.map(Manuscript::Chapter).or(is_draft.then_some(Manuscript::Draft));
-            Ok(ResolvedDoc {
-                title: row.get(0)?,
-                volume_title: row.get(1)?,
-                chapter_title: row.get(2)?,
-                content_key: row.get(3)?,
-                manuscript,
-            })
-        },
-    ).optional()?;
-    Ok(result.filter(|doc| {
-        req.doc_kinds.as_ref().is_none_or(|kinds| {
-            doc.manuscript
-                .is_some_and(|manuscript| kinds.contains(&manuscript.kind()))
-        })
-    }))
 }

@@ -2,25 +2,26 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki, Cần đối chiếu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md). TL sửa 30/12 theo [đối chiếu 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164 đến HD-169. TL sửa 30/12 theo mô phỏng [#1407](https://github.com/nguyenvanhoang0/Lilikan/pull/1407).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md). TL sửa 30/12 theo [đối chiếu 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164 đến HD-169. TL sửa 30/12 theo mô phỏng [#1407](https://github.com/nguyenvanhoang0/Lilikan/pull/1407). TL chốt 30/12 theo mô phỏng vòng 2 [#1417](https://github.com/nguyenvanhoang0/Lilikan/pull/1417).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1407 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp) ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp #1196) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md), [P-F64](P-F64-chon-truong-khi-gop.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1417 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp) ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp #1196) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E30`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**9 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E30`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/wiki-usage/WikiUsage.svelte` | dòng 1–70 | 1–70 | 277 |
 | 2 | `app/src/lib/features/wiki-usage/usage.ts` | dòng 1–60 | 1–60 | 261 |
-| 3 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–77 | 1–77 | 363 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 127–128 | 127–128 | 101 |
-| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 93–136 | 93–136 | 285 |
+| 3 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–77 | 1–77 | 447 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 135–136 | 135–136 | 116 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 90–133 | 90–133 | 285 |
 | 6 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 88–152 | 88–152 | 600 |
 | 7 | `app/src/lib/features/wiki-usage/MergeDialog.svelte` | dòng 1–149 | 1–149 | 354 |
-| 8 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 1–163 | 1–163 | 569 |
+| 8 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 1–224 | 1–224 | 873 |
+| 9 | `app/src/lib/features/wiki-usage/UsageDialog.svelte` | dòng 1–167 | 1–167 | 503 |
 
 ## Mục tiêu
 
@@ -53,7 +54,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-usage/`, `app/src/lib/features/wiki-browse/`, `app/src/lib/bridge/` (gồm `sample-commands.ts`), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/wiki-usage/`, `app/src/lib/features/wiki-browse/`, `app/src/lib/bridge/` (gồm `sample-commands.ts`), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
@@ -66,7 +67,8 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 - **Đang đếm chỗ dùng thì chưa gộp được:** khóa nút khi `seen.usage` còn trống, hiện `wiki_usage.checking`.
 - Hoàn tác sau khi mở lại app: trang hồ sơ giữ lại có dòng «Đã gộp «Ông lái đò» · Hoàn tác» lấy từ `wiki_merge_list`.
 - Dải «đã đổi», «đang bận» đặt ngoài phần cuộn hoặc cuộn tới.
-- Lượt mất phản hồi giữ `op_id` qua lúc kho bận, sửa ở gốc `PendingOp` theo ca 4b của [P-F11](P-F11-ghi-y-khong-mat-chu.md).
+- Lượt mất phản hồi giữ `op_id` qua lúc kho bận: dùng `PendingOp` sẵn có (`wiki-browse/pending-op.ts`, hay `bridge/pending-op.ts` khi #1398 đã gộp), không sửa bản ở `ideas/`; thêm một ca.
+- Ca 2, 4, 5, 6, 7: phần lõi và số câu SQL kiểm ở P-G32; phiếu này kiểm phần màn. Màn gộp nêu «1 bài sẽ nằm trong mục đang ẩn «Ngoại hình»», gộp xong có nút «Hiện mục» ([P-K09](P-K09-gop-ho-so-co-bai-viet.md) ca 12).
 - Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 
 ## Miền hỗ trợ
@@ -76,7 +78,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Kế hoạch
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

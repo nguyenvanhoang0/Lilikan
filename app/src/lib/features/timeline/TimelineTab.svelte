@@ -1,11 +1,12 @@
 <!-- Tab Timeline (phiếu P-B70; A25 mục 1): danh sách theo thứ tự kể, Bản đồ Chương thu sẵn và cột Arc. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { TlArc } from "../../types/gen/TlArc";
-  import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
+  import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
@@ -13,7 +14,13 @@
   import ArcDialog from "./ArcDialog.svelte";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import ChapterMap from "./ChapterMap.svelte";
-  import { chapterLabel, errorText, matchesQuery, shownName } from "./labels";
+  import {
+    chapterLabel,
+    errorText,
+    matchesQuery,
+    shownName,
+    writtenSceneLabel,
+  } from "./labels";
   import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";
   import SceneRow from "./SceneRow.svelte";
@@ -22,11 +29,15 @@
     arcsInScope,
     boardGroups,
     canWrite,
-    plannedCount,
+    hasScenes,
+    isWritten,
     type ArcChange,
     type Board,
+    type BoardChapter,
     type BoardGroup,
+    type BoardScene,
     type SceneFields,
+    type TabPlace,
   } from "./timeline";
 
   interface Props {
@@ -49,6 +60,14 @@
     // Trả về ID của Arc vừa lưu.
     onsavearc: (change: ArcChange) => string | Promise<string>;
     onarchivearc: (arcId: string, name: string) => void | Promise<void>;
+    // Mở Chương, hoặc Chương tại một cảnh đã có bản văn (phiếu P-F26); thiếu thì tên Chương chỉ để đọc.
+    onopen?: (
+      chapter: BoardChapter,
+      scene: TlNarrativeScene | null,
+      here: TabPlace,
+    ) => void;
+    // Chỗ đang xem lúc rời màn; chỉ đọc khi màn vừa mở.
+    place?: TabPlace | null;
     // Tác giả bỏ hộp sau một lượt ghi lỗi.
     onabandon?: () => void;
     // Timeline tắt vẫn xem được, chỉ mờ lệnh ghi (phiếu P-E19); thiếu thì che cả bảng.
@@ -66,26 +85,29 @@
     onarchivescene,
     onsavearc,
     onarchivearc,
+    onopen,
+    place = null,
     onabandon,
     readableWhenOff = false,
     onopentools,
   }: Props = $props();
 
   type Archiving =
-    | { readonly kind: "scene"; readonly scene: TlPlannedScene }
+    | { readonly kind: "scene"; readonly scene: BoardScene }
     | { readonly kind: "arc"; readonly arc: TlArc };
 
   let root = $state<HTMLElement>();
-  let mapOpen = $state(false);
-  let arcOpen = $state(false);
-  let volumeId = $state<string | null>(null);
-  let selectedArc = $state<string | null>(null);
+  const left = untrack(() => place);
+  let mapOpen = $state(left?.mapOpen ?? false);
+  let arcOpen = $state(left?.arcOpen ?? false);
+  let volumeId = $state(left?.volume ?? null);
+  let selectedArc = $state(left?.arc ?? null);
   let arcQuery = $state("");
   // Mỗi lần mở là một hộp mới với chữ đọc lại từ đầu. Hộp vẫn nằm lại sau khi đóng, vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   // Hộp cảnh, hộp Arc: null là tạo mới.
   let sceneOpen = $state(false);
-  let editedScene = $state<TlPlannedScene | null>(null);
+  let editedScene = $state<BoardScene | null>(null);
   let arcDialogOpen = $state(false);
   let editedArc = $state<TlArc | null>(null);
   let archiveOpen = $state(false);
@@ -197,13 +219,74 @@
     root?.querySelector<HTMLElement>("[data-timeline-menu] button")?.focus();
   }
 
+  // Chương vừa tới từ Bản đồ Chương được tô nền tới lần bấm hay cuộn kế (HD-173).
+  let arrived = $state<string | null>(null);
+  let arrivedTop = 0;
+
   function goToChapter(chapterId: string): void {
     const row = find("data-chapter", chapterId);
-    row?.scrollIntoView({ block: "center" });
-    row?.focus({ preventScroll: true });
+    if (!row) return;
+    row.scrollIntoView({ block: "center" });
+    (row.querySelector<HTMLElement>("[data-open]") ?? row).focus({
+      preventScroll: true,
+    });
+    arrived = chapterId;
+    arrivedTop = pageScroller(row).scrollTop;
   }
 
-  function openScene(scene: TlPlannedScene | null): void {
+  $effect(() => {
+    if (arrived === null || !root) return;
+    const page = root.ownerDocument;
+    const pane = pageScroller(root);
+    const leave = () => (arrived = null);
+    // Lượt cuộn tới Chương cũng phát sự kiện này, khi vị trí còn đúng như lúc tới.
+    const scrolled = () => {
+      if (Math.abs(pane.scrollTop - arrivedTop) >= 1) leave();
+    };
+    page.addEventListener("pointerdown", leave, true);
+    page.addEventListener("scroll", scrolled, true);
+    return () => {
+      page.removeEventListener("pointerdown", leave, true);
+      page.removeEventListener("scroll", scrolled, true);
+    };
+  });
+
+  const rowOf = (id: string) =>
+    find("data-scene", id) ?? find("data-chapter", id);
+
+  function openRow(
+    chapter: BoardChapter,
+    scene: TlNarrativeScene | null = null,
+  ): void {
+    const row = scene?.scene_id ?? chapter.chapter_id;
+    onopen?.(chapter, scene, {
+      arcOpen,
+      arc: selectedArc,
+      volume: volumeId,
+      mapOpen,
+      row,
+      top: rowOf(row)?.getBoundingClientRect().top ?? 0,
+    });
+  }
+
+  // Quay lại từ Soạn thảo: dòng đã bấm về đúng chỗ cũ trên màn và giữ focus.
+  let settled = left === null;
+  $effect(() => {
+    if (settled || !board || loading || !left || !root) return;
+    settled = true;
+    const row = rowOf(left.row);
+    if (!row) return;
+    pageScroller(root).scrollTop += row.getBoundingClientRect().top - left.top;
+    row
+      .querySelector<HTMLElement>("[data-open]")
+      ?.focus({ preventScroll: true });
+  });
+
+  // Tên cảnh cũng là nút, nên nút ⋯ phải tìm theo loại.
+  const sceneMenu = (row: Element | null | undefined) =>
+    row?.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
+
+  function openScene(scene: BoardScene | null): void {
     editedScene = scene;
     dialogKey += 1;
     sceneOpen = true;
@@ -215,13 +298,13 @@
       const added = await attempt(() => onaddscene(fields));
       if (!added) return;
       sceneOpen = false;
-      void focusAfterClose(() =>
-        find("data-scene", added.value)?.querySelector("button"),
-      );
+      void focusAfterClose(() => sceneMenu(find("data-scene", added.value)));
       return;
     }
     const same =
-      fields.title === scene.title && fields.summary === scene.summary;
+      fields.title === scene.title &&
+      fields.summary === scene.summary &&
+      fields.type_code === scene.type_code;
     if (
       same ||
       (await attempt(() => onsavescene(scene.scene_id, fields, scene)))
@@ -274,7 +357,9 @@
     archiveOpen = false;
     void focusAfterClose(() =>
       next?.isConnected
-        ? next.querySelector("button")
+        ? target.kind === "scene"
+          ? sceneMenu(next)
+          : next.querySelector("button")
         : root?.querySelector<HTMLElement>(
             target.kind === "scene"
               ? "[data-add-scene] button"
@@ -346,7 +431,7 @@
           <div></div>
         </div>
       {:else}
-        {#if plannedCount(board) === 0}
+        {#if !hasScenes(board)}
           <EmptyState
             title={t("timeline.empty.title")}
             description={t("timeline.empty.hint")}
@@ -394,6 +479,24 @@
   />
 {/snippet}
 
+{#snippet sceneRow(scene: BoardScene, chapter: BoardChapter | null)}
+  <SceneRow
+    {scene}
+    name={chapter && isWritten(scene)
+      ? writtenSceneLabel({ ...chapter, number: chapter.chapter_no }, scene)
+      : shownName(scene.title)}
+    {writable}
+    mark={marked.has(scene.scene_id) ? arcMark : ""}
+    onopen={chapter && isWritten(scene)
+      ? onopen && (() => openRow(chapter, scene))
+      : writable
+        ? () => openScene(scene)
+        : undefined}
+    onedit={() => openScene(scene)}
+    onarchive={() => askArchive({ kind: "scene", scene })}
+  />
+{/snippet}
+
 {#snippet section(group: BoardGroup)}
   <section data-group={group.kind}>
     {#if group.kind !== "outside"}
@@ -406,10 +509,22 @@
         <li
           class="chapter"
           class:marked={marked.has(chapter.chapter_id)}
+          class:arrived={arrived === chapter.chapter_id}
           data-chapter={chapter.chapter_id}
           tabindex="-1"
         >
-          <b>{chapterLabel(chapter)}</b>
+          {#if onopen && chapter.doc_id !== null}
+            <button
+              type="button"
+              class="open"
+              data-open
+              onclick={() => openRow(chapter)}
+            >
+              <b>{chapterLabel(chapter)}</b>
+            </button>
+          {:else}
+            <b>{chapterLabel(chapter)}</b>
+          {/if}
           {#if group.kind === "outside"}
             <small>{t("timeline.outside")}</small>
           {/if}
@@ -420,15 +535,12 @@
             <span class="mark" data-arc-mark>{arcMark}</span>
           {/if}
         </li>
+        {#each chapter.scenes as scene (scene.scene_id)}
+          {@render sceneRow(scene, chapter)}
+        {/each}
       {/each}
       {#each group.scenes as scene (scene.scene_id)}
-        <SceneRow
-          {scene}
-          {writable}
-          mark={marked.has(scene.scene_id) ? arcMark : ""}
-          onedit={() => openScene(scene)}
-          onarchive={() => askArchive({ kind: "scene", scene })}
-        />
+        {@render sceneRow(scene, null)}
       {/each}
     </ul>
   </section>
@@ -439,6 +551,7 @@
     <SceneDialog
       bind:open={sceneOpen}
       scene={editedScene}
+      types={board?.scene_types ?? []}
       {busy}
       error={failure}
       onsave={(fields: SceneFields) => void saveScene(fields)}
@@ -578,6 +691,31 @@
 
   .chapter b {
     font-weight: var(--font-weight-medium);
+  }
+
+  /* Chữ vẫn trông như tên Chương; gạch chân cho biết bấm được. */
+  .open {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .open:hover {
+    text-decoration: underline;
+  }
+
+  .open:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .chapter.arrived {
+    background: var(--color-selected);
   }
 
   .chapter:focus-visible {

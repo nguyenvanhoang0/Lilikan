@@ -12,6 +12,7 @@ impl Story {
             op_id: OpId::new(),
             context_id: self.context,
             question: question.into(),
+            note: String::new(),
             start,
             answers: vec!["Dũng".into(), "Mèo".into()],
             participants: vec![],
@@ -163,7 +164,7 @@ fn a_turn_before_the_story_fills_the_first_column() {
     }
 }
 
-// Ca 2: Nền là ngoại lệ của «mỗi chỗ một lượt» (Bất biến 4).
+// Ca 2: Nền nhận nhiều lượt (Bất biến 4).
 #[test]
 fn several_turns_share_the_place_before_the_story() {
     let f = Story::new();
@@ -188,9 +189,9 @@ fn several_turns_share_the_place_before_the_story() {
     let (last, mut same) = (sorted(7), [sorted(3), sorted(3), sorted(3)]);
     same.sort();
     assert_eq!(f.columns(q), [same[0], same[1], same[2], last]);
-    // Chương vẫn một lượt mỗi chỗ.
-    f.put(q, Chapter(f.chapters[1]), sau);
-    f.refuses(q, &f.at(Chapter(f.chapters[1]), sau), "chapter_id");
+    // Chương cũng nhận nhiều lượt (P-G09).
+    let in_21 = [(); 2].map(|()| f.put(q, Chapter(f.chapters[1]), sau));
+    assert_eq!(f.columns(q)[4..], in_21);
 }
 
 // Ca 2: gửi lại cùng thao tác vẫn nhận ra lượt Nền, và sửa đổi được giữa Nền và Chương.

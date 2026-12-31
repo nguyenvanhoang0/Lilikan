@@ -429,10 +429,12 @@ fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
     assert_ne!(latest.main_version_id, v2);
 }
 
+mod rename_undo;
 mod restore;
 
 mod archived_volume;
 mod compare;
+mod compare_pasted;
 mod resume;
 
 // Hồi quy A08-B2: khép phiên sau tự lưu, gửi lại, rồi dọn sau cửa sổ kỹ thuật.

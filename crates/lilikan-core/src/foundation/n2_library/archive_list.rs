@@ -1,5 +1,8 @@
 //! N2 · Đọc danh sách Lưu trữ và tên mô-đun trong cùng ảnh chụp.
-use super::{ReviewCount, ReviewTargetNames, update::invalid_field};
+use super::{
+    ReviewCount, ReviewTarget, ReviewTargetNames, ReviewTitles, drafts::prose_first_lines,
+    update::invalid_field,
+};
 use crate::{
     common::{
         UtcMs,
@@ -49,6 +52,13 @@ pub struct ArchiveAttached {
     pub notes: i64,
     pub versions: i64,
 }
+/// Số Chương và số cảnh thuộc một Arc, kể cả thành viên đang ở Lưu trữ.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ArchiveMembers {
+    pub chapters: i64,
+    pub scenes: i64,
+}
 /// Mục đang Lưu trữ cùng gốc thực sự của lượt.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -64,6 +74,14 @@ pub struct VaultArchiveItem {
     pub root_id: Uuid,
     pub volume: Option<ArchiveVolume>,
     pub attached: Option<ArchiveAttached>,
+    /// Dòng đầu của bản đang làm, chỉ có khi mục chưa có tên và đã có chữ.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub first_line: Option<String>,
+    /// Chỉ có ở Arc.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub members: Option<ArchiveMembers>,
 }
 /// Tổng trước khi lọc loại chỉ có ở trang đầu.
 #[derive(Debug, Serialize, Deserialize, TS)]
@@ -86,7 +104,7 @@ const FILTER: &str =
 // đứng trước, cộng các mục cùng lượt đứng trước. Mục cùng lượt không tính theo `visible` vì Quyển của chúng cũng
 // đang ở Lưu trữ; lượt khác thì không đếm.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
-pub(super) const NUMBERS: &str = "WITH volume_numbers AS (
+pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
    OVER (PARTITION BY v.story_id ORDER BY v.sort_key,v.volume_id
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
@@ -128,7 +146,8 @@ pub(super) const ATTACHED: &str = "CASE WHEN o.kind='chapter' THEN (SELECT count
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_notes
    WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs cd JOIN doc_versions dv USING(doc_id)
-   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id) END";
+   JOIN objects dvo ON dvo.object_id=dv.version_id
+   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id AND dvo.lifecycle<>'purged_stub') END";
 const ORDER_FIELDS: &str = "coalesce(vn.num,cn.num),pn.num,
  CASE WHEN o.object_id=a.root_object_id THEN 0 WHEN o.kind='chapter' THEN 1 ELSE 2 END AS item_order,
  CASE WHEN o.object_id=a.root_object_id THEN '' ELSE coalesce(cp.sort_key,dp.sort_key,'') END AS position_key ";
@@ -188,8 +207,23 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
             root_id: Uuid::from_bytes(r.get(7)?),
             volume,
             attached,
+            first_line: None,
+            members: None,
         },
     })
+}
+fn untitled_targets(rows: &[Entry], of_kind: impl Fn(&str) -> bool) -> Vec<ReviewTarget> {
+    rows.iter()
+        .filter(|e| of_kind(&e.item.item_kind) && e.item.title.trim().is_empty())
+        .map(|e| (Some(e.context), e.item.object_id))
+        .collect()
+}
+fn set_first_lines(rows: &mut [Entry], mut lines: ReviewTitles) {
+    for e in rows {
+        if let Some(line) = lines.remove(&(Some(e.context), e.item.object_id)) {
+            e.item.first_line = Some(line);
+        }
+    }
 }
 /// Đọc tối đa 200 mục. Trả input.invalid khi giới hạn ngoài 1–200.
 pub fn vault_archive_list(
@@ -277,17 +311,33 @@ pub(super) fn read_page(
         if targets.is_empty() {
             continue;
         }
-        let Ok(names) = source.titles(db, &targets) else {
-            continue;
-        };
-        for e in &mut rows {
-            let i = &mut e.item;
-            if i.item_kind == source.kind()
-                && let Some(title) = names.get(&(Some(e.context), i.object_id))
-            {
-                i.title.clone_from(title);
+        // Mỗi phần đọc riêng: phần nào lỗi thì chỉ phần đó trống, hàng vẫn có.
+        let mut names = source.titles(db, &targets).unwrap_or_default();
+        let mut members = source.members(db, &targets).unwrap_or_default();
+        for e in rows
+            .iter_mut()
+            .filter(|e| e.item.item_kind == source.kind())
+        {
+            let key = (Some(e.context), e.item.object_id);
+            if let Some(title) = names.remove(&key) {
+                e.item.title = title;
             }
+            e.item.members = members.remove(&key);
         }
+        let untitled = untitled_targets(&rows, |kind| kind == source.kind());
+        if !untitled.is_empty() {
+            set_first_lines(
+                &mut rows,
+                source.first_lines(db, &untitled).unwrap_or_default(),
+            );
+        }
+    }
+    let untitled = untitled_targets(&rows, |kind| matches!(kind, "chapter" | "doc"));
+    if !untitled.is_empty() {
+        set_first_lines(
+            &mut rows,
+            prose_first_lines(db, &untitled).unwrap_or_default(),
+        );
     }
     Ok(VaultArchiveListRes {
         items: rows.into_iter().map(|e| e.item).collect(),

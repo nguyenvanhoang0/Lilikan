@@ -27,6 +27,7 @@ pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
         },
         12,
         &[],
+        &[],
     )
     .map(|_| ())
 }
@@ -271,6 +272,7 @@ tx.execute(
                 query: "sôngbiển",
                 limit: 10.try_into().unwrap(),
                 doc_kinds: None,
+                sources: None,
             },
         )
         .unwrap()
@@ -785,4 +787,5 @@ fn failed_title_keeps_row() {
     assert_eq!(page.counts[0].count, 1);
 }
 
+mod doc;
 mod preview;

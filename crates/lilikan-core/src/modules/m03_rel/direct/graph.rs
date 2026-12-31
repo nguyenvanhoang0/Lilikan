@@ -1,22 +1,42 @@
 //! M3 · Kiểm trên từng lát thời gian có chung các cạnh đang hiệu lực.
 
 use super::*;
+use crate::contracts::rel::v1::{LimitPolicy, counts_toward_limit, limit_policy};
 use std::collections::{HashMap, HashSet};
 
 pub(super) struct Rules {
     pub directed: bool,
     pub half: bool,
     pub acyclic: bool,
+    /// Số tối đa phải chặn. Loại chỉ nhắc thì để trống, xem `overlaps`.
     pub limit: Option<i64>,
     pub side: Option<String>,
     pub from: Vec<String>,
     pub to: Vec<String>,
+    code: Option<String>,
+}
+
+impl Rules {
+    /// Quan hệ mang biến thể này có chiếm một chỗ trong số tối đa không.
+    pub fn counts(&self, variant: Option<&str>) -> bool {
+        counts_toward_limit(self.code.as_deref(), variant)
+    }
+    /// Cha mẹ con cái không đảo được theo thời gian: cạnh này vẫn xét vòng ở mọi lát, dù đã
+    /// kết thúc trước truyện hay chưa rõ lúc nào.
+    pub fn timeless(&self, spans: &[Span]) -> bool {
+        self.acyclic
+            && self.code.as_deref() == Some("parent")
+            && spans.iter().any(|s| match s.between() {
+                None => true,
+                Some((start, end)) => [start, end].contains(&&Bound::Unknown),
+            })
+    }
 }
 
 pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, AppError> {
     tx.query_row(
         "SELECT directed, half_edge, acyclic, max_count, max_side, from_types,
-            to_types FROM rel_types t JOIN objects o ON o.object_id=t.type_id WHERE
+            to_types, builtin_code FROM rel_types t JOIN objects o ON o.object_id=t.type_id WHERE
             type_id=?1 AND scope_id=?2 AND lifecycle='active' AND presence='present'",
         params![id.as_bytes(), scope.as_bytes()],
         |r| {
@@ -29,14 +49,17 @@ pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, Ap
                     )
                 })
             };
+            let code: Option<String> = r.get(7)?;
+            let blocks = limit_policy(code.as_deref()) == LimitPolicy::Block;
             Ok(Rules {
                 directed: r.get(0)?,
                 half: r.get(1)?,
                 acyclic: r.get(2)?,
-                limit: r.get(3)?,
+                limit: r.get::<_, Option<i64>>(3)?.filter(|_| blocks),
                 side: r.get(4)?,
                 from: labels(5)?,
                 to: labels(6)?,
+                code,
             })
         },
     )
@@ -44,18 +67,26 @@ pub(super) fn rules(tx: &Transaction, scope: Uuid, id: Uuid) -> Result<Rules, Ap
     .ok_or_else(|| invalid("type_id"))
 }
 
-type Edge = (Uuid, Uuid);
+#[derive(Clone, Copy)]
+struct Edge {
+    source: Uuid,
+    target: Uuid,
+    counted: bool,
+}
 
 fn check_active(
     candidate: Edge,
     rules: &Rules,
     active: impl Iterator<Item = Edge>,
 ) -> Result<(), AppError> {
-    let (a, b) = candidate;
+    let (a, b) = (candidate.source, candidate.target);
     let mut count = [0_i64; 2];
     let mut paths: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
-    for (x, y) in active {
-        if !rules.directed {
+    for edge in active {
+        let (x, y) = (edge.source, edge.target);
+        if !edge.counted {
+            // Không chiếm chỗ, nhưng vẫn phải đi qua khi tìm vòng.
+        } else if !rules.directed {
             count[0] += i64::from(x == a || y == a);
             count[1] += i64::from(x == b || y == b);
         } else {
@@ -69,9 +100,10 @@ fn check_active(
             }
         }
     }
-    if rules
-        .limit
-        .is_some_and(|max| count.iter().any(|n| *n >= max))
+    if candidate.counted
+        && rules
+            .limit
+            .is_some_and(|max| count.iter().any(|n| *n >= max))
     {
         return Err(invalid_fields([("type_id", "max_count_exceeded")]));
     }
@@ -94,14 +126,15 @@ fn check_active(
 
 // Chương theo thứ tự N2. Chuyển hết Chương sang đầu vị trí kế tiếp.
 pub(super) fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(bool, f64, f64)> {
-    let (world, start) = match span.start {
-        Bound::Chapter(c) => (false, *order.get(&c)? as f64),
-        Bound::World(t) => (true, t),
+    let (start, end) = span.between()?;
+    let (world, start) = match start {
+        Bound::Chapter(c) => (false, *order.get(c)? as f64),
+        Bound::World(t) => (true, *t),
         _ => return None,
     };
-    let end = match span.end {
-        Bound::Chapter(c) if !world => (*order.get(&c)? + 1) as f64,
-        Bound::World(t) if world => t,
+    let end = match end {
+        Bound::Chapter(c) if !world => (*order.get(c)? + 1) as f64,
+        Bound::World(t) if world => *t,
         Bound::Ongoing => f64::INFINITY,
         _ => return None,
     };
@@ -137,7 +170,7 @@ pub(super) fn validate(
         .collect::<rusqlite::Result<HashMap<_, _>>>()?;
     if source == SpanSource::Submitted {
         for span in &r.spans {
-            if let (Bound::Chapter(start), Bound::Chapter(end)) = (&span.start, &span.end)
+            if let Some((Bound::Chapter(start), Bound::Chapter(end))) = span.between()
                 && let (Some(first), Some(last)) = (order.get(start), order.get(end))
                 && first > last
             {
@@ -146,20 +179,31 @@ pub(super) fn validate(
         }
     }
     let mut stmt = tx.prepare(
-        "SELECT relation_id, source_id, target_id FROM rel_relations JOIN objects ON
+        "SELECT relation_id, source_id, target_id, variant FROM rel_relations JOIN objects ON
             object_id=relation_id WHERE context_id=?1 AND type_id=?2 AND relation_id<>?3
             AND lifecycle='active' AND presence='present'",
     )?;
     let mut edges = HashMap::new();
     for item in stmt.query_map(
         params![r.context.as_bytes(), r.type_id.as_bytes(), r.id.as_bytes()],
-        |row| Ok((uuid(row, 0)?, (uuid(row, 1)?, uuid(row, 2)?))),
+        |row| {
+            let variant: Option<String> = row.get(3)?;
+            Ok((
+                uuid(row, 0)?,
+                Edge {
+                    source: uuid(row, 1)?,
+                    target: uuid(row, 2)?,
+                    counted: rules.counts(variant.as_deref()),
+                },
+            ))
+        },
     )? {
         let (id, edge) = item?;
-        if !rules.directed && (edge == (r.source, r.target) || edge == (r.target, r.source)) {
+        let ends = (edge.source, edge.target);
+        if !rules.directed && (ends == (r.source, r.target) || ends == (r.target, r.source)) {
             return Ok(Some(id));
         }
-        if rules.half && edge == (r.source, r.target) {
+        if rules.half && ends == (r.source, r.target) {
             return Err(invalid("target_id"));
         }
         edges.insert(id, edge);
@@ -170,7 +214,8 @@ pub(super) fn validate(
     let mut periods = HashMap::new();
     let mut q = tx.prepare(
         "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
-            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note
+            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
+            before_story
             FROM rel_spans WHERE context_id=?1",
     )?;
     for item in q.query_map([r.context.as_bytes()], |row| {
@@ -182,17 +227,40 @@ pub(super) fn validate(
         }
     }
     periods.insert(r.id, r.spans.clone());
-    let candidate = (r.source, r.target);
-    // Không có khoảng thì luôn hiện diện, kể cả khi cạnh kia có biên chưa biết.
+    // Chỉ có «Trước truyện» thì không cùng lúc với cạnh nào.
+    let in_story = |spans: &[Span]| spans.is_empty() || spans.iter().any(|s| s.between().is_some());
+    let timeless = rules.timeless(&r.spans);
+    if !in_story(&r.spans) && !timeless {
+        return Ok(None);
+    }
+    let candidate = Edge {
+        source: r.source,
+        target: r.target,
+        counted: rules.counts(r.variant.as_deref()) && in_story(&r.spans),
+    };
+    // Không có khoảng thì luôn hiện diện, kể cả khi cạnh kia có biên chưa biết. Cạnh `timeless`
+    // góp đường đi vào mọi lát nhưng không chiếm chỗ ở đó.
     let always: Vec<_> = edges
         .iter()
-        .filter(|(id, _)| !periods.contains_key(id))
-        .map(|(_, e)| *e)
+        .filter_map(|(id, edge)| match periods.get(id) {
+            None => Some(*edge),
+            Some(spans) => rules.timeless(spans).then_some(Edge {
+                counted: false,
+                ..*edge
+            }),
+        })
         .collect();
     check_active(candidate, rules, always.iter().copied())?;
-    if r.spans.is_empty() {
-        for id in periods.keys().filter(|id| **id != r.id) {
-            check_active(candidate, rules, always.iter().copied().chain([edges[id]]))?;
+    // Cạnh `timeless` chỉ xét vòng ở những lát nó chưa chắc có mặt.
+    let outside = Edge {
+        counted: candidate.counted && r.spans.is_empty(),
+        ..candidate
+    };
+    if r.spans.is_empty() || timeless {
+        for (id, spans) in &periods {
+            if *id != r.id && in_story(spans) {
+                check_active(outside, rules, always.iter().copied().chain([edges[id]]))?;
+            }
         }
     }
     let mut events = Vec::new();
@@ -219,9 +287,10 @@ pub(super) fn validate(
         if *n == 0 {
             active.remove(&id);
         }
-        if delta > 0 && (r.spans.is_empty() || active.contains_key(&r.id)) {
+        let present = r.spans.is_empty() || active.contains_key(&r.id);
+        if delta > 0 && (present || timeless) {
             check_active(
-                candidate,
+                if present { candidate } else { outside },
                 rules,
                 always
                     .iter()

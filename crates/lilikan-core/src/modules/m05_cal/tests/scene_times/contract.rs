@@ -177,7 +177,8 @@ fn ends_and_hidden_calendar_links() {
     let c = Case::new(true, true);
     let calendar = c.run(|t| add(t, c.story, "greg"));
     let s = c.scenes(4);
-    c.set(s[0], json!(["at", calendar, {"ngay": 9}]), None);
+    let ninth = json!({"nam": 1, "thang": 1, "ngay": 9});
+    c.set(s[0], json!(["at", calendar, ninth]), None);
     c.start(s[1], 5);
     c.start(s[2], 5 + DAY);
     c.start(s[3], 5 + DAY * 3);

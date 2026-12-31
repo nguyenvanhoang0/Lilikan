@@ -1,6 +1,6 @@
 //! Gắn và thay nguồn trong hàng ghi của kho, giữ nguyên các liên kết đã thay.
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
 use super::{SetSourceReq, SourceReference, require_translation};
@@ -9,6 +9,7 @@ use crate::{
         UtcMs,
         error::{AppError, FieldError},
         id::{DocId, LibraryId, StoryId, VolumeId},
+        language::same_language,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -22,51 +23,64 @@ const PAIR_FEATURE: &str = "lang.pair";
 /// Gửi lại nguồn đang hiệu lực trả cùng ID liên kết và giữ thời điểm xác nhận.
 /// Đích thiếu trả `notfound.*`, đầu vào sai trả `input.invalid`, tắt tính năng trả `module.off`.
 pub fn set_source(vault: &Vault, req: &SetSourceReq, now: UtcMs) -> Result<Uuid, AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        require_translation(tx, req.context_id, req.translated_doc_id)?;
-        let version_exists = tx.prepare(
-            "SELECT 1 FROM doc_version_tips WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
-        )?.exists(params![req.context_id.to_bytes(), req.translated_doc_id.to_bytes(), req.translated_version_id.as_bytes()])?;
-        if !version_exists {
-            return Err(AppError::new("notfound.object"));
-        }
-        require_pair_enabled(tx, req.context_id, req.translated_doc_id)?;
+    vault.write(DbFile::Workspace, |tx| bind_source(tx, req, now))
+}
 
-        let current = active_binding(tx, req)?;
-        if let Some((id, source)) = &current {
-            if source == &req.source {
-                return Ok(*id);
-            }
-            if !req.confirmed {
-                return Err(invalid("confirmed"));
-            }
-        }
-        let (source_doc, source_revision, external) = match &req.source {
-            SourceReference::Revision { doc_id, revision_id } => {
-                validate_revision(tx, req, *doc_id, *revision_id)?;
-                (Some(doc_id.to_bytes()), Some(*revision_id.as_bytes()), None)
-            }
-            SourceReference::External(reference) => {
-                let json = serde_json::to_string(reference)
-                    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-                (None, None, Some(json))
-            }
-        };
+/// Phần ghi của [`set_source`] trong giao dịch của bên gọi. Lỗi thì bên gọi bỏ cả giao dịch.
+pub(super) fn bind_source(
+    tx: &Transaction<'_>,
+    req: &SetSourceReq,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    require_translation(tx, req.context_id, req.translated_doc_id)?;
+    let version_exists = tx.prepare(
+        "SELECT 1 FROM doc_version_tips WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
+    )?.exists(params![req.context_id.to_bytes(), req.translated_doc_id.to_bytes(), req.translated_version_id.as_bytes()])?;
+    if !version_exists {
+        return Err(AppError::new("notfound.object"));
+    }
+    require_pair_enabled(tx, req.context_id, req.translated_doc_id)?;
 
-        // Tắt và thêm trong cùng giao dịch để lỗi của lượt thêm không làm mất nguồn hiệu lực.
-        if let Some((id, _)) = current {
-            tx.execute("UPDATE tr_sources SET active = 0 WHERE source_binding_id = ?1", [id.as_bytes()])?;
+    let current = active_binding(tx, req)?;
+    if let Some((id, source)) = &current {
+        if source == &req.source {
+            return Ok(*id);
         }
-        let id = Uuid::new_v4();
+        if !req.confirmed {
+            return Err(invalid("confirmed"));
+        }
+    }
+    let (source_doc, source_revision, external) = match &req.source {
+        SourceReference::Revision {
+            doc_id,
+            revision_id,
+        } => {
+            validate_revision(tx, req, *doc_id, *revision_id)?;
+            (Some(doc_id.to_bytes()), Some(*revision_id.as_bytes()), None)
+        }
+        SourceReference::External(reference) => {
+            let json = serde_json::to_string(reference)
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            (None, None, Some(json))
+        }
+    };
+
+    // Tắt và thêm trong cùng giao dịch để lỗi của lượt thêm không làm mất nguồn hiệu lực.
+    if let Some((id, _)) = current {
         tx.execute(
-            "INSERT INTO tr_sources (source_binding_id, context_id, translated_doc_id, translated_version_id,
-                 source_doc_id, source_revision_id, external_source_ref, confirmed_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-            params![id.as_bytes(), req.context_id.to_bytes(), req.translated_doc_id.to_bytes(),
-                req.translated_version_id.as_bytes(), source_doc, source_revision, external, now],
+            "UPDATE tr_sources SET active = 0 WHERE source_binding_id = ?1",
+            [id.as_bytes()],
         )?;
-        Ok(id)
-    })
+    }
+    let id = Uuid::new_v4();
+    tx.execute(
+        "INSERT INTO tr_sources (source_binding_id, context_id, translated_doc_id, translated_version_id,
+             source_doc_id, source_revision_id, external_source_ref, confirmed_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![id.as_bytes(), req.context_id.to_bytes(), req.translated_doc_id.to_bytes(),
+            req.translated_version_id.as_bytes(), source_doc, source_revision, external, now],
+    )?;
+    Ok(id)
 }
 
 fn active_binding(
@@ -142,10 +156,7 @@ fn validate_revision(
     if lifecycle == "archived" {
         return Err(AppError::new("notfound.archived"));
     }
-    // Biến thể vùng của cùng ngôn ngữ BCP 47 không tạo thành cặp dịch.
-    let source_language = source_tag.split('-').next().unwrap_or(&source_tag);
-    let translated_language = translated_tag.split('-').next().unwrap_or(&translated_tag);
-    if source_language.eq_ignore_ascii_case(translated_language) {
+    if same_language(&source_tag, &translated_tag) {
         return Err(invalid("source_doc_id"));
     }
     let revision_exists = conn.prepare(

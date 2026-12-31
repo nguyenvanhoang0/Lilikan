@@ -1,6 +1,7 @@
 // Phần của thanh trạng thái mà vỏ app giữ (phiếu P-E26): mục đang bật, giờ và lỗi sao lưu, hai nơi bấm tới.
 import type {
   BackupFailure,
+  BackupRecoverySource,
   BackupScope,
   BackupSettingsCommands,
 } from "../lib/bridge/backup-commands";
@@ -12,6 +13,8 @@ export interface LastBackup {
   // Giờ công bố của thế hệ gần nhất; `null` khi chưa có bản nào hoặc nơi lưu không đọc được.
   readonly at: number | null;
   readonly failed: boolean;
+  // Nơi lưu là thư mục kho và thư mục đó đang mất (P-E90).
+  readonly paused: boolean;
 }
 
 export interface StudioStatusOptions {
@@ -25,45 +28,38 @@ export interface StudioStatusOptions {
   readonly backupChanges: number;
   readonly onreview: (story: StoryId) => void;
   readonly onbackup: () => void;
+  // Nối lại hoặc dựng lại thư mục kho ngay ở Soạn thảo; vắng thì thanh chỉ báo.
+  readonly recovery: BackupRecoverySource | undefined;
+  readonly vaultFolder: string | null;
+  readonly onconnected: (folder: string) => void;
 }
 
-// Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi chưa chọn nơi lưu.
+// Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi không có nơi lưu nào dùng được.
 export async function readLastBackup(
   commands: BackupSettingsCommands,
   scope: BackupScope | null,
 ): Promise<LastBackup | null> {
-  const { value: destination } = await commands.cfgLocalGet({
-    key: "backup.destination",
-    target: null,
-  });
-  if (destination === "") return null;
   const scopes: BackupScope[] = [{ kind: "library" }];
   if (scope) scopes.push(scope);
   const listings = await Promise.all(
-    scopes.map((item) =>
-      commands.vaultBackupList({ scope: item, destination }),
-    ),
+    scopes.map((item) => commands.vaultBackupList({ scope: item })),
   );
+  if (listings.every(({ destination }) => destination === null)) return null;
   const times = listings.flatMap(({ generations }) =>
     generations.map((entry) => entry.published_utc_ms),
   );
   return {
     at: scope === null || times.length === 0 ? null : Math.max(...times),
     failed: listings.some(({ failure }) => failure !== null),
+    paused: listings.some(({ unavailable }) => unavailable === "missing"),
   };
 }
 
 export async function readBackupFailure(
   commands: BackupSettingsCommands,
 ): Promise<BackupFailure | null> {
-  const { value: destination } = await commands.cfgLocalGet({
-    key: "backup.destination",
-    target: null,
-  });
-  if (destination === "") return null;
   const { failure } = await commands.vaultBackupList({
     scope: { kind: "library" },
-    destination,
   });
   return failure;
 }

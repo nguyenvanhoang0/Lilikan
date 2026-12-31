@@ -71,7 +71,7 @@ Phiên đầu của P-B05 ([PR #69](https://github.com/nguyenvanhoang0/Lilikan/p
 
 | Câu | Quyết định | K |
 |---|---|---|
-| B05-Q1 · thư mục bản làm việc | Mỗi kho một thư mục con `app_local_data_dir/vaults/<vault_id>/`; `diagnostics.sqlite3` theo máy ở gốc. Kiểu IPC của `vault_open` bỏ `workspace_directory`, adapter tự điền (như `EdDocSaveReq`) | K7 |
+| B05-Q1 · thư mục bản làm việc | Mỗi kho một thư mục con `app_local_data_dir/vaults/<vault_id>/`; `diagnostics.sqlite3` theo máy ở thư mục con `diagnostics/` (P-F28, 30/12; trước đó ở gốc). Kiểu IPC của `vault_open` bỏ `workspace_directory`, adapter tự điền (như `EdDocSaveReq`) | K7 |
 | B05-Q2 · sức chứa hàng đợi chẩn đoán | `[chan_doan] hang_doi_chan_doan = 8` trong `tham_so_mac_dinh.toml` | K8 |
 | B05-Q3 · chẩn đoán luôn bật, chỉ `cold` | Chấp nhận cho v0 (dữ liệu cục bộ). `warm`, `after_sleep` để sau | K1 |
 | B05-Q4 · tham số `[luu]` chưa có ở TS | Phiếu [P-C09](../phieu/P-C09-sinh-tham-so-ts.md) sinh `params.ts`; tới lúc đó giữ hằng tạm có chú thích dẫn nguồn | K5 |

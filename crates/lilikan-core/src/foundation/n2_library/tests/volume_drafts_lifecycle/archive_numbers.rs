@@ -36,7 +36,7 @@ fn restore_one(v: &Vault, id: Uuid) {
         op_id: OpId::new(),
         outside_volume: false,
     };
-    vault_restore(v, req, NOW + 1, &[]).unwrap();
+    vault_restore(v, req, NOW + 1, &[], &[]).unwrap();
 }
 
 /// Quyển 1 có Chương 1 đến 3, Quyển 2 có Chương 4 đến 6.

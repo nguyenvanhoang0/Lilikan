@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
+- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,8 +16,8 @@
 | 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 195 |
 | 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 512 |
 | 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 360 |
-| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 395–425 | 395–425 | 66 |
-| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–92 | 1–92 | 912 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 66 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
 
 ## Mục tiêu
 
@@ -27,17 +27,20 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Bấm tên hàng Chương, bản thảo; Enter | khung xem chỉ đọc trong trang Lưu trữ, có «Khôi phục» và «Đóng»; bôi chọn, Ctrl+C được, còn chữ đậm, nghiêng |
-| 2 | Esc, Đóng | về đúng hàng, giữ bộ lọc và chỗ cuộn |
+| 1 | Bấm tên hàng Chương, bản thảo; Enter | chữ hiện ở **trang đọc** của A20, có «Khôi phục»; cửa sổ hẹp thì có nút về danh sách; bôi chọn, Ctrl+C được, còn chữ đậm, nghiêng |
+| 2 | Về danh sách (cửa sổ hẹp), đổi mục bằng ↑ ↓ | đúng hàng, giữ chữ đang tìm và chỗ cuộn |
 | 3 | Khôi phục từ khung xem | như nút ở hàng |
 | 4 | Chương nhiều phiên bản | chọn xem từng bản |
 | 5 | Mục chưa tên | dòng đầu, chữ nhạt như danh sách nháp; gõ «Lan» vào ô tìm thì ra |
 | 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
 | 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
-| 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tren-kho-that.md)) |
+| 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)) |
 | 9 | Tìm kiếm không có kết quả | thêm «Chưa tìm trong Lưu trữ.» kèm lối mở Lưu trữ |
-| 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại |
-| 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương, bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
+| 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại, bấm xong focus về ô tìm |
+| 10b | Cuộn xuống hàng 22 bấm Khôi phục mà lỗi (kho bận) | báo ở thông báo nổi, nêu tên mục, có «Thử lại»; không để câu lỗi ngoài khung nhìn (HD-247) |
+| 10c | Khôi phục cả Quyển, từ nút ở hàng Quyển | thông báo có Hoàn tác: lõi đã nhận `undo_of_op_id` từ P-A81. Đường hai bước (Quyển rồi Chương) phải đảo cả hai; chưa làm được thì không hiện nút ở riêng đường này (HD-248) |
+| 10d | Vào bằng «Xem trong Lưu trữ» | mục đó được chọn và nhận focus, tới Khôi phục trong một, hai phím (HD-252) |
+| 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương (`vault_archive_list` với `story_id`, P-G31), bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
 | 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
 
 ## Phạm vi sửa
@@ -48,13 +51,13 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 
 - Khung chỉ đọc dùng lại phần dựng chữ của khung xem phiên bản; phần dùng chung đặt ở `app/src/lib/`, vì `features/` không import nhau.
 - [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) cũng sửa câu «không có kết quả»: bên gộp sau ghép thành một khối.
-- A20 chưa vẽ khung xem: ghi Chỗ lệch.
-- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp cả dòng đầu, bỏ dấu như nay. Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
+- Hình theo A20 bản 30/12: danh sách và trang đọc, nút chỉ ở trang đọc, cuộn liền, không ô lọc. Phiếu này nhận luôn phần đổi hình của trang Lưu trữ. Dùng khung danh sách của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md).
+- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp tên **như đang hiện** («Quyển 4»), dòng đầu, loại («Hồ sơ Wiki») và tên Truyện, vì ô lọc đã bỏ (HD-253); bỏ dấu như nay. Số mục đi kèm chỉ nêu khi có ghi chú hay hơn một bản thảo, cùng một phép đếm ở lưu trữ và khôi phục (HD-251). Công cụ đang tắt làm danh sách rỗng thì ghi «Không có mục nào đang hiện.» kèm nút mở Bộ công cụ (HD-254). Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
-- **Ngoài miền:** tìm theo chữ trong Lưu trữ; cất nhiều nháp một lượt ([P-F08](P-F08-ban-thao-trong-truyen-du-lenh.md)).
+- **Ngoài miền:** tìm theo chữ trong Lưu trữ; cất nhiều nháp một lượt ([P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)).
 
 ## Tiến độ
 

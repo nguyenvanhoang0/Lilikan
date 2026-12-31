@@ -150,14 +150,14 @@ Căn cứ 09 ED, ST-01–04, TL-03 và NDO-04/05, 10 DLK-02/03/06/17/20, 15 Bư�
 
 Duyệt mục trước hoặc sau cùng loại Chương, Wiki hoặc Ý tưởng theo phạm vi, tìm kiếm, bộ lọc và thứ tự của danh sách nguồn, kể cả khi qua trang. Chương và Ý tưởng duyệt trong Soạn thảo. Hồ sơ mở từ danh sách ngoài Soạn thảo duyệt tại P06. Ví dụ, khi mở một ý từ danh sách **Chưa sử dụng**, lối trước/sau duyệt trong danh sách đó. Lệnh chỉ hiện khi có danh sách nguồn và có đích phù hợp. Khi tới biên, lệnh theo chiều đó không khả dụng. **Quay lại** về danh sách với trạng thái đã giữ.
 
-Mở đúng ID và kiểm tra quyền tại đích. Tác vụ sửa Wiki hoặc Ý tưởng gọi mô-đun sở hữu. Đọc tham chiếu dùng chế độ chỉ đọc và giữ điểm **Viết tiếp**. Duyệt mục trước/sau giữ nguyên trạng thái nghiệp vụ của mục. **Duyệt nhanh bằng thẻ** ở P05 vẫn xử lý hàng đợi và các lệnh Giữ, Để sau, Bỏ qua. Nếu có thay đổi chưa lưu khi chuyển mục, chốt IME và đợi lưu thành công. Khi lưu lỗi, giữ nội dung và vị trí đang sửa.
+Mở đúng ID và kiểm tra quyền tại đích. Tác vụ sửa Wiki hoặc Ý tưởng gọi mô-đun sở hữu. Đọc tham chiếu dùng chế độ chỉ đọc và giữ điểm **Viết tiếp**. Duyệt mục trước/sau giữ nguyên trạng thái nghiệp vụ của mục. **Duyệt nhanh** ở P05 chấm Giữ, Để sau, Lưu trữ ngay trên danh sách ý (09 IDEA-08). Nếu có thay đổi chưa lưu khi chuyển mục, chốt IME và đợi lưu thành công. Khi lưu lỗi, giữ nội dung và vị trí đang sửa.
 
 ### P05 · Ý tưởng và P06 · Wiki
 
 | Trang | Nhóm | Chức năng |
 |---|---|---|
 | **Ý tưởng** | Ghi, tìm, tổ chức | Tạo/sửa ý với tiêu đề tùy chọn, tìm theo tên/nội dung/tag, tạo/đổi tên/gỡ tag, lọc theo Tất cả, Độc lập, Trong truyện hoặc gắn với bản thảo hiện tại. Lọc Chưa gắn, Chưa sử dụng, vòng đời và trạng thái sử dụng theo đích |
-| **Ý tưởng** | Dùng và duyệt | Gắn/gỡ ở nhiều đích, xem từng nơi dùng, đổi trạng thái của từng liên kết, tham chiếu hoặc tạo bản sao có dấu nguồn. Giữ, Để sau, Bỏ qua, Lưu trữ, khôi phục, hoàn tác và tiếp tục hàng đợi. Duyệt một phần hoặc toàn bộ ý sang Wiki qua bước xác nhận |
+| **Ý tưởng** | Dùng và duyệt | Gắn/gỡ ở nhiều đích, xem từng nơi dùng, đổi trạng thái của từng liên kết, tham chiếu hoặc tạo bản sao có dấu nguồn. Giữ, Để sau, Lưu trữ ngay trên danh sách ý, khôi phục, hoàn tác và về đúng ý đang xem. Duyệt một phần hoặc toàn bộ ý sang Wiki qua bước xác nhận |
 | **Ý tưởng** | Mở rộng | Ưu tiên, bộ lọc đã lưu, xử lý theo lô, neo đoạn/cảnh, gieo–thu hoạch, lịch sử sử dụng theo nhánh và gắn lại đích. Có thể mở từng ý trong khung phụ Studio |
 | **Wiki** | Hồ sơ nền | Tạo, sửa, tra theo tên/bí danh/loại/tag, quản lý hồ sơ Dùng chung và riêng theo truyện. Hỗ trợ nhiều loại trên cùng hồ sơ. Hiện nơi dùng và phạm vi ảnh hưởng. Ẩn, lưu trữ, khôi phục theo vòng đời và lịch sử. Sao chép để chỉnh riêng hoặc tham chiếu mục chung |
 | **Wiki** | Quan hệ và căn cứ | Ghi quan hệ hai đầu, nguồn/chương/đoạn và nơi sử dụng. Chọn hồ sơ đúng khi bí danh trùng. Nhận phần ý tưởng được duyệt vào hồ sơ mới hoặc có sẵn. Ghi tên, bí danh và thuật ngữ đa ngôn ngữ, trạng thái duyệt và tên đích còn thiếu |

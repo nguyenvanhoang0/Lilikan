@@ -229,7 +229,9 @@ for (const colorScheme of ["light", "dark"]) {
           code: "db.busy",
         });
       });
-      const leave = page.getByRole("link", { name: "← Thư viện" });
+      const leave = page
+        .getByRole("navigation", { name: "Điều hướng chính" })
+        .getByRole("link", { name: "Thư viện" });
       await leave.click();
       const ipc = sampleIpc(page.evaluate.bind(page));
       await expect
@@ -271,7 +273,7 @@ for (const colorScheme of ["light", "dark"]) {
       ).toBeVisible();
       await setIncident(page, 1, "clean");
       await expect(banner(page, restored).getByRole("status")).toHaveText(
-        "Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi.",
+        "Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi. Phần chưa lưu trước đó có thể không còn.",
       );
     });
 
@@ -288,7 +290,7 @@ for (const colorScheme of ["light", "dark"]) {
         /Phần đã lưu vẫn an toàn/,
       );
       const buttons = [
-        "Mở thư mục nhật ký",
+        "Mở thư mục báo lỗi",
         "Mở lại một lần nữa",
         "Thoát Lilikan",
       ];
@@ -798,3 +800,162 @@ for (const [kind, query] of [
     await expectVisibleBorder(page, secondary);
   });
 }
+
+// Nghiệm thu P-F28 hàng 3: trang tự tải lại thì ở đúng chỗ, dải chung ở đầu vùng trang.
+const LOST = "Phần chưa lưu trước đó có thể không còn.";
+
+async function openStory(page) {
+  await mockIncident(page);
+  await page.goto("/");
+  await createChapter(page);
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await expect(page).toHaveURL(/#\/story\//);
+  return new URL(page.url()).hash;
+}
+
+for (const width of [1100, 1440]) {
+  test(`P-F28 row 3: every page keeps its place after a reload at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const story = await openStory(page);
+    for (const hash of [
+      "#/library",
+      story,
+      "#/search",
+      "#/settings",
+      "#/settings/data",
+      "#/p/wiki",
+      "#/p/timeline",
+      "#/p/archive",
+    ]) {
+      await page.evaluate((to) => history.replaceState(null, "", to), hash);
+      await setIncident(page, 1, "clean");
+      const notice = banner(page, restored);
+      await expect(notice, hash).toHaveCount(1);
+      await expect(notice, hash).toBeVisible();
+      await expect(notice, hash).toContainText(LOST);
+      expect(new URL(page.url()).hash.split("?")[0], hash).toBe(hash);
+      await expect(editor(page), hash).toHaveCount(0);
+      const scroller = page.locator("[data-scroll-pane]");
+      const [box, content, pane] = await Promise.all(
+        [notice, page.getByRole("main").first(), scroller].map((locator) =>
+          locator.boundingBox(),
+        ),
+      );
+      expect(box.y, hash).toBeGreaterThanOrEqual(pane.y);
+      expect(box.y + box.height, hash).toBeLessThanOrEqual(content.y);
+      expect(box.x + box.width, hash).toBeLessThanOrEqual(pane.x + pane.width);
+      expect(
+        await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
+        hash,
+      ).toBe(0);
+    }
+    const notice = banner(page, restored);
+    await notice.getByRole("button", { name: "Đã hiểu" }).click();
+    await expect(notice).toHaveCount(0);
+  });
+}
+
+test("P-F28 row 3: a blank address and the editor still follow the resume point", async ({
+  page,
+}) => {
+  await openStory(page);
+  await page.evaluate(() => history.replaceState(null, "", "/"));
+  await setIncident(page, 1, "clean");
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(editor(page)).toContainText("Bản thảo đã lưu");
+    await expect(banner(page, restored)).toHaveCount(1);
+    await expect(banner(page, restored)).not.toContainText(LOST);
+  }
+});
+
+// Nghiệm thu P-F28 hàng 5: app chưa tạo được gói chẩn đoán nên không bảo gửi.
+test("P-F28 row 5: the crash window does not ask for a diagnostics package", async ({
+  page,
+}) => {
+  await page.goto("/?incident=crash&count=2");
+  await expect(page.getByRole("dialog")).toContainText("hãy cài lại WebView2.");
+  await expect(page.getByRole("dialog")).not.toContainText("chẩn đoán");
+});
+
+// Nghiệm thu P-F28 hàng 7: chủ đề đi theo địa chỉ, mã lạ thì như trước.
+for (const [query, theme] of [
+  ["&theme=giay_am", "giay_am"],
+  ["&theme=dark", "dark"],
+  ["&theme=la_mat", "sys"],
+  ["", "sys"],
+]) {
+  test(`P-F28 row 7: the incident window shows ${theme} for "${query}"`, async ({
+    page,
+  }) => {
+    await page.goto(`/?incident=crash&count=2${query}`);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
+  });
+}
+
+// Nền adapter tô trước khi trang tải (`BACKGROUNDS` ở `window_recovery/theme.rs`), ghi cố định vì tệp trong `app/`
+// không đọc mã Rust. Đổi `--color-bg` thì sửa cả hai nơi.
+test("P-F28 row 7: the theme backgrounds match what the adapter paints first", async ({
+  page,
+}) => {
+  const painted = {
+    sang: "#f3f5f2",
+    nga: "#faf8f0",
+    dong_co: "#eef2e8",
+    giay_am: "#f4efe3",
+    dark: "#19231f",
+  };
+  for (const [theme, color] of Object.entries(painted)) {
+    await page.goto(`/?incident=crash&count=2&theme=${theme}`);
+    await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--color-bg")
+          .trim(),
+      ),
+      theme,
+    ).toBe(color);
+  }
+});
+
+// Nghiệm thu P-F28 hàng 8: nắm được mọi chỗ trên dải, trừ nút Đóng.
+test("P-F28 row 8: the incident frame is a drag region without its button", async ({
+  page,
+}) => {
+  await page.goto("/?incident=crash&count=2");
+  const frame = page.locator(".incident-window .frame");
+  await expect(frame).toHaveAttribute("data-tauri-drag-region", "deep");
+  await expect(frame.getByRole("button", { name: "Đóng" })).not.toHaveAttribute(
+    "data-tauri-drag-region",
+  );
+});
+
+// Duyệt vòng 1 của P-F28.
+test("P-F28 row 3: dismissing the notice by keyboard hands the focus to the page", async ({
+  page,
+}) => {
+  await openStory(page);
+  await page.evaluate(() => history.replaceState(null, "", "#/settings"));
+  await setIncident(page, 1, "clean");
+  const notice = banner(page, restored);
+  await notice.getByRole("button", { name: "Đã hiểu" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(notice).toHaveCount(0);
+  await expect(page.locator("[data-scroll-pane]")).toBeFocused();
+});
+
+test("P-F28 row 3: a page that stays put does not wait for the resume point", async ({
+  page,
+}) => {
+  await openStory(page);
+  await page.evaluate(() => history.replaceState(null, "", "#/library"));
+  await setIncident(page, 1, "clean", true);
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await expect(banner(page, restored)).toBeVisible();
+});

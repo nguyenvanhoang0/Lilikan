@@ -377,7 +377,7 @@
         type="button"
         data-slot="brackets"
         aria-label={t("studio.selection.brackets")}
-        title={t("studio.selection.brackets")}
+        title={t("studio.selection.brackets_tip")}
         aria-haspopup="menu"
         aria-expanded={brackets !== null}
         aria-controls={brackets ? `${id}-brackets` : undefined}

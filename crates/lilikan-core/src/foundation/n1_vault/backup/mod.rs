@@ -10,7 +10,10 @@ use rusqlite::Transaction;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::common::{clock::Clock, error::AppError};
+use crate::common::{
+    clock::Clock,
+    error::{AppError, FieldError},
+};
 use crate::foundation::n1_vault::{
     package::{BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, Phase, StagingIo},
     storage::{DbFile, Vault, workspace_commit_seq},
@@ -19,13 +22,17 @@ use crate::foundation::n1_vault::{
 pub use discovery::{
     FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
 };
+pub(super) use owner::holds_only_other_vaults;
+use owner::{Check, FolderOwner, folder_owner};
 pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
+pub use support::check_location;
 
 mod candidates;
 mod discovery;
 mod library;
+mod owner;
 mod publications;
 mod queue;
 mod runner;
@@ -75,6 +82,8 @@ pub struct BackupRequest<'a> {
     pub policy_version: u32,
     /// Phiên bản cấu hình mà bên gọi đã áp.
     pub config_version: u32,
+    /// Độ lệch múi giờ của máy lúc chụp, tính bằng phút. Lõi không tự đọc múi giờ.
+    pub tz_offset_min: i32,
     /// Đích có phụ thuộc dùng chung truyền bộ đọc; đích độc lập có thể để trống.
     pub shared_dependencies: Option<&'a DependencyStamp<'a>>,
 }
@@ -209,7 +218,6 @@ impl<'a> Backup<'a> {
     }
 
     /// Đọc kê khai thế hệ Toàn Thư viện mới nhất của kho ở đích đã chọn.
-    /// Nếu đích chỉ có sao lưu của kho khác, trả kê khai đó để bên gọi báo lệch ID.
     /// Dùng biên công bố trên đĩa, không ghi chỉ dấu, độ phủ hoặc dọn vùng tạm.
     pub fn published_library_manifest(
         &self,
@@ -220,10 +228,36 @@ impl<'a> Backup<'a> {
         let base = support::destination(io, destination)?;
         let source = support::source(self.vault, PackageScope::Library)?;
         let root = support::root(io, &base, source)?;
-        if let Some(generation) = publications::latest_full_library(&root, source, codecs, io)? {
-            return Ok(Some(generation.manifest));
+        Ok(
+            publications::latest_full_library(&root, source, codecs, io)?
+                .map(|generation| generation.manifest),
+        )
+    }
+
+    /// ID của kho có bộ tệp ở `folder`, sau khi kiểm đủ ít nhất một thế hệ của phạm vi bất kỳ. Thư mục có
+    /// gói của kho này thì trả ID của kho này. Trả `io.unreadable` khi gói hỏng, kèm lý do `no_backup` khi
+    /// thư mục chưa có bản sao lưu nào.
+    pub fn folder_vault_id(
+        &self,
+        folder: &Path,
+        codecs: &CodecRegistry<'_>,
+    ) -> Result<Uuid, AppError> {
+        let io = StagingIo(Some(self.clock));
+        let base = support::destination(io, folder)?;
+        let vault_id = support::source(self.vault, PackageScope::Library)?.vault_id;
+        match folder_owner(&base, vault_id, Check::Package(codecs), io)? {
+            FolderOwner::Own => Ok(vault_id),
+            FolderOwner::Other(id) => Ok(id),
+            FolderOwner::Unclaimed => {
+                let mut error =
+                    AppError::new("io.unreadable").with_detail("No published backup in folder");
+                error.fields = Some(vec![FieldError {
+                    field: "vault_folder".into(),
+                    reason_key: "no_backup".into(),
+                }]);
+                Err(error)
+            }
         }
-        publications::foreign_library_manifest(&base, source.vault_id, codecs, io)
     }
 
     /// Chạy một lượt. Chính sách tự động dùng lại gói còn phủ đúng mốc.

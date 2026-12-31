@@ -7,7 +7,7 @@ use super::*;
 use crate::common::UtcMs;
 use crate::contracts::rel::v1::{
     Bound as SpanBound, BoundMode, Direction, RelationGetRequest, RelationItem, RelationProvider,
-    RelationsOfRequest, Side, Span, TypesListRequest,
+    RelationsOfRequest, Side, Span, TypesListRequest, counts_toward_limit,
 };
 use std::collections::HashMap;
 
@@ -91,7 +91,8 @@ impl Existence {
             return Ok(Coverage::Certain);
         }
         let mut found = Coverage::Outside;
-        for span in spans {
+        // «Trước truyện» không phủ Chương hay cảnh nào.
+        for span in spans.iter().filter(|span| !span.before_story) {
             let start = point(&span.start)?;
             let end = point(&span.end)?;
             // M3 tính trọn Chương, cảnh cuối. Cộng một để thành biên nửa mở của M7.
@@ -115,6 +116,11 @@ impl Existence {
 /// Loại và chiều của các quan hệ phủ chắc chắn mốc tra, nhìn từ một hồ sơ.
 type Certain = Vec<(Uuid, Direction)>;
 
+/// Cùng phép đếm với M3 lúc ghi: cha mẹ nuôi không tính vào số tối đa.
+fn takes_place(item: &RelationItem) -> bool {
+    counts_toward_limit(item.type_code.as_deref(), item.variant.as_deref())
+}
+
 fn exceeds(certain: &Certain, type_id: Uuid, direction: Direction, max: i64) -> bool {
     let same = |peer: &&(Uuid, Direction)| **peer == (type_id, direction);
     certain.iter().filter(same).count() as i64 > max
@@ -137,6 +143,9 @@ impl Crowding<'_, '_> {
         let Some(&(max, side)) = self.limits.get(&item.type_id) else {
             return Ok(false);
         };
+        if !takes_place(item) {
+            return Ok(false);
+        }
         let (here, there) = match (item.direction, side) {
             // Loại không hướng đếm cả hai đầu, như M3 lúc ghi.
             (Both, _) | (_, None) => (true, true),
@@ -152,7 +161,9 @@ impl Crowding<'_, '_> {
         if !self.others.contains_key(&item.other_id) {
             let mut certain = vec![];
             for peer in relations_of(self.tx, self.rel, self.context_id, item.other_id)? {
-                if matches!(self.existence.of(&peer.spans)?, Coverage::Certain) {
+                if takes_place(&peer)
+                    && matches!(self.existence.of(&peer.spans)?, Coverage::Certain)
+                {
                     certain.push((peer.type_id, peer.direction));
                 }
             }
@@ -203,7 +214,9 @@ pub fn relations_at<'db>(
             Coverage::Outside => continue,
             Coverage::Possible(reason) => RelationStatus::Undetermined(reason),
             Coverage::Certain => {
-                own.push((item.type_id, item.direction));
+                if takes_place(&item) {
+                    own.push((item.type_id, item.direction));
+                }
                 RelationStatus::InEffect
             }
         };

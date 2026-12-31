@@ -13,6 +13,7 @@ import type {
 } from "./backup-commands";
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
@@ -27,6 +28,10 @@ export interface BackupSampleOptions {
   failOnce?: boolean;
   picker?: string;
   missing?: "workspace" | "no-workspace";
+  // Thư mục kho ở nơi đồng bộ: chưa có nơi lưu nào dùng được (P-E75).
+  synced?: boolean;
+  // Nơi lưu cùng ổ với vùng dữ liệu của Lilikan.
+  sameDrive?: boolean;
   // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
   found?: VaultFolderBackup["kind"] | "registered";
 }
@@ -57,6 +62,8 @@ export function backupSampleOptions(
       missing === "workspace" || missing === "no-workspace"
         ? missing
         : undefined,
+    synced: params.get("backup-vault") === "synced",
+    sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
   };
 }
@@ -123,9 +130,28 @@ export function sampleBackup(
 
   function connectFolder(folder: string) {
     vaultBackups.delete(activeFolder);
+    // Gói trong thư mục kho đi theo thư mục.
+    const inside = destinations.get(activeFolder);
+    destinations.delete(activeFolder);
+    if (inside) destinations.set(folder, inside);
     vaultBackups.set(folder, destinations);
     activeFolder = folder;
     folderAvailable = true;
+  }
+
+  function active(): {
+    path: string | null;
+    follows: boolean;
+    unavailable: VaultBackupUnavailable | null;
+  } {
+    const chosen = settings["backup.destination"];
+    if (chosen !== "")
+      return { path: chosen, follows: false, unavailable: null };
+    if (!folderAvailable)
+      return { path: activeFolder, follows: true, unavailable: "missing" };
+    if (options.synced)
+      return { path: null, follows: false, unavailable: "synced" };
+    return { path: activeFolder, follows: true, unavailable: null };
   }
   const fixtureTime = Date.UTC(2026, 11, 12, 4, 44);
   const failingStory = options.failOnce ? stories()[1]?.id : undefined;
@@ -150,22 +176,24 @@ export function sampleBackup(
     commit: number,
     published: number,
     id: string,
+    place = DEFAULT_DESTINATION,
   ): BackupGeneration {
     return {
       id,
-      directory: `${DEFAULT_DESTINATION}\\${id}`,
+      directory: `${place}\\${id}`,
       commit_seq: commit,
       journal_included: settings["journal.in_backup"],
       published_utc_ms: published,
     };
   }
 
-  function seed(count: number): BackupGeneration[] {
+  function seed(count: number, place?: string): BackupGeneration[] {
     return Array.from({ length: count }, (_, index) =>
       generation(
         412 - index * 57,
         fixtureTime - index * 86_400_000,
         `sample-generation-${index + 1}`,
+        place,
       ),
     );
   }
@@ -187,7 +215,7 @@ export function sampleBackup(
 
   // Kết thúc một lượt: nhớ hoặc bỏ lỗi của phạm vi rồi báo.
   function record(scope: BackupScope, title: string, failed: AppError | null) {
-    const destination = settings["backup.destination"];
+    const destination = active().path ?? "";
     failures = failures.filter(
       (item) => scopeKey(item.scope) !== scopeKey(scope),
     );
@@ -195,17 +223,20 @@ export function sampleBackup(
     for (const watcher of watchers) watcher();
   }
 
-  const initialListings = new Map<string, BackupListing>();
-  destinations.set(DEFAULT_DESTINATION, initialListings);
-  initialListings.set(
-    "library",
-    covered(
-      seed(options.generations ?? 3),
-      options.generations === 0 ? "pending" : "up_to_date",
-    ),
-  );
+  // Kho mẫu đã có gói ở cả thư mục kho lẫn nơi mà hộp chọn trả về.
   const story = stories()[0];
-  if (story) initialListings.set(story.id, covered(seed(1), "pending"));
+  for (const place of [INITIAL_VAULT, DEFAULT_DESTINATION]) {
+    const listings = new Map<string, BackupListing>();
+    destinations.set(place, listings);
+    listings.set(
+      "library",
+      covered(
+        seed(options.generations ?? 3, place),
+        options.generations === 0 ? "pending" : "up_to_date",
+      ),
+    );
+    if (story) listings.set(story.id, covered(seed(1, place), "pending"));
+  }
 
   function queue(
     opId: OpId,
@@ -274,13 +305,18 @@ export function sampleBackup(
       return Promise.resolve({ value });
     },
     vaultBackupList({ scope, destination }) {
-      const listings = destinations.get(destination || DEFAULT_DESTINATION);
-      const failure = folderAvailable
-        ? failures.find(
-            (item) => item.destination === settings["backup.destination"],
-          )
-        : undefined;
+      const { path, follows, unavailable } = active();
+      const place = destination ?? (unavailable === null ? path : null);
+      const listings = place === null ? undefined : destinations.get(place);
+      const failure =
+        unavailable === "missing"
+          ? undefined
+          : failures.find((item) => item.destination === path);
       return Promise.resolve({
+        destination: path,
+        follows_vault: follows,
+        same_drive: path === null ? null : options.sameDrive === true,
+        unavailable,
         ...(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP),
         failure: failure
           ? { scope: failure.scope, title: failure.title, error: failure.error }
@@ -290,14 +326,15 @@ export function sampleBackup(
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
       if (prior) return prior;
-      if (!folderAvailable) {
+      if (active().unavailable === "missing") {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
         throw error("conflict.state");
       }
-      const path = destination ?? (await folderPicker("backup"));
+      const known = destination ?? active().path;
+      const path = known ?? (await folderPicker("backup"));
       if (path === null) return { status: "cancelled" };
       checkDestination(path);
-      if (destination === undefined) {
+      if (known === null) {
         settings["backup.destination"] = path;
         saveSettings();
       }
@@ -417,6 +454,8 @@ export function sampleBackup(
     chooseFolder: folderPicker,
     folder: () => activeFolder,
     folderAvailable: () => folderAvailable,
+    folderExists: () => Promise.resolve(folderAvailable),
+    hasDestination: () => active().path !== null,
     stories,
     registered: (folder: string) => vaultBackups.has(folder),
     found(): VaultFolderBackup {
@@ -448,7 +487,7 @@ export function sampleBackup(
       error: failed = null,
       unreadable = false,
     }: SampleBackupRun) {
-      const path = settings["backup.destination"];
+      const path = active().path ?? "";
       const listings =
         destinations.get(path) ?? new Map<string, BackupListing>();
       const key = scopeKey(scope);

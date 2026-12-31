@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh điều hướng ở mọi trang.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-77, HD-79, HD-80, HD-82, HD-83, HD-84. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 11. TL sửa 30/12 theo mô phỏng [#1360](https://github.com/nguyenvanhoang0/Lilikan/pull/1360).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1360 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1360 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -56,15 +56,17 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu hàng đạt, hàng nào cũng có ca đỏ trước khi sửa.
+- [x] Sáu hàng đạt, hàng nào cũng có ca đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1397 đã duyệt Đạt.
 
 ## Không làm
 
@@ -72,4 +74,21 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8. Đọc thêm: báo cáo mô phỏng #1360; `LogoMark.svelte` và bảng cỡ logo ở P-B92 (hàng 4); `router.ts`, `lib/shell/registry.ts` (loại địa chỉ và `place` của màn, hàng 2).
+- **Đã xong** sáu hàng, ca thử ở `app/tests/navbar.spec.js`:
+  - Hàng 1: chỉ biểu tượng và nhãn mờ 45%, nút không mờ; vòng focus dùng màu chữ của thanh.
+  - Hàng 2: `libraryCurrent`, `settingsCurrent` ở `App.svelte` chỉ cấp cho thanh; `inLibrary`, `inSettings` giữ nguyên nên tiêu đề vẫn «Lilikan».
+  - Hàng 3: Cài đặt và Trợ giúp cùng câu «… Mở kho trước»; lý do ở `aria-description`.
+  - Hàng 4: logo và biểu tượng cùng 20 px.
+  - Hàng 5: nhãn nổi chỉ có trong trang khi thanh chỉ còn biểu tượng; khi đó bỏ `title`.
+  - Hàng 6: phím chỉ nằm ở chú giải.
+- **Kiểm** mỗi hàng có ca đỏ trên mã cũ; hồi quy: mục đang ở của Tìm kiếm, Cài đặt, Thư viện và thanh có nhãn. Rust, Node 622, `pnpm`, lệnh Python đạt; ba ca `p_c13_*` đỏ vì chạy bằng root, đạt bằng người dùng thường. Playwright cả bộ sau khi lấy `main`: 2.473/2.474. Ca còn lại, `editor.spec.js:381`, chập chờn sẵn: `main` đỏ 3/60 lượt, nhánh 3/30
+- **Ca cũ đổi kỳ vọng** `rail-theme.spec.js`: logo 28 px thành 20 px (hai ca). `live-review.spec.js`: tìm trang đang xem trong `main`, vì thanh giờ cũng có mục đang ở. `vault-gate.spec.js`: thêm đo ô 40 px, tên nút giữ nguyên. Hàm đo tương phản chuyển sang `tests/support/contrast.js`.
+- **«Trở lại vùng viết»** không đổi hành vi. Vì dùng chung khung mục, nút này cũng có nhãn nổi ở cỡ Gọn, và lý do «Chưa mở tài liệu nào» vẫn đọc được khi bỏ `title`.
+- **Chạm** đã lấy #1388 vào nhánh. #1296 cũng sửa `vi.json`: bên gộp sau lấy `main`.
+- **Còn mở** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F22.md).
+- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Câu hỏi cho TL** P-B92 định cỡ từ 24 px trở xuống dùng bản logo nhỏ, vẽ đúng 16 px; phiếu này đòi 20 px. Đã chọn bản đủ thu xuống 20 px, để đúng số của phiếu và không sửa `LogoMark.svelte` ngoài phạm vi. Muốn nét trọn điểm ảnh thì dùng bản nhỏ 16 px đặt giữa ô 20 px.
+- **Ngoài phiếu** ca `editor.spec.js:381` đỏ vì đoạn giữ ID «p1» là đoạn rỗng sau khi tách; cần xem là lỗi ca hay lỗi giữ ID.
+
+**Đóng phiếu (TL, 30/12):** PR #1397 đã gộp vào `main` qua PR ghép #1478. Logo giữ 20 px như đã làm. Ca chập chờn `studio-tab-states.spec.js:242` sang P-F71.

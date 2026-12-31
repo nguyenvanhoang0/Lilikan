@@ -43,12 +43,17 @@ fn retries_open_after_a_later_file_fails_migration_check() {
     let path = directory.0.join(DbFile::Index.name());
     let connection = rusqlite::Connection::open(&path).unwrap();
     let checksum: String = connection
-        .query_row("SELECT checksum FROM schema_migrations", [], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT checksum FROM schema_migrations WHERE seq = 1",
+            [],
+            |row| row.get(0),
+        )
         .unwrap();
     connection
-        .execute("UPDATE schema_migrations SET checksum = ''", [])
+        .execute(
+            "UPDATE schema_migrations SET checksum = '' WHERE seq = 1",
+            [],
+        )
         .unwrap();
     drop(connection);
 
@@ -65,7 +70,10 @@ fn retries_open_after_a_later_file_fails_migration_check() {
 
     let connection = rusqlite::Connection::open(&path).unwrap();
     connection
-        .execute("UPDATE schema_migrations SET checksum = ?1", [&checksum])
+        .execute(
+            "UPDATE schema_migrations SET checksum = ?1 WHERE seq = 1",
+            [&checksum],
+        )
         .unwrap();
     drop(connection);
 
@@ -75,7 +83,7 @@ fn retries_open_after_a_later_file_fails_migration_check() {
             Ok(tx.execute("UPDATE schema_migrations SET applied_utc_ms = 0", [])?)
         })
         .unwrap();
-    assert_eq!(updated, 1);
+    assert_eq!(updated as i64, super::INDEX_MIGRATION_COUNT);
 }
 
 // Nghiệm thu P-A07: checksum từ bản dựng có migration bị sửa khiến lần mở sau thất bại.
@@ -117,8 +125,8 @@ fn rejects_unknown_migration_before_applying_pending_migrations() {
             let changed = tx.execute(
                 "INSERT INTO schema_migrations
                     (owner, seq, name, checksum, app_version, applied_utc_ms)
-                 SELECT owner, seq + 1, 'future.sql', checksum, app_version, applied_utc_ms
-                 FROM schema_migrations",
+                 SELECT owner, seq + 100, 'future.sql', checksum, app_version, applied_utc_ms
+                 FROM schema_migrations WHERE seq = 1",
                 [],
             )?;
             assert_eq!(changed, 1);
@@ -147,8 +155,8 @@ fn prefers_checksum_mismatch_to_unknown_migration() {
             let changed = tx.execute(
                 "INSERT INTO schema_migrations
                     (rowid, owner, seq, name, checksum, app_version, applied_utc_ms)
-                 SELECT -1, owner, seq + 1, 'future.sql', checksum, app_version, applied_utc_ms
-                 FROM schema_migrations",
+                 SELECT -1, owner, seq + 100, 'future.sql', checksum, app_version, applied_utc_ms
+                 FROM schema_migrations WHERE seq = 1",
                 [],
             )?;
             assert_eq!(changed, 1);

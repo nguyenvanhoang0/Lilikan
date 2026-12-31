@@ -105,7 +105,7 @@ Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục **
 
 - Mỗi cảnh có **đầu** và **cuối**; mỗi mốc mang độ chính xác riêng: tuyệt đối theo các bậc của một lịch, tương đối với cảnh khác, ước lượng (kèm sai số và người ước lượng), khoảng, chỉ biết thứ tự, chữ tự do, hoặc **Chưa biết**.
 - Mốc chính xác lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời. Cảnh hiện theo lịch đang dùng ở khu vực và thời điểm của nó; đổi được sang lịch khác.
-- **Cuối để trống** thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn thời gian, sớm hơn (hồi tưởng), hoặc cách xa hơn ngưỡng tác giả đặt (nhảy thời gian), thì cuối vẫn để trống và cảnh vào **Việc cần làm**.
+- **Cuối để trống** thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn thời gian, sớm hơn (hồi tưởng) thì cuối vẫn để trống và cảnh vào **Việc cần làm**. Cách xa hơn quy ước tác giả tự đặt là **nhảy thời gian**: cuối để trống, không thành việc. Lilikan không đặt sẵn quy ước, và chỉ tự gắn nhãn nhảy khi giờ cuối cảnh trước và giờ đầu cảnh sau đều đã ghi (chốt 31/12, P-G53).
 - Việc cần làm hiện ở Truyện › Cần xử lý và ở mục Timeline của cột công cụ khi đang viết chương đó. Cảnh **Chưa biết** tạm không được đặt trên Timeline theo thời gian thế giới.
 - Ghi theo lịch đã thôi dùng ở khu vực đó thì trình kiểm tra hỏi lại.
 
@@ -223,7 +223,7 @@ Ba tầng: **Cấu trúc** (khách quan, ít đổi), **Xã hội** (khách quan
 | 14 | Tri thức và nhận định | Nội tâm | Nền móng | Ai biết, tin, nghi ngờ điều gì, từ lúc nào? | Nâng cao |
 | 16 | Mục tiêu và ý định | Nội tâm | Nền móng | A muốn điều gì thành sự thật? | Nâng cao |
 
-**Họ 17 · Khác (12/12).** Họ cho loại quan hệ tác giả tự đặt: chỉ hiển thị và tra cứu, không suy luận, không có tính chất bắc cầu, không vòng, không chênh tuổi. Số họ hợp lệ nằm ở danh mục mã (`[m03.relation] family_no`), không ở `CHECK` của DDL.
+**Họ 17 · Khác (12/12).** Họ cho loại quan hệ tác giả tự đặt: chỉ hiển thị và tra cứu, không suy luận, không có tính chất bắc cầu, không vòng, không chênh tuổi. Họ này có sẵn hai loại mẫu «bạn của» và «anh chị em của» (P-G05, 30/12); «anh chị em của» không vào cây gia đình, không suy xưng hô. Số họ hợp lệ nằm ở danh mục mã (`[m03.relation] family_no`), không ở `CHECK` của DDL.
 
 Các họ “Nâng cao” đều cần suy luận hoặc lớp “ai biết”. Loại quan hệ chỉ có ở Nâng cao: đường đi, là một với, chỉ huy trực tiếp, cai quản, khống chế ngầm, trung thành, đang giữ, hứa / thề.
 
@@ -233,9 +233,9 @@ Tên ngược thuộc về loại quan hệ. Trình kiểm tra chỉ đọc các
 
 | Họ | Loại · tên ngược | Hai đầu | Tính chất |
 |---|---|---|---|
-| 5 | cha/mẹ của · con của | Nhân vật → Nhân vật | quan trọng, tối đa 2, không vòng, chênh tuổi ≥ 12; ruột / nuôi |
-| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1, phải cùng sống |
-| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1, không vòng; năm bái sư = thứ tự nhập môn |
+| 5 | cha/mẹ của · con của | Nhân vật → Nhân vật | quan trọng, tối đa 2 (không tính nuôi, P-G05), không vòng, chênh tuổi ≥ 12; ruột / nuôi |
+| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), phải cùng sống |
+| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), không vòng; năm bái sư = thứ tự nhập môn |
 | 5 | kết nghĩa | Nhân vật ↔ Nhân vật | quan trọng |
 | 10 | chế tác, sáng lập, xuất thân từ | Nhân vật → Vật phẩm / Tổ chức / Nơi chốn | một thời điểm |
 | 11 | nằm trong · bao gồm | Nơi chốn → Nơi chốn | tối đa 1, không vòng, bắc cầu |
@@ -252,6 +252,8 @@ Tên ngược thuộc về loại quan hệ. Trình kiểm tra chỉ đọc các
 | 8 | liên minh; đối đầu | ↔ | theo phạm vi việc; đối đầu: quan trọng |
 | 15 | hứa / thề với | → | quan trọng; kết thúc khi một mệnh đề đúng |
 | 7 | yêu, thích, kính trọng, ác cảm, hận, sợ, nghi ngờ, ganh tị | Nhân vật → Nhân vật | một nửa cạnh; yêu, hận: quan trọng; mỗi loại một màu |
+| 17 | bạn của | Nhân vật, Sinh vật ↔ Nhân vật, Sinh vật | không giới hạn số |
+| 17 | anh chị em của | Nhân vật, Sinh vật ↔ Nhân vật, Sinh vật | không giới hạn số; không vào cây gia đình |
 
 Tác giả thêm được loại mới trong một họ. Ở Cơ bản, **Thêm quan hệ** chọn thẳng loại; ở Nâng cao, chọn họ rồi chọn loại, và sửa được tính chất của loại (đối xứng, bắc cầu, tối đa…).
 

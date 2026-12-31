@@ -1,29 +1,128 @@
 <!-- Nối tab Timeline với lõi (phiếu P-E19): đọc lại sau mỗi lượt ghi, gửi lại cùng `op_id`, Hoàn tác bằng lệnh ngược. -->
-<script lang="ts">
-  import { onMount } from "svelte";
-  import { appCommands } from "../../bridge/app-commands";
+<script module lang="ts">
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import type { OpId } from "../../types/gen/OpId";
+  import { errorText, shownName } from "./labels";
+  import type { SceneKey, SceneWriter, SceneWriterHost } from "./live";
+  import type { SceneFields } from "./timeline";
+
+  // Gửi lượt ghi kèm Hoàn tác, dùng chung với cột Timeline của Soạn thảo (phiếu P-F14).
+  export function sceneWriter({
+    app,
+    onfailed,
+    notify,
+    reload,
+  }: SceneWriterHost): SceneWriter {
+    // Lượt ghi chưa có kết quả: cùng nội dung thì gửi lại cùng `op_id` (MHT-06).
+    let pending: { readonly key: string; readonly op: OpId } | undefined;
+
+    // `resent` cho biết lõi có thể đã ghi ở lượt trước.
+    async function write<T>(
+      content: readonly unknown[],
+      run: (op: OpId, resent: boolean) => Promise<T>,
+    ): Promise<T> {
+      const key = JSON.stringify(content);
+      const resent = pending?.key === key;
+      const op = resent && pending ? pending.op : newOpId();
+      pending = { key, op };
+      try {
+        const result = await run(op, resent);
+        pending = undefined;
+        return result;
+      } catch (cause) {
+        onfailed?.(cause);
+        throw cause;
+      }
+    }
+
+    // Lỗi thử lại được thì giữ nút Hoàn tác và gửi lại cùng `op_id`.
+    function undoable(
+      message: string,
+      undo: (op: OpId) => Promise<unknown>,
+    ): void {
+      const op = newOpId();
+      const onundo = () => {
+        void undo(op)
+          .then(
+            () => notify({ message: t("timeline.toast.undone") }),
+            (cause: unknown) => {
+              onfailed?.(cause);
+              notify({
+                message: errorText(cause),
+                ...(isAppError(cause) && cause.retry ? { onundo } : {}),
+              });
+            },
+          )
+          .then(reload);
+      };
+      notify({ message, onundo });
+    }
+
+    async function saveScene(
+      scene: SceneKey,
+      fields: SceneFields,
+      { title, summary, type_code }: SceneFields,
+    ): Promise<void> {
+      await write([scene.scene_id, fields], (op_id) =>
+        app.tlSceneUpdate({ op_id, ...scene, ...fields }),
+      );
+      undoable(
+        t("timeline.toast.scene_saved", { name: shownName(fields.title) }),
+        (op_id) =>
+          app.tlSceneUpdate({ op_id, ...scene, title, summary, type_code }),
+      );
+      await reload();
+    }
+
+    async function archiveScene(scene: SceneKey, name: string): Promise<void> {
+      await write(["archive", scene.scene_id], (op_id) =>
+        app.tlSceneArchive({ op_id, ...scene }),
+      );
+      undoable(t("timeline.toast.scene_archived", { name }), (op_id) =>
+        app.tlSceneRestore({ op_id, ...scene }),
+      );
+      await reload();
+    }
+
+    // Bỏ hộp sau một lượt lỗi: hộp sau là lượt mới, không dùng lại `op_id` cũ.
+    function forget(): void {
+      pending = undefined;
+    }
+
+    return { write, undoable, forget, saveScene, archiveScene };
+  }
+</script>
+
+<script lang="ts">
+  import { onMount, untrack } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
   import {
     dismissToast,
     showToast,
     type ToastRequest,
   } from "../../shell/toast";
-  import type { OpId } from "../../types/gen/OpId";
+  import type { FeatureViewProps } from "../../shell/registry";
+  import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
-  import { errorText, shownName } from "./labels";
-  import { readTimeline, type OpenTimeline } from "./live";
-  import type { ArcChange, SceneFields } from "./timeline";
+  import {
+    readPlace,
+    readTimeline,
+    withPlace,
+    type OpenTimeline,
+  } from "./live";
+  import type { ArcChange, BoardChapter, TabPlace } from "./timeline";
   import TimelineTab from "./TimelineTab.svelte";
 
-  interface Props {
+  interface Props extends FeatureViewProps {
     story: string | null;
     timeline: string | null;
-    onback: () => void;
   }
 
-  let { story, timeline, onback }: Props = $props();
+  let { story, timeline, params, onback, onopendoc }: Props = $props();
+
+  const place = untrack(() => readPlace(params));
 
   const app = appCommands();
   let opened = $state.raw<OpenTimeline | null>();
@@ -32,8 +131,6 @@
   let alive = true;
   // Thông báo sống ở vỏ, còn quyền Hoàn tác chỉ sống cùng màn này.
   let undoToast: ToastRequest | undefined;
-  // Lượt ghi chưa có kết quả: cùng nội dung thì gửi lại cùng `op_id` (MHT-06).
-  let pending: { readonly key: string; readonly op: OpId } | undefined;
   // Tạo Timeline cho Truyện là lượt riêng, giữ `op_id` tới khi có kết quả dù tên Arc đã đổi.
   let timelineOp: OpId | undefined;
 
@@ -81,51 +178,16 @@
       app.features.invalidate({ kind: "story", id: storyId });
   }
 
-  // `resent` cho biết lõi có thể đã ghi ở lượt trước.
-  async function write<T>(
-    content: readonly unknown[],
-    run: (op: OpId, resent: boolean) => Promise<T>,
-  ): Promise<T> {
-    const key = JSON.stringify(content);
-    const resent = pending?.key === key;
-    const op = resent && pending ? pending.op : newOpId();
-    pending = { key, op };
-    try {
-      const result = await run(op, resent);
-      pending = undefined;
-      return result;
-    } catch (cause) {
-      noticeOff(cause);
-      throw cause;
-    }
-  }
-
   function notify(request: ToastRequest): void {
     if (alive) undoToast = showToast(request);
   }
 
-  // Lỗi thử lại được thì giữ nút Hoàn tác và gửi lại cùng `op_id`.
-  function undoable(
-    message: string,
-    undo: (op: OpId) => Promise<unknown>,
-  ): void {
-    const op = newOpId();
-    const onundo = () => {
-      void undo(op)
-        .then(
-          () => notify({ message: t("timeline.toast.undone") }),
-          (cause: unknown) => {
-            noticeOff(cause);
-            notify({
-              message: errorText(cause),
-              ...(isAppError(cause) && cause.retry ? { onundo } : {}),
-            });
-          },
-        )
-        .then(() => (alive ? load() : undefined));
-    };
-    notify({ message, onundo });
-  }
+  const { write, undoable, forget, ...sceneWrites } = sceneWriter({
+    app,
+    onfailed: noticeOff,
+    notify,
+    reload: () => (alive ? load() : Promise.resolve()),
+  });
 
   async function addScene(fields: SceneFields): Promise<string> {
     const { context_id, timeline_id, timeline_name } = current();
@@ -149,40 +211,22 @@
     return scene_id;
   }
 
-  async function saveScene(
+  const saveScene = (
     scene_id: string,
     fields: SceneFields,
     before: SceneFields,
-  ): Promise<void> {
-    const { context_id } = current();
-    await write([scene_id, fields], (op_id) =>
-      app.tlSceneUpdate({ op_id, context_id, scene_id, ...fields }),
+  ): Promise<void> =>
+    sceneWrites.saveScene(
+      { context_id: current().context_id, scene_id },
+      fields,
+      before,
     );
-    undoable(
-      t("timeline.toast.scene_saved", { name: shownName(fields.title) }),
-      (op_id) =>
-        app.tlSceneUpdate({
-          op_id,
-          context_id,
-          scene_id,
-          title: before.title,
-          summary: before.summary,
-          type_code: before.type_code,
-        }),
-    );
-    await load();
-  }
 
-  async function archiveScene(scene_id: string, name: string): Promise<void> {
-    const { context_id } = current();
-    await write(["archive", scene_id], (op_id) =>
-      app.tlSceneArchive({ op_id, context_id, scene_id }),
+  const archiveScene = (scene_id: string, name: string): Promise<void> =>
+    sceneWrites.archiveScene(
+      { context_id: current().context_id, scene_id },
+      name,
     );
-    undoable(t("timeline.toast.scene_archived", { name }), (op_id) =>
-      app.tlSceneRestore({ op_id, context_id, scene_id }),
-    );
-    await load();
-  }
 
   // Arc của Truyện cần Timeline trước. Lõi trả Timeline đã có nếu lượt trước đã tạo xong.
   async function ensureTimeline(): Promise<void> {
@@ -256,9 +300,50 @@
     await load();
   }
 
-  // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại và không giữ `op_id` cũ cho hộp sau.
+  // Mở Chương trong Soạn thảo. Chỗ của cảnh đọc lúc bấm, vì bài có thể vừa đổi từ khi màn này đọc.
+  let opening = false;
+  async function openInStudio(
+    chapter: BoardChapter,
+    scene: TlNarrativeScene | null,
+    here: TabPlace,
+  ): Promise<void> {
+    if (!onopendoc || opening) return;
+    const { chapter_id } = chapter;
+    const { context_id } = current();
+    opening = true;
+    try {
+      let { doc_id } = chapter;
+      let placed = false;
+      if (scene) {
+        const { scenes } = await app.tlChapterScenesGet({
+          context_id,
+          chapter_id,
+        });
+        const found = scenes.find((item) => item.scene_id === scene.scene_id);
+        doc_id = found?.parts[0]?.doc_id ?? doc_id;
+        placed = found?.parts.some(({ place }) => place !== null) ?? false;
+      }
+      if (!alive || doc_id === null) return;
+      onopendoc(
+        { context_id, doc_id },
+        scene && placed ? { chapter_id, scene_id: scene.scene_id } : null,
+        withPlace(params, here),
+      );
+      // Thông báo này nói về Chương vừa mở, nên không đóng theo màn như Hoàn tác.
+      if (scene && !placed)
+        showToast({ message: t("timeline.scene.unplaced") });
+    } catch (cause) {
+      // Chương hay cảnh vừa vào Lưu trữ ở nơi khác: báo rồi đọc lại bảng.
+      notify({ message: errorText(cause) });
+      await load();
+    } finally {
+      opening = false;
+    }
+  }
+
+  // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandon(): void {
-    pending = undefined;
+    forget();
     void load();
   }
 </script>
@@ -280,6 +365,14 @@
     board={opened?.board ?? null}
     {situation}
     readableWhenOff
+    {place}
+    onopen={onopendoc
+      ? (
+          chapter: BoardChapter,
+          scene: TlNarrativeScene | null,
+          here: TabPlace,
+        ) => void openInStudio(chapter, scene, here)
+      : undefined}
     onaddscene={addScene}
     onsavescene={saveScene}
     onarchivescene={archiveScene}

@@ -4,14 +4,25 @@ use super::{wire::*, *};
 use crate::foundation::n1_vault::package::ExternalEndpoint;
 use rusqlite::{Params, types::ValueRef};
 
-const TABLES: [&str; 4] = [
+const TABLES: [&str; 11] = [
     "rel_types",
     "rel_relations",
     "rel_spans",
     "rel_type_changes",
+    "rel_rank_systems",
+    "rel_ranks",
+    "rel_rank_holdings",
+    "rel_skill_trees",
+    "rel_skill_nodes",
+    "rel_skill_prereqs",
+    "rel_skill_learned",
 ];
 
-fn rows(db: &Connection, sql: &str, params: impl Params) -> Result<Vec<Value>, AppError> {
+pub(super) fn rows(
+    db: &Connection,
+    sql: &str,
+    params: impl Params,
+) -> Result<Vec<Value>, AppError> {
     let mut statement = db.prepare_cached(sql)?;
     let names: Vec<String> = statement
         .column_names()
@@ -116,43 +127,43 @@ fn check_tables(db: &Connection) -> Result<(), AppError> {
     Ok(())
 }
 
-fn outside(
+/// Dời đầu không có trong gói sang trường riêng và khai nó cho N1.
+pub(super) fn outside(
     db: &Connection,
     selection: &PackageSelection,
-    record: &mut Value,
+    row: &mut Value,
+    end: &End,
     endpoints: &mut BTreeSet<ExternalEndpoint>,
 ) -> Result<(), AppError> {
-    for end in ENDS {
-        if record[end.kind] != PROFILE_KIND {
-            return Err(bad(end.kind));
-        }
-        let profile = id(record, end.id)?;
-        if selection.contains_object(profile) {
-            continue;
-        }
-        let (purged, library): (bool, bool) = db
-            .prepare_cached(
-                "SELECT lifecycle='purged_stub',coalesce(scope_kind='library',0) FROM objects
-                 LEFT JOIN scopes ON owner_scope_id=scope_id WHERE object_id=?1",
-            )?
-            .query_row([profile.as_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?;
-        // N1 chọn hồ sơ Thư viện qua tham chiếu Dùng chung trước khi chạy codec.
-        if library && !purged {
-            return Err(bad("scope_shared_refs"));
-        }
-        record[end.outside] = record[end.id].take();
-        record[end.state] = json!(if purged { PURGED } else { OUTSIDE });
-        endpoints.insert(ExternalEndpoint {
-            id: profile,
-            kind: PROFILE_KIND.to_owned(),
-            reason: if purged {
-                "Endpoint has been purged"
-            } else {
-                "Endpoint is outside the selected scope"
-            }
-            .to_owned(),
-        });
+    if row[end.kind] != PROFILE_KIND {
+        return Err(bad(end.kind));
     }
+    let profile = id(row, end.id)?;
+    if selection.contains_object(profile) {
+        return Ok(());
+    }
+    let (purged, library): (bool, bool) = db
+        .prepare_cached(
+            "SELECT lifecycle='purged_stub',coalesce(scope_kind='library',0) FROM objects
+             LEFT JOIN scopes ON owner_scope_id=scope_id WHERE object_id=?1",
+        )?
+        .query_row([profile.as_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    // N1 chọn hồ sơ Thư viện qua tham chiếu Dùng chung trước khi chạy codec.
+    if end.shared && library && !purged {
+        return Err(bad("scope_shared_refs"));
+    }
+    row[end.outside] = row[end.id].take();
+    row[end.state] = json!(if purged { PURGED } else { OUTSIDE });
+    endpoints.insert(ExternalEndpoint {
+        id: profile,
+        kind: PROFILE_KIND.to_owned(),
+        reason: if purged {
+            "Endpoint has been purged"
+        } else {
+            "Endpoint is outside the selected scope"
+        }
+        .to_owned(),
+    });
     Ok(())
 }
 
@@ -186,10 +197,13 @@ pub(super) fn collect(
             return Err(unsupported("rel_relations.proposition_id".to_owned()));
         }
         if let Some(mut record) = read_relation(db, id(&row, "relation_id")?)? {
-            outside(db, selection, &mut record, &mut endpoints)?;
+            for end in &ENDS {
+                outside(db, selection, &mut record, end, &mut endpoints)?;
+            }
             result.records.push(record);
         }
     }
+    progress::collect(db, selection, &mut result.records, &mut endpoints)?;
     result.external_endpoints.extend(endpoints);
     Ok(result)
 }

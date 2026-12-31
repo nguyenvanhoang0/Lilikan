@@ -10,7 +10,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
     let args = params![ctx.to_bytes(), id.as_bytes()];
     let mut p = c
         .query_row(
-            "SELECT question, status
+            "SELECT question, status, note
              FROM prop_propositions
              WHERE context_id=?1
              AND proposition_id=?2",
@@ -19,6 +19,7 @@ pub(super) fn read_one(c: &Connection, ctx: ContextId, id: Uuid) -> Result<Propo
                 Ok(Proposition {
                     id,
                     question: r.get(0)?,
+                    note: r.get(2)?,
                     chapter: start.chapter(),
                     scene: start.scene(),
                     before_story: start.is_before_story(),

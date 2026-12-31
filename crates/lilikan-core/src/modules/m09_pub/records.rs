@@ -5,7 +5,12 @@ use std::collections::HashSet;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use super::{invalid, replayed, require_enabled, target_in_context};
+use super::{
+    check_date, invalid,
+    language::{editable_language_sql, in_language_sql, record_language_sql},
+    marks::{confirm_latest_bound, owned_mark},
+    replayed, require_enabled, target_in_context,
+};
 use crate::{
     common::{
         UtcMs,
@@ -14,9 +19,7 @@ use crate::{
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{
-            ConfirmProgress, LibProgressConfirmReq, confirm_once, confirm_progress, revoke_progress,
-        },
+        n2_library::{LibProgressConfirmReq, confirm_once, revoke_progress},
         n4_versions::find_visible_revision,
         n6_framework::configuration::ScopeTarget,
     },
@@ -130,12 +133,15 @@ fn next_recorded_time(
     now: UtcMs,
 ) -> Result<UtcMs, AppError> {
     let last: Option<i64> = tx.query_row(
-        "SELECT max(recorded_utc_ms) FROM pub_records
-         WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3 AND edition_id IS NULL",
+        &format!(
+            "SELECT max(recorded_utc_ms) FROM pub_records record
+             WHERE context_id = ?1 AND {} AND chapter_id = ?3 AND edition_id IS NULL",
+            in_language_sql(&record_language_sql("record"))
+        ),
         params![
             scope.context_id.to_bytes(),
+            scope.language_tag,
             scope.chapter_id.to_bytes(),
-            scope.language_tag
         ],
         |row| row.get(0),
     )?;
@@ -159,6 +165,24 @@ pub fn record_publication(
     publication: &NewPublication<'_>,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    let publication_id = op_id.0;
+    vault.write(DbFile::Workspace, |tx| {
+        if let Some(same) = matches_recorded(tx, publication_id, publication)? {
+            return replayed(publication_id, same);
+        }
+        insert_publication(tx, publication_id, None, publication, now)?;
+        Ok(publication_id)
+    })
+}
+
+/// Kiểm và ghi một lần đăng mới trong giao dịch của bên gọi, rồi đặt mốc Đã đăng. `batch_id` trống là ghi lẻ.
+pub(super) fn insert_publication(
+    tx: &Transaction<'_>,
+    publication_id: Uuid,
+    batch_id: Option<Uuid>,
+    publication: &NewPublication<'_>,
+    now: UtcMs,
+) -> Result<(), AppError> {
     let NewPublication {
         scope,
         revisions,
@@ -166,62 +190,45 @@ pub fn record_publication(
         tz_offset_min,
         published_link,
     } = *publication;
-    let publication_id = op_id.0;
-    vault.write(DbFile::Workspace, |tx| {
-        if let Some(same) = matches_recorded(tx, publication_id, publication)? {
-            return replayed(publication_id, same);
-        }
-        require_writable(tx, scope, true)?;
-        if scope.language_tag.trim().is_empty() {
-            return Err(invalid(
-                "language_tag",
-                "required",
-                "A publication language is required",
-            ));
-        }
-        if !super::OFFSET_MINUTES.contains(&tz_offset_min) {
-            return Err(invalid(
-                "tz_offset_min",
-                "invalid",
-                "Invalid publication offset",
-            ));
-        }
-        if published_utc_ms > now {
-            return Err(invalid(
-                "published_utc_ms",
-                "invalid",
-                "A publication date cannot be in the future",
-            ));
-        }
-        let recorded = next_recorded_time(tx, scope, now)?;
-        tx.execute(
-            "INSERT INTO pub_records
-               (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms,
-                published_link, unbound, recorded_utc_ms, tz_offset_min)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-            params![
-                publication_id.as_bytes(),
-                scope.context_id.to_bytes(),
-                scope.chapter_id.to_bytes(),
-                scope.target_id.as_bytes(),
-                scope.language_tag,
-                published_utc_ms,
-                published_link,
-                revisions.is_empty(),
-                recorded,
-                tz_offset_min,
-            ],
-        )?;
-        if let Some(first) = revisions.first() {
-            write_revisions(tx, scope, publication_id, revisions)?;
-            confirm_latest_bound(tx, scope, publication_id, *first, now)?;
-        }
-        Ok(publication_id)
-    })
+    require_writable(tx, scope, true)?;
+    if scope.language_tag.trim().is_empty() {
+        return Err(invalid(
+            "language_tag",
+            "required",
+            "A publication language is required",
+        ));
+    }
+    check_date(published_utc_ms, tz_offset_min, now)?;
+    let recorded = next_recorded_time(tx, scope, now)?;
+    let owned = owned_mark(tx, scope)?;
+    tx.execute(
+        "INSERT INTO pub_records
+           (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms,
+            published_link, unbound, recorded_utc_ms, tz_offset_min, batch_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+        params![
+            publication_id.as_bytes(),
+            scope.context_id.to_bytes(),
+            scope.chapter_id.to_bytes(),
+            scope.target_id.as_bytes(),
+            scope.language_tag,
+            published_utc_ms,
+            published_link,
+            revisions.is_empty(),
+            recorded,
+            tz_offset_min,
+            batch_id.map(Uuid::into_bytes),
+        ],
+    )?;
+    if let Some(first) = revisions.first() {
+        write_revisions(tx, scope, publication_id, revisions)?;
+        confirm_latest_bound(tx, scope, owned, publication_id, *first, now)?;
+    }
+    Ok(())
 }
 
 // `None` là chưa có hàng. Bảng không có dòng `objects`, nên tra thẳng theo ID lần đăng.
-fn matches_recorded(
+pub(super) fn matches_recorded(
     conn: &Connection,
     publication_id: Uuid,
     publication: &NewPublication<'_>,
@@ -265,8 +272,9 @@ fn matches_recorded(
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
-/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu.
-/// ID thiếu trả `notfound.object`, đã gắn trả `conflict.state`, mốc sai trả `input.invalid`,
+/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu. Doc chính đã đổi ngôn ngữ
+/// sau lần đăng vẫn gắn được, lần đăng giữ ngôn ngữ lúc ghi.
+/// ID thiếu trả `notfound.object`, đã gắn hoặc đã bỏ trả `conflict.state`, mốc sai trả `input.invalid`,
 /// tính năng tắt trả `module.off`.
 pub fn bind_publication(
     vault: &Vault,
@@ -275,12 +283,16 @@ pub fn bind_publication(
     now: UtcMs,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let ((context_id, chapter_id, language_tag, target_id), unbound) = tx
+        let ((context_id, chapter_id, language_tag, target_id), unbound, voided) = tx
             .query_row(
-                "SELECT context_id, chapter_id, language_tag, target_id, unbound FROM pub_records
-                 WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                &format!(
+                    "SELECT context_id, chapter_id, {}, target_id, unbound, voided_utc_ms IS NOT NULL
+                     FROM pub_records record
+                     WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                    editable_language_sql("record")
+                ),
                 [publication_id.as_bytes()],
-                |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?)),
+                |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?, row.get::<_, bool>(5)?)),
             )
             .optional()?
             .ok_or_else(|| AppError::new("notfound.object"))?;
@@ -291,6 +303,9 @@ pub fn bind_publication(
             target_id,
         };
         require_writable(tx, scope, false)?;
+        if voided {
+            return Err(AppError::new("conflict.state").with_detail("Publication was voided"));
+        }
         if !unbound {
             return Err(
                 AppError::new("conflict.state").with_detail("Publication already has revisions")
@@ -304,18 +319,21 @@ pub fn bind_publication(
             ));
         }
 
+        let owned = owned_mark(tx, scope)?;
         tx.execute(
             "UPDATE pub_records SET unbound = 0 WHERE publication_id = ?1",
             [publication_id.as_bytes()],
         )?;
         if let Some(main) = write_revisions(tx, scope, publication_id, revisions)? {
-            confirm_latest_bound(tx, scope, publication_id, main, now)?;
+            confirm_latest_bound(tx, scope, owned, publication_id, main, now)?;
         }
         Ok(())
     })
 }
 
-fn scope_fields(row: &rusqlite::Row<'_>) -> rusqlite::Result<(ContextId, ChapterId, String, Uuid)> {
+pub(super) fn scope_fields(
+    row: &rusqlite::Row<'_>,
+) -> rusqlite::Result<(ContextId, ChapterId, String, Uuid)> {
     Ok((
         ContextId::from_bytes(row.get(0)?),
         ChapterId::from_bytes(row.get(1)?),
@@ -324,7 +342,7 @@ fn scope_fields(row: &rusqlite::Row<'_>) -> rusqlite::Result<(ContextId, Chapter
     ))
 }
 
-fn require_writable(
+pub(super) fn require_writable(
     conn: &Connection,
     scope: PublicationScope<'_>,
     needs_default: bool,
@@ -352,7 +370,7 @@ pub(super) fn chapter_volume(
     .ok_or_else(|| AppError::new("notfound.object"))
 }
 
-fn write_revisions(
+pub(super) fn write_revisions(
     tx: &Transaction<'_>,
     scope: PublicationScope<'_>,
     publication_id: Uuid,
@@ -360,11 +378,11 @@ fn write_revisions(
 ) -> Result<Option<PublishedRevision>, AppError> {
     let mut seen_docs = HashSet::new();
     let mut first_main = None;
-    let mut validate = tx.prepare(
-        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d USING (doc_id)
-         WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND d.language_tag = ?3
-           AND d.doc_id = ?4",
-    )?;
+    let mut validate = tx.prepare(&format!(
+        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d ON d.doc_id = cd.doc_id
+         WHERE cd.context_id = ?1 AND {} AND cd.chapter_id = ?3 AND d.doc_id = ?4",
+        in_language_sql("d.language_tag")
+    ))?;
     let mut insert = tx.prepare(
         "INSERT INTO pub_record_revisions (publication_id, position, doc_id, revision_id)
          VALUES (?1, ?2, ?3, ?4)",
@@ -374,8 +392,8 @@ fn write_revisions(
             .query_row(
                 params![
                     scope.context_id.to_bytes(),
-                    scope.chapter_id.to_bytes(),
                     scope.language_tag,
+                    scope.chapter_id.to_bytes(),
                     revision.doc_id.to_bytes()
                 ],
                 |row| row.get(0),
@@ -404,47 +422,4 @@ fn write_revisions(
         ])?;
     }
     Ok(first_main)
-}
-
-fn confirm_latest_bound(
-    tx: &Transaction<'_>,
-    scope: PublicationScope<'_>,
-    publication_id: Uuid,
-    revision: PublishedRevision,
-    now: UtcMs,
-) -> Result<(), AppError> {
-    // N2 chỉ có một mốc Đã đăng hiện hành. Gắn bản cho lần cũ không được kéo mốc lùi.
-    let is_latest_bound: bool = tx.query_row(
-        &format!(
-            "WITH RECURSIVE {}
-         SELECT publication_id = ?5 FROM ordered_publications
-         WHERE record_kind IN ('publish', 'republish') AND unbound = 0
-         ORDER BY event_order LIMIT 1",
-            super::summary::ORDERED_PUBLICATIONS
-        ),
-        params![
-            scope.context_id.to_bytes(),
-            scope.language_tag,
-            rusqlite::types::Null,
-            scope.chapter_id.to_bytes(),
-            publication_id.as_bytes()
-        ],
-        |row| row.get(0),
-    )?;
-    if is_latest_bound {
-        confirm_progress(
-            tx,
-            &ConfirmProgress {
-                progress_id: None,
-                context_id: scope.context_id,
-                chapter_id: scope.chapter_id,
-                language_tag: scope.language_tag,
-                stage_code: "published",
-                doc_id: Some(revision.doc_id),
-                revision_id: Some(revision.revision_id),
-                now,
-            },
-        )?;
-    }
-    Ok(())
 }

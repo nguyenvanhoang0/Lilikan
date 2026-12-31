@@ -1,5 +1,9 @@
 //! Hai mốc không đích chỉ được đặt khi tắt tính năng đăng ở phạm vi của Chương.
-use super::{ScopeTarget, invalid, read_scope_features};
+use super::{
+    ScopeTarget, invalid,
+    language::{in_language_sql, record_language_sql},
+    read_scope_features,
+};
 use crate::{
     common::{
         UtcMs,
@@ -11,7 +15,7 @@ use crate::{
         n2_library::{
             LibProgressConfirmReq, LibProgressConfirmRes, LibProgressRevokeReq,
             LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes, confirm_once,
-            progress_scope, revoke_progress, undo_progress,
+            mark_language_sql, progress_scope, revoke_progress, undo_progress,
         },
     },
 };
@@ -97,10 +101,11 @@ fn check_untargeted(
     } else {
         "stage_code"
     };
+    // Tham số: ?1 ngữ cảnh, ?2 ngôn ngữ, ?3 Chương.
     let in_scope = |query: &str| {
         conn.query_row(
             query,
-            params![context.to_bytes(), chapter.to_bytes(), language],
+            params![context.to_bytes(), language, chapter.to_bytes()],
             |row| row.get::<_, bool>(0),
         )
     };
@@ -110,17 +115,20 @@ fn check_untargeted(
             [id.as_bytes()],
             |row| row.get::<_, bool>(0),
         )?,
-        ("ready", None) => in_scope(
+        ("ready", None) => in_scope(&format!(
             "SELECT EXISTS (
-                SELECT 1 FROM pub_readiness JOIN work_progress USING (progress_id)
-                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
+                SELECT 1 FROM pub_readiness JOIN work_progress mark USING (progress_id)
+                WHERE context_id = ?1 AND {} AND chapter_id = ?3
                   AND stage_code = 'ready' AND revoked_utc_ms IS NULL)",
-        )?,
-        ("published", _) => in_scope(
+            in_language_sql(&mark_language_sql("mark"))
+        ))?,
+        ("published", _) => in_scope(&format!(
             "SELECT EXISTS (
-                SELECT 1 FROM pub_records
-                WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3)",
-        )?,
+                SELECT 1 FROM pub_records record
+                WHERE context_id = ?1 AND {} AND chapter_id = ?3
+                  AND voided_utc_ms IS NULL)",
+            in_language_sql(&record_language_sql("record"))
+        ))?,
         _ => return Err(invalid(field, "invalid", "Expected a publishing stage")),
     };
     let target = conn.query_row(

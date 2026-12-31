@@ -366,6 +366,7 @@ impl Case {
                 op_id: OpId::new(),
                 context_id: self.id.ctx,
                 question: question.into(),
+                note: String::new(),
                 answers: answers.iter().map(|a| a.to_string()).collect(),
                 participants: roles.iter().map(|&(who, r)| (who, r.into())).collect(),
                 start: match scene {
@@ -391,6 +392,7 @@ impl Case {
                 op_id: OpId::new(),
                 context_id: self.id.ctx,
                 question: question.into(),
+                note: String::new(),
                 start,
                 answers: vec!["Trong rương".into()],
                 participants: vec![],
@@ -430,6 +432,7 @@ impl Case {
                 proposition_id,
                 answer_id,
             }),
+            quote: String::new(),
             place: NarrativePlace::Scene {
                 chapter_id: Some(self.id.ch[at * 2]),
                 scene_id: self.id.scene[at],

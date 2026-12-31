@@ -176,8 +176,10 @@ impl Case {
     fn span(&self, a: usize, b: usize) -> Span {
         Span {
             id: Uuid::new_v4(),
-            start: Bound::Chapter(self.ch[a].0),
-            end: Bound::Chapter(self.ch[b].0),
+            period: Period::Between {
+                start: Bound::Chapter(self.ch[a].0),
+                end: Bound::Chapter(self.ch[b].0),
+            },
             note: None,
         }
     }
@@ -319,9 +321,14 @@ fn identity() {
 // Nghiệm thu P-M57: 3, 14
 fn mentor(cycle: bool) {
     let f = Case::new();
-    let r = f.edge("sư phụ của", 3, 0, None);
-    let (a, b) = if cycle { (1, 3) } else { (4, 1) };
-    let t = f.edge("sư phụ của", a, b, None);
+    // Quá số sư phụ chỉ nhắc (P-G06), nên vế quá số dùng loại vẫn chặn.
+    let (name, a, b) = if cycle {
+        ("sư phụ của", 1, 3)
+    } else {
+        ("chỉ huy trực tiếp", 4, 1)
+    };
+    let r = f.edge(name, 3, 0, None);
+    let t = f.edge(name, a, b, None);
     let id = f.go();
     f.check(r, 3, 1, "active");
     f.check(t, a, b, "active");
@@ -449,8 +456,8 @@ fn features_off() {
 fn retry() {
     let f = Case::new();
     f.edge("là một với", 0, 1, None);
-    let r = f.edge("sư phụ của", 3, 0, None);
-    f.edge("sư phụ của", 4, 1, None);
+    let r = f.edge("chỉ huy trực tiếp", 3, 0, None);
+    f.edge("chỉ huy trực tiếp", 4, 1, None);
     let first = f.outcome(0, 1, OpId::new());
     let i = first.merge_id;
     let counts = f.counts();
@@ -620,6 +627,15 @@ impl ProfileMergeHook for Fail<'_> {
     fn part(&self) -> &'static str {
         "m07_moc"
     }
+    fn survey(
+        &self,
+        _: &Transaction,
+        _: Uuid,
+        _: Uuid,
+        _: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
     fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
         let changed: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=? AND lifecycle='archived')
@@ -731,6 +747,15 @@ impl ProfileMergeHook for Observe {
     fn part(&self) -> &'static str {
         "m03_rel"
     }
+    fn survey(
+        &self,
+        _: &Transaction,
+        _: Uuid,
+        _: Uuid,
+        _: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
     fn merge(&self, _: &Transaction, _: &ProfileMerge) -> Result<MergePart, AppError> {
         unreachable!()
     }
@@ -763,6 +788,8 @@ impl Case {
 fn wrong_label() {
     let f = Case::new();
     let r = f.edge("sư phụ của", 0, 2, None);
+    // Chung một loại để gộp được (P-G32), nhưng loại đó không đứng đầu quan hệ này được.
+    set_profile_types(&f.v, OpId::new(), f.p[0], &["character", "place"], 4).unwrap();
     set_profile_types(&f.v, OpId::new(), f.p[1], &["place"], 4).unwrap();
     let id = f.go();
     f.check(r, 1, 2, "active");
@@ -998,6 +1025,8 @@ fn restores_while_the_boundary_chapter_is_archived() {
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
 
+#[path = "profile_merge/preview.rs"]
+mod preview;
 #[path = "profile_merge/review_kinds.rs"]
 mod review_kinds;
 #[path = "profile_merge/shift.rs"]

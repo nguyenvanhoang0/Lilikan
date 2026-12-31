@@ -279,7 +279,7 @@ Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí c�
 
 **Ghi tiếp.** Nội dung, ID và neo thuộc cùng tip. Mở chỉ ghi lịch sử mở và khung chính, giữ nguyên điểm, bản chính và đầu làm việc. Lưu phải khớp tip còn dùng của đúng Doc và nhánh, nếu đã có lần ghi mới hơn thì trả `conflict.stale`. Chốt phiên không đổi chữ giữ nguyên đầu và bản chính. Ghi chữ mới áp quy tắc bản chính tự động của N4.
 
-Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
+Đổi bản chính **không** dời chỗ viết (chủ dự án chốt 31/12 08:03, P-F46): điểm Viết tiếp của Doc và của không gian ở yên bản đang viết. Tác giả dời chỗ viết bằng «Viết bản này». Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
 
@@ -592,7 +592,7 @@ Bộ đếm phiên và bộ đếm chữ là dịch vụ nền: Soạn thảo ph
 | IDEA-05 | Sao chép ý tưởng chung để dùng riêng, tham chiếu và gắn hoặc gỡ ở một hay nhiều bản thảo | Cơ bản |
 | IDEA-06 | Đánh dấu vòng đời của ý tưởng và trạng thái sử dụng ở từng đích | Cơ bản |
 | IDEA-07 | Dùng lại bản gốc qua liên kết hoặc tạo bản sao độc lập để phát triển biến thể | Cơ bản |
-| IDEA-08 | Duyệt nhanh từng thẻ. Đánh dấu Giữ, Để sau hoặc Lưu trữ, tạm bỏ qua và hoàn tác lượt vừa chấm | Cơ bản, làm sau luồng danh sách |
+| IDEA-08 | Duyệt nhanh ngay trên danh sách ý (chủ dự án chốt 30/12 17:09, thay màn từng thẻ). Đánh dấu Giữ, Để sau hoặc Lưu trữ bằng G, S, A hay nút, và hoàn tác lượt vừa chấm | Cơ bản, làm sau luồng danh sách |
 | IDEA-09 | Chấm mức ưu tiên, lưu bộ lọc hoặc hàng đợi duyệt, xử lý nhiều ý cùng lúc | Nâng cao |
 | IDEA-10 | Gắn vào cảnh/đoạn, theo dõi đã gieo và đã thu hoạch trong truyện, xem lịch sử tái sử dụng | Nâng cao theo khả năng của các mô-đun liên quan |
 
@@ -646,17 +646,17 @@ Nếu chỉ đưa một phần ý vào Wiki, ghi phần đã đưa. Chi tiết p
 
 **Tag tự tạo.** Một ý tưởng có thể mang nhiều tag như **Hội thoại**, **Nhân vật**, **Thế giới**, **Cảnh**. Tác giả tự đặt tên theo cách mình làm việc. Đề xuất dùng chung danh mục tag trong thư viện để lọc xuyên truyện. Đổi tên tag cập nhật theo định danh. Gỡ tag khỏi một ý khác với bỏ tag khỏi danh mục. Đề xuất phát hiện tên trùng khi chỉ khác hoa/thường hoặc có khoảng trắng thừa. Giữ cách viết có dấu do tác giả chọn.
 
-**Duyệt nhanh bằng thẻ.** Khởi động từ danh sách đã lọc, mặc định ưu tiên ý **Mới**. Hàng đợi này nhận các lệnh xử lý ý tưởng. [Duyệt nhanh trong Studio](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao) dùng để chuyển mục trước/sau và giữ trạng thái đang có. Mỗi thẻ hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Thao tác chính dùng nút hoặc phím tắt.
+**Duyệt nhanh trên danh sách** (chủ dự án chốt 30/12 17:09: không còn màn từng thẻ). Danh sách ý ở bên trái, trọn ý đang chọn ở trang đọc bên phải, theo A1.2 #121. Nhóm **Mới ghi** đứng đầu và ghi số còn lại. Phím chỉ nhận khi focus ở danh sách, không nhận khi đang gõ chữ. [Duyệt nhanh trong Studio](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao) dùng để chuyển mục trước/sau và giữ trạng thái đang có. Trang đọc hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Mỗi phím đều có nút ở trang đọc.
 
 | Hành động | Thay đổi |
 |---|---|
-| **Giữ** | Đổi vòng đời sang Giữ và sang thẻ tiếp theo |
-| **Để sau** | Đổi vòng đời sang Để sau, có thể duyệt lại qua bộ lọc |
-| **Bỏ qua** | Sang thẻ khác trong lượt hiện tại, giữ nguyên trạng thái của thẻ |
-| **Lưu trữ** | Đưa ý ra khỏi hàng đợi mặc định, có thể mở lại từ mục Lưu trữ |
-| **Hoàn tác** | Khôi phục trạng thái vừa đổi và quay về đúng thẻ |
+| **Giữ** (G) | Đổi vòng đời sang Giữ, chọn ý kế trong nhóm **Mới ghi** |
+| **Để sau** (S) | Đổi vòng đời sang Để sau, chọn ý kế trong nhóm **Mới ghi** |
+| **Đọc ý khác** (↑ ↓) | Chuyển mục, không đổi trạng thái; thay cho Bỏ qua |
+| **Lưu trữ** (A) | Đưa ý ra khỏi danh sách, lấy lại được từ mục Lưu trữ |
+| **Hoàn tác** (Ctrl+Z) | Khôi phục trạng thái vừa đổi và chọn lại đúng ý đó |
 
-Hàng đợi giữ bộ lọc và thứ tự tại lúc bắt đầu. Trước khi hiện mỗi thẻ, đọc trạng thái mới nhất và bỏ qua thẻ đã mất hoặc đã ra khỏi phạm vi do chỉnh sửa ở nơi khác. Đóng phiên lưu vị trí để có thể tiếp tục. Khi hoàn tác một ý đã được chỉnh ở nơi khác sau lần duyệt, hiện thay đổi để tác giả quyết định trước khi ghi. Duyệt thẻ cập nhật vòng đời, còn lệnh **Đã dùng** nằm ở nơi có đích cụ thể. Chấm điểm hoặc mức ưu tiên là lựa chọn nâng cao nếu người dùng cần phân hạng bên trong nhóm **Giữ**.
+Chấm xong ý cuối của nhóm **Mới ghi** thì dừng và báo «Đã duyệt hết ý mới», không tự nhảy sang ý đã quyết. Muốn đổi một ý đã quyết thì tự chọn ý đó. Ý kế tính theo thứ tự đang hiện, bỏ qua ý đã mất hoặc đã ra khỏi phạm vi do chỉnh sửa ở nơi khác. Đóng app rồi mở lại thì về đúng ý đang xem. Khi hoàn tác một ý đã được chỉnh ở nơi khác sau lần duyệt, hiện thay đổi để tác giả quyết định trước khi ghi. Duyệt nhanh cập nhật vòng đời, còn lệnh **Đã dùng** nằm ở nơi có đích cụ thể. Chấm điểm hoặc mức ưu tiên là lựa chọn nâng cao nếu người dùng cần phân hạng bên trong nhóm **Giữ**.
 
 ### 5. Tái sử dụng và sao chép
 
@@ -951,7 +951,7 @@ Một sự kiện có thể được kể qua nhiều cảnh. Ví dụ, một tr
 Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục thời gian thế giới. Lịch dựng từ sáu khối: **“1”** (đơn vị gốc do tác giả định nghĩa, trôi đều hoặc là dấu đếm), **bậc** (gom đều với nhuận tự sinh, chia bảng, theo sự kiện), **tên gọi** (thứ, tên tháng, can chi), **bộ đếm** (có điều kiện theo trạng thái), **quy đổi và neo** (tốc độ theo khúc, neo vào lịch khác) và **sống theo khu vực** (thôi dùng ở nơi này, nơi khác vẫn dùng; mượn lịch rồi sửa vài chỗ). **Cơ bản** lấy một lịch quen rồi chỉnh con số; **Nâng cao** là sáu bước ứng với sáu khối. Hai chế độ sửa cùng một mô hình.
 
 - Mỗi cảnh có **đầu** và **cuối**. Mốc có thể tuyệt đối theo một lịch, tương đối với cảnh khác, ước lượng, khoảng, chỉ biết thứ tự, chữ tự do hoặc **Chưa biết**. Mốc lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời: phút thế giới (`start_world_min`, `end_world_min`) là nguồn của mốc tuyệt đối, còn tọa độ theo lịch (`['at', …]`) chỉ giữ cách tác giả đã nhập để hiện lại; sửa hay đổi lịch không tính lại phút thế giới. Chỉ mốc tương đối và ước lượng được giải lại khi cảnh mà chúng dựa vào đổi giờ. Câu này áp cho mốc của cảnh; sự kiện và mốc gốc ở đợt 4 chỉ giữ phút và hiện lại bằng cách quy đổi, chưa nhớ cách nhập (TL 28/12). Sự kiện lặp «giữ con số» vẫn đọc theo lịch (TL 21/12). Giờ của cảnh ghi được khi bật Thời gian thế giới hoặc Lịch hư cấu: phút thế giới là cách mặc định, dùng được với cả hai; nhập theo lịch cần bật Lịch hư cấu (chủ dự án chốt 28/12).
-- Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể, tính lúc đọc (không ghi vào `end_world_min`), nên dời cảnh thì cuối suy ra đổi theo. Nếu cảnh sau chưa gắn, sớm hơn (hồi tưởng) hoặc cách xa hơn ngưỡng tác giả đặt, cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ).
+- Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể, tính lúc đọc (không ghi vào `end_world_min`), nên dời cảnh thì cuối suy ra đổi theo. Nếu cảnh sau chưa gắn hoặc sớm hơn (hồi tưởng), cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ). Cách xa hơn quy ước tác giả tự đặt là nhảy thời gian: cuối trống, không thành việc (chốt 31/12, P-G53).
 - Timeline theo thời gian thế giới dùng số thứ tự kể trên chấm. Một khoảng đã kể được kể lại thì các cảnh đó tạo mạch mới ở làn trên.
 - Sự kiện lặp = nhịp + vị trí trong nhịp + lịch. Sinh nhật, ngày giỗ tự có từ Wiki; lễ hội gắn khu vực. Khi nơi gắn đổi lịch, tác giả chọn giữ ngày thật hay giữ con số.
 - **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải). Mã `cal_world_lines.line_kind` (TL 18/12): `main` là dòng chính; `auto` là mạch tự tạo khi một khoảng đã kể được kể lại; `new` là dòng tác giả tự mở; `rebirth` là trùng sinh, nhãn «Dòng thời gian mới». Mỗi ngữ cảnh dùng Lịch có đúng một dòng `main` (P-M46 mới tạo cho ngữ cảnh chính của Truyện); `line_id` trống ở M7 và ở giờ của cảnh nghĩa là dòng chính đó (TL 21/12).
@@ -988,14 +988,14 @@ Lịch và mốc thế giới là dữ liệu riêng, trỏ tới cảnh bằng 
 
 ## M6. Mệnh đề
 
-Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở tab Mệnh đề và đưa được vào Cần xử lý; cột Kiểm tra chỉ xem câu chữ và có dòng dẫn sang Cần xử lý (chủ dự án chốt 24/12, A1.2 #115, #118). Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
+Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng các lượt trả lời và đáp án cuối. Cần [Wiki](#mo-dun-04) vì người tham gia là hồ sơ. Không cần Timeline: Chương chưa chia cảnh thì cả Chương là một lượt; khi [Timeline](#mo-dun-05) bật, mỗi cảnh là một lượt. Một lượt chứa nhiều sự việc theo thứ tự tác giả đặt, ví dụ Lan thấy hung thủ rồi nói dối mẹ ngay trong Chương đó. Lớp ai biết, ai tin sai theo từng mốc và mốc tiết lộ thuộc [Dữ kiện theo mốc](#mo-dun-theo-moc). Lối vào: ＋ tab › Mệnh đề; cảnh báo hiện ở tab Mệnh đề và đưa được vào Cần xử lý; cột Kiểm tra chỉ xem câu chữ và có dòng dẫn sang Cần xử lý (chủ dự án chốt 24/12, A1.2 #115, #118). Cột công cụ giữ ô Wiki, không có ô Mệnh đề (chủ dự án chốt 18/12 theo T4, T15; thay quyết định 26/11). Không cần AI (A8).
 
 ### 1. Chức năng
 
 | Mã | Chức năng | Mức |
 |---|---|---|
 | MD-01 | Thêm mệnh đề: chọn cảnh bắt đầu (cả Chương nếu chưa chia cảnh), câu hỏi, một hoặc nhiều đáp án cuối, người tham gia | Cơ bản |
-| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, trong lượt có nhiều sự việc theo thứ tự (A1.2 #66), có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
+| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, trong lượt có nhiều sự việc theo thứ tự (A1.2 #66), đổi được thứ tự; mỗi sự việc giữ được câu đã nói, đúng chữ đã gõ, không ảnh hưởng bảng câu trả lời; có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
 | MD-03 | Danh sách mệnh đề đang mở và đã đóng, bộ lọc, mở đúng cảnh của lượt | Cơ bản |
 | MD-04 | Cảnh hoặc Chương bị xóa: lượt ở đó được làm nổi ở trang Mệnh đề để ẩn hoặc gắn cảnh khác; hộp xóa có tùy chọn ẩn luôn ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | WIKI-09 | Quản lý mệnh đề có ID riêng, bản chất, vỏ bọc, điều nhân vật biết/tin và phần độc giả đã được tiết lộ | Cơ bản cho mệnh đề có ID; bản chất, vỏ bọc, biết và tin theo mốc thuộc M7 |
@@ -1187,9 +1187,9 @@ Lần đăng, đích đăng, kho Chương chờ đăng và lịch đăng. Không
 | Mã | Chức năng | Mức |
 |---|---|---|
 | HTV-08 | Đọc tổng hợp lần đăng, phiên bản và kho Chương theo đích. Lõi dự án ghi lần đăng từ luồng Tiến độ | Cơ bản |
-| TD-01 | Ghi lần đăng thủ công theo Chương, phiên bản và đích; một đích mặc định đặt tên ở Truyện | Cơ bản |
+| TD-01 | Ghi lần đăng thủ công theo Chương, phiên bản và đích; một hay nhiều đích đặt tên ở Truyện, một đích mặc định | Cơ bản |
 | TD-02 | Kho Chương sẵn sàng chưa đăng theo đích, nhánh, ngôn ngữ | Cơ bản |
-| TD-03 | Nhiều đích, edition, lịch đăng, gỡ và đăng lại | Nâng cao |
+| TD-03 | Edition, lịch đăng, gỡ và đăng lại | Nâng cao |
 
 <a id="tien-do-phat-hanh"></a>
 
@@ -1199,11 +1199,11 @@ Danh sách Chương có sáu nhãn theo hai trục. **Công việc** gồm Dự 
 
 Lõi dự án ghi Xong nháp, Đã biên tập và Sẵn sàng đăng trên đúng Chapter, nhánh, ngôn ngữ và mốc nội dung. Sẵn sàng đăng có đích. Tác giả xác nhận hoặc thu hồi tại P02/P03 **Tiến độ** hoặc P04 **Phiên bản và tiến độ**. Hành trình viết đọc kết quả và dẫn tới đúng nguồn. Bản mới có tiến độ của nó. Sắp xếp Chương thay vị trí kể và lịch sử vẫn mở được bản đã xác nhận.
 
-**Đã đăng** gắn với Chapter và Version/Revision tại đích đã xác nhận. Lần đầu giao ghi đăng thủ công với một đích mặc định có thể đặt tên ở Truyện. Nếu ghi việc đã từng đăng mà thiếu mốc, hiện **Có lần đăng đã xác nhận · Chưa gắn bản** tại lịch sử Chapter và cho bổ sung mốc. Báo riêng các trường hợp chưa gắn bản. Khi Chương 8/v2 đã đăng, v3 đang sửa, có thể mở bản v2 đã ghim và tiếp tục v3. Chương 7 có thể chưa đăng. Nhãn **Có bản cập nhật chờ đăng** xuất hiện khi bản mới được xác nhận sẵn sàng ở đích.
+**Đã đăng** gắn với Chapter và Version/Revision tại đích đã xác nhận. Lần đầu giao ghi đăng thủ công ở một hay nhiều đích đặt tên ở Truyện, một đích mặc định. Nếu ghi việc đã từng đăng mà thiếu mốc, hiện **Có lần đăng đã xác nhận · Chưa gắn bản** tại lịch sử Chapter và cho bổ sung mốc. Báo riêng các trường hợp chưa gắn bản. Khi Chương 8/v2 đã đăng, v3 đang sửa, có thể mở bản v2 đã ghim và tiếp tục v3. Chương 7 có thể chưa đăng. Nhãn **Có bản cập nhật chờ đăng** xuất hiện khi bản mới được xác nhận sẵn sàng ở đích.
 
 **Ca 60/48/32.** Trong cùng nhánh, ngôn ngữ và đích, 60 Chương Xong nháp, 48 Đã biên tập, 32 Đã đăng và 16 Chương khác được xác nhận Sẵn sàng đăng. Hiện **60 Xong nháp · 48 Đã biên tập · 32 Đã đăng · 16 trong kho**. Kho đếm theo dữ kiện sẵn sàng và tình trạng ở đích, một lần mỗi Chapter. Bản cập nhật của chương đã đăng có lối đọc riêng. Dữ liệu trước đó và theo dõi khi tắt tiếp tục truy được theo quyền.
 
-Nhiều đích, edition, lịch đăng đầy đủ và quản lý gỡ/đăng lại thuộc mức Nâng cao. Khi có gỡ hoặc đăng lại, ghi sự kiện mới ở đúng đích và giữ lần đã công bố trong lịch sử. Công bố ở nhiều ngôn ngữ/đích giữ các revision riêng. Lịch dự kiến thuộc Tiến độ và có thể dùng khi tắt Hành trình viết. Đến ngày, lịch hiện đến hạn theo ngày đã đặt. Dấu Đã đăng dựa trên xác nhận thực tế. Chỉ lưu vị trí hay tựa công khai khi cần đối chiếu tại kênh. Khi có lệnh thực sự sửa bản công bố, xác nhận đúng đích và revision.
+Nhiều đích có từ bản đầu, ở mọi mức (chủ dự án chốt 31/12, P-G64). Edition, lịch đăng đầy đủ và quản lý gỡ/đăng lại thuộc mức Nâng cao. Khi có gỡ hoặc đăng lại, ghi sự kiện mới ở đúng đích và giữ lần đã công bố trong lịch sử. Công bố ở nhiều ngôn ngữ/đích giữ các revision riêng. Lịch dự kiến thuộc Tiến độ và có thể dùng khi tắt Hành trình viết. Đến ngày, lịch hiện đến hạn theo ngày đã đặt. Dấu Đã đăng dựa trên xác nhận thực tế. Chỉ lưu vị trí hay tựa công khai khi cần đối chiếu tại kênh. Khi có lệnh thực sự sửa bản công bố, xác nhận đúng đích và revision.
 
 ### 3. Chạy độc lập
 

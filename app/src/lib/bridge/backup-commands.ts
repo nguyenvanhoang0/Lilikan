@@ -14,6 +14,7 @@ export {
 
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 
 // `library_item` là một bản thảo độc lập.
 export type BackupScope =
@@ -38,6 +39,16 @@ export interface BackupListing {
   coverage: { generation_id: string; commit_seq: number } | null;
   // Lỗi đầu tiên còn đúng ở nơi lưu đang dùng, có thể của phạm vi khác với phạm vi được hỏi.
   failure: BackupFailure | null;
+}
+
+// Kèm nơi lưu đang dùng. Màn đọc nơi lưu ở đây, không suy từ thiết lập rỗng: rỗng nghĩa là theo thư mục kho (P-E75).
+export interface ActiveBackupListing extends BackupListing {
+  // `null` khi không có nơi lưu nào dùng được.
+  destination: string | null;
+  follows_vault: boolean;
+  // Cùng ổ với vùng dữ liệu của Lilikan; `null` khi không so được.
+  same_drive: boolean | null;
+  unavailable: VaultBackupUnavailable | null;
 }
 
 export interface BackupFailure {
@@ -74,10 +85,11 @@ export interface BackupSettingsCommands {
     value: BackupSettings[K];
     op_id: OpId;
   }): Promise<{ value: BackupSettings[K] }>;
+  // Không gửi `destination` thì đọc ở nơi lưu đang dùng, và lỗi đọc nơi đó nằm trong kết quả.
   vaultBackupList(req: {
     scope: BackupScope;
-    destination: string;
-  }): Promise<BackupListing>;
+    destination?: string;
+  }): Promise<ActiveBackupListing>;
   vaultBackupNow(req: {
     scope: BackupScope;
     destination?: string;
@@ -119,7 +131,8 @@ export interface BackupStory {
 export interface BackupSettingsSource {
   commands: BackupSettingsCommands;
   folder(): string | null;
-  folderAvailable(): boolean;
+  // Thư mục kho còn dùng được không, đọc lại lúc gọi vì ổ có thể rút hay cắm lại khi app đang mở (P-E90).
+  folderExists(): Promise<boolean>;
   stories(): BackupStory[];
   loadStories?(): Promise<BackupStory[]>;
   chooseFolder(kind: "backup" | "restore"): Promise<string | null>;

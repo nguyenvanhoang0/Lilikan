@@ -575,7 +575,8 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     let binding_after_save = f.anchor_current(anchor_id);
     assert_eq!(binding_after_save.attachment, Attachment::Relinked);
     assert_eq!(binding_after_save.binding_no, 2);
-    assert_eq!(binding_after_save.range.start.offset, 2);
+    // Cảnh mở ở đầu đoạn thì chữ thêm ở đầu đoạn thuộc cảnh (P-G36).
+    assert_eq!(binding_after_save.range.start.offset, 0);
     assert_eq!(binding_after_save.range.end.offset, 8);
 
     f.reopen();
@@ -584,9 +585,10 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     assert_eq!(f.scene_part_binding(scene_id).0, anchor_id);
     let binding_after_restore = f.anchor_current(anchor_id);
     assert_eq!(binding_after_restore.attachment, Attachment::Relinked);
+    // Lần gắn do lượt lưu tạo được cập nhật tại chỗ, không thêm lần mới (P-G36).
     assert_eq!(
         binding_after_restore.binding_no,
-        binding_after_save.binding_no + 1
+        binding_after_save.binding_no
     );
     assert_eq!(
         binding_after_restore.range.start.offset,
@@ -609,9 +611,9 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     assert_eq!(saved["revision_id"], r3);
 }
 
-// Ca 2: khôi phục mốc mất đoạn 3 làm neo mất và tạo việc anchor_relink; khôi phục về mốc có đoạn 3 vẫn giữ mất.
+// Ca 2: khôi phục mốc mất đoạn 3 làm neo mất và tạo việc anchor_relink; khôi phục về mốc có đoạn 3 thì cảnh trở lại và việc tự đóng (P-G36).
 #[test]
-fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
+fn case_2_restore_missing_paragraph_marks_anchor_lost_until_it_returns() {
     let f = Fixture::new();
     let without_p3 = [("p1", "Mở đầu"), ("p2", "Giữa chương")];
     let with_p3 = [
@@ -624,7 +626,7 @@ fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
     let r_missing =
         f.save_paragraphs(&opened["revision_id"], "manual", &without_p3)["revision_id"].clone();
     let r_with_p3 = f.save_paragraphs(&r_missing, "manual", &with_p3)["revision_id"].clone();
-    let (_scene_id, anchor_id) = f.attach_scene_anchor(&r_with_p3, "p3", 8);
+    let (scene_id, anchor_id) = f.attach_scene_anchor(&r_with_p3, "p3", 8);
     assert_eq!(f.anchor_counts(), [1, 0, 0]);
 
     let r_lost = f.ver_restore(&op(), &r_with_p3, &r_missing)["revision_id"].clone();
@@ -633,12 +635,24 @@ fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
     assert_eq!(lost.binding_no, 2);
     assert_eq!(f.anchor_counts(), [2, 1, 1]);
 
-    // Khôi phục lại mốc có đoạn 3: `scan_saved_doc` bỏ qua neo đã mất nên giữ nguyên trạng thái và việc.
+    // Khôi phục lại mốc có đoạn 3: chữ về đúng chỗ cũ nên phần cảnh sang lần gắn mới.
     f.ver_restore(&op(), &r_lost, &r_with_p3);
-    let still_lost = f.anchor_current(anchor_id);
-    assert_eq!(still_lost.attachment, Attachment::Lost);
-    assert_eq!(still_lost.binding_no, 2);
-    assert_eq!(f.anchor_counts(), [2, 1, 1]);
+    let returned = f.anchor_current(anchor_id);
+    assert_eq!(returned.attachment, Attachment::Relinked);
+    assert_eq!(returned.binding_no, 3);
+    assert_eq!(returned.range.start, lost.range.start);
+    assert_eq!(returned.range.end, lost.range.end);
+    assert_eq!(f.scene_part_binding(scene_id).1, 3);
+    let open: i64 = f.read(|conn| {
+        Ok(conn.query_row(
+            "SELECT (SELECT count(*) FROM tl_anchor_issues WHERE resolved_utc_ms IS NULL)
+                  + (SELECT count(*) FROM review_queue
+                     WHERE item_kind = 'anchor_relink' AND state = 'open')",
+            [],
+            |row| row.get(0),
+        )?)
+    });
+    assert_eq!(open, 0);
 }
 
 // Ca 3 (hồi quy): lưu một Chương có neo qua `ed_doc_save` chỉ dò một lần, tối đa 1 binding mới.
@@ -659,7 +673,8 @@ fn case_3_save_scans_anchor_once() {
     let current = f.anchor_current(anchor_id);
     assert_eq!(current.attachment, Attachment::Relinked);
     assert_eq!(current.binding_no, 2);
-    assert_eq!(current.range.start.offset, 2);
+    // Cảnh mở ở đầu đoạn thì chữ thêm ở đầu đoạn thuộc cảnh (P-G36).
+    assert_eq!(current.range.start.offset, 0);
     assert_eq!(current.range.end.offset, 8);
     assert_eq!(f.anchor_counts()[0], 2);
 }
@@ -995,7 +1010,7 @@ fn case_9_each_version_mutation_triggers_automatic_backup() {
 }
 
 // Ca 10: kho chỉ đọc cho phép đọc nhưng từ chối ghi bằng `vault.read_only`; Doc lưu trữ trả `notfound.archived`;
-// Doc thiếu trả `notfound.object` trên cả sáu lệnh.
+// Doc thiếu trả `notfound.object` trên cả tám lệnh.
 #[test]
 fn case_10_read_only_archived_and_missing_errors() {
     let mut f = Fixture::new();
@@ -1025,25 +1040,35 @@ fn case_10_read_only_archived_and_missing_errors() {
             json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
                     "expected_rev": r2, "source_revision_id": r1 }),
         ),
+        (
+            "ver_rename",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                    "version_id": v1, "expected_label": null, "label": "Tên" }),
+        ),
+        (
+            "ver_create_undo",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                    "version_id": v1, "return_revision_id": r2 }),
+        ),
     ] {
         let error = f.app.invoke(cmd, req).unwrap_err();
         assert_eq!(error["code"], "vault.read_only", "{cmd}: {error}");
     }
 
-    // Doc lưu trữ: cả sáu lệnh trả `notfound.archived`.
+    // Doc lưu trữ: cả tám lệnh trả `notfound.archived`.
     let archived = Fixture::new();
     let a_open = archived.open_doc();
     let a_r1 = archived.save_paragraphs(&a_open["revision_id"], "manual", &[("p1", "Lưu trữ")])["revision_id"].clone();
     let a_v1 = archived.ver_list()["versions"][0]["version_id"].clone();
     archived.archive_doc();
-    assert_all_six_return(&archived, &archived.doc, &a_r1, &a_v1, "notfound.archived");
+    assert_all_return(&archived, &archived.doc, &a_r1, &a_v1, "notfound.archived");
 
-    // Doc không tồn tại: cả sáu lệnh trả `notfound.object`.
+    // Doc không tồn tại: cả tám lệnh trả `notfound.object`.
     let missing_doc = json!(Uuid::new_v4());
-    assert_all_six_return(&archived, &missing_doc, &a_r1, &a_v1, "notfound.object");
+    assert_all_return(&archived, &missing_doc, &a_r1, &a_v1, "notfound.object");
 }
 
-fn assert_all_six_return(f: &Fixture, doc: &Value, rev: &Value, version: &Value, code: &str) {
+fn assert_all_return(f: &Fixture, doc: &Value, rev: &Value, version: &Value, code: &str) {
     for (cmd, req) in [
         (
             "ver_list",
@@ -1063,6 +1088,16 @@ fn assert_all_six_return(f: &Fixture, doc: &Value, rev: &Value, version: &Value,
             "ver_restore",
             json!({ "op_id": op(), "context_id": f.context, "doc_id": doc,
                     "expected_rev": rev, "source_revision_id": rev }),
+        ),
+        (
+            "ver_rename",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": doc,
+                    "version_id": version, "expected_label": null, "label": "Tên" }),
+        ),
+        (
+            "ver_create_undo",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": doc,
+                    "version_id": version, "return_revision_id": rev }),
         ),
         (
             "ver_compare",
@@ -1230,4 +1265,90 @@ fn the_goal_runs_through_real_commands_and_survives_a_reopen() {
     // Khôi phục lại được bản ngay trước lúc khôi phục.
     f.ver_restore(&op(), &restored["revision_id"], &tip2);
     assert_eq!(f.reopen_working()["content"], paragraphs_content(&written));
+}
+
+// P-G19 ca 5: hoàn tác khi Chương đang mở ở v3. Quyền sửa cũ bị thu, chữ gửi trễ từ v3 bị từ chối chứ không
+// ghi đè v2, mở lại thì viết tiếp được ở v2.
+#[test]
+fn undoing_a_version_moves_the_open_doc_back() {
+    let mut f = Fixture::new();
+    let opened = f.open_doc();
+    let v1_rev =
+        f.save_paragraphs(&opened["revision_id"], "manual", &[("p1", "Chữ v1")])["revision_id"]
+            .clone();
+    f.ver_create(&op(), &v1_rev, None, None);
+    let v2_open = f.reopen_working();
+    let v2_rev =
+        f.save_paragraphs(&v2_open["revision_id"], "manual", &[("p1", "Chữ v2")])["revision_id"]
+            .clone();
+    let before = f.ver_list();
+
+    let created = f.ver_create(&op(), &v2_rev, Some(&v1_rev), Some("Nhầm"));
+    assert_eq!(f.reopen_working()["revision_id"], created["revision_id"]);
+    let undo = json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                       "version_id": created["version_id"], "return_revision_id": v2_rev });
+    let undone = f.app.call("ver_create_undo", undo.clone());
+    assert_eq!(undone["working_revision_id"], v2_rev);
+    assert_eq!(undone["working_version_id"], v2_open["version_id"]);
+    assert_eq!(f.ver_list(), before);
+
+    let late = f
+        .try_save_paragraphs(&created["revision_id"], "auto", &[("p1", "Gửi trễ")])
+        .unwrap_err();
+    assert_eq!(late["code"], "conflict.edit_rights");
+    let reopened = f.open_doc();
+    assert_eq!(reopened["revision_id"], v2_rev);
+    assert_eq!(reopened["resume"]["revision_id"], v2_rev, "{reopened}");
+    let late = f
+        .try_save_paragraphs(&created["revision_id"], "auto", &[("p1", "Gửi trễ")])
+        .unwrap_err();
+    assert_eq!(late["code"], "conflict.stale");
+
+    // Gửi lại lệnh hoàn tác không thu quyền sửa vừa cấp.
+    assert_eq!(f.app.call("ver_create_undo", undo), undone);
+    f.save_paragraphs(&v2_rev, "manual", &[("p1", "Viết tiếp ở v2")]);
+    f.reopen();
+    assert_eq!(f.open_doc()["version_id"], v2_open["version_id"]);
+    assert_eq!(f.ver_list()["versions"].as_array().unwrap().len(), 2);
+}
+
+// P-G19 ca 5: chữ đã lưu tự động vào v3 thì hoàn tác bị từ chối, chữ và quyền sửa còn nguyên.
+#[test]
+fn undoing_after_autosave_keeps_the_text_and_the_grant() {
+    let f = Fixture::new();
+    let opened = f.open_doc();
+    let v1_rev =
+        f.save_paragraphs(&opened["revision_id"], "manual", &[("p1", "Chữ v1")])["revision_id"]
+            .clone();
+    let created = f.ver_create(&op(), &v1_rev, None, None);
+    f.reopen_working();
+    let typed =
+        f.save_paragraphs(&created["revision_id"], "auto", &[("p1", "Vừa gõ")])["revision_id"]
+            .clone();
+    let error = f
+        .app
+        .invoke(
+            "ver_create_undo",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                    "version_id": created["version_id"], "return_revision_id": v1_rev }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(error["fields"][0]["reason_key"], "has_content");
+    f.save_paragraphs(&typed, "auto", &[("p1", "Vừa gõ tiếp")]);
+}
+
+// P-G19 ca 1 qua lệnh thật: đặt tên cho v1, tên còn sau khi mở lại app.
+#[test]
+fn renaming_the_first_version_survives_a_reopen() {
+    let mut f = Fixture::new();
+    let v1 = f.ver_list()["versions"][0]["version_id"].clone();
+    let renamed = f.app.call(
+        "ver_rename",
+        json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                "version_id": v1, "expected_label": null, "label": " Bản gửi thi " }),
+    );
+    assert_eq!(renamed, json!({ "version_id": v1, "label": "Bản gửi thi" }));
+    f.reopen();
+    assert_eq!(f.ver_list()["versions"][0]["label"], "Bản gửi thi");
 }

@@ -19,6 +19,8 @@ import { newState } from "./browse-state";
 
 export const profileHref = (id: string) =>
   "#/p/wiki-profile?" + new URLSearchParams({ id }).toString();
+export const editHref = (id: string) =>
+  "#/p/wiki-edit?" + new URLSearchParams({ id }).toString();
 export const typesOf = (types: WikiTypeEntry[]) =>
   types.map(({ code, name, hidden }) => ({ type_code: code, name, hidden }));
 export function rowOf(item: WikiProfileListItem): WikiProfileRow {

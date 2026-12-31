@@ -6,6 +6,7 @@ use rusqlite::Transaction;
 
 use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
 use rusqlite::OptionalExtension;
+mod coverage;
 mod data;
 mod graph;
 pub(super) mod merge;
@@ -26,13 +27,51 @@ pub enum Bound {
     Ongoing,
 }
 
+/// Thời gian của một khoảng. «Trước truyện» là dạng riêng để nơi đọc nào cũng phải xét,
+/// không lẫn với khoảng chưa rõ cả hai đầu.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Period {
+    /// Đã kết thúc trước Chương đầu, không có hiệu lực ở Chương hay cảnh nào.
+    BeforeStory,
+    Between {
+        start: Bound,
+        end: Bound,
+    },
+}
+
 /// Một khoảng tồn tại của quan hệ.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(try_from = "data::FlatSpan", into = "data::FlatSpan")]
 pub struct Span {
     pub id: Uuid,
-    pub start: Bound,
-    pub end: Bound,
+    pub period: Period,
     pub note: Option<String>,
+}
+
+impl Span {
+    /// Ghép từ dạng phẳng của kho và lệnh. Vừa «Trước truyện» vừa có biên trả input.invalid.
+    pub fn from_parts(
+        id: Uuid,
+        before_story: bool,
+        start: Bound,
+        end: Bound,
+        note: Option<String>,
+    ) -> Result<Self, AppError> {
+        let period = if !before_story {
+            Period::Between { start, end }
+        } else if (&start, &end) == (&Bound::Unknown, &Bound::Unknown) {
+            Period::BeforeStory
+        } else {
+            return Err(invalid("spans"));
+        };
+        Ok(Self { id, period, note })
+    }
+    fn between(&self) -> Option<(&Bound, &Bound)> {
+        match &self.period {
+            Period::BeforeStory => None,
+            Period::Between { start, end } => Some((start, end)),
+        }
+    }
 }
 
 /// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
@@ -112,10 +151,16 @@ fn profile(
 fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<(), AppError> {
     let mut ids = std::collections::HashSet::new();
     for s in spans {
-        if !ids.insert(s.id) || s.start == Bound::Ongoing {
+        if !ids.insert(s.id) {
             return Err(invalid("spans"));
         }
-        for b in [&s.start, &s.end] {
+        let Some((start, end)) = s.between() else {
+            continue;
+        };
+        if *start == Bound::Ongoing {
+            return Err(invalid("spans"));
+        }
+        for b in [start, end] {
             match b {
                 Bound::Chapter(id) => {
                     if !tx
@@ -133,7 +178,7 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
                 _ => {}
             }
         }
-        if let (Bound::World(a), Bound::World(b)) = (&s.start, &s.end)
+        if let (Bound::World(a), Bound::World(b)) = (start, end)
             && a >= b
         {
             return Err(invalid("spans"));
@@ -206,10 +251,22 @@ pub fn create_relation(
 }
 
 /// Sửa biến thể, ghi chú và mức quan trọng. Không sửa hai đầu qua ca dùng này.
+/// Đổi cha mẹ nuôi thành ruột khi đã đủ người thì trả input.invalid, không ghi.
 pub fn edit_relation(v: &Vault, r: &Relation) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let (scope, _) = scope_for(tx, r.context)?;
         check_object(tx, scope, r.id, "rel_relation", "relation_id")?;
+        let mut stored = load(tx, r.context, r.id)?;
+        if stored.variant != r.variant {
+            let mut rules = graph::rules(tx, scope, stored.type_id)?;
+            // Chỉ xét khi cạnh bắt đầu chiếm chỗ: quan hệ vượt số từ lượt gộp hồ sơ vẫn sửa được.
+            if !rules.counts(stored.variant.as_deref()) && rules.counts(r.variant.as_deref()) {
+                stored.variant.clone_from(&r.variant);
+                // Đổi biến thể không sinh vòng mới nên không để vòng có sẵn chặn lượt sửa.
+                rules.acyclic = false;
+                graph::validate(tx, &stored, &rules, SpanSource::Stored)?;
+            }
+        }
         if tx.execute(
             "UPDATE rel_relations SET variant=?3, scope_note=?4, important=?5 WHERE
             context_id=?1 AND relation_id=?2",
@@ -317,3 +374,5 @@ mod removal;
 pub use removal::*;
 mod family;
 pub use family::*;
+mod overlaps;
+pub use overlaps::overlapping_relations;

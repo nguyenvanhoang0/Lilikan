@@ -4,7 +4,7 @@ pub(crate) mod automatic;
 pub(crate) mod manual;
 pub(crate) use manual::VaultBackupGeneration;
 
-use std::{num::NonZeroU32, path::Path};
+use std::{num::NonZeroU32, path::Path, time::Instant};
 
 use lilikan_core::{
     common::{error::AppError, id::OpId},
@@ -21,6 +21,7 @@ use lilikan_core::{
             storage::Vault,
         },
         n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
+        n6_framework::diagnostics::{SampleKind, SampleReporter},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -44,6 +45,7 @@ pub(crate) fn package_codecs()
     use lilikan_core::modules::m04_tl::TimelineCodec;
     use lilikan_core::modules::m05_cal::CalendarPackageCodec;
     use lilikan_core::modules::m06_prop::PropositionPackageCodec;
+    use lilikan_core::modules::m07_facts::FactPackageCodec;
     use lilikan_core::modules::m09_pub::PubPackageCodec;
     use lilikan_core::modules::m10_tr::TrPackageCodec;
     let mut capture = CodecRegistry::default();
@@ -63,9 +65,22 @@ pub(crate) fn package_codecs()
     register(&mut capture, &mut restore, &TimelineCodec)?;
     register(&mut capture, &mut restore, &CalendarPackageCodec)?;
     register(&mut capture, &mut restore, &PropositionPackageCodec)?;
+    register(&mut capture, &mut restore, &FactPackageCodec)?;
     register(&mut capture, &mut restore, &PubPackageCodec)?;
     register(&mut capture, &mut restore, &TrPackageCodec)?;
     Ok((capture, restore))
+}
+
+/// Mọi nguồn tìm của app, gồm bản văn của N5. Mô-đun có nguồn tìm mới thêm một dòng ở đây.
+/// Mọi chỗ chốt sổ dùng hàm này: chỉ mục dựng thiếu nguồn thì tìm không ra mà không báo lỗi.
+pub(crate) fn search_projectors() -> Result<SearchProjectors, AppError> {
+    use lilikan_core::modules::{
+        m01_idea::IdeaSearchProjector, m02_wiki::search::WikiSearchProjector,
+    };
+    let mut projectors = SearchProjectors::default();
+    projectors.register(IdeaSearchProjector)?;
+    projectors.register(WikiSearchProjector)?;
+    Ok(projectors)
 }
 
 pub(crate) fn diagnostic_key(diagnostic: PackageDiagnostic) -> &'static str {
@@ -112,33 +127,61 @@ pub(crate) fn vault_backup_restore(
     // Lượt đầu trả ID ngay. Khi gửi lại, có thể đã có chẩn đoán từ lần hoàn tất trước.
     let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
+    let reporter = state.sample_reporter();
     state.jobs.start(
         job_id,
         identity,
         None,
         false,
         || Ok(()),
-        move |_| {
-            let registry = RegistryRestore(&data);
-            // Việc này đã được đánh dấu đang chạy trước khi tới đây.
-            registry.release(|id| jobs.is_running(id))?;
-            let result = run_restore(&data, &source, &destination, &jobs, job_id);
-            if result.is_err() {
-                // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
-                let _ = registry.release(|id| id != job_id && jobs.is_running(id));
-            }
-            result
-        },
+        move |_| restore(&data, &source, &destination, &jobs, job_id, &reporter),
     )?;
     Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
 }
 
+/// Một lượt phục hồi. Lỗi để lại một dòng chẩn đoán (P-G41), trừ khi kho đã về đủ mà chỉ chỉ mục tìm
+/// chưa dựng được.
+fn restore(
+    data: &Path,
+    source: &Path,
+    destination: &Path,
+    jobs: &Jobs,
+    job_id: Uuid,
+    reporter: &SampleReporter,
+) -> Result<JobStatus, AppError> {
+    let started = Instant::now();
+    let mut published = false;
+    let registry = RegistryRestore(data);
+    // Việc này đã được đánh dấu đang chạy trước khi tới đây.
+    let result = registry.release(|id| jobs.is_running(id)).and_then(|()| {
+        let result = run_restore(data, source, destination, jobs, job_id, &mut published);
+        if result.is_err() {
+            // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
+            let _ = registry.release(|id| id != job_id && jobs.is_running(id));
+        }
+        result
+    });
+    if let Err(error) = &result
+        && !published
+    {
+        reporter.failed(
+            SampleKind::RestoreFailed,
+            &error.code,
+            started,
+            Instant::now(),
+        );
+    }
+    result
+}
+
+/// Bật `published` khi kho mới đã đăng ký, trước khi dựng chỉ mục tìm.
 fn run_restore(
     data: &Path,
     source: &Path,
     destination: &Path,
     jobs: &Jobs,
     job_id: Uuid,
+    published: &mut bool,
 ) -> Result<JobStatus, AppError> {
     let registry = RegistryRestore(data);
     let (restored, search_job_id) = restore_then_search(
@@ -150,11 +193,12 @@ fn run_restore(
         },
         &registry,
         |vault_id| {
+            *published = true;
             let workspace = registry.workspace(vault_id);
             let vault = Vault::open(&workspace)?;
             let index = match SearchIndex::for_vault(&vault) {
                 Err(error) if error.code == "conflict.state" => {
-                    SearchIndex::bind(&vault, SearchProjectors::default())?
+                    SearchIndex::bind(&vault, search_projectors()?)?
                 }
                 result => result?,
             };
@@ -223,6 +267,7 @@ pub(crate) fn vault_folder_relink(
         .vault_id
         .ok_or_else(|| AppError::new("vault.not_found"))?;
     let vault = session.vault.clone();
+    let automatic = session.automatic.clone();
     let data = state.data_directory().clone();
     let job_id = req.op_id.0;
     let identity = json!(["vault_folder_relink", vault_id, destination]);
@@ -233,8 +278,9 @@ pub(crate) fn vault_folder_relink(
         "vault_folder_relink",
         identity,
         move |vault| {
-            let vault_id = relink::relink(&data, vault, vault_id, req.op_id, &destination)?;
-            Ok(json!({ "vault_id": vault_id }))
+            let folder = relink::relink(&data, vault, vault_id, req.op_id, &destination)?;
+            automatic.folder_connected();
+            Ok(json!({ "vault_id": vault_id, "vault_folder": folder }))
         },
     )
     .map(VaultFolderRelinkRes)
@@ -254,7 +300,8 @@ pub(crate) struct VaultRebuildFolderReq {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultRebuildFolderRes(JobSubmission);
 
-/// Dựng bộ tệp kho vào thư mục rỗng theo chính sách và cấu hình của bên gọi.
+/// Dựng bộ tệp kho vào thư mục rỗng theo chính sách và cấu hình của bên gọi. Thư mục kho đang mất thì nối
+/// luôn sang đó; biên nhận chỉ có `vault_folder` khi đã nối.
 #[tauri::command(async)]
 pub(crate) fn vault_rebuild_folder(
     state: State<'_, AppState>,
@@ -264,10 +311,15 @@ pub(crate) fn vault_rebuild_folder(
         return Ok(VaultRebuildFolderRes(JobSubmission::Cancelled));
     };
     let session = state.session()?;
+    let vault_id = session
+        .vault_id
+        .ok_or_else(|| AppError::new("vault.not_found"))?;
+    let automatic = session.automatic.clone();
+    let data = state.data_directory().clone();
     let job_id = req.op_id.0;
     let identity = json!([
         "vault_rebuild_folder",
-        session.vault_id,
+        vault_id,
         destination,
         req.policy_version,
         req.config_version
@@ -279,17 +331,24 @@ pub(crate) fn vault_rebuild_folder(
         "vault_rebuild_folder",
         identity,
         move |vault| {
-            let manifest = rebuild::vault_rebuild_folder(
+            let folder = relink::rebuild(
+                &data,
                 vault,
+                vault_id,
+                req.op_id,
                 &RebuildFolderRequest {
                     destination: &destination,
                     job_id,
                     policy_version: req.policy_version,
                     config_version: req.config_version,
                 },
-                &package_codecs()?.0,
             )?;
-            Ok(json!({ "vault_id": manifest.vault_id }))
+            let mut receipt = json!({ "vault_id": vault_id });
+            if let Some(folder) = folder {
+                automatic.folder_connected();
+                receipt["vault_folder"] = folder.into();
+            }
+            Ok(receipt)
         },
     )
     .map(VaultRebuildFolderRes)

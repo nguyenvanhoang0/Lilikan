@@ -22,6 +22,11 @@
   const situation = $derived(viewState(params));
   const store = $derived(sampleStore(situation));
   const board = $derived(store.board());
+  const offCause = $derived(
+    params.get("case") === "facts" ? "facts" : "timeline",
+  );
+
+  let view = $state<{ keepFocus: () => Promise<void> }>();
 
   function undoable(message: string, undo: () => void): void {
     showToast({
@@ -29,6 +34,8 @@
       onundo: () => {
         undo();
         showToast({ message: t("facts_timeline.toast.undone") });
+        // Nút đã gọi lệnh có thể không còn, khi đó khung nhận lại focus.
+        void view?.keepFocus();
       },
     });
   }
@@ -99,13 +106,16 @@
 
 {#key params.toString()}
   <FactsTimeline
+    bind:this={view}
     {board}
     {situation}
-    offCause={params.get("case") === "facts" ? "facts" : "timeline"}
+    {offCause}
     initialProfileId={params.get("profile")}
     initialChapterId={params.get("chapter")}
     onrecord={record}
     onedit={edit}
     onremove={remove}
+    onopentools={() =>
+      showToast({ message: t(`facts_timeline.toast.tools_${offCause}`) })}
   />
 {/key}

@@ -1,5 +1,5 @@
 <!--
-  Thanh trạng thái (phiếu P-B76; A0 `.sb`, L3 §2, §3). Trạng thái lưu và lỗi sao lưu luôn hiện: không tắt được,
+  Thanh trạng thái (phiếu P-B76; A0 `.sb`, L3 §2, §3). Trạng thái lưu, lỗi sao lưu và sao lưu tạm dừng luôn hiện: không tắt được,
   không vào ⋯, và làm thanh đang ẩn hiện lại. Mọi giá trị và việc khi bấm nhận qua props.
 -->
 <script lang="ts">
@@ -31,6 +31,8 @@
     size?: StatusSize;
     hidden?: boolean;
     backupError?: boolean;
+    // Nơi lưu là thư mục kho và thư mục đó đang mất (P-E90).
+    backupPaused?: boolean;
     // Kho chỉ đọc thì không thử lưu lại được.
     readOnly?: boolean;
     ontoggle: (id: StatusItemId) => void;
@@ -42,6 +44,8 @@
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
+    // Mở hộp nối lại thư mục kho tại chỗ.
+    onpaused?: () => void;
     // Thanh vừa biến mất, hoặc hết nút lưu, khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
     // Tập trung (P-E87): thanh chỉ còn số tiếng, trạng thái lưu, lỗi sao lưu và nút thoát gọi hàm này.
@@ -60,6 +64,7 @@
     size = "medium",
     hidden = false,
     backupError = false,
+    backupPaused = false,
     readOnly = false,
     ontoggle,
     onitem,
@@ -67,6 +72,7 @@
     actions = ACTIONS,
     onretry,
     onbackup,
+    onpaused,
     onleave,
     onexit,
   }: Props = $props();
@@ -78,7 +84,9 @@
   let fixed = $state<HTMLElement>();
   let shown = $state<number>(STATUS_ITEMS.length);
 
-  const visible = $derived(!hidden || save === "error" || backupError);
+  const visible = $derived(
+    !hidden || save === "error" || backupError || backupPaused,
+  );
   const items = $derived(
     onexit
       ? []
@@ -255,6 +263,17 @@
       </MenuButton>
     </div>
     <div class="fixed" bind:this={fixed}>
+      {#if backupPaused}
+        <div data-status-backup-paused>
+          <StatusItem
+            text={t("resume.status.backup_paused")}
+            tip={t("resume.status.tip.backup_paused")}
+            tone="warn"
+            dot
+            onclick={onpaused}
+          />
+        </div>
+      {/if}
       {#if backupError}
         <div data-status-backup-error>
           <StatusItem

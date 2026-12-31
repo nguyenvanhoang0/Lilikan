@@ -2,7 +2,6 @@
 
 use std::{
     fs,
-    num::NonZeroU32,
     sync::atomic::{AtomicBool, Ordering},
     thread,
     time::{Duration, Instant},
@@ -16,7 +15,7 @@ use lilikan_core::{
             package::{CodecRegistry, PackageScope},
         },
         n3_editor::{EdResumeGetReq, ResumeScope},
-        n5_search::{SearchCounts, run_search_index},
+        n5_search::{SearchCounts, SearchQueryRes},
     },
 };
 use serde_json::Value;
@@ -26,7 +25,7 @@ use super::{
     corpus::{Size, Tally, paragraph},
     report::{Group, Groups},
     setting,
-    vault::{Audit, LargeVault, NOW, StoryPlan, folder_bytes},
+    vault::{Audit, LargeVault, StoryPlan, folder_bytes},
     words::{ABSENT_WORD, RARE_PHRASE, SAVE_MARK},
 };
 
@@ -94,14 +93,18 @@ fn timed<T>(action: impl FnOnce() -> T) -> (Duration, T) {
 }
 
 /// Kết quả tìm phải khớp số đếm độc lập; sai thì mọi số đo sau đó vô nghĩa.
-pub fn check_counts(query: &str, story: &StoryPlan, expected: Tally, counts: &SearchCounts) {
+/// Trên trần đếm thì chỉ được nói là «hơn», không kèm số Chương.
+pub fn check_counts(query: &str, story: &StoryPlan, expected: Tally, result: &SearchQueryRes) {
+    let cap = u64::try_from(setting("hieu_nang", "tim_tran_dem")).unwrap();
+    let capped = expected.segments > cap;
     let expected = SearchCounts {
-        segments: expected.segments,
-        chapters_matched: expected.chapters,
+        segments: expected.segments.min(cap),
+        chapters_matched: if capped { 0 } else { expected.chapters },
         chapters_in_scope: story.docs.len() as u64,
         drafts_matched: 0,
     };
-    assert_eq!(*counts, expected, "counts for {query:?}");
+    assert_eq!(result.counts, expected, "counts for {query:?}");
+    assert_eq!(result.counts_capped, capped, "cap for {query:?}");
 }
 
 /// Kho phải có đúng số bản và số từ của cỡ đã chọn, và mọi truy vấn mẫu phải khớp số đếm.
@@ -160,8 +163,8 @@ fn search(large: &mut LargeVault, index: usize, plan: &Plan, groups: &mut Groups
     let (kind, query) = &queries()[index];
     let once = |large: &LargeVault| {
         let story = &large.stories[0];
-        let (elapsed, counts) = large.query(query, story);
-        check_counts(query, story, story.expected[index], &counts);
+        let (elapsed, result) = large.query(query, story);
+        check_counts(query, story, story.expected[index], &result);
         elapsed
     };
     let fresh = repeat(plan.few, |_| {
@@ -242,17 +245,12 @@ fn save_and_catch_up(large: &LargeVault, size: &Size, plan: &Plan, groups: &mut 
         large.edit(target, mark)
     });
 
-    let batch = u32::try_from(setting("tim", "lo_cap_nhat_chi_muc")).unwrap();
-    let catch_up = || {
-        let cancel = AtomicBool::new(false);
-        let batch = NonZeroU32::new(batch).unwrap();
-        timed(|| run_search_index(large.search(), batch, NOW, &cancel).unwrap()).0
-    };
+    let catch_up = || timed(|| large.catch_up()).0;
     let caught_up = catch_up();
     let marked: u64 = large
         .stories
         .iter()
-        .map(|story| large.query(SAVE_MARK, story).1.chapters_matched)
+        .map(|story| large.query(SAVE_MARK, story).1.counts.chapters_matched)
         .sum();
     assert_eq!(
         marked,
@@ -284,6 +282,7 @@ pub fn automatic_library(large: &LargeVault, saves: usize, cancel_after: &[Durat
             policy: BackupPolicy::CatchUp,
             policy_version: 1,
             config_version: 1,
+            tz_offset_min: 0,
             shared_dependencies: None,
         };
         let clock = SystemClock::default();
@@ -362,6 +361,7 @@ fn back_up(large: &LargeVault, plan: &Plan, groups: &mut Groups) {
             policy: BackupPolicy::FullLibrary,
             policy_version: 1,
             config_version: 1,
+            tz_offset_min: 0,
             shared_dependencies: None,
         };
         let codecs = CodecRegistry::default();

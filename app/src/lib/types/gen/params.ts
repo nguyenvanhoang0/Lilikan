@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 8bd1bca01ef9e50a3efeb4cc8d89a01b3593a9f70048fae1d959569b0722a0de
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 dd943380f375ab96c1880ce831b54444925d4fbdd0c0e118884a44d8776e062c
 
 export const PARAMS = {
   "chan_doan": {
@@ -12,6 +12,10 @@ export const PARAMS = {
     "an_dai_khung_tap_trung": 1200, // Đơn vị: ms
     "hien_dang_luu_khi_dong": 600, // Đơn vị: ms
     "hoi_giao_dien_toi_da": 3000, // Đơn vị: ms
+    "mo_lan_dau_cao": 800, // Đơn vị: px
+    "mo_lan_dau_rong": 1280, // Đơn vị: px
+    "nho_nhat_cao": 620, // Đơn vị: px
+    "nho_nhat_rong": 800, // Đơn vị: px
     "tai_lai_giao_dien_toi_da": 2, // Đơn vị: lần
     "thong_bao_tu_an": 8000, // Đơn vị: ms
     "xac_nhan_dong_toi_da": 3000, // Đơn vị: ms
@@ -26,6 +30,9 @@ export const PARAMS = {
     "nhip_sao_luu_toan_thu_vien": 24, // Đơn vị: giờ
     "phien_ban_dinh_dang": 2, // Đơn vị: phiên bản
     "sao_luu_tu_dong_dong_thoi": 1, // Đơn vị: lượt
+    "tep_roi_byte_toi_da": 1, // Đơn vị: GiB
+    "tep_roi_so_chuong_toi_da": 5000, // Đơn vị: chương
+    "tep_roi_ti_le_toi_da": 100, // Đơn vị: lần
     "the_he_sao_luu": 5, // Đơn vị: thế hệ
     "the_he_toan_thu_vien": 2, // Đơn vị: thế hệ
     "thu_lai_khoa_chia_se_cach": 100, // Đơn vị: ms
@@ -36,6 +43,7 @@ export const PARAMS = {
     "mau_p95": 100, // Đơn vị: lượt
     "mo_nguoi": 2000, // Đơn vị: ms
     "tim_p95": 200, // Đơn vị: ms
+    "tim_tran_dem": 1000, // Đơn vị: đoạn
   },
   "kiem_tra": {
     "bo_qua_chu_toi_da": 500, // Đơn vị: ký tự
@@ -52,6 +60,7 @@ export const PARAMS = {
     "vi_lap_so_lan": 3, // Đơn vị: lần
   },
   "lich_su": {
+    "ban_luu_moi_chuong": 100, // Đơn vị: bản
     "moc_ky_thuat_cua_so": 24, // Đơn vị: giờ
     "moc_ky_thuat_so_luong": 12, // Đơn vị: mốc
     "moc_phien_hang_ngay": 30, // Đơn vị: ngày
@@ -78,6 +87,9 @@ export const PARAMS = {
     "phien_su_dung_ranh": 15, // Đơn vị: phút
     "tach_phien_viet": 4, // Đơn vị: giờ
   },
+  "so_sanh": {
+    "cap_doan_toi_da": 1000000, // Đơn vị: cặp
+  },
   "su_kien": {
     "giu_su_kien_nen": 90, // Đơn vị: ngày
   },
@@ -94,5 +106,6 @@ export const PARAMS = {
     "hien_dang_tim": 200, // Đơn vị: ms
     "lo_cap_nhat_chi_muc": 200, // Đơn vị: sự kiện
     "phien_ban_bo_phan_tich": 1, // Đơn vị: phiên bản
+    "thu_lai_chi_muc_ket": 30000, // Đơn vị: ms
   },
 } as const;

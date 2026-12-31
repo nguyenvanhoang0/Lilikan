@@ -2,31 +2,32 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện.
-- **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12.
+- **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo mô phỏng [#1485](https://github.com/nguyenvanhoang0/Lilikan/pull/1485). TL chốt 30/12 theo mô phỏng vòng 2 [#1494](https://github.com/nguyenvanhoang0/Lilikan/pull/1494). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–124 | 1–124 | 744 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 225–411 | 225–411 | 369 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–130 | 1–130 | 771 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 231–424 | 231–424 | 392 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
-| 9 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 225–302 | 225–302 | 157 |
-| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
-| 11 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 12 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |
-| 13 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4988–4992 | 4988–4992 | 69 |
-| 14 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 408–421 | 408–421 | 413 |
+| 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
+| 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
+| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 634 |
+| 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
+| 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 156 |
+| 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 38 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 133 |
 
 ## Mục tiêu
 
@@ -42,7 +43,7 @@ Tác giả có 25 Truyện gõ «gio» vào ô tìm ở đầu khu Truyện thì
 - Ô tìm hiện khi có trên 12 Truyện hoặc đang có chữ tìm. Rời Thư viện rồi quay lại giữ điều kiện và trang.
 - **Thẻ:** dưới bìa có tên (tối đa hai dòng, đủ tên ở `title`), số Quyển và Chương, lần sửa cuối theo lịch máy. Chưa chia Quyển thì ghi «Chưa chia Quyển · 3 Chương». Không vẽ thanh tiến độ, ghi Chỗ lệch.
 - **Đổi trang:** đang đọc thì Kệ có `aria-busy` và mờ đi, nhãn trang chỉ đổi khi thẻ đã đổi; lần đầu có hàng thẻ chờ, giữ tiêu đề và thanh công cụ. Kết quả về trễ của lượt cũ bị bỏ. Nút vừa bấm bị khóa ở trang đầu hay cuối, hoặc đọc lỗi, thì focus sang nút còn lại hay «Thử lại».
-- Chữ thân của trang dùng `--font-size-body`. Kệ dùng hết bề ngang vùng giữa, đệm 36 px như A0; các trang khác giữ 1.180 px.
+- Chữ thân của trang dùng `--font-size-body`. Kệ dùng hết bề ngang vùng giữa, đệm `--space-6` (32 px; A0 vẽ 36 px, ghi Chỗ lệch); các trang khác giữ 1.180 px.
 
 ## Miền hỗ trợ
 
@@ -67,16 +68,18 @@ Kệ có «Mùa gió chướng», 2 Quyển, 16 Chương, vừa sửa Chương 1
 | 6 | Sắp «Sửa gần nhất», hai Truyện cùng mốc; phân trang | thứ tự ổn định, không sót, không lặp |
 | 7 | 500 Truyện, mỗi Truyện 200 Chương | số câu SQL không tăng theo số Truyện |
 | 8 | Không gửi `sort` | thứ tự Kệ như nay |
+| 9 | Vừa sửa bài viết của hồ sơ «Hạnh»; vừa sửa bản dịch của Chương 12 | không tính là sửa Truyện; «Chương 12» |
 
 ### Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/story.rs` và bộ thử; mô tả của `lib_shelf_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml`; cầu mẫu ở `app/src/lib/bridge/`; tệp sinh (phiếu cho phép). Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n2_library/story.rs` và bộ thử; mô tả của `lib_shelf_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml`; Kệ mẫu ở `app/src/lib/samples/`; mọi chỗ gọi `lib_shelf_list` ở `src-tauri/`, `app/` và bộ thử (chỉ theo kiểu mới, không đổi hành vi); tệp sinh (phiếu cho phép). Không migration, không lệnh mới.
 
 ### Hợp đồng
 
 - Mỗi Truyện của `LibShelfListRes` kèm `volume_count`, `chapter_count`, `last_edited { utc_ms, chapter }`; `chapter` gồm số và tên, hoặc trống. Để thành trường của một kiểu mới bọc `Story`, không thêm vào `Story` vì nhiều lệnh khác trả kiểu đó.
 - `ShelfSort` thêm `edited_utc_ms`, mới nhất trước, cùng mốc thì theo ID.
-- Tính trong câu truy vấn, cắt trang sau khi sắp như nay. Thứ tự theo tên tiếng Việt giữ nguyên.
+- **Lần sửa** là lần ghi nội dung mới nhất (`doc_heads.last_content_write_utc_ms`) của các Doc đang dùng thuộc Truyện, trừ loại `body` (nội dung dài của ý tưởng, hồ sơ) như điểm Viết tiếp; sửa bản dịch thì tính cho Chương của nó; chưa có lần nào thì `updated_utc_ms` của Truyện. Cùng mốc thì lấy Chương trước bản thảo, rồi theo ID. Đổi tên Truyện không tính là sửa.
+- Gom số liệu bằng số câu SQL không đổi; lọc, sắp, cắt trang giữ trong Rust như nay. Thứ tự theo tên tiếng Việt giữ nguyên.
 
 ### Miền hỗ trợ
 
@@ -91,14 +94,15 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 
 ### Phạm vi sửa
 
-`app/src/lib/features/library/LibraryPage.svelte`, `NewDraftButton`, `LoadError.svelte`; `app/src/app/LiveResumeCard.svelte`, `App.svelte` (chỗ ghép); `app/src/lib/shell/LibraryGroups.svelte`; `features/archive/register.ts` (chỉ `order`); `app/src/lib/i18n/vi.json`; `app/tests/library.spec.js`, `feature-views.spec.js` (ca thứ tự tab); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`app/src/lib/features/library/LibraryPage.svelte`, `NewDraftButton`, `LoadError.svelte`; `app/src/app/LiveResumeCard.svelte`, `App.svelte` (chỗ ghép); `app/src/lib/shell/LibraryGroups.svelte`, `registry.ts` (thêm một hàm đếm không bắt buộc cho mỗi màn), `crates/lilikan-core/src/modules/m02_wiki/commands.rs` (`total`), mô tả `wiki_profile_list` ở `lenh_nen_v0.toml` (phiếu cho phép) và `register.ts` của Wiki, Ý tưởng, Timeline, Lưu trữ; `app/src/lib/i18n/vi.json`; `app/tests/library.spec.js`, `feature-views.spec.js` (ca thứ tự tab); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ### Hợp đồng
 
-- **Nút** cùng hàng với tiêu đề, bên phải. Có điểm viết tiếp thì «Viết tiếp» là nút chính, dùng đúng đường mở của P-E26; chưa có thì «Tạo nháp» là nút chính. «+ Tạo Truyện» là nút không viền ở đầu khu Truyện; tên nút này dùng thống nhất ở mọi câu. Kho trống giữ như P-B59.
+- **Nút** cùng hàng với tiêu đề, bên phải. Có điểm viết tiếp thì «Viết tiếp» là nút chính, dùng đúng đường mở của P-E26; chưa có thì «Tạo nháp» là nút chính. «+ Tạo Truyện» là nút không viền ở đầu khu Truyện; tên nút này dùng thống nhất ở mọi câu. Kho trống giữ như P-B59. **Kho trống** là khi cả Truyện, bản thảo, hồ sơ, ý tưởng và Timeline độc lập đều chưa có, **và Lưu trữ cũng trống**; đã có một loại thì ghi «Chưa có Truyện nào.» với cùng các nút; chỉ còn mục ở Lưu trữ thì thêm lối «Lưu trữ». Nhãn tab kèm số như B1 («Wiki 6», «Timeline 1»); chưa có bản thảo nào thì mở sẵn tab đầu tiên có nội dung (MD-186).
 - **Menu ⋯:** «Sao lưu, phục hồi…» mở Cài đặt › Dữ liệu; «Nhập gói…» chỉ hiện khi màn của [P-E28](P-E28-noi-man-nhap-goi.md) đã đăng ký. «Xây dựng thế giới…» và «Chế độ xem…» chưa làm: tạo Truyện mà không bắt có Chương đã có sẵn ở «+ Tạo Truyện»; ghi Chỗ lệch.
 - **Chỉ đọc:** một dải `loi.vault.read_only` ở đầu trang thay câu nhỏ cạnh nút; «+ Tạo Truyện», «Tạo nháp» mờ cùng điều kiện. «Mỗi trang» lưu ở kho nên giữ khóa.
-- **Tab:** Lưu trữ đứng cuối, sau một vạch ngăn. Dải tab dính dưới dải khung khi cuộn; tab nhận focus không bị che.
+- **Số trên tab** do từng màn tự trả qua hàm đếm ở `registry.ts` (`wiki-browse/`, `ideas/`, `scene-forms/`, `archive/`; Timeline của Thư viện nằm ở `scene-forms/register.ts`), và bằng đúng số hàng tab đó hiện ra. `wiki_profile_list` thêm `total` ở trang đầu như `idea_list`, để không phải đọc hết hồ sơ mỗi lần mở Thư viện; đọc lỗi thì không hiện số và **không** coi là kho trống.
+- **Tab:** Lưu trữ đứng cuối, sau một vạch ngăn (CSS ở `LibraryGroups`, không sửa `Tabs`). Dải tab dính dưới dải khung khi cuộn; tab nhận focus không bị che.
 - `vault.locked` khi đang ở Thư viện: nút «Mở lại kho» thay «Thử lại», gọi `vault_open` với đúng kho đó. Không dựng được tình huống này trên kho thật thì ghi ở Bàn giao.
 
 ### Miền hỗ trợ

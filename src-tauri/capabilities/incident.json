@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "incident",
+  "description": "Cửa sổ Sự cố: chỉ kéo được bằng dải khung (P-F28). Các nút đi qua đường điều hướng nội bộ, không qua IPC.",
+  "windows": ["incident-*"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

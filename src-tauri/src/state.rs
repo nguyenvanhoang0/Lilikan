@@ -5,9 +5,11 @@ use std::{
     collections::HashMap,
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard, OnceLock},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[cfg(any(test, windows))]
+use lilikan_core::foundation::n6_framework::{configuration, diagnostics::report_directory};
 use lilikan_core::{
     common::{
         UtcMs,
@@ -17,17 +19,22 @@ use lilikan_core::{
     foundation::{
         n1_vault::{package::PackageCodec, storage::Vault},
         n2_library::library_scope_id,
-        n3_editor::{DocTarget, Editor},
-        n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
+        n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
+        n5_search::SearchStatus,
+        n6_framework::diagnostics::{
+            Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
+        },
     },
-    modules::m04_tl::TimelineAnchorSave,
+    modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
 };
 use uuid::Uuid;
 
 use crate::{
     backup::automatic::AutomaticBackup,
+    default_parameter,
+    editor::SaveOutages,
     journal::{Clock, Journal, Timing},
-    search::worker::SearchWorker,
+    search::indexing::Indexing,
 };
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
@@ -47,9 +54,11 @@ pub(crate) struct Session {
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
+    pub(crate) save_outages: SaveOutages,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
-    search: Mutex<Option<SearchWorker>>,
+    /// Rỗng khi kho chỉ đọc: không có luồng nào cập nhật chỉ mục.
+    search: Option<Indexing>,
     /// Sao lưu tự động của lần mở kho này (P-B61).
     pub(crate) automatic: AutomaticBackup,
     /// Lựa chọn của hộp chọn ảnh theo `op_id` (P-B58); rỗng bên trong nghĩa là tác giả đã hủy.
@@ -64,54 +73,71 @@ pub(crate) type ExtraCodec = Option<Arc<dyn PackageCodec>>;
 
 impl Session {
     pub(crate) fn request_search_update(&self) {
-        if let Some(worker) = self
-            .search
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .as_ref()
-        {
-            worker.request(&self.vault);
+        if let Some(search) = &self.search {
+            search.request(&self.vault);
         }
+    }
+
+    /// Câu tìm mới khi chỉ mục đang kẹt thì thử lại (P-G26). Lượt đọc trạng thái không gọi hàm này.
+    pub(crate) fn retry_stalled_search(&self, query: &str) {
+        if let Some(search) = &self.search {
+            search.retry_for(&self.vault, query);
+        }
+    }
+
+    /// Chỉ mục thiếu chữ mà không có lượt nào đang bù. `status` đọc trước khi gọi.
+    pub(crate) fn search_is_stalled(&self, status: &SearchStatus) -> bool {
+        self.search
+            .as_ref()
+            .map_or(status.updating, |search| search.is_stalled(status.updating))
+    }
+
+    #[cfg(test)]
+    fn with_search_worker<T>(
+        &self,
+        read: impl FnOnce(&mut crate::search::worker::SearchWorker) -> T,
+    ) -> Option<T> {
+        self.search.as_ref()?.with_worker(read)
+    }
+
+    /// Dời lần thử lại gần nhất về trước, thay cho việc chờ thật trong bộ thử.
+    #[cfg(test)]
+    pub(crate) fn age_search_retry(&self, by: std::time::Duration) {
+        self.search.as_ref().unwrap().age_retry(by);
     }
 
     #[cfg(test)]
     pub(crate) fn search_probe(&self) -> Arc<crate::search::worker::Probe> {
-        self.search.lock().unwrap().as_ref().unwrap().probe.clone()
+        self.with_search_worker(|worker| worker.probe.clone())
+            .unwrap()
     }
 
     #[cfg(test)]
     pub(crate) fn search_diagnostic(&self) -> Option<String> {
-        self.search.lock().ok()?.as_ref()?.diagnostic()
+        self.with_search_worker(|worker| worker.diagnostic())?
     }
 
     #[cfg(test)]
     pub(crate) fn search_cancellation(&self) -> Arc<std::sync::atomic::AtomicBool> {
-        self.search.lock().unwrap().as_ref().unwrap().cancellation()
+        self.with_search_worker(|worker| worker.cancellation())
+            .unwrap()
     }
 
     #[cfg(test)]
     pub(crate) fn observe_search_close(&self) -> std::sync::mpsc::Receiver<Instant> {
-        self.search
-            .lock()
+        self.with_search_worker(|worker| worker.observe_close())
             .unwrap()
-            .as_mut()
-            .unwrap()
-            .observe_close()
     }
 
     fn close(&self) {
+        self.save_outages.close();
         // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
-        let mut worker = self
-            .search
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .take();
-        let started = worker.as_mut().map(SearchWorker::begin_close);
+        let closing = self.search.as_ref().and_then(Indexing::begin_close);
         self.automatic.cancel();
         if let Some(journal) = &self.journal {
             journal.close();
         }
-        if let (Some(mut worker), Some(start)) = (worker, started) {
+        if let Some((mut worker, start)) = closing {
             worker.close(start);
         }
     }
@@ -142,6 +168,9 @@ pub(crate) struct AppState {
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec: ExtraCodec,
+    /// Bộ thử bật để hệ điều hành từ chối tạo luồng chỉ mục (P-G26).
+    #[cfg(test)]
+    pub(crate) refuse_search_thread: Arc<std::sync::atomic::AtomicBool>,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -150,6 +179,14 @@ pub(crate) struct AppState {
     clock: Clock,
     /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
     journal_timing: Option<Timing>,
+    /// `[luu] cho_ket_qua_toi_da`: lượt lưu lâu hơn thì màn đã báo chưa lưu được (P-G41).
+    pub(crate) save_limit: Option<Duration>,
+}
+
+/// Mọi phần có neo trong bản văn. Tự lưu, sửa ý và khôi phục phiên bản đều lấy danh sách này từ
+/// `Editor` của phiên; chỗ khác không giữ danh sách riêng, kẻo lượt ghi ở đó bỏ sót một phần.
+pub(crate) fn anchor_hooks() -> Vec<Box<dyn AnchorSaveHook>> {
+    vec![Box::new(TimelineAnchorSave), Box::new(WikiAnchorSave)]
 }
 
 impl AppState {
@@ -168,18 +205,55 @@ impl AppState {
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
+            #[cfg(test)]
+            refuse_search_thread: Arc::default(),
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
             previous_outcome,
             clock: Clock::new(),
             journal_timing: Timing::from_defaults().ok(),
+            save_limit: default_parameter("luu", "cho_ket_qua_toi_da")
+                .ok()
+                .and_then(|millis| u64::try_from(millis).ok())
+                .map(Duration::from_millis),
         }
     }
 
     /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
     pub(crate) fn data_directory(&self) -> &PathBuf {
         &self.data_directory
+    }
+
+    /// Thư mục chỉ chứa phần chẩn đoán, tạo khi chưa có để trình quản lý tệp mở đúng chỗ (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_directory(&self) -> std::io::Result<PathBuf> {
+        let directory = report_directory(&self.data_directory);
+        std::fs::create_dir_all(&directory)?;
+        Ok(directory)
+    }
+
+    /// Chạy `run` trong lúc khóa phiên đang bị giữ, như khi một lệnh kẹt.
+    #[cfg(test)]
+    pub(crate) fn hold_session<T>(&self, run: impl FnOnce() -> T) -> Result<T, AppError> {
+        let _guard = self.lock_session()?;
+        Ok(run())
+    }
+
+    /// Mã `ui.theme` của kho đang mở, cho cửa sổ Sự cố. Rỗng khi chưa mở kho, đọc lỗi hoặc phiên đang bị giữ:
+    /// lúc giao diện kẹt thì không chờ khóa (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn chosen_theme(&self) -> Option<String> {
+        let vault = self.session.try_lock().ok()?.as_ref()?.vault.clone();
+        let setting = configuration::cfg_local_get(
+            &vault,
+            configuration::CfgLocalGetReq {
+                key: "ui.theme".to_owned(),
+                target: None,
+            },
+        )
+        .ok()?;
+        setting.value.as_str().map(str::to_owned)
     }
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
@@ -267,29 +341,34 @@ impl AppState {
             return Ok(active.clone());
         }
         let library_id = library_scope_id(&vault)?;
-        let search = (!vault.is_read_only())
-            .then(|| SearchWorker::start(&vault))
-            .transpose()?;
+        let search = (!vault.is_read_only()).then(|| {
+            Indexing::start(
+                &vault,
+                self.search_index_reporter(),
+                #[cfg(test)]
+                self.refuse_search_thread.clone(),
+            )
+        });
         let previous = current.take();
         drop(current);
         if let Some(old) = previous {
             old.close();
         }
-        let editor =
-            Editor::new_with_anchor_hooks(vault.clone(), vec![Box::new(TimelineAnchorSave)]);
+        let editor = Editor::new_with_anchor_hooks(vault.clone(), anchor_hooks());
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
         let session = Arc::new(Session {
             image_picks: Mutex::default(),
             library_id,
-            automatic: AutomaticBackup::default(),
+            automatic: AutomaticBackup::new(self.sample_reporter()),
             vault_id,
             editor,
             vault,
             edit_grant: Mutex::new(None),
+            save_outages: SaveOutages::new(self.sample_reporter(), self.save_limit),
             journal,
-            search: Mutex::new(search),
+            search,
         });
         *self.lock_session()? = Some(session.clone());
         Ok(session)
@@ -322,6 +401,22 @@ impl AppState {
             .map_err(|_| AppError::new("internal.bug").with_detail("Recorder mutex poisoned"))
     }
 
+    /// Tay cầm yếu: phiên kho còn sống không giữ bộ ghi mở lúc thoát.
+    fn search_index_reporter(&self) -> SearchIndexReporter {
+        self.lock_recorder()
+            .ok()
+            .and_then(|recorder| recorder.as_ref().map(Recorder::search_index_reporter))
+            .unwrap_or_default()
+    }
+
+    /// Tay cầm yếu để báo lỗi lưu, sao lưu và phục hồi (P-G41).
+    pub(crate) fn sample_reporter(&self) -> SampleReporter {
+        self.lock_recorder()
+            .ok()
+            .and_then(|recorder| recorder.as_ref().map(Recorder::sample_reporter))
+            .unwrap_or_default()
+    }
+
     /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.
     pub(crate) fn finish_recorder(&self) {
         if let Ok(mut recorder) = self.lock_recorder()
@@ -339,6 +434,12 @@ impl AppState {
         deadline: Instant,
         #[cfg(test)] before_return: impl FnOnce(bool),
     ) {
+        // Kết cục phải kịp hạn, nên đợt lỗi lưu còn mở chỉ được xả khi không phải chờ khóa nào.
+        if let Ok(current) = self.session.try_lock()
+            && let Some(session) = current.as_ref()
+        {
+            session.save_outages.try_close();
+        }
         let recorder = self.lock_recorder().ok().and_then(|mut slot| slot.take());
         let confirmed = recorder.is_some_and(|recorder| recorder.finish_before(outcome, deadline));
         #[cfg(test)]

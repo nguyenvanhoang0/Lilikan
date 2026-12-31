@@ -95,6 +95,17 @@ fn sample_vault() -> (TestDirectory, Vault) {
     (directory, vault)
 }
 
+/// Bỏ loại của hồ sơ mẫu để gộp được nó với hồ sơ loại khác, từ khi P-G32 chặn cặp khác loại.
+fn clear_types(directory: &TestDirectory, profile: Uuid) {
+    directory
+        .workspace()
+        .execute(
+            "DELETE FROM wiki_profile_types WHERE profile_id = ?1",
+            [profile.as_bytes()],
+        )
+        .unwrap();
+}
+
 pub(super) fn set_wiki_level(vault: &Vault, target: ScopeTarget, level: ModuleLevel) {
     cfg_module_set(
         vault,

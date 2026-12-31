@@ -8,7 +8,7 @@ use lilikan_core::{
         n3_editor::EdDocOpenRes,
         n5_search::{
             ResolvedSearchTarget, SearchCounts, SearchDocKind, SearchHit,
-            SearchQueryReq as CoreQuery, SearchScope as CoreScope, SearchStatus,
+            SearchQueryReq as CoreQuery, SearchScope as CoreScope, SearchSources, SearchStatus,
             SearchTargetPosition as CorePosition, SearchTargetStatus as CoreStatus,
             SearchTargetVersion as CoreVersion,
         },
@@ -56,6 +56,8 @@ pub(crate) struct SearchQueryReq {
     scope: SearchScope,
     limit: NonZeroU32,
     doc_kinds: Option<Vec<SearchDocKind>>,
+    /// Vắng thì tìm mọi nguồn.
+    source_parts: Option<Vec<String>>,
 }
 
 impl SearchQueryReq {
@@ -65,6 +67,10 @@ impl SearchQueryReq {
             scope: self.scope.into(),
             limit: self.limit,
             doc_kinds: self.doc_kinds,
+            sources: self.source_parts.map(|parts| SearchSources {
+                parts,
+                docs: Vec::new(),
+            }),
         })
     }
 }
@@ -128,6 +134,8 @@ impl From<SearchResultHit> for SearchHit {
 pub(crate) struct SearchQueryRes {
     pub(super) hits: Vec<SearchResultHit>,
     pub(super) counts: SearchCounts,
+    /// Số đoạn khớp nhiều hơn `counts.segments`; khi đó số Chương và số nháp khớp chưa đếm.
+    pub(super) counts_capped: bool,
 }
 
 /// Lệnh đọc trạng thái dùng kho hiện hành.
@@ -140,14 +148,17 @@ pub(crate) struct SearchStatusReq {}
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct SearchStatusRes {
     updating: bool,
+    /// Lượt chỉ mục gần nhất lỗi hoặc không có luồng cập nhật: kết quả có thể thiếu chữ mới.
+    stalled: bool,
     generation: Option<i64>,
     analyzer_version: Option<i64>,
 }
 
-impl From<SearchStatus> for SearchStatusRes {
-    fn from(status: SearchStatus) -> Self {
+impl SearchStatusRes {
+    pub(super) fn new(status: SearchStatus, stalled: bool) -> Self {
         Self {
             updating: status.updating,
+            stalled,
             generation: status.generation,
             analyzer_version: status.analyzer_version,
         }

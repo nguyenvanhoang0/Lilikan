@@ -1,6 +1,7 @@
 //! Nghiệm thu P-M84: nhập gói vào kho có sẵn, Sao chép Truyện và nhật ký gộp hồ sơ.
 use super::*;
 use lilikan_core::contracts::profile_merge::{ProfileMergeHook, ReviewKind};
+use lilikan_core::modules::m04_tl::TimelineReadProvider;
 
 pub fn import(
     v: &Vault,
@@ -147,7 +148,15 @@ fn differing_types(v: &Vault, path: &Path) -> Vec<Uuid> {
 /// Quan hệ đọc được vào cây gia đình của người thứ nhất.
 fn family(f: &Case, v: &Vault) -> Vec<Uuid> {
     v.write(DbFile::Workspace, |tx| {
-        Ok(family_tree(tx, &WikiReadProvider, f.context.0, f.p[0])?.edges)
+        let tree = family_tree(
+            tx,
+            &WikiReadProvider,
+            &TimelineReadProvider,
+            f.context.0,
+            f.p[0],
+            None,
+        )?;
+        Ok(tree.edges.into_iter().map(|e| e.relation_id).collect())
     })
     .unwrap()
 }
@@ -171,7 +180,7 @@ fn round_trip_reports_no_builtin_type_and_keeps_their_codes() {
     let (f, v, _dir) = two_machines();
     let edge = f.edge(f.ty("cha/mẹ của"), 0, 1, vec![]);
     let codes = dump(&f.v, CODES);
-    assert_eq!(codes.len(), 32);
+    assert_eq!(codes.len(), 34);
     assert_eq!(family(&f, &f.v), [edge]);
     import(&v, &f.package(), &[]).unwrap();
     let back = package_of(&f, &v);
@@ -258,7 +267,7 @@ const PER_STORY: [&str; 4] = [
     "SELECT scope_id,count(*) FROM rel_type_changes JOIN contexts USING(context_id) GROUP BY scope_id",
 ];
 
-fn story_copy(v: &Vault, source: StoryId) -> (StoryId, ContextId) {
+pub fn story_copy(v: &Vault, source: StoryId) -> (StoryId, ContextId) {
     let id = v
         .read(DbFile::Workspace, |db| {
             Ok(db.query_row(
@@ -487,8 +496,11 @@ fn assert_copied_spans(f: &Case, v: &Vault, edge: Uuid, scene: Uuid) {
     assert_eq!(copy.spans.len(), source.spans.len());
     for (new, old) in copy.spans.iter().zip(&source.spans) {
         assert_ne!(new.id, old.id);
-        assert_eq!(at(&new.start, copied), at(&old.start, scene));
-        assert_eq!(at(&new.end, copied), at(&old.end, scene));
+        let bounds = |span: &Span, scene| match &span.period {
+            Period::Between { start, end } => [at(start, scene), at(end, scene)],
+            Period::BeforeStory => panic!("Unexpected period"),
+        };
+        assert_eq!(bounds(new, copied), bounds(old, scene));
     }
 }
 

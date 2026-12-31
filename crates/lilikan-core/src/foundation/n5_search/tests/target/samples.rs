@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -190,6 +190,7 @@ fn run_queries(workspace: &Workspace, queries: &[Query], docs: &[LoadedDoc], sta
                     scope: SearchScope::Doc(doc.target.context_id, doc.target.doc_id),
                     limit: BATCH_LIMIT,
                     doc_kinds: None,
+                    sources: None,
                 },
             )
             .unwrap()
@@ -257,13 +258,7 @@ fn move_docs(
 }
 
 fn update(workspace: &Workspace) {
-    run_search_index(
-        workspace.search(),
-        BATCH_LIMIT,
-        NOW,
-        &AtomicBool::new(false),
-    )
-    .unwrap();
+    run_search_index(workspace.search(), BATCH_LIMIT, NOW, &Arc::default()).unwrap();
 }
 
 // Nghiệm thu P-C15: dùng cả hai JSON của P-D04, tìm thật rồi mở từng hit trong đúng mốc.
@@ -305,6 +300,7 @@ fn opens_all_d04_sample_query_destinations() {
             scope: SearchScope::Doc(moved.target.context_id, moved.target.doc_id),
             limit: BATCH_LIMIT,
             doc_kinds: None,
+            sources: None,
         },
     )
     .unwrap()

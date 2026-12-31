@@ -1,4 +1,4 @@
-//! Gộp đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
+//! Gộp hồ sơ, đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
 use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
@@ -7,10 +7,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-use super::{
-    PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled,
-    section::require_no_bodies,
-};
+use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -19,7 +16,15 @@ use crate::{
     },
 };
 
+mod bodies;
+mod preview;
+pub use preview::{
+    MergeBlock, MergeEntry, MergePreview, MergeSide, MergeTotals, list_merges, preview_merge,
+};
 mod purge;
+pub use bodies::HiddenBodies;
+pub(super) use bodies::{MovedBody, displaced_bodies, displaced_in};
+use bodies::{Pair, count_bodies, hidden_bodies};
 #[cfg(test)]
 pub(super) use purge::AFTER_PURGE_REVIEWS;
 pub use purge::{clean_purged_profiles, purge_profile};
@@ -40,6 +45,14 @@ pub(super) struct MovedLinks {
     wiki_attribute_refs: Vec<(Uuid, i64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_attribute: Option<Uuid>,
+    /// Trống ở nhật ký trước P-K09: hoàn tác không đụng mục nào.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) moved_bodies: Vec<MovedBody>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    added_sections: Vec<String>,
+    /// Trống ở nhật ký ghi trước P-G32 và ở bản sao Truyện: lượt đó không có ai gửi lại.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    totals: Option<MergeTotals>,
 }
 
 /// Nhật ký trước P-K12 chỉ ghi ID. Dạng đó chỉ để đọc, lượt gộp mới luôn ghi kèm loại.
@@ -58,8 +71,9 @@ struct MergeLog {
 }
 
 /// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
-/// Tự gộp trả `input.invalid`; hồ sơ đã gộp hoặc khác phạm vi trả `conflict.state`.
-/// Nguồn có bài viết cũng trả `conflict.state` tới khi có P-K09.
+/// Tự gộp trả `input.invalid`; hồ sơ đã gộp đi trả `conflict.state`. Không gộp được vì một lý do
+/// của [`MergeBlock`] cũng trả `conflict.state`, `detail` là `{"reason": mã}`.
+/// Bài của nguồn sang đích, đủ mọi bài có chữ.
 pub fn merge_profiles(
     vault: &Vault,
     op_id: OpId,
@@ -75,6 +89,9 @@ pub fn merge_profiles(
 pub struct MergeOutcome {
     pub merge_id: Uuid,
     pub needs_review: Vec<ReviewItem>,
+    /// Bài vốn đang hiện nay khuất vì mục ở đích đang ẩn, gom theo mục phải hiện lại.
+    pub hidden_bodies: Vec<HiddenBodies>,
+    pub totals: MergeTotals,
 }
 
 fn decode(raw: &str) -> Result<MovedLinks, AppError> {
@@ -117,6 +134,32 @@ pub fn merge_profiles_with_hooks(
     now: UtcMs,
     hooks: &[&dyn ProfileMergeHook],
 ) -> Result<MergeOutcome, AppError> {
+    merge(vault, op_id, source, destination, None, now, hooks)
+}
+
+/// Gộp đúng điều tác giả đã xem ở [`preview_merge`]. Hai hồ sơ hoặc chỗ dùng đã đổi từ lúc đó trả
+/// `conflict.stale`, không ghi gì. Gửi lại lượt đã gộp trả kết quả cũ, không so dấu.
+pub fn merge_previewed(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    destination: Uuid,
+    stamp: &str,
+    now: UtcMs,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<MergeOutcome, AppError> {
+    merge(vault, op_id, source, destination, Some(stamp), now, hooks)
+}
+
+fn merge(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    destination: Uuid,
+    stamp: Option<&str>,
+    now: UtcMs,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<MergeOutcome, AppError> {
     if source == destination {
         return Err(invalid("destination"));
     }
@@ -127,29 +170,24 @@ pub fn merge_profiles_with_hooks(
                 && previous.destination == destination
                 && previous.undone_at.is_none()
             {
+                let log = decode(&previous.moved_links)?;
                 return Ok(MergeOutcome {
                     merge_id,
-                    needs_review: name_reviews(
-                        tx,
-                        decode(&previous.moved_links)?.needs_review,
-                        hooks,
-                    )?,
+                    hidden_bodies: hidden_bodies(&log.moved_bodies),
+                    needs_review: name_reviews(tx, log.needs_review, hooks)?,
+                    totals: log.totals.unwrap_or_default(),
                 });
             }
             return Err(state_conflict("Merge operation already used"));
         }
-        let scope_id = require_mergeable(tx, source)?;
-        if require_mergeable(tx, destination)? != scope_id {
-            return Err(state_conflict("Wiki profiles belong to different scopes"));
-        }
-        require_wiki_enabled(tx, scope_id)?;
-        require_no_bodies(tx, source)?;
+        let (scope_id, totals) = preview::check(tx, source, destination, stamp, hooks)?;
 
         // Thứ tự phải theo nhật ký qua phục hồi và nhập gói, kể cả khi đồng hồ lùi.
-        // Giữ cả mốc đã hoàn tác. Giờ sự kiện và điểm nối vẫn dùng now.
+        // Giữ cả mốc đã hoàn tác. Giờ sự kiện và điểm nối vẫn dùng now. Tính cả các lượt vào nguồn
+        // để danh sách xếp lượt đưa nguồn đi tiếp lên trước chúng.
         let latest: Option<UtcMs> = tx.query_row(
-            "SELECT MAX(merged_utc_ms) FROM wiki_merges WHERE kept_profile_id = ?1",
-            [destination.as_bytes()],
+            "SELECT MAX(merged_utc_ms) FROM wiki_merges WHERE kept_profile_id IN (?1, ?2)",
+            [destination.as_bytes(), source.as_bytes()],
             |row| row.get(0),
         )?;
         let merged_at = match latest {
@@ -170,6 +208,13 @@ pub fn merge_profiles_with_hooks(
             )?
             .collect::<Result<Vec<_>, _>>()?;
         positions.sort_unstable();
+        let (moved_bodies, added_sections) = Pair {
+            merge_id,
+            scope: scope_id,
+            source,
+            destination,
+        }
+        .move_bodies(tx)?;
         breakpoint!(AFTER_MOVING_REFS);
 
         let op = ProfileMerge {
@@ -208,6 +253,7 @@ pub fn merge_profiles_with_hooks(
             let mut seen = std::collections::BTreeSet::new();
             needs_review.retain(|item: &ReviewItem| seen.insert(item.id));
         }
+        let hidden_bodies = hidden_bodies(&moved_bodies);
         let moved_links = serde_json::to_string(&MovedLinks {
             parts,
             order,
@@ -218,6 +264,9 @@ pub fn merge_profiles_with_hooks(
                 .collect(),
             wiki_attribute_refs: positions,
             replaced_attribute: None,
+            moved_bodies,
+            added_sections,
+            totals: Some(totals.clone()),
         })
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         tx.execute(
@@ -256,6 +305,8 @@ pub fn merge_profiles_with_hooks(
         Ok(MergeOutcome {
             merge_id,
             needs_review,
+            hidden_bodies,
+            totals,
         })
     })
 }
@@ -299,20 +350,13 @@ pub fn undo_merge_with_hooks(
             return Ok(());
         }
         let scope_id = active_scope(tx, log.source)?;
-        require_mergeable(tx, log.destination)?;
-        require_wiki_enabled(tx, scope_id)?;
-        // Các lượt có thể cùng giữ một hàng trùng. Chỉ gỡ lượt cuối còn hiệu lực.
-        // merge_id phân thứ tự cho nhật ký cũ có mốc trùng nhau.
-        let latest = tx.query_row(
-            "SELECT merge_id FROM wiki_merges
-             WHERE kept_profile_id = ?1 AND undone_utc_ms IS NULL
-             ORDER BY merged_utc_ms DESC, merge_id DESC LIMIT 1",
-            [log.destination.as_bytes()],
-            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
-        )?;
-        if latest != merge_id {
-            return Err(state_conflict(&latest.to_string()));
+        active_scope(tx, log.destination)?;
+        // Các lượt có thể cùng giữ một hàng trùng. Chỉ gỡ lượt cuối còn hiệu lực, nên nêu lượt
+        // phải gỡ trước, kể cả lượt đã đưa hồ sơ đích đi tiếp.
+        if let Some(blocker) = preview::blocker(tx, merge_id)? {
+            return Err(state_conflict(&blocker.to_string()));
         }
+        require_wiki_enabled(tx, scope_id)?;
         let mut moved = decode(&log.moved_links)?;
         let op = ProfileMerge {
             op_id: OpId(merge_id),
@@ -357,6 +401,13 @@ pub fn undo_merge_with_hooks(
                 return Err(state_conflict("Moved Wiki reference changed after merge"));
             }
         }
+        Pair {
+            merge_id,
+            scope: scope_id,
+            source: log.source,
+            destination: log.destination,
+        }
+        .return_bodies(tx, &moved.moved_bodies, &moved.added_sections)?;
         if tx.execute(
             "DELETE FROM wiki_redirects
              WHERE from_profile_id = ?1 AND to_profile_id = ?2 AND merge_id = ?3",
@@ -413,30 +464,23 @@ pub fn count_ref_uses(vault: &Vault, target: Uuid) -> Result<i64, AppError> {
     })
 }
 
-fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
-    let (scope_id, active): ([u8; 16], bool) = conn
-        .query_row(
-            "SELECT o.owner_scope_id, o.presence = 'present' AND o.lifecycle = 'active'
-             FROM wiki_profiles AS p JOIN objects AS o ON o.object_id = p.profile_id
-             WHERE p.profile_id = ?1 AND o.kind = ?2",
-            params![id.as_bytes(), PROFILE_KIND],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?
-        .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile not found"))?;
-    if !active {
-        return Err(state_conflict("Wiki profile is not active"));
-    }
-    Ok(Uuid::from_bytes(scope_id))
+/// Phạm vi sở hữu và vòng đời. Hồ sơ không còn hiện diện đọc như đã xóa.
+fn profile_state(conn: &Connection, id: Uuid) -> Result<(Uuid, String), AppError> {
+    conn.query_row(
+        "SELECT o.owner_scope_id, iif(o.presence = 'present', o.lifecycle, 'purged_stub')
+         FROM wiki_profiles AS p JOIN objects AS o ON o.object_id = p.profile_id
+         WHERE p.profile_id = ?1 AND o.kind = ?2",
+        params![id.as_bytes(), PROFILE_KIND],
+        |row| Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?)),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile not found"))
 }
 
-fn require_mergeable(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
-    let scope_id = active_scope(conn, id)?;
-    if conn
-        .prepare("SELECT 1 FROM wiki_redirects WHERE from_profile_id = ?1")?
-        .exists([id.as_bytes()])?
-    {
-        return Err(state_conflict("Wiki profile already redirects"));
+fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    let (scope_id, lifecycle) = profile_state(conn, id)?;
+    if lifecycle != "active" {
+        return Err(state_conflict("Wiki profile is not active"));
     }
     Ok(scope_id)
 }

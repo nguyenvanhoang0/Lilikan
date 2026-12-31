@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. Câu 7 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347): [P-K20](P-K20-nguon-cua-ho-so.md) có lệnh, [P-E47](P-E47-ten-wiki-trong-vung-viet.md) chỉ gắn khi tạo hồ sơ mới.
+- **Bản sửa của** Không có. Câu 7 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347): [P-K20](P-K20-nguon-cua-ho-so.md) có lệnh, [P-E47](P-E47-ten-wiki-trong-vung-viet.md) chỉ gắn khi tạo hồ sơ mới. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). Phần màn của ca 2b ở P-K20 (#1584) chuyển sang đây 31/12.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K20](P-K20-nguon-cua-ho-so.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.031 |
-| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 24–67 | 24–67 | 457 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–280 | 72–280 | 540 |
+| 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.055 |
+| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 524 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 643 |
 
 ## Mục tiêu
 
@@ -30,6 +30,7 @@ Bôi «lưỡi dao lấy mất ngón út», chuột phải › «Gắn làm ngu�
 | 3 | Trường chưa có giá trị | không chọn được, nói vì sao; có lối ghi giá trị rồi gắn |
 | 4 | Gỡ nguồn, Hoàn tác | về đúng, kể cả nguồn đang mất chỗ |
 | 5 | Trùng đúng vùng chữ đã gắn | nói đã gắn, không thêm |
+| 5b | Mở sửa hồ sơ, xóa hết ô «Tuổi» đang có nguồn rồi gõ lại trong cùng một lượt sửa | nguồn còn, vì lưu một lượt; bỏ trống ô rồi lưu mới mất nguồn, có Hoàn tác (ca 2b của P-K20) |
 | 6 | Bản thảo ở Thư viện; Wiki tắt; kho chỉ đọc | không có lệnh; mờ kèm lý do |
 
 ## Phạm vi sửa
@@ -45,6 +46,19 @@ Bôi «lưỡi dao lấy mất ngón út», chuột phải › «Gắn làm ngu�
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** nguồn là sách, trang web.
+
+## Phần 2 · Nguồn của dữ kiện theo Chương
+
+Làm khi [P-K23](P-K23-nguon-cua-du-kien.md) và [P-E44](P-E44-noi-wiki-x-timeline.md) đã gộp; chưa thì nộp Phần 1 trước, Phần 2 ở PR sau.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 7 | «Gắn làm nguồn…», chọn Hạnh, dữ kiện «cụt hai ngón, từ Chương 12» | gắn được như trường của hồ sơ |
+| 8 | Khung Tại mốc của Wiki × Timeline | «Nguồn · Chương 12, đoạn 8», bấm thì mở đúng đoạn, có lối về; «Gỡ nguồn» có Hoàn tác |
+| 9 | Đoạn nguồn đã đổi; giá trị đã đổi sau khi gắn | nói đúng từng điều, kèm giữ hoặc gỡ |
+| 10 | Dữ kiện có hai nguồn | liệt kê cả hai |
+
+- Dùng lệnh nguồn của P-K23, không dùng `wiki_citation_*`. Phạm vi thêm `app/src/lib/features/facts-timeline/`.
 
 ## Tiến độ
 

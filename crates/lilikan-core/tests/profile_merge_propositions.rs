@@ -133,6 +133,7 @@ impl Case {
                 op_id: OpId::new(),
                 context_id: self.ctx,
                 question: question.into(),
+                note: String::new(),
                 answers: vec!["Không ai cả".into()],
                 participants: participants
                     .iter()
@@ -184,6 +185,7 @@ impl Case {
                 negated: false,
             }),
             implication: None,
+            quote: String::new(),
             place: NarrativePlace::Chapter(self.chapter),
         }
     }

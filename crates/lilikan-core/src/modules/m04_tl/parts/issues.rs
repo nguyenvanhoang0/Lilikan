@@ -61,6 +61,21 @@ pub fn report(
     })
 }
 
+/// Đóng mọi việc của neo khi chữ đã về chỗ và phần cảnh đã sang lần gắn mới, kể cả khi Timeline tắt.
+pub(super) fn close_returned(
+    tx: &Transaction,
+    context: ContextId,
+    anchor_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE tl_anchor_issues SET resolution_code='relinked', resolved_utc_ms=?3
+         WHERE context_id=?1 AND original_anchor_id=?2 AND resolved_utc_ms IS NULL",
+        params![context.to_bytes(), anchor_id.as_bytes(), now],
+    )?;
+    Ok(())
+}
+
 /// Gắn lại bằng tay trong cùng Doc. Vùng không hợp lệ trả input.invalid.
 pub fn relink(
     tx: &Transaction,

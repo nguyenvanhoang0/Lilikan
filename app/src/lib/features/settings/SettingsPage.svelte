@@ -9,7 +9,7 @@
     BackupJobStatus,
     BackupListing,
     BackupScope,
-    BackupSettingsSource,
+    BackupSample,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
@@ -21,6 +21,7 @@
   import Tabs from "../../ui/basic/Tabs.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
+  import VaultFolderRecovery from "./VaultFolderRecovery.svelte";
   import {
     asAppError,
     backupDate,
@@ -33,8 +34,11 @@
 
   interface Props {
     active: boolean;
-    sample?: BackupSettingsSource;
+    sample?: BackupSample;
     vaultFolder: string | null;
+    // Thư mục kho còn dùng được; độc lập với việc sao lưu có tạm dừng không (P-E90, ca 8b).
+    folderAvailable: boolean;
+    onconnected: (folder: string) => void;
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
@@ -58,6 +62,8 @@
     active,
     sample,
     vaultFolder,
+    folderAvailable,
+    onconnected,
     returnLabel,
     onreturn,
     onopen,
@@ -75,7 +81,17 @@
   };
 
   let heading = $state<HTMLElement>();
+  // Nơi lưu đang dùng; rỗng khi không có nơi nào dùng được.
   let destination = $state("");
+  let followsVault = $state(false);
+  let sameDrive = $state(false);
+  // Nơi lưu là thư mục kho và thư mục đó đang mất.
+  let backupPaused = $state(false);
+  let relink = $state(false);
+  let rebuild = $state(false);
+  let recovering = $state(false);
+  // Đã đọc xong danh sách ở `destination`.
+  let listed = $state(false);
   // Câu mở đầu nói về nơi lưu nên chờ đọc xong lần đầu.
   let destinationRead = $state(false);
   let journal = $state(true);
@@ -151,7 +167,18 @@
     return own ? listing.failure.error : undefined;
   }
 
-  const backupPaused = $derived(sample?.folderAvailable() === false);
+  // Câu nói bản sao lưu nằm đâu ở mục Kho. Đang đọc hoặc đọc lỗi thì không hiện.
+  const vaultNote = $derived.by(() => {
+    if (!listed) return null;
+    if (!followsVault)
+      return destination === "" ? null : "settings.vault.backup_elsewhere";
+    const empty = rows.every(
+      ({ listing }) =>
+        listing.state !== "failed" && listing.generations.length === 0,
+    );
+    return empty && !backupPaused ? "settings.vault.no_backup" : null;
+  });
+  const chosenDestination = $derived(destination !== "" && !followsVault);
   const backupDisabled = $derived(
     backupPaused || loading || !!polling || run.busy,
   );
@@ -169,13 +196,33 @@
     errorOpen = true;
   }
 
-  async function refresh(savedDestination?: string) {
-    if (!backup || !sample || (loading && savedDestination === undefined))
-      return;
+  function showDestination(location: string) {
+    if (location !== destination) {
+      rows = [];
+      listed = false;
+    }
+    destination = location;
+    if (firstFailure) {
+      failures.set(firstFailure.key, {
+        destination: location,
+        error: firstFailure.error,
+      });
+      firstFailure = null;
+    }
+    destinationRead = true;
+  }
+
+  // `restart`: lượt đang đọc đã cũ nên đọc lại từ đầu, không chờ nó.
+  async function refresh(
+    savedDestination?: string,
+    restart = savedDestination !== undefined,
+  ) {
+    if (!backup || !sample || (loading && !restart)) return;
     const id = ++refreshId;
     loading = true;
     try {
-      const [location, include] = await Promise.all([
+      // Nơi tác giả chọn; rỗng thì nơi lưu đang dùng nằm trong kết quả của lệnh liệt kê.
+      const [chosen, include] = await Promise.all([
         savedDestination ??
           backup
             .cfgLocalGet({ key: "backup.destination", target: null })
@@ -183,16 +230,10 @@
         backup.cfgLocalGet({ key: "journal.in_backup", target: null }),
       ]);
       if (id !== refreshId) return;
-      if (location !== destination) rows = [];
-      destination = location;
-      if (firstFailure) {
-        failures.set(firstFailure.key, {
-          destination: location,
-          error: firstFailure.error,
-        });
-        firstFailure = null;
+      if (chosen !== "") {
+        followsVault = false;
+        showDestination(chosen);
       }
-      destinationRead = true;
       journal = include.value;
       const storyList = sample.loadStories
         ? await sample.loadStories()
@@ -210,11 +251,17 @@
           ...row,
           listing: await backup.vaultBackupList({
             scope: row.scope,
-            destination: location,
+            ...(chosen === "" ? {} : { destination: chosen }),
           }),
         })),
       );
       if (id === refreshId) {
+        const active = listings[0]?.listing;
+        followsVault = active?.follows_vault === true;
+        sameDrive = active?.same_drive === true;
+        backupPaused = active?.unavailable === "missing";
+        showDestination(active?.destination ?? "");
+        listed = true;
         rows = listings;
         // Kho không còn báo lỗi, hoặc báo lý do mới hơn của chính dòng này: bỏ lý do cũ.
         for (const row of listings)
@@ -222,7 +269,10 @@
             failures.delete(scopeKey(row.scope));
       }
     } catch (reason) {
-      if (id === refreshId) showSettingsError(reason);
+      if (id === refreshId) {
+        listed = false;
+        showSettingsError(reason);
+      }
     } finally {
       if (id === refreshId) loading = false;
     }
@@ -235,12 +285,30 @@
     }
   });
 
-  async function changeDestination() {
+  // Thư mục kho vừa mất hoặc vừa trở lại lúc trang đang mở: sao lưu tạm dừng hay chạy tiếp theo đó.
+  let readWithFolder: boolean | undefined;
+  $effect(() => {
+    const available = folderAvailable;
+    if (!active) return;
+    if (readWithFolder !== undefined && readWithFolder !== available)
+      untrack(() => void refresh(undefined, true));
+    readWithFolder = available;
+  });
+
+  // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho.
+  function followVault() {
+    void changeDestination(() => Promise.resolve(""));
+  }
+
+  async function changeDestination(
+    choose = () =>
+      sample?.chooseFolder("backup") ?? Promise.resolve<string | null>(null),
+  ) {
     if (!backup || !sample || settingBusy) return;
     errorOpen = false;
     settingBusy = true;
     try {
-      const path = await sample.chooseFolder("backup");
+      const path = await choose();
       if (path !== null) {
         const { value } = await backup.cfgLocalSet({
           key: "backup.destination",
@@ -253,7 +321,7 @@
           failures.clear();
         }
         firstFailure = null;
-        destination = value;
+        if (value !== "") destination = value;
         await refresh(value);
       }
     } catch (reason) {
@@ -292,8 +360,7 @@
       !backup ||
       run.busy ||
       polling ||
-      (request.kind === "backup" &&
-        (loading || sample?.folderAvailable() === false))
+      (request.kind === "backup" && (loading || backupPaused))
     )
       return;
     const key =
@@ -437,6 +504,13 @@
     jobToggle?.focus();
   }
 
+  // Hai nút nối lại mất đi khi đã nối: focus về đầu trang thay vì rơi ra ngoài.
+  async function focusLost() {
+    await tick();
+    const doc = heading?.ownerDocument;
+    if (doc && doc.activeElement === doc.body) heading?.focus();
+  }
+
   function coverageDate(row: ScopeRow): string {
     const published = row.listing.generations.find(
       (entry) => entry.id === row.listing.coverage?.generation_id,
@@ -531,7 +605,7 @@
             <section class="block" aria-label={t("settings.vault.title")}>
               <h3>{t("settings.vault.title")}</h3>
               {#snippet path()}
-                {@const value = sample?.folder() ?? vaultFolder}
+                {@const value = vaultFolder ?? sample?.folder()}
                 <strong class="path" title={value ?? undefined}>
                   {value ? middlePath(value) : t("settings.backup.never")}
                 </strong>
@@ -541,11 +615,36 @@
                 t("settings.vault.description"),
                 path,
               )}
+              {#if sample && !folderAvailable}
+                <div class="setting-row" data-vault-missing>
+                  <p role="status">{t("shell.vault.missing_title")}</p>
+                  <div class="controls">
+                    <Button
+                      variant="primary"
+                      label={t("settings.recovery.relink")}
+                      busy={recovering}
+                      onclick={() => {
+                        relink = true;
+                      }}
+                    />
+                    <Button
+                      label={t("settings.recovery.rebuild")}
+                      disabled={recovering}
+                      onclick={() => {
+                        rebuild = true;
+                      }}
+                    />
+                  </div>
+                </div>
+              {/if}
+              {#if vaultNote}
+                <p class="note" data-vault-note>{t(vaultNote)}</p>
+              {/if}
             </section>
             {#if sample}
               <section class="block" aria-label={t("settings.backup.title")}>
                 <h3>{t("settings.backup.title")}</h3>
-                {#if backupPaused}
+                {#if backupPaused && destinationRead}
                   <p role="status">
                     {t(
                       destination === ""
@@ -665,10 +764,21 @@
                     data-backup-destination
                     title={destination || undefined}
                   >
-                    {destination
-                      ? middlePath(destination)
-                      : t("settings.backup.ask_destination")}
+                    {#if followsVault}
+                      {t("settings.vault.folder")}
+                    {:else if destination}
+                      {middlePath(destination)}
+                    {:else if destinationRead}
+                      {t("settings.backup.ask_destination")}
+                    {/if}
                   </strong>
+                  {#if chosenDestination}
+                    <Button
+                      label={t("settings.backup.use_vault_folder")}
+                      disabled={settingBusy}
+                      onclick={followVault}
+                    />
+                  {/if}
                   <Button
                     label={t("settings.backup.change_destination")}
                     busy={settingBusy}
@@ -680,6 +790,18 @@
                   t("settings.backup.destination_description"),
                   location,
                 )}
+                {#if sameDrive && destination}
+                  <div class="setting-row" data-same-drive>
+                    <p>{t("settings.backup.same_drive")}</p>
+                    <div class="controls">
+                      <Button
+                        label={t("settings.backup.choose_other_drive")}
+                        disabled={settingBusy}
+                        onclick={() => void changeDestination()}
+                      />
+                    </div>
+                  </div>
+                {/if}
                 {#snippet generations()}
                   <strong>
                     {t("settings.backup.retention_count", {
@@ -748,14 +870,26 @@
       </section>
     </div>
     {#if sample}
+      <VaultFolderRecovery
+        {sample}
+        bind:relink
+        bind:rebuild
+        bind:pending={recovering}
+        onconnected={(folder: string) => {
+          onconnected(folder);
+          void refresh();
+        }}
+        onclose={focusLost}
+        ondone={focusLost}
+      />
       <section class="statusbar" aria-label={t("settings.page.status")}>
         <span>
           {t(settingBusy ? "settings.page.saving" : "settings.page.saved")}
         </span>
-        {#if destination || !journal}
+        {#if chosenDestination || !journal}
           <span>
             {t("settings.page.changed", {
-              count: Number(!!destination) + Number(!journal),
+              count: Number(chosenDestination) + Number(!journal),
             })}
           </span>
         {/if}
@@ -1037,6 +1171,13 @@
 
   .setting-row p {
     margin: calc(var(--space-1) / 2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .note {
+    margin: var(--space-2) 0 0 calc(var(--space-3) + var(--space-1) / 2);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

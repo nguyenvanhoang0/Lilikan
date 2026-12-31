@@ -1,11 +1,12 @@
 //! Mã hóa và lưu blob nội dung N4 theo định danh của 17 §5.3.
 
-use std::{io::Read, sync::OnceLock};
+use std::{collections::HashMap, io::Read, sync::OnceLock};
 
 use jsonschema::Validator;
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, Row, Transaction, params};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use uuid::Uuid;
 
 use crate::common::error::{AppError, FieldError};
 
@@ -72,23 +73,128 @@ impl ContentBlob {
     }
 }
 
+/// Một dòng `content_blobs` chưa kiểm, theo thứ tự cột của [`BLOB_COLUMNS`].
+struct StoredBlob {
+    schema_version: i64,
+    sha256: String,
+    codec: String,
+    raw_bytes: i64,
+    stored_bytes: i64,
+    payload: Vec<u8>,
+}
+
+const BLOB_COLUMNS: &str =
+    "b.schema_version, b.sha256, b.codec, b.raw_bytes, b.stored_bytes, b.payload";
+
+impl StoredBlob {
+    fn read(row: &Row<'_>, start: usize) -> rusqlite::Result<Self> {
+        Ok(Self {
+            schema_version: row.get(start)?,
+            sha256: row.get(start + 1)?,
+            codec: row.get(start + 2)?,
+            raw_bytes: row.get(start + 3)?,
+            stored_bytes: row.get(start + 4)?,
+            payload: row.get(start + 5)?,
+        })
+    }
+}
+
 /// Đọc nội dung từ đúng blob của revision. Sai codec, kích thước, hash hoặc schema trả `db.integrity`.
 pub(in crate::foundation) fn read_content(conn: &Connection, key: &str) -> Result<Value, AppError> {
-    let (schema_version, sha256, codec, raw_bytes, stored_bytes, payload) = conn.query_row(
-        "SELECT schema_version, sha256, codec, raw_bytes, stored_bytes, payload
-         FROM content_blobs WHERE content_key = ?1",
+    let blob = conn.query_row(
+        &format!("SELECT {BLOB_COLUMNS} FROM content_blobs b WHERE b.content_key = ?1"),
         [key],
-        |row| {
-            Ok((
-                row.get::<_, i64>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-                row.get::<_, i64>(3)?,
-                row.get::<_, i64>(4)?,
-                row.get::<_, Vec<u8>>(5)?,
-            ))
-        },
+        |row| StoredBlob::read(row, 0),
     )?;
+    decode(key, blob)
+}
+
+/// Dòng đầu của nhiều mốc trong một câu SQL, cắt như danh sách Bản thảo. Mốc không có thì vắng trong
+/// kết quả; blob hỏng trả `db.integrity`. Bên gọi chỉ đưa mốc đã thấy được trong ngữ cảnh của mình.
+pub fn first_lines(
+    conn: &Connection,
+    revision_ids: &[Uuid],
+) -> Result<HashMap<Uuid, String>, AppError> {
+    read_first_lines(conn, revision_ids)?
+        .into_iter()
+        .map(|(id, line)| Ok((id, line?)))
+        .collect()
+}
+
+/// Như [`first_lines`], nhưng bỏ qua mốc có blob hỏng: danh sách Lưu trữ vẫn hiện dòng đầu của các mục khác.
+pub fn readable_first_lines(
+    conn: &Connection,
+    revision_ids: &[Uuid],
+) -> Result<HashMap<Uuid, String>, AppError> {
+    Ok(read_first_lines(conn, revision_ids)?
+        .into_iter()
+        .filter_map(|(id, line)| Some((id, line.ok()?)))
+        .collect())
+}
+
+fn read_first_lines(
+    conn: &Connection,
+    revision_ids: &[Uuid],
+) -> Result<HashMap<Uuid, Result<String, AppError>>, AppError> {
+    // Chuyển UUID sang hex để SQL khôi phục đúng BLOB và dùng được khóa chính.
+    let ids: Vec<String> = revision_ids
+        .iter()
+        .map(|id| id.simple().to_string())
+        .collect();
+    let mut statement = conn.prepare(&format!(
+        "SELECT r.revision_id, r.content_key, {BLOB_COLUMNS}
+         FROM json_each(?1) wanted
+         JOIN doc_revisions r ON r.revision_id = unhex(wanted.value)
+         JOIN content_blobs b ON b.content_key = r.content_key"
+    ))?;
+    let mut rows = statement.query([Value::from(ids).to_string()])?;
+    let mut lines = HashMap::new();
+    while let Some(row) = rows.next()? {
+        let key: String = row.get(1)?;
+        let line = decode(&key, StoredBlob::read(row, 2)?).map(|content| {
+            let mut line = String::new();
+            first_text(&content, &mut line);
+            line
+        });
+        lines.insert(Uuid::from_bytes(row.get(0)?), line);
+    }
+    Ok(lines)
+}
+
+const FIRST_LINE_CHARS: usize = 80;
+
+// Danh sách Bản thảo và Lưu trữ dùng chung phép cắt này: dừng ở ngắt dòng, hết khối chữ đầu, hoặc đủ độ dài.
+fn first_text(node: &Value, line: &mut String) -> bool {
+    let kind = node["type"].as_str();
+    if kind == Some("hardBreak") {
+        return true;
+    }
+    if let Some(text) = node["text"].as_str() {
+        let left = FIRST_LINE_CHARS - line.chars().count();
+        for (index, ch) in text.chars().enumerate() {
+            if index == left || matches!(ch, '\r' | '\n') {
+                return true;
+            }
+            line.push(ch);
+        }
+    }
+    if let Some(children) = node["content"].as_array()
+        && children.iter().any(|child| first_text(child, line))
+    {
+        return true;
+    }
+    matches!(kind, Some("paragraph" | "heading" | "codeBlock"))
+}
+
+fn decode(key: &str, blob: StoredBlob) -> Result<Value, AppError> {
+    let StoredBlob {
+        schema_version,
+        sha256,
+        codec,
+        raw_bytes,
+        stored_bytes,
+        payload,
+    } = blob;
     if schema_version != SCHEMA_VERSION
         || key != content_key(schema_version, &sha256)
         || raw_bytes < 0

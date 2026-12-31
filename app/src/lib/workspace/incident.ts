@@ -23,7 +23,7 @@ export function markIncidentShown(notice: IncidentNotice): void {
   if (notice === "forced_close") sessionStorage.setItem(FORCED_CLOSE_SEEN, "1");
 }
 
-// Adapter chỉ mở thư mục nhật ký của ứng dụng; giao diện không gửi đường dẫn.
+// Adapter chỉ mở thư mục phần chẩn đoán của ứng dụng; giao diện không gửi đường dẫn.
 export function openIncidentLogs(): void {
   if (isTauri())
     void emit("lilikan://incident-open-logs").catch(() => undefined);

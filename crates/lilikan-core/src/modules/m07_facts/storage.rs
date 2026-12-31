@@ -1,7 +1,7 @@
 //! Đọc và ghi riêng dòng chính của M7 trong giao dịch của bên gọi.
 use super::*;
 
-fn decode(row: &rusqlite::Row<'_>, col: usize) -> rusqlite::Result<Bound> {
+pub(super) fn decode(row: &rusqlite::Row<'_>, col: usize) -> rusqlite::Result<Bound> {
     match row.get::<_, String>(col)?.as_str() {
         "chapter" => Ok(Bound::Chapter(ChapterId::from_bytes(row.get(col + 1)?))),
         "scene" => Ok(Bound::Scene(Uuid::from_bytes(row.get(col + 2)?))),

@@ -31,6 +31,8 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "calendar_package/large.rs"]
+mod large;
 #[path = "calendar_package/orders.rs"]
 mod orders;
 
@@ -177,7 +179,7 @@ impl Machine {
             let input = SceneTimeInput {
                 start: Some(MarkJson(start)),
                 end: end.map(MarkJson),
-                shown_calendar_id: None,
+                ..Default::default()
             };
             set_scene_time(tx, &TimelineReadProvider, self.ctx, scene, Some(input), 5)
         });
@@ -435,6 +437,52 @@ fn restores_every_column() {
     };
     assert!(label(&other).iter().any(|text| text.contains("huận")));
     assert_eq!(label(&other), label(&s.m));
+}
+
+// P-G07, ca 9: độ dài của bậc nhỏ nhất đi theo gói; gói cũ không có hai trường thì để trống.
+#[test]
+fn carries_the_precision_of_scene_times() {
+    let s = sample();
+    let whole_day = |mark: Value| SceneTimeInput {
+        end: Some(MarkJson(mark)),
+        start: Some(MarkJson(json!(["at", s.calendar, {"nam": 5}]))),
+        end_length_min: Some(1440.),
+        ..Default::default()
+    };
+    s.m.run(|tx| {
+        let input = Some(whole_day(json!(["w", 9_000_000])));
+        set_scene_time(tx, &TimelineReadProvider, s.m.ctx, s.scenes[1], input, 6)
+    });
+    let count = |m: &Machine, what: &str| {
+        m.count(&format!(
+            "SELECT count(*) FROM cal_scene_times WHERE {what}"
+        ))
+    };
+    assert_eq!(count(&s.m, "start_length_min=1440"), 6);
+    assert_eq!(count(&s.m, "start_length_min>500000"), 1);
+    assert_eq!(count(&s.m, "end_length_min=1440"), 1);
+    let package = s.m.pack();
+    for other in [s.m.restored(&package), s.m.twin()] {
+        assert_eq!(other.rows(), s.m.rows());
+        assert_eq!(payload(&other.pack()), payload(&package));
+    }
+
+    // Chỉ khác độ dài vẫn là khác giờ, nên phải hỏi tác giả.
+    let b = s.m.twin();
+    let exact = "UPDATE cal_scene_times SET start_length_min=NULL,end_length_min=NULL";
+    b.exec(exact);
+    let error = b.try_import(&package, &[]).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+
+    // Hàng không có độ dài được ghi đúng như gói cũ, không có hai trường.
+    s.m.exec(exact);
+    let old = s.m.pack();
+    let text = |bytes: &Vec<u8>| String::from_utf8_lossy(bytes).contains("_length_min");
+    assert!(payload(&package).values().any(text));
+    assert!(!payload(&old).values().any(text));
+    let other = s.m.restored(&old);
+    assert_eq!(count(&other, "start_length_min IS NULL"), 7);
+    assert_eq!(other.rows(), s.m.rows());
 }
 
 // Ca 13: Truyện chưa dùng giờ không có dòng nào, và không được tạo thêm.
@@ -767,4 +815,13 @@ fn origins_follow_story_decision() {
     assert!(origins(&b).is_empty());
     b.import(&package, &[(s.m.story.0, Take)]);
     assert_eq!(origins(&b), origins(&s.m));
+    // Nghiệm thu P-K17: ca 4, gói đã bỏ mốc gốc mà máy còn.
+    clear(&s.m);
+    let package = s.m.pack();
+    let ours = origins(&b);
+    assert_eq!(ours.len(), 1);
+    b.import(&package, &[(s.m.story.0, Keep)]);
+    assert_eq!(origins(&b), ours);
+    b.import(&package, &[(s.m.story.0, Take)]);
+    assert!(origins(&b).is_empty());
 }
