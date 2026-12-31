@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.243 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 883 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 921 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 631 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.070 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 324–401 | 324–401 | 192 |
-| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 149 |
+| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 186 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 157 |
 
@@ -80,24 +80,20 @@ Giao diện.
 
 ## Bàn giao
 
-- **Đã đọc:** 9/9, mô phỏng vòng 2, Quyết định TL 31/12 trên #1576. Đọc thêm: phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
-- **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có). Tài liệu 11, dòng M6.
-- **Ba điểm TL thêm:** `stored_place` ở mỗi lượt; `sort` khi sửa lượt; dời lượt chạm số cảnh khác thì đánh lại số.
-- **Sửa vòng 1 duyệt:** `make_room` chỉ chạy khi chính lượt vừa dời chạm số cảnh khác, và không đổi số ở chỗ cũ, nên Hoàn tác về đúng vị trí cả khi các cảnh đã chen số nhau từ trước. Bộ thử `undoing_a_move_survives_turns_added_later_to_earlier_scenes`: ba cảnh và một Chương khác, mọi việc, mọi chỗ tới; đỏ trên mã cũ ở `undo scene 0, turn 0, to 1`.
-- **Lưu trữ** (sau khi lấy P-G30): lệnh trả cả Arc lẫn mệnh đề; nút Khôi phục mệnh đề ở P-E42.
-- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đã đọc từ danh sách. Ô của bảng chỉ mang `shown` khi khác `held`.
-- **Ca đỏ:** bốn ca đỏ khi trả ba chỗ sửa về mã cũ; hai ca đỏ khi bỏ phép đánh lại số; ba ca đỏ với hai đột biến ở phần mới.
-- **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`.
-- **Đo (bản debug, Linux):** `list_summaries` 1.000 mệnh đề, 2.000 lượt: 320 ms, đọc mạch kể một lần. `prop_table_get` 102 cột, 200 lượt qua IPC: 245 ms, JSON 1,44 MB.
-- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*`, `cargo test` (ba ca `p_c13_round_*` đỏ vì máy chạy bằng root, xanh bằng tài khoản thường); `app/` check, lint, prettier, build, 643 ca Node. Playwright để CI.
+- **Đã đọc:** 9/9, mô phỏng vòng 2, Quyết định TL 31/12, báo cáo duyệt vòng 1.
+- **Đã xong:** 28 lệnh `prop_*`, adapter `src-tauri/src/proposition.rs`, ba điểm TL thêm. `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ; nút Khôi phục ở P-E42.
+- **Sửa vòng 1:** `make_room` chỉ chạy khi chính lượt vừa dời chạm số cảnh khác, và không đổi số ở chỗ cũ. Ca `undoing_a_move_survives_turns_added_later_to_earlier_scenes` đỏ trên mã cũ ở `undo scene 0, turn 0, to 1`: mọi việc, mọi chỗ tới, hai chiều.
+- **Điểm nối cho P-E42:** `prop_list` trả `marks` tại `at`; mệnh đề bắt đầu sau `at` không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, màn dùng lượt đã đọc. Ô của bảng chỉ mang `shown` khi khác `held`.
+- **Đổi kỳ vọng ca cũ:** `reordering_recounts_the_table`, `1, 2, 3` thành `2, 3, 4`.
+- **Đo (debug, Linux):** 1.000 mệnh đề, 2.000 lượt: 320 ms. Bảng 102 cột, 200 lượt: 245 ms, 1,44 MB.
+- **Kiểm:** kết quả ở thân PR. Playwright để CI.
 - **Còn mở:** CI; màn (P-E42).
-- **Tiêu hao:** một phiên, vượt mốc 150k token; không đo được hạn mức.
 
 **Câu hỏi cho TL:**
 
-1. **Tạo** lượt ở cảnh trước vẫn lấy số lớn nhất của cả mệnh đề, nên tắt Timeline thì nó đứng sau cảnh kế. Chưa đánh lại số lúc tạo: gửi lại `prop_turn_create` so với số suy lại (P-M41) nên sẽ báo xung đột oan. TL cho đổi phép so đó không?
-2. Bỏ được cả đáp án cuối cùng còn lại, vì phiếu chỉ cấm khi có lượt dùng, dù lúc tạo phải có ít nhất một. Giữ vậy không?
-3. Gửi lại `prop_create` mà bỏ `first_turn` thì vẫn thành công: không phân biệt được với lượt tác giả thêm sau, vì phiếu không cho dựng sổ biên nhận.
-4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`; phiếu chỉ nói dấu và phép lọc tính tại đó.
-5. **Hoàn tác khi Timeline tắt** (duyệt vòng 1, câu 1): dời việc khỏi cảnh sang Chương khác rồi Hoàn tác thì gửi cảnh cũ bị `module.off`, chỉ gửi Chương thì mất gắn cảnh. Giữ luật 23/12. TL chọn: cho nhận lại cảnh cũ, hay P-E42 báo trước khi dời?
-6. Sửa chữ một đáp án thì đáp án đó xuống cuối danh sách, có từ trước phiếu này. TL mở phiếu riêng để xếp theo lần tạo đầu không?
+1. **Tạo** lượt ở cảnh trước lấy số lớn nhất của cả mệnh đề, nên tắt Timeline thì nó đứng sau cảnh kế. Đánh lại số lúc tạo làm `prop_turn_create` gửi lại báo xung đột oan (P-M41). Cho đổi phép so đó không?
+2. Bỏ được cả đáp án cuối cùng còn lại, dù lúc tạo phải có ít nhất một. Giữ vậy không?
+3. Gửi lại `prop_create` mà bỏ `first_turn` vẫn thành công, vì không có sổ biên nhận. Giữ vậy không?
+4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`. Đúng ý không?
+5. Tắt Timeline, dời việc sang Chương khác rồi Hoàn tác: gửi cảnh cũ bị `module.off`, chỉ gửi Chương thì mất gắn cảnh. Cho nhận lại cảnh cũ, hay P-E42 báo trước khi dời?
+6. Sửa chữ một đáp án thì nó xuống cuối danh sách (có từ trước). Mở phiếu riêng không?
