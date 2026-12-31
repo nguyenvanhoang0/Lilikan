@@ -53,6 +53,8 @@ export interface LabeledCommand {
   command: PaletteCommand;
   label: string;
   menu: string;
+  // Tên khác cũng tìm ra lệnh này, không hiện trên dòng.
+  alias?: string;
 }
 
 export type PaletteRow = PaletteItem | LabeledCommand;
@@ -81,7 +83,7 @@ export interface PaletteGroup {
 
 export type PaletteScope = "all" | "quick" | "command" | "profile" | "tag";
 
-// Số kết quả hiện trong một nhóm (A24, «Dữ liệu nhiều»).
+// Số kết quả hiện trong một nhóm (A24, «Dữ liệu nhiều»). Gõ «>» chưa có chữ thì hiện hết lệnh (phiếu P-F70).
 export const GROUP_LIMIT = 8;
 
 const PREFIXES: Readonly<Record<string, PaletteScope>> = {
@@ -96,25 +98,38 @@ export interface PaletteQuery {
   scope: PaletteScope;
   // Đã bỏ dấu, bỏ tiền tố và khoảng trắng thừa.
   text: string;
+  // Như `text` nhưng còn dấu, để xếp thứ tự lệnh.
+  accented: string;
 }
+
+const lower = (text: string): string => text.normalize("NFC").toLowerCase();
 
 export function parseQuery(mode: PaletteMode, raw: string): PaletteQuery {
   const typed = raw.trimStart();
   const scope = PREFIXES[typed.charAt(0)];
+  const words = (scope ? typed.slice(1) : typed).trim().replace(/\s+/gu, " ");
   return {
     scope: scope ?? (mode === "quick" ? "quick" : "all"),
-    text: foldVi(scope ? typed.slice(1) : typed)
-      .trim()
-      .replace(/\s+/gu, " "),
+    text: foldVi(words),
+    accented: lower(words),
   };
 }
 
 type Searchable<T> = readonly { value: T; text: string }[];
 
+interface IndexedCommand {
+  value: LabeledCommand;
+  label: string;
+  // Tên còn dấu.
+  accented: string;
+  menu: string;
+  alias: string;
+}
+
 // Chữ đã bỏ dấu tính một lần khi nguồn đổi, để mỗi phím gõ chỉ còn so chuỗi.
 export interface PaletteIndex {
   source: PaletteSource;
-  commands: readonly { value: LabeledCommand; label: string; menu: string }[];
+  commands: readonly IndexedCommand[];
   // `label` là «chuong 12 · …», để gõ «chương 12» cũng ra.
   chapters: readonly { value: ChapterItem; text: string; label: string }[];
   docs: Searchable<DocItem>;
@@ -150,7 +165,9 @@ export function buildIndex(
     commands: source.commands.map((value) => ({
       value,
       label: foldVi(value.label),
+      accented: lower(value.label),
       menu: foldVi(value.menu),
+      alias: foldVi(value.alias ?? ""),
     })),
     chapters: searchable(source.chapters, byNumber).map((entry) => ({
       ...entry,
@@ -184,13 +201,39 @@ function matchProfiles({ profiles }: PaletteIndex, text: string) {
   return [...exact, ...starting, ...containing];
 }
 
-// Khớp tên đứng trước khớp menu nguồn: «>bo cuc» vẫn ra «Hai cột» thuộc menu Bố cục tab.
-function matchCommands(index: PaletteIndex, text: string): LabeledCommand[] {
-  const named = index.commands.filter(({ label }) => label.includes(text));
-  const fromMenu = index.commands.filter(
-    ({ label, menu }) => !label.includes(text) && menu.includes(text),
-  );
-  return [...named, ...fromMenu].map(({ value }) => value);
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
+// Chỗ khớp tốt nhất của `text` trong tên: 0 đầu tên, 1 đầu một từ, 2 giữa từ, 3 không khớp.
+function matchTier(name: string, text: string): number {
+  if (name.startsWith(text)) return 0;
+  let at = name.indexOf(text);
+  if (at < 0) return 3;
+  for (; at > 0; at = name.indexOf(text, at + 1))
+    if (!WORD_CHARACTER.test(name.charAt(at - 1))) return 1;
+  return 2;
+}
+
+const NAME_TIERS = 3;
+
+// Enter chạy dòng đầu, nên dòng đầu phải là lệnh vừa gõ tên chứ không phải lệnh có chữ đó ở giữa từ (HD-273). Trong
+// mỗi bậc, khớp đúng dấu đứng trước. Khớp tên đứng trước khớp tên khác và menu nguồn: «>bo cuc» vẫn ra «Hai cột»
+// thuộc menu Bố cục tab.
+function matchCommands(
+  { commands }: PaletteIndex,
+  { text, accented }: PaletteQuery,
+): LabeledCommand[] {
+  const rank = (entry: IndexedCommand): number => {
+    const tier = matchTier(entry.label, text);
+    if (tier < NAME_TIERS)
+      return 2 * tier + (matchTier(entry.accented, accented) === tier ? 0 : 1);
+    if (entry.alias.includes(text)) return 2 * NAME_TIERS;
+    return entry.menu.includes(text) ? 2 * NAME_TIERS + 1 : Infinity;
+  };
+  return commands
+    .map((entry) => ({ value: entry.value, rank: rank(entry) }))
+    .filter((entry) => entry.rank < Infinity)
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ value }) => value);
 }
 
 // Gõ số: đúng số, rồi số bắt đầu bằng chữ đã gõ, rồi tên có số đó. 112 không khớp «12».
@@ -220,12 +263,18 @@ function limited(code: GroupCode, rows: readonly PaletteRow[]): PaletteGroup {
 
 export function searchPalette(
   index: PaletteIndex,
-  { scope, text }: PaletteQuery,
+  query: PaletteQuery,
 ): PaletteGroup[] {
+  const { scope, text } = query;
   const { source } = index;
   const groups: PaletteGroup[] = [];
   if (scope === "command") {
-    groups.push(limited("command", matchCommands(index, text)));
+    const rows = matchCommands(index, query);
+    groups.push(
+      text === ""
+        ? { code: "command", rows, total: rows.length }
+        : limited("command", rows),
+    );
   } else if (scope === "profile") {
     groups.push(limited("profile", matchProfiles(index, text)));
   } else if (scope === "tag") {
@@ -242,7 +291,7 @@ export function searchPalette(
       ...withText(index.docs, text),
     ];
     if (scope === "all")
-      groups.push(limited("command", matchCommands(index, text)));
+      groups.push(limited("command", matchCommands(index, query)));
     groups.push(limited("document", documents));
     if (scope === "all")
       groups.push(limited("profile", matchProfiles(index, text)));

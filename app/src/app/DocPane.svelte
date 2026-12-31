@@ -25,6 +25,7 @@
   import { contentParagraphs } from "../lib/features/scene-forms/scenes";
   import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
+  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
   import { showToast } from "../lib/shell/toast";
@@ -44,6 +45,7 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { followReading } from "../lib/workspace/frame-reading";
   import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
   import type { IncidentNotice } from "../lib/workspace/incident";
@@ -76,6 +78,9 @@
     // Khung đang thấy trên màn.
     shown: boolean;
     register: (frameId: string, pane: DocPaneApi) => () => void;
+    // Chỗ đang đọc theo ID khung (phiếu P-E68).
+    readingOf: (frameId: string) => ReadingPlace | null;
+    onreading: (frameId: string, place: ReadingPlace | null) => void;
     // Điểm của không gian khi mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -118,6 +123,8 @@
     vaultReadOnly,
     shown,
     register,
+    readingOf,
+    onreading,
     resume,
     searchOpening,
     notice,
@@ -212,6 +219,29 @@
     if (!area || !shownEditor || !shown) return;
     area.style.overflowAnchor = "none";
     return keepReadingPlace(area, shownEditor);
+  });
+
+  // Khoảng trống dưới dòng cuối, một phần ba khung (A1.2 #54): đệm của vùng viết và lề cuộn dùng chung một số.
+  let endRoom = $state(0);
+  $effect(() => {
+    const area = root?.closest<HTMLElement>("[data-frame-body]");
+    if (!area) return;
+    const measure = () => (endRoom = Math.round(area.clientHeight / 3));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  });
+
+  // Khung chỉ đọc mở lại đúng đoạn đang đọc; khung đang sửa, điểm Viết tiếp và kết quả Tìm kiếm có chỗ riêng của nó.
+  let returnsToReading = $state(false);
+  $effect(() => {
+    const area = root?.closest<HTMLElement>("[data-frame-body]");
+    if (!area || !shownEditor || !shown) return;
+    const start = returnsToReading ? untrack(() => readingOf(frameId)) : null;
+    return followReading(area, shownEditor, start, (place) =>
+      onreading(frameId, place),
+    );
   });
 
   const frameBody = () => root?.closest<HTMLElement>("[data-frame-body]");
@@ -639,6 +669,7 @@
         counts = docCounts(tiptap);
     });
     attach(tiptap, res);
+    returnsToReading = !res.can_edit && !resuming && !searchOpening;
     if (resuming) {
       startupPlaced = true;
       onresumed();
@@ -654,6 +685,7 @@
     const writable = res.can_edit && !isWindowClosing();
     tiptap.setEditable(writable);
     if (writable) {
+      returnsToReading = false;
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {
@@ -806,9 +838,11 @@
         target={findTarget}
       />
     </div>
-    <div class="paper">
+    <div class="paper" style:--end-room={`${endRoom}px`}>
       {#if head !== null}
-        <PaperHead {...head} name={naming === null ? undefined : nameField} />
+        <div class="head">
+          <PaperHead {...head} name={naming === null ? undefined : nameField} />
+        </div>
       {/if}
       {#key generation}
         <DocEditor
@@ -818,6 +852,7 @@
           {lang}
           onChange={changed}
           topInset={coveredTop}
+          endRoom={() => endRoom}
         />
       {/key}
     </div>
@@ -855,6 +890,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    /* Cao hết khung, trừ khoảng đầu bài của khung cuộn, và lấn cả đệm dưới: bấm sát mép dưới vẫn là vùng viết. */
+    min-block-size: calc(100% - var(--space-5) + var(--frame-end));
+    margin-block-end: calc(-1 * var(--frame-end));
   }
 
   .notice {
@@ -886,13 +924,54 @@
     inset-block-start: var(--cause-height);
   }
 
-  /* Cùng chữ và cùng độ rộng với vùng viết, để tên bài thẳng mép với chữ. */
+  /* Hết bề ngang khung, kể cả nền bàn hai bên: vùng viết là cả mặt giấy nên bấm hay kéo từ chỗ trống đều do
+     trình duyệt lo. Cột chữ đứng giữa nhờ đệm; tên bài dùng cùng đệm để thẳng mép với chữ. */
   .paper {
+    --text-start: max(
+      var(--space-5),
+      calc((100% + var(--frame-gutter, 0px) - var(--writing-measure)) / 2)
+    );
+    --text-end: max(
+      var(--space-5),
+      calc((100% - var(--frame-gutter, 0px) - var(--writing-measure)) / 2)
+    );
+
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-inline: calc(-1 * var(--frame-side));
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+  }
+
+  .head {
+    padding-inline: var(--text-start) var(--text-end);
+  }
+
+  .paper > :global(.doc-editor) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .paper :global(.doc-editor > .ProseMirror) {
+    flex: 1 0 auto;
     box-sizing: border-box;
     inline-size: 100%;
-    max-inline-size: var(--writing-measure);
-    margin-inline: auto;
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
+    max-inline-size: none;
+    padding-inline: var(--text-start) var(--text-end);
+    padding-block-end: var(--end-room);
+  }
+
+  /* Con trỏ nháy là đủ biết đang ở đâu; viền quanh chữ suốt buổi viết chỉ làm rối. */
+  .paper :global(.doc-editor > .ProseMirror:focus-visible) {
+    outline: none;
+  }
+
+  @media (forced-colors: active) {
+    .paper :global(.doc-editor > .ProseMirror:focus-visible) {
+      outline: var(--focus-ring-width) solid var(--color-focus);
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 </style>

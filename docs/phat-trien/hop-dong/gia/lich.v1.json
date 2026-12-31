@@ -91,10 +91,30 @@
    "phuong_thuc": "format",
    "tham_so": {
     "calendar_id": "00000000-0000-0000-0000-000000000028",
-    "world_min": 4320
+    "world_min": 4320,
+    "min_level": null,
+    "length_min": null,
+    "style": null
    },
    "ket_qua": {
     "text": "4/1",
+    "parts": {
+     "ngay": 4,
+     "thang": 1
+    }
+   }
+  },
+  {
+   "phuong_thuc": "format",
+   "tham_so": {
+    "calendar_id": "00000000-0000-0000-0000-000000000028",
+    "world_min": 4320,
+    "min_level": "thang",
+    "length_min": null,
+    "style": "short"
+   },
+   "ket_qua": {
+    "text": "Tháng 1",
     "parts": {
      "ngay": 4,
      "thang": 1

@@ -14,6 +14,7 @@
     ProfileItem,
   } from "../lib/features/command-palette/palette";
   import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
+  import type { PlaceName } from "../lib/features/command-palette/commands";
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
@@ -71,9 +72,10 @@
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
+  import { visibleTools } from "../lib/features/tool-rail/rail";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
-  import { resumeNotice } from "../lib/features/resume/resume";
+  import { inArchive, resumeNotice } from "../lib/features/resume/resume";
   import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
   import { versionName, versionNumber } from "../lib/features/versions/labels";
   import {
@@ -91,7 +93,11 @@
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
-  import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
+  import {
+    realFeatureViews,
+    type FeatureView,
+    type WritingAid,
+  } from "../lib/shell/registry";
   import ViewStateNotice from "../lib/shell/ViewStateNotice.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
@@ -120,13 +126,22 @@
     endActiveSession,
     type StartupResume,
   } from "../lib/workspace/writing-session";
+  import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
+  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
+  import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import type { DocPaneApi, SceneOpening } from "./doc-pane";
+  import {
+    PROFILE_VIEW,
+    type AidOpening,
+    type DocPaneApi,
+    type SceneOpening,
+  } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
   import StudioStatus from "./StudioStatus.svelte";
+  import type { Route } from "./router";
   import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
   import { settleSelection } from "../lib/editor/selection";
@@ -141,6 +156,11 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Có khi lượt mở này trở lại bố cục của lần mở app trước (phiếu P-E68), kèm chỗ của các Doc trong đó.
+    restored: readonly DocPlace[] | null;
+    // Chỗ đang đọc của từng khung, do vỏ giữ (phiếu P-E68).
+    readingOf: (frameId: string) => ReadingPlace | null;
+    onreading: (frameId: string, place: ReadingPlace | null) => void;
     // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
     onwrite: (target: DocTarget) => void;
     // Khung Chính đổi: địa chỉ đi theo.
@@ -157,6 +177,8 @@
     searchOpening: SearchOpenTarget | null;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
+    // Cột hay bảng mở kèm, chạy một lần khi Doc đó mở xong.
+    aidOpening: AidOpening | null;
     status: StudioStatusOptions;
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
@@ -221,6 +243,9 @@
     version,
     space,
     onspace,
+    restored,
+    readingOf,
+    onreading,
     onwrite,
     frameGap,
     onframegap,
@@ -230,6 +255,7 @@
     resume,
     searchOpening,
     sceneOpening,
+    aidOpening,
     status,
     features,
     oneditable,
@@ -259,8 +285,12 @@
     minute: "2-digit",
     hourCycle: "h23",
   });
+  const docKey = (doc: DocTarget) =>
+    JSON.stringify([doc.context_id, doc.doc_id]);
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
-  const places = new SvelteMap<string, LibDocPlaceGetRes>();
+  const places = new SvelteMap<string, LibDocPlaceGetRes>(
+    untrack(() => restored)?.map(({ doc, home }) => [docKey(doc), home]),
+  );
   const placeErrors = new SvelteMap<string, AppError>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
@@ -294,8 +324,6 @@
   // Lượt mở của vỏ đã giao cho bộ chuyển quyền; còn lệch thì chưa khung nào được tự mở.
   let requested = $state<number | null>(null);
 
-  const docKey = (doc: DocTarget) =>
-    JSON.stringify([doc.context_id, doc.doc_id]);
   // Mọi khung của app thật đều có ngữ cảnh; bản mẫu thì không.
   const targetOf = (frame: Frame) =>
     ({
@@ -328,8 +356,6 @@
     else studioTabs?.focusWriting(focusedId);
   }
 
-  // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
-  const PROFILE_VIEW = "wiki-profile";
   const profileFrame = (id: string, title: string): NewFrame => ({
     docId: "",
     screen: { id: PROFILE_VIEW, params: { id } },
@@ -347,8 +373,9 @@
   let reopeningKey = $state<string | null>(null);
 
   // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của khung Chính thì về nơi đang viết, trừ khi Lùi, Tiến về
-  // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99).
+  // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99). Mở lại bố cục đã nhớ thì không gian đã đúng chỗ.
   const openTarget: SpaceChange = (now) => {
+    if (restored) return now;
     if (search) return placeDoc(now, docFrame(target));
     return returnToTab(returnToDoc(now, docFrame(target)));
   };
@@ -413,12 +440,26 @@
   const resumeCase = untrack(() =>
     resume ? resumeNotice(resume.outcome) : null,
   );
-  const resumePane = $derived(
+  // Hàng của Lưu trữ đang giữ tài liệu của điểm; `null` thì dải không có nút (phiếu P-F20).
+  const resumeArchive = untrack(() =>
+    resume && inArchive(resume.outcome)
+      ? resume.outcome.lost_archive_item
+      : null,
+  );
+  const resumePanes = $derived(
     frames
       .filter((frame) => docKey(targetOf(frame)) === resumeKey)
       .map(({ id }) => panes.get(id))
-      .find((found) => found !== undefined),
+      .filter((found) => found !== undefined),
   );
+  const resumePane = $derived(resumePanes[0]);
+  // Viết tiếp và đã lưu được ở đúng tài liệu vừa mở tới thì dải hết việc. Nhớ ở đây chứ không đọc lại từ khung: đổi
+  // tab dựng khung mới, giờ lưu của khung mới lại trống (phiếu P-F20, hàng 1).
+  let resumeSaved = $state(false);
+  $effect(() => {
+    if (resumePanes.some((found) => found.savedAt() !== null))
+      resumeSaved = true;
+  });
   // `undefined` là chưa đọc xong: dải chờ tên phiên bản để câu không đổi trước mắt tác giả.
   let resumeVersions = $state.raw<VerListRes | null | undefined>();
   // Đoạn đã mở tới, chụp một lần để câu không đổi theo con trỏ.
@@ -1092,7 +1133,17 @@
     };
     page.addEventListener("pointerdown", drop, true);
     page.addEventListener("beforeinput", drop, true);
-    return stop;
+    return () => {
+      stop();
+      // Rời bài khi chưa bấm vào bài: sau lượt này không còn gì gỡ chỗ tô (phiếu P-F71).
+      const { picked } = scenes;
+      if (
+        picked?.chapterId === chapter_id &&
+        picked.key === scene_id &&
+        !page.querySelector("[data-scene-panel]")
+      )
+        scenes.pick(chapter_id, null);
+    };
   });
 
   // ---------- phiên bản (phiếu P-E25) ----------
@@ -1131,8 +1182,17 @@
     },
   });
 
+  // Ghi phiên bản cũng dời điểm Viết tiếp của không gian: báo vỏ như một lượt lưu bền (phiếu P-E68).
+  const versionCommands = {
+    ...untrack(() => commands),
+    async edResumeSet(req: EdResumeSetReq) {
+      const res = await commands.edResumeSet(req);
+      if (req.scope.kind === "space") onwrite(req.point.target);
+      return res;
+    },
+  };
   const versionBook = new LiveVersions({
-    commands: untrack(() => commands),
+    commands: versionCommands,
     readOnly: () => readOnly,
     pane(doc) {
       // Quyền sửa đang chuyển sang khung khác thì chưa ghi: hai việc cùng khép và mở phiên.
@@ -1357,6 +1417,7 @@
   });
   const showsResume = $derived(
     resumeCase !== null &&
+      !resumeSaved &&
       resumeParagraph !== null &&
       resumeVersions !== undefined &&
       resumePane !== undefined,
@@ -1679,6 +1740,80 @@
     });
   }
 
+  const PLACE_ROUTES: Readonly<Record<PlaceName, Route>> = {
+    library: { page: "library" },
+    search: { page: "search" },
+    settings: { page: "settings" },
+    shortcuts: { page: "settings", group: "keys" },
+    backup: { page: "settings", group: "data" },
+    help: { page: "settings", group: "help" },
+  };
+  // Bảng đang tắt hoặc tác giả đã ẩn khỏi ray thì không mở được từ Bảng lệnh (phiếu P-F70).
+  const shownTools = $derived(
+    new Set(visibleTools(tools, toolMemory.arrangement).map(({ id }) => id)),
+  );
+
+  // «Thư viện chức năng» đưa về nơi đang viết kèm một cột hay bảng (phiếu P-F70). Khung vừa dựng còn đặt con trỏ vào bài
+  // ở khung hình kế: chạy sau lượt ấy, để ô tìm giữ focus và khung lệnh biết chỗ trả focus về.
+  let aided: AidOpening | null = null;
+  $effect(() => {
+    const opening = aidOpening;
+    if (opening === null || opening === aided) return;
+    const frame = frames.find(
+      (shown) => docKey(targetOf(shown)) === docKey(opening.target),
+    );
+    const found = frame && panes.get(frame.id);
+    if (!found?.isShown() || !found.editor() || !found.canFind()) return;
+    aided = opening;
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive && aidOpening === opening) runAid(opening.aid, found);
+      });
+    });
+  });
+
+  function runAid(aid: WritingAid, found: DocPaneApi) {
+    switch (aid) {
+      case "versions":
+      case "writing-checks":
+        toolRail?.show(aid);
+        break;
+      case "commands":
+      case "quick":
+        focusWriting();
+        openPalette(aid);
+        break;
+      case "find":
+        // Khung chỉ xem thì tìm được, không thay được.
+        void found.find(found.openedDoc()?.can_edit === true);
+        break;
+      case "two_panes":
+        // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
+        if (activeTab?.layout === "one")
+          studioTabs?.runCommand({ layout: "col2" }, null);
+    }
+  }
+
+  // Hộp tạo cảnh nằm ở khung đang sửa và chỉ có sau khi đọc xong cảnh của Chương.
+  async function attachScene() {
+    toolRail?.show("scene-panel");
+    const writing = formatEditor?.editor;
+    const frame = frames.find(({ id }) => id === current.editFrameId);
+    if (!writing || !frame) return;
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (home?.kind !== "chapter") return;
+    await scenes.load({
+      context_id: doc.context_id,
+      chapter_id: home.chapter_id,
+      volume_id: null,
+    });
+    await tick();
+    if (!alive || writing.isDestroyed || !editPane?.isShown()) return;
+    if (scenes.creator(doc.doc_id)?.(null, writing.view.dom) === false)
+      copyNotice = t("scene_forms.create.empty_paragraph");
+  }
+
   // Ô đổi tên nằm trên giấy của khung Chính: khung đang khuất thì đưa ra trước (phiếu P-F63).
   async function renameMain() {
     if (!mainTarget || !(await showDoc(mainTarget))) return;
@@ -1708,6 +1843,13 @@
           params: new URLSearchParams({ story: writtenStory }),
         });
     },
+    openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
+    openVersions: () => toolRail?.show("versions"),
+    planScene: () => {
+      toolRail?.show("scene-panel");
+      scenes.planAsked = true;
+    },
+    attachScene: () => void attachScene(),
   };
 
   async function putOnClipboard(text: string): Promise<boolean> {
@@ -2154,7 +2296,17 @@
               {/if}
 
               {#if showsResume && resumeCase !== null}
-                <ResumeNotice name={resumeCase} labels={resumeLabels} />
+                <ResumeNotice
+                  name={resumeCase}
+                  labels={resumeLabels}
+                  onarchive={resumeArchive
+                    ? () =>
+                        onopenview(
+                          "archive",
+                          new URLSearchParams({ focus: resumeArchive.id }),
+                        )
+                    : undefined}
+                />
               {/if}
               {#if otherWorking}
                 <div class="working" role="status" data-working-notice>
@@ -2254,6 +2406,8 @@
                 vaultReadOnly={readOnly}
                 {shown}
                 {register}
+                {readingOf}
+                {onreading}
                 resume={!resumed && resume && docKey(resume.target) === key
                   ? resume
                   : null}
@@ -2338,6 +2492,10 @@
           isWritable(palettePlace.frame),
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
+        hasVersions: shownTools.has("versions"),
+        hasScenes:
+          shownTools.has("scene-panel") &&
+          places.get(docKey(near))?.kind === "chapter",
       }}
       {readOnly}
       paneEditable={formatEditor !== null}
@@ -2534,7 +2692,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-inline: var(--space-5);
+    margin-inline: var(--frame-side);
     padding-block: var(--space-2) var(--space-3);
     border-block-start: var(--border-width) solid var(--color-line);
     color: var(--color-text-muted);

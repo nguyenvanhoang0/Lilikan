@@ -97,8 +97,11 @@ async function openLicenses(page) {
 test("lists bundled software licenses after retry", async ({ page }) => {
   await page.route("**/licenses.json", (r) => r.abort(), { times: 1 });
   await openLicenses(page);
-  await dialog(page).getByText("Thử lại").click();
+  // Bằng bàn phím: nút vừa bấm biến mất, focus sang danh sách chứ không rơi về đầu trang (phiếu P-F70, Phần 3).
+  await dialog(page).getByRole("button", { name: "Thử lại" }).focus();
+  await page.keyboard.press("Enter");
   await expect(listed(page)).toHaveCount(LICENSES.packages.length);
+  await expect(listed(page).first()).toBeFocused();
   for (const name of [
     "tauri",
     "svelte",
@@ -108,6 +111,22 @@ test("lists bundled software licenses after retry", async ({ page }) => {
   ]) {
     await expect(entry(page, name)).toContainText(licenseOf(name).version);
   }
+});
+
+// Phiếu P-F70, Phần 3: hai phần của bộ cài, và Zstandard theo BSD.
+test("lists the installer parts and no GPL text", async ({ page }) => {
+  await openLicenses(page);
+  const reading = dialog(page).getByRole("region");
+  await entry(page, "Microsoft Edge WebView2 Runtime").click();
+  await expect(reading).toContainText("không phải mã nguồn mở");
+  await expect(reading).toContainText(
+    `Điều khoản: ${licenseOf("Microsoft Edge WebView2 Runtime").terms}`,
+  );
+  await dialog(page).getByText("Về danh sách").click();
+  await entry(page, "zstd-sys").click();
+  await expect(reading).toContainText("Lilikan dùng theo giấy phép BSD.");
+  await expect(reading).not.toContainText("GNU GENERAL PUBLIC LICENSE");
+  expect(licenseOf("nsis_tauri_utils").texts).toHaveLength(1);
 });
 
 test("shows every text a license expression asks for", async ({ page }) => {

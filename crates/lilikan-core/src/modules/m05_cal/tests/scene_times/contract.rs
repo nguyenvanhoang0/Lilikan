@@ -54,10 +54,15 @@ impl Case {
         self.read(|r, t| r.events_get(t, request))
     }
     fn format(&self, calendar_id: Uuid, world_min: f64) -> Result<Label> {
-        let request = FormatRequest {
+        self.format_as(FormatRequest {
             calendar_id,
             world_min,
-        };
+            min_level: None,
+            length_min: None,
+            style: None,
+        })
+    }
+    fn format_as(&self, request: FormatRequest) -> Result<Label> {
         self.read(|r, t| r.format(t, request))
     }
     fn event(&self, title: &str, time: Option<(f64, Option<f64>)>) -> Uuid {
@@ -471,7 +476,7 @@ fn sample_vault_matches_every_published_case() {
     c.timeline.place(&[Uuid::from_u128(0x26)]);
     let cases: Value = serde_json::from_str(CASES).unwrap();
     let cases = cases["ca"].as_array().unwrap();
-    assert_eq!(cases.len(), 5);
+    assert_eq!(cases.len(), 6);
     c.read(|r, t| {
         for case in cases {
             match case["phuong_thuc"].as_str().unwrap() {

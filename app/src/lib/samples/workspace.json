@@ -3546,7 +3546,8 @@
       "from_mode": "chapter",
       "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "from_scene_id": null,
-      "from_world_min": null
+      "from_world_min": null,
+      "only_here": 0
     },
     {
       "holding_id": "28463da3-2300-562e-b0cc-d57fc8db53e5",
@@ -3559,7 +3560,8 @@
       "from_mode": "chapter",
       "from_chapter_id": "00000000-0000-0000-0000-000000000013",
       "from_scene_id": null,
-      "from_world_min": null
+      "from_world_min": null,
+      "only_here": 0
     },
     {
       "holding_id": "557b8208-4699-55a1-a936-d7188fc95fdb",
@@ -3572,7 +3574,8 @@
       "from_mode": "chapter",
       "from_chapter_id": "00000000-0000-0000-0000-000000000013",
       "from_scene_id": null,
-      "from_world_min": null
+      "from_world_min": null,
+      "only_here": 0
     }
   ],
   "rel_skill_trees": [
@@ -3657,7 +3660,8 @@
       "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "from_scene_id": null,
       "from_world_min": null,
-      "lost": 0
+      "lost": 0,
+      "only_here": 0
     },
     {
       "learn_id": "1525c468-6c76-5f19-a03c-5031f2f587d0",
@@ -3670,7 +3674,8 @@
       "from_chapter_id": "00000000-0000-0000-0000-000000000013",
       "from_scene_id": null,
       "from_world_min": null,
-      "lost": 0
+      "lost": 0,
+      "only_here": 0
     },
     {
       "learn_id": "ac725f20-534c-5776-b7f8-a47522cb231f",
@@ -3683,7 +3688,8 @@
       "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "from_scene_id": null,
       "from_world_min": null,
-      "lost": 0
+      "lost": 0,
+      "only_here": 0
     },
     {
       "learn_id": "4a0bdbd0-1725-539b-b046-239d69e1dff4",
@@ -3696,7 +3702,8 @@
       "from_chapter_id": "00000000-0000-0000-0000-000000000013",
       "from_scene_id": null,
       "from_world_min": null,
-      "lost": 1
+      "lost": 1,
+      "only_here": 0
     }
   ]
 }

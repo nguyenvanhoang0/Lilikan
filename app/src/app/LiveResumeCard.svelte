@@ -1,9 +1,15 @@
 <!-- Điểm Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Không tự vẽ thẻ: đọc điểm rồi đưa xuống đầu trang Thư
      viện, nơi có một dòng dưới tiêu đề và nút «Viết tiếp» (phiếu P-E73, quyết định TL 31/12). -->
 <script lang="ts">
+  import { tick } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
+  import { rowName } from "../lib/features/archive/labels";
+  import { findRow } from "../lib/features/archive/vault-list";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
-  import type { ResumeHead } from "../lib/features/library/resume-head";
+  import type {
+    ResumeHead,
+    ResumeState,
+  } from "../lib/features/library/resume-head";
   import type { Snippet } from "svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
@@ -14,23 +20,18 @@
     commands: WritingCommands;
     // Mở chỗ đang viết; `false` khi điểm không còn.
     onresume: () => Promise<boolean>;
+    // Mở trang Lưu trữ ở đúng hàng của mục.
+    onarchive: (id: string) => void;
     children: Snippet<[ResumeHead]>;
   }
-  interface Point {
-    readonly line: string;
-    readonly detail: string;
-    readonly note: string | null;
-  }
-
-  let { commands, onresume, children }: Props = $props();
+  let { commands, onresume, onarchive, children }: Props = $props();
 
   const TIME = new Intl.DateTimeFormat("vi", {
     dateStyle: "short",
     timeStyle: "short",
   });
 
-  // `undefined` là chưa đọc xong.
-  let point = $state.raw<Point | null>();
+  let found = $state.raw<ResumeState>({ kind: "loading" });
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -53,12 +54,25 @@
     return draftStandIn(line);
   }
 
-  async function read(): Promise<Point | null> {
+  async function read(): Promise<ResumeState> {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
       scope: { kind: "space" },
     });
-    if (res.point === null) return null;
+    if (res.point === null) {
+      const item = res.lost_archive_item;
+      if (item === null) return { kind: "none" };
+      // Chỗ viết lần trước đã vào Lưu trữ và không còn tài liệu nào khác để mở (phiếu P-F20, ca 8b). Không đọc được
+      // tên thì vẫn chỉ được đường tới Lưu trữ.
+      const row = await findRow(commands, item.kind, item.id).catch(() => null);
+      return {
+        kind: "archived",
+        line: row
+          ? t("resume.card.archived", { name: rowName(row) })
+          : t("resume.card.archived_unnamed"),
+        view: () => onarchive(item.id),
+      };
+    }
     const { target, version_id, revision_id } = res.point;
     const [home, versions] = await Promise.all([
       commands.libDocPlaceGet(target),
@@ -90,6 +104,7 @@
     }
     const name = version ? versionName(version) : "";
     return {
+      kind: "point",
       line,
       detail: saved
         ? t("library.resume.detail", {
@@ -108,19 +123,31 @@
     };
   }
 
+  // Thay nội dung đầu trang. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của chỗ viết tiếp, không còn gì thì
+  // tới tiêu đề Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
+  async function show(next: ResumeState): Promise<void> {
+    const { document } = globalThis;
+    const held = document.activeElement?.closest("[data-resume-line]") != null;
+    found = next;
+    error = null;
+    await tick();
+    if (!held || document.activeElement !== document.body) return;
+    const target =
+      document.querySelector<HTMLElement>(
+        "[data-resume-line] button, [data-resume-action] button",
+      ) ?? document.getElementById("library-title");
+    target?.focus();
+  }
+
   $effect(() => {
     void attempt;
     let stopped = false;
     read().then(
-      (found) => {
-        if (stopped) return;
-        point = found;
-        error = null;
+      (next) => {
+        if (!stopped) void show(next);
       },
       (received: unknown) => {
-        if (stopped) return;
-        point = null;
-        error = received;
+        if (!stopped) error = received;
       },
     );
     return () => {
@@ -144,11 +171,7 @@
     state:
       error !== null
         ? { kind: "error", error, retry: () => (attempt += 1) }
-        : point === undefined
-          ? { kind: "loading" }
-          : point === null
-            ? { kind: "none" }
-            : { kind: "point", ...point },
+        : found,
     busy,
     open: () => void open(),
   });

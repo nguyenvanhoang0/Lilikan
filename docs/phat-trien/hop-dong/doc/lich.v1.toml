@@ -34,7 +34,7 @@ ket_qua = "EventsGetResult"
 nguon = ["cal_events.event_id", "objects.lifecycle", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_event_placements.end_point_id", "cal_world_lines.line_kind", "cal_world_points.world_min"]
 
 [phuong_thuc.format]
-mo_ta = "Quy đổi phút thế giới sang nhãn của một lịch theo mẫu day, thiếu thì ngan; parts gồm số của mọi bậc trên chuỗi chính và bậc nhỏ hơn 1. Cần tl.cal, tắt thì contract.provider_off dù tl.world bật; lịch ở Lưu trữ: notfound.archived"
-tham_so = { calendar_id = "Id", world_min = "number" }
+mo_ta = "Quy đổi phút thế giới sang nhãn của một lịch theo mẫu day, thiếu thì ngan; parts luôn gồm số của mọi bậc trên chuỗi chính và bậc nhỏ hơn 1, kể cả bậc nhãn không ghi. min_level là bậc nhỏ nhất cần hiện (bậc nhập được của lịch); length_min là độ dài của mốc theo phút, nhãn dừng ở bậc nhỏ nhất dài ít nhất bằng nó, dài hơn mọi bậc thì chỉ có bậc lớn nhất, từ một phút trở xuống là mốc chính xác; gửi cả hai, bậc lạ hoặc độ dài không dương: input.invalid. style là full (thiếu thì hiểu vậy) hoặc short (bỏ thứ, can chi, mùa, tuần; luôn có năm). Thiếu cả ba thì nhãn đủ mọi bậc. Tên bậc là tên hiện hành; năm 0 trở về trước ghi «năm n trước mốc» (n = 1 − số năm) (P-G10). Cần tl.cal, tắt thì contract.provider_off dù tl.world bật; lịch ở Lưu trữ: notfound.archived"
+tham_so = { calendar_id = "Id", world_min = "number", min_level = "string?", length_min = "number?", style = "string?" }
 ket_qua = "Label"
-nguon = ["cal_calendars.world_min_per_unit", "cal_calendars.anchor", "cal_calendars.display", "cal_levels.level_id", "cal_levels.spec", "cal_namings.list1", "cal_namings.list2", "cal_namings.count_scope", "cal_namings.leap_after", "objects.lifecycle"]
+nguon = ["cal_calendars.world_min_per_unit", "cal_calendars.anchor", "cal_calendars.display", "cal_calendars.template_code", "cal_levels.level_id", "cal_levels.name", "cal_levels.spec", "cal_namings.list1", "cal_namings.list2", "cal_namings.count_scope", "cal_namings.leap_after", "objects.lifecycle"]

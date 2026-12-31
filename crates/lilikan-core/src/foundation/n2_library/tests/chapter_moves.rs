@@ -194,7 +194,7 @@ fn shape(v: &Vault, s: StoryId, ids: &[ChapterId], books: &[VolumeId]) -> Vec<St
         .collect()
 }
 
-fn shelf(v: &Vault, count: usize) -> (StoryId, Vec<ChapterId>, Vec<VolumeId>) {
+pub(super) fn shelf(v: &Vault, count: usize) -> (StoryId, Vec<ChapterId>, Vec<VolumeId>) {
     let s = story(v);
     rename(v, "stories", "story_id", s.0);
     let books: Vec<_> = (0..3)

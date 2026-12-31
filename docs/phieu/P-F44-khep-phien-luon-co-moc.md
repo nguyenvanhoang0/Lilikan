@@ -9,14 +9,17 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/workspace/autosave.ts` | dòng 153–386 | 153–386 | 1.012 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 382–472 | 382–472 | 429 |
-| 3 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 172 |
-| 4 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
+| 1 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
+| 2 | `app/src/lib/workspace/autosave.ts` | dòng 125–156 | 125–156 | 211 |
+| 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 537 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 228 |
+| 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 483 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 540–578 | 540–578 | 83 |
+| 7 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 176–206 | 176–206 | 111 |
 
 ## Mục tiêu
 
