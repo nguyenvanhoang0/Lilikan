@@ -118,6 +118,7 @@ Gạch chân trong bản văn.
 - Dòng cũ ở mục Tổng quan đổi thành «Phạm vi»; Chương ở Lưu trữ không có tên ghi «Chương chưa đặt tên».
 - Ca so cầu mẫu với lõi: `the_sample_file_is_what_the_core_returns` giữ `app/tests/fixtures/p-k20/citation-list.json` đúng bằng bản trả của lõi, `sample-wiki-sources.test.js` so cầu mẫu với tệp đó. Ca này lộ một chỗ lệch đã sửa: hồ sơ không có thì cầu mẫu trả danh sách rỗng, lõi báo `notfound.object`.
 - Hai nguồn cùng trở lại một chỗ: giữ như cũ. Phần màn của ca 2b: P-F53.
+- Vòng 2: thêm tệp mẫu `citation-list.json` vào `tools/ci_scope.sh`. Ca đỏ trước: `python3 -m unittest tools/test_ci_scope.py` (`test_app_files_read_by_rust_are_listed`).
 
 **Câu hỏi cho TL:** lệnh `wiki_profile_copy` (P-F16) báo hồ sơ và trường bị bỏ, chưa báo nguồn bị bỏ (`Omissions::omitted_citations` đã có ở lõi). Đưa vào hộp «Đã sao chép» ở P-F53? Chưa đổi, vì ngoài Phạm vi sửa.
 
