@@ -31,7 +31,8 @@
   let archived = $state(false);
   let problem = $state("");
   let loading = $state(true);
-  let busy = $state(false);
+  // Lượt đọc này đi sau một lượt ghi: đọc lỗi thì không được nói «chưa có gì bị đổi».
+  let wrote = $state(false);
   let filtering = $state(false);
   let requestedPage: number | undefined;
   let reading = $state(false);
@@ -70,8 +71,13 @@
       observers.delete(id);
     };
   });
-  async function load(restart = true, page = requestedPage ?? view.page) {
+  async function load(
+    restart = true,
+    page = requestedPage ?? view.page,
+    afterWrite = false,
+  ) {
     const ticket = ++generation;
+    wrote = afterWrite;
     reading = true;
     failed = false;
     try {
@@ -90,7 +96,6 @@
       const { code } = toAppError(error);
       if (!story && (code === "notfound.object" || code === "input.invalid"))
         return library();
-      busy = code === "db.busy";
       archived = code === "notfound.archived";
       problem = t(
         archived
@@ -158,7 +163,7 @@
     // Khi đóng thông báo Hoàn tác, Toast trả tiêu điểm về hàng kế bên.
     // Nếu người dùng chuyển đi trong lúc đọc, giữ nguyên lựa chọn mới.
     const before = root.ownerDocument.activeElement;
-    await load();
+    await load(true, undefined, !error);
     if (!active) return;
     const focused = root.ownerDocument.activeElement;
     const restored = visible.findIndex((row) => row.item_id === id);
@@ -259,7 +264,7 @@
   hasRows={visible.length > 0}
   {problem}
   {failed}
-  {busy}
+  unchanged={!wrote}
   {archived}
 >
   {#each visible as row (row.item_id)}

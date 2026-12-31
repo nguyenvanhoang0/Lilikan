@@ -763,7 +763,7 @@ test("keyboard undo respects focus moved during reload", async ({ page }) => {
   await expect(source).toBeFocused();
 });
 
-test("P-E56 case 8 a failed read after choosing a source by keyboard focuses Retry", async ({
+test("P-E56 case 8 a failed read after choosing a source by keyboard keeps focus on the filter", async ({
   page,
 }) => {
   await open(page, batch(3), {
@@ -775,5 +775,9 @@ test("P-E56 case 8 a failed read after choosing a source by keyboard focuses Ret
   await expect(page.getByRole("listbox")).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await expect(button(page, "Thử lại")).toBeFocused();
+  await expect(button(page, "Thử lại")).toBeVisible();
+  // Bộ lọc còn nguyên khi đọc lỗi (phiếu P-F78), nên không còn phải đưa tiêu điểm sang nút.
+  await expect(
+    page.getByRole("combobox", { name: "Nguồn", exact: true }),
+  ).toBeFocused();
 });
