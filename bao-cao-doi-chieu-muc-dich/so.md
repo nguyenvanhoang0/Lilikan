@@ -158,9 +158,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 6, sau beta, trước bản bán đầu |
 | MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | TL nhận: P-A90 |
 | MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | TL nhận: P-A90, P-E28 |
-| MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | TL nhận: P-G30, P-F65 |
-| MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | TL nhận: P-G30, P-F65 |
-| MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | TL nhận: P-G30, P-F65 |
+| MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
+| MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
+| MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
 | MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | TL nhận: P-F65 |
 | MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | TL nhận: P-G31, P-E82 |
 | MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | TL nhận: P-E42 |
@@ -276,10 +276,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | TL nhận: P-F39 |
 | MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | TL nhận: P-F79 |
 | MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | TL nhận: P-F88 |
-| MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | mở |
-| MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | mở |
-| MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | mở |
-| MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | mở |
+| MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | TL nhận: P-G67 |
+| MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | TL nhận: P-G67, P-F66; số khởi đầu: Kế hoạch mục 4 câu 43 |
+| MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | TL nhận: P-G67, P-G35 |
+| MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | TL nhận: P-G67, P-F66 |
+| MD-273 | 🟠 | Lưu trữ, xóa, khôi phục | Timeline độc lập không đổi tên, không cất được, chưa phiếu nào nhận; xóa hay dời mục trong đó luôn báo `input.invalid` trên kho thật (đã báo TL ở #1557) | mở |
+| MD-274 | 🟠 | Lưu trữ, xóa, khôi phục | Cảnh ở Lưu trữ chỉ có tên, không Quyển, Chương hay tóm tắt; lấy lại khi Chương của nó còn ở Lưu trữ thì báo xong mà không hiện ở đâu; P-F65 không có ca cho cảnh | mở |
+| MD-275 | 🟡 | Lưu trữ, xóa, khôi phục | Cất cả Truyện (P-G31) thì hồ sơ, ý của nó không xem được; muốn mang sang truyện khác phải lấy cả Truyện ra | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -341,6 +344,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | Tự bật thì nhắc ngay; bật theo gói thì chỉ nhắc từ cảnh đầu tiên có giờ, 31/12 08:03: P-G39 |
 | 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | Chưa tính là biết, hiện «Biết một phần», 31/12 08:03: P-G54 |
 | 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | Không dời, 31/12 08:03: P-F46 |
-| 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | chưa |
-| 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | chưa |
-| 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | chưa |
+| 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | chưa; Kế hoạch mục 4 câu 41 |
+| 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | chưa; Kế hoạch mục 4 câu 42 |
+| 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | chưa; Kế hoạch mục 4 câu 43 |
