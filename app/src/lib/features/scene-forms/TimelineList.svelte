@@ -57,6 +57,7 @@
 
   type Entry = TimelineItem & { readonly id: string };
 
+  let title = $state<HTMLElement>();
   let dialogOpen = $state(false);
   let selected = $state.raw<readonly string[]>([]);
 
@@ -113,6 +114,10 @@
     onopentimeline(timelineId);
   }
 
+  export function focusTitle(): void {
+    title?.focus();
+  }
+
   async function create(
     name: string,
     storyId: string | null,
@@ -126,7 +131,9 @@
 
 <section>
   <ViewStateNotice state={situation} />
-  <h2>{t("scene_forms.timelines.title")}</h2>
+  <h2 bind:this={title} tabindex="-1">
+    {t("scene_forms.timelines.title")}
+  </h2>
   {#if situation === "off"}
     <p class="message" role="status">{t("loi.module.off")}</p>
   {:else}

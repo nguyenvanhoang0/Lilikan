@@ -132,6 +132,7 @@
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
+  import { answered } from "../../workspace/idea-writes";
   import {
     readPlace,
     readTimeline,
@@ -348,56 +349,61 @@
     });
   }
 
-  // Arc mới của hộp «Thuộc Arc» mà lõi chưa trả lời: gửi lại đúng tên cũ trước, rồi mới đổi sang tên đang gõ.
-  let unsureArc:
-    | { readonly target: string; readonly title: string; readonly op: OpId }
-    | undefined;
+  // Arc mới của hộp «Thuộc Arc…» trong một lần mở. Lõi lấy `op_id` của lượt tạo làm ID, nên mất phản hồi vẫn nhận ra nó
+  // ở danh sách đọc lại. `sending` là Arc của lượt chưa xong, `made` là các Arc đã tạo xong.
+  let sending: { readonly arc_id: string; readonly title: string } | undefined;
+  let made: readonly string[] = [];
 
-  async function createMemberArc(
+  function forgetNewArcs(): void {
+    sending = undefined;
+    made = [];
+  }
+
+  // `title` null là tác giả thôi tạo Arc này.
+  async function saveNewArc(
     context_id: OpenTimeline["context_id"],
-    member: TlArcTarget,
+    target: TlArcTarget,
     title: string | null,
-  ): Promise<string | null> {
-    const target = targetKey(member);
-    if (unsureArc?.target !== target) unsureArc = undefined;
-    if (!unsureArc && title === null) return null;
-    const first = (unsureArc ??= {
-      target,
-      title: title ?? "",
-      op: newOpId(),
-    });
-    let arc_id: string;
-    try {
-      ({ arc_id } = await app.tlArcSave({
-        op_id: first.op,
-        context_id,
-        arc_id: null,
-        title: first.title,
-        color: null,
-        add: [member],
-        remove: [],
-      }));
-    } catch (cause) {
-      // Lõi từ chối hẳn thì không có Arc nào để sửa tiếp.
-      if (isAppError(cause) && !cause.retry) unsureArc = undefined;
-      throw cause;
-    }
-    if (title === null) {
-      await app.tlArcArchive({ op_id: newOpId(), context_id, arc_id });
-      arc_id = "";
-    } else if (title !== first.title) {
-      await app.tlArcSave({
-        op_id: newOpId(),
+  ): Promise<void> {
+    const save = (
+      op_id: OpId,
+      arc_id: string | null,
+      title: string,
+    ): Promise<TlArcSaveRes> =>
+      app.tlArcSave({
+        op_id,
         context_id,
         arc_id,
         title,
         color: null,
-        add: [],
+        add: [target],
         remove: [],
       });
-    }
-    unsureArc = undefined;
-    return arc_id || null;
+    const arc_id = await write<string | null, string | null>(
+      `member:${targetKey(target)}`,
+      title,
+      {
+        first: async (op_id, title) => {
+          if (title === null) return null;
+          sending = { arc_id: op_id, title };
+          return (await save(op_id, null, title)).arc_id;
+        },
+        amend: async (op_id, title, { content: from, result: arc_id }) => {
+          if (arc_id === null) return null;
+          if (title === null) {
+            await app.tlArcArchive({ op_id, context_id, arc_id });
+            return arc_id;
+          }
+          sending = { arc_id, title };
+          if (from === null)
+            await app.tlArcRestore({ op_id, context_id, arc_id });
+          await save(from === null ? newOpId() : op_id, arc_id, title);
+          return arc_id;
+        },
+      },
+    );
+    sending = undefined;
+    if (arc_id !== null && title !== null) made = [...made, arc_id];
   }
 
   // Thêm Arc đã có hay gỡ Arc đã gỡ không phải lỗi, nên gửi lại được sau một lượt dở dang.
@@ -410,33 +416,51 @@
     const change = async (
       from: readonly string[],
       to: readonly string[],
+      skip: readonly string[],
     ): Promise<void> => {
-      for (const arc_id of to.filter((id) => !from.includes(id)))
-        await app.tlArcMemberAdd({
-          op_id: newOpId(),
-          context_id,
-          arc_id,
-          target,
-        });
-      for (const arc_id of from.filter((id) => !to.includes(id)))
-        await app.tlArcMemberRemove({
-          op_id: newOpId(),
-          context_id,
-          arc_id,
-          target,
-        });
+      const missing = (ids: readonly string[], others: readonly string[]) =>
+        ids.filter((id) => !others.includes(id) && !skip.includes(id));
+      for (const arc_id of missing(to, from))
+        await answered(
+          app.tlArcMemberAdd({ op_id: newOpId(), context_id, arc_id, target }),
+        );
+      for (const arc_id of missing(from, to))
+        await answered(
+          app.tlArcMemberRemove({
+            op_id: newOpId(),
+            context_id,
+            arc_id,
+            target,
+          }),
+        );
     };
-    let created: string | null;
     try {
-      await change(arcsOfMember(current().board, target), wanted);
+      const { board } = current();
+      const unsure = sending;
+      await change(
+        arcsOfMember(board, target),
+        wanted,
+        unsure ? [unsure.arc_id] : [],
+      );
       if (title !== null) await ensureTimeline();
-      created = await createMemberArc(context_id, target, title);
+      const ticked =
+        unsure && wanted.includes(unsure.arc_id)
+          ? board.arcs.find(({ arc_id }) => arc_id === unsure.arc_id)
+          : undefined;
+      // Tác giả đánh dấu chính Arc đó thì giữ nó; tên đang gõ là tên khác thì mới là một Arc nữa.
+      const another =
+        ticked && title !== ticked.title && title !== unsure?.title;
+      if (another) await saveNewArc(context_id, target, ticked.title);
+      if (title !== null || (unsure && !ticked))
+        await saveNewArc(context_id, target, title);
     } catch (cause) {
       noticeOff(cause);
       // Phần đã ghi phải hiện ở hộp, để lượt sau tính từ đó.
       await load();
       throw cause;
     }
+    const undone = made.map((arc_id) => ({ op_id: newOpId(), arc_id }));
+    forgetNewArcs();
     let restored = false;
     undoable(
       t(
@@ -445,10 +469,15 @@
           : "timeline.toast.chapter_arcs",
         { name },
       ),
-      async (op_id) => {
-        await change(wanted, before);
-        if (created !== null && !restored)
-          await app.tlArcArchive({ op_id, context_id, arc_id: created });
+      async () => {
+        await change(
+          wanted,
+          before,
+          undone.map(({ arc_id }) => arc_id),
+        );
+        if (!restored)
+          for (const { op_id, arc_id } of undone)
+            await app.tlArcArchive({ op_id, context_id, arc_id });
         restored = true;
       },
       about("scene" in target ? "scene" : "chapter", targetKey(target)),
@@ -538,11 +567,13 @@
     if (timeline_id !== null) return;
     timelineOp ??= newOpId();
     try {
-      const { timeline: created } = await app.tlTimelineCreate({
-        op_id: timelineOp,
-        context_id,
-        name: timeline_name,
-      });
+      const { timeline: created } = await answered(
+        app.tlTimelineCreate({
+          op_id: timelineOp,
+          context_id,
+          name: timeline_name,
+        }),
+      );
       opened = { ...current(), timeline_id: created.timeline_id };
       timelineOp = undefined;
     } catch (cause) {
@@ -672,7 +703,7 @@
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandon(): void {
     forget();
-    unsureArc = undefined;
+    forgetNewArcs();
     void load();
   }
 </script>

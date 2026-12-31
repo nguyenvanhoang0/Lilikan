@@ -2,7 +2,7 @@
 // lại đúng lượt cũ trước, rồi mới gửi nội dung mới thành một lượt sửa.
 import { newOpId } from "../../bridge/commands";
 import type { OpId } from "../../types/gen/OpId";
-import { mayBeWritten } from "../../workspace/idea-writes";
+import { answered, mayBeWritten } from "../../workspace/idea-writes";
 
 export interface WriteSteps<C, R> {
   // Lượt đầu. `resent` cho biết lõi có thể đã ghi nó ở lần gửi trước.
@@ -50,9 +50,11 @@ export class PendingWrite<C, R> {
     this.#unsure = turn;
     const { op, content } = turn;
     try {
-      const result = await (this.#written
-        ? amend(op, content, this.#written, resent)
-        : first(op, content, resent));
+      const result = await answered(
+        this.#written
+          ? amend(op, content, this.#written, resent)
+          : first(op, content, resent),
+      );
       this.#written = { content, result };
       this.#unsure = undefined;
     } catch (cause) {

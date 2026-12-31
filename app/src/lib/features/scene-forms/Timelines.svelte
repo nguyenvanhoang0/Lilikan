@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { FeatureViewProps } from "../../shell/registry";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
@@ -48,6 +48,19 @@
   }
   onMount(load);
 
+  // «Thử lại» mất cùng câu báo khi đọc lại: đưa focus về tiêu đề (phiếu P-F27, HD-174).
+  let list = $state<{ focusTitle: () => void }>();
+  let retried = false;
+  function retry() {
+    retried = true;
+    load();
+  }
+  $effect(() => {
+    if (!data || error || !retried) return;
+    retried = false;
+    void tick().then(() => list?.focusTitle());
+  });
+
   async function create(
     name: string,
     storyId: string | null,
@@ -93,12 +106,13 @@
 
 {#key params}
   <TimelineList
+    bind:this={list}
     view={`timelines:${app.vaultFolder() ?? ""}`}
     {stories}
     {timelines}
     situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
     {error}
-    onretry={load}
+    onretry={retry}
     independentEnabled={!!data?.enabled && !!data.library_context_id}
     onopentimeline={openTimeline}
     oncreate={create}

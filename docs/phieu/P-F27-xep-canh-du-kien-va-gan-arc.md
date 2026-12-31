@@ -128,7 +128,7 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Bàn giao
 
-**Cả hai phần xong, chờ duyệt.** Ba phiên, hai phiên đầu dừng ở mốc 150k token. Đã đọc 14/14.
+**Cả hai phần xong, chờ duyệt.** Bốn phiên, phiên cuối sửa theo duyệt vòng 1. Đã đọc 14/14.
 
 **Phần 1:** dời cảnh ở `timeline/scene-moves.svelte.ts`, hàm thuần ở `timeline.ts`. Bộ thử `outline.spec.js`.
 
@@ -144,10 +144,19 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 - Hộp «Xóa cảnh» sửa ở cả Timeline và cột Soạn thảo (`tool-column.spec.js`, hai ca có sẵn thêm phép kiểm).
 - «Chuyển tới…» có «Đầu», «Cuối».
 
-**Ngoài Phạm vi sửa:** `bridge/commands.ts`, `sample-timelines.ts`, `sample-commands.ts`, để màn gọi được lệnh và cầu mẫu thử được chúng.
+**Sửa sau duyệt vòng 1**
+
+- Chặn, R1 đến R3: «Arc mới» của hộp «Thuộc Arc…» nay đi qua `PendingWrite` như hộp Arc. Arc của lượt chưa rõ kết quả được nhận ra bằng `op_id`: đánh dấu nó thì giữ, gõ thêm tên khác thì có hai Arc, bỏ cả hai thì nó vào Lưu trữ. Hoàn tác cất mọi Arc hộp vừa tạo. Chín ca `5 …` ở `unsure-writes.spec.js`, sáu ca đỏ trước khi sửa.
+- Nên sửa 1: `PendingWrite`, thêm và gỡ Arc, tạo Timeline đều chờ có hạn (`cho_ket_qua_toi_da`). Bốn ca `a held write of …`, đều đỏ trước khi sửa.
+- Nên sửa 2: chuỗi lệnh chung `hop-dong/mau-timeline/tl_write_cases.json` trên Timeline của Truyện, lõi và cầu mẫu cùng chạy và khớp; 13 ca giao diện mới chạy lặp đều 10/10.
+- Lấy `main`: số ở danh sách Timeline độc lập ghi «mục» cả ở dòng lẫn trang đọc, theo câu trả lời 4 của TL; P-F73 đang ghi «sự kiện».
+
+**Ngoài Phạm vi sửa:** `bridge/commands.ts`, `sample-timelines.ts`, `sample-commands.ts`, để màn gọi được lệnh và cầu mẫu thử được chúng; `hop-dong/mau-timeline/` và README cho chuỗi lệnh chung; `live-timelines.spec.js` vì chữ «mục».
 
 **Chỗ lệch bản sao (A25):** các lối của phiếu chưa vẽ. Dòng Chương cao bằng nút ⋯ nên danh sách dài hơn. Viền Bản đồ Chương đậm hơn bản sao (HD-177). «Mở Timeline» mở Timeline của Truyện, chưa cuộn tới cảnh. [Nợ hình](../phat-trien/no-hinh/P-F27.md).
 
+**Lỗi có sẵn ở lõi, cần TL giao phiếu:** ở Timeline độc lập trên kho thật, `tl_scene_move` và `tl_scene_archive` luôn trả `input.invalid`, nên «Lên», «Xuống» và «Xóa cảnh» không chạy; cầu mẫu thì chạy nên trước nay không thấy. `FactsShift::update` (`m07_facts/shift.rs`) gọi `readable_story`, hàm này đọc công tắc của Thư viện như của một Truyện. Phiếu ghi «Không sửa lõi» nên để nguyên. Đề xuất, chưa thử: ngữ cảnh không phải Truyện thì `with_scene_hooks` không gọi điểm nối.
+
 **Câu hỏi cho TL, không chặn:** Arc của Timeline độc lập còn dùng ở Timeline khác mà màn này không thấy, nên hộp xóa Arc ở đó không đếm thành viên. Giữ vậy được không?
 
-**Tiêu hao:** không đo được % hạn mức; 3 phiên.
+**Tiêu hao:** không đo được % hạn mức; 4 phiên.

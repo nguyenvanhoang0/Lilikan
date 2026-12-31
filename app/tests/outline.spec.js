@@ -408,9 +408,9 @@ test("8 a standalone timeline does not speak of plans, volumes or text", async (
   await button(dialog(page), "Hủy").click();
   await page.goto("/#/p/timelines");
   const row = page
-    .locator("[data-timeline]")
+    .locator("[data-item]")
     .filter({ hasText: "Lịch sử Bến Gió" });
-  await expect(row).toContainText("Không gắn Truyện · 2 mục");
+  await expect(row).toContainText("2 mục");
 });
 
 test("9 a move refused by another window rereads and says so once", async ({

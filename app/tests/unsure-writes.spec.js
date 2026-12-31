@@ -161,7 +161,7 @@ for (const written of [true, false])
     page,
   }) => {
     await page.goto("/#/p/timelines");
-    const rows = page.locator("[data-timeline]");
+    const rows = page.locator("[data-item]");
     await expect(button(page, "+ Timeline")).toBeEnabled();
     const before = await rows.count();
     await ipc(page).fail("tlTimelineCreate", 1, "op.timeout", {
@@ -247,3 +247,189 @@ test("an arc edited twice after a lost answer is undone to where it began", asyn
     /^Chương 1( ·|$)/,
   );
 });
+
+// ---------- «Arc mới» ở hộp «Thuộc Arc…» (Phần 1 ca 5, duyệt vòng 1) ----------
+
+const FAILED = "Lilikan gặp lỗi ngoài dự kiến.";
+const box = (page, name) =>
+  dialog(page).getByRole("checkbox", { name, exact: true });
+
+async function openMemberArcs(page) {
+  await open(page);
+  await page.getByRole("button", { name: /^Lệnh cho Chương 1 ·/ }).click();
+  await item(page, "Thuộc Arc…").click();
+}
+
+async function saveMemberArcs(page) {
+  await button(dialog(page), "Lưu").click();
+  await expect(dialog(page)).toHaveCount(0);
+}
+
+for (const code of ["internal.bug", "op.timeout"])
+  for (const written of [true, false])
+    test(`5 the same new arc saved again after ${code} (${written ? "written" : "not written"}) is one arc`, async ({
+      page,
+    }) => {
+      await openMemberArcs(page);
+      await ipc(page).fail("tlArcSave", 1, code, { after: written });
+      await field(page, "Arc mới").fill("Bờ xa");
+      await button(dialog(page), "Lưu").click();
+      await expect(dialog(page).getByRole("alert")).toContainText(
+        code === "internal.bug" ? FAILED : TIMEOUT,
+      );
+      await saveMemberArcs(page);
+      await expect(arc(page, "Bờ xa")).toHaveCount(1);
+      const [first, again, ...more] = await sent(page, "tlArcSave");
+      expect(again).toEqual(first);
+      expect(more).toEqual([]);
+    });
+
+test("5 ticking the arc that did get written keeps it, and undo leaves none", async ({
+  page,
+}) => {
+  await openMemberArcs(page);
+  const before = await page.locator("[data-arc]").count();
+  await ipc(page).fail("tlArcSave", 1, "op.timeout", { after: true });
+  await field(page, "Arc mới").fill("Bờ xa");
+  await lose(page, "Lưu");
+  await box(page, "Bờ xa").check();
+  await field(page, "Arc mới").fill("");
+  await saveMemberArcs(page);
+  await expect(arc(page, "Bờ xa")).toContainText("Chương 1");
+  await expect(page.locator("[data-arc]")).toHaveCount(before + 1);
+  expect(await sent(page, "tlArcArchive")).toEqual([]);
+  expect(await sent(page, "tlArcMemberRemove")).toEqual([]);
+  await button(toast(page), "Hoàn tác").click();
+  await expect(toast(page)).toContainText("Đã hoàn tác.");
+  await expect(page.locator("[data-arc]")).toHaveCount(before);
+});
+
+test("5 ticking it with the name still typed is one arc", async ({ page }) => {
+  await openMemberArcs(page);
+  const before = await page.locator("[data-arc]").count();
+  await ipc(page).fail("tlArcSave", 1, "op.timeout", { after: true });
+  await field(page, "Arc mới").fill("Bờ xa");
+  await lose(page, "Lưu");
+  await box(page, "Bờ xa").check();
+  await saveMemberArcs(page);
+  await expect(arc(page, "Bờ xa")).toContainText("Chương 1");
+  await expect(page.locator("[data-arc]")).toHaveCount(before + 1);
+});
+
+test("5 ticking it and naming another makes both, and undo leaves none", async ({
+  page,
+}) => {
+  await openMemberArcs(page);
+  const before = await page.locator("[data-arc]").count();
+  await ipc(page).fail("tlArcSave", 1, "op.timeout", { after: true });
+  await ipc(page).fail("tlArcSave", 3, "op.timeout", { after: true });
+  await field(page, "Arc mới").fill("Bờ xa");
+  await lose(page, "Lưu");
+  await box(page, "Bờ xa").check();
+  await field(page, "Arc mới").fill("Bờ gần");
+  await lose(page, "Lưu");
+  await saveMemberArcs(page);
+  await expect(arc(page, "Bờ xa")).toContainText("Chương 1");
+  await expect(arc(page, "Bờ gần")).toContainText("Chương 1");
+  await expect(page.locator("[data-arc]")).toHaveCount(before + 2);
+  await button(toast(page), "Hoàn tác").click();
+  await expect(toast(page)).toContainText("Đã hoàn tác.");
+  await expect(page.locator("[data-arc]")).toHaveCount(before);
+});
+
+test("5 a rename that loses its answer too is still one arc", async ({
+  page,
+}) => {
+  await openMemberArcs(page);
+  const before = await page.locator("[data-arc]").count();
+  await ipc(page).fail("tlArcSave", 1, "op.timeout", { after: true });
+  await ipc(page).fail("tlArcSave", 3, "op.timeout", { after: true });
+  await field(page, "Arc mới").fill("Bờ xa");
+  await lose(page, "Lưu");
+  await field(page, "Arc mới").fill("Bờ gần");
+  await lose(page, "Lưu");
+  await saveMemberArcs(page);
+  await expect(arc(page, "Bờ gần")).toContainText("Chương 1");
+  await expect(page.locator("[data-arc]")).toHaveCount(before + 1);
+});
+
+test("5 dropping the new arc loses its answer, then a name again is one arc", async ({
+  page,
+}) => {
+  await openMemberArcs(page);
+  const before = await page.locator("[data-arc]").count();
+  await ipc(page).fail("tlArcSave", 1, "op.timeout", { after: true });
+  await ipc(page).fail("tlArcArchive", 1, "op.timeout", { after: true });
+  await field(page, "Arc mới").fill("Bờ xa");
+  await lose(page, "Lưu");
+  await field(page, "Arc mới").fill("");
+  await lose(page, "Lưu");
+  await field(page, "Arc mới").fill("Bờ gần");
+  await saveMemberArcs(page);
+  await expect(arc(page, "Bờ gần")).toContainText("Chương 1");
+  await expect(page.locator("[data-arc]")).toHaveCount(before + 1);
+});
+
+// ---------- lõi không trả lời: hộp báo sau hạn chờ và nhận lại nút (duyệt vòng 1) ----------
+
+const HELD = [
+  [
+    "an arc",
+    "tlArcSave",
+    async (page) => {
+      await open(page);
+      await newArc(page, "Bờ xa");
+    },
+    "Lưu Arc",
+  ],
+  [
+    "a new arc of a chapter",
+    "tlArcSave",
+    async (page) => {
+      await openMemberArcs(page);
+      await field(page, "Arc mới").fill("Bờ xa");
+    },
+    "Lưu",
+  ],
+  [
+    "an arc ticked for a chapter",
+    "tlArcMemberAdd",
+    async (page) => {
+      await openMemberArcs(page);
+      await dialog(page)
+        .getByRole("checkbox", { checked: false })
+        .first()
+        .check();
+    },
+    "Lưu",
+  ],
+  [
+    "a new timeline",
+    "tlTimelineCreate",
+    async (page) => {
+      await page.goto("/#/p/timelines");
+      await button(page, "+ Timeline").click();
+      await dialog(page).getByRole("radio", { name: "Độc lập" }).click();
+      await field(page, "Tên").fill("Bờ xa");
+    },
+    "Tạo",
+  ],
+];
+
+for (const [what, command, prepare, press] of HELD)
+  test(`a held write of ${what} stops waiting after the deadline`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await prepare(page);
+    await ipc(page).hold(command, 1);
+    await button(dialog(page), press).click();
+    await expect.poll(() => ipc(page).held()).toHaveLength(1);
+    await page.clock.runFor(16_000);
+    await expect(dialog(page).getByRole("alert")).toHaveText(TIMEOUT);
+    await expect(button(dialog(page), press)).toBeEnabled();
+    await button(dialog(page), press).click();
+    await expect(dialog(page)).toHaveCount(0);
+    const [first, again] = await sent(page, command);
+    if (command !== "tlArcMemberAdd") expect(again).toEqual(first);
+  });

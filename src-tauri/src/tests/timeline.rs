@@ -7,6 +7,7 @@ use lilikan_core::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
 };
+use std::collections::HashMap;
 
 mod chapter_scenes;
 
@@ -507,6 +508,49 @@ fn timeline_rename() {
     f.level(ModuleLevel::Off);
     assert_eq!(refused(&json!(id), "Tắt"), "module.off");
     assert_eq!(name(), "Bờ gần");
+}
+
+// Chuỗi lệnh ghi dùng chung với cầu mẫu của app (`sample-timelines.test.js`): hai bên trả cùng kết quả, cùng mã lỗi.
+#[test]
+fn timeline_writes_match_the_sample_bridge() {
+    fn real(value: &Value, ids: &mut HashMap<String, Value>) -> Value {
+        match value {
+            Value::String(text) if text.starts_with('@') => ids
+                .entry(text.clone())
+                .or_insert_with(|| json!(op()))
+                .clone(),
+            Value::Array(items) => items.iter().map(|item| real(item, ids)).collect(),
+            Value::Object(fields) => fields
+                .iter()
+                .map(|(key, item)| (key.clone(), real(item, ids)))
+                .collect(),
+            other => other.clone(),
+        }
+    }
+    let cases: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../docs/phat-trien/hop-dong/mau-timeline/tl_write_cases.json"
+    )))
+    .unwrap();
+    let f = Fixture::new(ModuleLevel::Basic);
+    let mut ids = HashMap::from([("@context".to_owned(), f.context.clone())]);
+    for (index, step) in cases["steps"].as_array().unwrap().iter().enumerate() {
+        let command = step["command"].as_str().unwrap();
+        let req = f.request(real(&step["req"], &mut ids));
+        let answer = match f.app.invoke(command, req) {
+            Ok(result) => json!({"result":result}),
+            Err(error) => json!({"error":error["code"]}),
+        };
+        let expected = match step.get("error") {
+            Some(code) => json!({"error":code}),
+            None => json!({"result":real(&step["result"], &mut ids)}),
+        };
+        assert_eq!(answer, expected, "step {index}: {command}");
+    }
+    let mut view = view_of(&f.app, &f.context, &ids["@line"]);
+    let types = view.as_object_mut().unwrap().remove("scene_types").unwrap();
+    assert!(!types.as_array().unwrap().is_empty());
+    assert_eq!(view, real(&cases["view"], &mut ids));
 }
 
 // Nghiệm thu P-E01: lỗi đọc qua adapter khi chưa có kho.

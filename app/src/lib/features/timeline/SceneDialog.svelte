@@ -21,9 +21,9 @@
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
     error: string;
-    // Nơi đặt cảnh mới (phiếu P-F27); thiếu thì hộp không có ô «Đặt ở».
     // Tên hộp thêm cảnh khi nơi dùng gọi khác, đã qua t().
     newTitle?: string;
+    // Nơi đặt cảnh mới (phiếu P-F27); thiếu thì hộp không có ô «Đặt ở».
     places?: readonly ChoiceOption[];
     place?: string;
     onsave: (fields: SceneFields, place: string) => void;
