@@ -13,7 +13,7 @@ use crate::{
     },
 };
 
-use super::super::{SearchHit, run_search_index, start_search_rebuild};
+use super::super::{SearchHit, analyzer::ANALYZER_VERSION, run_search_index, start_search_rebuild};
 use super::{
     BATCH_LIMIT, NOW, SearchQueryReq, SearchScope, Workspace, save, search_query, search_status,
     support::block_database_write,
@@ -218,7 +218,7 @@ fn p_c12_rebuild_finds_same_doc_and_revision_in_destination() {
         status.generation,
         fixture.generation.map(|generation| generation + 1)
     );
-    assert_eq!(status.analyzer_version, Some(1));
+    assert_eq!(status.analyzer_version, Some(ANALYZER_VERSION));
     assert!(
         fixture
             .from

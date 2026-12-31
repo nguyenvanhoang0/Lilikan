@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-// Bộ thử P-B09: `foldVi` khớp `bo_dau.py` v1 trên bo_dau_mau.json, và dropdown lọc, nhảy chữ đầu không phân biệt dấu.
+// Bộ thử P-B09: `foldVi` khớp `bo_dau.py` trên bo_dau_mau.json, và dropdown lọc, nhảy chữ đầu không phân biệt dấu.
 
 const SAMPLES = new URL(
   "../../docs/phat-trien/sqlite/bo_dau_mau.json",
@@ -9,11 +9,11 @@ const SAMPLES = new URL(
 );
 
 // Nghiệm thu P-B09: mọi ca của bo_dau_mau.json đạt, với đầu vào NFC và NFD (miền hỗ trợ của phiếu).
-test("foldVi matches bo_dau.py v1 on every sample case", async ({ page }) => {
+test("foldVi matches bo_dau.py on every sample case", async ({ page }) => {
   const { phien_ban: version, ca: cases } = JSON.parse(
     await readFile(SAMPLES, "utf8"),
   );
-  expect(version).toBe(1);
+  expect(version).toBe(2);
   expect(cases.length).toBeGreaterThan(0);
   await page.goto("/");
   const results = await page.evaluate(

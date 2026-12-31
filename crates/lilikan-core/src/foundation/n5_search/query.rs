@@ -23,7 +23,7 @@ use crate::foundation::{
 };
 
 use super::{
-    analyzer::{fold_accents, keep_accents},
+    analyzer::Analyzer,
     index::{
         DOC_PART, IndexMeta, consumer_state, event_head, read_index_meta, sources_changed, vault_id,
     },
@@ -113,12 +113,13 @@ pub struct SearchHit {
     pub source_id: Uuid,
     pub context_id: ContextId,
     pub revision_id: Option<Uuid>,
-    /// Với Doc, con trỏ JSON tới đoạn trong revision, rỗng khi khớp tiêu đề.
+    /// Với Doc, con trỏ JSON tới đoạn trong revision, rỗng khi khớp tên.
     pub segment_key: String,
     pub excerpt: String,
     /// Với Doc, vùng tô sáng đầu tiên do FTS5 trả, theo UTF-16 [đầu, cuối) trên
-    /// đoạn hoặc tiêu đề gốc. Giữ cả vùng FTS5 gộp từ các lượt khớp chồng nhau.
+    /// đoạn hoặc tên gốc ở `excerpt`. Giữ cả vùng FTS5 gộp từ các lượt khớp chồng nhau.
     pub match_utf16: Option<Range<usize>>,
+    /// Tên riêng của Doc, trống với Doc chính của Chương. Tên Chương ở `chapter_title`.
     pub title: Option<String>,
     pub volume_title: Option<String>,
     pub chapter_title: Option<String>,
@@ -132,7 +133,7 @@ pub struct SearchStatus {
     pub analyzer_version: Option<i64>,
 }
 
-/// Đọc trạng thái dựng, độ trễ con trỏ và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
+/// Đọc trạng thái dựng, độ trễ con trỏ, mốc của chỉ mục và việc kiểm tệp. Lỗi đọc dùng mã của Vault.
 pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
     let (pending, meta) = read_progress(vault)?;
     Ok(SearchStatus {
@@ -170,9 +171,12 @@ fn read_progress(vault: &Vault) -> Result<(bool, Option<IndexMeta>), AppError> {
                 && (needs_check
                     || rebuild_sources
                     || !meta.as_ref().is_some_and(|meta| meta.matches(id))
-                    || !consumer
-                        .as_ref()
-                        .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
+                    // Con trỏ ở đầu sự kiện mà mốc của chỉ mục khác nó thì lô cuối đã mất (P-G16).
+                    || !consumer.as_ref().is_some_and(|(state, seq)| {
+                        state == "running"
+                            && *seq == event_head
+                            && meta.as_ref().and_then(|meta| meta.indexed_seq) == Some(*seq)
+                    }));
         Ok((pending, meta))
     })
 }
@@ -180,12 +184,11 @@ fn read_progress(vault: &Vault) -> Result<(bool, Option<IndexMeta>), AppError> {
 /// Tìm cụm từ có dấu hoặc không dấu theo §12.3 và giữ phạm vi hiện hành.
 /// Phạm vi thiếu trả `notfound.*`; lỗi đọc dùng mã của Vault.
 pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<SearchQueryRes, AppError> {
-    let query = req.query.trim();
-    if query.is_empty() {
+    if req.query.trim().is_empty() {
         return Ok(SearchQueryRes::default());
     }
     vault.read(DbFile::Workspace, |workspace| {
-        search_in(vault, workspace, &req, &Pattern::new(query))
+        search_in(vault, workspace, &req)
     })
 }
 
@@ -194,7 +197,6 @@ pub(super) fn search_in(
     vault: &Vault,
     workspace: &Connection,
     req: &SearchQueryReq<'_>,
-    pattern: &Pattern,
 ) -> Result<SearchQueryRes, AppError> {
     let Some(id) = vault_id(workspace)? else {
         return Ok(SearchQueryRes::default());
@@ -204,9 +206,10 @@ pub(super) fn search_in(
     let mut result = SearchQueryRes::default();
     result.counts.chapters_in_scope = count_chapters_in_scope(workspace, req.scope)?;
     vault.read_index(|index| {
-        let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
+        let Some((meta, analyzer)) = readable_index(index, id)? else {
             return Ok(());
         };
+        let pattern = &Pattern::new(req.query.trim(), analyzer);
         let eligible = eligible_sources(workspace, req, config)?;
         let context_id = req.scope.context();
         let postings = read_postings(index, context_id, meta.generation, pattern, &eligible)?;
@@ -234,6 +237,40 @@ pub(super) fn search_in(
         Ok(())
     })?;
     Ok(result)
+}
+
+/// Thế hệ đang công bố và luật để đọc nó, hoặc `None` khi chỉ mục của kho khác hay phiên bản lạ. Phải
+/// đọc trong cùng ảnh chụp với câu tìm: chỉ mục mới công bố xen giữa thì luật cũng đổi theo.
+fn readable_index(
+    index: &Connection,
+    vault_id: [u8; 16],
+) -> Result<Option<(IndexMeta, Analyzer)>, AppError> {
+    Ok(read_index_meta(index)?.and_then(|meta| {
+        let analyzer = meta.reader(vault_id)?;
+        Some((meta, analyzer))
+    }))
+}
+
+/// Cho mô-đun tự truy vấn thế hệ đang công bố, cả khi đó là chỉ mục của phiên bản trước.
+/// `read` nhận ảnh chụp chỉ mục, số thế hệ và cụm FTS5 của `query` theo đúng luật của chỉ mục đó.
+/// Trả `None` khi chưa có chỉ mục đọc được; lỗi đọc dùng mã của Vault.
+pub fn read_search_index<T>(
+    vault: &Vault,
+    workspace: &Connection,
+    query: &str,
+    read: impl FnOnce(&Connection, i64, &str) -> Result<T, AppError>,
+) -> Result<Option<T>, AppError> {
+    let Some(id) = vault_id(workspace)? else {
+        return Ok(None);
+    };
+    let result = vault.read_index(|index| {
+        let Some((meta, analyzer)) = readable_index(index, id)? else {
+            return Ok(None);
+        };
+        let pattern = Pattern::new(query, analyzer);
+        read(index, meta.generation, &pattern.matching).map(Some)
+    })?;
+    Ok(result.flatten())
 }
 
 /// Gộp phạm vi, bộ lọc và mô-đun đang bật thành danh sách nguồn mà câu truy vấn chỉ mục nhận.
@@ -343,14 +380,27 @@ impl Reader<'_> {
         })?)
     }
 
-    /// Khóa trong chỉ mục mà truy vấn đã khớp. Nguồn của mô-đun luôn đọc bản giữ dấu để hiện ra.
+    /// Chữ hiện ra của nguồn mô-đun. Chỉ mục phiên bản 1 chưa quy cách đặt dấu nên khóa chính là chữ gốc,
+    /// và ở kho chỉ đọc nó chưa có cột của index/0003.
+    fn module_text(&self, row: &IndexedRow) -> Result<String, AppError> {
+        let sql = if self.pattern.analyzer == Analyzer::CURRENT {
+            "SELECT coalesce(s.original_text, p.body)
+             FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
+             WHERE p.rowid = ?1"
+        } else {
+            "SELECT body FROM search_postings WHERE rowid = ?1"
+        };
+        let mut statement = self.index.prepare_cached(sql)?;
+        Ok(statement.query_row([row.row_id], |row| row.get(0))?)
+    }
+
+    /// Khóa của Doc trong chỉ mục, ở cột mà truy vấn đã khớp.
     fn key(&self, row: &IndexedRow) -> Result<String, AppError> {
         let mut statement = self.index.prepare_cached(
             "SELECT CASE WHEN ?2 THEN body_folded ELSE body END
              FROM search_postings WHERE rowid = ?1",
         )?;
-        let folded = row.doc.is_some() && self.pattern.folded;
-        Ok(statement.query_row(params![row.row_id, folded], |row| row.get(0))?)
+        Ok(statement.query_row(params![row.row_id, self.pattern.folded], |row| row.get(0))?)
     }
 
     /// Chữ hiện hành của hàng, hoặc `None` khi nó không còn đúng với khóa trong chỉ mục.
@@ -361,13 +411,11 @@ impl Reader<'_> {
         row: &IndexedRow,
         key: &str,
     ) -> Result<Option<(String, usize)>, AppError> {
-        let analyze = if self.pattern.folded {
-            fold_accents
-        } else {
-            keep_accents
-        };
+        let Pattern {
+            analyzer, folded, ..
+        } = *self.pattern;
         let current = self.docs.segment(doc, &row.segment_key)?;
-        Ok(current.filter(|(text, _)| analyze(text) == key))
+        Ok(current.filter(|(text, _)| analyzer.key(text, folded) == key))
     }
 
     fn read_hit(
@@ -390,7 +438,7 @@ impl Reader<'_> {
             chapter_title: None,
         };
         let Some(doc) = row.doc else {
-            hit.excerpt = self.key(&row)?;
+            hit.excerpt = self.module_text(&row)?;
             return Ok(Some(hit));
         };
         let Some(resolved) = self.docs.resolve(doc)? else {
