@@ -107,6 +107,7 @@ Giao diện; phục hồi.
 
 **Còn mở**
 
+- M6 còn một lựa chọn chéo khác, do phiên 311423-23228 nêu: Lấy «Ai đốt ghe», Giữ «Chìa khóa» khi máy thiếu đáp án được ngụ ý. Chưa nối và chưa thử ở đây; điểm nối là `missing_choice`.
 - M10, và M3 khi một lần giữ bậc đã sang người khác (Lấy người này, Giữ người kia): vẫn từ chối ở lô mô-đun, vì bộ thử sẵn có khóa câu lỗi cũ.
 - Màn nhập chưa đọc `pulled_items`, nên tác giả chưa thấy mục bị kéo và lượt nhập vẫn báo `conflict.state` như trước. P-E28 đã đóng nên cần phiếu mới.
 

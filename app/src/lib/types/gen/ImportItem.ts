@@ -23,8 +23,8 @@ title: string | null,
  */
 chapter_no: number | null, 
 /**
- * Mục đang giống hệt, chỉ phải chọn khi một trong các mục này được Sao chép: nó trỏ vào
- * phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+ * Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
+ * trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
  */
 pulled_by: Array<string>, 
 /**
