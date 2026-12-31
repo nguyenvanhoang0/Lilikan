@@ -4,11 +4,7 @@
      `WritingSession` (17 §5.2), cổng khóa và mở lại vùng viết. Tải lại trang không chờ được: chỉ gửi lượt chốt. Mở
      từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo mốc `resume_editable`. -->
 <script lang="ts">
-  import {
-    getText,
-    getTextSerializersFromSchema,
-    type Editor,
-  } from "@tiptap/core";
+  import type { Editor } from "@tiptap/core";
   import { flushSync, onMount, tick, untrack } from "svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
@@ -35,6 +31,7 @@
   import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
@@ -60,6 +57,8 @@
   } from "../lib/workspace/writing-session";
   import { docCounts } from "./doc-counts";
   import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
+  import { textOf } from "./doc-text";
+  import DocTitle from "./DocTitle.svelte";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
 
@@ -84,6 +83,11 @@
     namesError: AppError | null;
     // Dòng nhỏ và tên bài ở đầu giấy; `null` khi chưa đọc được.
     head: { kicker: string; title: string; standIn: boolean } | null;
+    // Khung Chính đổi tên bài ngay trên giấy (phiếu P-F63); `null` thì tên là chữ thường.
+    naming: {
+      place: LibDocPlaceGetRes;
+      onrenamed: (target: DocTarget, place: LibDocPlaceGetRes) => void;
+    } | null;
     // Tên Doc trong ô tìm.
     findTarget: string;
     // Nơi nhận tiêu điểm khi vùng viết không nhận được.
@@ -118,6 +122,7 @@
     notice,
     namesError,
     head,
+    naming,
     findTarget,
     focusFallback,
     oneditable,
@@ -134,6 +139,7 @@
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
+  let title = $state<{ edit(): void }>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let finding = $state(false);
   let sceneCommand = $state.raw<SelectionCommand | null>(null);
@@ -367,6 +373,7 @@
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
       screenText,
+      rename: () => title?.edit(),
     });
     return () => {
       alive = false;
@@ -700,14 +707,21 @@
   function plainTextOf(tiptap: Editor, content: DocContent): string {
     return textOf(tiptap.state.schema.nodeFromJSON(content));
   }
-
-  function textOf(node: Editor["state"]["doc"]): string {
-    return getText(node, {
-      blockSeparator: "\n",
-      textSerializers: getTextSerializersFromSchema(node.type.schema),
-    });
-  }
 </script>
+
+{#snippet nameField()}
+  {#if naming !== null}
+    <DocTitle
+      bind:this={title}
+      {commands}
+      {target}
+      place={naming.place}
+      standIn={head?.title ?? ""}
+      readOnly={vaultReadOnly}
+      onrenamed={naming.onrenamed}
+    />
+  {/if}
+{/snippet}
 
 <div class="pane" bind:this={root}>
   {#if error !== null}
@@ -777,7 +791,7 @@
     </div>
     <div class="paper">
       {#if head !== null}
-        <PaperHead {...head} />
+        <PaperHead {...head} name={naming === null ? undefined : nameField} />
       {/if}
       {#key generation}
         <DocEditor

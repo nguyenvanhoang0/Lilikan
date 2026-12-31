@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:15 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, danh sách Timeline.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn mã) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, M8), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
@@ -23,7 +23,7 @@ Chương xong nháp ở tuần 1. Tuần 2 đổi ngôn ngữ Chương sang ti�
 
 ## Bất biến
 
-1. Một Chương chỉ được tính một lần cho mục tiêu, ở kỳ xong nháp đầu tiên, dù tài liệu đổi ngôn ngữ bao nhiêu lần.
+1. Đổi ngôn ngữ của tài liệu không tạo lượt xong nháp mới. Rút lại thật, và bản dịch, vẫn tính theo [P-M50](P-M50-ky-xong-nhap-theo-lan-dau.md).
 2. Số tiếng ở Soạn thảo, ở lượt nhập tệp và ở Lưu trữ ra từ cùng một hàm.
 3. Đổi cách đọc, không đổi kết quả ở các trường hợp khác.
 
@@ -32,10 +32,10 @@ Chương xong nháp ở tuần 1. Tuần 2 đổi ngôn ngữ Chương sang ti�
 | # | Phần | Tình huống | Được |
 |---|---|---|---|
 | 1 | Mục tiêu | Ca ở Mục tiêu; đổi «vi» sang «vi-VN» rồi xác nhận lại | tuần 1 còn 1, tuần 2 là 0 |
-| 2 | Mục tiêu | Chương có bản dịch cũng xong nháp | bản dịch không cộng vào Chương gốc |
+| 2 | Mục tiêu | Bản gốc xong nháp tuần 1, bản dịch xong nháp tuần 2 | mỗi tuần 1, như ca 5 của P-M50; ca thử `m50_languages_can_count_in_separate_weeks` giữ nguyên |
 | 3 | Mục tiêu | Rút lại rồi xác nhận lại, không đổi ngôn ngữ | như nay |
 | 4 | Timeline | Chọn lần lượt 20 Timeline của Truyện 3.000 Chương, 10.000 cảnh | mỗi lượt dưới 50 ms ở lõi; không tải danh sách mọi cảnh |
-| 5 | Timeline | Ba cảnh cuối khi có cảnh Lưu trữ, cảnh chưa gắn | đúng như trang đọc nay hiện |
+| 5 | Timeline | Ba cảnh cuối khi có cảnh Lưu trữ, cảnh chưa gắn; Truyện chưa viết cảnh nào | đúng như trang đọc nay hiện; lấy ba cảnh dự kiến cuối |
 | 6 | Đếm tiếng | Mọi ca mẫu chạy trên hai hàm cũ và hàm mới | bằng nhau; chỉ còn một hàm ở `common/`, một tệp ca mẫu |
 | 7 | Quan hệ | Sáu câu SQL đọc khoảng quan hệ | dùng chung một hằng danh sách cột đặt cạnh `read_span`; bộ thử Quan hệ như cũ |
 
@@ -49,6 +49,7 @@ Chương xong nháp ở tuần 1. Tuần 2 đổi ngôn ngữ Chương sang ti�
 - Phần 1: nối theo Doc của mốc, hoặc dùng chung `mark_language_sql`, `primary_sql` của P-G24; không viết phép so ngôn ngữ thứ ba.
 - Phần 2: lệnh mới `tl_last_scenes` { `context_id`, `story_id`, `limit` }, chạy ngoài luồng cửa sổ như [P-G49](P-G49-lenh-cham-kho-khong-dung-luong-cua-so.md).
 - Phần 3: hàng 8p của [P-F77](P-F77-don-sau-dot-1500.md) và ca mẫu của [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md) chạm cùng tệp ca mẫu: bên gộp sau lấy `main`.
+- Timeline độc lập ngoài miền của phần 2: vẫn đọc như nay.
 
 ## Miền hỗ trợ
 

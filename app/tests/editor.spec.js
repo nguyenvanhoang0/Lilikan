@@ -2923,6 +2923,9 @@ test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and re
   await openChapter(page, THREE);
   await select(page, 1, 4);
   await expect(formatBar(page).locator('[tabindex="0"]')).toHaveCount(1);
+  // Giữa vùng viết và thanh định dạng có tên bài và bút đổi tên trên giấy (phiếu P-F63).
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(tool(page, "Hoàn tác")).toBeFocused();
   for (let step = 0; step < 3; step += 1)
@@ -2959,7 +2962,8 @@ test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and re
 
   // Chèn: lưới đi theo ô và theo hàng, chèn xong về vùng viết.
   await select(page, 12);
-  await page.keyboard.press("Shift+Tab");
+  for (let step = 0; step < 3; step += 1)
+    await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
   await expect(tool(page, "Chèn")).toBeFocused();

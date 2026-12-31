@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 11:15 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Hành trình viết.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md), mục 1 (đỏ). TL đã tìm trong mã: sao lưu ghi `journal.sqlite3` vào gói, hộp Phục hồi ghi «Có kèm», còn `crates/lilikan-core/src/foundation/n1_vault/rebuild/` không đọc tệp đó. Trái dòng 575 của đặc tả lưu trữ.
+- **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md), mục 1 (đỏ). TL đã tìm trong mã: sao lưu ghi `journal.sqlite3` vào gói, hộp Phục hồi ghi «Có kèm», còn `crates/lilikan-core/src/foundation/n1_vault/rebuild/` không đọc tệp đó. Trái dòng 575 của đặc tả lưu trữ. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
 
 ## Mục lục đọc
 
@@ -27,7 +27,7 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 1. Nhật ký hỏng, thiếu hay sai băm **không** làm hỏng lượt phục hồi truyện; app nói rõ nhật ký chưa về và vì sao.
 2. Không bao giờ ghi đè hay trộn vào nhật ký của kho đang viết.
 3. Bản sao lưu nguồn không đổi một byte.
-4. Hộp chỉ nói «có nhật ký» khi phục hồi sẽ thật sự đưa về.
+4. Hộp không nói «có nhật ký» khi tệp nhật ký thiếu hoặc đã biết là hỏng.
 5. Phiên cũ giữ nguyên ngày, giờ, máy ghi; không sinh số của những ngày không viết.
 
 ## Bảng ca
@@ -35,15 +35,21 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu: vùng dữ liệu của app trống | — | đủ phiên, mục tiêu, cột mốc, ghi chú, Sản lượng bằng máy cũ |
+| 1b | Đặt mục tiêu, ghi chú ba phiên, không gõ chữ nào, đóng app, rồi phục hồi | — | mục tiêu và ghi chú còn: lượt cuối phiên thấy nhật ký có thay đổi thì tạo bản mới, nhiều nhất **một bản mỗi ngày** chỉ vì nhật ký |
+| 1c | Hộp Phục hồi | — | ghi «Nhật ký tới 29/12 17:40» |
 | 2 | Kho phục hồi nhận mã kho mới | — | mã trong `journal_info` theo kho mới; mở lại không bị từ chối |
 | 3 | Bản không kèm nhật ký (tác giả tắt) | — | hộp ghi «Không kèm»; phục hồi như nay |
 | 4 | Nhật ký sai băm, cắt cụt, không đọc được | — | truyện về đủ; kết quả ghi «Nhật ký chưa phục hồi được, còn trong bản sao lưu» kèm lý do |
+| 4b | Bản sao lưu có truyện tốt, riêng nhật ký sai băm, xem ngay trong app | — | bản đó vẫn nằm trong danh sách để chọn, kèm dấu «nhật ký hỏng»; không bị coi là bản hỏng khi dọn hay so trùng |
+| 4c | Máy mới dò thư mục, tệp nhật ký không còn | — | hộp ghi «Không có nhật ký», không ghi «Có kèm» |
 | 5 | Nhật ký do bản app cũ tạo | — | nâng định dạng khi mở, như nhật ký thường |
 | 6 | Nhật ký do bản app **mới hơn** tạo | — | như ca 4, lý do nói cần cập nhật app |
 | 7 | Bị ngắt; hết ổ đĩa giữa lúc chép nhật ký | trước và sau khi đổi tên tệp | thử lại cùng `op_id` ra một kết quả; không để lại nhật ký dở |
+| 7b | Nhật ký hỏng, tắt app ngay sau khi công bố kho, gửi lại cùng `op_id` | sau công bố | vẫn trả đúng lý do nhật ký chưa về |
 | 8 | Phục hồi khi máy này đang có kho khác ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md)) | — | kho đang viết giữ nhật ký của nó; kho phục hồi có nhật ký riêng |
 | 9 | Phiên trong nhật ký trỏ tới bài không có trong gói | — | giữ phiên, ghi như bài đã xóa |
 | 10 | Nhật ký 100.000 phiên | — | ghi số đo; tiến độ của lượt phục hồi có tính bước này |
+| 11 | Ở máy cũ đang tắt ghi hoạt động cho cả Thư viện, cho một Truyện, hay một Quyển | — | máy mới vẫn tắt ở đúng mức đó, trước khi bộ ghi mở phiên nào |
 
 ## Phạm vi sửa
 
@@ -57,6 +63,9 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 - [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) dựng lại bản làm việc trên cùng máy: nhật ký tại máy còn thì giữ, không lấy của bản sao lưu.
 - Câu «app chưa có đường phục hồi nào đưa nhật ký trở lại» ở P-C31 ca 9 hết đúng: ghi một dòng trỏ sang đây.
 - Ít nhất một ca sao lưu rồi phục hồi bằng lệnh thật, đọc lại qua lệnh của Hành trình viết.
+- Sổ phục hồi thêm kết quả nhật ký (đã về, không kèm, lý do chưa về), ghi **trước** lúc công bố kho; hàng cũ không có thì đọc là «chưa biết».
+- Tách kết quả kiểm gói truyện và kiểm nhật ký ở `src-tauri/src/backup/publications.rs`; phần xét «không có gì mới» ở `publications/coverage.rs`. Thêm `src-tauri/src/backup/` vào Phạm vi.
+- Ca 11: nhật ký có khoảng tắt chưa khép ở mức nào thì đặt `journal.enabled` tắt ở mức đó; lựa chọn này nằm ở thiết lập máy nên không đi theo gói.
 
 ## Miền hỗ trợ
 
