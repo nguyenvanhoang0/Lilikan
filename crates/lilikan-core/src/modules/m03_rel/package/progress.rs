@@ -192,8 +192,9 @@ pub(super) fn collect(
     Ok(())
 }
 
-/// Đổi ID lồng của bản sao và xếp như lúc đọc kho. Trong gói, bản ghi mang ID người giữ; N1 cấp
-/// cho nó một ID khác ID mới của người giữ, nên hai ID khác nhau nghĩa là đang Sao chép.
+/// Bù cờ mà gói cũ chưa có, đổi ID lồng của bản sao và xếp như lúc đọc kho. Trong gói, bản ghi
+/// mang ID người giữ; N1 cấp cho nó một ID khác ID mới của người giữ, nên hai ID khác nhau nghĩa
+/// là đang Sao chép.
 pub(super) fn expected(
     row: &mut Value,
     context: Option<&ImportLoadContext>,
@@ -212,7 +213,13 @@ pub(super) fn expected(
         let Some(entries) = row[list.name].as_array_mut() else {
             continue;
         };
-        for entry in entries.iter_mut().filter(|_| copied) {
+        for entry in entries.iter_mut() {
+            if entry.get(ONLY_HERE).is_none() {
+                entry[ONLY_HERE] = json!(0);
+            }
+            if !copied {
+                continue;
+            }
             let owner = id(entry, list.owner)?;
             let owner = context
                 .is_some_and(|ctx| ctx.copy_origin(owner).is_some())

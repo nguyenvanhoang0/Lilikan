@@ -96,6 +96,7 @@ fn endpoints(tx: &Transaction, r: &Relation, a: Uuid, b: Uuid) -> Result<(), App
 }
 
 // Ảnh sau gộp gồm cả các cột của dữ liệu cũ. Không dùng vị trí kể vì nó có thể đổi.
+// `only_here` thiếu ở nhật ký ghi trước P-G48, khi mọi hàng đều là hàng thường.
 #[derive(Serialize, Deserialize, PartialEq)]
 struct HoldingImage {
     id: Uuid,
@@ -109,6 +110,8 @@ struct HoldingImage {
     chapter: Option<Uuid>,
     scene: Option<Uuid>,
     world: Option<f64>,
+    #[serde(default)]
+    only_here: bool,
 }
 
 #[derive(Serialize, Deserialize, PartialEq)]
@@ -124,6 +127,8 @@ struct LearnedImage {
     scene: Option<Uuid>,
     world: Option<f64>,
     lost: bool,
+    #[serde(default)]
+    only_here: bool,
 }
 
 // `learned` thiếu ở nhật ký ghi trước P-M55.
@@ -239,7 +244,7 @@ fn parse_log(log: &Value) -> Result<MergeLog, serde_json::Error> {
 fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
     tx.query_row(
         "SELECT context_id,system_id,rank_id,sub_no,holder_id,holder_kind,
-                from_mode,from_chapter_id,from_scene_id,from_world_min
+                from_mode,from_chapter_id,from_scene_id,from_world_min,only_here
          FROM rel_rank_holdings WHERE holding_id=?",
         [id.as_bytes()],
         |r| {
@@ -255,6 +260,7 @@ fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
                 chapter: r.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes),
                 scene: r.get::<_, Option<[u8; 16]>>(8)?.map(Uuid::from_bytes),
                 world: r.get(9)?,
+                only_here: r.get(10)?,
             })
         },
     )
@@ -265,7 +271,7 @@ fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
 fn learned_image(tx: &Transaction, id: Uuid) -> Result<LearnedImage, AppError> {
     tx.query_row(
         "SELECT context_id,tree_id,node_id,learner_id,learner_kind,
-                from_mode,from_chapter_id,from_scene_id,from_world_min,lost
+                from_mode,from_chapter_id,from_scene_id,from_world_min,lost,only_here
          FROM rel_skill_learned WHERE learn_id=?",
         [id.as_bytes()],
         |r| {
@@ -281,6 +287,7 @@ fn learned_image(tx: &Transaction, id: Uuid) -> Result<LearnedImage, AppError> {
                 scene: r.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes),
                 world: r.get(8)?,
                 lost: r.get(9)?,
+                only_here: r.get(10)?,
             })
         },
     )
@@ -293,7 +300,7 @@ const MOVE_HOLDING: &str =
 const MOVE_LEARNED: &str =
     "UPDATE rel_skill_learned SET learner_id=? WHERE learn_id=? AND learner_id=?";
 
-// Chỉ mục duy nhất của 0005 và 0006 so đúng mốc trong từng nhánh, hệ hoặc kỹ năng. Khi trùng,
+// Chỉ mục duy nhất của 0008 so đúng mốc và cờ trong từng nhánh, hệ hoặc kỹ năng. Khi trùng,
 // SQLite hủy riêng câu UPDATE, giữ cả hai hàng để đối chiếu hoặc hoàn tác.
 fn move_row(tx: &Transaction, sql: &str, id: Uuid, from: Uuid, to: Uuid) -> Result<bool, AppError> {
     match tx.execute(sql, params![to.as_bytes(), id.as_bytes(), from.as_bytes()]) {

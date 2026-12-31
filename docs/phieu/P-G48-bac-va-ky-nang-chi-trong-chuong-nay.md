@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G48`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G48`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m03_rel/0005_rank_holdings.sql` | dòng 1–32 | 1–32 | 184 |
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0006_skill_learned.sql` | dòng 1–42 | 1–42 | 213 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 1–216 | 1–216 | 700 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 1–265 | 1–265 | 1.026 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 1–249 | 1–249 | 794 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 1–238 | 1–238 | 869 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 239–359 | 239–359 | 378 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/package/progress_wire.rs` | dòng 56–105 | 56–105 | 84 |
-| 9 | `crates/lilikan-core/src/modules/m03_rel/package/progress_wire.rs` | dòng 237–250 | 237–250 | 56 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 1–216 | 1–216 | 713 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 1–265 | 1–265 | 1.148 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 1–249 | 1–249 | 871 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 1–238 | 1–238 | 910 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 239–359 | 239–359 | 377 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/package/progress_wire.rs` | dòng 56–105 | 56–105 | 90 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/package/progress_wire.rs` | dòng 237–250 | 237–250 | 75 |
 
 ## Mục tiêu
 
@@ -74,9 +74,9 @@ Hạnh lên bậc 3 từ Chương 5. Chương 9 hồi tưởng ngày mới nhậ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -90,4 +90,18 @@ Lệnh, màn ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F30](P-F30-nhap-cay-k
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: phần còn lại của `package/progress.rs`, `progress_wire.rs`, `load.rs`, `direct/merge.rs` và `merge/survey.rs`, vì cờ phải đi qua gói, gộp và xem trước lượt gộp.
+- **Đã xong:** bậc và kỹ năng ghi được «Chỉ trong Chương này».
+  - Migration `0008_chi_trong_chuong_nay.sql`: cột `only_here` ở `rel_rank_holdings`, `rel_skill_learned`, mặc định 0, `CHECK` chỉ mốc Chương; cờ nằm trong chỉ mục duy nhất theo mốc đầu.
+  - `hold_rank`, `edit_holding`, `record_skill` nhận thêm tham số cuối `only_here`; `Holding` (`rank_history`) trả cờ. P-E62 nối vào các chữ ký này.
+  - Đọc: tính hàng thường trước, hàng có cờ của đúng Chương chứa đơn vị tra đè lên. Nơi khác bỏ qua, kể cả khi Chương đó vào Lưu trữ.
+  - Gói, gộp hồ sơ, xem trước lượt gộp, Hoàn tác gộp mang cờ; gói và nhật ký gộp cũ thiếu cờ thì đọc là 0.
+- **Kiểm:** 18 bộ thử mới (15 ở `tests/direct/only_here.rs`, một migration, hai gói), thêm ca gói hỏng vào bộ sẵn có. Kết quả bộ kiểm và bảng ca ↔ bộ thử ở thân PR.
+- **Ngoài Phạm vi sửa:** `app/src/lib/samples/workspace.json` thêm `only_here: 0` cho 7 hàng, vì bộ thử P-D08 đòi mẫu đủ mọi cột (như P-G06 đã làm). Bộ thử cũ của P-M54, P-M55, P-M96, gộp hồ sơ chỉ thêm đối số mới, không đổi kỳ vọng.
+- **Còn mở:** P-E62 mở `only_here` qua lệnh Tauri và thêm hàm đọc lịch sử kỹ năng.
+- **Tiêu hao:** không đo được % hạn mức; 1 phiên.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. «Đang biết» chỉ trong Chương 3 thì điều kiện còn thiếu tính theo Chương 3, gồm cả hàng có cờ khác của Chương đó. Ca 4b chỉ nói về hàng học thường.
+2. Hàng thường mất vị trí vẫn báo «chưa chắc» ở Chương có hàng có cờ, dù kết quả ở đó đã chắc. Giữ luật sẵn có của hàng thường.
