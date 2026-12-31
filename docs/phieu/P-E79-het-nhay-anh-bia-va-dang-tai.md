@@ -155,14 +155,17 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 - **Ca đỏ trên mã cũ:** 1, 4, 5, 6, 8 và hai ca Bất biến 1 (bộ lọc, ý đang mở; chỗ cuộn từng tab). Ca 3 và 7 là hồi quy, xanh trên mã cũ.
 - **Sửa cách đợi ở ca sẵn có:** `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped».
 - **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts` (chỗ duy nhất đọc tham số), `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte` (chỉ thứ tự hiện), `structure/LiveChapters.svelte`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 578 ca đạt. Playwright 2.957 ca xanh. `flicker-pages.spec.js` lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 578 ca đạt. Playwright 2.959 ca xanh. `flicker-pages.spec.js` lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
 - **Chạm PR khác** (bên gộp sau lấy `main`): #1296, #1521, #1556, #1557, #1568, #1569, #1577.
 - **Tiêu hao:** không đo được % hạn mức; 2 phiên; ngữ cảnh khoảng 150k mỗi phiên.
 
+**TL đã trả lời 31/12 11:40** ba câu cũ. Theo đó:
+
+- Lưu trữ, lệnh trễ 150 ms: lần đầu «Đang tải…» hiện sau 200 ms, nội dung có sau khoảng 620 ms; lần hai có ngay ở khung đầu, không có chữ chờ (có ca thử).
+- Nút nhãn không khóa trong lúc ghi.
+- Bìa cuộn trở lại chỉ thay một nhịp (có ca thử).
+
 **Câu hỏi cho TL:**
 
-1. Lưu trữ lần đầu cần ba lượt đọc nối nhau, nên lệnh trễ 150 ms vẫn hiện chữ chờ. Cần lệnh gộp không?
-2. Hợp đồng ghi «nút khóa như nay», nhưng nút nhãn vốn không khóa lúc ghi. Giữ không khóa.
-3. Bìa cuộn khỏi tầm nhìn vẫn thu hồi ngay (ca 5); chỉ giữ bìa đang hiện lúc rời màn.
-4. Bản thảo cần mã ngữ cảnh từ lượt đọc Truyện, nên lần đầu vẫn đọc sau Truyện; về lại thì cùng lúc.
-5. Về lại Ý tưởng khi đang mở một ý thì đọc lại ý đó, thêm ba lượt lệnh: Bất biến 1 đòi giữ mục đang chọn, Bất biến 6 cấm giữ nội dung. Giữ vậy?
+1. Bản thảo cần mã ngữ cảnh từ lượt đọc Truyện, nên lần đầu vẫn đọc sau Truyện; về lại thì cùng lúc. Chấp nhận?
+2. Về lại Ý tưởng khi đang mở một ý thì đọc lại ý đó, thêm ba lượt lệnh: Bất biến 1 đòi giữ mục đang chọn, Bất biến 6 cấm giữ nội dung. Giữ vậy?

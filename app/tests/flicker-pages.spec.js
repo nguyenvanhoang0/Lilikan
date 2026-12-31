@@ -396,3 +396,59 @@ test("P-E79 part 2 case 8: the Studio has the Chapter title from its first frame
   );
   expect(titles).toEqual(["Cầu Bến Gió"]);
 });
+
+// TL 31/12: từ lần mở thứ hai Lưu trữ không hiện chữ chờ, kể cả khi lệnh trễ 150 ms và cần ba lượt đọc nối nhau.
+test("P-E79 part 2 shows no loading text when returning to the Archive tab at 150 ms", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  await setLatency(page, 150);
+  const empty = page.getByText("Chưa có mục nào trong Lưu trữ.");
+  await tab(page, "Lưu trữ").click();
+  await expect(empty).toBeVisible();
+  await tab(page, "Timeline").click();
+  await expect(page.locator("[data-item]").first()).toBeVisible();
+  await startFrames(page, () => {
+    const { document } = globalThis;
+    const selected = document.querySelector(
+      '[role="tab"][aria-selected="true"]',
+    );
+    if (selected?.textContent.trim() !== "Lưu trữ") return null;
+    const panel = document.querySelector('[role="tabpanel"]');
+    return {
+      ready: panel.textContent.includes("Chưa có mục nào trong Lưu trữ."),
+      waiting: panel.querySelector('[role="status"]') !== null,
+    };
+  });
+  await tab(page, "Lưu trữ").click();
+  await page.waitForTimeout(700);
+  expect(
+    changes(await stopFrames(page)).filter((step) => step !== null),
+  ).toEqual([{ ready: true, waiting: false }]);
+});
+
+// TL 31/12: bìa cuộn khỏi tầm nhìn được thu hồi, miễn cuộn trở lại chỉ thay một nhịp.
+test("P-E79 part 2 brings a cover back in a single step after scrolling away", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 600 });
+  await openFullLibrary(page);
+  await setLatency(page, 25);
+  const pane = page.locator("[data-scroll-pane]");
+  const cover = cards(page).first().locator("img");
+  await expect(cover).toBeVisible();
+  await pane.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(cover).toHaveCount(0);
+  await startFrames(page, () => {
+    const card = globalThis.document.querySelector("[data-story-id]");
+    if (card.getBoundingClientRect().bottom < 0) return null;
+    return [...card.querySelectorAll("img")].some(
+      (image) => image.complete && image.naturalWidth > 0,
+    );
+  });
+  await pane.evaluate((node) => (node.scrollTop = 0));
+  await expect(cover).toBeVisible();
+  await page.waitForTimeout(300);
+  const steps = changes(await stopFrames(page)).filter((step) => step !== null);
+  expect([[true], [false, true]]).toContainEqual(steps);
+});
