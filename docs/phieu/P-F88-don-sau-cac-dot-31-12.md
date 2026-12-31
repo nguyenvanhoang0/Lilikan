@@ -83,8 +83,8 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [ ] Ca đỏ theo Bảng ca: xong hàng 1, 1b, 2, 3, 4, 4b, 4e, 6, 12, 13, 14, 15, 16, phần lõi của 20, 20b
+- [ ] Phần chính: còn 4c, 4d, 5, 10, 15b, 17, 18, 19, nút của 20, 21, 22, 23, 24, 24b
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -99,4 +99,31 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Phiên 1 dừng ở mốc 150k token. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #1672, `VaultGate.svelte`, `job-run.svelte.ts`, `known.rs`, `foreign-content.ts` (chỗ sửa trực tiếp).
+
+**Đã làm → bộ thử**
+
+- **1, 1b:** `restoreError()` tách khỏi `backupError()`; bản hỏng có nhãn, bản kế chọn sẵn, giữ nơi đặt kho mới. Hết bản thì đi lại lối «Phục hồi từ bản sao lưu…» của P-E71 (có hộp hỏi). `vault-gate.spec.js`, `backup-settings.spec.js`.
+- **2, 3:** `tests/first_run.rs`. Ca 2 chỉ chạy trên Linux (đường dẫn sát 4.096 byte), Windows chưa có ca. Ca 3 xanh sẵn trên mã cũ ở Linux.
+- **4b:** `Registry::check_free` dùng cho tạo kho và phục hồi; `side_vault.rs`, `vault-gate.spec.js`.
+- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`.
+- **6:** ba ca hồi quy, mã cũ đã đúng.
+- **12, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks.spec.js`. Thẻ `<u>` trong liên kết là gạch chân tác giả đặt nên giữ. Địa chỉ có `@` thì không tự thêm `https://`.
+- **13:** thêm chờ 700 ms.
+- **20, 20b (lõi):** lệnh `cfg_diag_report_get`, chữ ở `failure-report.ts`. Nút nối ở mục «Báo lỗi» của #1588: bên gộp sau gọi `failureReport(dòng phiên bản, failures)`.
+- Hợp đồng: dời hai hằng ở `sample-commands.ts`; sửa dòng 42, 43 của Hợp đồng giao tiếp.
+
+**Còn lại:** 4c, 4d, 5, 10, 17, 18, 21, 22, 23, 24, 24b. Hàng 15b, 19 và nút của 20 chờ #1588, #1435. Hàng 24 định làm: thêm `last_written_utc_ms` vào `RegistryEntry`, ghi ở lượt lưu đầu có revision mới của phiên và lúc đóng kho.
+
+**Đổi kỳ vọng ca cũ:** «P-E71 a failed restore can run again» nay chọn sẵn thế hệ cũ hơn, nút «Chọn bản khác…».
+
+**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` thêm `onchange` (hàng 15 cần biết lúc rời ô).
+
+**Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
+
+**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
+
+**Câu hỏi cho TL**
+
+1. Hàng 17 cho sửa `kiem.yml`, còn `lam-tu-dong.md` mục 5 cấm sửa CI. Đã để lại; phiên sau có được làm không?
+2. Hàng 1b: chọn đúng thư mục của một kho có trong sổ thì app mở kho đó như P-E71, không hiện danh sách bản sao lưu. Giữ vậy?
