@@ -4,7 +4,7 @@ import type { IdeaGetRes } from "../types/gen/IdeaGetRes";
 import type { IdeaTag } from "../types/gen/IdeaTag";
 import type { IdeaUseItem } from "../types/gen/IdeaUseItem";
 import type { Story } from "../types/gen/Story";
-import { foldVi } from "../text/fold-vi";
+import { hasEveryTerm, parseSearch, searchKeys } from "../text/search-terms";
 
 type Commands = Pick<
   WritingCommands,
@@ -202,6 +202,17 @@ export function sampleIdeas(
         const titles = new Map<string, string>(
           stories().map((s) => [s.story_id, s.title]),
         );
+        const search = r.text?.trim() ? parseSearch(r.text) : null;
+        // «Chưa sử dụng» chỉ xét nơi dùng ở đích hoặc Truyện đang đứng; ở Thư viện thì xét mọi nơi.
+        const inStory = !!r.scope_id && r.scope_id !== library;
+        const usedHere = (id: string) =>
+          linkedUses(id).some(
+            (u) =>
+              u.use_code === "used" &&
+              (r.target_id
+                ? u.target_id === r.target_id
+                : !inStory || findTarget(u.target_id)?.story_id === r.scope_id),
+          );
         const scoped = data.rows.filter(
           ({ idea: i }) =>
             i.archived === r.archived &&
@@ -214,8 +225,11 @@ export function sampleIdeas(
               linkedUses(i.id).some(
                 (u) =>
                   u.target_id === r.target_id &&
-                  (!r.use_code || u.use_code === r.use_code),
-              )),
+                  (!r.use_code ||
+                    r.use_code === "unused" ||
+                    u.use_code === r.use_code),
+              )) &&
+            (r.use_code !== "unused" || !usedHere(i.id)),
         );
         const names = new Map(
           scoped.flatMap((row) =>
@@ -227,6 +241,7 @@ export function sampleIdeas(
             ({ idea: i, tags }) =>
               (!r.lifecycle_code || i.lifecycle_code === r.lifecycle_code) &&
               (!r.use_code ||
+                r.use_code === "unused" ||
                 !!r.target_id ||
                 (r.use_code === "none"
                   ? !linkedUses(i.id).length
@@ -236,10 +251,18 @@ export function sampleIdeas(
                 tags.some(
                   (t) => normalize(t.name) === normalize(r.tag_name ?? ""),
                 )) &&
-              (!r.text ||
-                foldVi(
-                  [i.title, i.body, ...tags.map((t) => t.name)].join(" "),
-                ).includes(foldVi(r.text))),
+              (!search ||
+                hasEveryTerm(
+                  search,
+                  searchKeys(
+                    [
+                      i.title,
+                      ...tags.map((t) => t.name),
+                      ...i.body.split("\n"),
+                    ],
+                    search.plain,
+                  ),
+                )),
           )
           .sort(
             (a, b) =>
@@ -271,6 +294,7 @@ export function sampleIdeas(
           total: r.cursor ? null : rows.length,
           library_id: r.cursor ? null : library,
           tag_names: r.cursor ? null : [...names.values()],
+          index_updating: false,
           next:
             last && start + items.length < rows.length
               ? { id: last.id, updated_utc_ms: last.updated_utc_ms }

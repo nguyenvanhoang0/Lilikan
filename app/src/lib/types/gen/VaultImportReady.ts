@@ -16,6 +16,10 @@ export type VaultImportReady = {
  */
 package_path: string, story_title: string | null, package_utc_ms: number, new_count: number, same_count: number, kind_counts: Array<ImportKindCount>, items: Array<ImportItem>, 
 /**
+ * Mục giống hệt, chỉ phải chọn khi mục ở `pulled_by` của nó được Sao chép.
+ */
+pulled_items: Array<ImportItem>, 
+/**
  * Trường khác kiểu giữa máy và gói; còn một trường thì cả lượt nhập bị từ chối.
  */
 conflicts: Array<ImportConflict>, story_copy_blocked: ImportCopyBlock | null, 

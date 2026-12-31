@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Cần xử lý.
 - **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G71`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 200–355 | 200–355 | 466 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 300–496 | 300–496 | 728 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 200–355 | 200–355 | 526 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 300–496 | 300–496 | 760 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 872 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–325 | 205–325 | 432 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 230–330 | 230–330 | 434 |
 | 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |

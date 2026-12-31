@@ -66,6 +66,7 @@
     next = $state.raw<IdeaCursor | null>(null);
   let total = $state(0),
     loading = $state(true),
+    updating = $state(false),
     busy = $state(false);
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
@@ -86,8 +87,10 @@
   });
   let searching = false,
     delay: ReturnType<typeof globalThis.setTimeout>,
+    recheck: ReturnType<typeof globalThis.setTimeout>,
     generation = 0,
     selection = 0;
+  const INDEX_RECHECK_MS = 1000;
   type Failure = { target: string; problem: string; retry: () => void };
   let failures = $state.raw<Failure[]>([]);
   const locked = $derived(
@@ -139,10 +142,12 @@
       failure(error, () => void init(), "init");
     }
   }
-  async function load(cursor?: IdeaCursor, keep = 0) {
+  // `quiet`: tự đọc lại trong lúc chỉ mục đang cập nhật, không nháy dòng «Đang đọc».
+  async function load(cursor?: IdeaCursor, keep = 0, quiet = false) {
     clearFailure("list");
+    globalThis.clearTimeout(recheck);
     const current = ++generation;
-    loading = true;
+    loading = !quiet;
     try {
       const request = {
         scope_id: scope || undefined,
@@ -169,9 +174,16 @@
       }
       items = cursor ? [...items, ...res.items] : res.items;
       next = res.next;
+      updating = res.index_updating;
+      if (updating)
+        recheck = globalThis.setTimeout(
+          () => void load(undefined, items.length, true),
+          INDEX_RECHECK_MS,
+        );
     } catch (error) {
-      if (current === generation)
-        failure(error, () => void load(cursor, keep), "list");
+      if (current !== generation) return;
+      updating = false;
+      failure(error, () => void load(cursor, keep), "list");
     } finally {
       if (current === generation) loading = false;
     }
@@ -408,6 +420,7 @@
     const unregister = registerPendingSave(drain);
     return () => {
       globalThis.clearTimeout(delay);
+      globalThis.clearTimeout(recheck);
       generation++;
       selection++;
       unregister();
@@ -536,7 +549,8 @@
         </MenuButton>
       </span>
     </div>
-    {#if loading}<p role="status">{t("ideas.live.loading")}</p>{/if}
+    {#if loading}<p role="status">{t("ideas.live.loading")}</p>
+    {:else if updating}<p role="status">{t("ideas.live.updating")}</p>{/if}
     {#if items.length}
       <div class="table">
         <div class="row head" aria-hidden="true">
@@ -590,7 +604,7 @@
             }}
           />{/if}
       </div>
-    {:else if !loading && !failures.length}
+    {:else if !loading && !updating && !failures.length}
       {#if scope || tag || life !== "all" || use !== "all" || text}
         <EmptyState
           title={t("ideas.no_match.title")}

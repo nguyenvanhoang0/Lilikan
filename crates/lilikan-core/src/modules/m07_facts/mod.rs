@@ -22,7 +22,10 @@ use crate::{
     },
     contracts::{
         timeline::v1::{NarrativeUnit, NarrativeUnitsRequest, TimelineProvider},
-        wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest, WikiProvider},
+        wiki::v1::{
+            Lifecycle, ProfileGetRequest, ResolveRequest, WikiProvider, base_value,
+            many_value_codes,
+        },
     },
     foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
 };
@@ -38,6 +41,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 /// Biên lưu theo ID. Ba chế độ ngoài phạm vi chỉ dùng để báo lỗi đầu vào.
@@ -69,6 +73,26 @@ pub struct StateAt {
     pub fact_ids: Vec<Uuid>,
 }
 
+/// Một điều của trường nhiều điều tại mốc. Các bản ghi cùng giá trị gộp làm một.
+#[derive(Debug, PartialEq)]
+pub struct StateItem {
+    pub value: Value,
+    /// Trống là chắc chắn.
+    pub reason: Option<&'static str>,
+    pub fact_ids: Vec<Uuid>,
+}
+
+/// Kết quả tra đủ phần của trường nhiều điều và giá trị nền.
+#[derive(Debug, PartialEq)]
+pub struct Reading {
+    /// Ở trường nhiều điều là kết quả của điều đầu, kèm căn cứ của mọi điều.
+    pub state: StateAt,
+    /// Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ.
+    pub items: Option<Vec<StateItem>>,
+    /// Giá trị ghi ở hồ sơ, chỉ có khi không bản ghi nào phủ mốc.
+    pub base: Option<Value>,
+}
+
 /// Phạm vi một thuộc tính trong giao dịch của bên gọi.
 pub struct Facts<'a, 'db> {
     pub tx: &'a Transaction<'db>,
@@ -94,6 +118,28 @@ fn missing() -> AppError {
 struct View {
     profile: Uuid,
     units: Vec<NarrativeUnit>,
+    /// Mã các trường nhiều điều của Truyện.
+    many: HashSet<String>,
+}
+
+/// Bản ghi «chỉ trong Chương này»: hai biên cùng một Chương, phủ trọn Chương đó.
+fn only_here(start: Bound, end: Bound) -> bool {
+    matches!((start, end), (Bound::Chapter(a), Bound::Chapter(b)) if a == b)
+}
+
+// Quy hai biên về khoảng nửa mở. `last` là đơn vị cuối của một Chương.
+fn span(
+    start: Bound,
+    end: Bound,
+    first: impl Fn(Bound) -> Option<u64>,
+    last: impl Fn(Bound) -> Option<u64>,
+) -> (Option<u64>, Option<u64>) {
+    let end = if only_here(start, end) {
+        last(end).map(|i| i + 1)
+    } else {
+        first(end)
+    };
+    (first(start), end)
 }
 
 impl View {
@@ -107,6 +153,17 @@ impl View {
                 _ => false,
             })
             .map(|u| u.index.get())
+    }
+    fn span(&self, start: Bound, end: Bound) -> (Option<u64>, Option<u64>) {
+        let last = |b| match b {
+            Bound::Chapter(c) => self
+                .units
+                .iter()
+                .rfind(|u| u.chapter_id == Some(c))
+                .map(|u| u.index.get()),
+            _ => self.index(b),
+        };
+        span(start, end, |b| self.index(b), last)
     }
     fn required(&self, b: Bound, field: &str) -> Result<u64, AppError> {
         match b {
@@ -146,12 +203,19 @@ enum Coverage {
 
 impl Fact {
     fn coverage(&self, v: &View, i: u64) -> Coverage {
-        coverage_within(
-            v.last_unit(),
-            (self.start, v.index(self.start)),
-            (self.end, v.index(self.end)),
-            i,
-        )
+        let (start, end) = v.span(self.start, self.end);
+        if self.nowhere(start) {
+            return Coverage::Outside;
+        }
+        coverage_within(v.last_unit(), (self.start, start), (self.end, end), i)
+    }
+    fn only_here(&self) -> bool {
+        only_here(self.start, self.end)
+    }
+    // Chương của bản ghi «chỉ trong Chương này» không còn trong mạch thì bản ghi không phủ đâu cả,
+    // không làm Chương khác thành chưa xác định.
+    fn nowhere(&self, start: Option<u64>) -> bool {
+        self.only_here() && start.is_none()
     }
 }
 
@@ -299,13 +363,25 @@ impl View {
             return Err(missing());
         }
         let units = narrative_units(tx, timeline, context_id)?;
-        Ok(View { profile, units })
+        let many = many_value_codes(tx, Uuid::from_bytes(story))?;
+        Ok(View {
+            profile,
+            units,
+            many,
+        })
     }
 }
 
 impl StateAt {
     // Tra tại mốc và tìm theo khoảng cùng chọn kết quả ở đây. Bản ghi vào theo thứ tự ID.
+    // Bản ghi «chỉ trong Chương này» thắng mọi khoảng đang phủ, nên khoảng bị đè không là căn cứ.
     fn pick<'f>(facts: impl Iterator<Item = (&'f Fact, Coverage)>) -> Self {
+        let mut facts: Vec<_> = facts
+            .filter(|(_, coverage)| !matches!(coverage, Coverage::Outside))
+            .collect();
+        if facts.iter().any(|(fact, _)| fact.only_here()) {
+            facts.retain(|(fact, _)| fact.only_here());
+        }
         let mut fact_ids = Vec::new();
         let mut value = None;
         let mut conflict = false;
@@ -337,17 +413,87 @@ impl StateAt {
         };
         Self { status, fact_ids }
     }
+
+    fn of_items(items: &[StateItem]) -> Self {
+        let mut fact_ids: Vec<_> = items.iter().flat_map(|i| &i.fact_ids).copied().collect();
+        fact_ids.sort_unstable();
+        let status = match items.first() {
+            None => Status::Empty,
+            Some(StateItem {
+                reason: Some(reason),
+                ..
+            }) => Status::Undetermined(reason),
+            Some(item) => Status::Value(item.value.clone()),
+        };
+        Self { status, fact_ids }
+    }
+}
+
+// Mỗi giá trị khác nhau là một điều. Có một bản ghi phủ chắc chắn thì điều đó chắc chắn.
+// Bản ghi vào theo thứ tự ID, kèm vị trí mốc đầu.
+fn items<'f>(facts: impl Iterator<Item = (&'f Fact, Coverage, Option<u64>)>) -> Vec<StateItem> {
+    type Order = (bool, Option<u64>);
+    let mut found: Vec<(Order, StateItem)> = vec![];
+    let mut known = HashMap::new();
+    for (fact, coverage, start) in facts {
+        let reason = match coverage {
+            Coverage::Outside => continue,
+            Coverage::Possible(reason) => Some(reason),
+            Coverage::Certain => fact.value.is_null().then_some("author_undecided"),
+        };
+        let order = (reason.is_some(), start);
+        let at = *known
+            .entry(fact.value.to_string())
+            .or_insert_with(|| found.len());
+        match found.get_mut(at) {
+            Some((best, item)) => {
+                if order < *best {
+                    *best = order;
+                    item.reason = reason;
+                }
+                item.fact_ids.push(fact.id);
+            }
+            None => found.push((
+                order,
+                StateItem {
+                    value: fact.value.clone(),
+                    reason,
+                    fact_ids: vec![fact.id],
+                },
+            )),
+        }
+    }
+    found.sort_by_key(|(order, item)| (*order, item.fact_ids.first().copied()));
+    found.into_iter().map(|(_, item)| item).collect()
 }
 
 impl Facts<'_, '_> {
     /// Tra theo thứ tự hiện tại. Lỗi phạm vi và tính năng theo P-M47, mốc thiếu trả notfound.object.
     pub fn state_at(&self, unit: Bound, phase: Phase) -> Result<StateAt, AppError> {
+        Ok(self.read_at(unit, phase)?.state)
+    }
+
+    /// Như [`Self::state_at`], kèm từng điều của trường nhiều điều và giá trị nền ở chỗ trống.
+    pub fn read_at(&self, unit: Bound, phase: Phase) -> Result<Reading, AppError> {
         let v = self.view(false)?;
         let i = v.phase_index(unit, phase)?;
         let facts = self.load(v.profile)?;
-        Ok(StateAt::pick(
-            facts.iter().map(|fact| (fact, fact.coverage(&v, i))),
-        ))
+        let (state, items) = if v.many.contains(self.attribute_code) {
+            let items = items(
+                facts
+                    .iter()
+                    .map(|fact| (fact, fact.coverage(&v, i), v.index(fact.start))),
+            );
+            (StateAt::of_items(&items), Some(items))
+        } else {
+            let covered = facts.iter().map(|fact| (fact, fact.coverage(&v, i)));
+            (StateAt::pick(covered), None)
+        };
+        let base = match state.status {
+            Status::Empty => base_value(self.tx, v.profile, self.attribute_code)?,
+            _ => None,
+        };
+        Ok(Reading { state, items, base })
     }
 }
 
