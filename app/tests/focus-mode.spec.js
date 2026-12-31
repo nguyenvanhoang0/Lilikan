@@ -965,11 +965,13 @@ for (const width of [1100, 1440])
     const box = await exit(page).boundingBox();
     expect(box.x + box.width).toBeLessThan(width / 2);
     expect(box.y + box.height).toBeLessThanOrEqual(600);
-    const { width: paper } = await writing(page).boundingBox();
+    // Vùng viết trải hết khung để bấm chỗ trống cũng viết được (P-F01): đo bề rộng của dòng chữ.
+    const line = writing(page).locator(":scope > p").first();
+    const { width: paper } = await line.boundingBox();
     await exit(page).click();
     await left(page);
     await expect(writing(page)).toBeFocused();
-    expect((await writing(page).boundingBox()).width).toBeCloseTo(paper, 0);
+    expect((await line.boundingBox()).width).toBeCloseTo(paper, 0);
   });
 
 test("closing an old version alone in its tab, in focus mode, goes back to writing", async ({
