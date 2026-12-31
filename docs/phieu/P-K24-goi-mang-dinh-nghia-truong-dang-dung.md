@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md).
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận.
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
@@ -24,7 +24,7 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 ## Bất biến
 
 1. Trường nào còn được dùng ở **bất kỳ** bảng nào trong gói thì định nghĩa đi theo đủ: tên, kiểu, đơn vị, cờ «nhiều điều».
-2. Gói cũ nhập được như nay. Không đè định nghĩa đang có ở máy này.
+2. Gói cũ nhập được như nay. Không đè định nghĩa đang có ở máy này, trừ bật «nhiều điều» ở ca 5.
 
 ## Bảng ca
 
@@ -34,7 +34,9 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 | 2 | Trường tự tạo chỉ có bản ghi theo Chương; trường trỏ tới hồ sơ khác | — | tên, kiểu còn |
 | 3 | Trường chỉ còn ở bản ghi đã gỡ, ở lượt gộp có thể hoàn tác | — | đi theo, để hoàn tác sau phục hồi vẫn chạy |
 | 4 | Trường tự tạo chưa dùng ở đâu | — | đi theo gói của phạm vi chứa nó; nay mất khi phục hồi |
-| 5 | Hai bên cùng mã trường, khác tên hay khác cờ | — | giữ bản máy này; khác **kiểu** thì theo luật từ chối sẵn có, không ghi nửa chừng |
+| 5 | Hai bên cùng mã trường: gói **bật** «nhiều điều», máy này tắt | — | bật theo, nêu ở kết quả nhập; không bản ghi nào mất, Chương 8 đọc như máy kia |
+| 5b | Gói tắt, máy này bật; khác tên | — | giữ bản máy này |
+| 5c | Khác **kiểu** | — | theo luật từ chối sẵn có, không ghi nửa chừng |
 | 6 | Gói tạo trước phiếu này | — | nhập như nay |
 | 7 | Nhập lại đúng gói; ngắt giữa chừng rồi làm lại | giữa hai lô | không trùng dòng |
 | 8 | Hồ sơ Dùng chung có trường tự tạo, dùng ở Truyện | — | định nghĩa theo phạm vi của hồ sơ, không chép sang Truyện |

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
-- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6.
+- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6. TL sửa 31/12 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710). TL sửa 1/1 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
 
 ## Mục lục đọc
@@ -51,7 +51,10 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 - Lõi đã nhận lượt `session_end` không đổi chữ: không tạo revision, ghi mốc cho bản đang có nếu bản đó chưa có mốc. Phần thiếu chỉ ở giao diện.
 - **Luật gửi:** chỉ gửi lượt chốt khi phiên này đã có ít nhất một lượt lưu ra revision mới, hoặc còn chữ khác bản đã lưu. Gõ rồi Hoàn tác về đúng bản đã lưu thì không gửi.
 - P-A92 xóa dấu so sánh theo lượt này: [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) sửa để mốc không có chữ mới thì không xóa.
-- Bỏ phần vá riêng ở Khôi phục của P-E25 nếu đường chung đã đủ.
+- **Còn chữ chưa lưu mà phiên chưa có lượt lưu nào ra revision mới:** gửi một lượt `auto` trước; lõi so bằng khóa nội dung nên gõ rồi Hoàn tác thì không ra revision. Ra revision mới mới gửi tiếp `session_end`. Không tự so JSON ở giao diện.
+- Lượt `auto` đang bay lúc khép phiên: đợi xong rồi vẫn gửi `session_end`; `#drain` nay thoát sớm khi hết chữ chờ.
+- **Giữ** `keepMark` ở `StudioPage.svelte`: Khôi phục khi phiên hôm nay chưa sửa gì (ca 6) không đi qua đường này.
+- Ca 7: phần không chạy thêm lượt sao lưu là của P-E97 (#1637, đang vào `main` ở #1680); không sửa `src-tauri/src/editor.rs`.
 
 ## Miền hỗ trợ
 
