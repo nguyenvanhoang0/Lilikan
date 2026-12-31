@@ -394,8 +394,8 @@ fn disabled_scopes(editor: &Editor, vault: &Vault) -> Result<Vec<RecordingScope>
             break;
         }
         offset += i64::try_from(page.stories.len()).unwrap_or(i64::MAX);
-        for story in page.stories {
-            let story_id = story.story_id;
+        for card in page.stories {
+            let story_id = card.story.story_id;
             if explicitly_off(ScopeTarget::Story(story_id), LocalSettingSource::Story)? {
                 scopes.push(RecordingScope::Story(story_id));
             }

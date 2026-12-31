@@ -34,7 +34,7 @@ async function start(page, { destination = "", query = "" } = {}) {
 }
 
 async function write(page) {
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Nước lên chậm.");

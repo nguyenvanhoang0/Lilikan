@@ -117,6 +117,7 @@ impl SearchProjector for NoteProjector {
     }
 }
 
+mod old_analyzer;
 mod rebuild;
 mod sources;
 
