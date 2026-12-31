@@ -2,22 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1210-tim-kiem.md), HD-343 đến HD-347, HD-349. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1210-tim-kiem.md), HD-343 đến HD-347, HD-349. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1661](https://github.com/nguyenvanhoang0/Lilikan/pull/1661).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1661 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333) ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) đã gộp #1595) ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã gộp #1564); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**11 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–176 | 60–176 | 394 |
-| 2 | `app/src/app/App.svelte` | dòng 1131–1164 | 1131–1164 | 106 |
-| 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 265–325 | 265–325 | 129 |
-| 4 | `app/src/lib/features/search/results.ts` | dòng 101–270 | 101–270 | 647 |
-| 5 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
+| 1 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
+| 2 | `app/src/lib/bridge/tauri-search.ts` | dòng 45–237 | 45–237 | 627 |
+| 3 | `app/src/app/App.svelte` | dòng 660–688 | 660–688 | 119 |
+| 4 | `app/src/app/App.svelte` | dòng 1335–1350 | 1335–1350 | 84 |
+| 5 | `app/src/app/App.svelte` | dòng 2405–2430 | 2405–2430 | 55 |
+| 6 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 1–350 | 1–350 | 974 |
+| 7 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 970 |
+| 8 | `app/src/lib/bridge/search.ts` | dòng 150–192 | 150–192 | 99 |
+| 9 | `app/src/lib/features/search/SearchResults.svelte` | dòng 115–230 | 115–230 | 282 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 55 |
+| 11 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–30 | 1–30 | 180 |
 
 ## Mục tiêu
 
@@ -38,8 +44,40 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 | 6 | Chương một chỗ khớp: chỉ một câu | có tới hai đoạn thật ở mỗi bên, chữ nhạt hơn, đúng mốc của kết quả |
 | 7 | Đoạn đầu, đoạn cuối Chương; đoạn kề trống | hiện phần có; bỏ qua đoạn trống |
 | 8 | Dòng khớp tên Chương ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md)) | đứng đầu danh sách, ghi «Khớp tên Chương», không tính vào số đoạn; ở trang nào cũng thấy |
-| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì tìm lại là app tự thử. P-G26 chưa gộp thì bỏ ca này, ghi ở Bàn giao |
+| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì tìm lại là app tự thử. |
 | 9 | Không có kết quả | thêm «Mới tìm trong bản hiện tại của các Chương và bản thảo; chưa tìm trong bản cũ.» và «Tìm trong Ý tưởng», «Tìm trong Wiki», mang theo câu đang gõ; công cụ tắt thì ẩn lối đó |
+
+## Phạm vi sửa
+
+`app/src/lib/features/search/`, `app/src/lib/bridge/`, `app/src/app/App.svelte` (nơi tìm), `app/src/lib/features/ideas/`, `app/src/lib/features/wiki-browse/` (nhận câu tìm qua địa chỉ), `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. `crates/lilikan-core/src/foundation/n2_library/story.rs`, `src-tauri/src/library.rs` và bộ thử, mô tả `lib_shelf_list` ở `lenh_nen_v0.toml` (phiếu cho phép): chỉ thêm `context_id`; tệp sinh.
+
+## Hợp đồng
+
+- Hàng 1b: B5 chỉ vẽ Quyển đang mở, ghi Chỗ lệch.
+- Không phải «Toàn kho»: chủ dự án chốt để sau (P-B27).
+- Xếp «viết gần nhất» bằng `edited_utc_ms` của [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) (Truyện chưa có bài nào đứng sau mọi Truyện đã viết), không thêm cách xếp thứ hai; phiếu này chỉ thêm `context_id` vào kết quả của `lib_shelf_list`.
+- Hàng 6: thêm `verRevisionGet` vào `SearchCommands` (cầu thật và cầu mẫu). Đọc lỗi, mốc đã dọn thì ẩn đoạn kề, đoạn trích vẫn còn. Đoạn kề tính trên mọi đoạn có chữ theo thứ tự, kể cả trong danh sách và trích dẫn. Hàng 6 đọc bằng `ver_revision_get` của P-E25 rồi lấy hai đoạn mỗi bên ở giao diện; chỉ thêm lệnh khi đo thấy Chương dài bị chậm, nêu ở PR.
+- Đoạn kề đọc khi chọn kết quả, không đọc cho cả danh sách.
+- [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) xong thì hàng 9 bỏ câu và lối của Wiki.
+- Khi `stalled` đúng thì màn đọc trạng thái mỗi 5 giây (nay 250 ms): tham số mới `hoi_lai_khi_ket` ở `[tim]`. Hết kẹt thì dải báo tự tắt.
+- Kẹt thì mỗi câu tìm **mới** được thử lại một lần, cách lần trước ít nhất 30 giây (P-G26); màn không cần nút.
+- Hàng 1: `lib_shelf_list` trả từng trang 24 Truyện, nên cầu nối đọc tới hết. Khóa của mỗi dòng ở «Trong» là ID, không phải loại. Đổi Truyện thì đọc lại mục lục của Truyện đó, không thì mất Quyển và dải mật độ.
+- Hàng 8: các dòng khớp tên Chương là một khối riêng trên đầu, ở trang nào và cách xếp nào cũng vậy; không vào số đoạn, không vào dải mật độ.
+- Hàng 9: địa chỉ nhận `?q=`. Ẩn hay hiện theo công cụ của Truyện đang chọn; đang tìm ở Thư viện thì theo Thư viện.
+- Hàng 10: «Truyện · Mùa gió chướng · bản chính hiện tại». Hàng 12: nơi sẽ về là màn đã mở Tìm kiếm («← Cài đặt», «← Mùa gió chướng»), không có thì «← Thư viện».
+- `SearchPage.svelte` đã 1.770 dòng: phần mới để ở tệp riêng.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 60 Truyện.
+- **Ngoài miền:** tìm nhiều Truyện một lượt; tìm từ rời, phân biệt hoa thường ([P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md)).
+
+## Phần 2 · Dòng phạm vi, bàn phím, câu dài và khoảng cách
+
+Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
 | 10 | Dòng phạm vi chỉ ghi «Truyện · Mùa gió chướng» | thêm «bản chính hiện tại» như B5 (MD-241) |
 | 11 | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả (HD-343) | chạy khi con trỏ ở danh sách (dòng, đoạn trích), trừ ô nhập và dải mật độ; trong Xem nhanh chỉ lấy ← →, còn ↑ ↓ để cuộn; đang ở đoạn trích thì → sang đoạn trích kế. Chú giải của bốn nút ghi phím |
 | 12 | «← Trở lại vùng viết» ở đầu trang sáng cả khi chưa viết gì, rồi đưa về Thư viện hay Cài đặt (HD-344) | có nơi đang viết thì ghi tên, dài thì «…», chú giải «Esc · câu tìm vẫn được giữ»; chưa có thì ghi đúng nơi sẽ về, «← Thư viện». Hai nút trong trang dùng một câu |
@@ -47,26 +85,6 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 | 14 | Băng «Đang có 1 điều kiện Nâng cao» không nói điều kiện đang không áp; ô trống vẫn ghi «Khớp không dấu» (HD-346) | thêm «Điều kiện vẫn giữ nhưng chỉ áp khi ở mức Nâng cao.»; ô trống thì ẩn nhãn |
 | 15 | Rê dải mật độ không thấy tên Chương ngay; không có lời chỉ cách dùng (HD-347) | dòng «Đang xem» hiện tên và số đoạn của vạch gần nhất khi rê; không chọn gì thì «Bấm vào cột để mở Chương · ←/→ đi qua các Chương có khớp» |
 | 16 | «Thử lại» dính vào khối lỗi (HD-349) | cách `--space-3` |
-
-## Phạm vi sửa
-
-`app/src/lib/features/search/`, `app/src/lib/bridge/`, `app/src/app/App.svelte` (nơi tìm), màn Ý tưởng, Wiki (nhận câu tìm qua địa chỉ), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. `crates/lilikan-core/src/foundation/n2_library/story.rs`, `src-tauri/src/library.rs` và bộ thử, mô tả `lib_shelf_list` ở `lenh_nen_v0.toml` (phiếu cho phép): chỉ thêm `context_id`; tệp sinh.
-
-## Hợp đồng
-
-- Hàng 1b: B5 chỉ vẽ Quyển đang mở, ghi Chỗ lệch.
-- Không phải «Toàn kho»: chủ dự án chốt để sau (P-B27).
-- Xếp «viết gần nhất» bằng `edited_utc_ms` của [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) (Truyện chưa có bài nào đứng sau mọi Truyện đã viết), không thêm cách xếp thứ hai; phiếu này chỉ thêm `context_id` vào kết quả của `lib_shelf_list`.
-- Hàng 6 đọc bằng `ver_revision_get` của P-E25 rồi lấy hai đoạn mỗi bên ở giao diện; chỉ thêm lệnh khi đo thấy Chương dài bị chậm, nêu ở PR.
-- Đoạn kề đọc khi chọn kết quả, không đọc cho cả danh sách.
-- [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) xong thì hàng 9 bỏ câu và lối của Wiki.
-- Khi `stalled` đúng thì màn đọc trạng thái thưa hơn (nay mỗi 250 ms).
-- Kẹt thì mỗi câu tìm **mới** được thử lại một lần, cách lần trước ít nhất 30 giây (P-G26); màn không cần nút.
-
-## Miền hỗ trợ
-
-- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 60 Truyện.
-- **Ngoài miền:** tìm nhiều Truyện một lượt; tìm từ rời, phân biệt hoa thường ([P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md)).
 
 ## Tiến độ
 
