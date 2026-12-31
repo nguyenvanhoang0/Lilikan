@@ -94,6 +94,8 @@ pub struct Definition {
     pub builtin: bool,
     pub sort: i64,
     pub created_utc_ms: UtcMs,
+    /// Giữ được nhiều điều cùng lúc ở Dữ kiện theo mốc.
+    pub many: bool,
 }
 
 impl Definition {
@@ -200,6 +202,9 @@ pub(super) fn create_suggested(
             sort: next_sort(tx, scope)?,
         };
         insert_definition(tx, scope, &definition, true, now)?;
+        if suggestion.many {
+            write_many(tx, scope, &suggestion.code, true)?;
+        }
         Ok(suggestion.code.clone())
     })
 }
@@ -335,7 +340,7 @@ pub(super) fn read_definition(
 }
 
 const DEFINITION_COLUMNS: &str =
-    "SELECT attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms
+    "SELECT attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms, many
      FROM wiki_attribute_defs";
 
 fn definition_row(row: &Row<'_>) -> rusqlite::Result<Definition> {
@@ -351,6 +356,7 @@ fn definition_row(row: &Row<'_>) -> rusqlite::Result<Definition> {
         builtin: row.get(8)?,
         sort: row.get(9)?,
         created_utc_ms: row.get(10)?,
+        many: row.get(11)?,
     })
 }
 
@@ -457,8 +463,41 @@ pub fn set_definition_hidden(
     })
 }
 
+fn write_many(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    code: &str,
+    many: bool,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE wiki_attribute_defs SET many = ?3 WHERE scope_id = ?1 AND attribute_code = ?2",
+        params![scope_id.as_bytes(), code, many],
+    )?;
+    Ok(())
+}
+
+/// Đổi trường giữa một giá trị và nhiều điều cùng lúc, không đụng bản ghi nào theo mốc.
+/// Đặt lại cùng lựa chọn thì thành công. Mã thiếu trả `notfound.object`, trường khác kiểu Chữ
+/// trả `input.invalid`. Khi Wiki tắt trả `module.off`.
+pub fn set_definition_many(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    many: bool,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        let kind = read_definition(tx, scope_id, code)?.kind;
+        if many && kind != ValueKind::Text {
+            return Err(invalid("many"));
+        }
+        write_many(tx, scope_id, code, many)
+    })
+}
+
 /// Đổi kiểu khi trường chưa có giá trị trong phạm vi. Nếu đã dùng, trả `conflict.state`;
 /// thiếu định nghĩa trả `notfound.object`. Giữ nguyên tùy chọn lưu sẵn.
+/// Rời kiểu Chữ thì trường về một giá trị.
 /// Khi Wiki tắt trả `module.off`.
 pub fn change_definition_kind(
     vault: &Vault,
@@ -481,7 +520,8 @@ pub fn change_definition_kind(
             return Err(AppError::new("conflict.state").with_detail("Field kind is already in use"));
         }
         tx.execute(
-            "UPDATE wiki_attribute_defs SET value_kind = ?3, ref_kind = ?4
+            "UPDATE wiki_attribute_defs SET value_kind = ?3, ref_kind = ?4,
+                 many = many AND ?3 = 'text'
              WHERE scope_id = ?1 AND attribute_code = ?2",
             params![scope_id.as_bytes(), code, kind.code(), kind.ref_kind()],
         )?;
