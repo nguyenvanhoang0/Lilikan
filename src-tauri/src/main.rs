@@ -405,21 +405,26 @@ fn desktop_builder<R: tauri::Runtime>(
     ))
 }
 
+/// Bốn hộp chọn của hệ điều hành mà các lệnh dùng.
+struct Pickers {
+    folder: FolderPicker,
+    zip: FolderPicker,
+    image: FolderPicker,
+    save: SavePicker,
+}
+
 fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     home_folders: HomeFolders,
-    pick_folder: FolderPicker,
-    pick_zip: FolderPicker,
-    pick_image: FolderPicker,
-    pick_save: SavePicker,
+    pickers: Pickers,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None)
-        .with_zip_picker(pick_zip)
-        .with_image_picker(pick_image)
-        .with_save_picker(pick_save)
+    let state = AppState::new(directory, pickers.folder, None)
+        .with_zip_picker(pickers.zip)
+        .with_image_picker(pickers.image)
+        .with_save_picker(pickers.save)
         .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
@@ -497,10 +502,12 @@ fn main() -> Result<(), AppError> {
                 app,
                 directory,
                 home_folders,
-                pick_folder,
-                pick_zip,
-                pick_image,
-                pick_save,
+                Pickers {
+                    folder: pick_folder,
+                    zip: pick_zip,
+                    image: pick_image,
+                    save: pick_save,
+                },
                 started,
             )?;
             app.manage(window_memory);
