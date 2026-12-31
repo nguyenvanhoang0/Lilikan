@@ -14,7 +14,14 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import type { FocusRegion } from "./focus-region";
   import FrameArea from "./FrameArea.svelte";
-  import type { FrameGap, LayoutId, LayoutRatios, Size } from "./layout";
+  import {
+    layoutFits,
+    STRIP_HEIGHT,
+    type FrameGap,
+    type LayoutId,
+    type LayoutRatios,
+    type Size,
+  } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
   import type {
     DocPicker,
@@ -61,6 +68,7 @@
     type SpaceChange,
     type Workspace,
   } from "./tabs";
+  import type { StripMenu } from "./strip-menu";
   import TabStrip from "./TabStrip.svelte";
 
   interface Props {
@@ -73,6 +81,11 @@
     body: Snippet<[Frame, boolean, boolean]>;
     // Thanh chung trên mọi khung, chỉ có ở tab chứa khung (A0 `.fbar`).
     toolbar?: Snippet;
+    // Nút về, đứng đầu dải tab, và lệnh thêm vào menu ⋯ của dải (phiếu P-F63).
+    before?: Snippet;
+    menu?: StripMenu;
+    // Dải báo giữa các thanh trên cùng và khung viết; nơi dùng không vẽ gì thì không chiếm chỗ.
+    notices?: Snippet;
     // Chân khung (A0 `.ff`).
     foot?: Snippet<[Frame]>;
     // Khung đang chờ nhận quyền sửa; trong lúc đó khung cũ hiện chỉ đọc để tác giả còn đổi ý.
@@ -105,6 +118,9 @@
     close,
     body,
     toolbar,
+    before,
+    menu,
+    notices,
     foot,
     moving = null,
     documents,
@@ -412,6 +428,9 @@
     height: panels?.clientHeight ?? 0,
   });
 
+  // Bài đang viết cùng hai cột so sánh là ba cột chữ: vùng khung phải đủ chỗ cho bố cục Ba cột (phiếu P-F63).
+  const fitsComparison = () => layoutFits("col3", areaSize(), space.frameGap);
+
   function showDoc(next: Workspace, doc: NewFrame): void {
     const { docId, snapshot, screen } = doc;
     const opened = findDoc(next, docId, snapshot, screen)?.frame.id;
@@ -446,6 +465,12 @@
         { kind: "no_room", tabId, frame: doc, reason },
         from === "address" ? focusContent : null,
       );
+    } else if (
+      plan.kind === "open" &&
+      doc.snapshot?.compareWith &&
+      !fitsComparison()
+    ) {
+      showDoc(openFrameInNewTab(space, doc), doc);
     } else if (plan.kind === "open") {
       const { tabId, layout } = plan;
       showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), doc);
@@ -650,7 +675,7 @@
 
 <svelte:window onkeydowncapture={onKeydown} onkeydown={onEscape} />
 
-<div class="studio" bind:this={root}>
+<div class="studio" bind:this={root} style:--strip-height={`${STRIP_HEIGHT}px`}>
   <TabStrip
     bind:this={strip}
     {space}
@@ -667,11 +692,15 @@
     onlayout={(layout: LayoutId) =>
       update(setLayout(space, current.id, layout))}
     ongap={toggleGap}
+    {before}
+    {menu}
   />
 
   {#if toolbar && current.viewId === null}
     <div class="toolbar" data-toolbar>{@render toolbar()}</div>
   {/if}
+
+  {@render notices?.()}
 
   <div
     class="panels"
@@ -777,7 +806,6 @@
 <style>
   .studio {
     /* Cỡ theo A0 mà bộ token chưa có; các thành phần con dùng chung. */
-    --strip-height: 44px;
     --tab-height: 36px;
     --frame-header-height: 42px;
     --compact-control: 28px;

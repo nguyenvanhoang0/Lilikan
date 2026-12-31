@@ -9,6 +9,7 @@ use crate::{
         UtcMs,
         error::{AppError, FieldError},
         id::{DocId, LibraryId, StoryId, VolumeId},
+        language::same_language,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -167,12 +168,6 @@ fn validate_revision(
         return Err(invalid("source_revision_id"));
     }
     Ok(())
-}
-
-/// Biến thể vùng của cùng ngôn ngữ BCP 47 không tạo thành cặp dịch.
-pub(super) fn same_language(left: &str, right: &str) -> bool {
-    let primary = |tag: &str| tag.split('-').next().map(str::to_ascii_lowercase);
-    primary(left) == primary(right)
 }
 
 pub(super) fn invalid(field: &str) -> AppError {

@@ -80,6 +80,7 @@
   "studio_tabs.tab.edit": "{name} · giữ quyền sửa",
   "studio_tabs.tab.hint": "{name} · Ctrl+{number}",
   "studio_tabs.tab.main": "{name} · có bản chính",
+  "studio_tabs.tab.heading": "Tab",
   "studio_tabs.tab.menu": "Lệnh của tab",
   "studio_tabs.tab.rename": "Đổi tên",
   "studio_tabs.tab.rename_input": "Tên tab",

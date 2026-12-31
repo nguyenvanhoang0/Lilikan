@@ -1,0 +1,190 @@
+//! Nghiệm thu P-F16 qua IPC trên kho thật: dùng chung, thôi dùng và sao chép hồ sơ.
+use super::*;
+
+/// Kho có Wiki bật ở Thư viện và ở một Truyện chưa có Chương.
+fn shared() -> (tempfile::TempDir, Harness, Uuid, Uuid) {
+    let (root, a, story) = setup(ModuleLevel::Basic);
+    let library = a.state().session().unwrap().library_id().unwrap();
+    level(&a, ScopeTarget::Library(library), ModuleLevel::Basic);
+    (root, a, library.0, story)
+}
+
+fn level(a: &Harness, target: ScopeTarget, level: ModuleLevel) {
+    cfg_module_set(
+        &a.state().session().unwrap().vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target,
+            change: ModuleChange::Module {
+                module_code: "m02_wiki".into(),
+                level: level.into(),
+            },
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+}
+
+fn story(a: &Harness) -> Uuid {
+    let made = a.call("lib_story_create", json!({"op_id":op()}));
+    let id = serde_json::from_value(made["story_id"].clone()).unwrap();
+    level(a, ScopeTarget::Story(StoryId(id)), ModuleLevel::Basic);
+    id
+}
+
+fn request(id: &str, story: Uuid) -> Value {
+    json!({"op_id":op(),"profile_id":id,"story_id":story})
+}
+
+fn listed(a: &Harness, scope: Uuid) -> Vec<Value> {
+    a.call("wiki_profile_list", json!({"scope_id":scope}))["items"]
+        .as_array()
+        .unwrap()
+        .clone()
+}
+
+fn found(a: &Harness, scope: Uuid, text: &str) -> usize {
+    a.call("wiki_profile_find", json!({"scope_id":scope,"text":text}))["matches"]
+        .as_array()
+        .unwrap()
+        .len()
+}
+
+fn refused(a: &Harness, command: &str, req: Value) -> Value {
+    a.invoke(command, req).unwrap_err()
+}
+
+/// Đặt trường tham chiếu tự tạo `code` của hồ sơ trỏ tới `target`.
+fn point(a: &Harness, scope: Uuid, id: &str, name: &str, target: &str) {
+    let made = a.call(
+        "wiki_definition_create",
+        json!({"op_id":op(),"scope_id":scope,"name":name,"kind":"ref"}),
+    );
+    a.call(
+        "wiki_section_add",
+        json!({"op_id":op(),"profile_id":id,"section_code":"overview"}),
+    );
+    a.call(
+        "wiki_attribute_set",
+        json!({"op_id":op(),"profile_id":id,"section_code":"overview",
+            "attribute_id":op(),"attribute_code":made["attribute_code"],"value":{"kind":"ref","targets":[target]}}),
+    );
+}
+
+// Ca 1, 4, 6: Truyện chưa có Chương thấy và tìm được hồ sơ; gửi lại chỉ một quan hệ.
+#[test]
+fn a_story_without_chapters_lists_and_finds_the_shared_profile() {
+    let (_root, a, library, s) = shared();
+    let id = create(&a, library, "Ông Sáu");
+    assert!(listed(&a, s).is_empty());
+    assert_eq!(get(&a, &id)["used_in"], json!([]));
+    let share = request(&id, s);
+    for _ in 0..2 {
+        assert_eq!(a.call("wiki_profile_share", share.clone()), json!({}));
+    }
+    let rows = listed(&a, s);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        (&rows[0]["id"], &rows[0]["shared"]),
+        (&json!(id), &json!(true))
+    );
+    assert_eq!(found(&a, s, "ong sau"), 1);
+    let used_in = get(&a, &id)["used_in"].clone();
+    assert_eq!(used_in.as_array().unwrap().len(), 1);
+    assert_eq!(used_in[0]["id"], json!(s));
+    assert_eq!(used_in[0]["use_count"], 0);
+
+    let unshare = request(&id, s);
+    for _ in 0..2 {
+        assert_eq!(a.call("wiki_profile_unshare", unshare.clone()), json!({}));
+    }
+    assert!(listed(&a, s).is_empty());
+    assert_eq!(found(&a, s, "ong sau"), 0);
+    assert_eq!(listed(&a, library).len(), 1);
+}
+
+// Ca 2: số chỗ còn trỏ tới đọc được trước khi bấm; lõi từ chối thì quan hệ còn nguyên.
+#[test]
+fn refuses_to_stop_sharing_while_the_story_points_at_it() {
+    let (_root, a, library, s) = shared();
+    let id = create(&a, library, "Ông Sáu");
+    a.call("wiki_profile_share", request(&id, s));
+    let own = create(&a, s, "Hạnh");
+    point(&a, s, &own, "Người quen", &id);
+    assert_eq!(get(&a, &id)["used_in"][0]["use_count"], 1);
+    let error = refused(&a, "wiki_profile_unshare", request(&id, s));
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(listed(&a, s).len(), 2);
+}
+
+// Ca 3, 6: bản mới có tên khác, nhãn, nguồn; phần bị bỏ có tên; gửi lại không tạo bản thứ hai.
+#[test]
+fn copies_to_another_story_and_names_what_was_left_out() {
+    let (_root, a, _library, s) = shared();
+    let other = story(&a);
+    let friend = create(&a, s, "Bà Tư");
+    let id = create(&a, s, "Ông Sáu");
+    a.call(
+        "wiki_alias_add",
+        json!({"op_id":op(),"profile_id":id,"text":"Sáu Lé"}),
+    );
+    a.call(
+        "wiki_profile_types_set",
+        json!({"op_id":op(),"profile_id":id,"type_codes":["character"]}),
+    );
+    point(&a, s, &id, "Người quen", &friend);
+
+    let req = request(&id, other);
+    let copy = a.call("wiki_profile_copy", req.clone());
+    assert_eq!(copy["profile_id"], req["op_id"]);
+    assert_eq!(copy["replayed"], false);
+    assert_eq!(copy["omitted_refs"], json!([{"id":friend,"title":"Bà Tư"}]));
+    assert_eq!(copy["omitted_fields"], json!([]));
+    let again = a.call("wiki_profile_copy", req);
+    assert_eq!(
+        (
+            &again["profile_id"],
+            &again["replayed"],
+            &again["omitted_refs"]
+        ),
+        (&copy["profile_id"], &json!(true), &json!([]))
+    );
+    assert_eq!(listed(&a, other).len(), 1);
+
+    let made = get(&a, copy["profile_id"].as_str().unwrap());
+    assert_eq!(made["title"], "Ông Sáu");
+    assert_eq!(made["aliases"][0]["text"], "Sáu Lé");
+    assert_eq!(made["type_codes"], json!(["character"]));
+    assert_eq!(made["copied_from"], json!({"id":id,"title":"Ông Sáu"}));
+    assert_eq!(get(&a, &id)["copied_from"], Value::Null);
+}
+
+// Ca 5, 7: Wiki tắt ở Truyện đích, hồ sơ ở Lưu trữ, kho chỉ đọc.
+#[test]
+fn refuses_when_the_target_or_the_profile_is_unavailable() {
+    let (_root, a, library, s) = shared();
+    let id = create(&a, library, "Ông Sáu");
+    let commands = ["wiki_profile_share", "wiki_profile_copy"];
+    let all = |code: &str| {
+        for command in commands {
+            assert_eq!(refused(&a, command, request(&id, s))["code"], code);
+        }
+    };
+    level(&a, ScopeTarget::Story(StoryId(s)), ModuleLevel::Off);
+    all("module.off");
+    level(&a, ScopeTarget::Story(StoryId(s)), ModuleLevel::Basic);
+    a.call(
+        "wiki_profile_archive",
+        json!({"op_id":op(),"profile_id":id}),
+    );
+    all("conflict.state");
+    a.call(
+        "wiki_profile_restore",
+        json!({"op_id":op(),"profile_id":id}),
+    );
+    reopen_read_only(&a);
+    for command in commands {
+        assert!(a.invoke(command, request(&id, s)).is_err());
+    }
+    assert!(listed(&a, s).is_empty());
+}

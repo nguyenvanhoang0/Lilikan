@@ -28,7 +28,8 @@
     situation: ViewState;
     profileHref: (id: string) => string;
     memory?: BrowseState;
-    oncreate?: () => void;
+    // Nhận nguồn đang lọc, để hồ sơ mới vào đúng nơi đang xem.
+    oncreate?: (source: WikiFilter["source"]) => void;
     onretry: () => void;
   }
 
@@ -138,7 +139,7 @@
     <Button
       label={t("wiki_browse.list.create")}
       disabled={situation === "read_only"}
-      onclick={oncreate}
+      onclick={() => oncreate(view.source)}
     />
   {/if}
 {/snippet}

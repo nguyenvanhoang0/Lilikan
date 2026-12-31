@@ -14,6 +14,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { filterRows } from "./browse";
   import { guardRoute } from "./leave-guard";
   import {
     errorText,
@@ -25,6 +26,7 @@
   } from "./live";
   import {
     findSameName,
+    findUnusedShared,
     readScopes,
     type SameName,
     type ScopeChoices,
@@ -33,13 +35,13 @@
   import { PendingOp } from "../../bridge/pending-op";
   import TypeChecks from "./TypeChecks.svelte";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
 
   // Phiếu P-E05: tra trùng tên sau 200 ms ngưng gõ.
   const LOOKUP_DELAY_MS = 200;
 
   const commands = appCommands();
-  const { folder } = session(commands);
+  const { folder, view: browse } = session(commands);
   const readOnly = $derived(commands.readOnly());
   const ops = new PendingOp();
 
@@ -75,7 +77,8 @@
     void attempt;
     let active = true;
     loadError = undefined;
-    readScopes(commands).then(
+    const shared = untrack(() => params.get("source") === "shared");
+    readScopes(commands, shared).then(
       (read) => {
         if (!active) return;
         choices = read;
@@ -130,7 +133,7 @@
     if (!text || !scope_id || composing || wikiOff) return;
     let active = true;
     const timer = globalThis.setTimeout(() => {
-      findSameName(commands, scope_id, text).then(
+      findTaken(scope_id, text).then(
         (found) => {
           if (active && untrack(() => phase) === "idle") same = found;
         },
@@ -143,6 +146,17 @@
       globalThis.clearTimeout(timer);
     };
   });
+
+  // Tên đã có ở phạm vi đang chọn, không thì ở Dùng chung mà Truyện chưa dùng.
+  async function findTaken(
+    scope_id: string,
+    text: string,
+  ): Promise<SameName | undefined> {
+    const libraryId = choices?.libraryId ?? null;
+    const taken = await findSameName(commands, scope_id, text);
+    if (taken || libraryId === null || scope_id === libraryId) return taken;
+    return findUnusedShared(commands, libraryId, text);
+  }
 
   // Đang trùng tên thì chờ tác giả chọn ở dải báo.
   function settle(): void {
@@ -160,7 +174,7 @@
     try {
       // Gửi lại thì không tra: hồ sơ của lượt trước có thể đã có và mang đúng tên này.
       if (!evenIfSame && !resending) {
-        same = await findSameName(commands, request.scope_id, request.title);
+        same = await findTaken(request.scope_id, request.title);
         if (same || left) {
           phase = "idle";
           return;
@@ -170,7 +184,7 @@
         commands.wikiProfileCreate({ op_id, ...request }),
       );
       phase = "created";
-      open(profile_id, request.title);
+      open(profile_id, createdText(request));
     } catch (error) {
       if (isWikiOff(error)) commands.features.invalidate(target);
       phase = ops.unsure ? "unsure" : "idle";
@@ -178,10 +192,62 @@
     }
   }
 
-  function open(id: string, created: string): void {
+  // Danh sách đang lọc mà không có hồ sơ mới thì thông báo ghi nơi chứa, để tác giả biết tìm ở đâu.
+  function createdText(request: {
+    scope_id: string;
+    title: string;
+    type_codes: string[];
+  }): string {
+    const place =
+      choices?.options.find(({ value }) => value === request.scope_id)?.label ??
+      "";
+    const shared = request.scope_id === choices?.libraryId;
+    const row = {
+      id: "",
+      shared,
+      title: request.title,
+      other_names: [],
+      tags: [],
+      types: request.type_codes,
+      summary: "",
+      updated_utc_ms: 0,
+      source: shared
+        ? { kind: "shared" as const }
+        : { kind: "story" as const, title: place },
+    };
+    return filterRows([row], browse.view).length > 0
+      ? t("wiki_browse.new.created", { title: request.title })
+      : t("wiki_browse.new.created_in", { title: request.title, place });
+  }
+
+  // «Dùng hồ sơ đó trong Truyện này»: không tạo gì, thêm hồ sơ Dùng chung vào Truyện rồi mở nó.
+  async function useShared(found: SameName): Promise<void> {
+    if (readOnly || phase === "sending" || phase === "created") return;
+    const story_id = scope;
+    const place =
+      choices?.options.find(({ value }) => value === story_id)?.label ?? "";
+    phase = "sending";
+    failure = undefined;
+    try {
+      await ops.run(`share:${found.id}:${story_id}`, (op_id) =>
+        commands.wikiProfileShare({ op_id, profile_id: found.id, story_id }),
+      );
+      phase = "created";
+      open(
+        found.id,
+        t("wiki_browse.toast.shared", { name: found.title, story: place }),
+      );
+    } catch (error) {
+      if (isWikiOff(error)) commands.features.invalidate(target);
+      phase = ops.unsure ? "unsure" : "idle";
+      failure = { error, again: () => void useShared(found) };
+    }
+  }
+
+  function open(id: string, message: string): void {
     if (commands.vaultFolder() !== folder) return;
     void publishProfile(commands, id);
-    showToast({ message: t("wiki_browse.new.created", { title: created }) });
+    showToast({ message });
     if (left) return;
     // Thay địa chỉ và giữ đường về của trang này, để Quay lại không về trang trống.
     const { history, location } = globalThis;
@@ -232,10 +298,18 @@
 </script>
 
 {#snippet sameActions()}
-  <Button
-    label={t("wiki_browse.new.same_open")}
-    onclick={() => same && (globalThis.location.hash = profileHref(same.id))}
-  />
+  {#if same?.unused}
+    <Button
+      label={t("wiki_browse.new.shared_use")}
+      disabled={locked || wikiOff}
+      onclick={() => same && void useShared(same)}
+    />
+  {:else}
+    <Button
+      label={t("wiki_browse.new.same_open")}
+      onclick={() => same && (globalThis.location.hash = profileHref(same.id))}
+    />
+  {/if}
   <Button
     label={t("wiki_browse.new.same_create")}
     variant="primary"

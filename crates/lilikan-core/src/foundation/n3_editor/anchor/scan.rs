@@ -19,6 +19,11 @@ use crate::{
 };
 
 mod edit;
+mod flow;
+mod hunks;
+mod rebind;
+mod span;
+mod verbatim;
 use edit::ParagraphEdit;
 
 /// Lý do dấu biên chưa đủ để tự gắn lại.
@@ -43,10 +48,19 @@ pub struct AnchorSaveNotice<'a> {
     pub now: UtcMs,
 }
 
-/// Neo đã mất trước lượt lưu, có chữ trích vừa trở về đúng vùng của lần gắn `lost`.
+/// Neo đã mất trước lượt lưu, có chữ vừa trở về đúng vùng của lần gắn `lost`. Vai vùng hai đầu còn xét
+/// các lần gắn trước nữa, và chỗ duy nhất có nguyên văn.
 pub struct ReturningAnchor {
     pub anchor_id: Uuid,
     pub lost: AnchorBinding,
+    /// Chỗ sẽ gắn trong bản vừa lưu.
+    pub range: AnchorRange,
+    /// Chữ ở `range`, là nguyên văn của lần gắn mới.
+    excerpt: Option<String>,
+    /// Neo khác của cùng phần sở hữu đang giữ, hoặc cùng đòi, chỗ này. Chỉ có ở vai vùng hai đầu.
+    pub rivals: Vec<Uuid>,
+    /// Chữ vừa về đúng chỗ cũ, nên vùng kề đã lan sang thì nhường lại.
+    came_back: bool,
 }
 
 /// Phần sở hữu neo nhận kết quả trong giao dịch Workspace của lượt lưu.
@@ -63,8 +77,21 @@ pub trait AnchorSaveHook: Send + Sync {
         &[]
     }
 
-    /// Chọn neo được gắn trong các neo có chữ vừa trở về. N3 gọi sau khi neo còn chỗ đã dời xong,
-    /// nên vị trí đọc được là vị trí trong bản vừa lưu. Lỗi làm quay lui lượt lưu.
+    /// Vai của neo là một vùng có hai đầu (P-G36): sửa chữ bên trong không làm mất chỗ, và neo đã mất
+    /// luôn được thử lại. Vai khác tìm đúng chữ trích.
+    fn span_roles(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Bảng mà `apply` tự chuyển sang lần gắn mới. Chỉ các bảng này trỏ tới lần gắn thì N3 được
+    /// cập nhật lần gắn đó tại chỗ và không gọi `apply`, vì số lần gắn không đổi.
+    fn followed_tables(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Chọn neo được gắn trong các neo có chữ vừa trở về. Neo tìm theo chữ trích: N3 gọi sau khi neo
+    /// còn chỗ đã dời xong, nên vị trí đọc được là vị trí trong bản vừa lưu. Vai vùng hai đầu: gọi
+    /// trước khi ghi, chỗ tranh nhau nằm ở `rivals`. Lỗi làm quay lui lượt lưu.
     fn choose_returning(
         &self,
         _tx: &Transaction<'_>,
@@ -115,7 +142,8 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         !anchor.is_lost
             || hooks.iter().any(|hook| {
                 hook.owner_part() == anchor.owner
-                    && hook.returning_roles().contains(&anchor.role.as_str())
+                    && (hook.returning_roles().contains(&anchor.role.as_str())
+                        || hook.span_roles().contains(&anchor.role.as_str()))
             })
     });
 
@@ -147,21 +175,36 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
 
     let mut scanned = Vec::new();
     let mut returning: BTreeMap<_, Vec<ReturningAnchor>> = BTreeMap::new();
+    let mut spans: BTreeMap<_, (Vec<_>, Vec<_>)> = BTreeMap::new();
     for Candidate {
         anchor_id,
         owner,
+        role,
         is_lost,
-        ..
     } in anchors
     {
         if let Some((&owner, &hook)) = active.get_key_value(owner.as_str())
             && let Some(original) = read_current(tx, anchor_id)?
         {
+            if hook.span_roles().contains(&role.as_str()) {
+                let (live, lost) = spans.entry(owner).or_default();
+                if is_lost { lost } else { live }.push(span::Item {
+                    anchor_id,
+                    binding: original,
+                });
+                continue;
+            }
             if is_lost {
                 if sources.brings_back(&original)? {
+                    let mut range = original.range.clone();
+                    range.revision_id = revision_id;
                     returning.entry(owner).or_default().push(ReturningAnchor {
                         anchor_id,
+                        excerpt: original.boundary_excerpt.clone(),
                         lost: original,
+                        range,
+                        rivals: Vec::new(),
+                        came_back: true,
                     });
                 }
                 continue;
@@ -194,7 +237,10 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 let mut range = original.range.clone();
                 range.revision_id = revision_id;
                 (range.start.offset, range.end.offset) = place.offsets;
-                AnchorSaveChange::Relinked(relink_found(tx, *anchor_id, original, &range, now)?)
+                let excerpt = original.boundary_excerpt.as_deref();
+                AnchorSaveChange::Relinked(relink_found(
+                    tx, *anchor_id, original, &range, excerpt, now,
+                )?)
             }
             Outcome::Problem(problem) => AnchorSaveChange::NeedsRelink(*problem),
         };
@@ -209,14 +255,30 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         )?;
     }
 
+    let mut chosen = Vec::new();
     for (owner, found) in returning {
-        let Some(&hook) = active.get(owner) else {
-            continue;
-        };
-        for ReturningAnchor { anchor_id, lost } in hook.choose_returning(tx, target, found)? {
-            let mut range = lost.range.clone();
-            range.revision_id = revision_id;
-            let binding_no = relink_found(tx, anchor_id, &lost, &range, now)?;
+        if let Some(&hook) = active.get(owner) {
+            chosen.push((hook, hook.choose_returning(tx, target, found)?));
+        }
+    }
+    for (owner, (live, lost)) in spans {
+        if let Some(&hook) = active.get(owner) {
+            let (changes, back) = span::plan(&mut sources, hook, revision_id, &live, &lost)?;
+            write_spans(tx, hook, &live, changes, now)?;
+            chosen.push((hook, back));
+        }
+    }
+    for (hook, found) in chosen {
+        for ReturningAnchor {
+            anchor_id,
+            lost,
+            range,
+            excerpt,
+            ..
+        } in found
+        {
+            let excerpt = excerpt.as_deref();
+            let binding_no = relink_found(tx, anchor_id, &lost, &range, excerpt, now)?;
             hook.apply(
                 tx,
                 &AnchorSaveNotice {
@@ -227,6 +289,61 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 },
             )?;
         }
+    }
+    Ok(())
+}
+
+/// Ghi kết quả của các neo hai đầu còn chỗ: cập nhật tại chỗ khi được, không thì thêm lần gắn mới.
+fn write_spans(
+    tx: &Transaction<'_>,
+    hook: &dyn AnchorSaveHook,
+    live: &[span::Item],
+    changes: Vec<span::Change>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let mut references = None;
+    for (item, change) in live.iter().zip(changes) {
+        let span::Item { anchor_id, binding } = item;
+        let change = match change {
+            span::Change::Keep => continue,
+            span::Change::Problem(problem) => AnchorSaveChange::NeedsRelink(problem),
+            span::Change::Move {
+                range,
+                excerpt,
+                keeps_previous,
+            } => {
+                let references = match &references {
+                    Some(known) => known,
+                    None => {
+                        references.insert(rebind::References::read(tx, hook.followed_tables())?)
+                    }
+                };
+                if !keeps_previous
+                    && rebind::update_in_place(
+                        tx, references, *anchor_id, binding, &range, &excerpt, now,
+                    )?
+                {
+                    continue;
+                }
+                AnchorSaveChange::Relinked(relink_found(
+                    tx,
+                    *anchor_id,
+                    binding,
+                    &range,
+                    Some(&excerpt),
+                    now,
+                )?)
+            }
+        };
+        hook.apply(
+            tx,
+            &AnchorSaveNotice {
+                anchor_id: *anchor_id,
+                original: binding,
+                change,
+                now,
+            },
+        )?;
     }
     Ok(())
 }
@@ -397,12 +514,7 @@ impl Sources<'_> {
         let edit = match self.edits.entry((revision_id, paragraph_id.to_owned())) {
             Entry::Occupied(known) => known.into_mut(),
             Entry::Vacant(slot) => {
-                let source = match self.texts.entry(revision_id) {
-                    Entry::Occupied(known) => known.into_mut(),
-                    Entry::Vacant(slot) => {
-                        slot.insert(read_text(self.tx, self.target, revision_id)?)
-                    }
-                };
+                let source = known_text(&mut self.texts, self.tx, self.target, revision_id)?;
                 let edit = match (source, self.next.paragraph(paragraph_id)) {
                     (Some(source), Some(after)) => {
                         breakpoint!("n3.anchor.compare_paragraph");
@@ -416,6 +528,24 @@ impl Sources<'_> {
         };
         Ok(edit.as_ref())
     }
+
+    /// Chữ của một bản cũ; `None` khi không đọc được bản đó.
+    fn text(&mut self, revision_id: Uuid) -> Result<Option<&Text>, AppError> {
+        known_text(&mut self.texts, self.tx, self.target, revision_id)
+    }
+}
+
+fn known_text<'t>(
+    texts: &'t mut BTreeMap<Uuid, Option<Text>>,
+    tx: &Transaction<'_>,
+    target: DocTarget,
+    revision_id: Uuid,
+) -> Result<Option<&'t Text>, AppError> {
+    let text = match texts.entry(revision_id) {
+        Entry::Occupied(known) => known.into_mut(),
+        Entry::Vacant(slot) => slot.insert(read_text(tx, target, revision_id)?),
+    };
+    Ok(text.as_ref())
 }
 
 fn read_text(
@@ -437,6 +567,8 @@ fn read_text(
 struct Text {
     text: String,
     paragraphs: BTreeMap<String, Range<usize>>,
+    /// Mọi đoạn theo thứ tự, kể cả đoạn chưa có ID (chuỗi rỗng).
+    nodes: Vec<(String, Range<usize>)>,
 }
 
 impl Text {
@@ -445,17 +577,24 @@ impl Text {
         collect_paragraphs(tree, &mut nodes);
         let mut text = String::new();
         let mut paragraphs = BTreeMap::new();
+        let mut ranges = Vec::with_capacity(nodes.len());
         for (index, node) in nodes.into_iter().enumerate() {
             if index != 0 {
                 text.push('\n');
             }
             let start = text.len();
             text.push_str(&paragraph_text(node));
-            if let Some(id) = node["attrs"]["id"].as_str() {
+            let id = node["attrs"]["id"].as_str();
+            if let Some(id) = id {
                 paragraphs.entry(id.to_owned()).or_insert(start..text.len());
             }
+            ranges.push((id.unwrap_or_default().to_owned(), start..text.len()));
         }
-        Self { text, paragraphs }
+        Self {
+            text,
+            paragraphs,
+            nodes: ranges,
+        }
     }
 
     fn paragraph(&self, id: &str) -> Option<&str> {

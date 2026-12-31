@@ -1,0 +1,79 @@
+# P-G68 · Timeline độc lập: dời, xóa cảnh chạy được; đổi tên, cất và lấy lại cả Timeline
+
+- **Tạo lúc** 2026-12-31 14:50 (UTC+07:00)
+- **Ảnh hưởng đến** Timeline, Lưu trữ.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật.
+
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**2 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G68`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–215 | 1–215 | 781 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 100–230 | 100–230 | 431 |
+
+## Mục tiêu
+
+Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa một, dời một, đổi tên thành «Biên niên Bến Gió», rồi cất cả Timeline và lấy lại. Nay xóa và dời đều báo lỗi, không có lối đổi tên hay cất.
+
+## Bất biến
+
+1. Cất một Timeline không mất mục nào; lấy lại thì đủ như cũ, đúng thứ tự.
+2. Timeline của Truyện không cất riêng được: nó đi theo Truyện.
+3. Mục đã cất riêng từ trước vẫn ở Lưu trữ sau khi lấy lại Timeline.
+4. Truyện: mọi hành vi như nay.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | **Trên kho thật:** `tl_scene_move`, `tl_scene_archive`, lấy lại, ở Timeline độc lập | chạy như ở Truyện; nay `input.invalid` vì `FactsShift` coi ID Thư viện là ID một Truyện |
+| 1b | Mọi điểm nối nghe cảnh đổi (Dữ kiện theo mốc, Mệnh đề, Wiki) với ngữ cảnh Thư viện | bỏ qua khi mô-đun không có dữ liệu ở ngữ cảnh đó; lỗi khác vẫn quay lui cả lượt |
+| 2 | ⋯ của Timeline độc lập: «Đổi tên…» | bôi sẵn tên cũ, có Hoàn tác; ⋯ của Timeline ở Truyện cũng có |
+| 3 | ⋯: «Lưu trữ» | hộp nêu số mục, số Arc; cất cả Timeline trong một lượt, có Hoàn tác; danh sách hết hàng đó |
+| 4 | Trang Lưu trữ | có hàng Timeline: tên, số mục; «Khôi phục» về đúng chỗ |
+| 5 | Timeline đang mở ở Soạn thảo hay ở tab khác thì bị cất | màn đó nói Timeline đã vào Lưu trữ, có lối mở Lưu trữ |
+| 6 | Hồ sơ Wiki, ý nối tới mục trong Timeline đã cất | nối còn, ghi «đang ở Lưu trữ» như mục cất riêng |
+| 7 | Gửi lại cùng `op_id`; kho chỉ đọc; sao lưu, phục hồi, nhập gói khi Timeline đang cất | một kết quả; từ chối; đi theo, vẫn cất |
+| 8 | Hộp xóa Arc ở Timeline độc lập | nêu số thành viên như ở Truyện (câu người làm để lại ở #1557) |
+| 9 | Bộ lệnh mẫu | cho phép và từ chối đúng như lõi; có một chuỗi lệnh chạy ở cả hai bên |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m07_facts/shift.rs` và điểm nối cảnh cùng loại ở mô-đun khác khi ca 1b cần; `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/foundation/n1_vault/` (danh sách Lưu trữ) và bộ thử; một migration của M4 ở `docs/phat-trien/sqlite/workspace/m04_tl/` (phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, mô tả `vault_archive_list`, phiếu cho phép); `src-tauri/src/`; `app/src/lib/features/timeline/`, `app/src/lib/features/archive/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1 làm trước, một commit riêng.
+- Trạng thái cất nằm ở `tl_timelines` (cột `archived_utc_ms` và mã lượt), chủ M4. Nơi đọc cảnh lọc theo đó, không đổi trạng thái từng mục, như [P-G31](P-G31-luu-tru-ca-truyen.md) làm với Truyện.
+- Lệnh mới `tl_timeline_archive` { `op_id`, `context_id`, `timeline_id` } và `tl_timeline_restore`; đổi tên dùng lệnh P-F27 đã thêm.
+- A25 mục 3 chưa vẽ hai lệnh này: ghi Chỗ lệch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** xóa vĩnh viễn; chép Timeline sang Truyện.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần 1: ca 1, 1b
+- [ ] Phần 2: đổi tên, cất, lấy lại
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1 qua IPC trên kho thật, đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Kéo cảnh giữa hai Timeline.
+
+## Bàn giao
+
+Điền trước khi mở PR.

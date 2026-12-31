@@ -485,3 +485,28 @@ fn mixed_cycle() {
         assert_eq!(n.other_parents[0].profile_id, c.id(4));
     })
 }
+
+// Nghiệm thu P-G06: 6c
+#[test]
+fn a_place_before_the_story_is_in_no_tree() {
+    run(3, |c| {
+        c.link("stay", 0, 2, 0, 0);
+        c.link("inside", 3, 2, 0, 0);
+        c.link("adjacent", 3, 4, 0, 0);
+        assert_eq!(c.path(0, 0), [c.id(2)]);
+        c.tx.execute(
+            "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,before_story)
+             SELECT randomblob(16),context_id,relation_id,'unknown','unknown',1 FROM rel_relations",
+            [],
+        )
+        .unwrap();
+        for at in [0, 1, 5] {
+            assert!(c.path(0, at).is_empty());
+            assert!(c.people(2, at).is_empty());
+            for node in c.tree(at) {
+                assert_eq!((node.parent_id, node.depth), (None, 0));
+                assert!(node.other_parents.is_empty() && node.adjacent.is_empty());
+            }
+        }
+    });
+}

@@ -23,6 +23,17 @@ export const sampleBuiltinTypes = [
   { code: "system", name: "Hệ thống, quy tắc", hidden: false, builtin: true },
 ];
 
+// Truyện dùng hồ sơ Dùng chung, theo thứ tự thêm (phiếu P-F16).
+export interface SampleWikiShare {
+  readonly profile_id: string;
+  readonly story_id: string;
+}
+
+const seedShares = (): SampleWikiShare[] =>
+  workspace.scope_shared_refs
+    .filter((r) => (r.object_kind as string) === "wiki_profile")
+    .map((r) => ({ profile_id: r.object_id, story_id: r.using_scope_id }));
+
 function seed(): WikiProfileGetRes[] {
   return workspace.wiki_profiles.map(
     ({ profile_id: id, title, summary, updated_utc_ms }) => {
@@ -57,6 +68,8 @@ function seed(): WikiProfileGetRes[] {
         suggestions: suggestedSections(type_codes),
         redirected_from: null,
         tags: [],
+        used_in: [],
+        copied_from: null,
         other_names: [
           ...aliases.map((a) => ({ text: a.text, merged: false })),
           ...workspace.wiki_profiles
@@ -81,12 +94,16 @@ type Commands = Pick<
   | "wikiAliasRemove"
   | "wikiProfileArchive"
   | "wikiProfileRestore"
+  | "wikiProfileShare"
+  | "wikiProfileUnshare"
+  | "wikiProfileCopy"
 >;
 
 interface Host {
   // Bộ hồ sơ đang lưu, để thay đổi còn lại sau khi tải lại trang.
   readonly state: {
     wiki?: WikiProfileGetRes[];
+    wikiShares?: SampleWikiShare[];
     // Trường và tùy chọn theo phạm vi (phiếu P-E31).
     wikiFields?: Record<string, SampleFieldBook>;
   };
@@ -104,11 +121,51 @@ export function sampleWiki(host: Host) {
   const redirects = new Map(
     workspace.wiki_redirects.map((r) => [r.from_profile_id, r.to_profile_id]),
   );
-  const book = () => (state.wiki ??= host.empty ? [] : seed());
+  function book(): WikiProfileGetRes[] {
+    if (!state.wiki) {
+      state.wiki = host.empty ? [] : seed();
+      state.wikiShares ??= host.empty ? [] : seedShares();
+    }
+    return state.wiki;
+  }
   const kept = (p: WikiProfileGetRes) =>
     !p.redirected_from && !redirects.has(p.id);
+  function shares(): SampleWikiShare[] {
+    book();
+    return (state.wikiShares ??= []);
+  }
+  const isUsing = (id: string, story_id: string) =>
+    shares().some((s) => s.profile_id === id && s.story_id === story_id);
+  // Truyện chỉ thấy hồ sơ của mình và hồ sơ Dùng chung nó đang dùng, như lõi.
   const inScope = (p: WikiProfileGetRes, scope_id: string) =>
-    p.scope_id === scope_id || p.shared;
+    p.scope_id === scope_id || isUsing(p.id, scope_id);
+  const requireStory = (id: string) =>
+    host.stories().find((s) => s.story_id === id) ?? fail("notfound.object");
+
+  // Số giá trị trong Truyện đang trỏ tới hồ sơ; liên kết trong bài không có ở bản mẫu.
+  const useCount = (id: string, story_id: string) =>
+    book()
+      .filter((p) => p.scope_id === story_id && kept(p))
+      .flatMap((p) => p.sections.flatMap((section) => section.fields))
+      .flatMap(({ value }) => (value?.kind === "ref" ? value.targets : []))
+      .filter((target) => target.id === id).length;
+  // Nơi dùng và tên nguồn tính lúc đọc: chúng đổi theo hồ sơ khác.
+  function complete(p: WikiProfileGetRes): WikiProfileGetRes {
+    const origin = book().find((o) => o.id === p.copied_from?.id);
+    return {
+      ...p,
+      used_in: shares()
+        .filter((s) => s.profile_id === p.id)
+        .flatMap(({ story_id: id }) => {
+          const story = host.stories().find((s) => s.story_id === id);
+          if (!story) return [];
+          return [{ id, title: story.title, use_count: useCount(p.id, id) }];
+        }),
+      copied_from: p.copied_from
+        ? { id: origin?.id ?? null, title: origin?.title ?? "" }
+        : null,
+    };
+  }
 
   // Hồ sơ nhận lượt ghi, theo thứ tự kiểm của `editable_head`.
   function editable(id: string): WikiProfileGetRes {
@@ -210,6 +267,8 @@ export function sampleWiki(host: Host) {
           suggestions: suggestedSections(type_codes),
           redirected_from: null,
           tags: [],
+          used_in: [],
+          copied_from: null,
         });
         return { profile_id: op_id };
       }),
@@ -300,6 +359,72 @@ export function sampleWiki(host: Host) {
         p.archived = false;
         return {};
       }),
+    wikiProfileShare: ({ op_id, profile_id, story_id }) =>
+      write(op_id, () => {
+        requireStory(story_id);
+        const p = editable(profile_id);
+        if (!p.shared) fail("input.invalid");
+        if (isUsing(p.id, story_id)) return {};
+        if (p.archived) fail("conflict.state");
+        shares().push({ profile_id: p.id, story_id });
+        return {};
+      }),
+    wikiProfileUnshare: ({ op_id, profile_id, story_id }) =>
+      write(op_id, () => {
+        requireStory(story_id);
+        const p = editable(profile_id);
+        if (isUsing(p.id, story_id) && useCount(p.id, story_id) > 0)
+          fail("conflict.state");
+        state.wikiShares = shares().filter(
+          (s) => s.profile_id !== p.id || s.story_id !== story_id,
+        );
+        return {};
+      }),
+    wikiProfileCopy: ({ op_id, profile_id, story_id }) => {
+      // Gửi lại thì lõi nhận ra bản đã tạo và không dựng lại báo cáo.
+      const replayed = book().some((p) => p.id === op_id);
+      return write(op_id, () => {
+        requireStory(story_id);
+        const p = editable(profile_id);
+        if (p.scope_id === story_id) fail("input.invalid");
+        if (p.archived) fail("conflict.state");
+        const omitted = new Map<string, string>();
+        const copy = structuredClone(p);
+        const fields = copy.sections.flatMap((section) => section.fields);
+        for (const { value } of fields) {
+          if (value?.kind !== "ref") continue;
+          value.targets = value.targets.filter((target) => {
+            const found = book().find((o) => o.id === target.id);
+            if (found && inScope(found, story_id)) return true;
+            omitted.set(target.id, target.title ?? "");
+            return false;
+          });
+        }
+        copy.aliases = copy.aliases.map((a) => ({
+          ...a,
+          id: crypto.randomUUID(),
+        }));
+        Object.assign(copy, {
+          id: op_id,
+          scope_id: story_id,
+          shared: false,
+          redirected_from: null,
+          copied_from: { id: p.id, title: p.title },
+        });
+        finish(copy);
+        book().push(copy);
+        return {
+          profile_id: op_id,
+          omitted_refs: [...omitted].map(([id, title]) => ({ id, title })),
+          omitted_fields: [],
+          replayed: false,
+        };
+      }).then((res) =>
+        replayed
+          ? { ...res, omitted_refs: [], omitted_fields: [], replayed }
+          : res,
+      );
+    },
   };
 
   const fields = sampleWikiFields({
@@ -318,20 +443,23 @@ export function sampleWiki(host: Host) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {
         const current = book().find((p) => p.id === old.id && kept(p));
-        return { ...(current ?? old), redirected_from: old.redirected_from };
+        return {
+          ...complete(current ?? old),
+          redirected_from: old.redirected_from,
+        };
       }
       const target = redirects.get(id);
       const found = book().find((p) => p.id === (target ?? id));
       if (!found) return;
       return target
         ? {
-            ...found,
+            ...complete(found),
             redirected_from: {
               id,
               title: book().find((p) => p.id === id)?.title ?? null,
             },
           }
-        : found;
+        : complete(found);
     },
     list({ after, limit, scope_id, types }: WikiProfileListReq) {
       const catalog = new Map(

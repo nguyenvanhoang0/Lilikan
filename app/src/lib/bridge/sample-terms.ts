@@ -450,6 +450,8 @@ export function sampleTerms(source: TermSource): Commands {
           tags: [],
           sections: [],
           suggestions: [],
+          used_in: [],
+          copied_from: null,
         };
       }),
   };

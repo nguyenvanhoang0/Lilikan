@@ -154,6 +154,30 @@ pub(crate) fn wiki_profile_restore(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_share(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileShareReq,
+) -> Result<commands::WikiProfileShareRes, AppError> {
+    commands::wiki_profile_share(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_unshare(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileUnshareReq,
+) -> Result<commands::WikiProfileUnshareRes, AppError> {
+    commands::wiki_profile_unshare(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_copy(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileCopyReq,
+) -> Result<commands::WikiProfileCopyRes, AppError> {
+    commands::wiki_profile_copy(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_add(
     state: State<'_, AppState>,
     req: commands::WikiSectionAddReq,

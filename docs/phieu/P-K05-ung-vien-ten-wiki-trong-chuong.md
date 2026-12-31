@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cần xử lý, Duyệt Wiki sau Chương.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7: TL giữ «để sau cả tên trong Chương», không migration. TL sửa theo mô phỏng [#1206](https://github.com/nguyenvanhoang0/Lilikan/pull/1206) 29/12. TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-37, MD-38, MD-43, MD-44: tách lý do mơ hồ, chỗ viết thường không hỏi, trạng thái đã duyệt, loại `clear`. TL sửa 30/12 theo mô phỏng [#1280](https://github.com/nguyenvanhoang0/Lilikan/pull/1280), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 5. TL sửa 31/12 theo [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1280 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1280 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475) ([P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) đã gộp #1547); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
 
@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 211–221 | 211–221 | 179 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 211–221 | 211–221 | 151 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 137–178 | 137–178 | 235 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 393–459 | 393–459 | 276 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 79–141 | 79–141 | 281 |
 | 7 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–90 | 32–90 | 1.398 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 112–250 | 112–250 | 482 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 388–402 | 388–402 | 58 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 129–299 | 129–299 | 533 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 439–453 | 439–453 | 77 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 85–142 | 85–142 | 290 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 269–345 | 269–345 | 284 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 450–537 | 450–537 | 290 |

@@ -10,7 +10,7 @@ use super::{
     PROFILE_KIND,
     catalog::is_builtin_type,
     invalid,
-    lifecycle::resolve_profile_in,
+    lifecycle::{displaced_bodies, resolve_profile_in},
     placement::{live_volume, place_created},
     require_wiki_enabled, scope_target,
     section::section_bodies,
@@ -70,7 +70,7 @@ pub struct Profile {
 pub(super) struct ProfileHead {
     pub(super) id: Uuid,
     pub(super) scope: Uuid,
-    title: String,
+    pub(super) title: String,
     pub(super) archived: bool,
 }
 
@@ -217,9 +217,15 @@ pub fn restore_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<
     })
 }
 
+/// Bài của mọi mục, kể cả bài rỗng đang nhường chỗ cho một lượt gộp.
 fn body_ids(conn: &Connection, profile: Uuid) -> Result<Vec<Uuid>, AppError> {
-    let bodies = section_bodies(conn, profile)?;
-    Ok(bodies.into_iter().map(|(_, doc)| doc).collect())
+    let mut bodies = displaced_bodies(conn, profile)?;
+    bodies.extend(
+        section_bodies(conn, profile)?
+            .into_iter()
+            .map(|(_, doc)| doc),
+    );
+    Ok(bodies)
 }
 
 fn change_lifecycle(

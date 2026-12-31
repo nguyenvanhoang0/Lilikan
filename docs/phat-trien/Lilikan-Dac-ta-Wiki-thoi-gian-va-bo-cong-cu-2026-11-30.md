@@ -105,7 +105,7 @@ Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục **
 
 - Mỗi cảnh có **đầu** và **cuối**; mỗi mốc mang độ chính xác riêng: tuyệt đối theo các bậc của một lịch, tương đối với cảnh khác, ước lượng (kèm sai số và người ước lượng), khoảng, chỉ biết thứ tự, chữ tự do, hoặc **Chưa biết**.
 - Mốc chính xác lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời. Cảnh hiện theo lịch đang dùng ở khu vực và thời điểm của nó; đổi được sang lịch khác.
-- **Cuối để trống** thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn thời gian, sớm hơn (hồi tưởng), hoặc cách xa hơn ngưỡng tác giả đặt (nhảy thời gian), thì cuối vẫn để trống và cảnh vào **Việc cần làm**.
+- **Cuối để trống** thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn thời gian, sớm hơn (hồi tưởng) thì cuối vẫn để trống và cảnh vào **Việc cần làm**. Cách xa hơn quy ước tác giả tự đặt là **nhảy thời gian**: cuối để trống, không thành việc. Lilikan không đặt sẵn quy ước, và chỉ tự gắn nhãn nhảy khi giờ cuối cảnh trước và giờ đầu cảnh sau đều đã ghi (chốt 31/12, P-G53).
 - Việc cần làm hiện ở Truyện › Cần xử lý và ở mục Timeline của cột công cụ khi đang viết chương đó. Cảnh **Chưa biết** tạm không được đặt trên Timeline theo thời gian thế giới.
 - Ghi theo lịch đã thôi dùng ở khu vực đó thì trình kiểm tra hỏi lại.
 
@@ -234,8 +234,8 @@ Tên ngược thuộc về loại quan hệ. Trình kiểm tra chỉ đọc các
 | Họ | Loại · tên ngược | Hai đầu | Tính chất |
 |---|---|---|---|
 | 5 | cha/mẹ của · con của | Nhân vật → Nhân vật | quan trọng, tối đa 2 (không tính nuôi, P-G05), không vòng, chênh tuổi ≥ 12; ruột / nuôi |
-| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1, phải cùng sống |
-| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1, không vòng; năm bái sư = thứ tự nhập môn |
+| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), phải cùng sống |
+| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), không vòng; năm bái sư = thứ tự nhập môn |
 | 5 | kết nghĩa | Nhân vật ↔ Nhân vật | quan trọng |
 | 10 | chế tác, sáng lập, xuất thân từ | Nhân vật → Vật phẩm / Tổ chức / Nơi chốn | một thời điểm |
 | 11 | nằm trong · bao gồm | Nơi chốn → Nơi chốn | tối đa 1, không vòng, bắc cầu |

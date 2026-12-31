@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch, trang Truyện.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-131.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-131. TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-257.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** —
@@ -42,6 +42,7 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 - Wiki tắt vẫn xuất được bản văn và thuật ngữ.
 - Bản xuất cố định theo mốc đã xem trước; Chương đổi giữa xem trước và xuất thì vẫn xuất đúng mốc đã xem, màn báo đã có bản mới hơn. Thuật ngữ hoặc hồ sơ đã chọn đổi thì `conflict.stale`, xem trước lại.
 - **Cần thiết kế:** bản sao chưa có hộp riêng cho bước chọn; dùng khuôn hộp A11, ghi vào nợ hình.
+- **Dòng hồ sơ cũng kèm tên gốc:** «Kiếm Tâm → Heart Sword», chưa có tên đích thì «Lão Lục (chưa có tên đích)». Chọn cả hồ sơ lẫn thuật ngữ của nó thì gộp một dòng. Gói đã xuất trước đó giữ nguyên. Thêm một ca thử.
 
 ## Miền hỗ trợ
 

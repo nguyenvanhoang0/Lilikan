@@ -6,6 +6,10 @@ import type { DocId } from "./DocId";
  */
 export type ProgressRow = { progress_id: string, stage_code: string, doc_id: DocId | null, revision_id: string | null, confirmed_utc_ms: number, 
 /**
+ * Ngôn ngữ lúc ghi mốc. Khác ngôn ngữ của Chương khi Doc đã đổi ngôn ngữ sau đó.
+ */
+language_tag: string, 
+/**
  * Giờ lưu của bản mà mốc gắn vào. Trống khi mốc không gắn bản nào hoặc bản đó không còn.
  */
 revision_saved_utc_ms: number | null, };

@@ -12,8 +12,10 @@
   import { newState } from "./browse-state";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
+  import ProfileScope from "./ProfileScope.svelte";
   import ProfileTags from "./ProfileTags.svelte";
   import RenameDialog from "./RenameDialog.svelte";
+  import StoryActions from "./StoryActions.svelte";
   import type { TagActions } from "./tag-actions";
   import TagDialog from "./TagDialog.svelte";
   import TypesDialog from "./TypesDialog.svelte";
@@ -56,6 +58,7 @@
   let dialog = $state<"rename" | "names" | "types" | "archive">();
   let naming = $state(false);
   let knownTags = $state.raw<readonly string[]>([]);
+  let stories = $state<{ open(mode: "share" | "copy"): void }>();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
   const page = $derived(read && pageOf(read.profile, read.storyTitle));
@@ -171,6 +174,14 @@
   const items = $derived.by((): MenuItem[] => {
     const blocked = commands.readOnly() || wikiOff;
     const archived = read?.profile.archived === true;
+    // Hồ sơ Dùng chung theo Wiki của từng Truyện, hộp chọn nói Truyện nào đang tắt.
+    const reason = commands.readOnly()
+      ? t("wiki_browse.story.read_only")
+      : archived
+        ? t("wiki_browse.archived")
+        : wikiOff && !read?.profile.shared
+          ? t("wiki_browse.story.off")
+          : undefined;
     return [
       // Lõi từ chối sửa hồ sơ đang ở Lưu trữ.
       ...["rename", "types", "names"].map((command) => ({
@@ -178,6 +189,15 @@
         label: t(`wiki_browse.command.${command}`),
         disabled: blocked || archived,
       })),
+      ...(read?.profile.shared ? ["share", "copy"] : ["copy"]).map(
+        (command, index) => ({
+          id: command,
+          label: t(`wiki_browse.command.${command}`),
+          detail: reason,
+          disabled: reason !== undefined,
+          separatorBefore: index === 0,
+        }),
+      ),
       {
         id: archived ? "restore" : "archive",
         label: t(`wiki_browse.command.${archived ? "restore" : "archive"}`),
@@ -189,6 +209,7 @@
 
   function run(command: string): void {
     if (command === "restore") writer?.restore();
+    else if (command === "share" || command === "copy") stories?.open(command);
     else dialog = command as typeof dialog;
   }
 
@@ -236,6 +257,11 @@
     });
   }
 
+  function openBeside(next: string, title: string): void {
+    followed = true;
+    beside?.onopenprofile(next, title);
+  }
+
   const hidden = $derived(beside && (wikiOff || isWikiOff(error)));
 
   function closed(unsure: boolean): void {
@@ -255,6 +281,17 @@
   {/if}
 {/snippet}
 
+{#snippet scope()}
+  {#if read && !read.profile.redirected_from}
+    <ProfileScope
+      profile={read.profile}
+      writer={beside ? undefined : writer}
+      locked={commands.readOnly() || read.profile.archived}
+      onopenprofile={beside && openBeside}
+    />
+  {/if}
+{/snippet}
+
 {#key id}
   <WikiProfile
     result={page?.result ?? { kind: "not_found" }}
@@ -270,13 +307,10 @@
     {profileHref}
     {onback}
     {items}
+    {scope}
     {timed}
     beside={beside !== undefined}
-    onopenprofile={beside &&
-      ((next: string, title: string) => {
-        followed = true;
-        beside.onopenprofile(next, title);
-      })}
+    onopenprofile={beside && openBeside}
     oncompose={beside?.oncompose}
     editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
       ? editHrefOf(read.profile.id)
@@ -295,6 +329,12 @@
     bind:open={naming}
     profile={read.profile.title}
     onsubmit={createTag}
+  />
+  <StoryActions
+    bind:this={stories}
+    profile={read.profile}
+    storyTitle={read.storyTitle}
+    {writer}
   />
   {#if dialog === "rename"}
     <RenameDialog title={read.profile.title} {writer} onclosed={closed} />
