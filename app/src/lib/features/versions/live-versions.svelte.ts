@@ -11,7 +11,14 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
-import { markNames, versionLabel, versionName, versionNumber } from "./labels";
+import {
+  dayMonth,
+  markNames,
+  versionLabel,
+  versionName,
+  versionNumber,
+} from "./labels";
+import type { PublishedVersion } from "./published";
 import type { OpenedRow } from "./return-focus";
 import {
   isUntouched,
@@ -36,7 +43,7 @@ export interface MarkFrame {
   // Tên tác giả gõ cho phiên bản, đã có ở cuối `name`.
   readonly note?: string;
   // Hàng đã mở khung: đóng khung thì focus về đó.
-  readonly opener: OpenedRow;
+  readonly opener?: OpenedRow;
 }
 
 export interface LiveVersionsHost {
@@ -358,6 +365,55 @@ export class LiveVersions {
         note: versionLabel(version),
         opener: { versionId, command: "open" },
       });
+  }
+
+  async openPublished(
+    target: DocTarget,
+    versionId: string,
+    { revisionId, publishedUtcMs }: PublishedVersion,
+  ): Promise<void> {
+    const list = this.listOf(target);
+    const version = list && versionOf(list, versionId);
+    if (version)
+      await this.openSaved(target, {
+        revisionId,
+        versionNo: version.version_no,
+        publishedUtcMs,
+      });
+  }
+
+  // Đúng mốc của một lần đăng hay một mục đã lưu (phiếu P-F46). Mốc không còn thì khung nói rõ; không mở bản khác thay.
+  async openSaved(
+    target: DocTarget,
+    saved: {
+      readonly revisionId: string;
+      readonly versionNo: number;
+      readonly publishedUtcMs: number | null;
+    },
+  ): Promise<void> {
+    const list = this.listOf(target) ?? (await this.load(target));
+    const { revisionId, versionNo, publishedUtcMs } = saved;
+    const id = list?.revisions.find(
+      ({ revision_id }) => revision_id === revisionId,
+    )?.version_id;
+    const version = list?.versions.find((item) =>
+      id === undefined ? item.version_no === versionNo : item.version_id === id,
+    );
+    const number = t("versions.panel.version", { number: versionNo });
+    this.#host.openFrame(target, {
+      revisionId,
+      compareWith: null,
+      name:
+        publishedUtcMs === null
+          ? number
+          : t("versions.published.frame", {
+              version: number,
+              day: dayMonth(publishedUtcMs),
+            }),
+      ...(version && {
+        opener: { versionId: version.version_id, command: "published" },
+      }),
+    });
   }
 
   // Bản số nhỏ luôn đứng trước: đổi chỗ hai bản thì Thêm và Bớt đảo nghĩa.

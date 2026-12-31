@@ -37,6 +37,15 @@ export function versionName(version: DocVersionInfo): string {
     : t("versions.panel.named", { version: number, label });
 }
 
+// «01/12»; năm khác thì ghi đủ ngày.
+export function dayMonth(utcMs: number): string {
+  const date = new Date(utcMs);
+  const text = DAY.format(date);
+  return date.getFullYear() === new Date().getFullYear()
+    ? text.slice(0, "29/12".length)
+    : text;
+}
+
 // Lúc của một việc trong ngày hôm nay thì chỉ có giờ; ngày khác thì thêm ngày.
 export function shortMoment(utcMs: number, seconds = false): string {
   const date = new Date(utcMs);

@@ -35,6 +35,11 @@ async function record(page, link, day) {
   await button(dialog, "Ghi lần đăng").click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
 }
+// Nút của hàng mở bản đã đăng (P-F46); ngày và liên kết của lần đăng nằm ở ⋯.
+async function showRecord(page, row) {
+  await row.getByRole("button", { name: /^Thêm lệnh của/ }).click();
+  await page.getByRole("menuitem", { name: "Xem lần đăng" }).click();
+}
 const writes = async (page) =>
   (await ipc(page).calls())
     .filter((c) => c.command === "pubRecordAdd")
@@ -194,13 +199,13 @@ for (const second of [false, true])
       .toHaveLength(4);
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
     const first = screen(page).getByRole("listitem").first();
-    await first.getByRole("button").first().click();
+    await showRecord(page, first);
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
     ).toBeVisible();
     await page.reload();
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
-    await first.getByRole("button").first().click();
+    await showRecord(page, first);
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
     ).toBeVisible();

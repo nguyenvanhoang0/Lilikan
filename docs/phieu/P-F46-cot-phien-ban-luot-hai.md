@@ -102,14 +102,16 @@ Ghi đã gửi cho ai (P-F48).
 
 ## Bàn giao
 
-**Trạng thái:** làm dở ở PR nháp #1678, dừng vì chạm mốc ngữ cảnh. Đã đọc 16/16. Phần đã làm có bộ thử xanh, đẩy được riêng.
+**Trạng thái:** làm dở ở PR nháp #1678, dừng lần hai vì chạm mốc ngữ cảnh. Đã đọc 16/16. Phần đã làm có bộ thử xanh.
 
-- **Xong:** ca 4, 5, 9, 11, 12, 12b, 13; lệnh `ver_set_working`; `ver_set_main` không dời chỗ viết.
-- **Chưa làm:** ca 1, 2, 3, 3b, 3c, 6, 7, 8, 14; ca 10 mới có ở hai lệnh của khung bản cũ, chưa có bộ thử riêng; ca so cầu mẫu với lõi thật; tệp nợ hình; ảnh chụp.
-- **Cách làm:** đặt bản chính không khép phiên viết nữa, nên con trỏ, chữ chưa lưu và Hoàn tác của trang còn. Tự lưu chen giữa thì đọc lại rồi đặt tiếp, tối đa 3 lượt. Tạo từ bản trên màn gửi thẳng `source_revision_id`, không dời chỗ viết trước; Hoàn tác về đúng mốc đang viết lúc trước.
-- **Điểm nối cho phần còn lại:** `LiveVersions.create/compareMark`, `MarkCommands.svelte` (hàng lệnh trên khung bản cũ). Ca 1 cần `opener` hoặc cách khác để biết phiên bản khi mở từ Tiến độ. Ca 3 đọc `pub_story_progress_get` ở app rồi đưa vào `VersionsPanel`, vì `versions/` không import `progress/`.
-- **Ca thử cũ đổi kỳ vọng** (đặt bản chính không dời chỗ viết): `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (`undo_after_leaving…`), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js`.
-- **Ngoài Phạm vi sửa, chỉ bộ thử:** `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`. Các ca này gửi `expected_rev` hoặc cần chỗ viết theo luật cũ.
-- **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên. Hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung, vì đầu khung hẹp không đủ chỗ.
-- **Câu hỏi cho TL:** (1) Mở v1 từ mục lục khi đang viết v2, Tạo v3 rồi Hoàn tác: nay về v2, theo dòng Ca 4 ở Hợp đồng. Có đúng ý không? (2) Đã bỏ v3 bằng Hoàn tác thì lõi cấp số kế tiếp là v4, còn hộp Tạo ghi «v3», vì danh sách không có số đã bỏ. Có cần lõi trả số kế tiếp không?
-- **Tiêu hao:** 1 phiên; ngữ cảnh ước lượng trên 150k; không đo được % hạn mức.
+- **Xong:** ca 1, 2, 3, 3b, 3c, 4, 5, 6, 7, 9, 11, 12, 12b, 13; lệnh `ver_set_working`; `ver_set_main` không dời chỗ viết.
+- **Chưa làm:** ca 8, 14; ca 10 mới có ở hai lệnh của khung bản cũ, chưa có bộ thử riêng; **hai Quyết định TL 31/12 22:08 ở PR**: ca 12c (mở Chương từ mục lục khi đang viết bản khác thì khung chỉ đọc) và lõi trả số phiên bản kế tiếp cho hộp Tạo; ca so cầu mẫu với lõi thật; tệp nợ hình; ảnh chụp.
+- **Cách làm, lượt hai:** Tiến độ mở bản cũ bằng địa chỉ Soạn thảo có `?revision=&version=&published=`; vỏ bỏ phần đó sau khi nhận. Cột tính lần đăng ở `versions/published.ts` từ `pub_story_progress_get`. `planMark` (trước là `planComparison`): mọi khung mốc thiếu chỗ thì sang tab mới, không hỏi.
+- **Kho sẵn sàng:** nút hàng mở thẳng bản đã lưu, nên «Ghi lần đăng…» chuyển vào ⋯. Lần đăng của Chương ở Lưu trữ nay có hàng, kèm lý do chưa mở được.
+- **Cách làm, lượt một:** đặt bản chính không khép phiên viết. Tự lưu chen giữa thì thử lại tối đa 3 lượt. Tạo từ bản trên màn gửi thẳng `source_revision_id`; Hoàn tác về đúng mốc đang viết lúc trước.
+- **Điểm nối:** ca 12c dùng `otherWorking`, `openWorking` ở `StudioPage.svelte` và `ver_set_working`. Ca 8 nối vào `buildPlaces` (`compare.ts`) và `VersionPane.svelte`.
+- **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (`undo_after_leaving…`), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js`; `progress.spec.js` (Kho sẵn sàng, «Mở bản v2»).
+- **Ngoài Phạm vi sửa, chỉ bộ thử:** `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`.
+- **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên. Hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
+- **Câu hỏi cho TL:** Ca 6 ghi 1.440 px, nhưng ở 1.440 px với cột Phiên bản mở, vùng viết vẫn đủ hai khung (từ 950 px) nên bản cũ mở cạnh Chương; hẹp hơn mới sang tab mới (ca thử chạy ở 1.240 px). Có đúng ý không?
+- **Tiêu hao:** 2 phiên; ngữ cảnh ước lượng trên 150k; không đo được % hạn mức.

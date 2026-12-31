@@ -46,7 +46,7 @@
     openFrameInNewTab,
     openTab,
     openView,
-    planComparison,
+    planMark,
     planFrame,
     renameTab,
     replaceableFrame,
@@ -479,8 +479,8 @@
     from: "control" | "address" = "control",
   ): void {
     const { docId, snapshot, screen } = doc;
-    const plan = snapshot?.compareWith
-      ? planComparison(space, docId, areaSize(), snapshot)
+    const plan = snapshot
+      ? planMark(space, docId, areaSize(), snapshot)
       : planFrame(space, docId, areaSize(), snapshot, screen);
     if (plan.kind === "ask") {
       const { tabId, reason } = plan;

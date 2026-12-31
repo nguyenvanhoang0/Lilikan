@@ -92,6 +92,7 @@ import {
   setSampleWorking,
   undoSampleVersion,
   versionTip,
+  publishableRevisions,
 } from "./sample-versions";
 import {
   confirmMark,
@@ -1522,15 +1523,17 @@ export function sampleCommands(
               ...toChapter(c),
               stage: null,
               revisions:
-                doc && !doc.blank_history
-                  ? [
-                      {
-                        revision_id: doc.revision_id,
-                        version_no: 1,
-                        pickable: true,
-                      },
-                    ]
-                  : [],
+                doc && doc.versions
+                  ? publishableRevisions(doc.versions.list)
+                  : doc && !doc.blank_history
+                    ? [
+                        {
+                          revision_id: doc.revision_id,
+                          version_no: 1,
+                          pickable: true,
+                        },
+                      ]
+                    : [],
             };
           });
         return {

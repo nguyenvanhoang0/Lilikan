@@ -99,6 +99,34 @@ function keep(doc: VersionedDoc, next: VersionBook): void {
   doc.content = book.contents[working_revision_id] ?? null;
 }
 
+// Các bản của Chương ở Tiến độ, thứ tự như lõi: mốc cũ trước, rồi bản mới nhất của từng phiên bản, bản chính cuối cùng.
+export const publishableRevisions = (list: VerListRes) => {
+  const main = list.main_version_id;
+  const rows = list.versions.flatMap(
+    ({ version_id, version_no, tip_revision_id }) =>
+      list.revisions
+        .filter((item) => item.version_id === version_id)
+        .map(({ revision_id }) => ({
+          revision_id,
+          version_no,
+          pickable: revision_id === tip_revision_id,
+          main: version_id === main,
+        })),
+  );
+  return rows
+    .sort(
+      (a, b) =>
+        Number(a.pickable) - Number(b.pickable) ||
+        Number(a.main) - Number(b.main) ||
+        a.version_no - b.version_no,
+    )
+    .map(({ revision_id, version_no, pickable }) => ({
+      revision_id,
+      version_no,
+      pickable,
+    }));
+};
+
 export const listVersions = (doc: VersionedDoc): VerListRes => bookOf(doc).list;
 
 // Đầu của một phiên bản, `null` là bản chính.

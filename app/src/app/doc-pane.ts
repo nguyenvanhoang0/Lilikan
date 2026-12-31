@@ -14,6 +14,14 @@ export interface SceneOpening {
   readonly scene: OpenedScene;
 }
 
+// Mở một bản đã lưu của Doc ở khung chỉ đọc, từ Tiến độ (phiếu P-F46).
+export interface SavedOpening {
+  readonly target: DocTarget;
+  readonly revisionId: string;
+  readonly versionNo: number;
+  readonly publishedUtcMs: number | null;
+}
+
 export interface SavedBody {
   readonly revisionId: string;
   readonly plainText: () => string;

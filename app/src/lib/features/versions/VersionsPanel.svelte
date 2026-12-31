@@ -23,7 +23,9 @@
     versionLabel,
     versionName,
     versionNumber,
+    dayMonth,
   } from "./labels";
+  import type { PublishedVersion } from "./published";
   import type { OpenedRow } from "./return-focus";
   import SetMainDialog from "./SetMainDialog.svelte";
   import {
@@ -65,6 +67,9 @@
     writing?: boolean;
     // Có thì mỗi phiên bản có dòng «Các mốc».
     onopenmark?: (mark: CheckpointInfo) => void;
+    // Lần đăng của từng phiên bản, và cách mở đúng mốc đã đăng.
+    published?: ReadonlyMap<string, PublishedVersion>;
+    onopenpublished?: (versionId: string, mark: PublishedVersion) => void;
   }
 
   let {
@@ -85,6 +90,8 @@
     blocked,
     writing = false,
     onopenmark,
+    published,
+    onopenpublished,
   }: Props = $props();
 
   let root = $state<HTMLElement>();
@@ -226,6 +233,17 @@
     await run((id) => onwork?.(id), versionId);
   }
 
+  // «Đã đăng 01/12, đã gỡ · 3 lần đăng».
+  function publishedLine(mark: PublishedVersion): string {
+    const { publishedUtcMs, removed, count } = mark;
+    let line =
+      publishedUtcMs === null
+        ? t("versions.published.undated")
+        : t("versions.published.line", { day: dayMonth(publishedUtcMs) });
+    if (removed) line = t("versions.published.removed", { line });
+    return count > 1 ? t("versions.published.count", { line, count }) : line;
+  }
+
   const rowOf = (versionId: string) =>
     root?.querySelector<HTMLElement>(`[data-version="${versionId}"]`);
 
@@ -319,6 +337,22 @@
             <p class="gone" role="status" tabindex="-1" data-gone>
               {t("versions.panel.gone")}
             </p>
+          {/if}
+          {#if published?.has(id)}
+            {@const mark = published.get(id)!}
+            <div class="published" data-command="published">
+              {#if mark.publishedUtcMs === null}
+                <small>{publishedLine(mark)}</small>
+              {/if}
+              <Button
+                label={mark.publishedUtcMs === null
+                  ? t("versions.published.open", {
+                      version: versionNumber(version),
+                    })
+                  : publishedLine(mark)}
+                onclick={() => onopenpublished?.(id, mark)}
+              />
+            </div>
           {/if}
           <div class="actions">
             <span data-command="open">
@@ -567,5 +601,12 @@
   li:focus-visible,
   .gone:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .published {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 </style>

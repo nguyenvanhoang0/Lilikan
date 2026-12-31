@@ -608,7 +608,6 @@ test("an old version alone in a tab is not called a side frame", async ({
   await openColumn(page);
   await create(page);
   await button(row(page, 1), "Mở ở khung Phụ").click();
-  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
   await expect(revision(page)).toHaveText("Một.");
   const frame = frames(page);
   await expect(frame.getByText("Phụ", { exact: true })).toHaveCount(0);
@@ -630,7 +629,6 @@ test("a mark has one name in the list, on the frame and on the tab, and takes fo
   await expect(mark).toHaveText(/^v1 · \d{2}:\d{2}$/);
   const name = (await mark.innerText()).trim();
   await mark.click();
-  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
   await expect(frames(page).getByText(name)).toHaveCount(1);
   await expect(
     page.locator('[data-tab-strip] [aria-selected="true"]'),

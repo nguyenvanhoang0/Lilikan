@@ -125,7 +125,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import type { SceneOpening } from "./doc-pane";
+  import type { SavedOpening, SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -788,6 +788,8 @@
 
   // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
   let sceneOpening = $state.raw<SceneOpening | null>(null);
+  // Bản đã lưu vừa bấm ở Tiến độ (phiếu P-F46).
+  let savedOpening = $state.raw<SavedOpening | null>(null);
 
   // Ghi chỗ đang xem vào mục lịch sử của màn trước khi đi, nên Lùi và nút quay lại đều về đúng chỗ.
   function openFromFeature(
@@ -1359,6 +1361,7 @@
       docHref(sceneOpening.target) !== routeHref(next)
     )
       sceneOpening = null;
+    savedOpening = next.page === "studio" ? (next.saved ?? null) : null;
     if (next.page === "studio") visitStudio(next);
     route = next;
     routeVersion += 1;
@@ -2439,6 +2442,7 @@
       resume={startupResume}
       {searchOpening}
       {sceneOpening}
+      {savedOpening}
       status={studioStatus}
       features={scopeFeatures}
       oneditable={vaultUsable}

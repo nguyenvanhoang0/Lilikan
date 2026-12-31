@@ -123,7 +123,7 @@
   import { EditHandover } from "../lib/workspace/edit-handover";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import type { DocPaneApi, SceneOpening } from "./doc-pane";
+  import type { DocPaneApi, SavedOpening, SceneOpening } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
   import StudioStatus from "./StudioStatus.svelte";
@@ -157,6 +157,8 @@
     searchOpening: SearchOpenTarget | null;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
+    // Bản đã lưu vừa bấm ở Tiến độ: mở cạnh Chương khi Chương mở xong.
+    savedOpening: SavedOpening | null;
     status: StudioStatusOptions;
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
@@ -230,6 +232,7 @@
     resume,
     searchOpening,
     sceneOpening,
+    savedOpening,
     status,
     features,
     oneditable,
@@ -1165,6 +1168,16 @@
   }
 
   provideLiveVersions(versionBook);
+
+  // Khung chỉ đọc cần biết chỗ trống cạnh Chương, nên đợi Chương hiện xong (phiếu P-F46, ca 1). Mỗi lượt bấm mở một lần.
+  let openedSaved: SavedOpening | null = null;
+  $effect(() => {
+    const opening = savedOpening;
+    if (opening === null || opening === openedSaved) return;
+    if (docKey(opening.target) !== mainKey || !pane?.openedDoc()) return;
+    openedSaved = opening;
+    untrack(() => void versionBook.openSaved(opening.target, opening));
+  });
   onMount(() => () => versionBook.leave());
 
   // Doc cần danh sách phiên bản: khung cột đang nói tới, khung đang sửa, và khung có mốc đang mở.

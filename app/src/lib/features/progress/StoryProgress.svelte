@@ -18,7 +18,7 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ProgressPage from "./ProgressPage.svelte";
   import { prepare, attempt } from "./progress-write";
-  import type { ProgressAction, ProgressData } from "./progress";
+  import type { ProgressAction, ProgressData, SavedText } from "./progress";
   let { params }: FeatureViewProps = $props();
   const story = untrack(() => params.get("story")) as StoryId | null;
   const app = appCommands();
@@ -58,6 +58,14 @@
         } as ProgressData)
       : null,
   );
+  // Đi bằng địa chỉ của Soạn thảo: mô-đun này không gọi phần Phiên bản (phiếu P-F46). Vỏ bỏ phần sau dấu `?` khi đã nhận.
+  function openSaved(saved: SavedText) {
+    const published =
+      saved.published_utc_ms === undefined
+        ? ""
+        : `&published=${saved.published_utc_ms}`;
+    globalThis.location.hash = `#/studio/${encodeURIComponent(context)}/${encodeURIComponent(saved.doc_id)}?revision=${encodeURIComponent(saved.revision_id)}&version=${saved.version_no}${published}`;
+  }
   function describe(e: unknown) {
     return t("loi." + ((e as AppError)?.code ?? "internal.bug"));
   }
@@ -275,6 +283,7 @@
     {warning}
     {capture}
     onretry={retry}
+    onopensaved={openSaved}
     onstory={() => (globalThis.location.hash = "#/story/" + story)}
     onadd={() => (adding = true)}
     embedded
