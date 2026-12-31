@@ -1,0 +1,315 @@
+{
+  "steps": [
+    {
+      "command": "ed_doc_create",
+      "req": {
+        "op_id": "@op0",
+        "context_id": "@library_context",
+        "title": "Bến đợi",
+        "doc_kind": "prose",
+        "language_tag": ""
+      },
+      "save": {
+        "@doc": "doc_id"
+      }
+    },
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op1",
+        "scope_id": "@library",
+        "title": "Lá thư",
+        "body": "Mưa"
+      },
+      "save": {
+        "@letter": "idea_id"
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op2",
+        "idea_id": "@letter",
+        "target_id": "@doc"
+      },
+      "expect": {
+        "created": true
+      },
+      "save": {
+        "@use": "use_id"
+      }
+    },
+    {
+      "command": "lib_draft_move",
+      "req": {
+        "op_id": "@op3",
+        "doc_id": "@doc",
+        "from_context_id": "@library_context",
+        "story_id": "@story",
+        "volume_id": null
+      },
+      "expect": {
+        "context_id": "@context"
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "scope_id": "@story",
+        "target_id": "@doc"
+      },
+      "expect": {
+        "total": 1,
+        "items": [
+          {
+            "id": "@letter",
+            "source": "shared"
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_use_list",
+      "req": {
+        "idea_id": "@letter"
+      },
+      "expect": {
+        "uses": [
+          {
+            "use_id": "@use",
+            "target_id": "@doc",
+            "target_kind": "doc",
+            "context_id": "@context",
+            "story_id": "@story",
+            "chapter_no": null
+          }
+        ]
+      }
+    },
+    {
+      "command": "lib_draft_to_chapter",
+      "req": {
+        "op_id": "@op6",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "volume_id": null,
+        "after_chapter_id": null
+      },
+      "save": {
+        "@chapter": "chapter_id"
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "target_id": "@chapter"
+      },
+      "expect": {
+        "total": 1,
+        "items": [
+          {
+            "id": "@letter"
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_use_list",
+      "req": {
+        "idea_id": "@letter"
+      },
+      "expect": {
+        "uses": [
+          {
+            "use_id": "@use",
+            "target_id": "@chapter",
+            "target_kind": "chapter",
+            "target_state": "available",
+            "target_title": "Bến đợi",
+            "chapter_no": 1,
+            "open_doc_id": "@doc"
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op9",
+        "idea_id": "@letter",
+        "target_id": "@chapter"
+      },
+      "expect": {
+        "use_id": "@use",
+        "created": false
+      }
+    },
+    {
+      "command": "idea_use_detach",
+      "req": {
+        "op_id": "@op10",
+        "use_id": "@use"
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op11",
+        "idea_id": "@letter",
+        "target_id": "@chapter"
+      },
+      "expect": {
+        "created": true
+      }
+    },
+    {
+      "command": "idea_use_restore",
+      "req": {
+        "op_id": "@op12",
+        "use_id": "@use"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "ed_doc_open",
+      "req": {
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "pane_id": "@pane",
+        "is_main_pane": true,
+        "workspace_key": "main"
+      },
+      "save": {
+        "@opened": "revision_id"
+      }
+    },
+    {
+      "command": "ed_doc_save",
+      "req": {
+        "op_id": "@op14",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "pane_id": "@pane",
+        "expected_rev": "@opened",
+        "save_kind": "manual",
+        "content": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p-mo-dau"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hạnh mở mái chèo."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p-viet"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Trong đó có lá thư."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "save": {
+        "@saved": "revision_id"
+      }
+    },
+    {
+      "command": "tl_scene_create_from_text",
+      "req": {
+        "op_id": "@op15",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "revision_id": "@saved",
+        "start": {
+          "paragraph_id": "p-mo-dau",
+          "offset": 0
+        },
+        "end": {
+          "paragraph_id": "p-viet",
+          "offset": 5
+        },
+        "timeline_name": "Bến Gió",
+        "fields": {
+          "title": "Hạnh tìm thấy lá thư",
+          "type_code": "action"
+        }
+      },
+      "save": {
+        "@scene": "scene_id"
+      }
+    },
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op16",
+        "scope_id": "@story",
+        "title": "Mái chèo",
+        "body": "Mưa"
+      },
+      "save": {
+        "@oar": "idea_id"
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op17",
+        "idea_id": "@oar",
+        "target_id": "@scene"
+      },
+      "expect": {
+        "created": true
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op18",
+        "idea_id": "@letter",
+        "target_id": "@scene"
+      },
+      "expect": {
+        "created": true
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "target_id": "@chapter",
+        "scope_id": "@story"
+      },
+      "expect": {
+        "total": 2,
+        "items": [
+          {
+            "id": "@oar",
+            "via_scene_title": "Hạnh tìm thấy lá thư"
+          },
+          {
+            "id": "@letter",
+            "via_scene_title": "@absent"
+          }
+        ]
+      }
+    }
+  ]
+}
