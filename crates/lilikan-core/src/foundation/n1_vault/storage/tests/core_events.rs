@@ -6,7 +6,7 @@ use super::{AppError, DbFile, TempDir, Transaction, Vault, load_workspace_sample
 use crate::common::{UtcMs, id::DocId};
 use crate::foundation::n1_vault::core_events::{
     CoreEvent, NewCoreEvent, advance_event_consumer, append_core_event,
-    complete_event_consumer_rebuild,
+    complete_event_consumer_rebuild, rewind_event_consumer,
 };
 
 fn record_event(
@@ -331,4 +331,56 @@ fn rebuild_requires_a_new_snapshot_if_later_events_expire() {
         .unwrap();
     assert_eq!(batch.state, "rebuild_needed");
     assert_eq!(batch.last_seq, 0);
+}
+
+// Nghiệm thu P-G16 Phần 2 ca 1, 5c: chỉ lùi khi con trỏ còn đúng chỗ đã đọc và sự kiện sau mốc còn đủ.
+#[test]
+fn a_consumer_rewinds_only_over_retained_events() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    vault.register_event_consumer("search", 1).unwrap();
+    let doc = DocId::new();
+    let old = vault
+        .write(DbFile::Workspace, |tx| record_event(tx, doc, 2, None))
+        .unwrap();
+    let now = 3 + retention_ms();
+    let [kept, last] = [(); 2].map(|()| {
+        vault
+            .write(DbFile::Workspace, |tx| record_event(tx, doc, now, None))
+            .unwrap()
+    });
+    vault
+        .write(DbFile::Workspace, |tx| {
+            advance_event_consumer(tx, "search", 0, last, now)
+        })
+        .unwrap();
+    assert_eq!(vault.prune_core_events(now).unwrap(), 1);
+    let rewind = |expected, seq| {
+        vault.write(DbFile::Workspace, |tx| {
+            rewind_event_consumer(tx, "search", expected, seq, now)
+        })
+    };
+    let batch = || {
+        vault
+            .read_core_events("search", NonZeroU32::new(9).unwrap())
+            .unwrap()
+    };
+
+    assert!(!rewind(last, 0).unwrap(), "event {old} is gone");
+    assert_eq!(rewind(kept, old).unwrap_err().code, "conflict.state");
+    assert_eq!(rewind(last, last).unwrap_err().code, "conflict.state");
+    assert_eq!(batch().last_seq, last);
+
+    assert!(rewind(last, old).unwrap());
+    assert_eq!(batch().last_seq, old);
+    assert_eq!(sequences(&batch().events), [kept, last]);
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE event_consumers SET state = 'paused'", [])?;
+            Ok(())
+        })
+        .unwrap();
+    assert!(!rewind(old, 0).unwrap());
+    assert_eq!(rewind(kept, old).unwrap_err().code, "conflict.state");
 }

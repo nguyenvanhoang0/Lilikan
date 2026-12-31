@@ -47,7 +47,7 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 | 6 | Dọn quãng cũ tạo hàng cho ngày chưa có tổng, rồi viết trong chính ngày đó | tiếng gõ đúng |
 | 7 | Mục tiêu theo tuần gồm ngày cũ và ngày mới | cộng từng ngày theo cách của ngày đó |
 | 8 | Mục tiêu theo Truyện và theo cả Thư viện; chữ gõ ở bản thảo độc lập | cả hai theo cách mới; chữ đó vào cả Thư viện |
-| 9 | (gộp vào ca 2: app chưa có đường phục hồi nào đưa nhật ký trở lại) | — |
+| 9 | (gộp vào ca 2: app chưa có đường phục hồi nào đưa nhật ký trở lại (từ [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) thì có)) | — |
 | 10 | Ngày nâng cấp, Truyện A đã có 500; gõ 100, dán 50 ở A, rồi mở Truyện B lần đầu, gõ 100, dán 50 | A 650, B 150, cả Thư viện 800 |
 
 ## Phạm vi sửa

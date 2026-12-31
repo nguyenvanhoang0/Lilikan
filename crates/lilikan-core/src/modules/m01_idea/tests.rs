@@ -272,6 +272,65 @@ fn deduplicates_title_and_body_hits_before_and_after_rebuild() {
     assert_eq!(result(), initial);
 }
 
+// Nghiệm thu P-G16 ca 8: chỉ mục của bản trước vẫn cho ra ý tưởng trong lúc chờ dựng lại, kể cả đường M1
+// tự đọc đoạn tiêu đề khi công tắc Ghi nhanh đang tắt.
+#[test]
+fn ideas_are_found_in_an_index_of_the_previous_analyzer() {
+    let (_dir, vault, library, _) = fixture();
+    let index = bind(&vault);
+    catch_up(&index);
+    let old_style = create(&vault, library, Some("Hòa bán chè"), "Ngoài vườn");
+    let new_style = create(&vault, library, Some("Hoà đi chợ"), "Trong nhà");
+    catch_up(&index);
+    vault
+        .write(DbFile::Index, |tx| {
+            for (idea, title) in [(old_style, "Hòa bán chè"), (new_style, "Hoà đi chợ")] {
+                tx.execute(
+                    "UPDATE search_postings SET body = ?2 WHERE rowid IN (
+                         SELECT fts_rowid FROM search_sources
+                         WHERE source_id = ?1 AND segment_key = 'title')",
+                    rusqlite::params![idea.as_bytes(), title],
+                )?;
+            }
+            tx.execute("UPDATE search_meta SET analyzer_version = 1", [])?;
+            Ok(())
+        })
+        .unwrap();
+    let found = |text: &str| {
+        let mut ids: Vec<_> = search_ideas(&vault, page(library), text)
+            .unwrap()
+            .into_iter()
+            .map(|idea| idea.id)
+            .collect();
+        ids.sort_unstable();
+        ids
+    };
+    let everywhere = |text: &str| {
+        let hits = vault.read(DbFile::Workspace, |conn| {
+            super::search::index_hits(&vault, conn, None, text)
+        });
+        let mut ids: Vec<_> = hits.unwrap().into_iter().map(|(_, _, id)| id).collect();
+        ids.sort_unstable();
+        ids
+    };
+    let mut both = vec![old_style, new_style];
+    both.sort_unstable();
+    for quick in [true, false] {
+        set_quick(&vault, ScopeTarget::Library(LibraryId(library)), quick);
+        assert_eq!(found("Hòa"), [old_style], "quick {quick}");
+        assert_eq!(found("hoa"), both, "quick {quick}");
+    }
+    assert_eq!(everywhere("Hòa"), [old_style]);
+    assert_eq!(everywhere("hoa"), both);
+
+    catch_up(&index);
+    for quick in [true, false] {
+        set_quick(&vault, ScopeTarget::Library(LibraryId(library)), quick);
+        assert_eq!(found("Hòa"), both, "quick {quick}");
+    }
+    assert_eq!(everywhere("Hòa"), both);
+}
+
 fn wait_for_rebuild(vault: &Vault, job: Uuid) -> Result<(), AppError> {
     let deadline = Instant::now() + REBUILD_TIMEOUT;
     loop {

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, vùng viết, Thư viện.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 31/12 17:59. Cỡ chữ của vùng viết, kèm chiều cao dòng theo cỡ, đã có ở [P-E57](P-E57-cai-dat-soan-thao-that.md) (#1605).
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 31/12 17:59. Cỡ chữ của vùng viết, kèm chiều cao dòng theo cỡ, đã có ở [P-E57](P-E57-cai-dat-soan-thao-that.md) (#1605). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md), [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md); **Mở khóa** —
+- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md) ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã gộp #1564); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -38,7 +38,7 @@
 | 3 | Đổi kiểu ngay tại Kệ hay tại trang Truyện | chỉ nơi đó đổi, nhớ tới khi đóng app; Cài đặt không đổi. Đổi ở Cài đặt sau đó thì thắng lựa chọn tạm |
 | 4 | Kệ dạng danh sách | mỗi Truyện một hàng: bìa nhỏ, tên, «2 Quyển · 16 Chương», «Sửa hôm nay · Chương 12»; đủ tìm, sắp, ⋯ và bàn phím như dạng thẻ |
 | 5 | Ghi thiết lập lỗi; kho chỉ đọc | về giá trị cũ, có Thử lại; khóa hai dòng này như các thiết lập khác |
-| 6 | 200 Truyện ở dạng danh sách | cuộn không giật |
+| 6 | 200 Truyện ở dạng danh sách, 48 mục mỗi trang | cùng phân trang với dạng thẻ; đổi trang, đổi kiểu xem vẫn ở đúng trang đang đứng |
 
 ## Phạm vi sửa
 
@@ -47,7 +47,7 @@
 ## Hợp đồng
 
 - Khóa `lib.view` (`auto`, `list`, `grid`) và dòng «Kiểu xem» đã có, đang ẩn ở app thật vì chưa nơi nào dùng: cho hiện, và nối vào hai nơi trên. Câu mô tả thành «Dùng cho Kệ Truyện và mục Quyển ở trang Truyện.»
-- Danh sách có trang đọc bên cạnh (Cần xử lý, Lưu trữ, Tiến độ…) luôn là danh sách, không theo thiết lập này.
+- Danh sách có trang đọc bên cạnh (Cần xử lý, Lưu trữ, Tiến độ…) luôn là danh sách, không theo thiết lập này; trừ mục Quyển ở trang Truyện khi [P-E82](P-E82-sap-lai-trang-truyen.md) đưa về khung đó: «Danh sách», «Tự chọn» mở khung mới, «Lưới» mở lưới bìa.
 - Lưu, hoàn về và Thử lại dùng `live.ts` như P-E57, không viết bộ thứ hai. Thụt đầu dòng chép vào bản `localStorage` để khung đầu không nháy.
 - Kệ dạng danh sách chưa có trong thiết kế: theo hàng của khung danh sách chung, ghi Chỗ lệch và nợ hình.
 

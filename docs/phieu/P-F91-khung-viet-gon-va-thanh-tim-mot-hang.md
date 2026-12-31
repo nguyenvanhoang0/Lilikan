@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết.
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -33,6 +33,7 @@ Mở ba khung ở cửa sổ 1.440 px: đầu mỗi khung là **một** hàng, c
 |---|---|---|
 | 1 | «Đưa vào khung Chính» và «Sửa ở đây» là chữ gạch chân | nút hình ngôi sao rỗng và nút hình bút, cùng cỡ với ⇆ và ×. Tên và phím tắt ở nhãn khi rê chuột, khi nhận focus, và ở `aria-label` («Đưa vào khung Chính», «Sửa ở đây») |
 | 1b | Khung Phụ rộng 320 px, tên Chương dài | vẫn một hàng: tên co lại trước, có «…» và chú giải đủ; vẫn thiếu thì «Chỉ đọc» rồi ⇆ nhường chỗ (⇆ còn trong ⋯). Sao, bút, ⋯, × luôn thấy |
+| 1d | Khung không có ⋯: khung Chính, khung hồ sơ, khung bản cũ rộng 320 px (còn thêm lệnh khôi phục) | ⇆ và lệnh khôi phục luôn hiện; tên và «Chỉ đọc» co trước |
 | 1c | «✎ Đang sửa» dùng ký tự trong chữ | cùng hình bút với nút, vẽ bằng nét |
 | 2 | Kho chỉ đọc; khung Tài liệu, khung xem bản cũ | hai nút mờ kèm lý do; không có hai nút, như nay |
 | 3 | Không có cách nhanh bằng chuột để đổi khung Chính | bấm đúp vào đầu khung Phụ (tên, nhãn «Phụ», chỗ trống) làm đúng việc của nút sao, kể cả hộp hỏi khi khung Chính đang ở tab khác. Sau đó con trỏ ở bài vừa thành Chính |

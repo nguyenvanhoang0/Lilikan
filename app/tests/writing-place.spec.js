@@ -538,7 +538,7 @@ test("case 9: a chapter opened from the Library still leads back there", async (
 }) => {
   await writeColour(page);
   await railLink(page, "Thư viện").click();
-  await page.locator("[data-resume-card]").getByRole("button").click();
+  await page.getByRole("button", { name: "Viết tiếp", exact: true }).click();
   await expect(title(page)).toHaveText("Màu mắt");
   await expect(page.getByRole("link", { name: "Về Thư viện" })).toHaveAttribute(
     "href",
@@ -681,7 +681,7 @@ const RESUME = {
   "a relaunch": relaunch,
   "the Library card": async (page) => {
     await relaunchAt(page, "#/library");
-    await page.locator("[data-resume-card]").getByRole("button").click();
+    await page.getByRole("button", { name: "Viết tiếp", exact: true }).click();
   },
   "the empty frame": async (page) => {
     await relaunchAt(page, FOUND);
