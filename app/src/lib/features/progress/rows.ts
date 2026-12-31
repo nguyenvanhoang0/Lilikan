@@ -31,7 +31,9 @@ export type RecordDialogMode =
       readonly kind: "record";
       readonly chapter_id?: string;
       readonly target_id?: string;
-      readonly revision_id?: string;
     }
-  | { readonly kind: "bind"; readonly record: PublicationRecord }
+  | {
+      readonly kind: "bind" | "edit" | "void";
+      readonly record: PublicationRecord;
+    }
   | { readonly kind: "confirm"; readonly chapter_id: string };

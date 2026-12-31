@@ -6,6 +6,8 @@ import {
   pubTargetCreate,
   pubRecordAdd,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,
@@ -177,6 +179,8 @@ export interface WritingCommands {
   readonly pubTargetCreate: typeof pubTargetCreate;
   readonly pubRecordAdd: typeof pubRecordAdd;
   readonly pubRecordBind: typeof pubRecordBind;
+  readonly pubRecordUpdate: typeof pubRecordUpdate;
+  readonly pubRecordVoid: typeof pubRecordVoid;
   readonly pubReadinessConfirm: typeof pubReadinessConfirm;
   readonly pubReadinessRevoke: typeof pubReadinessRevoke;
   readonly libProgressRevoke: typeof libProgressRevoke;
@@ -491,6 +495,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   pubTargetCreate,
   pubRecordAdd,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,

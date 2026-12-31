@@ -162,10 +162,16 @@ interface SampleDoc {
 }
 
 import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
+import type { StorySave } from "../types/gen/StorySave";
 type PublicationState = Pick<
   PubStoryProgressGetRes,
   "records" | "targets" | "readiness" | "untargeted"
->;
+> & {
+  // Mốc cuối mỗi buổi theo Chương, bộ thử đặt sẵn (phiếu P-F57).
+  saves?: Record<string, StorySave[]>;
+  // Lần đã bỏ, để bỏ lại lần nữa không thành lỗi.
+  voided?: string[];
+};
 interface SampleState {
   // Điều đã bỏ qua ở cột Kiểm tra, kèm ngữ cảnh chứa nó (phiếu P-E27).
   checkDismissals?: { context_id: ContextId; item: CheckDismissal }[];
@@ -1510,6 +1516,8 @@ export function sampleCommands(
       libraryRead(() => {
         const story = state.stories.find((s) => s.context_id === context_id);
         if (!story) return fail("notfound.object");
+        const { records, targets, readiness, untargeted, saves } =
+          structuredClone(publications(context_id));
         const chapters = state.chapters
           .filter((c) => !c.archived && c.story_id === story.story.story_id)
           .sort((a, b) => a.sort_key.localeCompare(b.sort_key))
@@ -1518,6 +1526,7 @@ export function sampleCommands(
             return {
               ...toChapter(c),
               stage: null,
+              saves: saves?.[c.chapter_id] ?? [],
               revisions:
                 doc && !doc.blank_history
                   ? [
@@ -1536,7 +1545,10 @@ export function sampleCommands(
           story_title: story.story.title,
           volumes: story.volumes,
           chapters,
-          ...structuredClone(publications(context_id)),
+          records,
+          targets,
+          readiness,
+          untargeted,
         };
       }),
     pubTargetCreate: (req) =>
@@ -1581,6 +1593,49 @@ export function sampleCommands(
           .find((r) => r.publication_id === req.publication_id);
         if (!item) return fail("notfound.object");
         item.revision_id = req.revisions[0]?.revision_id ?? null;
+        return {};
+      }),
+    pubRecordUpdate: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((p) =>
+          p.records.some((r) => r.publication_id === req.publication_id),
+        );
+        const item = page?.records.find(
+          (r) => r.publication_id === req.publication_id,
+        );
+        if (!item)
+          return fail(
+            allPages().some((p) => p.voided?.includes(req.publication_id))
+              ? "conflict.state"
+              : "notfound.object",
+          );
+        item.published_link = req.published_link;
+        if (req.revisions)
+          item.revision_id = req.revisions[0]?.revision_id ?? null;
+        if (req.date) {
+          item.published_utc_ms = req.date.published_utc_ms;
+          item.local_day = Math.floor(
+            (req.date.published_utc_ms + req.date.tz_offset_min * 60000) /
+              86400000,
+          );
+        }
+        return {};
+      }),
+    pubRecordVoid: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        const { id } = req.pick;
+        if (page.voided?.includes(id)) return {};
+        // Giao diện chưa ghi theo lượt, nên cầu mẫu chỉ bỏ từng lần.
+        if (
+          req.pick.kind === "batch" ||
+          !page.records.some((r) => r.publication_id === id)
+        )
+          return fail("notfound.object");
+        if (page.records.some((r) => r.replaces_publication_id === id))
+          return fail("conflict.state");
+        page.records = page.records.filter((r) => r.publication_id !== id);
+        (page.voided ??= []).push(id);
         return {};
       }),
     pubReadinessConfirm: (req) =>

@@ -13,7 +13,6 @@ import {
   parseDay,
   recordRevision,
   shownStage,
-  stageCounts,
   untargetedMark,
 } from "./progress.ts";
 
@@ -254,10 +253,6 @@ test("filters use the label on screen", () => {
   assert.ok(!match({ volume: "v1" }));
   assert.ok(match({ stage: "ready" }));
   assert.ok(match({ stage: "draft_done", target: "mail" }));
-  assert.deepEqual(
-    stageCounts(value, ALL).map(({ count }) => count),
-    [0, 1, 0],
-  );
 });
 
 test("dates are day first, real and never in the future", () => {
@@ -280,4 +275,33 @@ test("same local day follows insertion order", async () => {
   const late = { local_day: 1, published_utc_ms: 18 };
   const early = { local_day: 1, published_utc_ms: 9 };
   assert.deepEqual(newestFirst([late, early]), [early, late]);
+});
+
+test("editing a record keeps what was not sent", () => {
+  const before = data({ records: [record({ published_link: "https://a" })] });
+  const edit = {
+    kind: "update",
+    chapter_id: "c",
+    publication_id: "p1",
+    published_link: null,
+  };
+  assert.deepEqual(applyAction(before, edit).records, [record()]);
+  const day = Date.UTC(2026, 11, 1, 5);
+  const [moved] = applyAction(before, {
+    ...edit,
+    date: { published_utc_ms: day, tz_offset_min: 420 },
+    revision_id: null,
+  }).records;
+  assert.equal(moved.local_day, Math.floor(day / 86400000));
+  assert.equal(moved.revision_id, null);
+});
+
+test("dropping a mistaken record gives the label back", () => {
+  const value = applyAction(data({ records: [record()] }), {
+    kind: "void",
+    chapter_id: "c",
+    publication_id: "p1",
+  });
+  assert.deepEqual(value.records, []);
+  assert.equal(stage(value), "edited");
 });

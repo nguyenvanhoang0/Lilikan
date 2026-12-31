@@ -12,6 +12,12 @@ export interface SavedRevision {
   readonly version_no: number;
 }
 
+export interface SessionSave {
+  readonly revision_id: string;
+  readonly version_no: number;
+  readonly saved_utc_ms: number;
+}
+
 export interface ProgressVolume {
   readonly volume_id: string;
   readonly title: string;
@@ -27,6 +33,8 @@ export interface ProgressChapter {
   readonly stage: null | Exclude<StageCode, "ready" | "published">;
   // Các bản đã lưu, cũ trước mới sau.
   readonly revisions: readonly SavedRevision[];
+  // Bản lưu cuối mỗi buổi viết, mới trước cũ sau.
+  readonly saves?: readonly SessionSave[];
 }
 
 export interface PublishTarget {
@@ -90,6 +98,25 @@ export type ProgressAction =
       readonly chapter_id: string;
       readonly publication_id: string;
       readonly revision_id: string;
+    }
+  | {
+      // Sửa ngày, liên kết, bản của lần đã ghi. `date`, `revision_id` thiếu là giữ nguyên; `revision_id: null` là
+      // chưa rõ bản.
+      readonly kind: "update";
+      readonly chapter_id: string;
+      readonly publication_id: string;
+      readonly date?: {
+        readonly published_utc_ms: number;
+        readonly tz_offset_min: number;
+      };
+      readonly published_link: string | null;
+      readonly revision_id?: string | null;
+    }
+  | {
+      // Bỏ lần ghi nhầm, không phải gỡ bài đã đăng.
+      readonly kind: "void";
+      readonly chapter_id: string;
+      readonly publication_id: string;
     }
   | { readonly kind: "confirm"; readonly readiness: Readiness }
   | {
@@ -179,6 +206,35 @@ export function applyAction(
           item.publication_id === action.publication_id
             ? { ...item, revision_id: action.revision_id }
             : item,
+        ),
+      };
+    case "update": {
+      const { date, revision_id } = action;
+      return {
+        ...data,
+        records: data.records.map((item) =>
+          item.publication_id === action.publication_id
+            ? {
+                ...item,
+                published_link: action.published_link,
+                ...(date && {
+                  ...date,
+                  local_day: localDay(
+                    date.published_utc_ms,
+                    date.tz_offset_min,
+                  ),
+                }),
+                ...(revision_id !== undefined && { revision_id }),
+              }
+            : item,
+        ),
+      };
+    }
+    case "void":
+      return {
+        ...data,
+        records: data.records.filter(
+          (item) => item.publication_id !== action.publication_id,
         ),
       };
     case "confirm":
@@ -350,9 +406,11 @@ export function versionNo(
   chapter: ProgressChapter,
   revisionId: string | null,
 ): number | null {
+  const known = (item: { readonly revision_id: string }) =>
+    item.revision_id === revisionId;
   return (
-    chapter.revisions.find((item) => item.revision_id === revisionId)
-      ?.version_no ?? null
+    (chapter.revisions.find(known) ?? chapter.saves?.find(known))?.version_no ??
+    null
   );
 }
 
@@ -385,17 +443,28 @@ export function chapterMatches(
   return shownStage(stage, data.enabled_stages) === filter.stage;
 }
 
-export function stageCounts(
-  data: ProgressData,
-  target: string,
-): { stage: StageCode; count: number }[] {
-  const shown = data.chapters.map((chapter) =>
-    shownStage(chapterStatus(data, chapter, target).stage, data.enabled_stages),
-  );
-  return data.enabled_stages.map((stage) => ({
-    stage,
-    count: shown.filter((item) => item === stage).length,
-  }));
+// Câu đếm ở đầu trang (phiếu P-F57 phần 2; đặc tả 09, ca 60/48/32/16).
+// `stock` là Chương chờ đăng lần đầu, không gồm bản cập nhật của Chương đã đăng.
+export const LEVELS = ["draft_done", "edited", "published", "stock"] as const;
+export type LevelCounts = Record<(typeof LEVELS)[number], number>;
+
+// Đếm từ mức đó trở lên, theo mức cao hơn giữa nhãn hiện hành và lần đăng. Chương đặt lại «Đang viết» hay «Dự kiến»
+// thì mốc sẵn sàng cũ chỉ còn được tính vào kho.
+export function levelCounts(data: ProgressData, target: string): LevelCounts {
+  const counts = { draft_done: 0, edited: 0, published: 0, stock: 0 };
+  for (const chapter of data.chapters) {
+    const { live, ready, untargeted } = chapterStatus(data, chapter, target);
+    const published = live !== null || untargeted?.stage === "published";
+    const waiting = ready !== null || untargeted?.stage === "ready";
+    const reopened = chapter.stage === "writing" || chapter.stage === "planned";
+    const edited =
+      published || chapter.stage === "edited" || (waiting && !reopened);
+    if (edited || chapter.stage === "draft_done") counts.draft_done += 1;
+    if (edited) counts.edited += 1;
+    if (published) counts.published += 1;
+    if (waiting && !published) counts.stock += 1;
+  }
+  return counts;
 }
 
 export const defaultTarget = (

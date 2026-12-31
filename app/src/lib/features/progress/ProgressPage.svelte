@@ -28,13 +28,14 @@
     chapterOfAction,
     chapterStatus,
     formatDay,
+    levelCounts,
+    LEVELS,
     newestFirst,
     NO_FILTER,
     NO_VOLUME,
     PAGE_SIZE,
     recordRevision,
     shownStage,
-    stageCounts,
     untargetedMark,
     versionNo,
     type ProgressAction,
@@ -166,6 +167,8 @@
     rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
   );
 
+  const counts = $derived(levelCounts(view, filter.target));
+
   const targetName = (id: string): string =>
     view.targets.find((item) => item.target_id === id)?.name ?? "";
   const volumeName = (chapter: ProgressChapter): string =>
@@ -267,7 +270,7 @@
             ...(publishing
               ? {
                   action: t("progress.record_command"),
-                  disabled: !canRecord || newest === null,
+                  disabled: !canRecord,
                 }
               : {}),
           },
@@ -368,7 +371,6 @@
             kind: "record",
             chapter_id: chapter.chapter_id,
             target_id: ready.target_id,
-            revision_id: ready.revision_id,
           },
           menu: [],
         },
@@ -381,7 +383,7 @@
       pending.flatMap((action) =>
         action.kind === "record"
           ? [action.record.publication_id]
-          : action.kind === "bind"
+          : action.kind === "bind" || action.kind === "update"
             ? [action.publication_id]
             : [],
       ),
@@ -404,6 +406,7 @@
     // Bản của ngôn ngữ khác có thể không nằm trong các bản đã lưu của Chương.
     const number = versionNo(chapter, recordRevision(view, record));
     const unbound = !removed && record.revision_id === null;
+    const editable = canRecord && record.language_tag === data.language_tag;
     const target = targetName(record.target_id);
     const lines = [
       t("progress.detail.record", {
@@ -464,7 +467,27 @@
             lines,
           },
       opens: { kind: "bind", record },
-      menu: [],
+      menu:
+        publishing && !removed
+          ? [
+              {
+                id: "edit",
+                label: t("progress.edit_command"),
+                disabled: !editable,
+              },
+              {
+                id: "void",
+                label: t("progress.void_command"),
+                // Lần gỡ hay lần đăng lại còn trỏ tới thì lõi không cho bỏ.
+                disabled:
+                  !editable ||
+                  view.records.some(
+                    (item) =>
+                      item.replaces_publication_id === record.publication_id,
+                  ),
+              },
+            ]
+          : [],
     };
   }
 
@@ -487,6 +510,10 @@
 
   function command(row: Row, id: string): void {
     const { chapter_id } = row.chapter;
+    if ((id === "edit" || id === "void") && row.opens.kind === "bind") {
+      dialog = { kind: id, record: row.opens.record };
+      return;
+    }
     if (id === "confirm") {
       dialog = { kind: "confirm", chapter_id };
       return;
@@ -607,16 +634,12 @@
         {/if}
       {/if}
       <p class="counts">
-        <span>
-          {t("progress.count.chapters", { count: view.chapters.length })}
-        </span>
-        {#each stageCounts(view, filter.target) as item (item.stage)}
-          <span>
-            {t("progress.count.stage", {
-              count: item.count,
-              stage: t(`progress.stage.${item.stage}`),
-            })}
-          </span>
+        {#each LEVELS as level (level)}
+          {#if counts[level] > 0}
+            <span>
+              {t(`progress.count.${level}`, { count: counts[level] })}
+            </span>
+          {/if}
         {/each}
       </p>
     </div>

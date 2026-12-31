@@ -585,7 +585,7 @@ for (const readonly of [true, false])
         ).toHaveCount(1);
       }
       await page.getByRole("tab", { name: "Lần đăng" }).click();
-      await expect(button(page, "Bổ sung bản…")).toBeDisabled();
+      await expect(button(page, "Gắn bản…")).toBeDisabled();
     },
   );
 for (const cmd of ["pubReadinessRevoke", "pubRecordBind"])
@@ -602,7 +602,7 @@ for (const cmd of ["pubReadinessRevoke", "pubRecordBind"])
           .click();
       } else {
         await page.getByRole("tab", { name: "Lần đăng" }).click();
-        await button(page, "Bổ sung bản…").click();
+        await button(page, "Gắn bản…").click();
         await button(page.getByRole("dialog"), "Bổ sung bản").click();
       }
       await expect(button(page, "Hoàn tác")).toBeVisible();

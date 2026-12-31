@@ -7,7 +7,20 @@ import type { ContextId } from "../../types/gen/ContextId";
 import { t } from "../../i18n/translate";
 import { chapterName } from "./labels";
 import { PARAMS } from "../../types/gen/params";
-import { chapterOfAction, type ProgressAction } from "./progress";
+import {
+  chapterOfAction,
+  type ProgressAction,
+  type PublicationRecord,
+} from "./progress";
+
+const recordFields = (record: PublicationRecord) => ({
+  target_id: record.target_id,
+  published_link: record.published_link,
+  published_utc_ms: record.published_utc_ms,
+  tz_offset_min:
+    record.tz_offset_min ??
+    -new Date(record.published_utc_ms).getTimezoneOffset(),
+});
 
 export function prepare(
   app: AppCommands,
@@ -29,19 +42,50 @@ export function prepare(
       return app.pubReadinessRevoke({ op_id, progress_id: action.progress_id });
     if (action.kind === "revoke_untargeted")
       return app.libProgressRevoke({ op_id, progress_id: action.progress_id });
-    if (!chapter?.doc_id) throw new Error("Missing document");
+    if (action.kind === "void")
+      return app.pubRecordVoid({
+        op_id,
+        context_id,
+        pick: { kind: "publication", id: action.publication_id },
+      });
+    // Chỉ sửa ngày, liên kết thì không cần Doc của Chương.
+    if (action.kind === "update" && !action.revision_id)
+      return app.pubRecordUpdate({
+        op_id,
+        publication_id: action.publication_id,
+        published_link: action.published_link,
+        ...(action.date && { date: action.date }),
+        ...(action.revision_id === null && { revisions: [] }),
+      });
+    if (!chapter) throw new Error("Missing chapter");
     const base = {
       op_id,
       context_id,
       chapter_id: chapter.chapter_id,
       language_tag: data.language_tag,
     };
+    if (action.kind === "record" && !action.record.revision_id)
+      return app.pubRecordAdd({
+        ...base,
+        ...recordFields(action.record),
+        // «Chưa rõ bản», gắn sau bằng `pub_record_bind`.
+        revisions: [],
+      });
     const doc_id = chapter.doc_id;
+    if (!doc_id) throw new Error("Missing document");
     if (action.kind === "bind")
       return app.pubRecordBind({
         op_id,
         publication_id: action.publication_id,
         revisions: [{ doc_id, revision_id: action.revision_id }],
+      });
+    if (action.kind === "update")
+      return app.pubRecordUpdate({
+        op_id,
+        publication_id: action.publication_id,
+        published_link: action.published_link,
+        ...(action.date && { date: action.date }),
+        revisions: [{ doc_id, revision_id: action.revision_id! }],
       });
     if (action.kind === "confirm")
       return app.pubReadinessConfirm({
@@ -50,19 +94,11 @@ export function prepare(
         target_id: action.readiness.target_id,
         revision_id: action.readiness.revision_id,
       });
-    if (action.kind !== "record" || !action.record.revision_id)
-      throw new Error("Missing revision");
-    const { target_id, published_link, published_utc_ms, revision_id } =
-      action.record;
+    if (action.kind !== "record") throw new Error("Unknown action");
     return app.pubRecordAdd({
       ...base,
-      target_id,
-      published_link,
-      published_utc_ms,
-      tz_offset_min:
-        action.record.tz_offset_min ??
-        -new Date(published_utc_ms).getTimezoneOffset(),
-      revisions: [{ doc_id, revision_id }],
+      ...recordFields(action.record),
+      revisions: [{ doc_id, revision_id: action.record.revision_id! }],
     });
   };
   const name = chapter ? chapterName(chapter) : chapterOfAction(action);
@@ -90,6 +126,23 @@ export function prepare(
               r.language_tag === original.language_tag &&
               r.revision_id === action.revision_id,
           )
+        );
+      }
+      if (action.kind === "void")
+        return !current.records.some(
+          (r) => r.publication_id === action.publication_id,
+        );
+      if (action.kind === "update") {
+        const now = current.records.find(
+          (r) => r.publication_id === action.publication_id,
+        );
+        return (
+          !!now &&
+          now.published_link === action.published_link &&
+          (!action.date ||
+            now.published_utc_ms === action.date.published_utc_ms) &&
+          (action.revision_id === undefined ||
+            now.revision_id === action.revision_id)
         );
       }
       if (action.kind !== "revoke" && action.kind !== "revoke_untargeted")

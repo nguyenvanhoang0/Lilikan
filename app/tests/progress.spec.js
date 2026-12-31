@@ -98,7 +98,9 @@ test("recording Chapter 12 marks it published with its exact version", async ({
   await recordButton(page).click();
   await expect(inDialog(page, "Ghi lần đăng")).toBeDisabled();
   await chooseChapter(page, BRIDGE);
-  await expect(dialog(page).getByLabel("Bản v2")).toBeChecked();
+  await expect(
+    dialog(page).getByRole("combobox", { name: /^Bản đã lưu/ }),
+  ).toContainText("Bản v2");
   await expect(dialog(page).getByLabel("Trang tác giả")).toBeChecked();
   await expect(day(page)).toHaveValue("21/12/2026");
   await inDialog(page, "Ghi lần đăng").click();
@@ -244,18 +246,23 @@ test("binding a version to an old record, then undoing it", async ({
   await open(page);
   await tab(page, "Lần đăng").click();
   const old = row(page, BRIDGE).filter({ hasText: "20/11/2026" });
-  await expect(old).toContainText("Đã đăng · chưa gắn bản");
+  await expect(old).toContainText("Đã đăng 20/11 · chưa gắn bản");
   // Chương chưa có bản đã lưu thì không có gì để gắn.
   await expect(
-    row(page, "Bên kia mùa nước lớn").getByRole("button"),
+    row(page, "Bên kia mùa nước lớn").getByRole("button", {
+      name: "Gắn bản…",
+    }),
   ).toBeDisabled();
 
-  await old.getByRole("button", { name: "Bổ sung bản…" }).click();
+  await old.getByRole("button", { name: "Gắn bản…" }).click();
   await expect(dialog(page)).toContainText(BRIDGE);
   await expect(dialog(page)).toContainText("20/11/2026");
   await expect(dialog(page).getByRole("textbox")).toHaveCount(0);
-  await expect(dialog(page).getByRole("radio")).toHaveCount(2);
-  await dialog(page).getByRole("radio", { name: "Bản v1" }).click();
+  await dialog(page)
+    .getByRole("combobox", { name: /^Bản đã lưu/ })
+    .click();
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await page.getByRole("option", { name: "Bản v1" }).click();
   await inDialog(page, "Bổ sung bản").click();
   await expect(old).toHaveCount(1);
   await expect(old).toContainText("20/11/2026 · Đã đăng");
@@ -263,7 +270,7 @@ test("binding a version to an old record, then undoing it", async ({
   await expect(old).toContainText("Bản v1");
   await expect(old).toContainText("Đang ghi");
   await undo(page).click();
-  await expect(old).toContainText("Đã đăng · chưa gắn bản");
+  await expect(old).toContainText("Đã đăng 20/11 · chưa gắn bản");
   await page.clock.runFor(LIFE * 2);
   expect(await sent(page)).toEqual([]);
 });
@@ -411,7 +418,7 @@ test("a published label without a target is revoked, then undone", async ({
   const COMMAND = "Thu hồi nhãn không đích";
   const old = row(page, OLD_MARK);
   const total = (count) =>
-    page.locator(".counts").getByText(`${count} Đã đăng`, { exact: true });
+    page.locator(".counts").getByText(`${count} đã đăng`, { exact: true });
   await open(page);
   await expect(old).toContainText("Đã đăng bản v1");
   await expect(total(4)).toBeVisible();
@@ -446,13 +453,14 @@ test("more than three versions use a dropdown", async ({ page }) => {
   const versions = dialog(page).getByRole("combobox", { name: /^Bản đã lưu/ });
   await expect(versions).toContainText("Bản v5");
   await versions.click();
-  await expect(page.getByRole("option")).toHaveCount(5);
+  // Năm bản và «Chưa rõ bản».
+  await expect(page.getByRole("option")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(versions).toBeFocused();
   await expect(dialog(page)).toBeVisible();
   await chooseChapter(page, "Chợ nổi");
   await expect(dialog(page)).toContainText("Chương này chưa có bản đã lưu.");
-  await expect(inDialog(page, "Ghi lần đăng")).toBeDisabled();
+  await expect(versions).toContainText("Chưa rõ bản");
 });
 
 test.describe("situations", () => {
@@ -488,7 +496,7 @@ test.describe("situations", () => {
     ).toBeDisabled();
     await tab(page, "Lần đăng").click();
     for (const button of await page
-      .getByRole("button", { name: "Bổ sung bản…" })
+      .getByRole("button", { name: "Gắn bản…" })
       .all())
       await expect(button).toBeDisabled();
     await row(page, FERRY)
