@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Ghi ý, đưa bản thảo vào Truyện, cột Ý tưởng ở Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`. TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 31/12 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 1/1 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`. TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 31/12 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 1/1 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 31/12 theo mô phỏng [#1737](https://github.com/nguyenvanhoang0/Lilikan/pull/1737). TL sửa 1/1 theo mô phỏng [#1737](https://github.com/nguyenvanhoang0/Lilikan/pull/1737).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1731 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1737 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -66,8 +66,8 @@ Viết ba tháng trong một nháp rời, dọc đường ghi mười ý. Quyế
 - N2 mở một điểm nối cho lượt dời bản thảo, cùng khuôn `VolumeLifecycleHook`; M1 đăng ký ở `module_hooks.rs`, tự đổi `context_id` của lượt dùng và tự cho Truyện dùng chung. N2 không ghi bảng của M1. Mô-đun đã đăng ký điểm nối thì không còn nằm trong danh sách từ chối.
 - **Dùng chung:** ghi cho mọi ý **còn đang gắn**, kể cả ý ở Lưu trữ (`add_shared_ref` nay từ chối ý ở Lưu trữ, cần một lối riêng cho lượt dời). Ý chỉ còn lượt đã gỡ thì không thêm. Hoàn tác chỉ thôi dùng chung khi chính lượt này đã thêm **và** Truyện không còn nơi dùng nào khác.
 - Ca 7: lõi chưa có lệnh gắn theo đoạn; bộ thử dựng sẵn dòng có neo, không thêm lệnh.
-- **Ca 12:** `idea_list` nhận thêm phần đọc Timeline như `idea_use_list`; `IdeaSummary` thêm `via_scene_title?`.
-- **Ca 4b:** `lib_drafts_move_undo` trả ở `fields` thêm một dòng { `field`: ID của ý, `reason_key`: `story_idea` } cho mỗi ý chặn; màn lấy tên ý theo ID rồi ghép câu, nhiều ý thì «và 2 ý khác». Lõi không trả câu.
+- **Ca 12:** `idea_list` nhận thêm phần đọc Timeline như `idea_use_list`; `IdeaSummary` thêm `via_scene_title?`. Đọc trong một giao dịch như `idea_use_list`. Ý gắn cả vào Chương lẫn cảnh thì bỏ trống trường này; gắn nhiều cảnh thì lấy cảnh đứng trước theo thứ tự kể.
+- **Ca 4b:** `lib_drafts_move_undo` trả ở `fields` thêm một dòng { `field`: ID của ý, `reason_key`: `story_idea` } cho mỗi ý chặn; màn lấy tên ý theo ID rồi ghép câu, nhiều ý thì «và 2 ý khác». Lõi không trả câu, mỗi ý chỉ một dòng dù chặn nhiều bản. Chưa màn nào gọi lệnh này: ở phiếu này chỉ viết hàm dựng câu trong `draft-moves.ts` kèm bộ thử; màn hoàn tác nhiều bản nối sau.
 - `module_references` bỏ qua theo **mã mô-đun** đã đăng ký điểm nối. Ca ở `draft-move.spec.js` đang lấy `m01_idea` làm ví dụ bị chặn: đổi sang `m04_tl`.
 - Ca 10: lọc theo một Chương thì tính cả ý gắn vào Doc chính của Chương đó, và nơi dùng ấy ở trang chi tiết ý (`use_targets.rs`) cũng ghi «Chương 7». Chỉ đổi cách đọc, không ghi lại dòng nào, để Hoàn tác «Tạo Chương» của [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) không vướng.
 - [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) (#1688) đang sửa hàm lọc ý; [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) sửa lượt tạo Chương: bên gộp sau lấy `main`.

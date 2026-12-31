@@ -2,23 +2,29 @@
 
 - **Tạo lúc** 2027-01-01 00:50 (UTC+07:00)
 - **Ảnh hưởng đến** mở app, sao lưu tự động, phục hồi.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2348.md), mục 1, 2, 3; chưa phiếu nào nhận. TL đã đối chiếu `vault.rs` (`save`, `peek`, `lock`), `backup/automatic.rs` (`note_saved`). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). Ca 12 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 2.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2348.md), mục 1, 2, 3; chưa phiếu nào nhận. TL đã đối chiếu `vault.rs` (`save`, `peek`, `lock`), `backup/automatic.rs` (`note_saved`). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). Ca 12 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 2. TL sửa 31/12 theo mô phỏng [#1740](https://github.com/nguyenvanhoang0/Lilikan/pull/1740). TL sửa 1/1 theo mô phỏng [#1740](https://github.com/nguyenvanhoang0/Lilikan/pull/1740).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1740 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) đã gộp #1637); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C47`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C47`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 306 |
-| 2 | `src-tauri/src/vault.rs` | dòng 715–740 | 715–740 | 66 |
-| 3 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 192 |
-| 4 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 469 |
-| 5 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 549 |
-| 6 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 192 |
+| 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 469 |
+| 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 549 |
+| 5 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |
+| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 600 |
+| 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 185 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 40–59 | 40–59 | 74 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 200 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/workspace_marks.rs` | dòng 1–98 | 1–98 | 287 |
+| 11 | `src-tauri/src/search/indexing.rs` | dòng 115–150 | 115–150 | 130 |
+| 12 | `src-tauri/src/journal.rs` | dòng 370–416 | 370–416 | 184 |
 
 ## Mục tiêu
 
@@ -53,13 +59,15 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Phạm vi sửa
 
-`src-tauri/src/vault.rs`, `vault/`, `backup/automatic.rs`, `translation.rs` (ca 8), `journal.rs` (ca 12) và bộ thử; `crates/lilikan-core/src/foundation/n6_framework/` (một hàm đọc, ca 12); `crates/lilikan-core/src/foundation/n1_vault/storage/` (chỉ thêm hàm đọc mốc ghi nếu thiếu); `app/src/lib/features/settings/` hoặc `app/src/app/` (câu ở ca 2), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
+`src-tauri/src/vault.rs`, `vault/`, `backup/automatic.rs`, `translation.rs` (ca 8), `journal.rs` (ca 12) và bộ thử; `crates/lilikan-core/src/foundation/n6_framework/` (một hàm đọc, ca 12); `crates/lilikan-core/src/foundation/n1_vault/storage/` (chỉ thêm hàm đọc mốc ghi nếu thiếu); `app/src/lib/features/settings/` hoặc `app/src/app/` (câu ở ca 2), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. `crates/lilikan-core/src/foundation/n1_vault/storage/` (nhiều nơi nghe), `src-tauri/src/search/indexing.rs` (chỉ khi đổi cách đăng ký); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `vault_backup_auto`, `vault_registry_list`, phiếu cho phép), `app/src/lib/bridge/`. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Hai phần, mỗi phần một commit: ca 1 đến 5 và 12, rồi ca 6 đến 11.
-- Ghi sổ: ghi tệp tạm, `sync_all`, giữ bản liền trước, rồi đổi tên; dùng cách ghi bền sẵn có của lõi.
-- **Ca 6:** mốc ghi là của cả kho, không nói Truyện nào đổi, và tăng cả khi chỉ xem. Vì vậy: một dấu riêng bỏ qua các bảng `local_*` (điểm Viết tiếp, tab, khung, cài đặt), không đổi nghĩa mốc cũ; có đổi thì chỉ xếp lượt so cho Truyện của màn vừa rời hoặc đang mở, màn của Thư viện thì cho gói Toàn Thư viện. Lượt tạo bù lúc mở app lo phần còn lại. Không sửa từng lệnh để tự báo. Lượt so nội dung đã có ở phần sao lưu, không viết lại.
+- Ghi sổ: ghi tệp tạm, `sync_all`, giữ bản liền trước, rồi đổi tên; viết ngay ở `src-tauri/src/vault.rs`; hàm của lõi không mở ra ngoài. Bản sổ hỏng không bao giờ được chép đè lên bản liền trước còn đọc được.
+- **Ca 2b:** `vault_registry_list` trả thêm `rebuilt`; chỉ khi cờ này bật mới đọc và trả `last_modified_utc_ms`, `chapter_count` của từng kho. Bình thường vẫn chỉ đọc sổ. Tác giả chọn một kho thì cờ tắt.
+- **Ca 2c:** `Registry::record` nay bỏ mọi mục cùng `folder`. Đổi: chỉ thay mục của đúng **bản làm việc** đang mở (`workspace`).
+- **Ca 6:** mốc ghi là của cả kho, không nói Truyện nào đổi, và tăng cả khi chỉ xem. Vì vậy: một dấu riêng bỏ qua các bảng `local_*` (điểm Viết tiếp, tab, khung, cài đặt), không đổi nghĩa mốc cũ; có đổi thì chỉ xếp lượt so cho Truyện của màn vừa rời hoặc đang mở, màn của Thư viện thì cho gói Toàn Thư viện. Lượt tạo bù lúc mở app lo phần còn lại. Dấu này là một số đếm trong bộ nhớ của phiên. `Vault` nay chỉ có **một** chỗ nghe lượt ghi, đang dành cho chỉ mục tìm kiếm: đổi thành danh sách. Nơi nghe chỉ tăng số và đánh thức, không đọc kho trên luồng ghi. `vault_backup_auto` thêm `scope?` { `story_id` } hoặc Thư viện, `App.svelte` gửi theo màn đang mở; vắng thì như nay. Không sửa từng lệnh để tự báo; ca 8 thì thêm đúng một lời gọi như ba lệnh rà kia. Lượt so nội dung đã có ở phần sao lưu, không viết lại.
 - Ca 12: một hàm đọc ở N6 trả các Truyện, Quyển đang tắt bằng một câu SQL, giữ điều kiện «đang hoạt động» như nay.
 - Ca 5: chỉ xét thư mục của lượt phục hồi **chưa xong**; lượt đã xong thì theo thư mục hiện tại của kho.
 - [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) (#1689), [P-F88](P-F88-don-sau-cac-dot-31-12.md) (#1706), [P-A93](P-A93-chuyen-thu-muc-kho.md) sửa cùng vùng: bên gộp sau lấy `main`.
