@@ -5,17 +5,12 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
-  import {
-    inArchive,
-    noticeMessage,
-    type ResumeCase,
-    type ResumeLabels,
-  } from "./resume";
+  import { noticeMessage, type ResumeCase, type ResumeLabels } from "./resume";
 
   interface Props {
     name: ResumeCase;
     labels: ResumeLabels;
-    // Vắng khi chưa mở được trang Lưu trữ: không có nút.
+    // Vắng khi Lưu trữ không có hàng để tô (`inArchive`): không có nút.
     onarchive?: () => void;
   }
 
@@ -29,7 +24,7 @@
     <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01" />
   </svg>
   <span>{t(message.key, message.params)}</span>
-  {#if onarchive && inArchive(name)}
+  {#if onarchive}
     <Button label={t("resume.notice.view_archive")} onclick={onarchive} />
   {/if}
 </div>

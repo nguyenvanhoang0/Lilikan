@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::{
     PROFILE_KIND,
     copies::child,
-    records::{ADOPTION, IDEA_KIND, TEXT_LINK, unreadable},
+    records::{ADOPTION, CITATION, IDEA_KIND, TEXT_LINK, unreadable},
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -525,6 +525,7 @@ pub(super) fn anchors(
 ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
     match kind {
         TEXT_LINK => &[("", "anchor_id", "binding_no", "doc_id")],
+        CITATION => &[("", "anchor_id", "binding_no", "doc_id")],
         ADOPTION => &[("source_anchor", "anchor_id", "binding_no", "doc_id")],
         _ => &[],
     }

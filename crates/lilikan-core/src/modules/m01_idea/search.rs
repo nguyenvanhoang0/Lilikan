@@ -1,9 +1,6 @@
 //! N5 chiếu tiêu đề và tên tag. Kết quả từ thân Doc được quy về ID Ý tưởng.
 
-use std::{
-    collections::{HashMap, HashSet},
-    num::NonZeroU32,
-};
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -12,8 +9,8 @@ use uuid::Uuid;
 use super::{
     IDEA_CHANGED,
     ideas::{IdeaSummary, ListIdeas, collect_page, list_ideas},
-    root_context, scope_target,
-    tags::linked_tags,
+    root_context,
+    tags::{Tag, linked_tags, page_tags},
 };
 use crate::{
     common::{
@@ -26,10 +23,9 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n5_search::{
-            SearchProjection, SearchProjector, SearchQueryReq, SearchScope, SearchSegment,
-            SearchSources, SearchTarget, read_search_index, search_query,
+            SearchObject, SearchProjection, SearchProjector, SearchSegment, SearchTarget,
+            search_objects,
         },
-        n6_framework::configuration::read_scope_features,
     },
 };
 
@@ -142,37 +138,17 @@ impl SearchProjector for IdeaSearchProjector {
         let Some(title) = title else {
             return Ok(None);
         };
-        let mut segments = vec![SearchSegment {
-            key: "title".into(),
-            text: title,
-        }];
-        segments.extend(
-            linked_tags(source, target.source_id)?
-                .into_iter()
-                .map(|tag| SearchSegment {
-                    key: tag.id.to_string(),
-                    text: tag.name,
-                }),
-        );
-
-        // Hai lượt khác nhau có thể trùng mốc giờ. Dấu nguồn dựa trên đoạn thực tế.
-        let mut stamp = Sha256::new();
-        for segment in &segments {
-            for value in [&segment.key, &segment.text] {
-                stamp.update((value.len() as u64).to_le_bytes());
-                stamp.update(value.as_bytes());
-            }
-        }
+        let segments = segments(title, linked_tags(source, target.source_id)?.iter());
         Ok(Some(SearchProjection {
             revision_id: None,
-            stamp: format!("{:x}", stamp.finalize()),
+            stamp: stamp(&segments),
             segments,
         }))
     }
 }
 
-/// Tìm trong chỉ mục N5 của phạm vi, gộp tiêu đề, tag và cả thân Doc trước phân trang.
-/// Chỉ mục thường chỉ chứa ý đang hoạt động. Chuỗi trắng trả danh sách theo bộ lọc.
+/// Tìm các ý có đủ mọi từ của `text` trong phạm vi; đủ từ tính trên cả tiêu đề, thẻ và thân.
+/// Chỉ mục chỉ chứa ý đang hoạt động. Chuỗi trắng trả danh sách theo bộ lọc.
 pub fn search_ideas(
     vault: &Vault,
     request: ListIdeas,
@@ -182,159 +158,78 @@ pub fn search_ideas(
         return list_ideas(vault, request);
     }
     vault.read(DbFile::Workspace, |conn| {
-        let ideas = scoped_hits(vault, conn, request.scope_id, request.archived, text)?;
+        let ideas = if request.archived {
+            HashSet::new()
+        } else {
+            matching_ideas(vault, conn, Some(request.scope_id), text, &page_tags(conn)?)?
+        };
         collect_page(conn, request, Some(&ideas))
     })
 }
 
-/// Ý khớp chữ tìm trong phạm vi, gồm cả ý Thư viện mà Truyện đang dùng chung (phiếu P-F12).
-pub(super) fn scoped_hits(
+/// Ý đang hoạt động khớp chữ tìm, gồm cả ý Thư viện mà Truyện đang dùng chung (phiếu P-F12). Không có
+/// phạm vi thì tìm ở Thư viện và mọi Truyện đang hoạt động. Ý tưởng đang tắt vẫn tìm ra. `tags` là thẻ
+/// của mọi ý, đọc bằng `page_tags`.
+pub(super) fn matching_ideas(
     vault: &Vault,
     conn: &Connection,
-    scope_id: Uuid,
-    archived: bool,
+    scope_id: Option<Uuid>,
     text: &str,
+    tags: &HashMap<Uuid, Vec<Tag>>,
 ) -> Result<HashSet<Uuid>, AppError> {
-    scope_target(conn, scope_id)?;
-    // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
-    if archived {
-        return Ok(HashSet::new());
-    }
-    let mut ideas = owned_hits(vault, conn, scope_id, text)?;
-    let shared = conn
-        .prepare(
-            "SELECT r.object_id, o.owner_scope_id FROM scope_shared_refs r
-             JOIN objects o ON o.object_id = r.object_id
-             WHERE r.using_scope_id = ?1 AND r.object_kind = 'idea'",
-        )?
-        .query_map([scope_id.as_bytes()], |row| {
-            Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    // Bản gốc nằm ở chỉ mục của Thư viện. Truyện không dùng ý nào thì không tìm thêm lượt thứ hai.
-    if let Some((_, library_id)) = shared.first() {
-        let found = owned_hits(vault, conn, *library_id, text)?;
-        ideas.extend(
-            shared
-                .iter()
-                .map(|(id, _)| *id)
-                .filter(|id| found.contains(id)),
-        );
-    }
-    Ok(ideas)
-}
-
-// Ý do đúng phạm vi này sở hữu. Công tắc của chính phạm vi đó quyết định đọc thêm đoạn bị N5 ẩn.
-fn owned_hits(
-    vault: &Vault,
-    conn: &Connection,
-    scope_id: Uuid,
-    text: &str,
-) -> Result<HashSet<Uuid>, AppError> {
-    let target = scope_target(conn, scope_id)?;
-    let Some(context_id) = root_context(conn, scope_id)? else {
-        return Ok(HashSet::new());
-    };
-    let bodies = body_docs(conn, scope_id)?;
-    // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc. Thân ý chung nguồn
-    // với bản văn, nên gửi đúng các Doc đó để N5 không phải xếp hạng cả bản thảo của Truyện.
-    let hits = search_query(
-        vault,
-        SearchQueryReq {
-            query: text,
-            scope: SearchScope::Context(context_id),
-            limit: NonZeroU32::MAX,
-            doc_kinds: None,
-            sources: Some(SearchSources {
-                parts: vec![IDEA_PART.into()],
-                docs: bodies.keys().copied().collect(),
-            }),
-        },
-    )?
-    .hits;
-    let mut ideas: HashSet<_> = hits
-        .into_iter()
-        .filter_map(|hit| match hit.source_kind.as_str() {
-            IDEA_KIND => Some(hit.source_id),
-            _ => bodies.get(&DocId(hit.source_id)).copied(),
-        })
-        .collect();
-    if !read_scope_features(conn, target)?
-        .get("idea.quick")
-        .is_some_and(|enabled| enabled.value)
-    {
-        ideas.extend(search_hidden_metadata(
-            vault,
-            conn,
-            context_id,
-            text.trim(),
-        )?);
-    }
-    Ok(ideas)
-}
-
-/// Thân của các ý do phạm vi sở hữu. Ý Dùng chung được tìm ở lượt của Thư viện (`scoped_hits`).
-fn body_docs(conn: &Connection, scope_id: Uuid) -> Result<HashMap<DocId, Uuid>, AppError> {
+    // Ý Dùng chung nằm ở ngữ cảnh của Thư viện, nên mỗi ý mang ngữ cảnh của chính phạm vi sở hữu nó.
     let mut statement = conn.prepare(
-        "SELECT i.body_doc_id, i.idea_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
-         WHERE i.body_doc_id IS NOT NULL AND o.owner_scope_id = ?1",
+        "SELECT i.idea_id, i.title, i.body_doc_id, c.context_id
+         FROM ideas i JOIN objects o ON o.object_id = i.idea_id
+         JOIN contexts c ON c.scope_id = o.owner_scope_id AND c.context_kind IN ('main', 'library')
+         LEFT JOIN objects s ON s.object_id = o.owner_scope_id
+         WHERE o.presence = 'present' AND o.lifecycle = 'active'
+           AND (o.owner_scope_id = ?1
+             OR EXISTS (SELECT 1 FROM scope_shared_refs r WHERE r.using_scope_id = ?1
+                        AND r.object_id = i.idea_id AND r.object_kind = 'idea')
+             OR (?1 IS NULL AND (c.context_kind = 'library'
+                                 OR (s.lifecycle = 'active' AND s.presence = 'present'))))",
     )?;
-    let bodies = statement.query_map([scope_id.as_bytes()], |row| {
-        Ok((
-            DocId::from_bytes(row.get(0)?),
-            Uuid::from_bytes(row.get(1)?),
-        ))
+    let ideas = statement.query_map([scope_id.map(Uuid::into_bytes)], |row| {
+        let id = Uuid::from_bytes(row.get(0)?);
+        let segments = segments(row.get(1)?, tags.get(&id).into_iter().flatten());
+        Ok(SearchObject {
+            id,
+            context_id: ContextId::from_bytes(row.get(3)?),
+            stamp: stamp(&segments),
+            segments,
+            docs: row
+                .get::<_, Option<[u8; 16]>>(2)?
+                .map(DocId::from_bytes)
+                .into_iter()
+                .collect(),
+        })
     })?;
-    Ok(bodies.collect::<rusqlite::Result<_>>()?)
+    let ideas = ideas.collect::<rusqlite::Result<Vec<_>>>()?;
+    search_objects(vault, conn, text, IDEA_KIND, &ideas)
 }
 
-// Tìm chung của N5 bỏ nguồn mô-đun tắt. M1 vẫn đọc kết quả từ chính
-// các đoạn tiêu đề, tag đã chiếu trong thế hệ chỉ mục được công bố.
-fn search_hidden_metadata(
-    vault: &Vault,
-    workspace: &Connection,
-    context_id: ContextId,
-    query: &str,
-) -> Result<Vec<Uuid>, AppError> {
-    Ok(index_hits(vault, workspace, Some(context_id), query)?
-        .into_iter()
-        .map(|(_, _, id)| id)
-        .collect())
+/// Các đoạn của một ý ngoài thân: tiêu đề, rồi từng thẻ theo thứ tự tên.
+fn segments<'a>(title: String, tags: impl Iterator<Item = &'a Tag>) -> Vec<SearchSegment> {
+    let title = SearchSegment {
+        key: "title".into(),
+        text: title,
+    };
+    let tags = tags.map(|tag| SearchSegment {
+        key: tag.id.to_string(),
+        text: tag.name.clone(),
+    });
+    std::iter::once(title).chain(tags).collect()
 }
 
-// Mọi nơi đọc một thế hệ chỉ mục. Đối chiếu ngữ cảnh chủ ở kho khi lọc trang.
-pub(super) fn index_hits(
-    vault: &Vault,
-    workspace: &Connection,
-    context_id: Option<ContextId>,
-    query: &str,
-) -> Result<Vec<(Uuid, String, Uuid)>, AppError> {
-    // Luật bộ phân tích đi theo chỉ mục đang đọc, nên ý tưởng không trống trong lúc dựng lại sau khi
-    // nâng cấp (phiếu P-G16).
-    let hits = read_search_index(vault, workspace, query, |index, generation, pattern| {
-        let mut query = index.prepare(
-            "SELECT DISTINCT s.context_id,s.source_kind,s.source_id
-             FROM search_postings JOIN search_sources s ON s.fts_rowid = search_postings.rowid
-             WHERE search_postings MATCH ?1 AND s.generation = ?4
-               AND ((?2 IS NULL AND s.source_kind='doc' AND s.source_part='n3')
-                 OR ((?2 IS NULL OR s.context_id=?2) AND s.source_part=?3))",
-        )?;
-        let hits = query.query_map(
-            params![
-                pattern,
-                context_id.map(|id| id.to_bytes()),
-                IDEA_PART,
-                generation
-            ],
-            |row| {
-                Ok((
-                    Uuid::from_bytes(row.get(0)?),
-                    row.get(1)?,
-                    Uuid::from_bytes(row.get(2)?),
-                ))
-            },
-        )?;
-        Ok(hits.collect::<rusqlite::Result<_>>()?)
-    })?;
-    Ok(hits.unwrap_or_default())
+// Hai lượt khác nhau có thể trùng mốc giờ. Dấu nguồn dựa trên đoạn thực tế.
+fn stamp(segments: &[SearchSegment]) -> String {
+    let mut stamp = Sha256::new();
+    for segment in segments {
+        for value in [&segment.key, &segment.text] {
+            stamp.update((value.len() as u64).to_le_bytes());
+            stamp.update(value.as_bytes());
+        }
+    }
+    format!("{:x}", stamp.finalize())
 }

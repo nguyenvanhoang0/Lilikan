@@ -14,6 +14,7 @@
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
+  import type { VaultBackupUnavailable } from "../../types/gen/VaultBackupUnavailable";
   import { PARAMS } from "../../types/gen/params";
   import BackgroundJob from "../../ui/basic/BackgroundJob.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -104,6 +105,8 @@
   let sameDrive = $state(false);
   // Nơi lưu là thư mục kho và thư mục đó đang mất.
   let backupPaused = $state(false);
+  // Lý do thư mục kho không làm nơi lưu được, có cả khi đang dùng nơi khác.
+  let vaultFolderReason = $state<VaultBackupUnavailable | null>(null);
   let relink = $state(false);
   let rebuild = $state(false);
   let recovering = $state(false);
@@ -141,6 +144,7 @@
   // Lượt đầu tiên chọn nơi lưu ngay lúc chạy: nơi lưu chỉ biết sau lần đọc lại thiết lập.
   let firstFailure: { key: string; error: AppError } | null = null;
   let restoreButton = $state<HTMLElement>();
+  let changeButton = $state<HTMLElement>();
   let jobToggle = $state<HTMLButtonElement>();
 
   const libraryRow = $derived(
@@ -214,9 +218,32 @@
       : "settings.vault.no_backup";
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
+  const currentVaultFolder = $derived(vaultFolder ?? sample?.folder() ?? "");
+  // Vì sao không quay về thư mục kho được. Thư mục đang mất mà đầu mục đã nói tạm dừng thì không nhắc lại.
+  const vaultFolderNote = $derived.by(() => {
+    if (!chosenDestination || vaultFolderReason === null) return null;
+    if (vaultFolderReason === "missing" && backupPaused) return null;
+    return t(`settings.backup.vault_folder.${vaultFolderReason}`, {
+      path: middlePath(currentVaultFolder),
+    });
+  });
   const backupDisabled = $derived(
     backupPaused || loading || !!polling || run.busy,
   );
+
+  // Ghi lỗi của một lượt sao lưu. Nơi lưu là thư mục kho, kể cả do tác giả tự chọn, thì đọc lại trước: thư mục vừa
+  // mất là tạm dừng, không phải lỗi.
+  async function recordFailure(
+    { row, destination: place }: Extract<Intent, { kind: "backup" }>,
+    error: AppError | null,
+  ) {
+    if (followsVault || (place !== "" && place === currentVaultFolder)) {
+      await refresh(followsVault ? "" : place);
+      if (backupPaused || place !== destination) return;
+    }
+    if (error) failures.set(scopeKey(row.scope), { destination, error });
+    markScope(row.scope, "failed");
+  }
 
   function markScope(scope: BackupScope, next: BackupListing["state"]) {
     rows = rows.map((row) =>
@@ -295,6 +322,7 @@
         followsVault = active?.follows_vault === true;
         sameDrive = active?.same_drive === true;
         backupPaused = active?.unavailable === "missing";
+        vaultFolderReason = active?.vault_folder_unavailable ?? null;
         showDestination(active?.destination ?? "");
         listed = true;
         rows = listings;
@@ -330,9 +358,13 @@
     readWithFolder = available;
   });
 
-  // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho.
-  function followVault() {
-    void changeDestination(() => Promise.resolve(""));
+  // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho. Nút vừa bấm biến mất nên focus sang nút còn lại của hàng.
+  async function followVault() {
+    await changeDestination(() => Promise.resolve(""));
+    await tick();
+    const { document } = globalThis;
+    if (document.activeElement === document.body)
+      changeButton?.querySelector("button")?.focus();
   }
 
   async function changeDestination(
@@ -457,8 +489,7 @@
         markScope(intent.row.scope, original);
       }
     } else if (result !== "accepted") {
-      failures.set(key, { destination, error: result });
-      markScope(intent.row.scope, "failed");
+      await recordFailure(intent, result);
     }
   }
 
@@ -476,11 +507,8 @@
     if (current.intent.kind === "backup") {
       const key = scopeKey(current.intent.row.scope);
       if (status.phase === "failed" && current.intent.destination !== "") {
-        if (current.intent.destination === destination) {
-          if (status.error)
-            failures.set(key, { destination, error: status.error });
-          markScope(current.intent.row.scope, "failed");
-        }
+        if (current.intent.destination === destination)
+          void recordFailure(current.intent, status.error);
       } else {
         if (status.phase === "failed" && status.error)
           firstFailure = { key, error: status.error };
@@ -858,18 +886,20 @@
                       {t("settings.backup.ask_destination")}
                     {/if}
                   </strong>
-                  {#if chosenDestination}
+                  {#if chosenDestination && vaultFolderReason === null}
                     <Button
                       label={t("settings.backup.use_vault_folder")}
-                      disabled={settingBusy}
-                      onclick={followVault}
+                      disabled={settingBusy || (loading && !listed)}
+                      onclick={() => void followVault()}
                     />
                   {/if}
-                  <Button
-                    label={t("settings.backup.change_destination")}
-                    busy={settingBusy}
-                    onclick={() => void changeDestination()}
-                  />
+                  <span bind:this={changeButton}>
+                    <Button
+                      label={t("settings.backup.change_destination")}
+                      busy={settingBusy}
+                      onclick={() => void changeDestination()}
+                    />
+                  </span>
                 {/snippet}
                 {@render settingRow(
                   t("settings.backup.destination"),
@@ -882,6 +912,11 @@
                       path: formerDestination,
                     })}
                   </p>
+                {/if}
+                {#if vaultFolderNote}
+                  <div class="setting-row" data-vault-folder-reason>
+                    <p>{vaultFolderNote}</p>
+                  </div>
                 {/if}
                 {#if sameDrive && destination}
                   <div class="setting-row" data-same-drive>

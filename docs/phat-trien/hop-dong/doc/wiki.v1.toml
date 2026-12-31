@@ -71,14 +71,14 @@ nguon = [
 [phuong_thuc.attribute_definitions]
 mo_ta = """
 Định nghĩa trường theo lô mã, đọc từ điển của đúng scope_id, gồm trường có sẵn và trường tự tạo. Không lấy thêm từ Thư viện; trường Dùng chung thì hỏi bằng phạm vi Thư viện.
-items theo thứ tự hỏi, mã lặp trả lặp; mã từ điển không có, kể cả mã rỗng, vào missing. Trường và tùy chọn đang ẩn vẫn trả, có cờ hidden. options xếp theo sort rồi option_id, trống với kiểu khác option.
+items theo thứ tự hỏi, mã lặp trả lặp; mã từ điển không có, kể cả mã rỗng, vào missing. Trường và tùy chọn đang ẩn vẫn trả, có cờ hidden. many = true: trường giữ nhiều điều cùng lúc theo mốc, chỉ ở kiểu text; vắng là một giá trị (P-G14). options xếp theo sort rồi option_id, trống với kiểu khác option.
 Ngoài cận lô trả input.invalid ở codes; phạm vi không có trả notfound.object. Hợp đồng chỉ đọc: bên ghi giá trị chịu trách nhiệm từ chối giá trị sai kiểu.
 """
 tham_so = { scope_id = "Id", codes = "string[] (1–200)" }
 ket_qua = "AttributeDefinitionsResult"
 nguon = [
     "wiki_attribute_defs.scope_id", "wiki_attribute_defs.attribute_code", "wiki_attribute_defs.name", "wiki_attribute_defs.value_kind",
-    "wiki_attribute_defs.unit", "wiki_attribute_defs.hidden",
+    "wiki_attribute_defs.unit", "wiki_attribute_defs.hidden", "wiki_attribute_defs.many",
     "wiki_attribute_options.scope_id", "wiki_attribute_options.attribute_code", "wiki_attribute_options.option_id",
     "wiki_attribute_options.name", "wiki_attribute_options.sort", "wiki_attribute_options.hidden",
 ]

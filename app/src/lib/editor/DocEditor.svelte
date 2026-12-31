@@ -4,11 +4,7 @@
   import { t } from "../i18n/translate";
   import { showToast } from "../shell/toast";
   import type { EditMark } from "./activity-marks";
-  import {
-    DEFAULT_AUTO_PAIR,
-    DEFAULT_QUOTE_STYLE,
-    type QuoteStyle,
-  } from "./auto-pair";
+  import { type QuoteStyle } from "./auto-pair";
   import {
     createDocEditor,
     type DocContent,
@@ -22,6 +18,8 @@
   import LinkDialog from "./LinkDialog.svelte";
   import { openLink } from "./open-link";
 
+  import { typingSettings } from "./typing-settings";
+
   interface Props {
     content?: DocContent;
     label: string;
@@ -29,12 +27,14 @@
     // Loại bài, để câu báo nội dung của bản mới hơn gọi đúng tên (phiếu P-F88, ca 14).
     kind?: "chapter" | "wiki";
     sceneBreakBackspace?: SceneBreakBackspace;
-    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì dùng mặc định.
+    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì theo Cài đặt đang chạy (P-E57).
     autoPair?: boolean;
     quoteStyle?: QuoteStyle;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
     // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
     topInset?: () => number;
+    // Khoảng trống giữ dưới dòng cuối bài (create-editor.ts); vắng thì như ô viết thường.
+    endRoom?: () => number;
   }
 
   let {
@@ -47,8 +47,10 @@
     quoteStyle,
     onChange,
     topInset,
+    endRoom,
   }: Props = $props();
 
+  const typing = typingSettings();
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
   let foreign = $state(false);
@@ -78,11 +80,13 @@
       content,
       label,
       lang,
+      spellcheck: typing().spellcheck === "all",
       sceneBreakBackspace,
-      autoPair,
-      quoteStyle,
+      autoPair: autoPair ?? typing().autoPair,
+      quoteStyle: quoteStyle ?? typing().quoteStyle,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
+      endRoom: endRoom && (() => endRoom()),
       onLinkRequest: () => (linking = instance?.format.linkTarget() ?? null),
       onLinkOpen: (href) => {
         openLink(href).catch(() => {
@@ -105,16 +109,19 @@
     instance?.setLang(lang);
   });
   $effect(() => {
+    instance?.setSpellcheck(typing().spellcheck === "all");
+  });
+  $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
     instance?.setSceneBreakBackspace(
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
     );
   });
   $effect(() => {
-    instance?.setAutoPair(autoPair ?? DEFAULT_AUTO_PAIR);
+    instance?.setAutoPair(autoPair ?? typing().autoPair);
   });
   $effect(() => {
-    instance?.setQuoteStyle(quoteStyle ?? DEFAULT_QUOTE_STYLE);
+    instance?.setQuoteStyle(quoteStyle ?? typing().quoteStyle);
   });
 </script>
 
@@ -150,9 +157,9 @@
   }
 
   .doc-editor {
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
-    line-height: var(--line-height-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
     color: var(--color-text);
   }
 
@@ -181,7 +188,7 @@
   .doc-editor :global(h2),
   .doc-editor :global(h3) {
     margin: var(--space-6) 0 var(--space-4);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-strong);
   }
 
   /* Chỗ khớp khi tìm (P-B74): chỉ là lớp tô, không vào nội dung. */

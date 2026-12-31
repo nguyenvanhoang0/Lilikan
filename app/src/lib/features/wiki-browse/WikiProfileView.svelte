@@ -2,22 +2,30 @@
   import { untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
+  import { PendingOp } from "../../bridge/pending-op";
+  import { tagKey } from "../../bridge/tag-key";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
+  import { newState } from "./browse-state";
   import { ProfileMerger } from "./merge";
   import MergeDialog from "./MergeDialog.svelte";
   import MergeLog from "./MergeLog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
   import ProfileScope from "./ProfileScope.svelte";
+  import ProfileSources from "./ProfileSources.svelte";
+  import ProfileTags from "./ProfileTags.svelte";
   import RenameDialog from "./RenameDialog.svelte";
   import StoryActions from "./StoryActions.svelte";
+  import type { TagActions } from "./tag-actions";
+  import TagDialog from "./TagDialog.svelte";
   import TypesDialog from "./TypesDialog.svelte";
   import WikiProfile from "./WikiProfile.svelte";
   import {
+    errorText,
     isWikiOff,
     pageOf,
     editHref as editHrefOf,
@@ -54,6 +62,8 @@
   let followed = $state(false);
   let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
   let screen = $state<{ focusHeading(): void }>();
+  let naming = $state(false);
+  let knownTags = $state.raw<readonly string[]>([]);
   let stories = $state<{ open(mode: "share" | "copy"): void }>();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
@@ -79,6 +89,15 @@
     if (!valid()) return;
     wikiOff = !enabled["wiki.prof"];
     timed = enabled["wiki.time"];
+  }
+
+  // Tag để chọn trong «Thêm tag…». Không đọc được thì tác giả vẫn gõ tên, lõi tự dùng lại tag cùng tên.
+  async function readTags({ profile }: ReadProfile, valid: () => boolean) {
+    if (beside || profile.archived) return;
+    const { tags } = await commands
+      .wikiTagList({ scope_id: profile.scope_id })
+      .catch(() => ({ tags: [] }));
+    if (valid() && read?.profile.id === profile.id) knownTags = tags;
   }
 
   // Truyện đang viết có thể biết sau hồ sơ.
@@ -107,11 +126,13 @@
     error = undefined;
     loading = true;
     dialog = undefined;
+    naming = false;
+    knownTags = [];
 
     async function show(next: ReadProfile) {
       read = next;
       error = undefined;
-      await readFeatures(next, valid);
+      await Promise.all([readFeatures(next, valid), readTags(next, valid)]);
     }
     // Sau lượt ghi: giữ trang đang hiện tới khi có bản mới, để focus không rơi.
     const watcher = {
@@ -209,6 +230,50 @@
     else dialog = command as typeof dialog;
   }
 
+  const tagActions = $derived.by((): TagActions | undefined => {
+    if (!writer || beside || read?.profile.archived) return undefined;
+    return {
+      known: knownTags,
+      blocked: commands.readOnly()
+        ? t("loi.vault.read_only")
+        : wikiOff
+          ? t("loi.module.off")
+          : undefined,
+      onadd: (name) => writer.attachTag(name),
+      oncreate: () => {
+        // Lượt chưa rõ của lần mở trước có thể thuộc hồ sơ khác, không gửi lại cho hồ sơ này.
+        tagOps.reset();
+        naming = true;
+      },
+      onremove: (name) => writer.removeTag(name),
+    };
+  });
+
+  const tagOps = new PendingOp();
+  async function createTag(name: string): Promise<string | undefined> {
+    const target = writer;
+    if (!target) return undefined;
+    try {
+      await target.addTag(tagOps, name);
+      return undefined;
+    } catch (reason) {
+      // Lượt ghi lỗi vẫn có thể đã tới lõi: đọc lại để trang nói đúng.
+      void target.refresh();
+      return errorText(reason);
+    }
+  }
+
+  function openTag(name: string): void {
+    const { view } = session(commands);
+    Object.assign(view, newState());
+    view.view.tag = tagKey(name);
+    commands.navigate({
+      page: "feature",
+      id: "wiki",
+      params: new URLSearchParams(),
+    });
+  }
+
   function openBeside(next: string, title: string): void {
     followed = true;
     beside?.onopenprofile(next, title);
@@ -223,6 +288,17 @@
   }
 </script>
 
+{#snippet sources()}
+  {#if read}
+    <ProfileSources
+      profileId={read.profile.id}
+      storyId={read.profile.shared ? null : read.profile.scope_id}
+      revision={read}
+      linked={beside === undefined}
+    />
+  {/if}
+{/snippet}
+
 {#snippet lines()}
   {#if read && merger}
     <MergeLog
@@ -230,6 +306,16 @@
       {merger}
       disabled={commands.readOnly() || wikiOff}
       onundone={() => screen?.focusHeading()}
+    />
+  {/if}
+{/snippet}
+
+{#snippet tagRow()}
+  {#if read}
+    <ProfileTags
+      tags={read.profile.tags}
+      actions={tagActions}
+      onopen={beside || read.profile.archived ? undefined : openTag}
     />
   {/if}
 {/snippet}
@@ -248,6 +334,7 @@
 {#key id}
   <WikiProfile
     bind:this={screen}
+    lead={sources}
     result={page?.result ?? { kind: "not_found" }}
     types={page?.types ?? []}
     sections={page?.sections ?? []}
@@ -269,6 +356,7 @@
     editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
       ? editHrefOf(read.profile.id)
       : undefined}
+    tags={tagRow}
     note={wikiOff ? t("loi.module.off") : undefined}
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}
@@ -279,6 +367,11 @@
 {/key}
 
 {#if read && writer}
+  <TagDialog
+    bind:open={naming}
+    profile={read.profile.title}
+    onsubmit={createTag}
+  />
   <StoryActions
     bind:this={stories}
     profile={read.profile}

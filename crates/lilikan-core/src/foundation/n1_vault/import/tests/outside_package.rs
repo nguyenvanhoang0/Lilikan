@@ -875,6 +875,7 @@ fn p_a44_10_preserves_both_purged_states() {
     }
 }
 
+mod choices;
 mod replacement;
 
 mod anchors;

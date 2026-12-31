@@ -34,6 +34,7 @@ use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
 mod diagnostics;
 mod failure;
+mod idle;
 mod library;
 mod recovery;
 mod vault_folder;

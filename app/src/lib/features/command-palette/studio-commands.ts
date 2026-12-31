@@ -6,15 +6,18 @@ import type { LayoutId } from "../studio-tabs/layout";
 import type { TabCommand } from "../studio-tabs/sources";
 import {
   COMMANDS,
+  PLACES,
   SYMBOL_COMMANDS,
   viewCommands,
   type PaletteCommand,
+  type PlaceName,
 } from "./commands";
 
 export interface StudioActions {
   format(command: FormatCommand): void;
   findReplace(): void;
   tabs(command: TabCommand): void;
+  focusMode(on: boolean): void;
   quickOpen(): void;
   quickIdea(): void;
   renameDocument(): void;
@@ -23,6 +26,11 @@ export interface StudioActions {
   openView(view: FeatureView): void;
   // Bộ công cụ của Truyện của khung vừa viết (phiếu P-E99).
   openToolset(): void;
+  // Phiếu P-F70: trang của vỏ, cột Phiên bản và hai việc của cột Timeline.
+  openPlace(place: PlaceName): void;
+  openVersions(): void;
+  planScene(): void;
+  attachScene(): void;
 }
 
 // Lệnh có nút chỉ hiện ở một số tình huống thì cũng chỉ hiện ở các tình huống đó.
@@ -33,7 +41,13 @@ export interface StudioSituation {
   readonly canQuickIdea: boolean;
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
+  // Tập trung và Bình thường: chỉ hiện lệnh đổi sang chế độ kia (P-E87).
+  readonly canFocusMode: boolean;
+  readonly inFocusMode: boolean;
   readonly hasStory: boolean;
+  // Cột đang có nút trên ray: công cụ đang tắt hay tác giả đã ẩn thì không có lệnh.
+  readonly hasVersions: boolean;
+  readonly hasScenes: boolean;
 }
 
 interface Wire {
@@ -66,6 +80,14 @@ const WIRES: Readonly<Record<string, Wire>> = {
     ]),
   ),
   "more.find_replace": { run: (actions) => actions.findReplace() },
+  "writing_mode.focus_1": {
+    run: (actions) => actions.focusMode(true),
+    needs: "canFocusMode",
+  },
+  "writing_mode.normal": {
+    run: (actions) => actions.focusMode(false),
+    needs: "inFocusMode",
+  },
   "layout.one": layout("one"),
   "layout.two_columns": layout("col2"),
   "layout.three_columns": layout("col3"),
@@ -102,6 +124,24 @@ const WIRES: Readonly<Record<string, Wire>> = {
     run: (actions) => actions.openToolset(),
     needs: "hasStory",
   },
+  "document.versions": {
+    run: (actions) => actions.openVersions(),
+    needs: "hasVersions",
+  },
+  "timeline.plan_scene": {
+    run: (actions) => actions.planScene(),
+    needs: "hasScenes",
+  },
+  "timeline.attach_scene": {
+    run: (actions) => actions.attachScene(),
+    needs: "hasScenes",
+  },
+  ...Object.fromEntries(
+    PLACES.map(({ name }): [string, Wire] => [
+      `place.${name}`,
+      { run: (actions) => actions.openPlace(name) },
+    ]),
+  ),
 };
 
 export const WIRED_CODES: readonly string[] = Object.keys(WIRES);

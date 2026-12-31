@@ -8,8 +8,10 @@ import {
   getTextSerializersFromSchema,
   type JSONContent,
 } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
 import {
   inputIntent,
   keyIntent,
@@ -27,6 +29,7 @@ import {
   assignBlockIds,
   createExtensions,
   DEFAULT_SCENE_BREAK_BACKSPACE,
+  SceneBreak,
   type HeadingLevel,
   type SceneBreakBackspace,
 } from "./extensions";
@@ -48,6 +51,8 @@ export interface EditorOptions {
   readonly label: string;
   // Ngôn ngữ tài liệu BCP 47, tách khỏi ngôn ngữ giao diện (04 §2); kiểm chính tả theo ngôn ngữ này.
   readonly lang: string;
+  // Gạch chân lỗi chính tả hay không, nơi gọi tính từ thiết lập `ed.spellcheck`; vắng thì tắt.
+  readonly spellcheck?: boolean;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
   // Thiết lập `ed.auto_pair` và `ed.quote_style` (P-F75); P-E57 đọc và truyền vào.
@@ -58,6 +63,9 @@ export interface EditorOptions {
   readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
   // Chiều cao (px) phần mép trên cửa sổ bị thanh dính che, đọc lúc cuộn: con trỏ được cuộn ra dưới phần đó.
   readonly topInset?: () => number;
+  // Vùng viết là cả trang giấy (Soạn thảo): khoảng trống (px) giữ dưới dòng đang gõ khi con trỏ ở khối cuối, đọc
+  // lúc cuộn. Có khoảng này thì bấm vào giấy trắng dưới dấu phân cảnh cuối bài cũng viết được.
+  readonly endRoom?: () => number;
   // Tác giả xin hộp Liên kết: Ctrl+K hoặc menu «Thêm» (P-F07).
   readonly onLinkRequest?: () => void;
   // Ctrl+bấm vào một liên kết. Địa chỉ đã qua `linkAddress`.
@@ -87,6 +95,7 @@ export interface DocEditor {
   // Đổi trên editor đang mở, không dựng lại (17 §5.2).
   setLabel(label: string): void;
   setLang(lang: string): void;
+  setSpellcheck(on: boolean): void;
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
   setAutoPair(value: boolean): void;
   setQuoteStyle(value: QuoteStyle): void;
@@ -153,7 +162,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     "aria-multiline": "true",
     role: "textbox",
     lang: options.lang,
-    spellcheck: "true",
+    spellcheck: String(options.spellcheck ?? false),
   };
 
   // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.
@@ -180,15 +189,48 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     options.onChange?.(editor.getJSON(), tracker?.take() ?? []);
   };
 
+  // Lượt cuộn sắp tới do chuột đặt con trỏ hay bôi chữ. ProseMirror cuộn cả ở các giao dịch này.
+  let pointing = false;
   // ProseMirror đọc từng cạnh mỗi lần cuộn con trỏ vào tầm mắt.
   const edges = (base: number) => ({
     get top() {
       return base + (options.topInset?.() ?? 0);
     },
     right: base,
-    bottom: base,
+    // Chỉ ở khối cuối: giữa bài mà cũng chừa thì mỗi lần gõ gần mép dưới bài lại nhảy (P-F01, ca 7 và 7b).
+    // Chuột thì không chừa: chữ chạy khỏi con trỏ chuột ngay lúc nhấn, kéo hay bấm đúp sẽ bôi sai chỗ (ca 3).
+    get bottom() {
+      if (pointing) return base;
+      const { $head } = editor.state.selection;
+      const atEnd = $head.index(0) >= editor.state.doc.childCount - 1;
+      return Math.max(base, atEnd ? (options.endRoom?.() ?? 0) : 0);
+    },
     left: base,
   });
+  // Bài kết bằng dấu phân cảnh thì dưới dấu không có chỗ đặt con trỏ, mặc định của ProseMirror là chọn cả dấu và chữ
+  // gõ tiếp rơi lên cảnh trước. Thêm một đoạn trống ngay trong cú bấm để phím kế tiếp đã có chỗ vào.
+  const writeAfterLastBreak = (view: EditorView, event: MouseEvent) => {
+    const { doc, schema } = view.state;
+    const last = view.dom.lastElementChild;
+    if (
+      !options.endRoom ||
+      !view.editable ||
+      event.button !== 0 ||
+      event.shiftKey ||
+      doc.lastChild?.type.name !== SceneBreak.name ||
+      !last ||
+      event.clientY <= last.getBoundingClientRect().bottom
+    )
+      return false;
+    intent = "typing";
+    const { tr } = view.state;
+    tr.insert(doc.content.size, schema.nodes.paragraph.create());
+    tr.setSelection(TextSelection.atEnd(tr.doc));
+    // Nhóm hoàn tác riêng: Ctrl+Z chỉ bỏ đoạn này, không kéo theo chữ vừa gõ trước đó.
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    view.focus();
+    return true;
+  };
 
   // Bản gốc của nội dung lạ đang hiện.
   let foreign: DocContent | null = null;
@@ -273,6 +315,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         });
         return text.length === 0 ? Slice.empty : parsePlainText(text, schema);
       },
+      handleClick: (view, _position, event) => writeAfterLastBreak(view, event),
       handlePaste: (_view, _event, slice) => {
         let { invalid } = clipboardSource;
         clipboardSource = { html: false, invalid: false };
@@ -366,6 +409,10 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     onUpdate: report,
   });
   tracker = new MarkTracker(editor.state.doc);
+  // Chạy trước lúc vẽ và cuộn; `onTransaction` thì sau, đã muộn.
+  editor.on("beforeTransaction", ({ transaction }) => {
+    pointing = transaction.getMeta("pointer") === true;
+  });
   const format = createFormatter(editor, {
     beforeTyping: () => {
       intent = "typing";
@@ -425,6 +472,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     focus: () => void editor.commands.focus(),
     setLabel: (label) => setAttribute("aria-label", label),
     setLang: (lang) => setAttribute("lang", lang),
+    setSpellcheck: (on) => setAttribute("spellcheck", String(on)),
     setSceneBreakBackspace: (value) => {
       sceneBreakBackspace = value;
     },

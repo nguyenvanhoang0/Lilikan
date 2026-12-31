@@ -1,8 +1,9 @@
 //! Nhãn của một phút. Giá trị chuẩn chép từ bản thử A16 (`X.render`) chạy trên cùng bốn mẫu.
 use super::*;
+use crate::modules::m05_cal::label::LabelForm;
 
 fn label(c: &Calendar, w: f64) -> String {
-    c.label(w).unwrap().0
+    c.label(w, &LabelForm::default()).unwrap().0
 }
 fn render(c: &Calendar, template: &str, w: f64) -> String {
     let parts = from_world_min(c, w).unwrap();
@@ -15,28 +16,43 @@ fn lunar_months_shift_only_in_long_years() {
     let c = model("amduong");
     for (w, expected) in [
         // Năm đầu có 12 tháng: tên theo thứ tự, kể cả tháng thứ năm và tháng cuối.
-        (2945., "ngày 3 tháng Giêng năm Giáp Tý · Bính Dần · 01:05"),
-        (129_665., "ngày 3 tháng Tư năm Giáp Tý · Giáp Ngọ · 01:05"),
-        (172_865., "ngày 3 tháng Năm năm Giáp Tý · Giáp Tý · 01:05"),
-        (469_505., "ngày 3 tháng Chạp năm Giáp Tý · Canh Dần · 01:05"),
+        (
+            2945.,
+            "ngày 3 tháng Giêng năm 1 (Giáp Tý) · Bính Dần · 01:05",
+        ),
+        (
+            129_665.,
+            "ngày 3 tháng Tư năm 1 (Giáp Tý) · Giáp Ngọ · 01:05",
+        ),
+        (
+            172_865.,
+            "ngày 3 tháng Năm năm 1 (Giáp Tý) · Giáp Tý · 01:05",
+        ),
+        (
+            469_505.,
+            "ngày 3 tháng Chạp năm 1 (Giáp Tý) · Canh Dần · 01:05",
+        ),
         // Năm thứ ba có 13 tháng.
-        (1_150_625., "ngày 3 tháng Tư năm Bính Dần · Quý Mùi · 01:05"),
+        (
+            1_150_625.,
+            "ngày 3 tháng Tư năm 3 (Bính Dần) · Quý Mùi · 01:05",
+        ),
         (
             1_192_385.,
-            "ngày 3 tháng Tư nhuận năm Bính Dần · Nhâm Tý · 01:05",
+            "ngày 3 tháng Tư nhuận năm 3 (Bính Dần) · Nhâm Tý · 01:05",
         ),
         (
             1_235_585.,
-            "ngày 3 tháng Năm năm Bính Dần · Nhâm Ngọ · 01:05",
+            "ngày 3 tháng Năm năm 3 (Bính Dần) · Nhâm Ngọ · 01:05",
         ),
         (
             1_533_665.,
-            "ngày 3 tháng Chạp năm Bính Dần · Kỷ Dậu · 01:05",
+            "ngày 3 tháng Chạp năm 3 (Bính Dần) · Kỷ Dậu · 01:05",
         ),
         // Trước gốc lịch, danh sách vẫn xoay vòng.
         (
             -100_000.,
-            "ngày 20 tháng Mười năm Quý Hợi · Giáp Dần · 13:20",
+            "ngày 20 tháng Mười năm 1 trước mốc (Quý Hợi) · Giáp Dần · 13:20",
         ),
     ] {
         assert_eq!(label(&c, w), expected, "{w}");
@@ -55,7 +71,7 @@ fn levels_outside_the_main_chain_are_counted() {
     ] {
         let w = day * 1440. + 90.;
         assert_eq!(label(&c, w), expected);
-        let (_, parts) = c.label(w).unwrap();
+        let (_, parts) = c.label(w, &LabelForm::default()).unwrap();
         assert_eq!(parts, from_world_min(&c, w).unwrap());
     }
 }
@@ -71,7 +87,11 @@ fn gregorian_and_plain_day_labels() {
             "Thứ Ba, 01/03/0005 · 00:00",
             "51 1.521 218 tháng 3",
         ),
-        (-1., "Chủ nhật, 31/12/0000 · 23:59", "0 0 0 tháng 12"),
+        (
+            -1.,
+            "Chủ nhật, 31/12/0001 trước mốc · 23:59",
+            "0 0 0 tháng 12",
+        ),
         (
             1_051_198_560.,
             "Thứ Sáu, 03/09/1999 · 00:00",
@@ -142,5 +162,8 @@ fn missing_day_template_and_looping_levels() {
     {
         *from = "tuan".into();
     }
-    assert_eq!(c.label(0.).unwrap_err().code, "input.invalid");
+    assert_eq!(
+        c.label(0., &LabelForm::default()).unwrap_err().code,
+        "input.invalid"
+    );
 }

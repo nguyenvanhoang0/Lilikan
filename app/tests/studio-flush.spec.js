@@ -122,7 +122,9 @@ test("cases 2, 3: one way back and one ⋯ with two named groups", async ({
     "Tài liệu · Bến",
     "Tab",
   ]);
-  await expect(page.getByRole("menuitem").last()).toContainText("Ghi ý");
+  // Hai lệnh chung đứng cuối; «Tập trung» của phiếu P-E87.
+  await expect(page.getByRole("menuitem").nth(-2)).toContainText("Ghi ý");
+  await expect(page.getByRole("menuitem").last()).toContainText("Tập trung");
   await page.keyboard.press("Escape");
   await strip(page).getByRole("tab").click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([/Đổi tên/, /Đóng tab/]);
@@ -438,6 +440,7 @@ test("case 6b: a frame of an old version only copies and exports, from its own t
     /Xuất Markdown/,
     /Đổi tên/,
     /Đóng tab/,
+    /Tập trung/,
   ]);
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
   await expect

@@ -568,6 +568,21 @@ test("a field read from relations has no input", async ({ page }) => {
   await expect(owner.getByRole("textbox")).toHaveCount(0);
 });
 
+// Vùng viết của Soạn thảo bỏ viền và có khoảng trống cuối bài (P-F01); ô viết ở hồ sơ giữ như cũ, kể cả khi trống.
+test("an empty body keeps its focus ring and gets no blank tail", async ({
+  page,
+}) => {
+  await open(page);
+  const area = body(page, "Tổng quan");
+  await area.focus();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Delete");
+  await expect(area).toHaveText("");
+  await expect(area).toHaveCSS("outline-style", "solid");
+  await expect(area).toHaveCSS("outline-width", "2px");
+  await expect(area).toHaveCSS("padding-bottom", "0px");
+});
+
 test("the menu goes to a section below the sticky bar", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 420 });
   await open(page);

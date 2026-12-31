@@ -76,6 +76,7 @@
         : commands.readOnly()
           ? "read_only"
           : "normal"}
+      partial={data?.retryError !== undefined}
       {profileHref}
       oncreate={(source: WikiFilter["source"]) =>
         commands.navigate({

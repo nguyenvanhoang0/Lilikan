@@ -60,6 +60,7 @@ function profile(id, name, extra = {}) {
     suggestions: [],
     aliases: [],
     other_names: [],
+    tags: [],
     ...extra,
   };
 }

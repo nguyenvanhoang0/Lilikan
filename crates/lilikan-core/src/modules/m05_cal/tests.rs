@@ -12,6 +12,7 @@ use crate::{
     },
 };
 mod label;
+mod label_forms;
 mod scene_times;
 /// Các ca quy đổi dựng nhiều lịch trong một Truyện, điều `create_calendar` không cho.
 fn create_calendar(

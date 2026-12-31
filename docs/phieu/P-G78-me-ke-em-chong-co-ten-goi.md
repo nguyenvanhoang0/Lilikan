@@ -1,0 +1,77 @@
+# P-G78 · Mẹ kế, em chồng, em vợ có tên gọi; người không có từ thì có đường đi (lõi)
+
+- **Tạo lúc** 2027-01-01 04:55 (UTC+07:00)
+- **Ảnh hưởng đến** Quan hệ, cây gia đình, bảng xưng hô.
+- **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
+
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+
+## Mục lục đọc
+
+**3 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G78`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–449 | 1–449 | 1.573 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–159 | 1–159 | 521 |
+| 3 | `docs/phieu/P-M71-cay-gia-dinh-va-xung-ho.md` | dòng 32–84 | 32–84 | 1.035 |
+
+## Mục tiêu
+
+Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người đó, mà app không nói là gì của Hạnh. Xong phiếu này: «mẹ kế»; em trai của chồng là «em chồng»; ai không có từ thì có đường đi để màn ghi «vợ của em chồng».
+
+## Bất biến
+
+1. Người đang có vai thì vai không đổi: vai cũ luôn thắng vai mới.
+2. Không đoán: chưa biết ai lớn hơn thì trả hai từ như nay.
+3. Chỉ đọc, không ghi thêm dữ liệu nào.
+
+## Bảng ca
+
+| # | Tình huống | Ngắt | Được |
+|---|---|---|---|
+| 1 | Cha Hạnh lấy vợ kế ở Chương 30; nhìn từ Hạnh ở Chương 31; ở Chương 29 | — | «mẹ kế»; chưa có vai. Chồng sau của mẹ là «cha dượng». Chỉ khi người đó không phải cha mẹ đã ghi |
+| 2 | Cha lấy dì ruột của Hạnh | — | vẫn «dì», kèm đường đi phụ «vợ của cha» |
+| 3 | Anh chị em của chồng, của vợ | — | «anh chồng», «chị chồng», «em chồng», «anh vợ», «chị vợ», «em vợ»; chưa biết ai lớn hơn thì hai từ |
+| 4 | Vợ của em chồng, cụ, con riêng của mẹ kế | — | không có từ: trả **đường đi bằng mã**, màn ghép chữ «vợ của em chồng» |
+| 5 | Cha đã ly hôn mẹ kế từ Chương 40, nhìn ở Chương 41 | — | không còn vai «mẹ kế»; đường đi có dấu ở chặng đã kết thúc, để màn ghi «vợ cũ của cha» |
+| 6 | Hai đường đi dài bằng nhau tới một người | — | luôn chọn cùng một đường, theo thứ tự cố định |
+| 7 | Hồ sơ trong đường đi vào Lưu trữ | — | theo luật sẵn có của cây gia đình |
+| 8 | 5.000 quan hệ | — | không chậm hơn nay quá 20%; ghi số đo |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `src-tauri/src/relation.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `rel_family_get`, `rel_kinship_get`), `docs/phat-trien/hop-dong/doc/rel.v1.toml` nếu xưng hô đi qua đó, phiếu cho phép; tệp sinh. Không migration, không giao diện.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- Đường đi là danh sách chặng { `role`: `father`, `mother`, `parent`, `child`, `spouse`, `sibling`, `ended` }, tính từ người đang nhìn, tối đa bốn chặng; quá thì trống. Trả cho mọi người có trong cây mà không có vai, và cho ca 2.
+- Từ mới thêm vào bảng từ sẵn có ở `terms.rs`, tiếng Việt và tiếng Anh.
+- [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) (#1743) đang vẽ câu «vợ của em chồng» trên dữ liệu mẫu: P-E38 nối vào trường này.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-06.
+- **Ngoài miền:** nhà thông gia; xưng hô theo vùng; họ hàng bên người đã mất (câu 48 ở Kế hoạch đợt 5 và 6).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [ ] Bộ thử của P-M71 đạt, không đổi kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Thứ tự các con (P-G56).
+
+## Bàn giao
+
+Điền trước khi mở PR.
