@@ -14,6 +14,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { longPair, shortLanguage, statusName } from "./labels";
   import ProfileCombo from "./ProfileCombo.svelte";
   import {
@@ -64,7 +65,8 @@
   const stored = profileOf(row) ?? prefilled;
 
   let form = $state<HTMLFormElement>();
-  let source = $state(row?.source_text ?? prefilled?.title ?? "");
+  const firstSource = row?.source_text ?? prefilled?.title ?? "";
+  let source = $state(firstSource);
   let target = $state(row?.target_text ?? "");
   let note = $state(row?.note ?? "");
   let profile = $state.raw<PickedProfile | null>(stored);
@@ -116,6 +118,17 @@
       title: term.profile?.title ?? t("translation_terms.profile.gone"),
     };
   }
+
+  holdUnsaved({
+    unsaved: () =>
+      open &&
+      (source.trim() !== firstSource.trim() ||
+        target.trim() !== (row?.target_text ?? "").trim() ||
+        note.trim() !== (row?.note ?? "").trim() ||
+        profile?.profile_id !== stored?.profile_id),
+    busy: () => busy,
+    discard: cancel,
+  });
 
   $effect(() => {
     if (open && !pickProfile)

@@ -6,6 +6,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
 
   interface Props {
     open: boolean;
@@ -34,6 +35,12 @@
     if (!open) return;
     name = untrack(() => initial);
     error = undefined;
+  });
+
+  holdUnsaved({
+    unsaved: () => open && name.trim() !== initial.trim(),
+    busy: () => sending,
+    discard: () => (open = false),
   });
 
   async function submit(): Promise<void> {

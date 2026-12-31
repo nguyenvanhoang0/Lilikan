@@ -7,6 +7,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { dialogClosed } from "./dialog-closed";
   import {
     dailyGoals,
@@ -57,13 +58,12 @@
   const goal = daily.length === 1 ? daily[0] : undefined;
   const scheduled = goal?.scheduled ?? null;
 
-  let open = $state(true);
-  let value = $state(
-    untrack(
-      () =>
-        initial ?? formatNumber(scheduled?.target ?? goal?.target ?? suggested),
-    ),
+  const saved = untrack(() =>
+    formatNumber(scheduled?.target ?? goal?.target ?? suggested),
   );
+
+  let open = $state(true);
+  let value = $state(untrack(() => initial ?? saved));
   let failure = $state(untrack(() => error));
   let invalid = $state(false);
   let field = $state<HTMLDivElement>();
@@ -80,6 +80,12 @@
         })
       : undefined,
   );
+
+  // So với số đang lưu, không với `initial`: hộp mở lại sau lượt ghi lỗi vẫn còn chữ chưa lưu.
+  holdUnsaved({
+    unsaved: () => open && !readonly && value.trim() !== saved,
+    discard: () => (open = false),
+  });
 
   function submit(): void {
     if (!open || readonly) return;

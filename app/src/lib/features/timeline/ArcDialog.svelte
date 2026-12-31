@@ -10,6 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { chapterLabel, shownName } from "./labels";
   import {
     arcMembers,
@@ -77,6 +78,17 @@
       // Arc cũ vốn trống tên thì vẫn sửa thành viên được.
       (hasText(title) || (arc !== null && !hasText(arc.title))),
   );
+
+  holdUnsaved({
+    unsaved: () =>
+      open &&
+      (title.trim() !== (arc?.title ?? "").trim() ||
+        from !== "" ||
+        to !== "" ||
+        removed.size > 0),
+    busy: () => busy,
+    discard: () => (open = false),
+  });
 
   // Điền một ô thì ô kia đang trống lấy theo; bỏ trống một ô thì bỏ cả dãy.
   function setFrom(value: string): void {

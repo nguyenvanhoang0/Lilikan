@@ -221,7 +221,10 @@ test("case 5, 5c: text left behind survives another screen, closing makes it an 
   expect(new Set(sent.map(({ op_id }) => op_id)).size).toBe(1);
 });
 
-test("case 5b: text of one vault never enters another", async ({ page }) => {
+// P-F25 ca 4b đổi kỳ vọng: trước kia chữ ở lại trong bộ nhớ, đóng cửa sổ từ kho mới thì phải hỏi.
+test("case 5b: text of one vault is saved there and never enters another", async ({
+  page,
+}) => {
   await ideas(page);
   await openBox(page);
   await field(page).fill(LINE);
@@ -240,9 +243,13 @@ test("case 5b: text of one vault never enters another", async ({ page }) => {
   await expect(field(page)).toHaveValue("");
   await field(page).press("Escape");
   await close(page);
-  // Chữ của kho kia không ghi được từ đây nên hỏi trước khi bỏ.
-  await expect(question(page)).toBeVisible();
-  expect(await calls(page, "ideaCreate")).toHaveLength(0);
+  await expect.poll(() => closes(page)).toEqual([true]);
+  const writes = (
+    await page.evaluate(() =>
+      window.lilikanSample.calls.map(({ command }) => command),
+    )
+  ).filter((command) => ["ideaCreate", "vaultOpen"].includes(command));
+  expect(writes).toEqual(["vaultOpen", "ideaCreate", "vaultOpen"]);
 });
 
 test("case 6: the key opens the box on every screen, with the story preselected", async ({

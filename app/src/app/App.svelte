@@ -6,8 +6,11 @@
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import {
     hasPendingSaves,
+    registerPendingSave,
     sendPendingSaves,
+    type SaveOutcome,
   } from "../lib/workspace/pending-saves";
+  import { withDeadline } from "../lib/workspace/autosave";
   import { provideCommands } from "../lib/bridge/app-commands";
   import {
     createScopeFeatures,
@@ -19,6 +22,8 @@
     BackupSample,
     BackupScope,
   } from "../lib/bridge/backup-commands";
+  import UnsavedDialog from "./UnsavedDialog.svelte";
+  import { UnsavedQuestion } from "./unsaved-question.svelte";
   import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
@@ -102,7 +107,10 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
-  import { finishTitleEdits } from "../lib/ui/basic/title-edits";
+  import {
+    finishTitleEdits,
+    watchTitleEdits,
+  } from "../lib/ui/basic/title-edits";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
   import {
     isStartupLibrary,
@@ -110,8 +118,6 @@
     type StartupScreen,
   } from "../lib/workspace/diagnostics";
   import {
-    cancelWindowClose,
-    discardScreensAndClose,
     endActiveSession,
     findStartupResume,
     isWindowClosing,
@@ -893,6 +899,7 @@
       draftErrorSlot?.scrollIntoView({ block: "nearest" });
     } finally {
       creatingDraft = false;
+      void unsavedQuestion.finish();
     }
   }
 
@@ -1373,10 +1380,16 @@
     draftError = null;
   }
 
+  const unsavedQuestion = new UnsavedQuestion(destroyWindow);
+
+  // Tên đang sửa tự lưu khi rời; chưa lưu được, hay lõi không trả lời, thì hỏi (P-F25).
+  async function drainTitles(): Promise<SaveOutcome> {
+    return (await withDeadline(finishTitleEdits())) === true ? "done" : "ask";
+  }
+
   // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
   async function leaveScreen(): Promise<boolean> {
-    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
-      return false;
+    if (!(await unsavedQuestion.settle("leave"))) return false;
     return route.page === "studio" ? endActiveSession() : true;
   }
 
@@ -1407,43 +1420,13 @@
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void leaveScreen().then((ended) => {
+    void leaveScreen().then(async (ended) => {
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
       else replaceRoute(route, trail);
+      await unsavedQuestion.finish();
     });
-  }
-
-  // Hộp hỏi chung khi đóng cửa sổ mà một màn ngoài Soạn thảo vẫn chưa lưu được (P-E60, bất biến 3).
-  // Hộp chỉ dựng từ lần hỏi đầu; sau đó giữ lại để khi đóng còn trả focus về ô đang gõ.
-  let dropDialogNeeded = $state(false);
-  let askingToDrop = $state(false);
-  let stayButton = $state<HTMLSpanElement>();
-
-  // Mở thì focus vào nút chính, để Enter là ở lại. Hộp đang mở thì yêu cầu đóng mới chỉ đưa focus về hộp, như hộp
-  // của Soạn thảo.
-  function askToDrop() {
-    const dialog = stayButton?.closest("dialog");
-    if (!askingToDrop) {
-      dropDialogNeeded = askingToDrop = true;
-      void tick().then(focusStay);
-    } else if (dialog && !dialog.contains(dialog.ownerDocument.activeElement))
-      focusStay();
-  }
-
-  function focusStay() {
-    if (askingToDrop) stayButton?.querySelector("button")?.focus();
-  }
-
-  function stayOpen() {
-    askingToDrop = false;
-    cancelWindowClose();
-  }
-
-  async function dropAndClose() {
-    askingToDrop = false;
-    if (await discardScreensAndClose()) await destroyWindow();
   }
 
   // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
@@ -1574,13 +1557,14 @@
     landing: VaultLanding,
     purpose: VaultPurpose,
   ) {
-    if ((await sendPendingSaves()) !== "done") return;
+    if (!(await unsavedQuestion.settle("switch"))) return;
     // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
     const before = { phase, startError, lastOpen };
     lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
     vaultPickError = null;
+    await unsavedQuestion.finish();
     try {
       await preferences.drain();
       let opened = await commands.vaultOpen(req);
@@ -1924,7 +1908,17 @@
       () => undefined,
     );
     void start();
-    return onScreensAsked(askToDrop);
+    let releaseTitles: (() => void) | undefined;
+    const unwatchTitles = watchTitleEdits((open) => {
+      releaseTitles?.();
+      releaseTitles = open ? registerPendingSave(drainTitles) : undefined;
+    });
+    const unwatchScreens = onScreensAsked(() => unsavedQuestion.askToClose());
+    return () => {
+      releaseTitles?.();
+      unwatchTitles();
+      unwatchScreens();
+    };
   });
 </script>
 
@@ -2172,29 +2166,8 @@
   <CaptureDialog bind:this={captureDialog} />
 {/if}
 
-{#if dropDialogNeeded}
-  <Dialog
-    bind:open={askingToDrop}
-    title={t("studio.close.title")}
-    oncancel={stayOpen}
-  >
-    <p>{t("studio.close.description")}</p>
-    {#snippet footer()}
-      <span class="danger">
-        <Button
-          label={t("studio.close.discard")}
-          onclick={() => void dropAndClose()}
-        />
-      </span>
-      <span bind:this={stayButton}>
-        <Button
-          variant="primary"
-          label={t("studio.close.stay")}
-          onclick={stayOpen}
-        />
-      </span>
-    {/snippet}
-  </Dialog>
+{#if unsavedQuestion.needed}
+  <UnsavedDialog question={unsavedQuestion} />
 {/if}
 
 {#if toast}
@@ -2660,12 +2633,5 @@
     .content.settings {
       flex-direction: column;
     }
-  }
-
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
   }
 </style>

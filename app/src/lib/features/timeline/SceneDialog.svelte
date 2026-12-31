@@ -9,6 +9,7 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { hasText, type SceneFields } from "./timeline";
 
   interface Props {
@@ -62,6 +63,17 @@
   ]);
   const heading = $derived(scene ? t("timeline.scene.edit_title") : newTitle);
   const ready = $derived(!busy && hasText(title));
+
+  holdUnsaved({
+    unsaved: () =>
+      open &&
+      (title.trim() !== (scene?.title ?? "").trim() ||
+        summary.trim() !== (scene?.summary ?? "").trim() ||
+        typeCode !== (scene?.type_code ?? NO_TYPE) ||
+        chosenPlace !== place),
+    busy: () => busy,
+    discard: () => (open = false),
+  });
 
   function submit(event?: Event): void {
     event?.preventDefault();

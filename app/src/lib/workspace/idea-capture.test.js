@@ -97,6 +97,45 @@ test("closing in vault B asks, and never writes the text of vault A", async () =
   assert.equal(gate.hasPendingSaves(), false);
 });
 
+// P-F25, ca 4b.
+test("switching saves the text into the open vault, a refusal asks at once", async () => {
+  write("Ý ở A", "thu-vien-a");
+  faults = ["db.busy"];
+  assert.equal(await gate.sendSavesBeforeSwitch(), "ask");
+  assert.equal(capture.text, "Ý ở A");
+  assert.notEqual(capture.error, "");
+  assert.equal(await gate.sendSavesBeforeSwitch(), "done");
+  assert.deepEqual(
+    sent.map(({ vault: at, body }) => [at, body]),
+    [
+      ["A", "Ý ở A"],
+      ["A", "Ý ở A"],
+    ],
+  );
+  assert.equal(gate.hasPendingSaves(), false);
+});
+
+test("dropping before the switch forgets the text, leaving a screen keeps it", async () => {
+  write("Ý ở A", "thu-vien-a");
+  assert.equal(await gate.sendPendingSaves(), "done");
+  // Màn khác phải hỏi, tác giả bỏ phần đó: chữ «Ghi ý» không phải thứ vừa hỏi nên còn.
+  let dropped = 0;
+  const unregister = gate.registerPendingSave(() => Promise.resolve("ask"), {
+    discard: () => (dropped += 1),
+  });
+  assert.equal(await gate.sendPendingSaves(), "ask");
+  gate.discardAskedSaves();
+  assert.equal(dropped, 1);
+  assert.equal(capture.text, "Ý ở A");
+  unregister();
+
+  faults = ["db.busy"];
+  assert.equal(await gate.sendSavesBeforeSwitch(), "ask");
+  gate.discardAskedSaves();
+  assert.equal(capture.text, "");
+  assert.equal(gate.hasPendingSaves(), false);
+});
+
 test("a lost reply then a busy vault keeps the same operation", async () => {
   write("Một ý", "thu-vien-a");
   faults = ["op.timeout", "db.busy"];

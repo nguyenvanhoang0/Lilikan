@@ -65,13 +65,13 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi chỗ trong danh sách một ca cho hàng 1, đỏ trước khi sửa; hàng 2 đến 5 mỗi hàng ít nhất một ca.
+- [x] Mỗi chỗ trong danh sách một ca cho hàng 1, đỏ trước khi sửa; hàng 2 đến 5 mỗi hàng ít nhất một ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -80,4 +80,22 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+PR #1635. Đã đọc 7/7. Đọc thêm vì phiếu sửa chính các phần đó: `App.svelte` (rời màn, đổi kho, hộp hỏi chung), `EditableTitle.svelte`, `leave.ts`, `DocPane.svelte` (chỗ vùng viết nhận focus), thân các hộp trong danh sách.
+
+- **Cổng:** `registerPendingSave(drain, { discard })`; thêm `sendSavesBeforeSwitch()` và `discardAskedSaves()`. Khi tác giả chọn bỏ, chỉ phần **vừa phải hỏi** bị bỏ; chữ «Ghi ý» còn nhớ trong phiên không mất khi rời một hộp khác.
+- **Hộp nhập:** `holdUnsaved()` ở `workspace/unsaved-entry.svelte.ts`, gọi trong chính tệp của hộp nên không chạm màn đang có PR mở. Chỉ đăng ký khi khác giá trị đang có; lượt lưu của hộp đang chạy thì chờ kết quả rồi mới xét.
+- **Hộp hỏi chung** dời khỏi `App.svelte` sang `UnsavedDialog.svelte` và `unsaved-question.svelte.ts`. Đóng cửa sổ lúc đang hỏi rời màn: vẫn một hộp, đổi sang câu của lượt đóng.
+- **Tên tại chỗ:** `watchTitleEdits()`; lưu lỗi hoặc lõi không trả lời thì hỏi. Chọn bỏ rồi thì tên không bị gửi lại lúc màn cũ gỡ.
+- **Đổi kho:** «Ghi ý» lưu vào kho đang mở trước, lưu không được thì hỏi ngay (Quyết định TL 31/12). Màn tự lưu khác giữ luật cũ: chưa lưu xong thì ở lại.
+- **Ca cũ đổi kỳ vọng:** `idea-dialog.spec.js` case 5b (ca 5 của P-F11, TL cho phép); `story-progress.spec.js` R1: hộp thêm nơi đăng nay hỏi ngay khi đóng cửa sổ, ca bấm «Ở lại» rồi mới thử lại.
+- **Ca mới:** `unsaved-entries.spec.js` 33 ca; 19 ca đỏ trên mã cũ, 14 ca hồi quy. `idea-capture.test.js` thêm 2 ca.
+- **Chưa nối, ngoài danh sách:** hộp «Tạo cảnh từ vùng chọn», Timeline mới, Arc của một Chương, gắn ý.
+- **Hình:** nợ hình ở `docs/phat-trien/no-hinh/P-F25.md`.
+- **Người kiểm:** `Alt+←` bằng phím thật trên WebView2 khi hộp đang mở. Playwright gửi phím vào trang nên không kích hoạt lệnh lùi; ca thử dùng `history.back()`.
+- **Tiêu hao:** không đo được; 1 phiên.
+
+**Câu hỏi cho TL**
+
+1. Phiếu chỉ cho tiêu đề và nút. Câu mô tả đang dùng: «Phần vừa nhập chưa lưu vào kho. Rời màn bây giờ sẽ bỏ phần chưa lưu.», đổi kho thì «Đổi kho bây giờ…». Giữ không?
+2. Ctrl+N khi form cột mốc còn chữ: bản thảo trống được tạo trước rồi mới hỏi, chọn «Ở lại» thì còn bản trống đó. Ctrl+N thuộc P-E29 nên chưa chạm.
+3. «Mở kho mới» sau khi phục hồi đóng hộp phục hồi trước khi hỏi. Chọn «Ở lại» thì phải mở kho đó từ danh sách kho. Có cần giữ hộp phục hồi không?

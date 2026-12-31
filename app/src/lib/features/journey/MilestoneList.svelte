@@ -11,6 +11,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import {
     milestoneDay,
     milestonesIn,
@@ -56,6 +57,12 @@
   let blank = $state(false);
   let expanded = $state(false);
   let renaming = $state<JourneyMilestone | null>(null);
+
+  holdUnsaved({
+    // Không xét `readonly`: lúc một lượt ghi khác đang chạy nó cũng bật, còn kho chỉ đọc thì không mở được form.
+    unsaved: () => creating && name.trim() !== "",
+    discard: () => (creating = false),
+  });
 
   const owned = (milestone: JourneyMilestone): string =>
     milestone.scope === "personal"

@@ -10,6 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { chapterName } from "./labels";
   import {
     canConfirm,
@@ -57,7 +58,8 @@
           (defaultTarget(data.targets)?.target_id ?? "")),
     ),
   );
-  let day = $state(formatDay(bound?.published_utc_ms ?? Date.now()));
+  const firstDay = formatDay(bound?.published_utc_ms ?? Date.now());
+  let day = $state(firstDay);
   let link = $state("");
   // Chỉ báo lỗi ngày sau lần bấm ghi đầu tiên.
   let tried = $state(false);
@@ -101,6 +103,19 @@
       revisions.some((r) => r.value === revisionId) &&
       targetName !== "",
   );
+
+  // Khác giá trị điền sẵn mới là có việc chưa lưu.
+  const first = untrack(() => ({ chapterId, revisionId, targetId }));
+  holdUnsaved({
+    unsaved: () =>
+      open &&
+      (link.trim() !== "" ||
+        day.trim() !== firstDay ||
+        chapterId !== first.chapterId ||
+        revisionId !== first.revisionId ||
+        targetId !== first.targetId),
+    discard: () => (open = false),
+  });
 
   function buildAction(): ProgressAction | null {
     if (bound)

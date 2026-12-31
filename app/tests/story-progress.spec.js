@@ -487,6 +487,11 @@ for (const key of ["Escape", "×"])
     await expect(dialog.getByRole("alert")).toBeVisible();
     await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
     expect(await close(page)).toBe(false);
+    // Tên trong hộp chưa lưu: lượt đóng hỏi ngay (P-F25), ở lại thì hộp và tên còn nguyên.
+    const question = page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+    await button(question, "Ở lại").click();
+    await expect(question).toHaveCount(0);
+    await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
     await dialog.getByRole("button", { name: /^(Thêm|Thử lại)$/ }).click();
     await expect(dialog).toHaveCount(0);
     const calls = (await hook.calls()).filter(

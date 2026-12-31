@@ -316,8 +316,9 @@ export class IdeaCapture {
   // quay lại kho đó rồi đóng cửa sổ mà chưa mở ô thì chữ vẫn phải thành ý.
   #track(): void {
     if (this.sending || this.#anyDirty()) {
-      this.#unregister ??= registerPendingSave((closing) =>
-        this.#drain(closing),
+      this.#unregister ??= registerPendingSave(
+        (closing, switching) => this.#drain(closing, switching),
+        { discard: () => this.#discard() },
       );
       return;
     }
@@ -326,8 +327,15 @@ export class IdeaCapture {
     this.#refused = false;
   }
 
-  // Đổi màn: chờ lượt đang gửi, còn chữ đang nhớ thì giữ trong phiên. Đóng cửa sổ: chữ thành ý kèm gắn.
-  async #drain(closing: boolean): Promise<SaveOutcome> {
+  // Tác giả bỏ chữ trước khi đổi kho: quay lại kho này cũng không còn.
+  #discard(): void {
+    this.#enter().clear();
+    this.#track();
+  }
+
+  // Đổi màn: chờ lượt đang gửi, còn chữ đang nhớ thì giữ trong phiên. Đóng cửa sổ, đổi kho: chữ thành ý kèm gắn, ở
+  // kho đang mở (P-F25).
+  async #drain(closing: boolean, switching: boolean): Promise<SaveOutcome> {
     const focused = globalThis.document.activeElement;
     const slot = this.#enter();
     let kept = true;
@@ -335,7 +343,7 @@ export class IdeaCapture {
       await this.#running;
       kept = this.error === "";
     }
-    if (closing) {
+    if (closing || switching) {
       if (this.text.trim() !== "") await this.save();
       else if (this.unlinked.length > 0) await this.retryLinks();
       kept = !slot.dirty;
@@ -344,6 +352,8 @@ export class IdeaCapture {
       // Chữ của kho khác không ghi được vào kho đang mở: đóng là mất, nên hỏi.
       return closing && this.#anyDirty() ? "ask" : "done";
     }
+    // Đổi kho thì hỏi ngay; ở lại thì chữ và câu lỗi còn trong ô.
+    if (switching) return "ask";
     if (this.visible === 0) showToast({ message: this.#problem() });
     else if (
       focused instanceof HTMLElement &&

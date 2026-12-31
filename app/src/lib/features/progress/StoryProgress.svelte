@@ -6,6 +6,7 @@
     registerPendingSave,
     type SaveOutcome,
   } from "../../workspace/pending-saves";
+  import { holdUnsaved } from "../../workspace/unsaved-entry.svelte";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -186,7 +187,7 @@
     await Promise.resolve();
     while (running) await running;
     await creating;
-    if (!queue.length && !failed && !(adding && addError)) return "done";
+    if (!queue.length && !failed) return "done";
     if (closing && warned) return "done";
     if (closing) warned = true;
     return "blocked";
@@ -202,6 +203,16 @@
       });
     else void start(retryable).then(acknowledge);
   }
+  function cancelAdd() {
+    adding = false;
+    addError = "";
+    acknowledge();
+  }
+  holdUnsaved({
+    unsaved: () => adding && name.trim() !== "",
+    busy: () => saving,
+    discard: cancelAdd,
+  });
   let creating: Promise<void> | undefined;
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
   let uncertainTarget = $state(false);
@@ -292,11 +303,7 @@
     <Button
       label={t("progress.dialog.cancel")}
       disabled={saving}
-      onclick={() => {
-        adding = false;
-        addError = "";
-        acknowledge();
-      }}
+      onclick={cancelAdd}
     />
     <Button
       label={uncertainTarget
