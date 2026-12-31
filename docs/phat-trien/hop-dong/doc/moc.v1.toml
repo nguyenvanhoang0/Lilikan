@@ -12,16 +12,22 @@ su_kien = []
 khi_tat = "contract.provider_off khi wiki.time hoặc tl.lin tắt ở Truyện; bên đọc ẩn phần theo mốc, dữ liệu giữ"
 
 [phuong_thuc.state_at]
-mo_ta = "Giá trị của một thuộc tính tại một đơn vị kể, pha before, during hoặc after; status và reason như P-M47; fact_ids là mọi bản ghi đã xét, theo ID"
+mo_ta = """
+Giá trị của một thuộc tính tại một đơn vị kể, pha before, during hoặc after; status và reason như P-M47; fact_ids là mọi bản ghi đã xét, theo ID.
+Bản ghi có biên đầu và biên cuối cùng một Chương là «chỉ trong Chương này» (P-G14): phủ trọn Chương đó, thắng mọi khoảng đang phủ, và khoảng bị đè không có trong fact_ids. Chương đó không còn trong mạch kể thì bản ghi không phủ đâu cả.
+items chỉ có ở trường nhiều điều (wiki.v1 many): điều chắc chắn trước, rồi điều chưa rõ kèm reason, mỗi nhóm theo mốc đầu; bản ghi cùng giá trị gộp một điều. Khi đó status, value, reason là của điều đầu, fact_ids của mọi điều, và không có conflict.
+base là giá trị nền ở hồ sơ, chỉ có khi status là empty và hồ sơ có ghi trường này. Bên đọc cũ bỏ qua items và base.
+"""
 tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string", chapter_id = "Id?", scene_id = "Id?", phase = "before | during | after" }
 ket_qua = "StateAt"
-nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.end_mode", "moc_fact_states.line_id"]
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.end_mode", "moc_fact_states.line_id", "wiki_attribute_defs.many", "wiki_attributes.value"]
 
 [phuong_thuc.fact_history]
 mo_ta = """
 Chuỗi bản ghi của một hồ sơ theo thứ tự kể hiện tại; attribute_code trống thì mọi thuộc tính. Xếp theo mã thuộc tính, đầu unknown, rồi start_index tăng dần, rồi đầu không xếp được, cuối cùng fact_id.
 start_index, end_index trống khi biên không có vị trí: chưa rõ, còn tiếp diễn, hoặc Chương hay cảnh đã mất.
-conflicting: có ít nhất một đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null (sửa 23/12, P-M58).
+conflicting: có ít nhất một đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null (sửa 23/12, P-M58). Trường nhiều điều luôn là false.
+Bản ghi «chỉ trong Chương này» có end_index ngay sau đơn vị cuối của Chương, nên khoảng [start_index, end_index) vẫn đúng.
 """
 tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string?" }
 ket_qua = "FactItem[]"
@@ -33,6 +39,7 @@ Tìm hồ sơ theo một thuộc tính trong khoảng đơn vị [from, to], tí
 value trống là mọi giá trị; có thì so bằng JSON, phân biệt kiểu: 1, 1.0 và true khác nhau.
 mode sometime: mỗi đoạn liền nhau cùng giá trị là một hit. throughout: một hit khi mọi đơn vị trong khoảng đều có cùng một giá trị. changed: mỗi đơn vị sau from mà giá trị khác đơn vị liền trước là một hit, value là giá trị mới; đơn vị liền trước là empty cũng tính là khác, đơn vị liền trước undetermined hay conflict thì hồ sơ đã nằm ở unresolved.
 Tại một mốc là sometime với from bằng to. Chỉ đơn vị có status value mới thành hit; hồ sơ có đơn vị undetermined hoặc conflict trong khoảng nằm ở unresolved, theo ID.
+Trường nhiều điều: ba mode tính riêng cho từng điều; điều chưa rõ đưa hồ sơ vào unresolved mà không bỏ các điều chắc chắn khỏi hits.
 Hồ sơ đang Lưu trữ, và hồ sơ đã gộp vào hồ sơ khác, không trả ở cả hits lẫn unresolved. hits xếp theo from_index rồi profile_id.
 """
 tham_so = { context_id = "Id", attribute_code = "string", value = "json?", from_chapter_id = "Id?", from_scene_id = "Id?", to_chapter_id = "Id?", to_scene_id = "Id?", mode = "sometime | throughout | changed" }

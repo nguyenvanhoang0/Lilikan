@@ -25,7 +25,7 @@
 | 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 60 |
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 166 |
-| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 535 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 540 |
 
 ## Mục tiêu
 

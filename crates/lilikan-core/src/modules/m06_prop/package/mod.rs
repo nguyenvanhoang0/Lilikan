@@ -103,6 +103,10 @@ impl RestoreCodec for PropositionPackageCodec {
     ) -> Result<IncomingSupport, AppError> {
         Ok(IncomingSupport::for_kind(record["kind"] == KIND))
     }
+    // Người trong mệnh đề có thể đã gộp vào hồ sơ khác ở máy; chỉ chủ hồ sơ biết.
+    fn asks_target_owners(&self) -> bool {
+        true
+    }
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
         REFERENCES
     }

@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 36–66 | 36–66 | 694 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–119 | 100–119 | 256 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–201 | 139–201 | 161 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 712 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 726 |
 | 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–64 | 24–64 | 803 |
 
 ## Mục tiêu

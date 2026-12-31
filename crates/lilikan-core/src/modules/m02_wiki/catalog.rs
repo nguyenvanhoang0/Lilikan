@@ -66,6 +66,8 @@ pub(super) struct FieldSuggestion {
     pub section_code: String,
     /// Tính năng của mục, tắt thì không gợi ý.
     pub feature: Option<String>,
+    /// Trường tạo từ gợi ý này bật sẵn «Nhiều điều cùng lúc».
+    pub many: bool,
 }
 
 /// Mọi trường gợi ý, theo thứ tự trong `[wiki_field_suggestion]`.
@@ -76,6 +78,8 @@ pub(super) fn field_suggestions() -> Result<&'static [FieldSuggestion], AppError
         section: String,
         #[serde(rename = "ten")]
         name: String,
+        #[serde(rename = "nhieu_dieu", default)]
+        many: bool,
     }
     #[derive(Deserialize)]
     struct Source {
@@ -99,6 +103,7 @@ pub(super) fn field_suggestions() -> Result<&'static [FieldSuggestion], AppError
                         name: field.name,
                         feature: section.and_then(|section| section.feature.clone()),
                         section_code: field.section,
+                        many: field.many,
                     }
                 })
                 .collect())

@@ -86,6 +86,9 @@ pub struct ImportPreview {
     pub kind_counts: Vec<ImportKindCount>,
     /// Mục khác nhau hoặc xung đột định danh.
     pub items: Vec<ImportItem>,
+    /// Mục giống hệt nhưng phải chọn nếu một mục trong `items`, hay một mục khác ở đây, được
+    /// Sao chép (`ImportItem::pulled_by`). Đã đếm trong `same_count`.
+    pub pulled_items: Vec<ImportItem>,
     /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
     pub story_copy_blocked: Option<ImportCopyBlock>,
     /// Gói cả Thư viện của kho khác: xem được nhưng `vault_import` luôn từ chối.
@@ -134,6 +137,20 @@ pub enum ImportComparison {
     Different,
     /// Codec cũ báo lệch qua hậu kiểm, giữ cách báo trong biên nhận cho bản độc lập.
     LegacyDifference,
+}
+
+/// Các bản ghi mô-đun sắp được nạp từ gói, sau khi xét quyết định của mọi mục.
+#[derive(Default)]
+pub struct ImportChoices {
+    loads: BTreeSet<(String, Uuid)>,
+}
+
+impl ImportChoices {
+    /// Bản ghi loại này, theo ID đích, sẽ vào kho theo bản gói. Trả sai khi mục giữ bản máy,
+    /// giống hệt nên dùng lại, chưa quyết định, hoặc đã xong ở lô trước.
+    pub fn loads(&self, kind: &str, id: Uuid) -> bool {
+        self.loads.contains(&(kind.to_owned(), id))
+    }
 }
 
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.

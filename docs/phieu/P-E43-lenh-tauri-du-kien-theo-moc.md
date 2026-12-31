@@ -5,25 +5,25 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa theo mô phỏng [#1174](https://github.com/nguyenvanhoang0/Lilikan/pull/1174) 29/12. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 8; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 2 (TL 29/12). TL sửa theo mô phỏng [#1208](https://github.com/nguyenvanhoang0/Lilikan/pull/1208) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85, MD-89. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 6. TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md).
 
 - **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1208 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K24](P-K24-goi-mang-dinh-nghia-truong-dang-dung.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp) ([P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) đã gộp #1070) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-K13](P-K13-doc-tu-dien-truong-qua-wiki-v1.md) đã gộp #1260) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md), [P-K23](P-K23-nguon-cua-du-kien.md)
+- **Cần có trước** [P-K24](P-K24-goi-mang-dinh-nghia-truong-dang-dung.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp) ([P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) đã gộp #1070) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-K13](P-K13-doc-tu-dien-truong-qua-wiki-v1.md) đã gộp #1260) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md), [P-K23](P-K23-nguon-cua-du-kien.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–126 | 1–126 | 292 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 396–496 | 396–496 | 418 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–115 | 1–115 | 359 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |
-| 5 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 180–290 | 180–290 | 372 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 396–496 | 396–496 | 440 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–115 | 1–115 | 427 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 872 |
+| 5 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 180–290 | 180–290 | 382 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 14–59 | 14–59 | 155 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 40–79 | 40–79 | 132 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 458 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 40–79 | 40–79 | 128 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 501 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 185–196 | 185–196 | 39 |
-| 10 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 355–395 | 355–395 | 163 |
-| 11 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 142–166 | 142–166 | 81 |
+| 10 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 355–395 | 355–395 | 173 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 142–166 | 142–166 | 80 |
 
 ## Mục tiêu
 

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–200 | 1–200 | 742 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 369 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 394 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–160 | 1–160 | 661 |
 | 4 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
 
