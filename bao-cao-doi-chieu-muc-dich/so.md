@@ -254,9 +254,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | TL nhận: P-F46 ca 12 (chủ dự án chốt 31/12 08:03) |
 | MD-245 | 🟠 | Viết lại, bản cũ, bản gửi đi | Cùng menu, Sao chép lấy bản đang viết còn Xuất lấy bản chính; không xuất được bản đang viết hay bản cũ, P-F48 sẽ ghi sai bản đã gửi; chưa phiếu nào nhận | TL nhận: P-G52 |
 | MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | TL nhận: P-F46 ca 14 |
-| MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | mở |
-| MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | mở |
-| MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | mở |
+| MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | TL nhận: P-F61 ca 10 |
+| MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | TL nhận: P-G58 |
+| MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | TL nhận: P-F51 ca 5b |
+| MD-250 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa một câu sau khi xác nhận sẵn sàng: ghi lần đăng từ Kho thì nút mờ, chọn «Bản v1» lại ghi bản vừa sửa; Kho không nói Chương đã đổi; P-F57 chưa có ca này | mở |
+| MD-251 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa Chương đã đăng thì không nơi nào nói Chương nào nay khác bản trên mạng; «chờ đăng» chỉ có khi tự xác nhận lại từng Chương | mở |
+| MD-252 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đặt nhãn từng Chương: 28 Chương là 56 lần bấm; phần này của MD-120 chưa phiếu nào nhận, nên vào phần chọn nhiều của P-E91 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -294,10 +297,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | Có, cụm liền nhau đứng trước, 31/12 08:03: P-G57 |
 | 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa |
 | 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
-| 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa; Kế hoạch mục 4 câu 10; nhắc lại 31/12 0813 |
-| 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa; phần xóa là câu 11 ở Kế hoạch mục 4; nhắc lại 31/12 0813 |
-| 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa |
-| 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
+| 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | Có, mặc định vẫn là số tiếng mỗi ngày, 31/12 08:53: P-F51 |
+| 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | Xóa: có, hỏi lại trước khi xóa, 31/12 08:53: P-G60; tắt ghi: P-F51 Phần 2 |
+| 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa; Kế hoạch mục 4 câu 13; nhắc lại 31/12 0912 |
+| 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa; Kế hoạch mục 4 câu 14; nhắc lại 31/12 0912 |
 | 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
 | 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
 | 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | Có, 30/12 14:09: P-F62 |
