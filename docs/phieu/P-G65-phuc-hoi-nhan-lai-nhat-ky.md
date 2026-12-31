@@ -102,4 +102,13 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** chưa có mã, chưa có ca đỏ, chưa chạy bộ thử nào. Phiên 31/12 đọc đủ 11/11 mục rồi dừng ở mốc cứng của `phien-code.md` §3: ngữ cảnh khoảng 265k token, vượt mốc 150k, trước khi viết dòng mã đầu tiên.
+- **Đọc ngoài mục lục (cần cho thiết kế):** `backup/runner.rs`, `publications.rs`, `retention.rs`, `library.rs`, `discovery.rs`; `rebuild/restore.rs`; `storage/mod.rs`, `migration.rs`; `session_recorder/storage.rs`; `src-tauri/src/backup/automatic.rs`, `manual.rs`, `jobs.rs`, `vault/restore.rs`; `RestoreDialog.svelte`, `VaultRestore.svelte`.
+- **Kế hoạch:** ở thân PR #1679, gồm thứ tự làm và bảng nào của nhật ký đổi hay giữ. Phiên sau đọc phần đó trước, chỉ mở đoạn mã cần sửa.
+- **Điều phiếu chưa nói tới, đã thấy trong mã:**
+  1. Không đường mã sản phẩm nào ghi hàng `journal_info`; chỉ bộ thử chèn. Ca 1d và ca 2 cần hàng này.
+  2. Tệp do `VACUUM INTO` tạo không ở chế độ WAL (thử bằng SQLite 3.55), còn `validate_file` từ chối tệp không WAL. Phải đổi chế độ trên tệp tạm trước khi mở.
+  3. `compared_at` ở `automatic.rs` chặn so lại trong cùng phiên khi chưa có Doc nào lưu, nên mục tiêu đặt sau lượt so đầu không vào gói (ca 1b).
+- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; máy có sẵn Chromium ở `/opt/pw-browsers/chromium`. `cargo test --no-run` chưa biên dịch xong khi dừng.
+- **Câu hỏi cho TL:** phiếu có nên tách hai không: (a) phục hồi nhật ký, ca 1, 1c, 2 đến 11; (b) gói tạo vì nhật ký, ca 1b, 1d và phần so trùng, dọn của 4b? Riêng phần đọc đã vượt mốc 150k.
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 265k.
