@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 211–221 | 211–221 | 179 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 211–221 | 211–221 | 151 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 137–178 | 137–178 | 235 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 393–459 | 393–459 | 276 |

@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 330–460 | 330–460 | 483 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–260 | 150–260 | 448 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1669–1729 | 1669–1729 | 211 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1669–1729 | 1669–1729 | 229 |
 
 ## Mục tiêu
 

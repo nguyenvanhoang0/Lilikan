@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 420–480 | 420–480 | 137 |
 | 2 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 80–240 | 80–240 | 504 |
 | 3 | `app/src/lib/features/scene-forms/SceneEntry.svelte` | dòng 190–225 | 190–225 | 58 |
-| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 90–125 | 90–125 | 129 |
+| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 90–125 | 90–125 | 130 |
 
 ## Mục tiêu
 
