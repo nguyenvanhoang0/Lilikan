@@ -1,9 +1,15 @@
 //! Nghiệm thu P-A67 ca 1–9, 11–14: hòa giải cấu hình theo lựa chọn của chủ.
 
 use super::*;
-use lilikan_core::foundation::{
-    n1_vault::package::PackageScope,
-    n2_library::{LibVolumeCreateReq, lib_volume_create},
+use lilikan_core::{
+    common::id::VolumeId,
+    foundation::{
+        n1_vault::package::PackageScope,
+        n2_library::{LibVolumeCreateReq, lib_volume_create},
+        n6_framework::configuration::{
+            CfgScopeGetReq, CfgScopeSetReq, ScopeTarget, cfg_scope_get, cfg_scope_set,
+        },
+    },
 };
 use serde_json::Value;
 
@@ -1616,4 +1622,84 @@ fn c12b_no_kit_in_package_and_active_kit_in_vault() {
     );
     assert_eq!(receipt["unresolved_items"], json!([]));
     assert!(active_kit_ids(&u_taken, u_story.0).is_empty());
+}
+
+fn set_language(fixture: &Fixture, target: ScopeTarget, value: Value) {
+    let req = CfgScopeSetReq {
+        op_id: OpId::new(),
+        target,
+        key: "lang.default".into(),
+        value,
+    };
+    cfg_scope_set(&fixture.vault, req, 20).unwrap();
+}
+
+fn language(fixture: &Fixture, target: ScopeTarget) -> Value {
+    cfg_scope_get(&fixture.vault, CfgScopeGetReq { target })
+        .unwrap()
+        .settings["lang.default"]
+        .value
+        .clone()
+}
+
+// Nghiệm thu P-C40 ca 7 (codec, hòa giải là hồi quy): giá trị đặt bằng lệnh đi theo phục hồi, nhập và Sao chép.
+#[test]
+fn scope_language_set_by_the_author_travels_with_the_story() {
+    let source = Fixture::new();
+    let story = source.story();
+    let volume = VolumeId(add_volume(&source, story));
+    let at_story = ScopeTarget::Story(story);
+    let at_volume = ScopeTarget::Volume(volume);
+    set_language(&source, at_story, json!("en"));
+    set_language(&source, at_volume, json!("fr"));
+    let codecs = CodecRegistry::default();
+    let package = source.package(story, &codecs);
+
+    // Phục hồi.
+    let restored = Fixture::from_package(&package).unwrap();
+    assert_eq!(language(&restored, at_story), "en");
+    assert_eq!(language(&restored, at_volume), "fr");
+
+    // Nhập vào kho chưa có Truyện.
+    let imported = Fixture::new();
+    receipt_of(
+        &imported,
+        imported.import(&package, &codecs, &[], false).unwrap(),
+    );
+    assert_eq!(language(&imported, at_story), "en");
+    assert_eq!(language(&imported, at_volume), "fr");
+
+    // Sao chép: bản mới mang giá trị của gói, bản ở máy giữ giá trị đã đổi.
+    set_language(&restored, at_story, json!("de"));
+    set_language(&restored, at_volume, json!(null));
+    receipt_of(
+        &restored,
+        restored
+            .import(&package, &codecs, &[(story.0, "copy")], false)
+            .unwrap(),
+    );
+    let copied: Uuid = restored.read(|db| {
+        db.query_row(
+            "SELECT story_id FROM stories WHERE story_id <> ?1",
+            [story.0.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+    });
+    let copied_volume: Uuid = restored.read(|db| {
+        db.query_row(
+            "SELECT volume_id FROM volumes WHERE story_id = ?1",
+            [copied.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+    });
+    assert_eq!(
+        language(&restored, ScopeTarget::Story(StoryId(copied))),
+        "en"
+    );
+    assert_eq!(
+        language(&restored, ScopeTarget::Volume(VolumeId(copied_volume))),
+        "fr"
+    );
+    assert_eq!(language(&restored, at_story), "de");
+    assert_eq!(language(&restored, at_volume), "de");
 }

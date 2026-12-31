@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ.
-- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
@@ -36,6 +36,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 |---|---|---|
 | 1 | Ca ngày 01/12 ở Mục tiêu | ô bản kê mốc kèm giờ, mới nhất trước; đổi ngày thì chọn sẵn mốc gần nhất trước hết ngày đó; tác giả đã tự chọn thì không đổi nữa |
 | 2 | Chọn bản đã sửa sau ngày đăng | một câu «Bản này sửa sau ngày 01/12», vẫn cho ghi |
+| 2b | Xác nhận sẵn sàng lúc 21:00, viết thêm một câu, rồi ghi lần đăng từ Kho (MD-250): nay nút mờ, bấm «Bản v1» thì ghi nhầm bản vừa sửa | ô bản luôn có bản đã xác nhận, chọn sẵn, ghi «v1 · đã xác nhận sẵn sàng 21:00», kể cả khi bản đó không có trong `saves` |
 | 3 | Trang đọc của một lần đăng | «Mở bản v1», «Sửa ngày, liên kết, bản…», «Bỏ lần ghi nhầm…» (hỏi lại, có Hoàn tác) |
 | 4 | «Ghi nhiều Chương đã đăng…» | từ Chương đến Chương, một nơi, một ngày chung hoặc ngày đầu kèm nhịp; xem trước danh sách kèm bản được chọn cho từng Chương; Chương không có bản nào trước ngày đó thì để trống ô bản, phải chọn mới ghi được (chờ câu «Chưa rõ bản»); Chương đã có lần đăng thì xem trước đã bỏ ra và nêu tên; Hoàn tác cả lượt |
 | 5 | «Nơi đăng…» ở đầu trang | đổi tên, thêm nơi mới, đặt mặc định; lần cũ giữ nơi cũ. Đổi nơi mặc định khi còn Chương sẵn sàng ở nơi cũ: hỏi một lần có chuyển chúng sang nơi mới không |
@@ -71,6 +72,8 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 | 1 | Ca 60, 48, 32, 16 của đặc tả 09 | đúng câu ở Mục tiêu; mức có số 0 thì bỏ |
 | 2 | Nhóm theo nhãn | số ở đầu nhóm khớp số hàng trong nhóm |
 | 3 | Chương đã đăng v1, v2 sẵn sàng | ở Theo Chương ghi «Đã đăng v1 · v2 chờ đăng»; ở Kho nằm nhóm «Bản cập nhật» |
+| 3b | Chương trong Kho đã sửa sau khi xác nhận; đã đặt lại «Đang viết» | hàng ghi «Đã sửa sau khi xác nhận» kèm «Xác nhận lại bản mới»; «Đang viết lại». Số trong kho giữ cách đếm của 09 |
+| 3c | Sửa năm Chương đã đăng (MD-251) | dòng phụ «Đã đăng v1 · đã sửa sau khi đăng»; lọc được đúng năm Chương đó. Không tính vào kho, không vào Cần xử lý; ghi lần đăng mới thì hết |
 | 4 | Đã biên tập rồi đặt lại «Đang viết» | trang Truyện, trang Quyển, Tiến độ cùng ghi «Đang viết»; không tính vào đã biên tập |
 | 5 | Đã đăng rồi đặt «Xong nháp» cho bản mới | nhãn «Xong nháp» kèm dấu «Đã đăng» ở cả ba trang |
 | 6 | Chương có chữ, chưa đặt nhãn | «Đang viết» ở cả ba trang; Chương trống là «Dự kiến» |
@@ -91,6 +94,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 - Trang Truyện, trang Quyển lấy nhãn và dấu từ cùng lượt đọc `pub_story_progress_get`, không tự ghép.
 - Đếm theo nhãn hiện hành **từ mức đó trở lên**; «đã đăng» đếm theo lần đăng, không theo nhãn. Một hàm dùng chung cho đầu trang và bộ thử.
 - Nhãn, dấu đã đăng, cờ bản cập nhật lấy từ lượt đọc của P-G22; giao diện không tự suy lại.
+- Ca 3b, 3c dùng hai cờ và giờ lưu của [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); chưa gộp thì để bên gộp sau nối. Ca 2b của Phần 1 làm được ngay, chỉ thiếu giờ.
 
 ### Miền hỗ trợ
 

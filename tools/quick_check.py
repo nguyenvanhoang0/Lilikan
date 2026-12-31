@@ -43,10 +43,18 @@ def plan(paths: list[str], e2e: bool) -> list[tuple[str, list[str], Path]]:
         if tool.name == "check_generated_ts.py" and not rust:
             continue
         checks.append((tool.name, [sys.executable, str(tool)], ROOT))
-    if touched("app/") and (ROOT / "app" / "package.json").exists():
+    # Bảng, danh mục, hợp đồng và kiểu Rust sinh ra tệp TypeScript: đổi chúng mà không chạy phía app thì chỉ CI mới thấy đỏ
+    # (chủ dự án chốt 31/12).
+    generated = touched("docs/phat-trien/sqlite/", "docs/phat-trien/hop-dong/", "app/src/lib/types/gen/", "app/src/lib/bridge/gen/")
+    ui = touched("app/")
+    if (ui or generated) and (ROOT / "app" / "package.json").exists():
+        app = ROOT / "app"
+        checks.append(("pnpm check", ["pnpm", "run", "--silent", "check"], app))
+        if not ui:
+            checks.append(("node --test", ["node", "--test"], app))
+    if ui and (ROOT / "app" / "package.json").exists():
         app = ROOT / "app"
         checks += [
-            ("pnpm check", ["pnpm", "run", "--silent", "check"], app),
             ("pnpm lint", ["pnpm", "run", "--silent", "lint"], app),
             ("pnpm format:check", ["pnpm", "run", "--silent", "format:check"], app),
             ("node --test", ["node", "--test"], app),
