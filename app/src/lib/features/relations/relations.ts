@@ -1,6 +1,9 @@
 // Kiểu và phép đọc của tab Quan hệ (phiếu P-E37), tên trường theo `contracts/rel.rs` và `rel_type_list` của P-E36.
 // Chưa có kiểu sinh từ lõi nên khai tại chỗ; phiếu nối lệnh P-E38 thay bằng `types/gen`.
 import type { ViewState } from "../../shell/view-state";
+import type { Kin } from "./family";
+import type { RankTable } from "./ranks";
+import type { SkillTable } from "./skills";
 
 export type BoundMode = "chapter" | "scene" | "unknown" | "ongoing";
 
@@ -76,6 +79,10 @@ export interface RelationBoard {
   // Theo thứ tự tạo.
   readonly relations: readonly Relation[];
   readonly removed: readonly RemovedRelation[];
+  // Ba phần tính sẵn: xưng hô, bậc và kỹ năng. Màn chỉ đọc, không tự suy.
+  readonly kin: readonly Kin[];
+  readonly ranks: RankTable;
+  readonly skills: SkillTable;
 }
 
 export type RelationDraft = Omit<Relation, "relation_id">;
@@ -186,6 +193,32 @@ export function presenceAt(
   );
 }
 
+// Đã hết trước mốc, khác với chưa tới mốc bắt đầu.
+export function hasEnded(
+  chapters: readonly ChapterItem[],
+  spans: readonly Span[],
+  moment: Bound | null,
+): boolean {
+  if (presenceAt(chapters, spans, moment) !== "absent" || !moment) return false;
+  const at = pointRange(chapters, moment);
+  return spans.some(({ end }) => {
+    const to = pointRange(chapters, end);
+    return at !== null && to !== null && to[1] < at[0];
+  });
+}
+
+// Gia đình và nơi chốn xem theo Chương chứa cảnh đang chọn.
+export function chapterMoment(
+  chapters: readonly ChapterItem[],
+  key: string,
+): Bound | null {
+  const chapter = chapters.find(
+    ({ chapter_id, scenes }) =>
+      chapter_id === key || scenes.some(({ scene_id }) => scene_id === key),
+  );
+  return chapter ? chapterBound(chapter.chapter_id) : null;
+}
+
 export function isReversed(
   chapters: readonly ChapterItem[],
   start: Bound,
@@ -194,6 +227,38 @@ export function isReversed(
   const from = pointRange(chapters, start);
   const to = pointRange(chapters, end);
   return from !== null && to !== null && to[1] < from[0];
+}
+
+// --- Cách xem ---
+
+export const VIEWS = [
+  "list",
+  "map",
+  "family",
+  "ranks",
+  "skills",
+  "places",
+] as const;
+export type RelationView = (typeof VIEWS)[number];
+
+const VIEWS_BY_TYPE: Readonly<Record<string, readonly RelationView[]>> = {
+  character: VIEWS,
+  creature: ["list", "map", "skills"],
+  place: ["list", "map", "places"],
+};
+
+// Loại hồ sơ nào có hệ thang bậc áp cho thì có thêm cách xem Cấp bậc (MD-215).
+export function viewsFor(
+  { ranks }: Pick<RelationBoard, "ranks">,
+  typeCode: string,
+): RelationView[] {
+  const own = VIEWS_BY_TYPE[typeCode] ?? ["list", "map"];
+  const ranked = ranks.systems.some(
+    ({ applies_to }) => applies_to === typeCode,
+  );
+  return VIEWS.filter(
+    (view) => own.includes(view) || (view === "ranks" && ranked),
+  );
 }
 
 // --- Danh sách ---

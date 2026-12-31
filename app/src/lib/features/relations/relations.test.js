@@ -1,10 +1,13 @@
 // Khóa phép đọc theo mốc, chiều nhập và vị trí sơ đồ của tab Quan hệ (phiếu P-E37).
 import assert from "node:assert/strict";
 import test from "node:test";
+import { layered, NODE_WIDTH } from "./layers.ts";
 import { relationMap } from "./map.ts";
 import {
   attitudesBetween,
   chapterBound,
+  chapterMoment,
+  hasEnded,
   isReversed,
   openBound,
   otherEnds,
@@ -13,6 +16,7 @@ import {
   sceneBound,
   sidesWith,
   typeChoices,
+  viewsFor,
 } from "./relations.ts";
 
 const CHAPTERS = [
@@ -237,4 +241,52 @@ test("case 3: an attitude named from both ends stays on its owner's half", () =>
   const [node] = relationMap(rowsFor(admired, "hanh", null)).nodes;
   assert.equal(node.edge.mine, null);
   assert.equal(node.edge.theirs.rows[0].label, "được mến mộ bởi");
+});
+
+test("an ended span differs from one that has not begun", () => {
+  const ended = (spans, moment) => hasEnded(CHAPTERS, spans, moment);
+  const first = span(chapter("one"), chapter("one"));
+  assert.equal(ended(first, chapter("two")), true);
+  assert.equal(ended(first, chapter("one")), false);
+  assert.equal(ended(first, null), false);
+  const later = span(chapter("three"), openBound("ongoing"));
+  assert.equal(ended(later, chapter("two")), false);
+  assert.equal(ended([...first, ...later], chapter("two")), true);
+});
+
+test("a scene is read at the chapter that holds it", () => {
+  assert.deepEqual(chapterMoment(CHAPTERS, "1b"), chapter("one"));
+  assert.deepEqual(chapterMoment(CHAPTERS, "two"), chapter("two"));
+  assert.equal(chapterMoment(CHAPTERS, "always"), null);
+});
+
+test("ranks join the views of any type that a system applies to", () => {
+  const board = (...codes) => ({
+    ranks: { systems: codes.map((applies_to) => ({ applies_to })) },
+  });
+  assert.deepEqual(viewsFor(board(), "item"), ["list", "map"]);
+  assert.deepEqual(viewsFor(board("item"), "item"), ["list", "map", "ranks"]);
+  assert.deepEqual(viewsFor(board(), "creature"), ["list", "map", "skills"]);
+  assert.ok(viewsFor(board(), "character").includes("ranks"));
+});
+
+test("no two nodes of a wide tree overlap", () => {
+  const nodes = Array.from({ length: 80 }, (_, index) => ({
+    id: `n${index}`,
+    layer: Math.floor(Math.log2(index + 1)),
+  }));
+  const links = nodes.slice(1).map(({ id }, index) => ({
+    id: `l${index}`,
+    from: `n${Math.floor(index / 2)}`,
+    to: id,
+    kind: "down",
+  }));
+  const { places, width, links: placed } = layered(nodes, links);
+  assert.equal(placed.length, 79);
+  const spots = [...places.values()];
+  for (const [index, a] of spots.entries()) {
+    assert.ok(a.x >= NODE_WIDTH / 2 && a.x <= width - NODE_WIDTH / 2);
+    for (const b of spots.slice(index + 1))
+      assert.ok(a.y !== b.y || Math.abs(a.x - b.x) >= NODE_WIDTH);
+  }
 });

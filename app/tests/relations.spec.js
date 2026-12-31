@@ -5,13 +5,19 @@ import { expect, test } from "@playwright/test";
 const HANH = "00000000-0000-0000-0000-000000000021";
 const SAU = "00000000-0000-0000-0000-000000000022";
 const LAMP = "6555a091-c9f6-5541-bbf7-19b165bbb147";
+const PLACE = "00000000-0000-0000-0000-000000000023";
+const AUNT = "sample-profile-aunt";
+const UNCLE_WIFE = "sample-profile-uncle-wife";
+const GUEST = "sample-profile-guest";
 const BRIDGE = "Chương 1 · Cầu Bến Gió";
+const FLOOD = "Bên kia mùa nước lớn";
 
 const tab = (page) => page.locator("[data-relations]");
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const radio = (scope, name) => scope.getByRole("radio", { name, exact: true });
-const showMap = (page) => radio(tab(page), "Mạng quan hệ").check();
+const showView = (page, name) => choose(page, tab(page), "Cách xem", name);
+const showMap = (page) => showView(page, "Mạng quan hệ");
 const rows = (page) => tab(page).locator("[data-relation]");
 const row = (page, text) => rows(page).filter({ hasText: text });
 const removed = (page) => page.locator("[data-removed]");
@@ -20,6 +26,9 @@ const toast = (page) => page.locator("[data-toast]");
 const map = (page) => page.locator("[data-relation-map]");
 const mapNode = (page, id) => map(page).locator(`[data-node="${id}"]`);
 
+const treeNode = (page, id) => map(page).locator(`[data-tree-node="${id}"]`);
+const kin = (page, id) => page.locator(`[data-kin="${id}"]`);
+const skill = (page, name) => page.locator(`[data-skill="${name}"]`);
 const centerNode = (page) => map(page).locator("[data-center]");
 const middleOf = ({ x, y, width, height }) => ({
   x: x + width / 2,
@@ -76,6 +85,39 @@ async function noSidewaysScroll(page) {
         document.documentElement.clientWidth,
     ),
   ).toBeLessThanOrEqual(0);
+}
+
+// `down` là chiều dọc của lượt kéo: 1 xem phần dưới, -1 xem phần trên.
+async function expectSmoothDrag(page, down = 1) {
+  const box = await map(page).boundingBox();
+  const position = () =>
+    map(page).evaluate(({ scrollLeft, scrollTop }) => [scrollLeft, scrollTop]);
+  const from = await position();
+  const x = box.x + box.width / 2 + 90;
+  const y = box.y + box.height / 2 + 90;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  const frames = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const gaps = [];
+        let last = performance.now();
+        const step = (now) => {
+          gaps.push(now - last);
+          last = now;
+          if (gaps.length < 40) requestAnimationFrame(step);
+          else resolve(gaps.sort((a, b) => a - b)[20]);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  await page.mouse.move(x - 160, y - 120 * down, { steps: 30 });
+  await page.mouse.up();
+  // Khung giữa của lượt kéo; rộng hơn 16 ms vì máy CI dùng chung.
+  expect(await frames).toBeLessThan(50);
+  const to = await position();
+  expect(Math.round(to[0] - from[0])).toBe(160);
+  expect(Math.round(to[1] - from[1])).toBe(120 * down);
 }
 
 test("all time shows five relations, each with its span", async ({ page }) => {
@@ -259,16 +301,17 @@ test("adds a pupil, reads the mentor side, removes and restores", async ({
   await expect(row(page, "sư phụ của")).toBeVisible();
 });
 
-test("a third parent is refused and the entry stays", async ({ page }) => {
+test("case 5: a third birth parent is refused and the entry stays", async ({
+  page,
+}) => {
   await open(page);
-  await startAdding(page, "con của", "Ông Sáu");
-  await radio(dialog(page), "nuôi").check();
+  await startAdding(page, "con của", "Hai Đước");
   await expect(dialog(page).getByRole("alert")).toContainText("đã đủ số");
   await save(page);
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByRole("radio", { name: "nuôi" })).toBeChecked();
+  await expect(dialog(page).getByRole("radio", { name: "ruột" })).toBeChecked();
   await expect(dialog(page).locator("[data-preview]")).toHaveText(
-    "Ông Sáu cha/mẹ của Hạnh.",
+    "Hai Đước cha/mẹ của Hạnh.",
   );
   await expect(rows(page)).toHaveCount(5);
 });
@@ -284,8 +327,311 @@ test("editing a parent's span does not free a place for a third", async ({
   await choose(page, dialog(page), "Từ", BRIDGE);
   await button(dialog(page), "Lưu").click();
   await expect(row(page, "Cha Hạnh")).toContainText(BRIDGE);
-  await startAdding(page, "con của", "Ông Sáu");
+  await startAdding(page, "con của", "Hai Đước");
   await expect(dialog(page).getByRole("alert")).toContainText("đã đủ số");
+});
+
+test("case 5: an adoptive parent joins the tree without a computed term", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Gia đình");
+  await expect(treeNode(page, SAU)).toBeVisible();
+  await expect(treeNode(page, GUEST)).toHaveCount(0);
+  await startAdding(page, "con của", "Hai Đước");
+  await radio(dialog(page), "nuôi").check();
+  await save(page);
+  await expect(treeNode(page, GUEST)).toContainText("chưa tính ở bản mẫu");
+  await expect(kin(page, SAU).locator("[data-term]")).toHaveText("ông nội");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(treeNode(page, GUEST)).toHaveCount(0);
+});
+
+test("a second spouse at the same time is added with a reminder", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Gia đình");
+  await kin(page, "sample-profile-uncle").getByRole("link").click();
+  await startAdding(page, "vợ chồng", "Hai Đước");
+  await save(page);
+  await expect(toast(page)).toContainText("Tám Lành đang có hai vợ chồng");
+  await expect(row(page, "Hai Đước")).toBeVisible();
+});
+
+test("case 6: the uncle's marriage follows the chosen chapter", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Gia đình");
+  const wedding = page.locator(
+    '[data-family-edge="sample-relation-uncle-wife"]',
+  );
+  await expect(wedding).toContainText(`vợ chồng · ${BRIDGE} → Còn tiếp diễn`);
+  await expect(
+    map(page).locator('[data-tree-edge="sample-relation-uncle-wife"]'),
+  ).toHaveText(`vợ chồng · ${BRIDGE} → Còn tiếp diễn`);
+  await chooseMoment(page, FLOOD);
+  await expect(wedding).toHaveCount(0);
+  await expect(treeNode(page, UNCLE_WIFE)).toHaveCount(0);
+  // Cảnh theo Chương chứa nó.
+  await chooseMoment(page, "Cảnh · Nước dâng dưới cầu");
+  await expect(treeNode(page, UNCLE_WIFE)).toContainText("bác hoặc thím");
+  await expect(
+    page.locator("[data-family-edge]").filter({ hasText: "Cha Hạnh vợ chồng" }),
+  ).toContainText("vợ chồng, đã kết thúc");
+});
+
+test("case 7: a profile without relations still opens ranks and skills", async ({
+  page,
+}) => {
+  await open(page, HANH, "&state=first");
+  await chooseMoment(page, BRIDGE);
+  await showView(page, "Cấp bậc");
+  await expect(page.locator("[data-rank-now]")).toHaveText(
+    "Hạnh đang ở bậc Phụ chèo.",
+  );
+  await showView(page, "Kỹ năng");
+  await expect(skill(page, "Chèo xuồng")).toContainText("đã học");
+  await showView(page, "Gia đình");
+  await expect(tab(page)).toContainText("Chưa ghi cha mẹ, con hay vợ chồng");
+});
+
+test("case 8: a skill reads learned, learned early, ready, short and lost", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Kỹ năng");
+  await expect(skill(page, "Vượt nước lớn")).toContainText(`học từ ${BRIDGE}`);
+  await expect(tab(page)).not.toContainText("còn thiếu");
+  const reads = async (states) => {
+    for (const [name, mark, text] of states) {
+      await expect(skill(page, name)).toHaveAttribute("data-mark", mark);
+      await expect(skill(page, name).locator("span")).toHaveText(text);
+      await expect(
+        map(page).locator(`[data-tree-node][data-mark="${mark}"]`, {
+          hasText: name,
+        }),
+      ).toContainText(text);
+    }
+  };
+  await chooseMoment(page, FLOOD);
+  await reads([
+    ["Chèo xuồng", "learned", "đã học"],
+    ["Bơi", "ready", "chưa học, đủ điều kiện"],
+    ["Vượt nước lớn", "short", "chưa học, còn thiếu Đọc con nước, Bơi"],
+  ]);
+  await chooseMoment(page, BRIDGE);
+  await reads([
+    ["Vượt nước lớn", "early", "học sớm, còn thiếu Đọc con nước, Bơi"],
+  ]);
+  await open(page, SAU);
+  await showView(page, "Kỹ năng");
+  await chooseMoment(page, BRIDGE);
+  await reads([["Đọc con nước", "lost", "đã mất"]]);
+});
+
+test("case 9: the tree follows removal, undo and an edited span", async ({
+  page,
+}) => {
+  await open(page);
+  const term = kin(page, SAU).locator("[data-term]");
+  await button(row(page, "Cha Hạnh"), "Gỡ: Cha Hạnh cha/mẹ của Hạnh").click();
+  await button(dialog(page), "Gỡ quan hệ").click();
+  await expect(rows(page)).toHaveCount(4);
+  await showView(page, "Gia đình");
+  await expect(term).toHaveText("chưa tính ở bản mẫu");
+  await expect(
+    page.locator("[data-family-edge]").filter({ hasText: "cha/mẹ của Hạnh" }),
+  ).toHaveCount(1);
+  await button(toast(page), "Hoàn tác").click();
+  await expect(term).toHaveText("ông nội");
+
+  await showView(page, "Danh sách");
+  await button(
+    row(page, "Mẹ Hạnh"),
+    "Sửa khoảng: Mẹ Hạnh cha/mẹ của Hạnh",
+  ).click();
+  await choose(page, dialog(page), "Từ", BRIDGE);
+  await button(dialog(page), "Lưu").click();
+  await showView(page, "Gia đình");
+  await expect(
+    page.locator("[data-family-edge]").filter({ hasText: "Mẹ Hạnh cha/mẹ" }),
+  ).toContainText(`ruột · ${BRIDGE} → Còn tiếp diễn`);
+});
+
+test("case 10: the missing gender is asked for on the spot", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Gia đình");
+  const aunt = kin(page, AUNT);
+  const lacks = aunt.locator("[data-missing]");
+  await expect(lacks).toHaveText("chưa ghi giới tính của Bà Tư");
+  await radio(aunt, "Nam").check();
+  await expect(aunt.locator("[data-term]")).toHaveText("bác hoặc chú");
+  await expect(lacks).toHaveText("chưa biết ai lớn hơn");
+  await radio(aunt, "Nữ").check();
+  await expect(aunt.locator("[data-term]")).toHaveText("bác hoặc cô");
+  await expect(lacks).toHaveText("chưa biết ai lớn hơn");
+  await expect(treeNode(page, AUNT)).toContainText("bác hoặc cô");
+  await button(toast(page).last(), "Hoàn tác").click();
+  await expect(aunt.locator("[data-term]")).toHaveText("bác hoặc chú");
+});
+
+test("case 11: a person without a term shows the path in a tree of eighty", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, HANH, "&state=many");
+  await showView(page, "Gia đình");
+  await expect(map(page).locator("[data-tree-node]")).toHaveCount(80);
+  await expect(kin(page, "sample-profile-5").locator("[data-term]")).toHaveText(
+    "cha của ông nội",
+  );
+  // Hồ sơ đang mở nằm giữa khung.
+  await expect(treeNode(page, HANH)).toBeInViewport();
+  await noSidewaysScroll(page);
+  // Phóng tới cỡ mà cây lớn hơn khung ở cả hai chiều; Hạnh ở đời cuối nên kéo xuống để xem đời trên.
+  for (let step = 0; step < 4; step += 1)
+    await button(tab(page), "Phóng to").click();
+  await expectSmoothDrag(page, -1);
+  await showView(page, "Kỹ năng");
+  await expect(map(page).locator("[data-tree-node]")).toHaveCount(300);
+  await expectSmoothDrag(page);
+});
+
+test("case 11: the words of a path and of open terms", async ({ page }) => {
+  await open(page);
+  const read = (terms, path = []) =>
+    page.evaluate(
+      async (kin) => {
+        const { kinText } =
+          await import("/src/lib/features/relations/labels.ts");
+        return kinText(kin);
+      },
+      { terms, path },
+    );
+  expect(await read([], ["wife", "husbands_younger_sibling"])).toBe(
+    "vợ của em chồng",
+  );
+  expect(await read(["father"])).toBe("cha");
+});
+
+test("ranks show who stands where, and only history at all time", async ({
+  page,
+}) => {
+  await open(page);
+  await showView(page, "Cấp bậc");
+  await expect(page.locator("[data-rank-now]")).toHaveCount(0);
+  await expect(page.locator("[data-holding]")).toHaveText([
+    `Ông Sáu giữ bậc Lái cả từ ${FLOOD}`,
+    `Ông Sáu thôi giữ bậc từ ${BRIDGE}`,
+    `Hạnh giữ bậc Phụ chèo từ ${BRIDGE}`,
+  ]);
+  await chooseMoment(page, FLOOD);
+  await expect(page.locator("[data-rank-now]")).toHaveText(
+    "Hạnh chưa có bậc ở mốc này.",
+  );
+  await expect(page.locator("[data-rank]").first()).toHaveText(
+    /Lái cả\s*Ông Sáu/,
+  );
+  await open(page, SAU);
+  await showView(page, "Cấp bậc");
+  await chooseMoment(page, BRIDGE);
+  await expect(page.locator("[data-rank-now]")).toHaveText(
+    "Ông Sáu không còn giữ bậc nào ở mốc này.",
+  );
+});
+
+test("places say who is there at the chosen chapter", async ({ page }) => {
+  await open(page);
+  await showView(page, "Nơi chốn");
+  const landing = page.locator('[data-place="Bến Gió"]');
+  await expect(landing.locator("[data-here]")).toHaveText([
+    /Hạnh\s*Chưa rõ → Bên kia mùa nước lớn/,
+    /Hai Đước\s*Chưa rõ → Bên kia mùa nước lớn/,
+  ]);
+  await chooseMoment(page, FLOOD);
+  await expect(page.locator("[data-place-now]")).toHaveText(
+    "Hạnh ở Bến Gió cùng Hai Đước.",
+  );
+  await chooseMoment(page, BRIDGE);
+  await expect(page.locator("[data-place-now]")).toHaveText(
+    "Chưa ghi Hạnh ở đâu tại mốc này.",
+  );
+  await expect(landing).toContainText("Chưa ghi ai ở đây.");
+});
+
+test("each profile type offers its own views", async ({ page }) => {
+  const offered = async (id) => {
+    await open(page, id);
+    await tab(page)
+      .getByRole("combobox", { name: "Cách xem", exact: true })
+      .click();
+    const names = await page.getByRole("option").allTextContents();
+    await page.keyboard.press("Escape");
+    return names.map((name) => name.trim());
+  };
+  expect(await offered(HANH)).toEqual([
+    "Danh sách",
+    "Mạng quan hệ",
+    "Gia đình",
+    "Cấp bậc",
+    "Kỹ năng",
+    "Nơi chốn",
+  ]);
+  expect(await offered(PLACE)).toEqual([
+    "Danh sách",
+    "Mạng quan hệ",
+    "Nơi chốn",
+  ]);
+  expect(await offered(LAMP)).toEqual(["Danh sách", "Mạng quan hệ"]);
+});
+
+test("the keyboard alone reaches the four views and walks a tree", async ({
+  page,
+}) => {
+  await open(page);
+  const key = (name) => page.keyboard.press(name);
+  const pick = async (name, letters) => {
+    await tabTo(
+      page,
+      tab(page).getByRole("combobox", { name, exact: true }),
+      "Shift+Tab",
+    );
+    await key("Enter");
+    await page.keyboard.type(letters);
+    await key("Enter");
+  };
+  await tabTo(page, button(tab(page), "Thêm quan hệ"));
+  await pick("Cách xem", "g");
+  await tabTo(page, map(page).locator("button[tabindex='0']"));
+  await expect(treeNode(page, HANH)).toBeFocused();
+  await key("ArrowRight");
+  await key("Enter");
+  await expect(page.locator("[data-kin]")).toHaveCount(1);
+  await pick("Mốc", "ca");
+  await expect(
+    tab(page).getByRole("combobox", { name: "Mốc", exact: true }),
+  ).toContainText("Đêm trước khi đi");
+  await pick("Cách xem", "k");
+  await expect(skill(page, "Chèo xuồng")).toContainText("đã học");
+  await pick("Cách xem", "n");
+  await expect(page.locator("[data-place-now]")).toHaveText(
+    "Hạnh ở Bến Gió cùng Hai Đước.",
+  );
+  await pick("Cách xem", "c");
+  await expect(page.locator("[data-rank-now]")).toBeVisible();
+});
+
+test("no new view scrolls the page sideways at 1100 px", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await open(page);
+  for (const name of ["Gia đình", "Cấp bậc", "Kỹ năng", "Nơi chốn"]) {
+    await showView(page, name);
+    await noSidewaysScroll(page);
+  }
 });
 
 test("a parent loop is refused and the entry stays", async ({ page }) => {
@@ -425,8 +771,14 @@ test("the keyboard alone adds, walks the map and removes", async ({ page }) => {
   await key("Enter");
   await expect(row(page, "đệ tử của")).toBeVisible();
 
-  await tabTo(page, tab(page).getByRole("radio", { name: "Danh sách" }));
-  await key("ArrowRight");
+  await tabTo(
+    page,
+    tab(page).getByRole("combobox", { name: "Cách xem", exact: true }),
+    "Shift+Tab",
+  );
+  await key("Enter");
+  await page.keyboard.type("m");
+  await key("Enter");
   await expect(map(page)).toBeVisible();
   await tabTo(page, map(page).locator("button[tabindex='0']"));
   await key("ArrowRight");
@@ -455,35 +807,7 @@ test("three hundred relations drag, zoom and stay reachable", async ({
   await expect(rows(page)).toHaveCount(300);
   await showMap(page);
   await expect(map(page).locator("[data-node]")).toHaveCount(300);
-  const box = await map(page).boundingBox();
-  const position = () =>
-    map(page).evaluate(({ scrollLeft, scrollTop }) => [scrollLeft, scrollTop]);
-  const from = await position();
-  const x = box.x + box.width / 2 + 90;
-  const y = box.y + box.height / 2 + 90;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  const frames = page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        const gaps = [];
-        let last = performance.now();
-        const step = (now) => {
-          gaps.push(now - last);
-          last = now;
-          if (gaps.length < 40) requestAnimationFrame(step);
-          else resolve(gaps.sort((a, b) => a - b)[20]);
-        };
-        requestAnimationFrame(step);
-      }),
-  );
-  await page.mouse.move(x - 160, y - 120, { steps: 30 });
-  await page.mouse.up();
-  // Khung giữa của lượt kéo; rộng hơn 16 ms vì máy CI dùng chung.
-  expect(await frames).toBeLessThan(50);
-  const to = await position();
-  expect(Math.round(to[0] - from[0])).toBe(160);
-  expect(Math.round(to[1] - from[1])).toBe(120);
+  await expectSmoothDrag(page);
 
   await button(tab(page), "Phóng to").click();
   await expect(map(page)).toHaveAttribute("data-zoom", "0.75");

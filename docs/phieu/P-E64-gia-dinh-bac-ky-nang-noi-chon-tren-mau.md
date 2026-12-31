@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md).
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -96,16 +96,16 @@
 ## Tiến độ
 
 - [x] Phần 1: bốn chỗ sửa kèm của P-E37 (ca 1–4), tầng và họ ở danh sách
-- [ ] Phần 2: ô «Cách xem», gia đình và xưng hô (ca 5, 6, 7, 9, 10, 11)
-- [ ] Phần 3: cấp bậc, kỹ năng, nơi chốn (ca 7, 8), tình huống `many` đủ 80 người và 300 kỹ năng
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2: ô «Cách xem», gia đình và xưng hô (ca 5, 6, 7, 9, 10, 11)
+- [x] Phần 3: cấp bậc, kỹ năng, nơi chốn (ca 7, 8), tình huống `many` đủ 80 người và 300 kỹ năng
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, đỏ trước khi sửa.
-- [ ] Được đổi kỳ vọng của P-E37 ở: ca cha mẹ thứ ba (nay dùng «nuôi» mà đòi bị từ chối), ca sửa khoảng cha mẹ, ca «all time shows five relations» (thứ tự dòng), hai ca kéo (phóng to trước rồi mới kéo), các ca bấm nút cách xem. Kể tên ở Bàn giao.
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Cây 80 người: kéo, phóng không giật thấy rõ. Không cuộn ngang trang ở 1.100 px.
+- [x] Mọi ca của Bảng ca, đỏ trước khi sửa.
+- [x] Được đổi kỳ vọng của P-E37 ở: ca cha mẹ thứ ba (nay dùng «nuôi» mà đòi bị từ chối), ca sửa khoảng cha mẹ, ca «all time shows five relations» (thứ tự dòng), hai ca kéo (phóng to trước rồi mới kéo), các ca bấm nút cách xem. Kể tên ở Bàn giao.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Cây 80 người: kéo, phóng không giật thấy rõ. Không cuộn ngang trang ở 1.100 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -115,36 +115,33 @@ Lệnh thật ([P-E38](P-E38-noi-man-quan-he.md)).
 
 ## Bàn giao
 
-**Trạng thái:** làm dở, phiếu giữ `dang_lam`, PR nháp. Phiên 1 dừng ở mốc ngữ cảnh ([phien-code.md](../quy-trinh/phien-code.md) §3). Đã đọc 18/18.
+**Trạng thái:** chờ duyệt. Hai phiên; đã đọc 18/18. Còn ô Người kiểm.
 
-**Đã làm (Phần 1).**
+**Đã làm.** Phần 1 ở commit 6e695cd8. Phần 2 và 3: ô «Cách xem» sáu mục theo loại hồ sơ; cây gia đình kèm xưng hô; thang bậc; cây kỹ năng; nơi chốn và ai ở đó. Tình huống `many` có cây 80 người, 300 kỹ năng.
 
-- Loại không có tên ngược có đầu mũi tên ở phía đích.
-- Thái độ chưa rõ vẽ chấm, nhãn thêm «(chưa rõ)»; nét đứt chỉ còn nghĩa «không có thái độ». Nửa cạnh chia theo `source_id`.
-- Sơ đồ mở vừa khung, không dưới 0,6; phóng giữ tâm. Có chú giải.
-- Danh sách có tiêu đề tầng, họ; `RelationType` có `family_no`.
-
-| Ca | Bộ thử | Trên mã cũ |
+| Ca | Bộ thử (`relations.spec.js`) | Trên mã cũ |
 |---|---|---|
-| 1, 2, 4 | `relations.spec.js` «case 1», «case 2», hai ca «case 4» | đỏ, đã chạy |
-| 3 | `relations.test.js` «case 3» | đỏ, đã chạy |
-| Tầng, họ | «the list groups relations by tier and family» | đỏ, đã chạy |
+| 1, 2, 4 | «case 1», «case 2», hai ca «case 4» | đỏ |
+| 3 | `relations.test.js` «case 3» | đỏ |
+| 5, 6, 7, 8, 9, 10 | «case 5» (hai ca) tới «case 10» | đỏ |
+| 11 | hai ca «case 11» | đỏ |
+| Vợ chồng thứ hai, bậc, nơi chốn, bàn phím, 1.100 px | năm ca riêng | đỏ |
 
-Đổi kỳ vọng của P-E37: «all time shows five relations» (thứ tự dòng), hai ca kéo (cỡ mở đã khác 1).
+Ca mới và ca đổi kỳ vọng chạy lặp 10/10. Ca Phần 2, 3 đỏ trên mã cũ phần lớn vì chưa có cách xem đó.
 
-**Điểm nối cho phiên sau.**
+**Đổi kỳ vọng của P-E37:** cha mẹ thứ ba, sửa khoảng cha mẹ (nay dùng cha ruột «Hai Đước»), «all time shows five relations», hai ca kéo, các ca mở sơ đồ và ca bàn phím (nút cách xem thành dropdown).
 
-- `DiagramFrame.svelte`: khung kéo, phóng, phím mũi tên. Truyền `width`, `height`, `focus`, `count`, `bind:active`; nút đang đứng mang `tabindex="0"`. Dùng lại cho cây gia đình và cây kỹ năng.
-- `groupByFamily` ở `relations.ts`; chữ họ ở `relations.family.<số>`.
-- `presenceAt` trả `absent` cho cả «chưa tới» lẫn «đã hết»: cây cần phép tách `former`.
-- Cha Hạnh, Mẹ Hạnh có `variant: null` trong bộ mẫu: khi đếm cha mẹ ruột coi như «ruột».
-- `RelationsTab` đang che cả tab khi `!hasAny`; ca 7 cần đưa câu trống vào từng cách xem.
-- Bậc, kỹ năng của bộ mẫu đều bắt đầu ở Chương, nên bảng tính sẵn theo Chương dùng được cho cảnh của Chương đó.
+**Điểm nối cho P-E38.**
 
-**Chỗ lệch bản sao.** Chú giải dùng năm dấu của mức Cơ bản, chưa có màu theo từng thái độ như A18.
+- `RelationBoard` thêm `kin`, `ranks`, `skills`: dữ liệu tính sẵn, màn chỉ đọc. Thay `sample-family.ts`, `sample-tools.ts` bằng lệnh.
+- `Kin.path` là mã từ, đi từ người đó về phía người nhìn; đường đi của P-G78 là chặng `role`, đi chiều ngược lại, nên cần một phép đổi.
+- `ongender` ghi giới tính; `layers.ts` xếp chỗ cho cả hai cây.
+
+**Chỗ lệch bản sao.** Chú giải mạng dùng năm dấu, chưa có màu theo từng thái độ. Cây gia đình và cây kỹ năng không có hàng chú giải vì mỗi cạnh, mỗi nút đã có chữ. Không có trục năm.
 
 **Câu hỏi cho TL.**
 
-1. Ca 11, «vợ của em chồng» không xảy ra được trong cây của Hạnh ở bộ mẫu, vì Hạnh chưa có chồng và phiếu chỉ tính xưng hô cho Hạnh. Đề xuất: «cha của ông nội» thử ở `many`, câu kia thử ở bộ thử hàm dựng chữ.
+1. «vợ của em chồng» không xảy ra được trong cây của Hạnh, nên chỉ thử ở hàm dựng chữ. Mã `husbands_younger_sibling` là tên tạm, chờ P-G78 đặt.
+2. «Bà Tư» là con ruột của Ông Sáu như người chú, vì mẫu chưa có cha mẹ ruột của Cha Hạnh. Có cần thêm không?
 
-**Chưa làm:** Phần 2, Phần 3, tệp nợ hình, ô Người kiểm.
+**Tiêu hao:** không đo được % hạn mức trong phiên này.
