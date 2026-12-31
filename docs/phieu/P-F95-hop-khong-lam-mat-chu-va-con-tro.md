@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:55 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
-- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu.
+- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md); **Mở khóa** —
@@ -20,15 +20,17 @@
 
 ## Mục tiêu
 
-Gõ tên và ghi chú cho một phiên bản, bấm Tạo, ổ vừa bị rút: hộp còn nguyên với chữ đã gõ, báo lỗi và Thử lại. Nay hộp đóng trước khi gửi nên chữ mất. Đang gõ dở tên Chương, mở rồi đóng một hộp bằng chuột: gõ tiếp vào đúng chỗ cũ. Nay ô có focus mà không có con trỏ, phím gõ bị bỏ.
+Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn nguyên với chữ đã gõ, báo lỗi và Thử lại. Nay hộp đóng trước khi gửi nên chữ mất. Đang gõ ở ô tìm, mở rồi đóng một hộp bằng chuột: gõ tiếp vào đúng chỗ cũ. Nay ô có focus mà không có con trỏ, phím gõ bị bỏ.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ghi lỗi ở: tạo phiên bản, tạo cột mốc, đổi tên cột mốc, Mục tiêu viết, đổi tên hồ sơ Wiki | hộp **còn mở**, chữ còn, có câu lỗi và Thử lại; ghi xong mới đóng. Đang gửi thì nút chạy, Esc không đóng |
+| 1 | Ghi lỗi ở: tạo phiên bản, tạo cột mốc, đổi tên cột mốc, Mục tiêu viết | hộp **còn mở**, chữ còn, có câu lỗi **trong hộp** và Thử lại, không hiện lỗi lần hai ở cột phía sau; ghi xong mới đóng. Đang gửi thì nút chạy, Esc không đóng |
+| 1c | Tạo phiên bản khi phần đang viết chưa lưu được | trong hộp ghi «Chương chưa lưu được nên chưa tạo phiên bản.», tên còn nguyên |
 | 1b | Thử lại sau lỗi không rõ đã ghi chưa | cùng `op_id`, không ra hai mục |
-| 2 | Con trỏ ở giữa tên Chương, mở hộp rồi đóng bằng chuột, Esc, Enter | con trỏ về đúng chỗ, đoạn đang chọn còn nguyên; gõ tiếp vào tên, không vào bài |
+| 2 | Con trỏ ở giữa một ô không tự lưu (ô tìm), mở hộp rồi đóng bằng chuột, Esc, Enter | con trỏ về đúng chỗ, đoạn đang chọn còn nguyên; gõ tiếp vào ô, không vào bài |
+| 2a | Đang gõ dở tên Chương (ô tự lưu khi mất focus), mở hộp rồi đóng | lưu được: tên mới đã vào, focus về nút tên. Lưu lỗi: ô còn mở, con trỏ về đúng chỗ |
 | 2b | Như 2 mà ô cũ đã biến mất, hoặc tác giả đã bấm sang chỗ khác | không kéo focus về |
 | 2c | Con trỏ ở trong bài | như nay, bài tự giữ con trỏ; gõ Telex ngay sau khi đóng hộp không mất dấu |
 | 3 | Bị hỏi khi đổi màn, chọn «Ở lại», rồi bấm Lùi | một lần là về màn trước. Nay lịch sử có hai mục cùng địa chỉ |
@@ -41,7 +43,7 @@ Gõ tên và ghi chú cho một phiên bản, bấm Tạo, ổ vừa bị rút: 
 ## Hợp đồng
 
 - Ca 2 sửa **một chỗ** ở `ModalFocus`: nhớ vùng chọn của ô lúc mở, trả lại khi đóng. Phần `LeaveQuestion.svelte` của P-F25 đang tự làm việc này: bỏ, dùng chung.
-- Ca 1 theo cách các hộp đã giữ mở khi gửi; không viết cách thứ hai. [P-F51](P-F51-muc-tieu-theo-ky.md) (#1714) đang sửa `GoalDialog`: bên gộp sau lấy `main`.
+- Ca 1 theo cách của `wiki-browse/ProfileDialog.svelte` (đã ở lại khi ghi lỗi, giữ `op_id`); không viết cách thứ hai. [P-F51](P-F51-muc-tieu-theo-ky.md) (#1714) đang sửa `GoalDialog`: bên gộp sau lấy `main`.
 - Đổi lựa chọn mà không gõ chữ nào thì rời màn vẫn không hỏi: TL chốt 1/1.
 
 ## Miền hỗ trợ
