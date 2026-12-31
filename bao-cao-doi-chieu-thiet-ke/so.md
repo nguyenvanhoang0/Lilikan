@@ -13,7 +13,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-03 | 🟠 | Thư viện: kệ Truyện | Kho chỉ đọc: «Truyện mới» vẫn bấm được, không có dải báo | TL nhận: P-E73 |
 | HD-04 | 🟠 | Thư viện: kệ Truyện | Hàng nút nằm dưới tiêu đề; «Truyện mới» là nút chính và khác tên «Tạo Truyện» | TL nhận: P-E73 |
 | HD-05 | 🟠 | Thư viện: kệ Truyện | Thiếu menu ⋯ (Nhập, Phục hồi, Sao lưu…) và nút «Bố cục Thư viện» | TL nhận: P-E73 |
-| HD-06 | 🟠 | Thư viện: kệ Truyện | Tab Lưu trữ đứng trước Timeline, thiếu vạch ngăn | TL nhận: P-E73 |
+| HD-06 | 🟠 | Thư viện: kệ Truyện | Tab Lưu trữ đứng trước Timeline, thiếu vạch ngăn | đã sửa 01/01 (P-E73) |
 | HD-07 | 🟠 | Thư viện: kệ Truyện | Dải tab không dính đầu khi cuộn | TL nhận: P-E73 |
 | HD-08 | 🟠 | Thư viện: kệ Truyện | Đang tải trang 2 vẫn hiện thẻ trang 1, không có dấu đang tải | TL nhận: P-E73 |
 | HD-09 | 🟡 | Thư viện: kệ Truyện | Tới trang đầu hoặc cuối bằng bàn phím thì mất focus | TL nhận: P-E73 |
@@ -434,7 +434,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-424 | 🟠 | Tiến độ và Ghi lần đăng | Ghi lỗi khi đã cuộn xuống: hàng lặng lẽ về như cũ, dải lỗi ở trên khung nhìn 117 px, dù thông báo vừa ghi «Đã ghi»; nên vào P-F57 ca 6 | mở |
 | HD-425 | 🟠 | Tiến độ và Ghi lần đăng | Rời tab Tiến độ rồi về, Lùi rồi Tiến: mất mục đang xem (Kho, Lần đăng) và bộ lọc; P-F57, P-F73 chưa kể | mở |
 | HD-426 | 🟡 | Tiến độ và Ghi lần đăng | «Ghi lần đăng…» chiếm riêng một hàng, hàng mục cách hàng tab 57 px; P-F57 chưa nói «Ghi nhiều Chương…», «Nơi đăng…» đứng đâu | mở |
-| HD-427 | 🟡 | Tiến độ và Ghi lần đăng | Bảng lệnh gõ «tiến độ», «cần xử lý» không ra gì (A26 có lối Ctrl+Shift+P); nên vào P-F70 ca 1c | mở |
+| HD-427 | 🟡 | Tiến độ và Ghi lần đăng | Bảng lệnh gõ «tiến độ», «cần xử lý» không ra gì (A26 có lối Ctrl+Shift+P); nên vào P-F70 ca 1c | TL nhận: P-F94 |
 | HD-428 | 🟡 | Tiến độ và Ghi lần đăng | Ô lọc Đích ghi «Tất cả» không có nhãn; thiết kế ghi «Mọi đích»; nên vào P-F57 | mở |
-| HD-429 | 🟠 | Cần xử lý | Bấm «Cần xử lý 24» ở thanh trạng thái thì mở theo bộ lọc và trang cũ, có khi «0 việc»; Tab 14 lần mới tới việc đầu; nên thêm một ca vào P-F67 | mở |
-| HD-430 | 🟡 | Cần xử lý | «Hai hồ sơ có thể trùng nhau» ghi nguồn «Kiểm tra», A26 và A1.2 #118 là «Wiki»; P-F67 chưa nói | mở |
+| HD-429 | 🟠 | Cần xử lý | Bấm «Cần xử lý 24» ở thanh trạng thái thì mở theo bộ lọc và trang cũ, có khi «0 việc»; Tab 14 lần mới tới việc đầu; nên thêm một ca vào P-F67 | TL nhận: P-F67 |
+| HD-430 | 🟡 | Cần xử lý | «Hai hồ sơ có thể trùng nhau» ghi nguồn «Kiểm tra», A26 và A1.2 #118 là «Wiki»; P-F67 chưa nói | TL nhận: P-F67 |
+| HD-431 | 🔴 | Lưu trữ | Đổi bộ công cụ cho Truyện mới sang «Viết tự do» thì hồ sơ, cảnh đã cất của Truyện cũ biến khỏi Lưu trữ; «Xem trong Lưu trữ» báo «đã được lấy lại» dù mục còn đó; nên vào P-F65 trước khi bỏ ô lọc Truyện | mở |
+| HD-432 | 🟠 | Lưu trữ | «Xem trong Lưu trữ», «Mở Lưu trữ» mở trang không tiêu đề, không tab, không nút về; thiết kế là tab trong Thư viện; nên vào P-F65 | mở |
+| HD-433 | 🟡 | Lưu trữ | Có công cụ tắt thì Arc được đếm mà không hiện: «25 mục», 24 hàng, trang 2 trống; nên vào P-F65 ca 6 | mở |
+| HD-434 | 🟡 | Lưu trữ | Kho chỉ đọc: hai dải giống hệt nhau ở tab Lưu trữ, Wiki, Timeline của Thư viện; cùng loại HD-422 | mở |
