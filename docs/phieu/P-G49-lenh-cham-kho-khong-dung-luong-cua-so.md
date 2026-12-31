@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/editor.rs` | dòng 153–309 | 153–309 | 624 |
+| 1 | `src-tauri/src/editor.rs` | dòng 153–309 | 153–309 | 650 |
 | 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 810 |
 | 3 | `src-tauri/src/main.rs` | dòng 150–425 | 150–425 | 498 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–100 | 1–100 | 314 |

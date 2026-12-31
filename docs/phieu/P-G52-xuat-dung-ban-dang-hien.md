@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
@@ -33,6 +33,230 @@ Bản chính là v1, đang viết v2. Bấm ⋯ › «Xuất Markdown…» ở S
 | 6 | Tệp trùng tên đã có ở đích, là bản chính xuất hôm trước | hỏi thay như nay, câu hỏi nói «Tệp đang có khác nội dung»; không tự đè |
 | 7 | Mốc không thuộc Doc của Chương; đã bị dọn | `input.invalid` ở `revision_id`; `notfound.object` |
 | 8 | Gửi lại cùng `op_id`, cùng và khác `revision_id` | một kết quả; `conflict.state` |
+|
+ 
+9
+ 
+|
+ 
+X
+u
+ấ
+t
+ 
+h
+ỏ
+n
+g
+,
+ 
+g
+õ
+ 
+t
+h
+ê
+m
+ 
+m
+ộ
+t
+ 
+c
+â
+u
+,
+ 
+b
+ấ
+m
+ 
+«
+T
+h
+ử
+ 
+l
+ạ
+i
+»
+ 
+|
+ 
+l
+ư
+u
+ 
+r
+ồ
+i
+ 
+x
+u
+ấ
+t
+ 
+*
+*
+b
+ả
+n
+ 
+m
+ớ
+i
+ 
+n
+h
+ấ
+t
+*
+*
+ 
+đ
+a
+n
+g
+ 
+h
+i
+ệ
+n
+;
+ 
+g
+ử
+i
+ 
+l
+ạ
+i
+ 
+v
+ì
+ 
+c
+h
+ư
+a
+ 
+c
+ó
+ 
+t
+r
+ả
+ 
+l
+ờ
+i
+,
+ 
+h
+a
+y
+ 
+s
+a
+u
+ 
+c
+â
+u
+ 
+h
+ỏ
+i
+ 
+t
+h
+a
+y
+ 
+t
+ệ
+p
+,
+ 
+t
+h
+ì
+ 
+g
+i
+ữ
+ 
+đ
+ú
+n
+g
+ 
+b
+ả
+n
+ 
+c
+ũ
+.
+ 
+L
+ư
+u
+ 
+k
+h
+ô
+n
+g
+ 
+đ
+ư
+ợ
+c
+ 
+t
+h
+ì
+ 
+k
+h
+ô
+n
+g
+ 
+x
+u
+ấ
+t
+,
+ 
+b
+á
+o
+ 
+n
+h
+ư
+ 
+S
+a
+o
+ 
+c
+h
+é
+p
+ 
+M
+a
+r
+k
+d
+o
+w
+n
+ 
+|
 
 ## Phạm vi sửa
 
@@ -40,6 +264,7 @@ Bản chính là v1, đang viết v2. Bấm ⋯ › «Xuất Markdown…» ở S
 
 ## Hợp đồng
 
+- **Sao chép và Xuất dùng chung một hàm** lấy tài liệu và `revision_id`, theo khung mà dải khung đang ghi (ca 6b của [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md)); nay cả hai chỉ biết khung chính.
 - `vault_export` nhận thêm `revision_id`, **chỉ** ở phạm vi Chương; vắng thì bản chính như nay. Biên nhận trả lại `revision_id` đã dùng để [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) ghim đúng bản.
 - Tên tệp giữ như nay, không thêm «v2»: số của phiên bản chỉ có nghĩa trong app. Dòng chú trong menu và thẻ ghi tên bản.
 - Lệnh và bản chép lưu cho lượt xuất lại không đổi: xuất lại cả Truyện sau đó vẫn theo bản chính.
