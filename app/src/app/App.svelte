@@ -121,7 +121,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import type { SceneOpening } from "./doc-pane";
+  import type { AidOpening, SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -159,6 +159,7 @@
     storyTabViews,
     type FeatureView,
     type OpenedScene,
+    type WritingAid,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
@@ -772,6 +773,8 @@
 
   // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
   let sceneOpening = $state.raw<SceneOpening | null>(null);
+  // Cột hay bảng mở kèm khi «Thư viện chức năng» đưa về nơi đang viết (phiếu P-F70).
+  let aidOpening = $state.raw<AidOpening | null>(null);
 
   // Ghi chỗ đang xem vào mục lịch sử của màn trước khi đi, nên Lùi và nút quay lại đều về đúng chỗ.
   function openFromFeature(
@@ -779,11 +782,13 @@
     target: DocTarget,
     scene: OpenedScene | null,
     returnTo: URLSearchParams,
+    aid?: WritingAid,
   ) {
     if (route.page !== "feature" || route.id !== id || isWindowClosing())
       return;
     setFeatureParams(id, returnTo);
     sceneOpening = scene && { target, scene };
+    aidOpening = aid ? { target, aid } : null;
     openDoc(target);
   }
 
@@ -1336,6 +1341,12 @@
       docHref(sceneOpening.target) !== routeHref(next)
     )
       sceneOpening = null;
+    if (
+      next.page !== "studio" ||
+      aidOpening === null ||
+      docHref(aidOpening.target) !== routeHref(next)
+    )
+      aidOpening = null;
     if (next.page === "studio") visitStudio(next);
     route = next;
     routeVersion += 1;
@@ -2422,6 +2433,7 @@
       resume={startupResume}
       {searchOpening}
       {sceneOpening}
+      {aidOpening}
       status={studioStatus}
       features={scopeFeatures}
       oneditable={vaultUsable}
@@ -2463,7 +2475,8 @@
             target: DocTarget,
             scene: OpenedScene | null,
             returnTo: URLSearchParams,
-          ) => openFromFeature(id, target, scene, returnTo)}
+            aid?: WritingAid,
+          ) => openFromFeature(id, target, scene, returnTo, aid)}
           onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
         />
       {/key}

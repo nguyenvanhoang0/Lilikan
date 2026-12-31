@@ -93,7 +93,11 @@
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
-  import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
+  import {
+    realFeatureViews,
+    type FeatureView,
+    type WritingAid,
+  } from "../lib/shell/registry";
   import ViewStateNotice from "../lib/shell/ViewStateNotice.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
@@ -125,7 +129,7 @@
   import { EditHandover } from "../lib/workspace/edit-handover";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import type { DocPaneApi, SceneOpening } from "./doc-pane";
+  import type { AidOpening, DocPaneApi, SceneOpening } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
   import StudioStatus from "./StudioStatus.svelte";
@@ -160,6 +164,8 @@
     searchOpening: SearchOpenTarget | null;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
+    // Cột hay bảng mở kèm, chạy một lần khi Doc đó mở xong.
+    aidOpening: AidOpening | null;
     status: StudioStatusOptions;
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
@@ -233,6 +239,7 @@
     resume,
     searchOpening,
     sceneOpening,
+    aidOpening,
     status,
     features,
     oneditable,
@@ -1695,6 +1702,47 @@
     new Set(visibleTools(tools, toolMemory.arrangement).map(({ id }) => id)),
   );
 
+  // «Thư viện chức năng» đưa về nơi đang viết kèm một cột hay bảng (phiếu P-F70). Khung vừa dựng còn đặt con trỏ vào bài
+  // ở khung hình kế: chạy sau lượt ấy, để ô tìm giữ focus và khung lệnh biết chỗ trả focus về.
+  let aided: AidOpening | null = null;
+  $effect(() => {
+    const opening = aidOpening;
+    if (opening === null || opening === aided) return;
+    const frame = frames.find(
+      (shown) => docKey(targetOf(shown)) === docKey(opening.target),
+    );
+    const found = frame && panes.get(frame.id);
+    if (!found?.isShown() || !found.editor() || !found.canFind()) return;
+    aided = opening;
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive && aidOpening === opening) runAid(opening.aid, found);
+      });
+    });
+  });
+
+  function runAid(aid: WritingAid, found: DocPaneApi) {
+    switch (aid) {
+      case "versions":
+      case "writing-checks":
+        toolRail?.show(aid);
+        break;
+      case "commands":
+      case "quick":
+        focusWriting();
+        openPalette(aid);
+        break;
+      case "find":
+        // Khung chỉ xem thì tìm được, không thay được.
+        void found.find(found.openedDoc()?.can_edit === true);
+        break;
+      case "two_panes":
+        // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
+        if (activeTab?.layout === "one")
+          studioTabs?.runCommand({ layout: "col2" }, null);
+    }
+  }
+
   // Hộp tạo cảnh nằm ở khung đang sửa và chỉ có sau khi đọc xong cảnh của Chương.
   async function attachScene() {
     toolRail?.show("scene-panel");
@@ -1710,8 +1758,9 @@
       volume_id: null,
     });
     await tick();
-    if (alive && !writing.isDestroyed && editPane?.isShown())
-      scenes.creator(doc.doc_id)?.(null, writing.view.dom);
+    if (!alive || writing.isDestroyed || !editPane?.isShown()) return;
+    if (scenes.creator(doc.doc_id)?.(null, writing.view.dom) === false)
+      copyNotice = t("scene_forms.create.empty_paragraph");
   }
 
   // Ô đổi tên nằm trên giấy của khung Chính: khung đang khuất thì đưa ra trước (phiếu P-F63).

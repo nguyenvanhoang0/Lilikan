@@ -1914,6 +1914,29 @@ for (const [name, results, last, screen] of [
     expect(await page.evaluate(() => window.vaultRequests.length)).toBe(1);
   });
 
+// Hộp chọn thư mục còn mở mà bấm sang Trợ giúp: chọn xong thì màn của kho vừa chọn phải hiện ra.
+test("P-F70 a new vault screen takes the place of Help", async ({ page }) => {
+  await start(
+    page,
+    [cancelled, error("vault.locked", true)],
+    folder(recent),
+    folder(attempted),
+    attempted,
+    { holdPicker: true },
+  );
+  await button(page, "Mở kho…").click();
+  await button(page, "Trợ giúp").click();
+  await expect(helpPage(page)).toBeVisible();
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Kho đang bị một chương trình khác giữ",
+    }),
+  ).toBeVisible();
+  await expect(helpPage(page)).toHaveCount(0);
+});
+
 test("P-F70 opening the vault leaves Help", async ({ page }) => {
   await start(page, [error("vault.locked", true), opened(true)]);
   await button(page, "Trợ giúp").click();

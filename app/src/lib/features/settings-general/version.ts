@@ -13,3 +13,10 @@ export const versionText = ({ version, commit }: AppVersion): string =>
       commit?.slice(0, COMMIT_LENGTH) ??
       t("settings_general.help.version.local_build"),
   });
+
+export type CopyResult = "done" | "failed";
+
+export const COPY_RESULT_KEYS: Readonly<Record<CopyResult, string>> = {
+  done: "settings_general.help.version.copied",
+  failed: "studio.copy.clipboard_error",
+};

@@ -5,6 +5,7 @@
   "scene_forms.create.cancel": "Hủy",
   "scene_forms.create.chapter": "{chapter} · {title}",
   "scene_forms.create.confirm": "Tạo cảnh",
+  "scene_forms.create.empty_paragraph": "Đoạn có con trỏ chưa có chữ. Đặt con trỏ vào đoạn có chữ hoặc bôi đoạn văn, rồi gắn cảnh.",
   "scene_forms.create.fallback": "Cảnh mới",
   "scene_forms.create.name": "Tên cảnh",
   "scene_forms.create.timeline": "Timeline",

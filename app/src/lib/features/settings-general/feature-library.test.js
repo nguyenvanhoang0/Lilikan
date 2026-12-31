@@ -75,6 +75,7 @@ test("switches agree with the register, names and groups come from the tool cata
       library.groupKey(entry.group),
       `settings_general.features.${entry.id}`,
       `settings_general.features.${entry.id}.place`,
+      ...(entry.words ? [`settings_general.features.${entry.id}.words`] : []),
     ])
       assert.notEqual(t(key), key, key);
     const view =
@@ -100,6 +101,17 @@ test("search ignores accents and finds a feature by what it does", () => {
   assert.deepEqual(ids("phim tat"), ["keys"]);
   assert.equal(ids("").length, library.FEATURE_ENTRIES.length);
   assert.deepEqual(ids("đèn kéo quân"), []);
+  // Từ tác giả hay gõ (Quyết định TL 31/12, MD-284).
+  for (const [typed, id] of [
+    ["tìm và thay", "find_replace"],
+    ["thay thế", "find_replace"],
+    ["mở nhanh", "quick_open"],
+    ["nền tối", "look"],
+    ["chủ đề", "look"],
+    ["chia đôi", "two_panes"],
+    ["hai khung", "two_panes"],
+  ])
+    assert.ok(ids(typed).includes(id), typed);
   // Chưa làm thì không có trong danh mục.
   assert.deepEqual(ids("gia phả"), []);
 });

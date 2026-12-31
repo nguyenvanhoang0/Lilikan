@@ -273,6 +273,20 @@ test("adding an accent keeps the chosen row", async ({ page }) => {
   await expect(selected(page)).toContainText("Tập trung 1");
 });
 
+// Gõ thêm dấu đưa «Tìm và thay» lên trước «Timeline»: dòng đã chọn đi theo lệnh, không theo số thứ tự (phiếu P-F70).
+test("adding an accent that reorders the commands keeps the chosen one", async ({
+  page,
+}) => {
+  await openCommands(page);
+  await input(page).fill(">tim");
+  await expect(rows(page).first()).toContainText("Timeline");
+  await page.keyboard.press("ArrowDown");
+  await expect(selected(page)).toContainText("Tìm và thay");
+  await input(page).fill(">tìm");
+  await expect(rows(page).first()).toContainText("Tìm và thay");
+  await expect(selected(page)).toContainText("Tìm và thay");
+});
+
 test("arrows wrap and the chosen row stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 420 });
   await openCommands(page, "many");

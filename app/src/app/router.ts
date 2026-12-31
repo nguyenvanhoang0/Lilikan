@@ -33,7 +33,7 @@ export type Route =
   | { page: "not_found" };
 
 // Nhóm của Cài đặt có địa chỉ riêng.
-const SETTINGS_GROUPS = ["keys", "data", "help"] as const;
+const SETTINGS_GROUPS = ["look", "keys", "data", "help"] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 const VAULT_STATUS_PATH = "vault-status";

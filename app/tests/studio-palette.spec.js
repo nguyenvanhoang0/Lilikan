@@ -802,6 +802,22 @@ test("P-F70 case 1c: «gắn cảnh» opens the scene form for the paragraph bei
   await expect(writing(page)).toBeFocused();
 });
 
+test("P-F70 case 1c: «gắn cảnh» on an empty paragraph says why no form opens", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("Enter");
+  await runCommand(page, "gan canh");
+  const notice = page.getByText("Đoạn có con trỏ chưa có chữ.");
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await writing(page).click();
+  await page.keyboard.type("Nước lên.");
+  await expect(notice).toHaveCount(0);
+});
+
 test("P-F70 case 1c, 4: without Timeline its commands are gone", async ({
   page,
 }) => {

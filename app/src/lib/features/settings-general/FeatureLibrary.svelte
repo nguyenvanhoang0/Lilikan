@@ -8,6 +8,7 @@
     findFeatures,
     groupKey,
     needsStory,
+    needsWriting,
     type FeatureEntry,
   } from "./feature-library";
   import SearchBox from "./SearchBox.svelte";
@@ -18,6 +19,8 @@
     stories?: readonly { readonly id: string; readonly title: string }[];
     story?: string | null;
     onstory?: (id: string) => void;
+    // Đã có bài đang viết để về; chưa đọc xong thì coi như có, lúc bấm sẽ đọc lại.
+    hasWriting?: boolean;
     // Mã công tắc đang tắt.
     off?: readonly string[];
     onopen?: (entry: FeatureEntry) => void;
@@ -31,6 +34,7 @@
     stories = [],
     story = null,
     onstory,
+    hasWriting = true,
     off = [],
     onopen,
     onenable,
@@ -48,6 +52,7 @@
 
   function blocked(entry: FeatureEntry): string | null {
     if (closed) return t("settings_general.help.needs_vault");
+    if (needsWriting(entry) && !hasWriting) return text("needs_writing");
     return needsStory(entry) && story === null ? text("needs_story") : null;
   }
 </script>

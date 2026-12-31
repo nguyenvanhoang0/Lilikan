@@ -4,13 +4,19 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import { versionText, type AppVersion } from "./version";
+  import {
+    COPY_RESULT_KEYS,
+    versionText,
+    type AppVersion,
+    type CopyResult,
+  } from "./version";
 
   let { read }: { read: () => Promise<AppVersion> } = $props();
 
   let line = $state("");
   let error = $state.raw<unknown>(null);
-  let copied = $state<"done" | "failed" | null>(null);
+  // Kết quả của nút ở dòng này; nút ở nơi khác tự hiện kết quả cạnh nó.
+  let copied = $state<CopyResult | null>(null);
 
   async function load(): Promise<void> {
     error = null;
@@ -22,15 +28,19 @@
   }
   onMount(() => void load());
 
-  export async function copy(): Promise<void> {
-    if (line === "") return;
+  export async function copy(): Promise<CopyResult | null> {
     copied = null;
+    if (line === "") return null;
     try {
       await globalThis.navigator.clipboard.writeText(line);
-      copied = "done";
+      return "done";
     } catch {
-      copied = "failed";
+      return "failed";
     }
+  }
+
+  async function copyHere(): Promise<void> {
+    copied = await copy();
   }
 </script>
 
@@ -43,16 +53,12 @@
     <Button
       label={t("settings_general.help.version.copy")}
       disabled={line === ""}
-      onclick={() => void copy()}
+      onclick={() => void copyHere()}
     />
   </div>
 {/if}
 <p role="status">
-  {#if copied === "done"}
-    {t("settings_general.help.version.copied")}
-  {:else if copied === "failed"}
-    {t("studio.copy.clipboard_error")}
-  {/if}
+  {#if copied !== null}{t(COPY_RESULT_KEYS[copied])}{/if}
 </p>
 
 <style>

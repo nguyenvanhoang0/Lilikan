@@ -15,7 +15,11 @@
     type HelpTopic,
     type SoftwareLicense,
   } from "./settings";
-  import type { AppVersion } from "./version";
+  import {
+    COPY_RESULT_KEYS,
+    type AppVersion,
+    type CopyResult,
+  } from "./version";
   import VersionLine from "./VersionLine.svelte";
 
   interface Props {
@@ -44,7 +48,9 @@
   const text = (key: string) => t(`settings_general.help.${key}`);
 
   let region = $state<HTMLElement>();
-  let versionLine = $state<{ copy(): Promise<void> }>();
+  let versionLine = $state<{ copy(): Promise<CopyResult | null> }>();
+  // Nút «Sao chép phiên bản» có thể đứng xa dòng phiên bản ở đầu trang nên hiện kết quả ngay dưới nút.
+  let reported = $state<CopyResult | null>(null);
   let bundled = $state.raw<readonly SoftwareLicense[] | null>(null);
   let failed = $state(false);
   // Mục đang chọn giữ nguyên khi đọc toàn văn, để quay lại đúng chỗ trong danh sách.
@@ -79,6 +85,10 @@
     if (!current || !open || detail) return;
     region?.querySelector<HTMLElement>('[tabindex="0"], button')?.focus();
   }
+  async function reportVersion() {
+    reported = null;
+    reported = (await versionLine?.copy()) ?? null;
+  }
   function read(next: Reading) {
     if (live && next === "software_license") void load();
     selected = null;
@@ -105,6 +115,7 @@
   onclick: () => void,
   needsVault = false,
   prose = false,
+  result: CopyResult | null | undefined = undefined,
 )}
   <SettingRow
     {id}
@@ -119,6 +130,11 @@
         {onclick}
       />
       {#if needsVault && closed}<small>{text("needs_vault")}</small>{/if}
+      {#if result !== undefined}
+        <small role="status">
+          {#if result !== null}{t(COPY_RESULT_KEYS[result])}{/if}
+        </small>
+      {/if}
     </div>
   </SettingRow>
 {/snippet}
@@ -126,7 +142,7 @@
 {#snippet topic({ id, page }: HelpTopic)}
   {#if page === "version"}
     {#if readVersion}
-      {@render row(id, () => void versionLine?.copy(), false, true)}
+      {@render row(id, () => void reportVersion(), false, true, reported)}
     {/if}
   {:else}
     {@render row(id, () => onopen(page), page !== "features", true)}
@@ -225,6 +241,8 @@
     gap: var(--space-1);
   }
   small {
+    max-inline-size: 28ch;
+    text-align: end;
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

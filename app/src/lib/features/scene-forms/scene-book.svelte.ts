@@ -37,8 +37,11 @@ export interface SceneRead {
 }
 
 // Mở hộp tạo cảnh trên khung đang sửa bài; `passage` trống là chữ đang bôi, không bôi thì đoạn có con trỏ (P-F70).
-// `from` là nơi nhận lại focus khi Hủy.
-export type OpenCreate = (passage: Passage | null, from: HTMLElement) => void;
+// `from` là nơi nhận lại focus khi Hủy. Trả `false` khi chỗ đó chưa có chữ nên không mở hộp.
+export type OpenCreate = (
+  passage: Passage | null,
+  from: HTMLElement,
+) => boolean;
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, index) => id === b[index]);

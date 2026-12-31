@@ -3,7 +3,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import type { FeatureViewProps } from "../../shell/registry";
+  import type { FeatureViewProps, WritingAid } from "../../shell/registry";
+  import type { DocTarget } from "../../types/gen/DocTarget";
   import type { LibraryId } from "../../types/gen/LibraryId";
   import type { ScopeTarget } from "../../types/gen/ScopeTarget";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -14,13 +15,14 @@
   import FeatureLibrary from "./FeatureLibrary.svelte";
   import { FEATURE_ENTRIES, type FeatureEntry } from "./feature-library";
 
-  let { params, onback }: FeatureViewProps = $props();
+  let { params, onback, onopendoc }: FeatureViewProps = $props();
 
   const app = appCommands();
   let libraryId = $state.raw<LibraryId | null>(null);
   let stories = $state.raw<readonly { id: StoryId; title: string }[]>([]);
   let story = $state<StoryId | null>(null);
   let off = $state.raw<readonly string[]>([]);
+  let hasWriting = $state(true);
   let error = $state.raw<unknown>(null);
 
   const targetOf = ({ scope }: FeatureEntry): ScopeTarget | null => {
@@ -53,7 +55,20 @@
       error = reason;
     }
   }
-  onMount(() => void load());
+  onMount(() => {
+    void load();
+    // Đọc lỗi thì nút vẫn bấm được, và lúc bấm mới nói lỗi.
+    void readWriting().catch(() => undefined);
+  });
+
+  async function readWriting(): Promise<DocTarget | null> {
+    const { point } = await app.edResumeGet({
+      workspace_key: WORKSPACE_KEY,
+      scope: { kind: "space" },
+    });
+    hasWriting = point !== null;
+    return point?.target ?? null;
+  }
 
   // Đọc lỗi thì vẫn có danh mục; công cụ tắt sẽ tự nói khi mở màn.
   $effect(() => {
@@ -82,14 +97,16 @@
   const openView = (id: string, query: Record<string, string> = {}) =>
     app.navigate({ page: "feature", id, params: new URLSearchParams(query) });
 
-  async function openWriting(): Promise<void> {
-    const point = await app
-      .edResumeGet({ workspace_key: WORKSPACE_KEY, scope: { kind: "space" } })
-      .then((read) => read.point)
-      .catch(() => null);
-    app.navigate(
-      point ? { page: "studio", target: point.target } : { page: "library" },
-    );
+  async function openWriting(aid?: WritingAid): Promise<void> {
+    error = null;
+    try {
+      const target = await readWriting();
+      if (target !== null) onopendoc?.(target, null, params, aid);
+      // Chưa viết gì thì nút của một cột hay bảng đã mờ kèm lý do.
+      else if (!aid) app.navigate({ page: "library" });
+    } catch (reason) {
+      error = reason;
+    }
   }
 
   function open({ opening }: FeatureEntry): void {
@@ -102,7 +119,7 @@
         app.navigate({ page: "settings", group: opening.group });
         break;
       case "writing":
-        void openWriting();
+        void openWriting(opening.aid);
         break;
       case "tab":
         if (story !== null)
@@ -133,6 +150,7 @@
   onstory={(id: string) => {
     story = id as StoryId;
   }}
+  {hasWriting}
   {off}
   onopen={open}
   onenable={enable}

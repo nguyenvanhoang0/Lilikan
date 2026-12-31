@@ -2,14 +2,15 @@
 // mục của Bộ công cụ; ở đây chỉ ghi nơi mở. Chức năng chưa có màn thật thì không ghi. Bộ thử Node đỏ khi sổ đăng ký có
 // màn thật mà danh mục này chưa nhắc tới.
 import { foldVi } from "../../text/fold-vi";
+import type { WritingAid } from "../../shell/registry";
 import { CATALOG } from "../toolset/catalog";
 
 export type FeatureOpening =
   | { readonly kind: "library" }
   | { readonly kind: "search" }
-  // Về nơi đang viết, chưa viết gì thì về Thư viện.
-  | { readonly kind: "writing" }
-  | { readonly kind: "settings"; readonly group: "keys" | "data" }
+  // Về nơi đang viết, chưa viết gì thì về Thư viện. `aid`: cột hay bảng mở kèm, chưa viết gì thì nút mờ.
+  | { readonly kind: "writing"; readonly aid?: WritingAid }
+  | { readonly kind: "settings"; readonly group: "look" | "keys" | "data" }
   // Màn đã đăng ký; `story`: mở với Truyện đang chọn ở đầu trang.
   | { readonly kind: "view"; readonly id: string; readonly story?: true }
   // Tab của trang Truyện đang chọn.
@@ -21,6 +22,8 @@ export interface FeatureEntry {
   readonly group: string;
   readonly nameKey: string;
   readonly opening: FeatureOpening;
+  // Có câu `….words`: các chữ tác giả hay gõ mà tên và câu giải thích không có.
+  readonly words?: true;
   // Mã công tắc; chức năng luôn có thì không có.
   readonly feature?: string;
   // Lõi xét công tắc ở Thư viện chứ không ở Truyện, như `featureScope` của sổ đăng ký.
@@ -42,19 +45,38 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
   },
   { id: "search", nameKey: "shell.nav.search", opening: { kind: "search" } },
   {
+    id: "find_replace",
+    nameKey: "command_palette.command.more.find_replace",
+    opening: { kind: "writing", aid: "find" },
+    words: true,
+  },
+  {
+    id: "quick_open",
+    nameKey: "command_palette.title.quick",
+    opening: { kind: "writing", aid: "quick" },
+    words: true,
+  },
+  {
+    id: "two_panes",
+    nameKey: "settings_general.features.two_panes.name",
+    opening: { kind: "writing", aid: "two_panes" },
+    words: true,
+  },
+  {
     id: "versions",
     nameKey: "versions.panel.title",
-    opening: { kind: "writing" },
+    opening: { kind: "writing", aid: "versions" },
   },
   {
     id: "checks",
     nameKey: "writing_checks.title",
-    opening: { kind: "writing" },
+    opening: { kind: "writing", aid: "writing-checks" },
+    words: true,
   },
   {
     id: "palette",
     nameKey: "command_palette.title.commands",
-    opening: { kind: "writing" },
+    opening: { kind: "writing", aid: "commands" },
   },
   {
     id: "review",
@@ -65,6 +87,11 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
     id: "archive",
     nameKey: "archive.title",
     opening: { kind: "view", id: "archive" },
+  },
+  {
+    id: "import",
+    nameKey: "transfer.import.title",
+    opening: { kind: "view", id: "import-package" },
   },
   {
     id: "export",
@@ -80,6 +107,12 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
     id: "toolset",
     nameKey: "toolset.page.title",
     opening: { kind: "view", id: "toolset", story: true },
+  },
+  {
+    id: "look",
+    nameKey: "settings_general.group.look",
+    opening: { kind: "settings", group: "look" },
+    words: true,
   },
   {
     id: "keys",
@@ -129,6 +162,9 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
 export const needsStory = ({ opening }: FeatureEntry): boolean =>
   opening.kind === "tab" || (opening.kind === "view" && opening.story === true);
 
+export const needsWriting = ({ opening }: FeatureEntry): boolean =>
+  opening.kind === "writing" && opening.aid !== undefined;
+
 export const groupKey = (group: string): string =>
   group === CORE_GROUP
     ? "settings_general.features.always"
@@ -139,19 +175,20 @@ export interface FeatureGroup {
   readonly entries: readonly FeatureEntry[];
 }
 
-// Tìm không phân biệt dấu trên tên, tên nhóm, câu giải thích và nơi mở.
+// Tìm không phân biệt dấu trên tên, tên nhóm, câu giải thích, nơi mở và các chữ hay gõ.
 export function findFeatures(
   query: string,
   label: (key: string) => string,
 ): readonly FeatureGroup[] {
   const needle = foldVi(query.trim().replace(/\s+/gu, " "));
-  const found = FEATURE_ENTRIES.filter(({ id, group, nameKey }) =>
+  const found = FEATURE_ENTRIES.filter(({ id, group, nameKey, words }) =>
     foldVi(
       [
         nameKey,
         groupKey(group),
         `settings_general.features.${id}`,
         `settings_general.features.${id}.place`,
+        ...(words ? [`settings_general.features.${id}.words`] : []),
       ]
         .map(label)
         .join(" "),

@@ -213,6 +213,9 @@ def self_test() -> list[str]:
             now = {**now, "digest": list_digest(now)}
         return {problem[:5] for problem in problems(now, {**files, **changed.get("files", {})})}
 
+    # Lệnh sinh import tệp này nên chỉ gọi nó ở đây.
+    import gen_licenses
+
     first, second, *manual = data["packages"]
     moved_rust = {"src-tauri/Cargo.toml": '[dependencies]\na = "1"\nb = "1"\n\n[dev-dependencies]\n'}
     moved_js = {"app/package.json": '{"dependencies": {"c": "1", "d": "1"}, "devDependencies": {}}'}
@@ -233,6 +236,11 @@ def self_test() -> list[str]:
         "wants every hand-written part": codes([first, second, *manual[1:]]) == {"GP-08"},
         "wants a terms link for Microsoft": codes(
             [first, second, {**manual[0], "terms": ""}, *manual[1:]]) == {"GP-08"},
+        "takes the third-party notice files": all(
+            gen_licenses.LICENSE_FILE.fullmatch(name)
+            for name in ("THIRD_PARTY_LICENSES", "THIRD-PARTY-NOTICES", "NOTICES", "LICENSE-MIT", "COPYING.txt")),
+        "only reports a license template": not gen_licenses.LICENSE_FILE.fullmatch(".license_template")
+        and bool(gen_licenses.LOOKS_LIKE_LICENSE.search(".license_template")),
         "sees a manifest nobody listed": [line[:5] for line in manifest_problems({*MANIFESTS, "x/Cargo.toml"})]
         == ["GP-06"] and manifest_problems(set(MANIFESTS)) == [],
         "accepts OR with one allowed side": allowed_alternatives("GPL-2.0 OR MIT") == [("MIT",)],

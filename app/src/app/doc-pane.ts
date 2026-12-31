@@ -1,7 +1,7 @@
 // Phần của khung viết `DocPane` mà Studio dùng (phiếu P-B95): nhận quyền sửa, và những gì đầu trang, menu ⋯ đọc.
 import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
-import type { OpenedScene } from "../lib/shell/registry";
+import type { OpenedScene, WritingAid } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
@@ -12,6 +12,12 @@ import type { EditPane } from "../lib/workspace/edit-handover";
 export interface SceneOpening {
   readonly target: DocTarget;
   readonly scene: OpenedScene;
+}
+
+// Về nơi đang viết kèm một cột hay bảng, từ «Thư viện chức năng» (phiếu P-F70).
+export interface AidOpening {
+  readonly target: DocTarget;
+  readonly aid: WritingAid;
 }
 
 export interface SavedBody {
