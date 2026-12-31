@@ -251,7 +251,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-241 | 🟠 | Cần xử lý | Ghi lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn; focus đã sang việc khác, Enter tiếp thì mở nhầm; Truyện ở Lưu trữ thì focus về `body` | TL nhận: P-F67 |
 | HD-242 | 🟠 | Cần xử lý | A26 bản 30/12 vẽ «Tìm việc», hai điều đang lệch, «Câu liên quan»; P-F67, P-G37 chưa nói lấy dữ liệu từ đâu | TL nhận: P-F67 (tìm, nhóm); hai điều đang lệch và «Câu liên quan» để ngoài |
 | HD-243 | 🟡 | Cần xử lý | Công cụ tắt: dải không nêu tên công cụ, không có chỗ bật lại; mọi việc bị ẩn vẫn ghi «Không còn việc nào cần xử lý.» | TL nhận: P-F67 |
-| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | TL nhận: P-E79 |
+| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | TL nhận: P-E79, nay ở P-F78 (#1716) |
 | HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | TL nhận: P-F67 |
 | HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | TL nhận: P-F67 |
 | HD-247 | 🟠 | Lưu trữ | Khôi phục lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn, không có thông báo nổi | TL nhận: P-F65 |
@@ -436,3 +436,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-426 | 🟡 | Tiến độ và Ghi lần đăng | «Ghi lần đăng…» chiếm riêng một hàng, hàng mục cách hàng tab 57 px; P-F57 chưa nói «Ghi nhiều Chương…», «Nơi đăng…» đứng đâu | mở |
 | HD-427 | 🟡 | Tiến độ và Ghi lần đăng | Bảng lệnh gõ «tiến độ», «cần xử lý» không ra gì (A26 có lối Ctrl+Shift+P); nên vào P-F70 ca 1c | mở |
 | HD-428 | 🟡 | Tiến độ và Ghi lần đăng | Ô lọc Đích ghi «Tất cả» không có nhãn; thiết kế ghi «Mọi đích»; nên vào P-F57 | mở |
+| HD-429 | 🟠 | Cần xử lý | Bấm «Cần xử lý 24» ở thanh trạng thái thì mở theo bộ lọc và trang cũ, có khi «0 việc»; Tab 14 lần mới tới việc đầu; nên thêm một ca vào P-F67 | mở |
+| HD-430 | 🟡 | Cần xử lý | «Hai hồ sơ có thể trùng nhau» ghi nguồn «Kiểm tra», A26 và A1.2 #118 là «Wiki»; P-F67 chưa nói | mở |
