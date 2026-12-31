@@ -69,7 +69,7 @@ fn holding_constraints() {
                 [s.as_bytes()],
             )?;
             let sql = "INSERT INTO rel_rank_holdings
-            VALUES(randomblob(16),?,?,?,NULL,?,'wiki_profile',?,?,NULL,NULL)";
+            VALUES(randomblob(16),?,?,?,NULL,?,'wiki_profile',?,?,NULL,NULL,0)";
             let insert = |sys: Uuid, r: Option<&str>, mode: &str, c: Option<Uuid>| {
                 let owner = f.wiki.0[0].as_bytes();
                 let chapter = c.map(|v| *v.as_bytes());
@@ -132,7 +132,7 @@ fn exercise(case: u16) {
             let s = a.create_rank_system(OpId::new(), f.scope, "Cultivation", "character", 1)?;
             a.set_ranks(s, &levels(&[A, B, C]))?;
             let add = |holder, r: Option<&str>, from| {
-                a.hold_rank(OpId::new(), f.context, s, holder, r, from)
+                a.hold_rank(OpId::new(), f.context, s, holder, r, from, false)
             };
             let at = |unit| a.rank_at(f.context, s, h, unit);
             let check = |unit, r: &str, u| {
@@ -259,11 +259,11 @@ fn exercise(case: u16) {
                     }
                 }
                 14 => {
-                    let retry = |rank| a.hold_rank(OpId(first), f.context, s, h, rank, c(2));
+                    let retry = |rank| a.hold_rank(OpId(first), f.context, s, h, rank, c(2), false);
                     assert_eq!(retry(Some(A))?, first);
                     conflict(retry(None).unwrap_err());
                     conflict(
-                        a.hold_rank(OpId(first), f.context, s, f.wiki.0[4], Some(A), c(2))
+                        a.hold_rank(OpId(first), f.context, s, f.wiki.0[4], Some(A), c(2), false)
                             .unwrap_err(),
                     );
                     assert_eq!(a.rank_history(f.context, h)?.len(), 1);
@@ -317,6 +317,7 @@ fn exercise(case: u16) {
                         h,
                         Some(C),
                         scene(if tied { 1 } else { 2 }),
+                        false,
                     )?;
                     a.hold_rank(
                         OpId(chapter_id),
@@ -325,6 +326,7 @@ fn exercise(case: u16) {
                         h,
                         Some(B),
                         c(if tied { 3 } else { 5 }),
+                        false,
                     )?;
                     let history = || a.rank_history(f.context, h);
                     let ids = || {
@@ -366,7 +368,7 @@ fn exercise(case: u16) {
                     let old = before.0[5];
                     before.0[5] = Uuid::new_v4();
                     let prior = Ranks::new(tx, &before, &line);
-                    prior.hold_rank(OpId::new(), f.context, s, old, Some(C), c(3))?;
+                    prior.hold_rank(OpId::new(), f.context, s, old, Some(C), c(3), false)?;
                     let target = f.wiki.0[1];
                     let current = add(target, Some(B), c(3))?;
                     assert_eq!(prior.ranks_at(f.context, s, c(7))?.groups[2].holders, [old]);
@@ -456,7 +458,7 @@ fn exercise(case: u16) {
                     );
                 }
                 _ => {
-                    a.edit_holding(first, Some(B), c(4))?;
+                    a.edit_holding(first, Some(B), c(4), false)?;
                     check(c(5), B, false);
                     a.delete_holding(first)?;
                     assert!(at(c(7))?.holding_id.is_none());
@@ -659,8 +661,24 @@ fn merge_only_holdings() {
             a.set_ranks(s, &levels(&[A, B]))?;
             let start = Bound::Chapter(f.chapters[1]);
             let exit = Bound::Chapter(f.chapters[4]);
-            let held = a.hold_rank(OpId::new(), f.context, s, op.source, Some(A), start.clone())?;
-            let left = a.hold_rank(OpId::new(), f.context, s, op.source, None, exit.clone())?;
+            let held = a.hold_rank(
+                OpId::new(),
+                f.context,
+                s,
+                op.source,
+                Some(A),
+                start.clone(),
+                false,
+            )?;
+            let left = a.hold_rank(
+                OpId::new(),
+                f.context,
+                s,
+                op.source,
+                None,
+                exit.clone(),
+                false,
+            )?;
             let hook = RelationMerge(&f.wiki);
             let part = hook.merge(tx, &op)?;
             assert!(part.needs_review.is_empty());
@@ -675,6 +693,7 @@ fn merge_only_holdings() {
                 op.destination,
                 Some(B),
                 Bound::Chapter(f.chapters[8]),
+                false,
             )?;
             hook.undo(tx, &op, &part.log)?;
             assert_eq!(at(op.source, start)?.holding_id, Some(held));
@@ -705,7 +724,7 @@ fn merge_exact_bounds_and_relation() {
             let a = Ranks::new(tx, &f.wiki, &line);
             let s = a.create_rank_system(OpId::new(), f.scope, "System", "character", 1)?;
             a.set_ranks(s, &levels(&[A, B]))?;
-            let hold = |h, r, b| a.hold_rank(OpId::new(), f.context, s, h, Some(r), b);
+            let hold = |h, r, b| a.hold_rank(OpId::new(), f.context, s, h, Some(r), b, false);
             let mut review = vec![];
             for b in [
                 Bound::Unknown,
@@ -769,12 +788,13 @@ fn merge_undo_checks_holding_image() {
                 op.source,
                 Some(A),
                 Bound::Unknown,
+                false,
             )?;
             let hook = RelationMerge(&f.wiki);
             let part = hook.merge(tx, &op)?;
             assert!(!part.log.is_null());
             assert_eq!(a.rank_history(f.context, op.destination)?[0].holding_id, id);
-            a.edit_holding(id, Some(B), Bound::Unknown)?;
+            a.edit_holding(id, Some(B), Bound::Unknown, false)?;
             assert_eq!(
                 hook.undo(tx, &op, &part.log).unwrap_err().code,
                 "conflict.state"
@@ -822,7 +842,7 @@ fn undoes_holdings_log_without_learned() {
             let ranks = Ranks::new(tx, &f.wiki, &line);
             let s = ranks.create_rank_system(OpId::new(), f.scope, "S", "character", 1)?;
             let id = OpId::new();
-            ranks.hold_rank(id, f.context, s, op.source, None, Bound::Unknown)?;
+            ranks.hold_rank(id, f.context, s, op.source, None, Bound::Unknown, false)?;
             let before = rows(tx, "SELECT * FROM rel_rank_holdings");
             let hook = RelationMerge(&f.wiki);
             let mut log = hook.merge(tx, &op)?.log;

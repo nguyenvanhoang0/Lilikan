@@ -2,7 +2,7 @@
 use super::{read_model::lacking, *};
 use crate::modules::m03_rel::ranks::{
     holdings::constraint,
-    read::{Positions, bound, in_effect, moment_order},
+    read::{Positions, bound, in_effect, is_chapter, moment_order},
 };
 
 /// Kết quả ghi. `missing` chỉ để báo, không chặn lượt ghi.
@@ -15,6 +15,8 @@ pub struct SkillRecord {
 pub(super) struct Entry {
     pub learn_id: Uuid,
     pub lost: bool,
+    /// «Chỉ trong Chương này»: không thuộc chuỗi thường.
+    pub only_here: bool,
     from: Bound,
     position: Option<u64>,
 }
@@ -28,17 +30,22 @@ impl Entry {
 /// Hàng của một người trong một cây, mỗi kỹ năng xếp theo thứ tự kể.
 pub(super) struct History(HashMap<String, Vec<Entry>>);
 impl History {
-    pub(super) fn at(&self, node: &str, limit: u64) -> Option<&Entry> {
-        self.0
-            .get(node)?
-            .iter()
-            .rfind(|e| in_effect(&e.from, e.position, limit) == Some(true))
+    /// Hàng quyết định trạng thái. Có `chapter` thì hàng «chỉ trong Chương này» của đúng Chương đó
+    /// thắng; `None` chỉ xét chuỗi thường.
+    pub(super) fn at(&self, node: &str, limit: u64, chapter: Option<Uuid>) -> Option<&Entry> {
+        let rows = self.0.get(node)?;
+        rows.iter()
+            .find(|e| e.only_here && is_chapter(&e.from, chapter))
+            .or_else(|| {
+                rows.iter()
+                    .rfind(|e| !e.only_here && in_effect(&e.from, e.position, limit) == Some(true))
+            })
     }
     pub(super) fn uncertain(&self) -> bool {
         self.0
             .values()
             .flatten()
-            .any(|e| in_effect(&e.from, e.position, 0).is_none())
+            .any(|e| !e.only_here && in_effect(&e.from, e.position, 0).is_none())
     }
 }
 
@@ -49,6 +56,7 @@ struct Stored {
     learner: Uuid,
     from: Bound,
     lost: bool,
+    only_here: bool,
 }
 
 const LEARNERS: [&str; 2] = ["character", "creature"];
@@ -67,7 +75,8 @@ impl Skills<'_, '_> {
     ) -> Result<History, AppError> {
         let mut nodes: HashMap<String, Vec<Entry>> = HashMap::new();
         let mut stmt = self.tx.prepare(
-            "SELECT node_id,learn_id,lost,from_mode,from_chapter_id,from_scene_id,from_world_min
+            "SELECT node_id,learn_id,lost,from_mode,from_chapter_id,from_scene_id,from_world_min,
+                    only_here
              FROM rel_skill_learned WHERE learner_id=? AND context_id=? AND tree_id=?",
         )?;
         for row in stmt.query_map(
@@ -79,6 +88,7 @@ impl Skills<'_, '_> {
                     Entry {
                         learn_id: id(r, 1)?,
                         lost: r.get(2)?,
+                        only_here: r.get(7)?,
                         position: positions.index(&from),
                         from,
                     },
@@ -98,7 +108,7 @@ impl Skills<'_, '_> {
             .tx
             .query_row(
                 "SELECT context_id,tree_id,node_id,learner_id,lost,
-                        from_mode,from_chapter_id,from_scene_id,from_world_min
+                        from_mode,from_chapter_id,from_scene_id,from_world_min,only_here
                  FROM rel_skill_learned WHERE learn_id=?",
                 [learn_id.as_bytes()],
                 |r| {
@@ -109,6 +119,7 @@ impl Skills<'_, '_> {
                         learner: id(r, 3)?,
                         lost: r.get(4)?,
                         from: bound(r, 5)?,
+                        only_here: r.get(9)?,
                     })
                 },
             )
@@ -117,6 +128,8 @@ impl Skills<'_, '_> {
     /// Ghi học, hoặc ghi mất khi `lost`. Gửi lại cùng ý định trả ID cũ và tính lại `missing`.
     /// Trùng mốc trả conflict.state. Ghi mất khi ngay trước mốc không có kỹ năng trả
     /// input.invalid (`lost`, `not_learned`).
+    /// `only_here` là «Chỉ trong Chương này»: mốc phải là Chương, `lost` nghĩa là chưa biết ở đó
+    /// và không đòi đang có kỹ năng.
     #[allow(clippy::too_many_arguments)]
     pub fn record_skill(
         &self,
@@ -127,11 +140,18 @@ impl Skills<'_, '_> {
         learner: Uuid,
         from: Bound,
         lost: bool,
+        only_here: bool,
     ) -> Result<SkillRecord, AppError> {
         let learn_id = op_id.0;
         let old = self.stored(learn_id)?;
         if let Some(old) = &old
-            && (old.context, old.tree, old.node.as_str(), old.lost) != (context, tree, node, lost)
+            && (
+                old.context,
+                old.tree,
+                old.node.as_str(),
+                old.lost,
+                old.only_here,
+            ) != (context, tree, node, lost, only_here)
         {
             return Err(conflict());
         }
@@ -148,22 +168,30 @@ impl Skills<'_, '_> {
             }
             let positions = self.ranks.positions(context, scope)?;
             let history = self.history(context, tree, old.learner, &positions)?;
-            return self.recorded(learn_id, tree, node, lost, &history, positions.index(&from));
+            let chapter = positions.chapter_of(&from).filter(|_| only_here);
+            let position = positions.index(&from);
+            return self.recorded(learn_id, tree, node, lost, &history, position, chapter);
         }
         self.node(tree, node)?;
         let learner = self.ranks.holder(scope, learner, &LEARNERS, "learner_id")?;
-        let start = self.ranks.start(scope, context, from.clone())?;
+        let start = self
+            .ranks
+            .start_of(scope, context, from.clone(), only_here)?;
         let positions = self.ranks.positions(context, scope)?;
         let position = positions.index(&from);
-        if lost {
+        let chapter = positions.chapter_of(&from).filter(|_| only_here);
+        // Trùng mốc của hàng có cờ do chỉ mục duy nhất chặn.
+        if lost && !only_here {
             let history = self.history(context, tree, learner, &positions)?;
             self.can_lose(&history, node, &from, position)?;
         }
-        self.insert(learn_id, context, tree, node, learner, &start, lost)?;
+        self.insert(
+            learn_id, context, tree, node, learner, &start, lost, only_here,
+        )?;
         let history = self.history(context, tree, learner, &positions)?;
-        self.recorded(learn_id, tree, node, lost, &history, position)
+        self.recorded(learn_id, tree, node, lost, &history, position, chapter)
     }
-    // Mốc không xếp được thì không chứng minh được là đang có kỹ năng, nên cũng từ chối.
+    // Chỉ xét chuỗi thường. Mốc không xếp được thì không chứng minh được là đang có kỹ năng, nên cũng từ chối.
     fn can_lose(
         &self,
         history: &History,
@@ -172,13 +200,12 @@ impl Skills<'_, '_> {
         position: Option<u64>,
     ) -> Result<(), AppError> {
         let rows = history.0.get(node).map_or(&[][..], Vec::as_slice);
-        if !matches!(from, Bound::Unknown) && rows.iter().any(|e| e.from == *from) {
+        let mut chain = rows.iter().filter(|e| !e.only_here);
+        if !matches!(from, Bound::Unknown) && chain.clone().any(|e| e.from == *from) {
             return Err(conflict());
         }
         let moment = moment_order(from, position);
-        let before = rows
-            .iter()
-            .rfind(|e| moment_order(&e.from, e.position) < moment);
+        let before = chain.rfind(|e| moment_order(&e.from, e.position) < moment);
         if position.is_none() || before.is_none_or(|e| e.lost) {
             return Err(invalid_fields([("lost", "not_learned")]));
         }
@@ -194,12 +221,13 @@ impl Skills<'_, '_> {
         learner: Uuid,
         start: &Start,
         lost: bool,
+        only_here: bool,
     ) -> Result<(), AppError> {
         self.tx
             .execute(
                 "INSERT INTO rel_skill_learned(learn_id,context_id,tree_id,node_id,learner_id,
-                 learner_kind,from_mode,from_chapter_id,from_scene_id,lost)
-                 VALUES(?,?,?,?,?,'wiki_profile',?,?,?,?)",
+                 learner_kind,from_mode,from_chapter_id,from_scene_id,lost,only_here)
+                 VALUES(?,?,?,?,?,'wiki_profile',?,?,?,?,?)",
                 params![
                     learn_id.as_bytes(),
                     context.as_bytes(),
@@ -209,13 +237,16 @@ impl Skills<'_, '_> {
                     start.mode,
                     start.chapter,
                     start.scene,
-                    lost
+                    lost,
+                    only_here
                 ],
             )
             .map_err(constraint)?;
         Ok(())
     }
+    // `chapter` là Chương của hàng có cờ: điều kiện của nó xét cả các hàng có cờ cùng Chương.
     // Mốc chưa có vị trí tính như unknown: chỉ điều kiện học ở unknown là chắc chắn có trước.
+    #[allow(clippy::too_many_arguments)]
     fn recorded(
         &self,
         learn_id: Uuid,
@@ -224,6 +255,7 @@ impl Skills<'_, '_> {
         lost: bool,
         history: &History,
         position: Option<u64>,
+        chapter: Option<Uuid>,
     ) -> Result<SkillRecord, AppError> {
         let missing = if lost {
             None
@@ -232,6 +264,7 @@ impl Skills<'_, '_> {
                 self.conditions(tree)?.get(node),
                 history,
                 position.unwrap_or(0),
+                chapter,
             )
         };
         Ok(SkillRecord { learn_id, missing })
