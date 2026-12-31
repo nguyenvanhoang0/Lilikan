@@ -168,9 +168,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-158 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục chưa có bài chỉ là khoảng trắng, không chữ gợi ý, không nhắc trường còn trống; P-F01 bỏ vòng focus thì càng khó thấy | TL nhận: P-E53 |
 | HD-159 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục nhỏ viết tại chỗ không sửa được, bấm không có gì; tên không sửa, không xóa được ở cả hai cách soạn | TL nhận: Kế hoạch đợt 5 và 6, M2 bước 3 (chưa có phiếu) |
 | HD-160 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Trích dẫn đã thêm thì không gỡ được sau khi thông báo Hoàn tác tắt; trích trùng được hai lần | TL nhận: Kế hoạch đợt 5 và 6, M2 bước 3 (chưa có phiếu) |
-| HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | TL nhận: P-E31 |
-| HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | TL nhận: P-E31; Ẩn trường ở Kế hoạch đợt 6, M2 bước 3 |
-| HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | TL nhận: P-E31, P-E53 |
+| HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | đã sửa 31/12 (P-E31) |
+| HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | đã sửa một phần 31/12 (mục đã bỏ: P-E31); Ẩn trường ở Kế hoạch đợt 6, M2 bước 3 |
+| HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | đã sửa một phần 31/12 (tiêu đề mục: P-E31); TL nhận: P-E53 (bài) |
 | HD-164 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không cho chọn khi hai hồ sơ có trường khác nhau; lõi có vẻ không chuyển trường của hồ sơ bị gộp; chưa phiếu nào nhận | TL nhận: P-K22 |
 | HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | TL nhận: P-E30 |
 | HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | TL nhận: P-E30 |
@@ -382,11 +382,19 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-372 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Đang ghi ý: ô không có dấu gì, chữ gõ thêm bị bỏ; nên vào P-F45 | TL nhận: P-F45 |
 | HD-373 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Nháp chưa đặt tên: ô ghi ý ghi «Bản thảo chưa đặt tên» trong khi tab ghi dòng đầu; nên vào P-F45 | TL nhận: P-F45 |
 | HD-374 | 🟡 | Ghi ý nhanh, cột Ý tưởng | «Xem ý của cả Truyện» ở Truyện chưa có ý: «Không có mục khớp bộ lọc.», không nút nào; nên vào P-F45 | TL nhận: P-F45 |
-| HD-375 | 🟠 | Wiki: danh sách, hồ sơ | Hồ sơ Dùng chung: Lưu trữ, Đổi tên, Nhãn và trang Soạn không nói sẽ đổi cho mọi Truyện đang dùng; chưa phiếu nào nhận | mở |
-| HD-376 | 🟠 | Wiki: danh sách, hồ sơ | Hộp «Tên khác»: gõ tên rồi bấm «Xong» hay Esc thì mất, không hỏi; nên vào P-F54 cạnh hàng 12 | mở |
-| HD-377 | 🟠 | Wiki: danh sách, hồ sơ | Tạo hồ sơ xong đứng ở trang đọc trống, phải bấm «Soạn» mới viết được (A15); chưa phiếu nào nhận | mở |
-| HD-378 | 🟠 | Wiki: danh sách, hồ sơ | Wiki tắt: chỉ «Tính năng này đang tắt ở đây.», không có «Mở Bộ công cụ» (A20); nên vào P-F62 cùng HD-171 | mở |
-| HD-379 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: hồ sơ khác nhãn vẫn chọn được, bị chặn rồi vẫn hiện chiều gộp và năm nhóm số 0; nên vào P-K22 | mở |
-| HD-380 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: «Thử lại» xong focus về `body` | mở |
-| HD-381 | 🟡 | Wiki: danh sách, hồ sơ | Hồ sơ ở Lưu trữ thiếu nút «Xem trong Lưu trữ»; nên vào P-F54 hàng 10 | mở |
-| HD-382 | 🟡 | Wiki: danh sách, hồ sơ | Viền nút «Soạn» 1,28 đến 1,62 : 1; nhãn loại xuống dòng khi tên dài; ⋯ chỉ đọc ghi lý do ở hai trong bảy lệnh | mở |
+| HD-375 | 🟠 | Wiki: danh sách, hồ sơ | Hồ sơ Dùng chung: Lưu trữ, Đổi tên, Nhãn và trang Soạn không nói sẽ đổi cho mọi Truyện đang dùng; chưa phiếu nào nhận | TL nhận: P-F54 |
+| HD-376 | 🟠 | Wiki: danh sách, hồ sơ | Hộp «Tên khác»: gõ tên rồi bấm «Xong» hay Esc thì mất, không hỏi; nên vào P-F54 cạnh hàng 12 | TL nhận: P-F54 |
+| HD-377 | 🟠 | Wiki: danh sách, hồ sơ | Tạo hồ sơ xong đứng ở trang đọc trống, phải bấm «Soạn» mới viết được (A15); chưa phiếu nào nhận | TL nhận: P-F54 |
+| HD-378 | 🟠 | Wiki: danh sách, hồ sơ | Wiki tắt: chỉ «Tính năng này đang tắt ở đây.», không có «Mở Bộ công cụ» (A20); nên vào P-F62 cùng HD-171 | TL nhận: P-F62 |
+| HD-379 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: hồ sơ khác nhãn vẫn chọn được, bị chặn rồi vẫn hiện chiều gộp và năm nhóm số 0; nên vào P-K22 | TL nhận: P-K22 |
+| HD-380 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: «Thử lại» xong focus về `body` | TL nhận: P-K22 |
+| HD-381 | 🟡 | Wiki: danh sách, hồ sơ | Hồ sơ ở Lưu trữ thiếu nút «Xem trong Lưu trữ»; nên vào P-F54 hàng 10 | TL nhận: P-F54 |
+| HD-382 | 🟡 | Wiki: danh sách, hồ sơ | Viền nút «Soạn» 1,28 đến 1,62 : 1; nhãn loại xuống dòng khi tên dài; ⋯ chỉ đọc ghi lý do ở hai trong bảy lệnh | TL nhận: P-F54 |
+| HD-383 | 🟠 | Wiki: tạo và soạn hồ sơ | Trường chữ dài bị cắt: ô một dòng 329 px, câu 106 ký tự mất hơn nửa, không có chú giải, kể cả khi chỉ đọc; chưa có phiếu | mở |
+| HD-384 | 🟠 | Wiki: tạo và soạn hồ sơ | ⋯ › «Xuống dưới» làm con trỏ về `body`, ở cả mục lớn và mục nhỏ; «Lên trên» thì không | mở |
+| HD-385 | 🟠 | Wiki: tạo và soạn hồ sơ | Hộp chọn hồ sơ cho trường không hiện loại: hai hồ sơ cùng tên giống hệt nhau; không khớp thì không có «Tạo hồ sơ»; ↓ không vào danh sách | mở |
+| HD-386 | 🟠 | Wiki: tạo và soạn hồ sơ | Không đổi được tên trường và tên lựa chọn (A23 có «Đổi tên trường…»); chưa có lệnh nền, chưa phiếu nào nhận | mở |
+| HD-387 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ thêm» ở mục trống: con trỏ vào tiêu đề, không có ô để gõ; nên vào P-E53 | mở |
+| HD-388 | 🟡 | Wiki: tạo và soạn hồ sơ | «Thử lại» ở ô trường, Tóm tắt, màn đọc lỗi xong thì focus về `body` | mở |
+| HD-389 | 🟡 | Wiki: tạo và soạn hồ sơ | Bấm «Soạn» thì trang nhảy chỗ: thẻ từ 1.116 px còn 760 px, tên và nút về đổi kiểu | mở |
+| HD-390 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ Mục nhỏ» là nút viền đậm ở mọi mục, nổi hơn «+ Trường»; 21 điều khiển trong khung, A23 đặt 10 | mở |
