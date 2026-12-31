@@ -4,6 +4,7 @@
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
   import { tick, type Snippet } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
@@ -22,6 +23,7 @@
   import DraftList from "./DraftList.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import { serialReader } from "./serial-reader";
+  import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
@@ -90,6 +92,7 @@
     onhidebackup,
   }: Props = $props();
 
+  const covers = coverMemory(appCommands());
   const readCover = serialReader((assetId) => library.readImage(assetId));
 
   let cards = $state<HTMLElement>();
@@ -330,6 +333,7 @@
                   <StoredImage
                     assetId={story.cover_asset_id}
                     read={readCover}
+                    {covers}
                     lazy
                   />
                 </span>

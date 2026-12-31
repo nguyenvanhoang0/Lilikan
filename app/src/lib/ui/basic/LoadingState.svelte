@@ -1,7 +1,9 @@
 <!-- Trạng thái đang tải (phiếu P-B06): vòng chờ kèm chữ, báo qua vùng trạng thái lịch sự để
-     trình đọc màn hình không cắt lời người viết. -->
+     trình đọc màn hình không cắt lời người viết. Chỉ hiện khi đã chờ quá `hien_dang_tai`; trước đó giữ sẵn chỗ
+     để lúc hiện không đẩy trang (phiếu P-E79). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
+  import { PARAMS } from "../../types/gen/params";
   import Spinner from "./Spinner.svelte";
 
   interface Props {
@@ -10,9 +12,18 @@
   }
 
   let { label }: Props = $props();
+
+  let shown = $state(false);
+  $effect(() => {
+    const timer = globalThis.setTimeout(
+      () => (shown = true),
+      PARAMS.cua_so.hien_dang_tai,
+    );
+    return () => globalThis.clearTimeout(timer);
+  });
 </script>
 
-<div class="loading" role="status">
+<div class="loading" class:waiting={!shown} role={shown ? "status" : undefined}>
   <Spinner />
   <span>{label ?? t("ui.basic.loading_state.label")}</span>
 </div>
@@ -27,5 +38,9 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  .waiting {
+    visibility: hidden;
   }
 </style>

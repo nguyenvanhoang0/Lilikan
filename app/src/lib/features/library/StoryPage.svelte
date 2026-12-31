@@ -20,6 +20,7 @@
   import { tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { Chapter } from "../../types/gen/Chapter";
@@ -52,6 +53,7 @@
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
+  import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
   import { toAppError } from "../../workspace/autosave";
   import { serialReader } from "./serial-reader";
@@ -232,6 +234,7 @@
   // Kiểu Lưới chỉ có ô sửa tên cho Quyển vừa tạo.
   let gridRename = $state<VolumeId | null>(null);
 
+  const images = coverMemory(appCommands());
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
   // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
@@ -630,6 +633,7 @@
                 <StoredImage
                   assetId={volume.cover_asset_id}
                   read={readVolumeCover}
+                  covers={images}
                   lazy
                 >
                   <small>
@@ -694,6 +698,7 @@
               <StoredImage
                 assetId={volume.cover_asset_id}
                 read={readVolumeCover}
+                covers={images}
                 lazy
               >
                 {volumeLabel(number)}

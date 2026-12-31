@@ -13,6 +13,7 @@
   import type { LibraryId } from "../../types/gen/LibraryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import Button from "../../ui/basic/Button.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
@@ -109,14 +110,16 @@
   function clearFailure(target: string) {
     failures = failures.filter((f) => f.target !== target);
   }
+  // Lượt đầu chưa lọc theo phạm vi nên hai lượt đọc không đợi nhau.
   async function init() {
+    clearFailure("init");
+    const list = load();
     try {
       ({ library, stories } = await readScopes(api));
-      await load();
     } catch (error) {
-      loading = false;
       failure(error, () => void init(), "init");
     }
+    await list;
   }
   async function load(cursor?: IdeaCursor, keep = 0) {
     clearFailure("list");
@@ -518,7 +521,6 @@
         </MenuButton>
       </span>
     </div>
-    {#if loading}<p role="status">{t("ideas.live.loading")}</p>{/if}
     {#if items.length}
       <div class="table">
         <div class="row head" aria-hidden="true">
@@ -572,7 +574,11 @@
             }}
           />{/if}
       </div>
-    {:else if !loading && !failures.length}
+      <!-- Dưới danh sách, để lượt đọc lại không đẩy các hàng đang hiện (phiếu P-E79). -->
+      {#if loading}<LoadingState label={t("ideas.live.loading")} />{/if}
+    {:else if loading}
+      <LoadingState label={t("ideas.live.loading")} />
+    {:else if !failures.length}
       {#if scope || tag || life !== "all" || use !== "all" || text}
         <EmptyState
           title={t("ideas.no_match.title")}
