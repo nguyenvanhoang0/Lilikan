@@ -222,16 +222,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | đã sửa 31/12 (P-F68) |
 | HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | đã sửa 31/12 (P-F68) |
 | HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | đã sửa 31/12 (P-F68) |
-| HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | TL nhận: P-F69 |
-| HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | TL nhận: P-F69 |
-| HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | TL nhận: P-F69 |
-| HD-218 | 🟠 | Phiên bản và so sánh | «Chưa có mốc để so sánh» hiện ngay trên «Các mốc (3)»; kho chỉ đọc vẫn khuyên lưu phiên bản | TL nhận: P-F69 |
-| HD-219 | 🟠 | Phiên bản và so sánh | Hàng phiên bản chỉ có giờ tạo, thiếu lần sửa cuối và số tiếng; chưa phiếu nào nhận | TL nhận: P-F69 (số tiếng từng phiên bản để ngoài) |
-| HD-220 | 🟡 | Phiên bản và so sánh | Đóng So sánh hay khung Phụ thì focus về `body`; P-F46 mới nhận khi mở ở tab | TL nhận: P-F69 |
-| HD-221 | 🟡 | Phiên bản và so sánh | Bề rộng cột mặc định: ba nút xếp ba dòng, mỗi hàng cao 212 đến 240 px | TL nhận: P-F69 |
-| HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | TL nhận: P-F69 |
-| HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | TL nhận: P-F69 |
-| HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | TL nhận: P-F47 (giữ nhãn ở thanh trạng thái) |
+| HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | đã sửa 31/12 (P-F69) |
+| HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | đã sửa 31/12 (P-F69) |
+| HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | đã sửa 31/12 (P-F69) |
+| HD-218 | 🟠 | Phiên bản và so sánh | «Chưa có mốc để so sánh» hiện ngay trên «Các mốc (3)»; kho chỉ đọc vẫn khuyên lưu phiên bản | đã sửa 31/12 (P-F69) |
+| HD-219 | 🟠 | Phiên bản và so sánh | Hàng phiên bản chỉ có giờ tạo, thiếu lần sửa cuối và số tiếng; chưa phiếu nào nhận | đã sửa 31/12 (P-F69); số tiếng từng phiên bản để ngoài |
+| HD-220 | 🟡 | Phiên bản và so sánh | Đóng So sánh hay khung Phụ thì focus về `body`; P-F46 mới nhận khi mở ở tab | đã sửa 31/12 (P-F69) |
+| HD-221 | 🟡 | Phiên bản và so sánh | Bề rộng cột mặc định: ba nút xếp ba dòng, mỗi hàng cao 212 đến 240 px | đã sửa 31/12 (P-F69) |
+| HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | đã sửa 31/12 (P-F69) |
+| HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | đã sửa 31/12 (P-F69); nhãn tab còn cắt mất số bản: HD-414 |
+| HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | đã sửa 31/12 (P-F69: giữ nhãn ở thanh trạng thái); chỗ ghi sai: HD-411 |
 | HD-225 | 🟠 | Hành trình viết và Mục tiêu | Ngày «Chưa đo» ở Sản lượng bấm vào lại ghi «Ngày này không có phiên viết.»; danh sách Phiên không có hàng «Chưa đo» | TL nhận: P-F49 |
 | HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | TL nhận: P-F49 |
 | HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | TL nhận: P-F49 |
@@ -411,10 +411,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-401 | 🟡 | Bộ lịch (mẫu) | Bấm «Đặt neo» hoặc «Lấy tại con trỏ» xong focus về `body`; nên vào P-E40 | TL nhận: P-E40 |
 | HD-402 | 🟡 | Bộ lịch (mẫu) | Tương phản cao: không biết tháng nào nhận phần dư, mất ô màu của lịch; nên vào P-E40 | TL nhận: P-E40 |
 | HD-403 | 🟡 | Bộ lịch (mẫu) | «Về Timeline» thiếu mũi tên như A25 và như Trang Quyển, Mệnh đề | TL nhận: P-E40 |
-| HD-404 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Trục không có thanh cuộn: 1.100 px thì cảnh 8, 9 ngoài khung, chồng 12 cảnh chỉ thấy 5, không có dấu hiệu nào; nên vào P-E40 | mở |
-| HD-405 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tương phản cao: chấm chỉ còn số, chấm gộp trông như một cảnh, thanh giờ thành khoảng đứt của trục; nên vào P-E40 | mở |
-| HD-406 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tên cảnh dài bị cắt trong bảng (199 px ở 1.100 px), không có chú giải; nên vào P-E40 | mở |
-| HD-407 | 🟠 | Wiki × Timeline (mẫu) | Vùng lưới dừng ở 60% cửa sổ (1.920 × 1.080 trống 162 px dưới) và cao thấp theo khung Tại mốc: hàng nút nhảy giữa y = 600 và 760; nên vào P-E44 | mở |
-| HD-408 | 🟡 | Wiki × Timeline (mẫu) | Mọi giá trị cùng một màu băng, A5 mỗi giá trị một màu; TL chọn tô theo giá trị hay sửa thiết kế | mở |
-| HD-409 | 🟡 | Wiki × Timeline (mẫu) | 1.100 px: khung Tại mốc phủ luôn thanh cuộn dọc và cuối thanh cuộn ngang của lưới; nên vào P-E44 | mở |
-| HD-410 | 🟡 | Wiki × Timeline (mẫu) | Tương phản cao: không thấy giá trị kéo tới đâu, chú giải «Giá trị» và «Chưa xác định» giống nhau, mất dấu ô đang chọn; nên vào P-E44 hoặc P-F42 | mở |
+| HD-404 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Trục không có thanh cuộn: 1.100 px thì cảnh 8, 9 ngoài khung, chồng 12 cảnh chỉ thấy 5, không có dấu hiệu nào; nên vào P-E40 | TL nhận: P-E40 |
+| HD-405 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tương phản cao: chấm chỉ còn số, chấm gộp trông như một cảnh, thanh giờ thành khoảng đứt của trục; nên vào P-E40 | TL nhận: P-E40 |
+| HD-406 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tên cảnh dài bị cắt trong bảng (199 px ở 1.100 px), không có chú giải; nên vào P-E40 | TL nhận: P-E40 |
+| HD-407 | 🟠 | Wiki × Timeline (mẫu) | Vùng lưới dừng ở 60% cửa sổ (1.920 × 1.080 trống 162 px dưới) và cao thấp theo khung Tại mốc: hàng nút nhảy giữa y = 600 và 760; nên vào P-E44 | TL nhận: P-E44 |
+| HD-408 | 🟡 | Wiki × Timeline (mẫu) | Mọi giá trị cùng một màu băng, A5 mỗi giá trị một màu; TL chọn tô theo giá trị hay sửa thiết kế | TL nhận: P-E44 |
+| HD-409 | 🟡 | Wiki × Timeline (mẫu) | 1.100 px: khung Tại mốc phủ luôn thanh cuộn dọc và cuối thanh cuộn ngang của lưới; nên vào P-E44 | TL nhận: P-E44 |
+| HD-410 | 🟡 | Wiki × Timeline (mẫu) | Tương phản cao: không thấy giá trị kéo tới đâu, chú giải «Giá trị» và «Chưa xác định» giống nhau, mất dấu ô đang chọn; nên vào P-E44 hoặc P-F42 | TL nhận: P-E44 |
+| HD-411 | 🟠 | Phiên bản và so sánh | Tạo v2 rồi viết: thanh trạng thái vẫn ghi «bản chính là v1» dù cột ghi v2 là bản chính; nên vào P-F46 | mở |
+| HD-412 | 🟠 | Phiên bản và so sánh | Khung bản cũ có thẻ lồng trong khung: 1.440 px chỉ còn 218 trên 360 px cho chữ | mở |
+| HD-413 | 🟡 | Phiên bản và so sánh | Khung bản cũ và So sánh luôn có hai thanh cuộn dọc, thanh ngoài chỉ chạy 24 px | mở |
+| HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | mở |
+| HD-415 | 🟡 | Phiên bản và so sánh | Tương phản cao: đoạn không đổi cũng có vạch như đoạn đã sửa; nên vào P-F42 | mở |
