@@ -92,6 +92,18 @@ async function lastLineAtEdge(page) {
   await expect(page.locator("[data-cell] footer.foot")).toBeVisible();
   await typeParagraphs(page, 30);
   await page.keyboard.press("Control+Home");
+  // Máy chậm: phần quanh khung còn hiện thêm sau khi gõ xong thì điểm bấm đo trước đó trúng chữ khác.
+  const bottom = () =>
+    paragraphs(page)
+      .last()
+      .evaluate((node) => node.getBoundingClientRect().bottom);
+  await expect
+    .poll(async () => {
+      const before = await bottom();
+      await page.waitForTimeout(250);
+      return (await bottom()) === before;
+    })
+    .toBe(true);
   await body(page).evaluate((area) => {
     const last = area.querySelector(".ProseMirror").lastElementChild;
     const edge = area.getBoundingClientRect().top + area.clientHeight;
