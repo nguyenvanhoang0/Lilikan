@@ -1,5 +1,6 @@
 // Ghi trạng thái màn ở từng khung hình và giả độ trễ lệnh (phiếu P-E79). Ảnh chụp đầu và cuối không thấy phần chớp
 // giữa hai lần chụp, nên đếm bằng `requestAnimationFrame`.
+import { PARAMS } from "../../src/lib/types/gen/params.ts";
 
 // Đặt trước khi trang chạy: mỗi lệnh trả sau `ms`. Dùng chung móc với `sample-ipc.js`, lỗi đặt sẵn vẫn chạy trước.
 export async function installLatency(page, ms) {
@@ -34,6 +35,15 @@ export const setLatency = (page, all, by = {}) =>
     all,
     by,
   });
+
+// Khoảng chờ chung của «Đang tải…» không bao giờ hết, để kết quả không theo tốc độ máy. Đặt trước khi trang chạy.
+export async function holdLoadingDelay(page) {
+  await page.addInitScript((delay) => {
+    const { setTimeout } = globalThis;
+    globalThis.setTimeout = (run, ms, ...args) =>
+      setTimeout(ms === delay ? () => {} : run, ms, ...args);
+  }, PARAMS.cua_so.hien_dang_tai);
+}
 
 // `probe` chạy trong trang, trả giá trị ghi được bằng JSON.
 export async function startFrames(page, probe, arg) {

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 import {
   changes,
+  holdLoadingDelay,
   installLatency,
   pageLook,
   setLatency,
@@ -120,6 +121,9 @@ test("P-E79 part 2 case 1: from the Studio back to a full Library", async ({
 test("P-E79 part 2 case 1: the four rows change at most once after the old screen leaves", async ({
   page,
 }) => {
+  // Máy bận làm lượt đầu vượt khoảng chờ chung thì các phần được hiện riêng, đúng thiết kế (ca 4). Ca này đo việc các
+  // phần đợi nhau, nên khoảng chờ không được hết.
+  await holdLoadingDelay(page);
   await openLibrary(page);
   await setLatency(page, 25);
   const drafts = page.getByRole("heading", { name: /^Bản thảo · \d/ });
@@ -362,6 +366,105 @@ test("P-E79 part 2 case 5: a failed resume read keeps the line and the button", 
   await retry.click();
   await expect(retry).toHaveCount(0);
   await expect(line).toBeVisible();
+});
+
+test("P-E79 part 2 case 5: a failed resume read keeps the way to the archive", async ({
+  page,
+}) => {
+  await openFullLibrary(page);
+  const line = page.locator("[data-resume-line]");
+  const view = button(line, "Xem trong Lưu trữ");
+  await page.evaluate(() => {
+    const patch = {
+      point: null,
+      point_source: null,
+      lost_archive_item: { kind: "chapter", id: "gone" },
+    };
+    globalThis.lilikanSample.faults.push({ command: "edResumeGet", patch });
+  });
+  await go(page, "#/settings");
+  await expect(line).toHaveCount(0);
+  await go(page, "#/");
+  await expect(view).toBeVisible();
+  await go(page, "#/settings");
+  await expect(line).toHaveCount(0);
+  await ipc(page).fail("edResumeGet", undefined, "db.busy");
+  await go(page, "#/");
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await expect(line).toHaveCount(1);
+  // Nút dựng từ bộ nhớ vẫn mở Lưu trữ.
+  await view.click();
+  await expect(page).toHaveURL(/focus=gone/);
+});
+
+test("P-E79 part 2 case 5: retrying below a kept line moves the focus to «Viết tiếp»", async ({
+  page,
+}) => {
+  await openFullLibrary(page);
+  await go(page, "#/settings");
+  await expect(page.locator("[data-resume-line]")).toHaveCount(0);
+  await ipc(page).fail("edResumeGet", undefined, "db.busy");
+  await go(page, "#/");
+  await button(page, "Thử lại").press("Enter");
+  await expect(button(page, "Thử lại")).toHaveCount(0);
+  await expect(button(page, "Viết tiếp")).toBeFocused();
+});
+
+// Ghép với P-G02: rời tab lúc chỉ mục đang cập nhật rồi về lại.
+test("P-E79 part 2: returning to Ideas while the search is updating never claims no match", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  await tab(page, "Ý tưởng").click();
+  await button(page, "Ghi ý").first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nội dung").fill("Lá thư trong mái chèo");
+  await button(dialog, "Ghi ý").click();
+  const rows = page.locator("[data-idea-id]");
+  await expect(rows).toHaveCount(1);
+  const behind = () =>
+    page.evaluate(() =>
+      globalThis.lilikanSample.faults.push({
+        command: "ideaList",
+        match: { text: "thư chèo" },
+        patch: { items: [], total: 0, next: null, index_updating: true },
+      }),
+    );
+  await behind();
+  await page
+    .getByRole("textbox", { name: "Tìm trong ý tưởng" })
+    .fill("thư chèo");
+  const updating = page.getByText("Đang cập nhật tìm kiếm…");
+  await expect(updating).toBeVisible();
+  await tab(page, "Wiki").click();
+  await expect(page.getByText("9 hồ sơ")).toBeVisible();
+  const lists = await callsOf(page, "ideaList");
+  // Hẹn đọc lại của lần trước đã bỏ khi rời tab.
+  await page.waitForTimeout(1200);
+  expect(await callsOf(page, "ideaList")).toBe(lists);
+  await behind();
+  await setLatency(page, 25);
+  await startFrames(page, () => {
+    const { document } = globalThis;
+    const main = document.querySelector("[data-ideas-main]");
+    if (!main?.checkVisibility({ opacityProperty: true })) return null;
+    const { textContent } = main;
+    return {
+      updating: textContent.includes("Đang cập nhật tìm kiếm"),
+      empty: textContent.includes("Không có mục khớp"),
+      rows: main.querySelectorAll("[data-idea-id]").length,
+    };
+  });
+  await tab(page, "Ý tưởng").click();
+  await expect(rows).toHaveCount(1);
+  const steps = changes(await stopFrames(page)).filter((step) => step !== null);
+  expect(steps).toEqual([
+    { updating: true, empty: false, rows: 0 },
+    { updating: false, empty: false, rows: 1 },
+  ]);
+  // Một lượt lúc về, một lượt hẹn đọc lại; kịp rồi thì thôi.
+  await page.waitForTimeout(1200);
+  expect(await callsOf(page, "ideaList")).toBe(lists + 2);
 });
 
 test("P-E79 part 2 case 5: a failed draft list keeps the drafts that are showing", async ({
