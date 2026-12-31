@@ -85,19 +85,19 @@ impl<'a> ArchiveOutput<'a> {
         let options = SimpleFileOptions::default()
             .compression_method(self.method)
             .large_file(size.is_some_and(|size| size >= LARGE_ENTRY));
-        self.writer.start_file(name, options).map_err(|error| {
-            self.failure
-                .take()
-                .unwrap_or_else(|| archive_error(name, error))
-        })
+        let result = self.writer.start_file(name, options);
+        settle(
+            &self.failure,
+            result.map_err(|error| archive_error(name, error)),
+        )
     }
 
     pub(super) fn write(&mut self, bytes: &[u8]) -> Result<(), AppError> {
-        self.writer.write_all(bytes).map_err(|error| {
-            self.failure
-                .take()
-                .unwrap_or_else(|| io_error(&self.current, error))
-        })
+        let result = self.writer.write_all(bytes);
+        settle(
+            &self.failure,
+            result.map_err(|error| io_error(&self.current, error)),
+        )
     }
 
     /// Ghi thư mục trung tâm và đồng bộ. Trả cỡ tệp nén.
@@ -108,16 +108,22 @@ impl<'a> ArchiveOutput<'a> {
             failure,
             ..
         } = self;
-        let mut output = writer.finish().map_err(|error| {
-            failure
-                .take()
-                .unwrap_or_else(|| archive_error(&current, error))
-        })?;
-        output
-            .flush()
-            .map_err(|error| failure.take().unwrap_or_else(|| io_error(&current, error)))?;
+        let finished = writer
+            .finish()
+            .map_err(|error| archive_error(&current, error));
+        let mut output = settle(&failure, finished)?;
+        let flushed = output.flush().map_err(|error| io_error(&current, error));
+        settle(&failure, flushed)?;
         let RetryFile { file, io, .. } = output.get_ref();
         io.sync("package_export.sync", file)?;
         Ok(io.run(|| file.metadata())?.len())
+    }
+}
+
+/// Lỗi ghi đã gặp luôn thắng, kể cả khi bộ nén báo thành công: nó thử lại phần đệm nên có thể nuốt lỗi.
+fn settle<T>(failure: &Failure, result: Result<T, AppError>) -> Result<T, AppError> {
+    match failure.take() {
+        Some(error) => Err(error),
+        None => result,
     }
 }

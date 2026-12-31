@@ -485,12 +485,16 @@ import type { VaultImportPreviewReq } from "../../types/gen/VaultImportPreviewRe
 import type { VaultImportPreviewRes } from "../../types/gen/VaultImportPreviewRes";
 import type { VaultJobCancelReq } from "../../types/gen/VaultJobCancelReq";
 import type { VaultJobCancelRes } from "../../types/gen/VaultJobCancelRes";
+import type { VaultJobFolderShowReq } from "../../types/gen/VaultJobFolderShowReq";
+import type { VaultJobFolderShowRes } from "../../types/gen/VaultJobFolderShowRes";
 import type { VaultJobStatusReq } from "../../types/gen/VaultJobStatusReq";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
+import type { VaultPackageExportReq } from "../../types/gen/VaultPackageExportReq";
+import type { VaultPackageExportRes } from "../../types/gen/VaultPackageExportRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
 import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq";
@@ -609,10 +613,6 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobFolderShowReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultJobFolderShowRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultPackageExportReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultPackageExportRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (

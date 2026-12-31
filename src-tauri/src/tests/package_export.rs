@@ -140,7 +140,10 @@ fn an_exported_story_imports_on_another_machine() {
         content
     };
     assert_eq!(content(&other), content(&written.app));
-    let ideas = other.call("idea_list", json!({"scope_id": written.story_id}));
+    let ideas = other.call(
+        "idea_list",
+        json!({"scope_id": written.story_id, "archived": false, "limit": 10}),
+    );
     assert!(ideas.to_string().contains("Con đò"), "{ideas}");
     import(false);
 }
