@@ -81,8 +81,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | TL nhận: P-E40 |
 | MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | TL nhận: P-E40, P-G10 (cách đọc), P-T24 |
 | MD-73 | 🔴 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi cảnh, hay cả Chương chưa chia cảnh, chỉ ghi được một sự việc: thấy thủ phạm rồi nói dối cùng Chương thì không ghi được | đã sửa 31/12: P-G09 (lõi); màn ở P-E42 |
-| MD-74 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chuyện nhân vật biết từ trước mà Chương sau mới kể: app coi là chưa biết, đổi «Nói dối» thành «Nói bừa mà sai» | chờ chủ dự án (câu 30/12 0314) |
-| MD-75 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Danh sách và bộ lọc tính theo cuối truyện mà không nói; ông lão tin sai tới Chương 22 vẫn hiện «Biết» | TL nhận: P-E41, P-E42 |
+| MD-74 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chuyện nhân vật biết từ trước mà Chương sau mới kể: app coi là chưa biết, đổi «Nói dối» thành «Nói bừa mà sai» | TL nhận: P-F34 hàng 12 (chủ dự án chốt 31/12 08:03) |
+| MD-75 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Danh sách và bộ lọc tính theo cuối truyện mà không nói; ông lão tin sai tới Chương 22 vẫn hiện «Biết» | lõi đã sửa 31/12: P-E41; màn ở P-E42 |
 | MD-76 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Quên chọn Độc giả ở lượt thì app coi người đọc chưa biết gì, ngược luật R5 của A8 | TL nhận: P-F34 |
 | MD-77 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo mệnh đề xong thì không thêm được đáp án, người tham gia, không sửa được câu hỏi; P-E42 không nhắc | TL nhận: P-F34 |
 | MD-78 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hộp Thêm lượt chỉ có ba trong tám loại; Lộ dấu hiệu, Phản bác, Bằng chứng, Tuyên truyền, Lật vỏ chưa phiếu nào nhận | TL nhận: P-F34 |
@@ -332,10 +332,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-322 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Dàn ý phải xếp từng cảnh, từng bước: đưa cảnh 30 lên thứ ba là 54 lần bấm, «Chuyển tới…» không có chỗ trong cùng nhóm, không chọn được nhiều cảnh, gom 8 cảnh vào Arc là 32 lần bấm; nên có phiếu mới sau P-F82 | TL nhận: P-F82 Phần 2 |
 | MD-323 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết Quyển 3 trước thì Timeline xếp Quyển 3, Quyển 1, Quyển 2; P-G74 chỉ sửa thứ tự Chương, không sửa chỗ này; nên thêm một ca vào P-G74 | TL nhận: P-G74 ca 5b |
 | MD-324 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Ô lọc «Loại cảnh» nằm trong cột Arc nên người không dùng Arc không thấy, đóng cột là mất lọc; nên đặt cạnh ô tìm của P-F82 | TL nhận: P-F82 ca 4b |
-| MD-325 | 🟠 | Lịch hư cấu, thời gian thế giới | Cảnh cuối của đoạn hồi tưởng lấy giờ cuối là lúc truyện quay về hiện tại: thử ở lõi ra dài 300 năm; nên thêm một ca vào P-G39 cạnh 10b | mở |
-| MD-326 | 🟠 | Lịch hư cấu, thời gian thế giới | Đã ghi giờ bằng Thời gian thế giới rồi mới dựng lịch: muốn truyện ở năm 812 phải tự tính neo «296010 ngày trước mốc 0»; nên có «Đặt ngày cho lúc này…» | mở |
-| MD-327 | 🟠 | Lịch hư cấu, thời gian thế giới | Truyện thứ hai trong cùng thế giới phải dựng lại lịch từ mẫu; nên có «Lấy từ Truyện khác…»; sự kiện dùng chung chưa đợt nào nhận | mở |
-| MD-328 | 🟡 | Lịch hư cấu, thời gian thế giới | «Năm 812» xem ở lịch chỉ đếm ngày thành «ngày 296212»; TL đã chọn thêm «khoảng» ở #1677 nhưng P-E40 chưa ghi | mở |
+| MD-325 | 🟠 | Lịch hư cấu, thời gian thế giới | Cảnh cuối của đoạn hồi tưởng lấy giờ cuối là lúc truyện quay về hiện tại: thử ở lõi ra dài 300 năm; nên thêm một ca vào P-G39 cạnh 10b | TL nhận: P-G39 ca 10c |
+| MD-326 | 🟠 | Lịch hư cấu, thời gian thế giới | Đã ghi giờ bằng Thời gian thế giới rồi mới dựng lịch: muốn truyện ở năm 812 phải tự tính neo «296010 ngày trước mốc 0»; nên có «Đặt ngày cho lúc này…» | TL nhận: P-F96 |
+| MD-327 | 🟠 | Lịch hư cấu, thời gian thế giới | Truyện thứ hai trong cùng thế giới phải dựng lại lịch từ mẫu; nên có «Lấy từ Truyện khác…»; sự kiện dùng chung chưa đợt nào nhận | TL nhận: P-F96; sự kiện dùng chung ở Kế hoạch đợt 6 |
+| MD-328 | 🟡 | Lịch hư cấu, thời gian thế giới | «Năm 812» xem ở lịch chỉ đếm ngày thành «ngày 296212»; TL đã chọn thêm «khoảng» ở #1677 nhưng P-E40 chưa ghi | TL nhận: P-E40 |
+| MD-329 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo câu hỏi ở Chương 14 rồi ghi manh mối ở Chương 4: lõi từ chối vì trước chỗ bắt đầu, không nói lý do; lõi có hàm lùi chỗ bắt đầu mà chưa phiếu nào nối vào; P-F34 hàng 12 cũng vấp | mở |
+| MD-330 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi người giữ một điều: loại Minh thì quên đã loại Dũng, nhắc lại «không phải Dũng» bị gọi là «Nói bừa mà đúng»; nghi hai người cũng mất một; nên thêm hai ca vào P-G54 | mở |
+| MD-331 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chương hồi tưởng tính theo số Chương: Lan thời trẻ bị coi là đã biết, lời thật lòng thành «Nói dối»; chốt câu 35 mới có Dữ kiện nhận, Mệnh đề chưa | mở; chờ chủ dự án (câu 01/01 0516) |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -407,4 +410,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 0222 | Một người mất thì họ hàng bên người đó (thím, mẹ chồng, bố vợ) có còn vai như cũ không (P-M71: hôn nhân kết thúc là hết; chốt 30/12 14:09 về con nuôi theo cùng luật) | Qua đời thì còn, chia tay thì hết như nay; nên trả lời trước hàng «M3 bước 2» của đợt 6 | chưa; Kế hoạch mục 4 câu 48 |
 | 01/01 0222 | Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (02 `:222`; P-M71 để ngoài miền) | Có, không bắt buộc, để đợt 6 | chưa; Kế hoạch mục 4 câu 49 |
 | 01/01 0313 | Có cho đặt cảnh dự kiến vào giữa hai Chương đã viết không (A1.2 #33 có dấu +; P-M72, P-B70, P-F14: luôn sau Chương cuối của Quyển) | Có, sau bản beta: thêm «Đứng sau Chương…», không bắt buộc | chưa; Kế hoạch mục 4 câu 50 |
-| 01/01 0417 | Sự kiện chỉ biết năm có được nhớ là chỉ biết năm không (P-M90, chốt 28/12: không nhớ cách nhập; nay báo trái thứ tự và «trước truyện» khi chưa đủ căn cứ) | Có, làm như cảnh ở P-G07, cho cả hai mốc gốc; gộp trước màn Sự kiện | chưa |
+| 01/01 0417 | Sự kiện chỉ biết năm có được nhớ là chỉ biết năm không (P-M90, chốt 28/12: không nhớ cách nhập; nay báo trái thứ tự và «trước truyện» khi chưa đủ căn cứ) | Có, làm như cảnh ở P-G07, cho cả hai mốc gốc; gộp trước màn Sự kiện | chưa; Kế hoạch mục 4 câu 51 |
+| 01/01 0516 | Chương hồi tưởng có giờ thì «ai biết gì» có tính theo lúc xảy ra không, như chốt câu 35 cho Dữ kiện theo mốc (nay theo số Chương) | Có, với nhân vật; Độc giả theo thứ tự kể; chưa có giờ thì theo số Chương, có dấu báo | chưa |
