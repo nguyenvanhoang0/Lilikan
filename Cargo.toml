@@ -21,6 +21,7 @@ thiserror = "2"
 tauri = "~2.11.6"
 tauri-build = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-opener = "~2.5.5"
 tauri-plugin-single-instance = { version = "=2.4.5", path = "vendor/tauri-plugin-single-instance" }
 native-windows-gui = { version = "=1.0.13", default-features = false }
 include_dir = "0.7"

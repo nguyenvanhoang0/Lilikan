@@ -1,84 +1,32 @@
-//! Biểu diễn Markdown của cây editor v0 theo bảng đã chốt ở P-A19.
+//! Biểu diễn Markdown của cây editor v0 theo bảng đã chốt ở P-A19. Dấu bọc từ ngoài vào: liên kết,
+//! gạch chân, gạch ngang, đậm, nghiêng (phiếu P-F07).
 
-use serde::Deserialize;
 use serde_json::Value;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
+use super::tree::{Block, Inline, Marks, read_blocks};
 use crate::common::error::AppError;
-
-#[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase")]
-enum Block {
-    Paragraph {
-        #[serde(default)]
-        content: Vec<Inline>,
-    },
-    Heading {
-        attrs: HeadingLevel,
-        #[serde(default)]
-        content: Vec<Inline>,
-    },
-    SceneBreak,
-}
-
-#[derive(Deserialize)]
-struct HeadingLevel {
-    level: u8,
-}
-
-#[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase")]
-enum Inline {
-    Text {
-        text: String,
-        #[serde(default)]
-        marks: Vec<Mark>,
-    },
-    HardBreak,
-}
-
-#[derive(Deserialize, PartialEq, Eq)]
-#[serde(tag = "type", rename_all = "camelCase")]
-enum Mark {
-    Bold,
-    Italic,
-}
 
 pub(in crate::foundation::n1_vault) fn to_markdown(
     title: &str,
-    mut content: Value,
+    content: Value,
 ) -> Result<String, AppError> {
-    let blocks: Vec<Block> = serde_json::from_value(
-        content
-            .as_object_mut()
-            .filter(|root| root.get("type").and_then(Value::as_str) == Some("doc"))
-            .and_then(|root| root.remove("content"))
-            .ok_or_else(|| {
-                AppError::new("input.invalid").with_detail("Expected a document tree")
-            })?,
-    )
-    .map_err(|error| AppError::new("input.invalid").with_detail(error.to_string()))?;
-
+    let blocks = read_blocks(content)?;
     let mut output = String::from("# ");
     escape(
         &title.replace(['\r', '\n'], " "),
         &mut output,
         &mut true,
         true,
+        false,
     );
     for block in blocks {
         output.push_str("\n\n");
         match block {
-            Block::Paragraph { content } => append_inline(&content, &mut output, false),
-            Block::Heading { attrs, content } => {
-                match attrs.level {
-                    2 => output.push_str("## "),
-                    3 => output.push_str("### "),
-                    _ => {
-                        return Err(AppError::new("input.invalid")
-                            .with_detail("Unsupported Markdown heading level"));
-                    }
-                }
+            Block::Paragraph(content) => append_inline(&content, &mut output, false),
+            Block::Heading { level, content } => {
+                output.extend(std::iter::repeat_n('#', level));
+                output.push(' ');
                 append_inline(&content, &mut output, true);
             }
             Block::SceneBreak => output.push_str("* * *"),
@@ -111,37 +59,32 @@ fn append_inline(content: &[Inline], output: &mut String, heading: bool) {
 }
 
 fn append_line(line: &[Inline], output: &mut String, heading: bool) {
-    let mut runs: Vec<(&str, String)> = Vec::new();
-    for node in line {
-        let Inline::Text { text, marks } = node else {
-            continue;
-        };
-        let delimiter = mark_delimiter(marks);
-        // Cùng dấu trên các nút kề tạo một cặp phân cách duy nhất.
-        if let Some((previous, joined)) = runs.last_mut()
-            && *previous == delimiter
-        {
-            joined.push_str(text);
-        } else {
-            runs.push((delimiter, text.clone()));
-        }
-    }
-
+    let runs = join_runs(line);
     let last_text = runs
         .iter()
-        .rposition(|(_, text)| !text.trim_matches([' ', '\t']).is_empty());
+        .rposition(|run| !run.text.trim_matches([' ', '\t']).is_empty());
     let mut line_start = true;
-    let mut previous_edge = None;
-    for (index, (delimiter, text)) in runs.into_iter().enumerate() {
+    let mut open = Marks::default();
+    let mut previous_edge: Option<Edge> = None;
+    for (index, Run { text, marks }) in runs.into_iter().enumerate() {
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
-        let marked = !delimiter.is_empty();
-        if let (Some(previous), Some(first)) = (previous_edge, text.chars().next())
-            && needs_mark_separator(previous, (first, marked))
+        let delimiter = mark_delimiter(&marks);
+        let edge = |character: Option<char>| {
+            character.map(|character| Edge::new(character, !delimiter.is_empty()))
+        };
+        let kept = shared_wrappers(&open, &marks);
+        close_wrappers(&open, kept, output);
+        // `!` ngay trước `[` là cú pháp ảnh.
+        let image = kept == 0 && marks.link.is_some() && output.ends_with('!');
+        if let (Some(previous), Some(first)) = (previous_edge, edge(text.chars().next()))
+            && (image
+                || needs_mark_separator(previous.outside(&open, kept), first.outside(&marks, kept)))
         {
             // Chú thích rỗng tách dấu nhấn mà không chèn ký tự văn bản.
             output.push_str("<!---->");
         }
-        previous_edge = text.chars().next_back().map(|last| (last, marked));
+        open_wrappers(&marks, kept, output);
+        previous_edge = edge(text.chars().next_back());
 
         // CommonMark coi thụt đầu dòng là cú pháp và có thể bỏ khoảng trắng ở biên.
         let core = if line_start {
@@ -155,8 +98,131 @@ fn append_line(line: &[Inline], output: &mut String, heading: bool) {
         } else {
             core
         };
-        append_text(body, delimiter, output, &mut line_start, heading);
+        let struck = marks.strike;
+        append_text(body, delimiter, output, &mut line_start, heading, struck);
         append_whitespace(&core[body.len()..], output);
+        open = marks;
+    }
+    close_wrappers(&open, 0, output);
+}
+
+struct Run {
+    text: String,
+    marks: Marks,
+}
+
+// Cùng dấu trên các nút kề tạo một cặp phân cách duy nhất.
+fn join_runs(line: &[Inline]) -> Vec<Run> {
+    let mut pieces: Vec<Run> = Vec::new();
+    for node in line {
+        let Inline::Text { text, marks } = node else {
+            continue;
+        };
+        // Khoảng trắng gạch ngang đứng riêng để đẩy được ra ngoài cặp `~~` ở bước sau.
+        let (start, end) = if marks.strike {
+            let start = text.len() - text.trim_start().len();
+            (start, text.trim_end().len().max(start))
+        } else {
+            (0, text.len())
+        };
+        for part in [&text[..start], &text[start..end], &text[end..]] {
+            if !part.is_empty() {
+                pieces.push(Run {
+                    text: part.to_owned(),
+                    marks: marks.clone(),
+                });
+            }
+        }
+    }
+    let count = pieces.len();
+    trim_strike(&mut pieces, 0..count);
+    trim_strike(&mut pieces, (0..count).rev());
+    let mut runs: Vec<Run> = Vec::with_capacity(pieces.len());
+    for piece in pieces {
+        match runs.last_mut() {
+            Some(last) if last.marks == piece.marks => last.text.push_str(&piece.text),
+            _ => runs.push(piece),
+        }
+    }
+    runs
+}
+
+// `~~` cũng như `*` phải sát chữ, nên khoảng trắng chỉ giữ gạch ngang khi hai bên cùng gạch.
+fn trim_strike(pieces: &mut [Run], order: impl Iterator<Item = usize>) {
+    let mut struck: Option<usize> = None;
+    for index in order {
+        let joins = struck.is_some_and(|other| {
+            shared_wrappers(&pieces[other].marks, &pieces[index].marks) == WRAPPERS
+        });
+        let piece = &mut pieces[index];
+        if !joins && piece.text.trim().is_empty() {
+            piece.marks.strike = false;
+        }
+        struck = piece.marks.strike.then_some(index);
+    }
+}
+
+/// Số lớp dấu bọc ngoài đậm, nghiêng: liên kết, gạch chân, gạch ngang.
+const WRAPPERS: usize = 3;
+
+// Số lớp ngoài mà hai phần kề nhau dùng chung; các lớp này không đóng rồi mở lại.
+fn shared_wrappers(left: &Marks, right: &Marks) -> usize {
+    if left.link != right.link {
+        0
+    } else if left.underline != right.underline {
+        1
+    } else if left.strike != right.strike {
+        2
+    } else {
+        WRAPPERS
+    }
+}
+
+fn open_wrappers(marks: &Marks, kept: usize, output: &mut String) {
+    if kept < 1 && marks.link.is_some() {
+        output.push('[');
+    }
+    if kept < 2 && marks.underline {
+        output.push_str("<u>");
+    }
+    if kept < 3 && marks.strike {
+        output.push_str("~~");
+    }
+}
+
+fn close_wrappers(marks: &Marks, kept: usize, output: &mut String) {
+    if kept < 3 && marks.strike {
+        output.push_str("~~");
+    }
+    if kept < 2 && marks.underline {
+        output.push_str("</u>");
+    }
+    if kept < 1
+        && let Some(address) = &marks.link
+    {
+        output.push_str("](");
+        append_address(address, output);
+        output.push(')');
+    }
+}
+
+// Dạng `<…>` nhận khoảng trắng và ngoặc lẻ; dạng trần dễ đọc hơn nên dùng khi đủ.
+fn append_address(address: &str, output: &mut String) {
+    let bracketed =
+        address.contains(|character: char| character.is_whitespace() || "()<>".contains(character));
+    if bracketed {
+        output.push('<');
+    }
+    for (offset, character) in address.char_indices() {
+        match character {
+            '\\' | '<' | '>' => output.extend(['\\', character]),
+            // Pandoc bỏ `\` rồi mới đọc thực thể, nên `\&` ở địa chỉ không đủ như ở trong chữ.
+            '&' if starts_entity(&address[offset..]) => output.push_str("&amp;"),
+            _ => output.push(character),
+        }
+    }
+    if bracketed {
+        output.push('>');
     }
 }
 
@@ -166,17 +232,53 @@ fn append_whitespace(text: &str, output: &mut String) {
     }
 }
 
-fn needs_mark_separator(previous: (char, bool), next: (char, bool)) -> bool {
-    let (last, was_marked) = previous;
-    let (first, is_marked) = next;
-    if last.is_whitespace() || first.is_whitespace() {
-        return false;
+/// Thứ đứng ở mép một phần chữ, nhìn từ phần bên cạnh.
+#[derive(Clone, Copy)]
+enum Edge {
+    Text(char),
+    /// Dấu `*`, kèm ký tự ở phía trong nó.
+    Emphasis(char),
+    /// Dấu `~~`, kèm ký tự ở phía trong nó.
+    Strike(char),
+}
+
+impl Edge {
+    fn new(character: char, emphasized: bool) -> Self {
+        // Khoảng trắng ở mép được đẩy ra ngoài cặp dấu nhấn.
+        if emphasized && !character.is_whitespace() {
+            Self::Emphasis(character)
+        } else {
+            Self::Text(character)
+        }
     }
-    match (was_marked, is_marked) {
-        (true, true) => true,
-        (true, false) => needs_punctuation_separator(last, first),
-        (false, true) => needs_punctuation_separator(first, last),
-        (false, false) => false,
+
+    // Lớp bọc đóng hay mở ở chỗ này che mất mép của chữ.
+    fn outside(self, marks: &Marks, kept: usize) -> Self {
+        if (kept < 1 && marks.link.is_some()) || (kept < 2 && marks.underline) {
+            // `[`, `)`, `<`, `>` đều là dấu câu, và không cần khoảng trắng hai bên.
+            Self::Text('>')
+        } else if kept < 3 && marks.strike {
+            match self {
+                Self::Text(character) => Self::Strike(character),
+                Self::Emphasis(_) | Self::Strike(_) => Self::Strike('*'),
+            }
+        } else {
+            self
+        }
+    }
+}
+
+fn needs_mark_separator(previous: Edge, next: Edge) -> bool {
+    match (previous, next) {
+        (Edge::Text(outside), mark) | (mark, Edge::Text(outside)) => match mark {
+            _ if outside.is_whitespace() => false,
+            Edge::Text(_) => false,
+            Edge::Emphasis(inside) => needs_punctuation_separator(inside, outside),
+            Edge::Strike(inside) => outside == '~' || needs_punctuation_separator(inside, outside),
+        },
+        (Edge::Emphasis(_), Edge::Emphasis(_)) => true,
+        // `*` và `~~` là dấu câu của nhau nên đứng sát vẫn đọc đúng.
+        _ => false,
     }
 }
 
@@ -215,8 +317,8 @@ pub(in crate::foundation::n1_vault) fn commonmark_punctuation(character: char) -
         )
 }
 
-fn mark_delimiter(marks: &[Mark]) -> &'static str {
-    match (marks.contains(&Mark::Bold), marks.contains(&Mark::Italic)) {
+fn mark_delimiter(marks: &Marks) -> &'static str {
+    match (marks.bold, marks.italic) {
         (true, true) => "***",
         (true, false) => "**",
         (false, true) => "*",
@@ -230,25 +332,26 @@ fn append_text(
     output: &mut String,
     line_start: &mut bool,
     heading: bool,
+    struck: bool,
 ) {
     if delimiter.is_empty() {
-        escape(text, output, line_start, heading);
+        escape(text, output, line_start, heading, struck);
         return;
     }
     // Dấu mở/đóng sát chữ để CommonMark nhận ra span có định dạng.
     let trimmed = text.trim_start();
     let core = trimmed.trim_end();
     let start = text.len() - trimmed.len();
-    escape(&text[..start], output, line_start, heading);
+    escape(&text[..start], output, line_start, heading, struck);
     if !core.is_empty() {
         output.push_str(delimiter);
-        escape(core, output, line_start, heading);
+        escape(core, output, line_start, heading, struck);
         output.push_str(delimiter);
     }
-    escape(&trimmed[core.len()..], output, line_start, heading);
+    escape(&trimmed[core.len()..], output, line_start, heading, struck);
 }
 
-fn escape(text: &str, output: &mut String, line_start: &mut bool, heading: bool) {
+fn escape(text: &str, output: &mut String, line_start: &mut bool, heading: bool, struck: bool) {
     let mut list_marker = None;
     for (offset, character) in text.char_indices() {
         let rest = &text[offset..];
@@ -272,7 +375,9 @@ fn escape(text: &str, output: &mut String, line_start: &mut bool, heading: bool)
         if matches!(character, '\\' | '*' | '_' | '[' | ']' | '<' | '>' | '`')
             || (*line_start && matches!(character, '#' | '-' | '+'))
             || (*line_start && character == '=' && rest.trim_end().bytes().all(|byte| byte == b'='))
-            || (*line_start && rest.starts_with("~~~"))
+            // Một dấu `~` đứng lẻ là chữ thường, trừ khi nằm trong cặp `~~`.
+            || (character == '~'
+                && (struck || rest[1..].starts_with('~') || text[..offset].ends_with('~')))
             || list_marker == Some(offset)
             || closing_heading
             || (character == '&' && starts_entity(rest))
@@ -296,11 +401,11 @@ fn starts_entity(rest: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::{fs, path::Path};
-
     use serde_json::json;
 
-    use super::super::test_support::{doc, expected, paragraph, plain, scene, text, unicode};
+    use super::super::test_support::{
+        assert_markdown, doc, paragraph, plain, scene, text, unicode,
+    };
     use super::*;
 
     fn escaped() -> Value {
@@ -315,14 +420,6 @@ mod tests {
                 ],
             ),
         ])
-    }
-
-    fn assert_markdown(case: &str, content: Value) {
-        let actual = to_markdown("Ra khơi", content).unwrap();
-        assert_eq!(actual.as_bytes(), expected(case).as_bytes());
-        if let Some(output) = std::env::var_os("LILIKAN_EXPORT_TEST_FIXTURES") {
-            fs::write(Path::new(&output).join(case), actual).unwrap();
-        }
     }
 
     // Nghiệm thu P-A19, ca 1: tiêu đề và đoạn, đúng một LF cuối.

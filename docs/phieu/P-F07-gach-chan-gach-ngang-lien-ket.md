@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dán, xuất Markdown.
 - **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn. TL sửa 30/12 theo mô phỏng [#1396](https://github.com/nguyenvanhoang0/Lilikan/pull/1396). TL chốt 30/12 theo mô phỏng vòng 2 [#1406](https://github.com/nguyenvanhoang0/Lilikan/pull/1406). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,13 +85,13 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ, theo lam-tu-dong.md mục 4: viết mã ngay)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; bộ thử dán của P-B25 đạt, riêng ca giữ chữ dán từ Word được đổi kỳ vọng để giữ liên kết, gạch chân, gạch ngang. Ca của P-B75 về số nút và bước mũi tên trên thanh định dạng cũng đổi theo nút «Thêm».
+- [x] Mọi ca của Bảng ca; bộ thử dán của P-B25 đạt, riêng ca giữ chữ dán từ Word được đổi kỳ vọng để giữ liên kết, gạch chân, gạch ngang. Ca của P-B75 về số nút và bước mũi tên trên thanh định dạng cũng đổi theo nút «Thêm».
 - [ ] **Người kiểm:** dán từ Word trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -101,4 +101,24 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm `DocPane.svelte` và `versions/compare.ts` (chỗ dựng cây từ nội dung), `Dialog.svelte`, `modal.ts` (focus).
+- **Đã xong:** Bảng ca 1 đến 11, N1 đến N3. Hai ảnh ở `app/tests/screenshots/P-F07/`.
+- **Kiểm:** `editor-marks.spec.js`: 18 ca đỏ trên mã cũ; ca 10 và Bất biến 1 là hồi quy, xanh trên mã cũ. Lõi: `export/tests/marks.rs`, `manuscript/tests/marks.rs`.
+- **Bản mở liên kết:** `~2.5.5` ở cả hai phía. Từ 2.6 plugin đòi Tauri 2.12 và Rust 1.90, repo ghim 2.11 và 1.88. Đã tắt đoạn mã của plugin tự mở mọi `target="_blank"` khi bấm thường.
+- **Bất biến 4:** khóa nằm trong trình soạn (`foreign-content.ts`), không nơi dùng nào mở sửa lại được; `getContent` trả nguyên bản gốc.
+- **Ngoài Phạm vi sửa:** `DocPane.svelte` (Bất biến 4), `features/versions/` (ca 6 đòi So sánh hiện dấu), `n1_vault/link_address.rs` (hàm địa chỉ dùng chung), `licenses.json` (tệp sinh).
+- **Đổi byte khi xuất:** `~~` tác giả gõ tay nay ra `\~\~`. Bài chỉ có đậm, nghiêng không đổi.
+- **Còn mở:** Bảng lệnh chưa nối Gạch ngang, Liên kết, Xóa định dạng (`studio-commands.ts` ngoài phạm vi). Chưa bấm mở liên kết trên Windows thật. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-F07.md).
+- **Tiêu hao:** 1 phiên; không đo được số chính xác.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao A0 | Mã | Vì sao |
+|---|---|---|---|
+| Menu «Thêm» | hai cột, bốn nhóm, nút ghim | một nhóm «Định dạng», bốn mục | phiếu giới hạn; ghim ngoài miền |
+| Hộp Liên kết | không có mẫu | `Dialog` dùng chung: Địa chỉ, Chữ hiện ra, Gỡ, Hủy, Lưu | chọn cách hẹp nhất |
+
+**Câu hỏi cho TL**
+
+1. Bài viết của mục Wiki cũng dùng trình soạn này, nên nội dung lạ ở đó cũng hiện câu «Chương này được viết bằng bản Lilikan mới hơn». Có cần câu riêng không? Đang giữ một câu.
+2. Gõ `lilikan.vn` vào hộp thì báo chưa dùng được, không tự thêm `https://`. Có muốn tự thêm không?
