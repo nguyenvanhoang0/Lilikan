@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-47: lõi và lệnh đã có phiếu, chưa phiếu nào làm chỗ nhập. 09 dòng 797: thang bậc và cây kỹ năng thuộc Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8, 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-47: lõi và lệnh đã có phiếu, chưa phiếu nào làm chỗ nhập. 09 dòng 797: thang bậc và cây kỹ năng thuộc Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8, 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** [P-F30](P-F30-nhap-cay-ky-nang.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–62 | 20–62 | 507 |
-| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.172 |
+| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–62 | 20–62 | 533 |
+| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.250 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 272–302 | 272–302 | 481 |
 | 4 | `app/src/lib/features/relations/AddRelationDialog.svelte` | dòng 1–80 | 1–80 | 312 |
 
@@ -49,6 +49,7 @@ Tác giả tiên hiệp mở Quan hệ › Cấp bậc, bấm «Tạo hệ bậc
 - Dùng lệnh `rel_rank_*` của [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó. Luật lên bậc là của lõi, không viết lại ở giao diện.
 - Mở từ hồ sơ hoặc từ Chương đang viết thì ô «Từ» đặt sẵn Chương đó.
 - A18 chưa vẽ chỗ nhập: dựng theo hộp thêm quan hệ, ghi Chỗ lệch bản sao; phần hình vào nợ hình.
+- **Hồ sơ Dùng chung ở mọi ô chọn hồ sơ:** hiện mờ, dòng phụ «Chưa dùng được với hồ sơ Dùng chung», kèm «Sao chép để chỉnh riêng» (`wiki_profile_copy` của [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md)); chép xong thì chọn luôn bản sao, điều đã nhập còn nguyên. Bản beta giữ như vậy. P-F16 chưa gộp thì chỉ làm phần mờ kèm lý do. Một ca.
 
 ## Miền hỗ trợ
 

@@ -53,7 +53,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 5. Hành vi
 
-- [ ] Ca nghiệm thu của phiếu có bộ thử tương ứng và chạy.
+- [ ] Ca nghiệm thu của phiếu có bộ thử tương ứng và chạy. Ca giao diện mới có ghi «10/10» khi chạy lặp; phiếu nối màn có ca so cầu mẫu với lõi thật (31/12, [phien-code.md](phien-code.md)). PR mở trước 31/12 08:30 thiếu thì là Nên sửa.
 - [ ] Lỗi có đường hiện cho tác giả (loi.toml `hien`), không nuốt lỗi.
 - [ ] Giao diện: ảnh chụp các trạng thái đặt cạnh bảng **canvas gốc** (chuẩn, quyết định 08/12; `docs/thiet-ke` chỉ là bản sao); lệch canvas không có lý do trong Bàn giao là lỗi có căn cứ; bàn phím đi được, đóng hộp thoại trả focus. Phiếu UI/UX do tài khoản Claude mở được canvas duyệt; người duyệt không mở được thì ghi **Duyệt hạn chế** cho phần hình. Từ đợt 2: duyệt chia hai phần, tài khoản khác duyệt mã và bộ thử, tài khoản Claude chỉ duyệt phần hình ([phieu-viec.md](phieu-viec.md), Phiếu UI/UX). **Khung tạm** (11/12, [phien-code.md](phien-code.md) §1): phiếu có dòng "Khung tạm" bỏ duyệt hình ở từng PR; thay bằng ca đo hình học xanh, và phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md) để duyệt theo lô. Người duyệt mã đối chiếu **cấu trúc** với bản sao thiết kế (bảng khối và mục **Chỗ lệch bản sao** trong Bàn giao, [phien-code.md](phien-code.md) §1, "Bám cấu trúc thiết kế"): thiếu, thừa, gộp hay đổi thứ tự khối mà không có lý do trong Chỗ lệch bản sao là lỗi có căn cứ.
 - [ ] Mô-đun: ba bộ thử (một mình, phụ thuộc tắt, kết hợp).

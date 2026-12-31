@@ -60,7 +60,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 60 Truyện.
-- **Ngoài miền:** tìm nhiều Truyện một lượt; tìm từ rời (chờ chủ dự án).
+- **Ngoài miền:** tìm nhiều Truyện một lượt; tìm từ rời, phân biệt hoa thường ([P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md)).
 
 ## Tiến độ
 

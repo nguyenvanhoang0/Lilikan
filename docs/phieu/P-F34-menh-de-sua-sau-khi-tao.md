@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
@@ -38,6 +38,7 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 | 9 | «Không có tên nào khớp «Người lạ mặt»» | có dòng «Tạo hồ sơ «Người lạ mặt»», chỉ cần tên, giữ nguyên phần đã nhập |
 | 10 | Ghi sai một lượt thì phải xóa rồi ghi lại (MD-227) | ⋯ ở mỗi lượt có «Sửa lượt…»: mở lại đúng hộp Thêm việc với mọi ô đã điền, nút «Lưu lượt», đổi được cả cảnh; Hoàn tác trả cả thứ tự cũ |
 | 11 | Ghi khi Chương chưa chia cảnh, về sau chia (MD-228) | trang mệnh đề có một dòng «2 việc còn gắn cả Chương 5 · Chọn cảnh», mở hộp ở hàng 10; app không tự chuyển vì không biết việc nào thuộc cảnh nào |
+| 12 | Chương 22 kể lại rằng Lan đã thấy hung thủ từ trước; Lan nói dối ở Chương 20 (MD-74): nay Chương 20 ghi Lan «Tin sai», lời là «Nói bừa mà sai» | hộp Thêm việc có ô «Người này đã biết từ trước», chọn «Trước truyện» hoặc một cảnh: app ghi lượt của Lan ở chỗ đó, lượt của Độc giả ở Chương 22 đang kể. Chương 20 thành Lan «Biết», lời «Nói dối». Hai lượt, một Hoàn tác; hai lượt hiện kèm nhau, «kể ở Chương 22» |
 
 ## Phạm vi sửa
 
@@ -52,11 +53,12 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 - A8 vẽ «+ Ai biết điều này?» và đủ loại; chỗ nào chưa vẽ thì ghi Chỗ lệch bản sao.
 - Hàng 9 dùng phần «Tạo hồ sơ» của [P-E38](P-E38-noi-man-quan-he.md): P-E38 chưa gộp thì bỏ hàng 9 lại, bên gộp sau nối; các hàng khác không chờ.
 - Hàng 11: A8 dòng 117 còn ghi lượt tự chuyển sang cảnh đầu: ghi Chỗ lệch.
+- Hàng 12: không đổi luật ở lõi. «Trước truyện» dùng chỗ «Nền» của [P-E51](P-E51-nen-tren-man-menh-de.md); phiếu đó chưa gộp thì chỉ chọn được cảnh, bên gộp sau nối. Lượt thứ hai lỗi thì gỡ lượt đầu, hộp vẫn mở với điều đã nhập.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 200 việc, 20 người.
-- **Ngoài miền:** «đã biết từ trước» và «quên» (chờ chủ dự án; Kế hoạch đợt 5 và 6).
+- **Ngoài miền:** «quên».
 
 ## Tiến độ
 
