@@ -1,7 +1,7 @@
 <!-- Hộp «Mục tiêu viết» ở mức Cơ bản (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô «Số tiếng mỗi ngày» cho cả Truyện.
      Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -80,6 +80,12 @@
         })
       : undefined,
   );
+
+  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417). Mở lại sau lỗi thì giữ con trỏ.
+  onMount(() => {
+    if (initial !== undefined) return;
+    void tick().then(() => field?.querySelector("input")?.select());
+  });
 
   function submit(): void {
     if (!open || readonly) return;

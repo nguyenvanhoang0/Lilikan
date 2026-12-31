@@ -22,12 +22,15 @@
   interface Props {
     story: StoryId;
     disabled: boolean;
+    // Vì sao nút mờ: tính năng tắt hoặc kho chỉ đọc.
+    reason?: string;
     showUndo: (toast: ToastRequest) => void;
     onday: () => void;
     onoff: () => void;
     children: Snippet<[Snippet, Snippet]>;
   }
-  let { story, disabled, showUndo, onday, onoff, children }: Props = $props();
+  let { story, disabled, reason, showUndo, onday, onoff, children }: Props =
+    $props();
   const app = appCommands();
   let goals = $state.raw<readonly JourneyGoal[]>();
   let line = $state("");
@@ -228,21 +231,25 @@
 
 <svelte:window onfocus={wake} />
 {#snippet goalButton()}
-  <Button
-    label={t("journey.goal.open")}
-    disabled={disabled || saving || !goals}
-    onclick={() => {
-      if (goals) form = { goals };
-    }}
-  />
-{/snippet}
-{#snippet goalLine()}
+  <!-- Lỗi đọc đứng cạnh nút ở mọi mục, không chỉ ở mục Phiên (HD-419). -->
   {#if failed}
-    <div role="alert">
-      {t("journey.goal.error")}
+    <div class="failed" role="alert">
+      <span>{t("journey.goal.error")}</span>
       <Button label={t("journey.retry")} onclick={() => void refresh()} />
     </div>
-  {:else if line}<p>{line}</p>{/if}
+  {/if}
+  <span title={reason ?? (failed ? t("journey.goal.error") : undefined)}>
+    <Button
+      label={t("journey.goal.open")}
+      disabled={disabled || saving || !goals}
+      onclick={() => {
+        if (goals) form = { goals };
+      }}
+    />
+  </span>
+{/snippet}
+{#snippet goalLine()}
+  {#if line && !failed}<p>{line}</p>{/if}
 {/snippet}
 {@render children(goalButton, goalLine)}
 {#if form}
@@ -260,8 +267,14 @@
 {/if}
 
 <style>
-  p,
-  div {
+  p {
     margin: 0 0 var(--space-3);
+  }
+
+  .failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 </style>

@@ -377,3 +377,34 @@ test("case 9: back to writing shows the frame being edited and keeps the tab", a
   await expect(writing(page)).toBeFocused();
   await expect(tabs(page)).toHaveCount(2);
 });
+
+// HD-421, HD-423 (P-F51): nút mục tiêu cùng hàng với các mục, sát mép phải, lề trên 12 px; chữ trong tab cỡ nội dung.
+test("the goal button shares the row of the journey sections", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const goal = button(panel(page), "Mục tiêu viết…");
+  await expect(goal).toBeEnabled();
+  const root = panel(page).locator(".page.embedded");
+  const [box, sections, frame] = await Promise.all(
+    [goal, panel(page).getByRole("tab", { name: "Phiên" }), root].map((item) =>
+      item.boundingBox(),
+    ),
+  );
+  expect(box.y - frame.y).toBeCloseTo(12, 0);
+  expect(box.y).toBeLessThan(sections.y + sections.height);
+  expect(sections.y).toBeLessThan(box.y + box.height);
+  expect(frame.x + frame.width - box.x - box.width).toBeCloseTo(32, 0);
+  await expect(root).toHaveCSS(
+    "font-size",
+    await page.evaluate(() => {
+      const probe = globalThis.document.createElement("div");
+      probe.style.fontSize = "var(--font-size-body)";
+      globalThis.document.body.append(probe);
+      const size = globalThis.getComputedStyle(probe).fontSize;
+      probe.remove();
+      return size;
+    }),
+  );
+});

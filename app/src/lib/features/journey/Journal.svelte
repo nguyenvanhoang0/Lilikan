@@ -263,6 +263,11 @@
   <DailyGoal
     story={data.story_id as StoryId}
     disabled={off || app.readOnly()}
+    reason={off
+      ? t("loi.module.off")
+      : app.readOnly()
+        ? t("loi.vault.read_only")
+        : undefined}
     {showUndo}
     onday={focus}
     onoff={() => {

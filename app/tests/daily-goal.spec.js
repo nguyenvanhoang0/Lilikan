@@ -271,6 +271,10 @@ for (const command of ["jourGoalList", "jourGoalProgressGet"])
     await expect(p.getByRole("tabpanel")).toContainText("Cầu Bến Gió");
     await p.getByRole("tab", { name: "Cột mốc" }).click();
     await expect(button(p, "Tạo cột mốc…")).toBeEnabled();
+    // HD-419: câu lỗi, «Thử lại» và lý do nút mờ có ở cả mục khác.
+    await expect(p.getByText("Không đọc được mục tiêu viết.")).toBeVisible();
+    await expect(open(p)).toBeDisabled();
+    await expect(p.getByTitle("Không đọc được mục tiêu viết.")).toHaveCount(1);
     await p.getByRole("tab", { name: "Phiên", exact: true }).click();
     await button(p, "Thử lại").click();
     await expect(today(p)).toBeVisible();
@@ -494,4 +498,28 @@ test("open dialog across midnight confirms the new schedule", async ({
   await expect(
     p.getByText("Hôm nay vẫn 1.000. Đã hẹn 800 từ 03/12."),
   ).toBeVisible();
+});
+
+// HD-417: ô có sẵn «800»; gõ 1000 phải thay số, không nối thành 8.001.000.
+test("typing in the opened goal dialog replaces the suggested number", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await open(p).click();
+  await expect(field(p)).toBeFocused();
+  await p.keyboard.type("1000");
+  await expect(field(p)).toHaveValue("1000");
+  await p.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await calls(p, "jourGoalCreate"))[0]?.target)
+    .toBe(1000);
+});
+
+// HD-419: nút mờ nói lý do khi kho chỉ đọc.
+test("a disabled goal button explains the read-only vault", async ({
+  page: p,
+}) => {
+  await p.goto(url.replace("/#", "/?vault=read-only#"));
+  await expect(open(p)).toBeDisabled();
+  await expect(p.getByTitle(/^Kho đang mở chỉ đọc/)).toBeVisible();
 });
