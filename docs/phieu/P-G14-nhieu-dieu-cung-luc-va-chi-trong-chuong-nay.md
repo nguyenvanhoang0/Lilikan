@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). Chủ dự án chốt 31/12 08:03, câu 36 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624). Phần 2 (ca 11 đến 16b) tách sang [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) 31/12. TL sửa 31/12 theo mô phỏng [#1630](https://github.com/nguyenvanhoang0/Lilikan/pull/1630).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1630 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1630 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
@@ -88,8 +88,11 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1651 đã duyệt Đạt).
 - [ ] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, không đổi kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1651 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1651 đã duyệt Đạt.
 
 ## Không làm
 
@@ -108,3 +111,5 @@ Lệnh ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)), màn ([P-E44](P-E44-noi-
 - **Chạm** #1584 ở `copy/fields.rs`, `package/capture.rs`, `package/records.rs`: bên gộp sau lấy `main`.
 - **Kiểm** clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5, chúng đỏ vì máy chạy bằng root (root ghi được tệp chỉ đọc), chạy bằng tài khoản thường thì 8/8.
 - **Tiêu hao** một phiên, quá mốc 150k token ngữ cảnh khi đã xong mã, chỉ còn chạy kiểm.
+
+**Đóng phiếu (TL, 1/1):** PR #1651 đã gộp vào `main` qua PR ghép #1735. Một trường giữ được nhiều điều cùng lúc, ghi được «Chỉ trong Chương này». Định nghĩa trường trong gói: P-K24.

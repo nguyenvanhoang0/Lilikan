@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Ý tưởng.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo mô phỏng [#1659](https://github.com/nguyenvanhoang0/Lilikan/pull/1659). TL sửa 31/12 theo mô phỏng [#1674](https://github.com/nguyenvanhoang0/Lilikan/pull/1674). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1674 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1674 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md)
 
 ## Mục lục đọc
@@ -73,7 +73,9 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 6, 7 đỏ khi bỏ riêng phần đó; ca 5 ghi số đo.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1688 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1688 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,3 +95,5 @@
 ### Chỗ lệch bản sao
 
 - A26 không có «Chưa sử dụng» ở ô «Nơi dùng» và không có dòng «Đang cập nhật tìm kiếm…»; thêm theo ca 7b, 8. [Nợ hình](../phat-trien/no-hinh/P-G02.md).
+
+**Đóng phiếu (TL, 1/1):** PR #1688 đã gộp vào `main` qua PR ghép #1735. Tìm ý bằng vài từ rời. Nhịp tự đọc lại khi chỉ mục đang dựng: hàng 9 của P-F94.

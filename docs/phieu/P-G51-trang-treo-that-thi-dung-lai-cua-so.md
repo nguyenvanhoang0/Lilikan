@@ -2,20 +2,23 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy.
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy. TL sửa 1/1 theo mô phỏng [#1750](https://github.com/nguyenvanhoang0/Lilikan/pull/1750).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G51`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**6 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G51`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 187 |
 | 2 | `docs/phieu/P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md` | dòng 24–70 | 24–70 | 828 |
 | 3 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | dòng 24–60 | 24–60 | 1.195 |
+| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–260 | 185–260 | 216 |
+| 5 | `src-tauri/src/window_recovery/activation.rs` | dòng 455–485 | 455–485 | 92 |
+| 6 | `src-tauri/src/tests/incident.rs` | dòng 120–200 | 120–200 | 248 |
 
 ## Mục tiêu
 
@@ -32,8 +35,8 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Đo trên CI Windows với WebView2 thật: trang chạy `for (;;) {}`, gọi `Reload()` | ghi số đo vào Bàn giao: có hồi không, sau bao lâu |
-| 2 | Ca 1 không hồi | đổi sang dựng lại cửa sổ (`Action::Recreate`), giữ kích thước, vị trí, màn đang mở |
-| 3 | «Mở lại giao diện» ở hộp của [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) khi trang treo thật | cùng đường cứu, bấm là hồi |
+| 2 | Ca 1 không hồi | đổi sang dựng lại cửa sổ (`Action::Recreate`), giữ kích thước, vị trí; mở lại đúng màn (Hợp đồng) |
+| 3 | «Mở lại giao diện» ở hộp của [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) khi trang treo thật | cùng đường cứu, bấm là hồi; vẫn **không** tính vào số lượt tải lại, như P-B17. Phải bật cờ đang thay cửa sổ, nếu không app thoát khi cửa sổ cũ bị hủy |
 | 4 | Treo lại ngay sau khi dựng lại | hộp sự cố như P-G42, không lặp mãi |
 | 5 | Đang ghi dở một lượt lưu lúc dựng lại | lõi ghi xong; trang mới đọc đúng bản đã lưu |
 
@@ -44,6 +47,8 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1 làm trước; nếu `Reload()` cứu được thì chỉ giữ ca đo làm ca hồi quy, đóng phiếu ở đó.
+- **Giữ màn đang mở:** đọc địa chỉ của cửa sổ (`url()` của Tauri, do tiến trình trình duyệt trả) ngay trước khi hủy, dựng lại ở địa chỉ đó. Đọc không được trong một giây thì mở trang đầu, có thẻ Viết tiếp. Không thêm mã `unsafe` cho việc này.
+- Ca 1 chạy trên CI Windows bằng trang `data:` như `tests/incident.rs` đang làm, không cần dựng `app/dist`.
 - Kết thúc tiến trình hiển thị rồi tải lại cũng là một cách (đo ở lượt duyệt: 1,1 giây trên Chromium): chọn cách nào nêu số đo.
 
 ## Miền hỗ trợ
