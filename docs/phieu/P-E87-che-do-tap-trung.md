@@ -112,10 +112,11 @@
 - **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào, không quá 1 px khi ra; 50 vòng không lệch dồn, không lượt lưu.
 - **Vòng 1** (R1): lớp nổi đang mở nhận Esc trước. **Vòng 2** (R2): chỉ lớp nhìn thấy được mới giữ Esc. Chi tiết ở bình luận PR.
 - **Vòng 3** (R3, Quyết định TL hướng A): chưa cuộn, chưa đổi vùng chọn thì ra là về đúng chỗ cuộn trước khi vào. Ca 50 vòng thêm con trỏ ngoài màn hình và kho chỉ đọc, đỏ trên `9ed8d227` (1701 → 304, 2000 → 104 px).
-- **Lấy `main` 31/12**, ba lần, giữ đủ hai bên. Chỗ `main` mới có chạm chế độ này nên nối thêm:
+- **Lấy `main` 31/12**, ba lần. Chỗ `main` mới có chạm chế độ này nên nối thêm:
   - P-F15: khung hồ sơ Wiki không là khung duy nhất còn hiện; mở hồ sơ cạnh bài thì thoát trước.
   - P-F63: nút về và ⋯ cất theo dải tab, dải báo cất trừ dòng lỗi. Ô tên bài đang sửa nhận Esc trước; F2, «Đổi tên» thoát rồi mới mở ô.
   - P-F69: đóng tab bản cũ khi Tập trung thì focus về vùng viết, vì hàng đã mở nó đang bị cất.
+  - P-G43: dải «Đây là bản sao» cũng cất.
 - **Còn hẹp:** bấm ra bài đúng lúc ô ghi ý đang ghi rồi ghi lỗi thì ô ở lại, Esc từ bài chưa đóng ô.
 - **CI Tauri Windows** ở `55e23571` đỏ `b17_close_ack_hides_a_visible_native_incident`, chạy lại đỏ `b33_native_close_latency`: nhóm quy tắc tạm, PR không đổi Rust.
 - **Đổi ở bộ thử cũ:** nhãn «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.

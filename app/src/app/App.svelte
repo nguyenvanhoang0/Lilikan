@@ -2677,6 +2677,11 @@
     padding: 0;
   }
 
+  /* Dải «Đây là bản sao» (phiếu P-G43) cất như mọi dải báo. */
+  .shell.focusing .content > :global([data-vault-copy]) {
+    display: none;
+  }
+
   /* Kệ dùng hết bề ngang vùng giữa (phiếu P-E73). */
   .content.shelf {
     max-inline-size: none;

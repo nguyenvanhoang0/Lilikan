@@ -997,6 +997,36 @@ test("closing an old version alone in its tab, in focus mode, goes back to writi
   await expect(exit(page)).toBeVisible();
 });
 
+test("the strip of a copied vault is put away in focus mode and comes back", async ({
+  page,
+}) => {
+  await page.goto("/#/settings/data");
+  const dialog = page.getByRole("dialog");
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await button(dialog, "Tiếp").click();
+  await dialog
+    .getByRole("textbox", { name: "Tên thư mục kho mới" })
+    .fill("Kho cũ");
+  await button(dialog, "Phục hồi").click();
+  await button(dialog, "Mở kho mới").click();
+  await page
+    .getByRole("link", { name: /Mùa gió chướng/ })
+    .first()
+    .click();
+  await button(page, "Chương mới").click();
+  await expect(writing(page)).toBeFocused();
+  const copy = page.getByRole("region", { name: "Kho bản sao" });
+  await expect(copy).toBeVisible();
+  await page.keyboard.press("F11");
+  await entered(page);
+  await expect(copy).toBeHidden();
+  // Hàng chân còn trong cửa sổ.
+  await expect(exit(page)).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await left(page);
+  await expect(copy).toBeVisible();
+});
+
 test("a tool column covering the paper is put away and comes back as it was", async ({
   page,
 }) => {
