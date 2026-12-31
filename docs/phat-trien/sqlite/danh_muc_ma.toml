@@ -68,6 +68,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "object.restored" = "Đối tượng được khôi phục"
 "object.purged" = "Xóa vĩnh viễn"
 "scope.level_changed" = "Đổi mức mô-đun hoặc tính năng ở một phạm vi"
+"scope.setting_changed" = "Đặt hoặc bỏ thiết lập riêng của Truyện, Quyển (TL 31/12, P-C40)"
 "asset.replaced" = "Thay tệp ảnh"
 "import.completed" = "Nhập xong"
 # Sự kiện của mô-đun cung cấp hợp đồng đọc (hop-dong/doc/*.toml); ghi vào core_events cùng giao dịch, tiền tố là mã hợp đồng
