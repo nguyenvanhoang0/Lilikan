@@ -147,4 +147,31 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng ở mốc 150k token (phien-code.md §3), phiên 311723-10574.** PR giữ nháp, làm tiếp bằng `tiep-tuc`. Đã đọc 17/17.
+
+**Đã xong**
+
+- Phần 2, bộ ghi phiên (`journal.rs`, `journal/worker.rs`, `configuration.rs`): lưu `journal.enabled` xong thì adapter báo bộ ghi. Phiên khép ngay tại lúc tắt, khoảng «Chưa đo» mở hoặc khép theo đúng phạm vi vừa đổi (ca 1, 1b, 2, 3). Bộ ghi giữ Doc của tín hiệu viết gần nhất và đọc cờ hiệu lực ở đó, nên tắt riêng Truyện B không cắt phiên ở Truyện A. Không sửa `n6_framework/`.
+- Phần 2, lõi (`goal_progress.rs`): có số và có khoảng tắt thì `PartiallyUnmeasured` kèm số; không có số nào thì không kèm số; ngày `RecordingOff` không tính vào chỉ tiêu tuần, tháng (ca 5b, 5c, 5d).
+- Dòng hôm nay và thanh trạng thái hiện số kèm «đo một phần», nói rõ khi tạm dừng do tắt theo dõi. Thanh nhận cả mục tiêu tuần («1.200 / 3.000 tiếng tuần này», ca 4 phần thanh). `today-goal.ts` hỏi `jour.goal` ở Thư viện (ca 8b, 8c phần thanh).
+
+**Còn lại**
+
+- Phần 1: danh sách Mục tiêu theo A27, hộp Tạo và Đổi chỉ tiêu với phút, tuần ở Cơ bản (ca 2, 2b, 3, 4 phần danh sách, 5, 6, 7, 8, 9); nút ở tab khi Thư viện tắt (8b); đọc lại danh sách Phiên mỗi lần tab hiện ra.
+- Phần 2: mục «Hoạt động trên máy này» ở Cài đặt › Dữ liệu cùng thanh tab, ô riêng cho Truyện, Quyển (ca 3b, 6), câu ở Bộ công cụ (ca 4), câu ở Trợ giúp. Ô riêng chỉ nên ghi `false` hoặc `null`, không ghi `true`, vì lõi coi khoảng tắt của Thư viện phủ mọi Truyện.
+- Tệp nợ hình; ca so cầu mẫu với lõi thật (cầu mẫu nay luôn trả 0 cho mục tiêu, kỳ luôn một ngày); chạy đủ bộ kiểm.
+
+**Kiểm đã chạy**
+
+- Tám ca Rust mới (`recording_setting.rs`, `goal_tests.rs`) đỏ trên mã cũ, xanh sau khi sửa. `cargo test` đỏ ba ca `n5_search … read_only_index`, `denies_effective_index_write` chỉ vì máy chạy bằng root; chạy bằng người dùng thường thì đạt.
+- Giao diện: `daily-goal`, `resume`, `journey`, `live-journey` 142/142; ca mới lặp 10 lần 50/50. Chưa chạy cả bộ Playwright.
+
+**Chỗ lệch bản sao**
+
+- A27 chỉ cho mục tiêu ngày lên thanh trạng thái; mã cho cả mục tiêu tuần, theo ca 4.
+- A27 dòng 69, 70: ngày có quãng tắt mà vẫn có số nay hiện số kèm «đo một phần», theo ca 5b.
+
+**Câu hỏi cho TL**
+
+- Kỳ chỉ gồm ngày tắt ghi: mã giữ nguyên chỉ tiêu để không hiện chỉ tiêu 0. Đúng ý không?
+- Chữ gõ trong khoảng tắt mà lượt lưu tới sau khi bật lại (dưới vài giây) vẫn được tính theo cờ lúc nhận. Có cần chặn không?
