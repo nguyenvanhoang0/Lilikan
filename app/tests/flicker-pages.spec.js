@@ -148,12 +148,15 @@ test("P-E79 part 2 case 1: the four rows change at most once after the old scree
     () => expect(cards(page).first()).toBeVisible(),
   );
   for (const round of ["first", "again"])
-    for (const name of ["Timeline", "Ý tưởng", "Lưu trữ", "Wiki"])
+    for (const name of ["Timeline", "Ý tưởng", "Lưu trữ", "Wiki"]) {
+      // Playwright tự cuộn tới tab trước khi bấm: cuộn sẵn, để nhịp cuộn đó không tính vào màn.
+      await tab(page, name).scrollIntoViewIfNeeded();
       await measure(
         `${name}, ${round}`,
         () => tab(page, name).click(),
         () => expect(tab(page, name)).toHaveAttribute("aria-selected", "true"),
       );
+    }
   await measure(
     "story, again",
     () => go(page, STORY_HASH),
