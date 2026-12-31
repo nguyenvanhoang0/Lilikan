@@ -422,8 +422,13 @@ fn the_log_holds_nothing_from_the_story() {
             assert_eq!(failure_lines(root).len(), 3);
 
             let mut bytes = Vec::new();
-            for entry in std::fs::read_dir(root.join("machine")).unwrap() {
-                bytes.extend(std::fs::read(entry.unwrap().path()).unwrap());
+            for directory in ["machine", "machine/diagnostics"] {
+                for entry in std::fs::read_dir(root.join(directory)).unwrap() {
+                    let path = entry.unwrap().path();
+                    if path.is_file() {
+                        bytes.extend(std::fs::read(path).unwrap());
+                    }
+                }
             }
             let holds = |needle: &[u8]| bytes.windows(needle.len()).any(|part| part == needle);
             assert!(holds(b"save_unrecovered"));
