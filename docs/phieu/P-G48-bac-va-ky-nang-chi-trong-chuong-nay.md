@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ: hệ bậc, cây kỹ năng.
 - **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) (MD-217): phần này không cần dữ kiện theo mốc nên không phải chờ. TL viết 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo mô phỏng [#1626](https://github.com/nguyenvanhoang0/Lilikan/pull/1626).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema · **Mô phỏng** #1626 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema · **Mô phỏng** #1626 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
@@ -80,8 +80,8 @@ Hạnh lên bậc 3 từ Chương 5. Chương 9 hồi tưởng ngày mới nhậ
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M54, P-M55, P-M57, P-M96 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-M54, P-M55, P-M57, P-M96 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -96,7 +96,7 @@ Lệnh, màn ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F30](P-F30-nhap-cay-k
   - `hold_rank`, `edit_holding`, `record_skill` nhận thêm tham số cuối `only_here`; `Holding` (`rank_history`) trả cờ. P-E62 nối vào các chữ ký này.
   - Đọc: tính hàng thường trước, hàng có cờ của đúng Chương chứa đơn vị tra đè lên. Nơi khác bỏ qua, kể cả khi Chương đó vào Lưu trữ.
   - Gói, gộp hồ sơ, xem trước lượt gộp, Hoàn tác gộp mang cờ; gói và nhật ký gộp cũ thiếu cờ thì đọc là 0.
-- **Kiểm:** 18 bộ thử mới (15 ở `tests/direct/only_here.rs`, một migration, hai gói), thêm ca gói hỏng vào bộ sẵn có. Kết quả bộ kiểm và bảng ca ↔ bộ thử ở thân PR.
+- **Kiểm:** 18 bộ thử mới (15 ở `tests/direct/only_here.rs`, một migration, hai gói), thêm ca gói hỏng vào bộ sẵn có. Bộ kiểm đạt, trừ 3 ca chỉ mục chỉ đọc của N5 đỏ vì máy chạy bằng root (chạy bằng người dùng thường thì xanh). Chi tiết và bảng ca ↔ bộ thử ở thân PR.
 - **Ngoài Phạm vi sửa:** `app/src/lib/samples/workspace.json` thêm `only_here: 0` cho 7 hàng, vì bộ thử P-D08 đòi mẫu đủ mọi cột (như P-G06 đã làm). Bộ thử cũ của P-M54, P-M55, P-M96, gộp hồ sơ chỉ thêm đối số mới, không đổi kỳ vọng.
 - **Còn mở:** P-E62 mở `only_here` qua lệnh Tauri và thêm hàm đọc lịch sử kỹ năng.
 - **Tiêu hao:** không đo được % hạn mức; 1 phiên.
