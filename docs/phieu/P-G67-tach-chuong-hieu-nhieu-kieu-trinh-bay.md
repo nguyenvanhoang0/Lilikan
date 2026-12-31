@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Nhập bản thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-269 đến MD-272. P-G34 đã đóng; TL tách riêng phần tách Chương để làm song song với P-G35. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo mô phỏng [#1648](https://github.com/nguyenvanhoang0/Lilikan/pull/1648).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1648 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1648 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G67`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G67`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–682 | 1–682 | 2.512 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/label.rs` | dòng 1–579 | 1–579 | 2.109 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/model.rs` | dòng 110–160 | 110–160 | 179 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–476 | 1–476 | 1.836 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/label.rs` | dòng 1–636 | 1–636 | 2.391 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/model.rs` | dòng 110–160 | 110–160 | 171 |
 
 ## Mục tiêu
 
@@ -72,14 +72,14 @@ Bộ 60 Chương trình bày kiểu sách in: dòng «CHƯƠNG 1», dòng dướ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 1b, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-G34 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 1b, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-G34 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -88,4 +88,24 @@ Màn xem trước ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đủ các ca, chờ duyệt vòng 1 ở PR #1668. Đã đọc 3/3.
+
+- **Điểm nối cho P-G35, P-F66** (`n1_vault/manuscript/`): `split_files_by(files, by)`, `suggest_split_files(files)` (cách tách kèm số Chương, cách chọn sẵn của cả lượt); `SplitBy::LinePrefix(chữ)`; `SplitBy::Whole` với nhiều tệp là «Mỗi tệp một Chương». `SplitChapter` có `source_number` (`text`, `value`), `unnumbered`; `Split::numbers` có khoảng số, `repeated`, `jumps` theo từng Quyển.
+- **Mã:** `cut.rs` cắt một tệp, `plan.rs` đếm chung cả lượt rồi nhận tên, `prefix.rs` chữ đầu dòng, `numbers.rs` số gốc, `suggest.rs` gợi ý (chuyển từ `split.rs`).
+- **Bộ thử:** `tests/layouts.rs`, `tests/numbers.rs`; bảng ca → bộ thử ở thân PR. Bộ thử P-G34 không đổi kỳ vọng; hàm phụ trong `tests/mod.rs` đổi vì `SplitBy` hết `Copy`.
+- **Ca 6:** bản phát hành, máy ảo Linux 4 nhân, năm lượt xen kẽ: trung vị 2,08 giây so với 2,06 giây của mã cũ; bộ nhớ thêm 57–58 MB so với 54–55 MB.
+- **Cách hẹp nhất đã chọn:**
+  - Heading 2 ngay dưới «Chương N» là tên khi ở quá nửa số Chương như vậy nó là đề mục duy nhất cấp đó. Chương có «Sáng», «Chiều» thì cả hai ở trong bài.
+  - Tệp Lilikan xuất: đề mục nhỏ đầu bài cũng không thành tên, để giữ kết quả của P-G34.
+  - «Mở đầu» ngay dưới «Chương N» chỉ là tên khi quá nửa số Chương có tên ở dòng dưới; không thì là Chương riêng.
+  - `#` không khớp `##`; `1.` không khớp «1.5 triệu»; chữ hoa, chữ thường phải đúng như gõ.
+- **Mở ngoài mục lục:** phần còn lại của `manuscript/`; `export/naming.rs` (tên tệp xuất).
+- **Chưa thử** với tệp Word thật.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. `Quyển 1.docx`: tên Quyển để trống, vì «Quyển 1» chỉ là nhãn số như P-G34 làm với dòng trong tệp; `Quyển 2 – Mùa lũ.docx` thì tên là «Mùa lũ». Có muốn giữ nguyên «Quyển 1» làm tên không?
+2. «QUYỂN MỘT» rồi «MÙA GIÓ» ở dòng dưới, và «Ngoại truyện 1» rồi tên ở dòng dưới: phiếu chỉ nói «Chương N» nên chưa nhận. Có làm không?
+3. Cách tách theo chữ đầu dòng vẫn nhận dòng «Quyển N» làm Quyển. Đúng ý không?
+4. Chỉ nhận đúng bốn tên không số ở ca 5. Có thêm «Lời tựa», «Lời kết», «Prologue», «Epilogue» không?
