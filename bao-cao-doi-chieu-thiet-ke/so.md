@@ -237,9 +237,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | TL nhận: P-F49 |
 | HD-228 | 🟠 | Hành trình viết và Mục tiêu | Hàng phiên thiếu dòng phụ: 0 phút không nói vì sao; ở «Tất cả» không có tên Truyện; P-F49 chưa kể | TL nhận: P-F49 |
 | HD-229 | 🟡 | Hành trình viết và Mục tiêu | Mục Tiến độ không có ở màn thật, chưa phiếu nào nhận; nên sửa thiết kế vì đã là tab trang Truyện | TL nhận: P-T25 (bỏ mục này ở A26, A27) |
-| HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | TL nhận: P-F42 |
+| HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | đã sửa một phần 01/01 (P-F11: focus vào ô nhập); TL nhận: P-F42 (bôi sẵn ở hộp Đổi tên); hộp Mục tiêu viết ở HD-417 |
 | HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | TL nhận: P-F49 |
-| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-E79 |
+| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-F78 (tách từ P-E79) |
 | HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
 | HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | TL nhận: P-F57 |
 | HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-E79 |
@@ -423,3 +423,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-413 | 🟡 | Phiên bản và so sánh | Khung bản cũ và So sánh luôn có hai thanh cuộn dọc, thanh ngoài chỉ chạy 24 px | mở |
 | HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | mở |
 | HD-415 | 🟡 | Phiên bản và so sánh | Tương phản cao: đoạn không đổi cũng có vạch như đoạn đã sửa; nên vào P-F42 | mở |
+| HD-416 | 🟠 | Hành trình viết và Mục tiêu | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số; nên vào P-F49 | mở |
+| HD-417 | 🟠 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết: gõ 1000 nối vào số có sẵn thành 8.001.000 rồi lưu luôn; P-F42 hàng 6b chỉ kể hộp đổi tên | mở |
+| HD-418 | 🟠 | Hành trình viết và Mục tiêu | ⋯ của Chương và Bảng lệnh không có «Mục tiêu viết» (A26, A27); chưa phiếu nào nhận đủ, nên vào P-F51 | mở |
+| HD-419 | 🟡 | Hành trình viết và Mục tiêu | Đọc mục tiêu lỗi: ở Cột mốc, Sản lượng, phạm vi khác thì nút «Mục tiêu viết…» mờ, không lý do, không Thử lại; nên vào P-F51 | mở |
+| HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | mở |
+| HD-421 | 🟡 | Hành trình viết và Mục tiêu | Trong tab, nút Mục tiêu chiếm riêng một hàng: hàng mục cách mép 68 px, A26 vẽ 14 px; nên vào P-F51 | mở |
+| HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | mở |
+| HD-423 | 🟡 | Hành trình viết và Mục tiêu | Tên phiên, cột mốc 16 px thay vì 13,5 px; lúc tính năng tắt, nút mở Bộ công cụ chạm ô Phạm vi; nên vào P-F51 | mở |
