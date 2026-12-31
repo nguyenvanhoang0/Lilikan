@@ -78,7 +78,7 @@ async function openTwoStories(page) {
     "Đã lưu trên máy",
   );
   await page.evaluate(() => (window.location.hash = "#/library"));
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Truyện kia.");
@@ -369,7 +369,7 @@ test("case 9: back to writing shows the frame being edited and keeps the tab", a
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await openFromPlus(page, JOURNEY);

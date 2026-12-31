@@ -127,15 +127,9 @@ pub fn complete_event_consumer_rebuild(
     now: UtcMs,
 ) -> Result<(), AppError> {
     let EventSnapshot(seq) = snapshot;
-    let head = current_event_sequence(tx)?;
-    let retained_after_snapshot: i64 = tx.query_row(
-        "SELECT COUNT(*) FROM core_events WHERE seq > ?1",
-        [seq],
-        |row| row.get(0),
-    )?;
-    // Sự kiện do luồng ghi cấp seq liên tục. Nếu mất phần đuôi sau snapshot
-    // trong khi quét, bên nhận cần đối chiếu lại trước khi chuyển về chạy.
-    if head - seq != retained_after_snapshot {
+    // Nếu mất phần đuôi sau snapshot trong khi quét, bên nhận cần đối chiếu lại
+    // trước khi chuyển về chạy.
+    if !retains_events_after(tx, seq)? {
         return Err(AppError::new("conflict.state")
             .with_detail("Core events after the rebuild snapshot are no longer available"));
     }
@@ -152,6 +146,41 @@ pub fn complete_event_consumer_rebuild(
         return Err(AppError::new("conflict.state").with_detail("Cannot complete event rebuild"));
     }
     Ok(())
+}
+
+/// Lùi con trỏ của bên nhận đang chạy về `seq`, khi kết quả nó giữ ở tệp khác chỉ còn tới đó.
+/// Chỉ N5 gọi: chỉ mục không cùng tệp với con trỏ nên mất điện có thể mất lô cuối mà con trỏ đã tiến
+/// (P-G16 Phần 2). Trả false và không đổi gì khi sự kiện sau `seq` không còn đủ để đọc lại.
+/// Trả `conflict.state` khi con trỏ đã đổi, bên nhận không đang chạy, hoặc `seq` không nằm trước con trỏ.
+pub fn rewind_event_consumer(
+    tx: &Transaction<'_>,
+    consumer_key: &str,
+    expected_last_seq: i64,
+    seq: i64,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    if !retains_events_after(tx, seq)? {
+        return Ok(false);
+    }
+    let updated = tx.execute(
+        "UPDATE event_consumers SET last_seq = ?3, updated_utc_ms = ?4
+         WHERE consumer_key = ?1 AND last_seq = ?2 AND state = 'running' AND ?3 < last_seq",
+        params![consumer_key, expected_last_seq, seq, now],
+    )?;
+    if updated == 0 {
+        return Err(AppError::new("conflict.state").with_detail("Cannot rewind event consumer"));
+    }
+    Ok(true)
+}
+
+/// Mọi sự kiện đã cấp sau `seq` còn trong nhật ký. Luồng ghi cấp seq liên tục nên chỉ cần đếm.
+fn retains_events_after(tx: &Transaction<'_>, seq: i64) -> Result<bool, AppError> {
+    let retained: i64 = tx.query_row(
+        "SELECT COUNT(*) FROM core_events WHERE seq > ?1",
+        [seq],
+        |row| row.get(0),
+    )?;
+    Ok(current_event_sequence(tx)? - seq == retained)
 }
 
 fn current_event_sequence(tx: &Transaction<'_>) -> Result<i64, AppError> {
