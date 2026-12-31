@@ -349,9 +349,8 @@
   --radius-paper: 3px;
   --radius-chrome: 0;
   --color-chrome: var(--color-bg);
-  --shadow-paper:
-    0 22px 66px rgb(var(--shadow-rgb) / 0.085),
-    0 2px 12px rgb(var(--shadow-rgb) / 0.045);
+  /* Trang giấy và khung chỉ có viền (A1.2 #120); hai biến còn lại cho kiểu Bàn nổi. */
+  --shadow-paper: none;
   --shadow-chrome: none;
   --paper-max-width: 680px;
   --paper-padding: 57px 73px 28px;
