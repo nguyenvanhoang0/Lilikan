@@ -182,9 +182,9 @@ pub(crate) fn ver_revision_get(
 ) -> Result<VerRevisionGetRes, AppError> {
     let session = state.session()?;
     let DocTarget { context_id, doc_id } = req.target;
-    // `revision_content` không xét Doc đã lưu trữ; đọc đầu Doc trước để lỗi trùng với năm lệnh kia.
-    n4_versions::ver_list(&session.vault, VerListReq { context_id, doc_id })?;
     let content = session.vault.read(DbFile::Workspace, |conn| {
+        // `revision_content` không xét Doc đã lưu trữ; đọc đầu Doc trước để lỗi trùng với năm lệnh kia.
+        n4_versions::check_doc_readable(conn, context_id, doc_id)?;
         n4_versions::revision_content(conn, context_id, doc_id, req.revision_id)
     })?;
     Ok(VerRevisionGetRes { content })

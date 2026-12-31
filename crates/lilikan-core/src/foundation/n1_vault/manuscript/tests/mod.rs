@@ -1,7 +1,9 @@
 //! Bộ thử theo Bảng ca của phiếu P-G34. Mẫu `.docx` dựng bằng mã, đúng cấu trúc Word sinh ra.
 
 mod files;
+mod layouts;
 mod marks;
+mod numbers;
 mod rejects;
 mod scale;
 mod texts;
@@ -249,7 +251,7 @@ fn whole(manuscript: &Manuscript) -> Vec<String> {
 
 /// Bất biến 1: mỗi khối nằm ở đúng một chỗ (tên hoặc thân), trừ đoạn rỗng và dấu ngăn thừa.
 fn assert_covers_every_block(manuscript: &Manuscript, by: SplitBy) {
-    let split = split(manuscript, by).unwrap();
+    let split = split(manuscript, by.clone()).unwrap();
     let mut places = vec![0; manuscript.blocks.len()];
     for chapter in &split.chapters {
         content(manuscript, chapter);
@@ -260,10 +262,13 @@ fn assert_covers_every_block(manuscript: &Manuscript, by: SplitBy) {
             places[title.block] += 1;
         }
     }
-    let volumes: Vec<usize> = super::split::points(manuscript, by, 200)
+    let limits = Limits::from_catalog().unwrap();
+    let plan = super::plan::Plan::of_one(manuscript, &by, limits).unwrap();
+    let volumes: Vec<usize> = plan.files[0]
+        .pieces
         .iter()
-        .filter(|point| point.volume)
-        .map(|point| point.block)
+        .filter(|piece| piece.volume)
+        .filter_map(|piece| piece.head)
         .collect();
     for (index, (block, places)) in manuscript.blocks.iter().zip(places).enumerate() {
         let volume = volumes.contains(&index);
@@ -277,9 +282,9 @@ fn assert_covers_every_block(manuscript: &Manuscript, by: SplitBy) {
 fn suggested(manuscript: &Manuscript) -> Split {
     let suggestion = suggest_split(manuscript).unwrap();
     for option in &suggestion.options {
-        assert_covers_every_block(manuscript, option.by);
+        assert_covers_every_block(manuscript, option.by.clone());
     }
-    let split = split(manuscript, suggestion.recommended).unwrap();
+    let split = split(manuscript, suggestion.recommended.clone()).unwrap();
     let count = split
         .chapters
         .iter()

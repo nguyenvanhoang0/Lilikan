@@ -13,6 +13,7 @@
   import type { VerListRes } from "../../types/gen/VerListRes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import DayMarks from "./DayMarks.svelte";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
@@ -26,10 +27,12 @@
   import SetMainDialog from "./SetMainDialog.svelte";
   import {
     canSetMain,
+    hasDayMarks,
     lastEdited,
     newestFirst,
     sessionMarks,
     workingVersionId,
+    type DayMarkActions,
   } from "./version-book";
 
   interface Props {
@@ -58,6 +61,8 @@
     writing?: boolean;
     // Có thì mỗi phiên bản có dòng «Các mốc».
     onopenmark?: (mark: CheckpointInfo) => void;
+    // Có thì «Các mốc» có thêm nhóm «24 giờ qua».
+    dayActions?: DayMarkActions;
   }
 
   let {
@@ -76,6 +81,7 @@
     blocked,
     writing = false,
     onopenmark,
+    dayActions,
   }: Props = $props();
 
   let root = $state<HTMLElement>();
@@ -99,7 +105,11 @@
   // Một phiên bản: có mốc thì chỉ tới mốc; không lưu được thì không khuyên lưu.
   const emptyKey = $derived(
     onopenmark &&
-      versions.some((item) => sessionMarks(list, item.version_id).length)
+      versions.some(
+        ({ version_id }) =>
+          sessionMarks(list, version_id).length > 0 ||
+          (dayActions && hasDayMarks(list, version_id)),
+      )
       ? "versions.panel.single"
       : readOnly && !writing
         ? "versions.panel.empty_read_only"
@@ -253,7 +263,8 @@
           {#if onopenmark}
             {@const marks = sessionMarks(list, id)}
             {@const names = markNames(version, marks)}
-            {#if marks.length > 0}
+            {@const day = dayActions && hasDayMarks(list, id) && dayActions}
+            {#if marks.length > 0 || day}
               <button
                 type="button"
                 class="toggle"
@@ -262,9 +273,14 @@
                   expanded.has(id) ? expanded.delete(id) : expanded.add(id)}
               >
                 <span aria-hidden="true">{expanded.has(id) ? "▾" : "▸"}</span>
-                {t("versions.marks.count", { count: marks.length })}
+                {marks.length > 0
+                  ? t("versions.marks.count", { count: marks.length })
+                  : t("versions.marks.title")}
               </button>
               {#if expanded.has(id)}
+                {#if day}
+                  <DayMarks {list} {version} {gone} {expanded} actions={day} />
+                {/if}
                 <ul class="marks">
                   {#each marks as mark (mark.checkpoint_id)}
                     {@const name = names.get(mark.checkpoint_id) ?? ""}

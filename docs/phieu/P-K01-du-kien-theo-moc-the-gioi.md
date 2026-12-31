@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `moc.v1`, codec M7.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4. Chủ dự án chốt 31/12 08:03, câu 35 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1759](https://github.com/nguyenvanhoang0/Lilikan/pull/1759).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4. Chủ dự án chốt 31/12 08:03, câu 35 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1759](https://github.com/nguyenvanhoang0/Lilikan/pull/1759). TL sửa 31/12 theo mô phỏng [#1765](https://github.com/nguyenvanhoang0/Lilikan/pull/1765). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1759 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** M7 bước 2 (đợt 6)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1765 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K02](P-K02-du-kien-theo-doan-van.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** M7 bước 2 (đợt 6)
 
 ## Mục lục đọc
 
@@ -57,7 +57,10 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 
 - Biên nhận thêm `world` (phút) và `event` (ID sự kiện, trước hoặc sau).
 - Phải xong cùng lúc ba việc: đường đọc nhận hai dạng (`READABLE` nay bỏ qua lặng lẽ), `moc.v1` có dạng biên và lý do mới, codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) mang được.
-- Nối Lịch bằng một trường **tùy chọn** ở chỗ dựng các bên đọc, vắng thì coi như Lịch tắt: không sửa hết các nơi đang dựng.
+- Nối Lịch bằng **hàm tạo mới** kèm bên đọc Lịch; giữ nguyên bốn kiểu và cách dựng cũ (coi như Lịch tắt), để không phải sửa hơn mười lăm nơi đang dựng.
+- Phần 2: M7 tự xét công tắc `tl.world`, vì `lich.v1` vẫn trả giờ khi chỉ còn Lịch bật.
+- Mốc nằm giữa Chương (P-K02) lấy giờ của cảnh chứa nó; không nằm trong cảnh nào thì coi như chưa có giờ.
+- Mã lý do mới của `moc.v1`: `calendar_off`, `scene_no_time`, `event_no_time`, `event_archived`, `time_ambiguous`.
 - Phút ở biên coi là chính xác tới phút. Sự kiện chưa có phút luôn «không rõ», lý do riêng; không đọc bảng thứ tự sự kiện. `event_edge` là `during` thì `input.invalid` ở bản này.
 - Bản ghi được phép có đầu theo Chương, cuối theo sự kiện (ca ghi từ sự kiện E): so từng biên bằng cách của biên đó.
 - Bộ đọc `moc.v1` cũ chỉ được bảo đảm với dữ kiện **không** dùng biên mới (ca 9). Giữ `codec_version` 1.
@@ -82,8 +85,14 @@ Nay tra tại một Chương luôn theo thứ tự kể: Chương 9 hồi tưở
 | 16 | Bản ghi «Chỉ trong Chương này» ở Chương 9 | luôn thắng ở Chương 9, như [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) |
 | 17 | Cảnh ở dòng thời gian khác; tắt Thời gian thế giới (`tl.world`) | theo số Chương, không có dấu |
 | 18 | Truyện chưa cảnh nào có giờ | y như nay, không có dấu ở đâu cả |
+| 19 | Năm Chương, ngày 290, 295, 300, **10**, 302; «Bến Gió» từ Chương 1, «nhà ngoại» từ Chương 4 (hồi tưởng) (MD-332) | Chương 4: «nhà ngoại»; Chương 1, 2, 3, 5: «Bến Gió», vì theo giờ «nhà ngoại» có từ ngày 10 và nhường chỗ từ ngày 290. Đọc nguyên chỗ cắt cũ thì cả năm Chương thành «nhà ngoại» |
+| 20 | Hai mạch xen kẽ, năm 2020, 2010, 2021, 2011, 2022; ghi Sài Gòn, quê, Sài Gòn, quê, Sài Gòn (MD-332) | đúng cả năm Chương |
+| 21 | «mắt nâu» từ Chương 1 (ngày 295); Chương 9 kể ngày 10 | vẫn «mắt nâu» |
+| 22 | «gãy tay» từ Chương 5 (chưa giờ) đến Chương 8 (ngày 302); tra Chương 9, ngày 10 | cả trường theo số Chương, có dấu |
 
-- Chỉ đổi khi **cả** chỗ đang tra lẫn mốc của bản ghi có giờ. Không ghi lại dữ kiện nào; `record_from` vẫn cắt theo thứ tự kể.
+- **Xét theo cả trường của hồ sơ:** chỗ đang tra và chỗ bắt đầu của mọi bản ghi ở trường đó đều có giờ thì so bằng giờ; thiếu một thì **cả trường** theo số Chương, có dấu như ca 13. Không trộn hai cách trong một câu trả lời.
+- **Chỗ kết thúc do app tự cắt được tính lại lúc đọc:** ở trường một giá trị, bản ghi nào kết thúc đúng ở chỗ một bản ghi khác bắt đầu thì, khi so bằng giờ, nó kéo dài tới bản ghi kế **theo giờ**. Chỗ kết thúc khác là do tác giả chọn: giữ nguyên. Không ghi lại dữ kiện nào, không thêm cột.
+- Chỗ tra sớm hơn mọi bản ghi của trường: bản ghi bắt đầu ở **Chương đầu Truyện** coi là đã có từ trước (ca 21); không có bản ghi nào như vậy thì trống, hiện giá trị chung.
 - `moc.v1` trả thêm cách đã so (`by_time`, `by_order`, `by_order_no_time`) để màn đặt dấu. Lưới Wiki × Timeline giữ trục theo Chương, ô tính theo luật này.
 - Bộ thử P-M47 đổi kỳ vọng chỉ ở ca có giờ; kể tên ở Bàn giao. Quan hệ theo mốc (`relations_at`) theo cùng luật ở phiếu sau, TL viết khi phần này gộp.
 
