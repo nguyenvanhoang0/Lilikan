@@ -9,6 +9,7 @@ import { showToast } from "../../shell/toast";
 import type { ViewState } from "../../shell/view-state";
 import { PARAMS } from "../../types/gen/params";
 import {
+  inArchive,
   movePoint,
   resumeNotice,
   type CardPlace,
@@ -112,6 +113,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "saved_point",
     fallback: "nearest_paragraph",
     lost_version_id: null,
+    lost_archive_item: null,
     reason: null,
     versionId: DRAFT_VERSION,
     paragraph: POINT_PARAGRAPH - 1,
@@ -120,6 +122,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "saved_point",
     fallback: "document_start",
     lost_version_id: null,
+    lost_archive_item: null,
     reason: null,
     versionId: DRAFT_VERSION,
     paragraph: 1,
@@ -128,6 +131,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "saved_point",
     fallback: "main_version",
     lost_version_id: "v2",
+    lost_archive_item: null,
     reason: lost("notfound.archived"),
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -136,6 +140,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "saved_point",
     fallback: "main_version",
     lost_version_id: "v2",
+    lost_archive_item: null,
     reason: lost("notfound.object"),
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -144,6 +149,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "main_pane",
     fallback: null,
     lost_version_id: null,
+    lost_archive_item: null,
     reason: null,
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -152,6 +158,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "main_pane",
     fallback: null,
     lost_version_id: null,
+    lost_archive_item: { kind: "chapter", id: WAITING_DOC },
     reason: lost("notfound.archived"),
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -160,6 +167,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
     point_source: "main_pane",
     fallback: null,
     lost_version_id: null,
+    lost_archive_item: null,
     reason: lost("notfound.object"),
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -176,6 +184,8 @@ export interface OpenedDoc {
   readonly content: DocContent;
   readonly fromToc: boolean;
   readonly notice: ResumeCase | null;
+  // Tài liệu của điểm có hàng ở Lưu trữ.
+  readonly archived: boolean;
   readonly labels: ResumeLabels;
 }
 
@@ -319,6 +329,7 @@ export class SampleResume {
             point_source: "saved_point",
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             reason: null,
             versionId: point.versionId,
             paragraph: point.paragraph,
@@ -330,6 +341,7 @@ export class SampleResume {
       paragraph,
       resumeNotice(outcome),
       false,
+      inArchive(outcome),
     );
   }
 
@@ -419,6 +431,7 @@ export class SampleResume {
     paragraph: number,
     notice: ResumeCase | null,
     fromToc: boolean,
+    archived = false,
   ): OpenedDoc {
     this.#open = version;
     const chapter = TOC.find((row) => row.docId === version.docId);
@@ -435,6 +448,7 @@ export class SampleResume {
       content: version.content,
       fromToc,
       notice,
+      archived,
       labels: {
         version: version.label,
         main: main?.label ?? "",

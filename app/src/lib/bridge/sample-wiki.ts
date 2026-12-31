@@ -2,6 +2,7 @@
 import { SAMPLE_WORKSPACE as workspace } from "../samples/workspace";
 import { foldVi } from "../text/fold-vi";
 import type { WritingCommands } from "./commands";
+import { tagKey } from "./tag-key";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../types/gen/WikiProfileListReq";
 import type { Story } from "../types/gen/Story";
@@ -71,6 +72,7 @@ function seed(): WikiProfileGetRes[] {
         sections: [],
         suggestions: suggestedSections(type_codes),
         redirected_from: null,
+        tags: [],
         used_in: [],
         copied_from: null,
         other_names: [
@@ -90,6 +92,8 @@ type Commands = Pick<
   | "wikiProfileCreate"
   | "wikiProfileRename"
   | "wikiProfileTypesSet"
+  | "wikiProfileTagSet"
+  | "wikiTagList"
   | "wikiAliasAdd"
   | "wikiAliasEdit"
   | "wikiAliasRemove"
@@ -105,6 +109,8 @@ interface Host {
   readonly state: {
     wiki?: WikiProfileGetRes[];
     wikiShares?: SampleWikiShare[];
+    // Mọi tag từng tạo theo phạm vi, khóa so tên → cách viết đã lưu (phiếu P-F17).
+    wikiTags?: Record<string, Record<string, string>>;
     // Trường và tùy chọn theo phạm vi (phiếu P-E31).
     wikiFields?: Record<string, SampleFieldBook>;
     // Chỗ dùng và lượt gộp chưa hoàn tác (phiếu P-E30).
@@ -215,6 +221,29 @@ export function sampleWiki(host: Host) {
       ...p.other_names.filter(({ merged }) => merged),
     ];
   }
+  // Thứ tự byte như lõi, không theo bảng chữ của trình duyệt.
+  const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const byFoldedName = (a: string, b: string) =>
+    byText(foldVi(a), foldVi(b)) || byText(a, b);
+  // Tên tag đã có trong phạm vi, kể cả tag không còn ai dùng; chưa có thì tạo.
+  function storedTag(scope_id: string, name: string): string {
+    const all = (state.wikiTags ??= {});
+    const names = (all[scope_id] ??= {});
+    for (const p of book())
+      if (p.scope_id === scope_id)
+        for (const tag of p.tags) names[tagKey(tag.name)] ??= tag.name;
+    return (names[tagKey(name)] ??= name.trim());
+  }
+  // Tag đang có hồ sơ dùng trong phạm vi, mỗi khóa một tên.
+  function tagsIn(scope_id: string): string[] {
+    const names = new Map<string, string>();
+    for (const p of book()) {
+      if (p.archived || !kept(p) || p.scope_id !== scope_id) continue;
+      for (const { name } of p.tags)
+        if (!names.has(tagKey(name))) names.set(tagKey(name), name);
+    }
+    return [...names.values()].sort(byFoldedName);
+  }
   function alias(p: WikiProfileGetRes, text: string): string {
     const id = crypto.randomUUID();
     p.aliases.push({ id, text, language_tag: "vi" });
@@ -277,6 +306,7 @@ export function sampleWiki(host: Host) {
           sections: [],
           suggestions: suggestedSections(type_codes),
           redirected_from: null,
+          tags: [],
           used_in: [],
           copied_from: null,
         });
@@ -302,6 +332,26 @@ export function sampleWiki(host: Host) {
         finish(p);
         return {};
       }),
+    // Khác lõi một chỗ: gỡ tag có ở cả hồ sơ đã gộp thì mất hẳn, vì hồ sơ đã gộp không có hàng riêng ở đây.
+    wikiProfileTagSet: ({ op_id, profile_id, name, linked }) =>
+      write(op_id, () => {
+        const key = tagKey(name);
+        if (!key || /\p{Cc}/u.test(name)) fail("input.invalid");
+        const p = active(profile_id);
+        const own = p.tags.find((t) => !t.merged && tagKey(t.name) === key);
+        if (linked === (own !== undefined)) return {};
+        const rest = p.tags.filter((t) => tagKey(t.name) !== key);
+        // Gỡ xong thì tag vẫn nằm trong kho, lần sau dùng lại đúng cách viết đó.
+        const stored = storedTag(p.scope_id, own?.name ?? name);
+        p.tags = linked
+          ? [...rest, { name: stored, merged: false }].sort((a, b) =>
+              byFoldedName(a.name, b.name),
+            )
+          : rest;
+        finish(p);
+        return {};
+      }),
+    wikiTagList: ({ scope_id }) => read(() => ({ tags: tagsIn(scope_id) })),
     wikiAliasAdd: ({ op_id, profile_id, text }) =>
       write(op_id, () => {
         const p = active(profile_id);
@@ -401,6 +451,14 @@ export function sampleWiki(host: Host) {
           shared: false,
           redirected_from: null,
           copied_from: { id: p.id, title: p.title },
+          // Lõi chỉ chép tag của chính hồ sơ, không chép tag của hồ sơ đã gộp vào nó; tên theo tag sẵn có ở nơi nhận.
+          tags: copy.tags
+            .filter(({ merged }) => !merged)
+            .map(({ name }) => ({
+              name: storedTag(story_id, name),
+              merged: false,
+            }))
+            .sort((a, b) => byFoldedName(a.name, b.name)),
         });
         finish(copy);
         book().push(copy);
@@ -489,6 +547,7 @@ export function sampleWiki(host: Host) {
               shared,
               type_codes,
               other_names,
+              tags,
             }) => ({
               id,
               title,
@@ -498,6 +557,7 @@ export function sampleWiki(host: Host) {
               shared,
               types: type_codes,
               other_names,
+              tags: tags.map(({ name }) => name),
               story_title: shared
                 ? null
                 : (stories.find((s) => s.story_id === scope_id)?.title ?? null),

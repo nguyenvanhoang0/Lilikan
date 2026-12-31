@@ -28,6 +28,14 @@ export function readSelection(editor: Editor): TextSelectionInfo | null {
     : readRange(editor, selection.from, selection.to);
 }
 
+// Đoạn đang có con trỏ; `null` khi đoạn trống.
+export function readCaretParagraph(editor: Editor): TextSelectionInfo | null {
+  const { $from } = editor.state.selection;
+  return $from.parent.isTextblock
+    ? readRange(editor, $from.start(), $from.end())
+    : null;
+}
+
 // Cả dải đoạn, không cần tác giả bôi trước.
 export function readPassage(
   editor: Editor,

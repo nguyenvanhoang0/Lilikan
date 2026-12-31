@@ -508,7 +508,9 @@ test("an untitled draft is named by its first words", async ({ page }) => {
   await open(page, STORY_URL);
   await button(draftRow(page, "Nước lớn đêm rằm"), "Lưu trữ").click();
   await expect(toast(page)).toContainText("Đã lưu trữ «Nước lớn đêm rằm».");
-  await expect(page.getByText("Chưa có bản thảo nào.")).toBeVisible();
+  await expect(
+    page.getByText("Chưa có bài nào để ngoài Chương."),
+  ).toBeVisible();
 });
 
 test("a draft being edited elsewhere is reported and stays", async ({

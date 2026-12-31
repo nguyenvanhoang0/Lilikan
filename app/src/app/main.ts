@@ -5,6 +5,7 @@ import "../lib/ui/token/fonts.css";
 import "../lib/ui/token/tokens.css";
 import {
   applyAppearance,
+  applyEditorText,
   applyScrollbar,
   DEFAULT_LAYOUT_STYLE,
   DEFAULT_THEME,
@@ -38,6 +39,7 @@ const { lilikanStartup: startup } = globalThis as {
 
 const initialAppearance = startupAppearance();
 applyAppearance(initialAppearance.theme, DEFAULT_LAYOUT_STYLE);
+applyEditorText(initialAppearance.font, initialAppearance.fontSize);
 
 // Catalog UI chỉ có khi chạy dev (`/#/catalog`); bản phát hành không đóng gói trang này.
 const CATALOG_ROUTE = "#/catalog";

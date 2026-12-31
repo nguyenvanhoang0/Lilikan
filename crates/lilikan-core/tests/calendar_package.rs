@@ -429,6 +429,9 @@ fn restores_every_column() {
                     let request = FormatRequest {
                         calendar_id: s.calendar,
                         world_min: 5000.5 + f64::from(i) * 43_200.,
+                        min_level: None,
+                        length_min: None,
+                        style: None,
                     };
                     LICH.format(tx, request).map(|label| label.text)
                 })

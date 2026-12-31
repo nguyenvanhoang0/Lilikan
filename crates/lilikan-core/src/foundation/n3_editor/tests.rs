@@ -21,6 +21,7 @@ mod check_dismissals;
 mod empty_drafts;
 mod language;
 mod resume;
+mod resume_archive;
 
 const PANE: &str = "main-pane";
 const OTHER_PANE: &str = "side-pane";

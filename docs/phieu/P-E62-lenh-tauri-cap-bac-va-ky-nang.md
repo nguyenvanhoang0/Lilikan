@@ -4,19 +4,19 @@
 - **Ảnh hưởng đến** giao diện Quan hệ.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 8. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Câu của người làm [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600) (P-K05), TL trả lời 31/12.
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) đã gộp #1638); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E62`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E62`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/ranks/mod.rs` | dòng 110–300 | 110–300 | 626 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 127–216 | 127–216 | 281 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 181–265 | 181–265 | 314 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 200–249 | 200–249 | 126 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 127–216 | 127–216 | 291 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 181–265 | 181–265 | 337 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 200–249 | 200–249 | 144 |
 | 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–63 | 43–63 | 494 |
 
 ## Mục tiêu

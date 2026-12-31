@@ -235,6 +235,7 @@ export const SAMPLE_ROWS: readonly WikiProfileRow[] =
       ],
       source: sourceOf(id),
       other_names: otherNames(id),
+      tags: [],
     }));
 
 const MANY = 300;

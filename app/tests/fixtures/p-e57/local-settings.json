@@ -1,0 +1,164 @@
+[
+  {
+    "command": "cfg_local_get",
+    "key": "ed.font",
+    "result": {
+      "value": "serif"
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.font_size",
+    "result": {
+      "value": "medium"
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.spellcheck",
+    "result": {
+      "value": "off"
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.chapter_length",
+    "result": {
+      "value": 2000
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.auto_pair",
+    "result": {
+      "value": true
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.quote_style",
+    "result": {
+      "value": "curly"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.font",
+    "value": "segoe"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.font",
+    "result": {
+      "value": "segoe"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.font_size",
+    "value": "xlarge"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.font_size",
+    "result": {
+      "value": "xlarge"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.spellcheck",
+    "value": "not_vi"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.spellcheck",
+    "result": {
+      "value": "not_vi"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.spellcheck",
+    "value": "all"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.spellcheck",
+    "result": {
+      "value": "all"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.chapter_length",
+    "value": 3000
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.chapter_length",
+    "result": {
+      "value": 3000
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.chapter_length",
+    "value": 100
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.chapter_length",
+    "result": {
+      "value": 100
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.chapter_length",
+    "value": 50000
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.chapter_length",
+    "result": {
+      "value": 50000
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.font",
+    "value": "system"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.font",
+    "result": {
+      "value": "system"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.auto_pair",
+    "value": false
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.auto_pair",
+    "result": {
+      "value": false
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.quote_style",
+    "value": "straight"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.quote_style",
+    "result": {
+      "value": "straight"
+    }
+  }
+]

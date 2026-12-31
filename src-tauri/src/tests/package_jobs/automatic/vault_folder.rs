@@ -207,6 +207,79 @@ fn a_vault_folder_lost_during_a_backup_leaves_the_scope_waiting() {
 }
 
 #[test]
+fn a_manual_library_backup_waits_when_the_vault_folder_is_lost() {
+    // Nghiệm thu P-F71 hàng 4: lượt tay của cả Thư viện, thư mục kho mất giữa chừng là tạm dừng, không ghi lỗi.
+    let (root, _) = root_with_backup();
+    let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+    let desk = Desk::open(root.path(), "vault");
+    let chapter = desk.chapter();
+    desk.save(&chapter.target, "Chữ", "auto");
+    let held = desk.codec.hold_next_library();
+    let job = desk.back_up_now(json!({"kind": "library"}));
+    held.entered();
+    fs::rename(&folder, &away).unwrap();
+    held.release();
+    assert_eq!(finish(&desk.app, job)["phase"], "failed");
+    for back in [false, true] {
+        if back {
+            fs::rename(&away, &folder).unwrap();
+        }
+        let listed = desk.list_library_backup();
+        assert_eq!(listed["state"], "pending", "{listed}");
+        assert_eq!(listed["failure"], Value::Null);
+        assert_eq!(listed["follows_vault"], true);
+    }
+}
+
+#[test]
+fn a_full_disk_in_the_vault_folder_keeps_its_reason() {
+    // Nghiệm thu P-F71 hàng 4: thư mục kho còn đó mà ổ đầy là lỗi thật, không phải tạm dừng.
+    let (root, _) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    let chapter = desk.chapter();
+    desk.save(&chapter.target, "Chữ", "auto");
+    *desk.codec.library_error.lock().unwrap() = Some("io.disk_full");
+    let job = desk.back_up_now(json!({"kind": "library"}));
+    let ended = finish(&desk.app, job);
+    assert_eq!(ended["phase"], "failed");
+    assert_eq!(ended["error"]["code"], "io.disk_full");
+    let listed = desk.list_library_backup();
+    assert_eq!(listed["state"], "failed", "{listed}");
+    assert_eq!(listed["failure"]["error"]["code"], "io.disk_full");
+    assert_eq!(listed["unavailable"], Value::Null);
+    assert_eq!(listed["follows_vault"], true);
+}
+
+#[test]
+fn a_chosen_destination_still_tells_whether_the_vault_folder_could_be_used() {
+    // Nghiệm thu P-F71 hàng 2: `unavailable` nói về nơi đang dùng, `vault_folder_unavailable` về thư mục kho.
+    for (name, expected) in [
+        ("vault", Value::Null),
+        ("OneDrive", json!("synced")),
+        ("Dropbox", json!("synced")),
+    ] {
+        let (root, destination) = root_with_backup();
+        let desk = Desk::open(root.path(), name);
+        let listed = desk.list_library_backup();
+        assert_eq!(listed["vault_folder_unavailable"], expected, "{listed}");
+        assert_eq!(listed["unavailable"], expected);
+
+        desk.choose(&destination);
+        let listed = desk.list_library_backup();
+        assert_eq!(listed["vault_folder_unavailable"], expected, "{listed}");
+        assert_eq!(listed["unavailable"], Value::Null);
+        assert_eq!(listed["destination"], json!(destination));
+
+        // Thư mục đang mất thì xét trước nơi đồng bộ, như khi theo thư mục kho.
+        fs::rename(root.path().join(name), root.path().join("rút")).unwrap();
+        let listed = desk.list_library_backup();
+        assert_eq!(listed["vault_folder_unavailable"], "missing", "{listed}");
+        assert_eq!(listed["unavailable"], Value::Null);
+        assert_eq!(listed["follows_vault"], false);
+    }
+}
+
+#[test]
 fn the_authors_own_files_in_the_vault_folder_are_untouched() {
     // Ca 6: kể cả tệp trong một thư mục `backup` có sẵn của tác giả.
     let (root, _) = root_with_backup();
@@ -298,6 +371,7 @@ fn a_vault_without_a_folder_has_no_destination() {
     assert_eq!(listed["destination"], Value::Null, "{listed}");
     assert_eq!(listed["follows_vault"], false);
     assert_eq!(listed["unavailable"], "no_folder");
+    assert_eq!(listed["vault_folder_unavailable"], "no_folder");
 }
 
 #[test]

@@ -22,6 +22,7 @@ const entry = (i, title) => ({
   shared: false,
   aliases: [],
   other_names: [],
+  tags: [],
   updated_utc_ms: 0,
   redirected_from: null,
   sections: [],
