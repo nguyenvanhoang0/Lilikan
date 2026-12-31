@@ -118,6 +118,7 @@
     findStartupResume,
     isWindowClosing,
     onScreensAsked,
+    onWindowClosing,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -127,7 +128,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import type { SceneOpening } from "./doc-pane";
+  import { PROFILE_VIEW, type SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -167,7 +168,18 @@
     type OpenedScene,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
+  import {
+    writeLayout,
+    type ReadingPlace,
+  } from "../lib/features/studio-tabs/saved-layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import { LayoutKeeper } from "../lib/workspace/layout-keeper";
+  import {
+    openLayout,
+    reopenStudio,
+    type DocPlace,
+    type OpenedLayout,
+  } from "../lib/workspace/open-layout";
   import {
     focusPane,
     releasePane,
@@ -368,6 +380,39 @@
   function keepSpace(next: Workspace) {
     writingPlace.spaceChanged(studioSpace, next);
     studioSpace = next;
+    rememberLayout(next);
+  }
+
+  // Bố cục nhớ theo máy cho từng kho, để lần mở app sau trở lại đúng tab và khung (phiếu P-E68).
+  const layoutKeeper = untrack(() => new LayoutKeeper(commands));
+  let openedLayout: OpenedLayout | null = null;
+  // Doc của điểm Viết tiếp cấp không gian, theo lượt lưu bền gần nhất.
+  let pointDoc: DocTarget | null = null;
+  // Có khi Soạn thảo đang mở lại bố cục đã nhớ: giữ nguyên vai trò và khung đang sửa, không đi theo địa chỉ. Kèm chỗ
+  // của các Doc vừa đọc lúc mở kho.
+  let restoredPlaces = $state.raw<readonly DocPlace[] | null>(null);
+
+  // Chỗ đang đọc theo ID khung: còn nguyên khi sang màn khác rồi về, và ghi cùng bố cục.
+  let readingPlaces: ReadonlyMap<string, ReadingPlace> = new Map();
+
+  function rememberLayout(space: Workspace) {
+    layoutKeeper.changed(() =>
+      writeLayout({ space, reading: readingPlaces, resume: pointDoc }),
+    );
+  }
+
+  function keepReading(frameId: string, place: ReadingPlace | null) {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Chỉ đọc lúc mở khung và lúc ghi, không vẽ theo.
+    const next = new Map(readingPlaces);
+    if (place === null) next.delete(frameId);
+    else next.set(frameId, place);
+    readingPlaces = next;
+    if (studioSpace) rememberLayout(studioSpace);
+  }
+
+  function docWritten(target: DocTarget) {
+    pointDoc = target;
+    writingPlace.write(target);
   }
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
@@ -919,6 +964,7 @@
     if (draftDialog !== null) reopenedBehindDialog = true;
     if (!searchOpening?.snapshot) searchOpening = null;
     startupResume = null;
+    restoredPlaces = null;
     routeVersion += 1;
   }
 
@@ -983,7 +1029,11 @@
 
   function draftWritten({ target }: DraftMoved) {
     movedDocs.set(target.doc_id, target.context_id);
-    if (studioSpace) studioSpace = rehomeDoc(studioSpace, target);
+    if (pointDoc) pointDoc = settled(pointDoc);
+    if (studioSpace) {
+      studioSpace = rehomeDoc(studioSpace, target);
+      rememberLayout(studioSpace);
+    }
     trail = trail.map(settle);
     if (lastStudio) lastStudio = settle(lastStudio);
     writingPlace.rehome(settled);
@@ -1367,6 +1417,7 @@
     )
       sceneOpening = null;
     if (next.page === "studio") visitStudio(next);
+    else if (route.page === "studio") void layoutKeeper.flush();
     route = next;
     routeVersion += 1;
     startupResume =
@@ -1375,6 +1426,7 @@
         ? cardResume
         : null;
     if (startupResume) writingPlace.write(startupResume.target);
+    restoredPlaces = null;
     cardResume = null;
     draftRequest = null;
     draftError = null;
@@ -1472,7 +1524,27 @@
     }
     try {
       const resume = await read();
-      if (resume !== null && !staysPut()) {
+      // Không có điểm thì ở Thư viện như trước, bố cục chờ tới lúc vào Soạn thảo. Đích dự phòng không phải nơi tác giả
+      // vừa viết, nên không mở thêm khung.
+      const point = resume === null || resume.fallback ? null : resume.target;
+      const reopened =
+        resume === null || openedLayout === null || staysPut()
+          ? null
+          : reopenStudio(openedLayout, point, t("studio.page.title"));
+      if (point !== null) pointDoc = point;
+      if (resume !== null && openedLayout !== null && reopened !== null) {
+        const { space, address, editing } = reopened;
+        studioSpace = space;
+        restoredPlaces = openedLayout.places;
+        // Điểm Viết tiếp chỉ đặt con trỏ, và chỉ ở khung đang sửa.
+        startupResume =
+          editing !== null && sameDoc(editing, resume.target) ? resume : null;
+        const place: StudioRoute = { page: "studio", target: address };
+        route = place;
+        visitStudio(place);
+        writingPlace.write(editing ?? address);
+        replaceRoute(route);
+      } else if (resume !== null && !staysPut()) {
         startupResume = resume;
         const place: StudioRoute = { page: "studio", target: resume.target };
         route = place;
@@ -1591,6 +1663,7 @@
     vaultPickError = null;
     try {
       await preferences.drain();
+      await layoutKeeper.flush();
       let opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
       if (
@@ -1637,6 +1710,28 @@
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
+      restoredPlaces = null;
+      openedLayout = await openLayout(
+        commands,
+        layoutKeeper,
+        {
+          tab: (id) => realFeatureViews("tab").some((view) => view.id === id),
+          frame: (id) => id === PROFILE_VIEW,
+        },
+        appearance.restoreTabs,
+      );
+      studioSpace = openedLayout.space;
+      pointDoc = openedLayout.resume;
+      readingPlaces = openedLayout.reading;
+      if (openedLayout.dropped > 0) {
+        showToast({
+          message: t("studio.page.frames_dropped", {
+            count: openedLayout.dropped,
+          }),
+        });
+        // Ghi lại bố cục đã bớt khung, để lần mở sau không báo lại.
+        if (studioSpace) rememberLayout(studioSpace);
+      }
       lastStudio =
         landing === "startup" && route.page === "studio" ? route : null;
       writingPlace.reset(lastStudio?.target ?? null);
@@ -1932,7 +2027,12 @@
       () => undefined,
     );
     void start();
-    return onScreensAsked(askToDrop);
+    const stopAsking = onScreensAsked(askToDrop);
+    const stopWriting = onWindowClosing(() => layoutKeeper.flush());
+    return () => {
+      stopAsking();
+      stopWriting();
+    };
   });
 </script>
 
@@ -2076,6 +2176,7 @@
               "page_size",
               "status_items",
               "frame_gap",
+              "restore_tabs",
             ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
@@ -2441,7 +2542,10 @@
       version={routeVersion}
       space={studioSpace}
       onspace={keepSpace}
-      onwrite={(target: DocTarget) => writingPlace.write(target)}
+      onwrite={docWritten}
+      restored={restoredPlaces}
+      readingOf={(frameId: string) => readingPlaces.get(frameId) ?? null}
+      onreading={keepReading}
       frameGap={appearance.frameGap}
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
@@ -2457,7 +2561,11 @@
       {sceneOpening}
       status={studioStatus}
       features={scopeFeatures}
-      oneditable={vaultUsable}
+      oneditable={() => {
+        // Mở lại bố cục mà khung đang sửa không phải Doc của điểm Viết tiếp: vẫn là lúc viết được.
+        if (restoredPlaces !== null) markReady(commands, "resume_editable");
+        vaultUsable();
+      }}
       onopenmain={openMainFromSnapshot}
       readOnly={vaultReadOnly}
       {libraryHref}

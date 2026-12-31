@@ -12,6 +12,8 @@ Thư mục này giữ hợp đồng giao tiếp v0 (`lenh_nen_v0.toml`, `loi.tom
 
 `mau-ke/shelf_edited_sort.json`: cách sắp «Sửa gần nhất» của Kệ và lần sửa cuối trên thẻ. Bộ thử `tests/shelf.rs` của N2 giữ đáp án theo lõi; cầu mẫu của giao diện đọc cùng tệp (phiếu P-E73).
 
+`mau-bo-cuc/ipc.json`: chuỗi lệnh `ed_layout_get`, `ed_layout_set`, `lib_doc_place_get` cùng bản trả hay mã lỗi (P-E68). `layout.rs` của adapter chạy trên lõi, `saved-layout.test.js` chạy trên cầu mẫu.
+
 ## Ca chung của Timeline (P-F27)
 
 `mau-timeline/tl_write_cases.json`: một chuỗi lệnh ghi của Timeline, cảnh và Arc, kèm kết quả hoặc mã lỗi của từng lượt và bảng đọc lại sau cùng. Bộ thử `timeline.rs` của `src-tauri` chạy chuỗi này trên kho thật; cầu mẫu của giao diện chạy cùng tệp ở `sample-timelines.test.js`.

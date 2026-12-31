@@ -38,6 +38,7 @@ const keys = {
   autoPair: "ed.auto_pair",
   quoteStyle: "ed.quote_style",
   chapterLength: "ed.chapter_length",
+  restoreTabs: "ed.restore_tabs",
 } as const;
 type Field = keyof typeof keys;
 const fields = Object.keys(keys) as Field[];
@@ -55,6 +56,7 @@ function parse({
   autoPair,
   quoteStyle,
   chapterLength,
+  restoreTabs,
 }: Partial<Record<Field, unknown>>) {
   return {
     theme: THEMES.find((v) => v === theme) ?? DEFAULT_THEME,
@@ -79,6 +81,10 @@ function parse({
     chapterLength: isChapterLength(chapterLength)
       ? chapterLength
       : DEFAULT_APPEARANCE.chapterLength,
+    restoreTabs:
+      typeof restoreTabs === "boolean"
+        ? restoreTabs
+        : DEFAULT_APPEARANCE.restoreTabs,
   };
 }
 const stored = (field: Field, values: AppearanceValues) =>

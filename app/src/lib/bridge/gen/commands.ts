@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d0e0fa6364b142f21587ddcc596f57dbf95ebac20a5a0676efcde48fd105237f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 34aad8a93f67ed669b03da9097f8a6fdb8b8e0c988a78a66d03efddf803d8a12
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -96,6 +96,10 @@ import type { EdDocRenameReq } from "../../types/gen/EdDocRenameReq";
 import type { EdDocRenameRes } from "../../types/gen/EdDocRenameRes";
 import type { EdDocSaveReq } from "../../types/gen/EdDocSaveReq";
 import type { EdDocSaveRes } from "../../types/gen/EdDocSaveRes";
+import type { EdLayoutGetReq } from "../../types/gen/EdLayoutGetReq";
+import type { EdLayoutGetRes } from "../../types/gen/EdLayoutGetRes";
+import type { EdLayoutSetReq } from "../../types/gen/EdLayoutSetReq";
+import type { EdLayoutSetRes } from "../../types/gen/EdLayoutSetRes";
 import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
@@ -837,6 +841,14 @@ export function edDocRename(req: EdDocRenameReq): Promise<EdDocRenameRes> {
 
 export function edDocSave(req: EdDocSaveReq): Promise<EdDocSaveRes> {
   return invoke<EdDocSaveRes>("ed_doc_save", { req }).catch(throwAppError);
+}
+
+export function edLayoutGet(req: EdLayoutGetReq): Promise<EdLayoutGetRes> {
+  return invoke<EdLayoutGetRes>("ed_layout_get", { req }).catch(throwAppError);
+}
+
+export function edLayoutSet(req: EdLayoutSetReq): Promise<EdLayoutSetRes> {
+  return invoke<EdLayoutSetRes>("ed_layout_set", { req }).catch(throwAppError);
 }
 
 export function edNoteAdd(req: EdNoteAddReq): Promise<EdNoteAddRes> {

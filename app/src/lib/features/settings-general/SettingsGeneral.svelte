@@ -1,5 +1,5 @@
 <!-- Khung trang Cài đặt (A22 mục 2): cột nhóm 272 px và ba nhóm Giao diện, Phím tắt, Trợ giúp. Soạn thảo và Dữ liệu
-     nhận nội dung qua props. -->
+     nhận nội dung qua props; Soạn thảo của kho đang mở có thêm dòng khôi phục tab ở cuối (phiếu P-E68). -->
 <script lang="ts">
   import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
@@ -19,6 +19,7 @@
   } from "./settings";
   import type { Bindings } from "./shortcuts";
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
+  import WriteGroup from "./WriteGroup.svelte";
 
   interface Props {
     group?: Group;
@@ -194,6 +195,13 @@
       {:else if group === "write" || group === "data"}
         {#if slot}
           {@render slot(locked)}
+          {#if group === "write" && visibleRows}
+            <WriteGroup
+              values={appearance}
+              disabled={locked}
+              onchange={onappearance}
+            />
+          {/if}
         {:else}
           <p class="lead">{t("settings_general.empty_group")}</p>
         {/if}

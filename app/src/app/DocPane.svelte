@@ -25,6 +25,7 @@
   import { contentParagraphs } from "../lib/features/scene-forms/scenes";
   import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
+  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
   import { showToast } from "../lib/shell/toast";
@@ -44,6 +45,7 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { followReading } from "../lib/workspace/frame-reading";
   import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
   import type { IncidentNotice } from "../lib/workspace/incident";
@@ -76,6 +78,9 @@
     // Khung đang thấy trên màn.
     shown: boolean;
     register: (frameId: string, pane: DocPaneApi) => () => void;
+    // Chỗ đang đọc theo ID khung (phiếu P-E68).
+    readingOf: (frameId: string) => ReadingPlace | null;
+    onreading: (frameId: string, place: ReadingPlace | null) => void;
     // Điểm của không gian khi mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -118,6 +123,8 @@
     vaultReadOnly,
     shown,
     register,
+    readingOf,
+    onreading,
     resume,
     searchOpening,
     notice,
@@ -224,6 +231,17 @@
     const observer = new ResizeObserver(measure);
     observer.observe(area);
     return () => observer.disconnect();
+  });
+
+  // Khung chỉ đọc mở lại đúng đoạn đang đọc; khung đang sửa, điểm Viết tiếp và kết quả Tìm kiếm có chỗ riêng của nó.
+  let returnsToReading = $state(false);
+  $effect(() => {
+    const area = root?.closest<HTMLElement>("[data-frame-body]");
+    if (!area || !shownEditor || !shown) return;
+    const start = returnsToReading ? untrack(() => readingOf(frameId)) : null;
+    return followReading(area, shownEditor, start, (place) =>
+      onreading(frameId, place),
+    );
   });
 
   const frameBody = () => root?.closest<HTMLElement>("[data-frame-body]");
@@ -651,6 +669,7 @@
         counts = docCounts(tiptap);
     });
     attach(tiptap, res);
+    returnsToReading = !res.can_edit && !resuming && !searchOpening;
     if (resuming) {
       startupPlaced = true;
       onresumed();
@@ -666,6 +685,7 @@
     const writable = res.can_edit && !isWindowClosing();
     tiptap.setEditable(writable);
     if (writable) {
+      returnsToReading = false;
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {

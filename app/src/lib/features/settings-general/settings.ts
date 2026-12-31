@@ -46,6 +46,8 @@ export interface AppearanceValues extends TypingSettings {
   readonly font: EditorFont;
   readonly fontSize: EditorFontSize;
   readonly chapterLength: number;
+  // `ed.restore_tabs`: mở lại tab và khung của lần trước (phiếu P-E68).
+  readonly restoreTabs: boolean;
 }
 
 // Độ dài Chương dự kiến, tính bằng tiếng.
@@ -101,6 +103,7 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
     id: "chapter_length",
     labelKey: "settings_writing.chapter_length.label",
   },
+  row("write", "restore_tabs"),
   { group: "keys", id: "filter", labelKey: "settings_general.group.keys" },
   { group: "data", labelKey: "settings_general.group.data" },
   row("help", "guide"),
@@ -141,6 +144,7 @@ export const DEFAULT_APPEARANCE: AppearanceValues = {
   pageSize: `${DEFAULT_SHELF_PAGE_SIZE}`,
   pageTarget: "page",
   frameGap: "gap",
+  restoreTabs: true,
   statusItems: {
     words: true,
     chars: false,

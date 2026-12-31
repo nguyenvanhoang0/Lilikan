@@ -19,6 +19,8 @@ import {
   edDocOpen,
   edDocRename,
   edDocSave,
+  edLayoutGet,
+  edLayoutSet,
   edResumeGet,
   verCompare,
   verCreate,
@@ -325,6 +327,8 @@ export interface WritingCommands {
   readonly verRestore: typeof verRestore;
   readonly verRevisionGet: typeof verRevisionGet;
   readonly verSetMain: typeof verSetMain;
+  readonly edLayoutGet: typeof edLayoutGet;
+  readonly edLayoutSet: typeof edLayoutSet;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -477,6 +481,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocOpen,
   edDocSave,
   edDocRename,
+  edLayoutGet,
+  edLayoutSet,
   edResumeGet,
   verCompare,
   verCreate,

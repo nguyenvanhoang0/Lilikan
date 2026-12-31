@@ -65,3 +65,6 @@ export interface DocPaneApi extends EditPane {
   // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).
   rename(): void;
 }
+
+// Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
+export const PROFILE_VIEW = "wiki-profile";

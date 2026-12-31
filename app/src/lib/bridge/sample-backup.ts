@@ -22,7 +22,7 @@ import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 
 const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000a1";
-const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
+export const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
 const DEFAULT_DESTINATION = "D:\\Sao lưu\\Lilikan";
 const STORAGE_KEY = "lilikan.backup-sample";
 

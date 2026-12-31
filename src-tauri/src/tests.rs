@@ -31,6 +31,7 @@ mod journal;
 // Gom Chương, hoàn tác lượt gom và nhãn Chương (P-E11).
 mod gather;
 mod journey;
+mod layout;
 mod publishing;
 mod translation;
 mod version;

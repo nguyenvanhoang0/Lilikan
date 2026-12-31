@@ -63,6 +63,8 @@ ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc vớ
 ed_doc_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo bản thảo độc lập, bản thảo trong Quyển (volume_id tùy chọn, Quyển phải thuộc Truyện của ngữ cảnh) hoặc Doc trong Chương; bản thảo đã có bản trống ở cùng chỗ chứa thì mở lại, trả reused (17 §6.10)" }
 ed_resume_get = { loai = "query", buoc = 4, mo_ta = "Điểm Viết tiếp và Mở gần nhất" }
 ed_resume_set = { loai = "mutation", buoc = 4, mo_ta = "Ghi điểm Viết tiếp (Doc, revision, vị trí con trỏ, cuộn) khi đổi đích hoặc đóng; bảng local_resume_points" }
+ed_layout_get = { loai = "query", buoc = 5, mo_ta = "Bố cục tab và khung của Soạn thảo, nhớ theo máy cho kho đang mở; trả vault_id và chuỗi JSON, cả hai có thể trống (P-E68)" }
+ed_layout_set = { loai = "mutation", buoc = 5, mo_ta = "Ghi bố cục tab và khung vào một tệp ngoài kho. Req có vault_id nhận từ ed_layout_get, layout; saved = false khi quá cỡ hoặc kho đang mở đã khác, bố cục trước giữ nguyên (P-E68)" }
 ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
 ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc" }
 ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
