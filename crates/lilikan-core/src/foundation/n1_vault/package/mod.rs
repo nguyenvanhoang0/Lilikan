@@ -40,6 +40,7 @@ pub(super) use reader::identity;
 pub(super) use reader::{
     EntrySource, RestorePackage, check_reader_version, open_package_entries,
     open_package_for_restore, open_package_with_digest, peek_manifest, verify_backup_package,
+    verify_merged_package,
 };
 pub use reader::{VerifiedPackage, open_package};
 pub(super) use staging_io::StagingIo;

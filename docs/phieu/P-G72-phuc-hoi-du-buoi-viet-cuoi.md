@@ -88,7 +88,7 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [ ] Ca đỏ theo Bảng ca (xong phần lõi: 1, 2, 3, 4, 5, 5b, 11b–11e, 12, 12b, 13)
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -104,15 +104,17 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Bàn giao
 
-**Trạng thái:** dừng ở mốc dừng cứng (ngữ cảnh 283k, mốc 150k) khi vừa đọc xong. **Chưa có mã, chưa có ca thử nào.** PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp.
+**Trạng thái:** xong phần lõi (ghép và dựng), PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp. **App chưa gọi tới:** phần dò gói mới hơn, lệnh, sổ phục hồi và hộp Phục hồi chưa có mã, nên tác giả chưa thấy gì đổi.
 
-- **Đã đọc** 15/15. Đọc ngoài mục lục: `package/` (`snapshot.rs`, `reader.rs`, `reader/references.rs`, `reader/identity.rs`, `revision_order.rs`, `codecs.rs`), phần còn lại của `rebuild/payload.rs`, phần chụp của mọi codec mô-đun. Lý do: phải biết loại bản ghi nào trong gói Truyện chỉ là một phần. Kết quả nằm ở bảng trong thân PR, phiên sau không cần đọc lại.
-- **Cách ghép đề xuất:** thân PR, mục «Thiết kế ghép». Mỗi bản ghi có một chủ (Truyện, hoặc mục Thư viện); mỗi chủ lấy trọn từ một gói. Không phụ thuộc thứ tự ghép.
-- **Bước kế, mỗi bước một commit:**
-  1. Hàm ghép thuần ở `n1_vault/rebuild/` (một tệp mới), nhận các gói đã đọc, trả bộ bản ghi; ca đỏ 1, 3, 11c, 11d, 11e, 12, 12b, 13.
-  2. Nối vào `restore_vault`: đọc từng gói, lùi thế hệ (5b), bỏ phần ghép khi dựng hỏng (11b), ảnh lấy từ đúng thư mục gói.
-  3. Dò gói mới hơn ở `discovery.rs`, rồi lệnh, sổ phục hồi, hộp Phục hồi.
-- **Chỗ dễ sai:** `RestoreIdentity` chỉ có mã băm của gói cả kho, nên gửi lại cùng `op_id` với lựa chọn khác sẽ không bị nhận ra; `verify` so `commit_seq` với kê khai gói cả kho, trong khi phiếu đòi số lớn nhất.
-- **Môi trường:** `setup_env.sh` báo lỗi ở bước tải Chromium (mạng chặn `cdn.playwright.dev`); thư viện hệ thống và gói app đã cài. Chưa chạy bộ kiểm Rust hay Playwright.
-- **Câu hỏi cho TL:** 1) Tách phiếu thành phần lõi (bước 1, 2) và phần dò cùng giao diện (bước 3) được không? Riêng phần đọc đã vượt mốc một phiên. 2) Có chờ #1689 gộp rồi mới làm bước 3 không?
-- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất 283k; phần trăm hạn mức không đo được.
+- **Đã có:** `rebuild/merge.rs` ghép từng gói theo `snapshot_commit_seq` tăng dần, chỉ giữ bộ đã ghép và một gói trong bộ nhớ. `vault_backup_restore_latest(request, newer, codecs, registry)` lùi thế hệ khi gói hỏng (5b), chia đôi để bỏ đúng Truyện làm hỏng bộ ghép (11b), trả `merged` và `skipped`. Bộ đã ghép qua cùng phép kiểm với một gói đọc từ đĩa (`verify_merged_package`).
+- **Bộ thử:** `crates/lilikan-core/tests/restore_merge.rs`, 10 ca; chín ca đỏ khi bỏ qua gói mới hơn, ca 4 là hồi quy. Phần lớn so cả kho với kho dựng từ một gói Toàn Thư viện chụp cùng lúc.
+- **Bước kế:**
+  1. `discovery.rs`: trả mọi thế hệ mới hơn của từng Truyện, bản thảo rời, theo từng bản cả kho (ca 5b, 6, 7).
+  2. Lệnh, sổ phục hồi, tiến độ, hộp Phục hồi (ca 5, 6, 9, 10); ca 1 bằng lệnh thật.
+  3. Số đo ca 11; ca 8 có gói mới hơn.
+- **Chỗ dễ sai:** gửi lại việc đã đăng ký thì `merged`, `skipped` rỗng, nên sổ phục hồi phải tự giữ kết quả. Dấu của việc (`RestoreIdentity.manifest_sha256`) nay gồm cả các gói mới hơn: gửi lại với bộ gói khác thì ra `conflict.state`.
+- **Chưa kiểm:** bộ thử ghép chỉ có codec M1 và M2. M3 đến M10 đi theo luật chung (phạm vi, ngữ cảnh, bản ghi cha), chưa có ca riêng. Cờ `outside_*`, `external` của M3, M4, M6, M7 không tính lại: gói vướng thì bị bỏ theo ca 11b.
+- **Đọc ngoài mục lục:** `package/`, `rebuild/`, phần chụp của M1 đến M5, để biết bản ghi nào chỉ là một phần.
+- **Môi trường:** `setup_env.sh` lỗi ở bước tải Chromium (mạng chặn), máy có sẵn Chromium.
+- **Câu hỏi cho TL:** 1) Tách bước 1, 2 thành phiếu riêng để gộp phần lõi trước được không? 2) Có chờ #1689 gộp rồi mới làm bước 2 không?
+- **Tiêu hao:** 2 phiên; phiên này quá mốc 150k token để đưa phần lõi tới chỗ chạy được; phần trăm hạn mức không đo được.
