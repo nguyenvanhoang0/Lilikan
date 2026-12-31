@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184). TL sửa 31/12 theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo mô phỏng [#1631](https://github.com/nguyenvanhoang0/Lilikan/pull/1631).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1631 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1631 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
@@ -89,7 +89,9 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 - [x] Phần 2: hàng 1, 3, 5, mỗi hàng một ca đỏ trước khi sửa. Hàng 1 tính từ mục có trong danh sách xem trước, xem câu hỏi 2.
 - [x] Mọi ca của Bảng ca đạt; ca 1, 5 đỏ trước khi sửa.
 - [ ] Bộ thử nhập gói sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1650 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1650 đã duyệt Đạt.
 
 ## Không làm
 
@@ -118,3 +120,5 @@ Giao diện; phục hồi.
 2. Chỉ Sao chép một mệnh đề **giống hệt** thì xem trước vẫn 0 mục và lượt nhập vẫn báo `conflict.state`. `pulled_by` chỉ tính từ mục đang có trong danh sách, để nhập lại cùng gói vẫn ra 0 mục. Đồng ý không?
 
 - **Tiêu hao:** 2 phiên; % hạn mức không đo được.
+
+**Đóng phiếu (TL, 1/1):** PR #1650 đã gộp vào `main` qua PR ghép #1735. Lựa chọn nhập gói được kiểm chéo trước khi ghi. Phần Mệnh đề, Bản dịch và màn nhập: P-G76.

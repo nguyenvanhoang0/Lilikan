@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0. Vòng 2 [#1291](https://github.com/nguyenvanhoang0/Lilikan/pull/1291): TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -99,7 +99,9 @@
 - [x] Mọi ca của Bảng ca; bất biến 1 đo vị trí dòng con trỏ trước và sau ở đầu, giữa, cuối một Chương dài.
 - [x] Vào ra 50 lần liền: không lượt lưu thừa, không lệch cuộn dồn.
 - [ ] **Người kiểm:** gõ Telex trên Windows với F11, Esc, mép trên; Snap Layout của Windows 11 còn chạy ở dải trượt.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1435 đã duyệt Đạt.
 
 ## Không làm
 
@@ -127,3 +129,5 @@
 
 1. **Ngoài Tập trung, Esc không đóng thanh nổi khi focus đang ở bài.** ProseMirror tự chặn Esc nên `SelectionLayer` bỏ qua; `main` cũng vậy. Đề xuất: phiếu riêng.
 2. **Đang lưu lỗi ở khung đang sửa mà Tập trung vào khung khác:** hàng chân giữ trạng thái lưu của khung đang sửa và «Thử lại».
+
+**Đóng phiếu (TL, 1/1):** PR #1435 đã gộp vào `main` qua PR ghép #1735. Chế độ tập trung. Ca đo bề rộng vùng viết sửa lại theo tờ giấy của P-F01 lúc ghép.
