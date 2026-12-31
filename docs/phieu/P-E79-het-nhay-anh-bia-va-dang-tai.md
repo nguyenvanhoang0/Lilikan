@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
 - **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532). TL chốt 31/12 theo mô phỏng vòng 2 [#1555](https://github.com/nguyenvanhoang0/Lilikan/pull/1555). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -121,16 +121,16 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 ## Tiến độ
 
 - [x] Phần 1: ca đỏ, mã
-- [ ] Phần 2: ca đỏ còn lại (1, 3, 4, 6, 7, 8), Kệ, trang Truyện, Bản thảo, Viết tiếp, Ý tưởng, Lưu trữ, tên Chương ở Soạn thảo
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2: ca đỏ còn lại (1, 3, 4, 6, 7, 8), Kệ, trang Truyện, Bản thảo, Viết tiếp, Ý tưởng, Lưu trữ, tên Chương ở Soạn thảo
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, ca 1, 2, 3, 6, 8 đỏ trước khi sửa. Ca 1, 6 đếm bằng `requestAnimationFrame`, không bằng ảnh chụp đầu và cuối.
-- [ ] Bộ thử sẵn có đợi chữ «Đang tải…»: sửa cách đợi, giữ điều được kiểm; kể tên từng ca ở Bàn giao.
+- [x] Mọi ca của Bảng ca, ca 1, 2, 3, 6, 8 đỏ trước khi sửa. Ca 1, 6 đếm bằng `requestAnimationFrame`, không bằng ảnh chụp đầu và cuối.
+- [x] Bộ thử sẵn có đợi chữ «Đang tải…»: sửa cách đợi, giữ điều được kiểm; kể tên từng ca ở Bàn giao.
 - [ ] **Người kiểm:** trên Windows với kho thật, làm ca 1 và mở lần lượt sáu tab của Thư viện.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 2, 8 đỏ trước khi sửa; đếm bằng bộ ghi khung hình của Phần 1.
-- [ ] Phần 2: Bảng «trước và sau» theo bốn hàng ở Số đo.
+- [x] Phần 2: Mọi ca của Bảng ca; ca 1, 2, 8 đỏ trước khi sửa; đếm bằng bộ ghi khung hình của Phần 1.
+- [x] Phần 2: Bảng «trước và sau» theo bốn hàng ở Số đo.
 - [ ] Phần 2: **Người kiểm:** trên Windows với kho thật, đi hết bốn hàng ở Số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -140,18 +140,29 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 
 ## Bàn giao
 
-**Dừng giữa chừng ở mốc ngữ cảnh 150k** (phien-code.md §3). Phần 1 xong; Phần 2 mới có bộ nhớ chung, bìa và tab Timeline.
+- **Đã đọc:** 12/12. Đọc thêm `VaultIdeas`, `VaultArchive`, `LiveResumeCard`, `StudioStatus`, `StudioPage` vì phiếu sửa thứ tự hiện của chúng.
+- **Phần 1:** chữ chờ chỉ hiện sau `[cua_so] hien_dang_tai` và giữ sẵn chỗ; bìa đứng yên; nhãn Chương hiện ngay.
+- **Phần 2:** `shell/session-memory.ts` giữ dữ liệu theo kho và màn. `shell/first-paint.svelte.ts` cho các phần của một màn đợi nhau tới `hien_dang_tai` (nội dung trong suốt nhưng vẫn dựng, nên focus và cuộn như thường) và thay kết quả đọc ngầm cùng một lúc. `library/place-memory.ts` cho Soạn thảo tên Chương từ khung đầu.
+- **Số lần đổi hình** (lệnh trễ 25 ms, kể cả nhịp thay màn; trước là sau Phần 1):
 
-- **Đã đọc:** 12/12. Đọc thêm mã của nhãn Chương và chữ chờ ở Ý tưởng, Lưu trữ, vì phiếu sửa chỗ đó.
-- **Đã xong, Phần 1:** `LoadingState` giữ chỗ, chỉ hiện chữ và `role="status"` sau `[cua_so] hien_dang_tai`. `StoredImage` đọc theo giá trị mã ảnh, giữ ảnh cũ tới khi ảnh mới giải mã xong. Nhãn Chương hiện ngay, ghi lỗi thì về nhãn cũ. Ý tưởng bỏ chữ chờ tự vẽ, đọc phạm vi và danh sách cùng lúc.
-- **Đã xong, Phần 2:** `lib/shell/session-memory.ts` (`vaultMemory`, `remembered`), khóa theo kho; Wiki đã chuyển sang dùng. `cover-memory.ts` giữ tối đa 60 bìa. Timeline: ca 2, và ca 5 cho riêng tab này; trang đọc bên phải (cảnh cuối) vẫn đọc lại mỗi lần.
-- **Còn lại của Phần 2:** Kệ, trang Truyện, Bản thảo, thẻ Viết tiếp, Ý tưởng, Lưu trữ dùng `remembered(...)` như `Timelines.svelte`; gộp nhịp hiện lần đầu; tên Chương ở khung đầu của Soạn thảo; ca 1, 3, 4, 6, 7, 8; bảng «trước và sau» theo Số đo. Dùng lại `tests/support/frames.js`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint đạt. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường. Playwright đủ bộ, xanh trừ `catalog.spec.js:196`, đỏ cả trên `main` ở máy này. `flicker.spec.js` 10/10. Mọi ca mới đỏ trên mã cũ trừ ca 4 (hồi quy); ca 5 là hồi quy B58-6 của `cover.spec.js`. Sửa cách đợi ở một ca sẵn có: `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped» (đồng hồ giả chạy 500 ms thay 200). Sau khi gộp `main` 31/12 10:05: chạy lại 548 ca giao diện liên quan, chưa chạy lại Rust.
-- **Chạm PR khác** (bên gộp sau lấy `main`): #1296 `ChapterPanel`; #1521 `StoryPage`; #1577 `LibraryPage`; #1557 `Timelines`; #1568, #1569 `wiki-browse/live.ts`; #1556 `tham_so_mac_dinh.toml`.
-- **Tiêu hao:** không đo được % hạn mức; 1 phiên; ngữ cảnh khoảng 150k.
+| Thao tác | Trước | Sau | Lượt lệnh trước → sau |
+|---|---|---|---|
+| Soạn thảo → Thư viện | 2 | 1 | 9 → 9 |
+| Truyện → Soạn thảo | 6 | 2 | 16 → 15 |
+| Vào trang Truyện, lần đầu / về lại | 3 / 3 | 2 / 1 | 6 → 6 / 7 → 7 |
+| Về lại Timeline / Ý tưởng / Lưu trữ | 1 / 2 / 3 | 1 / 1 / 1 | 1 → 1 / 3 → 3 / 3 → 3 |
+
+- **Ca đỏ trên mã cũ:** 1, 4, 5, 6, 8 và hai ca Bất biến 1 (bộ lọc, ý đang mở; chỗ cuộn từng tab). Ca 3 và 7 là hồi quy, xanh trên mã cũ.
+- **Sửa cách đợi ở ca sẵn có:** `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped».
+- **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts` (chỗ duy nhất đọc tham số), `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte` (chỉ thứ tự hiện), `structure/LiveChapters.svelte`.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 578 ca đạt. Playwright 2.957 ca xanh. `flicker-pages.spec.js` lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
+- **Chạm PR khác** (bên gộp sau lấy `main`): #1296, #1521, #1556, #1557, #1568, #1569, #1577.
+- **Tiêu hao:** không đo được % hạn mức; 2 phiên; ngữ cảnh khoảng 150k mỗi phiên.
 
 **Câu hỏi cho TL:**
 
-1. Ca 6 ở 150 ms: Lưu trữ cần ba lượt đọc nối nhau (danh sách Truyện, tính năng, mục), nên lần mở đầu vẫn hiện chữ chờ. Bộ thử chỉ đo Lưu trữ ở 25 ms. Có cần lệnh gộp không?
-2. Hợp đồng ghi «nút khóa như nay», nhưng nút nhãn hiện không khóa trong lúc ghi. Giữ không khóa.
-3. Ca 5 (cuộn khỏi tầm nhìn thì thu hồi) và Bất biến 6 (giữ 60 bìa): chỉ giữ bìa đang hiện lúc rời màn; cuộn khỏi tầm nhìn vẫn thu hồi ngay.
+1. Lưu trữ lần đầu cần ba lượt đọc nối nhau, nên lệnh trễ 150 ms vẫn hiện chữ chờ. Cần lệnh gộp không?
+2. Hợp đồng ghi «nút khóa như nay», nhưng nút nhãn vốn không khóa lúc ghi. Giữ không khóa.
+3. Bìa cuộn khỏi tầm nhìn vẫn thu hồi ngay (ca 5); chỉ giữ bìa đang hiện lúc rời màn.
+4. Bản thảo cần mã ngữ cảnh từ lượt đọc Truyện, nên lần đầu vẫn đọc sau Truyện; về lại thì cùng lúc.
+5. Về lại Ý tưởng khi đang mở một ý thì đọc lại ý đó, thêm ba lượt lệnh: Bất biến 1 đòi giữ mục đang chọn, Bất biến 6 cấm giữ nội dung. Giữ vậy?

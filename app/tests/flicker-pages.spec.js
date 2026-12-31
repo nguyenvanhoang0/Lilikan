@@ -226,8 +226,7 @@ test("P-E79 part 2 keeps the filter, the open idea and the scroll of the Ideas t
   expect(await callsOf(page, "ideaList")).toBe(lists + 1);
 });
 
-// Timeline và Wiki đã tự trả chỗ cuộn từ trước; Ý tưởng thì chưa.
-test("P-E79 part 2 gives a tab back its own scroll position after a shorter tab", async ({
+test("P-E79 part 2 gives a tab back its own scroll position after scrolling in another tab", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1100, height: 600 });
@@ -250,9 +249,10 @@ test("P-E79 part 2 gives a tab back its own scroll position after a shorter tab"
   await pane.evaluate((node) => node.scrollBy(0, 9999));
   const bottom = await scroll();
   // Bấm từ mã để trình duyệt không tự cuộn tới dải tab.
-  await tab(page, "Lưu trữ").evaluate((node) => node.click());
-  await expect(page.getByText(/^Mục đã xóa/)).toBeVisible();
-  await expect.poll(scroll).toBeLessThan(bottom);
+  await tab(page, "Wiki").evaluate((node) => node.click());
+  await expect(page.getByText("9 hồ sơ")).toBeAttached();
+  await pane.evaluate((node) => (node.scrollTop = 40));
+  await expect.poll(scroll).toBe(40);
   await tab(page, "Ý tưởng").evaluate((node) => node.click());
   await expect(rows).toHaveCount(6);
   await expect.poll(scroll).toBe(bottom);
