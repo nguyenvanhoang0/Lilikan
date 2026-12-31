@@ -155,7 +155,8 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 - **Ca đỏ trên mã cũ:** 1, 4, 5, 6, 8 và hai ca Bất biến 1 (bộ lọc, ý đang mở; chỗ cuộn từng tab). Ca 3 và 7 là hồi quy, xanh trên mã cũ.
 - **Sửa cách đợi ở ca sẵn có:** `list-reader.spec.js` «case 2 a late answer for an earlier item is dropped».
 - **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts` (chỗ duy nhất đọc tham số), `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte` (chỉ thứ tự hiện), `structure/LiveChapters.svelte`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 578 ca đạt. Playwright 2.959 ca xanh. `flicker-pages.spec.js` lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier, `node --test` 651 ca đạt. Playwright 3.001 ca xanh sau khi gộp `main`. `flicker-pages.spec.js` lặp 10/10, ca 8 viết lại cũng lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
+- **Gộp `main` 31/12 chiều** (gỡ xung đột với P-F63 ở `StudioPage.svelte`): đầu trang cũ không còn, nên cả hàng tab và khung viết hiện cùng một nhịp; tên trên dải khung cửa sổ đổi cùng nhịp đó, khi đã có số Chương. Ca 8 nay đo tên trên giấy và tên trên dải khung; bỏ nhịp chung thì ca đỏ (dải khung đổi ba lần thay vì một).
 - **Chạm PR khác** (bên gộp sau lấy `main`): #1296, #1521, #1556, #1557, #1568, #1569, #1577.
 - **Tiêu hao:** không đo được % hạn mức; 2 phiên; ngữ cảnh khoảng 150k mỗi phiên.
 
