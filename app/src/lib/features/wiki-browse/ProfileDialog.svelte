@@ -17,6 +17,10 @@
     close: string;
     disabled?: boolean;
     busy?: boolean;
+    // Nút đóng là lựa chọn nên theo, ví dụ «Giữ bản cũ», nên mang màu của nút chính.
+    closeFirst?: boolean;
+    // Câu cho lỗi ghi; bỏ trống thì theo mã lỗi.
+    explain?: (error: unknown) => string;
     // Trả việc cần làm khi hộp đã đóng hẳn, ví dụ hiện thông báo.
     onsubmit?: () => Promise<Announce | void>;
     // Hộp đã đóng hẳn và focus đã về nơi mở. `unsure`: lượt ghi cuối lỗi nên màn cần đọc lại.
@@ -30,6 +34,8 @@
     close,
     disabled = false,
     busy = false,
+    closeFirst = false,
+    explain = errorText,
     onsubmit,
     onclosed,
     children,
@@ -59,8 +65,7 @@
     // `Dialog` đưa focus vào nút × trước; hộp có ô nhập thì bắt đầu ở ô đó, không thì ở nút an toàn.
     void tick().then(() => {
       const field = root.querySelector<HTMLInputElement>(".content input");
-      const target =
-        field ?? root.querySelector<HTMLElement>("footer button:not(.primary)");
+      const target = field ?? root.querySelector<HTMLElement>("footer button");
       target?.focus();
       if (field?.type === "text") field.select();
     });
@@ -88,19 +93,20 @@
     <div class="content">
       {@render children()}
       {#if error}
-        <NoticeBand tone="error" message={errorText(error)} actions={retry} />
+        <NoticeBand tone="error" message={explain(error)} actions={retry} />
       {/if}
     </div>
     {#snippet footer()}
       <Button
         label={close}
+        variant={closeFirst ? "primary" : "secondary"}
         disabled={pending || busy}
         onclick={() => (open = false)}
       />
       {#if primary}
         <Button
           label={primary}
-          variant="primary"
+          variant={closeFirst ? "secondary" : "primary"}
           {disabled}
           busy={pending}
           onclick={(event: MouseEvent) => {

@@ -345,6 +345,7 @@ mod edit;
 mod label;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
+mod extent;
 mod marks;
 pub use marks::{Mark, MarkJson};
 mod scene_times;

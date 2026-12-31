@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::common::{error::AppError, id::DocId};
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
-    n3_editor::EdDocOpenRes,
+    n3_editor::{EdDocOpenRes, read_doc_language},
     n4_versions::{Revision, find_revision, read_content, read_main_tip},
 };
 
@@ -160,6 +160,7 @@ fn resolve_target(
                 resume_relocated: false,
                 fallback: None,
                 lost_version_id: None,
+                language_tag: read_doc_language(conn, doc_id)?,
             })
         } else {
             None

@@ -27,10 +27,10 @@ fn rejects_reversed_chapters_on_replacement() {
 #[test]
 fn single_chapter_counts_on_create_and_replacement() {
     let f = ready();
-    let id = f.add(&f.edge(MASTER, 0, 1, vec![f.span(3, 3)])).unwrap();
-    let other = f.add(&f.edge(MASTER, 2, 1, vec![f.span(4, 4)])).unwrap();
+    let id = f.add(&f.edge(BOSS, 0, 1, vec![f.span(3, 3)])).unwrap();
+    let other = f.add(&f.edge(BOSS, 2, 1, vec![f.span(4, 4)])).unwrap();
     assert_issue(
-        f.invalid(&f.edge(MASTER, 3, 1, vec![f.span(2, 3)])),
+        f.invalid(&f.edge(BOSS, 3, 1, vec![f.span(2, 3)])),
         "type_id",
         "max_count_exceeded",
     );
@@ -44,7 +44,7 @@ fn single_chapter_counts_on_create_and_replacement() {
     replace_spans(&f.vault, f.context, id, &[f.span(2, 2)]).unwrap();
     replace_spans(&f.vault, f.context, other, &[f.span(3, 3)]).unwrap();
     assert_issue(
-        f.invalid(&f.edge(MASTER, 3, 1, vec![f.span(3, 4)])),
+        f.invalid(&f.edge(BOSS, 3, 1, vec![f.span(3, 4)])),
         "type_id",
         "max_count_exceeded",
     );
@@ -76,12 +76,14 @@ fn zero_boundaries_remove_before_adding() {
     }).unwrap();
     let world = |start, end| Span {
         id: Uuid::new_v4(),
-        start: Bound::World(start),
-        end: Bound::World(end),
+        period: Period::Between {
+            start: Bound::World(start),
+            end: Bound::World(end),
+        },
         note: None,
     };
-    f.add(&f.edge(MASTER, 0, 1, vec![world(-10., 0.)])).unwrap();
-    let id = f.add(&f.edge(MASTER, 2, 1, vec![world(0., 10.)])).unwrap();
+    f.add(&f.edge(BOSS, 0, 1, vec![world(-10., 0.)])).unwrap();
+    let id = f.add(&f.edge(BOSS, 2, 1, vec![world(0., 10.)])).unwrap();
     replace_spans(&f.vault, f.context, id, &[world(1., 10.)]).unwrap();
     assert_issue(
         f.reject("input.invalid", || {

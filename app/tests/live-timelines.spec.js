@@ -9,8 +9,11 @@ const btn = (p, name) => p.getByRole("button", { name, exact: true });
 const dialog = (p) => p.getByRole("dialog");
 const independent = (p) => p.getByRole("radio", { name: "Độc lập" });
 const field = (p) => dialog(p).getByRole("textbox");
-// Tạo xong hay bấm một dòng thì mở màn Timeline (phiếu P-E19).
+// Tạo xong, bấm đúp hay Enter ở một dòng thì mở màn Timeline (phiếu P-E19, P-F73).
 const opened = (p, name) => p.getByRole("heading", { name, level: 1 });
+const rows = (p) => p.locator("[data-item]");
+const reader = (p) => p.locator("[data-list-reader-page]");
+const lastScenes = (p) => reader(p).locator("[data-last-scene]");
 const place = (p) => p.locator("[data-timeline-place]");
 async function open(p, patch = {}, faults = [], query = "") {
   await p.addInitScript(
@@ -65,9 +68,9 @@ test("retry after commit, reload and open the new timeline", async ({
   await expect(p.locator("[data-toast]")).not.toContainText("Hoàn tác");
   await p.goto("/#/p/timelines");
   await p.reload();
-  const river = p.locator("[data-timeline]").filter({ hasText: "Sông" });
+  const river = rows(p).filter({ hasText: "Sông" });
   await expect(river).toHaveCount(1);
-  await river.click();
+  await river.dblclick();
   await expect(opened(p, "Sông")).toBeVisible();
   await expect(p).toHaveURL(/p\/timeline\?timeline=[0-9a-f-]+$/);
 });
@@ -89,9 +92,7 @@ test("library off still permits a story; story off keeps name", async ({
   await btn(p, "Tạo").click();
   await expect(place(p)).toContainText("Soạn thảo ›");
   await p.goBack();
-  await expect(
-    p.locator("[data-timeline]").getByText("Gió", { exact: true }),
-  ).toHaveCount(1);
+  await expect(rows(p).getByText("Gió", { exact: true })).toHaveCount(1);
 });
 test("a concurrent story creation selects the original", async ({
   page: p,
@@ -108,7 +109,7 @@ test("a concurrent story creation selects the original", async ({
 test("read only", async ({ page: p }) => {
   await open(p, {}, [], "?vault=read-only");
   await expect(btn(p, "+ Timeline")).toBeDisabled();
-  await expect(p.locator("[data-timeline]").first()).toBeVisible();
+  await expect(rows(p).first()).toBeVisible();
 });
 test("empty without library context", async ({ page: p }) => {
   await open(p, { library_context_id: null, timelines: [], stories: [] });
@@ -132,12 +133,12 @@ test("one call for 500 stories, 1000 rows fit 840 px", async ({ page: p }) => {
     story_title: i === 0 ? "Chủ" : null,
   }));
   await open(p, { stories, timelines });
-  const rows = p.locator("[data-timeline]");
-  await expect(rows).toHaveCount(1000);
-  await expect(rows.first()).toContainText("Chủ");
+  // Chỉ vẽ các dòng nhìn thấy; tổng số đọc ở `aria-setsize`.
+  await expect(rows(p).first()).toHaveAttribute("aria-setsize", "1000");
+  expect(await rows(p).count()).toBeLessThan(60);
   expect(await calls(p, list)).toHaveLength(1);
   expect(
-    await rows.evaluateAll((rs) =>
+    await rows(p).evaluateAll((rs) =>
       rs.every(
         (r) =>
           r.scrollWidth <= r.clientWidth &&
@@ -145,6 +146,9 @@ test("one call for 500 stories, 1000 rows fit 840 px", async ({ page: p }) => {
       ),
     ),
   ).toBe(true);
+  await rows(p).first().click();
+  await expect(reader(p)).toContainText("Chủ · 0 cảnh");
+  await btn(p, "Danh sách").click();
   await btn(p, "+ Timeline").click();
   const box = await dialog(p).boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0);
@@ -165,9 +169,7 @@ test("the Library tab retries failed reads in place", async ({ page: p }) => {
   const panel = p.getByRole("tabpanel", { name: "Timeline" });
   await expect(panel.getByRole("alert")).toBeVisible();
   await btn(panel, "Thử lại").click();
-  await expect(panel.locator("[data-timeline]")).toContainText([
-    "Mùa gió chướng",
-  ]);
+  await expect(panel.locator("[data-item]")).toContainText(["Mùa gió chướng"]);
   expect(await calls(p, list)).toHaveLength(2);
 });
 
@@ -185,12 +187,10 @@ test("a failed reread after creating closes the dialog and offers a retry", asyn
   await expect(btn(p, "Tạo")).toHaveCount(0);
   await expect(p).toHaveURL(/p\/timelines$/);
   await btn(p, "Thử lại").click();
-  await expect(
-    p.locator("[data-timeline]").filter({ hasText: "Sông" }),
-  ).toHaveCount(1);
+  await expect(rows(p).filter({ hasText: "Sông" })).toHaveCount(1);
   expect(await calls(p, create)).toHaveLength(1);
 });
-test("standalone timelines come before the ones of a story", async ({
+test("timelines of a story come before the standalone ones", async ({
   page: p,
 }) => {
   await open(p);
@@ -200,10 +200,141 @@ test("standalone timelines come before the ones of a story", async ({
   await btn(p, "Tạo").click();
   await expect(opened(p, "Vùng nước")).toBeVisible();
   await p.goBack();
-  await expect(p.locator("[data-timeline] b")).toHaveText([
-    "Vùng nước",
-    "Mùa gió chướng",
+  await expect(p.getByRole("listbox").getByRole("group")).toHaveCount(2);
+  await expect(rows(p)).toContainText(["Mùa gió chướng", "Vùng nước"]);
+  // Quay lại thì đứng đúng Timeline vừa mở.
+  await expect(rows(p).last()).toHaveAttribute("aria-selected", "true");
+  await expect(reader(p)).toContainText("Không gắn Truyện · 0 mục");
+  await expect(reader(p)).toContainText(
+    "Timeline này còn trống. Mở ra để thêm cảnh hoặc sự kiện đầu tiên.",
+  );
+});
+
+test("P-F73 case 1 one click reads the last scenes, two open the timeline", async ({
+  page: p,
+}) => {
+  await open(p);
+  await expect(p.getByRole("group", { name: "Thuộc Truyện" })).toBeVisible();
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveCount(3);
+  await expect(reader(p)).toContainText(/Mùa gió chướng · \d+ cảnh/);
+  await expect(p).toHaveURL(/p\/timelines$/);
+  await rows(p).first().dblclick();
+  await expect(place(p)).toHaveText("Soạn thảo › Mùa gió chướng");
+  await p.goBack();
+  await expect(rows(p).first()).toHaveAttribute("aria-selected", "true");
+  await expect(lastScenes(p)).toHaveCount(3);
+});
+
+test("P-F73 case 1 the keyboard alone reads and opens", async ({ page: p }) => {
+  await open(p);
+  await btn(p, "+ Timeline").focus();
+  await p.keyboard.press("Tab");
+  await expect(lastScenes(p)).toHaveCount(3);
+  await p.keyboard.press("Enter");
+  await expect(place(p)).toHaveText("Soạn thảo › Mùa gió chướng");
+});
+
+const scene = (scene_id, title) => ({
+  scene_id,
+  title,
+  summary: null,
+  type_code: null,
+  arc_ids: [],
+});
+const written = (count) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...scene("w" + index, "Đã viết " + (index + 1)),
+    number: "12." + (index + 1),
+    needs_reattach: false,
+  }));
+const planned = ["Dời nhà", "Ra chợ nổi"].map((title) => ({
+  ...scene(title, title),
+  volume_id: null,
+}));
+const narrative = (scenes) => ({
+  command: "tlNarrativeList",
+  patch: {
+    chapters: [
+      {
+        chapter_id: "c12",
+        kind_id: "chapter",
+        number: 12,
+        title: "",
+        volume_id: null,
+        scenes,
+      },
+    ],
+    planned,
+  },
+});
+
+// Quyết định TL 30/12 trên PR #1534.
+test("P-F73 40 written scenes and 2 planned ones show the last written", async ({
+  page: p,
+}) => {
+  await open(p, {}, [narrative(written(40))]);
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveText([
+    /12\.38\s*Đã viết 38/,
+    /12\.39\s*Đã viết 39/,
+    /12\.40\s*Đã viết 40/,
   ]);
+});
+
+test("P-F73 a story without written scenes shows its planned ones", async ({
+  page: p,
+}) => {
+  await open(p, {}, [narrative([])]);
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveText([
+    /Dự kiến\s*Dời nhà/,
+    /Dự kiến\s*Ra chợ nổi/,
+  ]);
+});
+
+test("P-F73 a standalone timeline shows its last three events", async ({
+  page: p,
+}) => {
+  const events = ["Lập làng", "Lũ lớn", "Đắp đê", "Mở chợ"];
+  const timeline = {
+    context_id: "library",
+    timeline_id: "tl-river",
+    kind: "standalone",
+    name: "Sông",
+  };
+  const row = { ...timeline, story_id: null, story_title: null };
+  await open(p, { timelines: [{ ...row, scene_count: 4 }] }, [
+    {
+      command: "tlViewGet",
+      replace: {
+        timeline,
+        volumes: [],
+        chapters: [],
+        unallocated: events.map((title) => scene(title, title)),
+        arcs: [],
+        scene_types: [],
+      },
+    },
+  ]);
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveText(events.slice(1));
+  await expect(reader(p)).toContainText("Không gắn Truyện · 4 mục");
+  await expect(reader(p)).not.toContainText("Dự kiến");
+});
+
+test("P-F73 case 8 a failed scene read keeps the list and is retried in place", async ({
+  page: p,
+}) => {
+  await open(p, {}, [
+    { command: "tlNarrativeList", callNumber: 1, code: "db.busy" },
+  ]);
+  await rows(p).first().click();
+  await expect(reader(p).getByRole("alert")).toBeVisible();
+  await expect(btn(reader(p), "Mở Timeline")).toBeEnabled();
+  await expect(rows(p).first()).toBeVisible();
+  await btn(reader(p), "Thử lại").click();
+  await expect(lastScenes(p)).toHaveCount(3);
 });
 test("P-E56 case 13 a locked choice uses the disabled system color in high contrast", async ({
   page: p,

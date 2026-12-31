@@ -22,7 +22,7 @@ use uuid::Uuid;
 use super::{
     clock,
     job::await_enrollment,
-    page_error,
+    navigation, page_error,
     process::{self, TestDirectory, mark_failure_reported, readings},
     replacement_fixture, stack,
     wait::{
@@ -55,10 +55,21 @@ fn hold_stage(data: &Path, stage: &str) {
     }
 }
 
-struct FixtureAssets;
+/// Trang của bộ thử. Thư mục chỉ có ở A, nơi ghi mốc WebView2 xin trang.
+struct FixtureAssets(Option<PathBuf>);
 
 impl Assets<Wry> for FixtureAssets {
     fn get(&self, key: &AssetKey) -> Option<Cow<'_, [u8]>> {
+        if key.as_ref() == "/index.html"
+            && let Some(data) = &self.0
+        {
+            navigation::record(
+                data,
+                replacement_fixture::current_generation(data),
+                clock::now(),
+                navigation::Event::PageRequested,
+            );
+        }
         (key.as_ref() == "/index.html")
             .then_some(Cow::Borrowed(include_bytes!("page.html").as_slice()))
     }
@@ -108,10 +119,13 @@ fn b17_desktop_child() {
     } else {
         context.config_mut().app.windows.clear();
     }
-    context.set_assets(Box::new(FixtureAssets));
+    context.set_assets(Box::new(FixtureAssets(
+        (role == "a").then(|| directory.clone()),
+    )));
     let before_plugin = directory.join(format!("{role}-before-single-instance"));
     let replacement_build = directory.join("replacement-build-started");
     let replacement_page = directory.join("a-replacement-page-load-finished");
+    let page_marks = directory.clone();
     let builder = tauri::Builder::default().any_thread().plugin(
         tauri::plugin::Builder::<Wry>::new("b17-before-single-instance")
             .setup(move |_, _| {
@@ -125,6 +139,12 @@ fn b17_desktop_child() {
                     && !replacement_page.is_file()
                 {
                     clock::publish(&replacement_page);
+                    navigation::record(
+                        &page_marks,
+                        replacement_fixture::REPLACEMENT_GENERATION,
+                        clock::now(),
+                        navigation::Event::TauriFinished,
+                    );
                 }
             })
             .build(),
@@ -145,6 +165,7 @@ fn b17_desktop_child() {
             let webview_requested = flags.join(format!("{role}-webview-requested"));
             let webview_built = flags.join(format!("{role}-webview-built"));
             let page_load = flags.join(format!("{role}-page-load-finished"));
+            let initial_marks = flags.clone();
             let adapter_ready = flags.join(format!("{role}-adapter-ready"));
             fs::create_dir(&webview_data).unwrap();
             let stage = flags.join(format!("{role}-stage"));
@@ -156,7 +177,20 @@ fn b17_desktop_child() {
             });
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
-                let name: String = serde_json::from_str(event.payload()).unwrap();
+                let current = replacement_fixture::current_generation(&markers);
+                let Some(name) = navigation::accept_checkpoint(event.payload(), current) else {
+                    clock::publish(&markers.join(format!("{role}-stale-checkpoint")));
+                    return;
+                };
+                // Trang ban đầu và trang thay dùng hai tên mốc cho cùng một ý: trang đã chạy.
+                if role == "a" && (name == "webview-loaded" || name == "replacement-page-ready") {
+                    navigation::record(
+                        &markers,
+                        current,
+                        clock::now(),
+                        navigation::Event::PageReady,
+                    );
+                }
                 if name == "replacement-page-ready" && role == "a" {
                     clock::publish(&markers.join("a-replacement-scenario-ready"));
                 }
@@ -288,6 +322,14 @@ fn b17_desktop_child() {
                 .on_page_load(move |_, payload| {
                     if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {
                         clock::publish(&page_load);
+                        if a {
+                            navigation::record(
+                                &initial_marks,
+                                0,
+                                clock::now(),
+                                navigation::Event::TauriFinished,
+                            );
+                        }
                     }
                 })
                 .maximized(a && mode == "maximized")
@@ -551,7 +593,24 @@ pub(super) fn wait_for_phase(
         });
         writeln!(io::stderr().lock(), "B52_PHASE {trace}").unwrap();
     }
+    if let Err(error) = &result
+        && error.timed_out()
+        && let Some(pid) = process::running_pid("A")
+    {
+        // Lấy trước khi `report_wait` làm đỏ ca, vì khi đó A và các tiến trình con bị dọn.
+        capture_timeout(pid, start);
+    }
     report_wait(target, result);
+}
+
+/// Bằng chứng của A đã quá hạn: tiến trình con WebView2, rồi ngăn xếp nếu máy có debugger.
+fn capture_timeout(pid: u32, started: Duration) {
+    if measure_startup() {
+        stack::report_webview_processes(pid);
+    }
+    if let Some(debugger) = std::env::var_os(stack::DEBUGGER) {
+        stack::begin(debugger, pid, started).join().unwrap();
+    }
 }
 
 fn report_wait(message: &str, result: Result<(), Box<Failure>>) {
@@ -623,11 +682,12 @@ fn await_prepared(
         && clock::now() >= started + limit
         && !data.join("prepared").is_file()
         && primary.try_wait().is_none()
-        && let Some(debugger) = std::env::var_os(stack::DEBUGGER)
     {
-        stack::begin(debugger, primary.id(), started)
-            .join()
-            .unwrap();
+        capture_timeout(primary.id(), started);
+    }
+    if measure_startup() || result.is_err() {
+        let cutoff = started + limit;
+        navigation::report(&mut io::stderr().lock(), data, 0, cutoff, clock::now()).unwrap();
     }
     result
 }
@@ -694,7 +754,7 @@ mod startup_test;
 pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
     // Đọc kết cục của đúng dòng đầu. Bộ quan sát không tham gia ghi hay chạy migration.
     let db = Connection::open_with_flags(
-        data.join("diagnostics.sqlite3"),
+        data.join("diagnostics/diagnostics.sqlite3"),
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .unwrap();

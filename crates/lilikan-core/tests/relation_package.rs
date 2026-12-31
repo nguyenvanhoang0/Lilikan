@@ -382,8 +382,7 @@ fn capture(
 fn span(start: Bound, end: Bound) -> Span {
     Span {
         id: Uuid::new_v4(),
-        start,
-        end,
+        period: Period::Between { start, end },
         note: Some("giữ nguyên".into()),
     }
 }
@@ -629,7 +628,9 @@ fn refuses_malformed_records_before_writing() {
     let f = Case::new();
     f.story_of_the_ferry();
     type Edit = fn(&mut Value);
-    let edits: [Edit; 8] = [
+    let edits: [Edit; 10] = [
+        |r| r["spans"][0]["before_story"] = json!(1),
+        |r| r["spans"][0]["before_story"] = json!(true),
         |r| drop(r.as_object_mut().unwrap().remove("secret")),
         |r| r["spans"][0]["start_mode"] = json!("calendar"),
         |r| r["spans"][0]["start_mode"] = json!("scene"),
@@ -679,4 +680,60 @@ fn accepts_packages_without_relations() {
     let target = empty_vault(&dir);
     imports::import(&target, &path, &[]).unwrap();
     assert_eq!(dump(&target, "SELECT 1 FROM wiki_profiles").len(), 3);
+}
+
+/// Gói ghi trước P-G06: khoảng không có trường `before_story`.
+fn older_package(f: &Case) -> PathBuf {
+    let codec = Altered(|record: &mut Value| {
+        let spans = record.get_mut("spans").and_then(Value::as_array_mut);
+        for span in spans.into_iter().flatten() {
+            span.as_object_mut().unwrap().remove("before_story");
+        }
+    });
+    f.capture_with(PackageScope::Story(f.story.0), &codec)
+        .unwrap()
+}
+
+// Nghiệm thu P-G06: 6. Phục hồi, nhập vào kho chưa có rồi kho đã có quan hệ đó, cả gói cũ.
+#[test]
+fn carries_relations_before_the_story() {
+    let f = Case::new();
+    let both = vec![
+        Span {
+            id: Uuid::new_v4(),
+            period: Period::BeforeStory,
+            note: Some("mười năm trước".into()),
+        },
+        f.chapters(1, 2),
+    ];
+    let edge = f.edge(f.ty("vợ chồng"), 0, 1, both);
+    let path = f.package();
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+    assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        imports::import(&target, &path, &[]).unwrap();
+        assert_eq!(relation_rows(&target), relation_rows(&f.v));
+    }
+}
+
+// Nghiệm thu P-G06: 6, vế gói cũ. Nhập lại vào kho đã có không coi là khác.
+#[test]
+fn reads_packages_written_before_the_flag() {
+    let f = Case::new();
+    f.story_of_the_ferry();
+    let unknown = vec![span(Bound::Unknown, Bound::Unknown)];
+    let edge = f.edge(f.ty("kính trọng"), 0, 1, unknown);
+    let path = older_package(&f);
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+    assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        imports::import(&target, &path, &[]).unwrap();
+        assert_eq!(relation_rows(&target), relation_rows(&f.v));
+    }
 }

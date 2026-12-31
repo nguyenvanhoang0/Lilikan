@@ -1,29 +1,44 @@
-<!-- Hộp chọn Truyện cho «Dùng trong Truyện…» và «Sao chép để dùng riêng…» (phiếu P-F12). Truyện không chọn được vẫn
-     hiện, mờ và nói lý do. -->
+<!-- Hộp chọn Truyện cho «Dùng trong Truyện…» và «Sao chép…», dùng chung cho Ý tưởng và Wiki (phiếu P-F12, P-F16).
+     Truyện không chọn được vẫn hiện, mờ và nói lý do. Mọi chữ do nơi gọi đưa vào, đã qua t(). -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import { t } from "../../i18n/translate";
   import { foldVi } from "../../text/fold-vi";
-  import Button from "../../ui/basic/Button.svelte";
-  import { nextIndex } from "../../ui/basic/roving";
-  import TextField from "../../ui/basic/TextField.svelte";
-  import Dialog from "../../ui/overlay/Dialog.svelte";
-  import type { AttachOutcome } from "./actions";
-  import { message } from "./idea-editor.svelte";
-  import type { IdeaScope } from "./ideas";
+  import Button from "../basic/Button.svelte";
+  import { nextIndex } from "../basic/roving";
+  import TextField from "../basic/TextField.svelte";
+  import Dialog from "./Dialog.svelte";
 
+  interface Story {
+    readonly id: string;
+    readonly label: string;
+  }
   // `reason` có chữ thì Truyện đó không chọn được.
-  type Row = IdeaScope & { readonly reason?: string };
+  type Row = Story & { readonly reason?: string };
+
+  interface Labels {
+    readonly search: string;
+    readonly list: string;
+    readonly loading: string;
+    readonly empty: string;
+    readonly noMatch: string;
+    readonly cancel: string;
+    readonly retry: string;
+  }
 
   interface Props {
     open: boolean;
     title: string;
     crumb: string;
     hint: string;
+    // Câu nói trước điều không đi theo, nằm dưới `hint`.
+    note?: string;
     submitLabel: string;
+    labels: Labels;
     load: () => Promise<readonly Row[]>;
     // Trả câu lỗi thì hộp ở lại. Trả hàm là đã xong: hàm chạy sau khi hộp đóng và trả focus.
-    onsubmit: (story: IdeaScope) => Promise<AttachOutcome>;
+    onsubmit: (story: Story) => Promise<string | (() => void)>;
+    // Câu cho lỗi mà `load` ném ra.
+    formatError: (error: unknown) => string;
   }
 
   let {
@@ -31,9 +46,12 @@
     title,
     crumb,
     hint,
+    note,
     submitLabel,
+    labels,
     load,
     onsubmit,
+    formatError,
   }: Props = $props();
 
   let rows = $state.raw<readonly Row[]>([]);
@@ -74,7 +92,7 @@
       const result = await load();
       if (current === generation) rows = result;
     } catch (problem) {
-      if (current === generation) loadError = message(problem);
+      if (current === generation) loadError = formatError(problem);
     } finally {
       if (current === generation) loading = false;
     }
@@ -120,22 +138,19 @@
   <div class="body">
     <p class="crumb">{crumb}</p>
     <p>{hint}</p>
-    <TextField
-      label={t("ideas.stories.search")}
-      bind:value={query}
-      disabled={sending}
-    />
+    {#if note}<p>{note}</p>{/if}
+    <TextField label={labels.search} bind:value={query} disabled={sending} />
     {#if loading}
-      <p role="status">{t("ideas.stories.loading")}</p>
+      <p role="status">{labels.loading}</p>
     {:else if loadError}
       <div role="alert">
         {loadError}
-        <Button label={t("ideas.live.retry")} onclick={() => void read()} />
+        <Button label={labels.retry} onclick={() => void read()} />
       </div>
     {:else if visible.length === 0}
-      <p>{t(rows.length ? "ideas.stories.no_match" : "ideas.stories.empty")}</p>
+      <p>{rows.length ? labels.noMatch : labels.empty}</p>
     {:else}
-      <ul role="listbox" aria-label={t("ideas.stories.label")} bind:this={list}>
+      <ul role="listbox" aria-label={labels.list} bind:this={list}>
         {#each visible as row, index (row.id)}
           <li
             role="option"
@@ -155,13 +170,13 @@
   </div>
   {#snippet footer()}
     <Button
-      label={t("ideas.attach.cancel")}
+      label={labels.cancel}
       disabled={sending}
       onclick={() => (open = false)}
     />
     <Button
       variant="primary"
-      label={error ? t("ideas.live.retry") : submitLabel}
+      label={error ? labels.retry : submitLabel}
       disabled={!target}
       busy={sending}
       onclick={() => void submit()}

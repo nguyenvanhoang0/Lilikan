@@ -17,7 +17,7 @@ mod process_test;
 mod replacement;
 mod replacement_fixture;
 pub(super) mod stack;
-use super::incident::desktop_wait as wait;
+use super::incident::{desktop_navigation as navigation, desktop_wait as wait};
 use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
 use fixture::{
@@ -347,7 +347,7 @@ fn expect_startup_forwarding(mode: &str) {
         "B must exit before setup ({mode})"
     );
     assert!(
-        !data.join("diagnostics.sqlite3").exists(),
+        !data.join("diagnostics/diagnostics.sqlite3").exists(),
         "B must not create diagnostics ({mode})"
     );
     let signals = fs::read_to_string(data.join("receiver-signals")).unwrap_or_default();

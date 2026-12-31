@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, khung hồ sơ Wiki, Cần xử lý, Quyển, bộ thử.
-- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). Hàng 8f đến 8i từ duyệt [#1535](https://github.com/nguyenvanhoang0/Lilikan/pull/1535), [#1547](https://github.com/nguyenvanhoang0/Lilikan/pull/1547); làm sau khi đợt #1578 gộp. TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md).
+- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). Hàng 8i từ duyệt [#1535](https://github.com/nguyenvanhoang0/Lilikan/pull/1535), [#1547](https://github.com/nguyenvanhoang0/Lilikan/pull/1547); làm sau khi đợt #1578 gộp. TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 92–132 | 92–132 | 209 |
 | 2 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 395–440 | 395–440 | 108 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 48–130 | 48–130 | 328 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 51–134 | 51–134 | 340 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 175–290 | 175–290 | 368 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 1–160 | 1–160 | 469 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/compare_pasted.rs` | dòng 335–350 | 335–350 | 78 |
@@ -40,12 +40,15 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 8c | Trang soạn hồ sơ Wiki: lượt ghi xếp hàng không có hạn chờ; lõi im lặng thì các ô sau không lưu, không rời trang, không đóng được cửa sổ | bọc lượt gửi và lượt đọc lại bằng `withDeadline` như Ý tưởng, Tiến độ; ca giữ câu trả lời rồi tua đồng hồ như `pending-saves.spec.js` |
 | 8d | `bridge/sample-wiki-fields.ts` chép tay 14 mục, 6 trường và luật tóm tắt, không ca nào so lại; tóm tắt đếm khác lõi | một ca Node so với `danh_muc_ma.toml`; tóm tắt đếm chữ nhìn thấy như lõi, dùng chung một bộ ca JSON với bộ thử Rust |
 | 8e | `playwright.config.ts` chưa bật `forbidOnly`: sót một `test.only` thì CI chỉ chạy ca đó mà vẫn xanh | bật khi chạy ở CI |
-| 8f | «Đã hiểu» bấm bằng phím ngoài Thư viện: focus về `body` | chờ dải mất rồi mới chuyển focus vào vùng trang; ca ở một trang ngoài Thư viện |
-| 8g | Màn «Chưa mở được kho» nêu đường dẫn của kho khác khi thư mục vừa chọn chưa đăng ký | lấy đường dẫn của yêu cầu vừa hỏng, như «Thử lại» đang làm |
-| 8h | Trang đứng yên khi tải lại vẫn đọc điểm Viết tiếp; đọc lỗi thì cả trang bị thay bằng «Đọc lại» | `staysPut()` đúng thì không đọc |
 | 8i | Nhập lại gói có Chương mà lượt duyệt đã bị bỏ vì mốc không có trong gói: lần nào cũng báo khác | coi là giống khi mốc không có ở cả hai nơi và máy chưa có lượt duyệt của Chương đó |
 | 8k | Bản đại diện của mốc Đã đăng chọn theo ba luật khác nhau (`m09_pub`: `insert_publication`, `bind_publication`, `latest_bound`) | một hàm dùng chung: Doc chính, không có thì bản đầu; ca «Doc phần đứng trước Doc chính, sửa liên kết: mốc giữ nguyên» |
 | 8l | Muốn ghi «Chương 80» phải đọc cả danh sách Chương mỗi lần đổi trang (`writing-place.svelte.ts`, thẻ Viết tiếp); mở một Chương đã có tên cũng dựng nhãn của mọi Chương (`export/mod.rs`, `chapter_markdown`) | `lib_doc_place_get` trả thêm số Chương (phiếu cho phép); chỉ dựng nhãn khi tên Chương trống; ghi số đo ở Truyện 20.000 Chương |
+| 8m | Ca gửi lại của `cfg_scope_set` chỉ thử khi giá trị chưa đổi (duyệt #1575) | thêm chuỗi: `en` (lượt A), `fr` (lượt B), gửi lại A: không ghi, trả `fr` |
+| 8n | Không ca gộp hồ sơ nào có bài **đã ẩn sẵn** ở hồ sơ nguồn vào mục đang ẩn của hồ sơ đích (duyệt #1488) | thêm một mục như vậy vào `the_preview_counts_what_the_hidden_parent_covers` |
+| 8o | Ca 7 của P-G41 chưa dùng bộ ghi hỏng thật (duyệt #1546) | mở tệp chẩn đoán bị từ chối ghi: lưu Chương vẫn chạy, không chờ |
+| 8q | Hộp Sao chép hồ sơ nêu tên trường bị bỏ mà không ca nào vẽ danh sách đó; ba lệnh Dùng chung chưa có ca so cầu mẫu với lõi thật (duyệt #1581) | bộ mẫu bỏ một trường khác kiểu; một chuỗi lệnh chạy ở cả hai bên |
+| 8r | `require_exit_checkpoint` trong `finish` (`tests/incident.rs`) bỏ đi thì mọi ca vẫn xanh; chú thích của `report` chưa nói phải đọc `marks` khi thiếu bộ nghe (duyệt #1275) | tách phần quyết định thành hàm có ca; thêm một câu chú thích |
+| 8p | Hai tệp ca đếm tiếng chép tay có thể lệch nhau (duyệt #1511) | bỏ khi P-G35 đọc thẳng một tệp; chưa gộp thì thêm phép so ở `tools/` |
 
 **Chỉ thêm ca thử, mã đang đúng:**
 

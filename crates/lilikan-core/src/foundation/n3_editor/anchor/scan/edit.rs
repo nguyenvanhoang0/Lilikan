@@ -143,7 +143,7 @@ fn same_first_word(old: &[char], new: &[char]) -> bool {
 }
 
 /// Dấu rời của NFD thuộc về từ, nếu không một chữ tiếng Việt bị cắt giữa chừng.
-fn is_word(c: char) -> bool {
+pub(super) fn is_word(c: char) -> bool {
     c.is_alphanumeric() || is_combining_mark(c)
 }
 
@@ -171,7 +171,7 @@ fn single(text: &[char], excerpt: &[char]) -> Option<usize> {
 /// So theo khối trước để đoạn dài giống nhau không phải so từng chữ.
 const CHUNK: usize = 32;
 
-fn common_prefix(a: &[char], b: &[char]) -> usize {
+pub(super) fn common_prefix(a: &[char], b: &[char]) -> usize {
     let chunks = a
         .as_chunks::<CHUNK>()
         .0
@@ -187,7 +187,7 @@ fn common_prefix(a: &[char], b: &[char]) -> usize {
         .count()
 }
 
-fn common_suffix(a: &[char], b: &[char]) -> usize {
+pub(super) fn common_suffix(a: &[char], b: &[char]) -> usize {
     let chunks = a
         .as_rchunks::<CHUNK>()
         .1

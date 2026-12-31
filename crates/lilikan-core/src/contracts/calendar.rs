@@ -104,6 +104,17 @@ pub mod v1 {
         pub start_world_min: Option<f64>,
         /// Giờ cuối đã đặt hoặc suy ra. Trống nếu chưa có cả hai.
         pub end_world_min: Option<f64>,
+        /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu: chỉ có ngày thì 1.440. Trống là
+        /// chính xác tới phút hoặc chưa có giờ.
+        #[serde(default)]
+        pub start_length_min: Option<f64>,
+        /// Như trên, cho giờ cuối đã đặt hoặc suy ra.
+        #[serde(default)]
+        pub end_length_min: Option<f64>,
+        /// Điểm xếp trên trục thế giới, trống khi chưa có giờ. Xếp theo điểm này rồi theo thứ tự
+        /// kể: cảnh chỉ ghi tới ngày đứng ngay sau cảnh cùng ngày kể trước nó.
+        #[serde(default)]
+        pub axis_world_min: Option<f64>,
         /// Đúng nếu giờ cuối lấy từ giờ đầu cảnh kế tiếp trên cùng dòng theo thứ tự kể.
         pub end_inferred: bool,
         /// Trống khi liên kết đến lịch đã bỏ; phút thế giới vẫn được giữ.
@@ -216,7 +227,8 @@ pub mod v1 {
 
         /// Nếu thiếu giờ cuối, dùng giờ đầu của cảnh liền sau theo thứ tự kể và đặt
         /// `end_inferred`, chỉ khi cảnh đó đã có giờ đầu, cùng dòng, không sớm hơn và cách không
-        /// quá ngưỡng của Truyện. Không thì giờ cuối là `null`.
+        /// quá ngưỡng của Truyện. Hai mốc chồng nhau mà có mốc chưa ghi tới phút thì chưa rõ trước
+        /// sau. Không thì giờ cuối là `null`.
         /// Bên cung cấp kiểm lô 1 đến 500 ID trước khi tra. Ngoài cận trả `input.invalid`.
         fn scene_times(
             &self,

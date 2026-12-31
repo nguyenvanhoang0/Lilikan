@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 447 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 182–272 | 182–272 | 307 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 307 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 177 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
-| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–76 | 1–76 | 446 |
+| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 923 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 103–126 | 103–126 | 133 |
 | 9 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 851–851 | 851–851 | 81 |
@@ -36,7 +36,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 2. Chương đầu giữ ID, Doc, tên, lịch sử, phiên bản, nhãn tiến độ. Chương sau có ID và Doc mới, cùng Quyển, cùng ngôn ngữ, tên trống, đứng ngay sau.
 3. **Không neo nào thành `lost` vì lượt chia.** Neo nằm trọn một nửa thì ở nửa đó; neo vắt qua điểm chia theo Bảng ca.
 4. Một giao dịch cho cả hai Doc, vị trí, neo và phần của mọi mô-đun; một mô-đun lỗi thì quay lui hết.
-5. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chia; khác đi thì `conflict.state`, không ghi.
+5. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chia; khác đi thì `conflict.state`, không ghi. **Đổi tên** một trong hai Chương không tính là sửa.
 6. Chia không tính là chữ gõ và không đổi Sản lượng.
 
 ## Bảng ca
@@ -59,255 +59,11 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 11 | Ngắt sau khi ghi Doc mới; sau khi chuyển neo; giữa hai mô-đun | từng chỗ | như chưa chia |
 | 12 | Gửi lại cùng `op_id` | — | trả đúng hai Chương đã có |
 | 13 | Hoàn tác ngay; sau khi gõ thêm một chữ | — | như cũ, Chương mới không nằm lại ở Lưu trữ; `conflict.state` |
+| 13b | Chia, đặt tên Chương mới «Bến vắng» (việc app mời làm), rồi Hoàn tác; đổi tên Chương đầu rồi Hoàn tác | — | một Chương như cũ, Chương mới đi cùng tên của nó; Chương đầu giữ tên mới |
 | 14 | Mô-đun đang tắt | — | dữ liệu của nó vẫn được chuyển, để bật lại không mất neo |
 | 15 | Sao lưu, phục hồi, nhập gói sau khi chia | — | hai Chương và neo khớp |
 | 16 | Chương 50.000 tiếng, 500 neo | — | dưới 1 giây trên máy đo |
-|
- 
-1
-7
- 
-|
- 
-K
-h
-ô
-i
- 
-p
-h
-ụ
-c
- 
-m
-ộ
-t
- 
-m
-ố
-c
- 
-t
-r
-ư
-ớ
-c
- 
-l
-ú
-c
- 
-c
-h
-i
-a
- 
-(
-M
-D
--
-2
-4
-6
-)
- 
-|
- 
-—
- 
-|
- 
-đ
-ư
-ợ
-c
-,
- 
-k
-h
-ô
-n
-g
- 
-c
-h
-ặ
-n
-;
- 
-m
-ố
-c
- 
-t
-ạ
-o
- 
-l
-ú
-c
- 
-c
-h
-i
-a
- 
-m
-a
-n
-g
- 
-n
-h
-ã
-n
- 
-«
-T
-r
-ư
-ớ
-c
- 
-k
-h
-i
- 
-c
-h
-i
-a
-»
-,
- 
-v
-à
- 
-l
-ệ
-n
-h
- 
-đ
-ọ
-c
- 
-m
-ố
-c
- 
-t
-r
-ả
- 
-đ
-ư
-ợ
-c
- 
-«
-m
-ố
-c
- 
-n
-à
-y
- 
-c
-ó
- 
-t
-r
-ư
-ớ
-c
- 
-l
-ư
-ợ
-t
- 
-c
-h
-i
-a
- 
-v
-ớ
-i
- 
-C
-h
-ư
-ơ
-n
-g
- 
-1
-5
-»
- 
-đ
-ể
- 
-h
-ộ
-p
- 
-K
-h
-ô
-i
- 
-p
-h
-ụ
-c
- 
-n
-ó
-i
- 
-t
-r
-ư
-ớ
-c
- 
-r
-ằ
-n
-g
- 
-n
-ử
-a
- 
-s
-a
-u
- 
-s
-ẽ
- 
-c
-ó
- 
-ở
- 
-h
-a
-i
- 
-C
-h
-ư
-ơ
-n
-g
- 
-|
+| 17 | Khôi phục một mốc trước lúc chia (MD-246) | — | được, không chặn; mốc tạo lúc chia mang nhãn «Trước khi chia», và lệnh đọc mốc trả được «mốc này có trước lượt chia với Chương 15» để hộp Khôi phục nói trước rằng nửa sau sẽ có ở hai Chương |
 
 ## Phạm vi sửa
 
@@ -344,7 +100,7 @@ g
 
 ## Không làm
 
-Màn ([P-F05](P-F05-menu-tai-lieu-du-lenh.md), Phần 2).
+Màn ([P-F84](P-F84-chia-chuong-tai-con-tro.md)).
 
 ## Bàn giao
 

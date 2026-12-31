@@ -21,8 +21,12 @@ pub(super) fn coverage(
     position: impl Fn(&Bound) -> Option<Units>,
     (first, last): Units,
 ) -> Coverage {
-    let start = position(&span.start).map(|p| p.0);
-    let end = match &span.end {
+    // «Trước truyện» đã qua ở mọi Chương, kể cả Chương thêm lên đầu sau này.
+    let Some((from, to)) = span.between() else {
+        return Coverage::Past;
+    };
+    let start = position(from).map(|p| p.0);
+    let end = match to {
         Bound::Ongoing => Some(u64::MAX),
         bound => position(bound).map(|p| p.1),
     };
@@ -36,7 +40,7 @@ pub(super) fn coverage(
     match (start, end) {
         (Some(_), Some(_)) => Coverage::Certain,
         // Chưa rõ lúc kết thúc thì ít nhất vẫn có ở đúng đơn vị bắt đầu.
-        (Some(s), None) if s >= first && span.end == Bound::Unknown => Coverage::Certain,
+        (Some(s), None) if s >= first && *to == Bound::Unknown => Coverage::Certain,
         _ => Coverage::Unclear,
     }
 }
