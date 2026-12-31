@@ -10,6 +10,7 @@ use Bound::*;
 mod cases;
 mod change_cases;
 mod history_cases;
+mod many_cases;
 mod query_cases;
 mod recheck_cases;
 mod relation_cases;

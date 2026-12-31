@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). Chủ dự án chốt 31/12 08:03, câu 36 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624). Phần 2 (ca 11 đến 16b) tách sang [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) 31/12. TL sửa 31/12 theo mô phỏng [#1630](https://github.com/nguyenvanhoang0/Lilikan/pull/1630).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1630 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Mô phỏng** #1630 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
@@ -44,6 +44,9 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 | 4 | «Chỉ trong Chương này» ở giữa một khoảng dài; ở Chương cuối; ở Chương chưa có bản ghi nào | **không** tách khoảng cũ: thêm một bản ghi có đầu và cuối cùng là Chương đó, nghĩa là trọn Chương; Hoàn tác là gỡ một hàng |
 | 4b | Ghi như ca 4 ở Chương 9 đang là Chương cuối, rồi viết thêm Chương 10; chen một Chương mới ngay sau Chương 9 | Chương 10, Chương mới vẫn «đã chết» |
 | 4c | Trường nhiều điều có một điều «chưa quyết» hay biên chưa rõ | ô hiện các điều chắc chắn, rồi tới điều chưa rõ kèm lý do; không cả ô thành «Chưa xác định» |
+| 4d | Chương 9 đã có «sốt» chỉ trong Chương này; ghi «gãy tay» từ Chương 5 | «gãy tay» chạy qua Chương 9, từ Chương 10 vẫn còn; không lấy Chương 9 làm chỗ kết thúc |
+| 4e | Như ca 4d mà ghi «gãy tay» từ đúng Chương 9 | thêm hàng mới, «sốt» giữ nguyên ở Chương 9; Chương 10 là «gãy tay» |
+| 4f | Hai điều khác nhau cùng «chỉ trong Chương 9» ở trường một giá trị | `conflict.state` |
 | 5 | Dời Chương đó đi chỗ khác | theo P-M69, việc nêu đúng khoảng |
 | 6 | Trường có giá trị nền ở hồ sơ; Chương 1 đến 11 chưa có bản ghi; bản ghi cuối đã hết ở Chương 20 | đọc ở **mọi** chỗ trống, trước và sau, trả «chưa có bản ghi» **kèm** giá trị nền, để màn hiện chữ nhạt |
 | 7 | Trường tạo trước phiếu này; gói cũ | một giá trị, như nay |
@@ -78,15 +81,18 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1651 đã duyệt Đạt).
 - [ ] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, không đổi kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1651 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1651 đã duyệt Đạt.
 
 ## Không làm
 
@@ -94,4 +100,16 @@ Lệnh ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)), màn ([P-E44](P-E44-noi-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8. Đọc thêm: `history.rs`, `merge.rs`, `relations.rs` của M7 (cùng dựng `View`), `kiem_hop_dong.py` (bản tham chiếu Python của `moc.v1`).
+- **Đã xong** cột `many` (migration M2 `0007`), `set_definition_many`; `Facts::record_here` (chỉ trong Chương này), `Facts::read_at` (từng điều và giá trị nền); `record_from`, `record_span` ở trường nhiều điều thì thêm, không cắt. `moc.v1` thêm `items`, `base`; `wiki.v1` thêm `many`; trường một giá trị vẫn đúng bốn khóa cũ.
+- **Điểm nối cho P-E43** `record_here(op_id, value, chapter_id, now)`; `set_definition_many(vault, scope, code, many)`; điều đã có trả `conflict.state`, `detail` là ID bản ghi đó. **Cho P-G71** ca 12c đã đạt ở đường đọc: bản ghi trọn Chương mà Chương không còn trong mạch thì bị bỏ qua, nếu không thì trái Bất biến 3.
+- **Quyết định khi làm** M7 đọc cờ và giá trị nền qua hai hàm ở `contracts/wiki.rs`, vì `FactsMerge`, `FactsShift` không cầm cổng Wiki và nơi dựng chúng (`src-tauri`) ngoài phạm vi. Khoảng bị bản ghi trọn Chương đè không nằm trong `fact_ids`.
+- **Quyết định TL** (bình luận 31/12 18:34): ghi thường bỏ qua bản ghi trọn Chương; hai điều khác nhau cùng Chương trả `conflict.state`. Đã làm, thêm ca 4d, 4e, 4f vào Bảng ca.
+- **Bộ thử cũ** đổi cách dựng, không đổi kỳ vọng: `recheck_cases` từng dựng `empty_range` bằng đầu trùng cuối, nay dạng đó là «chỉ trong Chương này» nên dùng Chương đứng trước; `migration.rs` của M2 đếm 7 tệp.
+- **Sửa vòng 1** (31/12) `workspace.json` thêm `many: 0` (ngoài Phạm vi sửa: bộ kiểm mẫu P-D08 đòi đủ cột của bảng đã migrate). `update_fact` ở trường nhiều điều từ chối sửa thành trùng một điều đang có, `conflict.state` kèm ID; bản ghi đã trùng sẵn vẫn sửa biên được. `an_edit_cannot_repeat_another_thing` đỏ trên `9ab2938c4`; `things_already_repeated_can_still_be_ended` và đoạn thêm ở `only_here_holds_one_value_per_chapter` là hồi quy.
+- **Quyết định TL** (31/12 22:38) giữ điều đầu ở `value`, giữ tên `many`, `nhieu_dieu`; cờ sau khi phục hồi mà trường không có giá trị nền thuộc phiếu mới P-K24, xong trước P-E43.
+- **Chạm** #1584 ở `copy/fields.rs`, `package/capture.rs`, `package/records.rs`: bên gộp sau lấy `main`.
+- **Kiểm** clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5, chúng đỏ vì máy chạy bằng root (root ghi được tệp chỉ đọc), chạy bằng tài khoản thường thì 8/8.
+- **Tiêu hao** một phiên, quá mốc 150k token ngữ cảnh khi đã xong mã, chỉ còn chạy kiểm.
+
+**Đóng phiếu (TL, 1/1):** PR #1651 đã gộp vào `main` qua PR ghép #1735. Một trường giữ được nhiều điều cùng lúc, ghi được «Chỉ trong Chương này». Định nghĩa trường trong gói: P-K24.

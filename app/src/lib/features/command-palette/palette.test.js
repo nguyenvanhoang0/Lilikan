@@ -195,7 +195,7 @@ test("chapters follow their number, not their text", () => {
 
 test("prefixes work from both entries and quick open skips commands", () => {
   assert.deepEqual(labels(find(">tập", { mode: "quick" })[0]), [
-    "Tập trung 1",
+    "Tập trung",
     "Tập trung 2",
   ]);
   assert.deepEqual(find("tập", { mode: "quick" }), []);
@@ -277,6 +277,8 @@ const EVERYTHING = {
   canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
+  canFocusMode: true,
+  inFocusMode: true,
   hasStory: true,
   hasVersions: true,
   hasScenes: true,
@@ -311,6 +313,8 @@ test("a command follows the button that is only there in some situations", () =>
     ["canExport", "document.export_markdown"],
     ["canMakeMain", "side_frame.make_main"],
     ["canSwap", "side_frame.swap"],
+    ["canFocusMode", "writing_mode.focus_1"],
+    ["inFocusMode", "writing_mode.normal"],
     ["hasStory", "story.toolset"],
     ["hasVersions", "document.versions"],
     ["hasScenes", "timeline.plan_scene"],

@@ -2,10 +2,11 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Sao lưu tự động, Cài đặt, thanh trạng thái.
-- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
+- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1760 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Tạm giữ** (TL 1/1): chờ #1679, #1689, #1698, #1706 gộp, vì bốn PR đó đang sửa cùng `backup/` và Cài đặt. TL gỡ dòng này khi xong.
 
 ## Mục lục đọc
 
@@ -51,12 +52,15 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/` và bộ thử; `src-tauri/src/backup/`; `src-tauri/src/main.rs`, `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` (Phần 2); `crates/lilikan-core/src/common/` (hàm đọc tham số ở Phần 2); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `vault_backup_list`, phiếu cho phép); `app/src/app/App.svelte`, `StudioStatus.svelte`, `app/src/lib/features/settings/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/backup/` và bộ thử; `src-tauri/src/backup/`; `src-tauri/src/main.rs`, `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` (Phần 2); `crates/lilikan-core/src/common/` (hàm đọc tham số ở Phần 2); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `vault_backup_list`, phiếu cho phép); `docs/phieu/P-A16-sao-luu-cuoi-phien-va-tao-bu.md` (một câu); `app/src/app/App.svelte`, `StudioStatus.svelte`, `studio-status.ts`, `app/src/lib/features/settings/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Kèm số đo trước và sau: 24 Truyện, 7 gói Toàn Thư viện ở kho 2 triệu từ, số byte đọc và thời gian lúc mở app.
-- Tách «lỗi gần nhất» (`readBackupFailure`) khỏi phép kiểm gói. Kết quả của danh sách thêm trạng thái «chưa kiểm», «chưa kiểm được», «sai».
+- Tách «lỗi gần nhất» (`readBackupFailure`) khỏi phép kiểm gói. `vault_backup_list` giữ `generations` chỉ gồm bản có kê khai hợp lệ, mỗi bản thêm `checked` (đã kiểm đủ hay chưa); thêm mảng riêng `unreadable` { `number`, `day?`, `reason`: `read_failed` hoặc `invalid` } để ca 3 không phải bịa ngày. `backup_state` không đổi.
+- Ba nhóm khi dọn: đã kiểm và **sai băm** theo luật nay; **không đọc được** và **chưa kiểm** thì bỏ qua hẳn (ca 4, 4b, 7).
+- Ghi chú của bản cũ nằm ở kết quả của đúng phạm vi đó: Cài đặt hiện ở dòng Truyện, thanh trạng thái chỉ hiện của Truyện đang viết và Toàn Thư viện. Gom ở `App.svelte` cho ca 9; ca 10 chặn từ lõi.
+- Bản không đọc được để lâu chiếm chỗ: app không xóa, tác giả tự xóa ngoài app.
 - Câu của P-A16 «gặp lỗi đọc thì hoãn dọn» còn đúng cho **riêng** bản đó; ghi câu mới ở phiếu đó.
 - [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) làm tăng số lần báo: bên gộp sau lấy `main` và chạy ca 9.
 
