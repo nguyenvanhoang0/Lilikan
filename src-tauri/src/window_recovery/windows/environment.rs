@@ -238,6 +238,7 @@ pub(crate) mod tests {
                 crate::setup_desktop(
                     app,
                     directory.join("data"),
+                    crate::state::HomeFolders::default(),
                     Box::new(|| None),
                     Box::new(|| None),
                     Box::new(|| None),
