@@ -172,11 +172,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | đã sửa một phần 31/12 (mục đã bỏ: P-E31); Ẩn trường ở Kế hoạch đợt 6, M2 bước 3 |
 | HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | đã sửa một phần 31/12 (tiêu đề mục: P-E31); TL nhận: P-E53 (bài) |
 | HD-164 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không cho chọn khi hai hồ sơ có trường khác nhau; lõi có vẻ không chuyển trường của hồ sơ bị gộp; chưa phiếu nào nhận | TL nhận: P-K22 |
-| HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | TL nhận: P-E30 |
-| HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | TL nhận: P-E30 |
-| HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | TL nhận: P-E30 (hỏi lần hai kèm lý do, không hiện điểm) |
-| HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | TL nhận: P-E30 |
-| HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | TL nhận: P-E30 |
+| HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | đã sửa 31/12 (P-E30) |
+| HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | đã sửa 31/12 (P-E30) |
+| HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | đã sửa một phần 31/12 (P-E30: đã hỏi lần hai); phần hiểu ngược dấu quan hệ ở HD-392 |
+| HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | đã sửa một phần 31/12 (P-E30); TL nhận: P-G50 (từng chỗ dùng) |
+| HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | đã sửa 31/12 (P-E05, P-E30) |
 | HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | TL nhận: P-E59 |
 | HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | TL nhận: P-F62 |
 | HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | TL nhận: P-E79 |
@@ -390,11 +390,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-380 | 🟡 | Wiki: danh sách, hồ sơ | Hộp Gộp: «Thử lại» xong focus về `body` | TL nhận: P-K22 |
 | HD-381 | 🟡 | Wiki: danh sách, hồ sơ | Hồ sơ ở Lưu trữ thiếu nút «Xem trong Lưu trữ»; nên vào P-F54 hàng 10 | TL nhận: P-F54 |
 | HD-382 | 🟡 | Wiki: danh sách, hồ sơ | Viền nút «Soạn» 1,28 đến 1,62 : 1; nhãn loại xuống dòng khi tên dài; ⋯ chỉ đọc ghi lý do ở hai trong bảy lệnh | TL nhận: P-F54 |
-| HD-383 | 🟠 | Wiki: tạo và soạn hồ sơ | Trường chữ dài bị cắt: ô một dòng 329 px, câu 106 ký tự mất hơn nửa, không có chú giải, kể cả khi chỉ đọc; chưa có phiếu | mở |
-| HD-384 | 🟠 | Wiki: tạo và soạn hồ sơ | ⋯ › «Xuống dưới» làm con trỏ về `body`, ở cả mục lớn và mục nhỏ; «Lên trên» thì không | mở |
-| HD-385 | 🟠 | Wiki: tạo và soạn hồ sơ | Hộp chọn hồ sơ cho trường không hiện loại: hai hồ sơ cùng tên giống hệt nhau; không khớp thì không có «Tạo hồ sơ»; ↓ không vào danh sách | mở |
-| HD-386 | 🟠 | Wiki: tạo và soạn hồ sơ | Không đổi được tên trường và tên lựa chọn (A23 có «Đổi tên trường…»); chưa có lệnh nền, chưa phiếu nào nhận | mở |
-| HD-387 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ thêm» ở mục trống: con trỏ vào tiêu đề, không có ô để gõ; nên vào P-E53 | mở |
-| HD-388 | 🟡 | Wiki: tạo và soạn hồ sơ | «Thử lại» ở ô trường, Tóm tắt, màn đọc lỗi xong thì focus về `body` | mở |
-| HD-389 | 🟡 | Wiki: tạo và soạn hồ sơ | Bấm «Soạn» thì trang nhảy chỗ: thẻ từ 1.116 px còn 760 px, tên và nút về đổi kiểu | mở |
-| HD-390 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ Mục nhỏ» là nút viền đậm ở mọi mục, nổi hơn «+ Trường»; 21 điều khiển trong khung, A23 đặt 10 | mở |
+| HD-383 | 🟠 | Wiki: tạo và soạn hồ sơ | Trường chữ dài bị cắt: ô một dòng 329 px, câu 106 ký tự mất hơn nửa, không có chú giải, kể cả khi chỉ đọc; chưa có phiếu | TL nhận: P-F54 |
+| HD-384 | 🟠 | Wiki: tạo và soạn hồ sơ | ⋯ › «Xuống dưới» làm con trỏ về `body`, ở cả mục lớn và mục nhỏ; «Lên trên» thì không | TL nhận: P-F54 |
+| HD-385 | 🟠 | Wiki: tạo và soạn hồ sơ | Hộp chọn hồ sơ cho trường không hiện loại: hai hồ sơ cùng tên giống hệt nhau; không khớp thì không có «Tạo hồ sơ»; ↓ không vào danh sách | TL nhận: P-F54 |
+| HD-386 | 🟠 | Wiki: tạo và soạn hồ sơ | Không đổi được tên trường và tên lựa chọn (A23 có «Đổi tên trường…»); chưa có lệnh nền, chưa phiếu nào nhận | TL nhận: đợt 6, cùng «Ẩn trường» (ghi ở P-F54) |
+| HD-387 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ thêm» ở mục trống: con trỏ vào tiêu đề, không có ô để gõ; nên vào P-E53 | TL nhận: P-E53 |
+| HD-388 | 🟡 | Wiki: tạo và soạn hồ sơ | «Thử lại» ở ô trường, Tóm tắt, màn đọc lỗi xong thì focus về `body` | TL nhận: P-F54 |
+| HD-389 | 🟡 | Wiki: tạo và soạn hồ sơ | Bấm «Soạn» thì trang nhảy chỗ: thẻ từ 1.116 px còn 760 px, tên và nút về đổi kiểu | TL nhận: P-F54 |
+| HD-390 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ Mục nhỏ» là nút viền đậm ở mọi mục, nổi hơn «+ Trường»; 21 điều khiển trong khung, A23 đặt 10 | TL nhận: P-F54 |
+| HD-391 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Gộp hai hồ sơ trùng tên: dòng chọn, bên giữ và nút giống hệt nhau, không biết đang giữ hồ sơ nào; nên vào P-K22 | mở |
+| HD-392 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Hỏi lần hai hiểu ngược F7: hai hồ sơ có quan hệ («anh em») thì gộp ngay, không quan hệ mới hỏi; phải sửa ca 13 của P-E30 | mở |
+| HD-393 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | «Cần xem lại: 1 quan hệ, 1 mệnh đề» tắt sau khoảng 8 giây, không có nút xem, không vào Cần xử lý; chưa phiếu nào nhận | mở |
+| HD-394 | 🟡 | Wiki: đổi tên, gộp, nơi dùng | Hộp Gộp: gộp xong con trỏ về ⋯ thay vì tên hồ sơ; đổi bên, hồ sơ đã đổi, xem trước lại thì về `body`; nên vào P-K22 Phần 2 hàng 8 | mở |
