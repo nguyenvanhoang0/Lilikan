@@ -18,6 +18,8 @@ const SAVE_ERROR =
 const BACKUP_ERROR = "Sao lưu lỗi";
 
 const card = (page) => page.locator("[data-resume-card]");
+// Chỗ viết tiếp ở đầu trang Thư viện (P-E73).
+const line = (page) => page.locator("[data-resume-line]");
 const editor = (page) => page.getByRole("textbox", { name: /^Vùng viết/ });
 const notice = (page) => page.locator("[data-resume-notice]");
 const bar = (page) => page.locator("[data-status-bar]");
@@ -578,7 +580,7 @@ test.describe("the real studio and library", () => {
   }
   async function newStory(page, address = "/") {
     await page.goto(address);
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
   }
 
   test("reopening lands on the chapter without a notice, the card leads back to it", async ({
@@ -594,9 +596,9 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await expect(card(page)).toContainText("Chương 1 · Bến đợi · bản chính");
-    await expect(card(page)).not.toContainText("đoạn");
-    await resume(page);
+    await expect(line(page)).toHaveText("Viết tiếp · Chương 1 · Bến đợi");
+    await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
+    await button(page, "Viết tiếp").click();
     await expect(heading(page)).toHaveText("Bến đợi");
     await expect(writing(page)).toBeFocused();
     await page.keyboard.type(" Tiếp.");
@@ -669,7 +671,7 @@ test.describe("the real studio and library", () => {
     await expect(heading(page)).toHaveText("Thư viện");
     await expect(page.getByRole("heading", { name: "Truyện" })).toBeVisible();
     await expect(notice(page)).toHaveCount(0);
-    await expect(card(page)).toHaveCount(0);
+    await expect(line(page)).toHaveCount(0);
   });
 
   test("a card that cannot be read offers a retry", async ({ page }) => {
@@ -683,9 +685,10 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await expect(card(page)).toHaveCount(0);
-    await button(page, "Thử lại").click();
-    await expect(card(page)).toContainText("Bến đợi");
+    await expect(line(page)).toContainText("Kho đang bận");
+    await expect(button(page, "Viết tiếp")).toHaveCount(0);
+    await button(line(page), "Thử lại").click();
+    await expect(line(page)).toContainText("Bến đợi");
   });
 
   test("the bar counts the document and reports its save, retry included", async ({
@@ -766,7 +769,7 @@ test.describe("the real studio and library", () => {
     [
       "a saved point whose version is gone",
       { fallback: "main_version", reason: lost("notfound.object") },
-      "Điểm trên máy này",
+      null,
     ],
   ]) {
     test(`P-E70 the card says where it leads after ${name}`, async ({
@@ -781,8 +784,10 @@ test.describe("the real studio and library", () => {
         .getByRole("navigation")
         .getByRole("link", { name: "Thư viện", exact: true })
         .click();
-      await expect(card(page).locator("small")).toContainText(sentence);
-      await expect(card(page)).toContainText("Bến đợi");
+      if (sentence === null)
+        await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
+      else await expect(line(page).locator("span")).toHaveText(sentence);
+      await expect(line(page)).toContainText("Bến đợi");
     });
   }
 
@@ -813,9 +818,7 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await expect(card(page).locator("strong")).toHaveText(
-      "Bản thảo «Mưa tạnh rồi.»",
-    );
+    await expect(line(page)).toHaveText("Viết tiếp · Bản thảo «Mưa tạnh rồi.»");
     // Đọc cho thẻ không tính là một lần mở.
     expect(await recent()).toEqual(before);
   });
@@ -977,7 +980,7 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await button(page, "Truyện mới").click();
+    await button(page, "+ Tạo Truyện").click();
     await newChapter(page, "Khác", "Một hai.");
     await expect(bar(page)).toContainText("0 / 500 tiếng");
   });
