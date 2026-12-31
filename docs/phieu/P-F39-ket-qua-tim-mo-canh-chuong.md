@@ -2,26 +2,32 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1686 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**15 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 168 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 602 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 527 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 211 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 163 |
-| 7 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
-| 8 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
-| 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
+| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 211 |
+| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
+| 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
+| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 290 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 123 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 556 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 231 |
+| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 867 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 275 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 160 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 77 |
+| 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
 
 ## Mục tiêu
 
@@ -31,7 +37,7 @@
 
 1. **Không hỏi:** app tự chọn chỗ theo bảng dưới, không bật hộp «không đủ chỗ».
 2. Chương đang viết không mất khung, con trỏ, chữ hay quyền sửa khi kết quả mở được ở khung phụ. Hoàn tác và chỗ cuộn chỉ tính **từ lúc trở lại Soạn thảo**: sang trang Tìm kiếm là Soạn thảo đã bị gỡ.
-3. Khung mở từ Tìm kiếm **chỉ đọc**; muốn sửa thì bấm «Sửa ở đây». Điểm Viết tiếp không đổi khi chỉ xem.
+3. Khung mở từ Tìm kiếm **chỉ đọc**, trừ hàng 1 khi chưa có khung nào để viết; muốn sửa thì bấm «Sửa ở đây». Điểm Viết tiếp không đổi khi chỉ xem.
 4. Không khung nào còn chữ chưa lưu bị thay trước khi lưu xong.
 
 ## Chọn chỗ
@@ -41,7 +47,7 @@
 | # | Đang có | Mở ở |
 |---|---|---|
 | 1 | Không có khung nào mở được để viết | khung Chính, sửa được, như nay |
-| 1b | Kết quả ở **mốc cũ**, kể cả mốc cũ của chính Chương đang viết | như khung mốc của P-E25 (khóa bằng Doc cộng mốc, chỉ đọc), rồi theo hàng 4 đến 8; khung đang viết giữ nguyên |
+| 1b | Kết quả ở **mốc cũ**, kể cả mốc cũ của chính Chương đang viết | khóa bằng Doc cộng mốc và chỉ đọc như khung mốc của P-E25, nhưng vẫn dựng `DocPane` (không dựng `RevisionFrame`, vốn không nhận đoạn khớp và không có «Mở bản hiện hành»), rồi theo hàng 4 đến 8; khung đang viết giữ nguyên |
 | 2 | Kết quả thuộc đúng Chương đang viết | khung đang viết, tới đoạn khớp; dòng «← Về chỗ đang viết» trả con trỏ cũ, mất khi gõ hoặc bấm |
 | 3 | Chương đó đã mở ở một khung, kể cả ở tab khác | tới khung đó, không đổi vai trò hay quyền sửa; có lối về |
 | 4 | Có khung phụ do Tìm kiếm mở trước đó, chưa bật quyền sửa | thay ngay tại khung đó |
@@ -67,12 +73,7 @@
 | 10 | 1.100 px, Hai cột đang hiện thành một khung, còn một khung phụ, đóng bản chính | cạnh tiêu đề có «Viết tiếp», «Chọn Chương…» của P-F10; nay không có lối nào vì không có ô trống |
 | 11 | Đang viết Chương 80, mở tab mới, Mở nhanh gõ «12», Enter | Chương 12 mở **vào ô trống của tab mới**, chỉ đọc, như «Chọn Chương khác…»; Chương 80 ở tab cũ còn nguyên. Nay Chương 12 thay chỗ Chương 80, tab mới vẫn trống (MD-189). Dòng «Viết tiếp» vẫn về bản chính |
 | 11b | Đang viết Chương 80, Mở nhanh hay trang Truyện mở Chương 12 vào khung Chính (không qua Tìm kiếm) | hiện «← Về Chương 80 đang viết» như khi mở từ Tìm kiếm, ở mọi cỡ cửa sổ; gõ ở Chương 12 thì dòng này mất. Nay không có lối về, và nút «Trở lại vùng viết» vẫn ở Chương 12 (MD-295) |
-| 12 | Đang viết giữa Chương 12, Ctrl+F «bến sông», tới chỗ thứ ba, Esc | con trỏ ở lại chỗ khớp như nay; dưới thanh định dạng có một dòng «← Về chỗ đang viết». Bấm, hoặc F6 tới rồi Enter: con trỏ và chỗ cuộn về đúng câu đang viết trước lúc tìm |
-| 13 | Sau ca 12: gõ một chữ, bấm chỗ khác trong bài, đổi tab; Ctrl+F lần nữa; chỗ cũ còn trong tầm nhìn; đoạn cũ đã bị thay hết | dòng đó mất; tìm tiếp thì vẫn nhớ chỗ **trước lượt tìm đầu**; không hiện; về đầu đoạn gần nhất còn lại |
-| 13b | Bài có “Đi đi,” Hạnh nói.; Ctrl+F rồi gõ `"Đi` hay `Đi đi,"` (MD-266) | tìm ra: khóa so sánh coi `"` “ ” là một, `'` ‘ ’ là một; vùng tô trỏ đúng chữ gốc; chữ thay vào giữ nguyên như đã gõ |
-| 13c | Bài lẫn hai kiểu ngoặc, tìm đúng một dấu `"` rồi Thay tất cả | ô tìm **chỉ** gồm dấu ngoặc thì khớp đúng dấu đã gõ, ngoặc cong còn nguyên; có chữ thì mới gộp như ca 13b |
-| 13d | Tìm `"Đi` khớp “Đi | không báo «khác hoa thường ở chữ đầu»: phép so hoa thường bỏ qua dấu ngoặc |
-| 14 | Trang 2, chọn Chương 74, mở, rồi quay lại bằng Lùi, bằng «Tìm kiếm» trên thanh điều hướng, bằng Ctrl+Shift+F | vẫn trang 2, dòng Chương 74 đang chọn, đúng đoạn đang xem; focus ở dòng đó (Ctrl+Shift+F thì ở ô tìm). Kết quả đã đổi thì tới dòng gần nhất còn lại; gõ câu mới thì về đầu. Nay luôn về trang 1 (MD-237) |
+| 11c | Hết chỗ, đang viết, gọi «@Hạnh» rồi «@ông Sáu» mở ở khung bên (chủ dự án 31/12 22:03, đổi chốt A1.2 #116) | hồ sơ sau **thay** khung hồ sơ vừa mở bằng «@», không hỏi; khung Chương, khung đang sửa, hồ sơ mở bằng cách khác thì vẫn hỏi như nay |
 
 ## Phạm vi sửa
 
@@ -86,11 +87,34 @@
 - Địa chỉ vẫn là bản chính; mở ở khung phụ không thêm mục lịch sử, Lùi về Tìm kiếm giữ kết quả.
 - M06 chưa vẽ: ghi Chỗ lệch.
 - **Ca 12, 13:** chủ dự án chốt 30/12 21:05 (câu 21). Chỗ cũ giữ bằng vị trí đi theo giao dịch của trình soạn, không ghi kho, không thành điểm Viết tiếp. Thêm `app/src/lib/editor/` vào Phạm vi. Chưa có trong bản thiết kế: ghi Chỗ lệch.
+- `planFrame` nay chọn tab đang xem: nhận thêm tab đích, vắng thì như nay.
+- Dấu «do Tìm kiếm mở» chỉ sống trong phiên app, không ghi vào bố cục của P-E68.
+- Ca 11c: dùng cùng luật với hàng 4 của Chọn chỗ, dấu «do «@» mở» theo khung.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Thêm 1.920 px.
 - **Ngoài miền:** chọn trong Cài đặt nơi mở; kết quả là Wiki hay ý tưởng.
+
+## Phần 2 · Ctrl+F trong bài: về lại chỗ đang viết, tìm được chữ trong ngoặc
+
+Một commit riêng. Phạm vi: `app/src/lib/editor/`.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 12 | Đang viết giữa Chương 12, Ctrl+F «bến sông», tới chỗ thứ ba, Esc | con trỏ ở lại chỗ khớp như nay; dưới thanh định dạng có một dòng «← Về chỗ đang viết». Bấm, hoặc F6 tới rồi Enter: con trỏ và chỗ cuộn về đúng câu đang viết trước lúc tìm |
+| 13 | Sau ca 12: gõ một chữ, bấm chỗ khác trong bài, đổi tab; Ctrl+F lần nữa; chỗ cũ còn trong tầm nhìn; đoạn cũ đã bị thay hết | dòng đó mất; tìm tiếp thì vẫn nhớ chỗ **trước lượt tìm đầu**; không hiện; về đầu đoạn gần nhất còn lại |
+| 13b | Bài có “Đi đi,” Hạnh nói.; Ctrl+F rồi gõ `"Đi` hay `Đi đi,"` (MD-266) | tìm ra: khóa so sánh coi `"` “ ” là một, `'` ‘ ’ là một; vùng tô trỏ đúng chữ gốc; chữ thay vào giữ nguyên như đã gõ |
+| 13c | Bài lẫn hai kiểu ngoặc, tìm đúng một dấu `"` rồi Thay tất cả | ô tìm **chỉ** gồm dấu ngoặc thì khớp đúng dấu đã gõ, ngoặc cong còn nguyên; có chữ thì mới gộp như ca 13b |
+| 13d | Tìm `"Đi` khớp “Đi | không báo «khác hoa thường ở chữ đầu»: phép so hoa thường bỏ qua dấu ngoặc |
+
+## Phần 3 · Tìm kiếm nhớ trang và dòng đang xem
+
+Một commit riêng. Phạm vi: `app/src/lib/features/search/`.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 14 | Trang 2, chọn Chương 74, mở, rồi quay lại bằng Lùi, bằng «Tìm kiếm» trên thanh điều hướng, bằng Ctrl+Shift+F | vẫn trang 2, dòng Chương 74 đang chọn, đúng đoạn đang xem; focus ở dòng đó (Ctrl+Shift+F thì ở ô tìm). Kết quả đã đổi thì tới dòng gần nhất còn lại; gõ câu mới thì về đầu. Nay luôn về trang 1 (MD-237) |
 
 ## Tiến độ
 

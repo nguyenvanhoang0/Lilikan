@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 521–544 | 521–544 | 118 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 753–774 | 753–774 | 93 |
 | 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 49–121 | 49–121 | 207 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 153 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 198 |
 | 11 | `src-tauri/src/library.rs` | dòng 593–653 | 593–653 | 149 |
 
 ## Mục tiêu

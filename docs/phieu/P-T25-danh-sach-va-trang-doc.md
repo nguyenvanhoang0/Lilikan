@@ -53,7 +53,7 @@ Canvas gốc: `P-danh-sach-moi`, A20, A21, A24, A25, A26, A28, và A0, B2, B3 �
 - Thuật ngữ là tab trong Soạn thảo (A1.2 #119), không vào dải tab của trang Truyện như bản thử.
 
 Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết phiếu sửa hình cho Thuật ngữ, Cần xử lý, Tiến độ, Lưu trữ.
-- Vẽ chỗ đặt nút đổi kiểu xem (Danh sách, Lưới) ở mục Quyển của trang Truyện, vì thiết lập ở [P-F92](P-F92-thut-dau-dong-va-kieu-xem-mac-dinh.md) áp cho mục này.
+- Vẽ chỗ đặt nút đổi kiểu xem (Danh sách, Lưới) ở mục Quyển của trang Truyện, vì thiết lập ở [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) áp cho mục này.
 
 ## Miền hỗ trợ
 

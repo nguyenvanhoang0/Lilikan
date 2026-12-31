@@ -1,15 +1,15 @@
-# P-F76 · Thuật ngữ bản dịch theo kiểu danh sách và trang đọc
+# P-F76 · Thuật ngữ theo kiểu danh sách và trang đọc; hồ sơ Wiki có «Tên theo ngôn ngữ»
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
+- **Bản sửa của** Không có. Gộp P-F87 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 3 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–336 | 1–336 | 1.275 |
 | 4 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
 | 5 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
+| 6 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
+| 7 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
 
 ## Mục tiêu
 
@@ -42,7 +44,7 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 
 ## Phạm vi sửa
 
-`app/src/lib/features/translation-terms/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, không lệnh mới.
+`app/src/lib/features/translation-terms/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, không lệnh mới. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -57,6 +59,38 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** duyệt nhiều mục một lượt.
 
+## Phần 2 · Hồ sơ Wiki có «Tên theo ngôn ngữ», đọc và ghi vào chính bảng Thuật ngữ (từ P-F87 cũ)
+
+### Mục tiêu
+
+Lập hồ sơ «Kiếm Tâm», ghi luôn tên tiếng Anh «Heart Sword» ngay ở hồ sơ. Lúc bắt đầu dịch, bảng Thuật ngữ đã có sẵn. Nay ghi vào «Tên khác» thì Thuật ngữ vẫn báo «chưa có tên đích», phải gõ lại 60 tên.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Thuật ngữ bật; hồ sơ có thuật ngữ gắn | Tổng quan có dòng «Tên theo ngôn ngữ»: «EN · Heart Sword · Đã duyệt»; bấm thì mở đúng mục ở Thuật ngữ |
+| 1b | Chưa có thuật ngữ mà Wiki đã có tên loại «bản dịch» (`translated`) | «EN · Heart Sword · Tên ở Wiki» kèm nút «Đưa vào thuật ngữ…»; có cả hai mà khác nhau thì hiện cả hai, thuật ngữ đứng trước |
+| 2 | Bấm «Thêm…» | hộp Thêm thuật ngữ, điền sẵn tên gốc và hồ sơ; lưu xong dòng hiện ngay |
+| 3 | Hồ sơ «chưa có tên đích» ở Thuật ngữ mà đã có «Tên khác» | hộp Thêm gợi ý các tên đó để bấm chọn; không tự chọn |
+| 4 | Nhiều ngôn ngữ, nhiều cách dịch cho một ngôn ngữ | mỗi cách một dòng, Đã duyệt đứng trước |
+| 5 | Thuật ngữ tắt; kho chỉ đọc; hồ sơ Dùng chung | ẩn; mờ kèm lý do; ẩn, vì Thuật ngữ không nhận hồ sơ Dùng chung |
+| 6 | Truyện có ba ngôn ngữ đích, mỗi bảng 2.000 thuật ngữ, chọn lần lượt 20 hồ sơ | mỗi bảng chỉ đọc một lần, giữ theo Truyện, đọc lại khi thuật ngữ đổi |
+
+### Phạm vi sửa
+
+`app/src/lib/features/wiki-browse/`, `app/src/lib/features/translation-terms/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust: các lệnh thuật ngữ sẵn có đủ dùng.
+
+### Hợp đồng
+
+- Hai màn không import nhau: hộp Thêm mở qua sổ màn.
+- Không chép tên về Wiki, không thêm chỗ lưu.
+- Ít nhất một ca so cầu mẫu với lõi thật.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
@@ -66,6 +100,7 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; bộ thử của P-E12 đạt, chỉ đổi chỗ tìm hàng và nút, kể ở Bàn giao.
+- [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 2 qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

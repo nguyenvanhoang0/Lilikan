@@ -1,15 +1,15 @@
-# P-F33 · Cài đặt chung: tìm ra mọi việc, đủ phím tắt, đặt lại được từng mục
+# P-F33 · Cài đặt chung: tìm ra mọi việc, đủ phím tắt, đặt lại được từng mục; thụt đầu dòng và kiểu xem mặc định
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 10:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1009-khung-app.md), HD-334. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 13:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1309-cai-dat.md), HD-352.
+- **Bản sửa của** Không có. Gộp P-F92 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 10:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1009-khung-app.md), HD-334. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 13:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1309-cai-dat.md), HD-352.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**13 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F33`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,13 @@
 | 4 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 40–184 | 40–184 | 255 |
 | 5 | `app/src/lib/ui/basic/SegmentedControl.svelte` | dòng 1–120 | 1–120 | 331 |
 | 6 | `app/src/lib/features/settings-general/SettingRow.svelte` | dòng 1–93 | 1–93 | 206 |
+| 7 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 36–131 | 36–131 | 170 |
+| 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 376 |
+| 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
+| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
+| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 60 |
+| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 166 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 535 |
 
 ## Mục tiêu
 
@@ -44,7 +51,7 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/`, `app/src/lib/features/transfer/` (hàng 10), `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
+`app/src/lib/features/settings-general/`, `app/src/lib/features/transfer/` (hàng 10), `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Phần này không sửa lõi, không thêm khóa. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -59,6 +66,43 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Thêm 1.366 × 768 và 1.100 × 600; kho chỉ đọc.
 - **Ngoài miền:** đổi phím tắt; «Đặt lại tất cả»; nhóm Dữ liệu bên trong.
 
+## Phần 2 · Cài đặt: thụt đầu dòng bật tắt được, kiểu xem mặc định của danh sách (từ P-F92 cũ)
+
+### Mục tiêu
+
+Ở Cài đặt › Soạn thảo, tắt «Thụt đầu dòng»: Chương đang mở hết thụt, các đoạn cách nhau rộng hơn để vẫn tách bạch. Ở Cài đặt › Giao diện, chọn Kiểu xem «Danh sách»: Kệ Truyện và mục Quyển ở trang Truyện đều mở ra dạng danh sách, đóng app mở lại vẫn vậy. Nay thụt đầu dòng là cố định, còn kiểu xem Quyển về «Cột» mỗi lần mở app.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Bật (mặc định); tắt «Thụt đầu dòng» | thụt 1,4em, đoạn cách 8 px như nay; không thụt, đoạn cách 16 px |
+| 1b | Đổi khi hai khung đang mở, có chữ chưa lưu | cả hai khung đổi ngay; chữ, con trỏ, Hoàn tác còn nguyên; không tạo lượt lưu |
+| 1c | Khung bản cũ, So sánh, trang đọc ở Lưu trữ, bài hồ sơ Wiki, chữ mẫu ở Cài đặt | cùng theo thiết lập này |
+| 1d | Tiêu đề, dấu phân cảnh, trích dẫn; Sao chép; xuất Markdown | không đổi: đây là kiểu hiện, không vào nội dung |
+| 2 | Kiểu xem «Tự chọn» (mặc định) | Kệ Truyện dạng lưới, Quyển dạng cột, như nay |
+| 2b | «Danh sách»; «Lưới» | cả hai nơi theo; đóng app mở lại còn đúng |
+| 3 | Đổi kiểu ngay tại Kệ hay tại trang Truyện | chỉ nơi đó đổi, nhớ tới khi đóng app; Cài đặt không đổi. Đổi ở Cài đặt sau đó thì thắng lựa chọn tạm |
+| 4 | Kệ dạng danh sách | mỗi Truyện một hàng: bìa nhỏ, tên, «2 Quyển · 16 Chương», «Sửa hôm nay · Chương 12»; đủ tìm, sắp, ⋯ và bàn phím như dạng thẻ |
+| 5 | Ghi thiết lập lỗi; kho chỉ đọc | về giá trị cũ, có Thử lại; khóa hai dòng này như các thiết lập khác |
+| 6 | 200 Truyện ở dạng danh sách, 48 mục mỗi trang | cùng phân trang với dạng thẻ; đổi trang, đổi kiểu xem vẫn ở đúng trang đang đứng |
+
+### Phạm vi sửa
+
+`app/src/lib/features/settings-writing/` (một dòng), `app/src/lib/features/settings-general/`, `app/src/app/App.svelte` (chỗ chọn dòng nào hiện, chỗ truyền kiểu xem), `app/src/lib/ui/token/` (biến thụt và khoảng cách đoạn), `app/src/lib/editor/DocEditor.svelte`, `app/src/lib/features/library/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa mới `ed.first_indent`, kiểu `bool`, mặc định bật; sửa tên của `lib.view`; phiếu cho phép) và tệp sinh.
+
+### Hợp đồng
+
+- Khóa `lib.view` (`auto`, `list`, `grid`) và dòng «Kiểu xem» đã có, đang ẩn ở app thật vì chưa nơi nào dùng: cho hiện, và nối vào hai nơi trên. Câu mô tả thành «Dùng cho Kệ Truyện và mục Quyển ở trang Truyện.»
+- Danh sách có trang đọc bên cạnh (Cần xử lý, Lưu trữ, Tiến độ…) luôn là danh sách, không theo thiết lập này; trừ mục Quyển ở trang Truyện khi [P-E82](P-E82-sap-lai-trang-truyen.md) đưa về khung đó: «Danh sách», «Tự chọn» mở khung mới, «Lưới» mở lưới bìa.
+- Lưu, hoàn về và Thử lại dùng `live.ts` như P-E57, không viết bộ thứ hai. Thụt đầu dòng chép vào bản `localStorage` để khung đầu không nháy.
+- Kệ dạng danh sách chưa có trong thiết kế: theo hàng của khung danh sách chung, ghi Chỗ lệch và nợ hình.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-04, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** chọn độ thụt; giãn dòng riêng với cỡ chữ; kiểu xem của Kho ảnh, Wiki, Timeline.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
@@ -70,6 +114,8 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 - [ ] Mọi hàng đạt, đỏ trước khi sửa.
 - [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] **Người kiểm:** xem hình trên Windows, cả Tương phản cao.
+- [ ] Phần 2: Mọi ca của Bảng ca; ca 1b trên Soạn thảo thật, ca 2b đóng và mở lại app.
+- [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -1,16 +1,16 @@
-# P-E82 · Trang Truyện theo thiết kế: Quyển trước, menu ⋯ và tab gọn
+# P-E82 · Trang Truyện: «Viết tiếp» và mô tả, Quyển trước, menu ⋯ và tab gọn; Quyển lưu được mô tả
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
-- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276. Phần «Viết tiếp» và mô tả (ca 1, 2, 4, 5 cũ) tách sang [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md) 31/12 theo yêu cầu của chủ dự án. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
+- **Bản sửa của** Không có. Gộp P-F93 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276. Phần «Viết tiếp» và mô tả (ca 1, 2, 4, 5 cũ) tách sang [P-E82](P-E82-sap-lai-trang-truyen.md) 31/12 theo yêu cầu của chủ dự án. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1266 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md), [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1656 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**26 mục · khoảng 6.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 26/26 mục trước khi sửa, ghi "Đã đọc 26/26" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,11 +25,25 @@
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 40 |
+| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 31 |
+| 13 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 30–75 | 30–75 | 144 |
+| 14 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 200–290 | 200–290 | 280 |
+| 15 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–60 | 25–60 | 118 |
+| 16 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 215–245 | 215–245 | 72 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 262 |
+| 18 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 236 |
+| 19 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
+| 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 102 |
+| 21 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 181 |
+| 22 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 25–99 | 25–99 | 336 |
+| 23 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–415 | 301–415 | 223 |
+| 24 | `app/src/app/LiveResumeCard.svelte` | dòng 1–157 | 1–157 | 558 |
+| 25 | `app/src/lib/ui/basic/EditableTitle.svelte` | dòng 1–200 | 1–200 | 865 |
+| 26 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 20–125 | 20–125 | 373 |
 
 ## Mục tiêu
 
-Mở trang Truyện «Mùa gió chướng»: mục Quyển đứng ngay dưới đầu trang, ⋯ cạnh nút chính có đủ lệnh của Truyện, cuộn xuống thì hàng tab vẫn ở trên. «Viết tiếp» và mô tả đã có từ [P-F93](P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md).
+Mở trang Truyện «Mùa gió chướng»: mục Quyển đứng ngay dưới đầu trang, ⋯ cạnh nút chính có đủ lệnh của Truyện, cuộn xuống thì hàng tab vẫn ở trên. «Viết tiếp» và mô tả làm ở Phần 2.
 
 ## Bảng ca
 
@@ -45,14 +59,16 @@ Mở trang Truyện «Mùa gió chướng»: mục Quyển đứng ngay dưới 
 | 12 | Cuộn thì mất hàng tab; đổi tab thì hàng tab nhảy 400 px khỏi chỗ con trỏ (HD-304) | hàng tab dính ở trên, dùng cách dính của [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md); đổi tab khi đang dính thì nó đứng yên |
 | 14 | ⋯ của Chương không có «Mở ở khung Phụ» (HD-306) | có, cùng «Đổi tên…» (F2, HD-309), và nút «Mở cạnh» ở trang đọc, dùng lối mở khung phụ của P-E84 |
 | 14b | Tab «Cần xử lý» không có số dù đang có 52 việc (MD-276) | có số việc đang mở, cùng cách đếm với thanh trạng thái; không có việc thì không có số |
-| 15 | Kiểu xem ở Cài đặt là «Lưới» ([P-F92](P-F92-thut-dau-dong-va-kieu-xem-mac-dinh.md)) | tab đầu mở lưới bìa; đổi tại chỗ vẫn được; «Danh sách», «Tự chọn» mở khung mới |
+| 14c | Cửa sổ 1.920 px: trang dừng ở 1.180 px, bên phải trống (chủ dự án 31/12 18:29) | danh sách và lưới dùng hết bề ngang vùng trang; mô tả và các câu dài vẫn giữ bề rộng dễ đọc |
+| 15 | Kiểu xem ở Cài đặt là «Lưới» ([P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)) | tab đầu mở lưới bìa; đổi tại chỗ vẫn được; «Danh sách», «Tự chọn» mở khung mới |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/` (`StoryPage`, `CoverField`, `ChapterList`, `DraftSection`, `NewDraftButton`, `library-adapter`), `app/src/lib/features/transfer/ExportMarkdownView.svelte` (đọc Truyện từ địa chỉ), `app/src/lib/ui/basic/EditableTitle.svelte`, `app/src/lib/bridge/sample-commands.ts`, `app/src/app/App.svelte` (chỉ chỗ gắn trang), `app/src/lib/features/structure/` (chỉ thứ tự khối), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+`app/src/lib/features/library/` (`StoryPage`, `CoverField`, `ChapterList`, `DraftSection`, `NewDraftButton`, `library-adapter`), `app/src/lib/features/transfer/ExportMarkdownView.svelte` (đọc Truyện từ địa chỉ), `app/src/lib/ui/basic/EditableTitle.svelte`, `app/src/lib/bridge/sample-commands.ts`, `app/src/app/App.svelte` (chỉ chỗ gắn trang), `app/src/lib/features/structure/` (chỉ thứ tự khối), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Phần này không sửa lõi. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
+- **Làm Phần 2 trước** (đầu trang và mô tả), rồi tới phần này.
 - «Chương mới» và «+ Bản thảo» thành nút phụ. Đường mở «Viết tiếp» dùng chung với [P-E26](P-E26-noi-viet-tiep.md), không viết bản thứ hai.
 - **Không hiện điều app chưa biết:** bỏ dòng «Thể loại · Chưa chọn» và «Chưa có số chữ» khi lõi trả trống. Có số thì ghi «tiếng», không «chữ».
 - Bìa 184 × 276 px ở trang Truyện và trang Quyển; thêm «Sửa lần cuối» theo lịch máy, nguồn ở mục «Đã biết».
@@ -69,10 +85,63 @@ Mở trang Truyện «Mùa gió chướng»: mục Quyển đứng ngay dưới 
 TL đưa vào Hợp đồng khi viết lại theo P-T25:
 
 - «Sửa lần cuối» lấy số lớn nhất giữa `updated_utc_ms` và `latest_saved_utc_ms` của các Chương; `updated_utc_ms` không đổi khi viết. Đọc nhãn lỗi thì ẩn dòng.
-- «Truyện trống» là chưa có Chương và chưa có Quyển; bản thảo nếu có vẫn hiện. «Viết tiếp» theo P-F93.
+- «Truyện trống» là chưa có Chương và chưa có Quyển; bản thảo nếu có vẫn hiện. «Viết tiếp» theo Phần 2.
 - **Không còn «Hiện thêm»** ([#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266)): P-T25 chốt cuộn liền, không phân trang. Truyện 520 Chương chỉ vẽ dòng trong khung nhìn.
 - Xuất Markdown với Truyện chọn sẵn: `ExportMarkdown.svelte` đã nhận `initial.story_id`, chỉ thiếu chỗ nối ở `ExportMarkdownView`; thêm một ca. Câu nhỏ cạnh nút khi kho chỉ đọc tắt bằng một thuộc tính riêng.
 - Bìa 184 × 276 px cần thêm biến kích thước. Đoạn đúng của A0 là quanh `.shd` của trang Truyện, không phải đoạn Wiki và Timeline mà mục lục cũ trỏ.
+
+## Phần 2 · Trang Truyện, trang Quyển có «Viết tiếp» và mô tả; Quyển lưu được mô tả (từ P-F93 cũ)
+
+### Mục tiêu
+
+Mở trang «Mùa gió chướng»: nút chính là «Viết tiếp · Chương 12», bấm là vào đúng con trỏ. Dưới tên có «Thêm mô tả»; bấm, gõ «Hạnh về Bến Gió tìm cha.», Enter là lưu. Trang Quyển 2 cũng vậy, với mô tả riêng của Quyển. Sao lưu rồi phục hồi: cả hai mô tả còn.
+
+### Bất biến
+
+1. Mô tả là dữ liệu của tác giả: đi theo sao lưu, phục hồi, nhập gói, Sao chép Truyện, dựng lại bộ tệp, gỡ Quyển rồi Hoàn tác.
+2. Gói và kho tạo trước phiếu này mở được như nay, mô tả Quyển là trống.
+3. Truyện, Quyển đã có mô tả thì không bao giờ bị coi là trống để dùng lại hay bỏ qua khi sao lưu.
+4. «Viết tiếp» ở hai trang mở bằng cùng đường với thẻ ở Thư viện; không có cách chọn điểm thứ hai. Điểm chung nằm ngoài Truyện, Quyển này thì theo ca 2, mở ở cuối Chương đó.
+
+### Bảng ca
+
+| # | Tình huống | Ngắt ở đâu | Được |
+|---|---|---|---|
+| 1 | Điểm Viết tiếp thuộc Truyện, Quyển này | — | «Viết tiếp · Chương 12», mở đúng con trỏ |
+| 2 | Điểm ở nơi khác, hoặc chưa có | — | nút ghi và mở Chương có chữ sửa gần nhất của Truyện, Quyển này |
+| 2a | Có Chương nhưng chưa Chương nào có chữ; đọc giờ sửa bị lỗi | — | «Viết Chương 1»: Chương đầu còn trống theo thứ tự kể; Chương đầu của Truyện, Quyển |
+| 2b | Điểm ở một bản thảo của Truyện, hay của Quyển, kể cả khi chưa có Chương nào | — | trang của nơi đó: «Viết tiếp · <tên hoặc dòng đầu>». Ca này đi trước ca 3 |
+| 3 | Chưa có Chương nào | — | không có nút «Viết tiếp»; nút chính là «Chương mới» như nay |
+| 4 | Mô tả: bấm để sửa, Shift+Enter xuống dòng, Enter lưu, Esc bỏ, đang ghép Telex mà bấm Enter | — | như ô tên; Enter của bộ gõ không lưu |
+| 4b | Xóa hết chữ rồi lưu | — | hiện lại «Thêm mô tả»; mở lại app vẫn trống; lõi lưu là trống, không phải chuỗi rỗng |
+| 5 | Mô tả bốn đoạn, tên 150 chữ cái | — | hiện ba dòng, «Xem thêm» mở đủ; bìa giữ tỉ lệ 2:3 |
+| 6 | Lưu lỗi; gửi lại cùng `op_id`; kho chỉ đọc; Truyện ở Lưu trữ | giữa lượt ghi | chữ còn trong ô kèm «Thử lại»; một lượt; chỉ xem; từ chối theo luật sẵn có |
+| 7 | Tạo Quyển, chỉ gõ mô tả, bấm «+ Quyển» lần nữa | — | ra Quyển mới, không mở lại Quyển kia |
+| 8 | Gỡ Quyển có mô tả rồi Hoàn tác, kể cả sau khi mở lại app | — | mô tả còn |
+| 9 | Sao lưu, phục hồi; nhập gói vào kho trống; Sao chép Truyện; dựng lại bộ tệp | — | mô tả đi theo |
+| 9b | Gói tạo trước phiếu này | — | nhập được, mô tả Quyển trống |
+| 9c | Nhập gói, hai bên khác mô tả Quyển | — | theo luật sẵn có của tên và bìa Quyển |
+| 10 | Kho bản cũ mở lần đầu | giữa migration | mở lại chạy tiếp; không Quyển nào mất gì |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử; `crates/lilikan-core/src/foundation/n1_vault/` (gói, nhập, ứng viên sao lưu, dựng lại: chỉ thêm trường); **một** migration ở `docs/phat-trien/sqlite/workspace/nen/`, số kế tiếp; `docs/phat-trien/sqlite/so_chu_so_huu.toml`, dữ liệu mẫu và `kiem_tra.py` nếu cần; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `lib_volume_update`, `lib_story_update`, `lib_story_get`, phiếu cho phép); `src-tauri/src/library.rs`; `app/src/lib/features/library/` (`StoryPage`, `VolumePage`, `library-adapter`), `app/src/lib/ui/basic/` (một ô sửa nhiều dòng, dùng lại phần bắt phím và ghép Telex của `EditableTitle`; không thêm chế độ vào ô tên), `app/src/lib/samples/workspace.json`, `app/src/app/App.svelte`, `app/src/app/LiveResumeCard.svelte`, `app/src/lib/bridge/sample-commands.ts`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+
+### Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- `volumes` thêm cột `description`, trống được. `lib_volume_update` nhận `description` như `lib_story_update`: vắng là giữ, chuỗi rỗng là xóa. `Volume` và `lib_story_get` trả trường này. Ở cả Truyện và Quyển, chuỗi rỗng lưu thành `NULL`, vì phép xét «còn trống» so với `NULL`.
+- Tìm mọi chỗ kê cột của `volumes`: ít nhất `volume.rs`, `volume_undo.rs`, `update.rs`, `empty_items.rs`, `package/snapshot.rs`; danh sách đủ ghi ở Bàn giao.
+- `resumeFromCard` nay không mở gì khi gọi ngoài Thư viện: đưa thành một hàm chung nhận nơi gọi.
+- Chỉ sửa đầu hai trang. Danh sách, tab, menu ⋯ và thứ tự khối là của P-E82, P-E91. #1594 ([P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md)) cũng sửa hai trang: bên gộp sau lấy `main`.
+- A21 không vẽ mô tả Quyển: ghi Chỗ lệch, đặt như mô tả Truyện ở B2.
+- **Ca 2, 2a đọc giờ sửa bằng `lib_chapter_stages_get` sẵn có:** một lượt cho cả Truyện, để trống giờ ở Chương chưa viết. Không thêm lệnh, không đọc từng Chương.
+- `VolumeSnapshot` nhận trường mới với `serde(default)`, để Hoàn tác của lượt gỡ cũ vẫn chạy.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Truyện 520 Chương.
+- **Ngoài miền:** thể loại; mô tả ở thẻ trên Kệ, ở trang đọc của Lưu trữ; tìm trong mô tả; mô tả của Chương.
 
 ## Tiến độ
 
@@ -85,6 +154,9 @@ TL đưa vào Hợp đồng khi viết lại theo P-T25:
 - [ ] Mọi ca của Bảng ca. Truyện 520 Chương: trang mở không vẽ quá số Chương đang hiện.
 - [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Phần 2: Mọi ca của Bảng ca; ca 7 đến 10 qua lõi thật; ca 1, 2 ở cả hai trang.
+- [ ] Phần 2: Mở trang không thêm lượt đọc theo số Chương.
+- [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
