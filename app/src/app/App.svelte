@@ -659,22 +659,39 @@
     inLibrary || (inFeature && !featureInSettings),
   );
   const settingsCurrent = $derived(inSettings || featureInSettings);
-  // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2). Vỏ chưa đọc tên Truyện, Quyển, Chương nên chỉ
-  // ghi được Thư viện; trang khác ghi tên ứng dụng (câu hỏi ở Bàn giao P-B23).
-  const place = $derived(
-    inShell && inLibrary
-      ? [t("shell.nav.library")]
-      : inShell && inSearch
-        ? [t("shell.nav.search")]
-        : inShell && inSettings
-          ? [
-              t("shell.nav.settings"),
-              t(`settings_general.group.${group}`),
-              // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
-              ...(group === "data" ? [t("settings.backup.tab")] : []),
-            ]
-          : [t("shell.frame.app_name")],
+  // Đường dẫn mà trang Truyện, trang Quyển và Soạn thảo báo lên khi đọc xong tên (phiếu P-F63).
+  let pagePlace = $state.raw<string[] | null>(null);
+  const reportPlace = (next: string[] | null) => (pagePlace = next);
+  // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2); `null` khi Soạn thảo chưa đọc xong tên.
+  // Màn mô-đun là tab của trang Truyện (Cần xử lý, Tiến độ) vẫn thuộc Thư viện như ở thanh điều hướng (P-F22), nên
+  // giữ «Thư viện» đứng trước tên Truyện.
+  const placeNow = $derived(
+    inShell && inStudio
+      ? pagePlace
+      : inShell && inLibrary
+        ? route.page === "library" || pagePlace === null
+          ? [t("shell.nav.library")]
+          : route.page === "story" && route.tab !== undefined
+            ? [t("shell.nav.library"), ...pagePlace]
+            : pagePlace
+        : inShell && inSearch
+          ? [t("shell.nav.search")]
+          : inShell && inSettings
+            ? [
+                t("shell.nav.settings"),
+                t(`settings_general.group.${group}`),
+                // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
+                ...(group === "data" ? [t("settings.backup.tab")] : []),
+              ]
+            : [t("shell.frame.app_name")],
   );
+  // Chưa đọc xong thì giữ chữ đang hiện, không nháy qua tên ứng dụng.
+  let place = $state.raw(
+    untrack(() => placeNow) ?? [t("shell.frame.app_name")],
+  );
+  $effect.pre(() => {
+    if (placeNow !== null) place = placeNow;
+  });
 
   function storyHref(storyId: StoryId): string {
     return routeHref({ page: "story", storyId });
@@ -2113,6 +2130,7 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onplace={reportPlace}
       onarchive={archiveItem}
     />
     {#key storyId}
@@ -2134,6 +2152,7 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onplace={reportPlace}
       onarchive={archiveItem}
     />
     {#key route.volumeId}
@@ -2162,6 +2181,7 @@
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
+      onplace={reportPlace}
       onopenview={(id: string, params = new URLSearchParams()) =>
         navigate({ page: "feature", id, params })}
       {commands}
@@ -2364,7 +2384,11 @@
     flex-direction: column;
     max-inline-size: none;
     block-size: calc(100dvh - var(--frame-height));
-    padding-block-end: 0;
+    padding: 0;
+  }
+
+  .content.studio > .draft-error {
+    margin: var(--space-4);
   }
 
   .content.feature,

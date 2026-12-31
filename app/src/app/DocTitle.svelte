@@ -1,4 +1,4 @@
-<!-- Tên của Doc ở khung Chính, đổi tại chỗ (P-B57). Ô tên bị gỡ khi sang Doc khác vẫn chốt, lúc đó nơi dùng đã trỏ tới
+<!-- Tên của Doc trên trang giấy của khung Chính, đổi tại chỗ (P-B57, P-F63). Ô tên bị gỡ khi sang Doc khác vẫn chốt, lúc đó nơi dùng đã trỏ tới
      Doc kế: thành phần giữ Doc lúc dựng, nên nơi dùng dựng lại nó cho mỗi Doc (P-B95). -->
 <script lang="ts">
   import { untrack } from "svelte";
@@ -53,7 +53,7 @@
 >
   <EditableTitle
     bind:this={field}
-    id="studio-title"
+    tag="p"
     size="heading"
     bind:editing={renaming}
     value={place.title}
@@ -66,7 +66,7 @@
 </div>
 
 <style>
-  /* Chỉ mang màu cho tên; ô sửa vẫn là mục trực tiếp của hàng đầu trang. */
+  /* Chỉ mang màu cho tên. */
   .doc-title {
     display: contents;
   }

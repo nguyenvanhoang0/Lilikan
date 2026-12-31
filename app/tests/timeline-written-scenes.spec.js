@@ -20,7 +20,7 @@ const rows = (scope) => scope.locator("li b");
 const dialog = (page) => page.getByRole("dialog");
 const marks = (page) => page.locator("[data-scene-passage]");
 const text = (page) => page.locator(".ProseMirror");
-const back = (page) => page.getByRole("link", { name: "← Timeline" });
+const back = (page) => page.getByRole("link", { name: "Về Timeline" });
 const paneTop = (page) =>
   page.locator("[data-scroll-pane]").evaluate((pane) => pane.scrollTop);
 const calls = (page, name) =>
