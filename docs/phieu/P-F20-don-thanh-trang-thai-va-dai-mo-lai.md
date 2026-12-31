@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -27,10 +27,10 @@
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
 | 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 196 |
 | 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 42 |
-| 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 203–236 | 203–236 | 103 |
-| 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 66 |
-| 17 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 467–524 | 467–524 | 252 |
-| 18 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 733–755 | 733–755 | 94 |
+| 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 203–236 | 203–236 | 133 |
+| 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 71 |
+| 17 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 467–524 | 467–524 | 245 |
+| 18 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 733–755 | 733–755 | 81 |
 | 19 | `app/src/lib/workspace/writing-session.ts` | dòng 505–552 | 505–552 | 216 |
 | 20 | `app/src/lib/features/resume/resume.ts` | dòng 110–135 | 110–135 | 111 |
 | 21 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 115–205 | 115–205 | 365 |

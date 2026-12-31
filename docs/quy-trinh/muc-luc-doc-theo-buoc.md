@@ -46,7 +46,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 324 |
-| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 648 |
+| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
 | 9 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–53 | 601 |
@@ -92,7 +92,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
-| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 648 |
+| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
 | 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
 
@@ -162,7 +162,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 648 |
+| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
 | 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 110–125 | 299 |
 | 7 | `docs/quy-trinh/phien-code.md` | 7. Sửa lỗi sau khi gộp | 126–133 | 238 |

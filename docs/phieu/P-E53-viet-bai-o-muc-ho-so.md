@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
-| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–153 | 1–153 | 694 |
+| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–153 | 1–153 | 712 |
 
 ## Mục tiêu
 

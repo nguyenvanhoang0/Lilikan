@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 40–140 | 40–140 | 286 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–200 | 1–200 | 821 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–200 | 1–200 | 838 |
 | 3 | `docs/phieu/P-A84-diem-noi-chung-cua-lenh.md` | dòng 24–80 | 24–80 | 1.317 |
 
 ## Mục tiêu

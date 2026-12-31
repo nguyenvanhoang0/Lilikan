@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 268–360 | 268–360 | 351 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 401–426 | 401–426 | 40 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1–40 | 1–40 | 400 |
-| 5 | `app/src/lib/features/wiki-usage/MergeDialog.svelte` | dòng 1–149 | 1–149 | 354 |
+| 5 | `app/src/lib/features/wiki-usage/MergeDialog.svelte` | dòng 1–149 | 1–149 | 363 |
 | 6 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 185–202 | 185–202 | 763 |
 
 ## Mục tiêu

@@ -9,26 +9,26 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/index.html` | dòng 1–12 | 1–12 | 23 |
-| 2 | `app/src/app/main.ts` | dòng 1–114 | 1–114 | 549 |
-| 3 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
+| 1 | `app/index.html` | dòng 1–12 | 1–12 | 69 |
+| 2 | `app/src/app/main.ts` | dòng 1–114 | 1–114 | 586 |
+| 3 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 220 |
 | 4 | `src-tauri/src/window_recovery/webview.rs` | dòng 1–59 | 1–59 | 144 |
-| 5 | `src-tauri/src/window_recovery/windows.rs` | dòng 60–125 | 60–125 | 204 |
-| 6 | `src-tauri/src/window_recovery/activation.rs` | dòng 277–470 | 277–470 | 563 |
+| 5 | `src-tauri/src/window_recovery/windows.rs` | dòng 60–125 | 60–125 | 228 |
+| 6 | `src-tauri/src/window_recovery/activation.rs` | dòng 277–470 | 277–470 | 564 |
 | 7 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | dòng 26–66 | 26–66 | 1.304 |
-| 8 | `src-tauri/src/window_recovery/activation.rs` | dòng 1–155 | 1–155 | 442 |
-| 9 | `src-tauri/src/window_recovery.rs` | dòng 138–249 | 138–249 | 272 |
-| 10 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 1–116 | 1–116 | 402 |
-| 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 236 |
-| 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 70 |
-| 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 36 |
-| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 104 |
-| 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 137 |
+| 8 | `src-tauri/src/window_recovery/activation.rs` | dòng 1–155 | 1–155 | 459 |
+| 9 | `src-tauri/src/window_recovery.rs` | dòng 138–249 | 138–249 | 271 |
+| 10 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 1–116 | 1–116 | 400 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 209 |
+| 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 49 |
+| 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 38 |
+| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 31 |
+| 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 207 |
+| 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 188 |
 
 ## Mục tiêu
 

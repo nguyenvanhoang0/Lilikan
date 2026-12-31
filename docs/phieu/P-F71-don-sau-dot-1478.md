@@ -21,7 +21,7 @@
 | 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 142 |
 | 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 66 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 176 |
-| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 163 |
+| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 182 |
 | 10 | `src-tauri/src/backup/manual.rs` | dòng 366–407 | 366–407 | 183 |
 
 ## Mục tiêu

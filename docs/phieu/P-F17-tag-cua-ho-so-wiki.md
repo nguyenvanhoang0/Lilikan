@@ -27,7 +27,7 @@
 | 12 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 73–87 | 73–87 | 76 |
 | 13 | `crates/lilikan-core/src/common/tag_name.rs` | dòng 1–12 | 1–12 | 41 |
 | 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 137 |
-| 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 72 |
+| 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 97 |
 | 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 284 |
 | 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 19 |

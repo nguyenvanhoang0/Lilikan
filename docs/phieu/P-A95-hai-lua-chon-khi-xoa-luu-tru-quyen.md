@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–330 | 150–330 | 666 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–330 | 150–330 | 671 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–304 | 171–304 | 447 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–201 | 1–201 | 700 |
 | 4 | `docs/phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md` | dòng 36–62 | 36–62 | 563 |
@@ -21,7 +21,7 @@
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 54–74 | 54–74 | 487 |
 | 7 | `app/src/lib/features/archive/UngroupDialog.svelte` | dòng 1–90 | 1–90 | 279 |
 | 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 74–89 | 74–89 | 251 |
-| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 46–55 | 46–55 | 373 |
+| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 46–55 | 46–55 | 421 |
 
 ## Mục tiêu
 
