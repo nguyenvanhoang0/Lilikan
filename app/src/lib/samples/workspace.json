@@ -2855,7 +2855,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2870,7 +2872,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2885,7 +2889,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2900,7 +2906,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2915,7 +2923,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2930,7 +2940,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2945,7 +2957,9 @@
       "calendar_link_hidden": 0,
       "place_id": null,
       "place_kind": null,
-      "updated_utc_ms": 1796256000000
+      "updated_utc_ms": 1796256000000,
+      "start_length_min": null,
+      "end_length_min": null
     }
   ],
   "prop_propositions": [

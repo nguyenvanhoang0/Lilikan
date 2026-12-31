@@ -159,7 +159,7 @@ impl Case {
         let input = SceneTimeInput {
             start: Some(mark(start)),
             end: end.map(mark),
-            shown_calendar_id: None,
+            ..Default::default()
         };
         self.put(scene, Some(input)).unwrap();
     }

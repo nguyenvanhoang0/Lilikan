@@ -91,6 +91,27 @@
       "null"
      ]
     },
+    "start_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Độ dài theo phút của bậc nhỏ nhất đã nhập ở mốc đầu; null là chính xác tới phút hoặc chưa có giờ; lõi luôn trả"
+    },
+    "end_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Như start_length_min, cho giờ cuối đã gắn hoặc suy ra; lõi luôn trả"
+    },
+    "axis_world_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Điểm xếp trên trục thế giới, xếp theo điểm rồi theo thứ tự kể; null khi chưa có giờ; lõi luôn trả"
+    },
     "end_inferred": {
      "type": "boolean"
     },
