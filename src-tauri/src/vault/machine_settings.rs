@@ -53,10 +53,11 @@ fn write_copy(path: &Path, vault: &Vault) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Thiết lập của một kho không mở được: đọc thẳng trong bản làm việc, không được thì lấy tệp chép.
+/// Thiết lập của một kho không mở được: đọc thẳng trong bản làm việc nếu nó còn mang mã kho này, không được thì
+/// lấy tệp chép. Kho trống dựng thay chỗ kho đã mất chỉ có mặc định, không phải lựa chọn của tác giả.
 /// Rỗng khi cả hai đều không đọc được.
 pub(super) fn rescue(data: &Path, workspace: &Path, vault_id: Uuid) -> Option<MachineSettings> {
-    if let Ok(settings) = cfg_machine_settings_closed(workspace) {
+    if let Ok(settings) = cfg_machine_settings_closed(workspace, vault_id) {
         return Some(settings);
     }
     serde_json::from_slice(&fs::read(copy_path(data, vault_id)).ok()?).ok()

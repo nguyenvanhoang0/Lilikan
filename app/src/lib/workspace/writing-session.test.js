@@ -291,6 +291,21 @@ test("the discard question keeps the window closing and locked until the author 
   assert.equal(await session.endActiveSession(), true);
 });
 
+// P-G11 ca 6c: bỏ phiên để thay kho hỏng. Khung gỡ sau đó gọi `end()`, và lượt đang hẹn thử lại, đều không được
+// gửi chữ đã bỏ vào kho vừa phục hồi.
+test("a dropped session never saves again, even when its frame ends it later", async () => {
+  const { fail, saves, commands } = recordingCommands();
+  fail.save.push(busy);
+  const { writing } = open(commands);
+  writing.change(content("chưa lưu"));
+  assert.equal(await session.endActiveSession(), false);
+  const sent = saves.length;
+  session.dropActiveSession();
+  assert.equal(session.hasActiveSession(), false);
+  assert.equal(await writing.end(), true);
+  assert.equal(saves.length, sent);
+});
+
 test("closing sends the pending SD-02 sample with first_useful_ms null before the window goes", async () => {
   const { log, marks, commands } = recordingCommands();
   const measure = new diagnostics.ResumeMeasure(commands, "automatic");

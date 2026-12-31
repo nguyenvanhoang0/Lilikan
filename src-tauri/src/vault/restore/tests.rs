@@ -373,6 +373,27 @@ fn a_held_old_workspace_stays_where_it_was() {
     // Tệp chiếm đúng chỗ của thư mục cất: mọi lần đổi tên đều hỏng, ở mọi hệ điều hành.
     let blocked = desk.data().join("vaults.replaced");
     fs::write(&blocked, b"").unwrap();
+    refused_until_released(&desk, || fs::remove_file(&blocked).unwrap());
+}
+
+// P-G11 ca 6 đúng như phần mềm diệt virus: một tệp trong bản cũ đang mở, cho đọc nhưng không cho đổi tên.
+#[cfg(windows)]
+#[test]
+fn a_file_held_without_delete_sharing_keeps_the_old_workspace_in_place() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const FILE_SHARE_READ_WRITE: u32 = 3;
+    let desk = Damaged::new();
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ_WRITE)
+        .open(desk.workspace().join("workspace.sqlite3"))
+        .unwrap();
+    refused_until_released(&desk, || drop(held));
+}
+
+/// Không dời được bản cũ thì lượt bị bỏ, không để lại gì; hết vướng thì lượt sau chạy tới cùng.
+fn refused_until_released(desk: &Damaged, release: impl FnOnce()) {
     desk.restore(Uuid::new_v4()).unwrap_err();
     assert!(desk.is_wrecked(&desk.workspace()));
     assert_eq!(desk.staged(), 0);
@@ -381,7 +402,7 @@ fn a_held_old_workspace_stays_where_it_was() {
         .check_not_replacing(desk.vault_id, |_| false)
         .unwrap();
 
-    fs::remove_file(&blocked).unwrap();
+    release();
     desk.restore(Uuid::new_v4()).unwrap();
     assert_eq!(desk.kept().len(), 1);
 }

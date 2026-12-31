@@ -118,6 +118,7 @@
   import {
     cancelWindowClose,
     discardScreensAndClose,
+    dropActiveSession,
     endActiveSession,
     findStartupResume,
     isWindowClosing,
@@ -1750,12 +1751,32 @@
     }
   }
 
-  // Thay kho đang mở mà đọc lỗi: chữ chưa lưu phải xong trước, rồi về màn «Chưa mở được kho» để lõi đóng
-  // phiên; phục hồi lỗi thì ở đó còn «Thử lại» với kho cũ (phiếu P-G11, ca 6c).
+  // Kho hỏng có thể không bao giờ ghi được nữa: lưu không xong thì hỏi tác giả bỏ phần đó hay ở lại.
+  // Hộp chỉ dựng từ lần hỏi đầu, như hộp hỏi chung khi đóng cửa sổ.
+  let lossDialogNeeded = $state(false);
+  let askingToLose = $state(false);
+  let answerLoss: ((lose: boolean) => void) | null = null;
+
+  function askToLose(): Promise<boolean> {
+    lossDialogNeeded = askingToLose = true;
+    return new Promise((resolve) => (answerLoss = resolve));
+  }
+
+  function loseUnsaved(lose: boolean) {
+    askingToLose = false;
+    answerLoss?.(lose);
+    answerLoss = null;
+  }
+
+  // Thay kho đang mở mà đọc lỗi: qua cổng kết phiên như mọi lối rời màn, rồi về màn «Chưa mở được kho» để lõi
+  // đóng phiên; phục hồi lỗi thì ở đó còn «Thử lại» với kho cũ (phiếu P-G11, ca 6c).
   async function leaveDamagedVault(folder: string): Promise<boolean> {
     if (phase !== "ready") return true;
-    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
-      return false;
+    if (!(await leaveScreen())) {
+      if (!(await askToLose())) return false;
+      // Phần không lưu được có thể của màn khác: bản văn còn ghi được thì vẫn ghi.
+      if (!(await endActiveSession())) dropActiveSession();
+    }
     lastOpen = {
       request: { op_id: newOpId(), vault_folder: folder },
       landing: "library",
@@ -2248,6 +2269,29 @@
           onclick={stayOpen}
         />
       </span>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if lossDialogNeeded}
+  <Dialog
+    bind:open={askingToLose}
+    title={t("studio.close.title_failed")}
+    oncancel={() => loseUnsaved(false)}
+  >
+    <p>{t("shell.vault.damaged.unsaved")}</p>
+    {#snippet footer()}
+      <span class="danger">
+        <Button
+          label={t("shell.vault.damaged.discard")}
+          onclick={() => loseUnsaved(true)}
+        />
+      </span>
+      <Button
+        variant="primary"
+        label={t("studio.close.stay")}
+        onclick={() => loseUnsaved(false)}
+      />
     {/snippet}
   </Dialog>
 {/if}

@@ -6,6 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use lilikan_core::foundation::n1_vault::storage::Vault;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use uuid::Uuid;
@@ -214,9 +215,48 @@ fn an_empty_workspace_left_by_an_older_build_counts_as_lost() {
     }
     fs::write(desk.workspace().join("workspace.sqlite3"), []).unwrap();
     let app = desk.app();
-    assert_eq!(desk.check(&app, None)["state"], "damaged");
+    // Lượt mở dựng đủ bảng vào tệp rỗng, nên lượt sau gặp một kho trống lành lặn.
+    for _ in 0..2 {
+        assert_eq!(failure(&app, &desk.folder), "io.unreadable");
+        assert_eq!(desk.check(&app, None)["state"], "damaged");
+    }
     assert_eq!(desk.restore(&app)["phase"], "done");
     assert_eq!(desk.kept().len(), 1);
+    assert_eq!(
+        open(&app, &desk.folder, false)["vault_id"],
+        json!(desk.vault_id)
+    );
+}
+
+// Ca 2: kho trống dựng thay chỗ kho đã mất, mở lúc khởi động (không nêu thư mục). Thiết lập của nó chỉ là mặc định
+// nên phải lấy tệp chép (ca 10b), và không có tệp chép thì nói rõ.
+#[test]
+fn a_blank_workspace_in_place_of_the_vault_is_reported_and_its_settings_are_ignored() {
+    for copied in [true, false] {
+        let desk = Desk::with_settings(&[("ui.theme", json!("dark"))]);
+        fs::remove_dir_all(desk.workspace()).unwrap();
+        drop(Vault::open(desk.workspace()).unwrap());
+        if !copied {
+            fs::remove_dir_all(desk.data().join("vaults.settings")).unwrap();
+        }
+        let app = desk.app();
+        let error = app
+            .invoke(
+                "vault_open",
+                json!({ "op_id": op(), "vault_folder": null, "create_new": false }),
+            )
+            .unwrap_err();
+        assert_eq!(error["code"], "io.unreadable", "{error}");
+
+        let done = desk.restore(&app);
+        assert_eq!(done["phase"], "done", "{done}");
+        assert_eq!(done["receipt"]["settings_lost"], json!(!copied), "{done}");
+        open(&app, &desk.folder, false);
+        assert_eq!(
+            setting(&app, "ui.theme"),
+            if copied { "dark" } else { "sys" }
+        );
+    }
 }
 
 // Ca 3, bất biến 4: kho lành, kho bản mới hơn, kho có tiến trình khác giữ đều không bị thay.

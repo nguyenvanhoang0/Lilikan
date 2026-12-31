@@ -93,7 +93,14 @@ Quay kho đang tốt về một bản sao lưu cũ.
 
 ## Bàn giao
 
-**Trạng thái:** đủ phần chính, chờ duyệt. Đã đọc 10/10.
+**Trạng thái:** đã sửa theo góp ý vòng 1, chờ duyệt vòng 2. Đã đọc 10/10.
+
+**Sửa vòng 1** (mỗi ca dưới đây đỏ trên mã trước khi sửa)
+- C1: thay kho đang mở đi qua `leaveScreen`, cổng kết phiên chung; phần của màn khác không lưu được thì bản văn vẫn được ghi. Lưu không xong thì ở lại, giữ chữ và hỏi «Ở lại» hay «Phục hồi và bỏ phần chưa lưu»; phiên đã bỏ không gửi thêm lượt lưu nào. Ca ở `damaged-vault.spec.js` (lỗi dừng hẳn, lỗi tự thử lại, lượt lưu chưa trả lời) và `writing-session.test.js`.
+- C2: `open_registered` kiểm cả khi lõi trả `input.invalid`; hỏng thì trả `io.unreadable`, nên màn lỗi có lối phục hồi. Ca `an_empty_workspace_left_by_an_older_build_counts_as_lost` đi từ lượt mở thật; thêm ca mở lúc khởi động.
+- Thiết lập chỉ lấy ở bản cũ còn mang đúng mã kho, không thì lấy tệp chép.
+- Ca 6 có thêm bộ thử riêng cho Windows: giữ tệp không cho đổi tên. Chỉ CI Windows chạy được ca này.
+- Ngoài Phạm vi sửa: `app/src/lib/workspace/writing-session.ts`, một hàm bỏ phiên, vì cổng kết phiên nằm ở đó.
 
 **Cách làm**
 - Phép kiểm hỏng: `Vault::check_workspace` (`storage/probe.rs`), trả `Sound`, `Damaged`, `Busy`. Chỉ `Damaged` mở đường thay kho; tệp bị giữ thì thử lại theo ngân sách sẵn có rồi trả `Busy`.
@@ -103,11 +110,11 @@ Quay kho đang tốt về một bản sao lưu cũ.
 
 **Đọc ngoài mục lục:** `vault.rs`, `rebuild/restore.rs`, `probe.rs`, `state.rs`, `App.svelte`, `VaultRestore.svelte`, vì phiếu sửa chính các chỗ đó.
 
-**Chạm phiếu khác:** #1637, #1570 (`backup/manual.rs`, `sample-backup.ts`), #1588 (`vault.rs`), các PR sửa `App.svelte`, `vi.json`, `lenh_nen_v0.toml`: bên gộp sau lấy `main`. P-G65 (#1679) cũng lo nhật ký sau phục hồi.
+**Chạm phiếu khác:** #1706 (`VaultRestore.svelte`, `vault.rs`), #1637, #1570 (`backup/manual.rs`, `sample-backup.ts`), #1588 (`vault.rs`), các PR sửa `App.svelte`, `vi.json`, `lenh_nen_v0.toml`: bên gộp sau lấy `main`. P-G65 (#1679) cũng lo nhật ký sau phục hồi.
 
 **Chỗ lệch bản sao:** A19 chưa vẽ trạng thái kho hỏng; lối phục hồi là liên kết dưới hai nút, đúng chỗ P-F28 đã chừa. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-G11.md).
 
-**Chưa kiểm:** Windows thật (dời thư mục khi phần mềm khác giữ tệp, mở Explorer); thời gian kiểm kho 3.000 Chương chưa đo. Ca 6 thử bằng cách chặn chỗ cất, không phải bằng khóa chia sẻ tệp của Windows.
+**Chưa kiểm:** Windows thật (dời thư mục khi phần mềm khác giữ tệp, mở Explorer); thời gian kiểm kho 3.000 Chương chưa đo.
 
 **Câu hỏi cho TL**
 1. Chỉ `journal.sqlite3` hỏng, bản văn còn lành: kho cũng không mở được nên nay coi là hỏng và mời phục hồi. Có nên dựng nhật ký mới thay vì thay cả kho?

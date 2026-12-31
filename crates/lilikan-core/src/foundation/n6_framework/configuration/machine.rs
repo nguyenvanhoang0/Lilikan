@@ -56,9 +56,12 @@ pub fn cfg_machine_settings(vault: &Vault) -> Result<MachineSettings, AppError> 
     vault.read(DbFile::Workspace, read_settings)
 }
 
-/// Đọc từ một bản làm việc đang đóng, có thể đã hỏng: hỏng đúng phần này thì trả lỗi của SQLite.
-pub fn cfg_machine_settings_closed(directory: &Path) -> Result<MachineSettings, AppError> {
-    Vault::read_closed(directory, read_settings)
+/// Đọc từ bản làm việc đang đóng của kho `vault_id`, có thể đã hỏng: hỏng đúng phần này thì trả lỗi của SQLite.
+pub fn cfg_machine_settings_closed(
+    directory: &Path,
+    vault_id: Uuid,
+) -> Result<MachineSettings, AppError> {
+    Vault::read_closed(directory, vault_id, read_settings)
 }
 
 fn read_settings(conn: &Connection) -> Result<MachineSettings, AppError> {

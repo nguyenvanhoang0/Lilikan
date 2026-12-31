@@ -412,7 +412,8 @@ pub(crate) fn recheck_stories(vault: &Vault, stories: &[StoryId]) {
 }
 
 /// Mở bản làm việc của một kho trong sổ. Bản đã mất thì báo ngay, không để lõi dựng kho trống vào chỗ đó. Tệp
-/// có thể chỉ đang bị phần mềm khác giữ: phép kiểm chờ nó nhả rồi mở lại một lần (P-G11, ca 2, 6b).
+/// có thể chỉ đang bị phần mềm khác giữ: phép kiểm chờ nó nhả rồi mở lại một lần (P-G11, ca 2, 6b). Kho trống
+/// nằm ở chỗ kho đã mất thì lõi đòi thư mục kho (`input.invalid`): với tác giả đó là kho không đọc được.
 fn open_registered(
     workspace: &Path,
     vault_id: Uuid,
@@ -422,11 +423,21 @@ fn open_registered(
         return Err(AppError::new("io.unreadable").with_detail("Vault workspace is missing"));
     }
     let failure = match open_workspace(workspace, op_id) {
-        Err(error) if matches!(error.code.as_str(), "io.unreadable" | "db.integrity") => error,
+        Err(error)
+            if matches!(
+                error.code.as_str(),
+                "io.unreadable" | "db.integrity" | "input.invalid"
+            ) =>
+        {
+            error
+        }
         result => return result,
     };
     match Vault::check_workspace(workspace, vault_id, &SystemClock::default())? {
         WorkspaceHealth::Sound => open_workspace(workspace, op_id),
+        WorkspaceHealth::Damaged if failure.code == "input.invalid" => {
+            Err(AppError::new("io.unreadable").with_detail("Workspace does not hold this vault"))
+        }
         WorkspaceHealth::Damaged | WorkspaceHealth::Busy => Err(failure),
     }
 }

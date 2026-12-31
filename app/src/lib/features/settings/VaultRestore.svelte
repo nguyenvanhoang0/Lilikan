@@ -139,7 +139,7 @@
   }
 
   async function submit(request: RestoreIntent) {
-    if (run.busy || run.polling) return;
+    if (run.busy || run.polling || leaving) return;
     if (replacing !== null) {
       leaving = true;
       const left = await onleave(replacing.folder);

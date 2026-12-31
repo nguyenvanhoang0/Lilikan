@@ -1,6 +1,8 @@
 // Kho có bản làm việc hỏng: phục hồi đúng kho đó từ bản sao lưu trên máy (phiếu P-G11).
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
+import { paperName } from "./support/paper-name.js";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const VAULT = "D:\\Viết\\Kho Lilikan";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -98,6 +100,191 @@ test("P-G11 a chapter that cannot be read leads to the restore (6c)", async ({
   await expect(done).toBeVisible();
   await closing(done).click();
   await expect(libraryHeading(page)).toBeVisible();
+});
+
+// Ca 6c, 17 §5.2 bất biến kết phiên 1, 2: khung chính đang viết «Hai», khung bên mở «Một» thì báo kho hỏng.
+const paneOf = (page, title) =>
+  page.locator("[data-frame]:not([inert])").filter({
+    has: page.locator("section > header .name", { hasText: title }),
+  });
+const written = (page) => paneOf(page, "Hai").locator(".ProseMirror");
+const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
+const callsOf = async (page, command) =>
+  (await ipcOf(page).calls()).filter((call) => call.command === command);
+
+async function writeBesideDamage(page) {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.addInitScript(installSampleHook);
+  await page.goto("/");
+  await button(page, "+ Tạo Truyện").click();
+  let damagedDoc = "";
+  for (const title of ["Một", "Hai"]) {
+    await button(page, "Chương mới").click();
+    await expect(page.locator(".ProseMirror")).toBeFocused();
+    await page.keyboard.type(`Chữ của ${title}.`);
+    await paperName(page).click();
+    await page.keyboard.type(title);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    if (title === "Hai") break;
+    const [opened] = await callsOf(page, "edDocOpen");
+    damagedDoc = opened.req.doc_id;
+    await page.getByRole("link", { name: /^(← |Về )/ }).click();
+  }
+  await page.evaluate(
+    ({ doc_id, folder }) => {
+      const { faults } = globalThis.lilikanSample;
+      for (let time = 0; time < 5; time += 1) {
+        faults.push({
+          command: "edDocOpen",
+          code: "io.unreadable",
+          match: { doc_id },
+        });
+        faults.push({
+          command: "vaultWorkspaceCheck",
+          replace: {
+            state: "damaged",
+            vault_folder: folder,
+            backup: {
+              kind: "library",
+              generations: [
+                {
+                  id: "g1",
+                  directory: "D:\\Sao lưu\\g1",
+                  published_utc_ms: Date.now() - 3_600_000,
+                  commit_seq: 9,
+                  journal_included: true,
+                },
+              ],
+            },
+            other_vault: false,
+            workspace_lost: false,
+          },
+        });
+      }
+    },
+    { doc_id: damagedDoc, folder: VAULT },
+  );
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page
+    .locator("[data-panel]:not([inert]) .openers button", { hasText: "Một" })
+    .first()
+    .click();
+  const failed = page.getByRole("dialog", { name: "Không mở được trang này" });
+  await expect(page.locator("[data-damaged-chapter]")).toBeVisible();
+  if (await failed.isVisible()) await closing(failed).click();
+}
+
+async function typeUnsaved(page) {
+  await written(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" CHỮ VỪA GÕ");
+}
+
+async function startRestore(page) {
+  await button(page, RESTORE).click();
+  const dialog = page.getByRole("dialog");
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+}
+
+const breakSaves = (page, code) =>
+  page.evaluate((code) => {
+    globalThis.lilikanSample.faults.push(
+      ...Array.from({ length: 200 }, () => ({ command: "edDocSave", code })),
+    );
+  }, code);
+const DISCARD = "Phục hồi và bỏ phần chưa lưu";
+// Số lượt lưu gửi sau lượt phục hồi duy nhất; `null` khi chưa gửi phục hồi.
+async function savesAfterRestore(page) {
+  const calls = await ipcOf(page).calls();
+  const sent = calls.filter((call) => call.command === "vaultBackupRestore");
+  if (sent.length !== 1) return null;
+  return calls
+    .slice(calls.indexOf(sent[0]))
+    .filter((call) => call.command === "edDocSave").length;
+}
+const lossDialog = (page) =>
+  page.getByRole("dialog", { name: "Chưa lưu được phần đang viết" });
+
+// `io.unreadable` làm vòng lưu dừng; `io.disk_full` để nó tự thử lại, nên bỏ phiên phải chặn cả lượt gửi sau.
+for (const code of ["io.unreadable", "io.disk_full"]) {
+  test(`P-G11 unsaved text beside a damaged chapter is kept until the author drops it: ${code} (6c)`, async ({
+    page,
+  }) => {
+    await writeBesideDamage(page);
+    await breakSaves(page, code);
+    await typeUnsaved(page);
+    await startRestore(page);
+
+    const asked = lossDialog(page);
+    await expect(asked).toContainText("sẽ bỏ phần chưa lưu");
+    await button(asked, "Ở lại").click();
+    await expect(written(page)).toContainText("CHỮ VỪA GÕ");
+    await expect(written(page)).toHaveAttribute("contenteditable", "true");
+    await expect(page.locator("[data-save-cause]")).toBeVisible();
+    expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+
+    // Lối phục hồi còn đó; đóng hộp hỏi bằng Esc cũng là ở lại.
+    await startRestore(page);
+    await expect(asked).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(written(page)).toContainText("CHỮ VỪA GÕ");
+    expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+
+    // Kho không bao giờ ghi được nữa thì vẫn có lối đi tiếp.
+    await startRestore(page);
+    await expect(asked).toBeVisible();
+    await button(asked, DISCARD).click();
+    await expect(failedHeading(page)).toBeVisible();
+    await expect.poll(() => savesAfterRestore(page)).toBe(0);
+  });
+}
+
+// Ca kề bên: phần không lưu được nằm ở một màn khác, bản văn vẫn ghi được thì không bị bỏ theo.
+test("P-G11 dropping another screen's unsaved part still saves the text (6c)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await page.evaluate(async () => {
+    const gate = await import("/src/lib/workspace/pending-saves.ts");
+    gate.registerPendingSave(() => Promise.resolve("blocked"));
+  });
+  await typeUnsaved(page);
+  await startRestore(page);
+  await button(lossDialog(page), DISCARD).click();
+  await expect(failedHeading(page)).toBeVisible();
+  await expect.poll(() => savesAfterRestore(page)).toBe(0);
+  const saves = await callsOf(page, "edDocSave");
+  expect(JSON.stringify(saves.at(-1)?.req.content)).toContain("CHỮ VỪA GÕ");
+});
+
+test("P-G11 the restore waits for the text being saved (6c)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await ipcOf(page).hold("edDocSave");
+  await typeUnsaved(page);
+  await startRestore(page);
+  await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
+  // Lượt lưu chưa có kết quả: chưa rời Soạn thảo, chưa gửi phục hồi, bấm lần nữa cũng không gửi thêm.
+  await expect(written(page)).toHaveAttribute("contenteditable", "false");
+  await startRestore(page);
+  await expect(written(page)).toContainText("CHỮ VỪA GÕ");
+  expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+
+  const [{ callNumber }] = await ipcOf(page).held();
+  await ipcOf(page).release("edDocSave", callNumber);
+  await expect(failedHeading(page)).toBeVisible();
+  await expect
+    .poll(async () => (await callsOf(page, "vaultBackupRestore")).length)
+    .toBe(1);
+  await expect(lossDialog(page)).toHaveCount(0);
+  const saves = await callsOf(page, "edDocSave");
+  expect(JSON.stringify(saves.at(-1).req.content)).toContain("CHỮ VỪA GÕ");
 });
 
 // Gói hỏng: báo lỗi, màn vẫn còn «Thử lại» và lượt phục hồi quay lại đúng hộp.

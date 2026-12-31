@@ -74,15 +74,21 @@ impl Vault {
             .is_ok_and(|corrupt| !corrupt))
     }
 
-    /// Đọc Workspace của một kho đang đóng, có thể đã hỏng một phần. Không để lại dấu như lượt thử.
+    /// Đọc Workspace của một kho đang đóng, có thể đã hỏng một phần. Không để lại dấu như lượt thử. Tệp không mang
+    /// `vault_id` thì từ chối.
     pub(in crate::foundation) fn read_closed<T>(
         directory: &Path,
+        vault_id: Uuid,
         read: impl FnOnce(&Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
         let Some(_closed) = claim_closed(directory)? else {
             return Err(AppError::new("vault.locked"));
         };
-        read(&probe_file(directory, DbFile::Workspace)?)
+        let conn = probe_file(directory, DbFile::Workspace)?;
+        if !has_vault_id(&conn, vault_id)? {
+            return Err(AppError::new("vault.id_mismatch"));
+        }
+        read(&conn)
     }
 
     /// Bản làm việc ở `directory` đang mở (ở tiến trình này hay tiến trình khác), hoặc các tệp chính của nó
@@ -153,6 +159,10 @@ fn holds_vault(conn: &Connection, vault_id: Uuid) -> Result<bool, AppError> {
         return Ok(false);
     }
     read_open_policy(conn)?;
+    has_vault_id(conn, vault_id)
+}
+
+fn has_vault_id(conn: &Connection, vault_id: Uuid) -> Result<bool, AppError> {
     Ok(conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM vault_info WHERE singleton = 1 AND vault_id = ?1)",
         [vault_id.as_bytes()],
