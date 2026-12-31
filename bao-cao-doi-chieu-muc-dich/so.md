@@ -55,11 +55,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | TL nhận: P-E48 |
 | MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | đã sửa 30/12 ở lõi: P-G05; câu báo ở màn: P-E64 |
 | MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | TL nhận: P-F24, P-F30 |
-| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | đã sửa 30/12 ở lõi: P-G05; màn: P-E64, P-E36 |
-| MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | TL nhận: P-G06 |
+| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | đã sửa ở lõi 30/12: P-G05, lệnh 31/12: P-E36; màn: P-E64 |
+| MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | đã sửa ở lõi 30/12: P-G06; ô chọn ở P-E38 |
 | MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | TL nhận: P-G05 (lõi, đã gộp 30/12), màn ở P-E38 |
 | MD-51 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đầu kia chưa có hồ sơ thì phải bỏ dở hộp thêm quan hệ để đi tạo | TL nhận: P-E38 |
-| MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | TL nhận: P-E64, P-E36 (câu giải thích) |
+| MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | TL nhận: P-G56 (chốt 31/12 08:03), P-E64 |
 | MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | TL nhận: P-E38 |
 | MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
 | MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6, hàng «M3 bước 2» |
@@ -221,10 +221,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-211 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên luôn đứng đầu câu không được gợi ý: Chương mẫu ra «Hạnh» mà mất «Ông Sáu», trái nghiệm thu của chính P-E48 | TL nhận: P-E48 Phần 2 |
 | MD-212 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đang viết Chương 18 mà ghi cha ruột, nơi xuất thân thì app tự điền «từ Chương 18»; hộp sửa không đặt lại «Luôn có» được; danh sách và cây gia đình trả lời khác nhau | TL nhận: P-E38 |
 | MD-213 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chia tay rồi quay lại: hộp Sửa khoảng chỉ có một khoảng, thêm lại cùng cặp thì bị trả về quan hệ cũ; lõi đã nhận nhiều khoảng | TL nhận: P-E38 |
-| MD-214 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hồ sơ tạo ngay trong hộp quan hệ chưa có giới tính: ông nội ra bốn tên gọi, kèm lời giải thích sai «chưa biết ai lớn hơn» | TL nhận: P-E38, P-E64, P-E36 |
+| MD-214 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hồ sơ tạo ngay trong hộp quan hệ chưa có giới tính: ông nội ra bốn tên gọi, kèm lời giải thích sai «chưa biết ai lớn hơn» | lệnh đã sửa 31/12: P-E36; màn: P-E38, P-E64 |
 | MD-215 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Tạo được hệ bậc cho Vật phẩm mà hồ sơ Vật phẩm không có «Cấp bậc» để ghi; nên sửa P-E64 trước khi có người nhận | TL nhận: P-E64, P-F24 |
 | MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | TL nhận: P-F24, P-F30, P-E38 |
-| MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G14 Phần 2, P-F24 ca 5b |
+| MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G48 (lõi), P-F24 ca 5b, P-F30 ca 6b |
 | MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | TL nhận: Kế hoạch đợt 6 |
 | MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | TL nhận một phần: Kế hoạch đợt 6 (tô màu theo loại); tên loại ở dòng cảnh còn mở |
 | MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67; cất cả Chương cũng vậy (31/12 1518) | TL nhận: P-F67 |
@@ -320,11 +320,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-310 | 🟠 | Hồ sơ nhân vật, nơi chốn | Bắt đầu bộ hai phải đưa từng hồ sơ chung vào Truyện: 20 hồ sơ khoảng 120 lần bấm, tab Wiki trống không nói là cần làm; nên vào P-F41 | TL nhận: P-F41 ca 8b |
 | MD-311 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ nào cũng phải chọn lại từng mục (6 lần bấm); «Thêm bộ gợi ý» của A15 chưa phiếu nào nhận | TL nhận: P-F54 hàng 25 |
 | MD-312 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không có chỗ đặt ảnh dù A9 ghi mức Cơ bản và kho có cột; không phiếu, không đợt nào giữ | TL nhận: Kế hoạch đợt 6 |
-| MD-313 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Có hồ sơ Lan thì «Ngọc Lan», «Nguyễn Thị Lan» được báo chắc chắn là Lan; nhận Lan và tạo Ngọc Lan cùng lượt thì cả lượt không ghi được (thử ở lõi); nên vào P-E48 Phần 2 | mở |
-| MD-314 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Hồ sơ «Linh Thạch» mà bài viết «linh thạch» thì không bao giờ được hỏi, thêm tên khác thì báo «Trùng tên chính»; luật từ MD-38 chỉ nên áp cho tên một tiếng; nên vào P-E48 Phần 2 | mở |
-| MD-315 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Sửa một lỗi chính tả là Chương trở lại «chưa duyệt» dù không còn tên nào để hỏi; Chương còn sót hai tên lại tính là xong; nên sửa P-F29 ca 2b trước khi có người nhận, và P-E48 | mở |
-| MD-316 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Thu về trên bến» thành một chỗ của nhân vật Thu và app đề xuất Nhận; chỉ nên đề xuất khi Chương có ít nhất một chỗ chắc; nên vào P-E48 | mở |
-| MD-317 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Đang duyệt dở mà đổi công cụ hay sang tab khác tra thì lựa chọn không giữ được, trái A7; nên vào P-E48 | mở |
+| MD-313 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Có hồ sơ Lan thì «Ngọc Lan», «Nguyễn Thị Lan» được báo chắc chắn là Lan; nhận Lan và tạo Ngọc Lan cùng lượt thì cả lượt không ghi được (thử ở lõi); nên vào P-E48 Phần 2 | TL nhận: P-E48 ca 11 |
+| MD-314 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Hồ sơ «Linh Thạch» mà bài viết «linh thạch» thì không bao giờ được hỏi, thêm tên khác thì báo «Trùng tên chính»; luật từ MD-38 chỉ nên áp cho tên một tiếng; nên vào P-E48 Phần 2 | TL nhận: P-E48 ca 12 |
+| MD-315 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Sửa một lỗi chính tả là Chương trở lại «chưa duyệt» dù không còn tên nào để hỏi; Chương còn sót hai tên lại tính là xong; nên sửa P-F29 ca 2b trước khi có người nhận, và P-E48 | TL nhận: P-E48 ca 13, P-F29 ca 2b |
+| MD-316 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Thu về trên bến» thành một chỗ của nhân vật Thu và app đề xuất Nhận; chỉ nên đề xuất khi Chương có ít nhất một chỗ chắc; nên vào P-E48 | TL nhận: P-E48 (gom chỗ mơ hồ) |
+| MD-317 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Đang duyệt dở mà đổi công cụ hay sang tab khác tra thì lựa chọn không giữ được, trái A7; nên vào P-E48 | TL nhận: P-E48 (giữ lựa chọn theo Chương) |
+| MD-318 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Nhân vật đổi nơi ở: thêm nơi mới thì bị từ chối, câu báo khuyên gỡ nơi ở cũ, làm theo là các Chương trước không còn biết ở đâu; «Chuyển cho…» của P-G13 chỉ lo đồ vật; nên vào P-G13, P-F37, P-E38 | mở |
+| MD-319 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chú mất, đóng hôn nhân thì thím, mẹ chồng không còn vai nào (thử ở lõi); A18 vẫn tính; lời nhắc «phải cùng sống» của đợt 6 sẽ đẩy tác giả vào đúng chỗ này | mở, chờ chủ dự án |
+| MD-320 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mẹ kế, em chồng, em vợ có trong cây gia đình mà không có từ nào, và không có lối ghi thay; nên vào một phiếu lõi cùng P-G56, P-E64 thêm ca «không có từ» | mở |
+| MD-321 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hai nhân vật gọi nhau là gì, đổi từ Chương nào: 02 có nêu, không phiếu nào nhận; lõi của P-M68 dùng được | mở, chờ chủ dự án |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -393,3 +397,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa; Kế hoạch mục 4 câu 45 |
 | 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa; Kế hoạch mục 4 câu 46 |
 | 01/01 0024 | Sao chép hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (nay không; P-F16 chỉ nói «liên kết trong bài vẫn ở bản cũ») | Có, chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, nói trước số chỗ, có Hoàn tác; nên trả lời trước khi P-E38 có người nhận | chưa; Kế hoạch mục 4 câu 47 |
+| 01/01 0222 | Một người mất thì họ hàng bên người đó (thím, mẹ chồng, bố vợ) có còn vai như cũ không (P-M71: hôn nhân kết thúc là hết; chốt 30/12 14:09 về con nuôi theo cùng luật) | Qua đời thì còn, chia tay thì hết như nay; nên trả lời trước hàng «M3 bước 2» của đợt 6 | chưa |
+| 01/01 0222 | Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (02 `:222`; P-M71 để ngoài miền) | Có, không bắt buộc, để đợt 6 | chưa |
