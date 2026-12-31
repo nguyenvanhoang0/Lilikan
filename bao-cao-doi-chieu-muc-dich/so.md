@@ -237,7 +237,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-227 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Ghi sai một lượt thì chỉ có xóa rồi ghi lại; A23 có «Sửa lượt…», lệnh đã có, chưa phiếu nào tả chỗ bấm | TL nhận: P-F34 |
 | MD-228 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia cảnh sau khi ghi: lượt gắn cả Chương đứng trước mọi cảnh, «Nói dối» thành «Nói bừa mà sai», không báo | TL nhận: P-F34 |
 | MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | TL nhận: P-A99 |
-| MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | chờ chủ dự án (câu 31/12 0413) |
+| MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | TL nhận: P-G54 (chủ dự án chốt 31/12 08:03) |
 | MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | TL nhận: P-F34 |
 | MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | TL nhận: P-E44 |
 | MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | TL nhận: P-E44 |
@@ -250,10 +250,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | TL nhận: P-G08, P-K19 |
 | MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | TL nhận: P-F43 |
 | MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | TL nhận: P-G08 |
-| MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | mở |
-| MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | mở |
-| MD-245 | 🟠 | Viết lại, bản cũ, bản gửi đi | Cùng menu, Sao chép lấy bản đang viết còn Xuất lấy bản chính; không xuất được bản đang viết hay bản cũ, P-F48 sẽ ghi sai bản đã gửi; chưa phiếu nào nhận | mở |
-| MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | mở |
+| MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | TL nhận: P-F46 ca 11 |
+| MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | TL nhận: P-F46 ca 12 (chủ dự án chốt 31/12 08:03) |
+| MD-245 | 🟠 | Viết lại, bản cũ, bản gửi đi | Cùng menu, Sao chép lấy bản đang viết còn Xuất lấy bản chính; không xuất được bản đang viết hay bản cũ, P-F48 sẽ ghi sai bản đã gửi; chưa phiếu nào nhận | TL nhận: P-G52 |
+| MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | TL nhận: P-F46 ca 14 |
+| MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | mở |
+| MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | mở |
+| MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -275,24 +278,24 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
-| 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
+| 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | Có, không bắt buộc, 31/12 08:03: P-G56 |
 | 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa; Kế hoạch mục 4 câu 24 |
 | 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa; Kế hoạch mục 4 câu 25 |
 | 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | Chốt 30/12 15:41: vẫn là việc khi bật, chỉ tính cảnh viết từ lúc bật (P-G39, P-E40) |
-| 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
-| 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
-| 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
+| 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | Có, mặc định vẫn là cảnh không dời, 31/12 08:03: P-F31 |
+| 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | Không có số ngày mặc định, 31/12 07:59: P-G53 |
+| 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | Từ lúc nhân vật thật sự biết, 31/12 08:03: P-F34 |
 | 30/12 0314 | Nhân vật nói dối trong cảnh được kể, mặc định Độc giả tin hay không | Chưa rõ thì «Tin», đã biết sự thật thì «Không tin»; đổi được | TL chọn 30/12 03:39: Độc giả chọn sẵn, mức tin như lõi (P-F34) |
 | 30/12 0314 | Danh sách mệnh đề mở từ chỗ đang viết thì tính tới đâu | Tới Chương đang viết, có lựa chọn «cuối truyện» | TL chọn 30/12 03:39: tới Chương đang viết khi mở từ Soạn thảo (P-E41, P-E42) |
-| 30/12 0415 | Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong đó thì có báo không (P-M69 nay không báo) | Có, một việc gộp, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó | chưa |
-| 30/12 0415 | Chương hồi tưởng đọc trạng thái theo lúc xảy ra hay theo số Chương | Có giờ thì theo lúc xảy ra; chưa có thì theo số Chương, có dấu báo và ghi được «Chỉ trong Chương này» | chưa |
-| 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | chưa |
-| 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | chưa; nhắc lại 31/12 0611, chưa có trong Kế hoạch mục 4 |
-| 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa; nhắc lại 31/12 0611, chưa có trong Kế hoạch mục 4 |
+| 30/12 0415 | Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong đó thì có báo không (P-M69 nay không báo) | Có, một việc gộp, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó | Có, một việc gộp cho cả Chương, 31/12 08:03: P-G55 |
+| 30/12 0415 | Chương hồi tưởng đọc trạng thái theo lúc xảy ra hay theo số Chương | Có giờ thì theo lúc xảy ra; chưa có thì theo số Chương, có dấu báo và ghi được «Chỉ trong Chương này» | Có giờ thì theo lúc xảy ra, chưa có thì theo số Chương, 31/12 08:03: P-K01 Phần 2 |
+| 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | Có, 31/12 08:03: P-G14 |
+| 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | Có, mặc định như nay, 31/12 08:03: P-G57 |
+| 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | Có, cụm liền nhau đứng trước, 31/12 08:03: P-G57 |
 | 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa |
 | 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
-| 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa |
-| 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa |
+| 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa; Kế hoạch mục 4 câu 10; nhắc lại 31/12 0813 |
+| 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa; phần xóa là câu 11 ở Kế hoạch mục 4; nhắc lại 31/12 0813 |
 | 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa |
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
 | 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
@@ -312,6 +315,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | Có, theo đề xuất, 30/12 21:05: P-F39 |
 | 30/12 2018 | Bản sao lưu cùng ổ với bản đang viết thì có nhắc ngoài Cài đặt không (P-E75: chỉ nhắc ở Cài đặt) | Có, nhắc một lần ở Thư viện, ẩn được | Có, một lần ở Thư viện, 30/12 22:42: P-E78 |
 | 30/12 2121 | Bản đầu có lệnh chuyển đoạn đã chọn sang Chương khác, mang theo cảnh và liên kết, không | Có, sau bản beta, trước bản bán đầu, ngay sau P-A99 | Có, sau bản beta, trước bản bán đầu, 30/12 22:42: P-G45 |
-| 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | chưa |
-| 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | chưa |
-| 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | chưa |
+| 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | Tự bật thì nhắc ngay; bật theo gói thì chỉ nhắc từ cảnh đầu tiên có giờ, 31/12 08:03: P-G39 |
+| 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | Chưa tính là biết, hiện «Biết một phần», 31/12 08:03: P-G54 |
+| 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | Không dời, 31/12 08:03: P-F46 |
