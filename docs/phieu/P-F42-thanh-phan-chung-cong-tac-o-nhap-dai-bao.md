@@ -145,7 +145,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [x] Ca đỏ theo Bảng ca (Phần chính, Phần 3)
 - [x] Phần chính
 - [x] Phần 3
-- [ ] Phần 2
+- [ ] Phần 2: xong hàng 1, 1b, 2, 2l, 5, 5c; còn 2b, 2b2, 2c, 3, 4, 5b, 6 đến 10
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -162,15 +162,19 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-**Dừng giữa chừng ở mốc 150k token (phiên thứ hai); phiếu giữ `dang_lam`, PR giữ nháp. Còn cả Phần 2.**
+**Dừng giữa chừng ở mốc 150k token (phiên thứ ba); phiếu giữ `dang_lam`, PR giữ nháp. Phần 2 còn hàng 2b, 2b2, 2c, 3, 4, 5b, 6 đến 10.**
 
-- **Đã đọc** 14/14 (phiên đầu). Đọc thêm: `VaultGate`, `VaultQuestion`, `VaultFolderRecovery`, `RestoreDialog`, luồng hỏi thư mục ở `App.svelte` (hàng 6e, 6f sửa đúng các tệp này).
-- **Xong, có ca đỏ trên mã cũ:** mọi hàng Phần chính (trừ 4b của P-F45) và Phần 3. Ca ở `shared-controls.spec.js` (trang catalog), `shared-controls-pages.spec.js` (trên màn), `incident.spec.js` (5c; ca Thư viện là hồi quy), `vault-gate.spec.js`, `vault-recovery.spec.js` (6e, 6f), `wiki-sharing.spec.js` (✓ ở `StoryDialog`), `save-retry.spec.js` (Phần 3 hàng 5).
-- **Chưa có ca riêng:** dấu «Đang sao lưu» khác hình ở hàng 2l; làm cùng Phần 2.
-- **6e, 6f:** `Dialog` thêm `primaryOnOpen` (con trỏ ở nút chính; nút đó mờ thì tới nút đầu trong thân hộp, hàng 9b dùng được). `VaultGate` nhớ nút vừa bấm qua `pressed` vì màn dựng lại trong lúc mở kho; hủy thì về nút đó. Ca `P-E71 asks before creating…` đổi kỳ vọng.
-- **Chưa làm:** **cả Phần 2**; 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ).
+- **Đã đọc** 14/14. Đọc thêm: `App.svelte` (chỗ dùng `SettingsPage`), `job-run.svelte.ts`, `sample-backup.ts`, `VaultFolderRecovery`, `RestoreDialog`.
+- **Phần chính, Phần 3: xong** (trừ 4b của P-F45, và 6b ở hộp sửa mục của Cài đặt soạn thảo vì `SetDialog` tự đặt con trỏ). Ca ở `shared-controls.spec.js`, `shared-controls-pages.spec.js`, `incident`, `vault-gate`, `vault-recovery`, `wiki-sharing`, `save-retry`.
+- **Phần 2 đã xong**, ca ở `backup-progress.spec.js`, 8 ca đều đỏ trên mã cũ:
+  - Hàng 1, 2: thẻ thu gọn vẫn hỏi mỗi 2 giây (tham số mới `chu_ky_hoi_khi_thu_gon`), ở mọi màn; xong hay lỗi thì ô nói đúng việc đó, bấm mở lại thẻ. Cửa sổ thu nhỏ thì thôi hỏi. Phục hồi xong lúc vắng mặt thì chờ ở ô, không bật hộp.
+  - Hàng 1b: `JobRun.unread` sau ba lượt lỗi; «Thử lại» ở thẻ gọi `askNow()`.
+  - Hàng 5: thẻ «Chưa đọc được trạng thái sao lưu» tại chỗ, không mở hộp. Hàng 5c: dấu «!», màu cảnh báo, 14 px đậm.
+- **2l:** kiểu đã có từ phiên trước, **chưa có ca** cho dấu «Đang sao lưu» khác hình.
+- **Đổi kỳ vọng theo phiếu:** `backup-b28.spec.js` (thu gọn thì hỏi mỗi 2.000 ms), `backup-settings.spec.js` (chỉ đổi tên ca).
+- **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*` (phiếu chỉ cho câu «Sao lưu lỗi · … · ổ đích đầy»). Việc phục hồi đọc lỗi cũng dùng câu «tiến độ sao lưu».
 - **Chỗ lệch bản sao:** hàng 7, A22 vẽ mờ 50 %, mã dùng chữ `--color-text-muted`. Màu thẻ: «Màu mặc định» `#8A958D` của A22 dưới 3 : 1 ở bốn chủ đề sáng nên tối đi một chút; ở Tối thì Xanh lam, Đỏ gạch, Tím sáng lên một chút.
-- **Kiểm:** phiên này chạy lại 747 ca giao diện của các bộ dùng hộp, màn kho, Cài đặt, Wiki, Ý tưởng, sự cố: xanh hết; **chưa chạy lại cả bộ giao diện** (phiên đầu 3.225 ca xanh, trước hàng 6e, 6f). Ca mới và ca đổi 10/10 (270 lượt), trừ ca Wiki chỉ thêm một phép đo. svelte-check, eslint, prettier, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py`, `cargo fmt`, `clippy` đạt. `cargo test`: lõi 4.492 đạt, 3 đỏ `p_c13_round_*` (chỉ mục chỉ đọc) vì máy chạy bằng root, như P-A79; `cargo test` dừng ở đó nên chưa chạy bộ tích hợp của lõi. PR không sửa Rust. Chạy bằng Chromium 1243 của máy.
-- **Bước kế:** `tiep-tuc`, làm Phần 2. Chỗ bắt đầu: `minimized` ở `$effect` hỏi tiến độ của `SettingsPage.svelte` (hàng 1); đưa `JobRun` lên `App.svelte` để ô góc dưới sống qua các màn (hàng 2, 2b, 2b2, 2c).
+- **Kiểm:** ca mới 10/10 (80 lượt); 268 ca của các bộ sao lưu, màn kho, Cài đặt chung, `shared-controls-pages` xanh ở mã cuối; svelte-check, eslint, prettier, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt. **Chưa chạy lại cả bộ giao diện** từ trước hàng 6e, 6f. `cargo fmt`, `clippy` đạt; `cargo test --no-fail-fast` 5.650 đạt (cả bộ tích hợp), 3 đỏ `p_c13_round_*` vì máy chạy bằng root, như P-A79. Chạy bằng Chromium 1243 của máy.
+- **Bước kế:** hàng 4 (truyền `vaultReadOnly` từ `App.svelte` vào `SettingsPage`, cầu mẫu từ chối), rồi 3, 6, 7, 8, 9, 10. Hàng 2b, 2b2, 2c: đưa `JobRun` của `SettingsPage` ra tệp `.svelte.ts` cho `App.svelte` giữ, ô `jobSlot` nhận thêm việc từ `exportSession` và `VaultFolderRecovery`.
 
 **Câu hỏi cho TL:** Không có.

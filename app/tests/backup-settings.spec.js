@@ -263,7 +263,7 @@ for (const [code, reasonKey, message, action] of errors) {
   });
 }
 
-test("stops polling when minimized, resumes when shown, and cancels at the job boundary", async ({
+test("asks less often when minimized, at once when shown, and cancels at the job boundary", async ({
   page,
 }) => {
   await freezePageClock(page);

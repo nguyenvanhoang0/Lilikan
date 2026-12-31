@@ -119,14 +119,23 @@ export function unansweredSubmission(error: AppError): boolean {
 }
 
 // Trạng thái lỗi trên dải trạng thái: chỉ ba lỗi có lý do ngắn đã chốt (phiếu P-E16), lỗi khác không đoán.
-export function failedState(error: AppError | undefined): string {
-  if (error?.code === "io.disk_full")
-    return t("settings.backup.state.failed.disk_full");
-  if (error?.code === "io.permission")
-    return t("settings.backup.state.failed.permission");
-  if (error?.code === "io.unreadable" && backupReason(error) === "target_lost")
-    return t("settings.backup.state.failed.target_lost");
-  return t("settings.backup.state.failed");
+// `scope`: ô của thẻ thu gọn nói thêm tên phạm vi (P-F42).
+export function failedState(
+  error: AppError | undefined,
+  scope?: string,
+): string {
+  const reason =
+    error?.code === "io.disk_full"
+      ? ".disk_full"
+      : error?.code === "io.permission"
+        ? ".permission"
+        : error?.code === "io.unreadable" &&
+            backupReason(error) === "target_lost"
+          ? ".target_lost"
+          : "";
+  return scope === undefined
+    ? t(`settings.backup.state.failed${reason}`)
+    : t(`settings.job.slot.failed${reason}`, { scope });
 }
 
 export function backupError(error: AppError, restoring = false) {

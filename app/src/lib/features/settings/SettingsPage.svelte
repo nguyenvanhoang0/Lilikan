@@ -109,6 +109,8 @@
   let refreshId = 0;
   let settingBusy = $state(false);
   let settingsError = $state<AppError | null>(null);
+  // Đọc trạng thái sao lưu bị lỗi: nói ngay tại thẻ, không mở hộp.
+  let listError = $state<AppError | null>(null);
   let errorOpen = $state(false);
   let restoreOpen = $state(false);
   // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
@@ -121,6 +123,8 @@
   const run = new JobRun<Intent>();
   const job = $derived(run.job);
   let minimized = $state(false);
+  // Kho vừa phục hồi xong lúc tác giả đang ở chỗ khác: mở thẻ mới hiện kết quả.
+  let restoredAway = $state<string | null>(null);
   let cancelling = $state(false);
   // Lỗi của lượt sao lưu gần nhất theo phạm vi, còn cả khi đã đóng thẻ việc nền (phiếu P-E16). Ghi kèm nơi lưu
   // để lý do của ổ cũ không hiện cho ổ mới.
@@ -170,6 +174,25 @@
       ? t("settings.job.backup", { scope: job.intent.row.title })
       : t("settings.restore.title"),
   );
+
+  // Ô ở góc dưới khi thẻ đã thu gọn: nói về đúng việc đó, kể cả lúc đã xong hay lỗi.
+  const jobState = $derived.by((): BackupListing["state"] => {
+    if (run.unread) return "pending";
+    if (job?.status.phase === "failed") return "failed";
+    if (job?.status.phase === "done") return "up_to_date";
+    return job?.status.phase === "cancelled" ? "pending" : "running";
+  });
+  const jobLabel = $derived.by(() => {
+    if (run.unread) return t("settings.job.unread");
+    if (job === null || polling || run.busy) return jobTitle;
+    if (job.intent.kind === "restore")
+      return t(`settings.restore.slot.${job.status.phase}`);
+    return job.status.phase === "failed"
+      ? failedState(job.status.error ?? undefined, job.intent.row.title)
+      : t(`settings.job.slot.${job.status.phase}`, {
+          scope: job.intent.row.title,
+        });
+  });
 
   // Lõi trả lỗi đầu tiên của mọi phạm vi, nên chỉ nhận khi đúng dòng này. Bản thảo độc lập thuộc dòng Toàn Thư viện.
   function ownFailure({ scope, listing }: ScopeRow): AppError | undefined {
@@ -234,6 +257,7 @@
     if (!backup || !sample || (loading && !restart)) return;
     const id = ++refreshId;
     loading = true;
+    listError = null;
     try {
       // Nơi tác giả chọn; rỗng thì nơi lưu đang dùng nằm trong kết quả của lệnh liệt kê.
       const [chosen, include] = await Promise.all([
@@ -285,7 +309,7 @@
     } catch (reason) {
       if (id === refreshId) {
         listed = false;
-        showSettingsError(reason);
+        listError = asAppError(reason);
       }
     } finally {
       if (id === refreshId) loading = false;
@@ -438,21 +462,30 @@
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
-      run.job = null;
+      if (minimized || !active) {
+        minimized = true;
+        restoredAway = status.receipt.vault_folder;
+      } else showRestored(status.receipt.vault_folder);
     }
+  }
+
+  function showRestored(folder: string) {
+    restoredAway = null;
+    run.job = null;
+    restored = folder;
   }
 
   $effect(() => {
     const jobId = polling;
     const commands = backup;
-    if (jobId === null || !commands || minimized) return;
+    if (jobId === null || !commands) return;
     return untrack(() =>
       run.poll(
         jobId,
         (req) => commands.vaultJobStatus(req),
         finish,
         showSettingsError,
+        { minimized: () => minimized, quiet: () => minimized || !active },
       ),
     );
   });
@@ -525,8 +558,19 @@
     }
   }
 
+  function openCard() {
+    if (restoredAway !== null) {
+      showRestored(restoredAway);
+      return;
+    }
+    minimized = false;
+    // Chưa đọc được thì để tác giả bấm «Thử lại» ở thẻ, không tự mở hộp lỗi.
+    if (!run.unread) run.askNow();
+  }
+
   async function minimize() {
     minimized = true;
+    run.slowDown();
     await tick();
     jobToggle?.focus();
   }
@@ -536,6 +580,12 @@
     await tick();
     const doc = heading?.ownerDocument;
     if (doc && doc.activeElement === doc.body) heading?.focus();
+  }
+
+  // Đọc lại thì thẻ lỗi biến mất cùng nút vừa bấm: giữ con trỏ ở trang.
+  async function retryList() {
+    await refresh();
+    await focusLost();
   }
 
   function coverageDate(row: ScopeRow): string {
@@ -551,6 +601,26 @@
 {#snippet marker(backupState: BackupListing["state"], large = false)}
   <span class="mark" class:large data-state={backupState} aria-hidden="true">
     {#if large}<i></i>{/if}
+  </span>
+{/snippet}
+
+{#snippet jobSlot()}
+  <!-- Thẻ đang mở thì thẻ đã tự đọc; ô chỉ đọc khi thẻ thu gọn. -->
+  <span role="status" aria-live={minimized ? undefined : "off"}>
+    <button
+      bind:this={jobToggle}
+      type="button"
+      aria-expanded={!minimized}
+      class:failed={(minimized ? jobState : backupState) === "failed"}
+      onclick={() => {
+        if (minimized) openCard();
+        else void minimize();
+      }}
+    >
+      {@render marker(minimized ? jobState : backupState)}{minimized
+        ? jobLabel
+        : stateLabel}
+    </button>
   </span>
 {/snippet}
 
@@ -613,7 +683,7 @@
         <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
           {t("settings.page.data")}
         </h2>
-        <p class="lead" aria-busy={!destinationRead}>
+        <p class="lead" aria-busy={loading && !destinationRead}>
           {#if destinationRead}
             {t(
               destination === ""
@@ -644,7 +714,10 @@
               )}
               {#if sample && !folderAvailable}
                 <div class="setting-row" data-vault-missing>
-                  <p role="status">{t("shell.vault.missing_title")}</p>
+                  <p class="missing" role="status">
+                    <span class="warning-mark" aria-hidden="true">!</span>
+                    {t("shell.vault.missing_title")}
+                  </p>
                   <div class="controls">
                     <Button
                       variant="primary"
@@ -688,7 +761,27 @@
                     )}
                   </p>
                 {/if}
-                {#if rows.length > 0}
+                {#if listError}
+                  <div
+                    class="backup-card"
+                    data-state="pending"
+                    data-backup-unread
+                    role="alert"
+                  >
+                    {@render marker("pending", true)}
+                    <div class="summary">
+                      <strong>{t("settings.backup.unread")}</strong>
+                      <span>{backupError(listError).message}</span>
+                    </div>
+                    <div class="controls">
+                      <Button
+                        label={t("settings.backup.retry")}
+                        onclick={() => void retryList()}
+                      />
+                    </div>
+                  </div>
+                {/if}
+                {#if rows.length > 0 && !listError}
                   <div
                     class="backup-card"
                     data-state={backupState}
@@ -745,6 +838,8 @@
                       {/if}
                     </div>
                   </div>
+                {/if}
+                {#if rows.length > 0}
                   <div
                     class="coverage"
                     role="table"
@@ -941,19 +1036,9 @@
             })}
           </span>
         {/if}
-        {#if rows.length}
+        {#if rows.length || job}
           {#if job}
-            <button
-              bind:this={jobToggle}
-              type="button"
-              aria-expanded={!minimized}
-              class:failed={!minimized && backupState === "failed"}
-              onclick={() => {
-                minimized = !minimized;
-              }}
-            >
-              {@render marker(backupState)}{minimized ? jobTitle : stateLabel}
-            </button>
+            {@render jobSlot()}
           {:else}
             <span
               role="status"
@@ -973,17 +1058,7 @@
     aria-label={t("settings.page.status")}
   >
     {#if job}
-      <button
-        bind:this={jobToggle}
-        type="button"
-        aria-expanded={!minimized}
-        class:failed={!minimized && backupState === "failed"}
-        onclick={() => {
-          minimized = !minimized;
-        }}
-      >
-        {@render marker(backupState)}{minimized ? jobTitle : stateLabel}
-      </button>
+      {@render jobSlot()}
     {:else}
       <span
         role="status"
@@ -1008,13 +1083,15 @@
       running={job.status.phase === "running"}
       failed={job.status.phase === "failed"}
       message={jobError?.message ??
-        (polling
-          ? t(
-              job.intent.kind === "restore"
-                ? "settings.job.keeps_vault"
-                : "settings.job.keep_writing",
-            )
-          : undefined)}
+        (run.unread
+          ? t("settings.job.unread")
+          : polling
+            ? t(
+                job.intent.kind === "restore"
+                  ? "settings.job.keeps_vault"
+                  : "settings.job.keep_writing",
+              )
+            : undefined)}
       onminimize={() => void minimize()}
     >
       {#snippet actions()}
@@ -1036,12 +1113,21 @@
               onclick={() => jobAction(jobError.action)}
             />
           {/if}
-        {:else if job?.intent.kind === "backup"}
-          <Button
-            label={t("settings.common.cancel")}
-            busy={cancelling}
-            onclick={() => void cancelJob()}
-          />
+        {:else}
+          {#if job?.intent.kind === "backup"}
+            <Button
+              label={t("settings.common.cancel")}
+              busy={cancelling}
+              onclick={() => void cancelJob()}
+            />
+          {/if}
+          {#if run.unread}
+            <Button
+              variant="primary"
+              label={t("settings.backup.retry")}
+              onclick={() => run.askNow()}
+            />
+          {/if}
         {/if}
       {/snippet}
     </BackgroundJob>
@@ -1058,12 +1144,8 @@
         label={polling ? t("settings.backup.retry") : presentation.label}
         onclick={() => {
           errorOpen = false;
-          if (polling) {
-            minimized = true;
-            void tick().then(() => {
-              minimized = false;
-            });
-          } else if (presentation.action === "choose") void changeDestination();
+          if (polling) run.askNow();
+          else if (presentation.action === "choose") void changeDestination();
           else if (presentation.action === "retry") void refresh();
         }}
       />
@@ -1225,6 +1307,29 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  .setting-row .missing {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--color-warning);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-body);
+  }
+  .warning-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-label);
+    line-height: 1;
   }
 
   .note {

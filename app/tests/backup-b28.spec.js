@@ -461,7 +461,7 @@ test("destination picker uses vault_folder_pick without req and journal switch w
   });
 });
 
-test("polls vault_job_status every 500ms, stops when done and when minimized", async ({
+test("polls vault_job_status every 500ms, every 2000ms when minimized, and stops when done", async ({
   page,
 }) => {
   // Nghiệm thu P-B28: đếm lần gọi vault_job_status theo chu kỳ 500 ms bằng đồng hồ giả P-B19.
@@ -472,6 +472,7 @@ test("polls vault_job_status every 500ms, stops when done and when minimized", a
       { phase: "queued", item_count: 0, receipt: null, error: null },
       { phase: "running", item_count: 3, receipt: null, error: null },
       { phase: "running", item_count: 5, receipt: null, error: null },
+      { phase: "running", item_count: 6, receipt: null, error: null },
       { phase: "done", item_count: 5, receipt: null, error: null },
     ],
   });
@@ -487,19 +488,22 @@ test("polls vault_job_status every 500ms, stops when done and when minimized", a
   expect(await ipcCalls(page, "vault_job_status")).toHaveLength(2);
 
   await button(job(page), "Thu gọn thẻ việc nền").click();
-  await page.clock.runFor(1500);
+  // P-F42: thu gọn vẫn hỏi, mỗi 2.000 ms; mở lại thì hỏi ngay.
+  await page.clock.runFor(1999);
   expect(await ipcCalls(page, "vault_job_status")).toHaveLength(2);
+  await page.clock.runFor(1);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(3);
 
   await button(page, "Sao lưu · Toàn Thư viện").click();
-  await expect(job(page)).toContainText("Đang chạy · đã xử lý 5 mục");
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(3);
+  await expect(job(page)).toContainText("Đang chạy · đã xử lý 6 mục");
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
 
   await page.clock.runFor(500);
   await expect(job(page)).toContainText("Xong");
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(5);
 
   await page.clock.runFor(1500);
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(5);
 });
 
 test("cancel returning cancelled=false keeps progress and shows no error", async ({
