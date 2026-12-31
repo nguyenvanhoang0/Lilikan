@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 56d4838583c328d0f6f164fbaa611b13cb3e8d252053edcf4c6a4a3425bcccc2
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 0d3a9ff35c13023928779696db49cd3b2441304df748bd630d3c01a4dac3059e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8a1eed5fa3652c46613c3c339149203b78233301bd6f2b08704eb6665f63dfc8
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -351,6 +351,42 @@ import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSet
 import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
 import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
 import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
+import type { RelCreateReq } from "../../types/gen/RelCreateReq";
+import type { RelCreateRes } from "../../types/gen/RelCreateRes";
+import type { RelFamilyGetReq } from "../../types/gen/RelFamilyGetReq";
+import type { RelFamilyGetRes } from "../../types/gen/RelFamilyGetRes";
+import type { RelKinshipGetReq } from "../../types/gen/RelKinshipGetReq";
+import type { RelKinshipGetRes } from "../../types/gen/RelKinshipGetRes";
+import type { RelListReq } from "../../types/gen/RelListReq";
+import type { RelListRes } from "../../types/gen/RelListRes";
+import type { RelOccupantsListReq } from "../../types/gen/RelOccupantsListReq";
+import type { RelOccupantsListRes } from "../../types/gen/RelOccupantsListRes";
+import type { RelPlaceTreeReq } from "../../types/gen/RelPlaceTreeReq";
+import type { RelPlaceTreeRes } from "../../types/gen/RelPlaceTreeRes";
+import type { RelRemovalPreviewReq } from "../../types/gen/RelRemovalPreviewReq";
+import type { RelRemovalPreviewRes } from "../../types/gen/RelRemovalPreviewRes";
+import type { RelRemoveReq } from "../../types/gen/RelRemoveReq";
+import type { RelRemoveRes } from "../../types/gen/RelRemoveRes";
+import type { RelRemovedListReq } from "../../types/gen/RelRemovedListReq";
+import type { RelRemovedListRes } from "../../types/gen/RelRemovedListRes";
+import type { RelRestoreReq } from "../../types/gen/RelRestoreReq";
+import type { RelRestoreRes } from "../../types/gen/RelRestoreRes";
+import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
+import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
+import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
+import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
+import type { RelTypeListRes } from "../../types/gen/RelTypeListRes";
+import type { RelTypeRemovalPreviewReq } from "../../types/gen/RelTypeRemovalPreviewReq";
+import type { RelTypeRemovalPreviewRes } from "../../types/gen/RelTypeRemovalPreviewRes";
+import type { RelTypeRemoveReq } from "../../types/gen/RelTypeRemoveReq";
+import type { RelTypeRemoveRes } from "../../types/gen/RelTypeRemoveRes";
+import type { RelTypeRestoreReq } from "../../types/gen/RelTypeRestoreReq";
+import type { RelTypeRestoreRes } from "../../types/gen/RelTypeRestoreRes";
+import type { RelTypeSeedReq } from "../../types/gen/RelTypeSeedReq";
+import type { RelTypeSeedRes } from "../../types/gen/RelTypeSeedRes";
+import type { RelUpdateReq } from "../../types/gen/RelUpdateReq";
+import type { RelUpdateRes } from "../../types/gen/RelUpdateRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -1311,6 +1347,78 @@ export function pubTargetDefaultSet(req: PubTargetDefaultSetReq): Promise<PubTar
 
 export function pubTargetRename(req: PubTargetRenameReq): Promise<PubTargetRenameRes> {
   return invoke<PubTargetRenameRes>("pub_target_rename", { req }).catch(throwAppError);
+}
+
+export function relCreate(req: RelCreateReq): Promise<RelCreateRes> {
+  return invoke<RelCreateRes>("rel_create", { req }).catch(throwAppError);
+}
+
+export function relFamilyGet(req: RelFamilyGetReq): Promise<RelFamilyGetRes> {
+  return invoke<RelFamilyGetRes>("rel_family_get", { req }).catch(throwAppError);
+}
+
+export function relKinshipGet(req: RelKinshipGetReq): Promise<RelKinshipGetRes> {
+  return invoke<RelKinshipGetRes>("rel_kinship_get", { req }).catch(throwAppError);
+}
+
+export function relList(req: RelListReq): Promise<RelListRes> {
+  return invoke<RelListRes>("rel_list", { req }).catch(throwAppError);
+}
+
+export function relOccupantsList(req: RelOccupantsListReq): Promise<RelOccupantsListRes> {
+  return invoke<RelOccupantsListRes>("rel_occupants_list", { req }).catch(throwAppError);
+}
+
+export function relPlaceTree(req: RelPlaceTreeReq): Promise<RelPlaceTreeRes> {
+  return invoke<RelPlaceTreeRes>("rel_place_tree", { req }).catch(throwAppError);
+}
+
+export function relRemovalPreview(req: RelRemovalPreviewReq): Promise<RelRemovalPreviewRes> {
+  return invoke<RelRemovalPreviewRes>("rel_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relRemove(req: RelRemoveReq): Promise<RelRemoveRes> {
+  return invoke<RelRemoveRes>("rel_remove", { req }).catch(throwAppError);
+}
+
+export function relRemovedList(req: RelRemovedListReq): Promise<RelRemovedListRes> {
+  return invoke<RelRemovedListRes>("rel_removed_list", { req }).catch(throwAppError);
+}
+
+export function relRestore(req: RelRestoreReq): Promise<RelRestoreRes> {
+  return invoke<RelRestoreRes>("rel_restore", { req }).catch(throwAppError);
+}
+
+export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
+  return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
+}
+
+export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {
+  return invoke<RelTypeCreateRes>("rel_type_create", { req }).catch(throwAppError);
+}
+
+export function relTypeList(req: RelTypeListReq): Promise<RelTypeListRes> {
+  return invoke<RelTypeListRes>("rel_type_list", { req }).catch(throwAppError);
+}
+
+export function relTypeRemovalPreview(req: RelTypeRemovalPreviewReq): Promise<RelTypeRemovalPreviewRes> {
+  return invoke<RelTypeRemovalPreviewRes>("rel_type_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relTypeRemove(req: RelTypeRemoveReq): Promise<RelTypeRemoveRes> {
+  return invoke<RelTypeRemoveRes>("rel_type_remove", { req }).catch(throwAppError);
+}
+
+export function relTypeRestore(req: RelTypeRestoreReq): Promise<RelTypeRestoreRes> {
+  return invoke<RelTypeRestoreRes>("rel_type_restore", { req }).catch(throwAppError);
+}
+
+export function relTypeSeed(req: RelTypeSeedReq): Promise<RelTypeSeedRes> {
+  return invoke<RelTypeSeedRes>("rel_type_seed", { req }).catch(throwAppError);
+}
+
+export function relUpdate(req: RelUpdateReq): Promise<RelUpdateRes> {
+  return invoke<RelUpdateRes>("rel_update", { req }).catch(throwAppError);
 }
 
 export function searchIndexRebuild(req: SearchIndexRebuildReq): Promise<SearchIndexRebuildRes> {

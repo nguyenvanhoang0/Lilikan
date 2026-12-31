@@ -16,6 +16,7 @@ mod library;
 mod module_hooks;
 mod proposition;
 mod publishing;
+mod relation;
 mod search;
 mod state;
 #[cfg(test)]
@@ -184,6 +185,24 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_arc_save,
         timeline::tl_arc_archive,
         timeline::tl_arc_restore,
+        relation::rel_type_seed,
+        relation::rel_type_list,
+        relation::rel_type_create,
+        relation::rel_type_removal_preview,
+        relation::rel_type_remove,
+        relation::rel_type_restore,
+        relation::rel_list,
+        relation::rel_create,
+        relation::rel_update,
+        relation::rel_spans_set,
+        relation::rel_removal_preview,
+        relation::rel_remove,
+        relation::rel_restore,
+        relation::rel_removed_list,
+        relation::rel_family_get,
+        relation::rel_kinship_get,
+        relation::rel_place_tree,
+        relation::rel_occupants_list,
         calendar::cal_list,
         calendar::cal_get,
         calendar::cal_template_list,

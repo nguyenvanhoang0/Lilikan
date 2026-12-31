@@ -81,6 +81,7 @@ mod side_vault;
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;
+mod relation;
 mod search;
 mod search_sources;
 mod timeline;
