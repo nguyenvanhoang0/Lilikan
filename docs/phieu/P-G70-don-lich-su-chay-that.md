@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–200 | 1–200 | 548 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 235–325 | 235–325 | 226 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 235–325 | 235–325 | 270 |
 
 ## Mục tiêu
 

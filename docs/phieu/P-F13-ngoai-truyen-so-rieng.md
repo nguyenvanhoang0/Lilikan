@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 150–168 | 150–168 | 58 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 150–168 | 150–168 | 48 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 160 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 28–60 | 28–60 | 152 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,11 +21,11 @@
 | 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 530 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 80–220 | 80–220 | 647 |
 | 8 | `src-tauri/src/vault/desktop.rs` | dòng 1–103 | 1–103 | 292 |
-| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 826 |
+| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 801 |
 | 10 | `app/src/app/VaultQuestion.svelte` | dòng 1–143 | 1–143 | 382 |
 | 11 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–120 | 1–120 | 474 |
 | 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 395 |
-| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 105 |
+| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 69 |
 
 ## Mục tiêu
 
