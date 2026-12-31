@@ -3422,7 +3422,8 @@
       "hidden": 0,
       "builtin": 1,
       "sort": 1,
-      "created_utc_ms": 1796256000000
+      "created_utc_ms": 1796256000000,
+      "many": 0
     }
   ],
   "wiki_attribute_options": [

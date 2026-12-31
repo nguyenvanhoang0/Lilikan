@@ -113,6 +113,7 @@ impl Facts<'_, '_> {
     /// Sửa giá trị và biên của đúng một bản ghi, không cắt hay kéo dài bản ghi khác.
     /// Khác `seen` trả conflict.stale; bản ghi đã gỡ trả conflict.state; sai đích trả notfound.object.
     /// Bản ghi đã đúng giá trị và biên mới thì thành công, không ghi.
+    /// Trường nhiều điều mà sửa thành trùng một điều đang có thì trả conflict.state kèm ID bản ghi đó.
     #[allow(clippy::too_many_arguments, reason = "chữ ký chốt ở phiếu P-K06")]
     pub fn update_fact(
         &self,
@@ -153,6 +154,9 @@ impl Facts<'_, '_> {
             && matches!((v.index(start), v.index(end)), (Some(i), Some(j)) if i >= j)
         {
             return Err(invalid("end", "end_not_after_start"));
+        }
+        if self.is_many(&v) {
+            self.require_new_item(&v, value, start, end, Some(&fact))?;
         }
         let row = self.chain(&v).rewrite(&fact, Some(value), start, end)?;
         self.finish(&v, id, vec![row], now)

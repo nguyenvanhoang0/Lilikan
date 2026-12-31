@@ -453,27 +453,32 @@ impl Facts<'_, '_> {
         }
     }
 
-    fn is_many(&self, v: &View) -> bool {
+    pub(super) fn is_many(&self, v: &View) -> bool {
         v.many.contains(self.attribute_code)
     }
 
     // Ở trường nhiều điều, cùng một điều không ghi hai lần cho cùng một chỗ. Lỗi kèm ID bản ghi đã có.
-    fn require_new_item(
+    // `edited` là bản ghi đang sửa: bỏ qua chính nó và những bản nó đã trùng sẵn, để vẫn kết thúc được.
+    pub(super) fn require_new_item(
         &self,
         v: &View,
         value: &str,
         start: Bound,
         end: Bound,
+        edited: Option<&Fact>,
     ) -> Result<(), AppError> {
         let value = validate(value)?;
-        let Some((first, after)) = certain_span(v, start, end) else {
-            return Ok(());
+        let repeats = |fact: &Fact, value: &Value, start, end| {
+            fact.value == *value
+                && certain_span(v, start, end)
+                    .zip(certain_span(v, fact.start, fact.end))
+                    .is_some_and(|((first, after), (a, b))| first.max(a) < after.min(b))
         };
         for fact in self.load(v.profile)? {
-            if fact.value == value
-                && certain_span(v, fact.start, fact.end)
-                    .is_some_and(|(a, b)| first.max(a) < after.min(b))
-            {
+            let known = edited.is_some_and(|old| {
+                old.id == fact.id || repeats(&fact, &old.value, old.start, old.end)
+            });
+            if !known && repeats(&fact, &value, start, end) {
                 return Err(AppError::new("conflict.state").with_detail(fact.id.to_string()));
             }
         }
@@ -498,7 +503,7 @@ impl Facts<'_, '_> {
         }
         let many = self.is_many(&v);
         if many {
-            self.require_new_item(&v, value, bound, bound)?;
+            self.require_new_item(&v, value, bound, bound, None)?;
         }
         let (id, rows) = self
             .chain(&v)
@@ -522,7 +527,7 @@ impl Facts<'_, '_> {
             return self.finish(&v, id, vec![], now);
         }
         if self.is_many(&v) {
-            self.require_new_item(&v, value, start, end)?;
+            self.require_new_item(&v, value, start, end, None)?;
         }
         let row = self
             .chain(&v)
@@ -547,7 +552,7 @@ impl Facts<'_, '_> {
         }
         if self.is_many(&v) {
             v.required(start, "start")?;
-            self.require_new_item(&v, value, start, Bound::Ongoing)?;
+            self.require_new_item(&v, value, start, Bound::Ongoing, None)?;
             let row = self
                 .chain(&v)
                 .record_span(op_id.0, value, start, Bound::Ongoing, now)?;

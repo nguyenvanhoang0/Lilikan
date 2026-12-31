@@ -233,6 +233,17 @@ fn only_here_holds_one_value_per_chapter() {
             .unwrap();
         assert_eq!((x.at(f.c(3)), x.at(f.c(4))), (Status::Empty, val(B)));
 
+        // Sửa sang Chương đã có điều khác thì ghi được như P-K06 ca 8, chỉ Chương đó Cần đối chiếu.
+        let other = x.here(ALIVE, f.chapter(3));
+        let seen = other.rows[0].after.clone();
+        let moved = x
+            .update_fact(other.fact_id, &seen, ALIVE, f.c(4), f.c(4), 6)
+            .unwrap();
+        let read = [3, 4, 5].map(|n| x.at(f.c(n)));
+        assert_eq!(read, [Status::Empty, Status::Conflict, Status::Empty]);
+        x.undo_record(&moved, 7).unwrap();
+        assert_eq!((x.at(f.c(3)), x.at(f.c(4))), (val(ALIVE), val(B)));
+
         let long = x.mark_from(DEAD, f.c(1));
         let error = x
             .update_fact(long.fact_id, &long.rows[0].after, DEAD, f.c(1), f.c(1), 6)
@@ -265,6 +276,58 @@ fn the_same_thing_twice_is_refused() {
         assert_eq!(rows(tx), before);
         x.mark_from(FEVER, f.c(4));
         assert_eq!(x.items(f.c(4)), sure(&[FEVER]));
+    })
+}
+
+// Nghiệm thu P-G14: 3, khi sửa. Đổi chữ hay đổi biên thành trùng một điều đang có cũng bị từ chối.
+#[test]
+fn an_edit_cannot_repeat_another_thing() {
+    check(|tx, f| {
+        f.set_many(tx, true);
+        let x = f.health(tx);
+        let arm = x.record_span(OpId::new(), ARM, f.c(1), f.c(4), 5).unwrap();
+        let fever = x.mark_from(FEVER, f.c(3));
+        let later = x.mark_from(ARM, f.c(4));
+        let before = rows(tx);
+        let edit = |change: &FactChange, value: &str, start, end| {
+            x.update_fact(change.fact_id, &change.rows[0].after, value, start, end, 6)
+        };
+        for (result, holder) in [
+            (edit(&fever, ARM, f.c(3), f.c(4)), &arm),
+            (edit(&fever, ARM, f.c(4), Ongoing), &later),
+            (edit(&arm, ARM, f.c(1), f.c(5)), &later),
+            (edit(&later, ARM, f.c(3), Ongoing), &arm),
+        ] {
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            assert_eq!(error.detail, Some(holder.fact_id.to_string()));
+        }
+        assert_eq!(rows(tx), before);
+
+        // Kề nhau không phải chồng nhau; sửa chính nó không tính là trùng.
+        edit(&arm, ARM, f.c(2), f.c(4)).unwrap();
+        edit(&later, ARM, f.c(4), f.c(5)).unwrap();
+        assert_eq!(x.items(f.c(5)), sure(&[FEVER]));
+    })
+}
+
+// Hai bản ghi đã trùng sẵn (sau gộp hồ sơ, hay trước khi bật nhiều điều) vẫn sửa biên, kết thúc được.
+#[test]
+fn things_already_repeated_can_still_be_ended() {
+    check(|tx, f| {
+        f.set_many(tx, true);
+        let x = f.health(tx);
+        let ids = [f.c(1), f.c(2)].map(|start| x.seed(FEVER, start, Ongoing));
+        for (id, start) in ids.into_iter().zip([f.c(1), f.c(2)]) {
+            let seen = FactSnapshot {
+                value: FEVER.into(),
+                start,
+                end: Ongoing,
+            };
+            x.update_fact(id, &seen, FEVER, start, f.c(4), 6).unwrap();
+        }
+        assert_eq!(x.items(f.c(3)), sure(&[FEVER]));
+        assert_eq!(x.items(f.c(4)), []);
     })
 }
 

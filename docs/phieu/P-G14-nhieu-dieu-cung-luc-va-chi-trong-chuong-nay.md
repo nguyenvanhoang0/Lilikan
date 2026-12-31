@@ -103,7 +103,8 @@ Lệnh ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)), màn ([P-E44](P-E44-noi-
 - **Quyết định khi làm** M7 đọc cờ và giá trị nền qua hai hàm ở `contracts/wiki.rs`, vì `FactsMerge`, `FactsShift` không cầm cổng Wiki và nơi dựng chúng (`src-tauri`) ngoài phạm vi. Khoảng bị bản ghi trọn Chương đè không nằm trong `fact_ids`.
 - **Quyết định TL** (bình luận 31/12 18:34): ghi thường bỏ qua bản ghi trọn Chương; hai điều khác nhau cùng Chương trả `conflict.state`. Đã làm, thêm ca 4d, 4e, 4f vào Bảng ca.
 - **Bộ thử cũ** đổi cách dựng, không đổi kỳ vọng: `recheck_cases` từng dựng `empty_range` bằng đầu trùng cuối, nay dạng đó là «chỉ trong Chương này» nên dùng Chương đứng trước; `migration.rs` của M2 đếm 7 tệp.
-- **Câu hỏi cho TL** (1) Bên đọc cũ của trường nhiều điều thấy điều đầu ở `value`: đủ chưa, hay cần trả khác? (2) Tên cột `many` lấy theo tham số ở P-E43. (3) Khóa `nhieu_dieu` trong `danh_muc_ma.toml` là tên mới.
+- **Sửa vòng 1** (31/12) `workspace.json` thêm `many: 0` (ngoài Phạm vi sửa: bộ kiểm mẫu P-D08 đòi đủ cột của bảng đã migrate). `update_fact` ở trường nhiều điều từ chối sửa thành trùng một điều đang có, `conflict.state` kèm ID; bản ghi đã trùng sẵn vẫn sửa biên được. `an_edit_cannot_repeat_another_thing` đỏ trên `9ab2938c4`; `things_already_repeated_can_still_be_ended` và đoạn thêm ở `only_here_holds_one_value_per_chapter` là hồi quy.
+- **Quyết định TL** (31/12 22:38) giữ điều đầu ở `value`, giữ tên `many`, `nhieu_dieu`; cờ sau khi phục hồi mà trường không có giá trị nền thuộc phiếu mới P-K24, xong trước P-E43.
 - **Chạm** #1584 ở `copy/fields.rs`, `package/capture.rs`, `package/records.rs`: bên gộp sau lấy `main`.
 - **Kiểm** clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5, chúng đỏ vì máy chạy bằng root (root ghi được tệp chỉ đọc), chạy bằng tài khoản thường thì 8/8.
 - **Tiêu hao** một phiên, quá mốc 150k token ngữ cảnh khi đã xong mã, chỉ còn chạy kiểm.
