@@ -9,7 +9,7 @@ use uuid::Uuid;
 use crate::{
     common::error::{AppError, FieldError},
     foundation::n1_vault::{
-        import::{ImportComparison, ImportLoadContext, ImportMetadata},
+        import::{ImportChoices, ImportComparison, ImportLoadContext, ImportMetadata},
         package::{
             ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
             RestoreCodec,
@@ -134,6 +134,15 @@ impl RestoreCodec for RelationPackageCodec {
             .iter()
             .any(|kind| record["kind"] == *kind),
         ))
+    }
+
+    fn check_choices(
+        &self,
+        db: &Connection,
+        incoming: &[&Value],
+        choices: &ImportChoices<'_>,
+    ) -> Result<Option<Uuid>, AppError> {
+        progress::missing_target(db, incoming, choices)
     }
 
     fn import_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {

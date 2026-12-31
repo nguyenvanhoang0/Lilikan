@@ -191,19 +191,8 @@ impl Case {
                 c.id.scene[i / 2] = c.scene(made.doc_id, &format!("Cảnh {}.1", i + 1));
             }
         }
-        let profile = |title| {
-            profile::create_profile(
-                &c.v,
-                &profile::NewProfile {
-                    op_id: OpId::new(),
-                    scope_id: story.0,
-                    title,
-                    type_codes: &["character"],
-                },
-                2,
-            )
-            .unwrap()
-        };
+        c.id.story = story;
+        let profile = |title| c.profile(title);
         (c.id.hanh, c.id.sau, c.id.luc) = (profile("Hạnh"), profile("Ông Sáu"), profile("Lão Lục"));
         c
     }
@@ -281,6 +270,15 @@ impl Case {
         c
     }
 
+    pub fn profile(&self, title: &str) -> Uuid {
+        let request = profile::NewProfile {
+            op_id: OpId::new(),
+            scope_id: self.id.story.0,
+            title,
+            type_codes: &["character"],
+        };
+        profile::create_profile(&self.v, &request, 2).unwrap()
+    }
     fn scene(&self, doc_id: DocId, title: &str) -> Uuid {
         let target = DocTarget {
             doc_id,

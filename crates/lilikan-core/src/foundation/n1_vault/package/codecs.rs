@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::{ImportCompareContext, ImportComparison, ImportConflict};
+use super::super::import::{ImportChoices, ImportCompareContext, ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -168,6 +168,34 @@ pub trait RestoreCodec: Send + Sync {
         _record: &Value,
     ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
         &[]
+    }
+
+    /// Xét chéo lựa chọn của nhiều mục trước lô đầu. `incoming` là các bản ghi của codec này sắp
+    /// nạp, theo ID nguồn. Trả ID mục đang giữ bản máy mà thiếu phần một bản ghi cần tới; N1 dừng
+    /// lượt với `conflict.state`. Chỉ đọc, và chỉ từ chối những gì lúc nạp cũng từ chối.
+    fn check_choices(
+        &self,
+        _db: &Connection,
+        _incoming: &[&Value],
+        _choices: &ImportChoices<'_>,
+    ) -> Result<Option<Uuid>, AppError> {
+        Ok(None)
+    }
+
+    /// Bản ghi được Lấy của codec này không được trỏ tới đích mà codec chủ của đích từ chối.
+    fn asks_target_owners(&self) -> bool {
+        false
+    }
+
+    /// Một đích trong `ids` thuộc loại `kind` mà kho không nhận thêm tham chiếu. Chỉ codec chủ
+    /// của loại đó trả lời, kể cả khi mô-đun đang tắt.
+    fn refused_target(
+        &self,
+        _db: &Connection,
+        _kind: &str,
+        _ids: &BTreeSet<Uuid>,
+    ) -> Result<Option<Uuid>, AppError> {
+        Ok(None)
     }
 
     fn name(&self) -> &str;
@@ -379,6 +407,10 @@ impl<'a> RestoreCodecRegistry<'a> {
 
     pub(in crate::foundation::n1_vault) fn get(&self, name: &str) -> Option<&dyn RestoreCodec> {
         self.codecs.get(name).copied()
+    }
+
+    pub(in crate::foundation::n1_vault) fn iter(&self) -> impl Iterator<Item = &dyn RestoreCodec> {
+        self.codecs.values().copied()
     }
 
     /// Kiểm mọi đích ở `required_targets` có bản ghi trong gói. Gọi trước khi ghi: đường nhập

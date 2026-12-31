@@ -298,25 +298,56 @@ fn check_target(
             ));
         }
     }
-    if entry[list.part].is_null() {
+    if has_part(tx, list, owner, entry)? {
         return Ok(());
     }
-    let part = text(entry, list.part)?;
-    if tx
-        .prepare_cached(&format!(
-            "SELECT 1 FROM {} WHERE {}=?1 AND {}=?2",
-            list.part_table, list.owner, list.part
-        ))?
-        .exists(params![owner.as_bytes(), part])?
-    {
-        return Ok(());
-    }
+    let part = &entry[list.part];
     Err(mismatch(
         importing,
         list,
         owner,
         format!("{} {owner} has no {} {part}", list.owner_kind, list.part),
     ))
+}
+
+// Hệ hoặc cây ở kho có bậc hay kỹ năng mà hàng này nêu. Hàng rời hệ chỉ cần hệ còn đó.
+fn has_part(db: &Connection, list: &List, owner: Uuid, entry: &Value) -> Result<bool, AppError> {
+    if entry[list.part].is_null() {
+        return Ok(db
+            .prepare_cached(&format!(
+                "SELECT 1 FROM {} WHERE {}=?1",
+                list.owner_table, list.owner
+            ))?
+            .exists([owner.as_bytes()])?);
+    }
+    Ok(db
+        .prepare_cached(&format!(
+            "SELECT 1 FROM {} WHERE {}=?1 AND {}=?2",
+            list.part_table, list.owner, list.part
+        ))?
+        .exists(params![owner.as_bytes(), text(entry, list.part)?])?)
+}
+
+/// Hệ hoặc cây đang giữ bản máy mà thiếu bậc, kỹ năng của người sắp vào theo gói. Cùng điều kiện
+/// với `check_target`, nhưng chạy trước khi lô nào của gói được ghi.
+pub(super) fn missing_target(
+    db: &Connection,
+    incoming: &[&Value],
+    choices: &ImportChoices<'_>,
+) -> Result<Option<Uuid>, AppError> {
+    for record in incoming.iter().filter(|row| row["kind"] == HOLDER_KIND) {
+        for list in &LISTS {
+            for entry in items(record, list.name)? {
+                let owner = id(entry, list.owner)?;
+                if !choices.takes_package(list.owner_kind, owner)
+                    && !has_part(db, list, owner, entry)?
+                {
+                    return Ok(Some(owner));
+                }
+            }
+        }
+    }
+    Ok(None)
 }
 
 fn insert_entry(

@@ -54,7 +54,7 @@ Tác giả Lấy bản gói của Hạnh nhưng Giữ hệ bậc ở máy, trong
 ## Hợp đồng
 
 - Codec nhận tập quyết định theo loại và ID, bản ghi của gói, và đường đọc kho; trả ID mục chặn hoặc không.
-- Phần 1 dựng hàm và kiểm bằng codec thử. Codec thật nối ngay ở phiếu này là M6 (Phần 2, hàng 5); M10 và phần còn lại ghi ở Bàn giao để TL viết phiếu nối.
+- Phần 1 dựng hàm và kiểm bằng codec thử. Codec thật nối ngay ở phiếu này là M6 (Phần 2, hàng 5) và M3 (hệ bậc, cây kỹ năng; [TL 31/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1650)): một ca thật đúng như Mục tiêu và một ca cho cây kỹ năng; M10 và phần còn lại ghi ở Bàn giao để TL viết phiếu nối.
 - Codec và kết quả nhập là việc của [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
 - **Hàng 5, hồ sơ đã gộp ở máy:** M6 không đọc bảng của M2. N1 gom các ID đích mà bản ghi đang **Lấy** trỏ tới (`reference_targets` đã khai), hỏi codec **chủ** của loại đích bằng một hàm mới, mặc định «nhận được hết»; codec Wiki trả các hồ sơ đã gộp, đọc `wiki_redirects` của chính nó, cả khi Wiki đang tắt. Ở phiếu này chỉ bật phép hỏi cho bản ghi của M6; mô-đun khác giữ hành vi nay, ghi ở Bàn giao.
 - **Hàng 1:** `pulled_by` tính từ `reference_targets` và `optional_reference_targets` đã khai. Lịch, Timeline thiếu cạnh nào thì ghi Bàn giao, không sửa codec của chúng.
@@ -76,7 +76,7 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 | 5 | Máy đã gộp Lão Lục vào Ông Sáu, gói thì chưa; Lấy mệnh đề của gói | trạng thái gộp theo máy: từ chối bằng `conflict.state` trước khi ghi, như Bất biến 6 của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) |
 
 - Mỗi hàng một ca đỏ trước khi sửa.
-- Phạm vi thêm: `n1_vault/import/` (cả `apply/`), `m06_prop/package/` và `m02_wiki/package/` (hàng 5, một hàm), `ImportItem` và tệp sinh; bộ thử. Hàng 2, 4, 6 và phần nhập lại gói có lượt gộp đã tách sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
+- Phạm vi thêm: `n1_vault/import/` (cả `apply/`), `m03_rel/package/` (TL 31/12), `m06_prop/package/` và `m02_wiki/package/` (hàng 5, một hàm), `ImportItem` và tệp sinh; bộ thử. Hàng 2, 4, 6 và phần nhập lại gói có lượt gộp đã tách sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
 
 ## Tiến độ
 

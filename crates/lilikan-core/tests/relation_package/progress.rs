@@ -432,6 +432,85 @@ fn refuses_a_person_whose_rank_or_skill_the_kept_side_lacks() {
     }
 }
 
+/// Mọi bảng trừ sổ việc của lượt nhập, để thấy cả phần nền và mô-đun khác.
+fn whole(v: &Vault) -> BTreeMap<String, Vec<Vec<Sql>>> {
+    let names = dump(
+        v,
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'
+         AND name NOT IN ('op_jobs','op_attempts','op_item_results')",
+    );
+    names
+        .into_iter()
+        .map(|row| match &row[0] {
+            Sql::Text(name) => (name.clone(), dump(v, &format!("SELECT * FROM \"{name}\""))),
+            other => panic!("{other:?}"),
+        })
+        .collect()
+}
+
+// Nghiệm thu P-A89: ca ở Mục tiêu và cây kỹ năng. Trên mã cũ, hồ sơ mới của gói đã vào kho.
+#[test]
+fn refuses_a_person_the_kept_side_cannot_hold_before_writing_anything() {
+    for skills in [false, true] {
+        let w = World::filled();
+        let (v, _dir) = w.imported();
+        let owner = if skills {
+            exec(&v, "DELETE FROM rel_skill_learned", []);
+            with_skills(&v, |s| {
+                s.set_prerequisites(w.tree, &w.nodes[1], PrereqMode::All, &[])?;
+                s.remove_skill(w.tree, &w.nodes[0])
+            });
+            w.tree
+        } else {
+            w.hold(1, Some(2), Bound::Unknown);
+            w.set_ranks(&v, &[0, 1]);
+            w.system
+        };
+        let guest = NewProfile {
+            op_id: OpId::new(),
+            scope_id: w.f.story.0,
+            title: "Bà Ba",
+            type_codes: &["character"],
+        };
+        create_profile(&w.f.v, &guest, 5).unwrap();
+        let before = whole(&v);
+        let path = w.f.package();
+        let choices = [(w.f.p[1], TAKE), (owner, KEEP)];
+        let error = import(&v, &path, &choices).unwrap_err();
+        assert!(whole(&v) == before, "{skills}: {error:?}");
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail, Some(owner.to_string()));
+        // Lấy cả hai thì vào được.
+        import(&v, &path, &[(w.f.p[1], TAKE), (owner, TAKE)]).unwrap();
+        assert_eq!(state(&v), state(&w.f.v));
+    }
+}
+
+// Nghiệm thu P-A89: Phần 2 hàng 1, ca kề. Danh sách bậc là con của hồ sơ, nên hồ sơ bị kéo theo.
+#[test]
+fn preview_names_the_person_a_copied_system_pulls_along() {
+    let w = World::filled();
+    let (v, _dir) = w.imported();
+    exec(&v, "UPDATE rel_rank_systems SET name='Phẩm cấp'", []);
+    let path = w.f.package();
+    let preview = vault_import_preview(
+        &v,
+        &path,
+        &capture_codecs(&RelationPackageCodec),
+        &restore_codecs(),
+    )
+    .unwrap();
+    let ids = |items: &[ImportItem]| items.iter().map(|item| item.id).collect::<Vec<_>>();
+    assert_eq!(ids(&preview.items), [w.system]);
+    // Ai trong Truyện cũng có một danh sách, nhưng chỉ người đang giữ bậc của hệ này bị kéo.
+    assert_eq!(ids(&preview.pulled_items), [w.f.p[1]]);
+    assert_eq!(preview.pulled_items[0].pulled_by, [w.system]);
+    let copy = (w.system, ImportDecision::Copy);
+    let error = import(&v, &path, &[copy]).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    import(&v, &path, &[copy, (w.f.p[1], KEEP)]).unwrap();
+}
+
 // Nghiệm thu P-M96: ca 10. Ca kề: lần giữ và lần học ở cảnh, ở mốc thế giới, rời hệ.
 #[test]
 fn carries_repeated_records_and_every_kind_of_start() {

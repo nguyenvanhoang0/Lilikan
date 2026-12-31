@@ -42,6 +42,14 @@ fn import_new(vault: &Vault, path: &Path, decisions: &Decisions) {
     import(vault, path, Uuid::new_v4(), decisions).unwrap();
 }
 
+fn doc_total(vault: &Vault) -> i64 {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row("SELECT count(*) FROM docs", [], |row| row.get(0))?)
+        })
+        .unwrap()
+}
+
 /// Mọi ý kèm Doc nội dung, và số Doc của cả kho để thấy Doc thừa.
 fn stored(vault: &Vault) -> (Vec<(Uuid, Option<Uuid>)>, i64) {
     vault
@@ -297,6 +305,7 @@ fn k11_rejects_copies_that_would_share_a_document() {
         })
         .unwrap();
     let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    let docs = doc_total(&vault);
     let error = import(
         &vault,
         &path,
@@ -306,6 +315,8 @@ fn k11_rejects_copies_that_would_share_a_document() {
     .unwrap_err();
     assert_eq!(error.code, "io.unreadable");
     assert!(copies(&vault, &[first, second]).is_empty());
+    // Nghiệm thu P-A89, Phần 2 hàng 3: từ chối trước lô đầu. Trên mã cũ, Doc đã được chép.
+    assert_eq!(doc_total(&vault), docs);
 
     // Ý kia trỏ cùng Doc nên cũng bị coi là khác và phải chọn (P-M88).
     import_new(&vault, &path, &[(first, COPY), (second, KEEP)]);

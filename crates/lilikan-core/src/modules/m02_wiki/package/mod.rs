@@ -211,6 +211,18 @@ impl RestoreCodec for WikiPackageCodec {
         }
     }
 
+    fn refused_target(
+        &self,
+        db: &Connection,
+        kind: &str,
+        ids: &BTreeSet<Uuid>,
+    ) -> Result<Option<Uuid>, AppError> {
+        if kind != PROFILE_KIND {
+            return Ok(None);
+        }
+        incoming::merged_profile(db, ids)
+    }
+
     // Hai hồ sơ không được trỏ chung một bài, nên bài đi theo hồ sơ được Sao chép.
     fn owned_documents(&self, record: &Value) -> &'static [&'static str] {
         match record["kind"].as_str() {

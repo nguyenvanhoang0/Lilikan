@@ -2,10 +2,12 @@
 
 mod apply;
 pub(super) mod archive;
+mod choices;
 pub(super) mod directory;
 mod foreign;
 mod items;
 pub(super) mod legacy;
+pub use choices::ImportChoices;
 pub use items::{ImportCopyBlock, ImportItem, ImportKindCount, ImportMetadata, ImportStory};
 pub(super) mod limits;
 mod parents;
@@ -83,6 +85,9 @@ pub struct ImportPreview {
     pub kind_counts: Vec<ImportKindCount>,
     /// Mục khác nhau hoặc xung đột định danh.
     pub items: Vec<ImportItem>,
+    /// Mục giống hệt nhưng phải chọn nếu một mục ở `items` được Sao chép; xem `pulled_by`.
+    /// Để riêng vì không Sao chép thì không cần hỏi.
+    pub pulled_items: Vec<ImportItem>,
     /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
     pub story_copy_blocked: Option<ImportCopyBlock>,
     /// Gói cả Thư viện của kho khác: xem được nhưng `vault_import` luôn từ chối.

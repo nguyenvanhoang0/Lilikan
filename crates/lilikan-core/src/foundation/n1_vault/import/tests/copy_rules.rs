@@ -246,7 +246,9 @@ fn rows(t: &Fixture) -> Vec<Value> {
         .unwrap()
 }
 
-fn snapshot(t: &Fixture) -> BTreeMap<String, Vec<Vec<rusqlite::types::Value>>> {
+pub(in super::super) fn snapshot(
+    t: &Fixture,
+) -> BTreeMap<String, Vec<Vec<rusqlite::types::Value>>> {
     t.vault()
         .read(DbFile::Workspace, |db| {
             let mut tables = db.prepare(

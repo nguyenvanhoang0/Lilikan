@@ -73,6 +73,9 @@ pub struct ImportItem {
     pub take_incoming_blocked: Option<String>,
     /// Các Doc cần giữ để hết khác biệt.
     pub settled_by_keeping: Vec<Uuid>,
+    /// Các mục mà mục này trỏ tới. Một trong số đó được Sao chép thì mục này phải chọn, dù nó
+    /// giống hệt; lựa chọn sẵn là Giữ. Trống nếu chính nó đã khác.
+    pub pulled_by: Vec<Uuid>,
 }
 
 use super::{
@@ -112,6 +115,7 @@ pub(super) struct Summary {
     pub(super) same_count: usize,
     pub(super) kind_counts: Vec<ImportKindCount>,
     pub(super) items: Vec<ImportItem>,
+    pub(super) pulled_items: Vec<ImportItem>,
     pub(super) story_copy_blocked: Option<ImportCopyBlock>,
 }
 
@@ -498,16 +502,61 @@ impl PreviewRows<'_> {
                 take_incoming_allowed: !diff.identity && !diff.blocked && !diff.field_conflict,
                 take_incoming_blocked: diff.blocked_reason.map(str::to_owned),
                 copy_blocked,
+                pulled_by: Vec::new(),
+            });
+        }
+        let listed: BTreeSet<_> = summary.items.iter().map(|item| item.id).collect();
+        // Mục không chép được thì không kéo theo ai.
+        let sources = summary.items.iter().filter(|i| i.copy_blocked.is_none());
+        let pulled = plan.pulled_items(db, self.rows, codecs, sources.map(|i| i.id), &owner)?;
+        for (id, pulled) in pulled {
+            let Some(&(kind, row, codec)) = roots.get(&id).filter(|_| !listed.contains(&id)) else {
+                continue;
+            };
+            if read_object(db, id)?.and_then(|local| local.import_state())
+                != Some(ImportLocalState::Present)
+                || plan.unfinished_object(id)
+            {
+                continue;
+            }
+            let meta = match codec {
+                Some(codec) => codec.preview_metadata(db, row)?,
+                None => ImportMetadata {
+                    title: title(row),
+                    ..Default::default()
+                },
+            };
+            let mut diff = Difference::default();
+            for support in &pulled.support {
+                diff.restrict(support);
+            }
+            let copy_blocked = block(id, meta.title.as_ref())?;
+            summary.pulled_items.push(ImportItem {
+                id,
+                kind: kind.into(),
+                title: meta.title.filter(|s| !s.is_empty()),
+                chapter_no: order.get(&id).and_then(|t| t.1),
+                local_utc_ms: meta.local_utc_ms,
+                incoming_utc_ms: meta.incoming_utc_ms,
+                using_stories: Vec::new(),
+                settled_by_keeping: Vec::new(),
+                identity_conflict: false,
+                take_incoming_allowed: !diff.blocked,
+                take_incoming_blocked: diff.blocked_reason.map(str::to_owned),
+                copy_blocked,
+                pulled_by: pulled.by.into_iter().collect(),
             });
         }
         summary.kind_counts = counts.into_values().collect();
-        summary.items.sort_by(|a, b| {
+        let by_reading_order = |a: &ImportItem, b: &ImportItem| {
             let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
             rank(a)
                 .cmp(&rank(b))
                 .then_with(|| a.kind.cmp(&b.kind))
                 .then_with(|| a.title.cmp(&b.title))
-        });
+        };
+        summary.items.sort_by(by_reading_order);
+        summary.pulled_items.sort_by(by_reading_order);
         Ok(summary)
     }
 }

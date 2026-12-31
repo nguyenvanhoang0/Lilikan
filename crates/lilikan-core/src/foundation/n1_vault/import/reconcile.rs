@@ -30,7 +30,10 @@ use super::super::package::{
 
 mod children;
 mod copies;
+mod cross;
 mod unfinished;
+
+pub(super) use cross::Fate;
 
 type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
 
@@ -687,15 +690,13 @@ impl<'a> Reconciliation<'a> {
         record: &Value,
         module_targets: Option<&[(&str, &'static str)]>,
         optional: &[(&str, &str)],
+        new_id: &mut impl FnMut(&str, Uuid, bool) -> Option<Uuid>,
     ) -> Value {
         let mut copy = record.clone();
         if let Some(fields) = copy.as_object_mut() {
             for (field, value) in fields {
                 if let Some(key) = self.field_key(record, field, module_targets, optional)
-                    && let Some(new) = self
-                        .library_aliases
-                        .get(&key)
-                        .or_else(|| self.copies.get(&key))
+                    && let Some(new) = new_id(key.0, key.1, true)
                 {
                     *value = Value::String(new.to_string());
                 }
@@ -705,10 +706,33 @@ impl<'a> Reconciliation<'a> {
     }
 
     pub(super) fn remap(&self, record: &Value) -> Value {
-        self.remap_fields(record, None, &[])
+        self.remap_fields(record, None, &[], &mut |space, id, required| {
+            self.new_id(space, id, required)
+        })
+    }
+
+    // Tham chiếu tùy chọn không theo ánh xạ Thư viện.
+    fn new_id(&self, space: &str, id: Uuid, required: bool) -> Option<Uuid> {
+        let alias = required
+            .then(|| self.library_aliases.get(&(space, id)))
+            .flatten();
+        alias.or_else(|| self.copies.get(&(space, id))).copied()
     }
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
+        self.map_module(record, codec, &mut |space, id, required| {
+            self.new_id(space, id, required)
+        })
+    }
+
+    /// Đi qua mọi tham chiếu của bản ghi, thay lá bằng ID mà `new_id` trả. Đổi ID lúc nhập và tìm
+    /// mục bị kéo theo lúc xem trước dùng chung lối đi này.
+    fn map_module(
+        &self,
+        record: &Value,
+        codec: &dyn RestoreCodec,
+        new_id: &mut impl FnMut(&str, Uuid, bool) -> Option<Uuid>,
+    ) -> Value {
         let targets = codec.reference_targets(record);
         let optional = codec.optional_reference_targets(record);
         let parent = codec.import_parent(record);
@@ -716,9 +740,9 @@ impl<'a> Reconciliation<'a> {
             let mut declared = Vec::with_capacity(targets.len() + 1);
             declared.push(parent);
             declared.extend_from_slice(targets);
-            self.remap_fields(record, Some(&declared), optional)
+            self.remap_fields(record, Some(&declared), optional, new_id)
         } else {
-            self.remap_fields(record, Some(targets), optional)
+            self.remap_fields(record, Some(targets), optional, new_id)
         };
         let required_paths = targets
             .iter()
@@ -739,16 +763,14 @@ impl<'a> Reconciliation<'a> {
             let Ok(()) = super::reference_path::visit(&mut mapped, path, &mut |value| {
                 if let Some(id) = value.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
                     let key = (self.namespace(kind, id), id);
-                    let new = if required {
-                        self.library_aliases
-                            .get(&key)
-                            .or_else(|| self.copies.get(&key))
-                    } else if key.0 == OBJECTS && self.source_kinds.get(&id).copied() != Some(kind)
+                    let new = if !required
+                        && key.0 == OBJECTS
+                        && self.source_kinds.get(&id).copied() != Some(kind)
                     {
                         // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
                         None
                     } else {
-                        self.copies.get(&key)
+                        new_id(key.0, id, required)
                     };
                     if let Some(new) = new {
                         *value = Value::String(new.to_string());

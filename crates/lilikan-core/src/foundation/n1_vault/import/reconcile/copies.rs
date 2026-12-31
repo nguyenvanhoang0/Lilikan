@@ -90,6 +90,19 @@ impl<'a> Reconciliation<'a> {
                 return Err(error);
             }
         }
+        // Doc theo bản sao của từng chủ. Hai chủ cùng được chép thì hai bản sao lại chung một Doc.
+        let mut owners = BTreeMap::new();
+        for &(kind, id, doc) in &self.owned_docs {
+            if self.copies.contains_key(&(self.namespace(kind, id), id))
+                && let Some(other) = owners.insert(doc, (kind, id))
+                && other != (kind, id)
+            {
+                return Err(super::unreadable(format!(
+                    "Copied {kind} {id} shares document {doc} with {}",
+                    other.1
+                )));
+            }
+        }
         Ok(())
     }
 

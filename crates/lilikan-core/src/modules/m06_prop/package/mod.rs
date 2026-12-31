@@ -5,7 +5,7 @@ mod storage;
 
 use super::{turn_read::ORPHAN_CODES, *};
 use crate::foundation::n1_vault::{
-    import::{ImportComparison, ImportLoadContext, ImportMetadata},
+    import::{ImportChoices, ImportComparison, ImportLoadContext, ImportMetadata},
     package::{
         ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
         PackageSelection, RestoreCodec,
@@ -102,6 +102,18 @@ impl RestoreCodec for PropositionPackageCodec {
         _: &[Value],
     ) -> Result<IncomingSupport, AppError> {
         Ok(IncomingSupport::for_kind(record["kind"] == KIND))
+    }
+    fn check_choices(
+        &self,
+        db: &Connection,
+        incoming: &[&Value],
+        choices: &ImportChoices<'_>,
+    ) -> Result<Option<Uuid>, AppError> {
+        storage::missing_answer(db, incoming, choices)
+    }
+    // Hồ sơ đã gộp ở máy không nhận lại người của gói: việc gộp theo máy (P-M88, Bất biến 6).
+    fn asks_target_owners(&self) -> bool {
+        true
     }
     fn reference_targets(&self, _: &Value) -> &'static [(&'static str, &'static str)] {
         REFERENCES

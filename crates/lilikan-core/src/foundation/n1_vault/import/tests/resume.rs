@@ -150,7 +150,7 @@ fn link_ids(record: &Value) -> (Uuid, Uuid, Option<Uuid>) {
     )
 }
 
-fn story(source: &Fixture) -> Uuid {
+pub(super) fn story(source: &Fixture) -> Uuid {
     lib_story_create(source.vault(), LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id
@@ -796,7 +796,7 @@ fn preview_reports_each_module_in_both_formats() {
 mod parent_children;
 
 #[path = "copy_rules.rs"]
-mod copy_rules;
+pub(super) mod copy_rules;
 
 // Nghiệm thu P-A64 ca 1–4, 13: đo cùng gói trước và sau từng lựa chọn.
 #[test]

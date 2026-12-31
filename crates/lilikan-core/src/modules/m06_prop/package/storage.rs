@@ -265,10 +265,6 @@ pub(super) fn held_answers(
 /// Mọi ngụ ý phải có đích sau khi áp quyết định. Kiểm trước câu ghi đầu tiên.
 fn check_implied(tx: &Transaction, records: &[Record]) -> Result<(), AppError> {
     let batch: BTreeMap<Uuid, &Record> = records.iter().map(|r| (r.id, r)).collect();
-    let mut local = tx.prepare_cached(
-        "SELECT EXISTS(SELECT 1 FROM prop_answers WHERE context_id=?1 AND proposition_id=?2
-         AND answer_id=?3 AND answer_version=?4)",
-    )?;
     for record in records {
         for (target, answer, version) in record.turns.iter().filter_map(TurnRow::implied) {
             if let Some(incoming) = batch.get(&target) {
@@ -280,20 +276,50 @@ fn check_implied(tx: &Transaction, records: &[Record]) -> Result<(), AppError> {
                 {
                     return Err(unreadable(format!("Missing implied answer: {target}")));
                 }
-            } else if !local.query_row(
-                params![
-                    record.context_id.as_bytes(),
-                    target.as_bytes(),
-                    answer.as_bytes(),
-                    version
-                ],
-                |r| r.get::<_, bool>(0),
-            )? {
+            } else if !has_answer(tx, record.context_id, (target, answer, version))? {
                 return Err(conflict(target));
             }
         }
     }
     Ok(())
+}
+
+fn has_answer(
+    db: &Connection,
+    context: Uuid,
+    (proposition, answer, version): (Uuid, Uuid, i64),
+) -> Result<bool, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT 1 FROM prop_answers WHERE context_id=?1 AND proposition_id=?2
+             AND answer_id=?3 AND answer_version=?4",
+        )?
+        .exists(params![
+            context.as_bytes(),
+            proposition.as_bytes(),
+            answer.as_bytes(),
+            version
+        ])?)
+}
+
+/// Mệnh đề đang giữ bản máy mà thiếu đáp án một mệnh đề sắp vào ngụ ý tới. Cùng điều kiện với
+/// `check_implied`, nhưng chạy trước khi lô nào của gói được ghi.
+pub(super) fn missing_answer(
+    db: &Connection,
+    incoming: &[&Value],
+    choices: &ImportChoices<'_>,
+) -> Result<Option<Uuid>, AppError> {
+    for &record in incoming {
+        let record = Record::parse(record)?;
+        for implied in record.turns.iter().filter_map(TurnRow::implied) {
+            if !choices.takes_package(KIND, implied.0)
+                && !has_answer(db, record.context_id, implied)?
+            {
+                return Ok(Some(implied.0));
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// Nạp cả lô, thay tại chỗ các mệnh đề trong `replace`. Khóa ngoại của ngụ ý nối các mệnh đề

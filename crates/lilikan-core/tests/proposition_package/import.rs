@@ -1,5 +1,6 @@
 //! Nhập vào kho đã có Truyện, mỗi mệnh đề nhận quyết định riêng.
 use super::fixture::*;
+use std::collections::BTreeMap;
 
 /// Lần nhập thứ hai của cùng gói: không báo khác, không đổi hàng nào.
 fn assert_settled(c: &Case, package: &std::path::Path) {
@@ -135,6 +136,107 @@ fn implying_an_answer_the_kept_proposition_lacks_is_refused() {
         .unwrap();
     assert_eq!(ours.state(), theirs.state());
     assert_settled(&ours, &package);
+}
+
+/// Mọi bảng trừ sổ việc của lượt nhập.
+fn whole(c: &Case) -> BTreeMap<String, Vec<Vec<rusqlite::types::Value>>> {
+    let read = |sql: &str| {
+        c.v.read(DbFile::Workspace, |db| {
+            let mut query = db.prepare(sql)?;
+            let n = query.column_count();
+            Ok(query
+                .query_map([], |r| (0..n).map(|i| r.get(i)).collect())?
+                .collect::<rusqlite::Result<Vec<Vec<_>>>>()?)
+        })
+        .unwrap()
+    };
+    read(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'
+         AND name NOT IN ('op_jobs','op_attempts','op_item_results')",
+    )
+    .into_iter()
+    .map(|row| match &row[0] {
+        rusqlite::types::Value::Text(name) => {
+            (name.clone(), read(&format!("SELECT * FROM \"{name}\"")))
+        }
+        other => panic!("{other:?}"),
+    })
+    .collect()
+}
+
+// Nghiệm thu P-A89: Bất biến 1 với codec thật. Trên mã cũ, hồ sơ mới của gói đã vào kho.
+#[test]
+fn a_missing_implied_answer_is_refused_before_anything_is_written() {
+    let theirs = Case::new();
+    let ours = theirs.twin();
+    let i = ours.id;
+    let new = add_answer(&theirs.v, i.ctx, i.key, OpId::new(), "Bà Ba", 6).unwrap();
+    let to = [(Reader, Some(Believe))];
+    theirs.turn(i.fire, &theirs.say(0, i.luc, &to, i.tu, Some((i.key, new))));
+    theirs.profile("Bà Ba");
+    let before = whole(&ours);
+    let choices = [(i.fire, TakeIncoming), (i.key, KeepLocal)];
+    let error = ours.import(&theirs.package(), &choices).unwrap_err();
+    assert!(whole(&ours) == before, "{error:?}");
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.detail, Some(i.key.to_string()));
+}
+
+// Nghiệm thu P-A89: Phần 2 hàng 5. Trên mã cũ, lượt nhập trả người đã gộp về mệnh đề.
+#[test]
+fn taking_a_proposition_about_a_locally_merged_profile_is_refused() {
+    let theirs = Case::new();
+    let ours = theirs.twin();
+    let i = ours.id;
+    lilikan_core::modules::m02_wiki::lifecycle::merge_profiles_with_hooks(
+        &ours.v,
+        OpId::new(),
+        i.luc,
+        i.sau,
+        5,
+        &[&PropositionMerge],
+    )
+    .unwrap();
+    let package = theirs.package();
+    let mut choices: Vec<_> = ours
+        .preview(&package)
+        .items
+        .iter()
+        .map(|item| (item.id, KeepLocal))
+        .collect();
+    let before = whole(&ours);
+    let fire = choices.iter().position(|(id, _)| *id == i.fire).unwrap();
+    choices[fire].1 = TakeIncoming;
+    let error = ours.import(&package, &choices).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.detail, Some(i.luc.to_string()));
+    assert_eq!(whole(&ours), before);
+    // Giữ bản máy thì vẫn nhập được phần còn lại.
+    choices[fire].1 = KeepLocal;
+    ours.import(&package, &choices).unwrap();
+}
+
+// Nghiệm thu P-A89: Phần 2 hàng 1. «Chìa khóa» giống hệt nhưng ngụ ý «Ai đốt ghe».
+#[test]
+fn preview_names_the_proposition_a_copy_pulls_along() {
+    let (theirs, ours) = diverged();
+    let i = ours.id;
+    let package = theirs.package();
+    let preview = ours.preview(&package);
+    assert_eq!(ours.differing(&package), [i.fire]);
+    let pulled: Vec<_> = preview
+        .pulled_items
+        .iter()
+        .map(|item| (item.id, item.pulled_by.clone()))
+        .collect();
+    assert_eq!(pulled, [(i.key, vec![i.fire])]);
+    assert!(preview.pulled_items[0].title.is_some());
+    assert!(preview.pulled_items[0].take_incoming_allowed);
+    // Đúng điều xem trước nói: thiếu lựa chọn thì bị từ chối, Giữ thì vào được.
+    let error = ours.import(&package, &[(i.fire, Copy)]).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    ours.import(&package, &[(i.fire, Copy), (i.key, KeepLocal)])
+        .unwrap();
 }
 
 // Nghiệm thu P-M86: ca 14.

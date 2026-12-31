@@ -168,6 +168,20 @@ fn unlinked_body(db: &Connection, id: Uuid, details: &Details) -> Result<Option<
         .map(|(code, _)| code))
 }
 
+/// Hồ sơ đầu tiên trong `ids` đã gộp vào hồ sơ khác ở máy.
+pub(super) fn merged_profile(
+    db: &Connection,
+    ids: &BTreeSet<Uuid>,
+) -> Result<Option<Uuid>, AppError> {
+    let mut query = db.prepare_cached("SELECT 1 FROM wiki_redirects WHERE from_profile_id=?1")?;
+    for &id in ids {
+        if query.exists([id.as_bytes()])? {
+            return Ok(Some(id));
+        }
+    }
+    Ok(None)
+}
+
 fn local_links(db: &Connection, id: Uuid) -> Result<BTreeSet<Link>, AppError> {
     let mut query = db.prepare_cached(
         "SELECT from_profile_id,to_profile_id,merge_id FROM wiki_redirects WHERE from_profile_id=?1

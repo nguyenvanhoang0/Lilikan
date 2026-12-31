@@ -8,6 +8,7 @@ use serde_json::Value;
 use super::{
     super::{
         ImportLoadContext, Remapped,
+        reconcile::Fate,
         records::{require_uuid, text, uuid},
     },
     ImportDecision, ImportRun, Reconciliation,
@@ -390,6 +391,9 @@ impl ImportRun<'_> {
         Ok(count)
     }
 
+    /// Việc của một bản ghi không có cha, tính trên kho ngay trước khi lô được ghi. Mục giống hệt
+    /// vẫn là `Refresh` khi phải ghi thêm đối tượng ngoài gói mà nó trỏ tới, để lượt nhập biết kho
+    /// có đổi và Tìm kiếm được báo.
     fn standalone_module_action(
         &self,
         tx: &Transaction<'_>,
@@ -402,32 +406,24 @@ impl ImportRun<'_> {
         let id = require_uuid(record, "id")?;
         let local = local_module_object(tx, mapped)?;
         let state = local.as_ref().and_then(Object::import_state);
-        if state == Some(ImportLocalState::Purged) {
-            return Ok(ModuleAction::Retain("keep_local"));
-        }
-        if require_uuid(mapped, "id")? != id {
-            return Ok(ModuleAction::Load("copy"));
-        }
-        if state == Some(ImportLocalState::Placeholder)
-            || self.created_objects.contains(&id)
-            || !plan.previously_had_module(record)
-        {
-            return Ok(ModuleAction::Load("take_incoming"));
-        }
-        if plan.module_comparison(id) == Some(super::super::ImportComparison::Same) {
-            if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
-                Ok(ModuleAction::Refresh)
-            } else {
-                Ok(ModuleAction::Retain("reuse"))
-            }
-        } else {
-            match plan.record_decision(record) {
-                Some(ImportDecision::KeepLocal) => Ok(ModuleAction::Retain("keep_local")),
-                Some(ImportDecision::TakeIncoming) if state == Some(ImportLocalState::Present) => {
-                    Ok(ModuleAction::Replace)
+        let created = self.created_objects.contains(&id);
+        // Cùng phép suy với `check_choices` trước lô đầu: hai chỗ lệch nhau thì hoặc từ chối oan,
+        // hoặc để lượt nhập dừng giữa chừng.
+        let fate = plan.module_fate(record, require_uuid(mapped, "id")?, state, created)?;
+        Ok(match fate {
+            Fate::Purged => ModuleAction::Retain("keep_local"),
+            Fate::Copy => ModuleAction::Load("copy"),
+            Fate::New => ModuleAction::Load("take_incoming"),
+            Fate::Same => {
+                if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
+                    ModuleAction::Refresh
+                } else {
+                    ModuleAction::Retain("reuse")
                 }
-                _ => Ok(ModuleAction::Retain(UNRESOLVED)),
             }
-        }
+            Fate::Keep => ModuleAction::Retain("keep_local"),
+            Fate::Take => ModuleAction::Replace,
+            Fate::Unresolved => ModuleAction::Retain(UNRESOLVED),
+        })
     }
 }
