@@ -210,6 +210,29 @@ test("ca 8, 14: màn báo gửi yêu cầu đóng cửa sổ và ghi một mẫu
   ]);
 });
 
+for (const kind of ["crash", "unresponsive"]) {
+  test(`cửa sổ Sự cố ${kind}: «Thoát Lilikan» ở màn báo gửi quit`, async ({
+    page,
+  }) => {
+    await mockWindow(page, `incident-${kind}-1`);
+    const actions = [];
+    await page.route("**/__lilikan_incident_action__/*", (route) => {
+      actions.push(new URL(route.request().url()).pathname.split("/").at(-1));
+      return route.fulfill({ status: 204 });
+    });
+    await page.route(/\/App\.svelte(\?|$)/, (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: "throw new Error(); export default null;",
+      }),
+    );
+    await page.goto(`/index.html?incident=${kind}&count=2`);
+    await expect(panel(page)).toBeVisible();
+    await quit(page).click();
+    await expect.poll(() => actions).toEqual(["quit"]);
+  });
+}
+
 test("cửa sổ Sự cố: tệp nạp trễ hỏng cũng được thử lại", async ({ page }) => {
   const broken = { on: true, loads: 0 };
   await page.route(/\/IncidentWindow\.svelte(\?|$)/, (route) =>

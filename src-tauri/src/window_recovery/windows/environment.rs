@@ -107,6 +107,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::window_recovery::{
         self, MAIN_WINDOW, ReplacementControl, create_main_window, simulate_browser_failure,
+        windows::show_unresponsive,
     };
 
     const CHILD: &str = "window_recovery::windows::environment::tests::g42_window_paths_child";
@@ -165,6 +166,38 @@ pub(crate) mod tests {
         check_window(app, MAIN_WINDOW, 3);
     }
 
+    // «Thoát Lilikan» ở màn báo của cửa sổ «không phản hồi» phải đóng cửa sổ chính, không phải «Đợi thêm».
+    fn check_quit_from_unresponsive<R: Runtime>(app: &AppHandle<R>) {
+        let (closing, close_requested) = mpsc::channel();
+        app.get_webview_window(MAIN_WINDOW)
+            .unwrap()
+            .on_window_event(move |event| {
+                if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                    let _ = closing.send(());
+                }
+            });
+        let (shown, visible) = mpsc::channel();
+        let (sender, choices) = mpsc::channel();
+        show_unresponsive(
+            app,
+            1,
+            move |show| {
+                show();
+                let _ = shown.send(());
+            },
+            move |reload| {
+                let _ = sender.send(reload);
+            },
+        );
+        visible.recv_timeout(LIMIT).unwrap();
+        let window = app.get_webview_window("incident-unresponsive-1").unwrap();
+        // Địa chỉ viết thẳng: trang có thể chưa nạp xong nên chưa có địa chỉ để ghép.
+        let quit = "http://tauri.localhost/__lilikan_incident_action__/quit";
+        window.navigate(quit.parse().unwrap()).unwrap();
+        assert!(!choices.recv_timeout(LIMIT).unwrap());
+        close_requested.recv_timeout(LIMIT).unwrap();
+    }
+
     // Nghiệm thu P-G42 ca P1: cửa sổ chính, cửa sổ Sự cố và cửa sổ dựng lại đều dùng môi trường chung.
     #[test]
     fn g42_every_window_path_uses_the_shared_environment() {
@@ -221,6 +254,8 @@ pub(crate) mod tests {
             let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 main_created.recv_timeout(LIMIT).unwrap();
                 check_every_path(&handle, &installed);
+                // Đứng cuối: cửa sổ chính đóng thì tiến trình tự thoát với mã 0.
+                check_quit_from_unresponsive(&handle);
             }));
             std::process::exit(i32::from(checked.is_err()));
         });

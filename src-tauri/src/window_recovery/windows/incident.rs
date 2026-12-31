@@ -16,7 +16,7 @@ use super::{dress_incident, perform};
 use crate::{
     state::AppState,
     window_recovery::{
-        WindowRecovery,
+        MAIN_WINDOW, WindowRecovery,
         incident_window::{self, Choice},
         quit_after_crash, retry_webview,
     },
@@ -106,12 +106,19 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
             &text.window_title,
             background,
             move |app, label, choice| {
-                if matches!(choice, Choice::Close | Choice::Wait | Choice::Reload)
+                if choice != Choice::Logs
                     && let Some(window) = app.get_webview_window(label)
                     && window.is_visible().unwrap_or(false)
                 {
                     let _ = window.destroy();
                     notify(choice == Choice::Reload);
+                    // «Thoát Lilikan» ở màn báo của `index.html` (P-G42): đóng như nút Đóng của cửa sổ chính,
+                    // nên trang còn trả lời thì kịp lưu, trang im thì đóng dự phòng (P-B16).
+                    if choice == Choice::Quit
+                        && let Some(main) = app.get_webview_window(MAIN_WINDOW)
+                    {
+                        let _ = main.close();
+                    }
                 }
             },
         );
