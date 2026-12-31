@@ -83,7 +83,8 @@ Giao diện.
 - **Đã đọc:** 9/9, mô phỏng vòng 2, Quyết định TL 31/12 trên #1576. Đọc thêm: phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
 - **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có). Tài liệu 11, dòng M6.
 - **Ba điểm TL thêm:** `stored_place` ở mỗi lượt; `sort` khi sửa lượt; dời lượt chạm số cảnh khác thì đánh lại số.
-- **Sửa vòng 1 duyệt:** `make_room` chỉ chạy khi chính lượt vừa dời chạm số cảnh khác, và không bao giờ đổi số ở chỗ cũ. Việc các cảnh khác đã chen số nhau từ trước thì để nguyên. Chú thích thứ tự đáp án ghi đúng cách lõi đang xếp.
+- **Sửa vòng 1 duyệt:** `make_room` chỉ chạy khi chính lượt vừa dời chạm số cảnh khác, và không đổi số ở chỗ cũ, nên Hoàn tác về đúng vị trí cả khi các cảnh đã chen số nhau từ trước. Bộ thử `undoing_a_move_survives_turns_added_later_to_earlier_scenes`: ba cảnh và một Chương khác, mọi việc, mọi chỗ tới; đỏ trên mã cũ ở `undo scene 0, turn 0, to 1`.
+- **Lưu trữ** (sau khi lấy P-G30): lệnh trả cả Arc lẫn mệnh đề; nút Khôi phục mệnh đề ở P-E42.
 - **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đã đọc từ danh sách. Ô của bảng chỉ mang `shown` khi khác `held`.
 - **Ca đỏ:** bốn ca đỏ khi trả ba chỗ sửa về mã cũ; hai ca đỏ khi bỏ phép đánh lại số; ba ca đỏ với hai đột biến ở phần mới.
 - **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`.
