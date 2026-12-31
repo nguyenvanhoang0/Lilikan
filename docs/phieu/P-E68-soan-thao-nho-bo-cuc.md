@@ -82,7 +82,7 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -100,4 +100,11 @@ Mở Wiki, Timeline trong khung (P-E49).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng 31/12, chưa có mã.** Đã đọc 14/14. Phiên chạm mốc dừng 150k token (phien-code.md §3) ngay sau phần đọc.
+
+- **Đã có:** kế hoạch ở thân PR #1587 (dạng lưu, hai lệnh, lúc ghi, thứ tự lúc mở app, bảng ca). Chưa chạy thử điều nào.
+- **Đọc ngoài mục lục:** `StudioPage.svelte`, `DocPane.svelte`, `edit-handover.ts`, `writing-session.ts`, `live.ts`, `vault.rs`, để biết lúc nào khung nhận quyền và chỗ nào ghi nốt.
+- **Bước kế:** hai lệnh ở adapter và bộ thử, rồi lớp ghi ở `lib/workspace/`, rồi đường mở ở `App.svelte`.
+- **Môi trường:** không tải được Chromium đúng bản của gói (mạng chặn). Bộ thử Playwright phải trỏ `/opt/pw-browsers/chromium` qua cấu hình riêng, không commit.
+- **Câu hỏi cho TL** (chi tiết ở thân PR): khung tác giả tự đóng mà điểm Viết tiếp còn trỏ tới thì có mở lại không; có chia phiếu thành hai Phần không.
+- **Tiêu hao:** một phiên, ngữ cảnh cao nhất khoảng 210k token.
