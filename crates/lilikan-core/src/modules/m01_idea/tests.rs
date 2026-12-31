@@ -306,10 +306,11 @@ fn ideas_are_found_in_an_index_of_the_previous_analyzer() {
         ids
     };
     let everywhere = |text: &str| {
-        let hits = vault.read(DbFile::Workspace, |conn| {
-            super::search::index_hits(&vault, conn, None, text)
-        });
-        let mut ids: Vec<_> = hits.unwrap().into_iter().map(|(_, _, id)| id).collect();
+        let page = idea_page(&vault, serde_json::json!({ "text": text }));
+        let rows = page["items"].as_array().unwrap().iter();
+        let mut ids: Vec<Uuid> = rows
+            .map(|row| serde_json::from_value(row["id"].clone()).unwrap())
+            .collect();
         ids.sort_unstable();
         ids
     };
@@ -1031,6 +1032,7 @@ mod sharing;
 mod target_filter;
 mod use_list;
 mod volume_restore;
+mod word_search;
 
 // Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
 fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {

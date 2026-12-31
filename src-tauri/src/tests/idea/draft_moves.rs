@@ -199,7 +199,10 @@ fn case_03_thirty_five_drafts_move_together() {
     let ideas: Vec<_> = [3, 17, 34].map(|n| (n, d.linked(&docs[n], "Ý"))).into();
     d.bring(&docs.iter().collect::<Vec<_>>());
     for (n, idea) in &ideas {
-        assert_eq!(d.ids(json!({"target_id":docs[*n]})), [idea.clone()]);
+        assert_eq!(
+            d.ids(json!({"target_id":docs[*n]})),
+            std::slice::from_ref(idea)
+        );
     }
     assert_eq!(d.shared(), sorted(ideas.into_iter().map(|(_, idea)| idea)));
 }
@@ -213,14 +216,17 @@ fn case_04_undo_returns_uses_and_sharing() {
     // Hai bản cùng gắn một ý: bản về trước không được làm Truyện giữ lại ý này.
     d.f.attach(&first, &two);
     let id = d.bring(&[&one, &two]);
-    assert_eq!(d.shared(), [first.clone()]);
+    assert_eq!(d.shared(), std::slice::from_ref(&first));
     let extra = d.linked(&one, "Mái chèo");
     d.undo(&id).unwrap();
     assert_eq!(
         d.ids(json!({"target_id":one})),
         sorted([first.clone(), extra.clone()])
     );
-    assert_eq!(d.ids(json!({"target_id":two})), [first.clone()]);
+    assert_eq!(
+        d.ids(json!({"target_id":two})),
+        std::slice::from_ref(&first)
+    );
     assert_eq!(d.use_rows(&d.context), 0);
     assert!(d.f.uses(&first).iter().all(|u| u["story_id"].is_null()));
     // `extra` được dùng chung lúc gắn tay, không phải vì lượt dời.
@@ -242,7 +248,7 @@ fn case_04b_a_story_idea_blocks_the_undo_until_detached() {
         error["fields"],
         json!([{"field":idea,"reason_key":"story_idea"}])
     );
-    assert_eq!(d.ids(json!({"target_id":one})), [idea.clone()]);
+    assert_eq!(d.ids(json!({"target_id":one})), std::slice::from_ref(&idea));
     for used in d.f.uses(&idea) {
         d.detach(&used["use_id"]);
     }
@@ -305,8 +311,8 @@ fn case_08_moves_while_ideas_are_off() {
     set(ModuleLevel::Off);
     let id = d.bring(&[&doc]);
     set(ModuleLevel::Adv);
-    assert_eq!(d.shared(), [idea.clone()]);
-    assert_eq!(d.ids(json!({"target_id":doc})), [idea.clone()]);
+    assert_eq!(d.shared(), std::slice::from_ref(&idea));
+    assert_eq!(d.ids(json!({"target_id":doc})), std::slice::from_ref(&idea));
     set(ModuleLevel::Off);
     d.undo(&id).unwrap();
     set(ModuleLevel::Adv);
@@ -343,6 +349,15 @@ fn case_10_ideas_show_in_the_chapter_made_from_the_draft() {
     ] {
         assert_eq!(&used[0][field], expected, "{field}");
     }
+    // «Chưa sử dụng» (P-G02) cũng xét trên đích chung này.
+    d.f.app.call(
+        "idea_use_set",
+        json!({"op_id":op(),"use_id":used[0]["use_id"],"use_code":"used"}),
+    );
+    assert_eq!(
+        d.ids(json!({"target_id":chapter,"use_code":"unused"})),
+        sorted(ideas[1..].to_vec())
+    );
 }
 
 // Ca 11: gắn lại vào Chương nhận lượt đang có; lượt cũ đã gỡ không lấy lại được khi đã có lượt thay.

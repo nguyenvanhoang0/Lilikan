@@ -114,6 +114,10 @@
     // Các vùng ngoài thành phần này mà F6 đi qua: trước dải tab và sau các khung, theo thứ tự.
     regionsBefore?: readonly FocusRegion[];
     regionsAfter?: readonly FocusRegion[];
+    // Tập trung: khung duy nhất còn hiện, dải tab cất đi (P-E87).
+    solo?: string | null;
+    // Thoát Tập trung, xong mới chạy việc cần dải tab hay nhiều khung.
+    onleavesolo?: () => Promise<void>;
   }
 
   let {
@@ -142,6 +146,8 @@
     readOnly = false,
     regionsBefore = [],
     regionsAfter = [],
+    solo = null,
+    onleavesolo,
   }: Props = $props();
 
   provideTabHost();
@@ -549,6 +555,12 @@
     return digit ? Number(digit) : null;
   }
 
+  // Phím cần dải tab, đầu khung hay nhiều khung thì ra khỏi Tập trung trước.
+  const outsideSolo = (run: () => void) => () => {
+    if (solo === null || !onleavesolo) run();
+    else void onleavesolo().then(run);
+  };
+
   // Trả lệnh ứng với phím, hoặc null khi phím không thuộc màn này.
   function shortcut(event: KeyboardEvent): (() => void) | null {
     if (event.altKey || event.metaKey) return null;
@@ -563,15 +575,19 @@
     const key = event.key.toLowerCase();
     if (event.shiftKey) {
       const frameId = focusedFrameId();
-      if (key === "m") return () => frameId && requestMain(frameId);
+      if (key === "m")
+        return outsideSolo(() => {
+          if (frameId) requestMain(frameId);
+        });
       if (key === "e") {
         return () => frameId && requestEdit(frameId);
       }
       return null;
     }
-    if (key === "t") return () => openPage(NEW_TAB);
+    if (key === "t") return outsideSolo(() => openPage(NEW_TAB));
     if (key === "w") return () => requestCloseTab(current.id);
-    if (key === "\\" || event.code === "Backslash") return cycleLayout;
+    if (key === "\\" || event.code === "Backslash")
+      return outsideSolo(cycleLayout);
     const number = tabNumber(event);
     if (number !== null) {
       return () => {
@@ -693,25 +709,27 @@
 <svelte:window onkeydowncapture={onKeydown} onkeydown={onEscape} />
 
 <div class="studio" bind:this={root} style:--strip-height={`${STRIP_HEIGHT}px`}>
-  <TabStrip
-    bind:this={strip}
-    {space}
-    area={{ width: areaWidth, height: areaHeight }}
-    {openItems}
-    {tabName}
-    {panelId}
-    onopen={openPage}
-    onactivate={(tabId: string, focus: boolean) =>
-      update(activateTab(space, tabId), focus ? focusContent : undefined)}
-    onclose={requestCloseTab}
-    onrename={(tabId: string, name: string) =>
-      update(renameTab(space, tabId, name))}
-    onlayout={(layout: LayoutId) =>
-      update(setLayout(space, current.id, layout))}
-    ongap={toggleGap}
-    {before}
-    {menu}
-  />
+  <div class="strip-slot" class:tucked={solo !== null} inert={solo !== null}>
+    <TabStrip
+      bind:this={strip}
+      {space}
+      area={{ width: areaWidth, height: areaHeight }}
+      {openItems}
+      {tabName}
+      {panelId}
+      onopen={openPage}
+      onactivate={(tabId: string, focus: boolean) =>
+        update(activateTab(space, tabId), focus ? focusContent : undefined)}
+      onclose={requestCloseTab}
+      onrename={(tabId: string, name: string) =>
+        update(renameTab(space, tabId, name))}
+      onlayout={(layout: LayoutId) =>
+        update(setLayout(space, current.id, layout))}
+      ongap={toggleGap}
+      {before}
+      {menu}
+    />
+  </div>
 
   {#if toolbar && current.viewId === null}
     <div class="toolbar" data-toolbar>{@render toolbar()}</div>
@@ -750,6 +768,7 @@
             active={shown}
             {bareSingle}
             {readOnly}
+            solo={shown ? solo : null}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>
               update(setRatios(space, tab.id, layout, ratios))}
             onchild={(frameId: string, cellCount: number) =>
@@ -829,6 +848,18 @@
     height: 100%;
     min-height: 0;
     background: var(--color-bg);
+  }
+
+  .strip-slot {
+    display: contents;
+  }
+
+  /* Cất mà không gỡ: vẫn đo được nên hiện lại đúng như trước. */
+  .strip-slot.tucked {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    visibility: hidden;
   }
 
   .toolbar {

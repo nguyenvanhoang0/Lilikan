@@ -9,7 +9,6 @@ use crate::contracts::rel::v1::{
     Bound as SpanBound, BoundMode, Direction, RelationGetRequest, RelationItem, RelationProvider,
     RelationsOfRequest, Side, Span, TypesListRequest, counts_toward_limit,
 };
-use std::collections::HashMap;
 
 /// Quan hệ phủ chắc chắn mốc tra, hoặc chưa xác định kèm lý do của biên.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -200,6 +199,8 @@ pub fn relations_at<'db>(
     let view = View {
         profile: profile_id,
         units: narrative_units(tx, timeline, context_id)?,
+        // Giá trị của quan hệ luôn là một giá trị.
+        many: HashSet::new(),
     };
     let at = view.phase_index(unit, phase)?;
     let existence = Existence::new(&view, at);
@@ -289,6 +290,8 @@ fn writable<'db>(
     let view = View {
         profile: source,
         units: narrative_units(tx, timeline, context_id)?,
+        // Giá trị của quan hệ luôn là một giá trị.
+        many: HashSet::new(),
     };
     Ok((view, spans))
 }

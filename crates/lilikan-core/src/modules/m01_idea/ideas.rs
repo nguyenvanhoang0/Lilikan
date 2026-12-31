@@ -27,7 +27,8 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n3_editor::{DocKind, DocTarget, EdDocCreateReq, anchor::AnchorSaveHook, body, create_doc},
-        n6_framework::configuration::{CfgScopeGetReq, cfg_scope_get},
+        n5_search::search_status,
+        n6_framework::configuration::{CfgScopeGetReq, ScopeTarget, cfg_scope_get},
     },
 };
 
@@ -613,28 +614,40 @@ pub(super) fn read_page(
     if req.tag_id.is_some() && req.tag_name.is_some() {
         return Err(invalid("tag_name", "invalid"));
     }
-    if let Some(scope) = req.scope_id {
-        scope_target(conn, scope)?;
-    }
+    let story = match req.scope_id {
+        Some(scope) => match scope_target(conn, scope)? {
+            ScopeTarget::Story(_) => Some(scope),
+            _ => None,
+        },
+        None => None,
+    };
     if let Some(code) = &req.lifecycle_code {
         validate_code("lifecycle_code", code, |c| &c.lifecycle_code)?;
     }
-    if let Some(code) = req.use_code.as_deref().filter(|c| *c != "none") {
+    let unused = req.use_code.as_deref() == Some("unused");
+    let use_code = req.use_code.as_deref().filter(|_| !unused);
+    if let Some(code) = use_code.filter(|c| *c != "none") {
         validate_code("use_code", code, |c| &c.use_code)?;
     }
     let name = req.tag_name.as_deref().map(normalized_name);
     let text = req.text.as_deref().map(str::trim).filter(|t| !t.is_empty());
-    let mut scoped = None;
-    let mut hits = HashSet::new();
-    if let Some(q) = text {
-        if let Some(scope) = req.scope_id {
-            scoped = Some(search::scoped_hits(vault, conn, scope, req.archived, q)?);
-        } else if !req.archived {
-            for (context, kind, id) in search::index_hits(vault, conn, None, q)? {
-                hits.insert((context, kind == "doc", id));
-            }
-        }
-    }
+    let mut tags = super::tags::page_tags(conn)?;
+    // Hỏi trước khi tìm: chỉ mục bắt kịp xen giữa thì cùng lắm báo thừa, không báo thiếu. Kho chỉ đọc
+    // không bao giờ bắt kịp nên không nói là đang cập nhật.
+    let index_updating =
+        text.is_some() && !req.archived && !vault.is_read_only() && search_status(vault)?.updating;
+    let hits = match text {
+        // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
+        Some(_) if req.archived => Some(HashSet::new()),
+        Some(text) => Some(search::matching_ideas(
+            vault,
+            conn,
+            req.scope_id,
+            text,
+            &tags,
+        )?),
+        None => None,
+    };
     let first = req.cursor.is_none();
     let library_id = if first {
         conn.query_row(
@@ -646,7 +659,6 @@ pub(super) fn read_page(
     } else {
         None
     };
-    let mut tags = super::tags::page_tags(conn)?;
     let mut names = std::collections::BTreeMap::new();
     let mut stmt=conn.prepare(
     "WITH counts AS (
@@ -670,6 +682,9 @@ pub(super) fn read_page(
        AND (?3 IS NULL OR (i.updated_utc_ms,i.idea_id)<(?3,?4))
        AND (?5 IS NULL OR EXISTS (SELECT 1 FROM idea_uses t WHERE t.idea_id=i.idea_id
          AND t.target_id IN (SELECT unhex(value) FROM json_each(?5)) AND t.detached_utc_ms IS NULL AND (?6 IS NULL OR t.use_code=?6)))
+       AND (NOT ?7 OR NOT EXISTS (SELECT 1 FROM idea_uses t WHERE t.idea_id=i.idea_id
+         AND t.use_code='used' AND t.detached_utc_ms IS NULL AND (?5 IS NULL OR t.target_id IN (SELECT unhex(value) FROM json_each(?5)))
+         AND (?8 IS NULL OR t.context_id IN (SELECT context_id FROM contexts WHERE scope_id=?8))))
      ORDER BY i.updated_utc_ms DESC,i.idea_id DESC")?;
     let mut rows = stmt.query(params![
         req.scope_id.map(|s| *s.as_bytes()),
@@ -677,7 +692,10 @@ pub(super) fn read_page(
         req.cursor.as_ref().map(|c| c.updated_utc_ms),
         req.cursor.as_ref().map(|c| *c.id.as_bytes()),
         targets.map(super::link_target::id_list),
-        req.use_code
+        use_code,
+        // «Chưa sử dụng» xét trong nơi đang đứng: đích, rồi Truyện; ở Thư viện thì mọi nơi dùng.
+        unused,
+        story.map(Uuid::into_bytes)
     ])?;
     let mut items: Vec<ipc::IdeaSummary> = Vec::new();
     let mut total = 0;
@@ -698,7 +716,7 @@ pub(super) fn read_page(
             planned: row.get(9)?,
             used: row.get(10)?,
         };
-        let used = match req.use_code.as_deref() {
+        let used = match use_code {
             // Có đích thì câu truy vấn đã xét loại dùng; số đếm ở đây là tổng mọi đích.
             _ if req.target_id.is_some() => true,
             None => true,
@@ -723,17 +741,7 @@ pub(super) fn read_page(
         }
         let context = row.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes);
         let doc = row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes);
-        if text.is_some()
-            && !scoped.as_ref().map_or_else(
-                || {
-                    context.is_some_and(|c| {
-                        hits.contains(&(c, false, id))
-                            || doc.is_some_and(|d| hits.contains(&(c, true, d)))
-                    })
-                },
-                |ids| ids.contains(&id),
-            )
-        {
+        if hits.as_ref().is_some_and(|ids| !ids.contains(&id)) {
             continue;
         }
         total += 1;
@@ -789,5 +797,6 @@ pub(super) fn read_page(
         total: first.then_some(total),
         library_id,
         tag_names: first.then(|| names.into_values().collect()),
+        index_updating,
     })
 }

@@ -203,7 +203,7 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(editor(page)).toBeFocused();
   // Đã là Chương: menu không còn lệnh của bản thảo.
   await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(6);
+  await expect(page.getByRole("menuitem")).toHaveCount(7);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     /^Tài liệu · /,
     "Tab",
@@ -721,7 +721,8 @@ test("P-E17 the draft commands form their own described group in the ⋯ menu", 
     /^Tài liệu · /,
     "Tab",
   ]);
-  await expect(page.getByRole("separator")).toHaveCount(1);
+  // Vạch thứ hai tách «Tập trung» khỏi nhóm của tab (P-E87).
+  await expect(page.getByRole("separator")).toHaveCount(2);
   await describe("Dời vào Truyện…", "giữ nguyên lịch sử");
   await describe("Tạo Chương từ bản thảo…", "thành một Chương của Truyện");
 });

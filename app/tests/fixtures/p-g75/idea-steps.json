@@ -256,6 +256,17 @@
       }
     },
     {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op18",
+        "idea_id": "@letter",
+        "target_id": "@scene"
+      },
+      "expect": {
+        "created": true
+      }
+    },
+    {
       "command": "idea_create",
       "req": {
         "op_id": "@op16",
@@ -272,17 +283,6 @@
       "req": {
         "op_id": "@op17",
         "idea_id": "@oar",
-        "target_id": "@scene"
-      },
-      "expect": {
-        "created": true
-      }
-    },
-    {
-      "command": "idea_use_attach",
-      "req": {
-        "op_id": "@op18",
-        "idea_id": "@letter",
         "target_id": "@scene"
       },
       "expect": {

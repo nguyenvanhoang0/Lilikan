@@ -189,6 +189,7 @@ graph LR
 | 3 | [P-G71](../phieu/P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Bản ghi kề bên khi gỡ, sửa, cất Chương (lõi) (tách 31/12) | P-G14 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
 | 4 | [P-G77](../phieu/P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) | Cất Chương thì mốc bậc, kỹ năng, quan hệ được lo (tách từ P-G13, 1/1) | P-G13, P-G71 |
+| 4 | [P-G78](../phieu/P-G78-me-ke-em-chong-co-ten-goi.md) | Mẹ kế, em chồng, em vợ có tên gọi (lõi, tách từ P-G56, 1/1) | — |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
@@ -198,6 +199,7 @@ graph LR
 | 4 | [P-E44](../phieu/P-E44-noi-wiki-x-timeline.md) | Wiki × Timeline trên kho thật | P-E43 |
 | 4 | [P-F36](../phieu/P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md) | Hồ sơ hiện giá trị tại Chương đang viết (thêm 30/12) | P-E43, P-F15 |
 | 5 | [P-F37](../phieu/P-F37-giao-do-va-hang-chu-giu-o-luoi.md) | «Chuyển cho…», hàng chủ và người giữ ở lưới (thêm 30/12) | P-G13, P-E38, P-E44 |
+| 5 | [P-F96](../phieu/P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md) | Lịch: đặt ngày cho lúc này, lấy lịch từ Truyện khác (thêm 1/1) | P-E40, P-F31 |
 
 ```mermaid
 graph LR

@@ -4,7 +4,7 @@ import type { IdeaGetRes } from "../types/gen/IdeaGetRes";
 import type { IdeaTag } from "../types/gen/IdeaTag";
 import type { IdeaUseItem } from "../types/gen/IdeaUseItem";
 import type { Story } from "../types/gen/Story";
-import { foldVi } from "../text/fold-vi";
+import { hasEveryTerm, parseSearch, searchKeys } from "../text/search-terms";
 
 type Commands = Pick<
   WritingCommands,
@@ -231,6 +231,9 @@ export function sampleIdeas(
         const target = r.target_id && targetOf(r.target_id);
         const chapter = r.target_id && targets.chapterOf(r.target_id);
         const scenes = chapter ? targets.scenesOf(chapter) : [];
+        // Lượt dùng ở đích đang lọc, kể cả ở cảnh của Chương.
+        const isHere = (id: string) =>
+          targetOf(id) === target || scenes.some((s) => s.id === id);
         // Ý gắn thẳng vào đích thì không nêu cảnh; gắn nhiều cảnh thì nêu cảnh kể trước.
         const viaScene = (id: string) => {
           const linked = linkedUses(id).map((u) => targetOf(u.target_id));
@@ -238,6 +241,17 @@ export function sampleIdeas(
           const scene = scenes.find((s) => linked.includes(s.id));
           return scene ? { via_scene_title: scene.title } : {};
         };
+        const search = r.text?.trim() ? parseSearch(r.text) : null;
+        // «Chưa sử dụng» chỉ xét nơi dùng ở đích hoặc Truyện đang đứng; ở Thư viện thì xét mọi nơi.
+        const inStory = !!r.scope_id && r.scope_id !== library;
+        const usedHere = (id: string) =>
+          linkedUses(id).some(
+            (u) =>
+              u.use_code === "used" &&
+              (r.target_id
+                ? isHere(u.target_id)
+                : !inStory || findTarget(u.target_id)?.story_id === r.scope_id),
+          );
         const scoped = data.rows.filter(
           ({ idea: i }) =>
             i.archived === r.archived &&
@@ -249,10 +263,12 @@ export function sampleIdeas(
             (!r.target_id ||
               linkedUses(i.id).some(
                 (u) =>
-                  (targetOf(u.target_id) === target ||
-                    scenes.some((s) => s.id === u.target_id)) &&
-                  (!r.use_code || u.use_code === r.use_code),
-              )),
+                  isHere(u.target_id) &&
+                  (!r.use_code ||
+                    r.use_code === "unused" ||
+                    u.use_code === r.use_code),
+              )) &&
+            (r.use_code !== "unused" || !usedHere(i.id)),
         );
         const names = new Map(
           scoped.flatMap((row) =>
@@ -264,6 +280,7 @@ export function sampleIdeas(
             ({ idea: i, tags }) =>
               (!r.lifecycle_code || i.lifecycle_code === r.lifecycle_code) &&
               (!r.use_code ||
+                r.use_code === "unused" ||
                 !!r.target_id ||
                 (r.use_code === "none"
                   ? !linkedUses(i.id).length
@@ -273,10 +290,18 @@ export function sampleIdeas(
                 tags.some(
                   (t) => normalize(t.name) === normalize(r.tag_name ?? ""),
                 )) &&
-              (!r.text ||
-                foldVi(
-                  [i.title, i.body, ...tags.map((t) => t.name)].join(" "),
-                ).includes(foldVi(r.text))),
+              (!search ||
+                hasEveryTerm(
+                  search,
+                  searchKeys(
+                    [
+                      i.title,
+                      ...tags.map((t) => t.name),
+                      ...i.body.split("\n"),
+                    ],
+                    search.plain,
+                  ),
+                )),
           )
           .sort(
             (a, b) =>
@@ -309,6 +334,7 @@ export function sampleIdeas(
           total: r.cursor ? null : rows.length,
           library_id: r.cursor ? null : library,
           tag_names: r.cursor ? null : [...names.values()],
+          index_updating: false,
           next:
             last && start + items.length < rows.length
               ? { id: last.id, updated_utc_ms: last.updated_utc_ms }
