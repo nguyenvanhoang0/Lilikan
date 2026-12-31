@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { EditMark } from "./activity-marks";
+  import { type QuoteStyle } from "./auto-pair";
   import {
     createDocEditor,
     type DocContent,
@@ -12,22 +13,33 @@
     type SceneBreakBackspace,
   } from "./extensions";
 
-  import { spellcheckSetting } from "./spellcheck";
+  import { typingSettings } from "./typing-settings";
 
   interface Props {
     content?: DocContent;
     label: string;
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
+    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì theo Cài đặt đang chạy (P-E57).
+    autoPair?: boolean;
+    quoteStyle?: QuoteStyle;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
     // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
     topInset?: () => number;
   }
 
-  let { content, label, lang, sceneBreakBackspace, onChange, topInset }: Props =
-    $props();
+  let {
+    content,
+    label,
+    lang,
+    sceneBreakBackspace,
+    autoPair,
+    quoteStyle,
+    onChange,
+    topInset,
+  }: Props = $props();
 
-  const spellcheck = spellcheckSetting();
+  const typing = typingSettings();
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
 
@@ -43,8 +55,10 @@
       content,
       label,
       lang,
-      spellcheck: spellcheck(),
+      spellcheck: typing().spellcheck,
       sceneBreakBackspace,
+      autoPair: autoPair ?? typing().autoPair,
+      quoteStyle: quoteStyle ?? typing().quoteStyle,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
     });
@@ -62,13 +76,19 @@
     instance?.setLang(lang);
   });
   $effect(() => {
-    instance?.setSpellcheck(spellcheck());
+    instance?.setSpellcheck(typing().spellcheck);
   });
   $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
     instance?.setSceneBreakBackspace(
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
     );
+  });
+  $effect(() => {
+    instance?.setAutoPair(autoPair ?? typing().autoPair);
+  });
+  $effect(() => {
+    instance?.setQuoteStyle(quoteStyle ?? typing().quoteStyle);
   });
 </script>
 

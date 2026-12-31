@@ -1,3 +1,4 @@
+import { QUOTE_STYLES } from "../../editor/auto-pair";
 import { newOpId, type WritingCommands } from "../../bridge/commands";
 import {
   applyEditorText,
@@ -33,6 +34,8 @@ const keys = {
   font: "ed.font",
   fontSize: "ed.font_size",
   spellcheck: "ed.spellcheck",
+  autoPair: "ed.auto_pair",
+  quoteStyle: "ed.quote_style",
   chapterLength: "ed.chapter_length",
 } as const;
 type Field = keyof typeof keys;
@@ -48,6 +51,8 @@ function parse({
   font,
   fontSize,
   spellcheck,
+  autoPair,
+  quoteStyle,
   chapterLength,
 }: Partial<Record<Field, unknown>>) {
   return {
@@ -66,6 +71,11 @@ function parse({
       typeof spellcheck === "boolean"
         ? spellcheck
         : DEFAULT_APPEARANCE.spellcheck,
+    autoPair:
+      typeof autoPair === "boolean" ? autoPair : DEFAULT_APPEARANCE.autoPair,
+    quoteStyle:
+      QUOTE_STYLES.find((v) => v === quoteStyle) ??
+      DEFAULT_APPEARANCE.quoteStyle,
     chapterLength: isChapterLength(chapterLength)
       ? chapterLength
       : DEFAULT_APPEARANCE.chapterLength,

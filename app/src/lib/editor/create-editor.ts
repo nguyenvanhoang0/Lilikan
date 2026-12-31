@@ -16,6 +16,11 @@ import {
   type InputIntent,
 } from "./activity-marks";
 import {
+  DEFAULT_AUTO_PAIR,
+  DEFAULT_QUOTE_STYLE,
+  type QuoteStyle,
+} from "./auto-pair";
+import {
   assignBlockIds,
   createExtensions,
   DEFAULT_SCENE_BREAK_BACKSPACE,
@@ -24,8 +29,8 @@ import {
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
 import { createFormatter, type Formatter } from "./format";
-import { DEFAULT_SPELLCHECK } from "./spellcheck";
 import { INVALID_TEXT } from "./text-guard";
+import { DEFAULT_TYPING } from "./typing-settings";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
 export type DocContent = JSONContent;
@@ -43,6 +48,9 @@ export interface EditorOptions {
   readonly spellcheck?: boolean;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
+  // Thiết lập `ed.auto_pair` và `ed.quote_style` (P-F75); P-E57 đọc và truyền vào.
+  readonly autoPair?: boolean;
+  readonly quoteStyle?: QuoteStyle;
   // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2). `marks` là dấu thao tác của các giao
   // dịch đã chốt từ lần báo trước, theo thứ tự (P-B14); thay đổi chỉ định dạng có `marks` rỗng.
   readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
@@ -72,6 +80,8 @@ export interface DocEditor {
   setLang(lang: string): void;
   setSpellcheck(on: boolean): void;
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
+  setAutoPair(value: boolean): void;
+  setQuoteStyle(value: QuoteStyle): void;
   destroy(): void;
 }
 
@@ -127,12 +137,15 @@ async function readClipboardHtml(): Promise<string | null> {
 export function createDocEditor(options: EditorOptions): DocEditor {
   let sceneBreakBackspace =
     options.sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE;
+  let autoPair = options.autoPair ?? DEFAULT_AUTO_PAIR;
+  let quoteStyle = options.quoteStyle ?? DEFAULT_QUOTE_STYLE;
+  let literal = false;
   const attributes: Record<string, string> = {
     "aria-label": options.label,
     "aria-multiline": "true",
     role: "textbox",
     lang: options.lang,
-    spellcheck: String(options.spellcheck ?? DEFAULT_SPELLCHECK),
+    spellcheck: String(options.spellcheck ?? DEFAULT_TYPING.spellcheck),
   };
 
   // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.
@@ -171,7 +184,12 @@ export function createDocEditor(options: EditorOptions): DocEditor {
 
   const editor: Editor = new Editor({
     element: options.element,
-    extensions: createExtensions(() => sceneBreakBackspace),
+    extensions: createExtensions(() => sceneBreakBackspace, {
+      enabled: () => autoPair,
+      quoteStyle: () => quoteStyle,
+      literal: () => literal,
+      wrap: (open, close) => format.run({ type: "wrap", open, close }, false),
+    }),
     content: options.content ?? null,
     // Không tự đổi ký hiệu tác giả gõ (`*…*`, `---`, `## `) thành định dạng: A14, “Không đổi bản văn”.
     enableInputRules: false,
@@ -298,8 +316,18 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     onUpdate: report,
   });
   tracker = new MarkTracker(editor.state.doc);
-  const format = createFormatter(editor, () => {
-    intent = "typing";
+  const format = createFormatter(editor, {
+    beforeTyping: () => {
+      intent = "typing";
+    },
+    literally: (insert) => {
+      literal = true;
+      try {
+        insert();
+      } finally {
+        literal = false;
+      }
+    },
   });
 
   // Nội dung nạp lúc dựng không qua giao dịch: cấp ID cho khối thiếu ngay, không báo cập nhật.
@@ -348,6 +376,12 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     setSpellcheck: (on) => setAttribute("spellcheck", String(on)),
     setSceneBreakBackspace: (value) => {
       sceneBreakBackspace = value;
+    },
+    setAutoPair: (value) => {
+      autoPair = value;
+    },
+    setQuoteStyle: (value) => {
+      quoteStyle = value;
     },
     destroy: () => editor.destroy(),
   };

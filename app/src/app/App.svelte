@@ -39,7 +39,7 @@
   } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
   import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
-  import { provideSpellcheck } from "../lib/editor/spellcheck";
+  import { provideTyping } from "../lib/editor/typing-settings";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
@@ -453,7 +453,7 @@
       () => vaultReadOnly,
     ),
   );
-  provideSpellcheck(() => appearance.spellcheck);
+  provideTyping(() => appearance);
   let group = $state<Group>(
     untrack(() => (route.page === "settings" && route.data ? "data" : "look")),
   );

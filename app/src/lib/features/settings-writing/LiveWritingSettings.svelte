@@ -1,6 +1,7 @@
-<!-- Nhóm Soạn thảo của Cài đặt trên kho thật (phiếu P-E57): chỉ khối Chữ và độ dài Chương, thứ đã có nơi lưu.
+<!-- Nhóm Soạn thảo của Cài đặt trên kho thật (phiếu P-E57): chỉ những thiết lập đã có nơi lưu.
      Quy ước biên tập và Bộ danh sách còn ở màn mẫu (`WritingSettings.svelte`). -->
 <script lang="ts">
+  import { QUOTE_STYLES } from "../../editor/auto-pair";
   import { t } from "../../i18n/translate";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
@@ -105,6 +106,38 @@
       {disabled}
       onchange={(spellcheck: boolean) => set({ spellcheck })}
     />
+  </SettingRow>
+  <SettingRow
+    id="auto_pair"
+    label={t("settings_writing.auto_pair.label")}
+    description={t("settings_writing.auto_pair.text")}
+  >
+    <Switch
+      label={t("settings_writing.auto_pair.label")}
+      hideLabel
+      checked={values.autoPair}
+      {disabled}
+      onchange={(autoPair: boolean) => set({ autoPair })}
+    />
+  </SettingRow>
+  <SettingRow
+    id="quote_style"
+    label={t("settings_writing.quote_style.label")}
+    description={t("settings_writing.quote_style.text")}
+  >
+    <div class:locked={disabled}>
+      <SegmentedControl
+        label={t("settings_writing.quote_style.label")}
+        options={QUOTE_STYLES.map((value) => ({
+          value,
+          label: t(`settings_writing.quote_style.${value}`),
+          disabled,
+        }))}
+        value={values.quoteStyle}
+        onchange={(quoteStyle: AppearanceValues["quoteStyle"]) =>
+          set({ quoteStyle })}
+      />
+    </div>
   </SettingRow>
 </section>
 <section class="block">

@@ -1,4 +1,8 @@
 // Giá trị và danh mục thiết lập của ba nhóm Giao diện, Phím tắt, Trợ giúp (phiếu P-B77).
+import {
+  DEFAULT_TYPING,
+  type TypingSettings,
+} from "../../editor/typing-settings";
 import type { StatusItem } from "./status-codes";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../library/library-adapter";
 import { foldVi } from "../../text/fold-vi";
@@ -29,7 +33,7 @@ export {
   type StatusItem,
 } from "./status-codes";
 
-export interface AppearanceValues {
+export interface AppearanceValues extends TypingSettings {
   readonly theme: Theme;
   readonly scrollbar: (typeof SCROLLBARS)[number];
   readonly navPosition: (typeof NAV_POSITIONS)[number];
@@ -38,10 +42,9 @@ export interface AppearanceValues {
   readonly pageTarget: (typeof PAGE_TARGETS)[number];
   readonly frameGap: (typeof FRAME_GAPS)[number];
   readonly statusItems: Readonly<Record<StatusItem, boolean>>;
-  // Nhóm Soạn thảo (phiếu P-E57): `ed.font`, `ed.font_size`, `ed.spellcheck`, `ed.chapter_length`.
+  // Nhóm Soạn thảo (phiếu P-E57): `ed.font`, `ed.font_size`, `ed.chapter_length`; phần gõ chữ ở `TypingSettings`.
   readonly font: EditorFont;
   readonly fontSize: EditorFontSize;
-  readonly spellcheck: boolean;
   readonly chapterLength: number;
 }
 
@@ -74,7 +77,7 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
   row("look", "status_items"),
   row("look", "page_target"),
   row("look", "frame_gap"),
-  // Cả nhóm chỉ có ở màn mẫu; bốn dòng có `id` là của bản thật (P-E57).
+  // Cả nhóm chỉ có ở màn mẫu; các dòng có `id` là của bản thật (P-E57).
   { group: "write", labelKey: "settings_general.group.write" },
   { group: "write", id: "font", labelKey: "settings_writing.font.label" },
   { group: "write", id: "font_size", labelKey: "settings_writing.size.label" },
@@ -82,6 +85,16 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
     group: "write",
     id: "spellcheck",
     labelKey: "settings_writing.spellcheck.label",
+  },
+  {
+    group: "write",
+    id: "auto_pair",
+    labelKey: "settings_writing.auto_pair.label",
+  },
+  {
+    group: "write",
+    id: "quote_style",
+    labelKey: "settings_writing.quote_style.label",
   },
   {
     group: "write",
@@ -145,6 +158,6 @@ export const DEFAULT_APPEARANCE: AppearanceValues = {
   },
   font: DEFAULT_EDITOR_FONT,
   fontSize: DEFAULT_EDITOR_FONT_SIZE,
-  spellcheck: false,
+  ...DEFAULT_TYPING,
   chapterLength: 2000,
 };

@@ -119,6 +119,25 @@ test("the spellcheck switch reaches the editor and is off by default", async ({
   await expect(writing(page)).toHaveAttribute("spellcheck", "true");
 });
 
+test("bracket and quote choices reach the open chapter", async ({ page }) => {
+  await openChapter(page, "A ");
+  await page.keyboard.type('"');
+  await expect(writing(page)).toHaveText("A “”");
+  const chapter = await page.evaluate(() => location.hash);
+  await openWriting(page);
+  await row(page, "auto_pair").getByRole("switch").click();
+  await row(page, "quote_style").getByRole("radio", { name: "Thẳng" }).click();
+  await expect.poll(() => writesOf(page, "ed.auto_pair")).toEqual([false]);
+  await expect
+    .poll(() => writesOf(page, "ed.quote_style"))
+    .toEqual(["straight"]);
+  await page.evaluate((hash) => (location.hash = hash), chapter);
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(' "');
+  await expect(writing(page)).toHaveText('A “” "');
+});
+
 test("toggling spellcheck while composing keeps text, caret and undo", async ({
   page,
 }) => {
@@ -309,7 +328,7 @@ test("the chapter length accepts 100 to 50,000 only", async ({ page }) => {
   await expect(field).toHaveValue("3000");
 });
 
-test("search finds the four writing settings and focuses the control", async ({
+test("search finds the six writing settings and focuses the control", async ({
   page,
 }) => {
   await page.goto("/#/settings");
@@ -318,6 +337,8 @@ test("search finds the four writing settings and focuses the control", async ({
     ["phong vung viet", "font"],
     ["co chu", "font_size"],
     ["chinh ta", "spellcheck"],
+    ["tu dong ngoac", "auto_pair"],
+    ["ngoac kep", "quote_style"],
     ["do dai chuong", "chapter_length"],
   ]) {
     await search.fill(query);

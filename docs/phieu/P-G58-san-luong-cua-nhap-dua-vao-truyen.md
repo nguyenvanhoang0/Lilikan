@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md), MD-248. Đặc tả 09 dòng 315, 1153.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md), MD-248. Đặc tả 09 dòng 315, 1153. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md); **Mở khóa** —
@@ -22,7 +22,7 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 ## Bất biến
 
 1. Tổng của «Tất cả» không đổi vì lượt đưa vào; không chữ nào đếm hai lần.
-2. Số của một Truyện không bao giờ nhỏ hơn số của một Quyển trong nó.
+2. Số của một Truyện không bao giờ nhỏ hơn số của một Quyển trong nó. App chưa có lượt dời bài giữa hai Truyện; phiếu nào thêm lượt đó thì tự lo luật này.
 3. Hàng phiên vẫn ghi nơi viết **lúc đó**.
 4. Không ghi lại nhật ký đã có.
 
@@ -35,7 +35,6 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 | 3 | Hoàn tác lượt đưa vào | về như trước |
 | 4 | Danh sách Phiên của Truyện | có phiên ở nháp, ghi «lúc còn là bản thảo độc lập» |
 | 5 | Nháp thành Chương; Chương vào Lưu trữ; xóa vĩnh viễn | theo Truyện; vẫn tính; theo luật sẵn có |
-| 6 | Dời bài giữa hai Truyện | như nay: chữ ở lại Truyện lúc viết |
 | 7 | Mục tiêu viết của Truyện | như nay, không tính ngược |
 | 8 | Sao lưu, phục hồi có nhật ký | số như cũ |
 | 9 | Nhật ký ba năm | số câu SQL không theo số phiên; ghi số đo |
@@ -46,7 +45,7 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 
 ## Hợp đồng
 
-- Nhận ra bài gõ lúc còn là nháp độc lập mà nay thuộc Truyện bằng ID của Doc, qua hàm đọc sẵn có của N2; M8 không đọc bảng của N2.
+- Nhận ra bài gõ lúc còn là nháp độc lập mà nay thuộc Truyện bằng ID của Doc, đọc theo đúng cách `output.rs` đang đọc bảng của N2 (N2 chưa có hàm trả mọi bài của một Truyện); không thêm hàm ở N2.
 - P-A52 dòng 70 chỉ nêu nửa sau của 09 dòng 1153: thêm một dòng trỏ sang phiếu này.
 
 ## Miền hỗ trợ

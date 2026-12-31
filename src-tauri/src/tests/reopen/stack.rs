@@ -69,6 +69,27 @@ fn capture(debugger: &Path, pid: u32) -> io::Result<(&'static str, String)> {
         _ => return Err(io::Error::other("unsupported installed Windows debugger")),
     }
     // Lấy tất cả luồng để định danh luồng Tauri theo stack, kể cả trước lúc có HWND.
+    run_bounded(&mut command)
+}
+
+/// In các tiến trình WebView2 do `pid` sinh ra, trực tiếp hay gián tiếp.
+pub(super) fn report_webview_processes(pid: u32) {
+    let mut command = Command::new("powershell.exe");
+    command
+        .args(["-NoProfile", "-NonInteractive", "-Command"])
+        .arg(include_str!("webview_processes.ps1"))
+        .env("LILIKAN_B89_ROOT_PID", pid.to_string());
+    let (outcome, output) =
+        run_bounded(&mut command).unwrap_or_else(|error| ("error", error.to_string()));
+    let trace = serde_json::json!({
+        "test": thread::current().name(),
+        "pid": pid,
+        "outcome": outcome,
+    });
+    let _ = writeln!(io::stderr().lock(), "B89_PROCESSES {trace}\n{output}");
+}
+
+fn run_bounded(command: &mut Command) -> io::Result<(&'static str, String)> {
     let dir = tempfile::tempdir()?;
     let output = dir.path().join("stack.txt");
     let log = File::create(&output)?;

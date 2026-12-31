@@ -28,6 +28,20 @@
     }
   },
   {
+    "command": "cfg_local_get",
+    "key": "ed.auto_pair",
+    "result": {
+      "value": true
+    }
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.quote_style",
+    "result": {
+      "value": "curly"
+    }
+  },
+  {
     "command": "cfg_local_set",
     "key": "ed.font",
     "value": "segoe"
@@ -109,6 +123,30 @@
     "key": "ed.font",
     "result": {
       "value": "system"
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.auto_pair",
+    "value": false
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.auto_pair",
+    "result": {
+      "value": false
+    }
+  },
+  {
+    "command": "cfg_local_set",
+    "key": "ed.quote_style",
+    "value": "straight"
+  },
+  {
+    "command": "cfg_local_get",
+    "key": "ed.quote_style",
+    "result": {
+      "value": "straight"
     }
   }
 ]
