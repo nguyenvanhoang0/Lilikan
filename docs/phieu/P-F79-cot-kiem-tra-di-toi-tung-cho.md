@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md).
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
@@ -31,6 +31,7 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 2 | Vừa đi vừa sửa: «gió × 4», tới chỗ thứ hai, sửa hai chữ | dòng **ở lại**, đi tiếp được hai chỗ còn lại: số chỗ và ‹ › tính theo các chỗ **đang tô**, không theo kết quả tìm mới (nay dòng chỉ có khi đủ ba lần nên biến mất). Dòng rời khi bấm lại, bấm dòng khác, Esc; sửa hết thì ghi «Đã sửa hết» rồi mới rời, focus sang dòng kế. Chữ gõ thêm không tự vào lượt đang đi |
 | 3 | Rời chuột khỏi dòng thì không biết dòng nào đang tô | dòng đang tô có nền chọn và `aria-pressed`; chú giải «Tới chỗ lặp và tô các chỗ trùng» |
 | 4 | Không có độ dài dự kiến | «Dự kiến 2.000 tiếng · 27 %» kèm thanh, lấy đúng khóa `ed.chapter_length` mà thanh trạng thái đang đọc; chưa đặt thì không hiện |
+| 4b | Mục «Độ dài 15 %» ở thanh trạng thái là chữ thường, không nói bao nhiêu trên bao nhiêu (HD-332) | là nút mở cột này; chú giải «303 / 2.000 tiếng · độ dài Chương dự kiến» |
 | 5 | Không có lối sang Cần xử lý | cuối cột có «3 việc của Chương này ở Cần xử lý»; bấm thì màn mở **đã lọc đúng Chương đó**, có «Bỏ lọc»; không kể việc của công cụ đang tắt; không có việc nào thì không hiện |
 | 6 | Hàng hồ sơ chỉ ghi loại | thêm đoạn: «Nhân vật · đoạn 1–4» |
 | 7 | Viền nút «Sắp xếp và ẩn», ↑ ↓, nút phạm vi 1,27 đến 1,61 : 1 | `--color-control-line`, từ 3 : 1 ở sáu chủ đề |
