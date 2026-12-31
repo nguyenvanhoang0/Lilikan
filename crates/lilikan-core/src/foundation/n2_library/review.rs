@@ -562,3 +562,84 @@ pub(crate) fn close_turn_reviews(
     )?;
     Ok(())
 }
+
+/// Một hồ sơ tác giả để sau trong một Chương.
+pub(crate) struct WikiCandidateReview {
+    pub scope_id: Uuid,
+    pub context_id: ContextId,
+    pub chapter_id: Uuid,
+    /// Hồ sơ hiện hành sau gộp.
+    pub profile_id: Uuid,
+    /// Hồ sơ lúc tác giả bấm, khác `profile_id` khi nó đã gộp đi.
+    pub marked: Vec<Uuid>,
+    /// Tác giả vừa bấm «Để sau» trong lượt này.
+    pub asked: bool,
+}
+
+/// Đưa việc `wiki_candidate` của hồ sơ về đúng tập M2 đang giữ dấu, trong giao dịch của M2.
+/// Việc tác giả đã đóng giữ nguyên, kể cả khi hồ sơ gộp sang hồ sơ khác, đến khi họ bấm lại.
+/// Việc không gắn hồ sơ (P-E48) không thuộc hàm này.
+pub(crate) fn sync_wiki_candidates<'a>(
+    tx: &Transaction<'_>,
+    wanted: impl IntoIterator<Item = &'a WikiCandidateReview>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    // true: đang mở. false: tác giả đã đóng. Việc app đã đóng thì mở lại như việc mới.
+    let saved: HashMap<String, Option<bool>> = tx
+        .prepare_cached(
+            "SELECT dedupe_key, CASE WHEN state = 'open' THEN 1 WHEN closed_by IS NOT 'app' THEN 0 END
+             FROM review_queue
+             WHERE source_part = 'm02_wiki' AND item_kind = 'wiki_candidate'
+               AND json_extract(payload, '$.profile_id') IS NOT NULL",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut open: std::collections::HashSet<_> = saved
+        .iter()
+        .filter(|(_, state)| **state == Some(true))
+        .map(|(key, _)| key.clone())
+        .collect();
+    for item in wanted {
+        let key_of = |profile| format!("cand:{profile}:{}", item.chapter_id);
+        let key = key_of(item.profile_id);
+        if open.remove(&key) {
+            continue;
+        }
+        let state = |key: &str| saved.get(key).copied().flatten();
+        let closed_by_author = match saved.get(&key) {
+            Some(state) => *state == Some(false),
+            None => item
+                .marked
+                .iter()
+                .all(|profile| state(&key_of(*profile)) == Some(false)),
+        };
+        if closed_by_author && !item.asked {
+            continue;
+        }
+        tx.prepare_cached(
+            "INSERT INTO review_queue(item_id, scope_id, context_id, source_part, item_kind,
+                                      dedupe_key, target_id, target_kind, payload, created_utc_ms)
+             VALUES(?1, ?2, ?3, 'm02_wiki', 'wiki_candidate', ?4, ?5, 'chapter', ?6, ?7)
+             ON CONFLICT(source_part, dedupe_key) DO UPDATE
+             SET state = 'open', resolved_utc_ms = NULL, closed_by = NULL,
+                 payload = excluded.payload, created_utc_ms = excluded.created_utc_ms",
+        )?
+        .execute(params![
+            Uuid::new_v4().as_bytes(),
+            item.scope_id.as_bytes(),
+            item.context_id.to_bytes(),
+            key,
+            item.chapter_id.as_bytes(),
+            json!({"profile_id": item.profile_id}).to_string(),
+            now,
+        ])?;
+    }
+    for key in open {
+        tx.prepare_cached(
+            "UPDATE review_queue SET state = 'done', closed_by = 'app', resolved_utc_ms = ?2
+             WHERE source_part = 'm02_wiki' AND dedupe_key = ?1",
+        )?
+        .execute(params![key, now])?;
+    }
+    Ok(())
+}

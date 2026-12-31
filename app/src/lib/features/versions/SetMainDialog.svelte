@@ -4,6 +4,7 @@
   import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import { focusOnOpen } from "./dialog-focus";
   import { versionNumber } from "./labels";
 
   interface Props {
@@ -43,6 +44,9 @@
       : []),
   ]);
 
+  let confirm = $state<HTMLElement>();
+  $effect(() => (open ? focusOnOpen(() => confirm) : undefined));
+
   function submit(): void {
     if (!open || readOnly) return;
     open = false;
@@ -62,12 +66,14 @@
   </dl>
   {#snippet footer()}
     <Button label={t("versions.main.cancel")} onclick={() => (open = false)} />
-    <Button
-      variant="primary"
-      label={t("versions.main.submit")}
-      disabled={readOnly}
-      onclick={submit}
-    />
+    <span bind:this={confirm}>
+      <Button
+        variant="primary"
+        label={t("versions.main.submit")}
+        disabled={readOnly}
+        onclick={submit}
+      />
+    </span>
   {/snippet}
 </Dialog>
 

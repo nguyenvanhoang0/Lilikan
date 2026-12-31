@@ -1,20 +1,16 @@
 <!-- Khung chỉ đọc của Soạn thảo (phiếu P-E25): một mốc, hoặc hai mốc cạnh nhau. Không mở Doc bằng `ed_doc_open`, nên
-     không bao giờ nhận quyền sửa và không lưu gì (Bất biến 4). -->
+     không bao giờ nhận quyền sửa và không lưu gì (Bất biến 4). Tên mốc, «Khôi phục…» và nút đóng ở đầu khung. -->
 <script lang="ts">
   import type { WritingCommands } from "../../bridge/commands";
-  import { t } from "../../i18n/translate";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { VerListRes } from "../../types/gen/VerListRes";
   import type { AppError } from "../../types/gen/AppError";
   import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-  import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import Dialog from "../../ui/overlay/Dialog.svelte";
   import { toAppError } from "../../workspace/autosave";
   import { buildPlaces, type Place } from "./compare";
   import { liveVersions } from "./live-versions.svelte";
-  import { versionNumber } from "./labels";
-  import { versionOf, workingVersionId } from "./version-book";
+  import { versionOf } from "./version-book";
   import VersionCompare from "./VersionCompare.svelte";
 
   interface Props {
@@ -38,7 +34,6 @@
   let loaded = $state.raw<Loaded | null>(null);
   let error = $state.raw<AppError | null>(null);
   let attempt = $state(0);
-  let asking = $state(false);
 
   const missing = $derived(error?.code === "notfound.object");
   // Chuỗi, để đối tượng đích dựng lại mà cùng mốc thì không đọc lại.
@@ -82,7 +77,9 @@
         if (stopped) return;
         error = toAppError(reason);
         // Mốc đã bị dọn: cột còn kê nó thì đọc lại.
-        if (error.code === "notfound.object") void book.load(doc);
+        if (error.code !== "notfound.object") return;
+        if (after === null) book.gone.add(before);
+        void book.load(doc);
       },
     );
     return () => {
@@ -120,27 +117,7 @@
       ? sideOf(first ?? list, compareWith, loaded.after)
       : undefined,
   );
-  const current = $derived(
-    list && versionOf(list, workingVersionId(list) ?? ""),
-  );
-  const restorable = $derived(
-    !book.writing && book.canWrite(target) && !book.gone.has(revisionId),
-  );
-
-  function restore(): void {
-    if (!restorable) return;
-    asking = false;
-    void book.write(target, { kind: "restore", revisionId });
-  }
 </script>
-
-{#snippet restoreButton()}
-  <Button
-    label={t("versions.restore.open")}
-    disabled={!restorable}
-    onclick={() => (asking = true)}
-  />
-{/snippet}
 
 {#if error && !missing}
   <ErrorState {error} onretry={() => (attempt += 1)} />
@@ -153,26 +130,5 @@
     comparing={compareWith !== null}
     places={loaded?.places ?? []}
     {onclose}
-    actions={restoreButton}
   />
 {/if}
-
-<Dialog bind:open={asking} title={t("versions.restore.title")}>
-  <p>
-    {t("versions.restore.text", {
-      version: current ? versionNumber(current) : "",
-    })}
-  </p>
-  {#snippet footer()}
-    <Button
-      label={t("versions.restore.cancel")}
-      onclick={() => (asking = false)}
-    />
-    <Button
-      variant="primary"
-      label={t("versions.restore.submit")}
-      disabled={!restorable}
-      onclick={restore}
-    />
-  {/snippet}
-</Dialog>

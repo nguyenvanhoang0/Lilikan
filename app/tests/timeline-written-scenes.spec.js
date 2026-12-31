@@ -537,3 +537,22 @@ for (const width of [1100, 1440]) {
     ).toBeLessThanOrEqual(0);
   });
 }
+
+test("P-F27 deleting a written scene says its text stays, a planned one does not", async ({
+  page,
+}) => {
+  await open(page, { written: [[3, "Ra bến", 0]], plans: ["Cảnh sau"] });
+  const kept = "Chữ trong Chương giữ nguyên.";
+  const ask = async (name) => {
+    await button(page, `Lệnh cho cảnh ${name}`).click();
+    await page.getByRole("menuitem", { name: "Xóa cảnh…" }).click();
+  };
+  await ask("Ra bến");
+  await expect(dialog(page)).toContainText(
+    `${kept} Cảnh vào Lưu trữ, khôi phục được.`,
+  );
+  await button(dialog(page), "Hủy").click();
+  await ask("Cảnh sau");
+  await expect(dialog(page)).toContainText("Cảnh vào Lưu trữ, khôi phục được.");
+  await expect(dialog(page)).not.toContainText(kept);
+});

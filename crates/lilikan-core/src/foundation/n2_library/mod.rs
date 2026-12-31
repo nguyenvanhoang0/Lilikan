@@ -44,6 +44,7 @@ mod structure;
 pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
+mod volume_order;
 mod volume_restore_items;
 mod volume_undo;
 
@@ -62,6 +63,7 @@ pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
     VolumePlacement, invalidate_volume_undo_placement,
 };
+pub use volume_order::{LibVolumeMoveReq, LibVolumeMoveRes, lib_volume_move};
 pub use volume_undo::{
     LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes, lib_volume_delete_undo, undo_volume_delete,
 };

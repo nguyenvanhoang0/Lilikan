@@ -43,7 +43,7 @@ async function open(page, id, query = "") {
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
 }
 
-const openImport = (page, query) => open(page, "import-package", query);
+const openImport = (page, query) => open(page, "import-package-sample", query);
 const openExport = (page, query) => open(page, "export-markdown-sample", query);
 
 async function openResolve(page, query) {
@@ -73,6 +73,7 @@ test.describe("rules", () => {
     collides,
     edited: null,
     copy_blocked: null,
+    take_blocked: null,
   });
   const blocked = (id, collides) => ({
     ...item(id, collides),
@@ -152,6 +153,8 @@ test.describe("import", () => {
     await expect(
       main.getByRole("listitem").filter({ visible: true }),
     ).toHaveText([
+      /^\s*Chương:\s*134 trong gói, 12 mới\s*$/,
+      /^\s*Wiki:\s*5 trong gói, 2 mới\s*$/,
       /^\s*14\s*mục mới\s*$/,
       /^\s*120\s*trùng hệt, dùng lại\s*$/,
       /^\s*4\s*khác nhau, cần chọn\s*$/,
@@ -270,7 +273,12 @@ test.describe("import", () => {
     await expect(choice(page, SAU, "Giữ trong kho")).toBeDisabled();
     await finishJob(page);
     await expect(card(page)).toContainText("Xong · 15 mục");
+    // Khung thôi mời chọn và nêu kết quả (HD-264).
+    await expect(heading(page)).toHaveText("Đã nhập 15 mục");
+    await expect(page.getByRole("main")).toContainText("12 Chương · 3 Wiki");
     await button(card(page), "Đóng").click();
+    await expect(card(page)).toHaveCount(0);
+    await button(page.getByRole("main"), "Đóng").click();
     await expect(page).toHaveURL(/#\/library$/);
   });
 
@@ -528,7 +536,7 @@ const ERRORS = [
 test.describe("error table", () => {
   for (const [code, message, action] of ERRORS)
     test(`${code} shows its sentence and one next step`, async ({ page }) => {
-      for (const id of ["import-package", "export-markdown-sample"]) {
+      for (const id of ["import-package-sample", "export-markdown-sample"]) {
         await open(page, id, `?error=${code}`);
         await expect(card(page)).toContainText(message);
         const names = card(page).locator(".actions").getByRole("button");
@@ -619,6 +627,16 @@ test.describe("geometry", () => {
       await expect(heading(page)).toHaveText("Nhập gói · 501 mục cần bạn chọn");
       const rows = table(page).getByRole("row");
       await expect(rows).toHaveCount(502);
+      // Hàng ngoài khung nhìn chưa vẽ, hàng trong khung thì có.
+      const painted = (row) =>
+        row
+          .getByRole("cell")
+          .first()
+          .evaluate((node) =>
+            node.checkVisibility({ contentVisibilityAuto: true }),
+          );
+      await expect.poll(() => painted(rows.nth(1))).toBe(true);
+      expect(await painted(rows.last())).toBe(false);
       const before = await box(rows.first());
       const pageTopBefore = await pageTop(page);
       await table(page).hover();

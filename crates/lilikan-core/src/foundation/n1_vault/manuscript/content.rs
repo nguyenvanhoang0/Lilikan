@@ -49,11 +49,20 @@ pub enum InlineNode {
     HardBreak,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MarkNode {
+    Link { attrs: LinkAttrs },
     Bold,
     Italic,
+    Underline,
+    Strike,
+}
+
+/// Dấu liên kết chỉ lưu `href`; `target`, `rel` do giao diện thêm lúc vẽ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LinkAttrs {
+    pub href: String,
 }
 
 impl Manuscript {
@@ -201,7 +210,7 @@ fn inline_nodes(content: &[Inline], notes: &mut Vec<usize>) -> Vec<InlineNode> {
         match inline {
             Inline::Text { text, marks } if !text.is_empty() => nodes.push(InlineNode::Text {
                 text: text.clone(),
-                marks: mark_nodes(*marks),
+                marks: mark_nodes(marks),
             }),
             Inline::Text { .. } => {}
             Inline::Break => nodes.push(InlineNode::HardBreak),
@@ -214,13 +223,27 @@ fn inline_nodes(content: &[Inline], notes: &mut Vec<usize>) -> Vec<InlineNode> {
     nodes
 }
 
-fn mark_nodes(marks: Marks) -> Vec<MarkNode> {
+// Thứ tự như editor ghi, để nhập xong mở ra không đổi nội dung.
+fn mark_nodes(marks: &Marks) -> Vec<MarkNode> {
     let mut nodes = Vec::new();
+    if let Some(address) = &marks.link {
+        nodes.push(MarkNode::Link {
+            attrs: LinkAttrs {
+                href: address.as_ref().to_owned(),
+            },
+        });
+    }
     if marks.bold {
         nodes.push(MarkNode::Bold);
     }
     if marks.italic {
         nodes.push(MarkNode::Italic);
+    }
+    if marks.underline {
+        nodes.push(MarkNode::Underline);
+    }
+    if marks.strike {
+        nodes.push(MarkNode::Strike);
     }
     nodes
 }

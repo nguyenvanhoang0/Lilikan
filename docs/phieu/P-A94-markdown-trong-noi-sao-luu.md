@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 571 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 296 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 670 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 418 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 672 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 510 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 427 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 117 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 138 |
 | 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
 ## Mục tiêu

@@ -48,7 +48,7 @@ const settled = (page) =>
 // Một Truyện có hai Chương dài; mở Chương 2 «Bến». `side` mở thêm Chương 1 «Chợ» ở khung phụ.
 async function openLong(page, { side = false } = {}) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Chữ đầu.");
@@ -867,7 +867,7 @@ test("case 10: F11 outside the studio does nothing and never reaches the browser
   page,
 }) => {
   await page.goto("/");
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   await page.evaluate(() => {
     globalThis.addEventListener("keydown", (event) => {
       globalThis.prevented = event.defaultPrevented;
@@ -971,6 +971,31 @@ for (const width of [1100, 1440])
     await expect(writing(page)).toBeFocused();
     expect((await writing(page).boundingBox()).width).toBeCloseTo(paper, 0);
   });
+
+test("closing an old version alone in its tab, in focus mode, goes back to writing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await openLong(page);
+  await page.locator('[data-tool-button="versions"]').click();
+  const column = page.locator("[data-tool-body]");
+  await button(column, "Tạo phiên bản…").click();
+  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(
+    column.locator("[data-version]").last(),
+    "Mở ở khung Phụ",
+  ).click();
+  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
+  await expect(page.locator("[data-pane-text]")).toHaveCount(1);
+  await settled(page);
+  await page.keyboard.press("F11");
+  await entered(page);
+  await page.keyboard.press("Control+w");
+  // Hàng đã mở nó đang bị cất cùng cột công cụ, nên không nhận được focus.
+  await expect(rail(page)).toBeHidden();
+  await expect(writing(page)).toBeFocused();
+  await expect(exit(page)).toBeVisible();
+});
 
 test("a tool column covering the paper is put away and comes back as it was", async ({
   page,

@@ -15,7 +15,6 @@
   import type { FocusRegion } from "./focus-region";
   import FrameArea from "./FrameArea.svelte";
   import {
-    layoutFits,
     STRIP_HEIGHT,
     type FrameGap,
     type LayoutId,
@@ -34,18 +33,20 @@
   import {
     activateTab,
     activeTab,
-    closeFrame,
+    closeMark,
     closeTab,
     documentName,
     findDoc,
     findFrame,
     findMain,
+    isWritable,
     mainInOtherTab,
     nextLayout,
     openFrame,
     openFrameInNewTab,
     openTab,
     openView,
+    planComparison,
     planFrame,
     renameTab,
     replaceableFrame,
@@ -88,13 +89,17 @@
     notices?: Snippet;
     // Chân khung (A0 `.ff`).
     foot?: Snippet<[Frame]>;
+    // Lệnh riêng ở đầu khung, đứng trước nút đổi chỗ và đóng.
+    frameCommands?: Snippet<[Frame]>;
+    // Khung vừa đóng. Trả `true` khi nơi dùng đã đặt tiêu điểm, như về hàng đã mở nó.
+    onclosed?: (frame: Frame) => boolean;
     // Khung đang chờ nhận quyền sửa; trong lúc đó khung cũ hiện chỉ đọc để tác giả còn đổi ý.
     moving?: string | null;
     // Tài liệu mở được vào ô trống.
     documents: readonly NewFrame[];
     // Nút chọn tài liệu khác ở ô trống; không có thì ô trống chỉ có `documents`.
     picker?: DocPicker;
-    // Có khi không gian không còn bản chính: ô trống mở lại bản chính thay cho `documents`.
+    // Có khi không gian không còn khung Chính: ô trống mở lại khung Chính thay cho `documents`.
     reopen?: MainReopener;
     // Nơi dùng giữ khoảng cách khung ngoài không gian (P-F10); không có thì đổi thẳng trong không gian.
     onframegap?: (frameGap: FrameGap) => void;
@@ -126,6 +131,8 @@
     menu,
     notices,
     foot,
+    frameCommands,
+    onclosed,
     moving = null,
     documents,
     picker,
@@ -235,6 +242,8 @@
         '.ProseMirror[contenteditable="true"]',
       ) ??
       cell?.querySelector<HTMLElement>(".openers button") ??
+      // Thân khung có phím riêng, như ← → của So sánh, thì tiêu điểm vào thẳng đó.
+      cell?.querySelector<HTMLElement>("[data-frame-focus]") ??
       cell?.querySelector<HTMLElement>("[data-frame-body]") ??
       cell;
     target?.focus({ preventScroll: true });
@@ -354,15 +363,33 @@
     if (!tab) return;
     if (tabHoldsMain(tab)) ask({ kind: "close_tab", tabId });
     else {
+      const only = tab.frames.length === 1 ? tab.frames[0] : undefined;
       settled(
-        close((now) => closeTab(now, tabId)),
-        focusContent,
+        close((now) =>
+          only?.snapshot && tab.customName === null
+            ? closeMark(now, only.id)
+            : closeTab(now, tabId),
+        ),
+        () => focusAfterClose(only),
       );
     }
   }
 
+  function focusAfterClose(frame: Frame | undefined): void {
+    if (!frame || !onclosed?.(frame)) focusContent();
+  }
+
+  export function requestCloseFrame(frameId: string): void {
+    const frame = findFrame(space, frameId)?.frame;
+    settled(
+      close((now) => closeMark(now, frameId)),
+      () => focusAfterClose(frame),
+    );
+  }
+
   function requestMain(frameId: string): void {
-    if (readOnly || findFrame(space, frameId)?.frame.role !== "side") return;
+    const frame = findFrame(space, frameId)?.frame;
+    if (readOnly || frame?.role !== "side" || !isWritable(frame)) return;
     if (mainInOtherTab(space, frameId)) ask({ kind: "set_main", frameId });
     else {
       settled(
@@ -434,9 +461,6 @@
     height: panels?.clientHeight ?? 0,
   });
 
-  // Bài đang viết cùng hai cột so sánh là ba cột chữ: vùng khung phải đủ chỗ cho bố cục Ba cột (phiếu P-F63).
-  const fitsComparison = () => layoutFits("col3", areaSize(), space.frameGap);
-
   function showDoc(next: Workspace, doc: NewFrame): void {
     const { docId, snapshot, screen } = doc;
     const opened = findDoc(next, docId, snapshot, screen)?.frame.id;
@@ -461,22 +485,15 @@
     from: "control" | "address" = "control",
   ): void {
     const { docId, snapshot, screen } = doc;
-    const plan = planFrame(space, docId, areaSize(), snapshot, screen);
-    // Hai cột so sánh không chen vào khung hẹp: hết chỗ thì sang tab mới, không hỏi (P-E25).
-    if (plan.kind === "ask" && doc.snapshot?.compareWith) {
-      showDoc(openFrameInNewTab(space, doc), doc);
-    } else if (plan.kind === "ask") {
+    const plan = snapshot?.compareWith
+      ? planComparison(space, docId, areaSize(), snapshot)
+      : planFrame(space, docId, areaSize(), snapshot, screen);
+    if (plan.kind === "ask") {
       const { tabId, reason } = plan;
       ask(
         { kind: "no_room", tabId, frame: doc, reason },
         from === "address" ? focusContent : null,
       );
-    } else if (
-      plan.kind === "open" &&
-      doc.snapshot?.compareWith &&
-      !fitsComparison()
-    ) {
-      showDoc(openFrameInNewTab(space, doc), doc);
     } else if (plan.kind === "open") {
       const { tabId, layout } = plan;
       showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), doc);
@@ -746,6 +763,7 @@
             {reopen}
             {body}
             {foot}
+            commands={frameCommands}
             {moving}
             active={shown}
             {bareSingle}
@@ -759,11 +777,7 @@
             onmain={requestMain}
             onedit={requestEdit}
             onswap={swap}
-            onclose={(frameId: string) =>
-              settled(
-                close((now) => closeFrame(now, frameId)),
-                focusContent,
-              )}
+            onclose={requestCloseFrame}
           />
         {:else}
           {@const view = views.find(({ id }) => id === tab.viewId)}

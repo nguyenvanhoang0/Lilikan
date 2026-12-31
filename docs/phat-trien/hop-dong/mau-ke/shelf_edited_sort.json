@@ -1,0 +1,18 @@
+{
+  "stories": [
+    { "title": "Trống, vừa đổi bìa", "updated": 900, "chapters": [], "drafts": [] },
+    { "title": "Có Chương chưa viết", "updated": 800, "chapters": [null], "drafts": [] },
+    { "title": "Viết đã lâu", "updated": 700, "chapters": [100, null], "drafts": [] },
+    { "title": "Viết Chương 2 sau cùng", "updated": 1, "chapters": [400, 500], "drafts": [300] },
+    { "title": "Bản thảo sau cùng", "updated": 1, "chapters": [200], "drafts": [600] },
+    { "title": "Cùng mốc thì lấy Chương", "updated": 1, "chapters": [350], "drafts": [350] }
+  ],
+  "sorted": [
+    { "title": "Bản thảo sau cùng", "utc_ms": 600, "chapter_no": null, "chapter_count": 1 },
+    { "title": "Viết Chương 2 sau cùng", "utc_ms": 500, "chapter_no": 2, "chapter_count": 2 },
+    { "title": "Cùng mốc thì lấy Chương", "utc_ms": 350, "chapter_no": 1, "chapter_count": 1 },
+    { "title": "Viết đã lâu", "utc_ms": 100, "chapter_no": 1, "chapter_count": 2 },
+    { "title": "Trống, vừa đổi bìa", "utc_ms": 900, "chapter_no": null, "chapter_count": 0 },
+    { "title": "Có Chương chưa viết", "utc_ms": 800, "chapter_no": null, "chapter_count": 1 }
+  ]
+}

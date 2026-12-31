@@ -10,8 +10,12 @@ path = "lib.rs"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com.workspace = true
+windows.workspace = true
 
-# Ngoại lệ P-B16 chỉ cho lớp bọc COM, phần còn lại vẫn kế thừa `forbid` của workspace.
+[target.'cfg(windows)'.dev-dependencies]
+tempfile.workspace = true
+
+# Ngoại lệ P-B16, P-G42 chỉ cho lớp bọc COM, phần còn lại vẫn kế thừa `forbid` của workspace.
 [lints.rust]
 unsafe_code = "deny"
 

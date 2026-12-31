@@ -11,6 +11,9 @@
   "review_nfd": "# Chương 2: Ra khơi?\n\nấ<!---->*!*\n\n*!*<!---->ấ\n\nấ<!---->*!*<!---->ấ\n\n。*!*。\n",
   "review_emoji": "# Chương 2: Ra khơi?\n\na<!---->*👩‍💻*\n\n*👩‍💻*<!---->a\n\n👩‍💻<!---->*!*\n\n*!*<!---->👩‍💻\n\na *👩‍💻* a\n",
   "review_whitespace": "# Chương 2: Ra khơi?\n\n&#9;Ren trả kiếm.&#32;&#32;\n\n&#32;&#32;&#32;&#32;ấ&#32;&#32;\\\n&#32;&#32;B&#9;\n\n&#32;&#9;&#32;\n\n\\&#32; x  y\n",
+  "mark_nesting": "# Ra khơi\n\n<u>gió</u> ~~chướng~~ [trang](https://lilikan.vn)\n\n[<u>~~***đủ***~~</u>](https://lilikan.vn)\n\n[xem **trang** này](https://lilikan.vn)\n\n<u>A<!---->*(b)*<!---->c</u>\n\na<!---->~~(b)~~<!---->c\n\na ~~b~~ c\n\n[<u>một</u>](https://lilikan.vn)\\\n[<u>hai</u>](https://lilikan.vn)\n\n[a](https://a.vn)[b](https://b.vn)\n\n!<!---->[a](https://lilikan.vn)\n\n~~**a**~~<!---->b\n\na~<!---->~~b~~\n\nKý: <u>   </u>.\n",
+  "mark_literals": "# Ra khơi\n\n\\~\\~x\\~\\~ \\<u\\>y\\</u\\> \\[a\\](https://a.vn) ~5\n\n\\~\\~\\~ a\n",
+  "link_addresses": "# Ra khơi\n\n[\\[a\\](b)](https://lilikan.vn)\n\n[gió](<https://vi.wikipedia.org/wiki/Gió_(thơ)>)\n\n[a](https://a.vn/?a=1&amp;copy;=2&b=3)\n\n[a](https://a.vn/x\\\\y)\n\n[a](<https://a.vn/a b\\<c\\>>)\n\n[a](mailto:lan@a.vn)\n\n[a](HTTPS://A.vn)\n",
   "001-Gặp lại.md": "# Gặp lại\n\nấ | ấ 👩‍💻 X Y Z\n",
   "002-Chương 2 Ra khơi.md": "# Chương 2: Ra khơi?\n\nRen trả kiếm.\n",
   "003-Gặp lại.md": "# Gặp lại\n\ntrước\n\n* * *\n\nsau\n"

@@ -4,9 +4,218 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lilikan</title>
+    <!-- Phần khởi động (P-G42). Mọi tệp khác đều có thể là tệp hỏng, nên phần này không nạp gì: chữ không qua
+         `t()`, màu lấy sẵn từ token Sáng và Tối. Không dùng `onerror` trên thẻ `script`, vì Vite gỡ nó khi dựng
+         bộ cài. -->
+    <script>
+      (() => {
+        const KEY = "lilikan.startup";
+        // Khớp `[cua_so] tu_nap_lai_khi_khoi_dong`; `startup.spec.js` so hai nơi.
+        const DELAYS_MS = [500, 1000, 2000, 4000, 8000];
+        const NOTICE_AFTER_MS = 1000;
+        const root = document.documentElement;
+        const tauri = window.__TAURI_INTERNALS__;
+        let failing = false;
+        let noticeTimer;
+
+        // Bộ đếm và mốc lần hỏng đầu sống qua các lần tải lại của cửa sổ này.
+        function read() {
+          try {
+            const saved = JSON.parse(sessionStorage.getItem(KEY));
+            return Number.isInteger(saved?.attempts) &&
+              Number.isFinite(saved.since)
+              ? saved
+              : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function save(value) {
+          try {
+            if (value) sessionStorage.setItem(KEY, JSON.stringify(value));
+            else sessionStorage.removeItem(KEY);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function announceAfter(since) {
+          const left = since + NOTICE_AFTER_MS - Date.now();
+          clearTimeout(noticeTimer);
+          noticeTimer = setTimeout(
+            () => (root.dataset.startup = "waiting"),
+            Math.min(Math.max(left, 0), NOTICE_AFTER_MS),
+          );
+        }
+
+        function giveUp() {
+          clearTimeout(noticeTimer);
+          root.dataset.startup = "failed";
+          document.getElementById("startup-reload")?.focus();
+          // Chỉ gửi loại, không gửi địa chỉ hay chữ của lỗi. Không gọi được adapter thì thôi.
+          tauri
+            ?.invoke("cfg_diag_mark", {
+              req: {
+                op_id: crypto.randomUUID(),
+                observation: { kind: "startup_failed" },
+              },
+            })
+            .catch(() => undefined);
+        }
+
+        function loadFailed() {
+          if (failing) return;
+          failing = true;
+          delete root.dataset.startup;
+          const { attempts, since } = read() ?? {
+            attempts: 0,
+            since: Date.now(),
+          };
+          if (
+            attempts >= DELAYS_MS.length ||
+            !save({ attempts: attempts + 1, since })
+          ) {
+            giveUp();
+            return;
+          }
+          announceAfter(since);
+          setTimeout(() => location.reload(), DELAYS_MS[attempts]);
+        }
+
+        // Mã chạy lỗi thì tải lại vẫn lỗi. Vite tự nối lại máy chủ, lỗi của nó không phải của giao diện.
+        function crashed(source) {
+          if (failing || root.dataset.startup === "failed") return;
+          if (!String(source).includes("/@vite/client")) giveUp();
+        }
+
+        function onError(event) {
+          const { target } = event;
+          if (
+            target instanceof HTMLScriptElement ||
+            target instanceof HTMLLinkElement
+          ) {
+            loadFailed();
+          } else if (target === window) {
+            crashed(event.filename);
+          }
+        }
+
+        function onRejection(event) {
+          crashed(event.reason?.stack);
+        }
+
+        function onClick(event) {
+          if (event.target.id === "startup-reload") {
+            save(null);
+            location.reload();
+          } else if (event.target.id === "startup-quit") {
+            const { label } = tauri?.metadata.currentWindow ?? {};
+            if (label?.startsWith("incident-")) {
+              // `close` ở cửa sổ «không phản hồi» nghĩa là «Đợi thêm», không phải thoát.
+              location.assign("/__lilikan_incident_action__/quit");
+            } else {
+              // Trang này không trả lời yêu cầu đóng, nên adapter đóng dự phòng (P-B16).
+              tauri
+                ?.invoke("plugin:window|close", { label })
+                .catch(() => undefined);
+            }
+          }
+        }
+
+        // Lỗi của thẻ không nổi lên `window`, chỉ nghe được ở pha bắt.
+        window.addEventListener("error", onError, true);
+        window.addEventListener("unhandledrejection", onRejection);
+        document.addEventListener("click", onClick);
+        const pending = read();
+        if (pending) announceAfter(pending.since);
+
+        window.lilikanStartup = {
+          loadFailed,
+          /** Lượt tải này đã hỏng một tệp và sắp tải lại: đừng dựng giao diện. */
+          failing: () => failing,
+          /** Giao diện đã dựng xong. */
+          ready() {
+            clearTimeout(noticeTimer);
+            save(null);
+            delete root.dataset.startup;
+            document.getElementById("startup")?.remove();
+            window.removeEventListener("error", onError, true);
+            window.removeEventListener("unhandledrejection", onRejection);
+            document.removeEventListener("click", onClick);
+          },
+        };
+      })();
+    </script>
+    <style>
+      #startup {
+        display: none;
+        position: fixed;
+        inset: 0;
+        place-items: center;
+        background: #f3f5f2;
+        color: #20302a;
+        font:
+          15px/1.5 "Segoe UI",
+          system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      #startup-frame {
+        position: absolute;
+        inset: 0 0 auto;
+        block-size: 40px;
+      }
+      #startup h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      #startup p {
+        margin: 8px 0 0;
+      }
+      #startup button {
+        margin: 20px 4px 0;
+        padding: 8px 16px;
+        border: 1px solid currentcolor;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+      #startup button:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
+      }
+      [data-startup] #startup {
+        display: grid;
+      }
+      [data-startup] #app,
+      [data-startup="waiting"] #startup-failed,
+      [data-startup="failed"] #startup-waiting {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        #startup {
+          background: #19231f;
+          color: #d3ddd5;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="startup">
+      <div id="startup-frame" data-tauri-drag-region></div>
+      <p id="startup-waiting" role="status">Đang mở lại giao diện…</p>
+      <div id="startup-failed" role="alert">
+        <h1>Chưa mở được giao diện</h1>
+        <p>Phần đã lưu vẫn an toàn trong kho.</p>
+        <button id="startup-reload" type="button">Tải lại</button>
+        <button id="startup-quit" type="button">Thoát Lilikan</button>
+      </div>
+    </div>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

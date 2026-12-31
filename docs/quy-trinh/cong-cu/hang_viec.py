@@ -171,7 +171,7 @@ def main(argv):
             (h["code"], h["title"]) for h in heads
             if h["status"] == "san_sang" and h["code"] not in taken
             and (h["size"].strip() in ("S", "M") or re.search(r"^## Phần 2", h["text"], re.M)) and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
-            and APPROVED.search(h["text"][:3000])
+            and APPROVED.search(h["text"][:12000])
         ]
         found, borrowed = pick(sorted(ready, key=rank), argv[1])
         for code, title in found:
@@ -182,10 +182,10 @@ def main(argv):
     if mode == "mo-phong":
         odd = argv[1] == "le"
         todo = [
-            (h["code"], h["title"], AGAIN.search(h["text"][:3000]) is not None, h["status"]) for h in heads
+            (h["code"], h["title"], AGAIN.search(h["text"][:12000]) is not None, h["status"]) for h in heads
             if h["status"] in ("san_sang", "cho") and h["code"] not in taken and h["lane"].strip() != "W"
-            and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:3000])
-            and not HELD.search(h["text"][:3000])  # phiếu Tạm giữ chờ TL viết lại
+            and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:12000])
+            and not HELD.search(h["text"][:12000])  # phiếu Tạm giữ chờ TL viết lại
             and (int(h["code"][-1]) % 2 == 1) == odd
         ]
         todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))

@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::{
     ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry,
-    apply::accepted_heads,
+    apply::{accepted_heads, other_library},
     parents::{self, PreviewGroups, child_conflict},
     reconcile::{ImportRows, Reconciliation},
     records::CompareRows,
@@ -34,6 +34,7 @@ pub(super) fn compare(
     restore: &RestoreCodecRegistry<'_>,
 ) -> Result<ImportPreview, AppError> {
     vault.read(DbFile::Workspace, |db| {
+        let other_library = other_library(db, &package.manifest)?;
         let missing_endpoints =
             missing_endpoints(db, package.manifest.external_endpoints, &package.records)?;
         let mut matches = matches(db, &package.records)?;
@@ -151,7 +152,10 @@ pub(super) fn compare(
             package_utc_ms: package.manifest.created_utc_ms,
             new_count: summary.new_count,
             same_count: summary.same_count,
+            kind_counts: summary.kind_counts,
             items: summary.items,
+            story_copy_blocked: summary.story_copy_blocked,
+            other_library,
             copy_restrictions,
             conflicts,
             scope: package.manifest.scope,

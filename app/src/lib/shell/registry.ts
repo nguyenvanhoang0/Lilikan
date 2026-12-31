@@ -1,9 +1,11 @@
 // Sổ đăng ký màn (phiếu P-B62). Mỗi phiếu màn chỉ thêm một thư mục `lib/features/<tên>/`; vỏ tự gom các tệp
 // đăng ký bằng glob nên không có danh sách chung để hai người cùng sửa.
 import type { Component } from "svelte";
+import type { AppCommands } from "../bridge/app-commands";
 import { isTauri } from "../bridge/runtime";
 import type { ChapterId } from "../types/gen/ChapterId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { LibraryId } from "../types/gen/LibraryId";
 
 export type FeaturePlace =
   "page" | "library" | "story" | "tab" | "tool" | "settings";
@@ -51,6 +53,8 @@ export interface FeatureView {
   storyTab?: boolean;
   // Nơi lõi xét `feature`; thiếu là ở Truyện. Phải trùng nơi chính màn đó hỏi, để lối mở và màn không nói khác nhau.
   featureScope?: "library";
+  // Số hàng màn `library` đang hiện khi chưa lọc, cho số trên tab (phiếu P-E73). Vắng thì tab không có số.
+  count?: (app: AppCommands, libraryId: LibraryId | null) => Promise<number>;
 }
 
 type Register = readonly FeatureView[];

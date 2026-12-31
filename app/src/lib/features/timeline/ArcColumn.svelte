@@ -3,6 +3,7 @@
   import { t } from "../../i18n/translate";
   import type { TlArc } from "../../types/gen/TlArc";
   import Button from "../../ui/basic/Button.svelte";
+  import Switch from "../../ui/basic/Switch.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { arcSummary, matchesQuery, shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
@@ -18,6 +19,12 @@
     // Chữ ở ô tìm; nơi dùng xóa khi Arc vừa lưu không khớp.
     query: string;
     writable: boolean;
+    // Danh sách chỉ hiện thành viên của Arc đang chọn (phiếu P-F27).
+    only: boolean;
+    ononly: (on: boolean) => void;
+    // Mã loại cảnh đang lọc; rỗng là mọi loại.
+    type: string;
+    ontype: (typeCode: string) => void;
     onscope: (volumeId: string | null) => void;
     onselect: (arcId: string) => void;
     oncreate: () => void;
@@ -33,6 +40,10 @@
     selected,
     query = $bindable(),
     writable,
+    only,
+    ononly,
+    type,
+    ontype,
     onscope,
     onselect,
     oncreate,
@@ -51,6 +62,13 @@
     ...board.volumes.map(({ volume_id, title }) => ({
       value: volume_id,
       label: title,
+    })),
+  ]);
+  const types = $derived([
+    { value: "", label: t("timeline.scene.type_any") },
+    ...board.scene_types.map(({ type_code, name }) => ({
+      value: type_code,
+      label: name,
     })),
   ]);
   const menu = $derived([
@@ -123,11 +141,24 @@
       </li>
     {/each}
   </ul>
+  {#if board.scene_types.length > 0}
+    <Dropdown
+      label={t("timeline.scene.type")}
+      options={types}
+      value={type}
+      onchange={ontype}
+    />
+  {/if}
+  {#if current}
+    <Switch label={t("timeline.arc.only")} checked={only} onchange={ononly} />
+  {/if}
   <div class="foot">
     <span>
-      {current
-        ? t("timeline.arc.current", { name: shownName(current.title) })
-        : t(inStory ? "timeline.arc.choose" : "timeline.arc.choose_here")}
+      {#if current}
+        {t("timeline.arc.current", { name: shownName(current.title) })}
+      {:else if board.arcs.length > 0}
+        {t(inStory ? "timeline.arc.choose" : "timeline.arc.choose_here")}
+      {/if}
     </span>
     <span data-add-arc>
       <Button

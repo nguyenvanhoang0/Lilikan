@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.038 |
-| 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 378 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.057 |
+| 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 330 |
 | 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 454 |
 
 ## Mục tiêu
@@ -49,14 +49,14 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, `search_chapter_counts`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `search_query` nhận thêm hai cờ riêng `match_case`, `match_accents` và cách ghép từ (cụm, đủ từ). «Phân biệt hoa thường» bật cờ đầu; «Chỉ đúng «Lan»» bật cả hai, nên «Lăn» cũng bị loại.
+- `search_query` **và** `search_chapter_counts` của [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) nhận thêm hai cờ riêng `match_case`, `match_accents` và cách ghép từ (cụm, đủ từ). «Phân biệt hoa thường» bật cờ đầu; «Chỉ đúng «Lan»» bật cả hai, nên «Lăn» cũng bị loại.
 - Kết quả trả **danh sách** vùng tô thay cho một vùng; vùng đầu là chỗ mở tới.
-- Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc.
+- Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc. Một ca so tổng của hai lệnh.
 - Câu có từ hai từ và không có nháy kép: «đủ từ», cụm liền nhau xếp trước. Đây là đổi mặc định cho câu nhiều từ: kể tên ca mẫu đổi thứ tự ở Bàn giao; không câu nào được **mất** kết quả đang có.
 - Hai phép quy của [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) vẫn áp trước khi so.
 

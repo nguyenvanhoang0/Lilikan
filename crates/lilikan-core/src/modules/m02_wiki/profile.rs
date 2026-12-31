@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::{
     PROFILE_KIND,
+    candidates::sync_reviews,
     catalog::is_builtin_type,
     invalid,
     lifecycle::{displaced_bodies, resolve_profile_in},
@@ -190,7 +191,15 @@ pub fn set_profile_types(
 /// Lưu trữ hồ sơ đích và mọi bài của nó cùng lượt qua N1, giữ nội dung.
 /// Tính năng tắt trả `module.off`.
 pub fn archive_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
-    change_lifecycle(vault, request, |tx, req| {
+    vault.write(DbFile::Workspace, |tx| archive_profile_in(tx, request))
+}
+
+/// Như [`archive_profile`], trong giao dịch của bên gọi.
+pub(super) fn archive_profile_in(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+) -> Result<(), AppError> {
+    change_lifecycle(tx, request, |tx, req| {
         archive::archive(tx, req, &body_ids(tx, req.root_object_id)?)
     })
 }
@@ -198,21 +207,23 @@ pub fn archive_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<
 /// Khôi phục lượt Lưu trữ của hồ sơ đích qua N1. Lượt phải gồm đúng hồ sơ và mọi bài của nó,
 /// lệch thì trả `conflict.state`. Tính năng tắt trả `module.off`.
 pub fn restore_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
-    change_lifecycle(vault, request, |tx, req| {
-        archive::restore(tx, req, |tx, items| {
-            let mut expected = BTreeSet::from([req.root_object_id]);
-            expected.extend(body_ids(tx, req.root_object_id)?);
-            if items
-                .iter()
-                .map(|item| item.object_id)
-                .collect::<BTreeSet<_>>()
-                == expected
-            {
-                Ok(())
-            } else {
-                Err(AppError::new("conflict.state")
-                    .with_detail("Archive operation contains other objects"))
-            }
+    vault.write(DbFile::Workspace, |tx| {
+        change_lifecycle(tx, request, |tx, req| {
+            archive::restore(tx, req, |tx, items| {
+                let mut expected = BTreeSet::from([req.root_object_id]);
+                expected.extend(body_ids(tx, req.root_object_id)?);
+                if items
+                    .iter()
+                    .map(|item| item.object_id)
+                    .collect::<BTreeSet<_>>()
+                    == expected
+                {
+                    Ok(())
+                } else {
+                    Err(AppError::new("conflict.state")
+                        .with_detail("Archive operation contains other objects"))
+                }
+            })
         })
     })
 }
@@ -229,27 +240,26 @@ fn body_ids(conn: &Connection, profile: Uuid) -> Result<Vec<Uuid>, AppError> {
 }
 
 fn change_lifecycle(
-    vault: &Vault,
+    tx: &Transaction<'_>,
     request: &ArchiveOperation<'_>,
     change: impl FnOnce(&Transaction<'_>, &ArchiveOperation<'_>) -> Result<(), AppError>,
 ) -> Result<(), AppError> {
-    vault.write(DbFile::Workspace, |tx| {
-        let head = read_head(tx, request.root_object_id)?;
-        require_wiki_enabled(tx, head.scope)?;
-        let recorded = tx
-            .prepare("SELECT 1 FROM archive_ops WHERE op_id = ?1")?
-            .exists([request.op_id.to_bytes()])?;
-        let resolved = ArchiveOperation {
-            root_object_id: head.id,
-            ..*request
-        };
-        change(tx, &resolved)?;
-        // N1 kiểm lượt ghi lại cùng đích. Wiki chỉ phát sự kiện khi N1 ghi lượt mới.
-        if !recorded {
-            emit_profile_changed(tx, request.op_id, head.scope, head.id, request.now)?;
-        }
-        Ok(())
-    })
+    let head = read_head(tx, request.root_object_id)?;
+    require_wiki_enabled(tx, head.scope)?;
+    let recorded = tx
+        .prepare("SELECT 1 FROM archive_ops WHERE op_id = ?1")?
+        .exists([request.op_id.to_bytes()])?;
+    let resolved = ArchiveOperation {
+        root_object_id: head.id,
+        ..*request
+    };
+    change(tx, &resolved)?;
+    // N1 kiểm lượt ghi lại cùng đích. Wiki chỉ phát sự kiện khi N1 ghi lượt mới.
+    if !recorded {
+        emit_profile_changed(tx, request.op_id, head.scope, head.id, request.now)?;
+        sync_reviews(tx, &BTreeSet::new(), request.now)?;
+    }
+    Ok(())
 }
 
 pub(super) fn read_head(conn: &Connection, id: Uuid) -> Result<ProfileHead, AppError> {

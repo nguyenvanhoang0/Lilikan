@@ -107,6 +107,20 @@ pub(super) fn load_spans(c: &Connection, context: Uuid, id: Uuid) -> Result<Vec<
     .collect::<rusqlite::Result<_>>()?)
 }
 
+/// Khoảng của nhiều quan hệ trong ngữ cảnh `?1`, lọc bằng điều kiện `within` do mã này dựng.
+pub(super) fn load_spans_by(
+    c: &Connection,
+    within: &str,
+    params: impl rusqlite::Params,
+) -> Result<std::collections::HashMap<Uuid, Vec<Span>>, AppError> {
+    let mut q = c.prepare(&format!(
+        "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
+            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
+            before_story FROM rel_spans WHERE context_id=?1 AND {within} ORDER BY rowid"
+    ))?;
+    lists::group_spans(q.query_map(params, lists::keyed_span)?)
+}
+
 /// Đọc một quan hệ kèm khoảng, trả notfound.object nếu thiếu trong ngữ cảnh.
 pub fn get_relation(v: &Vault, context: Uuid, id: Uuid) -> Result<Relation, AppError> {
     v.read(DbFile::Workspace, |c| load(c, context, id))

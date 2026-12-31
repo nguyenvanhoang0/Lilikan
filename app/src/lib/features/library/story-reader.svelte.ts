@@ -2,6 +2,8 @@
 // tạo Chương mới (phiếu P-E02).
 import { onMount, untrack } from "svelte";
 import { newOpId } from "../../bridge/commands";
+import { t } from "../../i18n/translate";
+import { showToast } from "../../shell/toast";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { OpId } from "../../types/gen/OpId";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -109,14 +111,22 @@ export class StoryReader {
     if (this.#chapterOp?.volumeId !== volumeId)
       this.#chapterOp = { volumeId, opId: newOpId() };
     try {
-      const { doc_id } = await library().createChapter({
-        op_id: this.#chapterOp.opId,
-        story_id: story.story_id,
-        context_id,
-        volume_id: volumeId,
-      });
+      const { doc_id, chapter_no, renumbered_count } =
+        await library().createChapter({
+          op_id: this.#chapterOp.opId,
+          story_id: story.story_id,
+          context_id,
+          volume_id: volumeId,
+        });
       this.#chapterOp = null;
       openDoc({ context_id, doc_id });
+      if (chapter_no !== null && renumbered_count > 0)
+        showToast({
+          message: t("library.story.chapter_inserted", {
+            number: chapter_no,
+            count: renumbered_count,
+          }),
+        });
     } catch (error) {
       this.createError = { volumeId, error };
     } finally {

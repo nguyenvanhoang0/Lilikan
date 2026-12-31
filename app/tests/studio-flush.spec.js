@@ -51,7 +51,7 @@ async function rename(page, title) {
 // Một Truyện có các Chương mang tên cho trước, tạo bằng thao tác thật; dừng ở Chương cuối.
 async function openStory(page, ...titles) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   for (const title of titles) {
     await button(page, "Chương mới").click();
     await expect(editor(page)).toBeFocused();

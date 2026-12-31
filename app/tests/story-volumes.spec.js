@@ -25,7 +25,7 @@ const volumeCards = (page) =>
 // Bộ lệnh mẫu chưa có lệnh tạo Quyển nên Quyển đặt thẳng vào trạng thái lưu trong sessionStorage.
 async function storyWithVolumes(page, titles, storyTitle = "Sông dài") {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -204,15 +204,15 @@ test("P-A29 B2 checks the container of the sample route's last Chapter", async (
   expect(result.second.reused).toBe(false);
   expect(result.second.doc_id).not.toBe(result.first.doc_id);
   expect(result.reused).toEqual({ ...result.second, reused: true });
-  expect(result.third.reused).toBe(false);
-  expect(result.third.doc_id).not.toBe(result.first.doc_id);
+  // P-A96 phần 1 ca 5: Chương trống là Chương cuối của Quyển đầu, dù Quyển sau đã có Chương.
+  expect(result.third).toEqual({ ...result.first, reused: true });
 });
 
 test("B20-1 view choice shows only with volumes and keeps each volume open or closed", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   const article = page.getByRole("article");
   await expect(article).toContainText("Truyện chưa có Quyển nào.");
   await expect(viewChoice(page)).toHaveCount(0);

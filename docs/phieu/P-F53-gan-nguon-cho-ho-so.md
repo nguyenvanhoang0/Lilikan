@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.055 |
-| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 524 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 643 |
+| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 717 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 647 |
 
 ## Mục tiêu
 
@@ -31,6 +31,7 @@ Bôi «lưỡi dao lấy mất ngón út», chuột phải › «Gắn làm ngu�
 | 4 | Gỡ nguồn, Hoàn tác | về đúng, kể cả nguồn đang mất chỗ |
 | 5 | Trùng đúng vùng chữ đã gắn | nói đã gắn, không thêm |
 | 5b | Mở sửa hồ sơ, xóa hết ô «Tuổi» đang có nguồn rồi gõ lại trong cùng một lượt sửa | nguồn còn, vì lưu một lượt; bỏ trống ô rồi lưu mới mất nguồn, có Hoàn tác (ca 2b của P-K20) |
+| 5c | «Sao chép» hồ sơ sang Truyện khác, nguồn trỏ Chương của Truyện cũ | nguồn không đi theo; hộp «Đã sao chép» ghi «3 nguồn ở lại hồ sơ gốc» (câu của P-K20, TL 31/12) |
 | 6 | Bản thảo ở Thư viện; Wiki tắt; kho chỉ đọc | không có lệnh; mờ kèm lý do |
 
 ## Phạm vi sửa

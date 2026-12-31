@@ -12,6 +12,7 @@ import {
 import {
   DEFAULT_STATUS_ITEMS,
   fitCount,
+  fitItems,
   itemText,
   STATUS_ITEMS,
   visibleItems,
@@ -205,4 +206,21 @@ test("moves items into the overflow menu from the end", () => {
   assert.equal(fitCount(widths, 1, 206, 24), 1);
   assert.equal(fitCount(widths, 1, 10, 24), 0);
   assert.equal(fitCount([], 1, 0, 24), 0);
+});
+
+test("the version folds last and names the main version", () => {
+  const items = ["words", "paragraph", "version"];
+  const fit = (available) => fitItems(items, [60, 60, 120], 1, available, 24);
+  assert.deepEqual(fit(243), items);
+  assert.deepEqual(fit(210), ["words", "version"]);
+  assert.deepEqual(fit(150), ["version"]);
+  assert.deepEqual(fit(100), []);
+  const text = (extra) =>
+    say(itemText("version", { version: "v2", isMainVersion: false, ...extra }));
+  assert.equal(text({ mainVersion: "v1" }), "v2 · bản chính là v1");
+  assert.equal(
+    text({ isMainVersion: true, mainVersion: "v2" }),
+    "v2 · bản chính",
+  );
+  assert.equal(text({}), "v2");
 });

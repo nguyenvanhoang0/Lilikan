@@ -35,10 +35,11 @@
     reopen?: MainReopener;
     body: Snippet<[Frame, boolean, boolean]>;
     foot?: Snippet<[Frame]>;
+    commands?: Snippet<[Frame]>;
     moving: string | null;
     // Tab này đang mở.
     active: boolean;
-    // Còn đúng một khung và là bản chính thì không cần đầu khung (P-B95).
+    // Còn đúng một khung và là khung Chính thì không cần đầu khung (P-B95).
     bareSingle: boolean;
     readOnly: boolean;
     // Tập trung: chỉ hiện khung này, trọn chỗ; các khung khác giữ chỗ cũ, chỉ ẩn (P-E87).
@@ -60,6 +61,7 @@
     reopen,
     body,
     foot,
+    commands,
     moving,
     active,
     bareSingle,
@@ -221,6 +223,8 @@
           shown={active && shown}
           {body}
           {foot}
+          {commands}
+          alone={tab.frames.length === 1}
           bare={alone || (bareSingle && single && frame.role === "main")}
           {readOnly}
           canSwap={cellCount > 1 && tab.frames.length > 1}

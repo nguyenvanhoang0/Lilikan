@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 330–460 | 330–460 | 483 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–260 | 150–260 | 448 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1669–1729 | 1669–1729 | 229 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–260 | 150–260 | 445 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1669–1729 | 1669–1729 | 201 |
 
 ## Mục tiêu
 
@@ -34,6 +34,7 @@ Bản chính là v1, đang viết v2. Bấm ⋯ › «Xuất Markdown…» ở S
 | 7 | Mốc không thuộc Doc của Chương; đã bị dọn | `input.invalid` ở `revision_id`; `notfound.object` |
 | 8 | Gửi lại cùng `op_id`, cùng và khác `revision_id` | một kết quả; `conflict.state` |
 | 9 | Xuất hỏng, gõ thêm một câu, bấm «Thử lại» | lưu rồi xuất **bản mới nhất** đang hiện; gửi lại vì chưa có trả lời, hay sau câu hỏi thay tệp, thì giữ đúng bản cũ. Lưu không được thì không xuất, báo như Sao chép Markdown |
+| 10 | Khung đang ghi là bản dịch | lệnh Xuất mờ, chú giải «Chưa xuất được bản dịch», ở cả ⋯ và Bảng lệnh; Sao chép vẫn chạy. Nay bấm Xuất thì không có gì xảy ra |
 
 ## Phạm vi sửa
 

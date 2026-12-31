@@ -169,6 +169,34 @@ fn survey(
     survey.finish()
 }
 
+/// Hồ sơ đã có dữ liệu khác trỏ tới: bản văn, trường, ý đã đưa vào, hồ sơ gộp vào, quan hệ, dữ kiện
+/// hay mệnh đề. Đếm như xem trước gộp, với một đích không tồn tại nên không hàng nào bị coi là trùng.
+pub(in crate::modules::m02_wiki) fn has_incoming_uses(
+    tx: &Transaction<'_>,
+    profile: Uuid,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<bool, AppError> {
+    let kept_here: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM wiki_redirects WHERE to_profile_id = ?1)
+             OR EXISTS (SELECT 1 FROM wiki_adoptions WHERE profile_id = ?1)",
+        [profile.as_bytes()],
+        |row| row.get(0),
+    )?;
+    let (counts, _) = survey(tx, profile, Uuid::nil(), hooks)?;
+    Ok(kept_here
+        || [
+            counts.active_relations,
+            counts.archived_relations,
+            counts.rank_holdings,
+            counts.propositions,
+            counts.facts,
+            counts.text_places,
+            counts.referring_fields,
+        ]
+        .iter()
+        .any(|count| *count > 0))
+}
+
 fn totals(conn: &Connection, scope: Uuid, counts: MergeCounts) -> Result<MergeTotals, AppError> {
     let features = available_wiki_features(conn, scope)?;
     let relations = counts.active_relations + counts.archived_relations;

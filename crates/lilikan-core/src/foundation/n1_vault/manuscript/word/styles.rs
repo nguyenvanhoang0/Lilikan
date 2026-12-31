@@ -236,6 +236,10 @@ impl Definition {
     fn resolve(&self, parent: &Style) -> Style {
         let own = &self.style;
         let mut run = own.run;
+        if is_link_style(&self.name) {
+            // Gạch chân của kiểu này đi theo liên kết, không phải dấu tác giả đặt.
+            run.underline = None;
+        }
         run.inherit(&parent.run);
         Style {
             // Cấp dàn ý khai rõ thắng tên kiểu; `9` là chữ thường, không lấy cấp của kiểu cha.
@@ -331,6 +335,18 @@ fn heading_level(name: &str) -> Option<u8> {
 // Kiểu của từng dòng trong mục lục do Word tạo: «toc 1», «Mục lục 1».
 fn is_contents(name: &str) -> bool {
     numbered_name(name, &["toc", "mục lục"]).is_some()
+}
+
+// Tên dựng sẵn của Word và của LibreOffice; Word không dịch hai tên này trong tệp.
+fn is_link_style(name: &str) -> bool {
+    [
+        "Hyperlink",
+        "FollowedHyperlink",
+        "Internet Link",
+        "Visited Internet Link",
+    ]
+    .iter()
+    .any(|known| name.trim().eq_ignore_ascii_case(known))
 }
 
 fn numbered_name(name: &str, names: &[&str]) -> Option<u8> {

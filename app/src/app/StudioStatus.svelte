@@ -15,7 +15,7 @@
   } from "../lib/features/resume/status";
   import { appCommands } from "../lib/bridge/app-commands";
   import { readList } from "../lib/features/review-queue/live-list";
-  import { versionName } from "../lib/features/versions/labels";
+  import { versionName, versionNumber } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
@@ -26,7 +26,7 @@
   interface Props extends StudioStatusOptions {
     commands: WritingCommands;
     features: ScopeFeatures;
-    // Khung đang sửa; không khung nào sửa được thì là bản chính.
+    // Khung đang sửa; không khung nào sửa được thì là khung Chính.
     pane: DocPaneApi | undefined;
     // Khung đang xem khi Tập trung: số tiếng theo khung này, trạng thái lưu vẫn theo `pane` (P-E87).
     viewed?: DocPaneApi;
@@ -224,6 +224,11 @@
       ({ version_id }) => version_id === opened?.version_id,
     ),
   );
+  const mainVersion = $derived(
+    versions?.versions.find(
+      ({ version_id }) => version_id === versions?.main_version_id,
+    ),
+  );
   const today = $derived.by(() => {
     void visit;
     void savedAt;
@@ -238,6 +243,7 @@
     paragraphs: counts?.paragraphs ?? 0,
     version: version ? versionName(version) : "",
     isMainVersion: versions?.main_version_id === opened?.version_id,
+    mainVersion: mainVersion ? versionNumber(mainVersion) : "",
     language: "",
     languages: 0,
     reviewCount,

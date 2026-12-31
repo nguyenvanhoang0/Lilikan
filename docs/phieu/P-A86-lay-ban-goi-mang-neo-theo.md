@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 1.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 1. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
 
 - **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 713–733 | 713–733 | 67 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 713–733 | 713–733 | 71 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1240–1279 | 1240–1279 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 613 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 611 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 118 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–65 | 45–65 | 175 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 404 |
@@ -33,7 +33,7 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
    - **Báo cho tác giả theo chủ của neo:** neo của cảnh mở việc «Cần gắn lại»; neo của Wiki thành mất chỗ và hiện ở danh sách liên kết, không mở việc ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)).
 3. **Neo có ở cả hai bên** thì theo gói, thêm lần gắn mới; lần gắn cũ của máy còn nguyên vì là lịch sử.
 4. **Bản ghi của mô-đun trỏ đúng lần gắn.** Số lần gắn trong gói khác ở máy thì N1 đổi số theo chỗ codec khai ở `anchor_bindings`, trước khi đưa cho codec. Codec không phải sửa.
-5. Giữ, Sao chép, phục hồi, nhập vào kho trống không đổi hành vi.
+5. Giữ, Sao chép, phục hồi, nhập vào kho trống không đổi hành vi, trừ ca 6b.
 6. Cả lượt trong giao dịch của N1; ngắt rồi chạy tiếp không thêm lần gắn hay việc thừa.
 
 ## Bảng ca
@@ -46,7 +46,7 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 | 4 | Cảnh neo vào Chương 12: Lấy cả cảnh lẫn Chương; Lấy Chương, Giữ cảnh | cảnh theo gói, đúng chỗ; cảnh của máy được dò lại |
 | 5 | Ghi chú của gói gắn vào Chương 12 | ghi chú vào kho, đúng chỗ |
 | 6 | Giữ Chương 12, không lấy gì trỏ vào nó (hồi quy) | như nay |
-| 6b | Giữ Chương 12 ở máy (đang ở lần gắn 2), **Lấy** cảnh từ gói (lần gắn 1); xong xóa đoạn chứa cảnh rồi lưu | cảnh nhận lần gắn hiện hành còn sống của máy; đúng một việc «Cần gắn lại». Nay cảnh giữ số cũ nên không việc nào báo |
+| 6b | Giữ Chương 12 ở máy (đang ở lần gắn 2), **Lấy** cảnh từ gói (lần gắn 1); xong xóa đoạn chứa cảnh rồi lưu | cảnh và hàng Có mặt của cảnh nhận lần gắn hiện hành còn sống của máy; đúng một việc «Cần gắn lại». Nay cảnh giữ số cũ nên không việc nào báo |
 | 7 | Chữ trích lặp hai lần trong một đoạn | theo luật của P-A79 |
 | 8 | Ngắt sau lô của Chương rồi chạy tiếp; nhập lại cùng gói lần nữa | không thêm lần gắn, không thêm việc |
 | 9 | Bản ghi trong gói trỏ một lần gắn cũ, không phải lần hiện hành | nêu cách xử lý ở kế hoạch; không vỡ khóa ngoại |
@@ -56,7 +56,7 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor/` chỉ để N1 gọi được phép dò sẵn có (phiếu cho phép). `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` cho ca 6b (`reconcile`, `verify_link`). `src-tauri/src/import_export.rs` chỉ để truyền điểm nối neo. Không migration, không sửa codec của mô-đun; thấy phải sửa thì dừng, nêu ở kế hoạch.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor/` chỉ để N1 gọi được phép dò sẵn có (phiếu cho phép). `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` cho ca 6b (`reconcile`, `verify_link`). `src-tauri/src/import_export.rs` chỉ để truyền điểm nối neo. Không migration, không sửa codec của mô-đun, trừ `reconcile`, `mention_pair`, `verify_link` của Timeline cho ca 6b; thấy phải sửa chỗ khác thì dừng, nêu ở kế hoạch.
 
 ## Hợp đồng
 
