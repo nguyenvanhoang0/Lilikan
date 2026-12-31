@@ -175,6 +175,8 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     options.onChange?.(editor.getJSON(), tracker?.take() ?? []);
   };
 
+  // Lượt cuộn sắp tới do chuột đặt con trỏ hay bôi chữ. ProseMirror cuộn cả ở các giao dịch này.
+  let pointing = false;
   // ProseMirror đọc từng cạnh mỗi lần cuộn con trỏ vào tầm mắt.
   const edges = (base: number) => ({
     get top() {
@@ -182,7 +184,9 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     },
     right: base,
     // Chỉ ở khối cuối: giữa bài mà cũng chừa thì mỗi lần gõ gần mép dưới bài lại nhảy (P-F01, ca 7 và 7b).
+    // Chuột thì không chừa: chữ chạy khỏi con trỏ chuột ngay lúc nhấn, kéo hay bấm đúp sẽ bôi sai chỗ (ca 3).
     get bottom() {
+      if (pointing) return base;
       const { $head } = editor.state.selection;
       const atEnd = $head.index(0) >= editor.state.doc.childCount - 1;
       return Math.max(base, atEnd ? (options.endRoom?.() ?? 0) : 0);
@@ -198,6 +202,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
       !options.endRoom ||
       !view.editable ||
       event.button !== 0 ||
+      event.shiftKey ||
       doc.lastChild?.type.name !== SceneBreak.name ||
       !last ||
       event.clientY <= last.getBoundingClientRect().bottom
@@ -348,6 +353,10 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     onUpdate: report,
   });
   tracker = new MarkTracker(editor.state.doc);
+  // Chạy trước lúc vẽ và cuộn; `onTransaction` thì sau, đã muộn.
+  editor.on("beforeTransaction", ({ transaction }) => {
+    pointing = transaction.getMeta("pointer") === true;
+  });
   const format = createFormatter(editor, {
     beforeTyping: () => {
       intent = "typing";

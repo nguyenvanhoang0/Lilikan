@@ -41,6 +41,73 @@ const roomBelowCaret = (page) =>
   });
 
 const selectedText = (page) => page.evaluate(() => getSelection().toString());
+const scrollTop = (page) => body(page).evaluate((area) => area.scrollTop);
+
+const setTheme = (page, theme, style = "paper") =>
+  page.evaluate(
+    ([name, kind]) => {
+      document.documentElement.dataset.chuDe = name;
+      document.documentElement.dataset.kieu = kind;
+    },
+    [theme, style],
+  );
+
+// Bề rộng 70 ký tự theo phông viết của máy đang chạy: `ch` đổi theo phông và cách vẽ phông (P-F01, duyệt vòng 1).
+const measureOf = (page) =>
+  editor(page).evaluate((node) => {
+    const { fontFamily, fontSize } = getComputedStyle(node);
+    const probe = document.createElement("div");
+    Object.assign(probe.style, {
+      position: "absolute",
+      inlineSize: "70ch",
+      fontFamily,
+      fontSize,
+    });
+    document.body.append(probe);
+    const { width } = probe.getBoundingClientRect();
+    probe.remove();
+    return width;
+  });
+
+// Đệm hai bên chữ và viền của tờ giấy.
+const SHEET_SIDES = 142;
+
+// Dán để bài kết bằng dấu: chèn bằng nút luôn kèm một đoạn trống phía sau.
+async function pasteClosingBreak(page) {
+  await editor(page).evaluate((node) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/html", "<p>Hết cảnh</p><hr>");
+    node.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData, bubbles: true }),
+    );
+  });
+  await expect(editor(page).locator(":scope > hr:last-child")).toHaveCount(1);
+}
+
+// Bài 30 đoạn, dòng cuối nằm ngay trên mép dưới khung, con trỏ ở đầu bài.
+async function lastLineAtEdge(page) {
+  await openNewChapter(page);
+  await typeParagraphs(page, 30);
+  await page.keyboard.press("Control+Home");
+  await body(page).evaluate((area) => {
+    const last = area.querySelector(".ProseMirror").lastElementChild;
+    const edge = area.getBoundingClientRect().top + area.clientHeight;
+    area.scrollTop += last.getBoundingClientRect().bottom - (edge - 30);
+  });
+  return scrollTop(page);
+}
+
+// Điểm trên màn của một khe giữa hai chữ trong đoạn thứ `line` (đếm từ 0).
+const pointIn = (page, line, offset) =>
+  paragraphs(page)
+    .nth(line)
+    .evaluate((node, at) => {
+      const range = document.createRange();
+      range.setStart(node.firstChild, at);
+      range.setEnd(node.firstChild, at);
+      const box = range.getBoundingClientRect();
+      return { x: box.left, y: box.top + box.height / 2 };
+    }, offset);
 
 for (const width of [1440, 1100, 760]) {
   test(`click on the blank paper below the text writes there at ${width}`, async ({
@@ -106,20 +173,91 @@ test("dragging from the margin into the text selects it", async ({ page }) => {
   await expect(editor(page)).toBeFocused();
 });
 
+// Bôi bằng chuột ở khối cuối không được cuộn khung: chữ chạy khỏi con trỏ chuột thì bôi sai (duyệt vòng 1, Chặn 2).
+for (const [name, select, words] of [
+  [
+    "a drag from the margin",
+    async (page) => {
+      const start = await pointIn(page, 29, 0);
+      const end = await pointIn(page, 29, 9);
+      await page.mouse.move(start.x - 30, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x - 20, end.y, { steps: 4 });
+      await page.mouse.move(end.x, end.y, { steps: 4 });
+      await page.mouse.up();
+    },
+    /^Đoạn 30 b$/,
+  ],
+  [
+    "a drag from the line above",
+    async (page) => {
+      const start = await pointIn(page, 28, 5);
+      const end = await pointIn(page, 29, 7);
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x, end.y, { steps: 6 });
+      await page.mouse.up();
+    },
+    /^29 bên bến sông\s+Đoạn 30$/,
+  ],
+  [
+    "a double click",
+    async (page) => {
+      const { x, y } = await pointIn(page, 29, 6);
+      await page.mouse.dblclick(x, y);
+    },
+    /^30$/,
+  ],
+  [
+    "a triple click",
+    async (page) => {
+      const { x, y } = await pointIn(page, 29, 6);
+      await page.mouse.click(x, y, { clickCount: 3 });
+    },
+    /^Đoạn 30 bên bến sông$/,
+  ],
+  [
+    "a Shift+click",
+    async (page) => {
+      const start = await pointIn(page, 28, 5);
+      await page.mouse.click(start.x, start.y);
+      const end = await pointIn(page, 29, 7);
+      await page.keyboard.down("Shift");
+      await page.mouse.click(end.x, end.y);
+      await page.keyboard.up("Shift");
+    },
+    /^29 bên bến sông\s+Đoạn 30$/,
+  ],
+])
+  test(`${name} in the last paragraph near the bottom edge does not scroll`, async ({
+    page,
+  }) => {
+    const before = await lastLineAtEdge(page);
+    await select(page);
+    expect(await selectedText(page)).toMatch(words);
+    expect(await scrollTop(page)).toBe(before);
+  });
+
+test("a click in the last paragraph does not scroll, typing there does", async ({
+  page,
+}) => {
+  const before = await lastLineAtEdge(page);
+  const { x, y } = await pointIn(page, 29, 8);
+  await page.mouse.click(x, y);
+  await expect(editor(page)).toBeFocused();
+  expect(await scrollTop(page)).toBe(before);
+  await page.keyboard.type("X");
+  await expect(paragraphs(page).last()).toHaveText("Đoạn 30 Xbên bến sông");
+  const { room, height } = await roomBelowCaret(page);
+  expect(Math.abs(room - height / 3)).toBeLessThan(40);
+});
+
 test("click below a closing scene break adds one paragraph after it", async ({
   page,
 }) => {
   await openNewChapter(page);
-  // Dán để bài kết bằng dấu: chèn bằng nút luôn kèm một đoạn trống phía sau.
-  await editor(page).evaluate((node) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData("text/html", "<p>Hết cảnh</p><hr>");
-    node.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData, bubbles: true }),
-    );
-  });
+  await pasteClosingBreak(page);
   const breaks = editor(page).locator(":scope > hr:last-child");
-  await expect(breaks).toHaveCount(1);
   const before = await editor(page).evaluate((node) => node.children.length);
   await blur(page);
   const box = await body(page).boundingBox();
@@ -143,6 +281,44 @@ test("click below a closing scene break adds one paragraph after it", async ({
   await client.send("Input.insertText", { text: "Hạnh" });
   await expect(editor(page).locator(":scope > hr + p")).toHaveText("Hạnh");
   await expect(paragraphs(page).first()).toHaveText("Hết cảnh");
+});
+
+test("Shift+click below a closing scene break extends the selection", async ({
+  page,
+}) => {
+  await openNewChapter(page);
+  await pasteClosingBreak(page);
+  const before = await editor(page).locator(":scope > *").count();
+  const { x, y } = await pointIn(page, 0, 4);
+  await page.mouse.click(x, y);
+  const box = await body(page).boundingBox();
+  await page.keyboard.down("Shift");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.8);
+  await page.keyboard.up("Shift");
+  await expect(editor(page).locator(":scope > *")).toHaveCount(before);
+  expect(await selectedText(page)).toMatch(/^cảnh/);
+});
+
+test("a click on the blank paper of a read-only vault writes nothing", async ({
+  page,
+}) => {
+  await openNewChapter(page);
+  await pasteClosingBreak(page);
+  await expect(page.locator("[data-status-save]")).toContainText("Đã lưu");
+  const { hash } = new URL(page.url());
+  await page.goto(`/?vault=read-only${hash}`);
+  const text = page.locator("[data-cell] .ProseMirror");
+  await expect(text).toHaveAttribute("contenteditable", "false");
+  await expect(text.locator(":scope > hr:last-child")).toHaveCount(1);
+  const before = await text.innerHTML();
+  const box = await body(page).boundingBox();
+  const last = await text.locator(":scope > hr").boundingBox();
+  // Ngay dưới dấu và giữa phần giấy trắng.
+  for (const y of [last.y + last.height + 12, box.y + box.height * 0.8]) {
+    await page.mouse.click(box.x + box.width / 2, y);
+    await page.keyboard.type("X");
+    expect(await text.innerHTML()).toBe(before);
+  }
 });
 
 test("telex right after the click keeps every letter", async ({ page }) => {
@@ -204,28 +380,39 @@ test("typing in the middle near the bottom edge does not jump", async ({
 });
 
 for (const width of [1440, 1100, 760]) {
-  test(`one frame is one centred sheet at ${width}`, async ({ page }) => {
+  test(`one frame is one centred sheet at ${width} in every theme`, async ({
+    page,
+  }) => {
     await openNewChapter(page, { width });
     await page.keyboard.type("Hạnh");
-    const cell = await page.locator("[data-cell]").boundingBox();
-    const sheet = page.locator("[data-cell] [data-sheet]");
-    const paper = await sheet.boundingBox();
-    const text = await paragraphs(page).first().boundingBox();
-    if (cell.width > 830) {
-      expect(Math.abs(paper.width - 827)).toBeLessThan(6);
-      expect(Math.abs(text.width - 685)).toBeLessThan(3);
-    } else expect(Math.abs(paper.width - cell.width)).toBeLessThan(1);
+    const measure = await measureOf(page);
     const centre = (box) => box.x + box.width / 2;
-    expect(Math.abs(centre(paper) - centre(cell))).toBeLessThan(1);
-    // Giấy chiếm hết chỗ thì thanh cuộn (8 px) nằm trong giấy.
-    expect(Math.abs(centre(text) - centre(paper))).toBeLessThan(
-      cell.width > 830 ? 1 : 5,
-    );
-    // Tên bài thẳng mép với chữ.
-    const title = await page.locator("[data-paper-name]").boundingBox();
-    expect(Math.abs(title.x - text.x)).toBeLessThan(1);
-    await expect(sheet).toHaveCSS("border-top-width", "1px");
-    await expect(sheet).toHaveCSS("border-left-width", "1px");
+    const sheet = page.locator("[data-cell] [data-sheet]");
+    for (const theme of THEMES) {
+      await setTheme(page, theme);
+      const cell = await page.locator("[data-cell]").boundingBox();
+      const paper = await sheet.boundingBox();
+      const text = await paragraphs(page).first().boundingBox();
+      const roomy = cell.width > measure + SHEET_SIDES;
+      expect(roomy, theme).toBe(width > 760);
+      if (roomy) {
+        expect(
+          Math.abs(paper.width - measure - SHEET_SIDES),
+          theme,
+        ).toBeLessThan(1);
+        expect(Math.abs(text.width - measure), theme).toBeLessThan(1);
+      } else expect(Math.abs(paper.width - cell.width), theme).toBeLessThan(1);
+      expect(Math.abs(centre(paper) - centre(cell)), theme).toBeLessThan(1);
+      // Giấy chiếm hết chỗ thì thanh cuộn (8 px) nằm trong giấy.
+      expect(Math.abs(centre(text) - centre(paper)), theme).toBeLessThan(
+        roomy ? 1 : 5,
+      );
+      // Tên bài thẳng mép với chữ.
+      const title = await page.locator("[data-paper-name]").boundingBox();
+      expect(Math.abs(title.x - text.x), theme).toBeLessThan(1);
+      for (const side of ["top", "right", "bottom", "left"])
+        await expect(sheet, theme).toHaveCSS(`border-${side}-width`, "1px");
+    }
   });
 }
 
@@ -250,20 +437,12 @@ test("sheet, frames and bar have borders but no shadow in every theme", async ({
   await openNewChapter(page);
   for (const theme of THEMES)
     for (const style of ["paper", "flat"]) {
-      const shadows = await page.evaluate(
-        ([name, kind]) => {
-          document.documentElement.dataset.chuDe = name;
-          document.documentElement.dataset.kieu = kind;
-          return [
-            "[data-frame] > section",
-            "[data-sheet]",
-            "[data-status-bar]",
-          ].map(
-            (selector) =>
-              getComputedStyle(document.querySelector(selector)).boxShadow,
-          );
-        },
-        [theme, style],
+      await setTheme(page, theme, style);
+      const shadows = await page.evaluate(() =>
+        ["[data-frame] > section", "[data-sheet]", "[data-status-bar]"].map(
+          (selector) =>
+            getComputedStyle(document.querySelector(selector)).boxShadow,
+        ),
       );
       expect(shadows, `${theme} ${style}`).toEqual(["none", "none", "none"]);
     }
@@ -313,14 +492,29 @@ test("two frames keep their frames, and a click does not write in the read-only 
   await expect(page.locator("[data-sheet]")).toHaveCount(0);
   const [main, side] = [0, 1].map((at) => page.locator(`[data-cell="${at}"]`));
   for (const cell of [main, side]) {
-    await expect(cell.locator("section")).toHaveCSS("border-top-width", "1px");
-    await expect(cell.locator("section")).toHaveCSS("box-shadow", "none");
     // Tên bài ở khung Chính và khung phụ giống nhau.
     const title = cell.locator("[data-paper-name], .head > h2");
     await expect(title).toHaveCSS("font-weight", "500");
     await expect(title).toHaveCSS("margin-bottom", "18px");
     await expect(cell.locator(".kicker")).toHaveCSS("font-size", "11px");
   }
+  // Khung chính, khung phụ tách nhau bằng viền ở mọi chủ đề, không đổ bóng.
+  for (const theme of THEMES)
+    for (const style of ["paper", "flat"]) {
+      await setTheme(page, theme, style);
+      for (const cell of [main, side]) {
+        const frame = cell.locator("section");
+        await expect(frame, `${theme} ${style}`).toHaveCSS(
+          "border-top-width",
+          "1px",
+        );
+        await expect(frame, `${theme} ${style}`).toHaveCSS(
+          "box-shadow",
+          "none",
+        );
+      }
+    }
+  await setTheme(page, "sang");
   const text = side.locator(".ProseMirror");
   const before = await text.textContent();
   const box = await side.locator("[data-frame-body]").boundingBox();
