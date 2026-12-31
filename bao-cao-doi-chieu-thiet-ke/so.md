@@ -242,7 +242,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-F78 (tách từ P-E79) |
 | HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
 | HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | TL nhận: P-F57 |
-| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-E79 |
+| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-F78 (tách từ P-E79) |
 | HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | TL nhận: P-F57 |
 | HD-237 | 🟡 | Tiến độ và Ghi lần đăng | Hộp «Thêm nơi đăng»: Enter không thêm, lỗi là chữ đen, «Thêm» là nút phụ; thiết kế chưa vẽ hộp này | TL nhận: P-F57, P-T25 (hình) |
 | HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | TL nhận: P-F57, P-T25 (hình) |
@@ -423,11 +423,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-413 | 🟡 | Phiên bản và so sánh | Khung bản cũ và So sánh luôn có hai thanh cuộn dọc, thanh ngoài chỉ chạy 24 px | mở |
 | HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | mở |
 | HD-415 | 🟡 | Phiên bản và so sánh | Tương phản cao: đoạn không đổi cũng có vạch như đoạn đã sửa; nên vào P-F42 | mở |
-| HD-416 | 🟠 | Hành trình viết và Mục tiêu | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số; nên vào P-F49 | mở |
+| HD-416 | 🟠 | Hành trình viết và Mục tiêu | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số; nên vào P-F49 | TL nhận: P-F49 |
 | HD-417 | 🟠 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết: gõ 1000 nối vào số có sẵn thành 8.001.000 rồi lưu luôn; P-F42 hàng 6b chỉ kể hộp đổi tên | mở |
 | HD-418 | 🟠 | Hành trình viết và Mục tiêu | ⋯ của Chương và Bảng lệnh không có «Mục tiêu viết» (A26, A27); chưa phiếu nào nhận đủ, nên vào P-F51 | mở |
 | HD-419 | 🟡 | Hành trình viết và Mục tiêu | Đọc mục tiêu lỗi: ở Cột mốc, Sản lượng, phạm vi khác thì nút «Mục tiêu viết…» mờ, không lý do, không Thử lại; nên vào P-F51 | mở |
-| HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | mở |
+| HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | TL nhận: P-F49 |
 | HD-421 | 🟡 | Hành trình viết và Mục tiêu | Trong tab, nút Mục tiêu chiếm riêng một hàng: hàng mục cách mép 68 px, A26 vẽ 14 px; nên vào P-F51 | mở |
 | HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | mở |
 | HD-423 | 🟡 | Hành trình viết và Mục tiêu | Tên phiên, cột mốc 16 px thay vì 13,5 px; lúc tính năng tắt, nút mở Bộ công cụ chạm ô Phạm vi; nên vào P-F51 | mở |
+| HD-424 | 🟠 | Tiến độ và Ghi lần đăng | Ghi lỗi khi đã cuộn xuống: hàng lặng lẽ về như cũ, dải lỗi ở trên khung nhìn 117 px, dù thông báo vừa ghi «Đã ghi»; nên vào P-F57 ca 6 | mở |
+| HD-425 | 🟠 | Tiến độ và Ghi lần đăng | Rời tab Tiến độ rồi về, Lùi rồi Tiến: mất mục đang xem (Kho, Lần đăng) và bộ lọc; P-F57, P-F73 chưa kể | mở |
+| HD-426 | 🟡 | Tiến độ và Ghi lần đăng | «Ghi lần đăng…» chiếm riêng một hàng, hàng mục cách hàng tab 57 px; P-F57 chưa nói «Ghi nhiều Chương…», «Nơi đăng…» đứng đâu | mở |
+| HD-427 | 🟡 | Tiến độ và Ghi lần đăng | Bảng lệnh gõ «tiến độ», «cần xử lý» không ra gì (A26 có lối Ctrl+Shift+P); nên vào P-F70 ca 1c | mở |
+| HD-428 | 🟡 | Tiến độ và Ghi lần đăng | Ô lọc Đích ghi «Tất cả» không có nhãn; thiết kế ghi «Mọi đích»; nên vào P-F57 | mở |
