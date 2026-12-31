@@ -1947,7 +1947,7 @@ fn p_m30_restore_and_reimport() {
         .unwrap();
 }
 mod moved;
-mod reviews;
+pub(super) mod reviews;
 pub(super) mod sources;
 
 // P-A71, Chặn A. Cùng nguồn gốc nhập dở, chỉ bản ghi vắng mới được nạp tự động.

@@ -38,6 +38,13 @@ fn choose(id: Uuid, decision: ImportDecision) -> ImportRequest {
     }
 }
 
+/// Xuất Truyện rồi nhập lại vào chính kho đó bằng Sao chép.
+pub(in super::super) fn copy_story(f: &Fixture) {
+    let out = TempDir::new();
+    let path = story_package(f, &out);
+    import_with_m10(&f.vault, &path, &choose(f.story_id.0, ImportDecision::Copy)).unwrap();
+}
+
 /// ID theo thứ tự ghi của mọi lượt rà.
 fn ids(vault: &Vault) -> Vec<Uuid> {
     vault
@@ -104,9 +111,7 @@ fn import_keeps_reviews_in_any_record_order() {
 #[test]
 fn copying_the_story_remaps_all_five_keys() {
     let (f, order) = reviewed();
-    let out = TempDir::new();
-    let path = story_package(&f, &out);
-    import_with_m10(&f.vault, &path, &choose(f.story_id.0, ImportDecision::Copy)).unwrap();
+    copy_story(&f);
     type Row = ([u8; 16], [[u8; 16]; 5], i64);
     let rows: Vec<Row> = f
         .vault

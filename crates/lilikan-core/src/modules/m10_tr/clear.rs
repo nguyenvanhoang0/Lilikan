@@ -84,6 +84,9 @@ pub fn undo_clear_source(
                 Err(conflict("Undo op_id already used"))
             };
         }
+        if undo_of(tx, "undo_of", req.target_op_id)?.is_some() {
+            return Err(conflict("Clear was already undone"));
+        }
         let (context, doc_id) = cleared_target(tx, req.target_op_id)?
             .ok_or_else(|| conflict("Nothing left to undo"))?;
         require_translation(tx, context, doc_id)?;
@@ -99,8 +102,12 @@ pub fn undo_clear_source(
         }
         tx.execute(
             "UPDATE tr_sources SET active = 1, cleared_op_id = NULL, cleared_utc_ms = NULL
-             WHERE cleared_op_id = ?1",
-            [req.target_op_id.to_bytes()],
+             WHERE context_id = ?1 AND translated_doc_id = ?2 AND cleared_op_id = ?3",
+            params![
+                context.to_bytes(),
+                doc_id.to_bytes(),
+                req.target_op_id.to_bytes()
+            ],
         )?;
         follow_source(tx, req.op_id, context, doc_id, now)?;
         record_undo(tx, req, context, doc_id, now)?;
@@ -108,10 +115,13 @@ pub fn undo_clear_source(
     })
 }
 
+// Nhập gói bằng Sao chép mang nguyên `cleared_op_id` sang tài liệu của bản chép. Lượt này là của tài liệu gốc,
+// có trong kho trước, nên lấy dòng ghi sớm nhất.
 fn cleared_target(conn: &Connection, op_id: OpId) -> Result<Option<(ContextId, DocId)>, AppError> {
     Ok(conn
         .query_row(
-            "SELECT context_id, translated_doc_id FROM tr_sources WHERE cleared_op_id = ?1 LIMIT 1",
+            "SELECT context_id, translated_doc_id FROM tr_sources
+             WHERE cleared_op_id = ?1 ORDER BY rowid LIMIT 1",
             [op_id.to_bytes()],
             |row| {
                 Ok((

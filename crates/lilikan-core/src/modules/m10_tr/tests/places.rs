@@ -1,7 +1,7 @@
 //! Nghiệm thu P-G25: bản dịch giữ vai `translation` ở đúng Chương của bản gốc.
 use super::{
     super::types::{CreateTranslationReq, SetSourceReq},
-    codec::sources::restore_story,
+    codec::{reviews::copy_story, sources::restore_story},
     create::{put_away, statements},
     *,
 };
@@ -699,6 +699,53 @@ fn a_restored_package_keeps_roles_and_cleared_sources() {
         role(&restored, cleared),
         translation_in(restored.chapter_id)
     );
+}
+
+// Ca 3c, 11: nhập gói bằng Sao chép mang cả lượt bỏ đánh dấu, nhưng Hoàn tác chỉ là của tài liệu gốc.
+#[test]
+fn undoing_a_clear_leaves_the_copied_story_alone() {
+    type Link = (Uuid, bool, bool);
+    let links = |f: &Fixture| -> Vec<Link> {
+        f.vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn
+                    .prepare(
+                        "SELECT translated_doc_id, active, cleared_op_id IS NOT NULL
+                         FROM tr_sources ORDER BY rowid",
+                    )?
+                    .query_map([], |row| {
+                        Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?, row.get(2)?))
+                    })?
+                    .collect::<Result<_, _>>()?)
+            })
+            .unwrap()
+    };
+    let f = Fixture::new();
+    f.save(f.vi_doc, "Chương một.");
+    let made = make(&f, f.vi_doc, "en");
+    f.save(made, "Chapter one.");
+    let req = clear(&f, made);
+    copy_story(&f);
+    let before = links(&f);
+    let copied = before[1].0;
+    assert_ne!(copied, made.0);
+    assert_eq!(before, [(made.0, false, true), (copied, false, true)]);
+
+    undo(&f, req);
+    assert_eq!(links(&f), [(made.0, true, false), (copied, false, true)]);
+    assert_eq!(role(&f, made), translation_in(f.chapter_id));
+    assert_eq!(role(&f, DocId(copied)), None);
+
+    // Bản gốc đã hoàn tác thì một lượt Hoàn tác nữa không được rơi sang bản chép.
+    let again = TrSourceClearUndoReq {
+        op_id: OpId::new(),
+        target_op_id: req.op_id,
+    };
+    assert_eq!(
+        undo_clear_source(&f.vault, &again, 90).unwrap_err().code,
+        "conflict.state"
+    );
+    assert_eq!(links(&f)[1], (copied, false, true));
 }
 
 // Nghiệm thu P-G25: số đo lượt đọc trạng thái ở 1.000 Chương, 20 bản dịch mỗi Chương.
