@@ -83,17 +83,16 @@ Phục hồi từ bản sao lưu.
 
 ## Bàn giao
 
-- **Đã đọc** 8/8, mô phỏng #1484, #1493. Đọc thêm: `n3_editor/mod.rs` (`ed_doc_open` dùng chung phép dò), `n1_vault/storage/mod.rs` (mã lỗi SQLite, vòng giao dịch).
-- **Đã xong** Mốc cũ hỏng thì Viết tiếp mở bản mới nhất ở đầu bài, và để lại một dòng `damaged_revision` cho mỗi mốc trong một lần mở kho. Màn đọc điểm lỗi có thêm «Mở Thư viện».
-- **Ổ có chỗ hỏng thật** SQLite tự lùi giao dịch khi lỗi đọc đĩa, còn khi trang hỏng cấu trúc (`io.unreadable`, gặp ở Chương dài) thì giữ giao dịch nhưng từ chối commit. Vì vậy `n3_editor/history.rs` gặp mốc hỏng kiểu nào cũng bỏ giao dịch, chạy lại lượt mở một lần và bỏ qua mốc đó.
-- **Vòng 1** Người duyệt nêu 1 Chặn (`io.unreadable` vẫn chặn mở app), 1 Nên sửa (ca 7 thiếu ca 4 ở kho chỉ đọc); đã sửa cả hai. Bất biến: mốc cũ hỏng kiểu nào cũng mở được; lượt bị bỏ không để lại dấu; bản đang viết hỏng vẫn báo lỗi. Ca mới `a_malformed_page_in_history_still_opens`; ca 1b, 2, 3, 7 nay chạy cả hai kiểu hỏng. Trên mã trước khi sửa, `cargo test -p lilikan-core --lib continue_writing` đỏ bốn ca (ca mới, 1b, 2, 7) vì «database disk image is malformed»; sau khi sửa xanh. Kịch bản của người duyệt chạy lại đạt ở 3.000 đến 10.000 chữ.
-- **Ca 1b** `ed_doc_open` từ trang Truyện dùng cùng phép dò, nên cũng được sửa.
+- **Đã đọc** 8/8, mô phỏng #1484, #1493. Ca 1b: `ed_doc_open` dùng cùng phép dò.
+- **Đã xong** Mốc cũ hỏng thì Viết tiếp mở bản mới nhất ở đầu bài, để lại một dòng `damaged_revision` cho mỗi mốc. Màn đọc điểm lỗi có thêm «Mở Thư viện».
+- **Giao dịch** Lỗi đọc đĩa làm SQLite tự lùi giao dịch; trang hỏng cấu trúc (`io.unreadable`, gặp ở Chương dài) làm nó từ chối commit. `n3_editor/history.rs` gặp mốc hỏng kiểu nào cũng bỏ giao dịch, chạy lại lượt mở một lần, bỏ qua mốc đó.
+- **Vòng 1** Sửa 1 Chặn (`io.unreadable`), 1 Nên sửa (ca 4 ở kho chỉ đọc). Ca mới `a_malformed_page_in_history_still_opens`; ca 1b, 2, 3, 7 chạy cả hai kiểu hỏng. `cargo test -p lilikan-core --lib continue_writing` trước khi sửa đỏ bốn ca (ca mới, 1b, 2, 7) vì «database disk image is malformed», sau khi sửa xanh. Kịch bản của người duyệt đạt ở 3.000 đến 10.000 chữ.
 - **Điểm nối** `Editor::take_damaged_history()` trả mã chưa báo; adapter gọi sau `ed_resume_get`, `ed_doc_open`. `Recorder::damaged_revision(code)`. Kiểu trả của lệnh không đổi.
 - **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
-- **Ca đỏ** ca 1, 2, 7 và lỗi đĩa đỏ ở lõi trên mã cũ; ca 3, 4, 6 đỏ ở Playwright vì thiếu nút. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng; ca lỗi đĩa đỏ lại khi bỏ lượt chạy lại. Hồi quy, xanh trên mã cũ: ca 3 ở lõi, ca 5.
+- **Ca đỏ** trên mã cũ: ca 1, 2, 7, lỗi đĩa ở lõi; ca 3, 4, 6 ở Playwright. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng. Hồi quy: ca 3 ở lõi, ca 5.
 - **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
 - **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho». Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
-- **Kiểm** (Linux, vòng 1) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py` đạt; Tauri 612 ca đạt; lõi đạt 3.984 ca, trừ ba ca `p_c13_…` tệp chỉ đọc, đỏ vì máy chạy bằng root, đạt bằng người dùng thường. App: check, lint, format:check, build, `node --test` đạt; Playwright 213 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243 có sẵn, không phải bản ghim), cả bộ chờ CI.
+- **Kiểm** (Linux) bộ kiểm ở `AGENTS.md` đạt, trừ ba ca lõi `p_c13_…` tệp chỉ đọc đỏ vì máy chạy bằng root, đạt bằng người dùng thường. Playwright 213 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243, không phải bản ghim); cả bộ chờ CI.
 - **Còn mở** CI ở commit cuối. #1546 đổi `Event::SearchIndex` thành mẫu chung có `SampleKind`: bên gộp sau đưa `damaged_revision` vào bảng đó. Chạm thêm #1535, #1556, #1578 (`diagnostics/`), #1487 (`editor.rs`, danh mục), #1565 (danh mục), #1435, #1521, #1522, #1545, #1570 (`App.svelte`, `vi.json`).
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
-- **Câu hỏi cho TL** (1) Tên `damaged_revision` do người làm đặt vì phiếu cho thêm loại mà chưa cho tên; giữ không? (2) Trang tải lại khi đang ở Cài đặt mà đọc điểm lỗi: «Mở Thư viện» đưa về Thư viện đúng chữ trên nút, không ở lại Cài đặt; đúng ý không?
+- **Câu hỏi cho TL** (1) Tên `damaged_revision` do người làm đặt; giữ không? (2) Tải lại trang ở Cài đặt mà đọc điểm lỗi: «Mở Thư viện» đưa về Thư viện, không ở lại Cài đặt; đúng ý không?
