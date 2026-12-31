@@ -216,10 +216,10 @@ fn a_failed_write_keeps_the_old_file_and_leaves_no_temporary() {
         let mut req = request(&fixture, "a.lilikan");
         req.replace_existing = true;
         let export = prepare(&fixture, &req);
-        let (result, visits) =
+        // Điểm lỗi không được chạm thì `with_faults` tự báo lỗi.
+        let (result, _) =
             with_faults(&[(point, NonZeroUsize::MIN, fault)], || run(export)).unwrap();
         assert_eq!(result.unwrap_err().code, code, "{point}");
-        assert_eq!(visits.get(point), Some(&1), "{point}");
         assert_eq!(fs::read_to_string(&path).unwrap(), "Gói tuần trước");
         assert_eq!(fixture.names(), ["a.lilikan"], "{point}");
     }
