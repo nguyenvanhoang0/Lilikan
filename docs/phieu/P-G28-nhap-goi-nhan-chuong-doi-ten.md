@@ -29,7 +29,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 
 ## Bất biến
 
-1. Nhận từ gói lấy **chữ và tên**; vị trí, Quyển, nhãn, **ngôn ngữ**, bản chính giữ như máy này; khác ngôn ngữ không làm mục bị khóa.
+1. Nhận từ gói lấy **chữ, và tên khi gói có tên** (Quyết định TL 31/12: tên trống không phải một lựa chọn, giữ tên máy này); vị trí, Quyển, nhãn, **ngôn ngữ**, bản chính giữ như máy này; khác ngôn ngữ không làm mục bị khóa.
 2. Bản xem trước cho chọn đúng những gì phép nhập làm được, không chặt hơn, không lỏng hơn.
 3. Chữ đang có ở máy trước khi nhận vẫn còn thành mốc, xem lại và khôi phục được, như nay.
 4. Mục bị khóa luôn có lý do.
@@ -101,7 +101,9 @@ Giao diện.
 
 **Sửa sau duyệt vòng 1:** đã nhận chữ từ gói mà hai máy khác bản chính thì nhập lại không hỏi nữa (`reconcile.rs`): đầu còn đúng mốc đã nhận là đã quyết. Ca `taking_text_settles_a_different_main_version` (chọn bản chính ở từng máy, trước hay sau khi viết, có phiên bản mới, có đổi tên) và `pinning_the_main_version_after_taking_text_asks_nothing`; cả hai đỏ trên mã cũ với `chapter_structure`.
 
-**Ca cũ đã đổi:** P-A64 ở `resume.rs` (đổi tên thành đổi vòng Doc của ba Chương); P-A25 ca 3b (nay nhận tên); P-A45 `does_not_load_children…` (đổi trường khác từ `title` sang `count_rule`); P-A25 `c02_cross_version_replay…` (chọn bản chính sau khi nhận thì nay không hỏi lại).
+**Sửa sau duyệt vòng 2** (Quyết định TL 31/12, câu 2): gói có tên trống mà máy này đã đặt tên thì nhận chữ, giữ tên. Chỉ khác có vậy thì không thành mục và không bị kể là chưa xử lý (`metadata.rs`, `Untitled`). Ba ca `an_untitled_…` (Chương, kể cả tên bị xóa ở máy kia; Chương dời chỗ; bản thảo, kể cả khác ngôn ngữ), cả ba đỏ trên mã cũ.
+
+**Ca cũ đã đổi:** P-A64 ở `resume.rs` (đổi tên thành đổi vòng Doc của ba Chương); P-A25 ca 3b (nay nhận tên); P-A45 `does_not_load_children…` (đổi trường khác từ `title` sang `count_rule`); P-A25 `c02_cross_version_replay…` (chọn bản chính sau khi nhận thì nay không hỏi lại); P-E28 `a_library_package_reports_later_edits…` ở `src-tauri/` (đặt tên Chương trước khi xuất gói, kỳ vọng giữ nguyên, vì tên trống trong gói nay không tính là khác).
 
 **Ngoài Phạm vi sửa:** `package/codecs.rs` và `m10_tr/codec.rs`, mỗi nơi một hàm `language_pair`, vì N1 không được biết bản ghi của M10 mà ca 10 cần hai đầu liên kết. `features/transfer/`, `sample-import.ts`: câu ở màn nhập, theo Hợp đồng.
 
@@ -109,11 +111,8 @@ Giao diện.
 
 **Kiểm:** xem thân PR.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL** (ba câu trước đã có Quyết định TL 31/12 15:38)
 
-1. Chỉ khác vị trí, nhãn hay bản chính: mục khóa `chapter_structure`, theo P-A25 ca 3c. Chỉ khác ngôn ngữ thì không khóa.
-2. Gói có tên trống, máy này đã đặt tên: Nhận thì tên thành trống, đúng chữ của Bất biến 1. Có nên giữ tên máy này không?
-3. Mốc «Sẵn sàng đăng» mới có bản ghi của M9 dựa vào thì vẫn nạp khi chỉ nhận tên, vì bỏ nó là lượt nhập gãy.
-4. P-A25 đòi bản chính và chế độ chọn còn khớp mới dùng lại đầu đã nhận. Phiếu này đổi: chỉ cần đầu còn đúng mốc đã nhận. TL xác nhận?
+1. P-A25 đòi bản chính và chế độ chọn còn khớp mới dùng lại đầu đã nhận. Phiếu này đổi: chỉ cần đầu còn đúng mốc đã nhận. TL xác nhận?
 
-**Tiêu hao:** 2 phiên.
+**Tiêu hao:** 3 phiên.

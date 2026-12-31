@@ -893,3 +893,126 @@ fn a_draft_that_became_a_chapter_at_home_takes_only_text() {
         m.assert_nothing_new(&package);
     }
 }
+
+// Nghiệm thu P-G28 Bất biến 1, ca 7 (Quyết định TL 31/12, câu 2): Chương trong gói chưa đặt tên mà ở nhà đã đặt.
+// Tên trống không phải một lựa chọn: nhận chữ, giữ tên ở nhà; chỉ khác có vậy thì không có gì để hỏi.
+#[test]
+fn an_untitled_chapter_in_the_package_keeps_the_local_title() {
+    // `cleared`: Chương đã có tên từ đầu, máy kia xóa đi.
+    for (text, cleared) in [(true, false), (false, false), (true, true), (false, true)] {
+        let case = format!("{text} {cleared}");
+        let m = if cleared {
+            TwoMachines::prepared(1, |f, chapters| {
+                sql(f, "UPDATE chapters SET title = 'Tên ở nhà'");
+                assert_eq!(chapter_title(f, chapters[0].0), "Tên ở nhà");
+            })
+        } else {
+            TwoMachines::new(1)
+        };
+        let (chapter, doc) = m.chapters[0];
+        if cleared {
+            m.rename(&m.laptop, chapter, "");
+        } else {
+            m.rename(&m.home, chapter, "Tên ở nhà");
+        }
+        if text {
+            write(&m.laptop, doc, "Viết thêm");
+        }
+        let package = m.package();
+        if text {
+            let item = m.only_item(&package);
+            assert!(item.take_incoming_allowed, "{case}");
+            assert_eq!(item.kept_local, [""; 0], "{case}");
+            // Chưa chọn thì chỉ kể phần chữ, không kể tên.
+            let left = m.import(&package, &[]);
+            assert!(!left.is_empty(), "{case}");
+            assert!(
+                left.iter().all(|key| !key.starts_with("chapter:")),
+                "{case} {left:?}"
+            );
+            assert_eq!(m.import(&package, &[(chapter, TAKE)]), [""; 0], "{case}");
+            assert_eq!(words(&m.home, doc), "Viết thêm", "{case}");
+        }
+        assert_eq!(chapter_title(&m.home, chapter), "Tên ở nhà", "{case}");
+        m.assert_nothing_new(&package);
+        assert_eq!(chapter_title(&m.home, chapter), "Tên ở nhà", "{case}");
+    }
+}
+
+// Kề ca trên, ca 3: gói chưa có tên và chỉ khác chỗ đứng thì mục khóa như Chương chỉ dời chỗ, không mở ra vì tên.
+#[test]
+fn an_untitled_moved_chapter_stays_locked() {
+    let m = TwoMachines::new(2);
+    let (chapter, _) = m.chapters[1];
+    m.move_chapter(&m.laptop, 1, None, Some(m.chapters[0].0));
+    m.rename(&m.home, chapter, "Tên ở nhà");
+    let package = m.package();
+    let item = m.only_item(&package);
+    assert_eq!(
+        item.take_incoming_blocked.as_deref(),
+        Some("chapter_structure")
+    );
+    assert_eq!(item.kept_local, ["placement"]);
+    let before = state(&m.home);
+    assert_eq!(m.import(&package, &[(chapter, TAKE)]).len(), 1);
+    assert_eq!(state(&m.home), before);
+}
+
+// Kề ca trên, ca 6, 9: bản thảo chưa đặt tên trong gói. Tên nằm cùng hàng với ngôn ngữ nên thử cả hai.
+#[test]
+fn an_untitled_draft_in_the_package_keeps_the_local_title() {
+    for (text, language) in [(true, false), (false, false), (true, true), (false, true)] {
+        let case = format!("{text} {language}");
+        let mut draft = None;
+        let m = TwoMachines::prepared(1, |f, chapters| {
+            let context_id = chapters[0].1.context_id;
+            let created = Editor::new(f.vault.clone())
+                .ed_doc_create(EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id,
+                    volume_id: None,
+                    title: String::new(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                })
+                .unwrap();
+            let target = DocTarget {
+                context_id,
+                doc_id: created.doc_id,
+            };
+            write(f, target, "Chữ của nháp");
+            draft = Some(target);
+        });
+        let draft = draft.unwrap();
+        Editor::new(m.home.vault.clone())
+            .ed_doc_rename(EdDocRenameReq {
+                op_id: OpId::new(),
+                context_id: draft.context_id,
+                doc_id: draft.doc_id,
+                title: "Tên ở nhà".into(),
+            })
+            .unwrap();
+        if language {
+            set_language(&m.home, draft, "en");
+        }
+        if text {
+            write(&m.laptop, draft, "Nháp viết thêm");
+        }
+        let package = m.package();
+        let row = doc_row(&m.home, draft.doc_id);
+        assert_eq!(row.0, "Tên ở nhà");
+        if text || language {
+            let item = m.only_item(&package);
+            assert_eq!(item.id, draft.doc_id.0, "{case}");
+            assert!(item.take_incoming_allowed, "{case}");
+            let kept: &[&str] = if language { &["language"] } else { &[] };
+            assert_eq!(item.kept_local, kept, "{case}");
+            assert_eq!(m.import(&package, &[(item.id, TAKE)]), [""; 0], "{case}");
+        }
+        if text {
+            assert_eq!(words(&m.home, draft), "Nháp viết thêm", "{case}");
+        }
+        m.assert_nothing_new(&package);
+        assert_eq!(doc_row(&m.home, draft.doc_id), row, "{case}");
+    }
+}

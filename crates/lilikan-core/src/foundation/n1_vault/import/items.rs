@@ -169,7 +169,7 @@ impl Difference {
                 self.placement = true;
             }
             MetadataChange::MainVersion | MetadataChange::Label => self.place = true,
-            MetadataChange::NewLabel => {}
+            MetadataChange::NewLabel | MetadataChange::Untitled => {}
             MetadataChange::Fixed(reason) => self.block(reason),
         }
     }

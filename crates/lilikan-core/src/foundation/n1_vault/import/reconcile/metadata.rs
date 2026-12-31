@@ -30,6 +30,9 @@ pub(in crate::foundation::n1_vault::import) enum MetadataChange {
         language: bool,
         placement: bool,
     },
+    /// Chỉ khác là gói chưa đặt tên. Tên trống không phải một lựa chọn, nên tên ở kho giữ nguyên và không
+    /// có gì để hỏi.
+    Untitled,
     Placement,
     /// Cùng chữ, khác bản chính hay phiên bản đang viết.
     MainVersion,
@@ -44,7 +47,7 @@ pub(in crate::foundation::n1_vault::import) enum MetadataChange {
 #[derive(Clone, Copy)]
 pub(in crate::foundation::n1_vault::import) struct Metadata {
     pub(in crate::foundation::n1_vault::import) change: MetadataChange,
-    /// Lượt nhập trước của đúng gói này đã giữ bản kho, nên không hỏi lại.
+    /// Không cần hỏi: gói chỉ thiếu tên, hoặc lượt nhập trước của đúng gói này đã giữ bản kho.
     pub(in crate::foundation::n1_vault::import) settled: bool,
 }
 
@@ -187,10 +190,11 @@ impl<'a> Reconciliation<'a> {
             } else {
                 probe.compare(db, record)?.key
             };
-            let settled = !matches!(
-                change,
-                MetadataChange::Own { title: true, .. } | MetadataChange::Fixed(_)
-            ) && accepted.kept.contains(&key);
+            let settled = match change {
+                MetadataChange::Untitled => true,
+                MetadataChange::Own { title: true, .. } | MetadataChange::Fixed(_) => false,
+                _ => accepted.kept.contains(&key),
+            };
             self.metadata
                 .rows
                 .insert(address, Metadata { change, settled });
@@ -312,7 +316,8 @@ fn own_change(
     else {
         return Ok(MetadataChange::Fixed(fixed));
     };
-    let other_title = record["title"] != title.as_str();
+    // Gói chưa đặt tên thì không có tên để nhận.
+    let other_title = record["title"] != title.as_str() && record["title"] != "";
     // Tên mà lệnh đổi tên không nhận thì coi là trường không nhận được, để lượt nhập không gãy giữa chừng.
     if other_title
         && !moved_to_chapter
@@ -332,6 +337,8 @@ fn own_change(
     }
     Ok(if probe.compare(db, &same)?.state != Match::Same {
         MetadataChange::Fixed(fixed)
+    } else if !other_title && !other_language {
+        MetadataChange::Untitled
     } else {
         MetadataChange::Own {
             title: other_title && !moved_to_chapter,
