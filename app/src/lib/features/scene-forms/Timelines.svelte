@@ -5,6 +5,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
   import type { OpId } from "../../types/gen/OpId";
@@ -12,7 +13,10 @@
 
   let { params }: FeatureViewProps = $props();
   const app = appCommands();
-  let data = $state.raw<TlTimelineAllListRes>();
+  // Đã xem trong phiên thì hiện ngay bản lần trước rồi đọc lại ngầm (phiếu P-E79).
+  const memory = remembered<TlTimelineAllListRes>(app, "scene-forms.timelines");
+  let data = $state.raw(memory.data);
+  let reading = 0;
   let error = $state("");
   const stories = $derived(
     data?.stories.map((s) => ({
@@ -30,12 +34,15 @@
     globalThis.location.hash = `#/p/timeline?${query.toString()}`;
     return true;
   }
+  // Lượt đọc sau thắng: kết quả về muộn của lượt cũ không đè danh sách vừa có thêm Timeline.
+  async function read(): Promise<void> {
+    const turn = ++reading;
+    const value = await app.tlTimelineAllList({});
+    if (turn === reading) data = memory.data = value;
+  }
   function load() {
     error = "";
-    void app
-      .tlTimelineAllList({})
-      .then((value) => (data = value))
-      .catch((e: unknown) => (error = errorText(e)));
+    read().catch((e: unknown) => (error = errorText(e)));
   }
   onMount(load);
 
@@ -58,9 +65,10 @@
     });
     // Timeline đã tạo xong: lượt đọc lại lỗi thì danh sách báo lỗi kèm Thử lại, không mời Tạo lần nữa.
     try {
-      data = await app.tlTimelineAllList({});
+      await read();
       return timeline.timeline_id;
     } catch (e) {
+      data = memory.data = null;
       error = errorText(e);
     }
   }
@@ -69,7 +77,8 @@
 {#if error}
   <p role="alert">{error}</p>
   <Button label={t("ui.basic.error_state.retry")} onclick={load} />
-{:else}
+{/if}
+{#if data || !error}
   {#key params}
     <TimelineList
       {stories}

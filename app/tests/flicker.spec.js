@@ -254,3 +254,63 @@ test("P-E79 8 the new stage label shows at once and returns when the write fails
     before,
   ]);
 });
+
+// Phần 2, ca 2 và ca 5: đi khỏi một tab đã xem rồi về lại.
+test("P-E79 part 2 case 2: returning to the Timeline tab shows its list in every frame and keeps the scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await installLatency(page, 25);
+  await page.goto("/#/");
+  const tab = (name) => page.getByRole("tab", { name, exact: true });
+  const rows = page.locator("[data-timeline]");
+  await tab("Timeline").click();
+  await expect(rows.first()).toBeVisible();
+  const scroll = () =>
+    page.locator("[data-scroll-pane]").evaluate((pane) => pane.scrollTop);
+  const before = await scroll();
+  await tab("Wiki").click();
+  await expect(page.getByRole("tabpanel")).toContainText("9 hồ sơ");
+  const reads = async () =>
+    (await ipc(page).calls()).filter(
+      ({ command, done }) => command === "tlTimelineAllList" && done,
+    ).length;
+  const known = await reads();
+  await startFrames(page, () => {
+    const { document } = globalThis;
+    const selected = document.querySelector(
+      '[role="tab"][aria-selected="true"]',
+    );
+    return selected?.textContent.trim() === "Timeline"
+      ? document.querySelectorAll("[data-timeline]").length
+      : null;
+  });
+  await tab("Timeline").click();
+  // Vẫn đọc lại ngầm.
+  await expect.poll(reads).toBe(known + 1);
+  const counts = changes(await stopFrames(page)).filter(
+    (value) => value !== null,
+  );
+  expect(counts).toEqual([await rows.count()]);
+  expect(await scroll()).toBe(before);
+});
+
+test("P-E79 part 2 case 5: a failed background read keeps the Timeline list and offers a retry", async ({
+  page,
+}) => {
+  await installLatency(page, 0);
+  await page.goto("/#/");
+  const tab = (name) => page.getByRole("tab", { name, exact: true });
+  const rows = page.locator("[data-timeline]");
+  await tab("Timeline").click();
+  await expect(rows.first()).toBeVisible();
+  await tab("Wiki").click();
+  await ipc(page).fail("tlTimelineAllList", undefined, "db.busy");
+  await tab("Timeline").click();
+  const alert = page.getByRole("tabpanel").getByRole("alert");
+  await expect(alert).toBeVisible();
+  await expect(rows.first()).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(alert).toHaveCount(0);
+  await expect(rows.first()).toBeVisible();
+});
