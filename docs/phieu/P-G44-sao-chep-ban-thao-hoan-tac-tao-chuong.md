@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G44`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G44`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–316 | 186–316 | 449 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–309 | 186–309 | 429 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–272 | 93–272 | 609 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–110 | 1–110 | 388 |
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–135 | 100–135 | 214 |

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
 
@@ -36,7 +36,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 2. Chương đầu giữ ID, Doc, tên, lịch sử, phiên bản, nhãn tiến độ. Chương sau có ID và Doc mới, cùng Quyển, cùng ngôn ngữ, tên trống, đứng ngay sau.
 3. **Không neo nào thành `lost` vì lượt chia.** Neo nằm trọn một nửa thì ở nửa đó; neo vắt qua điểm chia theo Bảng ca.
 4. Một giao dịch cho cả hai Doc, vị trí, neo và phần của mọi mô-đun; một mô-đun lỗi thì quay lui hết.
-5. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chia; khác đi thì `conflict.state`, không ghi.
+5. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chia; khác đi thì `conflict.state`, không ghi. **Đổi tên** một trong hai Chương không tính là sửa.
 6. Chia không tính là chữ gõ và không đổi Sản lượng.
 
 ## Bảng ca
@@ -59,6 +59,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 11 | Ngắt sau khi ghi Doc mới; sau khi chuyển neo; giữa hai mô-đun | từng chỗ | như chưa chia |
 | 12 | Gửi lại cùng `op_id` | — | trả đúng hai Chương đã có |
 | 13 | Hoàn tác ngay; sau khi gõ thêm một chữ | — | như cũ, Chương mới không nằm lại ở Lưu trữ; `conflict.state` |
+| 13b | Chia, đặt tên Chương mới «Bến vắng» (việc app mời làm), rồi Hoàn tác; đổi tên Chương đầu rồi Hoàn tác | — | một Chương như cũ, Chương mới đi cùng tên của nó; Chương đầu giữ tên mới |
 | 14 | Mô-đun đang tắt | — | dữ liệu của nó vẫn được chuyển, để bật lại không mất neo |
 | 15 | Sao lưu, phục hồi, nhập gói sau khi chia | — | hai Chương và neo khớp |
 | 16 | Chương 50.000 tiếng, 500 neo | — | dưới 1 giây trên máy đo |
@@ -344,7 +345,7 @@ g
 
 ## Không làm
 
-Màn ([P-F05](P-F05-menu-tai-lieu-du-lenh.md), Phần 2).
+Màn ([P-F84](P-F84-chia-chuong-tai-con-tro.md)).
 
 ## Bàn giao
 

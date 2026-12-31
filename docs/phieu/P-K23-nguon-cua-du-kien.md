@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki × Timeline, Lịch sử hồ sơ.
-- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5.
+- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K20](P-K20-nguon-cua-ho-so.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
@@ -54,7 +54,7 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06.
-- **Ngoài miền:** nút trên màn; nguồn của quan hệ.
+- **Ngoài miền:** nút trên màn ([P-F53](P-F53-gan-nguon-cho-ho-so.md) Phần 2); nguồn của quan hệ.
 
 ## Tiến độ
 
