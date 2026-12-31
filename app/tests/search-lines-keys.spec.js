@@ -98,30 +98,35 @@ for (const [scopeName, scopeText] of [
       expect(lines).toBeLessThanOrEqual(3);
     });
 
-test("row 13: a long query keeps the index status on the same line at 1100 pixels", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1100, height: 620 });
-  await open(page, "", "");
-  const top = () =>
-    page
-      .locator("[data-search-grid]")
-      .evaluate((node) => node.getBoundingClientRect().top);
-  await queryBox(page).fill("ông Sáu");
-  await expect(
-    page.locator("[data-search-page] .controls").first(),
-  ).toContainText("«ong Sau»");
-  const short = await top();
-  for (const length of [46, 68, 100]) {
-    const query = LONG.repeat(3).slice(0, length - 1) + "ạ";
-    await queryBox(page).fill(query);
-    await expect(page.locator(".summary [title]")).toHaveAttribute(
-      "title",
-      query,
-    );
-    expect(await top(), `${length}`).toBeLessThanOrEqual(short);
-  }
-});
+// Chữ rộng thêm như ở phông DejaVu Sans của CI: chỗ của hàng không được tính theo độ dài câu.
+for (const spacing of ["0px", "0.4px"])
+  test(`row 13: a long query keeps the index status on the same line at 1100 pixels, letters ${spacing} wider`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 620 });
+    await open(page, "", "");
+    await page.addStyleTag({
+      content: `[data-search-page] .controls * { letter-spacing: ${spacing}; }`,
+    });
+    const top = () =>
+      page
+        .locator("[data-search-grid]")
+        .evaluate((node) => node.getBoundingClientRect().top);
+    await queryBox(page).fill("ông Sáu");
+    await expect(
+      page.locator("[data-search-page] .controls").first(),
+    ).toContainText("«ong Sau»");
+    const short = await top();
+    for (const length of [46, 68, 100]) {
+      const query = LONG.repeat(3).slice(0, length - 1) + "ạ";
+      await queryBox(page).fill(query);
+      await expect(page.locator(".summary [title]")).toHaveAttribute(
+        "title",
+        query,
+      );
+      expect(await top(), `${length}`).toBeLessThanOrEqual(short);
+    }
+  });
 
 test("row 11: arrow keys work from an excerpt as from its row", async ({
   page,

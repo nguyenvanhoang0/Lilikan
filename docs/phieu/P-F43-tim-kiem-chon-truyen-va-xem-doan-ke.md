@@ -115,8 +115,11 @@ Xong cả hai phần, chờ duyệt. Đã đọc 11/11.
 
 - **Sửa vòng 1 (đã lấy `main`).** Bốn cấp chảy nối nhau nên còn ba dòng ở 1.100 px; danh sách cao 130 px ở 1.100 × 500 (`main` 125, bản trước 106). Câu dài không còn đẩy trạng thái chỉ mục xuống dòng. Ý tưởng bỏ `?q=` sau khi đọc. `khoa_doan.json` thêm danh sách lồng nhau và trích dẫn. Ca `P-E70` ở 1.100 × 500 và bốn ca mới hay sửa đỏ trên bản trước, xanh sau khi sửa. Theo TL, ca `P-E70` nay đo ở 1.100 × 620, cỡ thấp nhất app cho phép (`nho_nhat_cao`); Xem nhanh vẫn tràn ở cỡ đó.
 
+- **Lấy `main` lần hai (sau sửa vòng 1).** Chỉ xung đột ở tệp sinh `bridge/gen/commands.ts`, đã sinh lại; không đổi mã của phiếu. `VaultIdeas.svelte` (P-G02) và `App.svelte` (P-E87) git tự ghép, ca của cả hai bên đều xanh.
+- **Câu dài đẩy dòng chỉ mục (CI đỏ, TL báo 22:57 UTC).** Mức trần 216 px của nút «Tìm không dấu…» phụ thuộc phông: với DejaVu Sans hàng vẫn tràn (252 so với 214). Nay hàng tính chỗ theo bề ngang cố định, nút giãn vào phần còn trống; chín phông đo tại máy đều giữ 214. Ca `row 13: a long query keeps…` thêm lượt chữ rộng hơn 0,4 px, đỏ trên bản trước.
+
 **Câu hỏi cho TL**
 
 Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
 
-Tiêu hao: 3 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.
+Tiêu hao: 4 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.

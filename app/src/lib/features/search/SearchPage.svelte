@@ -919,7 +919,7 @@
         }}
       />
     </div>
-    <div class="control">
+    <div class="control matching">
       {#if query}
         <span class="mode">
           {preferences.aliasProfile
@@ -1498,10 +1498,15 @@
   .switch {
     max-inline-size: 100%;
   }
-  /* Câu dài không đẩy trạng thái chỉ mục xuống dòng ở 1.100 px. Không dùng `min(100%, …)`: có phần trăm thì hàng tính
-     chỗ theo cả câu chưa cắt. */
+  /* Câu dài không đẩy trạng thái chỉ mục xuống dòng ở 1.100 px: hàng chỉ tính chỗ theo `inline-size`, rồi nút giãn vào
+     phần còn trống. Tính theo độ dài câu thì phông rộng hơn là tràn hàng. */
+  .control.matching {
+    flex: 1 1 auto;
+  }
   .link.switch {
-    max-inline-size: calc(var(--space-8) * 3);
+    flex: 1 1 auto;
+    inline-size: calc(var(--space-8) * 1.5);
+    max-inline-size: max-content;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
