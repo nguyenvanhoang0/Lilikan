@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Quan hệ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12). TL sửa theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171) 29/12. TL sửa theo mô phỏng [#1191](https://github.com/nguyenvanhoang0/Lilikan/pull/1191) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-48. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4, 7. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md)
 
 ## Mục lục đọc
@@ -79,6 +79,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 - [x] Gộp hồ sơ có cạnh trùng: «Quan hệ đã gỡ» không có cạnh đó. Thêm «kết nghĩa» đã có kèm ghi chú mới: `existing`.
 - [x] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1607 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Giao diện; luật mới của lõi.
 - **Câu hỏi cho TL:** (1) Kho nhập từ gói: chưa kiểm cạnh do gộp cất đi có còn được nhận ra khi gói đổi ID không; có cần ca riêng không? (2) Màn tạo loại (P-E38) có cần đặt số tối đa không?
 - **Bước kế:** P-E38 nối màn; P-E62, P-G13 nhận được khi phiếu này gộp.
 - **Tiêu hao:** 1 phiên, không đo được % hạn mức. Ngữ cảnh ước vượt mốc 150k khi viết bộ thử; làm nốt vì mã đã xong và ca đã xanh.
+
+**Đóng phiếu (TL, 31/12):** PR #1607 đã gộp vào `main` qua PR ghép #1612. Ca đếm câu SQL sang P-G66; hai gợi ý sang P-E38.

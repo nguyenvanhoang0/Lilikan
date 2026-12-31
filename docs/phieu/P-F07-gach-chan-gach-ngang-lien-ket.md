@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dán, xuất Markdown.
 - **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn. TL sửa 30/12 theo mô phỏng [#1396](https://github.com/nguyenvanhoang0/Lilikan/pull/1396). TL chốt 30/12 theo mô phỏng vòng 2 [#1406](https://github.com/nguyenvanhoang0/Lilikan/pull/1406). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
@@ -93,7 +93,9 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 
 - [x] Mọi ca của Bảng ca; bộ thử dán của P-B25 đạt, riêng ca giữ chữ dán từ Word được đổi kỳ vọng để giữ liên kết, gạch chân, gạch ngang. Ca của P-B75 về số nút và bước mũi tên trên thanh định dạng cũng đổi theo nút «Thêm».
 - [ ] **Người kiểm:** dán từ Word trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1586 đã duyệt Đạt.
 
 ## Không làm
 
@@ -122,3 +124,5 @@ Bôi «gió chướng», Ctrl+U: gạch chân, lưu, mở lại còn nguyên. D�
 
 1. Bài viết của mục Wiki cũng dùng trình soạn này, nên nội dung lạ ở đó cũng hiện câu «Chương này được viết bằng bản Lilikan mới hơn». Có cần câu riêng không? Đang giữ một câu.
 2. Gõ `lilikan.vn` vào hộp thì báo chưa dùng được, không tự thêm `https://`. Có muốn tự thêm không?
+
+**Đóng phiếu (TL, 31/12):** PR #1586 đã gộp vào `main` qua PR ghép #1612. Mục Nên sửa còn lại nằm ở P-F88.
