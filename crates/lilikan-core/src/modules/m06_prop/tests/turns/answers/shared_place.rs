@@ -99,7 +99,8 @@ fn reordering_recounts_the_table() {
     for _ in 0..2 {
         c.reorder(place, &[lie, saw, rebut]).unwrap();
         assert_eq!(c.columns(), [lie, saw, rebut, elsewhere]);
-        assert_eq!(c.sorts(&[lie, saw, rebut, elsewhere]), [1, 2, 3, 1]);
+        // P-E41: giữ đúng các số chỗ đó đang có, không đánh lại từ 1.
+        assert_eq!(c.sorts(&[lie, saw, rebut, elsewhere]), [2, 3, 4, 1]);
     }
     assert_eq!(c.table().label(0).kind, GuessWrong);
     // Việc mới vẫn đứng cuối.

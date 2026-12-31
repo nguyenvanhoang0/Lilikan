@@ -292,13 +292,14 @@ use lilikan_core::{
     },
 };
 
-/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện, nên mệnh đề chỉ thêm ở Cần xử lý. Arc thì ngược lại:
-/// Cần xử lý không có việc nào nhắm Arc.
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện. Arc chỉ có ở Lưu trữ: Cần xử lý không có việc
+/// nào nhắm Arc.
 const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] = &[
     &IdeaReviewNames,
     &WikiReviewNames,
     &TimelineReviewNames,
     &TimelineArcReviewNames,
+    &PropositionReviewNames,
 ];
 pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
     &IdeaReviewNames,
