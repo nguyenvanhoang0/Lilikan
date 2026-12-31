@@ -113,11 +113,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-103 | 🟠 | Cài đặt chung | Ctrl+, rồi gõ thì không vào ô tìm; Enter không chọn kết quả, phải Tab sáu lần | TL nhận: P-F33 |
 | HD-104 | 🟠 | Cài đặt chung | Danh sách Phím tắt thiếu mười phím app đang nhận (tab, khung, cột công cụ, F6) | TL nhận: P-F33 |
 | HD-105 | 🟠 | Cài đặt chung | Nút đoạn: vòng focus cùng màu nền nên không thấy; viền chỉ 1,28 đến 1,60 : 1 | TL nhận: P-F33 |
-| HD-106 | 🟠 | Cài đặt chung | «Giấy phép phần mềm» chỉ hiện giấy phép của phông; chưa có phiếu sinh danh sách thật | TL nhận: P-C39 |
+| HD-106 | 🟠 | Cài đặt chung | «Giấy phép phần mềm» chỉ hiện giấy phép của phông; chưa có phiếu sinh danh sách thật | đã sửa 31/12 (P-C39) |
 | HD-107 | 🟠 | Cài đặt chung | Không có ↺, «Đặt lại N mục», không báo «Đã lưu trên máy»; chưa có phiếu | TL nhận: P-F33 |
 | HD-108 | 🟠 | Cài đặt chung | Esc không quay lại nơi mở Cài đặt; chưa có phiếu | TL nhận: P-F33 |
 | HD-109 | 🟡 | Cài đặt chung | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất theo trang, khác nhóm Dữ liệu | TL nhận: P-F33 |
-| HD-110 | 🟡 | Cài đặt chung | Chữ 16 px, đen tuyền thay vì 13,5–14 px và màu chữ của chủ đề; lề phải và cột phím lệch | TL nhận: P-F33 |
+| HD-110 | 🟡 | Cài đặt chung | Chữ 16 px, đen tuyền thay vì 13,5–14 px và màu chữ của chủ đề; lề phải và cột phím lệch | TL nhận: P-F33 (màu chữ đã sửa ở #1388) |
 | HD-111 | 🟡 | Cài đặt chung | Ngôn ngữ, định dạng ngày, múi giờ, chuyển động, kiểu xem Thư viện: chưa phiếu nào nhận | bỏ: V1 chỉ có tiếng Việt, ngày giờ và chuyển động theo Windows; kiểu xem Thư viện để sau P-E73 |
 | HD-112 | 🔴 | Cài đặt › Dữ liệu | Thu gọn thẻ việc nền thì ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi; P-B26 (e) và hai ca thử đang giữ cách này | TL nhận: P-F35 |
 | HD-113 | 🟠 | Cài đặt › Dữ liệu | Thẻ sao lưu không nêu tên Truyện; thử lại xong thì nhảy sang Truyện khác, trông như chưa được | TL nhận: P-F35 |
@@ -350,10 +350,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | TL nhận: P-F42 |
 | HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | TL nhận: P-F42 |
 | HD-342 | 🟡 | Sự cố và Chưa mở kho | Dải mở lại dừng ở 1.116 px, lệch mép ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ | TL nhận: P-F42 |
-| HD-343 | 🟠 | Tìm kiếm | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả; bấm đoạn trích hay nút ‹ › rồi thì phím không có tác dụng; chưa có phiếu | mở |
-| HD-344 | 🟠 | Tìm kiếm | «← Trở lại vùng viết» ở đầu trang vẫn sáng khi chưa viết gì và đưa về Thư viện, Cài đặt; có nơi viết thì không ghi tên; chưa có phiếu | mở |
-| HD-345 | 🟡 | Tìm kiếm | Không có kết quả với câu từ 41 ký tự (1.100 px): nút và câu báo tràn khỏi khung, bị cắt | mở |
-| HD-346 | 🟡 | Tìm kiếm | Chữ: băng điều kiện ở Cơ bản không nói là chưa áp; ô trống vẫn ghi «vì truy vấn không dấu» (nên sửa cả B5) | mở |
-| HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | mở |
-| HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | mở |
-| HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | mở |
+| HD-343 | 🟠 | Tìm kiếm | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả; bấm đoạn trích hay nút ‹ › rồi thì phím không có tác dụng; chưa có phiếu | TL nhận: P-F43 |
+| HD-344 | 🟠 | Tìm kiếm | «← Trở lại vùng viết» ở đầu trang vẫn sáng khi chưa viết gì và đưa về Thư viện, Cài đặt; có nơi viết thì không ghi tên; chưa có phiếu | TL nhận: P-F43 |
+| HD-345 | 🟡 | Tìm kiếm | Không có kết quả với câu từ 41 ký tự (1.100 px): nút và câu báo tràn khỏi khung, bị cắt | TL nhận: P-F43 |
+| HD-346 | 🟡 | Tìm kiếm | Chữ: băng điều kiện ở Cơ bản không nói là chưa áp; ô trống vẫn ghi «vì truy vấn không dấu» (nên sửa cả B5) | TL nhận: P-F43 |
+| HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | TL nhận: P-F43 |
+| HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | TL nhận: P-F42 |
+| HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | TL nhận: P-F43 |
+| HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | mở |
+| HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | mở |
+| HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | mở |
