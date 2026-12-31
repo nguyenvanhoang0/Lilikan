@@ -11,22 +11,23 @@
 </script>
 
 <p class="kicker">{kicker}</p>
-<h2 class:stand-in={standIn}>{title}</h2>
+<h2 class={["title", { "stand-in": standIn }]} data-paper-title>{title}</h2>
 
 <style>
   .kicker {
     margin: 0 0 var(--space-1);
     color: var(--color-text-muted);
-    font-size: var(--kicker-size);
+    font-size: var(--studio-kicker-size);
     letter-spacing: var(--kicker-tracking);
     text-transform: uppercase;
   }
 
-  h2 {
-    margin: 0 0 var(--space-4);
+  /* Kiểu nằm ở lớp chung chứ không theo thẻ, để khung nào hiện tên bài bằng thẻ khác vẫn giống (P-F63). */
+  .title {
+    margin: 0 0 var(--studio-title-gap);
     font-family: var(--font-writing);
     font-size: var(--paper-title-size);
-    font-weight: var(--paper-title-weight);
+    font-weight: var(--font-weight-medium);
     letter-spacing: var(--paper-title-tracking);
     line-height: 1.2;
     overflow-wrap: break-word;

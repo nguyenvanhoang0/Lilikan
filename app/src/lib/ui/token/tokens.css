@@ -39,6 +39,9 @@
   --label-tracking: 0.1em;
   /* Vùng viết khoảng 70 ký tự mỗi dòng. */
   --writing-measure: 70ch;
+  /* Đầu tờ giấy trong Soạn thảo (A0 `.fpaper`): dòng nhỏ và khoảng dưới tên bài. Bản dịch giữ biến theo kiểu. */
+  --studio-kicker-size: 11px;
+  --studio-title-gap: 18px;
   /* Thụt đầu dòng của đoạn thường (A0) và độ giãn ba dấu ✦ của dấu phân cảnh (T1). */
   --writing-indent: 1.4em;
   --scene-break-tracking: 0.6em;
