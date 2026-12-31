@@ -27,6 +27,8 @@ export interface FrameSnapshot {
   readonly compareWith: string | null;
   // Tên phiên bản hay cặp phiên bản, đứng sau tên Doc ở đầu khung.
   readonly name: string;
+  // Tên tác giả gõ cho phiên bản, đứng cuối `name`: đầu khung hẹp thì phần này co được, số bản thì không.
+  readonly note?: string;
   // Hàng của cột Phiên bản đã mở khung, để trả focus khi đóng.
   readonly opener?: { readonly versionId: string; readonly command: string };
 }

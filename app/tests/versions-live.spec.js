@@ -441,6 +441,15 @@ const scrollbarWidths = (page) =>
     panes.map((pane) => pane.offsetWidth - pane.clientWidth),
   );
 const LONG_TEXT = "Gió chướng về từ nửa đêm. ".repeat(160);
+// Phông rộng như phông của máy CI: DejaVu Sans có trên Linux, Verdana có trên Windows, hai phông gần cùng bề rộng.
+// Ca đo chỗ chạy thêm với phông này để kết quả không tùy phông của máy.
+const useWideFont = (page) =>
+  page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "--font-ui",
+      '"DejaVu Sans", Verdana',
+    ),
+  );
 const frames = (page) => page.locator("[data-panel]:not([inert]) [data-frame]");
 const position = (page, text) => page.getByText(text, { exact: true });
 
@@ -500,8 +509,9 @@ test("a list that never answers before a restore ends in an error with a retry",
   await expect(writing(page)).toHaveText("Một.");
 });
 
-for (const [width, tabs] of [
+for (const [width, tabs, wideFont = false] of [
   [1100, 2],
+  [1100, 2, true],
   [1140, 2],
   [1440, 2],
   [1600, 2],
@@ -510,11 +520,12 @@ for (const [width, tabs] of [
   [2800, 1],
   [3000, 1],
 ]) {
-  test(`at ${width}px each compared version keeps ${COMPARE_TEXT_MIN}px of text`, async ({
+  test(`at ${width}px each compared version keeps ${COMPARE_TEXT_MIN}px of text${wideFont ? ", with a wide font" : ""}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await openTwoPlaces(page, LONG_TEXT);
+    if (wideFont) await useWideFont(page);
     await button(row(page, 1), "So sánh").click();
     await expect(revision(page)).toHaveCount(2);
     await expect(page.locator("[data-tab-strip] [role=tab]")).toHaveCount(tabs);
@@ -705,6 +716,45 @@ test("at 1600px the side frame header shows which version it holds", async ({
   expect(await headerShows(page, "· v1")).toBe(true);
 });
 
+test("at 1600px a long typed version name ends in an ellipsis, its number stays", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openColumn(page);
+  await button(column(page), "Tạo phiên bản…").click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("textbox")
+    .fill("Bản gửi biên tập lần hai, sau khi sửa theo góp ý của chị Hà");
+  await button(dialog, "Lưu phiên bản").click();
+  await type(page, " Hai.");
+  await create(page);
+  await expect(row(page, 3)).toBeVisible();
+  await button(row(page, 2), "Mở ở khung Phụ").click();
+  await expect(frames(page)).toHaveCount(2);
+  expect(await headerShows(page, "Chương")).toBe(true);
+  expect(await headerShows(page, "· v2")).toBe(true);
+  expect(await headerShows(page, "· Bản")).toBe(true);
+  // Chữ bị cắt phải có «…», không đứt ngang ở mép khung.
+  const cut = await frames(page)
+    .last()
+    .locator("section.frame > header")
+    .evaluate((header) => {
+      const find = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+      while (find.nextNode())
+        if (find.currentNode.data.includes("chị Hà")) break;
+      const box = find.currentNode.parentElement;
+      return {
+        clipped: box.scrollWidth > box.clientWidth,
+        mark: getComputedStyle(box).textOverflow,
+        inside:
+          box.getBoundingClientRect().right <=
+          header.getBoundingClientRect().right,
+      };
+    });
+  expect(cut).toEqual({ clipped: true, mark: "ellipsis", inside: true });
+});
+
 test("one version with marks points at them; a row tells when it was last edited", async ({
   page,
 }) => {
@@ -722,27 +772,30 @@ test("one version with marks points at them; a row tells when it was last edited
   await expect(row(page, 2)).not.toContainText("Sửa lần cuối");
 });
 
-test("three versions fit in a 676px window, with two commands on one line", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 676 });
-  await openColumn(page);
-  // Cả ba đều đã sửa, nên hàng nào cũng có «Sửa lần cuối».
-  for (const no of [2, 3]) {
-    await create(page);
-    await expect(row(page, no)).toBeVisible();
-    await type(page, ` Bản ${no}.`);
-    await expect(row(page, no)).toContainText("Sửa lần cuối");
-  }
-  const box = (locator) => locator.boundingBox();
-  const open = await box(button(row(page, 1), "Mở ở khung Phụ"));
-  const compare = await box(button(row(page, 1), "So sánh"));
-  expect(compare.y).toBe(open.y);
-  // Ba phiên bản đều thấy tên, lúc sửa và hai lệnh đọc, không phải cuộn.
-  for (const no of [3, 2, 1])
-    for (const name of ["Mở ở khung Phụ", "So sánh"])
-      await expect(button(row(page, no), name)).toBeInViewport({ ratio: 1 });
-});
+for (const wideFont of [false, true]) {
+  test(`three versions fit in a 676px window, with two commands on one line${wideFont ? ", with a wide font" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 676 });
+    await openColumn(page);
+    if (wideFont) await useWideFont(page);
+    // Cả ba đều đã sửa, nên hàng nào cũng có «Sửa lần cuối».
+    for (const no of [2, 3]) {
+      await create(page);
+      await expect(row(page, no)).toBeVisible();
+      await type(page, ` Bản ${no}.`);
+      await expect(row(page, no)).toContainText("Sửa lần cuối");
+    }
+    const box = (locator) => locator.boundingBox();
+    const open = await box(button(row(page, 1), "Mở ở khung Phụ"));
+    const compare = await box(button(row(page, 1), "So sánh"));
+    expect(compare.y).toBe(open.y);
+    // Ba phiên bản đều thấy tên, lúc sửa và hai lệnh đọc, không phải cuộn.
+    for (const no of [3, 2, 1])
+      for (const name of ["Mở ở khung Phụ", "So sánh"])
+        await expect(button(row(page, no), name)).toBeInViewport({ ratio: 1 });
+  });
+}
 
 test("Enter sets the main version; the restore dialog starts at cancel", async ({
   page,

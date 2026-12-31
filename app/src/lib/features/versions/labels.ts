@@ -23,11 +23,16 @@ const DAY = new Intl.DateTimeFormat("vi", {
 export const versionNumber = ({ version_no }: DocVersionInfo): string =>
   t("versions.panel.version", { number: version_no });
 
-// Bản có nhãn đúng bằng số bản thì chỉ ghi số một lần.
+// Tên tác giả gõ cho phiên bản. Gõ đúng bằng số bản thì coi như không có, để số chỉ hiện một lần.
+export function versionLabel(version: DocVersionInfo): string {
+  const label = version.label?.trim() ?? "";
+  return label === versionNumber(version) ? "" : label;
+}
+
 export function versionName(version: DocVersionInfo): string {
   const number = versionNumber(version);
-  const label = version.label?.trim() ?? "";
-  return label === "" || label === number
+  const label = versionLabel(version);
+  return label === ""
     ? number
     : t("versions.panel.named", { version: number, label });
 }

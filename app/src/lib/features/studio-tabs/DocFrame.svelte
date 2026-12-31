@@ -59,9 +59,10 @@
   const writable = $derived(isWritable(frame));
   const unnamedRole = $derived(alone && frame.snapshot !== undefined);
 
-  const [head, tail] = $derived(
-    splitSnapshot(frame.label, frame.snapshot?.name),
+  const [head, tail, note] = $derived(
+    splitSnapshot(frame.label, frame.snapshot),
   );
+  const comparing = $derived(Boolean(frame.snapshot?.compareWith));
 
   const menu = $derived<readonly MenuItem[]>([
     {
@@ -101,10 +102,15 @@
   <header hidden={bare}>
     {#if editing && flat}<span class="dot" aria-hidden="true"></span>{/if}
     {#if !unnamedRole}<span class="role">{role}</span>{/if}
-    <span class="name" class:kept={tail !== ""} title={frame.label}>
+    <span
+      class="name"
+      class:kept={tail !== ""}
+      class:noted={note !== ""}
+      title={frame.label}
+    >
       <span class="head">{head}</span>{#if tail}<span class="tail">
           {tail}
-        </span>{/if}
+        </span>{/if}{#if note}<span class="note">{note}</span>{/if}
     </span>
     <span class="state" class:on={editing}>
       {t(editing ? "studio_tabs.frame.editing" : "studio_tabs.frame.read_only")}
@@ -165,6 +171,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Khung chỉ đọc cần nhận tiêu điểm để cuộn bằng phím và nhận Ctrl+Shift+M, Ctrl+Shift+E.) -->
   <div
     class="body"
+    class:comparing
     role="group"
     aria-label={t("studio_tabs.frame.content", { doc: frame.label })}
     tabindex={editing ? -1 : 0}
@@ -256,25 +263,37 @@
     white-space: nowrap;
   }
 
-  .head {
+  .head,
+  .note {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Bề rộng tối thiểu là đúng phần cuối: phần đầu khai rộng 0 rồi giãn tới hết chữ của nó. */
+  /* Bề rộng tối thiểu là đúng phần số bản hay mốc: hai phần kia khai rộng 0 rồi giãn tới hết chữ của mình. */
   .name.kept {
     min-width: min-content;
   }
 
-  .kept .head {
+  .kept .head,
+  .note {
     flex: 1 1 0;
     width: 0;
     max-width: max-content;
   }
 
+  /* Có tên tác giả gõ thì hai phần co chia nhau chỗ: mỗi phần giữ vài chữ, thiếu chỗ thì các nút xuống dòng hai. */
+  .noted .head,
+  .note {
+    width: 5em;
+  }
+
   .tail {
     flex: none;
+  }
+
+  .tail,
+  .note {
     white-space: pre;
   }
 
@@ -338,6 +357,11 @@
     min-height: 0;
     overflow: auto;
     padding: 0 var(--space-5) var(--space-4);
+  }
+
+  /* So sánh đặt hai bản cạnh nhau: lề hẹp để mỗi bản đủ `COMPARE_PANE_TEXT_MIN` (`layout.ts`). */
+  .body.comparing {
+    padding-inline: var(--space-4);
   }
 
   /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh tìm dính xuống, chữ lọt lên phía trên. */

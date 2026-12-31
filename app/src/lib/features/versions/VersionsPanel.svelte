@@ -182,21 +182,18 @@
         >
           <div class="head">
             <b>{versionName(version)}</b>
-            {#if current || id === list.main_version_id}
-              <span class="tags">
-                {#if id === list.main_version_id}
-                  <span class="tag">
-                    {t(
-                      list.main_auto
-                        ? "versions.panel.main_auto"
-                        : "versions.panel.main",
-                    )}
-                  </span>
-                {/if}
-                {#if current}
-                  <span class="tag">{t("versions.panel.working")}</span>
-                {/if}
+            <!-- Hai nhãn là hai phần riêng của hàng: gộp lại thì phông rộng đẩy cả cụm xuống, thành ba dòng (P-F69). -->
+            {#if id === list.main_version_id}
+              <span class="tag">
+                {t(
+                  list.main_auto
+                    ? "versions.panel.main_auto"
+                    : "versions.panel.main",
+                )}
               </span>
+            {/if}
+            {#if current}
+              <span class="tag">{t("versions.panel.working")}</span>
             {/if}
             {#if !list.main_auto && id === list.main_version_id}
               <MenuButton
@@ -415,16 +412,10 @@
     overflow-wrap: anywhere;
   }
 
-  .tags,
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .actions {
     gap: var(--space-1) var(--space-2);
-    margin-block-start: var(--space-1);
   }
 
   .actions span {

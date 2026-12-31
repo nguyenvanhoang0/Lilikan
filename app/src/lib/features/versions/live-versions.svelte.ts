@@ -11,7 +11,7 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
-import { markNames, versionName, versionNumber } from "./labels";
+import { markNames, versionLabel, versionName, versionNumber } from "./labels";
 import type { OpenedRow } from "./return-focus";
 import { sessionMarks, versionOf, workingVersionId } from "./version-book";
 import {
@@ -26,6 +26,8 @@ export interface MarkFrame {
   readonly revisionId: string;
   readonly compareWith: string | null;
   readonly name: string;
+  // Tên tác giả gõ cho phiên bản, đã có ở cuối `name`.
+  readonly note?: string;
   // Hàng đã mở khung: đóng khung thì focus về đó.
   readonly opener: OpenedRow;
 }
@@ -257,6 +259,7 @@ export class LiveVersions {
         revisionId: version.tip_revision_id,
         compareWith: null,
         name: versionName(version),
+        note: versionLabel(version),
         opener: { versionId, command: "open" },
       });
   }

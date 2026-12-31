@@ -50,10 +50,10 @@ export const LARGE_MIN = 560;
 export const SMALL_MIN = 320;
 // P-F69: mỗi bản ở So sánh giữ ít nhất 320 px chữ. Khác `SMALL_MIN`, vốn là của cả ô khung.
 export const COMPARE_PANE_TEXT_MIN = 320;
-// Phần không phải chữ, theo token của `DocFrame` và `VersionPane`. Cả khung: viền, lề 2 × `--space-5`, khe `--space-4`.
+// Phần không phải chữ, theo token của `DocFrame` và `VersionPane`. Cả khung: viền, lề 2 × `--space-4`, khe `--space-4`.
 // Mỗi bản: viền, lề 2 × `--space-2`, lề đoạn 2 × `--space-2`, vạch dấu. Mỗi vùng cuộn thêm một thanh cuộn.
 const SCROLLBAR = 17;
-const COMPARE_FRAME_EDGE = 2 + 48 + 16 + SCROLLBAR;
+const COMPARE_FRAME_EDGE = 2 + 32 + 16 + SCROLLBAR;
 const COMPARE_PANE_EDGE = 2 + 16 + 16 + 2 + SCROLLBAR;
 
 // Ô rộng `width` có đủ chữ cho cả hai bản không.

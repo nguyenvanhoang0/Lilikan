@@ -134,7 +134,7 @@ So sánh ba bản.
 
 **Cách làm**
 
-- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Hàng 2 nhờ P-F14: mỗi tab nhớ cột riêng, nên tab So sánh mở với cột đã thu, rời thì cột trở lại. Lề hai bản và lề đoạn hẹp còn 8 px, nhờ đó 1.100 px vẫn đủ 320 px khi thanh cuộn chiếm chỗ.
+- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Hàng 2 nhờ P-F14: mỗi tab nhớ cột riêng, nên tab So sánh mở với cột đã thu, rời thì cột trở lại. Lề khung So sánh còn 16 px, lề hai bản và lề đoạn 8 px, nhờ đó 1.100 px vẫn đủ 320 px khi thanh cuộn chiếm chỗ và phông rộng.
 - Khung mốc là `side` nhưng `isWritable` chặn quyền sửa và khung Chính ở mọi lối, cả phím và Bảng lệnh.
 - Hộp Tạo, Khôi phục đọc `writesTo`: bản đang hiện ở khung, tức bản sẽ được chép hay ghi.
 
@@ -148,12 +148,11 @@ So sánh ba bản.
 - A24 `.vcol`: nhãn đứng cùng dòng tên; bản chính tự chọn có thêm nút ⋯.
 - A24 «Chưa có mốc»: thêm câu cho lúc có một phiên bản đã có mốc, và cho kho chỉ đọc.
 
-**Sửa theo duyệt vòng 1**
+**Bộ thử và chỗ còn lại**
 
-- Đầu khung giữ trọn tên phiên bản, mốc; chỉ tên tài liệu co (`splitSnapshot`). Ca `side frame header`: 5 trên 7 đỏ trên `44e8acfe`, hai ca 2.560 px là hồi quy.
-- `versions-live.spec.js` nay đo có thanh cuộn, Chương dài; ca 1.100 px đỏ trước khi sửa.
-- Ca 676 px dùng ba bản đã sửa, đỏ trước khi sửa. Lúc tạo ghi như lúc sửa: hôm nay chỉ có giờ. Bản tạo và sửa hôm khác thì dòng giờ vẫn xuống hai dòng, hai lệnh của hàng thứ ba phải cuộn.
-- `editor.spec.js:381` chập chờn sẵn khi máy nặng tải.
+- Đầu khung giữ trọn số bản và mốc; tên tài liệu và tên tác giả gõ co lại, có «…» (`splitSnapshot`).
+- `versions-live.spec.js` đo khi có thanh cuộn; ca 1.100 px và ca 676 px chạy thêm với phông rộng như phông của CI.
+- Phiên bản tạo và sửa hôm khác thì dòng giờ vẫn xuống hai dòng, hai lệnh của hàng thứ ba phải cuộn.
 
 **Câu hỏi cho TL**
 
