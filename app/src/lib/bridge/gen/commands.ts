@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 08e60199168867c7fc470e1f8452530c1bd646f1323202921f523d99f514c40c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d2164650d81bf8978ed7f6120bfdaead9576a3a1adb0c2772f3494856515fbdc
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 import { invoke } from "@tauri-apps/api/core";
@@ -425,6 +425,10 @@ import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
 import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
 import type { WikiAttributeSetReq } from "../../types/gen/WikiAttributeSetReq";
 import type { WikiAttributeSetRes } from "../../types/gen/WikiAttributeSetRes";
+import type { WikiCandidateDecideReq } from "../../types/gen/WikiCandidateDecideReq";
+import type { WikiCandidateDecideRes } from "../../types/gen/WikiCandidateDecideRes";
+import type { WikiCandidateListReq } from "../../types/gen/WikiCandidateListReq";
+import type { WikiCandidateListRes } from "../../types/gen/WikiCandidateListRes";
 import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
@@ -471,6 +475,8 @@ import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareRe
 import type { WikiProfileUnshareRes } from "../../types/gen/WikiProfileUnshareRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
+import type { WikiReviewNextReq } from "../../types/gen/WikiReviewNextReq";
+import type { WikiReviewNextRes } from "../../types/gen/WikiReviewNextRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
 import type { WikiSectionBodyCreateReq } from "../../types/gen/WikiSectionBodyCreateReq";
@@ -1409,6 +1415,14 @@ export function wikiAttributeSet(req: WikiAttributeSetReq): Promise<WikiAttribut
   return invoke<WikiAttributeSetRes>("wiki_attribute_set", { req }).catch(throwAppError);
 }
 
+export function wikiCandidateDecide(req: WikiCandidateDecideReq): Promise<WikiCandidateDecideRes> {
+  return invoke<WikiCandidateDecideRes>("wiki_candidate_decide", { req }).catch(throwAppError);
+}
+
+export function wikiCandidateList(req: WikiCandidateListReq): Promise<WikiCandidateListRes> {
+  return invoke<WikiCandidateListRes>("wiki_candidate_list", { req }).catch(throwAppError);
+}
+
 export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<WikiDefinitionCreateRes> {
   return invoke<WikiDefinitionCreateRes>("wiki_definition_create", { req }).catch(throwAppError);
 }
@@ -1499,6 +1513,10 @@ export function wikiProfileUnshare(req: WikiProfileUnshareReq): Promise<WikiProf
 
 export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {
   return invoke<WikiProfileVolumeSetRes>("wiki_profile_volume_set", { req }).catch(throwAppError);
+}
+
+export function wikiReviewNext(req: WikiReviewNextReq): Promise<WikiReviewNextRes> {
+  return invoke<WikiReviewNextRes>("wiki_review_next", { req }).catch(throwAppError);
 }
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {
