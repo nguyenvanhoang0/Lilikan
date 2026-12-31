@@ -26,6 +26,8 @@
     rows: readonly WikiProfileRow[];
     types: readonly WikiTypeEntry[];
     situation: ViewState;
+    // Mới đọc được một phần: tag đang lọc có thể nằm ở phần chưa đọc.
+    partial?: boolean;
     profileHref: (id: string) => string;
     memory?: BrowseState;
     // Nhận nguồn đang lọc, để hồ sơ mới vào đúng nơi đang xem.
@@ -38,6 +40,7 @@
     rows,
     types,
     situation,
+    partial = false,
     profileHref,
     oncreate,
     onretry,
@@ -61,8 +64,8 @@
     tags.some(({ value }) => value === view.tag) ? view.tag : "",
   );
   $effect(() => {
-    // Danh sách trống có thể là chưa đọc xong, chưa nói được tag đã mất.
-    if (rows.length > 0 && view.tag !== tag) filterBy({ tag });
+    // Danh sách trống hoặc thiếu trang có thể là chưa đọc xong, chưa nói được tag đã mất.
+    if (rows.length > 0 && !partial && view.tag !== tag) filterBy({ tag });
   });
 
   const matches = $derived(

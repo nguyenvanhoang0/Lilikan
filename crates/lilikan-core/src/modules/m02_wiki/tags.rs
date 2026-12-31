@@ -119,7 +119,8 @@ fn unlink(tx: &Transaction<'_>, profile: Uuid, same_name: &[Uuid]) -> Result<boo
 }
 
 /// Tên các tag đang có hồ sơ dùng trong phạm vi, xếp theo tên bỏ dấu; mỗi khóa một tên. Hồ sơ Lưu trữ không tính,
-/// hồ sơ đã gộp vào một hồ sơ đang dùng thì có. Đọc cả khi Wiki tắt. Phạm vi thiếu trả `notfound.object`.
+/// hồ sơ đã gộp vào một hồ sơ đang dùng thì có. Xóa vĩnh viễn đã bỏ liên kết tag; điều kiện `purged_stub` ở đây và ở
+/// `read_tags` chỉ là lớp chắn. Đọc cả khi Wiki tắt. Phạm vi thiếu trả `notfound.object`.
 pub(super) fn list_tags(conn: &Connection, scope: Uuid) -> Result<Vec<String>, AppError> {
     require_scope(conn, scope)?;
     let mut query = conn.prepare(

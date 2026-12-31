@@ -269,6 +269,26 @@ test("has no tag filter until some profile carries a tag", async ({ page }) => {
   await expect(filterBox(page, "Tag")).toHaveCount(0);
 });
 
+test("a list cut short by an error keeps the tag chosen on a profile", async ({
+  page,
+}) => {
+  // Hồ sơ mang tag nằm ở lô thứ hai, lô đó lỗi lần đầu.
+  const fillers = Array.from({ length: 500 }, (_, i) =>
+    profile(uuid(1000 + i), `Người ${i}`, [tag("Phe ta")]),
+  );
+  await open(
+    page,
+    profileUrl(SAU),
+    [...fillers, profile(SAU, "Ông Sáu", [tag("Bến Gió")])],
+    [{ command: "wikiProfileList", callNumber: 2, code: "db.busy" }],
+  );
+  await button(tagRow(page), "Bến Gió").click();
+  await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(filterBox(page, "Tag")).toContainText("Bến Gió");
+  await expect(rowNames(page)).toHaveText(["Ông Sáu"]);
+});
+
 test("dims tags of merged profiles and opens the list from a tag", async ({
   page,
 }) => {

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**19 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
+**19 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,20 +18,20 @@
 | 3 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 188–214 | 188–214 | 65 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 116 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 229–269 | 229–269 | 203 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 264 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 273 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 158 |
-| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 378 |
+| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 429 |
 | 9 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 50–100 | 50–100 | 224 |
 | 10 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 190–235 | 190–235 | 80 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 714–718 | 714–718 | 79 |
 | 12 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 73–87 | 73–87 | 76 |
 | 13 | `crates/lilikan-core/src/common/tag_name.rs` | dòng 1–12 | 1–12 | 41 |
-| 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 137 |
+| 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 153 |
 | 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 72 |
 | 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 284 |
 | 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 19 |
-| 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 169 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 184 |
 
 ## Mục tiêu
 
@@ -100,7 +100,7 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 
 ## Bàn giao
 
-**Xong mã, chờ duyệt vòng 1.** Gắn, bỏ, lọc tag chạy qua hai lệnh mới. Đã đọc 19/19; đọc thêm `profile.rs` (`editable_head`), `WikiProfile*.svelte`, `sample-wiki.ts`, `package_tests/copies.rs` vì là nơi phải nối, và mô phỏng vòng 2.
+**Đã sửa theo góp ý vòng 1, chờ duyệt vòng 2.** Gắn, bỏ, lọc tag chạy qua hai lệnh mới. Đã đọc 19/19 và mô phỏng vòng 2.
 
 **Mã ở đâu**
 
@@ -108,6 +108,14 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 - Màn `wiki-browse/`: `ProfileTags.svelte`, `TagDialog.svelte`; bộ lọc ở `browse.ts`, `WikiBrowse.svelte`; ghi và Hoàn tác ở `profile-writer.ts`. Khóa so tên: `bridge/tag-key.ts`, dùng chung với cầu mẫu.
 
 **Kiểm:** ca lõi ở `tests/tags.rs`, sao lưu và sao chép Truyện ở `package_tests/copies.rs`, ca 1, 7, 11 qua IPC ở `src-tauri/src/tests/wiki/tags.rs`, màn ở `wiki-tags.spec.js`. Bảng ca → bộ thử và kết quả ở thân PR.
+
+**Sửa vòng 1**
+
+- Chặn: dữ liệu ca «the 600th profile…» thiếu `tags`, đã thêm; `wiki-sharing.spec.js` từ `main` thiếu cùng trường, cũng đã thêm.
+- Đã lấy `main` có P-F16 (#1581).
+- Ca so cầu mẫu với lõi: 10 ca ở `docs/phat-trien/hop-dong/mau-tag-wiki/`, IPC trên kho thật và `sample-wiki.test.js` cùng đọc. Cầu mẫu lệch lõi bốn chỗ, đã sửa theo lõi (kể ở PR).
+- Danh sách đọc dở vì lỗi thì giữ tag đang lọc, không về «Mọi tag».
+- Cầu mẫu còn khác một chỗ: gỡ tag có ở cả hồ sơ đã gộp thì mất hẳn.
 
 **Đã chọn khi phiếu chưa nói**
 
@@ -118,12 +126,12 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 - Hồ sơ Lưu trữ và khung bên của Soạn thảo: tag chỉ là chữ, không có nút.
 - Bấm tag thì các bộ lọc khác về mặc định, để hồ sơ vừa xem luôn có trong danh sách.
 
-**Chạm ngoài Phạm vi sửa:** `features/command-palette/sample.ts` thêm `tags: []`, vì kiểu dòng danh sách có trường mới.
+**Chạm ngoài Phạm vi sửa:** `features/command-palette/sample.ts` thêm `tags: []`, vì kiểu dòng danh sách có trường mới; `docs/phat-trien/hop-dong/mau-tag-wiki/` và một mục ở `hop-dong/README.md` cho ca so cầu mẫu với lõi.
 
 **Nợ hình:** `docs/phat-trien/no-hinh/P-F17.md`.
 
 **Chưa kiểm:** Unikey thật trên Windows (ô Người kiểm).
 
-**Tiêu hao:** 1 phiên; phần trăm hạn mức không đọc được từ phiên tự động.
+**Tiêu hao:** 2 phiên; phần trăm hạn mức không đọc được từ phiên tự động.
 
 **Câu hỏi cho TL:** không có câu nào chặn.

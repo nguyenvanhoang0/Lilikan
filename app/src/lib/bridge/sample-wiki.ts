@@ -104,6 +104,8 @@ interface Host {
   readonly state: {
     wiki?: WikiProfileGetRes[];
     wikiShares?: SampleWikiShare[];
+    // Mọi tag từng tạo theo phạm vi, khóa so tên → cách viết đã lưu (phiếu P-F17).
+    wikiTags?: Record<string, Record<string, string>>;
     // Trường và tùy chọn theo phạm vi (phiếu P-E31).
     wikiFields?: Record<string, SampleFieldBook>;
   };
@@ -192,8 +194,19 @@ export function sampleWiki(host: Host) {
       ...p.other_names.filter(({ merged }) => merged),
     ];
   }
+  // Thứ tự byte như lõi, không theo bảng chữ của trình duyệt.
+  const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const byFoldedName = (a: string, b: string) =>
-    foldVi(a).localeCompare(foldVi(b)) || a.localeCompare(b);
+    byText(foldVi(a), foldVi(b)) || byText(a, b);
+  // Tên tag đã có trong phạm vi, kể cả tag không còn ai dùng; chưa có thì tạo.
+  function storedTag(scope_id: string, name: string): string {
+    const all = (state.wikiTags ??= {});
+    const names = (all[scope_id] ??= {});
+    for (const p of book())
+      if (p.scope_id === scope_id)
+        for (const tag of p.tags) names[tagKey(tag.name)] ??= tag.name;
+    return (names[tagKey(name)] ??= name.trim());
+  }
   // Tag đang có hồ sơ dùng trong phạm vi, mỗi khóa một tên.
   function tagsIn(scope_id: string): string[] {
     const names = new Map<string, string>();
@@ -295,16 +308,17 @@ export function sampleWiki(host: Host) {
     // Khác lõi một chỗ: gỡ tag có ở cả hồ sơ đã gộp thì mất hẳn, vì hồ sơ đã gộp không có hàng riêng ở đây.
     wikiProfileTagSet: ({ op_id, profile_id, name, linked }) =>
       write(op_id, () => {
-        const p = active(profile_id);
         const key = tagKey(name);
         if (!key || /\p{Cc}/u.test(name)) fail("input.invalid");
+        const p = active(profile_id);
         const own = p.tags.find((t) => !t.merged && tagKey(t.name) === key);
         if (linked === (own !== undefined)) return {};
         const rest = p.tags.filter((t) => tagKey(t.name) !== key);
-        const known = tagsIn(p.scope_id).find((n) => tagKey(n) === key);
+        // Gỡ xong thì tag vẫn nằm trong kho, lần sau dùng lại đúng cách viết đó.
+        const stored = storedTag(p.scope_id, own?.name ?? name);
         p.tags = linked
-          ? [...rest, { name: known ?? name.trim(), merged: false }].sort(
-              (a, b) => byFoldedName(a.name, b.name),
+          ? [...rest, { name: stored, merged: false }].sort((a, b) =>
+              byFoldedName(a.name, b.name),
             )
           : rest;
         finish(p);
@@ -410,6 +424,14 @@ export function sampleWiki(host: Host) {
           shared: false,
           redirected_from: null,
           copied_from: { id: p.id, title: p.title },
+          // Lõi chỉ chép tag của chính hồ sơ, không chép tag của hồ sơ đã gộp vào nó; tên theo tag sẵn có ở nơi nhận.
+          tags: copy.tags
+            .filter(({ merged }) => !merged)
+            .map(({ name }) => ({
+              name: storedTag(story_id, name),
+              merged: false,
+            }))
+            .sort((a, b) => byFoldedName(a.name, b.name)),
         });
         finish(copy);
         book().push(copy);

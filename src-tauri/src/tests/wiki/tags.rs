@@ -99,3 +99,81 @@ fn a_resent_request_is_applied_once() {
         "conflict.state"
     );
 }
+
+#[test]
+fn shared_cases_match_the_real_vault() {
+    // Cầu mẫu của giao diện chạy cùng tệp ca ở `app/src/lib/bridge/sample-wiki.test.js`.
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../../docs/phat-trien/hop-dong/mau-tag-wiki/wiki_tag_cases.json"
+    ))
+    .unwrap();
+    let (_root, a, _) = setup(ModuleLevel::Basic);
+    let cases = file["cases"].as_array().unwrap();
+    assert!(cases.len() >= 10);
+    for case in cases {
+        run_shared_case(&a, case);
+    }
+}
+
+fn run_shared_case(a: &Harness, case: &Value) {
+    let name = &case["name"];
+    let [story, other] = [(); 2].map(|()| {
+        let created = a.call("lib_story_create", json!({"op_id":op()}));
+        let id: Uuid = serde_json::from_value(created["story_id"].clone()).unwrap();
+        turn_wiki_on(a, id, ModuleLevel::Basic);
+        id
+    });
+    let mut ids: std::collections::BTreeMap<&str, String> = [
+        ("sau", create(a, story, "Ông Sáu")),
+        ("hai", create(a, story, "Hai Đò")),
+        ("khach", create(a, other, "Khách lạ")),
+        ("missing", Uuid::new_v4().to_string()),
+    ]
+    .into();
+    for step in case["steps"].as_array().unwrap() {
+        let result = if let Some(target) = step["archive"].as_str() {
+            a.invoke(
+                "wiki_profile_archive",
+                json!({"op_id":op(),"profile_id":ids[target]}),
+            )
+        } else if let Some(source) = step["copy"].as_str() {
+            let req = json!({"op_id":op(),"profile_id":ids[source],"story_id":other});
+            let copied = a.call("wiki_profile_copy", req);
+            let id = copied["profile_id"].as_str().unwrap().to_owned();
+            ids.insert(step["as"].as_str().unwrap(), id);
+            continue;
+        } else {
+            let target = step["profile"].as_str().unwrap();
+            let req = json!({"op_id":op(),"profile_id":ids[target],"name":step["name"],
+                "linked":step["linked"]});
+            a.invoke("wiki_profile_tag_set", req)
+        };
+        match step["error"].as_str() {
+            Some(code) => assert_eq!(result.unwrap_err()["code"], code, "{name}: {step}"),
+            None => assert_eq!(result.unwrap(), json!({}), "{name}: {step}"),
+        }
+    }
+    let expected = &case["expect"];
+    let list = a.call("wiki_profile_list", json!({}));
+    let rows = list["items"].as_array().unwrap();
+    for (profile, tags) in expected["tags"].as_object().unwrap() {
+        let id = &ids[profile.as_str()];
+        let shown: Vec<_> = tags
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|tag| json!({"name":tag,"merged":false}))
+            .collect();
+        let read = get(a, id);
+        assert_eq!(read["tags"], json!(shown), "{name}: {profile}");
+        // Hồ sơ Lưu trữ không có hàng ở danh sách.
+        let row = rows.iter().find(|row| row["id"] == *id);
+        assert_eq!(row.is_none(), read["archived"] == true, "{name}: {profile}");
+        if let Some(row) = row {
+            assert_eq!(row["tags"], *tags, "{name}: {profile}");
+        }
+    }
+    for (scope, id) in [("story", story), ("other", other)] {
+        assert_eq!(used(a, id), expected["used"][scope], "{name}: {scope}");
+    }
+}
