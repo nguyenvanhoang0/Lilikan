@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1434–1486 | 1434–1486 | 2.113 |
 | 2 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 511 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 512 |
 | 4 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 29–63 | 29–63 | 754 |
 | 5 | `app/src/lib/features/relations/RelationsTab.svelte` | dòng 40–190 | 40–190 | 440 |
 | 6 | `app/src/lib/features/relations/RelationMap.svelte` | dòng 1–140 | 1–140 | 532 |

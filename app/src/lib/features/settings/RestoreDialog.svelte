@@ -4,9 +4,17 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import SelectionCards from "../../ui/basic/SelectionCards.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { backupDate, middlePath } from "./backup-text";
+  import {
+    folderStamp,
+    freeFolderName,
+    joinFolder,
+    shownPath,
+    validFolderName,
+  } from "./vault-path";
 
   interface Props {
     open: boolean;
@@ -15,7 +23,13 @@
     // Mở từ màn Chưa mở kho (phiếu P-E71): chữ không nhắc tới kho đang mở, và không có lối sao lưu.
     noVault?: boolean;
     backupDisabled?: boolean;
-    onrestore: (generation: BackupGeneration) => void;
+    // Thư mục sẽ chứa thư mục kho mới; rỗng thì hỏi lúc bấm «Phục hồi».
+    parent: string | null;
+    // Thư mục của các kho đã có trên máy, để tên gợi ý không trùng.
+    taken: readonly string[];
+    // Mở hộp chọn thư mục, trả rỗng khi tác giả hủy. Bên gọi giữ `parent`.
+    onchoose: () => Promise<string | null>;
+    onrestore: (generation: BackupGeneration, folder: string) => void;
     onbackup?: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
@@ -27,6 +41,9 @@
     restored,
     noVault = false,
     backupDisabled = false,
+    parent,
+    taken,
+    onchoose,
     onrestore,
     onbackup,
     onopen,
@@ -35,11 +52,27 @@
   let choice = $state("");
   let reviewing = $state(false);
   let details = $state<HTMLElement>();
+  // Tên tác giả tự gõ cho đúng thế hệ đang chọn; đổi thế hệ thì về tên gợi ý theo ngày giờ của bản đó.
+  let typed = $state.raw<{ id: string; name: string } | null>(null);
+  let choosing = $state(false);
   let selector = $state<HTMLElement>();
   const selected = $derived(
     generations.find((generation) => generation.id === choice) ??
       generations[0],
   );
+  const name = $derived(
+    typed !== null && typed.id === selected?.id
+      ? typed.name
+      : selected
+        ? freeFolderName(
+            t("settings.restore.folder_name_default", {
+              stamp: folderStamp(selected.published_utc_ms),
+            }),
+            taken,
+          )
+        : "",
+  );
+  const nameValid = $derived(validFolderName(name));
   const cards = $derived(
     generations.map((generation) => ({
       id: generation.id,
@@ -57,6 +90,7 @@
     if (!open) {
       reviewing = false;
       choice = "";
+      typed = null;
     } else if (selected && choice !== selected.id) {
       choice = selected.id;
     }
@@ -66,6 +100,25 @@
     reviewing = true;
     await tick();
     details?.focus();
+  }
+
+  async function choose() {
+    if (choosing) return null;
+    choosing = true;
+    try {
+      return await onchoose();
+    } finally {
+      choosing = false;
+    }
+  }
+
+  async function confirm(generation: BackupGeneration) {
+    const folder = name.trim();
+    const place = parent ?? (await choose());
+    // Hủy hộp chọn thì ở lại bước này; hộp đã đóng trong lúc chờ thì thôi.
+    if (place === null || !open) return;
+    close();
+    onrestore(generation, joinFolder(place, folder));
   }
 
   async function back() {
@@ -113,7 +166,29 @@
       </dd>
       <dt>{t("settings.restore.result")}</dt>
       <dd>{t("settings.restore.result_description")}</dd>
+      <dt>{t("settings.restore.place")}</dt>
+      <dd class="place">
+        <span title={parent === null ? undefined : shownPath(parent)}>
+          {parent === null
+            ? t("settings.restore.place_unset")
+            : middlePath(shownPath(parent))}
+        </span>
+        <Button
+          label={t("settings.restore.place_choose")}
+          disabled={choosing}
+          onclick={() => void choose()}
+        />
+      </dd>
     </dl>
+    <div class="name">
+      <TextField
+        label={t("settings.restore.folder_name")}
+        value={name}
+        error={nameValid ? undefined : t("settings.restore.folder_name_error")}
+        required
+        oninput={(value: string) => (typed = { id: selected.id, name: value })}
+      />
+    </div>
     <p>
       {t(
         noVault
@@ -160,10 +235,8 @@
       <Button
         variant="primary"
         label={t("settings.restore.confirm")}
-        onclick={() => {
-          close();
-          onrestore(generation);
-        }}
+        disabled={!nameValid || choosing}
+        onclick={() => void confirm(generation)}
       />
     {:else}
       <Button label={t("settings.common.cancel")} onclick={close} />
@@ -193,7 +266,7 @@
     </p>
     <dl class="details">
       <dt>{t("settings.restore.new_folder")}</dt>
-      <dd title={folder}>{middlePath(folder)}</dd>
+      <dd title={shownPath(folder)}>{middlePath(shownPath(folder))}</dd>
       <dt>{t("settings.restore.index")}</dt>
       <dd>{t("settings.restore.index_running")}</dd>
     </dl>
@@ -221,6 +294,16 @@
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-2) calc(var(--space-3) + var(--space-1) / 2);
+    margin: 0 0 var(--space-3);
+  }
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .name {
     margin: 0 0 var(--space-3);
   }
   dt {

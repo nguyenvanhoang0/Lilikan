@@ -3,6 +3,6 @@ import type { StoryId } from "./StoryId";
 import type { VolumeId } from "./VolumeId";
 
 /**
- * Phạm vi đọc Sản lượng.
+ * Phạm vi đọc Sản lượng và danh sách phiên viết.
  */
 export type JourOutputScope = "all" | { "story": StoryId } | { "volume": VolumeId } | "standalone";

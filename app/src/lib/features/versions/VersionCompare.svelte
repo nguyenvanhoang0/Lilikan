@@ -3,7 +3,7 @@
   Bên trái là bản số nhỏ. Mỗi chỗ khác là một đoạn; ← → đi qua từng chỗ.
 -->
 <script lang="ts">
-  import { onMount, tick, type Snippet } from "svelte";
+  import { onMount, tick } from "svelte";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
@@ -31,9 +31,7 @@
     comparing: boolean;
     places: readonly Place[];
     onclose: () => void;
-    // Lệnh riêng của khung một mốc, đứng trước nút đóng.
-    actions?: Snippet;
-    // Nằm trong một khung của Soạn thảo: cao theo khung, không theo cửa sổ.
+    // Nằm trong một khung của Soạn thảo: cao theo khung, không theo cửa sổ. Một mốc thì đầu khung đã có tên và nút đóng.
     framed?: boolean;
   }
 
@@ -44,7 +42,6 @@
     comparing,
     places,
     onclose,
-    actions: ownActions,
     framed = false,
   }: Props = $props();
 
@@ -121,6 +118,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (← → là phím tắt của cả trang, nút vẫn có riêng.) -->
 <section
   class="compare"
+  data-frame-focus={comparing || undefined}
   class:framed
   aria-label={t(
     comparing ? "versions.compare.title" : "versions.side.read_only",
@@ -136,18 +134,18 @@
   {:else if !complete}
     <div class="bar">
       <p role="status">{t("versions.compare.missing")}</p>
-      {@render closeButton()}
+      {#if comparing || !framed}{@render closeButton()}{/if}
     </div>
   {:else if before && !after}
     <div class="split">
       <VersionPane
-        heading={t("versions.side.label", {
-          version: versionName(before.version),
-        })}
+        heading={framed
+          ? versionName(before.version)
+          : t("versions.side.label", { version: versionName(before.version) })}
         content={before.content}
+        bare={framed}
       >
         {#snippet actions()}
-          {@render ownActions?.()}
           {@render closeButton()}
         {/snippet}
       </VersionPane>
@@ -194,6 +192,7 @@
         marks={beforeMarks}
         {place}
         side="before"
+        compared
       />
       <VersionPane
         heading={versionName(after.version)}
@@ -201,6 +200,7 @@
         marks={afterMarks}
         {place}
         side="after"
+        compared
       />
     </div>
   {/if}

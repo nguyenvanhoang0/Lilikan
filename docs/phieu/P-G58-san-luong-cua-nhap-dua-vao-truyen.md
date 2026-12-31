@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**1 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G58`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**1 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G58`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 225–420 | 225–420 | 734 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 225–420 | 225–420 | 768 |
 
 ## Mục tiêu
 

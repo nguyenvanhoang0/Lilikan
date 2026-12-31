@@ -153,19 +153,34 @@ export function moveSession(port: MovePort) {
     // Dời thành công vào chính Quyển vừa tạo thì không còn Quyển trống cần kiểm khi đóng.
     if (own) created = null;
     await port.refresh();
-    return { kind: "done", undo: undoMove(port, chapter_id, origin, to, own) };
+    return {
+      kind: "done",
+      undo: undoMove(port, chapter_id, origin, to, own),
+      ...(request.volume === "new" && own === null && volume_id !== null
+        ? { reused_volume_id: volume_id }
+        : {}),
+    };
   }
 
   async function move(
     request: MoveRequest,
     seen: readonly Placed[],
   ): Promise<MoveOutcome> {
-    try {
-      return await submit(request, seen);
-    } catch (error) {
-      return { kind: "failed", error, volume_left: false };
-    }
+    const outcome = await submit(request, seen).catch(
+      (error: unknown): MoveOutcome => ({
+        kind: "failed",
+        error,
+        volume_left: false,
+      }),
+    );
+    return outcome.kind === "done"
+      ? outcome
+      : { ...outcome, new_volume_id: madeVolume() };
   }
+
+  // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id, nên mất phản hồi vẫn tra được trong kho.
+  const madeVolume = (): VolumeId | null =>
+    created?.id ?? (createOp as string | null as VolumeId | null);
 
   async function close(failed: boolean): Promise<VolumeId | null> {
     // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id. Khi mất phản hồi,

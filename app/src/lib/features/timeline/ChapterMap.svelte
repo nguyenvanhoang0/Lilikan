@@ -114,7 +114,7 @@
 
 <style>
   button {
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
     color: inherit;
     font: inherit;

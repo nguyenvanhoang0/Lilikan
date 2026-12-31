@@ -182,7 +182,10 @@ test("offers planned scenes, dims attached targets and finds text without accent
   await uses(page)
     .getByRole("button", { name: /^Lệnh cho/ })
     .click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Gỡ nơi dùng này"]);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Mở Timeline",
+    "Gỡ nơi dùng này",
+  ]);
   await page.keyboard.press("Escape");
   await button(detail(page), "Gắn nơi dùng…").click();
   const taken = box(page).getByRole("option", { name: SCENE });
@@ -264,6 +267,114 @@ test("lists all 60 drafts across pages and keeps the button in the dialog", asyn
   expect(submit.y + submit.height).toBeLessThanOrEqual(600);
   await search.fill("Chương 2999");
   await expect(box(page).getByRole("option")).toHaveCount(1);
+});
+
+// P-F27 Phần 2, ca 7 (hồi quy, xanh trên mã cũ).
+test("a use far into 3000 chapters opens that very chapter", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page, "Mùa gió chướng");
+  const target = await page.evaluate((story_id) => {
+    const data = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const [chapter, other] = data.chapters;
+    data.chapters = Array.from({ length: 3000 }, (_, i) => ({
+      ...chapter,
+      story_id,
+      doc_id: i === 2899 ? other.doc_id : chapter.doc_id,
+      chapter_id: `33333333-0000-4000-8000-${String(i).padStart(12, "0")}`,
+      title: `Bến ${i + 1}`,
+      chapter_no: i + 1,
+      sort_key: String(i).padStart(6, "0"),
+    }));
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(data));
+    return other.doc_id;
+  }, STORY);
+  await page.reload();
+  await button(page, "Mở ý").click();
+  await button(detail(page), "Gắn nơi dùng…").click();
+  await box(page).getByLabel("Tìm Chương, bản thảo, cảnh").fill("Chương 2900");
+  await box(page)
+    .getByRole("option", { name: "Chương 2900 · Bến 2900" })
+    .click();
+  await button(box(page), "Gắn").click();
+  await expect(uses(page)).toHaveCount(1);
+  await button(uses(page), "Chương 2900 · Bến 2900").click();
+  await expect(page).toHaveURL(new RegExp(target));
+});
+
+for (const on of [true, false])
+  test(`a scene use ${on ? "opens the Timeline of its story" : "has no Timeline command while Timeline is off"}`, async ({
+    page,
+  }) => {
+    await start(page);
+    await capture(page, "Mùa gió chướng");
+    await attach(page, SCENE);
+    await page.reload();
+    if (!on)
+      for (let time = 0; time < 4; time += 1)
+        await fault(page, {
+          command: "cfgScopeGet",
+          patch: {
+            features: Object.fromEntries(
+              ["idea.quick", "idea.review", "tl.lin"].map((key) => [
+                key,
+                { value: key !== "tl.lin", source: { kind: "catalog" } },
+              ]),
+            ),
+          },
+        });
+    await button(page, "Mở ý").click();
+    await expect(uses(page)).toHaveCount(1);
+    await expect
+      .poll(async () => (await calls(page, "cfgScopeGet")).length)
+      .toBeGreaterThan(0);
+    await uses(page)
+      .getByRole("button", { name: /^Lệnh cho/ })
+      .click();
+    const command = page.getByRole("menuitem", { name: "Mở Timeline" });
+    if (!on) {
+      await expect(command).toHaveCount(0);
+      return;
+    }
+    await command.click();
+    await expect(page).toHaveURL(new RegExp(`#/p/timeline\\?story=${STORY}`));
+  });
+
+// P-F27 Phần 2, ca 5.
+test("the same tag name lost in the Library and made in a story is two tags", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page, "Mùa gió chướng");
+  await openTags(page);
+  const dialog = manager(page);
+  const scope = async (name) => {
+    await dialog.getByRole("combobox", { name: "Phạm vi" }).click();
+    await page.getByRole("option", { name }).first().click();
+  };
+  const name = page.getByRole("dialog", { name: /^Tạo tag trong/ });
+  await scope(LIBRARY_LABEL);
+  await fault(page, {
+    command: "ideaTagCreate",
+    after: true,
+    code: "op.timeout",
+  });
+  await button(dialog, "Thêm tag…").click();
+  await name.getByRole("textbox").fill("Lá thư");
+  await button(name, "Tạo tag").click();
+  await expect(name).toContainText("Việc đang chạy mất quá nhiều thời gian");
+  await button(name, "Hủy").click();
+  await scope("Mùa gió chướng");
+  await button(dialog, "Thêm tag…").click();
+  await name.getByRole("textbox").fill("Lá thư");
+  await button(name, "Tạo tag").click();
+  await expect(name).toBeHidden();
+  await expect(dialog.locator("[data-tag]")).toHaveCount(1);
+  await scope(LIBRARY_LABEL);
+  await expect(dialog.locator("[data-tag]")).toHaveCount(1);
+  const [first, second] = await calls(page, "ideaTagCreate");
+  expect(second.op_id).not.toBe(first.op_id);
 });
 
 test("resends the same attach after a lost reply", async ({ page }) => {
@@ -425,7 +536,11 @@ test("counts archived ideas before removing and stays when a story is off", asyn
   await openTags(page);
   await button(manager(page).locator("[data-tag]"), "Bỏ tag").click();
   const confirm = page.getByRole("dialog", { name: "Bỏ tag «Lá thư»?" });
-  await expect(confirm).toContainText("2 ý");
+  // P-F27 Phần 2, ca 6: tag của Thư viện nằm ở ý của mọi nơi.
+  await expect(confirm).toContainText(
+    "2 ý đang dùng tag này, chưa kể ý ở Truyện đang Lưu trữ.",
+  );
+  await expect(confirm).not.toContainText("của Thư viện");
   await expect(confirm).toContainText("không hoàn tác được");
   await fault(page, { command: "ideaTagRemove", code: "module.off" });
   await button(confirm, "Bỏ tag").click();

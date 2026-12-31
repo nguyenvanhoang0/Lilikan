@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** Timeline của Truyện, Timeline độc lập.
 - **Bản sửa của** Không có. Gộp P-E59 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-61, MD-63, MD-64. Lõi và lệnh đã có đủ, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 5 đến 7. TL chốt 30/12 theo mô phỏng vòng 2 [#1506](https://github.com/nguyenvanhoang0/Lilikan/pull/1506).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424); **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 6.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 103–369 | 103–369 | 988 |
-| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–600 | 330–600 | 661 |
-| 3 | `app/src/lib/features/timeline/SceneRow.svelte` | dòng 1–166 | 1–166 | 423 |
-| 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 400 |
-| 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 214 |
-| 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 346 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 422 |
-| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 300 |
+| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 103–369 | 103–369 | 1.083 |
+| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–600 | 330–600 | 1.091 |
+| 3 | `app/src/lib/features/timeline/SceneRow.svelte` | dòng 1–166 | 1–166 | 509 |
+| 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 449 |
+| 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 217 |
+| 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 375 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 529 |
+| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 325 |
 | 9 | `docs/phieu/P-E19-timeline-va-arc-that.md` | dòng 28–60 | 28–60 | 702 |
 | 10 | `docs/phieu/P-E06-noi-dung-va-the-y-tuong.md` | dòng 50–64 | 50–64 | 690 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 435–467 | 435–467 | 92 |
 | 12 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 135–155 | 135–155 | 87 |
-| 13 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 150–215 | 150–215 | 258 |
+| 13 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 150–215 | 150–215 | 235 |
 | 14 | `app/src/lib/features/ideas/VaultTagManager.svelte` | dòng 85–152 | 85–152 | 270 |
 
 ## Mục tiêu
@@ -108,17 +108,18 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca (Phần 1)
+- [x] Phần chính
+- [x] Phần 2: Bảng ca (10 ca), `tl_timeline_rename`, «Mở Timeline» ở nơi dùng là cảnh
+- [x] Phần 2: HD-170, HD-174 đến HD-178; ba việc TL thêm 30/12; chọn «Đầu», «Cuối» ở «Chuyển tới…»
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 2, 5, 7, 8 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 2, 5, 7, 8 đỏ trước khi sửa.
 - [ ] **Người kiểm:** lập dàn ý mười cảnh trên Windows.
-- [ ] Phần 2: Ý dùng ở một cảnh: bấm «Mở Timeline» tới Timeline đúng Truyện; Timeline tắt thì không có nút.
-- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5, 6, 8 đỏ trước khi sửa.
+- [x] Phần 2: Ý dùng ở một cảnh: bấm «Mở Timeline» tới Timeline đúng Truyện; Timeline tắt thì không có nút.
+- [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -127,4 +128,22 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Cả hai phần xong, đã sửa theo duyệt vòng 1, chờ duyệt lại.** Bốn phiên. Đã đọc 14/14. Bảng ca và bộ thử ở thân PR #1557.
+
+**Cách làm:** dời cảnh ở `timeline/scene-moves.svelte.ts`. `timeline/pending-write.ts` giữ lượt chưa rõ kết quả cho cảnh, mọi hộp Arc và hộp Timeline mới. HD-170 dùng nút thứ hai có sẵn của thông báo, không sửa `shell/`. HD-174 đưa focus về nút ⋯ của mục, mục không còn thì về nút tạo. Ô lọc loại cảnh nằm ở cột Arc.
+
+**Sửa sau duyệt vòng 1**
+
+- Chặn, R1 đến R3: «Arc mới» ở hộp «Thuộc Arc…» đi qua `PendingWrite`. Arc của lượt chưa rõ kết quả được nhận ra bằng `op_id`: đánh dấu nó thì giữ, gõ thêm tên khác thì có hai Arc, bỏ cả hai thì nó vào Lưu trữ. Hoàn tác cất mọi Arc hộp vừa tạo. Chín ca `5 …` ở `unsure-writes.spec.js`, sáu ca đỏ trước khi sửa.
+- Nên sửa: lượt ghi chờ có hạn (bốn ca `a held write of …`); lõi và cầu mẫu chạy chung `hop-dong/mau-timeline/tl_write_cases.json`. 13 ca giao diện mới lặp đều 10/10.
+- Lấy `main`: danh sách Timeline độc lập ghi «mục» theo câu trả lời 4 của TL, P-F73 đang ghi «sự kiện».
+
+**Lỗi có sẵn ở lõi, cần TL giao phiếu:** ở Timeline độc lập trên kho thật, `tl_scene_move` và `tl_scene_archive` luôn trả `input.invalid`, nên «Lên», «Xuống», «Xóa cảnh» không chạy. `FactsShift::update` (`m07_facts/shift.rs`) đọc công tắc của Thư viện như của một Truyện. Phiếu ghi «Không sửa lõi» nên để nguyên. Đề xuất, chưa thử: `with_scene_hooks` bỏ qua điểm nối khi ngữ cảnh không phải Truyện.
+
+**Ngoài Phạm vi sửa:** `bridge/commands.ts`, `sample-timelines.ts`, `sample-commands.ts`, `hop-dong/mau-timeline/` và README.
+
+**Chỗ lệch bản sao (A25):** các lối của phiếu chưa vẽ; dòng Chương cao bằng nút ⋯; viền Bản đồ Chương đậm hơn (HD-177); «Mở Timeline» chưa cuộn tới cảnh. [Nợ hình](../phat-trien/no-hinh/P-F27.md).
+
+**Câu hỏi cho TL, không chặn:** hộp xóa Arc ở Timeline độc lập không đếm thành viên, vì Arc còn dùng ở Timeline khác mà màn này không thấy. Giữ vậy được không?
+
+**Tiêu hao:** không đo được % hạn mức.

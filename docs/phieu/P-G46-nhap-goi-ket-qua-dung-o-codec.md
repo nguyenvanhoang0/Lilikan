@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 41 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 108 |
-| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 224 |
+| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 200 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
 
 ## Mục tiêu

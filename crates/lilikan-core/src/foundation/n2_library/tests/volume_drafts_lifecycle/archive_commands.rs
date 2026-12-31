@@ -17,7 +17,12 @@ fn put(v: &Vault, e: &Editor, id: Uuid, op: OpId, undo: Option<OpId>) -> ResultO
     )
     .map(|_| ())
 }
-pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
+pub(in crate::foundation::n2_library::tests) fn get(
+    v: &Vault,
+    id: Uuid,
+    op: OpId,
+    outside: bool,
+) -> ResultOp {
     vault_restore(
         v,
         VaultRestoreReq {
@@ -34,7 +39,7 @@ pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
 pub(super) fn save(v: &Vault, id: Uuid) -> ResultOp {
     put(v, &Editor::new(v.clone()), id, OpId::new(), None)
 }
-pub(super) fn back(v: &Vault, id: Uuid) -> ResultOp {
+pub(in crate::foundation::n2_library::tests) fn back(v: &Vault, id: Uuid) -> ResultOp {
     get(v, id, OpId::new(), false)
 }
 fn setup(v: &Vault) -> (StoryId, ContextId, VolumeId, Uuid) {
@@ -43,7 +48,7 @@ fn setup(v: &Vault) -> (StoryId, ContextId, VolumeId, Uuid) {
     let b = volume(v, s);
     (s, c, b, create_draft(v, c, Some(b), "Cửa sông").0)
 }
-pub(super) fn group(v: &Vault, s: StoryId, b: VolumeId) {
+pub(in crate::foundation::n2_library::tests) fn group(v: &Vault, s: StoryId, b: VolumeId) {
     lib_volume_delete(v, delete_req(s, b, Some(VolumeDeleteMode::Archive)), 10).unwrap();
 }
 pub(super) fn status(v: &Vault, id: Uuid) -> String {

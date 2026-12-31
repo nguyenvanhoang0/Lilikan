@@ -17,8 +17,8 @@
 | 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 16–27 | 16–27 | 215 |
 | 3 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 75–95 | 75–95 | 468 |
 | 4 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 22–166 | 22–166 | 514 |
-| 5 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 195–235 | 195–235 | 78 |
-| 6 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 260–280 | 260–280 | 56 |
+| 5 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 195–235 | 195–235 | 77 |
+| 6 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 260–280 | 260–280 | 90 |
 
 ## Mục tiêu
 

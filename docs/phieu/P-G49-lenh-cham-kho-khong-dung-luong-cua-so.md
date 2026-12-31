@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/editor.rs` | dòng 156–332 | 156–332 | 694 |
-| 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 852 |
-| 3 | `src-tauri/src/main.rs` | dòng 151–430 | 151–430 | 500 |
+| 1 | `src-tauri/src/editor.rs` | dòng 156–332 | 156–332 | 717 |
+| 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 845 |
+| 3 | `src-tauri/src/main.rs` | dòng 151–430 | 151–430 | 410 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–100 | 1–100 | 314 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | dòng 1–101 | 1–101 | 1.609 |
 | 6 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |

@@ -261,7 +261,7 @@ test("case 6: making a side frame the main copy moves the address without a new 
 }) => {
   const docs = await openPair(page, "Mười");
   const entries = await page.evaluate(() => history.length);
-  await button(frame(page, "Mười một"), "Đặt làm chính").click();
+  await button(frame(page, "Mười một"), "Đưa vào khung Chính").click();
   await expect(role(page, "Mười một")).toHaveText("Chính");
   await expect(mainTitle(page)).toHaveText("Mười một");
   await editable(page, "Mười một", true);
@@ -271,8 +271,8 @@ test("case 6: making a side frame the main copy moves the address without a new 
   // Tab khác thì hỏi trước.
   await page.keyboard.press("Control+t");
   await openBeside(page, "Mười");
-  await button(frame(page, /Mười$/), "Đặt làm chính").click();
-  await button(page.getByRole("dialog"), "Lưu và chuyển").click();
+  await button(frame(page, /Mười$/), "Đưa vào khung Chính").click();
+  await button(page.getByRole("dialog"), "Đưa vào khung Chính").click();
   await expect(role(page, /Mười$/)).toHaveText("Chính");
   await editable(page, /Mười$/, true);
   expect(await chapterUrl(page)).toBe(docs["Mười"]);
@@ -382,7 +382,9 @@ test("case 13: every frame of a read-only vault stays read-only", async ({
     await editable(page, title, false);
     await expect(button(frame(page, title), "Sửa ở đây")).toBeDisabled();
   }
-  await expect(button(frame(page, "Mười một"), "Đặt làm chính")).toBeDisabled();
+  await expect(
+    button(frame(page, "Mười một"), "Đưa vào khung Chính"),
+  ).toBeDisabled();
 });
 
 test("case 14: continue writing opens one tab with one frame at the last place", async ({
@@ -415,7 +417,7 @@ test("case 15: undo survives a tab switch and becoming the main copy", async ({
   await expect(page.getByRole("tab")).toHaveCount(2);
   await page.keyboard.press("Control+1");
   await expect(text(page, "Mười một")).toContainText("Bỏ.");
-  await button(frame(page, "Mười một"), "Đặt làm chính").click();
+  await button(frame(page, "Mười một"), "Đưa vào khung Chính").click();
   await expect(role(page, "Mười một")).toHaveText("Chính");
   await editable(page, "Mười một", true);
   await text(page, "Mười một").focus();
@@ -428,7 +430,7 @@ test("case 16: hidden frames read their chapter only when shown", async ({
 }) => {
   const docs = await openPair(page, "Mười");
   // Khung thứ ba ở tab khác.
-  await button(frame(page, "Mười một"), "Đặt làm chính").click();
+  await button(frame(page, "Mười một"), "Đưa vào khung Chính").click();
   await expect(mainTitle(page)).toHaveText("Mười một");
   await page.keyboard.press("Control+t");
   await openBeside(page, "Mười");
@@ -460,8 +462,9 @@ test("case 16: eight frames in four tabs come back, and only the visible ones re
     if (newTab) await page.keyboard.press("Control+t");
     await openBeside(page, title);
     await expect(text(page, title)).toHaveText(`Chữ của ${title}.`);
-    await button(frame(page, title), "Đặt làm chính").click();
-    if (newTab) await button(page.getByRole("dialog"), "Lưu và chuyển").click();
+    await button(frame(page, title), "Đưa vào khung Chính").click();
+    if (newTab)
+      await button(page.getByRole("dialog"), "Đưa vào khung Chính").click();
     await expect(mainTitle(page)).toHaveText(title);
     await editable(page, title, true);
   }
@@ -633,7 +636,7 @@ const barLocked = async (page) => {
 const selectedTab = (page) =>
   page.locator('[data-tab-strip] [role="tab"][aria-selected="true"]');
 
-// Tab 1 có bản chính Mười hai, tab 2 có Mười một.
+// Tab 1 có khung Chính Mười hai, tab 2 có Mười một.
 async function openTwoTabs(page, ...before) {
   const docs = await openStory(page, ...before, "Mười một", "Mười hai");
   await page.keyboard.press("Control+t");
@@ -782,7 +785,7 @@ test("the startup place is used once, not again when the frame is rebuilt", asyn
   await twoColumns(page);
   await openBeside(page, "Mười một");
   await type(page, "Mười hai", " CUOI");
-  await button(frame(page, "Mười một"), "Đặt làm chính").click();
+  await button(frame(page, "Mười một"), "Đưa vào khung Chính").click();
   await editable(page, "Mười một", true);
   await frame(page, "Mười hai")
     .getByRole("button", { name: /^Đóng khung/ })

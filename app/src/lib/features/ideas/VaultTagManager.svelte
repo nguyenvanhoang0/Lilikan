@@ -104,7 +104,7 @@
     t("ideas.tag_name.taken", { scope: scopeLabel(scopes, scopeId) });
 
   const create = (scope_id: string, name: string) =>
-    write(`create:${name}`, scope_id, async (op_id) => {
+    write(`create:${scope_id}:${name}`, scope_id, async (op_id) => {
       const { tag } = await api.ideaTagCreate({ op_id, scope_id, name });
       // Lõi trả tag đang có khi trùng tên, còn tag mới mang chính `op_id`.
       return tag.id === op_id ? undefined : taken(scope_id);
@@ -157,6 +157,7 @@
   bind:scope
   {tags}
   {scopes}
+  library={library ?? undefined}
   writable={enabled && !loading && !api.readOnly()}
   {loading}
   {problem}

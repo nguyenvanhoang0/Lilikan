@@ -209,7 +209,6 @@ function initial(situation: ViewState): Structure {
     kinds: KINDS,
     progress_read: true,
     reader_marks_read: true,
-    empty_volume_id: null,
   };
   if (situation === "first")
     return { ...base, volumes: [], chapters: OUTSIDE_CHAPTERS };

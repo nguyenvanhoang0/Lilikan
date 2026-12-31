@@ -97,8 +97,10 @@ impl RestoreCodec for Links {
             return Ok(vec![ImportConflict {
                 module: self.name.into(),
                 field_code: "blood_group".into(),
+                field_label: "Nhóm máu".into(),
+                local_kind: "text".into(),
+                incoming_kind: "option".into(),
                 reason_key: "field_kind".into(),
-                detail: None,
             }]);
         }
         Ok(vec![])

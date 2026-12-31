@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–440 | 1–440 | 1.674 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–440 | 1–440 | 1.676 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/label.rs` | dòng 1–240 | 1–240 | 882 |
 
 ## Mục tiêu

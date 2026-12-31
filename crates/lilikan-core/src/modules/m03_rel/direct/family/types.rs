@@ -1,6 +1,10 @@
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 /// Vai theo thứ tự ưu tiên của P-M71.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[ts(export, rename = "RelKinRole")]
+#[serde(rename_all = "snake_case")]
 pub enum Role {
     /// Cha mẹ.
     Parent,
@@ -30,7 +34,9 @@ pub enum Role {
     ChildSpouse,
 }
 /// Từ xưng hô, mỗi chữ chỉ có một giá trị.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[ts(export, rename = "RelKinTerm")]
+#[serde(rename_all = "snake_case")]
 pub enum Term {
     /// Cha.
     Father,

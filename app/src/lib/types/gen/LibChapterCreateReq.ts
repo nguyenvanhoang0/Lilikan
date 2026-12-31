@@ -5,6 +5,7 @@ import type { StoryId } from "./StoryId";
 import type { VolumeId } from "./VolumeId";
 
 /**
- * Lệnh tạo Chương chính ở cuối Truyện, có thể thuộc một Quyển.
+ * Lệnh tạo Chương chính ở cuối Quyển được chọn. Không chọn Quyển, hoặc Quyển chưa có Chương,
+ * thì ở cuối mạch của Truyện.
  */
 export type LibChapterCreateReq = { op_id: OpId, story_id: StoryId, context_id: ContextId | null, volume_id: VolumeId | null, };

@@ -5,6 +5,7 @@ import type { ChapterId } from "../types/gen/ChapterId";
 import type { ChapterKindRow } from "../types/gen/ChapterKindRow";
 import type { LibProgressConfirmReq } from "../types/gen/LibProgressConfirmReq";
 import type { ProgressRow } from "../types/gen/ProgressRow";
+import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 
 export const SAMPLE_KINDS: readonly ChapterKindRow[] = [
@@ -38,6 +39,50 @@ export interface SampleGather {
   order: ChapterId[];
   from: { chapter_id: ChapterId; volume_id: VolumeId | null }[];
   created: VolumeId | null;
+  // Quyển trống được mở lại rồi đổi chỗ: Quyển đứng ngay sau nó trước và sau lượt gom (`null` là cuối danh sách).
+  placed: {
+    volume_id: VolumeId;
+    from: VolumeId | null;
+    to: VolumeId | null;
+  } | null;
+}
+
+type Placed = Pick<Volume, "volume_id">;
+
+export function nextVolume(
+  volumes: readonly Placed[],
+  id: VolumeId,
+): VolumeId | null {
+  const index = volumes.findIndex((item) => item.volume_id === id);
+  return volumes[index + 1]?.volume_id ?? null;
+}
+
+// Đưa Quyển tới ngay trước `before`, `null` hoặc mốc không còn thì xuống cuối.
+export function placedBefore<T extends Placed>(
+  volumes: readonly T[],
+  id: VolumeId,
+  before: VolumeId | null,
+): T[] {
+  const rest = volumes.filter((item) => item.volume_id !== id);
+  const at = rest.findIndex((item) => item.volume_id === before);
+  rest.splice(
+    at < 0 ? rest.length : at,
+    0,
+    ...volumes.filter((item) => item.volume_id === id),
+  );
+  return rest;
+}
+
+// Quyển đứng ngay sau Quyển vừa nhận nhóm: Quyển đầu tiên có Chương đầu kể sau nhóm, như `place_gathered_volume`.
+export function volumeAfterGroup(
+  volumes: readonly Placed[],
+  id: VolumeId,
+  chapters: readonly Chapter[],
+): VolumeId | null {
+  const first = (volume: VolumeId) =>
+    chapters.findIndex((item) => item.volume_id === volume);
+  const own = first(id);
+  return volumes.find((item) => first(item.volume_id) > own)?.volume_id ?? null;
 }
 
 export interface MovedChapter extends Chapter {

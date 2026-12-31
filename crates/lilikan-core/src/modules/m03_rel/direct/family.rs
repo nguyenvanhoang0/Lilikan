@@ -378,3 +378,72 @@ pub fn family_tree<'a>(
             .collect(),
     })
 }
+
+/// Vì sao một từ xưng hô chưa chốt được.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct KinshipGaps {
+    /// Hồ sơ chưa ghi giới tính mà ghi vào thì bớt được từ, xếp theo ID.
+    pub gender: Vec<Uuid>,
+    /// Người họ hàng còn thiếu thứ bậc tuổi so với người xem, xếp theo ID.
+    pub seniority: Vec<Uuid>,
+}
+
+/// Thử từng giới tính, từng thứ bậc trên đúng đường của vai: chỉ nêu điều thật sự đổi được từ.
+/// Thứ bậc tuổi coi là chưa biết. Lỗi như kinship.
+pub fn kinship_gaps<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl WikiProvider<Transaction<'a>>,
+    timeline: &impl TimelineProvider<Transaction<'a>>,
+    context: Uuid,
+    ego: Uuid,
+    at: Option<ChapterId>,
+) -> Result<KinshipGaps, AppError> {
+    let kin = kinship(tx, wiki, timeline, context, ego, at, |_, _| None)?;
+    let (mut graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
+    let roles: HashMap<_, _> = kin.iter().map(|k| (k.profile_id, k)).collect();
+    let mut routes = vec![];
+    for &(role, steps) in ROUTES {
+        graph.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
+            // Chỉ xét đường đã cho ra vai được chọn.
+            let via = |k: &&Kin| {
+                k.role == role
+                    && k.via
+                        .iter()
+                        .any(|ids| ids.iter().eq(path.iter().map(|l| &l.id)))
+            };
+            if let Some(k) = people
+                .last()
+                .and_then(|id| roles.get(id))
+                .filter(|k| via(k))
+            {
+                routes.push((k.profile_id, role, people.to_vec()));
+            }
+        });
+    }
+    let (mut gender, mut seniority) = (BTreeSet::new(), BTreeSet::new());
+    for (profile_id, role, people) in routes {
+        let known = graph.terms_of(profile_id, role, &people, None);
+        if known.len() < 2 {
+            continue;
+        }
+        for &person in &people {
+            if !matches!(graph.gender.get(&person), Some(None)) {
+                continue;
+            }
+            for guess in [Gender::Male, Gender::Female] {
+                graph.gender.insert(person, Some(guess));
+                if graph.terms_of(profile_id, role, &people, None) != known {
+                    gender.insert(person);
+                }
+            }
+            graph.gender.insert(person, None);
+        }
+        if graph.terms_of(profile_id, role, &people, Some(Ordering::Less)) != known {
+            seniority.insert(profile_id);
+        }
+    }
+    Ok(KinshipGaps {
+        gender: gender.into_iter().collect(),
+        seniority: seniority.into_iter().collect(),
+    })
+}

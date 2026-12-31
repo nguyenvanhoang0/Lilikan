@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–120 | 1–120 | 412 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–430 | 340–430 | 308 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–430 | 340–430 | 415 |
 
 ## Mục tiêu
 

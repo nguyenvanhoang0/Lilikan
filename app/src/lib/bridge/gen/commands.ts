@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 a76ce3a20ca4ec94cc14d967c386e881bcb3a400fa6e047df330ada26a1ed22a
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c3faeed127f3c8be19191a3aba64f173510717823e9272177464a404e972e6dd
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -261,8 +261,66 @@ import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeDeleteUndoReq } from "../../types/gen/LibVolumeDeleteUndoReq";
 import type { LibVolumeDeleteUndoRes } from "../../types/gen/LibVolumeDeleteUndoRes";
+import type { LibVolumeMoveReq } from "../../types/gen/LibVolumeMoveReq";
+import type { LibVolumeMoveRes } from "../../types/gen/LibVolumeMoveRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
+import type { PropAnswerAddReq } from "../../types/gen/PropAnswerAddReq";
+import type { PropAnswerAddRes } from "../../types/gen/PropAnswerAddRes";
+import type { PropAnswerFinalSetReq } from "../../types/gen/PropAnswerFinalSetReq";
+import type { PropAnswerFinalSetRes } from "../../types/gen/PropAnswerFinalSetRes";
+import type { PropAnswerRemoveReq } from "../../types/gen/PropAnswerRemoveReq";
+import type { PropAnswerRemoveRes } from "../../types/gen/PropAnswerRemoveRes";
+import type { PropAnswerReviseReq } from "../../types/gen/PropAnswerReviseReq";
+import type { PropAnswerReviseRes } from "../../types/gen/PropAnswerReviseRes";
+import type { PropArchiveReq } from "../../types/gen/PropArchiveReq";
+import type { PropArchiveRes } from "../../types/gen/PropArchiveRes";
+import type { PropCloseReq } from "../../types/gen/PropCloseReq";
+import type { PropCloseRes } from "../../types/gen/PropCloseRes";
+import type { PropClosingGetReq } from "../../types/gen/PropClosingGetReq";
+import type { PropClosingGetRes } from "../../types/gen/PropClosingGetRes";
+import type { PropClosingKeepReq } from "../../types/gen/PropClosingKeepReq";
+import type { PropClosingKeepRes } from "../../types/gen/PropClosingKeepRes";
+import type { PropClosingRestoreReq } from "../../types/gen/PropClosingRestoreReq";
+import type { PropClosingRestoreRes } from "../../types/gen/PropClosingRestoreRes";
+import type { PropClosingSuggestReq } from "../../types/gen/PropClosingSuggestReq";
+import type { PropClosingSuggestRes } from "../../types/gen/PropClosingSuggestRes";
+import type { PropCreateReq } from "../../types/gen/PropCreateReq";
+import type { PropCreateRes } from "../../types/gen/PropCreateRes";
+import type { PropGetReq } from "../../types/gen/PropGetReq";
+import type { PropGetRes } from "../../types/gen/PropGetRes";
+import type { PropListReq } from "../../types/gen/PropListReq";
+import type { PropListRes } from "../../types/gen/PropListRes";
+import type { PropNoteSetReq } from "../../types/gen/PropNoteSetReq";
+import type { PropNoteSetRes } from "../../types/gen/PropNoteSetRes";
+import type { PropOrphanHiddenSetReq } from "../../types/gen/PropOrphanHiddenSetReq";
+import type { PropOrphanHiddenSetRes } from "../../types/gen/PropOrphanHiddenSetRes";
+import type { PropParticipantAddReq } from "../../types/gen/PropParticipantAddReq";
+import type { PropParticipantAddRes } from "../../types/gen/PropParticipantAddRes";
+import type { PropParticipantRemoveReq } from "../../types/gen/PropParticipantRemoveReq";
+import type { PropParticipantRemoveRes } from "../../types/gen/PropParticipantRemoveRes";
+import type { PropQuestionSetReq } from "../../types/gen/PropQuestionSetReq";
+import type { PropQuestionSetRes } from "../../types/gen/PropQuestionSetRes";
+import type { PropReopenReq } from "../../types/gen/PropReopenReq";
+import type { PropReopenRes } from "../../types/gen/PropReopenRes";
+import type { PropRestoreReq } from "../../types/gen/PropRestoreReq";
+import type { PropRestoreRes } from "../../types/gen/PropRestoreRes";
+import type { PropTableGetReq } from "../../types/gen/PropTableGetReq";
+import type { PropTableGetRes } from "../../types/gen/PropTableGetRes";
+import type { PropTurnCreateReq } from "../../types/gen/PropTurnCreateReq";
+import type { PropTurnCreateRes } from "../../types/gen/PropTurnCreateRes";
+import type { PropTurnHiddenSetReq } from "../../types/gen/PropTurnHiddenSetReq";
+import type { PropTurnHiddenSetRes } from "../../types/gen/PropTurnHiddenSetRes";
+import type { PropTurnListReq } from "../../types/gen/PropTurnListReq";
+import type { PropTurnListRes } from "../../types/gen/PropTurnListRes";
+import type { PropTurnOrderSetReq } from "../../types/gen/PropTurnOrderSetReq";
+import type { PropTurnOrderSetRes } from "../../types/gen/PropTurnOrderSetRes";
+import type { PropTurnRemoveReq } from "../../types/gen/PropTurnRemoveReq";
+import type { PropTurnRemoveRes } from "../../types/gen/PropTurnRemoveRes";
+import type { PropTurnRestoreReq } from "../../types/gen/PropTurnRestoreReq";
+import type { PropTurnRestoreRes } from "../../types/gen/PropTurnRestoreRes";
+import type { PropTurnUpdateReq } from "../../types/gen/PropTurnUpdateReq";
+import type { PropTurnUpdateRes } from "../../types/gen/PropTurnUpdateRes";
 import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
 import type { PubProgressGetRes } from "../../types/gen/PubProgressGetRes";
 import type { PubReadinessConfirmReq } from "../../types/gen/PubReadinessConfirmReq";
@@ -293,6 +351,42 @@ import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSet
 import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
 import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
 import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
+import type { RelCreateReq } from "../../types/gen/RelCreateReq";
+import type { RelCreateRes } from "../../types/gen/RelCreateRes";
+import type { RelFamilyGetReq } from "../../types/gen/RelFamilyGetReq";
+import type { RelFamilyGetRes } from "../../types/gen/RelFamilyGetRes";
+import type { RelKinshipGetReq } from "../../types/gen/RelKinshipGetReq";
+import type { RelKinshipGetRes } from "../../types/gen/RelKinshipGetRes";
+import type { RelListReq } from "../../types/gen/RelListReq";
+import type { RelListRes } from "../../types/gen/RelListRes";
+import type { RelOccupantsListReq } from "../../types/gen/RelOccupantsListReq";
+import type { RelOccupantsListRes } from "../../types/gen/RelOccupantsListRes";
+import type { RelPlaceTreeReq } from "../../types/gen/RelPlaceTreeReq";
+import type { RelPlaceTreeRes } from "../../types/gen/RelPlaceTreeRes";
+import type { RelRemovalPreviewReq } from "../../types/gen/RelRemovalPreviewReq";
+import type { RelRemovalPreviewRes } from "../../types/gen/RelRemovalPreviewRes";
+import type { RelRemoveReq } from "../../types/gen/RelRemoveReq";
+import type { RelRemoveRes } from "../../types/gen/RelRemoveRes";
+import type { RelRemovedListReq } from "../../types/gen/RelRemovedListReq";
+import type { RelRemovedListRes } from "../../types/gen/RelRemovedListRes";
+import type { RelRestoreReq } from "../../types/gen/RelRestoreReq";
+import type { RelRestoreRes } from "../../types/gen/RelRestoreRes";
+import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
+import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
+import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
+import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
+import type { RelTypeListRes } from "../../types/gen/RelTypeListRes";
+import type { RelTypeRemovalPreviewReq } from "../../types/gen/RelTypeRemovalPreviewReq";
+import type { RelTypeRemovalPreviewRes } from "../../types/gen/RelTypeRemovalPreviewRes";
+import type { RelTypeRemoveReq } from "../../types/gen/RelTypeRemoveReq";
+import type { RelTypeRemoveRes } from "../../types/gen/RelTypeRemoveRes";
+import type { RelTypeRestoreReq } from "../../types/gen/RelTypeRestoreReq";
+import type { RelTypeRestoreRes } from "../../types/gen/RelTypeRestoreRes";
+import type { RelTypeSeedReq } from "../../types/gen/RelTypeSeedReq";
+import type { RelTypeSeedRes } from "../../types/gen/RelTypeSeedRes";
+import type { RelUpdateReq } from "../../types/gen/RelUpdateReq";
+import type { RelUpdateRes } from "../../types/gen/RelUpdateRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -335,6 +429,8 @@ import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
 import type { TlTimelineCreateRes } from "../../types/gen/TlTimelineCreateRes";
 import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
+import type { TlTimelineRenameReq } from "../../types/gen/TlTimelineRenameReq";
+import type { TlTimelineRenameRes } from "../../types/gen/TlTimelineRenameRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { TrDraftListReq } from "../../types/gen/TrDraftListReq";
@@ -397,6 +493,10 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
+import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq";
+import type { VaultRegistryListRes } from "../../types/gen/VaultRegistryListRes";
+import type { VaultRegistrySetPrimaryReq } from "../../types/gen/VaultRegistrySetPrimaryReq";
+import type { VaultRegistrySetPrimaryRes } from "../../types/gen/VaultRegistrySetPrimaryRes";
 import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
 import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
@@ -425,6 +525,10 @@ import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
 import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
 import type { WikiAttributeSetReq } from "../../types/gen/WikiAttributeSetReq";
 import type { WikiAttributeSetRes } from "../../types/gen/WikiAttributeSetRes";
+import type { WikiCandidateDecideReq } from "../../types/gen/WikiCandidateDecideReq";
+import type { WikiCandidateDecideRes } from "../../types/gen/WikiCandidateDecideRes";
+import type { WikiCandidateListReq } from "../../types/gen/WikiCandidateListReq";
+import type { WikiCandidateListRes } from "../../types/gen/WikiCandidateListRes";
 import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
@@ -471,6 +575,8 @@ import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareRe
 import type { WikiProfileUnshareRes } from "../../types/gen/WikiProfileUnshareRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
+import type { WikiReviewNextReq } from "../../types/gen/WikiReviewNextReq";
+import type { WikiReviewNextRes } from "../../types/gen/WikiReviewNextRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
 import type { WikiSectionBodyCreateReq } from "../../types/gen/WikiSectionBodyCreateReq";
@@ -1069,8 +1175,124 @@ export function libVolumeDeleteUndo(req: LibVolumeDeleteUndoReq): Promise<LibVol
   return invoke<LibVolumeDeleteUndoRes>("lib_volume_delete_undo", { req }).catch(throwAppError);
 }
 
+export function libVolumeMove(req: LibVolumeMoveReq): Promise<LibVolumeMoveRes> {
+  return invoke<LibVolumeMoveRes>("lib_volume_move", { req }).catch(throwAppError);
+}
+
 export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
   return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
+}
+
+export function propAnswerAdd(req: PropAnswerAddReq): Promise<PropAnswerAddRes> {
+  return invoke<PropAnswerAddRes>("prop_answer_add", { req }).catch(throwAppError);
+}
+
+export function propAnswerFinalSet(req: PropAnswerFinalSetReq): Promise<PropAnswerFinalSetRes> {
+  return invoke<PropAnswerFinalSetRes>("prop_answer_final_set", { req }).catch(throwAppError);
+}
+
+export function propAnswerRemove(req: PropAnswerRemoveReq): Promise<PropAnswerRemoveRes> {
+  return invoke<PropAnswerRemoveRes>("prop_answer_remove", { req }).catch(throwAppError);
+}
+
+export function propAnswerRevise(req: PropAnswerReviseReq): Promise<PropAnswerReviseRes> {
+  return invoke<PropAnswerReviseRes>("prop_answer_revise", { req }).catch(throwAppError);
+}
+
+export function propArchive(req: PropArchiveReq): Promise<PropArchiveRes> {
+  return invoke<PropArchiveRes>("prop_archive", { req }).catch(throwAppError);
+}
+
+export function propClose(req: PropCloseReq): Promise<PropCloseRes> {
+  return invoke<PropCloseRes>("prop_close", { req }).catch(throwAppError);
+}
+
+export function propClosingGet(req: PropClosingGetReq): Promise<PropClosingGetRes> {
+  return invoke<PropClosingGetRes>("prop_closing_get", { req }).catch(throwAppError);
+}
+
+export function propClosingKeep(req: PropClosingKeepReq): Promise<PropClosingKeepRes> {
+  return invoke<PropClosingKeepRes>("prop_closing_keep", { req }).catch(throwAppError);
+}
+
+export function propClosingRestore(req: PropClosingRestoreReq): Promise<PropClosingRestoreRes> {
+  return invoke<PropClosingRestoreRes>("prop_closing_restore", { req }).catch(throwAppError);
+}
+
+export function propClosingSuggest(req: PropClosingSuggestReq): Promise<PropClosingSuggestRes> {
+  return invoke<PropClosingSuggestRes>("prop_closing_suggest", { req }).catch(throwAppError);
+}
+
+export function propCreate(req: PropCreateReq): Promise<PropCreateRes> {
+  return invoke<PropCreateRes>("prop_create", { req }).catch(throwAppError);
+}
+
+export function propGet(req: PropGetReq): Promise<PropGetRes> {
+  return invoke<PropGetRes>("prop_get", { req }).catch(throwAppError);
+}
+
+export function propList(req: PropListReq): Promise<PropListRes> {
+  return invoke<PropListRes>("prop_list", { req }).catch(throwAppError);
+}
+
+export function propNoteSet(req: PropNoteSetReq): Promise<PropNoteSetRes> {
+  return invoke<PropNoteSetRes>("prop_note_set", { req }).catch(throwAppError);
+}
+
+export function propOrphanHiddenSet(req: PropOrphanHiddenSetReq): Promise<PropOrphanHiddenSetRes> {
+  return invoke<PropOrphanHiddenSetRes>("prop_orphan_hidden_set", { req }).catch(throwAppError);
+}
+
+export function propParticipantAdd(req: PropParticipantAddReq): Promise<PropParticipantAddRes> {
+  return invoke<PropParticipantAddRes>("prop_participant_add", { req }).catch(throwAppError);
+}
+
+export function propParticipantRemove(req: PropParticipantRemoveReq): Promise<PropParticipantRemoveRes> {
+  return invoke<PropParticipantRemoveRes>("prop_participant_remove", { req }).catch(throwAppError);
+}
+
+export function propQuestionSet(req: PropQuestionSetReq): Promise<PropQuestionSetRes> {
+  return invoke<PropQuestionSetRes>("prop_question_set", { req }).catch(throwAppError);
+}
+
+export function propReopen(req: PropReopenReq): Promise<PropReopenRes> {
+  return invoke<PropReopenRes>("prop_reopen", { req }).catch(throwAppError);
+}
+
+export function propRestore(req: PropRestoreReq): Promise<PropRestoreRes> {
+  return invoke<PropRestoreRes>("prop_restore", { req }).catch(throwAppError);
+}
+
+export function propTableGet(req: PropTableGetReq): Promise<PropTableGetRes> {
+  return invoke<PropTableGetRes>("prop_table_get", { req }).catch(throwAppError);
+}
+
+export function propTurnCreate(req: PropTurnCreateReq): Promise<PropTurnCreateRes> {
+  return invoke<PropTurnCreateRes>("prop_turn_create", { req }).catch(throwAppError);
+}
+
+export function propTurnHiddenSet(req: PropTurnHiddenSetReq): Promise<PropTurnHiddenSetRes> {
+  return invoke<PropTurnHiddenSetRes>("prop_turn_hidden_set", { req }).catch(throwAppError);
+}
+
+export function propTurnList(req: PropTurnListReq): Promise<PropTurnListRes> {
+  return invoke<PropTurnListRes>("prop_turn_list", { req }).catch(throwAppError);
+}
+
+export function propTurnOrderSet(req: PropTurnOrderSetReq): Promise<PropTurnOrderSetRes> {
+  return invoke<PropTurnOrderSetRes>("prop_turn_order_set", { req }).catch(throwAppError);
+}
+
+export function propTurnRemove(req: PropTurnRemoveReq): Promise<PropTurnRemoveRes> {
+  return invoke<PropTurnRemoveRes>("prop_turn_remove", { req }).catch(throwAppError);
+}
+
+export function propTurnRestore(req: PropTurnRestoreReq): Promise<PropTurnRestoreRes> {
+  return invoke<PropTurnRestoreRes>("prop_turn_restore", { req }).catch(throwAppError);
+}
+
+export function propTurnUpdate(req: PropTurnUpdateReq): Promise<PropTurnUpdateRes> {
+  return invoke<PropTurnUpdateRes>("prop_turn_update", { req }).catch(throwAppError);
 }
 
 export function pubProgressGet(req: PubProgressGetReq): Promise<PubProgressGetRes> {
@@ -1131,6 +1353,78 @@ export function pubTargetDefaultSet(req: PubTargetDefaultSetReq): Promise<PubTar
 
 export function pubTargetRename(req: PubTargetRenameReq): Promise<PubTargetRenameRes> {
   return invoke<PubTargetRenameRes>("pub_target_rename", { req }).catch(throwAppError);
+}
+
+export function relCreate(req: RelCreateReq): Promise<RelCreateRes> {
+  return invoke<RelCreateRes>("rel_create", { req }).catch(throwAppError);
+}
+
+export function relFamilyGet(req: RelFamilyGetReq): Promise<RelFamilyGetRes> {
+  return invoke<RelFamilyGetRes>("rel_family_get", { req }).catch(throwAppError);
+}
+
+export function relKinshipGet(req: RelKinshipGetReq): Promise<RelKinshipGetRes> {
+  return invoke<RelKinshipGetRes>("rel_kinship_get", { req }).catch(throwAppError);
+}
+
+export function relList(req: RelListReq): Promise<RelListRes> {
+  return invoke<RelListRes>("rel_list", { req }).catch(throwAppError);
+}
+
+export function relOccupantsList(req: RelOccupantsListReq): Promise<RelOccupantsListRes> {
+  return invoke<RelOccupantsListRes>("rel_occupants_list", { req }).catch(throwAppError);
+}
+
+export function relPlaceTree(req: RelPlaceTreeReq): Promise<RelPlaceTreeRes> {
+  return invoke<RelPlaceTreeRes>("rel_place_tree", { req }).catch(throwAppError);
+}
+
+export function relRemovalPreview(req: RelRemovalPreviewReq): Promise<RelRemovalPreviewRes> {
+  return invoke<RelRemovalPreviewRes>("rel_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relRemove(req: RelRemoveReq): Promise<RelRemoveRes> {
+  return invoke<RelRemoveRes>("rel_remove", { req }).catch(throwAppError);
+}
+
+export function relRemovedList(req: RelRemovedListReq): Promise<RelRemovedListRes> {
+  return invoke<RelRemovedListRes>("rel_removed_list", { req }).catch(throwAppError);
+}
+
+export function relRestore(req: RelRestoreReq): Promise<RelRestoreRes> {
+  return invoke<RelRestoreRes>("rel_restore", { req }).catch(throwAppError);
+}
+
+export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
+  return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
+}
+
+export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {
+  return invoke<RelTypeCreateRes>("rel_type_create", { req }).catch(throwAppError);
+}
+
+export function relTypeList(req: RelTypeListReq): Promise<RelTypeListRes> {
+  return invoke<RelTypeListRes>("rel_type_list", { req }).catch(throwAppError);
+}
+
+export function relTypeRemovalPreview(req: RelTypeRemovalPreviewReq): Promise<RelTypeRemovalPreviewRes> {
+  return invoke<RelTypeRemovalPreviewRes>("rel_type_removal_preview", { req }).catch(throwAppError);
+}
+
+export function relTypeRemove(req: RelTypeRemoveReq): Promise<RelTypeRemoveRes> {
+  return invoke<RelTypeRemoveRes>("rel_type_remove", { req }).catch(throwAppError);
+}
+
+export function relTypeRestore(req: RelTypeRestoreReq): Promise<RelTypeRestoreRes> {
+  return invoke<RelTypeRestoreRes>("rel_type_restore", { req }).catch(throwAppError);
+}
+
+export function relTypeSeed(req: RelTypeSeedReq): Promise<RelTypeSeedRes> {
+  return invoke<RelTypeSeedRes>("rel_type_seed", { req }).catch(throwAppError);
+}
+
+export function relUpdate(req: RelUpdateReq): Promise<RelUpdateRes> {
+  return invoke<RelUpdateRes>("rel_update", { req }).catch(throwAppError);
 }
 
 export function searchIndexRebuild(req: SearchIndexRebuildReq): Promise<SearchIndexRebuildRes> {
@@ -1223,6 +1517,10 @@ export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCr
 
 export function tlTimelineList(req: TlTimelineListReq): Promise<TlTimelineListRes> {
   return invoke<TlTimelineListRes>("tl_timeline_list", { req }).catch(throwAppError);
+}
+
+export function tlTimelineRename(req: TlTimelineRenameReq): Promise<TlTimelineRenameRes> {
+  return invoke<TlTimelineRenameRes>("tl_timeline_rename", { req }).catch(throwAppError);
 }
 
 export function tlViewGet(req: TlViewGetReq): Promise<TlViewGetRes> {
@@ -1353,6 +1651,14 @@ export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultReb
   return invoke<VaultRebuildFolderRes>("vault_rebuild_folder", { req }).catch(throwAppError);
 }
 
+export function vaultRegistryList(req: VaultRegistryListReq): Promise<VaultRegistryListRes> {
+  return invoke<VaultRegistryListRes>("vault_registry_list", { req }).catch(throwAppError);
+}
+
+export function vaultRegistrySetPrimary(req: VaultRegistrySetPrimaryReq): Promise<VaultRegistrySetPrimaryRes> {
+  return invoke<VaultRegistrySetPrimaryRes>("vault_registry_set_primary", { req }).catch(throwAppError);
+}
+
 export function vaultRestore(req: VaultRestoreReq): Promise<VaultRestoreRes> {
   return invoke<VaultRestoreRes>("vault_restore", { req }).catch(throwAppError);
 }
@@ -1407,6 +1713,14 @@ export function wikiAliasRemove(req: WikiAliasRemoveReq): Promise<WikiAliasRemov
 
 export function wikiAttributeSet(req: WikiAttributeSetReq): Promise<WikiAttributeSetRes> {
   return invoke<WikiAttributeSetRes>("wiki_attribute_set", { req }).catch(throwAppError);
+}
+
+export function wikiCandidateDecide(req: WikiCandidateDecideReq): Promise<WikiCandidateDecideRes> {
+  return invoke<WikiCandidateDecideRes>("wiki_candidate_decide", { req }).catch(throwAppError);
+}
+
+export function wikiCandidateList(req: WikiCandidateListReq): Promise<WikiCandidateListRes> {
+  return invoke<WikiCandidateListRes>("wiki_candidate_list", { req }).catch(throwAppError);
 }
 
 export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<WikiDefinitionCreateRes> {
@@ -1499,6 +1813,10 @@ export function wikiProfileUnshare(req: WikiProfileUnshareReq): Promise<WikiProf
 
 export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {
   return invoke<WikiProfileVolumeSetRes>("wiki_profile_volume_set", { req }).catch(throwAppError);
+}
+
+export function wikiReviewNext(req: WikiReviewNextReq): Promise<WikiReviewNextRes> {
+  return invoke<WikiReviewNextRes>("wiki_review_next", { req }).catch(throwAppError);
 }
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {

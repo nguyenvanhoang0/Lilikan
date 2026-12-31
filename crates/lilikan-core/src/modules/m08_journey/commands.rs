@@ -4,7 +4,7 @@ mod output;
 pub use goals::*;
 pub use output::*;
 
-use super::{Journey, Milestone, MilestoneScope, SessionFilter, uuid_column};
+use super::{Journey, Milestone, MilestoneScope, uuid_column};
 use crate::common::{
     UtcMs,
     error::AppError,
@@ -14,16 +14,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use ts_rs::TS;
 use uuid::Uuid;
-
-/// Phạm vi lúc mở phiên.
-#[derive(Debug, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum JourSessionFilter {
-    All,
-    Story(StoryId),
-    Standalone(DocId),
-}
 
 /// Phạm vi cột mốc cần đọc.
 #[derive(Debug, Serialize, Deserialize, TS)]
@@ -53,19 +43,40 @@ pub struct JourTarget {
     pub available: bool,
 }
 
-/// Phiên đã khép, giữ nguyên ngày địa phương.
+/// Phần của một bài trong phiên, theo nơi bài thuộc về lúc viết.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourSessionDoc {
+    pub doc_id: DocId,
+    /// Truyện lúc viết, trống là bản thảo độc lập.
+    pub story_id: Option<StoryId>,
+    /// Tiếng gõ thêm, cùng cách đếm với Sản lượng.
+    pub words: i64,
+    /// Trống khi quãng chi tiết đã hết hạn giữ hoặc phiên thiếu căn cứ thời lượng.
+    pub active_ms: Option<i64>,
+}
+
+/// Phiên viết, giữ nguyên ngày địa phương lúc bắt đầu.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourSession {
     pub session_id: Uuid,
     pub local_day: String,
     pub started_utc_ms: UtcMs,
-    pub ended_utc_ms: UtcMs,
+    /// Trống khi phiên đang mở.
+    pub ended_utc_ms: Option<UtcMs>,
+    /// Tác giả còn đang viết phiên này; số của phiên còn tăng.
+    pub open: bool,
     pub end_estimated: bool,
+    /// Thời lượng trong phạm vi đang lọc.
     pub active_ms: Option<i64>,
+    /// Thời lượng của cả phiên.
+    pub total_active_ms: Option<i64>,
     pub scope_id: Option<Uuid>,
     pub doc_id: Option<DocId>,
     pub targets: Vec<JourTarget>,
+    /// Mọi bài đã sửa trong phiên, bài viết lâu nhất trước.
+    pub docs: Vec<JourSessionDoc>,
     pub note_count: i64,
 }
 
@@ -114,42 +125,44 @@ impl From<Milestone> for JourMilestone {
     }
 }
 
-/// Yêu cầu đọc phiên đã khép.
+/// Yêu cầu đọc phiên viết, gồm cả hai ngày đầu và cuối.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourSessionListReq {
     pub from_day: String,
     pub through_day: String,
-    pub filter: JourSessionFilter,
+    pub filter: JourOutputScope,
 }
 
-/// Kết quả đọc phiên đã khép.
+/// Kết quả đọc phiên viết.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct JourSessionListRes {
     pub sessions: Vec<JourSession>,
+    /// Ngày của phiên gần nhất trước kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
+    pub nearest_before_day: Option<String>,
+    /// Ngày của phiên gần nhất sau kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
+    pub nearest_after_day: Option<String>,
 }
 
-/// Đọc phiên đã khép. Giữ lỗi đọc của kho và ca dùng.
+/// Đọc phiên viết có sửa bài trong phạm vi, kể cả phiên đang mở. Giữ lỗi đọc của kho và ca dùng.
 pub fn jour_session_list(
     j: &Journey<'_>,
     req: JourSessionListReq,
 ) -> Result<JourSessionListRes, AppError> {
-    let filter = match req.filter {
-        JourSessionFilter::All => SessionFilter::All,
-        JourSessionFilter::Story(id) => SessionFilter::Story(id),
-        JourSessionFilter::Standalone(id) => SessionFilter::Standalone(id),
-    };
-    let sessions = j
-        .list_sessions(&req.from_day, &req.through_day, filter)?
+    let report = j.list_sessions(&req.from_day, &req.through_day, req.filter.into())?;
+    let sessions = report
+        .sessions
         .into_iter()
         .map(|s| JourSession {
             session_id: s.session_id,
             local_day: s.local_day,
             started_utc_ms: s.started_utc_ms,
             ended_utc_ms: s.ended_utc_ms,
+            open: s.open,
             end_estimated: s.end_estimated,
             active_ms: s.active_ms,
+            total_active_ms: s.total_active_ms,
             scope_id: s.scope_id,
             doc_id: s.doc_id,
             note_count: s.note_count,
@@ -162,9 +175,23 @@ pub fn jour_session_list(
                     available: t.available,
                 })
                 .collect(),
+            docs: s
+                .docs
+                .into_iter()
+                .map(|d| JourSessionDoc {
+                    doc_id: d.doc_id,
+                    story_id: d.story_id,
+                    words: d.words,
+                    active_ms: d.active_ms,
+                })
+                .collect(),
         })
         .collect();
-    Ok(JourSessionListRes { sessions })
+    Ok(JourSessionListRes {
+        sessions,
+        nearest_before_day: report.nearest_before_day,
+        nearest_after_day: report.nearest_after_day,
+    })
 }
 
 /// Yêu cầu đọc ghi chú.

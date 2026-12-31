@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K22`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K22`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–250 | 100–250 | 545 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 268–360 | 268–360 | 351 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–250 | 100–250 | 528 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 268–360 | 268–360 | 311 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 401–426 | 401–426 | 40 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1–40 | 1–40 | 400 |
-| 5 | `app/src/lib/features/wiki-usage/MergeDialog.svelte` | dòng 1–149 | 1–149 | 354 |
+| 5 | `app/src/lib/features/wiki-usage/MergeDialog.svelte` | dòng 1–149 | 1–149 | 363 |
 | 6 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 185–202 | 185–202 | 763 |
 
 ## Mục tiêu

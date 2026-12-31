@@ -8,6 +8,7 @@ use uuid::Uuid;
 use crate::common::{
     UtcMs,
     error::{AppError, FieldError},
+    id::OpId,
 };
 use crate::foundation::n1_vault::{
     object_registry::create_object,
@@ -15,6 +16,7 @@ use crate::foundation::n1_vault::{
 };
 
 /// Đầu vào tạo loại quan hệ tự đặt trong một phạm vi.
+#[derive(Debug, Clone, PartialEq)]
 pub struct CreateRelationType {
     pub scope_id: Uuid,
     pub family_no: Option<i64>,
@@ -41,6 +43,17 @@ pub fn create_relation_type(
     request: CreateRelationType,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    create_relation_type_as(vault, OpId::new(), request, now)
+}
+
+/// Như `create_relation_type`, ID loại là `op_id`. Gửi lại cùng dữ liệu trả ID cũ,
+/// khác dữ liệu trả `conflict.state`.
+pub fn create_relation_type_as(
+    vault: &Vault,
+    op_id: OpId,
+    request: CreateRelationType,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
     let family_no = validate_family(&request)?;
     if !request.directed && request.half_edge {
         return Err(invalid_fields([("half_edge", "invalid")]));
@@ -64,10 +77,35 @@ pub fn create_relation_type(
             .exists([request.scope_id.as_bytes()])?
         {
             require_features(tx, request.scope_id)?;
+            if let Some(id) = created_type(tx, op_id, &request)? {
+                return Ok(id);
+            }
             catalog::seed(tx, request.scope_id, now)?;
+        } else if let Some(id) = created_type(tx, op_id, &request)? {
+            return Ok(id);
         }
-        insert_type(tx, &request, family_no, None, now)
+        insert_type(tx, op_id.0, &request, family_no, None, now)
     })
+}
+
+/// Loại đã tạo ở lượt trước với cùng mã. Mã đang thuộc thứ khác hoặc dữ liệu khác trả
+/// `conflict.state`.
+fn created_type(
+    tx: &rusqlite::Transaction,
+    op_id: OpId,
+    request: &CreateRelationType,
+) -> Result<Option<Uuid>, AppError> {
+    if !tx
+        .prepare("SELECT 1 FROM objects WHERE object_id=?1")?
+        .exists([op_id.0.as_bytes()])?
+    {
+        return Ok(None);
+    }
+    let found = direct::lists::types_by_ids(tx, &[op_id.0])?;
+    match found.get(&op_id.0) {
+        Some(row) if row.spec == *request => Ok(Some(row.id)),
+        _ => Err(AppError::new("conflict.state")),
+    }
 }
 
 /// Bật ghi M3 khi Truyện cho phép cả Wiki và Quan hệ.
@@ -96,12 +134,12 @@ pub fn seed_types(vault: &Vault, scope: Uuid, now: UtcMs) -> Result<(), AppError
 
 fn insert_type(
     tx: &rusqlite::Transaction,
+    type_id: Uuid,
     request: &CreateRelationType,
     family_no: i64,
     code: Option<&str>,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
-    let type_id = Uuid::new_v4();
     let json = |v: &Vec<String>| {
         serde_json::to_string(v)
             .map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
@@ -205,6 +243,7 @@ fn invalid_fields<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> A
 }
 
 mod catalog;
+pub mod commands;
 mod direct;
 mod package;
 #[cfg(test)]

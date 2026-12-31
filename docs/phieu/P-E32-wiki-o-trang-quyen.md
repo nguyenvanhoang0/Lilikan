@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 419 |
 | 4 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 385 |
-| 6 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–142 | 55–142 | 378 |
+| 6 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–142 | 55–142 | 389 |
 | 7 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 382 |
 
 ## Mục tiêu

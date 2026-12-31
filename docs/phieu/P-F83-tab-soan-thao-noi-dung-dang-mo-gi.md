@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F83`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F83`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 252 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 259 |
 | 2 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 188 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 195 |
 | 4 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
-| 5 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 294 |
+| 5 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
 
 ## Mục tiêu
 

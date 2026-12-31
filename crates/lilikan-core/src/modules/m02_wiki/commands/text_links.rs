@@ -204,6 +204,15 @@ pub enum WikiTextLinkPlace {
     Anchor { anchor_id: Uuid },
 }
 
+impl From<WikiTextLinkPlace> for LinkPlace {
+    fn from(place: WikiTextLinkPlace) -> Self {
+        match place {
+            WikiTextLinkPlace::Span { span } => Self::New(span.into()),
+            WikiTextLinkPlace::Anchor { anchor_id } => Self::Anchor(anchor_id),
+        }
+    }
+}
+
 /// Quyết định của tác giả.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -226,6 +235,15 @@ pub enum WikiPreviousTextLink {
     Confirmed { profile_id: Uuid },
     /// Đã từ chối.
     Rejected,
+}
+
+impl From<DecidedAs> for WikiPreviousTextLink {
+    fn from(previous: DecidedAs) -> Self {
+        match previous {
+            DecidedAs::Confirmed { profile_id } => Self::Confirmed { profile_id },
+            DecidedAs::Rejected => Self::Rejected,
+        }
+    }
 }
 
 /// Yêu cầu ghi quyết định cho một chỗ.
@@ -270,10 +288,7 @@ pub fn wiki_text_link_decide(
             op_id: req.op_id,
             target: req.target,
             expected_rev: req.expected_rev,
-            place: match req.place {
-                WikiTextLinkPlace::Span { span } => LinkPlace::New(span.into()),
-                WikiTextLinkPlace::Anchor { anchor_id } => LinkPlace::Anchor(anchor_id),
-            },
+            place: req.place.into(),
             decision: match req.decision {
                 WikiTextLinkDecision::Confirm { profile_id } => {
                     LinkDecision::Confirm { profile_id }
@@ -287,10 +302,7 @@ pub fn wiki_text_link_decide(
     Ok(WikiTextLinkDecideRes {
         anchor_id: decided.anchor_id,
         link_id: decided.link_id,
-        previous: decided.previous.map(|previous| match previous {
-            DecidedAs::Confirmed { profile_id } => WikiPreviousTextLink::Confirmed { profile_id },
-            DecidedAs::Rejected => WikiPreviousTextLink::Rejected,
-        }),
+        previous: decided.previous.map(Into::into),
     })
 }
 

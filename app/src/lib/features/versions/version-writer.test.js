@@ -47,6 +47,8 @@ class Desk {
   // Lệnh ghi sau cùng: "refuse" là lõi từ chối, "lose" là đã ghi mà mất phản hồi, "drop" là chưa tới lõi.
   fail = null;
   unsaved = false;
+  // Đọc danh sách để giữ mốc trước khi khôi phục lỗi hay quá hạn.
+  markError = null;
 
   constructor() {
     this.#addVersion("v1", null);
@@ -58,6 +60,7 @@ class Desk {
       endSession: async () => {
         this.log.push("end");
         if (this.unsaved) return false;
+        if (this.markError) throw this.markError;
         this.editing = false;
         return true;
       },
@@ -360,4 +363,19 @@ test("bấm hai lần khi đang ghi chỉ ghi một lượt", async () => {
   ]);
   assert.equal(a, b);
   assert.equal(desk.versions.length, 2);
+});
+
+test("a mark that cannot be kept before a restore fails without writing or reopening", async () => {
+  const desk = new Desk();
+  desk.markError = error("op.timeout");
+  const result = await desk.writer.run({
+    kind: "restore",
+    revisionId: "v1-r1",
+  });
+  assert.equal(result.status, "failed");
+  assert.equal(result.error.code, "op.timeout");
+  // Làm lại từ đầu, không gửi lại yêu cầu nào.
+  assert.equal(result.retry, null);
+  // Khung đã tự mở lại trước khi ném.
+  assert.deepEqual(desk.log, ["end"]);
 });

@@ -530,6 +530,7 @@ test("offers no write in a read-only vault", async ({ page }) => {
     "Đổi tên…",
     "Nhãn…",
     "Tên khác…",
+    "Gộp với hồ sơ khác…",
     "Sao chép sang Truyện… Kho đang mở chỉ đọc",
     "Lưu trữ…",
   ]);
