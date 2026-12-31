@@ -113,6 +113,6 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 **Chỗ chạm:** #1523 ở `features/transfer/` (`transfer.ts`, `vi.json`); #1547, #1461 ở `import/mod.rs`; #1547 ở `package/incoming.rs`. Bên gộp sau lấy main.
 
-**Câu hỏi cho TL:** nhập gói không thuộc công cụ nào bật tắt được, nên màn không có trạng thái «công cụ tắt» mà Hợp đồng nêu. Có cần gắn vào mã tính năng nào không?
+**Quyết định TL 31/12:** nhập gói luôn dùng được, không gắn mã tính năng, nên màn không có trạng thái «công cụ tắt».
 
 **Tiêu hao:** 3 phiên, hai phiên đầu quanh mốc 150k ngữ cảnh.
