@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.243 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 860 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 883 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 631 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.070 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 324–401 | 324–401 | 192 |
 | 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 149 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 156 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 157 |
 
 ## Mục tiêu
 
@@ -80,19 +80,20 @@ Giao diện.
 
 ## Bàn giao
 
-- **Đã đọc:** 9/9, và báo cáo mô phỏng vòng 2. Đọc thêm phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
-- **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Lõi mới: `create_full_proposition`, `set_final_answers`, `remove_answer`, `remove_turn`, `restore_turn`, `list_summaries`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có từ trước). Tài liệu 11, dòng M6.
-- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` vẫn hiện, không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đọc từ danh sách, trừ lúc Timeline tắt vì danh sách thiếu cảnh. `prop_turn_order_set` chỉ nhận ID, chỗ lấy theo việc đầu. Ô của bảng chỉ mang `shown` khi khác `held`.
-- **Ca đỏ:** trả ba chỗ sửa về mã cũ thì bốn ca đỏ đúng lỗi: hai ca thứ tự, ca dời lượt khi tắt Timeline, ca Hoàn tác hai lần. Hai đột biến ở phần mới làm đỏ ba ca nữa. Lệnh mới không có mã cũ để chạy đỏ.
-- **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`, theo mục «Thứ tự khi tắt Timeline».
+- **Đã đọc:** 9/9, mô phỏng vòng 2, Quyết định TL 31/12 trên #1576. Đọc thêm: phần còn lại của `m06_prop/`, `n2_library/review.rs`, P-E42.
+- **Đã xong:** 28 lệnh `prop_*` ở `m06_prop/commands`, adapter `src-tauri/src/proposition.rs`. Sửa: `restore_closing` nhận lượt gửi lại; `reorder_turns` giữ các số chỗ đó đang có; `last_sort` xét cả Chương khi không có thứ tự cảnh. Mệnh đề có tên ở Lưu trữ (Cần xử lý đã có). Tài liệu 11, dòng M6.
+- **Ba điểm TL thêm:** `stored_place` ở mỗi lượt; `sort` khi sửa lượt; dời lượt chạm số cảnh khác thì đánh lại số. Số đẩy ra xa chỗ cũ, không đánh lại từ 1, để `sort` cũ của Hoàn tác còn đúng.
+- **Điểm nối cho P-E42:** `prop_list` trả `marks`, nhãn từng người tại `at`; mệnh đề bắt đầu sau `at` không có nhãn. `prop_turn_remove` gửi lại trả `turn` trống, khi đó màn dùng lượt đã đọc từ danh sách. Ô của bảng chỉ mang `shown` khi khác `held`.
+- **Ca đỏ:** bốn ca đỏ khi trả ba chỗ sửa về mã cũ; hai ca đỏ khi bỏ phép đánh lại số; ba ca đỏ với hai đột biến ở phần mới.
+- **Đổi kỳ vọng một ca cũ:** `reordering_recounts_the_table`, số `1, 2, 3` thành `2, 3, 4`.
 - **Đo (bản debug, Linux):** `list_summaries` 1.000 mệnh đề, 2.000 lượt: 320 ms, đọc mạch kể một lần. `prop_table_get` 102 cột, 200 lượt qua IPC: 245 ms, JSON 1,44 MB.
 - **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*`, `cargo test` (ba ca `p_c13_round_*` đỏ vì máy chạy bằng root, xanh bằng tài khoản thường); `app/` check, lint, prettier, build, 643 ca Node. Playwright để CI.
 - **Còn mở:** CI; màn (P-E42).
-- **Tiêu hao:** một phiên, vượt mốc 150k token ngữ cảnh; không đo được phần trăm hạn mức.
+- **Tiêu hao:** một phiên, vượt mốc 150k token; không đo được hạn mức.
 
 **Câu hỏi cho TL:**
 
-1. Timeline tắt thì `prop_turn_list` để trống cảnh, nên màn không biết việc nào cùng cảnh để đổi thứ tự; gửi cả Chương thì `conflict.state`. Đề xuất: P-E42 ẩn nút đổi thứ tự lúc đó.
+1. **Tạo** lượt ở cảnh trước vẫn lấy số lớn nhất của cả mệnh đề, nên tắt Timeline thì nó đứng sau cảnh kế. Chưa đánh lại số lúc tạo: gửi lại `prop_turn_create` so với số suy lại (P-M41) nên sẽ báo xung đột oan. TL cho đổi phép so đó không?
 2. Bỏ được cả đáp án cuối cùng còn lại, vì phiếu chỉ cấm khi có lượt dùng, dù lúc tạo phải có ít nhất một. Giữ vậy không?
 3. Gửi lại `prop_create` mà bỏ `first_turn` thì vẫn thành công: không phân biệt được với lượt tác giả thêm sau, vì phiếu không cho dựng sổ biên nhận.
 4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`; phiếu chỉ nói dấu và phép lọc tính tại đó.
