@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  gatheredVolumeNumber,
   lastPlace,
   moveChapters,
   numberChapters,
@@ -196,3 +197,19 @@ test("groups numbers into ranges", () => {
   ]);
   assert.deepEqual(numberRanges([]), []);
 });
+
+// Nghiệm thu P-A96 phần 2 ca 1, 5: cùng luật với `place_gathered_volume` của lõi.
+for (const [name, text, ids, expected] of [
+  ["told before the first volume", "a b c1 d2", ["a", "b"], 1],
+  ["told between two volumes", "a1 b c2", ["b"], 2],
+  ["told last", "a1 b2 c", ["c"], 3],
+  ["a volume that loses its first chapter", "a1 b1", ["a"], 1],
+  ["volumes without chapters are no anchor", "a b2", ["a"], 2],
+])
+  test(`a gathered volume gets its number: ${name}`, () => {
+    const story = {
+      chapters: chapters(text),
+      volumes: [{ volume_id: "1" }, { volume_id: "2" }],
+    };
+    assert.equal(gatheredVolumeNumber(story, ids, "keep"), expected);
+  });

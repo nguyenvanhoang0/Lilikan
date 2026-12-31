@@ -1,8 +1,9 @@
 //! Điều kiện mở lại cấu trúc trống theo 17 §6.10, trong giao dịch của lệnh Thêm.
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
+use super::VolumeLifecycleHook;
 use crate::{
     common::{
         error::AppError,
@@ -61,11 +62,27 @@ pub(super) fn is_empty_volume(conn: &Connection, volume: VolumeId) -> Result<boo
     Ok(conn.query_row(&sql, [volume.to_bytes()], |row| row.get(0))?)
 }
 
+/// Có mô-đun nào còn giữ mục ở Quyển không, kể cả mục đang Lưu trữ. N2 không đọc bảng mô-đun.
+pub(super) fn held_by_modules(
+    tx: &Transaction<'_>,
+    volume: VolumeId,
+    hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<bool, AppError> {
+    for hook in hooks {
+        if hook.holds_items(tx, volume)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Quyển trống tạo gần nhất. Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của `hooks` thì không trống.
 pub(super) fn empty_volume(
-    conn: &Connection,
+    tx: &Transaction<'_>,
     story: StoryId,
+    hooks: &[&dyn VolumeLifecycleHook],
 ) -> Result<Option<VolumeId>, AppError> {
-    let mut candidates = conn.prepare(&format!(
+    let mut candidates = tx.prepare(&format!(
         "SELECT v.volume_id FROM volumes v WHERE v.story_id = ?1 AND {EMPTY_VOLUME}
          ORDER BY v.created_utc_ms DESC, v.sort_key DESC, v.volume_id DESC",
     ))?;
@@ -74,7 +91,7 @@ pub(super) fn empty_volume(
     })?;
     for row in rows {
         let volume = row?;
-        if is_active(conn, volume.0, "volume")? {
+        if is_active(tx, volume.0, "volume")? && !held_by_modules(tx, volume, hooks)? {
             return Ok(Some(volume));
         }
     }
@@ -86,16 +103,19 @@ pub(super) fn empty_last_chapter(
     context: ContextId,
     container: Option<VolumeId>,
 ) -> Result<Option<(ChapterId, DocId)>, AppError> {
-    // Dùng thứ tự mạch như read_chapters, nhưng dừng ở Chương còn hoạt động đầu tiên.
-    // Lọc chỗ chứa và nội dung sau bước đó, để tránh lấy Chương ở giữa mạch.
+    // Dùng thứ tự mạch như read_chapters, nhưng dừng ở Chương còn hoạt động đầu tiên. Có Quyển thì
+    // chỉ xét Chương của Quyển đó, không thì xét cả mạch rồi mới so chỗ chứa, để tránh lấy Chương
+    // ở giữa mạch.
     let mut candidates = conn.prepare(
         "SELECT c.chapter_id, p.volume_id, c.title = '' AND c.kind_id = 'main'
          FROM chapter_placements p JOIN chapters c USING (chapter_id)
          LEFT JOIN volumes v ON v.volume_id = p.volume_id
          WHERE p.context_id = ?1 AND c.detached = 0 AND (p.volume_id IS NULL OR v.detached = 0)
+           AND (?2 IS NULL OR p.volume_id = ?2)
          ORDER BY p.sort_key DESC, c.chapter_id DESC",
     )?;
-    let rows = candidates.query_map([context.to_bytes()], |row| {
+    let volume_id = container.map(|id| id.to_bytes());
+    let rows = candidates.query_map(params![context.to_bytes(), volume_id], |row| {
         Ok((
             row.get(0).map(ChapterId::from_bytes)?,
             row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),

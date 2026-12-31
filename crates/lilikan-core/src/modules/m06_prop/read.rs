@@ -83,7 +83,7 @@ fn apply_current_chapters<'a>(
     Ok(())
 }
 
-fn set_current_chapters(order: &NarrativeOrder, propositions: &mut [Proposition]) {
+pub(super) fn set_current_chapters(order: &NarrativeOrder, propositions: &mut [Proposition]) {
     for p in propositions {
         p.chapter = order.current_chapter(p.chapter, p.scene);
     }
@@ -113,28 +113,7 @@ pub fn list_propositions<'a>(
     ctx: ContextId,
     f: Filter,
 ) -> Result<Vec<Proposition>, AppError> {
-    let mut stmt = tx.prepare(
-        "SELECT p.proposition_id
-             FROM prop_propositions p
-             JOIN objects o ON o.object_id=p.proposition_id
-             WHERE p.context_id=?1
-             AND o.lifecycle='active'
-             AND o.presence='present'
-             AND (?2 IS NULL OR (p.status='closed')=?2)
-             AND (?3 IS NULL OR EXISTS(SELECT 1
-             FROM prop_participants t
-             WHERE t.context_id=p.context_id
-             AND t.proposition_id=p.proposition_id
-             AND t.subject_id=?3))
-             ORDER BY p.created_utc_ms, p.proposition_id",
-    )?;
-    let mut found = stmt
-        .query_map(
-            params![ctx.to_bytes(), f.closed, f.subject.map(|x| x.into_bytes())],
-            |r| uuid(r, 0),
-        )?
-        .map(|id| read_one(tx, ctx, id?))
-        .collect::<Result<Vec<_>, AppError>>()?;
+    let mut found = filtered(tx, ctx, &f)?;
     let standing = match f.standing {
         Some(wanted) => Some((wanted, ClosingMap::load(tx, timeline, ctx)?)),
         None => None,
@@ -157,4 +136,34 @@ pub fn list_propositions<'a>(
         found = kept;
     }
     Ok(found)
+}
+
+/// Mệnh đề đang hoạt động khớp phần lọc đọc được từ hàng: đóng hay mở, người tham gia.
+/// Chương còn là Chương đã lưu.
+pub(super) fn filtered(
+    tx: &Transaction,
+    ctx: ContextId,
+    f: &Filter,
+) -> Result<Vec<Proposition>, AppError> {
+    let mut stmt = tx.prepare(
+        "SELECT p.proposition_id
+             FROM prop_propositions p
+             JOIN objects o ON o.object_id=p.proposition_id
+             WHERE p.context_id=?1
+             AND o.lifecycle='active'
+             AND o.presence='present'
+             AND (?2 IS NULL OR (p.status='closed')=?2)
+             AND (?3 IS NULL OR EXISTS(SELECT 1
+             FROM prop_participants t
+             WHERE t.context_id=p.context_id
+             AND t.proposition_id=p.proposition_id
+             AND t.subject_id=?3))
+             ORDER BY p.created_utc_ms, p.proposition_id",
+    )?;
+    stmt.query_map(
+        params![ctx.to_bytes(), f.closed, f.subject.map(|x| x.into_bytes())],
+        |r| uuid(r, 0),
+    )?
+    .map(|id| read_one(tx, ctx, id?))
+    .collect()
 }

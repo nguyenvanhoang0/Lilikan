@@ -16,6 +16,27 @@ impl Graph {
             _ => None,
         })
     }
+    /// Các từ của riêng một đường.
+    pub(super) fn terms_of(
+        &self,
+        profile_id: Uuid,
+        role: Role,
+        people: &[Uuid],
+        seniority: Option<Ordering>,
+    ) -> std::collections::BTreeSet<Term> {
+        let mut kin = Kin {
+            profile_id,
+            role,
+            terms: vec![],
+            via: vec![],
+            adopted: false,
+            half: false,
+            former: false,
+            certain: true,
+        };
+        self.add_terms(&mut kin, people, &|_, _| seniority);
+        kin.terms.into_iter().collect()
+    }
     pub(super) fn add_terms(
         &self,
         k: &mut Kin,

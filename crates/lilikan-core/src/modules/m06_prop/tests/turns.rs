@@ -1821,6 +1821,7 @@ fn proposition_without_a_start_chapter_reads() {
 
 mod answers;
 mod before_story;
+mod commands;
 mod note;
 mod orphans;
 mod quote;

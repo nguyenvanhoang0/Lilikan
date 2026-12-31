@@ -20,6 +20,10 @@
     place?: Place;
     side?: "before" | "after";
     actions?: Snippet;
+    // Đứng cạnh bản kia: lề hẹp để chữ còn đủ rộng.
+    compared?: boolean;
+    // Nơi dùng đã có đầu riêng: `heading` chỉ còn là tên vùng.
+    bare?: boolean;
   }
 
   let {
@@ -29,9 +33,10 @@
     place,
     side = "before",
     actions,
+    compared = false,
+    bare = false,
   }: Props = $props();
 
-  const id = $props.id();
   // Dấu đi kèm chữ, để nhận ra kiểu khác mà không cần nhìn màu.
   const SIGNS: Readonly<Record<PlaceKind, string>> = {
     added: "+",
@@ -59,18 +64,21 @@
   });
 </script>
 
-<section class="pane" aria-labelledby={`${id}-heading`}>
-  <header>
-    <h2 id={`${id}-heading`}>{heading}</h2>
-    <span class="scope">{t("versions.side.read_only")}</span>
-    {@render actions?.()}
-  </header>
+<section class="pane" aria-label={heading}>
+  {#if !bare}
+    <header>
+      <h2>{heading}</h2>
+      <span class="scope">{t("versions.side.read_only")}</span>
+      {@render actions?.()}
+    </header>
+  {/if}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Vùng cuộn phải tới được bằng bàn phím.) -->
   <div
     class="text"
+    class:beside={compared}
     role="group"
     tabindex="0"
-    aria-labelledby={`${id}-heading`}
+    aria-label={heading}
     lang="vi"
     bind:this={area}
     data-pane-text
@@ -97,9 +105,12 @@
             </span>
           {/if}
           <p>
-            {#each runsOf(node) as { text, bold, italic }, run (run)}<span
+            {#each runsOf(node) as { text, bold, italic, underline, strike, link }, run (run)}<span
                 class:bold
                 class:italic
+                class:underline={underline || link}
+                class:strike
+                class:link
               >
                 {text}
               </span>{/each}
@@ -163,6 +174,10 @@
     line-height: var(--line-height-writing);
   }
 
+  .text.beside {
+    padding-inline: var(--space-2);
+  }
+
   .text:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
@@ -173,6 +188,10 @@
     padding: var(--space-1) var(--space-3);
     border-inline-start: var(--focus-ring-width) solid transparent;
     border-radius: var(--radius-paper);
+  }
+
+  .beside .block {
+    padding-inline: var(--space-2);
   }
 
   .heading {
@@ -219,6 +238,22 @@
 
   .italic {
     font-style: italic;
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .strike {
+    text-decoration-line: line-through;
+  }
+
+  .underline.strike {
+    text-decoration-line: underline line-through;
+  }
+
+  .link {
+    color: var(--color-accent);
   }
 
   hr {

@@ -107,7 +107,10 @@
   });
 
   const isMenu = (slot: Slot) =>
-    slot === "style" || slot === "insert" || slot === "more";
+    slot === "style" ||
+    slot === "insert" ||
+    slot === "extra" ||
+    slot === "more";
   // Không có Doc để sửa thì mọi nút mờ mà thanh vẫn đứng yên, kể cả Tìm và ⋯ (Quyết định TL 28/12, #834).
   const isDisabled = (slot: Slot) =>
     docEditor() === null || (slot !== "more" && isToolDisabled(slot, snapshot));
@@ -129,7 +132,8 @@
   }
 
   function usualTip(slot: Slot): string {
-    if (slot === "insert") return t("studio.format.insert_tip");
+    if (slot === "insert" || slot === "extra")
+      return t(`studio.format.${slot}_tip`);
     if (isMenu(slot)) return labelOf(slot);
     return t("studio.format.tip", {
       label: labelOf(slot),
@@ -139,7 +143,8 @@
 
   function textOf(slot: Slot): string | null {
     if (slot === "style") return styleName(snapshot.level);
-    if (slot === "insert") return t("studio.format.insert");
+    if (slot === "insert" || slot === "extra")
+      return t(`studio.format.${slot}`);
     if (slot === "search") return t("studio.format.search");
     return null;
   }
@@ -153,7 +158,10 @@
       return;
     }
     const inserting =
-      command.type === "symbol" || command.type === "sceneBreak";
+      command.type === "symbol" ||
+      command.type === "sceneBreak" ||
+      // Hộp Liên kết đóng thì focus về vùng viết.
+      command.type === "link";
     // Menu đóng làm mất mục đang có focus: trả về nút mở trước khi lệnh chạy.
     if (keyboard && !inserting && from) slotButton(from)?.focus();
     docEditor()?.format.run(command, !keyboard || inserting);
@@ -244,7 +252,7 @@
           </svg>
         {/if}
         {#if text !== null}<span>{text}</span>{/if}
-        {#if slot === "style" || slot === "insert"}
+        {#if slot === "style" || slot === "insert" || slot === "extra"}
           <span class="caret" aria-hidden="true">▾</span>
         {/if}
       </button>

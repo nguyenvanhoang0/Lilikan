@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** Khởi động, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ). TL sửa 30/12 theo mô phỏng [#1484](https://github.com/nguyenvanhoang0/Lilikan/pull/1484). TL chốt 30/12 theo mô phỏng vòng 2 [#1493](https://github.com/nguyenvanhoang0/Lilikan/pull/1493). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 250–460 | 250–460 | 703 |
-| 2 | `crates/lilikan-core/src/foundation/n4_versions/tests/continue_writing.rs` | dòng 490–540 | 490–540 | 139 |
-| 3 | `app/src/app/App.svelte` | dòng 1233–1274 | 1233–1274 | 224 |
-| 4 | `app/src/app/App.svelte` | dòng 1844–1869 | 1844–1869 | 41 |
-| 5 | `src-tauri/src/editor.rs` | dòng 261–296 | 261–296 | 155 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 212 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 250–460 | 250–460 | 690 |
+| 2 | `crates/lilikan-core/src/foundation/n4_versions/tests/continue_writing.rs` | dòng 490–540 | 490–540 | 158 |
+| 3 | `app/src/app/App.svelte` | dòng 1233–1274 | 1233–1274 | 241 |
+| 4 | `app/src/app/App.svelte` | dòng 1844–1869 | 1844–1869 | 82 |
+| 5 | `src-tauri/src/editor.rs` | dòng 261–296 | 261–296 | 172 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 289 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–147 | 50–147 | 294 |
-| 8 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 205–237 | 205–237 | 165 |
+| 8 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 205–237 | 205–237 | 69 |
 
 ## Mục tiêu
 
@@ -67,15 +67,16 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1582 đã duyệt Đạt.
 
 ## Không làm
 
@@ -83,4 +84,18 @@ Phục hồi từ bản sao lưu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8, mô phỏng #1484, #1493. Ca 1b: `ed_doc_open` dùng cùng phép dò.
+- **Đã xong** Mốc cũ hỏng thì Viết tiếp mở bản mới nhất ở đầu bài, để lại một dòng `damaged_revision` cho mỗi mốc. Màn đọc điểm lỗi có thêm «Mở Thư viện».
+- **Giao dịch** Lỗi đọc đĩa làm SQLite tự lùi giao dịch; trang hỏng cấu trúc (`io.unreadable`, gặp ở Chương dài) làm nó từ chối commit. `n3_editor/history.rs` gặp mốc hỏng kiểu nào cũng bỏ giao dịch, chạy lại lượt mở một lần, bỏ qua mốc đó.
+- **Vòng 1** Sửa 1 Chặn (`io.unreadable`), 1 Nên sửa (ca 4 ở kho chỉ đọc). Ca mới `a_malformed_page_in_history_still_opens`; ca 1b, 2, 3, 7 chạy cả hai kiểu hỏng. `cargo test -p lilikan-core --lib continue_writing` trước khi sửa đỏ bốn ca (ca mới, 1b, 2, 7) vì «database disk image is malformed», sau khi sửa xanh. Kịch bản của người duyệt đạt ở 3.000 đến 10.000 chữ.
+- **Điểm nối** `Editor::take_damaged_history()` trả mã chưa báo; adapter gọi sau `ed_resume_get`, `ed_doc_open`. `Recorder::damaged_revision(code)`. Kiểu trả của lệnh không đổi.
+- **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
+- **Ca đỏ** trên mã cũ: ca 1, 2, 7, lỗi đĩa ở lõi; ca 3, 4, 6 ở Playwright. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng. Hồi quy: ca 3 ở lõi, ca 5.
+- **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
+- **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho» cũ. Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
+- **Kiểm** (Linux) bộ kiểm ở `AGENTS.md` đạt, trừ ba ca lõi `p_c13_…` tệp chỉ đọc đỏ vì máy chạy bằng root, đạt bằng người dùng thường. Playwright 232 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243, không phải bản ghim); cả bộ chờ CI.
+- **Còn mở** CI ở commit cuối. Đã lấy `main` có #1578: `damaged_revision` nay nằm trong bảng `SampleKind` của P-G41. Còn chạm #1556 (`diagnostics/`), #1487, #1565 (danh mục), #1435, #1521, #1545, #1570 (`App.svelte`, `vi.json`).
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** Tên `damaged_revision` do người làm đặt; giữ không?
+
+**Đóng phiếu (TL, 31/12):** PR #1582 đã gộp vào `main` qua PR ghép #1612.

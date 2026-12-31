@@ -20,12 +20,12 @@
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 95 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 359 |
-| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 117 |
+| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 384 |
+| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 107 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 32 |
+| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 25 |
 
 ## Mục tiêu
 

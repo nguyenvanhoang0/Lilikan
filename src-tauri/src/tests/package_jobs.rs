@@ -11,6 +11,7 @@ use crate::state::AppState;
 
 mod automatic;
 mod backup;
+mod library;
 
 #[test]
 fn job_status_reads_committed_progress_and_cancel_keeps_done() {
@@ -555,6 +556,119 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
     let imported = target.call("lib_story_get", json!({"story_id": story_id}));
     assert_eq!(imported["story"]["story_id"], story["story_id"]);
     assert_eq!(imported["chapter_count"], 1);
+}
+
+#[test]
+fn a_picked_package_folder_is_asked_for_once() {
+    // Nghiệm thu P-E28: chọn thư mục gói, xem trước trả đường dẫn, nhập gửi lại đúng đường dẫn đó.
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let [source_folder, target_folder, packages] =
+        ["source", "target", "packages"].map(|name| root.path().join(name));
+    for folder in [&source_folder, &target_folder, &packages] {
+        std::fs::create_dir(folder).unwrap();
+    }
+    let source = Harness::with_picker(&root.path().join("source-data"), Some(source_folder));
+    source.open_vault();
+    let story = source.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    source.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story["story_id"],
+            "context_id": null, "volume_id": null}),
+    );
+    let package = story_package(&source, &story["story_id"], &packages);
+
+    let asked = Arc::new(AtomicUsize::new(0));
+    let (count, picked) = (asked.clone(), package.clone());
+    let target = Harness::start(AppState::new(
+        root.path().join("target-data"),
+        Box::new(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+            Some(picked.clone())
+        }),
+        None,
+    ));
+    target.call(
+        "vault_open",
+        json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder, "create_new": true}),
+    );
+    let kinds = |preview: &serde_json::Value, state: &str| -> Vec<(String, u64)> {
+        preview["kind_counts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| {
+                let count = row[state].as_u64().unwrap();
+                (row["kind"].as_str().unwrap().to_owned(), count)
+            })
+            .collect()
+    };
+    let expected = [("chapter".to_owned(), 1), ("story".to_owned(), 1)];
+
+    let preview = target.call(
+        "vault_import_preview",
+        json!({"op_id": Uuid::new_v4(), "package_path": null, "source": "folder"}),
+    );
+    assert_eq!(preview["package_path"], json!(package));
+    assert_eq!(kinds(&preview, "new"), expected);
+    assert_eq!(preview["conflicts"], json!([]));
+    assert_eq!(preview["story_copy_blocked"], json!(null));
+
+    let job = Uuid::new_v4();
+    target.call(
+        "vault_import",
+        json!({"op_id": job, "package_path": preview["package_path"], "decisions": {},
+            "allow_partial": false}),
+    );
+    let status = finish(&target, job);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+
+    // Nhập lại lần hai: mọi mục trùng hệt, Kệ vẫn một Truyện.
+    let again = target.call(
+        "vault_import_preview",
+        json!({"op_id": Uuid::new_v4(), "package_path": preview["package_path"]}),
+    );
+    assert_eq!(
+        kinds(&again, "new"),
+        [("chapter".into(), 0), ("story".into(), 0)]
+    );
+    assert_eq!(kinds(&again, "same"), expected);
+    let shelf = target.call(
+        "lib_shelf_list",
+        json!({"offset": null, "limit": null, "title_filter": null, "sort": null}),
+    );
+    assert_eq!(shelf["total_stories"], 1);
+}
+
+/// Gói một Truyện của kho đang mở, ở dạng thư mục.
+fn story_package(
+    app: &Harness,
+    story_id: &serde_json::Value,
+    destination: &std::path::Path,
+) -> std::path::PathBuf {
+    use lilikan_core::foundation::n1_vault::package::{
+        CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, capture_package,
+    };
+
+    let session = app.state().session().unwrap();
+    let request = CaptureRequest {
+        destination,
+        job_id: Uuid::new_v4(),
+        scope: PackageScope::Story(serde_json::from_value(story_id.clone()).unwrap()),
+        history: HistoryPolicy::Full,
+        policy_version: 1,
+        config_version: 1,
+    };
+    let package = capture_package(&session.vault, &request, &CodecRegistry::default(), || {
+        false
+    })
+    .unwrap();
+    package.directory
 }
 
 pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {

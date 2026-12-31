@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Hành trình viết.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md), mục 1 (đỏ). TL đã tìm trong mã: sao lưu ghi `journal.sqlite3` vào gói, hộp Phục hồi ghi «Có kèm», còn `crates/lilikan-core/src/foundation/n1_vault/rebuild/` không đọc tệp đó. Trái dòng 575 của đặc tả lưu trữ. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
 
 ## Mục lục đọc
 

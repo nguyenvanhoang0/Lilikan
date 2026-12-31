@@ -1,21 +1,15 @@
 //! Đọc Markdown: đúng tập mà `export/markdown.rs` sinh ra, cộng danh sách và dấu ngăn cảnh.
-//! Thứ ngoài tập (liên kết, bảng, trích dẫn, khối mã) giữ nguyên chữ.
+//! Thứ ngoài tập (ảnh, bảng, trích dẫn, khối mã) giữ nguyên chữ.
 
+mod inline;
+
+use self::inline::inline;
 use super::{
     label::is_scene_break,
     limits::{Budget, Limits},
-    model::{
-        Block, BlockKind, Inline, Loss, Manuscript, ManuscriptFormat, Marks, Report, finish,
-        push_text,
-    },
-    plain::append_line,
+    model::{Block, BlockKind, Loss, Manuscript, ManuscriptFormat, Report, finish},
 };
-use crate::{
-    common::error::AppError,
-    foundation::n1_vault::export::markdown::{commonmark_punctuation, unicode_symbol},
-};
-
-const EMPTY_COMMENT: &str = "<!---->";
+use crate::common::error::AppError;
 
 pub(super) fn read(text: &str, stem: &str, limits: Limits) -> Result<Manuscript, AppError> {
     let mut parser = Parser {
@@ -63,10 +57,11 @@ impl Parser {
         let trimmed = line.trim();
         if let Some((level, content)) = heading(line.trim_start(), self.blocks.is_empty()) {
             self.close()?;
+            let content = inline(content, &mut self.report);
             return self.push(Block {
                 kind: BlockKind::Heading(level),
                 label: None,
-                content: inline(content),
+                content,
             });
         }
         if is_scene_break(trimmed) {
@@ -102,10 +97,11 @@ impl Parser {
         let Some((label, text)) = self.open.take() else {
             return Ok(());
         };
+        let content = inline(text.trim_end(), &mut self.report);
         self.push(Block {
             kind: BlockKind::Paragraph,
             label,
-            content: inline(text.trim_end()),
+            content,
         })
     }
 
@@ -146,233 +142,4 @@ fn list_item(line: &str) -> Option<(&str, &str)> {
     };
     let (label, rest) = line.split_at(marker);
     (rest.starts_with([' ', '\t']) && !rest.trim().is_empty()).then_some((label, rest.trim_start()))
-}
-
-enum Token {
-    Text(String),
-    Break,
-    Delimiter(Delimiter),
-}
-
-struct Delimiter {
-    symbol: char,
-    count: usize,
-    original: usize,
-    opens: bool,
-    closes: bool,
-}
-
-fn inline(source: &str) -> Vec<Inline> {
-    let mut tokens = tokenize(source);
-    let (bold, italic) = pair_delimiters(&mut tokens);
-    let mut content = Vec::new();
-    let (mut bold_depth, mut italic_depth) = (0, 0);
-    for (index, token) in tokens.into_iter().enumerate() {
-        bold_depth += bold[index];
-        italic_depth += italic[index];
-        let marks = Marks {
-            bold: bold_depth > 0,
-            italic: italic_depth > 0,
-        };
-        match token {
-            Token::Text(text) => push_text(&mut content, &text, marks),
-            Token::Break => content.push(Inline::Break),
-            // Dấu không ghép được cặp là chữ thường.
-            Token::Delimiter(delimiter) => {
-                let literal: String = (0..delimiter.count).map(|_| delimiter.symbol).collect();
-                push_text(&mut content, &literal, marks);
-            }
-        }
-    }
-    content
-}
-
-fn tokenize(source: &str) -> Vec<Token> {
-    let mut tokens = Vec::new();
-    let mut text = String::new();
-    let mut at = 0;
-    while let Some(character) = source[at..].chars().next() {
-        let rest = &source[at..];
-        let mut length = character.len_utf8();
-        match character {
-            '\\' => match rest[1..].chars().next() {
-                Some('\n') => {
-                    flush(&mut text, &mut tokens);
-                    tokens.push(Token::Break);
-                    length = 2;
-                }
-                Some(escaped) if escaped.is_ascii_punctuation() => {
-                    text.push(escaped);
-                    length = 2;
-                }
-                _ => text.push('\\'),
-            },
-            '\n' => {
-                if text.ends_with("  ") {
-                    text.truncate(text.trim_end_matches(' ').len());
-                    flush(&mut text, &mut tokens);
-                    tokens.push(Token::Break);
-                } else {
-                    text.truncate(text.trim_end_matches(' ').len());
-                    // Ký tự đầu dòng sau quyết định có cần khoảng trắng nối hay không.
-                    let next: String = rest[1..].chars().take(1).collect();
-                    let joined = text.len();
-                    append_line(&mut text, &next);
-                    text.truncate(text.len() - next.len());
-                    if joined == 0 && !matches!(tokens.last(), Some(Token::Break)) {
-                        text.push(' ');
-                    }
-                }
-            }
-            '<' if rest.starts_with(EMPTY_COMMENT) => length = EMPTY_COMMENT.len(),
-            '<' => match ["<br>", "<br/>", "<br />"]
-                .into_iter()
-                .find(|tag| rest.starts_with(tag))
-            {
-                Some(tag) => {
-                    flush(&mut text, &mut tokens);
-                    tokens.push(Token::Break);
-                    length = tag.len();
-                }
-                None => text.push('<'),
-            },
-            '&' => match entity(rest) {
-                Some((decoded, consumed)) => {
-                    text.push(decoded);
-                    length = consumed;
-                }
-                None => text.push('&'),
-            },
-            '*' | '_' => {
-                length = rest
-                    .bytes()
-                    .take_while(|byte| char::from(*byte) == character)
-                    .count();
-                flush(&mut text, &mut tokens);
-                let before = source[..at].chars().next_back();
-                let after = rest[length..].chars().next();
-                tokens.push(Token::Delimiter(delimiter(
-                    character, length, before, after,
-                )));
-            }
-            _ => text.push(character),
-        }
-        at += length;
-    }
-    flush(&mut text, &mut tokens);
-    tokens
-}
-
-fn flush(text: &mut String, tokens: &mut Vec<Token>) {
-    if !text.is_empty() {
-        tokens.push(Token::Text(std::mem::take(text)));
-    }
-}
-
-fn entity(text: &str) -> Option<(char, usize)> {
-    let end = text.bytes().take(10).position(|byte| byte == b';')?;
-    let name = &text[1..end];
-    let decoded = match name {
-        "amp" => '&',
-        "lt" => '<',
-        "gt" => '>',
-        "quot" => '"',
-        "apos" => '\'',
-        "nbsp" => '\u{a0}',
-        _ => {
-            let number = name.strip_prefix('#')?;
-            let code = match number.strip_prefix(['x', 'X']) {
-                Some(hex) => u32::from_str_radix(hex, 16).ok()?,
-                None => number.parse().ok()?,
-            };
-            char::from_u32(code).filter(|character| *character != '\0')?
-        }
-    };
-    Some((decoded, end + 1))
-}
-
-// Luật dấu nhấn của CommonMark 0.31.2 §6.2, xét trên ký tự thô ở hai bên như bộ đọc chuẩn.
-fn delimiter(symbol: char, count: usize, before: Option<char>, after: Option<char>) -> Delimiter {
-    let space = |side: Option<char>| side.is_none_or(char::is_whitespace);
-    let punctuation = |side: Option<char>| {
-        side.is_some_and(|character| commonmark_punctuation(character) || unicode_symbol(character))
-    };
-    let left = !space(after) && (!punctuation(after) || space(before) || punctuation(before));
-    let right = !space(before) && (!punctuation(before) || space(after) || punctuation(after));
-    let (opens, closes) = if symbol == '_' {
-        (
-            left && (!right || punctuation(before)),
-            right && (!left || punctuation(after)),
-        )
-    } else {
-        (left, right)
-    };
-    Delimiter {
-        symbol,
-        count,
-        original: count,
-        opens,
-        closes,
-    }
-}
-
-// Ghép cặp dấu nhấn; trả mức tăng giảm độ đậm, nghiêng tại từng token. Ngăn xếp có đáy
-// cho mỗi loại dấu đóng nên một đoạn đầy dấu lẻ vẫn chỉ tốn thời gian tuyến tính.
-fn pair_delimiters(tokens: &mut [Token]) -> (Vec<i32>, Vec<i32>) {
-    let mut bold = vec![0; tokens.len() + 1];
-    let mut italic = vec![0; tokens.len() + 1];
-    let mut stack: Vec<usize> = Vec::new();
-    let mut bottoms = [0_usize; 12];
-    for closer in 0..tokens.len() {
-        let (before, rest) = tokens.split_at_mut(closer);
-        let Some(Token::Delimiter(close)) = rest.first_mut() else {
-            continue;
-        };
-        let bottom = usize::from(close.symbol == '_') * 6
-            + usize::from(close.opens) * 3
-            + close.original % 3;
-        while close.closes && close.count > 0 {
-            let found = stack[bottoms[bottom].min(stack.len())..]
-                .iter()
-                .rposition(|index| match &before[*index] {
-                    Token::Delimiter(open) => pairs(open, close),
-                    _ => false,
-                })
-                .map(|position| position + bottoms[bottom]);
-            let Some(position) = found else {
-                bottoms[bottom] = stack.len();
-                break;
-            };
-            let opener = stack[position];
-            let Token::Delimiter(open) = &mut before[opener] else {
-                break;
-            };
-            let used = if open.count >= 2 && close.count >= 2 {
-                2
-            } else {
-                1
-            };
-            let depth = if used == 2 { &mut bold } else { &mut italic };
-            depth[opener + 1] += 1;
-            depth[closer] -= 1;
-            open.count -= used;
-            close.count -= used;
-            stack.truncate(position + usize::from(open.count > 0));
-            for bottom in &mut bottoms {
-                *bottom = (*bottom).min(stack.len());
-            }
-        }
-        if close.opens && close.count > 0 {
-            stack.push(closer);
-        }
-    }
-    (bold, italic)
-}
-
-fn pairs(open: &Delimiter, close: &Delimiter) -> bool {
-    let both_ways = open.closes || close.opens;
-    let blocked = both_ways
-        && (open.original + close.original).is_multiple_of(3)
-        && !(open.original.is_multiple_of(3) && close.original.is_multiple_of(3));
-    open.symbol == close.symbol && !blocked
 }

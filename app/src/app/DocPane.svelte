@@ -12,6 +12,7 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import { readDoc } from "../lib/editor/foreign-content";
   import type { SelectionCommand } from "../lib/editor/selection";
   import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
   import type {
@@ -287,6 +288,7 @@
     const content =
       latestSaved?.revisionId === expected_rev ? latestSaved?.content : null;
     if (expected_rev === undefined || !content) return;
+    if (editor?.docEditor()?.isForeign()) return;
     const res = await withDeadline(
       commands.edDocSave({
         op_id: newOpId(),
@@ -526,8 +528,11 @@
     onopened(res.revision_id);
   }
 
-  const showsContent = (tiptap: Editor, content: DocContent) =>
-    tiptap.schema.nodeFromJSON(content).eq(tiptap.state.doc);
+  // Nội dung lạ chỉ hiện bản dựng để đọc, nên không bao giờ «đang hiện đúng».
+  const showsContent = (tiptap: Editor, content: DocContent) => {
+    const { doc, foreign } = readDoc(tiptap.schema, content);
+    return !foreign && doc.eq(tiptap.state.doc);
+  };
 
   // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
   $effect(() => {
@@ -537,7 +542,14 @@
     if (instance.editor.isDestroyed) return;
     prepared = true;
     untrack(() => {
-      prepare(instance.editor, res);
+      if (!instance.isForeign()) {
+        prepare(instance.editor, res);
+        return;
+      }
+      // Bài của bản app mới hơn: mọi nơi hỏi quyền sửa đều nhận là chỉ đọc, kể cả khi lõi đã cho sửa (P-F07).
+      const readOnly = { ...res, can_edit: false };
+      opened = readOnly;
+      prepare(instance.editor, readOnly);
     });
   });
 
@@ -599,7 +611,12 @@
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
     keepSaved(res.revision_id, res.content as DocContent);
     savedByRev.set(res.revision_id, res.content as DocContent);
-    if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
+    // Bản dựng để đọc của nội dung lạ không giữ thứ tự nút của revision: mở ở đầu bài thay vì báo lỗi.
+    if (
+      searchOpening &&
+      !placeSearchCaret(tiptap, searchOpening) &&
+      editor?.docEditor()?.isForeign() !== true
+    ) {
       invalidSearchPosition("Search segment is missing in the opened revision");
       return;
     }
@@ -717,7 +734,7 @@
   }
 
   function plainTextOf(tiptap: Editor, content: DocContent): string {
-    return textOf(tiptap.state.schema.nodeFromJSON(content));
+    return textOf(readDoc(tiptap.schema, content).doc);
   }
 </script>
 

@@ -90,7 +90,15 @@ pub fn remove_relation(
         let r = load(tx, context, id)?;
         let req = operation(op_id, id, now);
         if replay(tx, &req)? {
-            return Ok(());
+            // Gửi lại với tập thái độ khác là một ý định khác, không phải lượt đã xong.
+            let mut asked: HashSet<_> = attitude_ids.iter().copied().collect();
+            asked.insert(id);
+            let done = recorded(tx, op_id)?.unwrap_or_default();
+            return if done.into_iter().collect::<HashSet<_>>() == asked {
+                Ok(())
+            } else {
+                Err(AppError::new("conflict.state"))
+            };
         }
         let mut allowed: HashSet<_> = attitudes(tx, &r)?.into_iter().collect();
         if !attitude_ids.iter().all(|i| allowed.remove(i)) {

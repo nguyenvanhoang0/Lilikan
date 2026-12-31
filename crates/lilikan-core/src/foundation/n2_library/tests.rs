@@ -231,13 +231,13 @@ fn numbers_interleaved_chapters_before_filtering_by_volume() {
         numbers(chapters(vault, story_id, None)),
         [
             (first, Some(1), Some(1)),
-            (outside, Some(2), Some(2)),
-            (last, Some(3), Some(3)),
+            (last, Some(2), Some(2)),
+            (outside, Some(3), Some(3)),
         ]
     );
     assert_eq!(
         numbers(chapters(vault, story_id, Some(volume_id))),
-        [(first, Some(1), Some(1)), (last, Some(3), Some(3)),]
+        [(first, Some(1), Some(1)), (last, Some(2), Some(2)),]
     );
     assert!(chapters(vault, story_id, Some(empty)).is_empty());
 }
@@ -408,6 +408,7 @@ fn fractional_keys_leave_room_on_both_sides() {
 }
 
 mod chapter_moves;
+mod chapter_place;
 mod chapter_stages;
 mod creation;
 mod doc_id;
@@ -415,6 +416,7 @@ mod empty_items;
 mod shared_refs;
 mod volume;
 mod volume_drafts_lifecycle;
+mod volume_order;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {
     let sample: Value = serde_json::from_str(include_str!(concat!(

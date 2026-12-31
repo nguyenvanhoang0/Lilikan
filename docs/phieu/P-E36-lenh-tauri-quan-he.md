@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** giao diện Quan hệ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12). TL sửa theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171) 29/12. TL sửa theo mô phỏng [#1191](https://github.com/nguyenvanhoang0/Lilikan/pull/1191) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-48. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4, 7. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–126 | 1–126 | 293 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 97–152 | 97–152 | 235 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 312 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 97–152 | 97–152 | 238 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 323 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 16–56 | 16–56 | 143 |
 | 5 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 249–285 | 249–285 | 161 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal.rs` | dòng 38–101 | 38–101 | 227 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal.rs` | dòng 38–101 | 38–101 | 247 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 86–134 | 86–134 | 157 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 282–389 | 282–389 | 367 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 262–380 | 262–380 | 415 |
-| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–376 | 20–376 | 1.257 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–376 | 20–376 | 1.293 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–39 | 34–39 | 246 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 51–67 | 51–67 | 45 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 412–417 | 412–417 | 23 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 51–67 | 51–67 | 71 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 412–417 | 412–417 | 22 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 121–133 | 121–133 | 39 |
 
 ## Mục tiêu
@@ -66,19 +66,20 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Truyện mới tinh: `rel_type_list` trống, gọi `rel_type_seed` hai lần, thêm quan hệ ở Mục tiêu.
-- [ ] Gửi lại `rel_update` đã xong; gỡ rồi gửi lại với tập thái độ khác; kho chỉ đọc; hồ sơ đã gộp.
-- [ ] Mỗi lệnh một ca qua IPC thật; ca gửi lại `op_id`; ca tính năng tắt.
-- [ ] Đọc 500 quan hệ: số câu SQL **của M3** không tăng theo số quan hệ; thẻ hồ sơ hỏi theo lô tối đa 500 ID.
-- [ ] Gộp hồ sơ có cạnh trùng: «Quan hệ đã gỡ» không có cạnh đó. Thêm «kết nghĩa» đã có kèm ghi chú mới: `existing`.
-- [ ] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale`.
+- [x] Truyện mới tinh: `rel_type_list` trống, gọi `rel_type_seed` hai lần, thêm quan hệ ở Mục tiêu.
+- [x] Gửi lại `rel_update` đã xong; gỡ rồi gửi lại với tập thái độ khác; kho chỉ đọc; hồ sơ đã gộp.
+- [x] Mỗi lệnh một ca qua IPC thật; ca gửi lại `op_id`; ca tính năng tắt.
+- [x] Đọc 500 quan hệ: số câu SQL **của M3** không tăng theo số quan hệ; thẻ hồ sơ hỏi theo lô tối đa 500 ID.
+- [x] Gộp hồ sơ có cạnh trùng: «Quan hệ đã gỡ» không có cạnh đó. Thêm «kết nghĩa» đã có kèm ghi chú mới: `existing`.
+- [x] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1607 đã duyệt Đạt.
 
 ## Không làm
 
@@ -86,4 +87,15 @@ Giao diện; luật mới của lõi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 14/14. Đọc thêm ngoài mục lục: phần còn lại của `m03_rel/direct/` (`overlaps.rs`, `family.rs`, `terms.rs`, `merge.rs`), vì phiếu sửa chính các tệp đó.
+- **Đã có:** 18 lệnh đúng tên ở Hợp đồng, qua `src-tauri/src/relation.rs` và `m03_rel/commands/`. Đọc theo lô ở `direct/lists.rs`.
+- **Lõi đổi:** `create_relation_type_as`, `edit_relation_seen`, `replace_spans_seen` (hàm cũ giữ nguyên, gọi sang hàm mới); `remove_relation` gửi lại với tập thái độ khác trả `conflict.state`, `remove_type` giữ hành vi; `overlaps_of_type` tính trùng lúc cho cả loại bằng ba câu SQL; `kinship_gaps` nêu hồ sơ thiếu giới tính và hồ sơ thiếu thứ bậc, chỉ khi điều thiếu đổi được từ xưng hô.
+- **Chạm ngoài Phạm vi sửa:** `contracts/profile_merge.rs` thêm `ProfileMergeLog`, `m02_wiki/lifecycle.rs` cài đặt nó. Cạnh do gộp cất đi chỉ nhận ra được từ `wiki_merges`, mà M3 không đọc thẳng bảng của Wiki.
+- **Bộ thử:** 7 ca IPC ở `src-tauri/src/tests/relation.rs`, 2 ca lõi (số câu SQL với 4 và 500 quan hệ; điều còn thiếu của xưng hô). Lệnh mới nên không có mã cũ để chạy đỏ; thay bằng đột biến: bỏ phép so tập thái độ, bỏ phép so `seen`, bỏ lọc cạnh gộp, lệch số tối đa. Mỗi đột biến đều làm ca của nó đỏ.
+- **Bộ kiểm:** `fmt`, `clippy`, `pnpm check, lint, format:check`, hai bộ kiểm tài liệu và `check_*.py` đạt. `cargo test`: 3 ca chỉ mục chỉ đọc của N5 (`rebuild_faults`) đỏ vì máy chạy bằng root; chạy lại bằng tài khoản thường thì xanh.
+- **Đã chọn cách hẹp:** `rel_type_list` đọc được cả khi tắt Wiki, vì không cần tên hồ sơ. Hồ sơ đã xóa vĩnh viễn trả `title` trống. `rel_type_create` chưa nhận số tối đa, chống vòng, bắc cầu, vì Hợp đồng không nêu.
+- **Câu hỏi cho TL:** (1) Kho nhập từ gói: chưa kiểm cạnh do gộp cất đi có còn được nhận ra khi gói đổi ID không; có cần ca riêng không? (2) Màn tạo loại (P-E38) có cần đặt số tối đa không?
+- **Bước kế:** P-E38 nối màn; P-E62, P-G13 nhận được khi phiếu này gộp.
+- **Tiêu hao:** 1 phiên, không đo được % hạn mức. Ngữ cảnh ước vượt mốc 150k khi viết bộ thử; làm nốt vì mã đã xong và ca đã xanh.
+
+**Đóng phiếu (TL, 31/12):** PR #1607 đã gộp vào `main` qua PR ghép #1612. Ca đếm câu SQL sang P-G66; hai gợi ý sang P-E38.

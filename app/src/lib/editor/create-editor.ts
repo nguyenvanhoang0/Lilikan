@@ -2,13 +2,15 @@
 // Không lưu: nơi gọi nhận nội dung qua onChange và tự quyết định ghi (P-B05).
 import {
   Editor,
+  Extension,
+  getSchema,
   getText,
   getTextSerializersFromSchema,
   type JSONContent,
 } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
-import { TextSelection } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import {
   inputIntent,
@@ -32,6 +34,7 @@ import {
   type SceneBreakBackspace,
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
+import { readDoc } from "./foreign-content";
 import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
 
@@ -60,6 +63,10 @@ export interface EditorOptions {
   // Vùng viết là cả trang giấy (Soạn thảo): khoảng trống (px) giữ dưới dòng đang gõ khi con trỏ ở khối cuối, đọc
   // lúc cuộn. Có khoảng này thì bấm vào giấy trắng dưới dấu phân cảnh cuối bài cũng viết được.
   readonly endRoom?: () => number;
+  // Tác giả xin hộp Liên kết: Ctrl+K hoặc menu «Thêm» (P-F07).
+  readonly onLinkRequest?: () => void;
+  // Ctrl+bấm vào một liên kết. Địa chỉ đã qua `linkAddress`.
+  readonly onLinkOpen?: (href: string) => void;
 }
 
 export interface DocEditor {
@@ -68,6 +75,9 @@ export interface DocEditor {
   readonly find: Finder;
   // Lệnh và trạng thái của thanh định dạng (P-B75).
   readonly format: Formatter;
+  // Nội dung có dấu hay khối mà bản app này không biết: chỉ đọc, không báo thay đổi (P-F07, Bất biến 4).
+  isForeign(): boolean;
+  // Nội dung lạ thì trả nguyên bản gốc, không phải bản dựng để đọc.
   getContent(): DocContent;
   // Nạp lại nội dung thay toàn bộ Doc; không đi vào lịch sử hoàn tác. Giữ `attrs.id` có sẵn.
   setContent(content: DocContent): void;
@@ -218,15 +228,54 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     return true;
   };
 
+  // Bản gốc của nội dung lạ đang hiện.
+  let foreign: DocContent | null = null;
+  // Khóa ở tầng trình soạn, để không nơi dùng nào mở sửa nhầm qua `setEditable`.
+  const foreignLock = Extension.create({
+    name: "foreignLock",
+    addProseMirrorPlugins: () => [
+      new Plugin({
+        key: new PluginKey("foreignLock"),
+        props: { editable: () => foreign === null },
+        filterTransaction: (tr) =>
+          foreign === null ||
+          reloading ||
+          !tr.docChanged ||
+          tr.getMeta("preventUpdate") === true,
+      }),
+    ],
+  });
+  // Trả nội dung để hiện; nội dung lạ thì ghi lại bản gốc và khóa vùng viết.
+  const admit = (schema: Schema, content: DocContent): DocContent => {
+    const read = readDoc(schema, content);
+    foreign = read.foreign ? content : null;
+    return read.foreign ? (read.doc.toJSON() as DocContent) : content;
+  };
+  const extensions = [
+    ...createExtensions(
+      () => sceneBreakBackspace,
+      {
+        enabled: () => autoPair,
+        quoteStyle: () => quoteStyle,
+        literal: () => literal,
+        wrap: (open, close) => format.run({ type: "wrap", open, close }, false),
+      },
+      {
+        request: () => {
+          format.run({ type: "link" }, true);
+        },
+        open: (href) => options.onLinkOpen?.(href),
+      },
+    ),
+    foreignLock,
+  ];
+
   const editor: Editor = new Editor({
     element: options.element,
-    extensions: createExtensions(() => sceneBreakBackspace, {
-      enabled: () => autoPair,
-      quoteStyle: () => quoteStyle,
-      literal: () => literal,
-      wrap: (open, close) => format.run({ type: "wrap", open, close }, false),
-    }),
-    content: options.content ?? null,
+    extensions,
+    content: options.content
+      ? admit(getSchema(extensions), options.content)
+      : null,
     // Không tự đổi ký hiệu tác giả gõ (`*…*`, `---`, `## `) thành định dạng: A14, “Không đổi bản văn”.
     enableInputRules: false,
     enablePasteRules: false,
@@ -369,6 +418,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         literal = false;
       }
     },
+    requestLink: () => options.onLinkRequest?.(),
   });
 
   // Nội dung nạp lúc dựng không qua giao dịch: cấp ID cho khối thiếu ngay, không báo cập nhật.
@@ -389,14 +439,15 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editor,
     find: createFinder(editor),
     format,
-    getContent: () => editor.getJSON(),
+    isForeign: () => foreign !== null,
+    getContent: () => foreign ?? editor.getJSON(),
     setContent: (content) => {
       reloading = true;
       try {
         editor
           .chain()
           .setMeta("addToHistory", false)
-          .setContent(content, { emitUpdate: false })
+          .setContent(admit(editor.schema, content), { emitUpdate: false })
           .run();
       } finally {
         reloading = false;

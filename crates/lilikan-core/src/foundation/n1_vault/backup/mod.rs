@@ -25,6 +25,7 @@ pub use discovery::{
 pub(super) use owner::holds_only_other_vaults;
 use owner::{Check, FolderOwner, folder_owner};
 pub(super) use publications::publish_rebuilt_library;
+pub(in crate::foundation::n1_vault) use publications::published_with;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 pub use support::check_location;

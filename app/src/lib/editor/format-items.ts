@@ -9,6 +9,7 @@ export const TOOLS = [
   "bold",
   "italic",
   "insert",
+  "extra",
   "search",
 ] as const;
 export type Tool = (typeof TOOLS)[number];
@@ -181,6 +182,47 @@ export function groupsOf(tool: Tool, state: FormatSnapshot): FormatGroup[] {
             disabled,
             glyph: symbol,
           })),
+        },
+      ];
+    case "extra":
+      return [
+        {
+          id: tool,
+          heading: t("studio.format.extra_heading"),
+          entries: [
+            {
+              id: "underline",
+              label: t("studio.format.underline"),
+              key: t("studio.format.underline_key"),
+              command: { type: "underline" },
+              role: "menuitemcheckbox",
+              checked: state.underline,
+              disabled,
+            },
+            {
+              id: "strike",
+              label: t("studio.format.strike"),
+              command: { type: "strike" },
+              role: "menuitemcheckbox",
+              checked: state.strike,
+              disabled,
+            },
+            {
+              id: "link",
+              label: t("studio.format.link"),
+              key: t("studio.format.link_key"),
+              command: { type: "link" },
+              role: "menuitem",
+              disabled,
+            },
+            {
+              id: "clear",
+              label: t("studio.format.clear"),
+              command: { type: "clear" },
+              role: "menuitem",
+              disabled,
+            },
+          ],
         },
       ];
     case "search":

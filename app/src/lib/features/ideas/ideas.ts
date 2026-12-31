@@ -19,6 +19,8 @@ export interface IdeaUse {
   readonly use_code: UseCode;
   // Có chỗ để mở. Đích ở Lưu trữ, đã mất hoặc chưa có màn thì không hiện nút mở.
   readonly openable: boolean;
+  // Truyện có Timeline để mở khi đích là cảnh (phiếu P-F27, Phần 2).
+  readonly timeline_story?: string;
   // Tên Truyện chứa đích, chỉ khi khác nơi chứa ý.
   readonly place?: string;
 }

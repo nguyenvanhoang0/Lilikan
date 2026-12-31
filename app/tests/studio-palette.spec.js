@@ -255,7 +255,7 @@ test("a side frame can become the main copy or change places from the palette", 
   page,
 }) => {
   await openStory(page, 2, 2);
-  await runCommand(page, "dat lam chinh");
+  await runCommand(page, "dua vao khung chinh");
   await expect(anyPalette(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await besideChapter(page, "Tên 1");
@@ -263,7 +263,7 @@ test("a side frame can become the main copy or change places from the palette", 
   await runCommand(page, "doi cho");
   await expect(frame(page, "Tên 1")).toHaveAttribute("data-cell", "0");
   await frame(page, "Tên 1").locator("[data-frame-body]").focus();
-  await runCommand(page, "dat lam chinh");
+  await runCommand(page, "dua vao khung chinh");
   await expect(title(page)).toHaveText("Tên 1");
 });
 
@@ -278,7 +278,7 @@ test("moving frames is offered only for the tab on screen", async ({
   await expect(
     page.locator("[data-panel]:not([inert]) [data-cell]"),
   ).toHaveCount(2);
-  for (const name of ["Đổi chỗ", "Đặt làm chính"]) {
+  for (const name of ["Đổi chỗ", "Đưa vào khung Chính"]) {
     await page.keyboard.press("Control+Shift+P");
     await page.keyboard.type(`>${name}`);
     await expect(rows(page).filter({ hasText: name })).toHaveCount(0);

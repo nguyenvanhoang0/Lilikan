@@ -22,7 +22,7 @@ fn count(vault: &Vault, sql: &str, id: &str) -> u32 {
 }
 
 /// Một quan hệ, một mệnh đề và một dữ kiện của `source`, ghi bằng ca dùng của từng mô-đun.
-fn uses(a: &Harness, story: Uuid, source: &str, other: &str) {
+pub(super) fn uses(a: &Harness, story: Uuid, source: &str, other: &str) {
     let [source, other] = [source, other].map(|id| Uuid::parse_str(id).unwrap());
     let vault = &a.state().session().unwrap().vault;
     for feature in ["wiki.rel", "wiki.prop", "wiki.time", "tl.lin"] {

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.055 |
 | 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 524 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 643 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 647 |
 
 ## Mục tiêu
 

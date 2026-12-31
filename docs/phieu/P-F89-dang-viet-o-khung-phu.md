@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-31 14:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1348.md), mục 1 và 3. Lỗi có từ #1608 (P-F63): ⋯ nay làm trên bài đang viết, còn `App.svelte` vẫn coi «đang viết» là bài ở địa chỉ.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1348.md), mục 1 và 3. Lỗi có từ #1608 (P-F63): ⋯ nay làm trên bài đang viết, còn `App.svelte` vẫn coi «đang viết» là bài ở địa chỉ. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F89`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F89`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 562 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 176 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 191 |
 
 ## Mục tiêu
 
@@ -33,22 +33,22 @@ Khung Chính là Chương 12, khung phụ là bản thảo «Ý mở đầu» �
 | 1 | Ca ở Mục tiêu | như Mục tiêu; chữ gõ trước và sau lượt dời đều trong kho |
 | 1b | Tự lưu đang lỗi khi bấm | không dời; báo đúng lý do; chữ còn, «Thử lại» chạy được |
 | 2 | «Tạo Chương từ bản thảo…» ở khung phụ, bản thảo của Thư viện | dời vào Truyện rồi **vẫn hỏi** tạo Chương |
-| 3 | Mọi lệnh khác trong ⋯ làm trên bài: đổi tên, Lưu trữ, sao chép, xuất, Chia Chương | chạy trên đúng bài ở khung đang ghi; mỗi lệnh một ca ở khung phụ |
-| 4 | Hoàn tác lượt dời khi khung phụ đang mở bài đó | khung mở lại đúng bài ở chỗ cũ, gõ được |
+| 3 | Mọi lệnh **đang có** trong ⋯ làm trên bài: sao chép, xuất, đưa vào Truyện, tạo Chương, ghi ý | chạy trên đúng bài ở khung đang ghi; mỗi lệnh một ca ở khung phụ |
 | 5 | Bài ở khung phụ cũng mở ở một tab khác | cả hai nơi hiện đúng ngữ cảnh mới |
 | 6 | Đóng khung phụ ngay sau khi bấm dời | lượt dời xong, không báo lỗi |
-| 7 | Mở một Chương 20.000 tiếng | không còn lượt dựng Markdown lúc mở bài: hai mã Truyện, Chương lấy từ `places`, cờ Lưu trữ từ `lib_doc_place_get`; Markdown chỉ dựng khi bấm Sao chép. Ghi số đo |
+| 7 | Mở một Chương 20.000 tiếng | không còn lượt dựng Markdown lúc mở bài: hai mã Truyện, Chương lấy từ `places`, cờ Lưu trữ và **vai của Doc** từ `lib_doc_place_get`; Xuất chỉ bật khi là Doc chính (đứng ở bản dịch thì mờ, như P-G52 ca 10); Markdown chỉ dựng khi bấm Sao chép. Ghi số đo |
 
 ## Phạm vi sửa
 
-`app/src/app/` (`App.svelte`, `StudioPage.svelte`, và tệp `.svelte.ts` mới cho phần dời bản thảo), `app/src/lib/features/library/draft-moves.ts`, `app/src/lib/bridge/`, `app/tests/`; `crates/lilikan-core/src/foundation/n2_library/`, `src-tauri/src/library.rs` và dòng `lib_doc_place_get` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm cờ Lưu trữ, phiếu cho phép); tệp sinh.
+`app/src/app/` (`App.svelte`, `StudioPage.svelte`, và tệp `.svelte.ts` mới cho phần dời bản thảo), `app/src/lib/features/library/draft-moves.ts`, `app/src/lib/bridge/`, `app/tests/`; `crates/lilikan-core/src/foundation/n2_library/`, `src-tauri/src/library.rs` và dòng `lib_doc_place_get` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm cờ Lưu trữ và vai của Doc, phiếu cho phép); tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1, 1b làm trước.
 - Phần dời bản thảo tách khỏi `App.svelte` sang tệp riêng có bộ thử; không viết lại phần khác của hai tệp lớn.
 - [P-F77](P-F77-don-sau-dot-1500.md) hàng 8l cũng thêm trường vào `lib_doc_place_get`; [P-F05](P-F05-menu-tai-lieu-du-lenh.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) cũng sửa ⋯: bên gộp sau lấy `main`.
-- [P-G52](P-G52-xuat-dung-ban-dang-hien.md) đổi đường Xuất: ca 7 không đụng tới lệnh xuất.
+- [P-G52](P-G52-xuat-dung-ban-dang-hien.md) đổi đường Xuất: ca 7 không đổi lệnh ở lõi.
+- Hoàn tác lượt dời là việc của [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md): phần dời tách ra ở đây phải gọi lại được từ đó.
 
 ## Miền hỗ trợ
 
