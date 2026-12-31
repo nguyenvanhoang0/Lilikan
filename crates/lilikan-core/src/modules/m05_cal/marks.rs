@@ -1,6 +1,9 @@
-//! Đọc mốc theo `moc.schema.json` và quy đổi ra phút thế giới. Mọi ca ghi giờ của M5 quy đổi
-//! mốc qua một hàm `world_min`.
-use super::*;
+//! Đọc mốc theo `moc.schema.json` và quy đổi ra phút thế giới. Mốc theo lịch của mọi ca ghi giờ
+//! trong M5 quy đổi qua một hàm `at_minute`.
+use super::{
+    extent::{Extent, checked_length},
+    *,
+};
 
 /// Trần phút thế giới: miền số nguyên qua IPC (MHT-01).
 const MAX_WORLD_MIN: f64 = ((1_i64 << 53) - 1) as f64;
@@ -11,7 +14,8 @@ pub enum Mark {
     /// Phút thế giới, dạng `["w", <phút>]`.
     World(f64),
     /// Vị trí theo một lịch của Truyện, dạng `["at", <lịch>, {<bậc>: <số>}]`.
-    /// Bậc thiếu lấy giá trị đầu của bậc.
+    /// Bậc thiếu lấy giá trị đầu của bậc khi quy ra phút; giờ của cảnh nhớ thêm độ dài của bậc
+    /// nhỏ nhất đã nhập.
     At {
         calendar_id: Uuid,
         position: Position,
@@ -95,28 +99,61 @@ impl Mark {
 /// `module.off`; lịch của Truyện khác trả `notfound.object`, lịch ở Lưu trữ trả
 /// `notfound.archived`; vị trí sai hoặc phút ngoài miền trả `input.invalid` tại `field`.
 pub(super) fn world_min(t: &Connection, story: Uuid, mark: &Mark, field: &str) -> Result<f64> {
-    let minute = match mark {
-        Mark::World(minute) => *minute,
+    match mark {
+        Mark::World(minute) => in_range(*minute, field),
+        Mark::At {
+            calendar_id,
+            position,
+        } => Ok(at_minute(t, story, *calendar_id, position, field)?.1),
+    }
+}
+
+/// Khoảng mà mốc của cảnh phủ. Mốc `w` lấy độ dài bên gọi gửi, mốc theo lịch tự tính. Lỗi như
+/// `world_min`, thêm `input.invalid` khi các bậc đã nhập không liền nhau từ bậc lớn nhất.
+pub(super) fn mark_extent(
+    t: &Connection,
+    story: Uuid,
+    mark: &Mark,
+    sent_length: Option<f64>,
+    field: &str,
+) -> Result<Extent> {
+    let (start, length) = match mark {
+        Mark::World(minute) => (in_range(*minute, field)?, sent_length),
         Mark::At {
             calendar_id,
             position,
         } => {
-            require(t, story)?;
-            calendar_in_use(t, story, *calendar_id)?;
-            if position.is_empty() {
-                return Err(invalid(field, "invalid"));
-            }
-            let calendar = load_calendar(t, *calendar_id)?;
-            // Phép quy đổi báo trường `position`; đổi sang ô đã gửi mốc, giữ nguyên lý do.
-            to_world_min(&calendar, position).map_err(|mut e| {
-                for wrong in e.fields.iter_mut().flatten() {
-                    wrong.field = field.into();
-                }
-                e
-            })?
+            let (calendar, minute) = at_minute(t, story, *calendar_id, position, field)?;
+            let length = calendar
+                .entered_length(position, minute)
+                .map_err(|_| invalid(field, "invalid"))?;
+            (minute, checked_length(length, field)?)
         }
     };
-    in_range(minute, field)
+    Ok(Extent { start, length })
+}
+
+fn at_minute(
+    t: &Connection,
+    story: Uuid,
+    calendar_id: Uuid,
+    position: &Position,
+    field: &str,
+) -> Result<(Calendar, f64)> {
+    require(t, story)?;
+    calendar_in_use(t, story, calendar_id)?;
+    if position.is_empty() {
+        return Err(invalid(field, "invalid"));
+    }
+    let calendar = load_calendar(t, calendar_id)?;
+    // Phép quy đổi báo trường `position`; đổi sang ô đã gửi mốc, giữ nguyên lý do.
+    let minute = to_world_min(&calendar, position).map_err(|mut e| {
+        for wrong in e.fields.iter_mut().flatten() {
+            wrong.field = field.into();
+        }
+        e
+    })?;
+    Ok((calendar, in_range(minute, field)?))
 }
 
 /// Lịch của Truyện đang dùng (`true`) hay ở Lưu trữ (`false`). Lịch không có hoặc của Truyện

@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 499 |
+| 1 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 512 |
 | 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 185 |
 | 3 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 473 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 40–52 | 40–52 | 406 |

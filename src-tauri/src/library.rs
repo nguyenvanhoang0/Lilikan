@@ -14,9 +14,10 @@ use lilikan_core::{
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes,
-            VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
-            VaultRestoreReq, VaultRestoreRes,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveDocGetReq, VaultArchiveDocGetRes,
+            VaultArchiveListReq, VaultArchiveListRes, VaultArchivePreviewReq,
+            VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes, VaultRestoreReq,
+            VaultRestoreRes,
         },
         n3_editor::DocTarget,
     },
@@ -271,13 +272,21 @@ use lilikan_core::{
     modules::{
         m01_idea::IdeaReviewNames,
         m02_wiki::{WikiReadProvider, WikiReviewNames},
-        m04_tl::TimelineReviewNames,
+        m04_tl::{TimelineArcReviewNames, TimelineReviewNames},
         m06_prop::{PropositionReviewNames, PropositionReviewPlaces},
         m07_facts::FactReviewPlaces,
     },
 };
 
-/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện.
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện. Arc chỉ có ở Lưu trữ: Cần xử lý không có việc
+/// nào nhắm Arc.
+const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &TimelineArcReviewNames,
+    &PropositionReviewNames,
+];
 pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
     &IdeaReviewNames,
     &WikiReviewNames,
@@ -570,7 +579,14 @@ pub(crate) fn vault_archive_list(
     state: State<'_, AppState>,
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
-    n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+    n2_library::vault_archive_list(&state.session()?.vault, req, ARCHIVE_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive_doc_get(
+    state: State<'_, AppState>,
+    req: VaultArchiveDocGetReq,
+) -> Result<VaultArchiveDocGetRes, AppError> {
+    n2_library::vault_archive_doc_get(&state.session()?.vault, req)
 }
 #[tauri::command]
 pub(crate) fn vault_archive_preview(

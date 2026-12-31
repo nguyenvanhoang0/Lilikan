@@ -279,7 +279,7 @@ Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí c�
 
 **Ghi tiếp.** Nội dung, ID và neo thuộc cùng tip. Mở chỉ ghi lịch sử mở và khung chính, giữ nguyên điểm, bản chính và đầu làm việc. Lưu phải khớp tip còn dùng của đúng Doc và nhánh, nếu đã có lần ghi mới hơn thì trả `conflict.stale`. Chốt phiên không đổi chữ giữ nguyên đầu và bản chính. Ghi chữ mới áp quy tắc bản chính tự động của N4.
 
-Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
+Đổi bản chính **không** dời chỗ viết (chủ dự án chốt 31/12 08:03, P-F46): điểm Viết tiếp của Doc và của không gian ở yên bản đang viết. Tác giả dời chỗ viết bằng «Viết bản này». Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
 
