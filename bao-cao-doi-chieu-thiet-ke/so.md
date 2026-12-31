@@ -263,16 +263,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-253 | 🟡 | Lưu trữ | Gõ «Quyển 4», loại, tên Truyện đều không ra; P-F65 bỏ ô lọc mà chưa nói ô tìm khớp loại, Truyện | TL nhận: P-F65 |
 | HD-254 | 🟡 | Lưu trữ | Công cụ tắt: «vẫn còn trong kho» đứng ngay trên «Chưa có mục nào trong Lưu trữ.»; không chỉ chỗ bật lại | TL nhận: P-F65 |
 | HD-255 | 🟡 | Lưu trữ | «Thử lại» đọc lỗi, hai nút «Bỏ lọc», khôi phục gặp kho chỉ đọc: focus về `body` | TL nhận: P-F65 |
-| HD-256 | 🟠 | Nhập gói, Xuất Markdown | Truyện, Quyển không có Chương vẫn xuất được, báo «Đã xuất 0 tệp» và «Xong»; thử trên lõi cũng vậy | TL nhận: P-G29 |
-| HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | TL nhận: P-G29 |
+| HD-256 | 🟠 | Nhập gói, Xuất Markdown | Truyện, Quyển không có Chương vẫn xuất được, báo «Đã xuất 0 tệp» và «Xong»; thử trên lõi cũng vậy | đã sửa 01/01 (P-G29) |
+| HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | đã sửa 01/01 (P-G29) |
 | HD-258 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang xuất: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 chỉ làm ô góc dưới cho sao lưu | TL nhận: P-F42 |
-| HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | TL nhận: P-E28 |
+| HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | đã sửa 01/01 (P-E28) |
 | HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | TL nhận: P-A90 |
 | HD-261 | 🟡 | Nhập gói, Xuất Markdown | Hủy, Đóng thì về đầu trang Dữ liệu, không về nút đã mở; tiêu đề cửa sổ chỉ là «Lilikan»; Esc không làm gì | TL nhận: P-F33 |
-| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | TL nhận: P-E79 |
-| HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | TL nhận: P-G29 |
-| HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | TL nhận: P-E28 |
-| HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | TL nhận: P-E28 |
+| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | TL nhận: P-F78 hàng 5 |
+| HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | đã sửa 01/01 (P-G29) |
+| HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | đã sửa 01/01 (P-E28) |
+| HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | đã sửa 01/01 (P-E28) |
 | HD-266 | 🟠 | Bộ công cụ | Chưa đọc được cấu hình (đang tải, kho bận) mà đầu trang vẫn ghi «Theo mặc định lúc tạo Truyện», dù đã chọn cách viết khác | TL nhận: P-F62 |
 | HD-267 | 🟠 | Bộ công cụ | Quay lại không về liên kết đã mở (phải Tab 7 lần), Esc không làm gì; P-F62 chỉ nhận lối từ Soạn thảo, Cài đặt | TL nhận: P-F62 |
 | HD-268 | 🟡 | Bộ công cụ | Tiêu đề cửa sổ chỉ là «Lilikan»; mọi màn mô-đun đều vậy, P-F33 chỉ sửa hai màn nhập, xuất | TL nhận: P-F33 |
@@ -438,7 +438,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-428 | 🟡 | Tiến độ và Ghi lần đăng | Ô lọc Đích ghi «Tất cả» không có nhãn; thiết kế ghi «Mọi đích»; nên vào P-F57 | mở |
 | HD-429 | 🟠 | Cần xử lý | Bấm «Cần xử lý 24» ở thanh trạng thái thì mở theo bộ lọc và trang cũ, có khi «0 việc»; Tab 14 lần mới tới việc đầu; nên thêm một ca vào P-F67 | TL nhận: P-F67 |
 | HD-430 | 🟡 | Cần xử lý | «Hai hồ sơ có thể trùng nhau» ghi nguồn «Kiểm tra», A26 và A1.2 #118 là «Wiki»; P-F67 chưa nói | TL nhận: P-F67 |
-| HD-431 | 🔴 | Lưu trữ | Đổi bộ công cụ cho Truyện mới sang «Viết tự do» thì hồ sơ, cảnh đã cất của Truyện cũ biến khỏi Lưu trữ; «Xem trong Lưu trữ» báo «đã được lấy lại» dù mục còn đó; nên vào P-F65 trước khi bỏ ô lọc Truyện | mở |
-| HD-432 | 🟠 | Lưu trữ | «Xem trong Lưu trữ», «Mở Lưu trữ» mở trang không tiêu đề, không tab, không nút về; thiết kế là tab trong Thư viện; nên vào P-F65 | mở |
-| HD-433 | 🟡 | Lưu trữ | Có công cụ tắt thì Arc được đếm mà không hiện: «25 mục», 24 hàng, trang 2 trống; nên vào P-F65 ca 6 | mở |
-| HD-434 | 🟡 | Lưu trữ | Kho chỉ đọc: hai dải giống hệt nhau ở tab Lưu trữ, Wiki, Timeline của Thư viện; cùng loại HD-422 | mở |
+| HD-431 | 🔴 | Lưu trữ | Đổi bộ công cụ cho Truyện mới sang «Viết tự do» thì hồ sơ, cảnh đã cất của Truyện cũ biến khỏi Lưu trữ; «Xem trong Lưu trữ» báo «đã được lấy lại» dù mục còn đó; nên vào P-F65 trước khi bỏ ô lọc Truyện | TL nhận: P-F97 |
+| HD-432 | 🟠 | Lưu trữ | «Xem trong Lưu trữ», «Mở Lưu trữ» mở trang không tiêu đề, không tab, không nút về; thiết kế là tab trong Thư viện; nên vào P-F65 | TL nhận: P-F97 |
+| HD-433 | 🟡 | Lưu trữ | Có công cụ tắt thì Arc được đếm mà không hiện: «25 mục», 24 hàng, trang 2 trống; nên vào P-F65 ca 6 | TL nhận: P-F97 |
+| HD-434 | 🟡 | Lưu trữ | Kho chỉ đọc: hai dải giống hệt nhau ở tab Lưu trữ, Wiki, Timeline của Thư viện; cùng loại HD-422 | TL nhận: P-F97 |
+| HD-435 | 🔴 | Nhập gói, Xuất Markdown | «Nhận bản trong gói… bản đang có vẫn còn trong lịch sử» sai với hồ sơ Wiki: thử trên lõi, tóm tắt và trường cũ mất hẳn khỏi kho; nên sửa thiết kế B4 | mở |
+| HD-436 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang nhập: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 ca 2b mới kể xuất, P-E28 đã đóng; nên thêm vào P-F42 | mở |
+| HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | mở |
+| HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | mở |
+| HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | mở |
