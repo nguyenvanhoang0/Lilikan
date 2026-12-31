@@ -24,6 +24,8 @@ use crate::{
 };
 use std::{collections::BTreeMap, num::NonZeroUsize};
 
+mod merged;
+
 pub(super) const SHOWN: &str = "personality";
 pub(super) const HIDDEN: &str = "status";
 

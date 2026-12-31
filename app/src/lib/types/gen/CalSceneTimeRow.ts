@@ -22,6 +22,14 @@ start_world_min: number | null,
  */
 end_world_min: number | null, 
 /**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu. Trống là chính xác tới phút.
+ */
+start_length_min: number | null, 
+/**
+ * Như trên, cho mốc cuối đã gắn.
+ */
+end_length_min: number | null, 
+/**
  * Lịch dùng để hiện.
  */
 shown_calendar_id: string | null, 

@@ -43,7 +43,9 @@ pub(super) fn support(
     let profile = match Record::decode(record)? {
         Record::Profile(_, profile) => profile,
         // Bản ghi con thay từng hàng, nên không chặn lựa chọn Lấy của Doc hay ý.
-        Record::Link(_) | Record::Adoption(_) => return Ok(IncomingSupport::Allowed),
+        Record::Link(_) | Record::Adoption(_) | Record::Mark(_) | Record::Review(_) => {
+            return Ok(IncomingSupport::Allowed);
+        }
         _ => return Ok(IncomingSupport::Unsupported),
     };
     let links = read_links(group, Some(profile.id), |id| id)?;

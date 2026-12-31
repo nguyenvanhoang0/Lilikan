@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
 - **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md). Chủ dự án chốt 31/12 08:03, câu 29 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp) ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp #1411); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–86 | 42–86 | 1.134 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 335–408 | 335–408 | 300 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 600–755 | 600–755 | 523 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 371–444 | 371–444 | 300 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 693–873 | 693–873 | 614 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
 | 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 147 |
 | 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 196 |

@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 300–350 | 300–350 | 221 |
 | 3 | `app/src/lib/editor/extensions.ts` | dòng 195–225 | 195–225 | 97 |
 | 4 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 26–70 | 26–70 | 891 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 117–123 | 117–123 | 195 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 117–123 | 117–123 | 211 |
 
 ## Mục tiêu
 

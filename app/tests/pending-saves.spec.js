@@ -10,6 +10,9 @@ const body = (page) =>
 const capture = (page) => page.getByRole("dialog", { name: "Ghi ý" });
 const question = (page) =>
   page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+// Hộp của Soạn thảo có tiêu đề riêng (P-F28).
+const studioQuestion = (page) =>
+  page.getByRole("dialog", { name: "Chưa lưu được phần đang viết" });
 const calls = (page, name) =>
   page.evaluate(
     (command) =>
@@ -328,9 +331,9 @@ test("P-E60 case 10: another screen refusing keeps the text and unlocks the edit
   await close(page);
   await expect.poll(() => closes(page)).toEqual([false]);
   await close(page);
-  await expect(question(page)).toBeVisible();
+  await expect(studioQuestion(page)).toBeVisible();
   await page.evaluate(() => (window.outcome = "blocked"));
-  await button(question(page), DROP).click();
+  await button(studioQuestion(page), DROP).click();
   await expect(paper).toHaveAttribute("contenteditable", "true");
   await expect(paper).toContainText("Đò đêm");
   await paper.click();
@@ -342,10 +345,43 @@ test("P-E60 case 10: another screen refusing keeps the text and unlocks the edit
   await page.evaluate(() => (window.outcome = "done"));
   await fault(page, full, full, full, full);
   await close(page);
-  await expect(button(question(page), "Tiếp tục viết")).toBeVisible();
+  await expect(button(studioQuestion(page), "Tiếp tục viết")).toBeVisible();
   await page.evaluate(() => (window.outcome = "ask"));
-  await button(question(page), DROP).click();
+  await button(studioQuestion(page), DROP).click();
   await button(question(page), "Ở lại").click();
   await expect(paper).toHaveAttribute("contenteditable", "true");
   await expect(paper).toContainText("Đò đêm qua sông");
+});
+
+// Nghiệm thu P-F28 hàng 2.
+test("P-F28 row 2: the shared close question also stays by default", async ({
+  page,
+}) => {
+  await openIdea(page);
+  await fault(page, busy, busy, busy);
+  await body(page).fill("Chữ chưa lưu");
+  await close(page);
+  await expect.poll(() => closes(page)).toEqual([false]);
+  await close(page);
+  const dialog = question(page);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("footer button")).toHaveText([DROP, "Ở lại"]);
+  const stay = button(dialog, "Ở lại");
+  await expect(stay).toBeFocused();
+  const [danger, expected] = await dialog.evaluate((el) => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.backgroundColor = "var(--color-error)";
+    const colors = [el.querySelector("footer button"), probe].map(
+      (node) => getComputedStyle(node).backgroundColor,
+    );
+    probe.remove();
+    return colors;
+  });
+  expect(danger).toBe(expected);
+  await page.evaluate(() => document.activeElement.blur());
+  await close(page);
+  await expect(stay).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(body(page)).toHaveValue("Chữ chưa lưu");
 });

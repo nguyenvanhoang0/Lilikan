@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144). P-M34 để hai bảng cho «phiếu codec sau», P-K04 không nhận. TL sửa 30/12 theo mô phỏng [#1482](https://github.com/nguyenvanhoang0/Lilikan/pull/1482). TL chốt 30/12 theo mô phỏng vòng 2 [#1491](https://github.com/nguyenvanhoang0/Lilikan/pull/1491).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)
 
 ## Mục lục đọc
@@ -63,16 +63,19 @@ Tác giả để «Lan» lại sau ở Chương 20 và đã duyệt Chương 19.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa trừ ca 6 (dữ liệu dựng bằng SQL trong bộ thử, vì chưa mã nào ghi hai bảng).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1547 đã duyệt Đạt).
 - [ ] Bộ thử gói của M2 đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1547 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1547 đã duyệt Đạt.
 
 ## Không làm
 
@@ -80,4 +83,20 @@ Ghi hai bảng (P-K05); giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 7/7. Đọc thêm: báo cáo mô phỏng #1482, #1491; `package/{capture,copies,load,records,incoming}.rs` và phần còn lại của `placed.rs` vì phiếu sửa codec này; `n1_vault/package/codecs.rs`, `import/reconcile.rs` (đổi ID, `accepted_working_version`), `package/reader.rs` vì ca đỏ trỏ vào đó; `m10_tr/codec.rs` để theo khuôn thay nhóm khi Lấy.
+- **Đã xong:** hai loại bản ghi `wiki_suggestion_mark`, `wiki_chapter_review` là con của Doc, ở `package/chapter_marks.rs`; `codec_version` giữ 1. Dấu thiếu hồ sơ và lượt duyệt thiếu revision được bỏ, biên nhận `keep_local`, qua `RestoreCodec::may_skip_child` (mặc định không cho).
+- **Lấy** thay cả nhóm của Doc: dấu và lượt duyệt của máy ở Doc đó được gỡ rồi nạp theo gói, như M10.
+- **Duyệt ở chính đầu Chương:** Lấy Chương đã đổi thì N1 ghi đầu của gói bằng ID mới. Gói mang thêm `reviewed_content_key`; mốc không có ở máy mà đầu ở máy đúng cùng nội dung thì lượt duyệt theo đầu đó. Không làm vậy thì lượt duyệt mất và lần nhập nào cũng hỏi lại Chương.
+- **Khác mô phỏng:** bộ đọc gói **có** kiểm tham chiếu của bản ghi mô-đun, nên `reviewed_revision_id` khai ở `optional_reference_targets`; khai bắt buộc thì ca 5 hỏng ngay lúc chụp.
+- **Ngoài Phạm vi sửa:** `n1_vault/import/mod.rs`, chỉ chú thích của `skip_record`.
+- **Kiểm:** `tests/wiki_marks_package.rs` 16 ca, bộ thử N1 thêm 1 ca. Trên mã cũ 11 ca đỏ; ca 6 và «chép riêng một hồ sơ» là hồi quy. `cargo fmt`, `clippy`, các bộ kiểm Python đạt. `cargo test`: 4.773 đạt, 3 đỏ ở `rebuild_faults` (N5) vì phiên chạy bằng root nên tệp chỉ đọc vẫn ghi được; cùng bản dựng chạy bằng người dùng thường thì 3 ca đó đạt.
+- **Còn mở:** P-K05 ghi và đọc hai bảng.
+- **Tiêu hao:** không đo được % hạn mức; 1 phiên.
+
+**Câu hỏi cho TL:**
+
+1. Nhận đầu cùng nội dung như trên có đúng ý ca 5 («không trỏ sang bản khác») không? Đã hiểu «bản khác» là khác chữ.
+2. Lấy Chương đã đổi mà gói duyệt một mốc **cũ hơn** đầu: N1 chưa đưa mốc đó vào, nên lượt duyệt bị bỏ và nêu ở biên nhận; nhập lại lần nữa rồi Lấy thì có. Chấp nhận không?
+3. Doc đang Lấy mà gói không có hàng nào của hai bảng thì dấu của máy ở lại, vì không phân biệt được với gói cũ (ca 6). Có cần phân biệt không?
+
+**Đóng phiếu (TL, 30/12):** PR #1547 đã gộp vào `main` qua PR ghép #1589. Ba câu ở Bàn giao đã trả lời ở PR.

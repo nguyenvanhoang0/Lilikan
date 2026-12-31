@@ -234,8 +234,8 @@ Tên ngược thuộc về loại quan hệ. Trình kiểm tra chỉ đọc các
 | Họ | Loại · tên ngược | Hai đầu | Tính chất |
 |---|---|---|---|
 | 5 | cha/mẹ của · con của | Nhân vật → Nhân vật | quan trọng, tối đa 2 (không tính nuôi, P-G05), không vòng, chênh tuổi ≥ 12; ruột / nuôi |
-| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1, phải cùng sống |
-| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1, không vòng; năm bái sư = thứ tự nhập môn |
+| 5 | vợ chồng | Nhân vật ↔ Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), phải cùng sống |
+| 5 | sư phụ của · đệ tử của | Nhân vật → Nhân vật | quan trọng, tối đa 1 **chỉ nhắc, không chặn** (P-G06), không vòng; năm bái sư = thứ tự nhập môn |
 | 5 | kết nghĩa | Nhân vật ↔ Nhân vật | quan trọng |
 | 10 | chế tác, sáng lập, xuất thân từ | Nhân vật → Vật phẩm / Tổ chức / Nơi chốn | một thời điểm |
 | 11 | nằm trong · bao gồm | Nơi chốn → Nơi chốn | tối đa 1, không vòng, bắc cầu |
