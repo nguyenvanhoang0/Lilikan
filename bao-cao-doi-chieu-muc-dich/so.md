@@ -186,12 +186,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | TL nhận: P-F70 |
 | MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | TL nhận: P-F70 |
 | MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | TL nhận: P-F70 |
-| MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | TL nhận: P-C30 (ca mạng); việc chặn ở Kế hoạch đợt 5 và 6, mục 4 câu 20 |
+| MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | chặn: đã sửa 31/12: P-G42; đo mạng: TL nhận: P-C30 |
 | MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | TL nhận: P-F70, P-F51 |
 | MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | TL nhận: P-A90 |
-| MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | TL nhận: P-G11 Phần 2 |
+| MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | đã sửa 31/12: P-G41; lối lấy ra: MD-289 |
 | MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | TL nhận: P-F70 Phần 3 |
-| MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | TL nhận: P-F28 |
+| MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | đã sửa 31/12: P-F28 |
 | MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | TL nhận: P-G40 |
 | MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | TL nhận: P-E73, P-E78 |
 | MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
@@ -291,11 +291,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-281 | 🟠 | Kiểm tra trong lúc viết | Gõ nhầm tên nhân vật («Hanh», «Hạn» khi có hồ sơ Hạnh) không nơi nào chỉ ra; P-K05, P-E48 không nhận, Kế hoạch đợt 6 chưa có dòng | TL nhận: Kế hoạch đợt 6 |
 | MD-282 | 🟡 | Kiểm tra trong lúc viết | Bỏ qua hay tắt báo xong thì cột nói «Không có câu quá 40…» ngay dưới «Câu dài nhất 57 tiếng», hoặc để trống mà không nói đang tắt | TL nhận: P-F79 ca 16 |
 | MD-283 | 🟡 | Kiểm tra trong lúc viết | Thơ xuống dòng bằng Shift+Enter trong một đoạn bị tính là một câu: «Câu 56 tiếng» | TL nhận: P-F79 ca 17 |
-| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | mở |
-| MD-285 | 🟠 | Tự hiểu app | Nút «Mở» của Phiên bản, Kiểm tra, Bảng lệnh ở trang đó chỉ đưa về trang viết, cột vẫn đóng; chưa viết gì thì ra Thư viện, không nói vì sao; nên sửa trước khi gộp #1588 | mở |
-| MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | mở |
-| MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | mở |
-| MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | mở |
+| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
+| MD-285 | 🟠 | Tự hiểu app | Nút «Mở» của Phiên bản, Kiểm tra, Bảng lệnh ở trang đó chỉ đưa về trang viết, cột vẫn đóng; chưa viết gì thì ra Thư viện, không nói vì sao; nên sửa trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
+| MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
+| MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
+| MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
+| MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | mở |
+| MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | mở |
+| MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
