@@ -34,6 +34,8 @@ export interface SceneWriterHost {
   readonly onfailed?: (cause: unknown) => void;
   readonly notify: (request: ToastRequest) => void;
   readonly reload: () => Promise<void>;
+  // Hoàn tác xong thì nút vừa bấm đã mất: đưa focus về cảnh.
+  readonly reveal?: (sceneId: string) => void;
 }
 
 export interface UndoOptions {
@@ -146,9 +148,12 @@ export async function readTimeline(
       },
       volumes: view.volumes.map((volume, index) => ({
         ...volume,
-        title:
-          volume.title ||
-          t("library.story.volume_full_untitled", { number: index + 1 }),
+        title: volume.title
+          ? t("library.story.volume_full", {
+              number: index + 1,
+              title: volume.title,
+            })
+          : t("library.story.volume_full_untitled", { number: index + 1 }),
         planned_scenes: planned.get(volume.volume_id) ?? [],
       })),
       unallocated: planned.get(null) ?? [],

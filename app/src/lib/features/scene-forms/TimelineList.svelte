@@ -40,6 +40,7 @@
 
   let root = $state<HTMLElement>();
   let header = $state<HTMLElement>();
+  let title = $state<HTMLElement>();
   let dialogOpen = $state(false);
   let current = $state<string | null>(null);
 
@@ -72,6 +73,10 @@
     view?.requestAnimationFrame(() => target()?.focus());
   }
 
+  export function focusTitle(): void {
+    title?.focus();
+  }
+
   async function create(
     name: string,
     storyId: string | null,
@@ -92,7 +97,9 @@
 <section bind:this={root}>
   <ViewStateNotice state={situation} />
   <header bind:this={header}>
-    <h2>{t("scene_forms.timelines.title")}</h2>
+    <h2 bind:this={title} tabindex="-1">
+      {t("scene_forms.timelines.title")}
+    </h2>
     {#if situation !== "off" && (timelines.length > 0 || situation === "loading")}
       {@render add()}
     {/if}

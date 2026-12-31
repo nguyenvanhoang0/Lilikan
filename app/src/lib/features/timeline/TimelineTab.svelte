@@ -6,6 +6,7 @@
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { TlArc } from "../../types/gen/TlArc";
+  import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import type { TlScenePosition } from "../../types/gen/TlScenePosition";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -17,14 +18,16 @@
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import ChapterMap from "./ChapterMap.svelte";
   import {
+    arcCount,
     chapterLabel,
     errorText,
     matchesQuery,
+    sceneTypeName,
     shownName,
     writtenSceneLabel,
   } from "./labels";
+  import MemberArcsDialog from "./MemberArcsDialog.svelte";
   import MoreButton from "./MoreButton.svelte";
-  import SceneArcsDialog from "./SceneArcsDialog.svelte";
   import SceneDialog from "./SceneDialog.svelte";
   import ScenePlaceDialog from "./ScenePlaceDialog.svelte";
   import SceneRow from "./SceneRow.svelte";
@@ -33,20 +36,24 @@
     arcsInScope,
     boardGroups,
     canWrite,
+    edgeOf,
     groupsOf,
     hasScenes,
     isWritten,
     placeOfScene,
+    scenesOfType,
     stepPosition,
     type ArcChange,
     type Board,
     type BoardChapter,
     type BoardGroup,
     type BoardScene,
-    type SceneArcs,
+    type MemberArcs,
     type SceneFields,
     type TabPlace,
   } from "./timeline";
+
+  type RevealKind = "scene" | "chapter" | "arc" | "title";
 
   interface Props {
     // null khi không có Timeline mang ID đang mở.
@@ -70,11 +77,11 @@
     onarchivescene: (sceneId: string, name: string) => void | Promise<void>;
     // Dời cảnh dự kiến (phiếu P-F27): `board` đổi ngay, nơi dùng tự gửi lõi và báo kết quả. Thiếu thì không có mục dời.
     onmovescene?: (sceneId: string, name: string, to: TlScenePosition) => void;
-    // Lưu các Arc của một cảnh; thiếu thì không có «Thuộc Arc…».
-    onscenearcs?: (
-      sceneId: string,
+    // Lưu các Arc của một cảnh hay một Chương; thiếu thì không có «Thuộc Arc…».
+    onmemberarcs?: (
+      target: TlArcTarget,
       name: string,
-      change: SceneArcs,
+      change: MemberArcs,
     ) => void | Promise<void>;
     // Trả về ID của Arc vừa lưu. `before` là Arc lúc mở hộp, null khi tạo mới.
     onsavearc: (
@@ -106,7 +113,7 @@
     onsavescene,
     onarchivescene,
     onmovescene,
-    onscenearcs,
+    onmemberarcs,
     onsavearc,
     onarchivearc,
     onopen,
@@ -139,12 +146,19 @@
   let editedArc = $state<TlArc | null>(null);
   let archiveOpen = $state(false);
   let placeOpen = $state(false);
-  let sceneArcsOpen = $state(false);
-  // Cảnh của hộp «Chuyển tới…» và «Thuộc Arc…».
+  let memberArcsOpen = $state(false);
+  // Cảnh của hộp «Chuyển tới…».
   let chosen = $state<BoardScene | null>(null);
+  // Cảnh hay Chương của hộp «Thuộc Arc…», kèm tên đang hiện.
+  let member = $state.raw<{
+    readonly target: TlArcTarget;
+    readonly name: string;
+  } | null>(null);
   // Nơi vừa đặt hoặc chuyển cảnh, để hộp thêm cảnh mở sẵn ở đó; trống là Chưa phân bổ.
   let lastPlace = $state(UNALLOCATED);
   let onlyArc = $state(false);
+  // Loại cảnh đang lọc; trống là mọi loại.
+  let sceneType = $state("");
   let archiving = $state<Archiving | null>(null);
 
   let busy = $state(false);
@@ -175,9 +189,23 @@
     ]);
   });
   const filtering = $derived(onlyArc && arcOpen && currentArc !== undefined);
+  // Chỉ lọc khi cột Arc đang mở, như tô theo Arc: ô lọc nằm ở đó.
+  const typed = $derived(
+    board && arcOpen && sceneType !== ""
+      ? scenesOfType(board, sceneType)
+      : null,
+  );
+  // Các dòng còn hiện khi đang lọc; null là hiện hết.
+  const kept = $derived(
+    typed && filtering
+      ? typed.intersection(marked)
+      : filtering
+        ? marked
+        : typed,
+  );
   const groups = $derived.by(() => {
     const all = board ? boardGroups(board) : [];
-    return filtering ? groupsOf(all, marked) : all;
+    return kept ? groupsOf(all, kept) : all;
   });
   const places = $derived(
     board && board.volumes.length > 0
@@ -226,7 +254,7 @@
 
   // Đóng hộp mà câu lỗi còn đó là tác giả bỏ lượt ghi ấy.
   $effect(() => {
-    if (sceneOpen || arcDialogOpen || archiveOpen || sceneArcsOpen || !failure)
+    if (sceneOpen || arcDialogOpen || archiveOpen || memberArcsOpen || !failure)
       return;
     failure = "";
     onabandon?.();
@@ -280,14 +308,19 @@
     root?.querySelector<HTMLElement>("[data-timeline-menu] button")?.focus();
   }
 
+  function showAll(): void {
+    onlyArc = false;
+    sceneType = "";
+  }
+
   // Chương vừa tới từ Bản đồ Chương được tô nền tới lần bấm hay cuộn kế (HD-173).
   let arrived = $state<string | null>(null);
   let arrivedTop = 0;
 
   async function goToChapter(chapterId: string): Promise<void> {
-    // Chương ngoài Arc đang bị lọc mất: bỏ lọc để tới được.
-    if (filtering && !find("data-chapter", chapterId)) {
-      onlyArc = false;
+    // Chương đang bị lọc mất: bỏ lọc để tới được.
+    if (kept && !find("data-chapter", chapterId)) {
+      showAll();
       await tick();
     }
     const row = find("data-chapter", chapterId);
@@ -348,8 +381,8 @@
       ?.focus({ preventScroll: true });
   });
 
-  // Tên cảnh cũng là nút, nên nút ⋯ phải tìm theo loại.
-  const sceneMenu = (row: Element | null | undefined) =>
+  // Tên cảnh, tên Chương cũng là nút, nên nút ⋯ phải tìm theo loại.
+  const rowMenu = (row: Element | null | undefined) =>
     row?.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
 
   function openScene(scene: BoardScene | null): void {
@@ -370,7 +403,7 @@
     await tick();
     const row = find("data-scene", scene.scene_id);
     row?.scrollIntoView({ block: "nearest" });
-    sceneMenu(row)?.focus({ preventScroll: true });
+    rowMenu(row)?.focus({ preventScroll: true });
   }
 
   const stepOf = (
@@ -383,7 +416,7 @@
         board,
         scene.scene_id,
         step,
-        ({ scene_id }) => !filtering || marked.has(scene_id),
+        ({ scene_id }) => !kept || kept.has(scene_id),
       );
     return to ? () => void move(scene, to) : undefined;
   };
@@ -417,20 +450,27 @@
     );
   });
 
-  function moveTo(place: string): void {
+  function moveTo(place: string, edge: "start" | "end"): void {
     const scene = chosen;
-    if (!scene) return;
+    if (!scene || !board) return;
     lastPlace = place;
-    onmovescene?.(scene.scene_id, scene.title, {
-      volume_id: volumeOf(place),
-      before_scene_id: null,
-    });
-    void focusAfterClose(() => sceneMenu(find("data-scene", scene.scene_id)));
+    onmovescene?.(
+      scene.scene_id,
+      scene.title,
+      edgeOf(board, volumeOf(place), edge),
+    );
+    void focusAfterClose(() => rowMenu(find("data-scene", scene.scene_id)));
   }
 
-  async function saveSceneArcs(change: SceneArcs): Promise<void> {
-    const scene = chosen;
-    if (!scene || !onscenearcs) return;
+  function openMemberArcs(target: TlArcTarget, name: string): void {
+    member = { target, name };
+    dialogKey += 1;
+    memberArcsOpen = true;
+  }
+
+  async function saveMemberArcs(change: MemberArcs): Promise<void> {
+    const opened = member;
+    if (!opened || !onmemberarcs) return;
     const same =
       change.title === null &&
       !failure &&
@@ -438,17 +478,24 @@
       change.wanted.every((id) => change.before.includes(id));
     if (
       same ||
-      (await attempt(() => onscenearcs(scene.scene_id, scene.title, change)))
+      (await attempt(() => onmemberarcs(opened.target, opened.name, change)))
     )
-      sceneArcsOpen = false;
+      memberArcsOpen = false;
   }
 
-  // Nút vừa bấm mất cùng thông báo: đưa focus về cảnh, trừ khi tác giả đã sang chỗ khác.
-  export function reveal(sceneId: string): void {
+  // Nút vừa bấm mất cùng thông báo: đưa focus về mục, mục không còn thì về nút tạo loại đó, trừ khi tác giả đã sang chỗ
+  // khác. «title» là đầu trang.
+  export function reveal(kind: RevealKind, id = ""): void {
     void focusAfterClose(() => {
       const page = root?.ownerDocument;
-      if (!page || page.activeElement !== page.body) return null;
-      return sceneMenu(find("data-scene", sceneId));
+      if (!root || !page || page.activeElement !== page.body) return null;
+      return (
+        (kind === "title" ? null : rowMenu(find(`data-${kind}`, id))) ??
+        (kind === "scene" || kind === "arc"
+          ? root.querySelector<HTMLElement>(`[data-add-${kind}] button`)
+          : null) ??
+        root.querySelector<HTMLElement>("[data-timeline-title]")
+      );
     });
   }
 
@@ -460,8 +507,9 @@
       lastPlace = place;
       // Cảnh mới chưa thuộc Arc nào nên đang bị lọc mất.
       onlyArc = false;
+      if (fields.type_code !== sceneType) sceneType = "";
       sceneOpen = false;
-      void focusAfterClose(() => sceneMenu(find("data-scene", added.value)));
+      void focusAfterClose(() => rowMenu(find("data-scene", added.value)));
       return;
     }
     // Lượt trước lỗi thì lõi có thể đã ghi tên khác: vẫn gửi.
@@ -473,8 +521,13 @@
     if (
       same ||
       (await attempt(() => onsavescene(scene.scene_id, fields, scene)))
-    )
+    ) {
       sceneOpen = false;
+      if (!typed || fields.type_code === sceneType) return;
+      // Cảnh vừa đổi loại nên dòng của nó bị lọc mất cùng nút đang giữ focus.
+      sceneType = "";
+      void focusAfterClose(() => rowMenu(rowOf(scene.scene_id)));
+    }
   }
 
   function openArc(arc: TlArc | null): void {
@@ -525,7 +578,7 @@
     void focusAfterClose(() =>
       next?.isConnected
         ? target.kind === "scene"
-          ? sceneMenu(next)
+          ? rowMenu(next)
           : next.querySelector("button")
         : root?.querySelector<HTMLElement>(
             target.kind === "scene"
@@ -534,6 +587,13 @@
           ),
     );
   }
+
+  // Arc của Timeline độc lập còn dùng ở Timeline khác mà màn này không thấy, nên không đếm.
+  const archivingMembers = $derived(
+    board && inStory && archiving?.kind === "arc"
+      ? arcCount(board, archiving.arc.arc_id)
+      : "",
+  );
 
   function askArchive(target: Archiving): void {
     archiving = target;
@@ -566,7 +626,9 @@
               ? t("timeline.crumb", { story: board.timeline.name })
               : t("timeline.standalone")}
           </p>
-          <h1>{inStory ? t("timeline.title") : board.timeline.name}</h1>
+          <h1 tabindex="-1" data-timeline-title>
+            {inStory ? t("timeline.title") : board.timeline.name}
+          </h1>
         </div>
         <span data-add-scene>{@render addScene("secondary")}</span>
         <span data-timeline-menu>
@@ -608,6 +670,11 @@
             {#snippet actions()}{@render addScene("primary")}{/snippet}
           </EmptyState>
         {/if}
+        {#if typed && groups.length === 0 && hasScenes(board)}
+          <p class="empty" role="status">
+            {t("timeline.scene.type_no_match")}
+          </p>
+        {/if}
         {#each groups as group (group.key)}
           {@render section(group)}
         {/each}
@@ -625,6 +692,8 @@
       {writable}
       only={onlyArc}
       ononly={(on: boolean) => (onlyArc = on)}
+      type={sceneType}
+      ontype={(code: string) => (sceneType = code)}
       onscope={(id: string | null) => (volumeId = id)}
       onselect={(id: string) => void selectArc(id)}
       oncreate={() => openArc(null)}
@@ -655,6 +724,7 @@
     name={chapter && isWritten(scene)
       ? writtenSceneLabel({ ...chapter, number: chapter.chapter_no }, scene)
       : shownName(scene.title)}
+    type={board ? sceneTypeName(board, scene.type_code) : ""}
     {writable}
     standalone={!inStory}
     mark={marked.has(scene.scene_id) ? arcMark : ""}
@@ -666,11 +736,8 @@
     onedit={() => openScene(scene)}
     onarchive={() => askArchive({ kind: "scene", scene })}
     order={orderOf(scene)}
-    onarcs={onscenearcs &&
-      (() => {
-        choose(scene);
-        sceneArcsOpen = true;
-      })}
+    onarcs={onmemberarcs &&
+      (() => openMemberArcs({ scene: scene.scene_id }, shownName(scene.title)))}
   />
 {/snippet}
 
@@ -708,9 +775,25 @@
           {#if chapter.chapter_id === currentChapterId}
             <small>{t("timeline.writing")}</small>
           {/if}
-          {#if marked.has(chapter.chapter_id)}
-            <span class="mark" data-arc-mark>{arcMark}</span>
-          {/if}
+          <span class="end">
+            {#if marked.has(chapter.chapter_id)}
+              <span class="mark" title={arcMark} data-arc-mark>{arcMark}</span>
+            {/if}
+            {#if onmemberarcs}
+              <MoreButton
+                label={t("timeline.chapter.menu", {
+                  name: chapterLabel(chapter),
+                })}
+                items={[{ id: "arcs", label: t("timeline.scene.arcs") }]}
+                disabled={!writable}
+                onselect={() =>
+                  openMemberArcs(
+                    { chapter: chapter.chapter_id },
+                    chapterLabel(chapter),
+                  )}
+              />
+            {/if}
+          </span>
         </li>
         {#each chapter.scenes as scene (scene.scene_id)}
           {@render sceneRow(scene, chapter)}
@@ -744,14 +827,21 @@
         places={otherPlaces}
         onmove={moveTo}
       />
-      <SceneArcsDialog
-        bind:open={sceneArcsOpen}
+    {/if}
+    {#if member && board}
+      <MemberArcsDialog
+        bind:open={memberArcsOpen}
         {board}
-        sceneId={chosen.scene_id}
-        name={shownName(chosen.title)}
+        target={member.target}
+        title={t(
+          "scene" in member.target
+            ? "timeline.arc.members_of_scene"
+            : "timeline.arc.members_of",
+          { name: member.name },
+        )}
         {busy}
         error={failure}
-        onsave={(change: SceneArcs) => void saveSceneArcs(change)}
+        onsave={(change: MemberArcs) => void saveMemberArcs(change)}
       />
     {/if}
     {#if board}
@@ -777,13 +867,14 @@
           name: shownName(archiving.arc.title),
         })}
     lead={t(
-      archiving.kind === "scene"
-        ? "timeline.archive.scene_lead"
-        : "timeline.archive.arc_lead",
+      archiving.kind === "arc"
+        ? "timeline.archive.arc_lead"
+        : isWritten(archiving.scene)
+          ? "timeline.archive.scene_lead_written"
+          : "timeline.archive.scene_lead",
     )}
-    chapterCount={archiving.kind === "arc" && inStory
-      ? arcMembers(board, archiving.arc.arc_id).chapters.length
-      : null}
+    note={archivingMembers &&
+      t("timeline.archive.members", { members: archivingMembers })}
     confirm={t(
       archiving.kind === "scene"
         ? "timeline.archive.scene_confirm"
@@ -843,6 +934,12 @@
     overflow-wrap: anywhere;
   }
 
+  .empty {
+    margin: 0;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
   .crumb,
   small {
     color: var(--color-text-muted);
@@ -876,9 +973,8 @@
 
   .chapter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
+    align-items: center;
+    gap: var(--space-3);
     padding: var(--space-1) var(--space-3);
     border-inline-start: var(--focus-ring-width) solid transparent;
     border-radius: var(--radius-control);
@@ -925,8 +1021,25 @@
     background: var(--color-selected);
   }
 
-  .mark {
+  .chapter small {
+    flex: none;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-inline-size: 50%;
+    min-inline-size: 0;
     margin-inline-start: auto;
+  }
+
+  /* Tên Arc dài không làm dòng Chương cao thêm: cắt một dòng, tên đủ ở chú giải và ở cột Arc (HD-178). */
+  .mark {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-accent);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);

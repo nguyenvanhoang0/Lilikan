@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { FeatureViewProps } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
   import { appCommands } from "../../bridge/app-commands";
@@ -38,6 +38,19 @@
       .catch((e: unknown) => (error = errorText(e)));
   }
   onMount(load);
+
+  // «Thử lại» mất cùng câu báo khi đọc xong: đưa focus về tiêu đề (phiếu P-F27, HD-174).
+  let list = $state<{ focusTitle: () => void }>();
+  let retried = false;
+  function retry() {
+    retried = true;
+    load();
+  }
+  $effect(() => {
+    if (!data || error || !retried) return;
+    retried = false;
+    void tick().then(() => list?.focusTitle());
+  });
 
   async function create(
     name: string,
@@ -84,10 +97,11 @@
 
 {#if error}
   <p role="alert">{error}</p>
-  <Button label={t("ui.basic.error_state.retry")} onclick={load} />
+  <Button label={t("ui.basic.error_state.retry")} onclick={retry} />
 {:else}
   {#key params}
     <TimelineList
+      bind:this={list}
       {stories}
       {timelines}
       situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}

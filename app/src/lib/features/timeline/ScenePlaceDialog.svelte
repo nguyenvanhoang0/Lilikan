@@ -1,11 +1,14 @@
-<!-- Hộp «Chuyển tới…» (phiếu P-F27): đưa cảnh dự kiến sang cuối một Quyển khác hoặc Chưa phân bổ. -->
+<!-- Hộp «Chuyển tới…» (phiếu P-F27): đưa cảnh dự kiến sang đầu hoặc cuối một Quyển khác hay Chưa phân bổ. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import type { ChoiceOption } from "../../ui/overlay/choice";
+
+  type Edge = "start" | "end";
 
   interface Props {
     open: boolean;
@@ -13,12 +16,13 @@
     name: string;
     // Các nơi khác nơi đang đứng; luôn có ít nhất một.
     places: readonly ChoiceOption[];
-    onmove: (place: string) => void;
+    onmove: (place: string, edge: Edge) => void;
   }
 
   let { open = $bindable(), name, places, onmove }: Props = $props();
 
   let place = $state(untrack(() => places[0]?.value ?? ""));
+  let edge = $state<Edge>("end");
 </script>
 
 <Dialog
@@ -34,7 +38,18 @@
       options={places}
       bind:value={place}
     />
-    <p>{t("timeline.scene.move_note")}</p>
+  </div>
+  <div class="side">
+    <span>{t("timeline.scene.move_side")}</span>
+    <SegmentedControl
+      label={t("timeline.scene.move_side")}
+      options={[
+        { value: "start", label: t("timeline.scene.move_start") },
+        { value: "end", label: t("timeline.scene.move_end") },
+      ]}
+      value={edge}
+      onchange={(value: Edge) => (edge = value)}
+    />
   </div>
   {#snippet footer()}
     <Button label={t("timeline.cancel")} onclick={() => (open = false)} />
@@ -43,7 +58,7 @@
       variant="primary"
       onclick={() => {
         open = false;
-        onmove(place);
+        onmove(place, edge);
       }}
     />
   {/snippet}
@@ -62,10 +77,8 @@
     line-height: var(--line-height-secondary);
   }
 
-  p {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
+  .side {
+    align-items: flex-start;
+    margin-block-start: var(--space-3);
   }
 </style>

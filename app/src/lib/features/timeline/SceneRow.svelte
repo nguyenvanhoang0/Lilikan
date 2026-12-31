@@ -11,6 +11,8 @@
     scene: BoardScene;
     // Tên hiện trong dòng, kèm số khi cảnh đã có bản văn.
     name: string;
+    // Tên loại ghi ở dòng phụ; rỗng thì bỏ.
+    type: string;
     writable: boolean;
     // Timeline độc lập không gọi cảnh nào là dự kiến (phiếu P-F27).
     standalone: boolean;
@@ -34,6 +36,7 @@
   let {
     scene,
     name,
+    type,
     writable,
     standalone,
     mark,
@@ -49,6 +52,7 @@
   const label = $derived(
     t("timeline.scene.menu", { name: shownName(scene.title) }),
   );
+  const detail = $derived([type, scene.summary].filter(Boolean).join(" · "));
   const planned = $derived(!isWritten(scene) && !standalone);
   const commands = $derived<Record<string, (() => void) | undefined>>({
     edit: onedit,
@@ -131,7 +135,7 @@
 </li>
 {#snippet content()}
   <b>{name}</b>
-  {#if scene.summary}<small>{scene.summary}</small>{/if}
+  {#if detail}<small>{detail}</small>{/if}
 {/snippet}
 <!-- Không ghi được thì cả menu mờ như bản sao, nên chuột phải và Shift+F10 cũng không mở. -->
 <ContextMenu

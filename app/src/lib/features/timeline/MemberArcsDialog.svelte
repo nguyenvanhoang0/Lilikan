@@ -1,8 +1,9 @@
-<!-- Hộp «Thuộc Arc…» của một cảnh (phiếu P-F27): đánh dấu nhiều Arc, hoặc gõ tên một Arc mới. -->
+<!-- Hộp «Thuộc Arc…» của một cảnh hay một Chương (phiếu P-F27): đánh dấu nhiều Arc, hoặc gõ tên một Arc mới. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import Button from "../../ui/basic/Button.svelte";
   import Checkbox from "../../ui/basic/Checkbox.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -10,39 +11,39 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import { shownName } from "./labels";
   import {
-    arcsOfScene,
+    arcsOfMember,
     hasText,
     sortedArcs,
     type Board,
-    type SceneArcs,
+    type MemberArcs,
   } from "./timeline";
 
   interface Props {
     open: boolean;
     board: Board;
-    sceneId: string;
-    // Tên cảnh, đã thay tên trống.
-    name: string;
+    target: TlArcTarget;
+    // Đã qua t().
+    title: string;
     // Đang chờ lõi: hộp ở lại và không gửi thêm.
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
     error: string;
-    onsave: (change: SceneArcs) => void;
+    onsave: (change: MemberArcs) => void;
   }
 
   let {
     open = $bindable(),
     board,
-    sceneId,
-    name,
+    target,
+    title,
     busy,
     error,
     onsave,
   }: Props = $props();
 
-  const before = untrack(() => [...arcsOfScene(board, sceneId)]);
+  const before = untrack(() => [...arcsOfMember(board, target)]);
   const wanted = new SvelteSet<string>(before);
-  let title = $state("");
+  let newArc = $state("");
   const arcs = $derived(sortedArcs(board));
 
   function submit(event?: Event): void {
@@ -51,7 +52,7 @@
     onsave({
       wanted: [...wanted],
       before,
-      title: hasText(title) ? title.trim() : null,
+      title: hasText(newArc) ? newArc.trim() : null,
     });
   }
 
@@ -66,12 +67,7 @@
   }
 </script>
 
-<Dialog
-  {busy}
-  bind:open
-  title={t("timeline.scene.arcs_title", { name })}
-  size="medium"
->
+<Dialog {busy} bind:open {title} size="medium">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <form inert={busy} onsubmit={submit} {onkeydown}>
     {#if arcs.length > 0}
@@ -91,7 +87,7 @@
     {:else}
       <p>{t("timeline.arc.none")}</p>
     {/if}
-    <TextField label={t("timeline.arc.new_title")} bind:value={title} />
+    <TextField label={t("timeline.arc.new_title")} bind:value={newArc} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </form>
   {#snippet footer()}

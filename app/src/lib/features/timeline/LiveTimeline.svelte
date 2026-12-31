@@ -20,6 +20,7 @@
     onfailed,
     notify,
     reload,
+    reveal,
   }: SceneWriterHost): SceneWriter {
     // Lượt ghi của hộp đang mở. Hộp nhắm đích khác là lượt khác, không nối vào lượt cũ.
     let pending:
@@ -90,6 +91,7 @@
         t("timeline.toast.scene_saved", { name: shownName(fields.title) }),
         (op_id) =>
           app.tlSceneUpdate({ op_id, ...scene, title, summary, type_code }),
+        { after: () => reveal?.(scene.scene_id) },
       );
       await reload();
     }
@@ -98,8 +100,10 @@
       await overwrite(`archive:${scene.scene_id}`, null, (op_id) =>
         app.tlSceneArchive({ op_id, ...scene }),
       );
-      undoable(t("timeline.toast.scene_archived", { name }), (op_id) =>
-        app.tlSceneRestore({ op_id, ...scene }),
+      undoable(
+        t("timeline.toast.scene_archived", { name }),
+        (op_id) => app.tlSceneRestore({ op_id, ...scene }),
+        { after: () => reveal?.(scene.scene_id) },
       );
       await reload();
     }
@@ -114,9 +118,10 @@
 </script>
 
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import {
+    currentToast,
     dismissToast,
     showToast,
     type ToastRequest,
@@ -136,14 +141,15 @@
   import { SceneMoves } from "./scene-moves.svelte";
   import {
     amendMembers,
-    arcsOfScene,
+    arcsOfMember,
     mergeMembers,
     placeOfScene,
     placeScene,
     samePlace,
+    targetKey,
     type ArcChange,
     type BoardChapter,
-    type SceneArcs,
+    type MemberArcs,
     type TabPlace,
   } from "./timeline";
   import type { TlScenePosition } from "../../types/gen/TlScenePosition";
@@ -160,7 +166,8 @@
   const place = untrack(() => readPlace(params));
 
   const app = appCommands();
-  let tab = $state<{ reveal: (sceneId: string) => void }>();
+  type RevealKind = "scene" | "chapter" | "arc" | "title";
+  let tab = $state<{ reveal: (kind: RevealKind, id?: string) => void }>();
   let opened = $state.raw<OpenTimeline | null>();
   let error = $state("");
   let reads = 0;
@@ -180,17 +187,73 @@
           : "normal",
   );
 
-  // Lỗi đọc giữ bảng cũ trên màn kèm Thử lại; lượt đọc cũ về sau thì bỏ.
-  async function load(): Promise<void> {
+  // Lỗi đọc giữ bảng cũ trên màn kèm Thử lại; lượt đọc cũ về sau thì bỏ. `done` là thông báo của lượt ghi mà «Thử lại»
+  // đang đọc lại cho nó.
+  async function load(done?: ToastRequest): Promise<void> {
     const read = ++reads;
     try {
       const next = await readTimeline(app, { story, timeline });
       if (read !== reads) return;
       opened = next;
       error = "";
+      settleStale(done);
     } catch (cause) {
-      if (read === reads) error = errorText(cause);
+      if (read !== reads) return;
+      error = errorText(cause);
+      if (opened !== undefined) noticeStale(error, done ?? writeToast());
     }
+  }
+
+  // Lượt ghi đã xong mà chưa đọc lại được: câu ở đầu trang có thể nằm ngoài khung nhìn, nên nói luôn ở thông báo của lượt
+  // ghi, giữ nút Hoàn tác của nó (HD-170).
+  let stale:
+    | { readonly shown: ToastRequest; readonly done: ToastRequest | undefined }
+    | undefined;
+
+  function writeToast(): ToastRequest | undefined {
+    const shown = currentToast();
+    if (shown === null) return undefined;
+    if (shown === stale?.shown) return stale.done;
+    return shown === undoToast ? shown : undefined;
+  }
+
+  function noticeStale(cause: string, done: ToastRequest | undefined): void {
+    if (!alive) return;
+    const shown = showToast({
+      ...done,
+      message: done
+        ? t("timeline.toast.reread_after", { done: done.message, cause })
+        : t("timeline.toast.reread", { cause }),
+      viewLabel: t("ui.basic.error_state.retry"),
+      onview: () => void load(done).then(() => focus()),
+    });
+    undoToast = shown;
+    stale = { shown, done };
+  }
+
+  // Đọc lại được rồi: trả thông báo của lượt ghi về như cũ, để vẫn còn Hoàn tác.
+  function settleStale(done: ToastRequest | undefined): void {
+    const shown = stale?.shown;
+    const again = done ?? writeToast();
+    if (!shown) return;
+    stale = undefined;
+    if (currentToast() === shown) dismissToast(shown);
+    else if (!done) return;
+    if (again) notify(again);
+  }
+
+  // Mục của lượt ghi gần nhất: Hoàn tác và «Thử lại» trả focus về đó (HD-174).
+  let focus: () => void = () => tab?.reveal("title");
+  function about(kind: RevealKind, id: string): { after: () => void } {
+    focus = () => tab?.reveal(kind, id);
+    return { after: focus };
+  }
+
+  // Khối báo lỗi, cùng nút vừa bấm, bị gỡ khi đọc xong.
+  async function retry(): Promise<void> {
+    await load();
+    await tick();
+    if (!error) tab?.reveal("title");
   }
 
   onMount(() => {
@@ -223,6 +286,7 @@
     onfailed: noticeOff,
     notify,
     reload: () => (alive ? load() : Promise.resolve()),
+    reveal: (sceneId) => tab?.reveal("scene", sceneId),
   });
 
   // ---------- xếp lại cảnh dự kiến (phiếu P-F27) ----------
@@ -250,7 +314,7 @@
     },
     onfailed: noticeOff,
     notify,
-    reveal: (sceneId) => tab?.reveal(sceneId),
+    reveal: (sceneId) => tab?.reveal("scene", sceneId),
   });
   const board = $derived(opened ? moves.shown(opened.board) : null);
 
@@ -269,6 +333,7 @@
     const back = board && placeOfScene(board, scene_id);
     if (!back || samePlace(back, to)) return;
     const name = shownName(sceneName);
+    about("scene", scene_id);
     moves.add({
       scene_id,
       to,
@@ -285,18 +350,19 @@
 
   // Arc mới của hộp «Thuộc Arc» mà lõi chưa trả lời: gửi lại đúng tên cũ trước, rồi mới đổi sang tên đang gõ.
   let unsureArc:
-    | { readonly scene_id: string; readonly title: string; readonly op: OpId }
+    | { readonly target: string; readonly title: string; readonly op: OpId }
     | undefined;
 
-  async function createSceneArc(
+  async function createMemberArc(
     context_id: OpenTimeline["context_id"],
-    scene_id: string,
+    member: TlArcTarget,
     title: string | null,
   ): Promise<string | null> {
-    if (unsureArc?.scene_id !== scene_id) unsureArc = undefined;
+    const target = targetKey(member);
+    if (unsureArc?.target !== target) unsureArc = undefined;
     if (!unsureArc && title === null) return null;
     const first = (unsureArc ??= {
-      scene_id,
+      target,
       title: title ?? "",
       op: newOpId(),
     });
@@ -308,7 +374,7 @@
         arc_id: null,
         title: first.title,
         color: null,
-        add: [{ scene: scene_id }],
+        add: [member],
         remove: [],
       }));
     } catch (cause) {
@@ -335,13 +401,12 @@
   }
 
   // Thêm Arc đã có hay gỡ Arc đã gỡ không phải lỗi, nên gửi lại được sau một lượt dở dang.
-  async function saveSceneArcs(
-    scene_id: string,
-    sceneName: string,
-    { wanted, before, title }: SceneArcs,
+  async function saveMemberArcs(
+    target: TlArcTarget,
+    name: string,
+    { wanted, before, title }: MemberArcs,
   ): Promise<void> {
     const { context_id } = current();
-    const target: TlArcTarget = { scene: scene_id };
     const change = async (
       from: readonly string[],
       to: readonly string[],
@@ -363,8 +428,9 @@
     };
     let created: string | null;
     try {
-      await change(arcsOfScene(current().board, scene_id), wanted);
-      created = await createSceneArc(context_id, scene_id, title);
+      await change(arcsOfMember(current().board, target), wanted);
+      if (title !== null) await ensureTimeline();
+      created = await createMemberArc(context_id, target, title);
     } catch (cause) {
       noticeOff(cause);
       // Phần đã ghi phải hiện ở hộp, để lượt sau tính từ đó.
@@ -373,14 +439,19 @@
     }
     let restored = false;
     undoable(
-      t("timeline.toast.scene_arcs", { name: shownName(sceneName) }),
+      t(
+        "scene" in target
+          ? "timeline.toast.scene_arcs"
+          : "timeline.toast.chapter_arcs",
+        { name },
+      ),
       async (op_id) => {
         await change(wanted, before);
         if (created !== null && !restored)
           await app.tlArcArchive({ op_id, context_id, arc_id: created });
         restored = true;
       },
-      { after: () => tab?.reveal(scene_id) },
+      about("scene" in target ? "scene" : "chapter", targetKey(target)),
     );
     await load();
   }
@@ -434,6 +505,7 @@
             place: placeName(volume_id),
           }),
       (op_id) => app.tlSceneArchive({ op_id, context_id, scene_id }),
+      about("scene", scene_id),
     );
     await load();
     return scene_id;
@@ -443,18 +515,22 @@
     scene_id: string,
     fields: SceneFields,
     before: SceneFields,
-  ): Promise<void> =>
-    sceneWrites.saveScene(
+  ): Promise<void> => {
+    about("scene", scene_id);
+    return sceneWrites.saveScene(
       { context_id: current().context_id, scene_id },
       fields,
       before,
     );
+  };
 
-  const archiveScene = (scene_id: string, name: string): Promise<void> =>
-    sceneWrites.archiveScene(
+  const archiveScene = (scene_id: string, name: string): Promise<void> => {
+    about("scene", scene_id);
+    return sceneWrites.archiveScene(
       { context_id: current().context_id, scene_id },
       name,
     );
+  };
 
   // Arc của Truyện cần Timeline trước. Lõi trả Timeline đã có nếu lượt trước đã tạo xong.
   async function ensureTimeline(): Promise<void> {
@@ -514,20 +590,25 @@
     );
     const name = shownName(change.title);
     if (before) {
-      undoable(t("timeline.toast.arc_saved", { name }), (op_id) =>
-        app.tlArcSave({
-          op_id,
-          context_id,
-          arc_id,
-          title: before.title,
-          color: before.color,
-          add: removed,
-          remove: added,
-        }),
+      undoable(
+        t("timeline.toast.arc_saved", { name }),
+        (op_id) =>
+          app.tlArcSave({
+            op_id,
+            context_id,
+            arc_id,
+            title: before.title,
+            color: before.color,
+            add: removed,
+            remove: added,
+          }),
+        about("arc", arc_id),
       );
     } else {
-      undoable(t("timeline.toast.arc_created", { name }), (op_id) =>
-        app.tlArcArchive({ op_id, context_id, arc_id }),
+      undoable(
+        t("timeline.toast.arc_created", { name }),
+        (op_id) => app.tlArcArchive({ op_id, context_id, arc_id }),
+        about("arc", arc_id),
       );
     }
     await load();
@@ -539,8 +620,10 @@
     await overwrite(`archive:${arc_id}`, null, (op_id) =>
       app.tlArcArchive({ op_id, context_id, arc_id }),
     );
-    undoable(t("timeline.toast.arc_archived", { name }), (op_id) =>
-      app.tlArcRestore({ op_id, context_id, arc_id }),
+    undoable(
+      t("timeline.toast.arc_archived", { name }),
+      (op_id) => app.tlArcRestore({ op_id, context_id, arc_id }),
+      about("arc", arc_id),
     );
     await load();
   }
@@ -602,7 +685,7 @@
     <span>{error}</span>
     <Button
       label={t("ui.basic.error_state.retry")}
-      onclick={() => void load()}
+      onclick={() => void retry()}
     />
   </div>
 {/if}
@@ -624,7 +707,7 @@
     onsavescene={saveScene}
     onarchivescene={archiveScene}
     onmovescene={moveScene}
-    onscenearcs={saveSceneArcs}
+    onmemberarcs={saveMemberArcs}
     onsavearc={saveArc}
     onarchivearc={archiveArc}
     onabandon={abandon}

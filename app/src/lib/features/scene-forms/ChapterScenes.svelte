@@ -289,6 +289,8 @@
     readonly scene: SceneFields;
     readonly scene_id: string;
     readonly context_id: SceneScope["context_id"];
+    // Cảnh đã có bản văn, kể cả khi mất chỗ trong bài.
+    readonly written: boolean;
   } | null>(null);
   let editOpen = $state(false);
   let archiveOpen = $state(false);
@@ -297,10 +299,12 @@
   let dialogRun = $state(0);
 
   function choose({ scene_id, title, summary, type_code }: SceneItem): void {
+    const written = read?.res?.scenes.some((s) => s.scene_id === scene_id);
     edited = {
       scene: { title, summary: summary ?? null, type_code },
       scene_id,
       context_id: context,
+      written: written ?? false,
     };
     failure = "";
     dialogRun += 1;
@@ -596,9 +600,12 @@
       title={t("timeline.archive.scene_title", {
         name: shownName(edited.scene.title),
       })}
-      lead={t("timeline.archive.scene_lead")}
+      lead={t(
+        edited.written
+          ? "timeline.archive.scene_lead_written"
+          : "timeline.archive.scene_lead",
+      )}
       confirm={t("timeline.archive.scene_confirm")}
-      chapterCount={null}
       busy={writing}
       error={failure}
       onconfirm={() => void archiveEdited()}

@@ -11,6 +11,7 @@ import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlScenePosition } from "../../types/gen/TlScenePosition";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
+import type { VolumeId } from "../../types/gen/VolumeId";
 
 // Chương kèm phần đọc ngoài `tl_view_get`.
 export interface BoardChapter extends TlChapter {
@@ -74,8 +75,8 @@ export interface ArcChange {
   readonly remove: readonly TlArcTarget[];
 }
 
-// Lựa chọn của hộp «Thuộc Arc»: các Arc được đánh dấu, các Arc lúc mở hộp (để Hoàn tác), và tên Arc mới.
-export interface SceneArcs {
+// Lựa chọn của hộp «Thuộc Arc» của một cảnh hay một Chương: các Arc được đánh dấu, các Arc lúc mở hộp (để Hoàn tác), và tên Arc mới.
+export interface MemberArcs {
   readonly wanted: readonly string[];
   readonly before: readonly string[];
   readonly title: string | null;
@@ -212,6 +213,16 @@ export function stepPosition(
   };
 }
 
+// Đầu hoặc cuối một nơi, cho «Chuyển tới…».
+export function edgeOf(
+  board: Board,
+  volume_id: VolumeId | null,
+  edge: "start" | "end",
+): TlScenePosition {
+  const first = scenesAt(board, volume_id)?.at(0)?.scene_id ?? null;
+  return { volume_id, before_scene_id: edge === "start" ? first : null };
+}
+
 export const samePlace = (a: TlScenePosition, b: TlScenePosition): boolean =>
   a.volume_id === b.volume_id && a.before_scene_id === b.before_scene_id;
 
@@ -276,16 +287,37 @@ export function groupsOf(
     .filter(({ chapters, scenes }) => chapters.length + scenes.length > 0);
 }
 
-// Các Arc đang dùng mà cảnh thuộc về.
-export function arcsOfScene(board: Board, sceneId: string): readonly string[] {
+// Các Arc đang dùng mà cảnh hay Chương thuộc về.
+export function arcsOfMember(
+  board: Board,
+  target: TlArcTarget,
+): readonly string[] {
   const known = new Set(board.arcs.map(({ arc_id }) => arc_id));
-  const scenes: readonly BoardScene[] = boardGroups(board).flatMap((group) => [
-    ...group.chapters.flatMap((chapter) => chapter.scenes),
-    ...group.scenes,
+  const id = targetKey(target);
+  const member =
+    "chapter" in target
+      ? board.chapters.find(({ chapter_id }) => chapter_id === id)
+      : scenesOf(board).find(({ scene_id }) => scene_id === id);
+  return (member?.arc_ids ?? []).filter((arc) => known.has(arc));
+}
+
+function scenesOf(board: Board): readonly BoardScene[] {
+  return boardGroups(board).flatMap(({ chapters, scenes }) => [
+    ...chapters.flatMap((chapter) => chapter.scenes),
+    ...scenes,
   ]);
-  return (
-    scenes.find(({ scene_id }) => scene_id === sceneId)?.arc_ids ?? []
-  ).filter((id) => known.has(id));
+}
+
+// Các cảnh mang một loại, để lọc danh sách.
+export function scenesOfType(
+  board: Board,
+  typeCode: string,
+): ReadonlySet<string> {
+  return new Set(
+    scenesOf(board)
+      .filter(({ type_code }) => type_code === typeCode)
+      .map(({ scene_id }) => scene_id),
+  );
 }
 
 export function isWritten(scene: BoardScene): scene is TlNarrativeScene {
@@ -392,7 +424,7 @@ export function memberChange(
 
 type MemberChange = Pick<ArcChange, "add" | "remove">;
 
-const targetKey = (target: TlArcTarget): string =>
+export const targetKey = (target: TlArcTarget): string =>
   "chapter" in target ? target.chapter : target.scene;
 
 const without = (
