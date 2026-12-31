@@ -315,7 +315,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E40](P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G39, P-G10, P-E10, P-E22, P-E19, P-E23, P-E39, P-G07 |
 | [P-E41](P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | B | Đợt 4 (8C) | M | Thường | — | P-M91, P-M40, P-M41, P-M67, P-M86, P-A84, P-G09 |
 | [P-E42](P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | B | Đợt 4 (nối màn) | L | Thường | UI/UX | P-E21, P-E20, P-B48, P-E50, P-E65, P-E41 |
-| [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | B | Đợt 4 (9) | M | Thường | — | P-G14, P-M47, P-M58, P-M63, P-K06, P-A84, P-K13, P-M85 |
+| [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | B | Đợt 4 (9) | M | Thường | — | P-G71, P-G14, P-M47, P-M58, P-M63, P-K06, P-A84, P-K13, P-M85 |
 | [P-E44](P-E44-noi-wiki-x-timeline.md) | Wiki × Timeline trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-E43, P-B47, P-E24, P-F68 |
 | [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | B | Đợt 5 (10) | M | Thường | — | P-K04 |
 | [P-E46](P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | B | Đợt 5 (10) | M | Thường | UI/UX | P-T23, P-E61, P-E29, P-E45, P-E31 |
@@ -501,6 +501,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G68](P-G68-timeline-doc-lap-doi-ten-cat-xoa.md) | Timeline độc lập: dời, xóa cảnh chạy được; đổi tên, cất và lấy lại cả Timeline | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-F27 |
 | [P-G69](P-G69-hop-cai-dat-cua-truyen.md) | Cài đặt của Truyện: kiểu ngoặc kép và số của Chương đầu tiên theo từng Truyện | B | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N6, N2), Hợp đồng, UI/UX | P-E57 |
 | [P-G70](P-G70-don-lich-su-chay-that.md) | Lịch sử tự lưu được dọn thật: kho không phình mãi, không khựng lúc viết | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N4, N1) | P-E95 |
+| [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Dữ kiện theo mốc: gỡ, sửa hay cất Chương thì bản ghi kề bên không bị bỏ quên (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N1), Hợp đồng | P-G14 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N0), Schema | P-M98, P-M85 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G14, P-M85, P-G36 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
