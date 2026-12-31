@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–126 | 1–126 | 293 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 97–152 | 97–152 | 235 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 312 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 97–152 | 97–152 | 238 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 323 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 16–56 | 16–56 | 143 |
 | 5 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 249–285 | 249–285 | 161 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal.rs` | dòng 38–101 | 38–101 | 227 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal.rs` | dòng 38–101 | 38–101 | 247 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 86–134 | 86–134 | 157 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 282–389 | 282–389 | 367 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 262–380 | 262–380 | 415 |
-| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–376 | 20–376 | 1.257 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–376 | 20–376 | 1.293 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–39 | 34–39 | 246 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 51–67 | 51–67 | 45 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 412–417 | 412–417 | 23 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 51–67 | 51–67 | 71 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 412–417 | 412–417 | 22 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 121–133 | 121–133 | 39 |
 
 ## Mục tiêu

@@ -193,6 +193,10 @@ pub struct WikiProfileGetRes {
     pub sections: Vec<WikiProfileSection>,
     /// Mục gợi ý theo loại, gồm cả mục đã có trên trang. Trống khi Wiki tắt.
     pub suggestions: Vec<WikiSectionSuggestion>,
+    /// Các Truyện đang dùng hồ sơ Dùng chung, xếp theo lúc thêm. Trống với hồ sơ của một Truyện.
+    pub used_in: Vec<WikiUsingStory>,
+    /// Hồ sơ nguồn khi hồ sơ này là bản sao.
+    pub copied_from: Option<WikiOrigin>,
 }
 
 /// Đọc hồ sơ trong một ảnh chụp, kể cả khi Wiki tắt. Chuyển nguyên lỗi từ ca dùng hồ sơ;
@@ -201,7 +205,7 @@ pub fn wiki_profile_get(
     vault: &Vault,
     req: WikiProfileGetReq,
 ) -> Result<WikiProfileGetRes, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
+    vault.read_transaction(DbFile::Workspace, |conn| {
         let p = profile::read_profile(conn, req.profile_id)?;
         let overview = read_overviews(conn, &[p.id])?
             .remove(&p.id)
@@ -232,6 +236,8 @@ pub fn wiki_profile_get(
                 .unwrap_or_default(),
             sections: read_page(conn, p.scope_id, p.id)?,
             suggestions: suggest(conn, p.scope_id, p.id)?,
+            used_in: sharing::used_in(conn, p.id)?,
+            copied_from: sharing::copied_from(conn, p.id)?,
         })
     })
 }
@@ -688,4 +694,6 @@ pub use adoption::*;
 pub use fields::*;
 mod merge;
 pub use merge::*;
+mod sharing;
+pub use sharing::*;
 pub use text_links::*;

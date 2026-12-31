@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 eeebab3f681e0b4c9abd38d3c97b3d6373a15fee4b2e4aea537ae7c4cdb0a518
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ecee6aaa787941cd1808c6324874a32e3fe2b6cf651380a12ad76502ad2744
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 09606f8a758772ffe64ef08495e7e88a4fd9bca2a708a388f6cb11b6a6835d63
 
 import { invoke } from "@tauri-apps/api/core";
@@ -293,6 +293,42 @@ import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSet
 import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
 import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
 import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
+import type { RelCreateReq } from "../../types/gen/RelCreateReq";
+import type { RelCreateRes } from "../../types/gen/RelCreateRes";
+import type { RelFamilyGetReq } from "../../types/gen/RelFamilyGetReq";
+import type { RelFamilyGetRes } from "../../types/gen/RelFamilyGetRes";
+import type { RelKinshipGetReq } from "../../types/gen/RelKinshipGetReq";
+import type { RelKinshipGetRes } from "../../types/gen/RelKinshipGetRes";
+import type { RelListReq } from "../../types/gen/RelListReq";
+import type { RelListRes } from "../../types/gen/RelListRes";
+import type { RelOccupantsListReq } from "../../types/gen/RelOccupantsListReq";
+import type { RelOccupantsListRes } from "../../types/gen/RelOccupantsListRes";
+import type { RelPlaceTreeReq } from "../../types/gen/RelPlaceTreeReq";
+import type { RelPlaceTreeRes } from "../../types/gen/RelPlaceTreeRes";
+import type { RelRemovalPreviewReq } from "../../types/gen/RelRemovalPreviewReq";
+import type { RelRemovalPreviewRes } from "../../types/gen/RelRemovalPreviewRes";
+import type { RelRemoveReq } from "../../types/gen/RelRemoveReq";
+import type { RelRemoveRes } from "../../types/gen/RelRemoveRes";
+import type { RelRemovedListReq } from "../../types/gen/RelRemovedListReq";
+import type { RelRemovedListRes } from "../../types/gen/RelRemovedListRes";
+import type { RelRestoreReq } from "../../types/gen/RelRestoreReq";
+import type { RelRestoreRes } from "../../types/gen/RelRestoreRes";
+import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
+import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
+import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
+import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
+import type { RelTypeListRes } from "../../types/gen/RelTypeListRes";
+import type { RelTypeRemovalPreviewReq } from "../../types/gen/RelTypeRemovalPreviewReq";
+import type { RelTypeRemovalPreviewRes } from "../../types/gen/RelTypeRemovalPreviewRes";
+import type { RelTypeRemoveReq } from "../../types/gen/RelTypeRemoveReq";
+import type { RelTypeRemoveRes } from "../../types/gen/RelTypeRemoveRes";
+import type { RelTypeRestoreReq } from "../../types/gen/RelTypeRestoreReq";
+import type { RelTypeRestoreRes } from "../../types/gen/RelTypeRestoreRes";
+import type { RelTypeSeedReq } from "../../types/gen/RelTypeSeedReq";
+import type { RelTypeSeedRes } from "../../types/gen/RelTypeSeedRes";
+import type { RelUpdateReq } from "../../types/gen/RelUpdateReq";
+import type { RelUpdateRes } from "../../types/gen/RelUpdateRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
@@ -445,6 +481,8 @@ import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
 import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
+import type { WikiProfileCopyReq } from "../../types/gen/WikiProfileCopyReq";
+import type { WikiProfileCopyRes } from "../../types/gen/WikiProfileCopyRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
 import type { WikiProfileCreateRes } from "../../types/gen/WikiProfileCreateRes";
 import type { WikiProfileFindReq } from "../../types/gen/WikiProfileFindReq";
@@ -459,10 +497,14 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
+import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
+import type { WikiProfileUnshareRes } from "../../types/gen/WikiProfileUnshareRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
@@ -491,42 +533,6 @@ type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelFamilyGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelFamilyGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelKinshipGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelKinshipGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelListReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelListRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelOccupantsListReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelOccupantsListRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelPlaceTreeReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelPlaceTreeRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemovalPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemovalPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemovedListReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelRemovedListRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelSpansSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelSpansSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeListReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeListRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRemovalPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRemovalPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeSeedReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelTypeSeedRes = unknown; // Chờ ts-rs sinh kiểu.
-type RelUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
-type RelUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -1551,6 +1557,10 @@ export function wikiProfileArchive(req: WikiProfileArchiveReq): Promise<WikiProf
   return invoke<WikiProfileArchiveRes>("wiki_profile_archive", { req }).catch(throwAppError);
 }
 
+export function wikiProfileCopy(req: WikiProfileCopyReq): Promise<WikiProfileCopyRes> {
+  return invoke<WikiProfileCopyRes>("wiki_profile_copy", { req }).catch(throwAppError);
+}
+
 export function wikiProfileCreate(req: WikiProfileCreateReq): Promise<WikiProfileCreateRes> {
   return invoke<WikiProfileCreateRes>("wiki_profile_create", { req }).catch(throwAppError);
 }
@@ -1579,12 +1589,20 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
 }
 
+export function wikiProfileShare(req: WikiProfileShareReq): Promise<WikiProfileShareRes> {
+  return invoke<WikiProfileShareRes>("wiki_profile_share", { req }).catch(throwAppError);
+}
+
 export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<WikiProfileSummarySetRes> {
   return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileUnshare(req: WikiProfileUnshareReq): Promise<WikiProfileUnshareRes> {
+  return invoke<WikiProfileUnshareRes>("wiki_profile_unshare", { req }).catch(throwAppError);
 }
 
 export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {

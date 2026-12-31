@@ -1,4 +1,5 @@
-//! Ca dùng neo văn bản của N3. Mỗi lần gắn đã ghi còn đọc được theo số.
+//! Ca dùng neo văn bản của N3. Mỗi lần gắn đã ghi còn đọc được theo số. Lần gắn do lượt lưu tạo được
+//! cập nhật tại chỗ khi neo hai đầu chỉ dời đầu mút (P-G36).
 //! Nếu SQLite đã hủy giao dịch hoặc dọn điểm lưu thất bại, bên gọi phải trả lỗi để kết thúc lượt ghi.
 
 use std::{collections::BTreeMap, sync::OnceLock};
@@ -137,13 +138,14 @@ pub fn relink(
     })
 }
 
-/// Ghi lần `relinked` tại vùng mà lượt dò đã thấy đúng chữ trích trong bản vừa lưu.
+/// Ghi lần `relinked` tại vùng mà lượt dò đã thấy trong bản vừa lưu, cùng chữ của vùng đó.
 /// Không đọc lại Chương để kiểm vùng, vì một lượt lưu có thể dời hàng trăm neo.
 fn relink_found(
     tx: &Transaction<'_>,
     anchor_id: Uuid,
     previous: &AnchorBinding,
     range: &AnchorRange,
+    excerpt: Option<&str>,
     now: UtcMs,
 ) -> Result<i64, AppError> {
     with_anchor_write(tx, || {
@@ -153,7 +155,7 @@ fn relink_found(
             previous.target,
             range,
             Attachment::Relinked,
-            previous.boundary_excerpt.as_deref(),
+            excerpt,
             now,
         )
     })

@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.055 |
-| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 24–67 | 24–67 | 563 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–341 | 84–341 | 637 |
+| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 524 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 643 |
 
 ## Mục tiêu
 

@@ -14,6 +14,7 @@ use uuid::Uuid;
 mod adoption;
 mod bodies;
 mod merge;
+mod sharing;
 mod text_links;
 
 pub(super) fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {

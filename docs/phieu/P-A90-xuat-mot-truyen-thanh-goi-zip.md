@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–350 | 1–350 | 1.301 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 104–250 | 104–250 | 689 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–387 | 1–387 | 1.454 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 110–281 | 110–281 | 780 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 1–80 | 1–80 | 287 |
 | 4 | `src-tauri/src/vault/package_scope.rs` | dòng 1–35 | 1–35 | 110 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 116–159 | 116–159 | 106 |
-| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 35–43 | 35–43 | 494 |
-| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–141 | 1–141 | 563 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–133 | 1–133 | 581 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 36–44 | 36–44 | 570 |
+| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–153 | 1–153 | 593 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–141 | 1–141 | 617 |
 | 9 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
 | 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 397 |
-| 11 | `src-tauri/src/state.rs` | dòng 158–221 | 158–221 | 244 |
+| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 406 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 90–145 | 90–145 | 230 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 40–100 | 40–100 | 262 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 42–102 | 42–102 | 257 |
 
 ## Mục tiêu
 
