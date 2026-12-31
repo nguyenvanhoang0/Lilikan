@@ -38,7 +38,8 @@ const NEXT = "Tiếp: chọn cách xử lý";
 const STEP_MS = 500;
 
 async function open(page, id, query = "") {
-  await page.clock.install();
+  // Ngày trong mẫu ở tháng 12/2026: giờ máy sang năm khác thì màn ghi thêm năm.
+  await page.clock.install({ time: new Date(2026, 11, 20, 9) });
   await page.goto(`/#/p/${id}${query}`);
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
 }
