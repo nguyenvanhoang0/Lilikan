@@ -201,6 +201,12 @@ impl Case {
         initialize_scope(&self.v, self.s.0, 4).unwrap();
         add_catalog_section(&self.v, self.p[who], code, 4).unwrap();
     }
+    /// Bài có chữ ở một mục.
+    fn write_body(&self, who: usize, code: &str) {
+        self.section(who, code);
+        let target = create_section_body(&self.v, OpId::new(), self.p[who], code, 5).unwrap();
+        Page::open(self, target).save("Ông Sáu chống sào.");
+    }
     fn enemy_field(&self) {
         let definition = NewDefinition {
             code: "enemy",
@@ -708,12 +714,13 @@ fn blocked_pairs_name_the_same_reason_everywhere() {
     set(&f, 0, &[]);
     assert_eq!(f.preview(0, 1).block, None);
 
-    f.section(0, "overview");
-    create_section_body(&f.v, OpId::new(), f.p[0], "overview", 5).unwrap();
-    blocked(&f, 0, 1, "source_has_body");
-    assert_eq!(f.preview(0, 1).totals.counts.bodies, 1);
+    // P-K09: nguồn có bài thì vẫn gộp được, xem trước đếm bài sẽ chuyển.
+    f.write_body(0, "overview");
+    let seen = f.preview(0, 1);
+    assert_eq!((seen.block, seen.totals.counts.bodies), (None, 1));
     // Bài ở hồ sơ giữ lại thì không phải chuyển.
-    assert_eq!(f.preview(1, 0).block, None);
+    let turned = f.preview(1, 0);
+    assert_eq!((turned.block, turned.totals.counts.bodies), (None, 0));
 
     archive_profile(&f.v, &archive_op(f.p[2])).unwrap();
     blocked(&f, 2, 3, "archived");
@@ -754,17 +761,27 @@ fn blocked_pairs_name_the_same_reason_everywhere() {
 fn a_body_landing_in_a_hidden_section_is_counted_apart() {
     let f = Case::new();
     for section in ["overview", "personality"] {
-        for who in [0, 1] {
-            f.section(who, section);
-        }
-        create_section_body(&f.v, OpId::new(), f.p[0], section, 5).unwrap();
+        f.write_body(0, section);
+        f.section(1, section);
     }
     f.exec(
         "UPDATE wiki_sections SET hidden=1 WHERE profile_id=? AND section_code='personality'",
         [f.p[1].as_bytes()],
     );
-    let counts = f.preview(0, 1).totals.counts;
+    let seen = f.preview(0, 1);
+    let counts = &seen.totals.counts;
     assert_eq!((counts.bodies, counts.bodies_into_hidden), (2, 1));
+    // Viết thêm một bài ở nguồn sau lúc xem trước thì phải xem lại.
+    f.write_body(0, "abilities");
+    f.stale(&seen.stamp);
+    let seen = f.preview(0, 1);
+    let op = OpId::new();
+    let done = f.commit(0, 1, op, &seen.stamp).unwrap();
+    assert_eq!(done.totals, seen.totals);
+    assert_eq!(done.totals.counts.bodies, 3);
+    // Gửi lại trả y kết quả cũ, kể cả mục đang ẩn.
+    assert_eq!(done.hidden_bodies.len(), 1);
+    assert_eq!(f.commit(0, 1, op, &seen.stamp).unwrap(), done);
 }
 
 // Ca 9 và 11.

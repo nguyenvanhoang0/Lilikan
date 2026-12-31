@@ -391,8 +391,10 @@ impl Case {
 fn span((start, end): &(Edge, Edge)) -> rel::Span {
     rel::Span {
         id: Uuid::new_v4(),
-        start: start.clone(),
-        end: end.clone(),
+        period: Period::Between {
+            start: start.clone(),
+            end: end.clone(),
+        },
         note: None,
     }
 }
@@ -916,4 +918,37 @@ fn adoptive_parents_are_not_counted_as_too_many() {
     assert_eq!(flags(HANH, 2), [true, true, false, true]);
     assert_eq!(flags(CHA, 2), [true]);
     assert_eq!(flags(SAU, 2), [false]);
+}
+
+fn before() -> rel::Span {
+    rel::Span {
+        id: Uuid::new_v4(),
+        period: Period::BeforeStory,
+        note: None,
+    }
+}
+
+// Nghiệm thu P-G06: 7, và 4 ở vế M7.
+#[test]
+fn a_relation_before_the_story_is_never_in_effect() {
+    let f = Case::new();
+    const SON: usize = 5;
+    let first = f.edge("vợ chồng", SON, HANH, &[]);
+    let second = f.edge("vợ chồng", SON, SAU, &[]);
+    replace_spans(&f.v, f.c.0, first, &[before()]).unwrap();
+    for n in [1, 8, 14] {
+        let found = f.all(SON, f.u(n));
+        let seen: Vec<_> = found.iter().map(|r| r.relation_id).collect();
+        assert_eq!(seen, [second]);
+        assert!(!found[0].conflicting);
+        assert!(f.all(HANH, f.u(n)).is_empty());
+    }
+    fails(f.from(first, f.u(1), COAT), "input.invalid", "start");
+    let later = span(&(f.e(10), Edge::Ongoing));
+    replace_spans(&f.v, f.c.0, first, &[before(), later]).unwrap();
+    assert_eq!(f.all(SON, f.u(9)).len(), 1);
+    // Nối lại ở Chương 10 thì thành hai vợ: ghi được, M7 vẫn đánh dấu để xem lại (ca 8d).
+    let both = f.all(SON, f.u(10));
+    assert_eq!(both.len(), 2);
+    assert!(both.iter().all(|r| r.conflicting));
 }

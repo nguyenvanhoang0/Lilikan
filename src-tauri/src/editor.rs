@@ -21,6 +21,9 @@ use uuid::Uuid;
 
 use crate::state::{AppState, EditGrant, Session};
 
+mod outages;
+pub(crate) use outages::SaveOutages;
+
 /// Loại lần lưu giao diện được gửi; các loại khác của N4 (nhập, nhánh, khôi phục) do lõi tự ghi.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -218,6 +221,12 @@ pub(crate) fn ed_doc_save(
     req: EdDocSaveReq,
 ) -> Result<EdDocSaveRes, AppError> {
     let session = state.session()?;
+    session
+        .save_outages
+        .observe(req.target, || save(&session, req))
+}
+
+fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
     let edit_token = session
         .lock_grant()?
         .as_ref()

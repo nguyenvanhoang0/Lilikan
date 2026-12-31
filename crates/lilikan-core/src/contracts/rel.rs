@@ -69,6 +69,9 @@ pub mod v1 {
         pub start: Bound,
         pub end: Bound,
         pub note: Option<String>,
+        /// Đã kết thúc trước Chương đầu, hai biên là `unknown`. Vắng nghĩa là `false`.
+        #[serde(default)]
+        pub before_story: bool,
     }
     /// Quan hệ nhìn từ một hồ sơ, với mức quan trọng hiệu lực.
     #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -122,6 +125,21 @@ pub mod v1 {
     /// Cha mẹ nuôi không chiếm chỗ của cha mẹ ruột (phiếu P-G05). Biến thể lạ coi như ruột.
     pub fn counts_toward_limit(type_code: Option<&str>, variant: Option<&str>) -> bool {
         !(type_code == Some("parent") && variant == Some("nuôi"))
+    }
+    /// Việc phải làm khi một đầu vượt số tối đa của loại.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum LimitPolicy {
+        /// Từ chối lượt ghi.
+        Block,
+        /// Vẫn ghi, màn nhắc các quan hệ đang trùng lúc.
+        Remind,
+    }
+    /// Vợ chồng và sư phụ chỉ nhắc (chủ dự án chốt 30/12, phiếu P-G06), loại khác vẫn chặn.
+    pub fn limit_policy(type_code: Option<&str>) -> LimitPolicy {
+        match type_code {
+            Some("spouse" | "mentor") => LimitPolicy::Remind,
+            _ => LimitPolicy::Block,
+        }
     }
     /// Đọc trong giao dịch bên gọi. Tắt Wiki hoặc Quan hệ trả `contract.provider_off`.
     pub trait RelationProvider<Tx: ?Sized> {

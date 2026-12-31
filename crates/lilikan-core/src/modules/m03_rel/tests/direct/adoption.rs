@@ -6,7 +6,7 @@ const CHILD: usize = 0;
 const ADOPTIVE: Option<&str> = Some("nuôi");
 
 impl Fixture {
-    fn person(&self) -> Uuid {
+    pub(super) fn person(&self) -> Uuid {
         let id = Uuid::new_v4();
         self.vault
             .write(DbFile::Workspace, |tx| {
@@ -57,8 +57,10 @@ impl Fixture {
 #[test]
 fn adoptive_parents_leave_room_for_both_birth_parents() {
     let unknown = |f: &Fixture| Span {
-        start: Bound::Unknown,
-        end: Bound::Unknown,
+        period: Period::Between {
+            start: Bound::Unknown,
+            end: Bound::Unknown,
+        },
         ..f.span(1, 2)
     };
     for adoptive_first in [false, true] {
@@ -243,10 +245,16 @@ fn friend_and_sibling_are_plain_undirected_types() {
 // Nghiệm thu P-G05: 9
 #[test]
 fn seeding_an_older_story_adds_the_two_types_unless_the_name_is_taken() {
-    let custom = |f: &Fixture, name: &str| {
-        let mut r = request(f.scope, Some(17));
-        r.name = name.into();
-        create_relation_type(&f.vault, r, 1).unwrap();
+    // Chèn thẳng, vì `create_relation_type` tự gieo loại mẫu trước khi ghi.
+    let custom = |tx: &Transaction, f: &Fixture, name: &str| {
+        let id = Uuid::new_v4();
+        create_object(tx, id, "rel_type", Some(f.scope), 1)?;
+        tx.execute(
+            "INSERT INTO rel_types(type_id,scope_id,family_no,name,from_types,
+             to_types,created_utc_ms) VALUES(?1,?2,17,?3,'[]','[]',1)",
+            params![id.as_bytes(), f.scope.as_bytes(), name],
+        )?;
+        Ok(())
     };
     // Truyện gieo trước P-G05: có đủ loại mẫu cũ, chưa có hai loại mới.
     let older = |name: Option<&str>| {
@@ -258,13 +266,7 @@ fn seeding_an_older_story_adds_the_two_types_unless_the_name_is_taken() {
                     [],
                 )?;
                 if let Some(name) = name {
-                    let id = Uuid::new_v4();
-                    create_object(tx, id, "rel_type", Some(f.scope), 1)?;
-                    tx.execute(
-                        "INSERT INTO rel_types(type_id,scope_id,family_no,name,from_types,
-                         to_types,created_utc_ms) VALUES(?1,?2,17,?3,'[]','[]',1)",
-                        params![id.as_bytes(), f.scope.as_bytes(), name],
-                    )?;
+                    custom(tx, &f, name)?;
                 }
                 Ok(())
             })
@@ -286,8 +288,11 @@ fn seeding_an_older_story_adds_the_two_types_unless_the_name_is_taken() {
         assert_eq!(count(&f), before + added, "{name:?}");
     }
     // Loại cũ vẫn so đúng tên: «Yếu» của tác giả không chặn «yêu».
+    // Loại đó phải có trước lượt gieo đầu, sau thì «yêu» đã gieo rồi.
     let f = Fixture::new();
-    custom(&f, "Yếu");
+    f.vault
+        .write(DbFile::Workspace, |tx| custom(tx, &f, "Yếu"))
+        .unwrap();
     f.seed();
     let love = "SELECT 1 FROM rel_types WHERE builtin_code='love'";
     assert_eq!(rows(&f._dir.snapshot(), love).len(), 1);

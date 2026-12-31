@@ -20,12 +20,14 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
     CheckDismissal, CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
     EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
     EdCheckDismissalRemoveRes,
 };
+pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
@@ -35,6 +37,7 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use word_count::count_content_words;
 
 use super::{
     n1_vault::{

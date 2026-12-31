@@ -7,10 +7,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-use super::{
-    PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled,
-    section::section_bodies,
-};
+use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -19,11 +16,15 @@ use crate::{
     },
 };
 
+mod bodies;
 mod preview;
 pub use preview::{
     MergeBlock, MergeEntry, MergePreview, MergeSide, MergeTotals, list_merges, preview_merge,
 };
 mod purge;
+pub use bodies::HiddenBodies;
+pub(super) use bodies::{MovedBody, displaced_bodies, displaced_in};
+use bodies::{Pair, count_bodies, hidden_bodies};
 #[cfg(test)]
 pub(super) use purge::AFTER_PURGE_REVIEWS;
 pub use purge::{clean_purged_profiles, purge_profile};
@@ -44,6 +45,11 @@ pub(super) struct MovedLinks {
     wiki_attribute_refs: Vec<(Uuid, i64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_attribute: Option<Uuid>,
+    /// Trống ở nhật ký trước P-K09: hoàn tác không đụng mục nào.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) moved_bodies: Vec<MovedBody>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    added_sections: Vec<String>,
     /// Trống ở nhật ký ghi trước P-G32 và ở bản sao Truyện: lượt đó không có ai gửi lại.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     totals: Option<MergeTotals>,
@@ -67,6 +73,7 @@ struct MergeLog {
 /// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
 /// Tự gộp trả `input.invalid`; hồ sơ đã gộp đi trả `conflict.state`. Không gộp được vì một lý do
 /// của [`MergeBlock`] cũng trả `conflict.state`, `detail` là `{"reason": mã}`.
+/// Bài của nguồn sang đích, đủ mọi bài có chữ.
 pub fn merge_profiles(
     vault: &Vault,
     op_id: OpId,
@@ -82,6 +89,8 @@ pub fn merge_profiles(
 pub struct MergeOutcome {
     pub merge_id: Uuid,
     pub needs_review: Vec<ReviewItem>,
+    /// Bài vốn đang hiện nay khuất vì mục ở đích đang ẩn, gom theo mục phải hiện lại.
+    pub hidden_bodies: Vec<HiddenBodies>,
     pub totals: MergeTotals,
 }
 
@@ -164,6 +173,7 @@ fn merge(
                 let log = decode(&previous.moved_links)?;
                 return Ok(MergeOutcome {
                     merge_id,
+                    hidden_bodies: hidden_bodies(&log.moved_bodies),
                     needs_review: name_reviews(tx, log.needs_review, hooks)?,
                     totals: log.totals.unwrap_or_default(),
                 });
@@ -198,6 +208,13 @@ fn merge(
             )?
             .collect::<Result<Vec<_>, _>>()?;
         positions.sort_unstable();
+        let (moved_bodies, added_sections) = Pair {
+            merge_id,
+            scope: scope_id,
+            source,
+            destination,
+        }
+        .move_bodies(tx)?;
         breakpoint!(AFTER_MOVING_REFS);
 
         let op = ProfileMerge {
@@ -236,6 +253,7 @@ fn merge(
             let mut seen = std::collections::BTreeSet::new();
             needs_review.retain(|item: &ReviewItem| seen.insert(item.id));
         }
+        let hidden_bodies = hidden_bodies(&moved_bodies);
         let moved_links = serde_json::to_string(&MovedLinks {
             parts,
             order,
@@ -246,6 +264,8 @@ fn merge(
                 .collect(),
             wiki_attribute_refs: positions,
             replaced_attribute: None,
+            moved_bodies,
+            added_sections,
             totals: Some(totals.clone()),
         })
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
@@ -285,6 +305,7 @@ fn merge(
         Ok(MergeOutcome {
             merge_id,
             needs_review,
+            hidden_bodies,
             totals,
         })
     })
@@ -380,6 +401,13 @@ pub fn undo_merge_with_hooks(
                 return Err(state_conflict("Moved Wiki reference changed after merge"));
             }
         }
+        Pair {
+            merge_id,
+            scope: scope_id,
+            source: log.source,
+            destination: log.destination,
+        }
+        .return_bodies(tx, &moved.moved_bodies, &moved.added_sections)?;
         if tx.execute(
             "DELETE FROM wiki_redirects
              WHERE from_profile_id = ?1 AND to_profile_id = ?2 AND merge_id = ?3",

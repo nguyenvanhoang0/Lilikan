@@ -138,7 +138,7 @@ fn a_damaged_revision_leaves_one_line_per_vault_opening() {
     }
     app.webview.state::<AppState>().finish_recorder();
 
-    let db = rusqlite::Connection::open(machine.join("diagnostics.sqlite3")).unwrap();
+    let db = rusqlite::Connection::open(machine.join("diagnostics/diagnostics.sqlite3")).unwrap();
     let mut rows = db
         .prepare(
             "SELECT result_code, value_ms FROM diag_samples WHERE sample_kind = 'damaged_revision'",

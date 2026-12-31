@@ -531,7 +531,8 @@ test.describe("P-G40 resume read keeps failing", () => {
     expect(page.url()).toBe(studioUrl);
   });
 
-  test("case 4: the library opens even when the page reloaded on settings", async ({
+  // P-F28: tải lại ở Cài đặt thì ở yên đó, không đọc điểm; chỉ thẻ Viết tiếp ở Thư viện mới báo lỗi.
+  test("case 4: settings reloads in place and the library still opens", async ({
     page,
   }) => {
     await writeOneChapter(page);
@@ -549,8 +550,11 @@ test.describe("P-G40 resume read keeps failing", () => {
       ],
     );
     await page.reload();
-    await openLibrary(page).click();
+    await expect(pageTitle(page)).toHaveText("Cài đặt");
+    await expect(openLibrary(page)).toHaveCount(0);
+    await page.getByRole("link", { name: "Thư viện", exact: true }).click();
     await expect(pageTitle(page)).toHaveText("Thư viện");
+    await expect(page.getByRole("alert")).toBeVisible();
   });
 
   test("case 5: a busy vault only needs another read", async ({ page }) => {
@@ -692,7 +696,9 @@ const focusInDialog = (page) =>
 const studioSaved = (page) =>
   page.locator("[data-status-save]").filter({ hasText: /đã lưu/i });
 const closeDialog = (page) =>
-  page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+  page.getByRole("dialog", {
+    name: /^(Chưa lưu được|Đã lưu xong) phần đang viết$/,
+  });
 
 // Mở lại app vào A bằng Viết tiếp, gõ để phát mẫu SD-02 và giữ phản hồi mẫu; lần đóng đầu nhận `db.busy`
 // khi lưu, lần đóng thứ hai mở hộp xác nhận.

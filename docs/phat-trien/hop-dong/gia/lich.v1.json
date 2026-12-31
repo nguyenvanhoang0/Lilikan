@@ -32,6 +32,9 @@
      "line_id": "00000000-0000-0000-0000-0000000000fc",
      "start_world_min": 4320,
      "end_world_min": null,
+     "start_length_min": null,
+     "end_length_min": null,
+     "axis_world_min": 4320,
      "end_inferred": false,
      "calendar_id": null,
      "calendar_link_hidden": false

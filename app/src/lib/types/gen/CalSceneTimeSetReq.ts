@@ -28,6 +28,15 @@ start: JsonValue,
  */
 end: JsonValue | null, 
 /**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu `w`: chỉ có ngày thì 1.440. Trống là
+ * chính xác tới phút. Mốc theo lịch thì để trống, lõi tự tính.
+ */
+start_length_min: number | null, 
+/**
+ * Như trên, cho mốc cuối.
+ */
+end_length_min: number | null, 
+/**
  * Lịch dùng để hiện, trống thì lấy lịch của mốc.
  */
 shown_calendar_id: string | null, };

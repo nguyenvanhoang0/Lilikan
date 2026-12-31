@@ -91,8 +91,8 @@ Phục hồi từ bản sao lưu.
 - **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
 - **Ca đỏ** trên mã cũ: ca 1, 2, 7, lỗi đĩa ở lõi; ca 3, 4, 6 ở Playwright. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng. Hồi quy: ca 3 ở lõi, ca 5.
 - **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
-- **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho». Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
-- **Kiểm** (Linux) bộ kiểm ở `AGENTS.md` đạt, trừ ba ca lõi `p_c13_…` tệp chỉ đọc đỏ vì máy chạy bằng root, đạt bằng người dùng thường. Playwright 213 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243, không phải bản ghim); cả bộ chờ CI.
-- **Còn mở** CI ở commit cuối. #1546 đổi `Event::SearchIndex` thành mẫu chung có `SampleKind`: bên gộp sau đưa `damaged_revision` vào bảng đó. Chạm thêm #1535, #1556, #1578 (`diagnostics/`), #1487 (`editor.rs`, danh mục), #1565 (danh mục), #1435, #1521, #1522, #1545, #1570 (`App.svelte`, `vi.json`).
+- **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho» cũ. Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
+- **Kiểm** (Linux) bộ kiểm ở `AGENTS.md` đạt, trừ ba ca lõi `p_c13_…` tệp chỉ đọc đỏ vì máy chạy bằng root, đạt bằng người dùng thường. Playwright 232 ca của năm tệp chạm khởi động, Viết tiếp đạt (Chromium 1243, không phải bản ghim); cả bộ chờ CI.
+- **Còn mở** CI ở commit cuối. Đã lấy `main` có #1578: `damaged_revision` nay nằm trong bảng `SampleKind` của P-G41. Còn chạm #1556 (`diagnostics/`), #1487, #1565 (danh mục), #1435, #1521, #1545, #1570 (`App.svelte`, `vi.json`).
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
-- **Câu hỏi cho TL** (1) Tên `damaged_revision` do người làm đặt; giữ không? (2) Tải lại trang ở Cài đặt mà đọc điểm lỗi: «Mở Thư viện» đưa về Thư viện, không ở lại Cài đặt; đúng ý không?
+- **Câu hỏi cho TL** Tên `damaged_revision` do người làm đặt; giữ không?
