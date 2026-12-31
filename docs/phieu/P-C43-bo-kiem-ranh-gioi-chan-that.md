@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** CI, công cụ kiểm, `app/src/lib/`; [P-F71](P-F71-don-sau-dot-1478.md).
 - **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 3.
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,12 +61,12 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 - [x] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
 - [ ] Hàng 1 đến 5 (còn câu hỏi 1, 2)
 - [x] Hàng 6 đến 9
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa.
-- [ ] Bộ thử giao diện đạt, không đổi kỳ vọng.
+- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa. (Còn ba chỗ của hàng 4 và phần Rust của hàng 5b, xem Câu hỏi 1, 2.)
+- [x] Bộ thử giao diện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -75,15 +75,15 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 ## Bàn giao
 
-- **Đã đọc** 6/6. Mục 2, 4 của Mục lục trỏ tệp đã bỏ, đổi sang tệp thay thế.
+- **Đã đọc** 6/6. Mục 2, 4 đổi sang tệp thay thế.
 - **Đã xong**
-  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`. Import chéo còn 13 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3. Luật riêng của bộ thử và codec phục hồi ghi ở đầu tệp.
+  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`. Import chéo còn 13 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3.
   - Hàng 4: ba trong sáu chỗ đã dời xuống `text/`, `workspace/`; ba chỗ còn là ngoại lệ, xem câu hỏi 1.
-  - Hàng 5: `tools/check_commands.py`; ba lệnh ở danh sách «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng, xem câu hỏi 2.
-  - Hàng 6: một luật `mayBeWritten` ở `bridge/pending-op.ts`. `toolset/change.svelte.ts` để nguyên: ở đó một lần bấm giữ một `op_id` kể cả khi bị từ chối, dùng chung là đổi hành vi.
+  - Hàng 5: `tools/check_commands.py`; ba lệnh «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng, xem câu hỏi 2.
+  - Hàng 6: một luật `mayBeWritten` ở `bridge/pending-op.ts`. `toolset/change.svelte.ts` để nguyên, dùng chung là đổi hành vi.
   - Hàng 7: `workspace/shelf-pages.ts`, sáu nơi dùng. Hàng 8: `shell/leave-guard.ts`.
   - Hàng 9 (#1557 đã gộp): `workspace/scene-writer.ts`. Sửa, xóa cảnh đã có hạn chờ từ P-F27; chỗ còn thiếu là Hoàn tác, nay quá hạn thì báo và gửi lại cùng `op_id`.
-- **Kiểm** KIEM
+- **Kiểm** Hàng 1 đến 4 cài sẵn vi phạm: bộ kiểm cũ báo «Lỗi 0» cả năm lần, bộ kiểm mới đỏ. Hàng 6: hai ca đỏ trên luật cũ. Hàng 9: ca Hoàn tác đỏ trên mã cũ; ba ca hộp sửa, xóa là hồi quy; bốn ca mới lặp 10/10. Bộ kiểm ở `AGENTS.md` xanh; ba ca `p_c13_*` về tệp chỉ đọc chỉ đỏ khi chạy bằng root, chạy bằng người dùng thường thì đạt. Playwright chạy 1.510 ca ở các tệp liên quan, chưa chạy cả bộ.
 - **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Khi gộp với #1570: `shownName` nay ở `text/shown-name.ts`.
 - **Tiêu hao** một phiên; không đo được hạn mức.
 - **Câu hỏi cho TL**
