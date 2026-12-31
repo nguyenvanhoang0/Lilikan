@@ -368,3 +368,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | TL nhận: P-F42 (hàng 2l) |
 | HD-359 | 🟡 | Cài đặt soạn thảo (mẫu) | Công tắc không có chữ «Bật», «Tắt» (A1.1); P-F42 mới nhận cho nhóm Dữ liệu; nên sửa một lần ở `Switch`, vào P-F42 | mở |
 | HD-360 | 🟡 | Cài đặt soạn thảo (mẫu) | Hai dòng ngoặc ngược thứ tự A0; P-E57 chưa nói đặt ở khối nào; nên thêm một câu vào P-E57 | mở |
+| HD-361 | 🟠 | Ý tưởng | Hộp chọn Truyện và Gắn nơi dùng: gõ tìm xong, ↓ không vào danh sách, Enter không chọn (A11); `StoryDialog` Wiki cũng dùng | mở |
+| HD-362 | 🟡 | Ý tưởng | Mục đang chọn trong hai hộp đó không có ✓, nền chỉ 1,15 đến 1,26 : 1; Tương phản cao mất hẳn; nên vào P-F42 | mở |
+| HD-363 | 🟡 | Ý tưởng | «Dùng chung trong Truyện»: mỗi Truyện một nút dài 191 px giống hệt nhau, tên dài xuống sáu dòng; nên vào P-F45 | mở |
+| HD-364 | 🟡 | Ý tưởng | Cột chi tiết phải cuộn thì ô «Vòng đời» bị ép còn 24 px | mở |
+| HD-365 | 🟡 | Ý tưởng | Nơi chứa và «Sao chép từ…» dính thành một câu dưới tên ý; nên vào P-F45 | mở |
+| HD-366 | 🟡 | Ý tưởng | Ý chưa đặt tên: đầu hộp in lại cả ý, 600 ký tự chiếm chín dòng | mở |
+| HD-367 | 🟡 | Ý tưởng | Kho chưa có Truyện: «Dùng trong Truyện…», «Sao chép để dùng riêng…» mờ mà không nói vì sao | mở |
