@@ -829,8 +829,16 @@ test("the status bar tells the main version apart from the main frame", async ({
   await page.keyboard.press("Control+1");
   await expect(statusItem(page, "main_version")).toHaveText(/^Khung Chính ở: /);
   // Thanh hẹp: mục này còn lại sau cùng, kề trước là Số tiếng (phiếu P-F20, `resume-reopen.spec.js`).
-  await page.setViewportSize({ width: 620, height: 900 });
-  await expect(statusItem(page, "main_version")).toBeHidden();
+  await page.setViewportSize({ width: 660, height: 900 });
+  // Phông trên Windows hẹp hơn nên mốc gấp khác nhau: thu dần tới khi mục này gấp.
+  await expect
+    .poll(async () => {
+      const { width } = page.viewportSize();
+      if (await statusItem(page, "main_version").isHidden()) return true;
+      await page.setViewportSize({ width: width - 40, height: 900 });
+      return false;
+    })
+    .toBe(true);
   await expect(statusItem(page, "version")).toBeVisible();
   await page.setViewportSize({ width: 1900, height: 900 });
   await setMain(page, 2);
