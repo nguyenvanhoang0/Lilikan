@@ -213,6 +213,7 @@
     <div
       class="occurrences"
       role="group"
+      data-search-excerpts
       aria-label={t("search.results.excerpts")}
     >
       {#each row.hits.slice(0, Math.max(shown, segment + 1)) as hit, index (hit.hit.segment_key)}
@@ -253,6 +254,7 @@
     <div
       class="occurrences"
       role="group"
+      data-search-excerpts
       aria-label={t(
         chapterCounts ? "search.results.chapters" : "search.results.drafts",
       )}

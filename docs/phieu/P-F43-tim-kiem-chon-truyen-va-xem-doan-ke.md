@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1210-tim-kiem.md), HD-343 đến HD-347, HD-349. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1661](https://github.com/nguyenvanhoang0/Lilikan/pull/1661).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1661 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1661 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333) ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) đã gộp #1595) ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã gộp #1564); **Mở khóa** —
 
 ## Mục lục đọc
@@ -89,8 +89,8 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 ## Tiến độ
 
 - [x] Phần 1 (hàng 1 đến 9): ca đỏ, mã, bộ kiểm
-- [ ] Phần 2 (hàng 10 đến 16): chưa bắt đầu
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2 (hàng 10 đến 16): ca đỏ, mã, bộ kiểm
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -104,17 +104,18 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 
 ## Bàn giao
 
-**Đang dở: Phần 1 xong, Phần 2 (hàng 10 đến 16) chưa viết dòng nào.** Dừng vì chạm mốc ngữ cảnh ở phien-code.md §3, không vướng kỹ thuật. Đã đọc 11/11.
+Xong cả hai phần, chờ duyệt. Đã đọc 11/11.
 
-- **Đã có.** `lib_shelf_list` trả `context_id`. «Trong» có khóa riêng từng mục, đủ các trang Kệ, Quyển thụt dưới Truyện đang chọn (`scopes.ts`, `withStoryScopes`). Xem nhanh đọc mốc khi chọn (`passages.ts`). Dòng khớp tên là khối riêng (`splitTitles`). Kẹt chỉ mục hỏi lại mỗi 5 giây. Không có kết quả: `SearchElsewhere.svelte`.
-- **Ca thử.** `search-story-scope.spec.js` (cầu mẫu) và các ca `P-F43` ở `search-b29.spec.js` (bộ lệnh thật giả lập). Mọi ca mới đỏ trên `35d4586c`. Hàng 2b, 2c là hồi quy ở lõi (`edited_sort_puts_unwritten_stories_after_written_ones`); ca màn kiểm cầu có xin xếp `edited_utc_ms`.
-- **Ngoài Phạm vi sửa.** `ui/overlay/choice.ts`, `Dropdown.svelte`: thêm `indented`, vì Dropdown chưa có cách thụt mục.
-- **Chỗ lệch bản sao.** B5 chỉ vẽ Quyển đang mở, nay có mọi Quyển của Truyện. Phần hình: `no-hinh/P-F43.md`.
-- **Cho phiên sau.** Còn thiếu ca so khóa đoạn của `passages.ts` với lõi thật (phien-code.md §3). Hàng 10 sửa `scopeTitle` ở dòng Phạm vi; hàng 12 cần `App.svelte` truyền tên nơi sẽ về; phần mới để tệp riêng, `SearchPage.svelte` đã hơn 1.800 dòng. Cầu mẫu chỉ nhận một tham số mỗi lệnh. Chạy bằng root thì ba ca `rebuild_faults::p_c13_round_*` đỏ vì root bỏ qua quyền chỉ đọc; chạy bằng người dùng thường thì xanh.
+- **Phần 1.** `lib_shelf_list` trả `context_id`. «Trong» có đủ Truyện, Quyển thụt dưới Truyện đang chọn (`scopes.ts`). Xem nhanh đọc mốc khi chọn (`passages.ts`). Dòng khớp tên là khối riêng. Kẹt chỉ mục hỏi lại mỗi 5 giây.
+- **Phần 2.** Dải mật độ dời sang `SearchDensity.svelte`; `QueryLine.svelte` cắt câu tìm dài, đủ câu ở chú giải. `App.svelte` ghi tên nơi mở Tìm kiếm lúc rời trang đó (`place-name.ts`). Phím mũi tên: `searchKeys`; bỏ qua khi giữ Shift, Alt, Ctrl.
+- **Ca thử.** `search-story-scope.spec.js`, `search-lines-keys.spec.js` (cầu mẫu) và các ca `P-F43` ở `search-b29.spec.js` (bộ lệnh thật giả lập). Ca của Bảng ca đều đỏ trên mã cũ. Hồi quy: hàng 2b, 2c ở lõi; ca so khóa đoạn (`mau-tim/khoa_doan.json`, lõi và `passages.ts` chạy cùng tệp).
+- **Ngoài Phạm vi sửa.** `ui/overlay/choice.ts`, `Dropdown.svelte` (`indented`, Dropdown chưa có cách thụt mục); `app/src/app/place-name.ts` (không chép thêm vào `App.svelte`); một ca ở `n5_search/tests/unicode.rs`, tệp mẫu và một dòng README ở `hop-dong/` để so với lõi.
+- **Chỗ lệch bản sao.** B5 chỉ vẽ Quyển đang mở, nay có mọi Quyển của Truyện. Phím của bốn nút nằm trong tên nút («Đoạn khớp sau (→)») vì `Button` chưa có chỗ ghi phím riêng. Phần hình: `no-hinh/P-F43.md`.
+- **Cách hiểu.** Chưa đọc được tên nơi đang viết thì nút ghi «← Trở lại vùng viết»; chưa biết tên trang đã mở thì «← Trở lại trang trước».
 
 **Câu hỏi cho TL**
 
 1. Khối khớp tên đang đứng trên cả nhóm Hồ sơ Wiki; đúng ý «trên đầu» không?
 2. Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
 
-Tiêu hao: 1 phiên, ngữ cảnh vượt mốc 150k trước khi xong Phần 1.
+Tiêu hao: 2 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.

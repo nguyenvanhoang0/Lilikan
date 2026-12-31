@@ -215,6 +215,9 @@ export function chapterHits(rows: DocResult[], docId: string): DocResult[] {
     .sort((a, b) => order(a) - order(b));
 }
 
+/** Đưa vào chỗ `{query}` của câu dịch, để `QueryLine` biết câu tìm nằm ở đâu. */
+export const QUERY_MARK = "\u001f";
+
 // Bỏ dấu để hiện cho tác giả, giữ hoa thường; so khớp vẫn dùng foldVi.
 export function withoutAccents(text: string): string {
   return text

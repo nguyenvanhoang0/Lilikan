@@ -911,7 +911,7 @@ test.describe("review round 2", () => {
     await expect(searchLink).toHaveAttribute("aria-current", "page");
     await expect(query).toHaveValue("ông Sáu");
     await expect(results).toContainText("14 đoạn");
-    await button(page, "← Trở lại vùng viết").click();
+    await button(page, "← Thư viện").click();
     await expect(page).toHaveURL(/#\/library$/);
   });
 });

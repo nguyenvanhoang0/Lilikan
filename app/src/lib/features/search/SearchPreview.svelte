@@ -243,7 +243,12 @@
   }
 </script>
 
-<section class="preview" class:stale aria-label={t("search.preview.label")}>
+<section
+  class="preview"
+  class:stale
+  aria-label={t("search.preview.label")}
+  data-search-preview
+>
   <div class="header" data-preview-header>
     <strong>{t("search.preview.read_only")}</strong>
     {#if row?.kind === "wiki"}<span>{t("search.source.wiki")}</span>
@@ -307,7 +312,13 @@
     </div>
   {/if}
 
-  <div class="body">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (Vùng cuộn cần nhận tiêu điểm để ← → và ↑ ↓ có tác dụng.) -->
+  <div
+    class="body"
+    role="group"
+    tabindex="0"
+    aria-label={t("search.preview.text")}
+  >
     {#if current}
       <h2>{docTitle(current)}</h2>
       {#if path}<p class="path">{path}</p>{/if}

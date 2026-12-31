@@ -127,6 +127,7 @@
   } from "../lib/workspace/incident";
   import type { SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
+  import { placeName } from "./place-name";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
     navigate,
@@ -556,6 +557,8 @@
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
+  // Tên của `searchReturn`, ghi lúc rời trang đó vì trang Truyện chỉ báo tên khi đang mở.
+  let searchReturnName = $state(placeName({ page: "library" }, null));
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
   let searchOpening = $state.raw<SearchOpenTarget | null>(null);
@@ -671,6 +674,14 @@
       ? (studioPage?.writingName() ?? null)
       : (writingPlace.name?.full ?? null),
   );
+  // Nút quay lại của Tìm kiếm: nơi đang viết, không có thì trang đã mở Tìm kiếm (phiếu P-F43).
+  const searchBackLabel = $derived.by(() => {
+    const place = writingPlace.address
+      ? writingPlace.name?.full
+      : searchReturnName;
+    if (place) return t("search.back_to", { place });
+    return t(writingPlace.address ? "search.back_writing" : "search.back_page");
+  });
   // Kết quả Tìm kiếm đang che Chương đang viết: Soạn thảo có lối về Chương đó.
   const writingBack = $derived.by(() => {
     const { address, name, target } = writingPlace;
@@ -1337,8 +1348,14 @@
       dismissNotice();
     }
 
-    if (next.page === "search" && route.page !== "search")
+    if (next.page === "search" && route.page !== "search") {
+      // Quay về Tìm kiếm từ màn khác thì nơi trở lại vẫn là nơi cũ, nên giữ tên đã ghi.
+      if (samePlace(opener, route))
+        searchReturnName = placeName(route, pagePlace);
+      else if (!samePlace(opener, searchReturn))
+        searchReturnName = placeName(opener, null);
       searchReturn = opener;
+    }
     if (next.page === "search" && route.page !== "search" && !returning) {
       searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
@@ -2416,6 +2433,7 @@
       commands={searchCommands}
       bind:preferences={searchPreferences}
       hint={searchHint}
+      backLabel={searchBackLabel}
       onback={() => {
         const target = writingPlace.address;
         navigate(target ? { page: "studio", target } : searchReturn);

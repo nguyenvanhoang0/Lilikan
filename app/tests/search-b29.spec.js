@@ -1149,7 +1149,7 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
   }
   // Nháp không có cột trên dải.
   await results.filter({ hasText: "Nháp 1" }).click();
-  await expect(density.locator(".viewed")).toBeEmpty();
+  await expect(density.locator(".viewed")).toHaveText(/^Bấm vào cột/);
   await expect(pressed).toHaveCount(0);
   // Từ Chương 5, mũi tên phải sang Chương 6 chứ không về đầu dải.
   await results.filter({ hasText: "Chương 5" }).click();
@@ -1366,6 +1366,52 @@ test("P-F43 row 3: only the story open for writing is called the open one", asyn
     scopeOptions(page).filter({ hasText: "Truyện đang mở" }),
   ).toHaveText([/Truyện thử/]);
   await expect(scopeOptions(page).first()).toHaveText(/^\s*Truyện · Vừa viết/);
+});
+
+test("P-F43 row 12: a long chapter name is cut inside the header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await start(page);
+  const title = "Đêm dài bên bến ".repeat(12).trim();
+  await page.addInitScript(
+    ({ storyId, volumeId, docId, title }) => {
+      window.searchReply = (command) =>
+        command === "lib_doc_place_get"
+          ? Promise.resolve({
+              kind: "chapter",
+              story_id: storyId,
+              story_title: "Truyện thử",
+              volume_id: volumeId,
+              volume_title: "Quyển 1",
+              chapter_id: docId,
+              title,
+            })
+          : undefined;
+    },
+    { storyId, volumeId, docId, title },
+  );
+  await page.goto(`/#/studio/${contextId}/${docId}`);
+  await page.reload();
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  const header = page.locator("[data-search-header]");
+  const back = header.getByRole("button");
+  await expect(back).toContainText(title);
+  await expect(back).toHaveAttribute("title", "Esc · câu tìm vẫn được giữ");
+  const shape = await back.evaluate((node) => ({
+    cut: node.scrollWidth > node.clientWidth,
+    overflow: getComputedStyle(node).textOverflow,
+  }));
+  expect(shape).toEqual({ cut: true, overflow: "ellipsis" });
+  // Tên dài không đẩy tiêu đề hay ô Mức xuống dòng khác.
+  const middle = async (item) => {
+    const { y, height } = await item.boundingBox();
+    return Math.round(y + height / 2);
+  };
+  expect(await middle(back)).toBe(
+    await middle(header.getByRole("radiogroup", { name: "Mức" })),
+  );
 });
 
 test("P-F43 row 4: an independent draft still offers every story", async ({
