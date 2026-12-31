@@ -920,8 +920,8 @@
     flex: 1 0 auto;
     flex-direction: column;
     margin-inline: calc(-1 * var(--frame-side));
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
   }
 
   .head {

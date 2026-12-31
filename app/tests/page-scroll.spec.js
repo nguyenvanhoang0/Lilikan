@@ -356,7 +356,10 @@ const openDataSettings = async (page) => {
   await page.goto("/");
   const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
   await rail.getByRole("link", { name: "Cài đặt" }).click();
-  await page.locator("aside nav button").nth(2).click();
+  await page
+    .getByRole("navigation", { name: "Nhóm cài đặt" })
+    .getByRole("button", { name: "Dữ liệu" })
+    .click();
 };
 const openSearchResults = async (page) => {
   await page.goto("/#/search");

@@ -33,8 +33,8 @@
   /* Kiểu chữ của tên bài chỉ đặt ở đây, cho cả khung Chính (ô đổi tên) lẫn khung phụ (`h2`). */
   .title {
     margin: 0 0 var(--studio-title-gap);
-    font-family: var(--font-writing);
-    font-size: var(--paper-title-size);
+    font-family: var(--editor-font);
+    font-size: calc(var(--paper-title-size) * var(--editor-scale));
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--paper-title-tracking);
     line-height: 1.2;

@@ -38,6 +38,8 @@
     chordOf,
   } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
+  import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
+  import { provideTyping } from "../lib/editor/typing-settings";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
@@ -505,17 +507,22 @@
         if (next.pageSize !== appearance.pageSize) shelfPage = 1;
         appearance = next;
       },
-      (operation) =>
+      (operation, retry) =>
         showToast({
           message: t(
             operation === "read"
               ? "settings_general.read_failed"
               : "settings_general.save_failed",
           ),
+          ...(retry && {
+            viewLabel: t("settings_general.retry"),
+            onview: retry,
+          }),
         }),
       () => vaultReadOnly,
     ),
   );
+  provideTyping(() => appearance);
   let group = $state<Group>(
     untrack(() => (route.page === "settings" && route.data ? "data" : "look")),
   );
@@ -1502,6 +1509,7 @@
 
   const studioStatus = $derived<StudioStatusOptions>({
     enabled: appearance.statusItems,
+    chapterLength: appearance.chapterLength,
     ontoggle: (id: StatusItemId) =>
       preferences.change({
         ...appearance,
@@ -2081,7 +2089,15 @@
             onappearance={preferences.change}
             onbindings={() => undefined}
             onback={() => navigate(settingsReturn)}
-          />
+          >
+            {#snippet write(disabled: boolean)}
+              <LiveWritingSettings
+                values={appearance}
+                {disabled}
+                onchange={preferences.change}
+              />
+            {/snippet}
+          </SettingsGeneral>
         {/if}
         <SettingsPage
           grouped

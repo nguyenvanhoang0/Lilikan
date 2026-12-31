@@ -4,11 +4,7 @@
   import { t } from "../i18n/translate";
   import { showToast } from "../shell/toast";
   import type { EditMark } from "./activity-marks";
-  import {
-    DEFAULT_AUTO_PAIR,
-    DEFAULT_QUOTE_STYLE,
-    type QuoteStyle,
-  } from "./auto-pair";
+  import { type QuoteStyle } from "./auto-pair";
   import {
     createDocEditor,
     type DocContent,
@@ -22,12 +18,14 @@
   import LinkDialog from "./LinkDialog.svelte";
   import { openLink } from "./open-link";
 
+  import { typingSettings } from "./typing-settings";
+
   interface Props {
     content?: DocContent;
     label: string;
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
-    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì dùng mặc định.
+    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì theo Cài đặt đang chạy (P-E57).
     autoPair?: boolean;
     quoteStyle?: QuoteStyle;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
@@ -49,6 +47,7 @@
     endRoom,
   }: Props = $props();
 
+  const typing = typingSettings();
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
   let foreign = $state(false);
@@ -78,9 +77,10 @@
       content,
       label,
       lang,
+      spellcheck: typing().spellcheck === "all",
       sceneBreakBackspace,
-      autoPair,
-      quoteStyle,
+      autoPair: autoPair ?? typing().autoPair,
+      quoteStyle: quoteStyle ?? typing().quoteStyle,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
       endRoom: endRoom && (() => endRoom()),
@@ -106,16 +106,19 @@
     instance?.setLang(lang);
   });
   $effect(() => {
+    instance?.setSpellcheck(typing().spellcheck === "all");
+  });
+  $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
     instance?.setSceneBreakBackspace(
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
     );
   });
   $effect(() => {
-    instance?.setAutoPair(autoPair ?? DEFAULT_AUTO_PAIR);
+    instance?.setAutoPair(autoPair ?? typing().autoPair);
   });
   $effect(() => {
-    instance?.setQuoteStyle(quoteStyle ?? DEFAULT_QUOTE_STYLE);
+    instance?.setQuoteStyle(quoteStyle ?? typing().quoteStyle);
   });
 </script>
 
@@ -145,9 +148,9 @@
   }
 
   .doc-editor {
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
-    line-height: var(--line-height-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
     color: var(--color-text);
   }
 

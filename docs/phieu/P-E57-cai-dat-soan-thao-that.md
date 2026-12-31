@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt, vùng viết, thanh trạng thái.
 - **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)
 
 ## Mục lục đọc
@@ -62,19 +62,19 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Một ý đang mở đổi phông, cỡ theo.
-- [ ] Bật, tắt gạch chân khi đang viết: chữ, con trỏ còn nguyên. Bốn cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
+- [x] Một ý đang mở đổi phông, cỡ theo.
+- [x] Bật, tắt gạch chân khi đang viết: chữ, con trỏ còn nguyên. Bốn cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
 - [ ] Đi hết Mục tiêu trên kho thật; mở lại app còn đúng.
-- [ ] Đổi biến khi vùng viết đang mở (không đi qua Cài đặt, vì mở Cài đặt thì trang Soạn thảo bị gỡ; giữ Hoàn tác qua Cài đặt là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md)): con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.
-- [ ] Hai khung cùng mở đổi cùng lúc, thử như ô trên. Tiêu đề ở Thư viện, trang Truyện giữ phông. Bấm đổi nhanh ba lần: giá trị cuối thắng.
-- [ ] Lệnh ghi lỗi: về giá trị cũ, có Thử lại.
-- [ ] Ô độ dài: 99, 100, 50.000, 50.001, để trống, chữ.
+- [x] Đổi biến khi vùng viết đang mở (không đi qua Cài đặt, vì mở Cài đặt thì trang Soạn thảo bị gỡ; giữ Hoàn tác qua Cài đặt là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md)): con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.
+- [x] Hai khung cùng mở đổi cùng lúc, thử như ô trên. Tiêu đề ở Thư viện, trang Truyện giữ phông. Bấm đổi nhanh ba lần: giá trị cuối thắng.
+- [x] Lệnh ghi lỗi: về giá trị cũ, có Thử lại.
+- [x] Ô độ dài: 99, 100, 50.000, 50.001, để trống, chữ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** đổi phông, cỡ trên Windows và đọc thử một Chương dài.
 
@@ -84,4 +84,16 @@ Bộ danh sách của Thư viện và của Truyện; tô vai trò khi viết.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 12/12.
+- **Đã xong:** Cài đặt › Soạn thảo có phông, cỡ (bốn nấc), hai dòng chữ mẫu, gạch chân chính tả, hai dòng ngoặc của P-F75 và ô độ dài Chương. Vùng viết, tên bài, khung phiên bản, nội dung ý tưởng cùng dùng biến `--editor-*`; thanh trạng thái lấy độ dài từ thiết lập đang chạy. Ghi lỗi thì về giá trị cũ, có Thử lại.
+- **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/typing-settings.ts` (đưa ba thiết lập gõ chữ tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
+- **Để phiếu khác:** nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
+- **Chỗ lệch bản sao (A22):** thêm ô độ dài (P10b có, A22 không vẽ); thêm chữ mẫu (MD-144); cỡ chữ là dropdown vì có bốn nấc; chưa hiện Quy ước biên tập và Bộ danh sách. Phần hình: `docs/phat-trien/no-hinh/P-E57.md`.
+- **Kiểm:** ca mới ở `live-writing-settings.spec.js` 14 ca đỏ trên mã cũ, 1 ca hồi quy (tiêu đề Thư viện, trang Truyện giữ phông); xanh 10/10 sau khi sửa; một ca so cầu mẫu với lõi thật qua cùng tệp mẫu; đủ bộ kiểm ở `AGENTS.md`; ba ca `p_c13_round_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng tài khoản thường. Đi hết Mục tiêu mới chạy trên cầu mẫu, chưa bấm trong app thật; Người kiểm đọc thử trên Windows.
+- **Tiêu hao:** một phiên; không đọc được hạn mức.
+- **Sửa theo TL 31/12:** tệp mẫu vào `tools/ci_scope.sh`. Bốn ca «settings area» chọn nhóm theo thứ tự nút nên mở nhầm Phím tắt; nay chọn «Dữ liệu» theo tên, màn không mất nội dung. `the_fallback_exit_reports_a_hung_save` chạy riêng xanh 10/10: chập chờn. `ed.spellcheck` là `enum` `off`, `not_vi`, `all`; màn có «Tắt», «Mọi bản», còn `not_vi` coi như tắt tới P-F79. Dòng ngoặc thêm «Áp cho mọi Truyện trên máy này».
+
+**Câu hỏi cho TL:**
+
+1. Tên bài phóng theo cùng tỉ lệ với cỡ chữ (Rất lớn: 35 thành 49 px). Đang làm vậy; có muốn giữ cỡ tên bài cố định không?
+2. Ô độ dài nhận cả «3.000» và lưu 3000. Có đúng ý không?

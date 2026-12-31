@@ -50,6 +50,8 @@ export interface EditorOptions {
   readonly label: string;
   // Ngôn ngữ tài liệu BCP 47, tách khỏi ngôn ngữ giao diện (04 §2); kiểm chính tả theo ngôn ngữ này.
   readonly lang: string;
+  // Gạch chân lỗi chính tả hay không, nơi gọi tính từ thiết lập `ed.spellcheck`; vắng thì tắt.
+  readonly spellcheck?: boolean;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
   // Thiết lập `ed.auto_pair` và `ed.quote_style` (P-F75); P-E57 đọc và truyền vào.
@@ -92,6 +94,7 @@ export interface DocEditor {
   // Đổi trên editor đang mở, không dựng lại (17 §5.2).
   setLabel(label: string): void;
   setLang(lang: string): void;
+  setSpellcheck(on: boolean): void;
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
   setAutoPair(value: boolean): void;
   setQuoteStyle(value: QuoteStyle): void;
@@ -158,7 +161,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     "aria-multiline": "true",
     role: "textbox",
     lang: options.lang,
-    spellcheck: "true",
+    spellcheck: String(options.spellcheck ?? false),
   };
 
   // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.
@@ -465,6 +468,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     focus: () => void editor.commands.focus(),
     setLabel: (label) => setAttribute("aria-label", label),
     setLang: (lang) => setAttribute("lang", lang),
+    setSpellcheck: (on) => setAttribute("spellcheck", String(on)),
     setSceneBreakBackspace: (value) => {
       sceneBreakBackspace = value;
     },
