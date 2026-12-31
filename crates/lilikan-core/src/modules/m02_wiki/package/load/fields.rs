@@ -43,11 +43,11 @@ pub(super) fn load(
         None => {
             tx.execute(
                 "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,ref_kind,unit,
-                   function_key,time_varying,hidden,builtin,sort,created_utc_ms)
-                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
+                   function_key,time_varying,hidden,builtin,sort,created_utc_ms,many)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
                 params![scope,field.attribute_code,definition.name,definition.value_kind,definition.ref_kind,
                     definition.unit,definition.function_key,definition.time_varying,definition.hidden,
-                    definition.builtin,definition.sort,definition.created_utc_ms],
+                    definition.builtin,definition.sort,definition.created_utc_ms,definition.many],
             )?;
         }
     }

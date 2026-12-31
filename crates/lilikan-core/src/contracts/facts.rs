@@ -122,7 +122,27 @@ pub mod v1 {
         pub value: Value,
         /// Chỉ có khi `status` là `undetermined`.
         pub reason: Option<UndeterminedReason>,
-        /// Mọi bản ghi đã xét, theo ID.
+        /// Mọi bản ghi đã xét, theo ID. Khoảng bị bản ghi «chỉ trong Chương này» đè lên thì không kể.
+        pub fact_ids: Vec<Uuid>,
+        /// Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ, mỗi nhóm theo mốc đầu.
+        /// `status`, `value`, `reason` ở trên khi đó là của điều đầu.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub items: Option<Vec<StateItem>>,
+        /// Giá trị nền ở hồ sơ, chỉ có khi `status` là `empty` và hồ sơ có ghi trường này.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub base: Option<Value>,
+    }
+
+    /// Một điều của trường nhiều điều tại một đơn vị kể.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct StateItem {
+        /// `value` hoặc `undetermined`.
+        pub status: StateStatus,
+        /// Điều đã ghi, có cả khi chưa chắc. `null` là tác giả chưa quyết.
+        pub value: Value,
+        /// Chỉ có khi `status` là `undetermined`.
+        pub reason: Option<UndeterminedReason>,
+        /// Các bản ghi cùng điều này, theo ID.
         pub fact_ids: Vec<Uuid>,
     }
 

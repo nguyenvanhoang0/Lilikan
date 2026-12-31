@@ -49,6 +49,7 @@ use crate::{
 
 mod assets;
 mod children;
+mod choices;
 mod modules;
 mod receipts;
 
@@ -281,6 +282,7 @@ pub fn vault_import_with_cancel(
                 import.reusable_child_groups.insert(parent);
             }
             plan.check_incoming(tx, rows, codecs)?;
+            import.check_choices(tx, &plan, codecs)?;
             import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {

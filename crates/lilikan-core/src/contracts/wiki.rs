@@ -2,7 +2,11 @@
 
 /// Các kiểu và phương thức theo hợp đồng Wiki v1.
 pub mod v1 {
+    use std::collections::HashSet;
+
+    use rusqlite::{Connection, OptionalExtension, params};
     use serde::{Deserialize, Serialize};
+    use serde_json::Value;
     use uuid::Uuid;
 
     use crate::common::{UtcMs, error::AppError};
@@ -366,6 +370,41 @@ pub mod v1 {
         pub options: Vec<AttributeOption>,
         /// Trường đang ẩn.
         pub hidden: bool,
+        /// Trường giữ được nhiều điều cùng lúc theo mốc. Vắng là một giá trị.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub many: bool,
+    }
+
+    /// Các mã trường «nhiều điều cùng lúc» của một phạm vi. Đọc được cả khi Wiki đang tắt, vì
+    /// gộp hồ sơ và xét lại mốc của M7 không cầm cổng Wiki mà vẫn phải theo đúng luật của trường.
+    pub fn many_value_codes(
+        conn: &Connection,
+        scope_id: Uuid,
+    ) -> Result<HashSet<String>, AppError> {
+        Ok(conn
+            .prepare_cached(
+                "SELECT attribute_code FROM wiki_attribute_defs WHERE scope_id=? AND many=1",
+            )?
+            .query_map([scope_id.as_bytes()], |r| r.get(0))?
+            .collect::<Result<_, _>>()?)
+    }
+
+    /// Giá trị ghi ở hồ sơ, không theo mốc nào. Trống khi hồ sơ chưa có trường này.
+    pub fn base_value(
+        conn: &Connection,
+        profile_id: Uuid,
+        attribute_code: &str,
+    ) -> Result<Option<Value>, AppError> {
+        conn.prepare_cached(
+            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code=?
+             ORDER BY section_code, position, attribute_id LIMIT 1",
+        )?
+        .query_row(params![profile_id.as_bytes(), attribute_code], |r| {
+            r.get::<_, String>(0)
+        })
+        .optional()?
+        .map(|value| serde_json::from_str(&value).map_err(|_| AppError::new("db.integrity")))
+        .transpose()
     }
 
     /// Kết quả tra lô mã trường.

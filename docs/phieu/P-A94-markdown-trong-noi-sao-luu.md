@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** nơi sao lưu.
-- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
+- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo mô phỏng [#1749](https://github.com/nguyenvanhoang0/Lilikan/pull/1749).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1749 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
 
 ## Mục lục đọc
@@ -29,8 +29,8 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 ## Bất biến
 
 1. Chỉ có **một** bộ Markdown cho mỗi Truyện: của thế hệ mới nhất. Không nhân theo số thế hệ.
-2. **Không phải nguồn phục hồi:** app không đọc lại; hỏng, mất hay bị sửa không ảnh hưởng gói và phục hồi.
-3. Ghi lỗi thì bản sao lưu vẫn thành công.
+2. **Không phải nguồn phục hồi:** app không đọc lại nội dung các tệp này để phục hồi (chỉ đọc tệp kê); hỏng, mất hay bị sửa không ảnh hưởng gói và phục hồi.
+3. Ghi lỗi thì bản sao lưu vẫn thành công. Tác giả hay app **hủy** lượt sao lưu thì vẫn là hủy.
 4. Không đè, không xóa tệp tác giả tự đặt vào hoặc đã sửa tay trong thư mục này.
 5. Nội dung đúng mốc đã chụp trong gói, không lẫn chữ gõ sau.
 
@@ -51,17 +51,21 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 | 7c | Bản chính là v1, đang viết lại ở v2, v2 sửa sau và khác v1 | có thêm `012-Cầu Bến Gió (đang viết v2).md` cạnh tệp của v1; «Đọc trước» có một dòng giải thích |
 | 7d | Đổi v2 thành bản chính rồi sao lưu | tệp chính theo v2, tệp «đang viết» bị xóa nếu băm còn khớp |
 | 7e | Đổi chỗ kho sang thư mục tên khác ([P-A93](P-A93-chuyen-thu-muc-kho.md)) rồi sao lưu | bộ Markdown và «Đọc trước» của đúng kho này đổi sang tên mới, không để lại bộ thứ hai; tệp tác giả đã sửa thì giữ |
-| 8 | Gói Toàn Thư viện | không ghi thêm bộ thứ hai |
+| 8 | Gói Toàn Thư viện | không ghi thêm bộ thứ hai; là lượt **dọn** các tệp của Truyện đã xóa, bản thảo đã đưa vào Truyện (ca 7b), vì gói của chính chúng không chạy nữa. Chưa tới lượt này thì tệp còn nằm lại |
 | 9 | Thiếu chỗ, mất ổ | bỏ phần này, sao lưu vẫn thành công |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/`, `export/` (dùng lại phần đổi Markdown và đặt tên) và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` nếu cần công tắc; 17 §7.2, §7.3. Không lệnh mới, không đổi định dạng gói. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n1_vault/backup/`, `export/` (dùng lại phần đổi Markdown và đặt tên) và bộ thử; 17 §7.2, §7.3. Không lệnh mới, không đổi định dạng gói. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - Nằm **ngoài** thư mục thế hệ, cạnh «Đọc trước» (Phần 2), ngay trong `backup\`: `Đọc bằng Markdown - <tên thư mục kho>`; hai kho trùng tên thì thêm bốn ký tự đầu của mã; không vào băm kiểm của gói.
 - Kèm một tệp kê các tệp do Lilikan ghi và tổng kiểm của chúng: nhờ đó biết tệp nào được đổi hay xóa.
+- Tệp kê là `.lilikan.json` nằm trong thư mục `Đọc bằng Markdown - …`, ghi cả tên và tổng kiểm của tệp «Đọc trước» (ca 7e).
+- Tên thư mục kho cũng cắt ở 40 ký tự. Nơi lưu quá dài làm một Chương vượt trần đường dẫn thì bỏ riêng Chương đó, «Đọc trước» ghi một dòng; không làm hỏng lượt sao lưu.
+- Ca 7c: «khác bản chính» so bằng khóa nội dung; «sửa sau cùng» theo thứ tự lượt lưu, không theo giờ máy.
+- [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) (#1679), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) (#1698) đang sửa cùng `backup/`: bắt đầu sau khi hai PR đó gộp.
 - Tệp kê ghi **mã kho**: tìm bộ của kho theo mã này, không theo tên thư mục (ca 7e).
 - Tệp kê ghi thêm **ID thế hệ** mà bộ Markdown đang theo. Mỗi lượt sao lưu, kể cả lượt trả về sớm vì nội dung không đổi, so ID này với thế hệ hiện hành; khác hoặc thiếu thì dựng lại từ chính gói đó. Chạy trong lượt nền, hủy được.
 - Phiên bản chính của mỗi Doc, thêm tối đa **một** phiên bản khác: bản được sửa sau cùng, chỉ khi khác bản chính (ca 7c). Ảnh không kèm.
@@ -77,11 +81,11 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 
 ### Mục tiêu
 
-Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đọc trước.txt» ghi đây là bản sao lưu của Lilikan, cách phục hồi, và «Mùa gió chướng · bản lúc 21:04 ngày 29/12 · thư mục story\\…». Nay chỉ thấy tên thư mục toàn mã.
+Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đọc trước - Mùa gió chướng.txt» ghi đây là bản sao lưu của Lilikan, cách phục hồi, và «Mùa gió chướng · bản lúc 21:04 ngày 29/12 · thư mục story\\…». Nay chỉ thấy tên thư mục toàn mã.
 
 ### Bất biến
 
-1. Tệp này chỉ để người đọc: app không đọc lại, hỏng hay mất không ảnh hưởng phục hồi.
+1. Tệp này chỉ để người đọc: app chỉ đọc lại tệp kê của phần trên, không đọc tệp này; hỏng hay mất không ảnh hưởng phục hồi.
 2. Ghi tệp lỗi thì bản sao lưu vẫn tính là thành công.
 3. Không đè hay xóa tệp trùng tên không phải do Lilikan ghi.
 4. Không chứa chữ của bản thảo; tên Truyện thì có.
@@ -113,7 +117,6 @@ Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đ�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

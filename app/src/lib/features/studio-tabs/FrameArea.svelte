@@ -44,6 +44,8 @@
     readOnly: boolean;
     // Khung hiện bản khác với bản đang viết, theo `id` của khung.
     behind?: (frameId: string) => boolean;
+    // Tập trung: chỉ hiện khung này, trọn chỗ; các khung khác giữ chỗ cũ, chỉ ẩn (P-E87).
+    solo: string | null;
     onratios: (layout: LayoutId, ratios: LayoutRatios | null) => void;
     onchild: (frameId: string, cellCount: number) => void;
     onopen: (doc: NewFrame) => void;
@@ -67,6 +69,7 @@
     bareSingle,
     readOnly,
     behind,
+    solo,
     onratios,
     onchild,
     onopen,
@@ -94,6 +97,9 @@
     space.tabs.reduce((count, item) => count + item.frames.length, 0) === 1,
   );
   const lastCell = $derived(placement.cells[cellCount - 1]);
+  const wholeArea = $derived(
+    placeFrames("one", tab.ratios, size, space.frameGap).cells[0],
+  );
 
   // Một Doc chỉ ở một khung (N6, ngoài miền phiếu này), nên bản đang mở không hiện ở ô trống.
   const openers = $derived.by(() => {
@@ -108,6 +114,7 @@
   });
 
   function isShown(frame: Frame, index: number): boolean {
+    if (solo !== null) return frame.id === solo;
     return index < cellCount - 1 || frame.id === child?.id;
   }
 
@@ -196,13 +203,14 @@
 >
   {#each tab.frames as frame, index (frame.id)}
     {@const cell = frameCell(index, cellCount)}
-    {@const rect = placement.cells[cell]}
+    {@const alone = frame.id === solo}
+    {@const rect = alone ? wholeArea : placement.cells[cell]}
     {@const shown = isShown(frame, index)}
     {#if rect}
       <div
         class="cell"
         class:hidden={!shown}
-        class:stacked={cell === cellCount - 1 && children.length > 1}
+        class:stacked={!alone && cell === cellCount - 1 && children.length > 1}
         data-cell={shown ? cell : undefined}
         data-frame={frame.id}
         inert={!shown}
@@ -220,12 +228,12 @@
           {foot}
           {commands}
           alone={tab.frames.length === 1}
-          bare={bareSingle && single && frame.role === "main"}
+          bare={alone || (bareSingle && single && frame.role === "main")}
           {readOnly}
           behind={behind?.(frame.id)}
           canSwap={cellCount > 1 && tab.frames.length > 1}
-          {flat}
-          single={cellCount === 1}
+          flat={flat || alone}
+          single={cellCount === 1 || alone}
           onmain={() => onmain(frame.id)}
           onedit={() => onedit(frame.id)}
           onswap={() => onswap(frame.id, cellCount)}
@@ -236,7 +244,7 @@
   {/each}
 
   {#each placement.cells as rect, index (index)}
-    {#if index >= tab.frames.length}
+    {#if solo === null && index >= tab.frames.length}
       <div
         class="cell empty"
         class:flat
@@ -281,7 +289,7 @@
     {/if}
   {/each}
 
-  {#if children.length > 1 && lastCell}
+  {#if solo === null && children.length > 1 && lastCell}
     <div
       class="children"
       role="tablist"
@@ -312,7 +320,7 @@
     </div>
   {/if}
 
-  {#each placement.grips as grip (`${placement.layout}-${grip.axis}-${grip.index}`)}
+  {#each solo === null ? placement.grips : [] as grip (`${placement.layout}-${grip.axis}-${grip.index}`)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Khe là vách ngăn kéo được: role separator có focus và giá trị theo WAI-ARIA.) -->
     <div
       class={["grip", grip.axis]}

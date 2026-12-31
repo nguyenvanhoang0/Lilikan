@@ -1097,6 +1097,26 @@ test("P-F46 case 12c: nothing chosen leaves Continue at v2, choosing v1 makes it
   await expect(writing(page)).toHaveText("Một. Bốn.");
 });
 
+// P-E87 gộp sau: Tập trung cất dải báo, khung vẫn chỉ đọc; ra thì dải báo và hai lối đi còn nguyên.
+test("P-F46 case 12c: focus mode keeps the main version read-only and gives the choice back on leaving", async ({
+  page,
+}) => {
+  await openPinned(page);
+  await openFromList(page);
+  await expect(notice(page)).toBeVisible();
+  await page.keyboard.press("F11");
+  await expect(notice(page)).toBeHidden();
+  await paper(page).click();
+  await page.keyboard.type("Lạc.");
+  await expect(paper(page)).toHaveText("Một.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+
+  await page.keyboard.press("F11");
+  await button(notice(page), "Mở v2").click();
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await expect(writing(page)).toBeFocused();
+});
+
 test("P-F46 case 12c: the main version that is also written opens ready to type", async ({
   page,
 }) => {
