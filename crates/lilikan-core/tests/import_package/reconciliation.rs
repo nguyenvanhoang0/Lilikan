@@ -370,13 +370,8 @@ fn c02_cross_version_replay_checks_package_and_current_head() {
         &target,
         target.import(&package, &codecs, &take, false).unwrap(),
     );
-    assert!(
-        metadata["unresolved_items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|item| { item["item_key"].as_str().unwrap().starts_with("doc_head:") })
-    );
+    // P-G28 Bất biến 1, ca 7: đã nhận chữ thì bản chính theo máy này, nên không hỏi lại.
+    assert_eq!(metadata["unresolved_items"], json!([]));
     assert_eq!(head(&target), accepted);
 
     chapter.edit_text(&target, SaveKind::Manual, "Đầu mới của kho đích");

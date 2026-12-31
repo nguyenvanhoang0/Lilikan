@@ -99,7 +99,9 @@ Giao diện.
 - `take_chapter_title` (N2), `take_doc_title` (N3) nhận `&Transaction`.
 - Bản thảo đã thành Chương ở nhà mà nhập gói cũ: chỉ nhận chữ; tên, vị trí theo Chương. Trước đây bản thảo trong Quyển mà không đổi chữ làm gãy cả lượt nhập.
 
-**Ca cũ đã đổi:** P-A64 ở `resume.rs` (đổi tên thành đổi vòng Doc của ba Chương); P-A25 ca 3b (nay nhận tên); P-A45 `does_not_load_children…` (đổi trường khác từ `title` sang `count_rule`).
+**Sửa sau duyệt vòng 1:** đã nhận chữ từ gói mà hai máy khác bản chính thì nhập lại không hỏi nữa (`reconcile.rs`): đầu còn đúng mốc đã nhận là đã quyết. Ca `taking_text_settles_a_different_main_version` (chọn bản chính ở từng máy, trước hay sau khi viết, có phiên bản mới, có đổi tên) và `pinning_the_main_version_after_taking_text_asks_nothing`; cả hai đỏ trên mã cũ với `chapter_structure`.
+
+**Ca cũ đã đổi:** P-A64 ở `resume.rs` (đổi tên thành đổi vòng Doc của ba Chương); P-A25 ca 3b (nay nhận tên); P-A45 `does_not_load_children…` (đổi trường khác từ `title` sang `count_rule`); P-A25 `c02_cross_version_replay…` (chọn bản chính sau khi nhận thì nay không hỏi lại).
 
 **Ngoài Phạm vi sửa:** `package/codecs.rs` và `m10_tr/codec.rs`, mỗi nơi một hàm `language_pair`, vì N1 không được biết bản ghi của M10 mà ca 10 cần hai đầu liên kết. `features/transfer/`, `sample-import.ts`: câu ở màn nhập, theo Hợp đồng.
 
@@ -112,5 +114,6 @@ Giao diện.
 1. Chỉ khác vị trí, nhãn hay bản chính: mục khóa `chapter_structure`, theo P-A25 ca 3c. Chỉ khác ngôn ngữ thì không khóa.
 2. Gói có tên trống, máy này đã đặt tên: Nhận thì tên thành trống, đúng chữ của Bất biến 1. Có nên giữ tên máy này không?
 3. Mốc «Sẵn sàng đăng» mới có bản ghi của M9 dựa vào thì vẫn nạp khi chỉ nhận tên, vì bỏ nó là lượt nhập gãy.
+4. P-A25 đòi bản chính và chế độ chọn còn khớp mới dùng lại đầu đã nhận. Phiếu này đổi: chỉ cần đầu còn đúng mốc đã nhận. TL xác nhận?
 
-**Tiêu hao:** 1 phiên.
+**Tiêu hao:** 2 phiên.

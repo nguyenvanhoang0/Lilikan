@@ -698,13 +698,11 @@ fn labels_stay_local_when_taking_text_and_title() {
 // giữ như máy này.
 #[test]
 fn the_main_version_stays_local_when_taking_a_title() {
-    use lilikan_core::foundation::n4_versions::{
-        VerCreateReq, VerSetMainReq, ver_create, ver_set_main,
-    };
+    use lilikan_core::foundation::n4_versions::{VerCreateReq, ver_create};
     for (new_version, text) in [(true, false), (false, false), (true, true)] {
         let m = TwoMachines::new(1);
         let (chapter, doc) = m.chapters[0];
-        let (working, version, _) = head(&m.laptop);
+        let working = head(&m.laptop).0;
         if new_version {
             let req = VerCreateReq {
                 op_id: OpId::new(),
@@ -719,36 +717,108 @@ fn the_main_version_stays_local_when_taking_a_title() {
                 write(&m.laptop, doc, "Viết ở phiên bản mới");
             }
         } else {
-            let req = VerSetMainReq {
-                op_id: OpId::new(),
-                context_id: doc.context_id,
-                doc_id: doc.doc_id,
-                expected_rev: working,
-                version_id: Some(version),
-            };
-            ver_set_main(&m.laptop.vault, req, 40).unwrap();
+            pin_main_version(&m.laptop, doc);
         }
         m.rename(&m.laptop, chapter, TITLE);
         let package = m.package();
         assert!(m.only_item(&package).take_incoming_allowed);
-        let main = |f: &Fixture| -> (Vec<u8>, bool) {
-            f.read(|db| {
-                db.query_row(
-                    "SELECT main_version_id, main_auto FROM doc_heads",
-                    [],
-                    |row| Ok((row.get(0)?, row.get(1)?)),
-                )
-            })
-        };
-        let before = main(&m.home);
+        let before = main_version(&m.home);
         assert_eq!(m.import(&package, &[(chapter, TAKE)]), [""; 0]);
         assert_eq!(chapter_title(&m.home, chapter), TITLE);
-        assert_eq!(main(&m.home), before);
+        assert_eq!(main_version(&m.home), before);
         if text {
             assert_eq!(words(&m.home, doc), "Viết ở phiên bản mới");
         }
         m.assert_nothing_new(&package);
     }
+}
+
+/// Chọn phiên bản đang viết làm bản chính, không theo tự động nữa.
+fn pin_main_version(f: &Fixture, doc: DocTarget) {
+    use lilikan_core::foundation::n4_versions::{VerSetMainReq, ver_set_main};
+    let (working, version, _) = head(f);
+    let req = VerSetMainReq {
+        op_id: OpId::new(),
+        context_id: doc.context_id,
+        doc_id: doc.doc_id,
+        expected_rev: working,
+        version_id: Some(version),
+    };
+    ver_set_main(&f.vault, req, 40).unwrap();
+}
+
+fn main_version(f: &Fixture) -> (Vec<u8>, bool) {
+    f.read(|db| {
+        db.query_row(
+            "SELECT main_version_id, main_auto FROM doc_heads",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+    })
+}
+
+// Nghiệm thu P-G28 ca 7, Bất biến 1: hai máy khác bản chính mà máy kia viết thêm. Đã nhận chữ thì nhập lại
+// cùng gói không hỏi về bản chính nữa, dù chọn bản chính ở máy nào, trước hay sau khi viết.
+#[test]
+fn taking_text_settles_a_different_main_version() {
+    use lilikan_core::foundation::n4_versions::{VerCreateReq, ver_create};
+    for at_home in [false, true] {
+        for (new_version, pin_last) in [(false, false), (true, false), (true, true)] {
+            for renamed in [true, false] {
+                let case = format!("{at_home} {new_version} {pin_last} {renamed}");
+                let m = TwoMachines::new(1);
+                let (chapter, doc) = m.chapters[0];
+                let pinned = if at_home { &m.home } else { &m.laptop };
+                if !pin_last {
+                    pin_main_version(pinned, doc);
+                }
+                if new_version {
+                    let req = VerCreateReq {
+                        op_id: OpId::new(),
+                        context_id: doc.context_id,
+                        doc_id: doc.doc_id,
+                        expected_rev: head(&m.laptop).0,
+                        source_revision_id: None,
+                        label: None,
+                    };
+                    ver_create(&m.laptop.vault, req, 41).unwrap();
+                }
+                write(&m.laptop, doc, "Viết thêm");
+                if pin_last {
+                    pin_main_version(pinned, doc);
+                }
+                if renamed {
+                    m.rename(&m.laptop, chapter, TITLE);
+                }
+                let package = m.package();
+                assert!(m.only_item(&package).take_incoming_allowed, "{case}");
+                let before = main_version(&m.home);
+                assert_eq!(m.import(&package, &[(chapter, TAKE)]), [""; 0], "{case}");
+                assert_eq!(words(&m.home, doc), "Viết thêm", "{case}");
+                assert_eq!(main_version(&m.home), before, "{case}");
+                m.assert_nothing_new(&package);
+                // Chọn Nhận thêm lần nữa cũng không còn gì để làm.
+                let settled = state(&m.home);
+                assert_eq!(m.import(&package, &[(chapter, TAKE)]), [""; 0], "{case}");
+                assert_eq!(state(&m.home), settled, "{case}");
+            }
+        }
+    }
+}
+
+// Kề P-G28 ca 7: nhận chữ xong máy này mới chọn bản chính thì cũng không hỏi lại; viết chữ khác thì vẫn hỏi.
+#[test]
+fn pinning_the_main_version_after_taking_text_asks_nothing() {
+    let m = TwoMachines::new(1);
+    let (chapter, doc) = m.chapters[0];
+    write(&m.laptop, doc, "Viết thêm");
+    let package = m.package();
+    assert_eq!(m.import(&package, &[(chapter, TAKE)]), [""; 0]);
+    pin_main_version(&m.home, doc);
+    m.assert_nothing_new(&package);
+    write(&m.home, doc, "Sửa ở nhà");
+    assert!(m.only_item(&package).take_incoming_allowed);
+    assert!(!m.import(&package, &[]).is_empty());
 }
 
 // Kề P-G28 ca 3, 6: bản thảo đã thành Chương ở nhà. Chữ viết thêm vẫn nhận được; tên và vị trí theo Chương ở

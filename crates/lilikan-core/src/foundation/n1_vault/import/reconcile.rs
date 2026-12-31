@@ -456,7 +456,7 @@ impl<'a> Reconciliation<'a> {
                 );
             }
             match reused {
-                Some((reused, same_main)) if same_main || kept => {
+                Some((reused, same_main, decided)) if same_main || decided => {
                     // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại. Hàng lịch sử của phiên bản
                     // nguồn vẫn không vào kho, nhưng lượt trước của gói này đã quyết nên không hỏi lại.
                     if reused.across_versions || !same_main {
@@ -1137,7 +1137,9 @@ impl<'a> Reconciliation<'a> {
     }
 }
 
-/// Đầu ở kho mang cùng chữ với đầu của gói, kèm bản chính và chế độ chọn có khớp không.
+/// Đầu ở kho mang cùng chữ với đầu của gói, kèm bản chính và chế độ chọn có khớp không, và lượt trước của
+/// đúng gói này đã quyết đầu đó chưa: đã giữ, hoặc đã nhận chữ thành đúng mốc đang viết. Nhận chữ là giữ
+/// bản chính của kho (P-G28 Bất biến 1), nên khác bản chính sau đó không phải câu hỏi mới.
 fn equivalent_working_revision(
     db: &Connection,
     probe: &mut CompareRows,
@@ -1145,7 +1147,7 @@ fn equivalent_working_revision(
     incoming: &Value,
     accepted: Option<&BTreeSet<Uuid>>,
     kept: bool,
-) -> Result<Option<(ReusedHead, bool)>, AppError> {
+) -> Result<Option<(ReusedHead, bool, bool)>, AppError> {
     let mut head = head.clone();
     let context = ContextId(require_uuid(&head, "context_id")?);
     let doc = DocId(require_uuid(&head, "doc_id")?);
@@ -1155,10 +1157,9 @@ fn equivalent_working_revision(
     }
     let incoming_version = require_uuid(incoming, "version_id")?;
     let across_versions = local.version_id != incoming_version;
+    let taken = accepted.is_some_and(|heads| heads.contains(&local.revision_id));
     if across_versions {
-        let taken = local.save_kind == "import"
-            && accepted.is_some_and(|heads| heads.contains(&local.revision_id));
-        if !taken && !kept {
+        if !(taken && local.save_kind == "import") && !kept {
             return Ok(None);
         }
         if uuid(&head, "main_version_id") == Some(incoming_version) {
@@ -1177,7 +1178,7 @@ fn equivalent_working_revision(
         local_version: local.version_id,
         across_versions,
     };
-    Ok(Some((reused, same_main)))
+    Ok(Some((reused, same_main, taken || kept)))
 }
 
 /// Từ chối Lấy bản gói cho Doc đã dời trước khi tạo việc nhập, để lượt bị từ chối không ghi gì.
