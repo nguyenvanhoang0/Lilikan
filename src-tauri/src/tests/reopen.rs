@@ -17,7 +17,7 @@ mod process_test;
 mod replacement;
 mod replacement_fixture;
 pub(super) mod stack;
-use super::incident::desktop_wait as wait;
+use super::incident::{desktop_navigation as navigation, desktop_wait as wait};
 use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
 use fixture::{

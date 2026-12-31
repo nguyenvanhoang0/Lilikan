@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–88 | 1–88 | 366 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 64–153 | 64–153 | 386 |
+| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 382 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 385 |
 | 3 | `app/src/lib/features/ideas/CaptureDialog.svelte` | dòng 59–134 | 59–134 | 281 |
 | 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 122 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |

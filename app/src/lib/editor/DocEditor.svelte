@@ -3,6 +3,11 @@
   import { onMount } from "svelte";
   import type { EditMark } from "./activity-marks";
   import {
+    DEFAULT_AUTO_PAIR,
+    DEFAULT_QUOTE_STYLE,
+    type QuoteStyle,
+  } from "./auto-pair";
+  import {
     createDocEditor,
     type DocContent,
     type DocEditor,
@@ -17,6 +22,9 @@
     label: string;
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
+    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì dùng mặc định.
+    autoPair?: boolean;
+    quoteStyle?: QuoteStyle;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
     // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
     topInset?: () => number;
@@ -29,6 +37,8 @@
     label,
     lang,
     sceneBreakBackspace,
+    autoPair,
+    quoteStyle,
     onChange,
     topInset,
     endRoom,
@@ -50,6 +60,8 @@
       label,
       lang,
       sceneBreakBackspace,
+      autoPair,
+      quoteStyle,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
       endRoom: endRoom && (() => endRoom()),
@@ -72,6 +84,12 @@
     instance?.setSceneBreakBackspace(
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
     );
+  });
+  $effect(() => {
+    instance?.setAutoPair(autoPair ?? DEFAULT_AUTO_PAIR);
+  });
+  $effect(() => {
+    instance?.setQuoteStyle(quoteStyle ?? DEFAULT_QUOTE_STYLE);
   });
 </script>
 
