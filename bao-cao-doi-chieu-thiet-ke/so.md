@@ -92,13 +92,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | đã sửa 31/12 (P-F22) |
 | HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | đã sửa 31/12 (P-F22) |
 | HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | đã sửa 31/12 (P-F22) |
-| HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | TL nhận: P-F28 |
-| HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | TL nhận: P-F28 |
-| HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | TL nhận: P-F28; gói chẩn đoán vào Kế hoạch đợt 6 |
-| HD-88 | 🟠 | Sự cố và Chưa mở kho | Màn lỗi chung khi mở kho: không nêu kho nào, không thanh, con trỏ không ở nút; P-E76 chỉ thêm «Mở kho khác…» | TL nhận: P-F28 |
-| HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | TL nhận: P-F28 |
-| HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | TL nhận: P-F28 |
-| HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | TL nhận: P-F28 |
+| HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | đã sửa 31/12 (P-F28; kiểu nút còn ở HD-341) |
+| HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | đã sửa 31/12 (P-F28) |
+| HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | đã sửa 31/12 (P-F28, xác nhận qua mã; gói chẩn đoán vào Kế hoạch đợt 6) |
+| HD-88 | 🟠 | Sự cố và Chưa mở kho | Màn lỗi chung khi mở kho: không nêu kho nào, không thanh, con trỏ không ở nút; P-E76 chỉ thêm «Mở kho khác…» | đã sửa 31/12 (P-F28) |
+| HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | đã sửa 31/12 (P-F28) |
+| HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | đã sửa 31/12 (P-F28, xác nhận qua mã) |
+| HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | đã sửa 31/12 (P-F28) |
 | HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | TL nhận: P-F32; đếm đủ và tải trang kế ở P-G08 |
 | HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | TL nhận: P-F32 |
 | HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | TL nhận: P-F32 |
@@ -341,8 +341,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | mở |
 | HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
 | HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
-| HD-334 | 🟠 | Khung app | F6 chỉ chạy ở Soạn thảo; ở Thư viện, Truyện, Tìm kiếm, Cài đặt, Lưu trữ bấm không có gì; nên vào P-F33 | mở |
-| HD-335 | 🟠 | Khung app | Cửa sổ dưới 840 px, tên Chương dài: nhãn nổi ẩn đẩy cả app cuộn ngang tới 332 px, nút Đóng trôi khỏi mép; chưa có phiếu | mở |
-| HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | mở |
-| HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | mở |
-| HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | mở |
+| HD-334 | 🟠 | Khung app | F6 chỉ chạy ở Soạn thảo; ở Thư viện, Truyện, Tìm kiếm, Cài đặt, Lưu trữ bấm không có gì; nên vào P-F33 | TL nhận: P-F33 |
+| HD-335 | 🟠 | Khung app | Cửa sổ dưới 840 px, tên Chương dài: nhãn nổi ẩn đẩy cả app cuộn ngang tới 332 px, nút Đóng trôi khỏi mép; chưa có phiếu | TL nhận: P-F86 |
+| HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | TL nhận: P-F86 |
+| HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | TL nhận: P-F86 |
+| HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | TL nhận: P-F86 |
+| HD-339 | 🟠 | Sự cố và Chưa mở kho | Phục hồi gặp gói hỏng: «Chọn tệp khác…» mở lại đúng danh sách có gói vừa hỏng; thư mục một gói thì đi vòng; nên sửa cả B4; chưa có phiếu | mở |
+| HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | mở |
+| HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | mở |
+| HD-342 | 🟡 | Sự cố và Chưa mở kho | Dải mở lại dừng ở 1.116 px, lệch mép ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ | mở |
