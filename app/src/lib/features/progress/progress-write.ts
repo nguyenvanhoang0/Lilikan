@@ -62,7 +62,7 @@ export function prepare(
           op_id,
           context_id,
           language_tag: data.language_tag,
-          target_id: action.records[0]!.target_id,
+          target_id: action.records[0].target_id,
           items: action.records.map((record) => {
             const { published_utc_ms, tz_offset_min } = recordFields(record);
             const item = data.chapters.find(
