@@ -5,7 +5,7 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const SAMPLE_KEY = "lilikan.sample";
 // 63 chữ cái, tên dài nhất phiếu đòi thử.
 const LONG =
-  "Đêm nước rong cuối mùa gió chướng ở bến đò cũ dưới chân cầu Kênh Ngang, Hạnh đợi";
+  "Đêm nước rong cuối mùa gió chướng ở bến đò cũ dưới chân cầu Kênh Ngang, Hạnh canh";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
