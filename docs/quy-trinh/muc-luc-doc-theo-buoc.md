@@ -66,11 +66,11 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## ma-ts · Phần thêm khi sửa TypeScript, Svelte
 
-**1 mục · khoảng 200 chữ.**
+**1 mục · khoảng 300 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 83–93 | 248 |
+| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 83–93 | 285 |
 
 ## mo-phong · Mô phỏng phiếu chưa làm
 

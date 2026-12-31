@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** màn Chưa mở kho, Cài đặt › Dữ liệu, Soạn thảo, Wiki, bộ thử.
-- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
+- **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E28](P-E28-noi-man-nhap-goi.md), [P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md), [P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521) ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md) đã gộp #1577); **Mở khóa** —
@@ -29,12 +29,12 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 | 2 | Lần đầu mở app: tạo được `Documents\Lilikan` nhưng ghi thử lỗi thì để lại thư mục trống | xóa thư mục đó nếu chính lượt này tạo ra và còn trống |
 | 3 | Ca `synced_documents_fall_back_to_the_profile` tạo sẵn thư mục nên không giữ được lỗi trên Windows | chạy thêm một lượt không tạo sẵn |
 | 4 | Đang ở kho mang dấu bản sao của P-G43 mà vẫn nhắc «nơi lưu cùng ổ» (ca 11b của P-E78 chưa có) | không nhắc |
-| 4b | Đặt kho mới bên trong thư mục của một kho đang có trong sổ: nay vẫn nhận (câu của #1545) | từ chối như ca 4 của P-G43, `folder_in_use`, «Chọn thư mục khác…». Thư mục chép từ máy cũ, không có trong sổ, thì vẫn nhận |
+| 4b | Đặt kho mới, hay phục hồi, vào chỗ nằm **trong** hoặc **bao ngoài** thư mục của một kho có trong sổ: nay vẫn nhận (câu của #1545); ở ca 7 của P-G43, chọn ngay thư mục kho đang viết làm thư mục cha thì hai kho lồng nhau | một phép kiểm chung cho tạo kho và phục hồi: trùng, nằm trong, bao ngoài thì `folder_in_use`, «Chọn thư mục khác…». Thư mục chép từ máy cũ, không có trong sổ, thì vẫn nhận |
 | 4c | Đổi nơi sao lưu sang ổ E: ổ mới trống tới lần rời trang viết sau, app không nói gì (MD-268) | nơi mới chưa có gói Toàn Thư viện thì chạy ngay lượt «Sao lưu ngay» của Toàn Thư viện, có thẻ việc nền; dưới đường dẫn ghi «Các bản trước vẫn ở D:\Viết\Kho Lilikan.»; mục Kho không ghi bản sao lưu nằm ở nơi mới khi ở đó chưa có gì |
+| 4d | Như ca 4c mà ổ mới đầy, hoặc bị rút giữa lượt | báo lỗi ở thẻ việc; dòng về các bản cũ vẫn còn |
+| 4e | Hoàn tác ở Timeline không có hạn chờ (`LiveTimeline.svelte`, duyệt #1557) | bọc trong `answered()`; quá hạn thì thông báo nói rõ, bấm lại được |
 | 5 | Máy chưa có kho nào: phục hồi xong, chọn «Mở kho mới», đóng app, mở lại | mở đúng kho vừa phục hồi; có ca đi hết đường này ở `first-run.spec.js`. Phục hồi cạnh kho đang viết thì theo ca 8c của P-G43 |
 | 6 | Xuất từ khung phụ; tab đang chứa một màn; tiêu đề cửa sổ với tên 191 ký tự: chạy đúng mà chưa có ca | mỗi điều một ca ở `studio-flush.spec.js` |
-| 8 | Sao chép hồ sơ sang Truyện khác: danh sách trường bị bỏ chưa từng hiện trong bộ thử vì cầu mẫu luôn trả rỗng | cầu mẫu bỏ được một trường khác kiểu; có ca cho danh sách đó, cho «Hồ sơ đã xóa», và một ca so cầu mẫu với lõi thật cho ba lệnh của P-F16 |
-| 9 | Báo cáo mở lại cửa sổ ghi `inconclusive` khi thiếu bộ nghe | chú thích ở `report` nói đọc `marks`; quyết định «đủ điểm kiểm» tách thành hàm có ca thử |
 | 10 | Nhóm ca `package_jobs` trên Windows hết hạn 15 giây khi máy CI chậm; `editor.spec.js:602` đỏ lẻ | chờ theo tiến độ của lượt, hạn tổng 60 giây; ca 602 chờ đúng dấu đã lưu, không chờ theo giờ. Chạy 20 lượt không đỏ |
 | 11 | Xem trước nhập gói xong, sửa, đổi tên rồi **cất** một Chương: màn báo «2 mục… Mục khác, Mục khác» | «1 mục… Chương 2 · Nước lên», tên đọc từ Lưu trữ |
 | 12 | Dán liên kết từ Word: chữ mang thêm gạch chân mà tác giả không đặt, còn lại cả sau «Gỡ liên kết» | bỏ gạch chân chỉ do kiểu của liên kết; ca dán có khối `<style>` của Word |
@@ -75,7 +75,7 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Không làm
 
-Sửa cách sao lưu.
+Đổi nhịp, số bản giữ hay định dạng sao lưu.
 
 ## Bàn giao
 
