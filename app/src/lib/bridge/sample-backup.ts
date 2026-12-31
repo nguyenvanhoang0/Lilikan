@@ -294,6 +294,16 @@ export function sampleBackup(
     for (const watcher of watchers) watcher();
   }
 
+  // Như adapter: lỗi đầu tiên ở nơi lưu, trừ khi hỏi dòng Toàn Thư viện mà lỗi đó là của bản thảo độc lập.
+  function firstFailure(scope: BackupScope, destination: string | null) {
+    const here = failures.filter((item) => item.destination === destination);
+    const own =
+      scope.kind === "library" && here[0]?.scope.kind === "library_item"
+        ? here.find((item) => item.scope.kind === "library")
+        : undefined;
+    return own ?? here[0];
+  }
+
   // Kho mẫu đã có gói ở cả thư mục kho lẫn nơi mà hộp chọn trả về.
   const story = stories()[0];
   for (const place of [INITIAL_VAULT, DEFAULT_DESTINATION]) {
@@ -380,9 +390,7 @@ export function sampleBackup(
       const place = destination ?? (unavailable === null ? path : null);
       const listings = place === null ? undefined : destinations.get(place);
       const failure =
-        unavailable === "missing"
-          ? undefined
-          : failures.find((item) => item.destination === path);
+        unavailable === "missing" ? undefined : firstFailure(scope, path);
       return Promise.resolve({
         destination: path,
         follows_vault: follows,

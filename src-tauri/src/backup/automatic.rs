@@ -1,11 +1,13 @@
-//! Sao lưu tự động khi rời Studio và tạo bù sau khi mở kho (17 §7.3, P-B61).
-//! Giao diện chỉ báo thời điểm; phạm vi, thứ tự, lượt hủy và lỗi đã gặp giữ ở đây theo phiên kho.
+//! Sao lưu tự động khi rời Studio, khi ngừng gõ và tạo bù sau khi mở kho (17 §7.3, P-B61, P-E97).
+//! Giao diện chỉ báo lúc mở và lúc rời; phạm vi, thứ tự, lượt hủy và lỗi đã gặp giữ ở đây theo phiên kho.
+
+pub(crate) mod idle;
 
 use std::{
     collections::{HashMap, VecDeque},
     path::Path,
     sync::{
-        Arc, Mutex, MutexGuard, PoisonError,
+        Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
     time::Instant,
@@ -27,6 +29,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Runtime, State};
 use uuid::Uuid;
 
+use self::idle::IdleTurn;
 use super::manual::{active_destination, with_backup_request, with_extra_codec};
 use crate::state::{AppState, Session};
 
@@ -70,6 +73,46 @@ struct Progress {
     working: bool,
     failures: Vec<Failure>,
     library: LibraryTurn,
+    idle: IdleTurn,
+}
+
+/// Tập vừa viết đã được một lượt nhận, kèm lần ngừng gõ đang chờ của nó.
+struct Taken {
+    written: Vec<DocTarget>,
+    last_saved: Option<Instant>,
+}
+
+impl Progress {
+    fn remember(&mut self, target: DocTarget) {
+        if !self.written.contains(&target) {
+            self.written.push(target);
+        }
+    }
+
+    fn take(&mut self) -> Taken {
+        Taken {
+            written: std::mem::take(&mut self.written),
+            last_saved: self.idle.last_saved.take(),
+        }
+    }
+
+    /// Doc lưu xen giữa đã được ghi nhận lại nên không thêm lần hai, và giờ của nó mới hơn nên được giữ.
+    fn put_back(&mut self, taken: Taken) {
+        for target in taken.written {
+            self.remember(target);
+        }
+        self.idle.last_saved = self.idle.last_saved.or(taken.last_saved);
+    }
+
+    /// Phạm vi do lượt ngừng gõ xếp vào đã chạy xong. Lỗi thì phần đó vẫn chưa sao lưu, nên trả về tập vừa viết
+    /// để lần rời Studio hay lần ngừng gõ kế nhận; không đặt lại giờ để hẹn giờ không tự chạy mãi (ca 8b).
+    fn release_claimed(&mut self, scope: PackageScope, failed: bool) {
+        for target in self.idle.release(scope) {
+            if failed {
+                self.remember(target);
+            }
+        }
+    }
 }
 
 /// Lượt Toàn Thư viện không vào `waiting`: luồng nền hỏi nhịp khi hàng đã hết việc (P-A92).
@@ -93,6 +136,10 @@ struct Shared {
     cancel: AtomicBool,
     /// Dừng riêng lượt Toàn Thư viện. Chỉ đổi khi giữ `progress`, để không mất lệnh dừng gửi đúng lúc bắt đầu.
     cancel_library: AtomicBool,
+    /// Đánh thức luồng hẹn giờ khi `progress.idle` đổi hoặc khi phiên kho kết thúc.
+    idle_changed: Condvar,
+    /// Báo giao diện sau lượt không do lệnh nào gọi. Rỗng thì lượt vẫn chạy, chỉ không báo.
+    announce: OnceLock<Box<dyn Fn() + Send + Sync>>,
     reporter: SampleReporter,
 }
 
@@ -127,13 +174,20 @@ impl AutomaticBackup {
         );
     }
 
-    /// Ghi nhận Doc vừa lưu bền. Phạm vi suy khi rời Studio, vì Doc có thể được dời trước lúc đó.
+    /// Ghi nhận Doc vừa có thay đổi đã lưu bền. Phạm vi suy khi sao lưu, vì Doc có thể được dời trước lúc đó.
     pub(crate) fn note_saved(&self, target: DocTarget) {
         let mut progress = lock(&self.0.progress);
         progress.library.compared_at = None;
-        if !progress.written.contains(&target) {
-            progress.written.push(target);
-        }
+        progress.remember(target);
+        progress.idle.restart();
+        self.0.idle_changed.notify_all();
+    }
+
+    /// Lượt khép phiên không ra chữ mới: Truyện vẫn được xét khi rời Studio, nhưng hẹn giờ ngừng gõ không tính lại.
+    pub(crate) fn note_session_end(&self, target: DocTarget) {
+        let mut progress = lock(&self.0.progress);
+        progress.library.compared_at = None;
+        progress.remember(target);
     }
 
     /// Doc vừa dời sang ngữ cảnh khác: đích cũ không còn chủ, để nguyên thì bị xếp nhầm là mục Thư viện (P-B60).
@@ -148,6 +202,7 @@ impl AutomaticBackup {
         if progress.written.len() != count && !progress.written.contains(&to) {
             progress.written.push(to);
         }
+        progress.idle.moved(from, to);
     }
 
     /// Phiên kho kết thúc: lượt đang chạy dừng ở biên kế, phần còn lại bỏ. Không chờ.
@@ -156,6 +211,7 @@ impl AutomaticBackup {
         self.0.cancel.store(true, Ordering::Release);
         self.0.cancel_library.store(true, Ordering::Release);
         progress.waiting.clear();
+        self.0.idle_changed.notify_all();
     }
 
     /// Lượt tay sắp vào hàng của lõi: lượt tự chụp Toàn Thư viện dài nên phải nhường, lần báo sau làm lại.
@@ -224,17 +280,31 @@ impl AutomaticBackup {
 
     /// Lỗi đầu tiên ở nơi lưu đang dùng, kèm tên hiện tại của phạm vi. Phạm vi không còn thì bỏ lỗi của nó:
     /// lượt đang chạy lúc bản thảo dời đi có thể ghi lỗi sau `note_moved`.
+    /// Dòng Toàn Thư viện cũng hiện lỗi của bản thảo độc lập, nên hỏi dòng đó thì lỗi của chính nó đi trước.
     pub(super) fn first_failure(
         &self,
         backup: &Backup<'_>,
         destination: &str,
+        listed: PackageScope,
     ) -> Result<Option<(PackageScope, String, AppError)>, AppError> {
         loop {
-            let first = lock(&self.0.progress)
-                .failures
-                .iter()
-                .find(|failure| failure.destination == destination)
-                .map(|failure| (failure.scope, failure.error.clone()));
+            let first = {
+                let progress = lock(&self.0.progress);
+                let mut here = progress
+                    .failures
+                    .iter()
+                    .filter(|failure| failure.destination == destination);
+                here.next()
+                    .map(|first| {
+                        if listed != first.scope && shown_on(listed, first.scope) {
+                            here.find(|failure| failure.scope == listed)
+                                .unwrap_or(first)
+                        } else {
+                            first
+                        }
+                    })
+                    .map(|failure| (failure.scope, failure.error.clone()))
+            };
             let Some((scope, error)) = first else {
                 return Ok(None);
             };
@@ -429,6 +499,7 @@ impl AutomaticBackup {
             self.report_failure(started, error);
         }
         self.settle(scope, destination, result);
+        lock(&self.0.progress).release_claimed(scope, result.is_err());
     }
 
     /// Không bắt đầu khi phiên kho đã kết thúc hoặc có lượt tay đang chờ.
@@ -475,10 +546,11 @@ impl AutomaticBackup {
         Ok(generation.id == job_id)
     }
 
-    fn take_written(&self, editor: &Editor) -> Result<Vec<PackageScope>, AppError> {
-        let written = std::mem::take(&mut lock(&self.0.progress).written);
-        let mut scopes = Vec::new();
-        for target in &written {
+    /// Nhận tập vừa viết và suy phạm vi hiện tại của từng Doc. Lần ngừng gõ đang chờ coi như đã được lượt này phủ.
+    fn take_written(&self, editor: &Editor) -> Result<Vec<(PackageScope, DocTarget)>, AppError> {
+        let taken = lock(&self.0.progress).take();
+        let mut found = Vec::new();
+        for target in &taken.written {
             match editor.doc_scope(*target) {
                 Ok(scope) => {
                     let scope = scope
@@ -486,19 +558,22 @@ impl AutomaticBackup {
                         .map_or(PackageScope::LibraryItem(target.doc_id.0), |story| {
                             PackageScope::Story(story.0)
                         });
-                    if !scopes.contains(&scope) {
-                        scopes.push(scope);
-                    }
+                    found.push((scope, *target));
                 }
                 // Doc đã bị xóa sau khi lưu thì không còn phạm vi để sao lưu.
                 Err(error) if error.code.starts_with("notfound.") => {}
                 Err(error) => {
-                    lock(&self.0.progress).written.extend(written);
+                    self.put_back(taken);
                     return Err(error);
                 }
             }
         }
-        Ok(scopes)
+        Ok(found)
+    }
+
+    fn put_back(&self, taken: Taken) {
+        lock(&self.0.progress).put_back(taken);
+        self.0.idle_changed.notify_all();
     }
 
     /// Lượt tạo bù nhận mọi phạm vi, gồm cả tập vừa viết. Quên tập trước khi đọc kho: Doc lưu xen giữa
@@ -507,13 +582,12 @@ impl AutomaticBackup {
         &self,
         candidates: impl FnOnce() -> Result<Vec<PackageScope>, AppError>,
     ) -> Result<Vec<PackageScope>, AppError> {
-        let written = std::mem::take(&mut lock(&self.0.progress).written);
+        let taken = lock(&self.0.progress).take();
         let scopes = candidates();
-        let mut progress = lock(&self.0.progress);
         if scopes.is_ok() {
-            progress.caught_up = true;
+            lock(&self.0.progress).caught_up = true;
         } else {
-            progress.written.extend(written);
+            self.put_back(taken);
         }
         scopes
     }
@@ -543,8 +617,8 @@ impl AutomaticBackup {
         }
         let (scopes, policy) = match trigger {
             VaultBackupTrigger::LeftStudio => {
-                let scopes = self.take_written(&session.editor)?;
-                (scopes, BackupPolicy::SessionEnd)
+                let written = self.take_written(&session.editor)?;
+                (unique_scopes(&written), BackupPolicy::SessionEnd)
             }
             VaultBackupTrigger::Opened => {
                 let scopes = if lock(&self.0.progress).caught_up {
@@ -561,6 +635,17 @@ impl AutomaticBackup {
         }
         Ok(res)
     }
+}
+
+/// Mỗi phạm vi một lần, theo thứ tự được viết.
+fn unique_scopes(written: &[(PackageScope, DocTarget)]) -> Vec<PackageScope> {
+    let mut scopes = Vec::new();
+    for (scope, _) in written {
+        if !scopes.contains(scope) {
+            scopes.push(*scope);
+        }
+    }
+    scopes
 }
 
 /// Phạm vi đã xóa hoặc đã dời thì không còn gì để sao lưu.

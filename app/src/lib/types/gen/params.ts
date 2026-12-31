@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 5440edeec1ab28ef71ce9d9055760c8ad421c189864dcdde0bfc425cd64c2a7f
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 9a27f6cd08de3129ba9e5520b40398eb289c482663d3d08fb791dd0caf51e650
 
 export const PARAMS = {
   "chan_doan": {
@@ -31,6 +31,7 @@ export const PARAMS = {
     "lo_byte": 16, // Đơn vị: MiB
     "nhip_sao_luu_toan_thu_vien": 24, // Đơn vị: giờ
     "phien_ban_dinh_dang": 2, // Đơn vị: phiên bản
+    "sao_luu_khi_ngung": 10, // Đơn vị: phút
     "sao_luu_tu_dong_dong_thoi": 1, // Đơn vị: lượt
     "tep_roi_byte_toi_da": 1, // Đơn vị: GiB
     "tep_roi_so_chuong_toi_da": 5000, // Đơn vị: chương

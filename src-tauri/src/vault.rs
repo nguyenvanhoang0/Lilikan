@@ -25,7 +25,7 @@ use lilikan_core::{
     modules::m02_wiki::catalog::initialize_missing_scopes,
 };
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, Runtime, State};
 use uuid::Uuid;
 
 use crate::{
@@ -238,11 +238,16 @@ impl From<opening::VaultOpenRes> for VaultOpenRes {
 /// không bao giờ tự bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm `create_new` thì chỉ dò
 /// và trả `unknown`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
-pub(crate) fn vault_open(
+pub(crate) fn vault_open<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     req: VaultOpenReq,
 ) -> Result<VaultOpenRes, AppError> {
-    open_vault(&state, req)
+    let res = open_vault(&state, req)?;
+    if let Ok(session) = state.session() {
+        session.automatic.announce_to(&app);
+    }
+    Ok(res)
 }
 
 /// Thân của `vault_open`, tách ra để bộ thử gọi trực tiếp từ nhiều luồng.

@@ -317,7 +317,7 @@ pub(crate) fn vault_backup_list(
     // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
     let failed = session.automatic.has_failed(scope, destination);
     let failure = match current {
-        Some(current) => session.automatic.first_failure(&backup, current)?,
+        Some(current) => session.automatic.first_failure(&backup, current, scope)?,
         None => None,
     }
     .map(|(scope, title, error)| VaultBackupFailure {
