@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270 đến MD-272.
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270 đến MD-272. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md), [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -29,8 +29,10 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 |---|---|---|
 | 1 | Ca ở Mục tiêu | bốn bước của F8 gọn còn **hai màn**: chọn tệp là hộp của hệ điều hành; màn xem trước có luôn cách tách và đích |
 | 2 | Đổi cách tách (dropdown, mỗi mục ghi số Chương sẽ ra) | danh sách đổi ngay, không chọn lại tệp; tên đã sửa mà Chương còn thì giữ |
-| 2b | Không cách nào ra đúng («Phần thứ nhất», `1.`) | mục «Dòng bắt đầu bằng…» có một ô chữ; gõ là danh sách đổi ngay |
-| 2c | Tệp có Chương 41 đến 60; số trùng hay nhảy | một câu «Trong tệp là Chương 41–60, vào Lilikan thành Chương 1–20», nêu chỗ trùng, chỗ nhảy |
+| 2b | Không cách nào ra đúng («Phần thứ nhất», `1.`) | mục «Dòng bắt đầu bằng…» có một ô chữ; gõ là danh sách đổi ngay. Nhiều tệp thì danh sách cách tách có thêm «Mỗi tệp một Chương» |
+| 2c | Tệp có Chương 41 đến 60, vào Truyện mới; số trùng hay nhảy | một câu «Trong tệp là Chương 41–60, vào Lilikan thành Chương 1–20», nêu chỗ trùng, chỗ nhảy |
+| 2c2 | Như 2c mà nối cuối Truyện đang có 40 Chương; chèn vào Quyển 1 của Truyện hai Quyển | số ra đúng 41–60 thì không có câu nào; chèn giữa thì câu tính theo đích, nêu các Chương sau đổi số. Đổi đích, bỏ hay gộp Chương thì tính lại |
+| 2c3 | Hai Quyển đều đánh từ Chương 1 | câu nêu theo từng Quyển: «Quyển 2: Chương 1–30 thành Chương 31–60» |
 | 2d | Hai tệp, mỗi tệp một Quyển nhiều Chương | hiện hai Quyển, tên theo tệp, sửa được |
 | 3 | Hàng Chương: bấm tên để sửa; ⋯ có «Gộp vào Chương trước», «Bỏ»; bấm đúp hay Enter mở đoạn đầu | làm được cả bằng phím; hàng đã bỏ mờ đi, có «Lấy lại» |
 | 4 | Đích: «Truyện mới» (chọn sẵn khi Thư viện trống), hoặc Truyện có sẵn với «Quyển mới», «Cuối Truyện», một Quyển | mở từ ⋯ của Truyện thì chọn sẵn Truyện đó, «Quyển mới» |
@@ -42,6 +44,7 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 | 8b | Đích là «Truyện mới» | có ô tên Truyện, điền sẵn tên tệp, và ô ngôn ngữ, chọn sẵn theo mặc định Thư viện; đích khác thì ẩn hai ô |
 | 8c | Tệp có Quyển | đích «Quyển mới» đổi thành «Quyển mới theo tệp»; chọn một Quyển đang có thì ghi «bỏ cấp Quyển của tệp» |
 | 8d | «Phần đầu» | hàng riêng ở đầu, ghi «vào Bản thảo», đổi được thành Chương |
+| 8e | «Mở đầu», «Vĩ thanh» | hàng ghi «không số», đổi được thành Chương thường |
 | 9 | Tệp đổi sau khi xem trước | báo và xem lại, chỉnh sửa còn áp được thì giữ |
 | 10 | 3.000 Chương | danh sách cuộn mượt, chỉ vẽ hàng đang thấy |
 | 11 | Kho chỉ đọc | lối vào mờ kèm lý do |
