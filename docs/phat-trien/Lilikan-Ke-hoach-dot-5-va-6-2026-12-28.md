@@ -39,7 +39,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 
 | Nhóm | Nội dung | Phiếu ước lượng | Chờ |
 |---|---|---|---|
-| M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
+| M5 bước 2 | Sự kiện dùng chung giữa các Truyện cùng thế giới (MD-327); nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
 | M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08); ô chọn sự kiện, giờ, đoạn văn khi ghi (phần màn của P-K01, P-K02); «Có gì đổi?» ở cột Duyệt Wiki sau khi viết xong Chương, sau P-E48 và P-E43 (MD-90) | 5–7 | P-M85, P-E43 |
 | M3 bước 2 | Nhắc khi quan hệ «phải cùng sống» mà một bên đã mất (`must_coexist` nay chỉ được lưu, MD-218), làm cùng quy tắc `moc.absent_appears`; quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) | 4–6 | P-E38, P-F24 |
 | M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tô màu theo loại cảnh, mốc mở và khép của Arc (MD-219, 221); tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
@@ -110,3 +110,6 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 47. Sao chép một hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (MD-308). Nay thì không, nên Truyện có hai Ông Sáu và không gộp được. TL đề xuất có: chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, hộp nói trước số chỗ, có Hoàn tác; Truyện khác giữ nguyên. Nên chốt trước khi có người nhận P-E38, P-F24, P-E42.
 48. Một người mất thì họ hàng bên người đó còn được gọi như cũ không: thím, mẹ chồng, bố vợ (MD-319). Nay hôn nhân kết thúc là hết. TL đề xuất: qua đời thì còn, chia tay thì hết như nay; khi đặt «Đến» cho vợ chồng, hỏi «Chia tay» hay «Một người mất».
 49. Có cho ghi hai nhân vật gọi nhau là gì, đổi theo Chương, không (MD-321). TL đề xuất có, không bắt buộc, để đợt 6.
+50. Có cho đặt một cảnh dự kiến vào giữa hai Chương đã viết không (báo cáo mục đích 1/1 3:13). Nay cảnh dự kiến chỉ thuộc Quyển, luôn đứng sau Chương cuối. TL đề xuất có, sau bản beta: thêm «Đứng sau Chương…», không bắt buộc, để trống thì như nay; cần thêm một cột.
+51. Sự kiện chỉ biết năm («Vỡ đê», năm 812) thì app có nhớ là chỉ biết năm không (báo cáo mục đích 1/1 4:17). Chốt 28/12 là không nhớ cách nhập; nay app đọc thành 1 tháng 1 lúc 0 giờ, báo trái thứ tự và ghi «trước truyện» khi chưa đủ căn cứ. TL đề xuất có, làm như cảnh ở P-G07, cho cả hai mốc gốc; một phiếu lõi trước màn Sự kiện.
+52. Chương hồi tưởng có giờ thì «ai biết gì» (Mệnh đề) có tính theo lúc xảy ra, như đã chốt cho Dữ kiện theo mốc, không (MD-331). TL đề xuất có, với nhân vật; Độc giả vẫn tính theo thứ tự kể; cảnh chưa có giờ thì theo số Chương, có dấu. Phiếu lõi M6 sau P-K01, để sau bản beta.

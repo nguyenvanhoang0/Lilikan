@@ -1,0 +1,37 @@
+{
+  "ideas": [
+    {
+      "key": "letter",
+      "title": "",
+      "tags": [],
+      "body": "Hạnh giấu lá thư trong mái chèo, định đưa cho ông Sáu."
+    },
+    {
+      "key": "lamp",
+      "title": "Bến Gió",
+      "tags": ["Manh mối"],
+      "body": "Đoạn đầu có đèn.\nĐoạn sau có thuyền."
+    },
+    {
+      "key": "roof",
+      "title": "Mái nhà cũ",
+      "tags": ["Bối cảnh"],
+      "body": "Chèo gãy, hoà thuận 12 năm."
+    }
+  ],
+  "cases": [
+    { "text": "lá thư", "expected": ["letter"] },
+    { "text": "thư ông Sáu", "expected": ["letter"] },
+    { "text": "la thu ong sau", "expected": ["letter"] },
+    { "text": "thư ong", "expected": [] },
+    { "text": "mái chèo", "expected": ["letter", "roof"] },
+    { "text": "\"mái chèo\"", "expected": ["letter"] },
+    { "text": "\"mái chèo", "expected": ["letter", "roof"] },
+    { "text": "gió mối thuyền đèn", "expected": ["lamp"] },
+    { "text": "\"đèn đoạn\"", "expected": [] },
+    { "text": "gió gió, GIÓ!", "expected": ["lamp"] },
+    { "text": "hòa 12", "expected": ["roof"] },
+    { "text": "th", "expected": [] },
+    { "text": "...", "expected": [] }
+  ]
+}

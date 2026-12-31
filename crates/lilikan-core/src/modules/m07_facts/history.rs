@@ -1,5 +1,6 @@
 //! Lịch sử dữ kiện theo thứ tự kể hiện tại của M7.
 use super::*;
+use std::collections::BTreeMap;
 
 /// Một căn cứ giữ nguyên biên gốc kể cả khi không xếp được vị trí.
 #[derive(Debug, PartialEq)]
@@ -22,6 +23,10 @@ impl HistoryItem {
         (missing, self.start_index, self.fact_id)
     }
 
+    fn only_here(&self) -> bool {
+        only_here(self.start, self.end)
+    }
+
     fn certain_at(&self, i: u64) -> bool {
         self.removed_utc_ms.is_none()
             && !self.value.is_null()
@@ -38,18 +43,36 @@ impl HistoryItem {
 
 // Hai khoảng phủ chắc chắn cùng giao nhau thì cùng phủ đầu muộn hơn.
 // Chỉ xét các đầu có vị trí, kể cả khi cuối chưa rõ hoặc khoảng bị đảo.
-fn mark_conflicts(group: &mut [HistoryItem]) {
+// Trong Chương có bản ghi «chỉ trong Chương này» thì các khoảng khác không được đọc, nên hai khoảng
+// chỉ mâu thuẫn khi còn cùng phủ một đơn vị ngoài các Chương đó.
+fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
+    let covered: BTreeMap<_, _> = group
+        .iter()
+        .filter(|item| item.only_here() && item.removed_utc_ms.is_none())
+        .filter_map(|item| item.start_index.zip(item.end_index))
+        .collect();
+    let first_free = |mut i: u64| {
+        while let Some((_, &end)) = covered.range(..=i).next_back().filter(|(_, end)| **end > i) {
+            i = end;
+        }
+        i
+    };
     for n in 0..group.len() {
-        let Some(i) = group[n].start_index else {
+        let Some(start) = group[n].start_index else {
             continue;
         };
+        let here = group[n].only_here();
+        let i = if here { start } else { first_free(start) };
+        if last_unit.is_some_and(|last| i > last) {
+            continue;
+        }
         let (earlier, rest) = group.split_at_mut(n);
         let current = &mut rest[0];
         if !current.certain_at(i) {
             continue;
         }
         for other in earlier {
-            if other.certain_at(i) && other.value != current.value {
+            if other.only_here() == here && other.certain_at(i) && other.value != current.value {
                 other.conflicting = true;
                 current.conflicting = true;
             }
@@ -91,16 +114,19 @@ pub fn history<'db>(
 pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
     let mut items: Vec<_> = rows
         .into_iter()
-        .map(|f| HistoryItem {
-            fact_id: f.id,
-            attribute_code: f.attribute_code,
-            value: f.value,
-            start: f.start,
-            end: f.end,
-            start_index: view.index(f.start),
-            end_index: view.index(f.end),
-            conflicting: false,
-            removed_utc_ms: f.removed_utc_ms,
+        .map(|f| {
+            let (start_index, end_index) = view.span(f.start, f.end);
+            HistoryItem {
+                fact_id: f.id,
+                attribute_code: f.attribute_code,
+                value: f.value,
+                start: f.start,
+                end: f.end,
+                start_index,
+                end_index,
+                conflicting: false,
+                removed_utc_ms: f.removed_utc_ms,
+            }
         })
         .collect();
     items.sort_unstable_by(|a, b| {
@@ -109,7 +135,13 @@ pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
             .then_with(|| a.order().cmp(&b.order()))
     });
     for group in items.chunk_by_mut(|a, b| a.attribute_code == b.attribute_code) {
-        mark_conflicts(group);
+        // Trường nhiều điều: chồng nhau không phải mâu thuẫn.
+        if group
+            .first()
+            .is_some_and(|item| !view.many.contains(&item.attribute_code))
+        {
+            mark_conflicts(group, view.last_unit());
+        }
     }
     items
 }

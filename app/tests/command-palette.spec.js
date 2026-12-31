@@ -121,10 +121,10 @@ test("the command palette finds layouts, inserts and profiles", async ({
 test("prefixes work in quick open too", async ({ page }) => {
   await openQuick(page);
   await page.keyboard.type(">tập");
-  await expect(group(page, "Lệnh · 2")).toContainText("Tập trung 1");
+  await expect(group(page, "Lệnh · 2")).toContainText("Tập trung");
   await expect(page.getByRole("dialog")).toContainText("Chỉ lệnh");
   await page.keyboard.press("Enter");
-  await expect(toast(page)).toHaveText("Chạy «Tập trung 1»");
+  await expect(toast(page)).toHaveText("Chạy «Tập trung»");
 });
 
 test("the keys belong to the sample view only", async ({ page }) => {
@@ -270,7 +270,7 @@ test("adding an accent keeps the chosen row", async ({ page }) => {
   await input(page).fill(">tập");
   await expect(selected(page)).toContainText("Tập trung 2");
   await input(page).fill(">tập trung");
-  await expect(selected(page)).toContainText("Tập trung 1");
+  await expect(selected(page)).toContainText("Tập trung");
 });
 
 // Gõ thêm dấu đưa «Tìm và thay» lên trước «Timeline»: dòng đã chọn đi theo lệnh, không theo số thứ tự (phiếu P-F70).

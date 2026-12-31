@@ -262,3 +262,22 @@ fn a_story_package_carries_only_its_own_context() {
     );
     assert_eq!(c.twin().all(), c.rows(Some(c.id.ctx)));
 }
+
+// Nghiệm thu P-G14: 9. Bản ghi «chỉ trong Chương này» đi theo gói nguyên hai biên.
+#[test]
+fn a_fact_of_one_chapter_only_survives_a_restore() {
+    let c = Case::new();
+    let Bound::Chapter(chapter) = c.at(4) else {
+        panic!("chapter expected");
+    };
+    let neighbours = [3, 5].map(|n| c.state(c.id.sau, JOB, n));
+    c.facts(c.id.sau, JOB, |f| {
+        f.record_here(OpId::new(), r#""đi học""#, chapter, 8)
+    });
+    let restored = c.twin();
+    assert_eq!(restored.all(), c.all());
+    for c in [&c, &restored] {
+        assert_eq!(c.state(c.id.sau, JOB, 4), Status::Value(json!("đi học")));
+        assert_eq!([3, 5].map(|n| c.state(c.id.sau, JOB, n)), neighbours);
+    }
+}

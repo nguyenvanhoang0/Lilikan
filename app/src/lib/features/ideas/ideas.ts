@@ -1,5 +1,6 @@
 // Trang Ý tưởng (phiếu P-B68): kiểu, bộ lọc và danh sách tag. Không phụ thuộc giao diện.
 import { foldVi } from "../../text/fold-vi";
+import { hasEveryTerm, parseSearch, searchKeys } from "../../text/search-terms";
 import type { IdeaDetail } from "../../types/gen/IdeaDetail";
 import type { IdeaTag } from "../../types/gen/IdeaTag";
 
@@ -69,7 +70,7 @@ export const LIFECYCLE_FILTERS = [
   "later",
   "archived",
 ] as const;
-export const USE_FILTERS = ["all", "none", ...USE_CODES] as const;
+export const USE_FILTERS = ["all", "unused", "none", ...USE_CODES] as const;
 
 export interface IdeaFilter {
   readonly query: string;
@@ -88,16 +89,21 @@ export const NO_FILTER: IdeaFilter = {
   tag: "",
 };
 
-// Ý không đổi thì giữ nguyên đối tượng, nên gõ ở ô tìm không phải bỏ dấu lại 5.000 ý.
-const foldedText = new WeakMap<Idea, string>();
+// Ý không đổi thì giữ nguyên đối tượng, nên gõ ở ô tìm không phải tách từ lại 5.000 ý.
+const ideaKeys = {
+  plain: new WeakMap<Idea, string[]>(),
+  accented: new WeakMap<Idea, string[]>(),
+};
 
-function searchText(idea: Idea): string {
-  let text = foldedText.get(idea);
-  if (text === undefined) {
-    text = foldVi(`${idea.title}\n${idea.body}`);
-    foldedText.set(idea, text);
+function keysOf(idea: Idea, plain: boolean): string[] {
+  const known = ideaKeys[plain ? "plain" : "accented"];
+  let keys = known.get(idea);
+  if (keys === undefined) {
+    const tags = idea.tags.map((tag) => tag.name);
+    keys = searchKeys([idea.title, ...tags, ...idea.body.split("\n")], plain);
+    known.set(idea, keys);
   }
-  return text;
+  return keys;
 }
 
 function inScope(
@@ -117,6 +123,28 @@ function inScope(
   }
 }
 
+// «Chưa sử dụng» xét trong nơi đang đứng: ở một bản thảo thì chỉ nơi dùng là bản thảo đó.
+function matchesUse(
+  idea: Idea,
+  { use, scope }: IdeaFilter,
+  place: OpenPlace,
+): boolean {
+  switch (use) {
+    case "all":
+      return true;
+    case "none":
+      return idea.uses.length === 0;
+    case "unused":
+      return !idea.uses.some(
+        ({ use_code, target_id }) =>
+          use_code === "used" &&
+          (scope !== "draft" || target_id === place.target_id),
+      );
+    default:
+      return idea.uses.some(({ use_code }) => use_code === use);
+  }
+}
+
 // Lõi đọc ý đang dùng và ý Lưu trữ thành hai nhóm riêng: «Mọi vòng đời» không gồm Lưu trữ.
 export function inLifecycle(
   idea: Idea,
@@ -132,18 +160,15 @@ export function filterIdeas(
   filter: IdeaFilter,
   place: OpenPlace,
 ): Idea[] {
-  const needle = foldVi(filter.query.trim());
+  const search = filter.query.trim() ? parseSearch(filter.query) : null;
   return ideas.filter(
     (idea) =>
       inLifecycle(idea, filter.lifecycle) &&
       inScope(idea, filter.scope, place) &&
-      (filter.use === "all" ||
-        (filter.use === "none"
-          ? idea.uses.length === 0
-          : idea.uses.some((use) => use.use_code === filter.use))) &&
+      matchesUse(idea, filter, place) &&
       (!filter.tag ||
         idea.tags.some((tag) => foldVi(tag.name) === filter.tag)) &&
-      (!needle || searchText(idea).includes(needle)),
+      (!search || hasEveryTerm(search, keysOf(idea, search.plain))),
   );
 }
 
