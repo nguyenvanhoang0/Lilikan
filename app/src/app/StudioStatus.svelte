@@ -17,6 +17,7 @@
   import { readList } from "../lib/features/review-queue/live-list";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
+  import { paintPart, type Settle } from "../lib/shell/first-paint.svelte";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
@@ -106,14 +107,29 @@
       : null,
   );
 
+  // Mỗi mục có số đọc riêng là một phần trong nhịp hiện đầu của Soạn thảo (phiếu P-E79).
+  const settle = {
+    versions: paintPart(),
+    review: paintPart(),
+    today: paintPart(),
+    goal: paintPart(),
+    backup: paintPart(),
+  };
+
   // Đọc một số liệu; `apply` chỉ nhận kết quả của lượt mới nhất.
-  function load<T>(read: () => Promise<T>, apply: (value: T | null) => void) {
+  function load<T>(
+    show: Settle,
+    read: () => Promise<T>,
+    apply: (value: T | null) => void,
+  ) {
     let stopped = false;
     void read()
       .catch(() => null)
-      .then((value) => {
-        if (!stopped) apply(value);
-      });
+      .then((value) =>
+        show(() => {
+          if (!stopped) apply(value);
+        }),
+      );
     return () => {
       stopped = true;
     };
@@ -132,6 +148,7 @@
       DocTarget["doc_id"],
     ];
     return load(
+      settle.versions,
       () => commands.verList({ context_id, doc_id }),
       (value) => (versions = value),
     );
@@ -145,9 +162,11 @@
     const scope = story;
     if (!on.has("review_queue") || !scope) {
       reviewCount = 0;
+      if (scope !== undefined) settle.review();
       return;
     }
     return load(
+      settle.review,
       () =>
         readList(appCommands(), scope, { state: "open", source: "", page: 1 }),
       (value) => (reviewCount = value?.total ?? 0),
@@ -160,9 +179,11 @@
     const scope = story;
     if (!on.has("today_goal") || scope === undefined) {
       todayGoal = null;
+      if (scope !== undefined) settle.today();
       return;
     }
     return load(
+      settle.today,
       () => readTodayGoal(commands, features, scope, new Date()),
       (value) => (todayGoal = value),
     );
@@ -171,6 +192,7 @@
   $effect(() => {
     void visit;
     return load(
+      settle.goal,
       () => commands.cfgLocalGet({ key: "ed.chapter_length", target: null }),
       (value) =>
         // Kho chưa đặt thì lõi trả mặc định của danh mục.
@@ -192,6 +214,7 @@
     void backupChanges;
     const key = backupKey;
     return load(
+      settle.backup,
       () => readBackup(key === null ? null : (JSON.parse(key) as BackupScope)),
       (value) => (backup = value),
     );

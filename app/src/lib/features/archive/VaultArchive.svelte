@@ -5,6 +5,8 @@
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import { paintPart } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import { foldVi } from "../../text/fold-vi";
@@ -58,12 +60,25 @@
   const app = appCommands();
   const commands = new RestoreCommands();
 
-  let places = $state.raw<ArchivePlaces | null>(null);
-  let listing = $state.raw<Listing | null>(null);
+  // Đã xem trong phiên thì hiện ngay danh sách, bộ lọc và số trang lần trước rồi đọc lại ngầm (phiếu P-E79).
+  interface Seen {
+    readonly places: ArchivePlaces;
+    readonly listing: Listing;
+    readonly filter: ArchiveFilter;
+    readonly page: number;
+  }
+  const memory = remembered<Seen>(app, "archive.list");
+  // Mở để tới một mục vừa lưu trữ thì xem từ đầu danh sách, vì bộ lọc cũ có thể giấu mục đó.
+  const seen = untrack(() => params.has("focus")) ? null : memory.data;
+  const settle = paintPart(seen !== null);
+
+  let places = $state.raw<ArchivePlaces | null>(seen?.places ?? null);
+  let listing = $state.raw<Listing | null>(seen?.listing ?? null);
   // Giữ qua các lượt đọc, để vẫn đổi được bộ lọc trong lúc đang tải.
-  let kinds = $state.raw<Listing["kinds"]>([]);
-  let filter = $state.raw<ArchiveFilter>(NO_FILTER);
-  let page = $state(1);
+  let kinds = $state.raw<Listing["kinds"]>(seen?.listing.kinds ?? []);
+  let filter = $state.raw<ArchiveFilter>(seen?.filter ?? NO_FILTER);
+  let page = $state(seen?.page ?? 1);
+  let placesCurrent = false;
   let today = $state(localDay(Date.now()));
   let reading = $state(true);
   let readError = $state<string | null>(null);
@@ -132,6 +147,8 @@
     readError = null;
     try {
       const next = await open();
+      // Lượt đầu của màn có thể phải đợi các phần khác để hiện cùng một nhịp.
+      await new Promise<void>((show) => settle(show));
       if (ticket !== generation) return false;
       listing = next;
       kinds = next.kinds;
@@ -140,6 +157,7 @@
       today = localDay(Date.now());
       return true;
     } catch (error) {
+      settle();
       if (ticket === generation) readError = errorText(error);
       return false;
     } finally {
@@ -149,9 +167,27 @@
 
   const refresh = (): Promise<boolean> =>
     read(async () => {
-      places ??= await readPlaces(app);
-      return openListing(app, places, filter, needed());
+      if (placesCurrent && places)
+        return openListing(app, places, filter, needed());
+      // Bản của lần trước đủ để đọc danh sách, nên hai lượt không đợi nhau.
+      const reading = readPlaces(app).then((read) => {
+        if (mounted) places = read;
+        return read;
+      });
+      const listed = await openListing(
+        app,
+        places ?? (await reading),
+        filter,
+        needed(),
+      );
+      await reading;
+      placesCurrent = true;
+      return listed;
     });
+
+  $effect(() => {
+    if (places && listing) memory.data = { places, listing, filter, page };
+  });
 
   // Đang tìm mà chưa đọc hết, kể cả khi chữ được gõ giữa một lượt đọc khác: đọc nốt.
   $effect(() => {
@@ -462,6 +498,10 @@
         t("archive.list.read_failed", { reason: readError }),
         () => void refresh(),
       )}
+    {/if}
+    <!-- Đọc lại lỗi thì danh sách đang hiện ở lại, lỗi đứng trên nó (phiếu P-E79). -->
+    {#if readError && (listing === null || searching)}
+      <!-- Chưa có gì để hiện dưới dòng báo lỗi. -->
     {:else if listing === null}
       <LoadingState label={t("archive.list.loading")} />
     {:else if searching}

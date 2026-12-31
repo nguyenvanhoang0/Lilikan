@@ -3,6 +3,7 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
+  import { paintPart } from "../../shell/first-paint.svelte";
   import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
@@ -17,6 +18,7 @@
   // Đã xem trong phiên thì hiện ngay bản lần trước rồi đọc lại ngầm (phiếu P-E79).
   const memory = remembered<TlTimelineAllListRes>(app, "scene-forms.timelines");
   let data = $state.raw(memory.data);
+  const settle = paintPart(memory.data !== null);
   let reading = 0;
   let error = $state.raw<unknown>();
   const stories = $derived(
@@ -49,11 +51,13 @@
   async function read(): Promise<void> {
     const turn = ++reading;
     const value = await app.tlTimelineAllList({});
-    if (turn === reading) data = memory.data = value;
+    settle(() => {
+      if (turn === reading) data = memory.data = value;
+    });
   }
   function load() {
     error = undefined;
-    read().catch((e: unknown) => (error = e));
+    read().catch((e: unknown) => settle(() => (error = e)));
   }
   onMount(load);
 

@@ -3,7 +3,7 @@
      để lúc hiện không đẩy trang (phiếu P-E79). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import { PARAMS } from "../../types/gen/params";
+  import { afterLoadingDelay } from "./loading-delay";
   import Spinner from "./Spinner.svelte";
 
   interface Props {
@@ -14,13 +14,7 @@
   let { label }: Props = $props();
 
   let shown = $state(false);
-  $effect(() => {
-    const timer = globalThis.setTimeout(
-      () => (shown = true),
-      PARAMS.cua_so.hien_dang_tai,
-    );
-    return () => globalThis.clearTimeout(timer);
-  });
+  $effect(() => afterLoadingDelay(() => (shown = true)));
 </script>
 
 <div class="loading" class:waiting={!shown} role={shown ? "status" : undefined}>

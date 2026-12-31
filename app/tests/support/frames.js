@@ -69,3 +69,28 @@ export function changes(frames) {
   }
   return seen.map((text) => JSON.parse(text));
 }
+
+// Chạy trong trang: chữ, nút, ảnh thật sự thấy được trong vùng trang, kèm chỗ và cỡ. Hai khung hình khác nhau ở danh
+// sách này là một lần «đổi hình».
+export const pageLook = () => {
+  const { document } = globalThis;
+  const pane = document.querySelector("[data-scroll-pane]");
+  const seen = [];
+  for (const node of pane?.querySelectorAll("*") ?? []) {
+    const text = [...node.childNodes]
+      .filter(({ nodeType }) => nodeType === 3)
+      .map(({ textContent }) => textContent.trim())
+      .join(" ")
+      .trim();
+    if (!text && !["BUTTON", "IMG", "INPUT"].includes(node.tagName)) continue;
+    if (
+      !node.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    )
+      continue;
+    const { x, y, width, height } = node.getBoundingClientRect();
+    if (width === 0 || height === 0) continue;
+    const box = [x, y, width, height].map(Math.round).join(",");
+    seen.push(`${node.tagName} ${text} ${box}`);
+  }
+  return seen;
+};

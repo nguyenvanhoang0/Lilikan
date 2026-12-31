@@ -35,7 +35,11 @@
   let error = $state.raw<unknown>(null);
   let list = $state<HTMLUListElement>();
 
-  const drafts = $derived([...first.drafts, ...more]);
+  // Lượt đầu có thể được đọc lại ngầm sau khi đã «Hiện thêm»: dòng có ở lượt đầu thì không lặp lại (phiếu P-E79).
+  const drafts = $derived.by(() => {
+    const known = new Set(first.drafts.map(({ doc_id }) => doc_id));
+    return [...first.drafts, ...more.filter((d) => !known.has(d.doc_id))];
+  });
   const next = $derived(latest?.next ?? first.drafts.length);
   const total = $derived(latest?.total ?? first.total);
 

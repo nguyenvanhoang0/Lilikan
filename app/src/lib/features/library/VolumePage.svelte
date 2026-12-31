@@ -19,6 +19,7 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { firstPaint } from "../../shell/first-paint.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
@@ -81,7 +82,9 @@
     onarchive,
   }: Props = $props();
 
+  const paint = firstPaint();
   const reader = new StoryReader({
+    part: (known) => paint.part(known),
     library: () => library,
     storyId: () => storyId,
     version: () => version,
@@ -89,6 +92,9 @@
     openDoc: (target) => openDoc(target),
   });
   const MISSING = objectMissing();
+  $effect(() => {
+    if (error !== null) paint.finish();
+  });
   // Số thứ tự của Quyển trong Truyện tính từ 1; 0 là Quyển không có trong Truyện.
   const number = $derived(
     (reader.loaded?.story.volumes.findIndex(
@@ -98,7 +104,13 @@
   const loaded = $derived(number > 0 ? reader.loaded : null);
   const volume = $derived(loaded?.story.volumes[number - 1]);
   const error = $derived(
-    reader.error ?? (reader.loaded && number === 0 ? MISSING : null),
+    // Bản của lần trước có thể chưa có Quyển vừa tạo: đợi đọc lại rồi mới nói là không còn (phiếu P-E79).
+    reader.error ??
+      (reader.loaded && number === 0
+        ? reader.fresh
+          ? MISSING
+          : reader.staleError
+        : null),
   );
   const chapters = $derived(
     loaded?.chapters.filter((item) => item.volume_id === volumeId) ?? [],
@@ -276,7 +288,7 @@
   {/if}
 {/snippet}
 
-<article class="volume">
+<article class="volume" class:waiting={!paint.shown}>
   {#if gone}
     {@const name = t("library.story.volume_label", { number: gone.number })}
     <a class="back" href={storyHref} bind:this={backLink}>
@@ -309,6 +321,9 @@
         title: loaded.story.story.title || t("library.story.untitled"),
       })}
     </a>
+    {#if reader.staleError !== null}
+      <ErrorState error={reader.staleError} onretry={() => reader.retry()} />
+    {/if}
     <header>
       <CoverField
         {library}
@@ -406,6 +421,11 @@
 </article>
 
 <style>
+  /* Như trang Truyện: trong suốt chứ không gỡ (phiếu P-E79). */
+  .volume.waiting > :not(.back) {
+    opacity: 0;
+  }
+
   .volume {
     display: flex;
     flex-direction: column;

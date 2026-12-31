@@ -33,6 +33,8 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { firstPaint, type Settle } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
@@ -127,7 +129,14 @@
     onarchive,
   }: Props = $props();
 
+  // Truyện, bản thảo và công cụ hiện cùng một nhịp (phiếu P-E79).
+  const paint = firstPaint();
+  const settleTimeline = paint.part();
+  const settleTerms = paint.part();
+  const commands = appCommands();
+
   const reader = new StoryReader({
+    part: (known) => paint.part(known),
     library: () => library,
     storyId: () => storyId,
     version: () => version,
@@ -172,6 +181,10 @@
   const tabParams = $derived(new URLSearchParams({ story: storyId }));
 
   $effect(() => {
+    if (error !== null) paint.finish();
+  });
+
+  $effect(() => {
     if (error === null || onmissing === undefined) return;
     const { code } = toAppError(error);
     if (code === "notfound.object" || code === "input.invalid") onmissing();
@@ -181,37 +194,50 @@
   const volumeIds = $derived(
     loaded?.story.volumes.map(({ volume_id }) => volume_id).join(" "),
   );
-  let timelineShown = $state(false);
+  // Lối vào công cụ giữ như lần đọc trước cho tới khi đọc lại xong; đọc lỗi thì không hiện.
+  const linkMemory = (tool: string) =>
+    remembered<boolean>(commands, `library.story-link:${tool}:${storyId}`);
+  function readLink(
+    tool: string,
+    read: () => Promise<boolean>,
+    settle: Settle,
+    show: (enabled: boolean) => void,
+  ) {
+    let current = true;
+    const memory = linkMemory(tool);
+    show(memory.data ?? false);
+    const done = (enabled: boolean) =>
+      settle(() => {
+        if (!current) return;
+        memory.data = enabled;
+        show(enabled);
+      });
+    void read().then(done, () => done(false));
+    return () => {
+      current = false;
+    };
+  }
+  let timelineShown = $state(untrack(() => linkMemory("tl").data ?? false));
   $effect(() => {
     if (volumeIds === undefined) return;
-    let current = true;
-    timelineShown = false;
     const volumes = volumeIds.split(" ").filter(Boolean) as VolumeId[];
-    void timelineEnabled(volumes).then(
-      (enabled) => {
-        if (current) timelineShown = enabled;
-      },
-      () => undefined,
+    return readLink(
+      "tl",
+      () => timelineEnabled(volumes),
+      settleTimeline,
+      (enabled) => (timelineShown = enabled),
     );
-    return () => {
-      current = false;
-    };
   });
 
-  let termsShown = $state(false);
-  $effect(() => {
-    let current = true;
-    termsShown = false;
-    void termsEnabled().then(
-      (enabled) => {
-        if (current) termsShown = enabled;
-      },
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  });
+  let termsShown = $state(untrack(() => linkMemory("terms").data ?? false));
+  $effect(() =>
+    readLink(
+      "terms",
+      () => termsEnabled(),
+      settleTerms,
+      (enabled) => (termsShown = enabled),
+    ),
+  );
 
   let backLink = $state<HTMLAnchorElement>();
   let outsideHeading = $state<HTMLHeadingElement>();
@@ -234,7 +260,7 @@
   // Kiểu Lưới chỉ có ô sửa tên cho Quyển vừa tạo.
   let gridRename = $state<VolumeId | null>(null);
 
-  const images = coverMemory(appCommands());
+  const images = coverMemory(commands);
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
   // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
@@ -448,7 +474,7 @@
   </h2>
 {/snippet}
 
-<article class="story">
+<article class="story" class:waiting={!paint.shown}>
   <a class="back" href={libraryHref} bind:this={backLink}>
     {t("library.story.back")}
   </a>
@@ -466,6 +492,9 @@
   {:else}
     {@const shown = loaded}
     {@const story = loaded.story}
+    {#if reader.staleError !== null}
+      <ErrorState error={reader.staleError} onretry={() => reader.retry()} />
+    {/if}
     <header class="head">
       <CoverField
         {library}
@@ -824,6 +853,11 @@
   .page-tabs > :global(.tabs > [role="tablist"] > [role="tab"]) {
     min-block-size: calc(var(--control-height) + var(--space-3));
     padding-inline: calc(var(--space-3) + var(--space-1) / 2);
+  }
+
+  /* Trong suốt chứ không gỡ: chỗ, focus và cuộn chạy như thường trong lúc đợi (phiếu P-E79). */
+  .story.waiting > :not(.back) {
+    opacity: 0;
   }
 
   .story {

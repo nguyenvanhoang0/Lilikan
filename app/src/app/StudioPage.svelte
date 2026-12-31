@@ -17,6 +17,8 @@
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
+  import { placeMemory } from "../lib/features/library/place-memory";
+  import { firstPaint } from "../lib/shell/first-paint.svelte";
   import {
     asAppError,
     backupError,
@@ -250,6 +252,15 @@
   });
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
   const places = new SvelteMap<string, LibDocPlaceGetRes>();
+  // Chỗ của Doc đã biết trong phiên, để tên đúng ngay từ khung hình đầu (phiếu P-E79).
+  const knownPlaces = placeMemory(appCommands());
+  function keepPlace(key: string, place: LibDocPlaceGetRes): void {
+    places.set(key, place);
+    knownPlaces.set(key, place);
+  }
+  // Vùng viết, tên và các thanh hiện cùng một nhịp.
+  const paint = firstPaint();
+  const settleMain = paint.part();
   const placeErrors = new SvelteMap<string, AppError>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
@@ -687,6 +698,18 @@
     ),
   );
   const homeKey = $derived(JSON.stringify(mainHome));
+
+  // Khung vừa mở lấy ngay tên đã biết; lượt đọc khi mở xong thay bằng tên mới nhất.
+  $effect.pre(() => {
+    const docs = frames.map(targetOf);
+    if (mainTarget) docs.push(mainTarget);
+    untrack(() => {
+      for (const key of docs.map(docKey)) {
+        const known = knownPlaces.get(key);
+        if (known && !places.has(key)) places.set(key, known);
+      }
+    });
+  });
 
   // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; cột Cảnh của bản thảo báo lỗi đó, lỗi mở Doc đã có chỗ hiện riêng.
   $effect(() => {
@@ -1193,6 +1216,21 @@
 
   const opened = $derived(pane?.openedDoc() ?? null);
   const place = $derived(places.get(mainKey) ?? null);
+  // Đủ phần của bản chính cho nhịp hiện đầu: vùng viết, tên, số Chương và số phiên bản. Phần nào lỗi thì không đợi.
+  const mainSettled = $derived.by(() => {
+    if (!mainTarget) return savedPoint !== null;
+    if (opened === null || (chapterMeta ?? metaError) === null) return false;
+    if (place === null) return placeErrors.has(mainKey);
+    const { context_id } = mainTarget;
+    return (
+      (place.story_id === null ||
+        chapters.has(chapterKey(context_id, place.story_id))) &&
+      versionBook.listOf(mainTarget) !== undefined
+    );
+  });
+  $effect(() => {
+    if (mainSettled) settleMain();
+  });
   const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const back = $derived(
     docOpener ??
@@ -1392,7 +1430,7 @@
         context_id: doc.context_id,
         doc_id: doc.doc_id,
       });
-      if (alive) places.set(key, res);
+      if (alive) keepPlace(key, res);
     } catch (reason) {
       if (alive) placeErrors.set(key, asAppError(reason));
     }
@@ -1893,8 +1931,12 @@
 
 <svelte:window onkeydown={findKeys} onkeydowncapture={paletteKeys} />
 
-<article class="studio" aria-labelledby="studio-title">
-  <header class="bar">
+<article
+  class="studio"
+  class:waiting={!paint.shown}
+  aria-labelledby="studio-title"
+>
+  <header class="bar" class:unnamed={place === null}>
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
     {#if backToWriting}
       <a
@@ -1929,12 +1971,13 @@
           standIn={draftStandIn(pane?.openingLine() ?? "")}
           {readOnly}
           onrenamed={(doc: DocTarget, named: LibDocPlaceGetRes) =>
-            places.set(docKey(doc), named)}
+            keepPlace(docKey(doc), named)}
         />
       {/key}
     {/if}
-    {#if opened !== null}
-      <div class="bar-actions">
+    {#if opened !== null || (mainTarget !== null && !paint.shown)}
+      <!-- Giữ chỗ trong lúc đợi, để đầu trang không cao thêm khi nút hiện. -->
+      <div class="bar-actions" class:reserved={!paint.shown}>
         <MenuButton
           items={docMenuItems}
           label={t("studio.menu.label")}
@@ -2331,6 +2374,17 @@
     min-block-size: 0;
     font-family: var(--font-ui);
     color: var(--color-text);
+  }
+
+  /* Trong suốt chứ không gỡ: vùng viết vẫn nhận focus trong lúc đợi (phiếu P-E79). Chưa biết tên thì cả đầu trang
+     đợi cùng. */
+  .waiting > :global(:not(.bar)),
+  .waiting > .unnamed {
+    opacity: 0;
+  }
+
+  .reserved {
+    visibility: hidden;
   }
 
   .bar {

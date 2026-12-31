@@ -1,13 +1,17 @@
-<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm hoặc đọc điểm lỗi; Kệ đã có
-     trạng thái đang tải riêng nên thẻ không chen thêm. -->
+<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm hoặc đọc điểm lỗi. Lần đọc
+     đầu chậm thì giữ chỗ cao bằng thẻ, kèm «Đang tải…» (phiếu P-E79). -->
 <script lang="ts">
+  import { appCommands } from "../lib/bridge/app-commands";
   import type { WritingCommands } from "../lib/bridge/commands";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
   import type { CardPlace } from "../lib/features/resume/resume";
   import ResumeCard from "../lib/features/resume/ResumeCard.svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
+  import { paintPart } from "../lib/shell/first-paint.svelte";
+  import { remembered } from "../lib/shell/session-memory";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
+  import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { WORKSPACE_KEY } from "../lib/workspace/writing-session";
 
@@ -30,7 +34,14 @@
     timeStyle: "short",
   });
 
-  let point = $state.raw<Point | null>(null);
+  // `point` trống ở bộ nhớ là đã đọc và máy này không có điểm.
+  const memory = remembered<{ readonly point: Point | null }>(
+    appCommands(),
+    "resume.card",
+  );
+  const settle = paintPart(memory.data !== null);
+  let known = $state(memory.data !== null);
+  let point = $state.raw<Point | null>(memory.data?.point ?? null);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -113,14 +124,18 @@
     void attempt;
     let stopped = false;
     read().then(
-      (found) => {
-        if (stopped) return;
-        point = found;
-        error = null;
-      },
-      (received: unknown) => {
-        if (!stopped) error = received;
-      },
+      (found) =>
+        settle(() => {
+          if (stopped) return;
+          memory.data = { point: found };
+          known = true;
+          point = found;
+          error = null;
+        }),
+      (received: unknown) =>
+        settle(() => {
+          if (!stopped) error = received;
+        }),
     );
     return () => {
       stopped = true;
@@ -140,8 +155,26 @@
   }
 </script>
 
+<!-- Lượt đọc lại lỗi thì thẻ của lần trước vẫn dùng được, lỗi đứng trên nó. -->
 {#if error !== null}
   <ErrorState {error} onretry={() => (attempt += 1)} />
-{:else if point !== null}
+{:else if !known}
+  <div class="pending"><LoadingState /></div>
+{/if}
+{#if point !== null}
   <ResumeCard story="" {point} {busy} onresume={() => void open()} />
 {/if}
+
+<style>
+  /* Cao bằng thẻ: ba dòng chữ, hai khoảng cách, đệm và viền của `ResumeCard`. */
+  .pending {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: calc(
+      var(--line-height-label) + var(--line-height-body) +
+        var(--line-height-secondary) + var(--space-1) * 2 + var(--space-3) * 2 +
+        var(--border-width) * 2
+    );
+  }
+</style>

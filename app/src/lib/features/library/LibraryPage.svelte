@@ -3,7 +3,7 @@
      tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
-  import { tick, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
@@ -14,6 +14,8 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { ShelfReturn } from "./page-size";
   import { t } from "../../i18n/translate";
+  import { firstPaint } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import type { LibraryAdapter, ShelfPage } from "./library-adapter";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -92,16 +94,36 @@
     onhidebackup,
   }: Props = $props();
 
-  const covers = coverMemory(appCommands());
+  const commands = appCommands();
+  const covers = coverMemory(commands);
   const readCover = serialReader((assetId) => library.readImage(assetId));
 
   let cards = $state<HTMLElement>();
 
-  let shelf = $state<ShelfPage | null>(null);
-  // Lượt đầu của danh sách bản thảo; chỉ đọc một lần, sang trang của Kệ không đọc lại. Lỗi đọc bản thảo không
-  // che Kệ.
-  let drafts = $state.raw<LibDraftListRes | null>(null);
+  // Kệ, bản thảo, thẻ Viết tiếp và tab đang chọn hiện cùng một nhịp; đã xem trong phiên thì hiện ngay bản lần trước
+  // rồi đọc lại ngầm (phiếu P-E79).
+  interface Seen {
+    readonly shelf: ShelfPage;
+    readonly drafts: LibDraftListRes | null;
+  }
+  const memory = remembered<Seen>(commands, "library.shelf");
+  const showsQuery = (seen: ShelfPage | null): seen is ShelfPage =>
+    seen !== null &&
+    seen.page === page &&
+    (pageSize === null || seen.page_size === pageSize);
+  const seen = untrack(() =>
+    memory.data && showsQuery(memory.data.shelf) ? memory.data : null,
+  );
+  const paint = firstPaint();
+  const settleShelf = paint.part(seen !== null);
+  const settleDrafts = paint.part();
+
+  let shelf = $state<ShelfPage | null>(seen?.shelf ?? null);
+  // Lượt đầu của danh sách bản thảo; mỗi lần vào trang đọc một lần, sang trang của Kệ không đọc lại. Lỗi đọc bản
+  // thảo không che Kệ.
+  let drafts = $state.raw<LibDraftListRes | null>(seen?.drafts ?? null);
   let draftsError = $state.raw<unknown>(null);
+  let draftsCurrent = false;
   // Bản thảo vừa dời đi: đọc lại từ lượt đầu, dựng lại danh sách để bỏ các dòng «Hiện thêm», rồi focus về chỗ đó.
   let draftsStale = false;
   let draftsRead = $state(0);
@@ -112,6 +134,8 @@
   let creating = $state(false);
   let createError = $state<unknown>(null);
   let error = $state<unknown>(null);
+  // Đọc lại ngầm lỗi trong khi Kệ của lần trước vẫn đang hiện.
+  let staleError = $state.raw<unknown>(null);
   let attempt = $state(0);
   // Đích focus dự phòng khi đóng hộp thoại lỗi: Kệ không có liên kết quay lại.
   let title = $state<HTMLHeadingElement>();
@@ -120,9 +144,18 @@
     shelf ? Math.max(1, Math.ceil(shelf.total_stories / shelf.page_size)) : 1,
   );
   const draftLocked = $derived(readOnly || shelf?.library_context_id === null);
+  const draftsPending = $derived(
+    drafts === null &&
+      draftsError === null &&
+      shelf !== null &&
+      shelf.library_context_id !== null,
+  );
+  // Không có Truyện mà chưa đọc xong bản thảo: chưa biết là kho trống hay không.
+  const undecided = $derived(shelf?.total_stories === 0 && draftsPending);
   // Đọc bản thảo lỗi thì chưa biết kho có trống không, nên không nói là trống.
   const empty = $derived(
     shelf?.total_stories === 0 &&
+      !draftsPending &&
       draftsError === null &&
       (drafts?.total ?? 0) === 0,
   );
@@ -135,28 +168,27 @@
     const query = { page, page_size: pageSize };
     void attempt;
     let current = true;
+    const isCurrent = () => current;
     error = null;
+    staleError = null;
     library.listShelf(query).then(
-      async (result) => {
-        // Chờ cả bản thảo rồi mới dựng: màn kho trống cần biết có bản thảo không, và trả vị trí cuộn cần đủ
-        // chiều cao trang.
-        const loaded = await readDrafts(result.library_context_id);
-        if (!current) return;
-        ({ drafts, error: draftsError } = loaded);
-        if (draftsStale) {
-          draftsStale = false;
-          draftsRead += 1;
-        }
-        shelf = result;
-        onready?.();
-        void restore();
-        void returnToDraft();
+      (result) => {
+        settleShelf(() => {
+          if (current) shelf = result;
+        });
+        void readDrafts(result.library_context_id, isCurrent);
       },
       (received: unknown) => {
-        if (current) {
+        settleShelf(() => {
+          if (!current) return;
+          if (showsQuery(shelf)) {
+            staleError = received;
+            return;
+          }
           shelf = null;
           error = received;
-        }
+        });
+        settleDrafts();
       },
     );
     return () => {
@@ -166,16 +198,44 @@
 
   async function readDrafts(
     context_id: ContextId | null,
-  ): Promise<{ drafts: LibDraftListRes | null; error: unknown }> {
-    if ((drafts !== null && !draftsStale) || context_id === null)
-      return { drafts, error: null };
+    isCurrent: () => boolean,
+  ): Promise<void> {
+    const moved = draftsStale;
+    if ((draftsCurrent && !moved) || context_id === null) {
+      settleDrafts();
+      return;
+    }
+    const apply = (next: LibDraftListRes | null, failure: unknown) =>
+      settleDrafts(() => {
+        if (!isCurrent()) return;
+        draftsError = failure;
+        draftsCurrent = failure === null;
+        if (next !== null) drafts = next;
+        if (moved) {
+          draftsStale = false;
+          draftsRead += 1;
+        }
+        void returnToDraft();
+      });
     try {
-      const home = { context_id, volume_id: null };
-      return { drafts: await library.listDrafts(home, 0), error: null };
+      apply(await library.listDrafts({ context_id, volume_id: null }, 0), null);
     } catch (received) {
-      return { drafts: null, error: received };
+      apply(null, received);
     }
   }
+
+  $effect(() => {
+    if (shelf) memory.data = { shelf, drafts };
+  });
+
+  // Trả focus và chỗ cuộn khi trang đã hiện đủ, vì chỗ cuộn cần đủ chiều cao trang.
+  $effect(() => {
+    if (!paint.shown || shelf === null) return;
+    untrack(() => {
+      onready?.();
+      void restore();
+    });
+  });
 
   // Có Truyện mới tạo trong hộp thì Kệ cũng phải đọc lại, kể cả khi đã Hủy lượt dời.
   function draftsChanged(moved: boolean, index: number) {
@@ -235,12 +295,16 @@
   }
 </script>
 
-<section class="library" aria-labelledby="library-title">
+<section
+  class="library"
+  class:waiting={!paint.shown}
+  aria-labelledby="library-title"
+>
   <h1 id="library-title" tabindex="-1" bind:this={title}>
     {t("library.page.title")}
   </h1>
   {#if error === null && shelf !== null}
-    {#if !empty}
+    {#if !empty && !undecided}
       <div class="actions">
         <NewDraftButton
           label={t("library.draft.new")}
@@ -279,9 +343,16 @@
     </div>
   {/if}
 
+  {#if staleError !== null}
+    <ErrorState error={staleError} onretry={() => (attempt += 1)} />
+  {/if}
+  {#if error === null && !empty}
+    <!-- Ngoài nhánh của Kệ, để thẻ đọc cùng lúc với Kệ. -->
+    {@render resumeCard?.()}
+  {/if}
   {#if error !== null}
     <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
-  {:else if shelf === null}
+  {:else if shelf === null || undecided}
     <LoadingState />
   {:else if empty}
     <div class="empty">
@@ -303,7 +374,6 @@
       </EmptyState>
     </div>
   {:else}
-    {@render resumeCard?.()}
     <section class="group" aria-labelledby="library-stories">
       <h2 id="library-stories">
         {t("library.shelf.stories", { count: shelf.total_stories })}
@@ -374,15 +444,18 @@
       </nav>
     {/if}
   {/if}
-  {#if error === null && shelf !== null}
+  {#if error === null && shelf !== null && !undecided}
     {#if draftsError !== null}
       <ErrorState error={draftsError} onretry={() => (attempt += 1)} />
     {/if}
     <LibraryGroups
       views={groups}
-      drafts={drafts !== null && !empty
+      drafts={(drafts !== null || draftsPending) && !empty
         ? {
-            label: t("library.draft.count", { count: drafts.total }),
+            label:
+              drafts === null
+                ? t("library.draft.heading")
+                : t("library.draft.count", { count: drafts.total }),
             panel: draftPanel,
           }
         : undefined}
@@ -405,7 +478,9 @@
 
 {#snippet draftPanel()}
   {@const context_id = shelf?.library_context_id}
-  {#if drafts !== null && context_id}
+  {#if drafts === null}
+    <LoadingState />
+  {:else if context_id}
     <p class="muted about">{t("library.draft.about")}</p>
     {#key draftsRead}
       <DraftList
@@ -432,6 +507,12 @@
 {/snippet}
 
 <style>
+  /* Trong suốt chứ không gỡ: chỗ, focus và cuộn chạy như thường trong lúc đợi (phiếu P-E79). Phần tử của thành phần
+     con cũng phải theo, nên chọn mọi con trực tiếp trừ tên trang. */
+  .library.waiting > :global(:not(h1)) {
+    opacity: 0;
+  }
+
   .library {
     display: flex;
     flex-direction: column;

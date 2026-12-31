@@ -6,15 +6,22 @@
   // Vỏ giữ cùng danh sách màn suốt phiên. Mỗi bản mẫu có danh sách riêng.
   const choices = new WeakMap<
     readonly FeatureView[],
-    { folder: string | null; id: string }
+    {
+      folder: string | null;
+      id: string;
+      // Chỗ cuộn của trang lúc rời từng tab (phiếu P-E79).
+      tops: Record<string, number>;
+    }
   >();
 </script>
 
 <script lang="ts">
   import { appCommands } from "../bridge/app-commands";
-  import type { Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../i18n/translate";
   import Tabs from "../ui/basic/Tabs.svelte";
+  import FirstPaintPanel from "./FirstPaintPanel.svelte";
+  import { pageScroller } from "./scroll-pane";
 
   interface Props {
     views: readonly FeatureView[];
@@ -49,8 +56,21 @@
   });
   // Tab đầu tự hiện ở kho trống chưa phải lựa chọn. Khi có bản thảo đầu tiên,
   // đường về từ vùng viết vẫn phải mở danh sách Bản thảo (P-B59).
+  // Trang vẫn cuộn ở chỗ của tab cũ cho tới khi vẽ lại; tab đã xem thì về đúng chỗ lúc rời.
+  let root = $state<HTMLElement>();
+  let left = untrack(() => selected);
+  let hold = $state(0);
   function remember(id: string) {
-    choices.set(views, { folder, id });
+    const previous = choices.get(views);
+    const tops = previous?.folder === folder ? previous.tops : {};
+    choices.set(views, { folder, id, tops });
+    if (!root) return;
+    const pane = pageScroller(root);
+    tops[left] = pane.scrollTop;
+    hold = root.querySelector('[role="tabpanel"]')?.clientHeight ?? 0;
+    left = id;
+    const top = tops[id];
+    if (top !== undefined) void tick().then(() => (pane.scrollTop = top));
   }
   $effect(() => {
     const previous = choices.get(views);
@@ -65,7 +85,7 @@
 </script>
 
 {#if tabs.length > 0}
-  <div class="groups">
+  <div class="groups" bind:this={root}>
     <Tabs
       label={t("shell.library_groups.label")}
       {tabs}
@@ -77,7 +97,11 @@
         {#if selected === DRAFTS}
           {@render drafts?.panel()}
         {:else if view}
-          <view.component {params} onback={stay} />
+          {#key view}
+            <FirstPaintPanel {hold}>
+              <view.component {params} onback={stay} />
+            </FirstPaintPanel>
+          {/key}
         {/if}
       {/snippet}
     </Tabs>
