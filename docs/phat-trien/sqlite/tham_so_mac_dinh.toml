@@ -18,6 +18,7 @@ nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon =
 # Giữ lịch sử tự động (17 §5.3); mốc được bảo vệ (đầu, tip, ghim, căn cứ) không tính vào đây
 moc_ky_thuat_so_luong = { gia_tri = 12, don_vi = "mốc", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Mốc tự lưu kỹ thuật mỗi ngữ cảnh/Doc/phiên bản" }
 moc_ky_thuat_cua_so = { gia_tri = 24, don_vi = "giờ", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Cửa sổ giữ mốc kỹ thuật gần đây" }
+moc_trong_ngay_moi = { gia_tri = 10, don_vi = "phút", trang_thai = "thu", nguon = "TL 29/12, P-E95", mo_ta = "Trong cửa sổ mốc kỹ thuật, mỗi khoảng này có viết thì giữ bản sau cùng" }
 moc_phien_hang_ngay = { gia_tri = 30, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Giữ một phiên tiêu biểu mỗi ngày" }
 moc_phien_hang_tuan_den = { gia_tri = 180, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Từ ngày 31 đến đây giữ một phiên mỗi tuần" }
 ngan_sach_tu_dong = { gia_tri = 512, don_vi = "MiB", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Byte blob nén chỉ do lịch sử tự động giữ, mỗi Thư viện" }
