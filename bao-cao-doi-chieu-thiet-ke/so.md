@@ -54,16 +54,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | TL nhận: P-F01 |
 | HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | đã sửa 30/12 (P-F03) |
 | HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | đã sửa 30/12 (P-F03) |
-| HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | TL nhận: P-F10 |
-| HD-48 | 🟠 | Soạn thảo: tab và khung | Đóng bản chính xong chỉ còn ô trống không nút, không có «Viết tiếp» | TL nhận: P-F10 |
-| HD-49 | 🟠 | Soạn thảo: tab và khung | Đổi bố cục hay kéo khe: khung bên tự cuộn 77 px, mất tên bài | TL nhận: P-F10 |
-| HD-50 | 🟠 | Soạn thảo: tab và khung | Liền khung mất khi mở lại app, không có trong Cài đặt | TL nhận: P-F10 |
-| HD-51 | 🟠 | Soạn thảo: tab và khung | Menu ＋ không có Tìm kiếm, Cài đặt (A1.2 #99); chưa có phiếu | TL nhận: P-F10 |
-| HD-52 | 🟠 | Soạn thảo: tab và khung | ⇥ và «Tách cửa sổ» luôn mờ, không nêu lý do; chưa có phiếu | TL nhận: P-F10 |
-| HD-53 | 🟡 | Soạn thảo: tab và khung | Tab mới nào cũng tên «Tab mới», danh sách tab thừa không phân biệt được | TL nhận: P-F10 |
-| HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | TL nhận: P-F10 |
-| HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | TL nhận: P-F10 |
-| HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | TL nhận: P-F10 |
+| HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | đã sửa 30/12 (P-F10) |
+| HD-48 | 🟠 | Soạn thảo: tab và khung | Đóng bản chính xong chỉ còn ô trống không nút, không có «Viết tiếp» | đã sửa 30/12 (P-F10) |
+| HD-49 | 🟠 | Soạn thảo: tab và khung | Đổi bố cục hay kéo khe: khung bên tự cuộn 77 px, mất tên bài | đã sửa 30/12 (P-F10) |
+| HD-50 | 🟠 | Soạn thảo: tab và khung | Liền khung mất khi mở lại app, không có trong Cài đặt | đã sửa 30/12 (P-F10) |
+| HD-51 | 🟠 | Soạn thảo: tab và khung | Menu ＋ không có Tìm kiếm, Cài đặt (A1.2 #99); chưa có phiếu | TL nhận: P-F19 |
+| HD-52 | 🟠 | Soạn thảo: tab và khung | ⇥ và «Tách cửa sổ» luôn mờ, không nêu lý do; chưa có phiếu | đã sửa 30/12 (P-F10) |
+| HD-53 | 🟡 | Soạn thảo: tab và khung | Tab mới nào cũng tên «Tab mới», danh sách tab thừa không phân biệt được | đã sửa 30/12 (P-F10) |
+| HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | đã sửa 30/12 (P-F10) |
+| HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | đã sửa 30/12 (P-F10) |
+| HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | đã sửa 30/12 (P-F10) |
 | HD-57 | 🟠 | Ray và cột công cụ | Ray thật chỉ có Timeline; bảng Ghi chú và bảng Tài liệu chưa phiếu nào nhận | TL nhận: P-G01 (ghi chú gắn đoạn); bảng Tài liệu chờ P-T25 |
 | HD-58 | 🟠 | Ray và cột công cụ | Trên ray, ↑ ↓ và Esc không làm gì; P-F03 chỉ thêm F6 | TL nhận: P-F03 |
 | HD-59 | 🟠 | Ray và cột công cụ | Cột Timeline không có khối theo độ dài, màu loại cảnh, «Chưa gắn cảnh»; TL chọn chuẩn A0 hay A25 | TL nhận: P-F14, P-T25 |
@@ -318,8 +318,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-308 | 🟡 | Trang Quyển | Hộp Lưu trữ: «Thử lại» khi đọc lỗi xong thì focus về `body` | TL nhận: P-A95 |
 | HD-309 | 🟡 | Trang Quyển | ⋯ của Chương không có «Đổi tên…» (cả ở trang Truyện); P-E82, P-E91 chưa nhắc | TL nhận: P-E82 |
 | HD-310 | 🟡 | Trang Quyển | Tương phản cao: ô bìa mất khung, chỉ còn chữ giữa vùng trống; nên vào P-F42 | TL nhận: P-F42 |
-| HD-311 | 🟠 | Soạn thảo: vùng viết | Thanh nổi không ở trong khung viết: cuộn thì đè dải tên cửa sổ, Ctrl+A thì che thanh trạng thái; chưa có phiếu | mở |
-| HD-312 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi bấm Esc không tắt thanh nổi, trái ca 4 của P-F03; P-F14 đã hỏi, chưa phiếu nào nhận | mở |
-| HD-313 | 🟡 | Soạn thảo: vùng viết | Kho chỉ đọc: nút «Tìm» mờ, nêu lý do «Kho chỉ đọc» mà Ctrl+F vẫn tìm được; nút kiểu ghi «Kiểu đoạn: Kiểu đoạn» | mở |
-| HD-314 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: nút Đậm, Nghiêng bật và tắt giống hệt nhau; nên vào P-F42 | mở |
-| HD-315 | 🟡 | Soạn thảo: vùng viết | Thanh nổi ít nút vẫn rộng 216 px: «Chép» đứng trong ô trống ba phần tư | mở |
+| HD-311 | 🟠 | Soạn thảo: vùng viết | Thanh nổi không ở trong khung viết: cuộn thì đè dải tên cửa sổ, Ctrl+A thì che thanh trạng thái; chưa có phiếu | TL nhận: P-F81 |
+| HD-312 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi bấm Esc không tắt thanh nổi, trái ca 4 của P-F03; P-F14 đã hỏi, chưa phiếu nào nhận | TL nhận: P-F81 |
+| HD-313 | 🟡 | Soạn thảo: vùng viết | Kho chỉ đọc: nút «Tìm» mờ, nêu lý do «Kho chỉ đọc» mà Ctrl+F vẫn tìm được; nút kiểu ghi «Kiểu đoạn: Kiểu đoạn» | TL nhận: P-F81 |
+| HD-314 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: nút Đậm, Nghiêng bật và tắt giống hệt nhau; nên vào P-F42 | TL nhận: P-F42 |
+| HD-315 | 🟡 | Soạn thảo: vùng viết | Thanh nổi ít nút vẫn rộng 216 px: «Chép» đứng trong ô trống ba phần tư | TL nhận: P-F81 |
+| HD-316 | 🟠 | Soạn thảo: tab và khung | Tab Hành trình viết, Thuật ngữ vẫn mang cột công cụ của Chương ở tab khác; A0 ẩn; chưa có phiếu | mở |
+| HD-317 | 🟠 | Soạn thảo: tab và khung | Tab có Chương của Truyện khác không ghi tên Truyện trên nhãn hay chú giải (L3 §6); chưa có phiếu | mở |
+| HD-318 | 🟡 | Soạn thảo: tab và khung | Danh sách tab thừa xếp theo chữ cái («10, 11, 12, 2»), nút ghi «Chưa chọn»; `Picker` dùng chung | mở |
+| HD-319 | 🟡 | Soạn thảo: tab và khung | Menu Bố cục lúc thiếu chỗ: câu dài in hoa trong tiêu đề; lần mở đầu lệch phải 109 đến 111 px (`Floating` dùng chung) | mở |
+| HD-320 | 🟡 | Soạn thảo: tab và khung | Đóng bản chính xong focus ở «Chọn Chương…», Enter không viết tiếp được | mở |
+| HD-321 | 🟡 | Soạn thảo: tab và khung | Kho chỉ đọc: thanh trạng thái ghi «✎ Quyền sửa», hộp đóng tab ghi «Lưu và đóng tab» | mở |
+| HD-322 | 🟡 | Soạn thảo: tab và khung | Tương phản cao: tab con nào cũng gạch chân, mất chấm quyền sửa; nên vào P-F42 | mở |
