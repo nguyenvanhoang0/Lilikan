@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
 - **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380); **Mở khóa** —
 
 ## Mục lục đọc
@@ -93,6 +93,7 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
   - Không có ca này. Nguyên nhân là dịch vụ của máy ảo CI, bộ thử không dựng lại được. [Quyết định TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8223122762) nhận hai chuỗi 30 lượt, bật và tắt dịch vụ, thay cho ca hồi quy.
 - [x] 30 lượt liền không đỏ ở hai chặng của phiếu; mỗi lượt đỏ ở chặng khác có nhật ký giai đoạn và tên chặng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1275 đã duyệt Đạt.
 
 ## Không làm
 
@@ -134,3 +135,5 @@ Hạn của lượt đỏ là 16.569, nên lúc đó thiếu mốc xin trang.
 **Còn mở:** đuôi thoát của b33 gặp lại khi dịch vụ đã tắt thì tách phiếu riêng ([TL 30/12](https://github.com/nguyenvanhoang0/Lilikan/pull/1275#issuecomment-8225835757)). Đóng #1286 sau khi #1275 gộp, giữ nhánh.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1275 đã gộp vào `main` qua PR ghép #1601. Quy tắc tạm cho nhóm ca Tauri Windows ở duyet-pr.md đã bỏ. #1286 đóng, giữ nhánh.

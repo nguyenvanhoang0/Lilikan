@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–120 | 1–120 | 374 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 395 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 482 |
-| 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 752 |
+| 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.226 |
 | 4 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 1–120 | 1–120 | 509 |
 
 Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL kiểm lại mục lục đọc khi P-A99 gộp.
@@ -53,184 +53,7 @@ Sửa nhịp Quyển 2: cảnh ở bến của Chương 12 phải về cuối Ch
 | 14 | Mô-đun đang tắt; cảnh ở Lưu trữ; mục đã «Cần gắn lại» từ trước | dữ liệu vẫn được chuyển; đi theo; ở lại Chương nguồn |
 | 15 | Bản thảo rời; Chương nhận ở Truyện khác, ở Lưu trữ; kho chỉ đọc; đang so sánh phiên bản | không có lệnh; không chọn được; mờ kèm lý do |
 | 16 | 500 neo, Chương 50.000 tiếng | dưới 1 giây trên máy đo |
-|
- 
-1
-7
- 
-|
- 
-K
-h
-ô
-i
- 
-p
-h
-ụ
-c
- 
-m
-ố
-c
- 
-t
-r
-ư
-ớ
-c
- 
-l
-ú
-c
- 
-c
-h
-u
-y
-ể
-n
-,
- 
-ở
- 
-C
-h
-ư
-ơ
-n
-g
- 
-n
-g
-u
-ồ
-n
- 
-|
- 
-n
-h
-ư
- 
-c
-a
- 
-1
-7
- 
-c
-ủ
-a
- 
-[
-P
--
-A
-9
-9
-]
-(
-P
--
-A
-9
-9
--
-x
-.
-m
-d
-)
-:
- 
-m
-ố
-c
- 
-m
-a
-n
-g
- 
-n
-h
-ã
-n
- 
-«
-T
-r
-ư
-ớ
-c
- 
-k
-h
-i
- 
-c
-h
-u
-y
-ể
-n
-»
-,
- 
-h
-ộ
-p
- 
-K
-h
-ô
-i
- 
-p
-h
-ụ
-c
- 
-n
-ó
-i
- 
-t
-r
-ư
-ớ
-c
- 
-đ
-o
-ạ
-n
- 
-đ
-ó
- 
-n
-a
-y
- 
-c
-ũ
-n
-g
- 
-ở
- 
-C
-h
-ư
-ơ
-n
-g
- 
-9
- 
-|
+| 17 | Khôi phục mốc trước lúc chuyển, ở Chương nguồn | như ca 17 của [P-A99](P-A99-chia-chuong-loi.md): mốc mang nhãn «Trước khi chuyển», hộp Khôi phục nói trước đoạn đó nay cũng ở Chương 9 |
 
 ## Phạm vi sửa
 
