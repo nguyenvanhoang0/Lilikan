@@ -310,6 +310,50 @@ fn a_missing_vault_folder_is_still_in_use() {
     assert!(!desk.main.exists());
 }
 
+// P-F88, ca 4b: chỗ nằm trong hay bao ngoài thư mục của một kho trong sổ, cả khi kho đó đang rút ổ. Thư mục chỉ
+// chung phần đầu tên, hay chép từ máy cũ mà không có trong sổ, thì vẫn nhận.
+#[test]
+fn a_vault_is_not_nested_with_a_registered_one() {
+    for missing in [false, true] {
+        let desk = Desk::new();
+        let app = desk.app();
+        let shelf = desk.base().join("Kệ");
+        let kept = shelf.join("Kho hai");
+        fs::create_dir_all(kept.join("Cũ")).unwrap();
+        assert_eq!(open(&app, &kept, true)["status"], "opened");
+        if missing {
+            fs::remove_dir_all(&kept).unwrap();
+        }
+        let book = desk.registry();
+        for name in ["Kho đang viết/Kho mới", "Kệ/Kho hai/Cũ/Kho mới", "Kệ"] {
+            let folder = desk.base().join(name);
+            // Thư mục cha đang mất thì phục hồi dừng sớm hơn, vì không có chỗ để đặt kho.
+            if folder.parent().unwrap().is_dir() {
+                let refused = desk.restore(&app, name);
+                assert_eq!(
+                    reason(&refused),
+                    ("conflict.state", "folder_in_use"),
+                    "{name}: {refused}"
+                );
+            }
+            let error = app
+                .invoke(
+                    "vault_open",
+                    json!({ "op_id": op(), "vault_folder": folder, "create_new": true }),
+                )
+                .unwrap_err();
+            assert_eq!(error["code"], "conflict.state", "{name}: {error}");
+            assert_eq!(error["fields"][0]["reason_key"], "folder_in_use");
+        }
+        assert_eq!(desk.registry(), book);
+        for name in ["Kho đang viết 2", "Kệ/Kho hai mới"] {
+            let folder = desk.base().join(name);
+            fs::create_dir_all(&folder).unwrap();
+            assert_eq!(open(&app, &folder, true)["status"], "opened", "{name}");
+        }
+    }
+}
+
 // Ca 5: kho của gói có trong sổ nhưng bản làm việc hỏng hoặc mất thì không cấp mã mới (P-G11).
 #[test]
 fn a_broken_original_is_not_replaced_by_a_copy() {

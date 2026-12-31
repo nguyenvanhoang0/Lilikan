@@ -275,6 +275,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
             vault_folder: key,
         });
     }
+    registry.check_free(Path::new(&key))?;
     record_attempt(state, &key)?;
     // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc. Mục chốt rồi mới
     // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
