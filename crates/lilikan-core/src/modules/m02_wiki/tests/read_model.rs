@@ -326,6 +326,30 @@ fn library_profile_is_shared_in_both_lists() {
 }
 
 #[test]
+fn the_first_page_reports_how_many_profiles_match() {
+    // Nghiệm thu P-E73 phần 3: số trên tab Wiki bằng số hàng, không phải số hàng của trang đầu.
+    let (_directory, vault) = vault();
+    create(&vault, STORY, ELDER, "Ông Sáu");
+    create(&vault, LIBRARY, THIRD, "Dùng chung");
+    let everywhere = |after: Option<String>| WikiProfileListReq {
+        scope_id: None,
+        after,
+        limit: Some(2),
+        ..request(STORY)
+    };
+    let mut page = wiki_profile_list(&vault, everywhere(None)).unwrap();
+    let total = page.total;
+    let mut seen = page.items.len();
+    while page.next.is_some() {
+        page = wiki_profile_list(&vault, everywhere(page.next)).unwrap();
+        assert_eq!(page.total, None);
+        seen += page.items.len();
+    }
+    assert!(seen > 2);
+    assert_eq!(total, Some(seen));
+}
+
+#[test]
 fn hidden_and_missing_sections_are_returned_with_flags() {
     // Nghiệm thu P-M73 ca 7: mục con, mục ẩn, trường ẩn, giá trị ở mục không có trên trang.
     let (directory, vault) = vault();

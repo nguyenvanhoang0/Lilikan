@@ -20,5 +20,6 @@ export default [
     titleKey: "scene_forms.timelines.title",
     order: 70,
     component: Timelines,
+    count: async (app) => (await app.tlTimelineAllList({})).timelines.length,
   },
 ] satisfies readonly FeatureView[];

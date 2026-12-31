@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiểm bộ truy vấn tìm mẫu P-D04: tính lại toàn bộ đáp án bằng bo_dau.py phiên bản 1.
+"""Kiểm bộ truy vấn tìm mẫu P-D04: tính lại toàn bộ đáp án bằng bo_dau.py phiên bản 2.
 
 Chỉ dùng thư viện chuẩn và bo_dau.py, không đọc mã Rust. Đáp án tính từ kho_mau.json
 trên bản sao truy vấn đã bỏ `ket_qua_mong_doi`; chỉ sau khi tính xong mới đọc đáp án ghi sẵn để so.
@@ -81,7 +81,7 @@ def tokens(text, key):
 
 
 def key_accented(word):
-    # Cột body: NFC, unicode61 remove_diacritics 0 chỉ gập hoa thường.
+    # Cột body: NFC và quy cách đặt dấu, unicode61 remove_diacritics 0 chỉ gập hoa thường.
     return bo_dau.giu_dau(word).lower()
 
 

@@ -56,7 +56,7 @@ const menuButton = (page) =>
 async function openNewChapter(page, search = "") {
   await page.goto(`/${search}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );

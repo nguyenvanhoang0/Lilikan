@@ -48,6 +48,16 @@ for (const [id, name, address] of [
       ).toContainText("Dữ liệu");
   });
 
+// TL 31/12, MD-290: tệp báo lỗi không có chữ của truyện, còn bản chụp bộ nhớ lúc giao diện sập thì có thể có.
+test("«Dữ liệu của bạn» says a crash snapshot may hold lines being written", async ({
+  page,
+}) => {
+  await page.goto("/#/settings/help");
+  await expect(setting(page, "your_data")).toContainText(
+    "bản chụp bộ nhớ, có thể lẫn vài dòng đang viết",
+  );
+});
+
 test("reporting a problem copies the version line (part 2)", async ({
   page,
   context,

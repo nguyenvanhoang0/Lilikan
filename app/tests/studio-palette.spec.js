@@ -44,7 +44,7 @@ const runCommand = async (page, typed) => {
 // Một Truyện có `count` Chương; mở Chương `at`. Chương đầu tạo bằng thao tác thật, phần còn lại nhân từ nó.
 async function openStory(page, count, at, { query = "", titles = {} } = {}) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Chữ đầu.");
@@ -428,7 +428,7 @@ test("the two keys stay quiet behind a dialog or a word being composed, and neve
   await page.keyboard.press("Escape");
   await expect(question).toHaveCount(0);
   await page.goto("/");
-  await expect(button(page, "Truyện mới")).toBeVisible();
+  await expect(button(page, "+ Tạo Truyện")).toBeVisible();
   await page.keyboard.press("Control+Shift+P");
   await expect(anyPalette(page)).toHaveCount(0);
 });

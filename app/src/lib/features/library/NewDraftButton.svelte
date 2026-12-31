@@ -1,5 +1,6 @@
 <!-- Nút tạo bản thảo ở Thư viện, trang Truyện và trang Quyển (phiếu P-B59). Kho chỉ đọc thì khóa kèm câu giải thích
-     luôn hiện cạnh nút, vì nút khóa không nhận focus nên chú giải khi rê chuột không đủ. -->
+     luôn hiện cạnh nút, vì nút khóa không nhận focus nên chú giải khi rê chuột không đủ. Trang đã có dải báo chỉ
+     đọc thì nút trỏ tới dải đó thay cho câu riêng (phiếu P-E73). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
@@ -11,6 +12,8 @@
     locked: boolean;
     // Hiện phím tắt cạnh nút: chỉ ở Thư viện, vì Ctrl+N luôn tạo bản thảo độc lập.
     shortcut?: boolean;
+    // `id` của câu trên trang đã giải thích vì sao khóa.
+    explainedBy?: string;
     onclick: () => void;
   }
 
@@ -20,6 +23,7 @@
     busy,
     locked,
     shortcut = false,
+    explainedBy,
     onclick,
   }: Props = $props();
 
@@ -31,12 +35,12 @@
   class="new-draft"
   role="group"
   aria-label={label}
-  aria-describedby={locked ? noteId : undefined}
+  aria-describedby={locked ? (explainedBy ?? noteId) : undefined}
 >
   <Button {label} {variant} {busy} disabled={locked} {onclick} />
-  {#if locked}
+  {#if locked && explainedBy === undefined}
     <p id={noteId}>{t("library.draft.locked")}</p>
-  {:else if shortcut}
+  {:else if shortcut && !locked}
     <kbd aria-hidden="true">{t("library.draft.shortcut")}</kbd>
   {/if}
 </div>

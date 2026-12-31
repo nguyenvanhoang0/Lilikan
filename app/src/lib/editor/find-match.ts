@@ -1,6 +1,13 @@
 // So khớp chữ trong một Doc (phiếu P-B74, bất biến 1, 2, 5; MHT-12). Không phụ thuộc trình soạn.
 // Đơn vị so là ký tự người đọc thấy (grapheme), nên hai biên của khoảng khớp không bao giờ cắt ngang một chữ
-// có dấu tổ hợp hay một emoji ghép. Khác dấu là khác chữ: không dùng `foldVi`.
+// có dấu tổ hợp hay một emoji ghép. Khác dấu là khác chữ: không dùng `foldVi`. Hai cách đặt dấu của cùng một chữ
+// («Hòa», «Hoà») thì khớp nhau, cùng luật với Tìm kiếm (phiếu P-G16).
+
+import {
+  isLetterQ,
+  placeTones,
+  type PlacedTones,
+} from "../text/tone-placement";
 
 // Một dải chữ liền, không chứa điểm ngắt nào (biên đoạn, xuống dòng trong đoạn, dấu phân cảnh).
 export interface TextRun {
@@ -18,6 +25,8 @@ export interface TextRange {
 interface Graphemes {
   readonly exact: readonly string[];
   readonly lower: readonly string[];
+  readonly placedExact: PlacedTones;
+  readonly placedLower: PlacedTones;
   // `starts[i]` là đầu ký tự thứ i; phần tử cuối là độ dài chuỗi.
   readonly starts: readonly number[];
 }
@@ -36,10 +45,43 @@ export function splitGraphemes(text: string): Graphemes {
     starts.push(index);
   }
   starts.push(text.length);
-  return { exact, lower, starts };
+  return {
+    exact,
+    lower,
+    placedExact: placeTones(exact),
+    placedLower: placeTones(lower),
+    starts,
+  };
 }
 
-// Các khoảng khớp trong một dải, từ trái sang phải, không chồng nhau.
+function equalsAt(
+  text: readonly string[],
+  wanted: readonly string[],
+  at: number,
+): boolean {
+  return wanted.every((grapheme, offset) => text[at + offset] === grapheme);
+}
+
+// Khớp trên chữ đã quy. Biên không được cắt đôi một cặp vừa dời dấu, không thì «ho» khớp nửa đầu của «hòa».
+function placedEqualsAt(
+  text: PlacedTones,
+  wanted: PlacedTones,
+  at: number,
+): boolean {
+  const end = at + wanted.letters.length;
+  if (text.moved[at - 1] || text.moved[end - 1]) return false;
+  // Ô tìm mở đầu bằng cặp u, y thì không khớp phần «uý» của «quý»: chữ u đó thuộc phụ âm đầu.
+  if (
+    wanted.moved[0] &&
+    wanted.letters[0]?.toLowerCase() === "u" &&
+    isLetterQ(text.letters[at - 1])
+  )
+    return false;
+  return equalsAt(text.letters, wanted.letters, at);
+}
+
+// Các khoảng khớp trong một dải, từ trái sang phải, không chồng nhau. Khớp khi chữ gốc hoặc chữ đã quy khớp:
+// gõ dở «Hò» vẫn phải thấy «Hòa».
 export function matchRun(
   run: Graphemes,
   query: Graphemes,
@@ -47,11 +89,16 @@ export function matchRun(
 ): TextRange[] {
   const text = matchCase ? run.exact : run.lower;
   const wanted = matchCase ? query.exact : query.lower;
+  const placedText = matchCase ? run.placedExact : run.placedLower;
+  const placedWanted = matchCase ? query.placedExact : query.placedLower;
   const ranges: TextRange[] = [];
   if (wanted.length === 0) return ranges;
   let at = 0;
   while (at + wanted.length <= text.length) {
-    if (wanted.every((grapheme, offset) => text[at + offset] === grapheme)) {
+    if (
+      equalsAt(text, wanted, at) ||
+      placedEqualsAt(placedText, placedWanted, at)
+    ) {
       const end = at + wanted.length;
       ranges.push({ from: run.starts[at] ?? 0, to: run.starts[end] ?? 0 });
       at = end;
@@ -62,7 +109,9 @@ export function matchRun(
   return ranges;
 }
 
-// Chỗ khớp khác hoa thường ở ký tự đầu so với ô tìm: báo chỗ sẽ mất chữ hoa đầu câu, đầu tên.
+// Chỗ khớp khác hoa thường ở ký tự đầu so với ô tìm: báo chỗ sẽ mất chữ hoa đầu câu, đầu tên. So trên chữ đã quy,
+// vì «ủy» và «uỷ» chỉ khác cách đặt dấu.
 export function firstCaseDiffers(matched: string, query: string): boolean {
-  return splitGraphemes(matched).exact[0] !== splitGraphemes(query).exact[0];
+  const first = (text: string) => splitGraphemes(text).placedExact.letters[0];
+  return first(matched) !== first(query);
 }
