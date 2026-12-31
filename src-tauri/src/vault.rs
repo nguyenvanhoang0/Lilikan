@@ -33,8 +33,10 @@ use crate::{
     module_hooks,
     state::{AppState, utc_now_ms},
 };
+use first_run::Home;
 
 pub(crate) mod desktop;
+mod first_run;
 pub(crate) mod package_scope;
 pub(crate) mod relink;
 pub(crate) mod restore;
@@ -126,7 +128,7 @@ fn record_attempt(state: &AppState, folder: &str) -> Result<(), AppError> {
 pub(crate) struct VaultOpenReq {
     /// ID giữ nguyên nếu gửi lại yêu cầu mở.
     op_id: OpId,
-    /// Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất.
+    /// Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất, lần đầu thì dựng kho mới.
     vault_folder: Option<String>,
     /// Tác giả đã chọn «Tạo kho mới»: chỉ khi đó thư mục chưa có trong sổ mới được dựng kho (P-E71).
     #[serde(default)]
@@ -134,7 +136,7 @@ pub(crate) struct VaultOpenReq {
     create_new: bool,
 }
 
-/// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, chưa từng có kho nào để mở, hoặc thư mục chưa phải kho
+/// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, không có kho nào để tự mở, hoặc thư mục chưa phải kho
 /// của máy này. `Unknown` chỉ đọc: không ghi sổ, không dựng gì, không đổi lượt mở gần nhất.
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -230,9 +232,10 @@ impl From<opening::VaultOpenRes> for VaultOpenRes {
 
 /// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1); sổ đăng ký
 /// kho ánh xạ thư mục kho sang bản làm việc (MHT-05). Bỏ trống thư mục thì mở kho mở thành công gần
-/// nhất, kể cả khi thư mục kho vắng (`folder_exists = false`, P-E76); chưa từng mở kho nào thì trả
-/// `cancelled`. Lệnh không bao giờ tự bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm
-/// `create_new` thì chỉ dò và trả `unknown`. Lỗi của lõi trả nguyên mã.
+/// nhất, kể cả khi thư mục kho vắng (`folder_exists = false`, P-E76). Máy chưa từng có kho thì dựng kho ở
+/// chỗ mặc định, hoặc trả `unknown` khi chỗ đó có bản sao lưu (P-E78); còn lại trả `cancelled`. Lệnh
+/// không bao giờ tự bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm `create_new` thì chỉ dò
+/// và trả `unknown`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
     state: State<'_, AppState>,
@@ -245,13 +248,7 @@ pub(crate) fn vault_open(
 pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpenRes, AppError> {
     let data = state.data_directory();
     let Some(folder) = req.vault_folder else {
-        let Some(entry) = Registry::lock(data)?.most_recent() else {
-            return Ok(VaultOpenRes::Cancelled);
-        };
-        // Kho gần nhất không mở được thì trả đúng lỗi: tự sang hộp chọn hay kho khác sẽ giấu mất bản
-        // đang viết (P-E76, bất biến 3, 4).
-        record_attempt(state, &entry.folder)?;
-        return open_entry(state, data, &entry, req.op_id);
+        return open_at_startup(state, data, req.op_id);
     };
     let key = registry_key(&folder)?;
     let mut registry = Registry::lock(data)?;
@@ -283,6 +280,35 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
     let entry = registry.create(key, folder, req.op_id)?;
     drop(registry);
     open_entry(state, data, &entry, req.op_id)
+}
+
+/// Mở kho lúc khởi động. Máy chưa từng có kho thì dựng kho đầu tiên ở chỗ mặc định (P-E78).
+fn open_at_startup(state: &AppState, data: &Path, op_id: OpId) -> Result<VaultOpenRes, AppError> {
+    let mut registry = Registry::lock(data)?;
+    let entry = if let Some(entry) = registry.startup_entry() {
+        entry
+    } else {
+        // Giữ khóa sổ từ lúc xét tới lúc dựng xong, để hai lượt mở đầu tiên chỉ dựng một kho.
+        if !registry.never_used()? {
+            return Ok(VaultOpenRes::Cancelled);
+        }
+        match first_run::choose(state.home_folders(), op_id)? {
+            None => return Ok(VaultOpenRes::Cancelled),
+            Some(Home::HasBackup(folder)) => {
+                drop(registry);
+                return Ok(VaultOpenRes::Unknown {
+                    backup: inspect_folder(data, &folder)?,
+                    vault_folder: folder,
+                });
+            }
+            Some(Home::Ready(folder)) => registry.create(registry_key(&folder)?, folder, op_id)?,
+        }
+    };
+    drop(registry);
+    // Kho gần nhất không mở được thì trả đúng lỗi: tự sang hộp chọn hay kho khác sẽ giấu mất bản
+    // đang viết (P-E76, bất biến 3, 4).
+    record_attempt(state, &entry.folder)?;
+    open_entry(state, data, &entry, op_id)
 }
 
 const VAULTS_DIRECTORY: &str = "vaults";

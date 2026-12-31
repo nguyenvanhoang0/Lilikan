@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F20`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 214 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 63 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 344–379 | 344–379 | 245 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1823–1858 | 1823–1858 | 103 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 227 |
-| 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 53 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 218 |
+| 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 73 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 88 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
-| 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 280 |
+| 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 307 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
-| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 177 |
+| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 178 |
 | 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 42 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 203–236 | 203–236 | 103 |
 | 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 66 |

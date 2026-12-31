@@ -4,27 +4,27 @@
 - **Ảnh hưởng đến** màn đầu tiên người mới thấy.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 30/12 theo mô phỏng [#1509](https://github.com/nguyenvanhoang0/Lilikan/pull/1509). TL chốt 30/12 theo mô phỏng vòng 2 [#1516](https://github.com/nguyenvanhoang0/Lilikan/pull/1516). Chủ dự án chốt 30/12 22:42 theo [đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), câu 1: nhắc một lần ở Thư viện khi bản sao lưu cùng ổ. TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1516 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1516 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E78`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 218 |
+| 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 206 |
 | 2 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 38–54 | 38–54 | 175 |
-| 3 | `src-tauri/src/vault.rs` | dòng 423–520 | 423–520 | 329 |
-| 4 | `src-tauri/src/state.rs` | dòng 156–191 | 156–191 | 168 |
+| 3 | `src-tauri/src/vault.rs` | dòng 423–520 | 423–520 | 389 |
+| 4 | `src-tauri/src/state.rs` | dòng 156–191 | 156–191 | 145 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 85–175 | 85–175 | 329 |
-| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 115–150 | 115–150 | 157 |
-| 7 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 258–302 | 258–302 | 91 |
-| 8 | `app/src/app/App.svelte` | dòng 1350–1434 | 1350–1434 | 293 |
-| 9 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 251 |
-| 10 | `src-tauri/src/tests/vault_discovery.rs` | dòng 195–210 | 195–210 | 75 |
-| 11 | `src-tauri/src/vault.rs` | dòng 82–101 | 82–101 | 80 |
-| 12 | `app/src/app/App.svelte` | dòng 1292–1311 | 1292–1311 | 88 |
+| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 115–150 | 115–150 | 231 |
+| 7 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 258–302 | 258–302 | 100 |
+| 8 | `app/src/app/App.svelte` | dòng 1350–1434 | 1350–1434 | 373 |
+| 9 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 265 |
+| 10 | `src-tauri/src/tests/vault_discovery.rs` | dòng 195–210 | 195–210 | 71 |
+| 11 | `src-tauri/src/vault.rs` | dòng 82–101 | 82–101 | 82 |
+| 12 | `app/src/app/App.svelte` | dòng 1292–1311 | 1292–1311 | 92 |
 
 ## Mục tiêu
 
@@ -79,9 +79,9 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -95,4 +95,29 @@ Thiết kế lại màn kho trống.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 12/12. Đọc thêm: `vault/restore.rs` (mục phục hồi trong sổ), `VaultRestore.svelte`, `MenuButton.svelte`, #1545 (dấu bản sao).
+
+**Đã làm.** `vault_open` không kèm thư mục, trên máy chưa từng có kho, dựng kho ở Documents rồi tới hồ sơ người dùng (`src-tauri/src/vault/first_run.rs`), giữ khóa sổ từ lúc xét tới lúc dựng. Kệ có dòng chỗ đặt kho, dòng cùng ổ, và menu hai lối vào ở màn kho trống. Màn Chưa mở kho nêu lý do.
+
+**Bảng ca → bộ thử.** `tests/first_run.rs`: ca 1, 2, 3, 4, 5, 6, 7b đỏ trên mã cũ; ca 7, 7c, sổ còn mục dở là hồi quy. `vault-gate.spec.js`: ca 3, 5, 7, 7b. `first-run.spec.js`: ca 1, 8, 9, 10, 11. **Ca 11b chưa có mã**: dấu bản sao chỉ có ở #1545; bên gộp sau nối.
+
+**Đã chọn**
+
+- Chỉ lỗi tạo thư mục hay ghi thử mới sang chỗ kế. Lỗi khi dựng bản làm việc thì báo luôn, để không sinh hai kho.
+- Đủ 100 tên bận: `conflict.state`, không thử hồ sơ người dùng.
+- Hệ điều hành không cho biết cả hai chỗ: `cancelled`, màn Chưa mở kho không có lý do.
+- Kho phục hồi xong mà chưa mở lần nào vẫn về màn Chưa mở kho (sổ còn mục phục hồi).
+- Chưa có «Đổi chỗ…» vì P-A93 chưa gộp. Thư mục kho đang vắng thì không hiện dòng chỗ đặt kho.
+
+**Đổi kỳ vọng ca cũ:** `first_startup_never_shows_the_picker` (phiếu ghi); `startup_skips_the_picker_when_the_only_vault_was_never_opened` nay mở nốt kho đó (ca 7b), đổi tên theo.
+
+**Ngoài Phạm vi sửa:** mô tả `vault_open` ở `lenh_nen_v0.toml` (câu cũ thành sai) và tệp sinh `bridge/gen/commands.ts`; `library/vault-notices.ts` (trí nhớ `localStorage`); tệp mới `vault/first_run.rs`, `first-run.spec.js`.
+
+**Chỗ lệch bản sao** (canvas `1798614438-7b78`): dòng chỗ đặt kho, dòng cùng ổ, menu «Đã có truyện ở máy khác?» và lý do ở màn Chưa mở kho đều chưa có trong thiết kế. Nợ hình: `docs/phat-trien/no-hinh/P-E78.md`. Ảnh: `app/screenshots/P-E78/`.
+
+**Câu hỏi cho TL**
+
+1. Số 100 (tên thư mục) và 3 (ngày nhắc) đang là hằng có chú thích, vì phiếu không cho phép sửa `tham_so_mac_dinh.toml`. Có chuyển vào đó không?
+2. Kho vừa phục hồi mà chưa mở lần nào: có tự mở như ca 7b không?
+
+**Tiêu hao:** một phiên; không đo được % hạn mức.
