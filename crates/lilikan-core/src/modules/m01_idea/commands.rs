@@ -285,7 +285,8 @@ pub struct IdeaListReq {
     /// Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
     #[ts(optional)]
     pub target_id: Option<Uuid>,
-    /// Lọc lượt dùng, none là chưa dùng. Có đích thì xét trên đúng đích đó.
+    /// Lọc lượt dùng. Có đích thì xét trên đúng đích đó. `none` là chưa gắn vào đâu; `unused` là không
+    /// có lượt Đã dùng nào ở đích hoặc Truyện đang lọc, ở Thư viện hay mọi nơi thì xét mọi lượt.
     #[ts(optional)]
     pub use_code: Option<String>,
     /// Tên thẻ có dấu, không dùng cùng ID.
@@ -301,7 +302,8 @@ pub struct IdeaListReq {
     pub cursor: Option<IdeaCursor>,
     /// Số dòng tối đa, phải dương.
     pub limit: u32,
-    /// Chữ tìm, bỏ trống để liệt kê.
+    /// Chữ tìm, bỏ trống để liệt kê. Ý phải có đủ mọi từ, tính trên cả tiêu đề, thẻ và thân; chữ trong
+    /// `"…"` tìm nguyên cụm.
     #[ts(optional)]
     pub text: Option<String>,
 }
@@ -318,6 +320,8 @@ pub struct IdeaListRes {
     pub library_id: Option<Uuid>,
     /// Tên thẻ gộp ở trang đầu.
     pub tag_names: Option<Vec<String>>,
+    /// Có chữ tìm mà chỉ mục chưa kịp theo kho, nên trang này có thể thiếu ý vừa sửa.
+    pub index_updating: bool,
 
     /// Trang kết quả.
     pub items: Vec<IdeaSummary>,

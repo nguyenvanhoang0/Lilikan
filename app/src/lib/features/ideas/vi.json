@@ -99,6 +99,7 @@
   "ideas.live.review": "Chưa thể đổi vòng đời vì tính năng duyệt ý đang tắt.",
   "ideas.live.scope": "Nơi chứa",
   "ideas.live.stay": "Chưa lưu được ý. Ở lại để giữ nội dung đang sửa? Chọn Hủy để bỏ thay đổi.",
+  "ideas.live.updating": "Đang cập nhật tìm kiếm…",
   "ideas.live.uses": "{kind} · {count}",
   "ideas.loading": "Đang đọc danh sách ý tưởng…",
   "ideas.no_match.clear": "Bỏ lọc",
@@ -165,5 +166,6 @@
   "ideas.use.none": "Chưa gắn",
   "ideas.use.planned": "Dự định dùng",
   "ideas.use.reference": "Tham khảo",
+  "ideas.use.unused": "Chưa sử dụng",
   "ideas.use.used": "Đã dùng"
 }
