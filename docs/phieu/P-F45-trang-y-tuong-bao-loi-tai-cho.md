@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 16:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1611-y-tuong.md), HD-361, HD-363 đến HD-367.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1464 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
@@ -44,10 +44,16 @@
 | 8 | Hai `textarea` có viền 1,28 đến 1,61 : 1; trong hộp «Ghi ý» trông như ô khóa; «Nơi chứa» dính sát | `--color-paper`, `--color-control-line`, cách `--space-3` |
 | 9 | Số đo cột chi tiết (HD-138) | nút «×» 32 px, dòng dưới tên có vòng đời, tiêu đề «Tag» và «Nơi dùng» cùng 13 px. Ô «Vòng đời» và nút «Lưu trữ» để nguyên: [P-E61](P-E61-duyet-nhanh-that.md) thay bằng ba nút của A26 |
 | 9b | Ý chưa đặt tên thì ở cột chi tiết không có chỗ đặt | bấm dòng tên để đặt tên ý; trống thì hiện dòng đầu (MD-199) |
+| 9c | Hộp «Dùng trong Truyện…», «Gắn nơi dùng»: gõ tìm xong, ↓ và Enter không làm gì (HD-361) | ở ô tìm, ↓ vào dòng đầu chọn được; Enter chọn dòng đầu, Enter lần nữa là nút chính; đang ghép Telex thì Enter thuộc bộ gõ. Sửa ở `StoryDialog.svelte` và `AttachDialog.svelte`; Wiki dùng chung hộp đầu |
+| 9d | «Dùng chung trong Truyện»: mỗi Truyện một nút 191 px giống nhau, tên Truyện còn 136 px (HD-363) | «×» với nhãn «Thôi dùng trong Mùa gió chướng» |
+| 9e | Cột phải cuộn thì ô «Vòng đời» bị ép còn 24 px (HD-364) | 32 px như mọi ô chọn |
+| 9g | «Mùa gió chướng Sao chép từ «Ý chung»» dính một dòng (HD-365) | «Sao chép từ…» là dòng riêng |
+| 9h | Ý không tên dài 600 ký tự chiếm chín dòng ở đầu ba hộp (HD-366) | một dòng, cắt bằng «…», đủ chữ ở chú giải |
+| 9i | Kho chưa có Truyện: hai nút mờ không lý do (HD-367) | ẩn hai nút |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/ideas/`, `app/src/lib/features/idea-capture/` (Phần 2), `app/src/lib/ui/overlay/Dropdown.svelte` (chỉ khi cần một prop để nơi gọi giữ giá trị), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/ideas/`, `app/src/lib/features/idea-capture/` (Phần 2), `app/src/lib/ui/overlay/StoryDialog.svelte` (hàng 9c, 9h), `app/src/lib/ui/overlay/Dropdown.svelte` (chỉ khi cần một prop để nơi gọi giữ giá trị), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

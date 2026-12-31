@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md), [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
@@ -34,6 +34,8 @@
 | 5b | ⋯ của bản thảo, «Sao chép…»; ⋯ của Chương, «Sao thành bản thảo…» | chọn Thư viện, Truyện hay Quyển; xong có Hoàn tác |
 | 5c | Bản gốc có liên kết tên, cảnh | thông báo ghi «3 liên kết, 2 cảnh không đi theo»; đầu bản sao có dòng «Sao chép từ …», bấm thì mở bản gốc nếu còn |
 | 5d | «Đã tạo Chương 6» từ bản thảo | thông báo có Hoàn tác, bản thảo về chỗ cũ; Ctrl+Z của [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) đi cùng đường |
+| 5e | Đưa một bản thảo vào Truyện từ khung phụ ([P-F89](P-F89-dang-viet-o-khung-phu.md)), chưa gõ thêm, bấm Hoàn tác | khép phiên, bản thảo về Thư viện, khung mở lại đúng bài ở chỗ cũ, gõ được |
+| 5f | Như 5e mà đã gõ thêm | «Bản thảo đã được sửa tiếp nên không hoàn tác được», chữ còn nguyên |
 | 6 | Kho chỉ đọc; chỉ dùng bàn phím | mờ kèm lý do; đủ lối |
 
 ## Phạm vi sửa

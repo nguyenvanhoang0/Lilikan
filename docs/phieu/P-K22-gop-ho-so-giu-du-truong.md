@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12.
+- **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E30](P-E30-noi-gop-ho-so-wiki.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473) ([P-K09](P-K09-gop-ho-so-co-bai-viet.md) đã gộp #1488); **Mở khóa** —
@@ -41,7 +41,7 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 | 4 | Khác nhau, chọn «Giữ cả hai» | có ở **mọi** trường khác nhau (F7): giá trị thứ hai thành trường riêng «Tuổi (từ Ông lái đò)» như ca 7. Định nghĩa trường không ghi một hay nhiều giá trị, nên không phân biệt |
 | 5 | Thiếu lựa chọn cho một trường khác nhau | từ chối, nêu các trường còn thiếu |
 | 6 | Trạng thái theo mốc (M7) | giữ như nay: khác mốc nối chuỗi, mâu thuẫn vào Cần đối chiếu ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md)); không bắt chọn lúc gộp |
-| 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung, hai bên khác nhau thì tác giả chọn |
+| 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung. Hai bên khác nhau: **ảnh** chỉ chọn một; **tóm tắt** có «Giữ cả hai», phần thứ hai nối xuống dưới kèm «(từ Ông lái đò)». Bên không chọn nằm ở `dropped` để hoàn tác |
 | 6c | Loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng. **Tag** không chép: đọc qua chuyển hướng như [P-F17](P-F17-tag-cua-ho-so-wiki.md) ca 7 |
 | 7 | Trường tự tạo cùng tên khác kiểu; mục và trường đang ẩn | thành hai trường, tên kèm «(từ Ông lái đò)»; trường ẩn vẫn chuyển |
 | 8 | Trường trỏ tới hồ sơ thứ ba; trỏ tới chính hồ sơ kia | chuyển như nay; tự trỏ thì vào Cần đối chiếu |
@@ -76,7 +76,7 @@ Gộp «Ông lái đò» vào «Ông Sáu»: hộp kể Nghề sẽ được b�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nào cũng có thêm «Giữ cả hai» |
+| 1 | Ca ở Mục tiêu | nhóm «Bổ sung» chỉ đọc; nhóm «Khác nhau» mỗi trường hai lựa chọn kèm tên hồ sơ, trường nào cũng có thêm «Giữ cả hai», trừ ảnh đại diện |
 | 2 | Còn trường chưa chọn | nút Gộp mờ, ghi «Còn 2 trường chưa chọn»; bấm thì tới trường đầu tiên chưa chọn |
 | 3 | «Đổi bên giữ lại» | lựa chọn giữ theo giá trị, không theo bên |
 | 4 | Không có trường nào khác nhau | không hiện nhóm này, gộp được ngay |
