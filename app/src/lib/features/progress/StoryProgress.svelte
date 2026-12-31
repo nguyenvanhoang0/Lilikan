@@ -59,7 +59,10 @@
       : null,
   );
   function describe(e: unknown) {
-    return t("loi." + ((e as AppError)?.code ?? "internal.bug"));
+    return (
+      (e as { text?: string })?.text ??
+      t("loi." + ((e as AppError)?.code ?? "internal.bug"))
+    );
   }
   async function read() {
     if (

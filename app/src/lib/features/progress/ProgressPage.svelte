@@ -25,7 +25,7 @@
     canConfirm,
     applyAction,
     chapterMatches,
-    chapterOfAction,
+    chaptersOfAction,
     chapterStatus,
     formatDay,
     levelCounts,
@@ -49,6 +49,8 @@
   } from "./progress";
   import ProgressRow from "./ProgressRow.svelte";
   import RecordDialog from "./RecordDialog.svelte";
+  import RecordManyDialog from "./RecordManyDialog.svelte";
+  import { changedSince } from "./record-many";
   import type { RecordDialogMode, RowView } from "./rows";
 
   // Hàng kèm hộp mà nút việc của hàng mở.
@@ -98,6 +100,7 @@
   let page = $state(1);
   let openKey = $state<string | null>(null);
   let dialog = $state.raw<RecordDialogMode | null>(null);
+  let many = $state(false);
   let heading = $state<HTMLHeadingElement>();
   // Các hàng đang vẽ, theo khóa.
   const rowNodes = $state<Record<string, { focusAction: () => void } | null>>(
@@ -186,7 +189,7 @@
       filter.target === targetId);
 
   function chapterRows(): Row[] {
-    const waiting = new Set(pending.map(chapterOfAction));
+    const waiting = new Set(pending.flatMap(chaptersOfAction));
     return view.chapters
       .filter((chapter) => matches(chapter))
       .map((chapter): Row => {
@@ -383,9 +386,11 @@
       pending.flatMap((action) =>
         action.kind === "record"
           ? [action.record.publication_id]
-          : action.kind === "bind" || action.kind === "update"
-            ? [action.publication_id]
-            : [],
+          : action.kind === "record_many"
+            ? action.records.map((item) => item.publication_id)
+            : action.kind === "bind" || action.kind === "update"
+              ? [action.publication_id]
+              : [],
       ),
     );
     return newestFirst(view.records).flatMap((record): Row[] => {
@@ -406,7 +411,13 @@
     // Bản của ngôn ngữ khác có thể không nằm trong các bản đã lưu của Chương.
     const number = versionNo(chapter, recordRevision(view, record));
     const unbound = !removed && record.revision_id === null;
-    const editable = canRecord && record.language_tag === data.language_tag;
+    // Lần ghi theo lượt chưa gửi xong thì chưa có ID của lõi để sửa.
+    const batched = pending.some(
+      (action) =>
+        action.kind === "record_many" && action.records.includes(record),
+    );
+    const editable =
+      canRecord && !batched && record.language_tag === data.language_tag;
     const target = targetName(record.target_id);
     const lines = [
       t("progress.detail.record", {
@@ -454,6 +465,7 @@
       actionDisabled:
         unbound &&
         (!canRecord ||
+          batched ||
           !publishing ||
           record.language_tag !== data.language_tag ||
           !chapter.revisions.some((r) => r.pickable !== false)),
@@ -525,7 +537,7 @@
 
   function messageOf(action: ProgressAction): string {
     const chapter = view.chapters.find(
-      (item) => item.chapter_id === chapterOfAction(action),
+      (item) => item.chapter_id === chaptersOfAction(action)[0],
     );
     const name = chapter ? chapterName(chapter) : "";
     const number =
@@ -565,6 +577,62 @@
     });
   }
 
+  // Lượt vừa ghi, giữ tới khi Hoàn tác, đóng thông báo hoặc rời trang.
+  type Batch = Extract<ProgressAction, { kind: "record_many" }>;
+  let batch = $state.raw<Batch | null>(null);
+  let batchNote = $state("");
+
+  // Lượt được gửi ngay, không chờ thông báo đóng: Hoàn tác là bỏ cả lượt ở lõi.
+  function sendNow(action: ProgressAction): Promise<void> {
+    const fallback = onsend;
+    const send = capture?.(action) ?? (() => fallback!(action));
+    flush();
+    pending = [...pending, action];
+    // Việc của thông báo vừa đóng vào hàng gửi ở vi tác vụ kế, và phải đứng trước.
+    return Promise.resolve()
+      .then(send)
+      .finally(() => {
+        pending = pending.filter((item) => item !== action);
+      });
+  }
+
+  function writeMany(action: Batch): void {
+    batch = action;
+    batchNote = "";
+    void sendNow(action).finally(() => {
+      // Lõi không nhận lượt này thì không còn gì để hoàn tác.
+      if (
+        batch === action &&
+        changedSince(view.records, action.records).length ===
+          action.records.length
+      )
+        batch = null;
+    });
+  }
+
+  function undoMany(): void {
+    if (!batch) return;
+    const { batch_id, records } = batch;
+    const changed = changedSince(view.records, records);
+    if (changed.length > 0) {
+      const names = changed.flatMap(({ chapter_id }) => {
+        const chapter = view.chapters.find(
+          (item) => item.chapter_id === chapter_id,
+        );
+        return chapter ? [chapterName(chapter)] : [];
+      });
+      batchNote = t("progress.many.changed", { names: names.join(", ") });
+      return;
+    }
+    closeBatch();
+    void sendNow({ kind: "void_many", batch_id, records });
+  }
+
+  function closeBatch(): void {
+    batch = null;
+    heading?.focus();
+  }
+
   // Phần chi tiết vừa đóng có thể mang focus theo: về nút của chính hàng đó, hàng đã rời danh sách thì về tiêu đề.
   // Trả về nơi đang giữ focus.
   function restoreFocus(key: string | null): Element | null {
@@ -582,7 +650,9 @@
 
   function onclosed(action: ProgressAction | null): void {
     dialog = null;
-    if (action) write(action);
+    many = false;
+    if (action?.kind === "record_many") writeMany(action);
+    else if (action) write(action);
   }
 
   onDestroy(flush);
@@ -714,6 +784,13 @@
         />
       {/if}
       {#if publishing && (!onadd || data.targets.length)}
+        {#if data.connected}
+          <Button
+            label={t("progress.many.command")}
+            disabled={!canRecord}
+            onclick={() => (many = true)}
+          />
+        {/if}
         <Button
           label={t("progress.record_command")}
           variant="primary"
@@ -735,6 +812,23 @@
     {#snippet panel()}
       <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
       {@render warning?.()}
+      {#if batch}
+        <div class="off" role="status">
+          <span>
+            {t("progress.many.done", {
+              count: batch.records.length,
+              target: targetName(batch.records[0]?.target_id ?? ""),
+            })}
+            {batchNote}
+          </span>
+          <Button
+            label={t("progress.many.undo")}
+            disabled={!canRecord}
+            onclick={undoMany}
+          />
+          <Button label={t("progress.many.close")} onclick={closeBatch} />
+        </div>
+      {/if}
       {#if publishing && onadd && !data.targets.length}
         <div class="off empty-target" role="status">
           <span>{t("progress.no_target")}</span>
@@ -764,6 +858,9 @@
 
 {#if dialog}
   <RecordDialog mode={dialog} data={view} {onclosed} />
+{/if}
+{#if many}
+  <RecordManyDialog data={view} {onclosed} />
 {/if}
 
 <style>

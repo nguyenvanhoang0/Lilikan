@@ -24,6 +24,7 @@ import {
   sampleTerms,
   type TermBook,
 } from "./sample-terms";
+import type { PubRecordAddManyRes } from "../types/gen/PubRecordAddManyRes";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -171,6 +172,8 @@ type PublicationState = Pick<
   saves?: Record<string, StorySave[]>;
   // Lần đã bỏ, để bỏ lại lần nữa không thành lỗi.
   voided?: string[];
+  // Các lần đăng của mỗi lượt ghi nhiều Chương, theo mã lượt.
+  batches?: Record<string, string[]>;
 };
 interface SampleState {
   // Điều đã bỏ qua ở cột Kiểm tra, kèm ngữ cảnh chứa nó (phiếu P-E27).
@@ -1586,6 +1589,59 @@ export function sampleCommands(
         );
         return { publication_id: req.op_id };
       }),
+    pubRecordAddMany: (req) =>
+      once(req.op_id, (): PubRecordAddManyRes => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        const taken = req.items.filter((item) =>
+          page.records.some(
+            (r) =>
+              r.chapter_id === item.chapter_id &&
+              r.target_id === req.target_id &&
+              r.language_tag === req.language_tag,
+          ),
+        );
+        if (taken.length)
+          return {
+            kind: "blocked",
+            chapters: taken.map(({ chapter_id }) => ({
+              chapter_id,
+              title:
+                state.chapters.find((c) => c.chapter_id === chapter_id)
+                  ?.title ?? "",
+            })),
+          };
+        const ids = req.items.map((item) => {
+          const publication_id = crypto.randomUUID();
+          page.records.push({
+            publication_id,
+            chapter_id: item.chapter_id,
+            target_id: req.target_id,
+            language_tag: req.language_tag,
+            record_kind: "publish",
+            replaces_publication_id: null,
+            published_utc_ms: item.date.published_utc_ms,
+            published_link: null,
+            revision_id: item.revisions[0]?.revision_id ?? null,
+            local_day: Math.floor(
+              (item.date.published_utc_ms + item.date.tz_offset_min * 60000) /
+                86400000,
+            ),
+          });
+          return publication_id;
+        });
+        (page.batches ??= {})[req.op_id] = ids;
+        const written = new Set(req.items.map((item) => item.chapter_id));
+        page.readiness = page.readiness.filter(
+          (r) => !written.has(r.chapter_id) || r.target_id !== req.target_id,
+        );
+        return { kind: "recorded", batch_id: req.op_id };
+      }),
     pubRecordBind: (req) =>
       once(req.op_id, () => {
         const item = allPages()
@@ -1626,15 +1682,27 @@ export function sampleCommands(
         const page = publications(req.context_id);
         const { id } = req.pick;
         if (page.voided?.includes(id)) return {};
-        // Giao diện chưa ghi theo lượt, nên cầu mẫu chỉ bỏ từng lần.
+        const ids =
+          req.pick.kind === "batch"
+            ? (page.batches?.[id] ?? []).filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              )
+            : [id].filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              );
+        if (!ids.length) return fail("notfound.object");
         if (
-          req.pick.kind === "batch" ||
-          !page.records.some((r) => r.publication_id === id)
+          page.records.some(
+            (r) =>
+              r.replaces_publication_id !== null &&
+              ids.includes(r.replaces_publication_id) &&
+              !ids.includes(r.publication_id),
+          )
         )
-          return fail("notfound.object");
-        if (page.records.some((r) => r.replaces_publication_id === id))
           return fail("conflict.state");
-        page.records = page.records.filter((r) => r.publication_id !== id);
+        page.records = page.records.filter(
+          (r) => !ids.includes(r.publication_id),
+        );
         (page.voided ??= []).push(id);
         return {};
       }),

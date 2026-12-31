@@ -1,6 +1,8 @@
 // Quy tắc của màn Tiến độ (phiếu P-B73): nhãn của Chương, lần đăng gần nhất, kho sẵn sàng, bộ lọc và ngày đăng.
 // Không giữ trạng thái và không có chữ giao diện.
 
+import { changedSince } from "./record-many.ts";
+
 export type StageCode =
   "planned" | "writing" | "draft_done" | "edited" | "ready" | "published";
 export type RecordKind = "publish" | "unpublish" | "republish";
@@ -118,6 +120,18 @@ export type ProgressAction =
       readonly chapter_id: string;
       readonly publication_id: string;
     }
+  | {
+      // Cả lượt vào một nơi, ghi hết hoặc không ghi gì. ID của từng lần ở đây chỉ dùng tới lúc lõi đặt ID thật.
+      readonly kind: "record_many";
+      readonly batch_id: string;
+      readonly records: readonly PublicationRecord[];
+    }
+  | {
+      // Hoàn tác cả lượt đã ghi.
+      readonly kind: "void_many";
+      readonly batch_id: string;
+      readonly records: readonly PublicationRecord[];
+    }
   | { readonly kind: "confirm"; readonly readiness: Readiness }
   | {
       // `revoke`: mốc sẵn sàng có đích (`pub_readiness_revoke`). `revoke_untargeted`: mốc không đích
@@ -164,12 +178,19 @@ export function shownStage(
   );
 }
 
-export const chapterOfAction = (action: ProgressAction): string =>
-  action.kind === "record"
-    ? action.record.chapter_id
-    : action.kind === "confirm"
-      ? action.readiness.chapter_id
-      : action.chapter_id;
+export function chaptersOfAction(action: ProgressAction): string[] {
+  switch (action.kind) {
+    case "record":
+      return [action.record.chapter_id];
+    case "record_many":
+    case "void_many":
+      return action.records.map((item) => item.chapter_id);
+    case "confirm":
+      return [action.readiness.chapter_id];
+    default:
+      return [action.chapter_id];
+  }
+}
 
 // Áp một việc ghi lên dữ liệu. Áp lại việc đã có thì không đổi gì thêm.
 export function applyAction(
@@ -199,6 +220,20 @@ export function applyAction(
         ),
       };
     }
+    case "record_many":
+      return action.records.reduce(
+        (next, record) => applyAction(next, { kind: "record", record }),
+        data,
+      );
+    case "void_many":
+      return {
+        ...data,
+        records: data.records.filter(
+          (item) =>
+            changedSince([item], action.records).length ===
+            action.records.length,
+        ),
+      };
     case "bind":
       return {
         ...data,
