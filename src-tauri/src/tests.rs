@@ -69,6 +69,8 @@ mod image;
 // Điểm nối chung và lượt xét lại (P-A84).
 pub(crate) mod module_hooks;
 
+// Lần đầu mở app tự có kho (P-E78).
+mod first_run;
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;

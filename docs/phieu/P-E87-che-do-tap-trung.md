@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**19 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
+**19 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,16 +17,16 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 58–62 | 58–62 | 140 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
 | 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
-| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 209 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1621–1737 | 1621–1737 | 499 |
+| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 178 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1621–1737 | 1621–1737 | 528 |
 | 7 | `app/src/app/StudioStatus.svelte` | dòng 194–237 | 194–237 | 151 |
 | 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 449 |
-| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 299 |
-| 10 | `app/src/app/DocPane.svelte` | dòng 714–744 | 714–744 | 74 |
+| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 236 |
+| 10 | `app/src/app/DocPane.svelte` | dòng 714–744 | 714–744 | 92 |
 | 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 183–287 | 183–287 | 204 |
 | 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 205–273 | 205–273 | 174 |
-| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 462–511 | 462–511 | 183 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 206 |
+| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 462–511 | 462–511 | 235 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 138 |
 | 15 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–461 | 433–461 | 91 |
 | 16 | `app/src/lib/editor/FindBar.svelte` | dòng 139–177 | 139–177 | 115 |
 | 17 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 30 |
@@ -111,10 +111,9 @@
 - **Đã xong** F11, Bảng lệnh và ⋯ vào Tập trung; Esc, F11, nút ở chân và «Bình thường» ra. Phép giữ dòng ở `app/src/app/focus-mode.ts`.
 - **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào, không quá 1 px khi ra; 50 vòng không lệch dồn, không lượt lưu.
 - **Vòng 1** (R1): lớp nổi đang mở nhận Esc trước. **Vòng 2** (R2): chỉ lớp nhìn thấy được mới giữ Esc. Ca hồi quy của cả hai đỏ trên mã cũ; chi tiết ở bình luận PR.
-- **Lấy `main` 31/12** (xung đột 6 tệp, giữ đủ hai bên). Hai chỗ `main` mới có chạm chế độ này nên nối thêm:
-  - Khung hồ sơ Wiki (P-F15) không phải bài viết: không là khung duy nhất còn hiện, tab chỉ có hồ sơ thì F11 không làm gì.
-  - Mở hồ sơ cạnh bài từ Bảng lệnh thì thoát Tập trung trước, như mở Chương cạnh bài.
-  - Hai ca ở `studio-profiles.spec.js` đỏ khi bỏ từng phần nối này. Ca bảng công cụ nằm đè ở 1.100 px xanh ngay.
+- **Lấy `main` 31/12**, hai lần, giữ đủ hai bên. Chỗ `main` mới có chạm chế độ này nên nối thêm:
+  - P-F15: khung hồ sơ Wiki không là khung duy nhất còn hiện; mở hồ sơ cạnh bài thì thoát trước. Hai ca ở `studio-profiles.spec.js` đỏ khi bỏ từng phần.
+  - P-F63: nút về và ⋯ cất theo dải tab, dải báo cất trừ dòng lỗi. Tên bài trên giấy: ô đang sửa nhận Esc trước; F2 và «Đổi tên» thoát rồi mới mở ô.
 - **Còn hẹp:** bấm ra bài đúng lúc ô ghi ý đang ghi rồi ghi lỗi thì ô ở lại, Esc từ bài chưa đóng ô; bấm vào bài, F11, nút Thoát vẫn được.
 - **CI Tauri Windows** ở `55e23571` đỏ `b17_close_ack_hides_a_visible_native_incident`, chạy lại đỏ `b33_native_close_latency`: nhóm quy tắc tạm, PR không đổi Rust.
 - **Đổi ở bộ thử cũ:** nhãn «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.

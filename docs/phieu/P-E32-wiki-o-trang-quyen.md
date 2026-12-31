@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E32`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E32`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–90 | 1–90 | 336 |
-| 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 393 |
+| 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 419 |
 | 4 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 385 |
 | 6 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–142 | 55–142 | 378 |

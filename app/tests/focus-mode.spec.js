@@ -179,7 +179,7 @@ test.describe("case 1: every way in leaves only the paper, the format bar and on
       await entered(page);
       for (const part of [nav, strip, rail, frameBar])
         await expect(part(page)).toBeHidden();
-      await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+      await expect(button(page, "Lệnh của tài liệu")).toBeHidden();
       await expect(page.getByRole("toolbar").first()).toBeVisible();
       const foot = page.locator("[data-status-bar]");
       await expect(foot).toContainText(/tiếng/);
@@ -802,10 +802,14 @@ test("case 9: a read-only vault can be read in focus mode", async ({
   await page.goto(`/?vault=read-only${hash}`);
   const paper = page.locator("[data-frame]:not([inert]) .ProseMirror");
   await expect(paper).toContainText("Bến 1.");
+  const notices = page.locator("[data-studio-notices]");
+  await expect(notices).toBeVisible();
   await page.keyboard.press("F11");
   await entered(page);
+  await expect(notices).toBeHidden();
   await page.keyboard.press("Escape");
   await left(page);
+  await expect(notices).toBeVisible();
 });
 
 test("case 10: F11 outside the studio does nothing and never reaches the browser", async ({
@@ -867,7 +871,7 @@ test("case 12: a new tab, a layout change and renaming leave focus mode first", 
   await page.keyboard.press("Enter");
   await left(page);
   await expect(
-    page.getByRole("heading", { level: 1 }).getByRole("textbox"),
+    page.locator("[data-paper-name]").getByRole("textbox"),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await writing(page).locator("p").first().click();
@@ -920,7 +924,8 @@ for (const width of [1100, 1440])
 test("a tool column covering the paper is put away and comes back as it was", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1100, height: 800 });
+  // Hẹp hơn mức này thì cột nằm đè (P-F63).
+  await page.setViewportSize({ width: 1036, height: 800 });
   await openLong(page);
   const column = rail(page).locator("[data-tool-body]");
   await rail(page).locator("[data-tool-button]").first().click();
@@ -946,4 +951,24 @@ test("a tool column covering the paper is put away and comes back as it was", as
   await expect(column).toBeVisible();
   expect((await writing(page).boundingBox()).width).toBeCloseTo(width, 0);
   expect(Math.abs((await lineTop(page, 40)) - top)).toBeLessThanOrEqual(1);
+});
+
+test("the name on the paper: its Esc stays with the field, F2 leaves focus mode first", async ({
+  page,
+}) => {
+  await openLong(page);
+  const name = page.locator("[data-paper-name]");
+  await page.keyboard.press("F11");
+  await entered(page);
+  await name.getByText("Bến", { exact: true }).click();
+  await expect(name.locator("input")).toBeFocused();
+  await page.keyboard.type("Khác");
+  await page.keyboard.press("Escape");
+  await expect(name.locator("input")).toHaveCount(0);
+  await expect(name).toContainText("Bến");
+  await expect(exit(page)).toBeVisible();
+  await placeCaret(page, 2);
+  await page.keyboard.press("F2");
+  await left(page);
+  await expect(name.locator("input")).toBeFocused();
 });

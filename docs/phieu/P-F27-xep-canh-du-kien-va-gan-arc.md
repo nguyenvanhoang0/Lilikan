@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F27`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 103–369 | 103–369 | 899 |
-| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–600 | 330–600 | 632 |
+| 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 103–369 | 103–369 | 988 |
+| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–600 | 330–600 | 661 |
 | 3 | `app/src/lib/features/timeline/SceneRow.svelte` | dòng 1–166 | 1–166 | 423 |
-| 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 342 |
+| 4 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–117 | 1–117 | 400 |
 | 5 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 100–200 | 100–200 | 214 |
 | 6 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 1–120 | 1–120 | 346 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 331 |
-| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 291 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 148–158 | 148–158 | 422 |
+| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 300 |
 | 9 | `docs/phieu/P-E19-timeline-va-arc-that.md` | dòng 28–60 | 28–60 | 702 |
 | 10 | `docs/phieu/P-E06-noi-dung-va-the-y-tuong.md` | dòng 50–64 | 50–64 | 690 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 435–467 | 435–467 | 92 |
 | 12 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 135–155 | 135–155 | 87 |
-| 13 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 150–215 | 150–215 | 256 |
+| 13 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 150–215 | 150–215 | 258 |
 | 14 | `app/src/lib/features/ideas/VaultTagManager.svelte` | dòng 85–152 | 85–152 | 270 |
 
 ## Mục tiêu

@@ -12,7 +12,7 @@
 
   interface Props {
     frame: WindowFrame;
-    // Chỗ đang ở, từ ngoài vào trong; dài thì cắt ở giữa, giữ đoạn cuối (A19 mục 1, số 2).
+    // Chỗ đang ở, từ ngoài vào trong; dài thì phần đầu co trước, hết rồi mới cắt cuối đoạn cuối (phiếu P-F63).
     place: string[];
     // Thanh điều hướng nằm ngay dưới ở bên trái: bỏ logo, tiêu đề thẳng mép vùng trang (dải là hàng đầu của
     // lưới vỏ, cột con theo cột của vỏ).
@@ -275,7 +275,9 @@
     white-space: nowrap;
   }
 
+  /* Còn chỗ cho dấu «…», để đoạn cuối dài không che mất là còn phần đầu. */
   .lead {
+    min-inline-size: 1.5em;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -285,8 +287,16 @@
     flex: none;
   }
 
+  /* Không co cùng phần đầu, chỉ bị chặn ở bề rộng còn lại sau dấu «…» và dấu « · ». */
   .tail {
     flex: none;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .separator + .tail {
+    max-inline-size: calc(100% - 3em);
   }
 
   .saving {
@@ -324,6 +334,7 @@
   }
 
   .controls {
+    flex: none;
     display: flex;
     align-self: stretch;
   }

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
@@ -53,7 +53,7 @@ Cài đặt › Dữ liệu › «Hoạt động trên máy này» › «Xóa to
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4), kèm bảng: từng bảng của tệp nhật ký, ai là chủ ghi, xóa hay giữ.
-- `jour_erase_preview` trả số phiên, ngày đầu, ngày cuối, số ghi chú phiên, số việc ghi tay; `jour_erase_all` { `op_id` }. Mỗi chủ xóa bảng của mình trong cùng giao dịch: N6 xóa phiên, quãng, số đếm và các bảng tổng; M8 xóa ghi chú phiên và việc ghi tay.
+- `jour_erase_preview` trả số phiên, ngày đầu, ngày cuối, số ghi chú phiên, số việc ghi tay, `has_wiki_words` và `can_erase` (còn hàng nào sẽ bị xóa không); nút chỉ mờ theo `can_erase`; `jour_erase_all` { `op_id` }. Mỗi chủ xóa bảng của mình trong cùng giao dịch: N6 xóa phiên, quãng, số đếm và các bảng tổng; M8 xóa ghi chú phiên và việc ghi tay.
 - Bất biến 3: đặt `secure_delete`, dọn WAL sau commit; ca thử tìm chuỗi của ghi chú trong byte của mọi tệp nhật ký.
 - Không có Hoàn tác: hộp nói rõ «Không lấy lại được».
 - Tệp báo lỗi của app là thứ khác, tự xóa sau 14 ngày: hộp không nhắc tới.

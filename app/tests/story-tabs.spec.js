@@ -138,7 +138,7 @@ test("P-F18 · 3 · nút về của Soạn thảo mang theo tab đã đứng", a
   await tab(page, REVIEW).click();
   await shows(page, REVIEW, at("review-queue"));
   await go(page, doc);
-  const back = page.getByRole("link", { name: "← Truyện", exact: true });
+  const back = page.getByRole("link", { name: "Về Truyện", exact: true });
   await expect(back).toHaveAttribute("href", at("review-queue"));
   await back.click();
   await shows(page, REVIEW, at("review-queue"));
