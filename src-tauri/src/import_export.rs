@@ -235,6 +235,8 @@ pub(crate) struct VaultImportReady {
     /// Trường khác kiểu giữa máy và gói; còn một trường thì cả lượt nhập bị từ chối.
     conflicts: Vec<import::ImportConflict>,
     story_copy_blocked: Option<import::ImportCopyBlock>,
+    /// Gói cả Thư viện của kho khác, không nhập vào kho đang mở được.
+    other_library: bool,
     job_id: Uuid,
     scope: VaultPackageScope,
     snapshot_commit_seq: i64,
@@ -282,6 +284,7 @@ pub(crate) fn vault_import_preview(
         items: preview.items,
         conflicts: preview.conflicts,
         story_copy_blocked: preview.story_copy_blocked,
+        other_library: preview.other_library,
         job_id: req.op_id.0,
         scope: preview.scope.into(),
         snapshot_commit_seq: preview.snapshot_commit_seq,

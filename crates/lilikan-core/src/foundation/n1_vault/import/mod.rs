@@ -85,6 +85,8 @@ pub struct ImportPreview {
     pub items: Vec<ImportItem>,
     /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
     pub story_copy_blocked: Option<ImportCopyBlock>,
+    /// Gói cả Thư viện của kho khác: xem được nhưng `vault_import` luôn từ chối.
+    pub other_library: bool,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.

@@ -333,11 +333,22 @@
             {/each}
           </ul>
           {@render partial(preview.unsupported)}
+          {#if preview.other_library}
+            <div class="notice" role="note">
+              {t("transfer.import.other_library")}
+            </div>
+          {/if}
           {@render conflictNotice()}
           {@render storyCopy()}
           {#snippet actions()}
             <Button label={t("settings.common.cancel")} onclick={onback} />
-            {#if preview.items.length > 0}
+            {#if preview.other_library}
+              <Button
+                variant="primary"
+                label={t("settings.restore.choose_other")}
+                onclick={() => act("choose")}
+              />
+            {:else if preview.items.length > 0}
               <Button
                 variant="primary"
                 label={t("transfer.import.next")}

@@ -11,6 +11,7 @@ use crate::state::AppState;
 
 mod automatic;
 mod backup;
+mod library;
 
 #[test]
 fn job_status_reads_committed_progress_and_cancel_keeps_done() {

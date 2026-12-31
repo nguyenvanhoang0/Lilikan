@@ -84,19 +84,26 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Bàn giao
 
-Đã đọc 13/13. Phiên đầu làm lõi và lệnh, phiên này nối màn.
+Đã đọc 13/13. Phiên đầu làm lõi và lệnh, phiên hai nối màn, phiên ba sửa theo duyệt vòng 1.
+
+**Sửa vòng 1** (đỏ trên mã cũ: chạy `import-package.spec.js`, `transfer.spec.js` với mã ở `ebca3b63`)
+
+- Gói cả Thư viện: `import-source.ts` hỏi chỗ của từng Doc rồi đọc Chương của Truyện đó, nên một Chương đổi chữ và tên là một mục có tên. Chỉ đổi tên, đổi tên Truyện, sửa bản thảo cũng nêu đúng tên. Không đọc được tên thì vẫn gom theo Doc.
+- Gói cả Thư viện của kho khác: `VaultImportReady` thêm `other_library`; bước xem trước nói lý do và chỉ còn «Chọn tệp khác…».
+- Xung đột định danh có sau khi xem trước không còn bị giấu vì một mục khác đã báo.
+- `package_jobs/library.rs` giữ dạng khóa lõi ghi trên kho thật.
 
 **Đã có**
 
 - Cài đặt › Dữ liệu › «Nhập gói…» mở màn: chọn tệp hoặc thư mục, xem trước theo loại, chọn cách xử lý, thẻ việc nền, khung «Đã nhập {n} mục».
 - `import-session.ts` giữ gói và việc ngoài màn. Chạy lại cùng lựa chọn thì cùng `op_id`; đổi lựa chọn hay xem trước lại thì `op_id` mới; đổi kho thì bỏ hết.
-- `import-source.ts` dựng dữ liệu màn từ `VaultImportReady` và đọc `unresolved_items`: gom chữ và tên của một Chương thành một mục, nêu tên Chương.
+- `import-source.ts` dựng dữ liệu màn từ `VaultImportReady` và đọc `unresolved_items`.
 - Trường lệch kiểu nêu từng tên và khóa Nhập, khóa cả chép Truyện. Mục bị khóa có lý do.
 - Chép cả Truyện chỉ hỏi mục Dùng chung (mục có `using_stories`).
 
 **Điểm nối:** `importSession(app)`; `importPreview(ready)`; `importResult(app, preview, request, receipt)`. Màn thật là `import-package`, bản mẫu là `import-package-sample`.
 
-**Chỗ lệch bản sao B4:** nút «Chọn thư mục gói…», nút «Tạo bản sao cả Truyện», dòng «Theo loại», khung kết quả đều chưa có ở B4. Ngày khác năm ghi đủ năm (HD-259). Hồ sơ Dùng chung nêu cả hai mốc sửa lẫn câu ảnh hưởng. Khung bỏ bóng (HD-265).
+**Chỗ lệch bản sao B4:** nút «Chọn thư mục gói…», nút «Tạo bản sao cả Truyện», dòng «Theo loại», khung kết quả, câu gói của kho khác đều chưa có ở B4. Ngày khác năm ghi đủ năm (HD-259). Hồ sơ Dùng chung nêu cả hai mốc sửa lẫn câu ảnh hưởng. Khung bỏ bóng (HD-265).
 
 **Ngoài Phạm vi sửa:** `App.svelte`, `SettingsPage.svelte`, `i18n/vi.json` vì không có nút «Nhập gói…» thì không vào được màn; `export-markdown.spec.js` một dòng, vì khối «Nhập và xuất» có thêm nút; `import-package.spec.js` mới.
 
@@ -108,4 +115,4 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 **Câu hỏi cho TL:** nhập gói không thuộc công cụ nào bật tắt được, nên màn không có trạng thái «công cụ tắt» mà Hợp đồng nêu. Có cần gắn vào mã tính năng nào không?
 
-**Tiêu hao:** 2 phiên, mỗi phiên quanh mốc 150k ngữ cảnh.
+**Tiêu hao:** 3 phiên, hai phiên đầu quanh mốc 150k ngữ cảnh.

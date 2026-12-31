@@ -77,6 +77,7 @@ export function importPreview(
     items: [...DIFFERING, COLLIDING],
     conflicts: [],
     story: { id: "story-1", title: STORY_TITLE, blocked: null },
+    other_library: false,
     unsupported: [],
   };
   if (situation === "many") {

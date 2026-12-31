@@ -74,6 +74,7 @@ function ready(extra = {}) {
     items: PROFILES,
     conflicts: [],
     story_copy_blocked: null,
+    other_library: false,
     job_id: id(99),
     scope: { kind: "story", id: STORY },
     snapshot_commit_seq: 355,
@@ -380,27 +381,26 @@ test("running again after a cancel keeps the operation, a new choice does not", 
   expect(changed.op_id).not.toBe(first.op_id);
 });
 
+const chapter = (n, title) => ({
+  chapter_id: id(n),
+  doc_id: id(n * 10),
+  volume_id: null,
+  title,
+  kind_id: "main",
+  position_no: n,
+  chapter_no: n,
+  sort_key: String(n),
+});
+const left = (item_key, outcome = { code: "conflict.state" }) => ({
+  item_key,
+  outcome,
+});
+// Mỗi lỗi giả chỉ dùng một lần, nên đặt đủ cho mọi lượt đọc của một ca.
+const always = (command, replace) => Array(12).fill({ command, replace });
+
 test("a chapter edited after the preview is named as not handled", async ({
   page,
 }) => {
-  const chapters = {
-    chapters: [
-      {
-        chapter_id: id(7),
-        doc_id: id(70),
-        volume_id: null,
-        title: "Nước lên",
-        kind_id: "main",
-        position_no: 7,
-        chapter_no: 7,
-        sort_key: "7",
-      },
-    ],
-  };
-  const left = (item_key, outcome = { code: "conflict.state" }) => ({
-    item_key,
-    outcome,
-  });
   const ipc = await openResolve(page, {
     preview: ready({
       items: [...PROFILES, item(9, { identity_conflict: true })],
@@ -418,11 +418,7 @@ test("a chapter edited after the preview is named as not handled", async ({
           left(`chapter:{"chapter_id":"${id(9)}"}`),
         ],
       }),
-      ...Array.from({ length: 12 }, (_, index) => ({
-        command: "libChapterList",
-        callNumber: index + 1,
-        replace: chapters,
-      })),
+      ...always("libChapterList", { chapters: [chapter(7, "Nước lên")] }),
     ],
   });
   await button(page, "Nhập").click();
@@ -435,6 +431,162 @@ test("a chapter edited after the preview is named as not handled", async ({
   expect((await ipc.requests("vaultImportPreview"))[1]).toMatchObject({
     package_path: PACKAGE,
   });
+});
+
+// Khóa đúng dạng lõi ghi cho gói «Sao lưu ngay» của cả Thư viện; `package_jobs/library.rs` giữ dạng đó.
+const docKeys = (doc, version, outcome) => {
+  const at = `"context_id":"${id(500)}","doc_id":"${id(doc)}"`;
+  return [
+    left(`doc_head:{${at}}`, outcome),
+    left(`doc_version_tip:{${at},"version_id":"${id(version)}"}`, outcome),
+  ];
+};
+const LIBRARY = { story_title: null, scope: { kind: "library" } };
+const PLACE = {
+  kind: "chapter",
+  story_id: STORY,
+  story_title: "Mùa gió chướng",
+  volume_id: null,
+  volume_title: null,
+};
+
+async function importLibrary(page, unresolved_items, faults) {
+  const ipc = await openResolve(page, {
+    preview: ready(LIBRARY),
+    faults: [done({ unresolved_items }), ...faults],
+  });
+  await button(page, "Nhập").click();
+  await expect(heading(page)).toHaveText("Đã nhập 13 mục");
+  return ipc;
+}
+
+test("a library package counts one edited chapter once and names it", async ({
+  page,
+}) => {
+  await importLibrary(
+    page,
+    [left(`chapter:{"chapter_id":"${id(2)}"}`), ...docKeys(20, 80)],
+    [
+      ...always("libDocPlaceGet", {
+        ...PLACE,
+        chapter_id: id(2),
+        title: "Nước lên",
+      }),
+      ...always("libChapterList", { chapters: [chapter(2, "Nước lên")] }),
+    ],
+  );
+  await expect(page.getByRole("main")).toContainText(
+    "1 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 2 · Nước lên.",
+  );
+});
+
+test("a library package names a renamed chapter, a story and a draft", async ({
+  page,
+}) => {
+  await importLibrary(
+    page,
+    [
+      // Chỉ đổi tên thì không có bản ghi Doc nào để hỏi chỗ.
+      left(`chapter:{"chapter_id":"${id(3)}"}`),
+      left(`story:{"story_id":"${STORY}"}`),
+      ...docKeys(40, 81),
+    ],
+    [
+      ...always("libShelfList", {
+        stories: [{ story_id: STORY, title: "Mùa gió chướng" }],
+        total_stories: 1,
+        library_context_id: null,
+        library_id: null,
+      }),
+      ...always("libDocPlaceGet", {
+        ...PLACE,
+        kind: "draft",
+        title: "Ghi vội",
+      }),
+      ...always("libChapterList", { chapters: [chapter(3, "Bến cũ")] }),
+    ],
+  );
+  await expect(page.getByRole("main")).toContainText(
+    "3 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 3 · Bến cũ, Truyện “Mùa gió chướng”, Ghi vội.",
+  );
+});
+
+test("records of one item stay one item when its name cannot be read", async ({
+  page,
+}) => {
+  await importLibrary(page, docKeys(20, 80), [
+    ...Array(2).fill({ command: "libDocPlaceGet", code: "notfound.object" }),
+  ]);
+  await expect(page.getByRole("main")).toContainText(
+    "1 mục đã đổi sau khi xem trước nên chưa xử lý: Mục khác.",
+  );
+});
+
+test("an announced collision does not hide one that came later", async ({
+  page,
+}) => {
+  const identity = { code: "conflict.state", detail: { kind: "identity" } };
+  await openResolve(page, {
+    preview: ready({ items: [item(9, { identity_conflict: true })] }),
+    faults: [
+      done({
+        unresolved_items: [
+          ...docKeys(70, 82, identity),
+          ...docKeys(90, 83, identity),
+        ],
+      }),
+      ...[7, 9].map((n) => ({
+        command: "libDocPlaceGet",
+        match: { doc_id: id(n * 10) },
+        replace: { ...PLACE, chapter_id: id(n), title: "" },
+      })),
+      ...always("libChapterList", {
+        chapters: [chapter(7, "Nước lên"), chapter(9, "Đoạn 9")],
+      }),
+    ],
+  });
+  await button(page, "Nhập").click();
+  await expect(page.getByRole("main")).toContainText(
+    "1 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 7 · Nước lên.",
+  );
+});
+
+test("a library package of another vault says so and only picks again", async ({
+  page,
+}) => {
+  await open(page, { preview: ready({ ...LIBRARY, other_library: true }) });
+  await pick(page);
+  const main = page.getByRole("main");
+  await expect(main).toContainText(
+    "Gói cả Thư viện chỉ nhập lại được vào đúng kho đã tạo ra nó",
+  );
+  await expect(button(page, NEXT)).toHaveCount(0);
+  await expect(button(main, "Nhập")).toHaveCount(0);
+  await button(page, "Chọn tệp khác…").click();
+  await expect(button(page, "Chọn thư mục gói…")).toBeVisible();
+});
+
+test("switching vaults drops a package that is still being checked", async ({
+  page,
+}) => {
+  const ipc = await open(page);
+  await ipc.hold("vaultImportPreview", 1);
+  await button(page, "Chọn tệp gói…").click();
+  await expect.poll(ipc.held).toHaveLength(1);
+  await page.evaluate(() => (location.hash = "#/settings/data"));
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  const dialog = page.getByRole("dialog");
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await button(dialog, "Mở kho mới").click();
+  await expect.poll(() => ipc.requests("vaultOpen")).toHaveLength(2);
+  await expect(page).toHaveURL(/#\/library$/);
+  await page.evaluate(() => (location.hash = "#/p/import-package"));
+  await expect(button(page, "Chọn tệp gói…")).toBeVisible();
+  await ipc.release("vaultImportPreview", 1);
+  await expect.poll(ipc.held).toHaveLength(0);
+  await expect(button(page, "Chọn tệp gói…")).toBeEnabled();
+  await expect(heading(page)).toHaveText("Nhập gói");
 });
 
 test("leaving while it runs keeps the job and reports it once", async ({

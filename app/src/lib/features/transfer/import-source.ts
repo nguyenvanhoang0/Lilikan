@@ -1,6 +1,8 @@
 // Dựng dữ liệu của màn nhập gói từ các lệnh thật (phiếu P-E28).
 import type { AppCommands } from "../../bridge/app-commands";
 import { t } from "../../i18n/translate";
+import type { ContextId } from "../../types/gen/ContextId";
+import type { DocId } from "../../types/gen/DocId";
 import type { ImportCopyBlock } from "../../types/gen/ImportCopyBlock";
 import type { ImportItem as CoreItem } from "../../types/gen/ImportItem";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -94,6 +96,7 @@ export function importPreview(ready: VaultImportReady): ImportPreview {
       scope.kind === "story"
         ? { id: scope.id, title, blocked: copyReason(ready.story_copy_blocked) }
         : null,
+    other_library: ready.other_library,
     unsupported: ready.unsupported_codecs.map(partName),
   };
 }
@@ -101,6 +104,30 @@ export function importPreview(ready: VaultImportReady): ImportPreview {
 interface Leftover {
   readonly key: string;
   readonly identity: boolean;
+  // Mọi ID trong khóa, theo thứ tự lõi ghi.
+  readonly ids: readonly string[];
+  readonly chapter: string | null;
+  readonly doc: { readonly id: string; readonly context: string | null } | null;
+}
+
+const UUID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/giu;
+
+// Khóa là `<loại>:<ID>` hoặc `<loại>:{"chapter_id":…,"doc_id":…,"context_id":…}`.
+function leftover(key: string, identity: boolean): Leftover {
+  const field = (name: string) =>
+    new RegExp(`"${name}":"([^"]+)"`, "u").exec(key)?.[1]?.toLowerCase() ??
+    null;
+  const doc = field("doc_id");
+  return {
+    key,
+    identity,
+    ids: key.toLowerCase().match(UUID) ?? [],
+    chapter:
+      field("chapter_id") ??
+      /^chapter:([^{].*)$/u.exec(key)?.[1]?.toLowerCase() ??
+      null,
+    doc: doc === null ? null : { id: doc, context: field("context_id") },
+  };
 }
 
 // `unresolved_items` của biên nhận: `{ item_key, outcome: { code, detail? } }`.
@@ -116,39 +143,132 @@ function leftovers(receipt: JsonValue | null): Leftover[] {
     const { item_key: key, outcome } = entry;
     if (typeof key !== "string") return [];
     return [
-      { key, identity: JSON.stringify(outcome ?? null).includes('"identity"') },
+      leftover(key, JSON.stringify(outcome ?? null).includes('"identity"')),
     ];
   });
 }
-
-const UUID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/giu;
 
 interface Named {
   readonly id: string;
   readonly name: string;
 }
 
-// Chương của Truyện trong gói, tra được bằng cả ID Chương lẫn ID Doc: chữ của Chương nằm ở Doc.
+// Đọc một lượt để lấy tên; không đọc được thì chỉ thiếu tên, mục vẫn được đếm.
+const attempt = <T>(read: Promise<T>): Promise<T | null> =>
+  read.catch(() => null);
+
+// Chương của một Truyện, tra được bằng cả ID Chương lẫn ID Doc: chữ của Chương nằm ở Doc.
 async function readChapters(
   app: AppCommands,
   storyId: string,
-): Promise<Map<string, Named>> {
-  const found = new Map<string, Named>();
-  const { chapters } = await app.libChapterList({
-    story_id: storyId as StoryId,
-    context_id: null,
-    scope: "story",
-    volume_id: null,
-  });
-  for (const { chapter_id: id, doc_id, chapter_no, title } of chapters) {
-    const name =
-      chapter_no === null
-        ? title || t("library.chapter.untitled")
-        : chapterName(chapter_no, title);
-    found.set(id, { id, name });
-    if (doc_id !== null) found.set(doc_id, { id, name });
+  known: Map<string, Named>,
+): Promise<void> {
+  const list = await attempt(
+    app.libChapterList({
+      story_id: storyId as StoryId,
+      context_id: null,
+      scope: "story",
+      volume_id: null,
+    }),
+  );
+  for (const { chapter_id: id, doc_id, chapter_no, title } of list?.chapters ??
+    []) {
+    const named = known.get(id) ?? {
+      id,
+      name:
+        chapter_no === null
+          ? title || t("library.chapter.untitled")
+          : chapterName(chapter_no, title),
+    };
+    known.set(id, named);
+    if (doc_id !== null) known.set(doc_id, named);
   }
-  return found;
+}
+
+// Truyện trên Kệ, đọc hết mọi trang.
+async function readShelf(app: AppCommands): Promise<Map<string, Named>> {
+  const stories = new Map<string, Named>();
+  for (;;) {
+    const page = await attempt(
+      app.libShelfList({
+        offset: stories.size,
+        limit: null,
+        title_filter: null,
+        sort: null,
+      }),
+    );
+    const before = stories.size;
+    for (const { story_id: id, title } of page?.stories ?? [])
+      stories.set(id, {
+        id,
+        name: t("transfer.import.scope_story", {
+          title: title || t("library.story.untitled"),
+        }),
+      });
+    if (
+      page === null ||
+      stories.size === before ||
+      stories.size >= page.total_stories
+    )
+      return stories;
+  }
+}
+
+interface Owners {
+  // Chương, bản thảo và mục đã xem trước, theo ID mục hoặc ID Doc.
+  readonly items: ReadonlyMap<string, Named>;
+  readonly stories: ReadonlyMap<string, Named>;
+}
+
+// Tìm chủ của các bản ghi còn lại. Gói cả Thư viện không nêu Truyện, nên hỏi chỗ của từng Doc trước; chỉ khi còn Chương
+// chưa rõ (mới đổi tên) mới lần lượt đọc các Truyện trên Kệ.
+async function readOwners(
+  app: AppCommands,
+  { items, story, scope }: ImportPreview,
+  left: readonly Leftover[],
+): Promise<Owners> {
+  const known = new Map<string, Named>(
+    items.map(({ id, title }) => [id, { id, name: title }]),
+  );
+  if (left.length === 0) return { items: known, stories: new Map() };
+  const stories = story
+    ? new Map([[story.id, { id: story.id, name: scope }]])
+    : await readShelf(app);
+  const chapters = new Set(
+    left.flatMap(({ chapter }) => (chapter === null ? [] : [chapter])),
+  );
+  const homes = new Set<string>();
+  for (const { doc } of left) {
+    if (!doc?.context || known.has(doc.id)) continue;
+    const place = await attempt(
+      app.libDocPlaceGet({
+        context_id: doc.context as ContextId,
+        doc_id: doc.id as DocId,
+      }),
+    );
+    if (place?.kind === "chapter") {
+      homes.add(place.story_id);
+      const { chapter_id: id, title } = place;
+      const name = title || t("library.chapter.untitled");
+      known.set(doc.id, known.get(id) ?? { id, name });
+      chapters.add(id);
+    } else if (place?.title)
+      known.set(doc.id, { id: doc.id, name: place.title });
+  }
+  for (const id of new Set([...homes, ...stories.keys()])) {
+    if ([...chapters].every((chapter) => known.has(chapter))) break;
+    await readChapters(app, id, known);
+  }
+  return { items: known, stories };
+}
+
+function ownerOf(entry: Leftover, { items, stories }: Owners): Named | null {
+  for (const source of [items, stories])
+    for (const id of entry.ids) {
+      const named = source.get(id);
+      if (named) return named;
+    }
+  return null;
 }
 
 // Kết quả của việc đã xong. Kho đổi sau khi xem trước thì lõi bỏ lại mục đó; một mục có thể để lại nhiều bản ghi nên
@@ -161,29 +281,18 @@ export async function importResult(
 ): Promise<ImportResult> {
   const { story } = preview;
   const announced = preview.items.some(({ collides }) => collides);
-  const left = leftovers(receipt).filter(
-    ({ identity }) => !identity || !announced,
-  );
-  const known = new Map<string, Named>(
-    preview.items.map(({ id, title }) => [id, { id, name: title }]),
-  );
-  if (left.length > 0 && story !== null) {
-    // Không đọc được tên thì vẫn nói còn mục chưa xử lý.
-    const chapters = await readChapters(app, story.id).catch(
-      () => new Map<string, Named>(),
-    );
-    for (const [id, named] of chapters)
-      known.set(id, known.get(named.id) ?? named);
-  }
+  const left = leftovers(receipt);
+  const owners = await readOwners(app, preview, left);
   const unresolved = new Map<string, string>();
-  for (const { key } of left) {
-    const ids: readonly string[] = key.toLowerCase().match(UUID) ?? [];
-    const owner =
-      ids.map((id) => known.get(id)).find((named) => named !== undefined) ??
-      (story !== null && ids.includes(story.id)
-        ? { id: story.id, name: preview.scope }
-        : { id: ids.join() || key, name: t("transfer.kind.unknown") });
-    unresolved.set(owner.id, owner.name);
+  for (const entry of left) {
+    const owner = ownerOf(entry, owners);
+    if (owner) unresolved.set(owner.id, owner.name);
+    // Không rõ của mục nào thì coi là xung đột định danh đã báo ở bước xem trước, nếu bước đó có báo.
+    else if (!entry.identity || !announced)
+      unresolved.set(
+        entry.doc?.id ?? (entry.ids.join() || entry.key),
+        t("transfer.kind.unknown"),
+      );
   }
   // Mục tác giả đã bỏ qua thì màn nói trước rồi.
   for (const { id } of preview.items)

@@ -18,4 +18,8 @@ package_path: string, story_title: string | null, package_utc_ms: number, new_co
 /**
  * Trường khác kiểu giữa máy và gói; còn một trường thì cả lượt nhập bị từ chối.
  */
-conflicts: Array<ImportConflict>, story_copy_blocked: ImportCopyBlock | null, job_id: string, scope: VaultPackageScope, snapshot_commit_seq: number, missing_endpoints: Array<VaultImportEndpoint>, matches: Array<VaultImportMatch>, unsupported_codecs: Array<string>, };
+conflicts: Array<ImportConflict>, story_copy_blocked: ImportCopyBlock | null, 
+/**
+ * Gói cả Thư viện của kho khác, không nhập vào kho đang mở được.
+ */
+other_library: boolean, job_id: string, scope: VaultPackageScope, snapshot_commit_seq: number, missing_endpoints: Array<VaultImportEndpoint>, matches: Array<VaultImportMatch>, unsupported_codecs: Array<string>, };

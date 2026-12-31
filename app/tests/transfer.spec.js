@@ -627,6 +627,16 @@ test.describe("geometry", () => {
       await expect(heading(page)).toHaveText("Nhập gói · 501 mục cần bạn chọn");
       const rows = table(page).getByRole("row");
       await expect(rows).toHaveCount(502);
+      // Hàng ngoài khung nhìn chưa vẽ, hàng trong khung thì có.
+      const painted = (row) =>
+        row
+          .getByRole("cell")
+          .first()
+          .evaluate((node) =>
+            node.checkVisibility({ contentVisibilityAuto: true }),
+          );
+      await expect.poll(() => painted(rows.nth(1))).toBe(true);
+      expect(await painted(rows.last())).toBe(false);
       const before = await box(rows.first());
       const pageTopBefore = await pageTop(page);
       await table(page).hover();

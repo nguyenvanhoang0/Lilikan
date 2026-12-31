@@ -50,6 +50,8 @@ export interface ImportPreview {
     readonly title: string;
     readonly blocked: string | null;
   } | null;
+  // Gói cả Thư viện của kho khác: lõi luôn từ chối nhập.
+  readonly other_library: boolean;
   // Tên các phần của gói mà bản Lilikan này chưa hiểu.
   readonly unsupported: readonly string[];
 }
