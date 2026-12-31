@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
 
 ## Mục lục đọc
 
@@ -34,7 +34,7 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Đã đăng v1, đang viết v2 khác v1 | «đã sửa sau khi đăng»; đã có lần đăng v2 thì so với lần gần nhất ở nơi mặc định |
+| 2 | Đã đăng v1, đang viết v2 khác v1 | «đã sửa sau khi đăng»; đã có lần đăng v2 thì so với lần gần nhất ở cùng nơi đăng |
 | 3 | Lần đăng chưa gắn bản nào; bản đã đăng không còn đọc được | cờ trống, không đoán |
 | 4 | Xác nhận sẵn sàng rồi viết thêm trong cùng buổi | cờ «đã sửa sau khi xác nhận» đúng; trả kèm giờ lưu và tên của bản đã xác nhận |
 | 5 | Chỉ đổi tên Chương, thêm ghi chú | không là sửa chữ |
