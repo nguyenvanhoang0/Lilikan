@@ -148,7 +148,8 @@ Kiểu xem danh sách.
 - **Chưa dựng được:** `vault.locked` khi đang ở Thư viện chỉ thử trên cầu mẫu, chưa thử trên kho thật.
 - **Chưa thử đủ:** Mục tiêu có ca cho gõ tìm bằng bàn phím và chữ đang ghép, chưa đi trọn một lượt chỉ bằng bàn phím với bộ gõ thật.
 - **Còn biết:** tab Wiki, Timeline ở kho chỉ đọc vẫn có dải riêng của màn đó, cùng câu với dải đầu trang.
-- **Tiêu hao:** không đo được hạn mức; hai phiên.
+- **Lấy main 31/12 chiều (310522-27177):** gỡ xung đột với P-E78 (#1608) ở `LibraryPage.svelte`. Dòng «Kho của bạn ở…» và nhắc cùng ổ nằm dưới đầu trang mới; «Đã có truyện ở máy khác?» ở màn kho trống. «Bộ công cụ cho Truyện mới» chỉ còn ở ⋯. `studio-flush.spec.js` đổi tên nút thành «+ Tạo Truyện». Chưa có báo cáo duyệt nào nên không sửa gì khác.
+- **Tiêu hao:** không đo được hạn mức; ba phiên.
 
 **Câu hỏi cho TL** (TL trả lời 31/12 11:41: giữ cả ba lựa chọn dưới đây)
 
