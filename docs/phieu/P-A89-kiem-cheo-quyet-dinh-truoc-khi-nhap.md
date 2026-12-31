@@ -97,4 +97,11 @@ Giao diện; phục hồi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** dừng ở mốc ngữ cảnh (phien-code.md §3) khi mới đọc xong. **Chưa có mã, chưa có ca đỏ**; nhánh chỉ có commit nhận phiếu và mục này. Đã đọc 11/11.
+- **Kế hoạch viết mã** theo từng hàng, có tên hàm và số dòng: thân PR [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650). Đọc kế hoạch rồi viết ngay, không cần mở lại cả `reconcile.rs`.
+- **Đọc ngoài mục lục:** `reconcile.rs`, `reconcile/children.rs`, `reconcile/unfinished.rs`, `items.rs`, `apply/modules.rs` (đường quyết định và ánh xạ nằm rải ở đó); báo cáo mô phỏng #1631.
+- **Kiểm đã chạy:** `tools/check_*.py`. Chưa chạy `cargo`, vì chưa có mã.
+- **Môi trường:** `setup_env.sh` dừng ở bước tải Chromium vì mạng chặn `cdn.playwright.dev`; phần Rust, pnpm, Python đã dựng xong. Phiếu này không cần Chromium: dùng `--no-ui`.
+- **Câu hỏi cho TL:** (1) Mệnh đề **mới** của gói trỏ hồ sơ đã gộp ở máy: từ chối thì tác giả không có mục nào để đổi lựa chọn. Đề xuất chỉ từ chối mục chọn **Lấy** đúng như phiếu ghi. (2) Hàng 1: gói giống hệt, tác giả chỉ Sao chép một mệnh đề không khác gì. Mục đó không nằm trong danh sách của xem trước; đề xuất chỉ nêu mục bị kéo bởi mục **đang có trong danh sách**, để nhập lại cùng gói vẫn ra 0 mục.
+- **Đề xuất:** tách phiếu thành Phần 1 cùng hàng 3, 5 và một phiếu riêng cho hàng 1. Riêng phần đọc đã gần hết ngân sách một phiên.
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 200k; % hạn mức không đo được.
