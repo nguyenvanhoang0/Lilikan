@@ -265,6 +265,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C42](P-C42-bo-thu-giao-dien-chay-tren-ban-da-goi.md) | Bộ thử giao diện chạy trên bản đã đóng gói, không qua máy chủ dựng | C | Đợt 3 (hạ tầng) | L | Thường | CI | — |
 | [P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) | Bộ kiểm ranh giới chặn được vi phạm thật; danh sách lệnh khớp hợp đồng; gom bốn chỗ mã chép đôi | C | Đợt 3 (dọn lỗi) | M | Thường | Hợp đồng | — |
 | [P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md) | Lõi: mốc tiến độ của mục tiêu theo đúng tài liệu; ba cảnh cuối không tải cả Truyện; một hàm đếm tiếng, một danh sách cột | C | Đợt 3 (dọn mã) | M | Cơ chế | Cơ chế (N3, M8), Hợp đồng | — |
+| [P-C45](P-C45-chia-doi-job-loi-rust.md) | CI: chia job Lõi Rust thành hai phần chạy song song | C | Đợt 3 (dọn CI) | S | Thẳng | CI | P-C22, P-C23 |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
