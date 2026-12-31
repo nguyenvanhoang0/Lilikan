@@ -147,13 +147,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-137 | 🟡 | Ý tưởng | Ô «Nội dung» viền 1,28 đến 1,61 : 1, trong hộp «Ghi ý» trông như bị khóa; P-F42 chỉ sửa `TextField` | TL nhận: P-F45 |
 | HD-138 | 🟡 | Ý tưởng | Số đo cột chi tiết: «Đóng chi tiết» 118 px thay «×», tiêu đề «Tag», «Nơi dùng» khác cỡ, «Lưu trữ» rộng 335 px | TL nhận: P-F45 |
 | HD-139 | 🟡 | Ý tưởng | Gợi ý tên Wiki trong ý, «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên: chưa phiếu nào nhận | bỏ: để sau bản đầu (Kế hoạch mục 4 câu 9) |
-| HD-140 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Bấm Tab trong ô ghi ý: con trỏ về `body`, ô kẹt trên bài, Esc không đóng; nên vào P-E29 | TL nhận: P-F45 |
+| HD-140 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Bấm Tab trong ô ghi ý: con trỏ về `body`, ô kẹt trên bài, Esc không đóng; nên vào P-E29 | TL nhận: P-F45; ở app thật ô hết kẹt, phần còn lại ở HD-370 |
 | HD-141 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, kho bận: chấm thẻ không có phản ứng gì; P-E61 chưa nói lỗi ghi hiện ở đâu | TL nhận: P-E61 |
 | HD-142 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | «Gắn vào Chương…» ở bộ lọc mặc định luôn mở hộp có nút «Gắn» mờ, vì ý nào cũng đã gắn | TL nhận: P-F45 |
 | HD-143 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Viền bốn nút chấm và khung «Chưa có ý» chỉ 1,22 đến 1,87 : 1; P-E55 chưa kể nút riêng này | TL nhận: P-F45, P-E61 |
 | HD-144 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, bảng Ý tưởng: «Thử lại» xong focus về `body`, phím G không ăn | TL nhận: P-F45, P-E61 |
 | HD-145 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt ý của Truyện mà đường dẫn vẫn ghi «Thư viện › Ý tưởng», không nêu tên Truyện | TL nhận: P-E61 |
-| HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | TL nhận: P-F45 |
+| HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | TL nhận: P-F45; đã có câu báo, còn thiếu «Xem ý vừa ghi» |
 | HD-147 | 🟠 | Wiki: danh sách, hồ sơ | «Quay lại» từ hồ sơ mở qua liên kết về thẳng Thư viện, bỏ qua hồ sơ vừa đọc; `samePlace` ở `App.svelte` không so `id` | TL nhận: P-F54 |
 | HD-148 | 🟠 | Wiki: danh sách, hồ sơ | Không có ô sắp xếp, chỉ xếp theo tên; chưa có phiếu | TL nhận: P-F54 |
 | HD-149 | 🟠 | Wiki: danh sách, hồ sơ | Đổi «Số mục mỗi trang» không có tác dụng, danh sách luôn 24 hàng | TL nhận: P-F54 |
@@ -366,12 +366,19 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-356 | 🟡 | Cài đặt › Dữ liệu | Dựng lại xong, đóng hộp kết quả thì focus về `body`; nên vào P-F42 | TL nhận: P-F42 (Phần 2) |
 | HD-357 | 🟡 | Cài đặt › Dữ liệu | «Không thấy thư mục kho» cùng cỡ, cùng màu với câu mô tả, không có dấu báo; nên vẽ thêm ở B4 | TL nhận: P-F42 (Phần 2) |
 | HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | TL nhận: P-F42 (hàng 2l) |
-| HD-359 | 🟡 | Cài đặt soạn thảo (mẫu) | Công tắc không có chữ «Bật», «Tắt» (A1.1); P-F42 mới nhận cho nhóm Dữ liệu; nên sửa một lần ở `Switch`, vào P-F42 | mở |
+| HD-359 | 🟡 | Cài đặt soạn thảo (mẫu) | Công tắc không có chữ «Bật», «Tắt» (A1.1); P-F42 mới nhận cho nhóm Dữ liệu; nên sửa một lần ở `Switch`, vào P-F42 | TL nhận: P-F42 (hàng 10) |
 | HD-360 | 🟡 | Cài đặt soạn thảo (mẫu) | Hai dòng ngoặc ngược thứ tự A0; P-E57 chưa nói đặt ở khối nào; nên thêm một câu vào P-E57 | mở |
-| HD-361 | 🟠 | Ý tưởng | Hộp chọn Truyện và Gắn nơi dùng: gõ tìm xong, ↓ không vào danh sách, Enter không chọn (A11); `StoryDialog` Wiki cũng dùng | mở |
-| HD-362 | 🟡 | Ý tưởng | Mục đang chọn trong hai hộp đó không có ✓, nền chỉ 1,15 đến 1,26 : 1; Tương phản cao mất hẳn; nên vào P-F42 | mở |
-| HD-363 | 🟡 | Ý tưởng | «Dùng chung trong Truyện»: mỗi Truyện một nút dài 191 px giống hệt nhau, tên dài xuống sáu dòng; nên vào P-F45 | mở |
-| HD-364 | 🟡 | Ý tưởng | Cột chi tiết phải cuộn thì ô «Vòng đời» bị ép còn 24 px | mở |
-| HD-365 | 🟡 | Ý tưởng | Nơi chứa và «Sao chép từ…» dính thành một câu dưới tên ý; nên vào P-F45 | mở |
-| HD-366 | 🟡 | Ý tưởng | Ý chưa đặt tên: đầu hộp in lại cả ý, 600 ký tự chiếm chín dòng | mở |
-| HD-367 | 🟡 | Ý tưởng | Kho chưa có Truyện: «Dùng trong Truyện…», «Sao chép để dùng riêng…» mờ mà không nói vì sao | mở |
+| HD-361 | 🟠 | Ý tưởng | Hộp chọn Truyện và Gắn nơi dùng: gõ tìm xong, ↓ không vào danh sách, Enter không chọn (A11); `StoryDialog` Wiki cũng dùng | TL nhận: P-F45 (hàng 9c) |
+| HD-362 | 🟡 | Ý tưởng | Mục đang chọn trong hai hộp đó không có ✓, nền chỉ 1,15 đến 1,26 : 1; Tương phản cao mất hẳn; nên vào P-F42 | TL nhận: P-F42 (hàng 2e) |
+| HD-363 | 🟡 | Ý tưởng | «Dùng chung trong Truyện»: mỗi Truyện một nút dài 191 px giống hệt nhau, tên dài xuống sáu dòng; nên vào P-F45 | TL nhận: P-F45 (hàng 9d) |
+| HD-364 | 🟡 | Ý tưởng | Cột chi tiết phải cuộn thì ô «Vòng đời» bị ép còn 24 px | TL nhận: P-F45 (hàng 9e) |
+| HD-365 | 🟡 | Ý tưởng | Nơi chứa và «Sao chép từ…» dính thành một câu dưới tên ý; nên vào P-F45 | TL nhận: P-F45 (hàng 9g) |
+| HD-366 | 🟡 | Ý tưởng | Ý chưa đặt tên: đầu hộp in lại cả ý, 600 ký tự chiếm chín dòng | TL nhận: P-F45 (hàng 9h) |
+| HD-367 | 🟡 | Ý tưởng | Kho chưa có Truyện: «Dùng trong Truyện…», «Sao chép để dùng riêng…» mờ mà không nói vì sao | TL nhận: P-F45 (hàng 9i) |
+| HD-368 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Trang Tìm kiếm: Esc đóng hộp «Ghi ý» thì rời luôn trang, chữ gõ tiếp vào bản thảo (`SearchPage.svelte:729`); chưa có phiếu | mở |
+| HD-369 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Hộp «Gắn nơi dùng» mở ra với con trỏ ở ×: Enter là đóng, chưa gắn; nên vào P-F45 hàng 9c | mở |
+| HD-370 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Tab, Shift+Tab ra khỏi ô ghi ý: con trỏ sang thanh trạng thái, ray; hàng 10 của P-F45 làm đúng chữ thì bàn phím không tới được «Gắn vào», cần sửa | mở |
+| HD-371 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Kho chỉ đọc: Ctrl+Shift+I trong Soạn thảo im lặng, ⋯ mất lệnh «Ghi ý nhanh» thay vì mờ; nên vào P-F45 | mở |
+| HD-372 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Đang ghi ý: ô không có dấu gì, chữ gõ thêm bị bỏ; nên vào P-F45 | mở |
+| HD-373 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Nháp chưa đặt tên: ô ghi ý ghi «Bản thảo chưa đặt tên» trong khi tab ghi dòng đầu; nên vào P-F45 | mở |
+| HD-374 | 🟡 | Ghi ý nhanh, cột Ý tưởng | «Xem ý của cả Truyện» ở Truyện chưa có ý: «Không có mục khớp bộ lọc.», không nút nào; nên vào P-F45 | mở |
