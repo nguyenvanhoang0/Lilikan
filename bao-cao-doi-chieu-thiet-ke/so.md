@@ -79,7 +79,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | TL nhận: P-F20 |
 | HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | TL nhận: P-F20 |
 | HD-71 | 🟠 | Viết tiếp và thanh trạng thái | Thanh trạng thái chỉ có ở Soạn thảo; TL chọn sửa app hay thiết kế | mở, chờ chủ dự án |
-| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | TL nhận: P-F20 (dòng trong ⋯), P-E27 (nối Số tiếng); P-E25 TL nhắc ở #1262 |
+| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | đã sửa một phần 30/12 (Số tiếng, Phiên bản: P-E27, P-E25); TL nhận: P-F20 (dòng trong ⋯); còn Vị trí đoạn, nên vào P-F72 |
 | HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | TL nhận: P-F20 |
 | HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | TL nhận: P-F01 |
 | HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F20 |
@@ -330,11 +330,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-320 | 🟡 | Soạn thảo: tab và khung | Đóng bản chính xong focus ở «Chọn Chương…», Enter không viết tiếp được | TL nhận: P-F83 |
 | HD-321 | 🟡 | Soạn thảo: tab và khung | Kho chỉ đọc: thanh trạng thái ghi «✎ Quyền sửa», hộp đóng tab ghi «Lưu và đóng tab» | TL nhận: P-F83 |
 | HD-322 | 🟡 | Soạn thảo: tab và khung | Tương phản cao: tab con nào cũng gạch chân, mất chấm quyền sửa; nên vào P-F42 | TL nhận: P-F42 |
-| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | mở |
-| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | mở |
-| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | mở |
-| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | mở |
-| HD-327 | 🟡 | Ray và cột công cụ | Cảnh «Cần gắn lại» cùng màu, cùng viền với cảnh thường; A0 có ⚠; nên vào P-F67 | mở |
-| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | mở |
-| HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | mở |
-| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | mở |
+| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | TL nhận: P-F85 |
+| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | TL nhận: P-F85 |
+| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | TL nhận: P-F85 |
+| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | TL nhận: P-F85 |
+| HD-327 | 🟡 | Ray và cột công cụ | Cảnh «Cần gắn lại» cùng màu, cùng viền với cảnh thường; A0 có ⚠; nên vào P-F67 | TL nhận: P-F67 |
+| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | TL nhận: P-F85 |
+| HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | TL nhận: P-F05 |
+| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F85 |
+| HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | mở |
+| HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | mở |
+| HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | mở |
