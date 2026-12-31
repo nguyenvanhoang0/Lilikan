@@ -216,6 +216,8 @@ pub(super) fn scene_time(db: &Connection, context: Uuid, scene: Uuid) -> Result<
                     end_mark: None,
                     start_world_min: r.get("start_world_min")?,
                     end_world_min: r.get("end_world_min")?,
+                    start_length_min: r.get("start_length_min")?,
+                    end_length_min: r.get("end_length_min")?,
                     shown_calendar_id: optional_id(r, "shown_calendar_id")?,
                     calendar_link_hidden: r.get("calendar_link_hidden")?,
                     updated_utc_ms: r.get("updated_utc_ms")?,

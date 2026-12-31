@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/extensions.ts` | dòng 1–130 | 1–130 | 572 |
+| 1 | `app/src/lib/editor/extensions.ts` | dòng 1–130 | 1–130 | 585 |
 | 2 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–107 | 1–107 | 549 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 25–190 | 25–190 | 590 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 24–45 | 24–45 | 699 |

@@ -120,6 +120,15 @@ pub(crate) fn cfg_scope_get(
     configuration::cfg_scope_get(&state.session()?.vault, req)
 }
 
+/// Đặt hoặc bỏ thiết lập riêng của Truyện, Quyển. Lỗi đi nguyên mã lõi.
+#[tauri::command(async)]
+pub(crate) fn cfg_scope_set(
+    state: State<'_, AppState>,
+    req: configuration::CfgScopeSetReq,
+) -> Result<configuration::CfgScopeSetRes, AppError> {
+    configuration::cfg_scope_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct CfgToolsGetReq {

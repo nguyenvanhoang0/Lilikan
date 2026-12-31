@@ -9,11 +9,11 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import StoryDialog from "../../ui/overlay/StoryDialog.svelte";
   import type { AttachOutcome } from "./actions";
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
   import { PendingOp } from "./pending-op";
-  import StoryDialog from "./StoryDialog.svelte";
   import { noteOff, offerUndo } from "./undo";
 
   interface Props {
@@ -198,8 +198,18 @@
   crumb={t("ideas.attach.crumb", { title })}
   hint={t(`ideas.${mode}.hint`)}
   submitLabel={t(`ideas.${mode}.submit`)}
+  labels={{
+    search: t("ideas.stories.search"),
+    list: t("ideas.stories.label"),
+    loading: t("ideas.stories.loading"),
+    empty: t("ideas.stories.empty"),
+    noMatch: t("ideas.stories.no_match"),
+    cancel: t("ideas.attach.cancel"),
+    retry: t("ideas.live.retry"),
+  }}
   load={rows}
   onsubmit={submit}
+  formatError={message}
 />
 
 <Dialog

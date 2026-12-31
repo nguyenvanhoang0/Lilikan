@@ -206,7 +206,8 @@ fn update_relinks_anchors_through_the_registered_hooks() {
     assert_eq!(moved.binding_no, 2);
     assert_eq!(moved.attachment, Attachment::Relinked);
     assert_eq!(json!(moved.range.revision_id), saved["revision_id"]);
-    assert_eq!((moved.range.start.offset, moved.range.end.offset), (5, 18));
+    // Vai của cảnh là vùng hai đầu: mở ở đầu đoạn thì nhận chữ thêm ở đầu đoạn (P-G36).
+    assert_eq!((moved.range.start.offset, moved.range.end.offset), (0, 18));
 }
 
 // Nghiệm thu P-B41: dùng sổ bộ chiếu đã gắn lúc mở kho.

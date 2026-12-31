@@ -34,8 +34,8 @@ use crate::{
         catalog::initialize_scope,
         commands::{WikiSectionMoveReq, wiki_section_move},
         copy::copy_profile,
-        lifecycle::{merge_profiles, purge_profile, undo_merge},
-        profile::{NewProfile, archive_profile, create_profile, get_profile, restore_profile},
+        lifecycle::purge_profile,
+        profile::{NewProfile, archive_profile, create_profile, restore_profile},
         scope::reference_profile,
         section::{
             Change, ProfileSection, add_catalog_section, change, create_section_body,
@@ -43,6 +43,8 @@ use crate::{
         },
     },
 };
+
+mod merging;
 
 const LIBRARY: Uuid = Uuid::from_u128(1);
 const PANE: &str = "main";
@@ -204,10 +206,14 @@ fn add_story(vault: &Vault) -> Uuid {
 }
 
 fn add_profile(vault: &Vault, scope_id: Uuid) -> Uuid {
+    add_titled(vault, scope_id, "Ông Sáu")
+}
+
+fn add_titled(vault: &Vault, scope_id: Uuid, title: &str) -> Uuid {
     let request = NewProfile {
         op_id: OpId::new(),
         scope_id,
-        title: "Ông Sáu",
+        title,
         type_codes: &[],
     };
     let id = create_profile(vault, &request, 2).unwrap();
@@ -564,36 +570,6 @@ fn copying_one_profile_gives_the_copy_its_own_bodies() {
         write_text(&editor, copied, "Sửa ở bản sao").unwrap();
         assert_eq!(text(source, "overview"), "Lái đò");
     }
-}
-
-#[test]
-fn merging_a_profile_with_a_body_is_refused() {
-    // Nghiệm thu P-K07 ca 13, phần gộp, tới khi có P-K09.
-    let (directory, vault) = vault();
-    let elsewhere = add_profile(&vault, STORY);
-    body(&vault, elsewhere, "overview");
-    set_subsection_hidden(&vault, elsewhere, "overview", true).unwrap();
-    assert_eq!(
-        code_of(merge_profiles(&vault, OpId::new(), elsewhere, HANH, 5)),
-        "conflict.state"
-    );
-    assert_eq!(get_profile(&vault, elsewhere).unwrap().id, elsewhere);
-
-    // Bài ở đích giữ nguyên qua gộp và hoàn tác, vì gộp không đụng mục của đích.
-    let doc = section(&vault, elsewhere, "overview").body_doc_id;
-    let merge = merge_profiles(&vault, OpId::new(), OTHER_PROFILE, elsewhere, 6).unwrap();
-    undo_merge(&vault, merge, 7).unwrap();
-    assert_eq!(section(&vault, elsewhere, "overview").body_doc_id, doc);
-    let orphan: i64 = directory
-        .workspace()
-        .query_row(
-            "SELECT count(*) FROM docs d WHERE d.doc_kind = 'body'
-               AND NOT EXISTS (SELECT 1 FROM wiki_sections s WHERE s.body_doc_id = d.doc_id)",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap();
-    assert_eq!(orphan, 0);
 }
 
 #[test]

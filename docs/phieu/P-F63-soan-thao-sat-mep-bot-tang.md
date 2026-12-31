@@ -4,27 +4,27 @@
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
 - **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483). TL chốt 30/12 theo mô phỏng vòng 2 [#1492](https://github.com/nguyenvanhoang0/Lilikan/pull/1492).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 138 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 80 |
-| 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 49 |
-| 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 100 |
-| 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 684 |
-| 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 292 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1659–1726 | 1659–1726 | 256 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 2015–2060 | 2015–2060 | 209 |
+| 3 | `app/src/app/App.svelte` | dòng 479–492 | 479–492 | 45 |
+| 4 | `app/src/app/App.svelte` | dòng 2056–2099 | 2056–2099 | 117 |
+| 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 730 |
+| 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 313 |
 | 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1386–1402 | 1386–1402 | 63 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 990–1059 | 990–1059 | 182 |
-| 10 | `app/src/app/DocTitle.svelte` | dòng 1–77 | 1–77 | 292 |
-| 11 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 664–676 | 664–676 | 53 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 990–1059 | 990–1059 | 243 |
+| 10 | `app/src/app/DocTitle.svelte` | dòng 1–77 | 1–77 | 285 |
+| 11 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 146 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 664–676 | 664–676 | 70 |
 
 ## Mục tiêu
 
@@ -70,16 +70,18 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
-- [ ] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
+- [x] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1521 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên Windows ở 125 %, kéo cửa sổ bằng dải khung.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -87,4 +89,18 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12; ngoài mục lục: `StudioTabs.svelte`, `layout.ts`, `EditableTitle.svelte`, `ToolRail.svelte` (nơi nối).
+- **Kết quả:** thanh định dạng ở 1.440 px từ 158 px lên 80 px. Dải khung và tên cửa sổ theo khung vừa viết của tab đang mở; tab Cần xử lý, Tiến độ của trang Truyện ghi «Thư viện · tên Truyện» (TL 30/12). ⋯ và Bảng lệnh (Sao chép, Xuất) làm trên đúng tài liệu đó. Kiểu chữ của tên bài ở lớp chung `.title` của `PaperHead`; tờ giấy bên trong khung để P-F01.
+- **Nối với `main`:** «← Về Chương N đang viết» (P-E81) đứng cạnh «←». Cột nằm đè (P-F14) bắt đầu dưới hàng tab, vì nó che mất ⋯ ở 900 px (ca «export card» đỏ trước khi sửa).
+- **Bộ thử:** `studio-flush.spec.js`: 12 ca đỏ trên mã cũ; «mười hai tab», «chỗ cuộn trong Chương dài» và «tên bài hai khung giống nhau» là hồi quy; ca bản cũ chưa chạy trên mã cũ. F2 từ vùng viết: ca đỏ trước (HD-275). `navbar.spec.js:145` đỏ ở CI, nay xanh, không sửa ca.
+- **Bộ thử cũ đã đổi:** chỗ tìm nút về, ⋯, ô tên. Ngoài chỗ tìm: tiêu đề nhóm của ⋯; Shift+Tab từ vùng viết qua tên và bút trước; số đo kiểu Có khe giảm 32 px (`layout.test.js`, `tabs.test.js`, `studio-tabs.spec.js`). `tool-column.spec.js`: vùng viết rộng thêm 64 px nên ở 1.100 px cột mặc định đứng cạnh (vùng viết còn trên 560 px); ba ca nằm đè chuyển sang 1.036 px, thêm ca 1.100 px.
+- **Chỗ lệch bản sao:** A19 §2 ghi cắt ở giữa, mã cắt phần đầu trước rồi cuối tên (ca 4). Khung So sánh chỉ đứng cạnh bài khi đủ chỗ cho Ba cột, thiếu thì sang tab riêng.
+- **Chưa kiểm:** Windows, tỉ lệ 125 và 150 %, sáu chủ đề, Telex và VNI thật; hình theo canvas ([nợ hình](../phat-trien/no-hinh/P-F63.md)).
+- **Câu hỏi cho TL:**
+  1. Ngưỡng So sánh theo Ba cột có đúng ý không?
+  2. «Xuất» ở khung bản cũ xuất Chương hiện tại, vì lệnh xuất không nhận mốc. Giữ hay ẩn?
+  3. Trang Truyện ghi «Mùa gió chướng», tab của nó ghi «Thư viện · Mùa gió chướng»: có muốn một kiểu không?
+  4. Quyển chưa đặt tên hiện «Chưa đặt tên» trên dải khung. Cần số Quyển không?
+- **Tiêu hao:** 2 phiên.
+
+**Đóng phiếu (TL, 30/12):** PR #1521 đã gộp vào `main` qua PR ghép #1608. Bốn câu ở Bàn giao: ngưỡng So sánh theo P-F69 (`planComparison`); khung bản cũ giữ Xuất; đường dẫn và «Chưa đặt tên» giữ như đã làm. Các ca thử còn thiếu sang P-F88.

@@ -37,7 +37,8 @@
                 "scene_id": null,
                 "world_min": null
               },
-              "note": null
+              "note": null,
+              "before_story": false
             }
           ]
         }
@@ -77,7 +78,8 @@
                 "scene_id": null,
                 "world_min": null
               },
-              "note": null
+              "note": null,
+              "before_story": false
             }
           ]
         }
@@ -126,7 +128,8 @@
                   "scene_id": null,
                   "world_min": null
                 },
-                "note": null
+                "note": null,
+                "before_story": false
               }
             ]
           }

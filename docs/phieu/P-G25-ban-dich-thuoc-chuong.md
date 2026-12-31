@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch, Thư viện, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254.
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G25`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G25`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,14 +18,14 @@
 | 3 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 70–100 | 70–100 | 839 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 88–110 | 88–110 | 92 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 208–303 | 208–303 | 451 |
-| 6 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 366–418 | 366–418 | 163 |
-| 7 | `crates/lilikan-core/src/modules/m10_tr/create.rs` | dòng 92–128 | 92–128 | 140 |
+| 6 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 366–418 | 366–418 | 168 |
+| 7 | `crates/lilikan-core/src/modules/m10_tr/create.rs` | dòng 92–128 | 92–128 | 139 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 86–190 | 86–190 | 409 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 112–275 | 112–275 | 572 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 112–275 | 112–275 | 563 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–407 | 335–407 | 205 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 25–59 | 25–59 | 112 |
 | 12 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 108–126 | 108–126 | 104 |
-| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 269 |
+| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 225 |
 
 ## Mục tiêu
 
@@ -53,6 +53,7 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 | 7 | Ghi lần đăng cho bản tiếng Anh ở nơi đăng tiếng Anh | được; Tiến độ tiếng Việt không đổi |
 | 8 | Bản dịch tạo trước phiếu này (chỉ có liên kết nguồn) | lượt đọc vẫn trả đúng, để an toàn khi nhập gói; không migration (app chưa có màn nào tạo bản dịch) |
 | 9 | Đọc trạng thái mọi Chương | một lượt trả **mọi ngôn ngữ**: mỗi Chương kèm danh sách bản dịch, trạng thái theo phiên bản đang viết của từng bản (chưa rà, đã rà, cần rà, thiếu bản nguồn); số câu SQL không theo số Chương |
+| 9c | Bản dịch vừa tạo, chưa có chữ nào; bản gốc sửa tiếp | mỗi bản dịch kèm cờ `has_text`; bản trống không bao giờ «cần rà» |
 | 9b | Bản gốc có v2, sửa ở v2, bản dịch gắn v1 | «cần rà» kèm dấu «nguồn đã có v2»; không tự đổi nguồn. Chưa rà mà nguồn đã đổi cũng là «cần rà» |
 | 10 | Tìm kiếm, số tiếng của Chương và Truyện, mục tiêu, xuất Truyện | **độ dài** Chương, Truyện không cộng bản dịch; Sản lượng và mục tiêu viết vẫn tính chữ dịch như nay (TL chọn, chủ dự án đổi được); xuất vẫn chỉ lấy Doc chính |
 | 10b | Tìm một câu tiếng Anh có trong bản dịch của Chương 12 | ra kết quả ở Chương 12 kèm «EN»; nay chữ của bản có vai `translation` không tìm ra |
@@ -73,7 +74,7 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 - **`tr_source_clear`** { `op_id`, `context_id`, `doc_id` }: bỏ đánh dấu **cả tài liệu**, gỡ nguồn của mọi phiên bản và đưa Doc về bản thảo trong một giao dịch. **Một** migration ở `m10_tr/`: thêm `cleared_op_id`, `cleared_utc_ms` (đều để trống được) vào `tr_sources`; gói chỉ ghi khi có. Gửi lại cùng `op_id` thì trả kết quả cũ, khác tài liệu thì `conflict.state`.
 - **`tr_source_clear_undo`** { `op_id`, `target_op_id` }: bật lại đúng các lần gắn đã gỡ, nên dấu «đã rà» còn nguyên; Doc về lại Chương. Giữa chừng đã gắn nguồn khác thì `conflict.state`.
 - **Tạo phiên bản mới từ một phiên bản dịch** (cột Phiên bản): nguồn đi theo trong cùng giao dịch, trạng thái «chưa rà», qua một điểm nối ở `n4_versions/` cùng khuôn với ca 2.
-- **`tr_story_status`** { `context_id`, `story_id` } trả theo thứ tự kể: mỗi Chương kèm danh sách bản dịch { `doc_id`, `language_tag`, `title`, `status` (`unreviewed`, `reviewed`, `needs_review`, `source_missing`, `unsourced`), `source_has_newer_version` }.
+- **`tr_story_status`** { `context_id`, `story_id` } trả theo thứ tự kể: mỗi Chương kèm danh sách bản dịch { `doc_id`, `language_tag`, `title`, `status` (`unreviewed`, `reviewed`, `needs_review`, `source_missing`, `unsourced`), `has_text`, `source_has_newer_version` }.
 - **Ca 10b, 10c:** kết quả tìm thêm `language_tag` không bắt buộc, chỉ có khi khớp ở bản dịch. `doc_place` của Doc vai `translation` trả tên của chính Doc kèm vai; đổi tên thì đổi tên Doc.
 - Chương có bản chính trống mà đã có bản dịch thì **không** coi là Chương trống để dùng lại.
 - Ca 10: phần Sản lượng, xuất, tiến độ nay đã lọc theo vai, là ca hồi quy; chỉ sửa chỗ thật sự cộng nhầm.

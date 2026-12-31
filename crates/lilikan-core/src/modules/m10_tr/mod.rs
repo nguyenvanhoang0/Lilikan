@@ -4,6 +4,7 @@ mod codec;
 mod comparison;
 mod context;
 mod create;
+mod language;
 mod review;
 mod source;
 mod terms;
@@ -15,6 +16,7 @@ pub use context::{
     Choice, Item, Preview, Selection, Suggestions, export, open_export, preview, suggestions,
 };
 pub use create::create_translation;
+pub use language::TranslationLinks;
 pub use review::{record_review, undo_review};
 pub use source::set_source;
 pub use terms::{

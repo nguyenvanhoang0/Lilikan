@@ -127,7 +127,7 @@
   "settings_general.help.more_tools.open": "Xem công cụ",
   "settings_general.help.needs_vault": "Cần mở kho trước",
   "settings_general.help.other_machine": "Đổi sang máy khác",
-  "settings_general.help.other_machine.description": "Ở máy cũ, bấm Sao lưu ngay cho Toàn Thư viện rồi chép cả thư mục nơi lưu sang máy mới. Ở máy mới, cài Lilikan, bấm Phục hồi từ bản sao lưu… và chọn thư mục vừa chép.",
+  "settings_general.help.other_machine.description": "Ở máy cũ, bấm Sao lưu ngay cho Toàn Thư viện rồi chép cả thư mục nơi lưu sang máy mới. Ở máy mới, cài Lilikan, bấm «Đã có truyện ở máy khác?» ở Thư viện, chọn Phục hồi từ bản sao lưu… rồi chọn thư mục vừa chép.",
   "settings_general.help.other_machine.open": "Mở Kho và sao lưu",
   "settings_general.help.recover_text": "Lấy lại chữ đã xóa",
   "settings_general.help.recover_text.description": "Chương, bản thảo đã xóa hoặc đã lưu trữ nằm ở Thư viện › Lưu trữ; bấm Khôi phục để đưa về chỗ cũ. Chữ xóa trong bài thì bấm Ctrl+Z, hoặc mở cột Phiên bản để lấy từ bản đã lưu.",

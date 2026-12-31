@@ -158,7 +158,7 @@ fn uninstall_page_says_where_the_writing_stays() {
     // Vùng dữ liệu cục bộ của Tauri theo mã ứng dụng, khác thư mục cài `$INSTDIR`.
     assert!(sentence.contains("$LOCALAPPDATA\\${BUNDLEID}."));
     assert!(!sentence.contains("$INSTDIR"));
-    assert!(sentence.contains("bộ gỡ không đụng tới"));
+    assert!(sentence.contains("Bộ gỡ không đụng tới bản sao lưu."));
 }
 
 #[test]

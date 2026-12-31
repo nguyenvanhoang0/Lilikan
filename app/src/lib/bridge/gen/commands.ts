@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 9b0cd4ceb92411485df184ef31528492e9f18be1ade028f1dd1f2a8cd465c65f
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 3929af6c66e0963b49fc9502d81b7e52fa838f427f92343e2983c8e4b384d718
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6a8c9bfe9b17572bd0a1cea2cdb515d33f23d635372accbfdac8e4abf3aea4ed
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -74,6 +74,8 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { CfgScopeSetReq } from "../../types/gen/CfgScopeSetReq";
+import type { CfgScopeSetRes } from "../../types/gen/CfgScopeSetRes";
 import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
 import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
 import type { CfgToolsGetReq } from "../../types/gen/CfgToolsGetReq";
@@ -86,6 +88,8 @@ import type { EdCheckDismissalRemoveReq } from "../../types/gen/EdCheckDismissal
 import type { EdCheckDismissalRemoveRes } from "../../types/gen/EdCheckDismissalRemoveRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
+import type { EdDocLanguageSetReq } from "../../types/gen/EdDocLanguageSetReq";
+import type { EdDocLanguageSetRes } from "../../types/gen/EdDocLanguageSetRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
 import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
 import type { EdDocRenameReq } from "../../types/gen/EdDocRenameReq";
@@ -361,6 +365,8 @@ import type { VaultAppInfoGetReq } from "../../types/gen/VaultAppInfoGetReq";
 import type { VaultAppInfoGetRes } from "../../types/gen/VaultAppInfoGetRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
+import type { VaultArchiveDocGetReq } from "../../types/gen/VaultArchiveDocGetReq";
+import type { VaultArchiveDocGetRes } from "../../types/gen/VaultArchiveDocGetRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import type { VaultArchivePreviewReq } from "../../types/gen/VaultArchivePreviewReq";
@@ -441,6 +447,8 @@ import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
 import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
+import type { WikiProfileCopyReq } from "../../types/gen/WikiProfileCopyReq";
+import type { WikiProfileCopyRes } from "../../types/gen/WikiProfileCopyRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
 import type { WikiProfileCreateRes } from "../../types/gen/WikiProfileCreateRes";
 import type { WikiProfileFindReq } from "../../types/gen/WikiProfileFindReq";
@@ -455,10 +463,14 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
+import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
+import type { WikiProfileUnshareRes } from "../../types/gen/WikiProfileUnshareRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
@@ -679,6 +691,10 @@ export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
 }
 
+export function cfgScopeSet(req: CfgScopeSetReq): Promise<CfgScopeSetRes> {
+  return invoke<CfgScopeSetRes>("cfg_scope_set", { req }).catch(throwAppError);
+}
+
 export function cfgToolsChange(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
   return invoke<CfgToolsChangeRes>("cfg_tools_change", { req }).catch(throwAppError);
 }
@@ -701,6 +717,10 @@ export function edCheckDismissalRemove(req: EdCheckDismissalRemoveReq): Promise<
 
 export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {
   return invoke<EdDocCreateRes>("ed_doc_create", { req }).catch(throwAppError);
+}
+
+export function edDocLanguageSet(req: EdDocLanguageSetReq): Promise<EdDocLanguageSetRes> {
+  return invoke<EdDocLanguageSetRes>("ed_doc_language_set", { req }).catch(throwAppError);
 }
 
 export function edDocOpen(req: EdDocOpenReq): Promise<EdDocOpenRes> {
@@ -1267,6 +1287,10 @@ export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
 }
 
+export function vaultArchiveDocGet(req: VaultArchiveDocGetReq): Promise<VaultArchiveDocGetRes> {
+  return invoke<VaultArchiveDocGetRes>("vault_archive_doc_get", { req }).catch(throwAppError);
+}
+
 export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
   return invoke<VaultArchiveListRes>("vault_archive_list", { req }).catch(throwAppError);
 }
@@ -1431,6 +1455,10 @@ export function wikiProfileArchive(req: WikiProfileArchiveReq): Promise<WikiProf
   return invoke<WikiProfileArchiveRes>("wiki_profile_archive", { req }).catch(throwAppError);
 }
 
+export function wikiProfileCopy(req: WikiProfileCopyReq): Promise<WikiProfileCopyRes> {
+  return invoke<WikiProfileCopyRes>("wiki_profile_copy", { req }).catch(throwAppError);
+}
+
 export function wikiProfileCreate(req: WikiProfileCreateReq): Promise<WikiProfileCreateRes> {
   return invoke<WikiProfileCreateRes>("wiki_profile_create", { req }).catch(throwAppError);
 }
@@ -1459,12 +1487,20 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
 }
 
+export function wikiProfileShare(req: WikiProfileShareReq): Promise<WikiProfileShareRes> {
+  return invoke<WikiProfileShareRes>("wiki_profile_share", { req }).catch(throwAppError);
+}
+
 export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<WikiProfileSummarySetRes> {
   return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileUnshare(req: WikiProfileUnshareReq): Promise<WikiProfileUnshareRes> {
+  return invoke<WikiProfileUnshareRes>("wiki_profile_unshare", { req }).catch(throwAppError);
 }
 
 export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {

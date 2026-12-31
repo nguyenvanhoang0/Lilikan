@@ -41,6 +41,9 @@ const incidentWindow = desktop
   : import.meta.env.DEV;
 
 if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
+  // Hồ sơ WebView riêng không có bản chép chủ đề nên adapter gửi mã qua địa chỉ (P-F28).
+  const sent = THEMES.find((theme) => theme === params.get("theme"));
+  if (sent) applyAppearance(sent, DEFAULT_LAYOUT_STYLE);
   applyScrollbar(initialAppearance.scrollbar);
   const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
   mount(IncidentWindow, {
