@@ -2534,7 +2534,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-inline: var(--space-5);
+    margin-inline: var(--frame-side);
     padding-block: var(--space-2) var(--space-3);
     border-block-start: var(--border-width) solid var(--color-line);
     color: var(--color-text-muted);

@@ -115,15 +115,16 @@ test("applies theme and layout style changes without reloading", async ({
   await expect(root).toHaveAttribute("data-chu-de", "dark");
   await expect(root).toHaveAttribute("data-kieu", "flat");
   await expect.poll(background).not.toBe(before);
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--shadow-paper")
-          .trim(),
-      ),
-    )
-    .toBe("none");
+  const paperShadow = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--shadow-paper")
+        .trim(),
+    );
+  await expect.poll(paperShadow).toBe("none");
+  // Chỉ Bàn nổi còn bóng (A1.2 #120, phiếu P-F01).
+  await page.getByRole("radio", { name: "Bàn nổi" }).check();
+  await expect.poll(paperShadow).not.toBe("none");
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
 });
 
