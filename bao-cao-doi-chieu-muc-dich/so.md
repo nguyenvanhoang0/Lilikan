@@ -147,10 +147,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | đã sửa 31/12: P-F14 (cột), P-E99 (lệnh mở) |
 | MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | TL nhận: P-G11 |
-| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | TL nhận: P-E57 (công tắc); mặc định chờ câu 30/12 1112 |
+| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | TL nhận: P-E57 (công tắc, mặc định tắt) |
 | MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | TL nhận: P-E57 (nấc 26 px); giãn dòng, bề rộng, phóng to ở Kế hoạch đợt 6 |
 | MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
-| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-E57 |
+| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-F62 hàng 11, nút dời ở P-E57 hoặc P-F62 |
 | MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | TL nhận: P-E57 |
 | MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | TL nhận: P-G28 |
 | MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | TL nhận: P-G29 |
@@ -266,12 +266,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-256 | 🟠 | Dịch và đối chiếu, thuật ngữ | Wiki không có chỗ ghi tên tiếng Anh; ghi ở Tên khác thì Thuật ngữ vẫn báo «chưa có tên đích»; «Tên theo ngôn ngữ» (A15) chưa phiếu nào nhận | TL nhận: P-F87 |
 | MD-257 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch chỉ ghi «Heart Sword» cho hồ sơ, không ghi đó là «Kiếm Tâm»; P-E35 mới sửa dòng thuật ngữ | TL nhận: P-E35 |
 | MD-258 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đổi cách dịch của một tên thì không có lối tới các Chương đã dịch theo cách cũ; chưa phiếu nào nhận | TL nhận: P-F60 |
-| MD-259 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | «Mặc định cho Truyện mới» ghi «Chỉ áp cho Truyện tạo sau này» mà chọn Viết tự do thì Wiki Dùng chung của cả Thư viện chỉ còn xem được; «Tự chọn từ đầu» tắt luôn ghi ý ở Thư viện | mở |
-| MD-260 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bật Hành trình viết ở Truyện, hay chọn gói Đăng kỳ, Đời thường: báo đã bật mà vẫn tắt, vì lõi chỉ xét Thư viện; P-F51 mới sửa nút ở tab | mở |
-| MD-261 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Kết hợp, Lập kế hoạch bật Quan hệ mà không bật hệ cấp bậc (mức Cơ bản); lên Nâng cao cũng không có, phải tắt đi bật lại; P-F24 sẽ ẩn cả phần | mở |
-| MD-262 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tự bật công cụ rồi mới chọn gói thì phần nâng cao của gói vẫn tắt, app nói «Không có công cụ nào đổi» (Đối chiếu bản dịch rồi gói Dịch: không có Thuật ngữ) | mở |
-| MD-263 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bộ đã áp chỉ lưu tên: đổi danh mục ở bản sau thì Truyện đang dùng đổi theo; cột phiên bản mà 17 §4.1 đòi chưa phiếu nào nhận | mở |
-| MD-264 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói «Truyện ngắn, Tản văn» không thêm gì mà không nói; câu «hợp với Viết tự do» của A10 bị bỏ | mở |
+| MD-259 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | «Mặc định cho Truyện mới» ghi «Chỉ áp cho Truyện tạo sau này» mà chọn Viết tự do thì Wiki Dùng chung của cả Thư viện chỉ còn xem được; «Tự chọn từ đầu» tắt luôn ghi ý ở Thư viện | TL nhận: P-F62 hàng 11, 12; chờ câu 31/12 1116 |
+| MD-260 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bật Hành trình viết ở Truyện, hay chọn gói Đăng kỳ, Đời thường: báo đã bật mà vẫn tắt, vì lõi chỉ xét Thư viện; P-F51 mới sửa nút ở tab | TL nhận: P-F62 hàng 9b |
+| MD-261 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Kết hợp, Lập kế hoạch bật Quan hệ mà không bật hệ cấp bậc (mức Cơ bản); lên Nâng cao cũng không có, phải tắt đi bật lại; P-F24 sẽ ẩn cả phần | TL nhận: P-F62 hàng 18 |
+| MD-262 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tự bật công cụ rồi mới chọn gói thì phần nâng cao của gói vẫn tắt, app nói «Không có công cụ nào đổi» (Đối chiếu bản dịch rồi gói Dịch: không có Thuật ngữ) | TL nhận: P-F62 hàng 19 |
+| MD-263 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Bộ đã áp chỉ lưu tên: đổi danh mục ở bản sau thì Truyện đang dùng đổi theo; cột phiên bản mà 17 §4.1 đòi chưa phiếu nào nhận | TL nhận: P-F62 hàng 20 |
+| MD-264 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói «Truyện ngắn, Tản văn» không thêm gì mà không nói; câu «hợp với Viết tự do» của A10 bị bỏ | TL nhận: P-F62 hàng 3 |
+| MD-265 | 🟠 | Cài đặt và mặc định | Kiểu ngoặc kép đặt cho cả máy, tài liệu 04, 10 ghi theo tác phẩm; phím " nay luôn ra ngoặc cong nên Chương đang dùng ngoặc thẳng bị lẫn hai kiểu; nên sửa ở P-E57 trước khi có người nhận | mở |
+| MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | mở |
+| MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | mở |
+| MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -318,7 +322,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | Có, 30/12 14:09: P-F62 |
 | 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | Có, 30/12 14:09: P-F62 |
 | 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | Có công tắc, mặc định tắt, 30/12 14:09: P-E57 |
-| 30/12 1112 | «Độ dài chương dự kiến» có cho mỗi Truyện một số không (chốt A26, P10b: một số cho cả máy) | Có, sau bản đầu: số của máy là mặc định, Truyện đặt riêng được, bản thảo rời thì ẩn | chưa |
+| 30/12 1112 | «Độ dài chương dự kiến» có cho mỗi Truyện một số không (chốt A26, P10b: một số cho cả máy) | Có, sau bản đầu: số của máy là mặc định, Truyện đặt riêng được, bản thảo rời thì ẩn | TL đưa vào Kế hoạch đợt 6 (N6 bước 3); chủ dự án chưa trả lời riêng |
 | 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | Để đợt 6, 30/12 14:09: Kế hoạch đợt 6 |
 | 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | Có, bản nhỏ nhất, 30/12 14:09: P-G34, P-G35, P-F66 |
 | 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | Sau bản beta, trước bản bán đầu, 30/12 14:09: Kế hoạch đợt 6 |
@@ -334,3 +338,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | Chưa tính là biết, hiện «Biết một phần», 31/12 08:03: P-G54 |
 | 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | Không dời, 31/12 08:03: P-F46 |
 | 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | chưa |
+| 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | chưa |
