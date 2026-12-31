@@ -106,12 +106,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | TL nhận: P-F43 |
 | MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | TL nhận: P-F43 |
 | MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | TL nhận: P-F43 |
-| MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | TL nhận: P-G18 |
+| MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | đã sửa 30/12: P-G18 |
 | MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | TL nhận: P-F46 |
 | MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | TL nhận: P-F48 |
 | MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | TL nhận: P-F46 |
-| MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | TL nhận: P-F47 |
-| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | TL nhận: P-G19, màn ở P-F46 |
+| MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | TL nhận: P-F69 (nhập từ P-F47), PR #1558 |
+| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | TL nhận: P-G19 (lõi đã sửa 30/12), màn ở P-F46 |
 | MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | TL nhận: P-F46 |
 | MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | TL nhận: P-F46 |
 | MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | TL nhận: P-F49, lõi P-G20 |
@@ -231,25 +231,29 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | TL nhận một phần: Kế hoạch đợt 6 (mốc mở, khép); «Thuộc Arc…» cho Chương còn mở |
 | MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | mở |
 | MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | TL nhận: P-F74 |
-| MD-224 | 🟠 | Lịch hư cấu, thời gian thế giới | Chưa cảnh nào có giờ thì Bộ lịch không đọc được ngày nào; màn mẫu hỏng, P-E40 không nhắc tình huống này | mở |
-| MD-225 | 🟠 | Lịch hư cấu, thời gian thế giới | Chương chưa chia cảnh không ghi được giờ, và giờ cuối của cảnh trước chạy qua luôn các Chương đó; chưa phiếu nào nhận | mở |
-| MD-226 | 🟠 | Lịch hư cấu, thời gian thế giới | «Ba ngày sau» phải tự tính, hộp không nêu giờ cảnh trước; dời một cảnh thì cả chuỗi sau đứng yên | mở |
-| MD-227 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Ghi sai một lượt thì chỉ có xóa rồi ghi lại; A23 có «Sửa lượt…», lệnh đã có, chưa phiếu nào tả chỗ bấm | mở |
-| MD-228 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia cảnh sau khi ghi: lượt gắn cả Chương đứng trước mọi cảnh, «Nói dối» thành «Nói bừa mà sai», không báo | mở |
-| MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | mở |
+| MD-224 | 🟠 | Lịch hư cấu, thời gian thế giới | Chưa cảnh nào có giờ thì Bộ lịch không đọc được ngày nào; màn mẫu hỏng, P-E40 không nhắc tình huống này | TL nhận: P-E40 |
+| MD-225 | 🟠 | Lịch hư cấu, thời gian thế giới | Chương chưa chia cảnh không ghi được giờ, và giờ cuối của cảnh trước chạy qua luôn các Chương đó; chưa phiếu nào nhận | TL nhận: P-F80 |
+| MD-226 | 🟠 | Lịch hư cấu, thời gian thế giới | «Ba ngày sau» phải tự tính, hộp không nêu giờ cảnh trước; dời một cảnh thì cả chuỗi sau đứng yên | TL nhận: P-F80, P-E40 |
+| MD-227 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Ghi sai một lượt thì chỉ có xóa rồi ghi lại; A23 có «Sửa lượt…», lệnh đã có, chưa phiếu nào tả chỗ bấm | TL nhận: P-F34 |
+| MD-228 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia cảnh sau khi ghi: lượt gắn cả Chương đứng trước mọi cảnh, «Nói dối» thành «Nói bừa mà sai», không báo | TL nhận: P-F34 |
+| MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | TL nhận: P-A99 |
 | MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | chờ chủ dự án (câu 31/12 0413) |
-| MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | mở |
-| MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | mở |
-| MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | mở |
-| MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | mở |
-| MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | mở |
-| MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | mở |
-| MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | mở |
-| MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | mở |
-| MD-239 | 🟠 | Tìm lại một chi tiết | Không tìm được cảnh theo tên, tóm tắt ở Timeline hay Tìm kiếm; TK-04 đến TK-07 không có hàng nào ở Kế hoạch đợt 6 | mở |
-| MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | mở |
-| MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | mở |
-| MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | mở |
+| MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | TL nhận: P-F34 |
+| MD-232 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Gỡ một bản ghi thì chỗ trống sẽ hiện lại giá trị ban đầu của hồ sơ («khỏe» khi đang gãy tay); lời mời nối lại hẹn ở P-M63 chưa phiếu nào nhận | TL nhận: P-E44 |
+| MD-233 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Sửa mốc của một bản ghi, bản ghi kề bên không đi theo: sớm lên thành «Cần đối chiếu», lùi lại thành ô trống | TL nhận: P-E44 |
+| MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | TL nhận: P-E44 |
+| MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | TL nhận: P-E44 |
+| MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | TL nhận: P-E44 |
+| MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | TL nhận: P-F39 |
+| MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | TL nhận: P-F43 |
+| MD-239 | 🟠 | Tìm lại một chi tiết | Không tìm được cảnh theo tên, tóm tắt ở Timeline hay Tìm kiếm; TK-04 đến TK-07 không có hàng nào ở Kế hoạch đợt 6 | TL nhận: P-F82 |
+| MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | TL nhận: P-G08, P-K19 |
+| MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | TL nhận: P-F43 |
+| MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | TL nhận: P-G08 |
+| MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | mở |
+| MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | mở |
+| MD-245 | 🟠 | Viết lại, bản cũ, bản gửi đi | Cùng menu, Sao chép lấy bản đang viết còn Xuất lấy bản chính; không xuất được bản đang viết hay bản cũ, P-F48 sẽ ghi sai bản đã gửi; chưa phiếu nào nhận | mở |
+| MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -310,3 +314,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 2121 | Bản đầu có lệnh chuyển đoạn đã chọn sang Chương khác, mang theo cảnh và liên kết, không | Có, sau bản beta, trước bản bán đầu, ngay sau P-A99 | Có, sau bản beta, trước bản bán đầu, 30/12 22:42: P-G45 |
 | 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | chưa |
 | 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | chưa |
+| 31/12 0712 | Đặt một bản làm bản chính có dời luôn chỗ đang viết sang bản đó không (nay có, 09 «Mở tài liệu và Viết tiếp») | Không dời; muốn viết bản đó thì bấm «Viết bản này» | chưa |
