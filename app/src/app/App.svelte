@@ -40,6 +40,11 @@
   import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
+  import {
+    VaultDamage,
+    mayBeDamaged,
+    provideVaultDamage,
+  } from "../lib/features/settings/vault-damage.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
@@ -87,6 +92,7 @@
   import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
+  import { ERROR_CODE } from "../lib/types/gen/codes";
   import type { ContextId } from "../lib/types/gen/ContextId";
   import type { DocId } from "../lib/types/gen/DocId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -460,6 +466,12 @@
           })
         : undefined),
   );
+  // Kho có bản làm việc hỏng: màn không mở được kho và khung Chương đọc lỗi cùng dùng (phiếu P-G11).
+  const damage = new VaultDamage(
+    (req) => commands.vaultWorkspaceCheck(req),
+    () => settingsBackup?.chooseFolder("restore") ?? pickVaultFolder(),
+  );
+  provideVaultDamage(damage);
   // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
   let backupChanges = $state(0);
   let backupFailure = $state.raw<BackupFailure | null>(null);
@@ -1581,6 +1593,7 @@
     phase = "opening";
     startError = null;
     vaultPickError = null;
+    damage.reset();
     try {
       await preferences.drain();
       let opened = await commands.vaultOpen(req);
@@ -1680,6 +1693,8 @@
         );
       } else {
         await showVaultGate("failed", action);
+        if (activeVaultAction === action && mayBeDamaged(received))
+          await damage.inspect(retryFolder);
       }
       return;
     }
@@ -1716,6 +1731,45 @@
 
   function openFolder(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Mở kho vừa phục hồi, rồi ghi nơi sao lưu tác giả vừa chọn cho nó.
+  async function openRestored(folder: string, destination: string | null) {
+    await start({ op_id: newOpId(), vault_folder: folder }, "library");
+    if (destination === null || vaultFolder !== folder || phase !== "ready")
+      return;
+    try {
+      await settingsBackup?.commands.cfgLocalSet({
+        key: "backup.destination",
+        target: null,
+        value: destination,
+        op_id: newOpId(),
+      });
+    } catch (received) {
+      vaultItemsError = received as AppError;
+    }
+  }
+
+  // Thay kho đang mở mà đọc lỗi: chữ chưa lưu phải xong trước, rồi về màn «Chưa mở được kho» để lõi đóng
+  // phiên; phục hồi lỗi thì ở đó còn «Thử lại» với kho cũ (phiếu P-G11, ca 6c).
+  async function leaveDamagedVault(folder: string): Promise<boolean> {
+    if (phase !== "ready") return true;
+    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
+      return false;
+    lastOpen = {
+      request: { op_id: newOpId(), vault_folder: folder },
+      landing: "library",
+      purpose: "open",
+    };
+    startError = {
+      code: ERROR_CODE["io.unreadable"],
+      retry: false,
+      detail: null,
+      fields: null,
+    } satisfies AppError;
+    workspaceOpened = false;
+    await runVaultAction((action) => showVaultGate("failed", action));
+    return true;
   }
 
   // Nơi sao lưu riêng của kho cũ, khi lõi hỏi trước lúc đổi kho chính.
@@ -1970,6 +2024,7 @@
             pickError={vaultPickError}
             canRetry={vaultGate === "failed" || retryFolder !== null}
             failure={startError}
+            {damage}
             firstVaultError={vaultGate === "closed" ? startError : null}
             unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ?? null}
             neverOpened={vaultTargets !== null &&
@@ -2223,11 +2278,16 @@
   <VaultRestore
     source={settingsBackup}
     generations={restoreGenerations}
+    {damage}
+    ready={phase === "ready"}
+    onleave={leaveDamagedVault}
+    onshowreplaced={() => commands.vaultReplacedFolderShow({})}
     bind:open={restoreOpen}
     bind:pending={restoring}
     noVault={!inShell}
     taken={vaultItems.map((item) => item.vault_folder)}
-    onopen={openFolder}
+    onopen={(folder: string, destination: string | null) =>
+      void openRestored(folder, destination)}
     onclose={() => {
       void readVaultItems();
       void focusBehindVaultDialog();
