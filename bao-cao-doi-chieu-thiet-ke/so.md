@@ -119,16 +119,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-109 | 🟡 | Cài đặt chung | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất theo trang, khác nhóm Dữ liệu | TL nhận: P-F33 |
 | HD-110 | 🟡 | Cài đặt chung | Chữ 16 px, đen tuyền thay vì 13,5–14 px và màu chữ của chủ đề; lề phải và cột phím lệch | TL nhận: P-F33 (màu chữ đã sửa ở #1388) |
 | HD-111 | 🟡 | Cài đặt chung | Ngôn ngữ, định dạng ngày, múi giờ, chuyển động, kiểu xem Thư viện: chưa phiếu nào nhận | bỏ: V1 chỉ có tiếng Việt, ngày giờ và chuyển động theo Windows; kiểu xem Thư viện để sau P-E73 |
-| HD-112 | 🔴 | Cài đặt › Dữ liệu | Thu gọn thẻ việc nền thì ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi; P-B26 (e) và hai ca thử đang giữ cách này | TL nhận: P-F35 |
-| HD-113 | 🟠 | Cài đặt › Dữ liệu | Thẻ sao lưu không nêu tên Truyện; thử lại xong thì nhảy sang Truyện khác, trông như chưa được | TL nhận: P-F35 |
-| HD-114 | 🟠 | Cài đặt › Dữ liệu | Kho chỉ đọc: không có dải báo, mọi nút vẫn bấm được; chưa có phiếu | TL nhận: P-F35 |
-| HD-115 | 🟠 | Cài đặt › Dữ liệu | Đọc trạng thái sao lưu lỗi: đóng hộp thì mất cả thẻ và bảng, không có «Thử lại» | TL nhận: P-F35 |
-| HD-116 | 🟠 | Cài đặt › Dữ liệu | Đang đọc: không có dấu đang tải, đọc xong trang nhảy xuống 1.273 px | TL nhận: P-F35 |
-| HD-117 | 🟠 | Cài đặt › Dữ liệu | Bảng liệt kê mọi Truyện, đẩy Nơi lưu, Phục hồi, Xuất xuống cuối; nên sửa thiết kế B4 trước | TL nhận: P-F35 |
-| HD-118 | 🟠 | Cài đặt › Dữ liệu | Cửa sổ 1.100 px: tiêu đề cột của bảng lệch dữ liệu 45 và 83 px | TL nhận: P-F35 |
-| HD-119 | 🟡 | Cài đặt › Dữ liệu | Bấm sao lưu, thử lại, đóng thẻ, phục hồi xong thì focus về `body` | TL nhận: P-F35 |
-| HD-120 | 🟡 | Cài đặt › Dữ liệu | Hoạt động trên máy, Chỉ mục tìm kiếm, Thống kê sử dụng, Mở thư mục kho: chưa phiếu nào nhận; cột trái đã ghi «hoạt động» | TL nhận: P-F35 (dòng chữ ở cột trái); bốn việc còn lại bỏ: không thuộc bản đầu |
-| HD-121 | 🟡 | Cài đặt › Dữ liệu | Chữ và số đo: thanh dưới không ghi giờ sao lưu, công tắc thiếu «Bật», «Tắt», tab thấp hơn 6 px | TL nhận: P-F35 (phần chữ); ba dòng số đo bỏ: giữ thành phần chung |
+| HD-112 | 🔴 | Cài đặt › Dữ liệu | Thu gọn thẻ việc nền thì ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi; P-B26 (e) và hai ca thử đang giữ cách này | TL nhận: P-F42 |
+| HD-113 | 🟠 | Cài đặt › Dữ liệu | Thẻ sao lưu không nêu tên Truyện; thử lại xong thì nhảy sang Truyện khác, trông như chưa được | TL nhận: P-F42 |
+| HD-114 | 🟠 | Cài đặt › Dữ liệu | Kho chỉ đọc: không có dải báo, mọi nút vẫn bấm được; chưa có phiếu | TL nhận: P-F42 |
+| HD-115 | 🟠 | Cài đặt › Dữ liệu | Đọc trạng thái sao lưu lỗi: đóng hộp thì mất cả thẻ và bảng, không có «Thử lại» | TL nhận: P-F42 |
+| HD-116 | 🟠 | Cài đặt › Dữ liệu | Đang đọc: không có dấu đang tải, đọc xong trang nhảy xuống 1.273 px | TL nhận: P-F42 |
+| HD-117 | 🟠 | Cài đặt › Dữ liệu | Bảng liệt kê mọi Truyện, đẩy Nơi lưu, Phục hồi, Xuất xuống cuối; nên sửa thiết kế B4 trước | TL nhận: P-F42 |
+| HD-118 | 🟠 | Cài đặt › Dữ liệu | Cửa sổ 1.100 px: tiêu đề cột của bảng lệch dữ liệu 45 và 83 px | TL nhận: P-F42 |
+| HD-119 | 🟡 | Cài đặt › Dữ liệu | Bấm sao lưu, thử lại, đóng thẻ, phục hồi xong thì focus về `body` | TL nhận: P-F42 |
+| HD-120 | 🟡 | Cài đặt › Dữ liệu | Hoạt động trên máy, Chỉ mục tìm kiếm, Thống kê sử dụng, Mở thư mục kho: chưa phiếu nào nhận; cột trái đã ghi «hoạt động» | TL nhận: P-F42 (dòng chữ ở cột trái); bốn việc còn lại bỏ: không thuộc bản đầu |
+| HD-121 | 🟡 | Cài đặt › Dữ liệu | Chữ và số đo: thanh dưới không ghi giờ sao lưu, công tắc thiếu «Bật», «Tắt», tab thấp hơn 6 px | TL nhận: P-F42 (phần chữ); ba dòng số đo bỏ: giữ thành phần chung |
 | HD-122 | 🟠 | Cài đặt soạn thảo (mẫu) | Màu thẻ không đúng tên: «Tím» ra cam nhạt, «Xanh lam» gần trùng Xanh lá hoặc trùng nền; chưa có phiếu cho token màu thẻ | TL nhận: P-F42 |
 | HD-123 | 🟠 | Cài đặt soạn thảo (mẫu) | Bộ danh sách, Cài đặt của Truyện (phải là hộp), bộ định dạng vai trò: chưa phiếu nào nhận phần nối | mở, chờ chủ dự án (Kế hoạch đợt 5, 6) |
 | HD-124 | 🟠 | Cài đặt soạn thảo (mẫu) | Kho chỉ đọc: công tắc đã khóa trông y như bấm được; thành phần chung `Switch`, P-F35 hàng 4 cần | TL nhận: P-F42 |
@@ -357,6 +357,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | TL nhận: P-F43 |
 | HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | TL nhận: P-F42 |
 | HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | TL nhận: P-F43 |
-| HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | mở |
-| HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | mở |
-| HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | mở |
+| HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | TL nhận: P-F42 (hàng 2k) |
+| HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | TL nhận: P-F88 (hàng 15b) |
+| HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | TL nhận: P-F33 (hàng 13) |
+| HD-353 | 🟠 | Cài đặt › Dữ liệu | Mất thư mục kho: mọi Truyện ghi «Chưa có» gói, hộp phục hồi báo «Chưa có gói Toàn Thư viện»; nên vẽ thêm ở B4; nên vào P-F71 | mở |
+| HD-354 | 🟠 | Cài đặt › Dữ liệu | Dựng lại bộ tệp khóa cả app, không hủy được; nối lại rồi rời trang thì mất báo lỗi; nên bổ sung B4 mục 7; chưa có phiếu | mở |
+| HD-355 | 🟡 | Cài đặt › Dữ liệu | Hộp «Dựng lại bộ tệp» không điền sẵn nơi tạo như B4, «Dựng lại» mờ tới khi chọn; chưa có phiếu | mở |
+| HD-356 | 🟡 | Cài đặt › Dữ liệu | Dựng lại xong, đóng hộp kết quả thì focus về `body`; nên vào P-F42 | mở |
+| HD-357 | 🟡 | Cài đặt › Dữ liệu | «Không thấy thư mục kho» cùng cỡ, cùng màu với câu mô tả, không có dấu báo; nên vẽ thêm ở B4 | mở |
+| HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | mở |
