@@ -309,17 +309,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | TL nhận: P-F88 hàng 24 |
 | MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | TL nhận: P-G73 |
 | MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | TL nhận: P-G74 |
-| MD-302 | 🟠 | Cấu trúc Truyện | «Đưa lên trước» của Quyển (P-E91) chỉ đổi danh sách, Chương bên trong vẫn kể và xuất ở chỗ cũ; nên quyết trước khi mở P-E91 | mở |
+| MD-302 | 🟠 | Cấu trúc Truyện | «Đưa lên trước» của Quyển (P-E91) chỉ đổi danh sách, Chương bên trong vẫn kể và xuất ở chỗ cũ; nên quyết trước khi mở P-E91 | mở; chờ chủ dự án, Kế hoạch mục 4 câu 45 |
 | MD-303 | 🟠 | Cấu trúc Truyện | Quyển ngoại truyện chiếm số Quyển; Chương mới trong đó vẫn vào dãy số chính, phải đánh dấu từng Chương; nên thêm một ca vào P-F13 | TL nhận: P-F13 |
 | MD-304 | 🔴 | Ghi ý, tìm lại, dùng ý | Nháp rời đã ghi một ý thì không đưa vào Truyện được nữa; gỡ ý ra như app bảo cũng vẫn bị từ chối (thử ở lõi); nên xong trước P-F38, P-F08 và bản beta | TL nhận: P-G75 |
 | MD-305 | 🟠 | Ghi ý, tìm lại, dùng ý | Bản thảo thành Chương thì cột Ý tưởng của Chương trống, ý vẫn gắn ở bản thảo cũ; cùng phiếu với MD-304 hoặc thêm ca vào P-G02 | TL nhận: P-G75 |
 | MD-306 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý để dành cho một cảnh thì lúc viết Chương có cảnh đó không cột nào nhắc; cột còn ghi «Chưa có ý gắn»; chưa phiếu, chưa đợt nào nhận | TL nhận: P-G75 |
 | MD-307 | 🟡 | Ghi ý, tìm lại, dùng ý | Truyện chưa đặt tên thành dòng trống ở ô Phạm vi, hộp «Gắn nơi dùng» và câu báo; nên vào P-F45 | TL nhận: P-F45 hàng 22b |
-| MD-308 | 🟠 | Hồ sơ nhân vật, nơi chốn | «Sao chép để chỉnh riêng» trong Truyện đang dùng hồ sơ chung: các Chương cũ vẫn trỏ bản chung, Truyện có hai Ông Sáu, không thôi dùng và không gộp được (thử ở lõi), Chương sau chỗ nào cũng phải chọn; nên xong trước P-E38, P-F24, P-E42 | mở; chờ câu 01/01 0024 |
-| MD-309 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ có ở Dùng chung mà Truyện chưa dùng: đang viết gõ «@» thì app nói không có; Duyệt Wiki, hộp Gắn tên, hộp Quan hệ sẽ mời tạo mới; P-F16 mới sửa trang Hồ sơ mới | mở |
-| MD-310 | 🟠 | Hồ sơ nhân vật, nơi chốn | Bắt đầu bộ hai phải đưa từng hồ sơ chung vào Truyện: 20 hồ sơ khoảng 120 lần bấm, tab Wiki trống không nói là cần làm; nên vào P-F41 | mở |
-| MD-311 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ nào cũng phải chọn lại từng mục (6 lần bấm); «Thêm bộ gợi ý» của A15 chưa phiếu nào nhận | mở |
-| MD-312 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không có chỗ đặt ảnh dù A9 ghi mức Cơ bản và kho có cột; không phiếu, không đợt nào giữ | mở |
+| MD-308 | 🟠 | Hồ sơ nhân vật, nơi chốn | «Sao chép để chỉnh riêng» trong Truyện đang dùng hồ sơ chung: các Chương cũ vẫn trỏ bản chung, Truyện có hai Ông Sáu, không thôi dùng và không gộp được (thử ở lõi), Chương sau chỗ nào cũng phải chọn; nên xong trước P-E38, P-F24, P-E42 | mở; chờ chủ dự án, Kế hoạch mục 4 câu 47 |
+| MD-309 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ có ở Dùng chung mà Truyện chưa dùng: đang viết gõ «@» thì app nói không có; Duyệt Wiki, hộp Gắn tên, hộp Quan hệ sẽ mời tạo mới; P-F16 mới sửa trang Hồ sơ mới | TL nhận: P-E48 Phần 2 ca 4a |
+| MD-310 | 🟠 | Hồ sơ nhân vật, nơi chốn | Bắt đầu bộ hai phải đưa từng hồ sơ chung vào Truyện: 20 hồ sơ khoảng 120 lần bấm, tab Wiki trống không nói là cần làm; nên vào P-F41 | TL nhận: P-F41 ca 8b |
+| MD-311 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ nào cũng phải chọn lại từng mục (6 lần bấm); «Thêm bộ gợi ý» của A15 chưa phiếu nào nhận | TL nhận: P-F54 hàng 25 |
+| MD-312 | 🟡 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không có chỗ đặt ảnh dù A9 ghi mức Cơ bản và kho có cột; không phiếu, không đợt nào giữ | TL nhận: Kế hoạch đợt 6 |
+| MD-313 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Có hồ sơ Lan thì «Ngọc Lan», «Nguyễn Thị Lan» được báo chắc chắn là Lan; nhận Lan và tạo Ngọc Lan cùng lượt thì cả lượt không ghi được (thử ở lõi); nên vào P-E48 Phần 2 | mở |
+| MD-314 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Hồ sơ «Linh Thạch» mà bài viết «linh thạch» thì không bao giờ được hỏi, thêm tên khác thì báo «Trùng tên chính»; luật từ MD-38 chỉ nên áp cho tên một tiếng; nên vào P-E48 Phần 2 | mở |
+| MD-315 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Sửa một lỗi chính tả là Chương trở lại «chưa duyệt» dù không còn tên nào để hỏi; Chương còn sót hai tên lại tính là xong; nên sửa P-F29 ca 2b trước khi có người nhận, và P-E48 | mở |
+| MD-316 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Thu về trên bến» thành một chỗ của nhân vật Thu và app đề xuất Nhận; chỉ nên đề xuất khi Chương có ít nhất một chỗ chắc; nên vào P-E48 | mở |
+| MD-317 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Đang duyệt dở mà đổi công cụ hay sang tab khác tra thì lựa chọn không giữ được, trái A7; nên vào P-E48 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -338,7 +343,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2112 | Có nút «Viết từ ý này» trong bản đầu không | Có, tạo nháp có sẵn nội dung ý và gắn ý vào đó | Có, 29/12 22:00: P-F12 Phần 2 |
 | 29/12 2212 | Khi chưa bật «Dữ kiện theo mốc», nhóm «Tình trạng tại mốc» có đổi thành «Tình trạng» không | Có | Có, 29/12 23:05: P-F15 ca 11, P-E31 |
 | 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
-| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa |
+| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa; nhắc lại 01/01 0117, nên sửa MD-313 trước |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | Có, không bắt buộc, 31/12 08:03: P-G56 |
@@ -385,6 +390,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | Theo từng Truyện, Truyện mới lấy mặc định của máy, 31/12 16:06: P-G69 |
 | 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | Có, mặc định 1, 31/12 16:06: P-G69 |
 | 31/12 2016 | Tra hồ sơ liên tiếp bằng «@» thì có tự thay khung hồ sơ mở gần nhất không (chốt A1.2 #116: hết chỗ thì hỏi mỗi lần; 09 `:370` muốn một khung phụ linh hoạt) | Có, chỉ với khung hồ sơ mở để đọc; khung Chương vẫn hỏi | chưa |
-| 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa |
-| 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa |
-| 01/01 0024 | Sao chép hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (nay không; P-F16 chỉ nói «liên kết trong bài vẫn ở bản cũ») | Có, chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, nói trước số chỗ, có Hoàn tác; nên trả lời trước khi P-E38 có người nhận | chưa |
+| 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa; Kế hoạch mục 4 câu 45 |
+| 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa; Kế hoạch mục 4 câu 46 |
+| 01/01 0024 | Sao chép hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (nay không; P-F16 chỉ nói «liên kết trong bài vẫn ở bản cũ») | Có, chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, nói trước số chỗ, có Hoàn tác; nên trả lời trước khi P-E38 có người nhận | chưa; Kế hoạch mục 4 câu 47 |
