@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md); **Mở khóa** —
+- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
 
 ## Mục lục đọc
 

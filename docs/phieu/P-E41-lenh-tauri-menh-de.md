@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Mệnh đề.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12). Chủ dự án chốt 29/12 19:11: giữ ghi chú của mệnh đề ([P-K16](P-K16-ghi-chu-cua-menh-de.md)). TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73, MD-75, MD-79. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 7.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) đã gộp #1498); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
@@ -73,6 +73,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 - [x] Xóa, Lưu trữ cảnh qua IPC thật: lượt của cảnh thành lượt mất cảnh; khôi phục thì về.
 - [x] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1576 đã duyệt Đạt.
 
 ## Không làm
 
@@ -97,3 +98,5 @@ Giao diện.
 4. Số lượt, Chương và lượt gần nhất tính cả truyện, không cắt ở `at`. Đúng ý không?
 5. Tắt Timeline, dời việc sang Chương khác rồi Hoàn tác: gửi cảnh cũ bị `module.off`, chỉ gửi Chương thì mất gắn cảnh. Cho nhận lại cảnh cũ, hay P-E42 báo trước khi dời?
 6. Sửa chữ một đáp án thì nó xuống cuối danh sách (có từ trước). Mở phiếu riêng không?
+
+**Đóng phiếu (TL, 31/12):** PR #1576 đã gộp vào `main` qua PR ghép #1612. Câu 6 (thứ tự đáp án) sang P-G66.

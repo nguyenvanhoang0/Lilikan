@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương.
 - **Bản sửa của** Không có. Gộp P-A98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-16; TL đã đọc mã, đúng. **Làm sớm:** Chương mới đang nằm sau cả Quyển 2. TL sửa 30/12 theo mô phỏng vòng 2 [#1281](https://github.com/nguyenvanhoang0/Lilikan/pull/1281), chốt nốt.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1281 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1281 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md), [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
@@ -121,6 +121,7 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 - [x] Mọi ca của Bảng ca; ca 1, 5, 6, 7 đỏ trước khi sửa.
 - [x] Phần 2: Mọi ca của Bảng ca, ca 6 và 8 thử cả từ hộp trên app; ca 1, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1296 đã duyệt Đạt.
 
 ## Không làm
 
@@ -147,3 +148,5 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 **Câu hỏi cho TL**
 
 - [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) mục 1 của Mục lục đọc ghi `drafts.rs` «dòng 186–316»; PR này rút tệp còn 309 dòng nên `check_phieu_doc.py` báo 1 lỗi, lấy `main` không hết. Đổi thành «dòng 186–309» (cùng đoạn)?
+
+**Đóng phiếu (TL, 31/12):** PR #1296 đã gộp vào `main` qua PR ghép #1612.

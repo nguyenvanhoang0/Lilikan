@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md), MD-248. Đặc tả 09 dòng 315, 1153. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) đã gộp #1474); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1568](https://github.com/nguyenvanhoang0/Lilikan/pull/1568) (P-E30): phiếu đó cấm sửa Rust nên chưa vẽ được thẻ «Đang được dùng». TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-E30](P-E30-noi-gop-ho-so-wiki.md); **Mở khóa** —
+- **Cần có trước** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md) ([P-E30](P-E30-noi-gop-ho-so-wiki.md) đã gộp #1568); **Mở khóa** —
 
 ## Mục lục đọc
 

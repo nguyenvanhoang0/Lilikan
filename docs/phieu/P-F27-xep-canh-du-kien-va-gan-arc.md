@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline của Truyện, Timeline độc lập.
 - **Bản sửa của** Không có. Gộp P-E59 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-61, MD-63, MD-64. Lõi và lệnh đã có đủ, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 5 đến 7. TL chốt 30/12 theo mô phỏng vòng 2 [#1506](https://github.com/nguyenvanhoang0/Lilikan/pull/1506).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424); **Mở khóa** —
 
 ## Mục lục đọc
@@ -118,9 +118,11 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 - [x] Mọi ca của Bảng ca; ca 2, 5, 7, 8 đỏ trước khi sửa.
 - [ ] **Người kiểm:** lập dàn ý mười cảnh trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Ý dùng ở một cảnh: bấm «Mở Timeline» tới Timeline đúng Truyện; Timeline tắt thì không có nút.
 - [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1557 đã duyệt Đạt.
 
 ## Không làm
 
@@ -147,3 +149,5 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 **Câu hỏi cho TL, không chặn:** hộp xóa Arc ở Timeline độc lập không đếm thành viên, vì Arc còn dùng ở Timeline khác mà màn này không thấy. Giữ vậy được không?
 
 **Tiêu hao:** không đo được % hạn mức.
+
+**Đóng phiếu (TL, 31/12):** PR #1557 đã gộp vào `main` qua PR ghép #1612. Hai lỗi ở Timeline độc lập sang P-G68.

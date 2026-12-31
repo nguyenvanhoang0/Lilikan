@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md).
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), MD-190 (mức đỏ, TL đã đọc `check_restore` ở `restore.rs` xác nhận) và MD-191. TL sửa 30/12 theo mô phỏng [#1503](https://github.com/nguyenvanhoang0/Lilikan/pull/1503). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1519](https://github.com/nguyenvanhoang0/Lilikan/pull/1519).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1519 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1519 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -96,8 +96,11 @@ Tối qua lỡ xóa vĩnh viễn Chương 14. Sáng nay vào Cài đặt › D�
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 8c, 9 đỏ trước khi sửa. Ca 1 qua IPC thật, so từng byte kho gốc và gói nguồn trước, sau.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1545 đã duyệt Đạt).
 - [ ] **Người kiểm:** trên Windows, đi hết Mục tiêu với kho thật của mình.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1545 đã duyệt Đạt.
 
 ## Không làm
 
@@ -130,3 +133,5 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 **Câu hỏi cho TL:** nơi đặt kho mới nằm trong thư mục chép từ máy cũ, hay trong thư mục của kho đang mở, đều được nhận. Có cần nhắc hoặc từ chối không? Nay chỉ hiện đường dẫn ở bước xem lại.
 
 **Tiêu hao:** 3 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 31/12):** PR #1545 đã gộp vào `main` qua PR ghép #1612. Mục Nên sửa còn lại nằm ở P-F88.

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** —
+- **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607); **Mở khóa** —
 
 ## Mục lục đọc
 

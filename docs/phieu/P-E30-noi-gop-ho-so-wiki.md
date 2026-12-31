@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki, Cần đối chiếu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md). TL sửa 30/12 theo [đối chiếu 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164 đến HD-169. TL sửa 30/12 theo mô phỏng [#1407](https://github.com/nguyenvanhoang0/Lilikan/pull/1407). TL chốt 30/12 theo mô phỏng vòng 2 [#1417](https://github.com/nguyenvanhoang0/Lilikan/pull/1417).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1417 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1417 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp) ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp #1196) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
@@ -88,7 +88,9 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa. Riêng ca 14 là ca hồi quy.
 - [x] Bộ thử gộp sẵn có của M2, M3, M6, M7 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1568 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -123,3 +125,5 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 **Môi trường:** mạng chặn `cdn.playwright.dev`; dùng Chromium có sẵn.
 
 **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 31/12):** PR #1568 đã gộp vào `main` qua PR ghép #1612.

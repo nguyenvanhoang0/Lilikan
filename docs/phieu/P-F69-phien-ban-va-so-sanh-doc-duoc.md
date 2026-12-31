@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cột Phiên bản, So sánh, khung bản cũ.
 - **Bản sửa của** Không có. Gộp P-F47 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md), HD-215 đến HD-223. TL chốt 30/12 theo mô phỏng vòng 2 [#1456](https://github.com/nguyenvanhoang0/Lilikan/pull/1456). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1456 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1456 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
@@ -122,7 +122,9 @@ v1 là bản chính, đang viết v2, mở thêm một tab: thanh trạng thái 
 - [x] Phần 2: Hàng 5b **làm trước nhất**. Thêm ca trên màn cho ca 11 của P-E25.
 - [x] Phần 2: Mọi hàng đạt; tìm trong `app/src` không còn «bản chính» nói về tab, khung. Ngoại lệ: năm chú thích ngoài Phạm vi sửa vẫn gọi khung Chính như vậy (`App.svelte`, `command-palette/live.ts`, `command-palette/profiles.ts`, `studio-context.ts`, `edit-handover.ts`); không có chữ nào tác giả thấy (câu hỏi 3).
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1558 đã duyệt Đạt.
 
 ## Không làm
 
@@ -159,3 +161,5 @@ So sánh ba bản.
 1. Tab mở riêng cho So sánh hay bản cũ nay đóng theo khung và về tab có bài, trừ tab đã đặt tên. Giữ vậy được không?
 2. Dải So sánh giữ «Đóng so sánh» theo A24, nên khung So sánh còn hai nút đóng (nút kia là × của khung). Hàng 4 chỉ nói khung bản cũ. Có bỏ một nút không?
 3. Vài chú thích ngoài Phạm vi (`App.svelte`, `edit-handover.ts`, `studio-context.ts`, `command-palette/`) vẫn gọi khung Chính là «bản chính». Để phiếu dọn sau?
+
+**Đóng phiếu (TL, 31/12):** PR #1558 đã gộp vào `main` qua PR ghép #1612.
