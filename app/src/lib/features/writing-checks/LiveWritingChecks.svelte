@@ -169,30 +169,3 @@
     onreview={() => undefined}
   />
 {/if}
-
-<style>
-  /* Trang viết nằm ngoài cột nên lớp tô phải là lớp chung. */
-  :global(.ProseMirror .check-hit) {
-    border-radius: var(--border-width);
-    background: var(--color-find);
-  }
-
-  :global(.ProseMirror .check-here) {
-    background: var(--color-find-current);
-  }
-
-  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
-  @media (forced-colors: active) {
-    :global(.ProseMirror .check-hit) {
-      forced-color-adjust: none;
-      background: Mark;
-      color: MarkText;
-    }
-
-    :global(.ProseMirror .check-here) {
-      forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
-    }
-  }
-</style>

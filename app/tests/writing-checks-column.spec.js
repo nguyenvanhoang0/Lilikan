@@ -312,6 +312,17 @@ test("the walk goes through every place, wraps at both ends and keeps focus in t
   await expect(hits(page)).toHaveCount(0);
 });
 
+test("the place being visited stands out from the others, on the sample page too", async ({
+  page,
+}) => {
+  await page.goto("/#/p/writing-checks-page");
+  await go(page, "“nhìn” × 4").click();
+  await expect(here(page)).toHaveCount(1);
+  const color = (locator) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(await color(here(page))).not.toBe(await color(hits(page).last()));
+});
+
 test("the row being walked stays while its places are rewritten, until none is left", async ({
   page,
 }) => {

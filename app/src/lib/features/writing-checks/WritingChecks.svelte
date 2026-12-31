@@ -153,7 +153,8 @@
     ),
   );
   const activeKey = $derived(active?.key);
-  const walkDone = $derived(active?.many === true && active.total === 0);
+  const walking = $derived(active?.many === true);
+  const walkDone = $derived(walking && active?.total === 0);
   const sections = $derived(
     report
       ? shownIds.map((section) => keepActive(sectionOf(section, report)))
@@ -180,7 +181,7 @@
         return section;
       }
     }
-    if (kept?.row.key !== activeKey || kept?.section !== section.id)
+    if (!walking || kept?.row.key !== activeKey || kept?.section !== section.id)
       return section;
     const { group, index, row } = kept;
     const insert = (rows: readonly PlacedRow[]) =>
@@ -383,7 +384,11 @@
               label: t("writing_checks.wiki.link"),
               name: t("writing_checks.wiki.link_name", params),
               ...locked,
-              run: () => onlink(candidate, entry),
+              run: () => {
+                // Dòng này sắp thành tên đã nhận, không phải đang sửa dở.
+                onclear?.();
+                onlink(candidate, entry);
+              },
             },
             {
               label: t("writing_checks.dismiss"),
@@ -1114,5 +1119,31 @@
     padding: var(--space-1) var(--space-3);
     border: var(--border-width) solid var(--color-line);
     text-align: start;
+  }
+
+  /* Trang viết nằm ngoài cột nên lớp tô phải là lớp chung. */
+  :global(.ProseMirror .check-hit) {
+    border-radius: var(--border-width);
+    background: var(--color-find);
+  }
+
+  :global(.ProseMirror .check-here) {
+    background: var(--color-find-current);
+    color: var(--color-on-find-current);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    :global(.ProseMirror .check-hit) {
+      forced-color-adjust: none;
+      background: Mark;
+      color: MarkText;
+    }
+
+    :global(.ProseMirror .check-here) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 </style>

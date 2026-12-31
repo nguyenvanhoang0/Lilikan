@@ -170,20 +170,6 @@
     background: var(--color-paper);
   }
 
-  .writing :global(.check-hit) {
-    border-radius: var(--border-width);
-    background: var(--color-find);
-  }
-
-  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
-  @media (forced-colors: active) {
-    .writing :global(.check-hit) {
-      forced-color-adjust: none;
-      background: Mark;
-      color: MarkText;
-    }
-  }
-
   aside {
     box-sizing: border-box;
     overflow: auto;
