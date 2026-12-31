@@ -934,6 +934,7 @@
   "settings.backup.detail.running": "Đang tạo gói mới. Độ phủ hiện tại vẫn là gói {date}.",
   "settings.backup.detail.up_to_date": "Gói gần nhất: {date}.",
   "settings.backup.error_title": "Chưa làm được việc này",
+  "settings.backup.former_destination": "Các bản trước vẫn ở {path}.",
   "settings.backup.journal": "Đưa nhật ký vào bản sao lưu kho",
   "settings.backup.journal_description": "Nhật ký cá nhân đi thành tệp riêng, không có trong gói chia sẻ.",
   "settings.backup.latest": "Gói hoàn chỉnh gần nhất",

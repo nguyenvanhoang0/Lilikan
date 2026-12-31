@@ -607,16 +607,18 @@ test("reports content only after the IME commits", async ({ page }) => {
     ["t", "ti", "tie", "tiê", "tiế", "tiến", "tiếng"],
     "tiếng",
   );
-  const reported = await page.evaluate(() =>
-    window.changes.map((doc) =>
-      (doc.content ?? [])
-        .flatMap((block) => block.content ?? [])
-        .map((node) => node.text ?? "")
-        .join(""),
-    ),
-  );
-  expect(reported.length).toBeGreaterThan(0);
-  expect(reported.at(-1)).toBe("tiếng");
+  const read = () =>
+    page.evaluate(() =>
+      window.changes.map((doc) =>
+        (doc.content ?? [])
+          .flatMap((block) => block.content ?? [])
+          .map((node) => node.text ?? "")
+          .join(""),
+      ),
+    );
+  // Bộ gõ chốt chữ ở lượt sau của trang: chờ chữ đã chốt rồi mới xét cả danh sách (phiếu P-F88, ca 10).
+  await expect.poll(async () => (await read()).at(-1)).toBe("tiếng");
+  const reported = await read();
   for (const text of reported) expect(["", "tiếng"]).toContain(text);
 });
 

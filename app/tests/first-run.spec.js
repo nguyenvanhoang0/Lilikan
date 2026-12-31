@@ -255,3 +255,28 @@ test("P-F88 a vault marked as a copy shows no same-drive line (4)", async ({
   await openOn(page, 5, DRIVE);
   await expect(notice(page)).toContainText(SAME_DRIVE);
 });
+
+test("P-F88 a restored first vault is the one the app opens (5)", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/?backup-found=library");
+  const opens = async () =>
+    (await sampleIpc(page.evaluate.bind(page)).calls())
+      .filter(({ command }) => command === "vaultOpen")
+      .map(({ req }) => req.vault_folder);
+  for (const name of [
+    "Mở kho…",
+    "Phục hồi từ bản này…",
+    "Tiếp",
+    "Phục hồi",
+    "Mở kho mới",
+  ])
+    await button(page, name).click();
+  await expect(title(page)).toBeVisible();
+  const opened = (await opens()).at(-1);
+  expect(opened).toMatch(/Kho phục hồi [\d-]+ \d\d-\d\d$/u);
+  // Mở lại app: giao diện để lõi chọn kho mở gần nhất (ca Rust `the_first_vault_of_a_machine_can_be_a_restored_one`).
+  await page.reload();
+  await expect.poll(async () => (await opens())[0]).toBeNull();
+});

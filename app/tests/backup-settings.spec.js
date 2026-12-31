@@ -763,10 +763,13 @@ test.describe("review round 1", () => {
     const ipc = await settings(page, "?backup-picker=local-other");
     const library = row(page, "Toàn Thư viện");
     await expect(library).toContainText("12/12/2026");
+    await ipc.fail("vaultBackupNow", 1, "io.disk_full");
     await button(page, "Đổi nơi lưu…").click();
     await expect(page.locator("[data-backup-destination]")).toHaveText(
       "E:\\Sao lưu",
     );
+    // Nơi mới trống thì có ngay một lượt Toàn Thư viện (phiếu P-F88, ca 4c); lượt đó hỏng nên danh sách còn trống.
+    await expect(job(page).getByRole("alert")).toBeVisible();
     await expect(library).toContainText("Chưa có");
     await openRestore(page);
     await expect(dialog(page)).toContainText(
@@ -776,7 +779,6 @@ test.describe("review round 1", () => {
       scope: { kind: "library" },
       destination: "E:\\Sao lưu",
     });
-    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
   });
 });
 
@@ -1467,8 +1469,9 @@ test.describe("P-E75", () => {
     const ipc = await settings(page, "?backup-picker=local-other");
     await button(page, "Đổi nơi lưu…").click();
     await expect(place(page)).toHaveText("E:\\Sao lưu");
+    // Nơi mới trống nên có ngay một lượt; xong lượt đó mới nói bản sao lưu nằm ở đây (phiếu P-F88, ca 4c).
+    await expect(job(page)).toContainText("Xong");
     await expect(vaultNote(page)).toHaveText(ELSEWHERE);
-    await expect(row(page, "Toàn Thư viện")).toContainText("Chưa có");
     await button(page, "Dùng thư mục kho").click();
     await expect(place(page)).toHaveText("Thư mục kho");
     await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
@@ -1567,4 +1570,54 @@ test.describe("P-E75", () => {
     await expect(vaultNote(page)).toHaveCount(0);
     await expect(place(page)).not.toContainText("Hỏi khi sao lưu");
   });
+});
+
+test.describe("P-F88 a new destination", () => {
+  const OLD = "Các bản trước vẫn ở D:\\Viết\\Kho Lilikan.";
+  const former = (page) => page.locator("[data-former-destination]");
+  const vaultNote = (page) => page.locator("[data-vault-note]");
+
+  test("4c: an empty new drive is backed up at once and the page says where the old ones are", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-picker=local-other");
+    await expect(former(page)).toHaveCount(0);
+    await ipc.hold("vaultBackupNow", 1);
+    await button(page, "Đổi nơi lưu…").click();
+    await expect.poll(ipc.held).toHaveLength(1);
+    // Ở nơi mới chưa có gì thì không nói bản sao lưu nằm ở đó.
+    await expect(vaultNote(page)).toHaveCount(0);
+    await expect(former(page)).toHaveText(OLD);
+    await ipc.release("vaultBackupNow", 1);
+    await expect(job(page)).toContainText("Xong");
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(vaultNote(page)).toBeVisible();
+    await expect(former(page)).toHaveText(OLD);
+    expect(await requests(ipc, "vaultBackupNow")).toEqual([
+      expect.objectContaining({
+        scope: { kind: "library" },
+        destination: "E:\\Sao lưu",
+      }),
+    ]);
+    // Về lại nơi đã có gói thì không chạy thêm lượt nào.
+    await button(page, "Dùng thư mục kho").click();
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(former(page)).toHaveText("Các bản trước vẫn ở E:\\Sao lưu.");
+    expect(await requests(ipc, "vaultBackupNow")).toHaveLength(1);
+  });
+
+  for (const [title, code, reasonKey, reason] of [
+    ["a full drive", "io.disk_full", undefined, "Ổ đích đã đầy"],
+    ["a drive pulled out", "io.unreadable", "target_lost", "ổ đã rút"],
+  ])
+    test(`4d: ${title} is reported and the old ones are still named`, async ({
+      page,
+    }) => {
+      const ipc = await settings(page, "?backup-picker=local-other");
+      await ipc.fail("vaultBackupNow", 1, code, { reasonKey });
+      await button(page, "Đổi nơi lưu…").click();
+      await expect(job(page).getByRole("alert")).toContainText(reason);
+      await expect(former(page)).toHaveText(OLD);
+      await expect(vaultNote(page)).toHaveCount(0);
+    });
 });

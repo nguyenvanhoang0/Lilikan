@@ -346,6 +346,21 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
   );
 });
 
+for (const name of ["Thôi", "Đóng"])
+  test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
+    page,
+  }) => {
+    await openStudio(page);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await openPalette(page, "@ông sáu");
+    await page.keyboard.press("Control+Enter");
+    const asked = page.getByRole("dialog", {
+      name: "Không đủ chỗ để mở thêm khung",
+    });
+    await button(asked, name).click();
+    await typesAtCaret(page);
+  });
+
 test("case 8: a link in the frame changes that frame only, by mouse and by keyboard", async ({
   page,
 }) => {

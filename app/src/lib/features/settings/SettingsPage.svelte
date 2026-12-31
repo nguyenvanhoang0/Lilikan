@@ -97,6 +97,10 @@
   // Nơi lưu đang dùng; rỗng khi không có nơi nào dùng được.
   let destination = $state("");
   let followsVault = $state(false);
+  // Nơi lưu trước lượt đổi, khi ở đó đã có bản sao lưu (phiếu P-F88, ca 4c).
+  let formerDestination = $state<string | null>(null);
+  // Nơi vừa đổi sang chưa có gói Toàn Thư viện: sao lưu ngay khi không còn lượt nào đang chạy.
+  let firstBackupDue = $state(false);
   let sameDrive = $state(false);
   // Nơi lưu là thư mục kho và thư mục đó đang mất.
   let backupPaused = $state(false);
@@ -194,16 +198,20 @@
     return own ? listing.failure.error : undefined;
   }
 
+  const hasGenerations = $derived(
+    rows.some(({ listing }) => listing.generations.length > 0),
+  );
   // Câu nói bản sao lưu nằm đâu ở mục Kho. Đang đọc hoặc đọc lỗi thì không hiện.
   const vaultNote = $derived.by(() => {
     if (!listed) return null;
     if (!followsVault)
-      return destination === "" ? null : "settings.vault.backup_elsewhere";
-    const empty = rows.every(
-      ({ listing }) =>
-        listing.state !== "failed" && listing.generations.length === 0,
-    );
-    return empty && !backupPaused ? "settings.vault.no_backup" : null;
+      return destination === "" || !hasGenerations
+        ? null
+        : "settings.vault.backup_elsewhere";
+    const failed = rows.some(({ listing }) => listing.state === "failed");
+    return hasGenerations || failed || backupPaused
+      ? null
+      : "settings.vault.no_backup";
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
   const backupDisabled = $derived(
@@ -334,6 +342,7 @@
     if (!backup || !sample || settingBusy) return;
     errorOpen = false;
     settingBusy = true;
+    const former = { destination, hasGenerations };
     try {
       const path = await choose();
       if (path !== null) {
@@ -349,7 +358,14 @@
         }
         firstFailure = null;
         if (value !== "") destination = value;
+        firstBackupDue = false;
         await refresh(value);
+        if (destination !== former.destination) {
+          if (former.hasGenerations) formerDestination = former.destination;
+          firstBackupDue =
+            listed && libraryRow.listing.generations.length === 0;
+        }
+        if (formerDestination === destination) formerDestination = null;
       }
     } catch (reason) {
       showSettingsError(reason);
@@ -381,6 +397,14 @@
   function beginBackup(row: ScopeRow) {
     void submit({ kind: "backup", row, destination });
   }
+
+  $effect(() => {
+    if (!firstBackupDue || backupDisabled) return;
+    untrack(() => {
+      firstBackupDue = false;
+      beginBackup(libraryRow);
+    });
+  });
 
   async function submit(request: Intent) {
     if (
@@ -852,6 +876,13 @@
                   t("settings.backup.destination_description"),
                   location,
                 )}
+                {#if formerDestination}
+                  <p class="note" data-former-destination>
+                    {t("settings.backup.former_destination", {
+                      path: formerDestination,
+                    })}
+                  </p>
+                {/if}
                 {#if sameDrive && destination}
                   <div class="setting-row" data-same-drive>
                     <p>{t("settings.backup.same_drive")}</p>

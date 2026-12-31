@@ -14,6 +14,7 @@ use uuid::Uuid;
 
 use super::{
     Harness, finish, op,
+    package_jobs::WAIT,
     vault_discovery::{back_up, open, restore, story_count},
 };
 
@@ -102,7 +103,7 @@ impl Desk {
 /// Đổi tên thư mục vừa dùng xong. Việc nền báo xong rồi mới đóng tệp, mà Windows từ chối đổi tên thư mục còn
 /// tệp đang mở, nên chờ có hạn.
 fn rename_when_released(from: &Path, to: &Path) {
-    let deadline = Instant::now() + Duration::from_secs(15);
+    let deadline = Instant::now() + WAIT;
     while let Err(error) = fs::rename(from, to) {
         assert!(Instant::now() < deadline, "{error}");
         thread::sleep(Duration::from_millis(5));
@@ -427,6 +428,33 @@ fn startup_returns_to_the_main_vault_until_the_copy_is_promoted() {
         app.invoke("vault_registry_set_primary", unknown)
             .unwrap_err()["code"],
         "vault.not_found"
+    );
+}
+
+// P-F88 ca 5: máy chưa có kho nào, phục hồi rồi mở kho đó; lần mở app sau vào đúng kho này.
+#[test]
+fn the_first_vault_of_a_machine_can_be_a_restored_one() {
+    let desk = Desk::new();
+    let fresh = desk.base().join("fresh-data");
+    let folder = desk.base().join("Kho phục hồi");
+    let restored = {
+        let app = Harness::with_picker(&fresh, None);
+        assert!(vaults(&app).is_empty());
+        assert_eq!(
+            restore(&app, Uuid::new_v4(), &desk.package, &folder)["phase"],
+            "done"
+        );
+        open(&app, &folder, false)
+    };
+    let app = Harness::with_picker(&fresh, None);
+    let reopened = app.open_vault();
+    assert_eq!(reopened["vault_id"], restored["vault_id"]);
+    assert_eq!(reopened["vault_status"]["vault_folder"], json!(folder));
+    // Kho gốc không có trong sổ của máy này nên kho phục hồi là kho chính, không mang dấu bản sao.
+    let listed = row(&app, &folder);
+    assert_eq!(
+        (&listed["copy_of"], &listed["primary_folder"]),
+        (&Value::Null, &Value::Null)
     );
 }
 
