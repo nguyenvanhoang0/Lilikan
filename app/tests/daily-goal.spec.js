@@ -209,7 +209,7 @@ test("validation and definite rejection preserve editable input", async ({
 
 for (const [status, label] of Object.entries({
   measured: "Đã đạt mục tiêu hôm nay: 800 trên 800 tiếng",
-  recording_off: "Hôm nay chưa đo đủ",
+  recording_off: "Mục tiêu tạm dừng do tắt theo dõi",
   partially_unmeasured: "Hôm nay chưa đo đủ",
   unmeasured: "Hôm nay chưa đo đủ",
   paused: "Mục tiêu đang tạm dừng",
@@ -326,6 +326,24 @@ for (const disabled of ["off", "read-only"])
     else await p.goto(url.replace("/#", "/?vault=read-only#"));
     await expect(open(p)).toBeDisabled();
     await expect(today(p)).toBeVisible();
+  });
+
+// Nghiệm thu P-F51 phần 2, ca 5b, 5d: có số thì giữ số kèm «đo một phần»; cả ngày tắt ghi thì nói vì sao.
+for (const [status, value, text] of [
+  ["partially_unmeasured", 200, "Hôm nay 200 trên 800 tiếng · đo một phần"],
+  [
+    "partially_unmeasured",
+    900,
+    "Đã đạt mục tiêu hôm nay: 900 trên 800 tiếng · đo một phần",
+  ],
+  ["partially_unmeasured", null, "Hôm nay chưa đo đủ"],
+  ["recording_off", null, "Mục tiêu tạm dừng do tắt theo dõi"],
+])
+  test(`today's line for ${status} with ${value}`, async ({ page: p }) => {
+    await faults(p, [progress(value, status, 1)]);
+    await p.goto(url);
+    await save(p, "800");
+    await expect(p.getByText(text, { exact: true })).toBeVisible();
   });
 
 test("an older progress reply cannot overwrite the latest focus", async ({

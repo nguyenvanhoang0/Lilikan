@@ -140,12 +140,15 @@ export function goalMessage({ kind, goal }: GoalChange, today: string): string {
 export function progressLabel(progress: JourGoalProgressGetRes, day: string) {
   const row = progress.days.find((d) => d.day === day);
   if (row?.status === "paused") return t("journey.goal.paused");
-  if (row?.status !== "measured" || row.value === null)
-    return t("journey.goal.unmeasured");
-  return t(
+  if (row?.status === "recording_off") return t("journey.goal.recording_off");
+  if (!row || row.value === null) return t("journey.goal.unmeasured");
+  const text = t(
     row.value >= progress.target
       ? "journey.goal.reached"
       : "journey.goal.today",
     { a: formatNumber(row.value), b: formatNumber(progress.target) },
   );
+  return row.status === "partially_unmeasured"
+    ? t("journey.goal.partial", { text })
+    : text;
 }
