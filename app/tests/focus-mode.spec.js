@@ -16,6 +16,8 @@ const writing = (page) =>
   page.locator(
     '[data-frame]:not([inert]) .ProseMirror[contenteditable="true"]',
   );
+// Kể cả khi chỉ đọc.
+const paper = (page) => page.locator("[data-frame]:not([inert]) .ProseMirror");
 const exit = (page) => page.locator("[data-focus-exit]");
 const nav = (page) => page.locator("nav[data-position]");
 const strip = (page) => page.locator("[data-tab-strip]");
@@ -132,8 +134,22 @@ const placeCaret = async (page, at, offset = null) => {
     }, offset);
   await settled(page);
 };
+// Cuộn thêm `by` px, không đụng con trỏ.
+const scrollOn = async (page, by) => {
+  await paper(page).evaluate((node, by) => {
+    node.closest("[data-frame-body]").scrollTop += by;
+  }, by);
+  await settled(page);
+};
+// Mở lại đúng Chương đang xem, ở kho chỉ đọc.
+const openReadOnly = async (page) => {
+  const hash = await page.evaluate(() => location.hash);
+  await page.goto("about:blank");
+  await page.goto(`/?vault=read-only${hash}`);
+  await expect(paper(page)).toContainText("Bến 1.");
+};
 const lineTop = (page, at) =>
-  writing(page)
+  paper(page)
     .locator("p")
     .nth(at)
     .evaluate((node) => {
@@ -289,20 +305,59 @@ test.describe("invariant 1: the caret line stands still", () => {
     ).toBeLessThanOrEqual(1);
   });
 
-  test("fifty rounds save nothing and do not drift", async ({ page }) => {
+  for (const [name, prepare] of [
+    ["the caret on screen", (page) => placeCaret(page, 40, 201.3)],
+    [
+      "the caret scrolled out of view",
+      async (page) => {
+        await placeCaret(page, 5);
+        await scrollOn(page, 1600.3);
+      },
+    ],
+    [
+      "a read-only vault",
+      async (page) => {
+        await openReadOnly(page);
+        await scrollOn(page, 2000);
+      },
+    ],
+  ])
+    test(`fifty rounds save nothing and do not drift: ${name}`, async ({
+      page,
+    }) => {
+      await openLong(page);
+      await prepare(page);
+      const line = await lineTop(page, 40);
+      const { scroll } = await areaBox(page);
+      const count = await saves(page);
+      for (let round = 0; round < 50; round += 1) {
+        await page.keyboard.press("F11");
+        await expect(exit(page)).toBeVisible();
+        await page.keyboard.press("F11");
+        await expect(exit(page)).toHaveCount(0);
+      }
+      await left(page);
+      expect((await areaBox(page)).scroll).toBeCloseTo(scroll, 0);
+      expect(Math.abs((await lineTop(page, 40)) - line)).toBeLessThanOrEqual(1);
+      expect(await saves(page)).toBe(count);
+    });
+
+  test("a line picked in focus mode is the one that stands still", async ({
+    page,
+  }) => {
     await openLong(page);
-    await placeCaret(page, 40, 201.3);
-    const line = await lineTop(page, 40);
-    const count = await saves(page);
-    for (let round = 0; round < 50; round += 1) {
-      await page.keyboard.press("F11");
-      await expect(exit(page)).toBeVisible();
-      await page.keyboard.press("F11");
-      await expect(exit(page)).toHaveCount(0);
-    }
+    await placeCaret(page, 5);
+    await scrollOn(page, 1600);
+    await page.keyboard.press("F11");
+    await entered(page);
+    const { scroll } = await areaBox(page);
+    await writing(page).locator("p").nth(50).click();
     await settled(page);
-    expect(Math.abs((await lineTop(page, 40)) - line)).toBeLessThanOrEqual(1);
-    expect(await saves(page)).toBe(count);
+    expect((await areaBox(page)).scroll).toBeCloseTo(scroll, 0);
+    const line = await lineTop(page, 50);
+    await page.keyboard.press("Escape");
+    await left(page);
+    expect(Math.abs((await lineTop(page, 50)) - line)).toBeLessThanOrEqual(1);
   });
 });
 
@@ -797,11 +852,7 @@ test("case 9: a read-only vault can be read in focus mode", async ({
   page,
 }) => {
   await openLong(page);
-  const hash = await page.evaluate(() => location.hash);
-  await page.goto("about:blank");
-  await page.goto(`/?vault=read-only${hash}`);
-  const paper = page.locator("[data-frame]:not([inert]) .ProseMirror");
-  await expect(paper).toContainText("Bến 1.");
+  await openReadOnly(page);
   const notices = page.locator("[data-studio-notices]");
   await expect(notices).toBeVisible();
   await page.keyboard.press("F11");

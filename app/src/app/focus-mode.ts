@@ -1,6 +1,7 @@
 // Giữ dòng đang viết đứng yên khi vào, ra chế độ Tập trung (phiếu P-E87, Bất biến 1). Tính theo tọa độ của dòng sau khi
 // bố cục đã yên, không cộng trừ chiều cao các thanh.
 import type { Editor } from "@tiptap/core";
+import type { Selection } from "@tiptap/pm/state";
 import { tick } from "svelte";
 
 // Khoảng trống tạm ở đầu trang giấy (`DocFrame`): ở đầu Chương không bù được bằng cuộn.
@@ -19,8 +20,8 @@ export interface FocusView {
 }
 
 interface Line {
-  // Vị trí trong bài; `null` khi khung không có trình soạn.
-  readonly position: number | null;
+  // Dòng của con trỏ, không phải dòng đầu tiên đang thấy.
+  readonly caret: boolean;
   readonly box: () => { readonly top: number; readonly bottom: number };
 }
 
@@ -38,13 +39,13 @@ function heldLine({ area, editor, covered }: FocusView): Line | null {
   const top = frame.top + covered();
   if (editor && !editor.isDestroyed) {
     const { view } = editor;
-    const at = (position: number): Line => ({
-      position,
+    const at = (position: number, caret: boolean): Line => ({
+      caret,
       box: () =>
         view.coordsAtPos(Math.min(position, view.state.doc.content.size)),
     });
     if (editor.isEditable) {
-      const caret = at(view.state.selection.head);
+      const caret = at(view.state.selection.head, true);
       const { top: caretTop, bottom } = caret.box();
       if (caretTop >= top && bottom <= frame.bottom) return caret;
     }
@@ -53,13 +54,13 @@ function heldLine({ area, editor, covered }: FocusView): Line | null {
       left: text.left + 1,
       top: Math.max(text.top, top) + 1,
     });
-    if (first) return at(first.pos);
+    if (first) return at(first.pos, false);
   }
   const block = Array.from(
     area.querySelectorAll<HTMLElement>("p, h1, h2, h3"),
   ).find((item) => item.getBoundingClientRect().bottom > top);
   return block
-    ? { position: null, box: () => block.getBoundingClientRect() }
+    ? { caret: false, box: () => block.getBoundingClientRect() }
     : null;
 }
 
@@ -95,8 +96,10 @@ export class FocusHold {
     readonly area: HTMLElement;
     readonly before: number;
     readonly scrollTop: number;
-    readonly position: number | null;
-    // Chỗ của dòng trước khi vào.
+    readonly editor: Editor | null;
+    readonly selection: Selection | null;
+    // Dòng được giữ, và chỗ của nó trước khi vào.
+    readonly line: Line;
     readonly top: number;
   } | null = null;
   #unwatch: (() => void) | null = null;
@@ -111,6 +114,8 @@ export class FocusHold {
     const line = view && heldLine(view);
     const top = line?.box().top ?? 0;
     const before = view?.area.scrollTop ?? 0;
+    const editor = view?.editor ?? null;
+    const selection = editor?.state.selection ?? null;
     change();
     if (!view || !line) return;
     const { area } = view;
@@ -124,7 +129,9 @@ export class FocusHold {
       area,
       before,
       scrollTop: area.scrollTop,
-      position: line.position,
+      editor,
+      selection,
+      line,
       top,
     };
     this.#watchLead(area);
@@ -136,28 +143,35 @@ export class FocusHold {
   }
 
   async leave(view: FocusView | null, change: () => void): Promise<void> {
-    const line = view && heldLine(view);
-    const now = line?.box().top ?? 0;
     const entered = this.#entered;
     const before = this.#before;
     this.#entered = null;
     this.#before = new Map();
-    // Chưa đi đâu thì về đúng chỗ cũ, để vào ra nhiều lần không lệch dồn vì làm tròn.
+    // Chưa cuộn, chưa đổi vùng chọn thì về đúng chỗ cũ, theo dòng đã giữ lúc vào: Tập trung thấy nhiều dòng hơn, nên tìm
+    // lại dòng đầu tiên đang thấy sẽ ra dòng khác và vào ra nhiều lần thì lệch dồn.
+    const selection = view?.editor?.state.selection ?? null;
     const still =
-      view &&
-      entered?.area === view.area &&
-      entered.position === line?.position &&
-      Math.abs(entered.scrollTop - view.area.scrollTop) < TOLERANCE;
-    const top = still && entered ? entered.top : now;
+      entered &&
+      entered.area === view?.area &&
+      entered.editor === view.editor &&
+      Math.abs(entered.scrollTop - view.area.scrollTop) < TOLERANCE &&
+      (selection === entered.selection ||
+        (selection && entered.selection?.eq(selection)))
+        ? entered
+        : null;
+    const line = still?.line ?? (view && heldLine(view));
+    const top = still?.top ?? line?.box().top ?? 0;
     change();
     this.dropLead();
     const settle = () => {
       for (const [area, scrollTop] of before) area.scrollTop = scrollTop;
       if (!view || !line) return;
       const { area, covered } = view;
-      if (still && entered) area.scrollTop = entered.before;
+      if (still) area.scrollTop = still.before;
       const drift = line.box().top - top;
       if (Math.abs(drift) > TOLERANCE) area.scrollTop += drift;
+      // Dòng đầu tiên đang thấy vốn có thể khuất một phần từ trước khi vào.
+      if (still && !line.caret) return;
       // Các thanh vừa hiện có thể che dòng: cuộn vừa đủ để thấy.
       const frame = area.getBoundingClientRect();
       const box = line.box();
