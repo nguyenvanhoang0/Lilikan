@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0. Vòng 2 [#1291](https://github.com/nguyenvanhoang0/Lilikan/pull/1291): TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1291 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -29,9 +29,9 @@
 | 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 255 |
 | 15 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–461 | 433–461 | 172 |
 | 16 | `app/src/lib/editor/FindBar.svelte` | dòng 139–177 | 139–177 | 115 |
-| 17 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 12 |
-| 18 | `app/src/app/TitleBar.svelte` | dòng 142–147 | 142–147 | 15 |
-| 19 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 150–170 | 150–170 | 67 |
+| 17 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 30 |
+| 18 | `app/src/app/TitleBar.svelte` | dòng 142–147 | 142–147 | 13 |
+| 19 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 150–170 | 150–170 | 85 |
 
 ## Mục tiêu
 
@@ -90,14 +90,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; bất biến 1 đo vị trí dòng con trỏ trước và sau ở đầu, giữa, cuối một Chương dài.
-- [ ] Vào ra 50 lần liền: không lượt lưu thừa, không lệch cuộn dồn.
+- [x] Mọi ca của Bảng ca; bất biến 1 đo vị trí dòng con trỏ trước và sau ở đầu, giữa, cuối một Chương dài.
+- [x] Vào ra 50 lần liền: không lượt lưu thừa, không lệch cuộn dồn.
 - [ ] **Người kiểm:** gõ Telex trên Windows với F11, Esc, mép trên; Snap Layout của Windows 11 còn chạy ở dải trượt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -107,4 +107,23 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 19/19 và 12/12; thêm `reading-place.ts`.
+- **Đã xong** F11, Bảng lệnh và ⋯ vào Tập trung; Esc, F11, nút ở chân và «Bình thường» ra. Phép giữ dòng ở `app/src/app/focus-mode.ts`.
+- **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào, không quá 1 px khi ra; 50 vòng không lệch dồn, không lượt lưu.
+- **Vòng 1** (R1): lớp nổi đang mở nhận Esc trước. **Vòng 2** (R2): chỉ lớp nhìn thấy được mới giữ Esc. Chi tiết ở bình luận PR.
+- **Vòng 3** (R3, Quyết định TL hướng A): chưa cuộn, chưa đổi vùng chọn thì ra là về đúng chỗ cuộn trước khi vào. Ca 50 vòng thêm con trỏ ngoài màn hình và kho chỉ đọc, đỏ trên `9ed8d227` (1701 → 304, 2000 → 104 px).
+- **Lấy `main` 31/12**, ba lần. Chỗ `main` mới có chạm chế độ này nên nối thêm:
+  - P-F15: khung hồ sơ Wiki không là khung duy nhất còn hiện; mở hồ sơ cạnh bài thì thoát trước.
+  - P-F63: nút về và ⋯ cất theo dải tab, dải báo cất trừ dòng lỗi. Ô tên bài đang sửa nhận Esc trước; F2, «Đổi tên» thoát rồi mới mở ô.
+  - P-F69: đóng tab bản cũ khi Tập trung thì focus về vùng viết, vì hàng đã mở nó đang bị cất.
+  - P-G43: dải «Đây là bản sao» cũng cất.
+- **Còn hẹp:** bấm ra bài đúng lúc ô ghi ý đang ghi rồi ghi lỗi thì ô ở lại, Esc từ bài chưa đóng ô.
+- **CI Tauri Windows** ở `55e23571` đỏ `b17_close_ack_hides_a_visible_native_incident`, chạy lại đỏ `b33_native_close_latency`: nhóm quy tắc tạm, PR không đổi Rust.
+- **Đổi ở bộ thử cũ:** nhãn «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.
+- **Chỗ lệch bản sao:** ghi ở [nợ hình](../phat-trien/no-hinh/P-E87.md).
+- **Còn mở:** Người kiểm trên Windows (Telex, mép trên, Snap Layout, Alt đứng một mình). Mới thử trên Chromium.
+
+**Câu hỏi cho TL**
+
+1. **Ngoài Tập trung, Esc không đóng thanh nổi khi focus đang ở bài.** ProseMirror tự chặn Esc nên `SelectionLayer` bỏ qua; `main` cũng vậy. Đề xuất: phiếu riêng.
+2. **Đang lưu lỗi ở khung đang sửa mà Tập trung vào khung khác:** hàng chân giữ trạng thái lưu của khung đang sửa và «Thử lại».
