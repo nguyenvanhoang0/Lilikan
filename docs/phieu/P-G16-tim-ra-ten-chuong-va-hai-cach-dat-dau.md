@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm.
 - **Bản sửa của** Không có. Gộp P-G23 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-94, MD-95. Gộp hai việc vì cùng phải dựng lại chỉ mục một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 7, 10. TL sửa 30/12 theo mô phỏng [#1459](https://github.com/nguyenvanhoang0/Lilikan/pull/1459). TL chốt 30/12 theo mô phỏng vòng 2 [#1471](https://github.com/nguyenvanhoang0/Lilikan/pull/1471). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): làm ở P-G57.
 
-- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N5, N7) · **Mô phỏng** #1471 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N5, N7) · **Mô phỏng** #1471 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -132,6 +132,7 @@ Viết xong Chương 12, lưu, rồi mất điện. Mở lại: chữ còn đủ
 - [x] Phần 2: Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
 - [x] Phần 2: Số đo mở kho và lập chỉ mục 200 Chương trước và sau.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1595 đã duyệt Đạt.
 
 ## Không làm
 
@@ -150,3 +151,5 @@ Màn ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md)).
 - **Sửa vòng 1:** hộp «Thay tất cả» không còn tính «uỷ» và «ủy» là khác hoa thường (`firstCaseDiffers` so trên chữ đã quy); ca ở `find-match.test.js` và `editor.spec.js` đỏ trên mã cũ. Ca 5 của Phần 2 thêm lượt mở thường; tắt phần kiểm mốc ở `align_cursor` thì ca đỏ.
 - **TL trả lời ba câu hỏi (31/12):** «qúy» giữ như nay; cờ khớp đúng dấu của Đạo cụ, Wiki và mất điện đúng lúc thay tệp chỉ mục (**chưa thử**) sang P-G66.
 - **Tiêu hao:** không đo được % hạn mức; 2 phiên.
+
+**Đóng phiếu (TL, 31/12):** PR #1595 đã gộp vào `main` qua PR ghép #1627.

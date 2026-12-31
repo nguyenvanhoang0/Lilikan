@@ -21,8 +21,8 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 262 |
 | 7 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 236 |
 | 8 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–400 | 301–400 | 198 |
-| 9 | `app/src/app/App.svelte` | dòng 1455–1466 | 1455–1466 | 61 |
-| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
+| 9 | `app/src/app/App.svelte` | dòng 1455–1466 | 1455–1466 | 46 |
+| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 528 |
 | 11 | `app/src/lib/ui/basic/EditableTitle.svelte` | dòng 1–120 | 1–120 | 645 |
 | 12 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
 

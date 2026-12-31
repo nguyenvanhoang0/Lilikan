@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án yêu cầu 31/12 17:59. Cỡ chữ của vùng viết, kèm chiều cao dòng theo cỡ, đã có ở [P-E57](P-E57-cai-dat-soan-thao-that.md) (#1605).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md), [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md); **Mở khóa** —
+- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md) ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã gộp #1564); **Mở khóa** —
 
 ## Mục lục đọc
 
