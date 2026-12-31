@@ -136,7 +136,7 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 
 - **Đã đọc** 12/12 mục bước, 18/18 mục phiếu, 1/1 TypeScript, mô phỏng #1357. Ngoài mục lục: `caret.ts` (mở lại), `extensions.ts` (dấu phân cảnh), `scrollbars.css` (bề rộng thanh cuộn).
 - **Đã xong** Phần 1: `.ProseMirror` rộng hết khung bằng đệm, không tự bắt chuột; `endRoom` (1/3 khung) vừa là đệm cuối vừa là lề cuộn dưới, chỉ khi con trỏ ở khối cuối; bấm dưới dấu phân cảnh cuối bài thêm một đoạn. Thanh trạng thái sát mép; Mở nhanh không đẩy khung. Phần 2: tờ giấy `data-sheet` 827 px đứng giữa, chữ 685 px. Phần 3: hai biến bóng là `none` ở Trang giấy và Phẳng.
-- **Kiểm** @@KIEM@@
+- **Kiểm** Ca mới `studio-paper.spec.js` (24), `studio-palette` 1, `wiki-edit` 1, đều 10/10. Trên mã cũ đỏ đúng lỗi: ca 1, 2, 3, 5, 7, 8, 9, giấy một khung, bóng, thanh trạng thái, Mở nhanh; hồi quy xanh: ca 6, 7b, ô Wiki. Ca Ctrl+Enter ở 535 px, ca hai khung và ca đổi một hay hai khung viết sau khi sửa, chưa chạy trên mã cũ. Toàn bộ thử giao diện đạt sau khi lấy `main`. Rust chạy trước khi lấy `main` (PR không sửa Rust): đạt, trừ ba ca `p_c13_…` chỉ đỏ khi chạy bằng root.
 - **Tương phản viền** với nền bàn 1,22 đến 1,87 (số của mô phỏng, màu không đổi), không chủ đề nào tới 3:1.
 - **Điểm nối** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md): khoảng trống cuối bài nằm trong đệm của `.ProseMirror`, nên hàng «Chương sau» phải chuyển biến `--end-room` xuống dưới hàng đó. [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md): kiểu tên bài ở lớp `.title` của `PaperHead`, không theo thẻ.
 - **Còn mở** Ba ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F01.md).
