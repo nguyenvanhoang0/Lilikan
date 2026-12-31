@@ -244,11 +244,10 @@ test("«Mở» goes to the text being written, with the column or panel it names
       ).toBeVisible();
     },
     focus: async () => {
-      await expect(page.locator("[data-status-bar]")).toContainText(
-        "Thoát tập trung",
-      );
+      const exit = page.locator("[data-focus-exit]");
+      await expect(exit).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(page.getByText("Thoát tập trung")).toHaveCount(0);
+      await expect(exit).toHaveCount(0);
     },
     two_panes: () =>
       expect(page.locator("[data-panel]:not([inert]) [data-cell]")).toHaveCount(

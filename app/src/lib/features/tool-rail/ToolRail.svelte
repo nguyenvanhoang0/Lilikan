@@ -216,7 +216,8 @@
     if (event.key !== "Escape" || !overlay || !view || isComposing(event))
       return;
     const page = rail?.ownerDocument;
-    if (page?.querySelector("dialog[open], :popover-open")) return;
+    if (page?.querySelector("dialog[open], :popover-open:not([data-icon-tip])"))
+      return;
     // Trình soạn đánh dấu mọi phím Esc trong vùng viết, kể cả khi không làm gì.
     const inText =
       event.target instanceof Element &&

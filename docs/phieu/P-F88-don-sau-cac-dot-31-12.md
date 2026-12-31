@@ -127,7 +127,7 @@ Phiên 1, 2 và 3 đều dừng ở mốc 150k token. Đã đọc 11/11. Đọc 
 
 **Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
 
-**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb, của 4c, 4d, 22, 23 đỏ trên 5897d444; ca của 15b, 18, 19, 20 là hành vi mới, chưa chạy riêng trên mã cũ; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
+**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb, của 4c, 4d, 22, 23 đỏ trên 5897d444; của 15b, 18, 19, 20 đỏ trên ca1ef54c; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
 
 **Câu hỏi cho TL**
 

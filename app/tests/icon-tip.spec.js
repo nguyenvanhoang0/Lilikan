@@ -86,6 +86,19 @@ test("the format bar names each button while arrowing, with its shortcut", async
   await expect(tip(page)).toHaveCount(0);
 });
 
+test("a label under the resting pointer does not hold back Esc", async ({
+  page,
+}) => {
+  await openChapter(page, 1440);
+  await page.keyboard.press("F11");
+  const exit = page.locator("[data-focus-exit]");
+  await expect(exit).toBeVisible();
+  await button(page, "Chèn").hover();
+  await expect(tip(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(exit).toHaveCount(0);
+});
+
 test("the pointer shows one label, and pressing the button puts it away", async ({
   page,
 }) => {

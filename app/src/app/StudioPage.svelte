@@ -1113,7 +1113,14 @@
     // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
     if (!focusing || event.key !== "Escape" || isComposing(event)) return;
     // Lớp nổi đang mở (`Floating`, như ô ghi ý) tự nhận Esc; thanh nổi của vùng chọn do `closeTopLayer` đóng.
-    if (overlay || firstSeen(body, ":popover-open:not([data-selection-bar])"))
+    // Nhãn nổi của nút (`iconTip`) không nhận Esc nên không tính.
+    if (
+      overlay ||
+      firstSeen(
+        body,
+        ":popover-open:not([data-selection-bar], [data-icon-tip])",
+      )
+    )
       return;
     // Ô đổi tên trên giấy (P-F63) cũng tự nhận Esc để bỏ chữ đang sửa.
     if (
