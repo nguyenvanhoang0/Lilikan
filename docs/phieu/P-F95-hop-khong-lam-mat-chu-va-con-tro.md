@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
 - **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 358 |
-| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 249 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 239 |
+| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 263 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 242 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu
