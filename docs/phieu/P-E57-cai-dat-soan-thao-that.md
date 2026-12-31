@@ -62,8 +62,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -84,4 +84,15 @@ Bộ danh sách của Thư viện và của Truyện; tô vai trò khi viết.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 12/12. Đọc thêm phần khai báo và bộ thử của `create-editor.ts`, `StudioStatus.svelte`, `sample-commands.ts` để nối thiết lập.
+- **Đã xong:** Cài đặt › Soạn thảo có phông, cỡ (bốn nấc), hai dòng chữ mẫu, công tắc gạch chân chính tả và ô độ dài Chương. Vùng viết, tên bài, khung phiên bản, nội dung ý tưởng cùng dùng biến `--editor-*`; thanh trạng thái lấy độ dài từ thiết lập đang chạy. Ghi lỗi thì về giá trị cũ, có Thử lại.
+- **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/spellcheck.ts` (đưa công tắc tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
+- **Để phiếu khác:** «Tự đóng ngoặc», «Kiểu ngoặc kép» do P-F75 (#1565, chưa gộp) nối. Nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
+- **Chỗ lệch bản sao (A22):** thêm ô độ dài (P10b có, A22 không vẽ); thêm chữ mẫu (MD-144); cỡ chữ là dropdown vì có bốn nấc; chưa hiện Quy ước biên tập và Bộ danh sách. Phần hình: `docs/phat-trien/no-hinh/P-E57.md`.
+- **Kiểm:** @@KIEM@@ Còn chờ Người kiểm đọc thử trên Windows.
+- **Tiêu hao:** một phiên; không đọc được hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Tên bài phóng theo cùng tỉ lệ với cỡ chữ (Rất lớn: 35 thành 49 px). Đang làm vậy; có muốn giữ cỡ tên bài cố định không?
+2. Ô độ dài nhận cả «3.000» và lưu 3000. Có đúng ý không?

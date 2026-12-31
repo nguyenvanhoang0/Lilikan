@@ -136,14 +136,17 @@ test("toggling spellcheck while composing keeps text, caret and undo", async ({
     globalThis.docEditor.focus();
   });
   const client = await page.context().newCDPSession(page);
+  const area = page.getByRole("textbox", { name: "editor" });
+  // Lệnh focus của editor chạy ở khung hình sau; gõ sớm hơn thì chữ rơi ra ngoài editor.
+  await expect(area).toBeFocused();
   await page.keyboard.insertText("Trước ");
+  await expect(area).toContainText("Trước");
   await client.send("Input.imeSetComposition", {
     text: "tiê",
     selectionStart: 3,
     selectionEnd: 3,
   });
   await page.evaluate(() => globalThis.docEditor.setSpellcheck(true));
-  const area = page.getByRole("textbox", { name: "editor" });
   await expect(area).toHaveAttribute("spellcheck", "true");
   await client.send("Input.imeSetComposition", {
     text: "tiến",
