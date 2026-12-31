@@ -2263,6 +2263,7 @@
             pickError: vaultPickError,
             onother: () => void chooseOtherFolder("open", "library"),
           }}
+          onhelp={() => navigate({ page: "settings", group: "help" })}
           onimport={() =>
             navigate({
               page: "feature",

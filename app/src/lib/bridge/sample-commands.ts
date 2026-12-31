@@ -25,6 +25,7 @@ import {
   type TermBook,
 } from "./sample-terms";
 import { PARAMS } from "../types/gen/params";
+import type { CfgLocalTarget } from "../types/gen/CfgLocalTarget";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -1072,13 +1073,18 @@ export function sampleCommands(
   }
   const openVaultId = () =>
     backup.folder() === INITIAL_VAULT ? SAMPLE_VAULT_ID : OTHER_VAULT_ID;
-  const settingKey = (key: string) =>
-    JSON.stringify([STORAGE_KEY, backup.folder(), key]);
+  const settingKey = (key: string, target: CfgLocalTarget | null = null) =>
+    JSON.stringify([
+      STORAGE_KEY,
+      backup.folder(),
+      key,
+      ...(target && target.kind !== "library" ? [target.id] : []),
+    ]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
   // trước viaHook. Lượt gửi lại dùng cùng op_id, lựa chọn mới thay nó chỉ ở đúng đích.
   const latestSetting = new Map<string, string>();
   const cfgLocalSet: WritingCommands["cfgLocalSet"] = (req) => {
-    const destination = settingKey(req.key);
+    const destination = settingKey(req.key, req.target);
     latestSetting.set(destination, req.op_id);
     const apply: WritingCommands["cfgLocalSet"] = ({ op_id, value }) => {
       if (options.readOnly) return rejectWith(appError("vault.read_only"));
@@ -1206,10 +1212,29 @@ export function sampleCommands(
       wiki: wiki.commands,
       fail,
     }),
-    cfgLocalGet({ key }) {
-      const stored = JSON.parse(
-        storage.getItem(settingKey(key)) ?? "null",
-      ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
+    cfgLocalGet({ key, target }) {
+      // Như lõi: Quyển, rồi Truyện chứa nó, rồi Thư viện.
+      const home =
+        target?.kind === "volume"
+          ? state.stories.find(({ volumes }) =>
+              volumes.some(({ volume_id }) => volume_id === target.id),
+            )
+          : undefined;
+      const chain: (CfgLocalTarget | null)[] = [
+        target,
+        home ? { kind: "story", id: home.story.story_id } : null,
+        null,
+      ];
+      const stored = chain
+        .map(
+          (scope) =>
+            JSON.parse(
+              storage.getItem(settingKey(key, scope)) ?? "null",
+            ) as unknown,
+        )
+        .find((value) => value !== null) as
+        | Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"]
+        | undefined;
       // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
         value: stored ?? CATALOG_DEFAULTS[key] ?? null,
