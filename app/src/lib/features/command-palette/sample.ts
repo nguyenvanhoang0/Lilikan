@@ -53,6 +53,7 @@ const UNUSED_FIELDS = {
   updated_utc_ms: 0,
   shared: false,
   other_names: [],
+  tags: [],
 };
 
 const TAGS: readonly { name: string; profiles: readonly string[] }[] = [

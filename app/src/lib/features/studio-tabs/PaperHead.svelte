@@ -25,17 +25,17 @@
   .kicker {
     margin: 0 0 var(--space-1);
     color: var(--color-text-muted);
-    font-size: var(--kicker-size);
+    font-size: var(--studio-kicker-size);
     letter-spacing: var(--kicker-tracking);
     text-transform: uppercase;
   }
 
   /* Kiểu chữ của tên bài chỉ đặt ở đây, cho cả khung Chính (ô đổi tên) lẫn khung phụ (`h2`). */
   .title {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-writing);
-    font-size: var(--paper-title-size);
-    font-weight: var(--paper-title-weight);
+    margin: 0 0 var(--studio-title-gap);
+    font-family: var(--editor-font);
+    font-size: calc(var(--paper-title-size) * var(--editor-scale));
+    font-weight: var(--font-weight-medium);
     letter-spacing: var(--paper-title-tracking);
     line-height: 1.2;
     overflow-wrap: break-word;

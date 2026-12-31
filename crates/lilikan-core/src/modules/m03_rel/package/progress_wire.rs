@@ -36,6 +36,8 @@ const START_COLUMNS: [&str; 4] = [
     "from_scene_id",
     "from_world_min",
 ];
+/// Cờ «chỉ trong Chương này». Gói ghi trước P-G48 không có trường này.
+pub(super) const ONLY_HERE: &str = "only_here";
 pub(super) const SCENE_FIELD: &str = START_COLUMNS[2];
 
 /// Một danh sách của người giữ: lần giữ bậc hoặc lần học.
@@ -53,7 +55,7 @@ pub(super) struct List {
     /// Bậc hoặc kỹ năng trong hệ, cây đó.
     pub part: &'static str,
     pub part_table: &'static str,
-    pub columns: [&'static str; 9],
+    pub columns: [&'static str; 10],
 }
 pub(super) const LISTS: [List; 2] = [
     List {
@@ -77,6 +79,7 @@ pub(super) const LISTS: [List; 2] = [
             START_COLUMNS[1],
             START_COLUMNS[2],
             START_COLUMNS[3],
+            ONLY_HERE,
         ],
     },
     List {
@@ -100,6 +103,7 @@ pub(super) const LISTS: [List; 2] = [
             START_COLUMNS[1],
             START_COLUMNS[2],
             START_COLUMNS[3],
+            ONLY_HERE,
         ],
     },
 ];
@@ -233,6 +237,16 @@ fn start(row: &Value) -> Result<(), AppError> {
     Ok(())
 }
 
+// Như CHECK của 0008: thiếu nghĩa là 0, và chỉ mốc Chương mới được bật.
+fn only_here(row: &Value) -> Result<(), AppError> {
+    match row.get(ONLY_HERE) {
+        None => Ok(()),
+        Some(flag) if flag == 0 => Ok(()),
+        Some(flag) if flag == 1 && row[START_COLUMNS[0]] == "chapter" => Ok(()),
+        Some(_) => Err(bad(ONLY_HERE)),
+    }
+}
+
 // Không so ID bản ghi với người giữ: phép kiểm chạy cả sau khi N1 cấp hai ID khác nhau.
 fn validate_holder(record: &Value) -> Result<(), AppError> {
     id(record, "holder_id")?;
@@ -244,10 +258,12 @@ fn validate_holder(record: &Value) -> Result<(), AppError> {
                     // Trống nghĩa là rời hệ.
                     "rank_id" if row.get(field).is_some_and(Value::is_null) => {}
                     _ if START_COLUMNS.contains(&field) => {}
+                    ONLY_HERE => {}
                     _ => columns(row, &[field])?,
                 }
             }
             start(row)?;
+            only_here(row)?;
             if !seen.insert((list.key, id(row, list.key)?)) {
                 return Err(bad(list.key));
             }

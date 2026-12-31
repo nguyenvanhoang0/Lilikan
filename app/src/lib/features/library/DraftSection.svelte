@@ -95,6 +95,7 @@
       {home}
       {first}
       {docHref}
+      empty={t("library.draft.none_outside")}
       actions={[
         {
           label: t("library.promote.open"),

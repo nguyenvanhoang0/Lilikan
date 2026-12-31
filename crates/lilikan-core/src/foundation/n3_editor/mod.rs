@@ -34,8 +34,8 @@ pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
-    EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumeFallback,
-    ResumePoint, ResumeScope, ResumeSource,
+    EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, LostArchiveItem, RecentDoc,
+    ResumeFallback, ResumePoint, ResumeScope, ResumeSource,
 };
 
 pub(super) use resume::retarget_resume_points;

@@ -81,7 +81,8 @@ for (const [name, sentence, archive, place] of [
   [
     "archived",
     "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.",
-    true,
+    // Trang Lưu trữ chưa có hàng cho phiên bản (phiếu P-F20, ca 10).
+    false,
     "Đoạn 1 / 2",
   ],
   [
@@ -444,10 +445,13 @@ for (const [size, height] of [
       const all = await page
         .locator("[data-status-item]")
         .evaluateAll((nodes) => nodes.map((node) => node.dataset.statusItem));
-      // Phiên bản vào ⋯ sau cùng (phiếu P-F69), các mục khác vào từ cuối.
-      const others = (ids) => ids.filter((id) => id !== "version");
+      // Từ cuối lên, riêng Số tiếng (phiếu P-F20, hàng 3) rồi Phiên bản (phiếu P-F69) ở lại sau cùng.
+      const last = ["version", "words"];
+      const order = [...last, ...all.filter((id) => !last.includes(id))];
       expect(visible).toContain("version");
-      expect(others(visible)).toEqual(others(all).slice(0, visible.length - 1));
+      expect(visible).toEqual(
+        all.filter((id) => order.slice(0, visible.length).includes(id)),
+      );
       await expect(more).toHaveCount(visible.length < all.length ? 1 : 0);
       counts.push(visible.length);
     }
@@ -605,7 +609,7 @@ test.describe("the real studio and library", () => {
     await expect(writing(page)).toContainText("Nước lên chậm. Tiếp.");
   });
 
-  for (const [name, outcome, sentence] of [
+  for (const [name, outcome, sentence, buttons = 0] of [
     [
       "a lost version",
       {
@@ -636,8 +640,13 @@ test.describe("the real studio and library", () => {
     ],
     [
       "an archived chapter",
-      { point_source: "main_pane", reason: lost("notfound.archived") },
+      {
+        point_source: "main_pane",
+        reason: lost("notfound.archived"),
+        lost_archive_item: { kind: "chapter", id: "gone" },
+      },
       "Chương đang viết lần trước đang ở Lưu trữ nên mở «Chương 1 · Bến đợi»",
+      1,
     ],
     [
       "a chapter that is gone",
@@ -651,8 +660,8 @@ test.describe("the real studio and library", () => {
       await loseResume(page, outcome);
       await reopen(page);
       await expect(notice(page)).toContainText(sentence);
-      // Trang Lưu trữ thật chưa có: không có nút chết.
-      await expect(notice(page).getByRole("button")).toHaveCount(0);
+      // Chỉ Chương đã vào Lưu trữ có hàng để mở tới (phiếu P-F20): không có nút chết.
+      await expect(notice(page).getByRole("button")).toHaveCount(buttons);
       await expect(writing(page)).toBeEditable();
     });
   }

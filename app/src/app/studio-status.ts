@@ -20,6 +20,8 @@ export interface LastBackup {
 export interface StudioStatusOptions {
   readonly enabled: Readonly<Record<StatusItemId, boolean>>;
   readonly ontoggle: (id: StatusItemId) => void;
+  // Độ dài Chương dự kiến đang chạy ở Cài đặt (phiếu P-E57), tính bằng tiếng.
+  readonly chapterLength: number;
   // Phạm vi của tài liệu đang viết; `null` khi chưa biết thì chỉ đọc lỗi.
   readonly readBackup: (
     scope: BackupScope | null,

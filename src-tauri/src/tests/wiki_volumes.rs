@@ -13,8 +13,9 @@ use lilikan_core::{
 };
 
 struct Shelf {
-    root: tempfile::TempDir,
+    /// Khai trước `root` để kho đóng xong rồi thư mục mới bị xóa.
     app: Harness,
+    root: tempfile::TempDir,
     story: Value,
     /// Quyển 1 và Quyển 2, đều chưa có Chương.
     volumes: [Value; 2],

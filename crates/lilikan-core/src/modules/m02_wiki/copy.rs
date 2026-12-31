@@ -1,6 +1,8 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
-    PROFILE_KIND, invalid,
+    PROFILE_KIND,
+    citations::copy_citations,
+    invalid,
     lifecycle::resolve_profile_in,
     profile::{emit_profile_changed, read_head},
     profile_scope,
@@ -45,6 +47,8 @@ pub struct Omissions {
     pub omitted_refs: Vec<OmittedRef>,
     /// Trường không tương thích ở đích.
     pub omitted_fields: Vec<OmittedField>,
+    /// Nguồn nằm ngoài Truyện đích, hoặc của trường không chép được.
+    pub omitted_citations: Vec<Uuid>,
 }
 
 /// Một hồ sơ mà bản sao không tham chiếu tới được.
@@ -131,7 +135,8 @@ pub fn copy_profile(
         copy.profile()?;
         copy_bodies(vault, tx, (current, owner), (id, story), now)?;
         let mut omissions = Omissions::default();
-        copy.fields(&mut omissions)?;
+        let fields = copy.fields(&mut omissions)?;
+        omissions.omitted_citations = copy_citations(tx, current, id, story, &fields)?;
         copy.tags()?;
         record_provenance(
             tx,

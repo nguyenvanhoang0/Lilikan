@@ -336,7 +336,7 @@ fn delete_volume(
         changes.extend(moved);
         record_changes(tx, req.op_id, context_id, "volume_archive", &changes, now)?;
         if let Some(sequence) = sequence {
-            sequence.finish(tx, false, narrative)?;
+            sequence.finish(tx, false)?;
         }
         return Ok(true);
     }

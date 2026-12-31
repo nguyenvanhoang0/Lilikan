@@ -33,6 +33,7 @@
     extendListing,
     openListing,
     PAGE_SIZE,
+    READ_LIMIT,
     readPlaces,
     type ArchivePlaces,
     type Listing,
@@ -52,8 +53,9 @@
   } from "./vault-restore";
   import { slidIn, type VaultRow } from "./vault-rows";
 
-  // `?focus=` là mục vừa đưa vào Lưu trữ, được tô như ở màn mẫu.
+  // `?focus=` là mục cần chỉ ra: tới trang có nó, tô và cuộn tới (phiếu P-F20).
   let { params }: FeatureViewProps = $props();
+  const focus = $derived(params.get("focus"));
 
   const app = appCommands();
   const commands = new RestoreCommands();
@@ -80,6 +82,8 @@
   let running = false;
   let mounted = true;
   let generation = 0;
+  // Mục của `?focus=` còn phải tìm; tìm thấy, đọc hết hay tác giả đổi bộ lọc thì thôi.
+  let sought = $derived(focus);
 
   const readOnly = $derived(app.readOnly() || refusedWrites);
   const typed = $derived(filter.query.trim() !== "");
@@ -162,7 +166,34 @@
     });
   });
 
+  // Mục có thể ở trang sau: đọc tiếp tới khi gặp. Đọc hết mà không thấy thì mục đã rời Lưu trữ.
+  $effect(() => {
+    const id = sought;
+    const from = listing;
+    if (id === null || from === null || reading || readError !== null) return;
+    const index = from.rows.findIndex((row) => row.id === id);
+    if (index < 0 && from.next !== null) {
+      untrack(() => {
+        const needed = from.rows.length + READ_LIMIT;
+        void read(() => extendListing(app, from, needed));
+      });
+      return;
+    }
+    sought = null;
+    if (index < 0) showToast({ message: t("archive.toast.gone") });
+    else void reveal(index, id);
+  });
+
+  async function reveal(index: number, id: string): Promise<void> {
+    page = Math.floor(index / PAGE_SIZE) + 1;
+    await tick();
+    list
+      ?.querySelector(`[data-row="${id}"]`)
+      ?.scrollIntoView({ block: "center" });
+  }
+
   function setFilter(next: Partial<ArchiveFilter>): void {
+    sought = null;
     const { kind, story } = filter;
     filter = { ...filter, ...next };
     page = 1;
@@ -481,7 +512,7 @@
             {row}
             {today}
             {readOnly}
-            highlighted={row.id === params.get("focus")}
+            highlighted={row.id === focus}
             onrestore={row.target ? () => onrestore(row) : undefined}
           />
         {/each}

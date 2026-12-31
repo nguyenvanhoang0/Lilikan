@@ -184,9 +184,11 @@ graph LR
 | 5 | [P-F34](../phieu/P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề sửa được sau khi tạo (thêm 30/12) | P-E42, P-E38 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Mệnh đề: lượt «Nền»; dời Chương làm đổi ai biết (gộp 30/12) | P-E41, P-E42 |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-G71 |
+| 3 | [P-K24](../phieu/P-K24-goi-mang-dinh-nghia-truong-dang-dung.md) | Gói mang định nghĩa trường đang dùng (thêm 31/12) | P-G14 |
 | 2 | [P-G14](../phieu/P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Nhiều điều cùng lúc, chỉ trong Chương này (lõi) (thêm 30/12) | P-M85 |
 | 3 | [P-G71](../phieu/P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Bản ghi kề bên khi gỡ, sửa, cất Chương (lõi) (tách 31/12) | P-G14 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
+| 4 | [P-G77](../phieu/P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) | Cất Chương thì mốc bậc, kỹ năng, quan hệ được lo (tách từ P-G13, 1/1) | P-G13, P-G71 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
@@ -207,6 +209,7 @@ graph LR
   PM84[P-M84] --> PM85[P-M85]
   PM84[P-M84] --> PM96[P-M96]
   PM85[P-M85] --> PE43[P-E43]
+  PK24[P-K24] --> PE43[P-E43]
   PM85[P-M85] --> PK01[P-K01]
   PM85[P-M85] --> PK02[P-K02]
   PK03[P-K03] --> PE51[P-E51]
@@ -225,6 +228,11 @@ graph LR
 | 3 | [P-F29](../phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md) | Hồ sơ nhắc tới ở Chương nào (thêm 30/12) | P-E45, P-F26 |
 | 2 | [P-G08](../phieu/P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ, tải trang kế (thêm 30/12) | P-C35, P-F32 |
 | 3 | [P-G11](../phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Phục hồi khi bản làm việc hỏng (thêm 30/12) | P-E71, P-F28 |
+| 3 | [P-G72](../phieu/P-G72-phuc-hoi-du-buoi-viet-cuoi.md) | Phục hồi có đủ buổi viết cuối (thêm 31/12) | — |
+| 3 | [P-G73](../phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md) | Giữ một bản trước khi nâng cấp kho (thêm 31/12) | P-G11 |
+| 3 | [P-C46](../phieu/P-C46-nhap-goi-khong-quet-ca-kho.md) | Nhập gói vào kho lớn (thêm 31/12) | — |
+| 3 | [P-C47](../phieu/P-C47-so-kho-ben-va-sao-luu-moi-phan.md) | Sổ kho chịu được mất điện, tự sao lưu mọi phần (thêm 1/1) | P-E97 |
+| 3 | [P-G74](../phieu/P-G74-chuong-dau-cua-quyen-trong.md), [P-G75](../phieu/P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) | Chương đầu của Quyển trống; nháp có ý vào Truyện được (đợt 3, chặn beta) | — |
 | 1 | [P-G15](../phieu/P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu ngừng gõ giữ một bản mỗi ngày (lõi) (thêm 30/12) | — |
 | 1 | [P-G18](../phieu/P-G18-so-sanh-ban-dan-ve.md) | So sánh bản dán về (lõi) (thêm 30/12) | — |
 | 1 | [P-G19](../phieu/P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) | Đổi tên phiên bản, hoàn tác tạo (thêm 30/12) | — |
@@ -236,6 +244,7 @@ graph LR
 | 2 | [P-G27](../phieu/P-G27-nguon-tim-theo-cong-cu.md) | Nguồn tìm theo công cụ (lõi) (thêm 30/12) | P-B87 |
 | 1 | [P-C40](../phieu/P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Thiết lập của Truyện; hoàn tác đổi công cụ (lõi) (gộp 30/12) | — |
 | 2 | [P-K22](../phieu/P-K22-gop-ho-so-giu-du-truong.md) | Gộp hồ sơ giữ đủ trường, chọn trường khi khác nhau (gộp 30/12) | P-K09, P-G32, P-E30 |
+| 3 | [P-K25](../phieu/P-K25-viec-can-xem-sau-khi-gop-ho-so.md) | Việc cần xem sau khi gộp hồ sơ (đợt 3, thêm 1/1) | P-K22, P-F67 |
 | 4 | [P-G21](../phieu/P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc ngoài Soạn thảo (thêm 30/12) | P-F49 |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu, chỉ mục khi mất điện (lõi) (gộp 30/12) | — |
 | 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |
@@ -287,6 +296,10 @@ graph LR
   PE31[P-E31] --> PE46[P-E46]
   PE31[P-E31] --> PE48[P-E48]
   PE33[P-E33] --> PC30[P-C30]
+  PG72[P-G72] --> PC30[P-C30]
+  PG74[P-G74] --> PC30[P-C30]
+  PG75[P-G75] --> PC30[P-C30]
+  PC47[P-C47] --> PC30[P-C30]
   PE45[P-E45] --> PE46[P-E46]
   PE45[P-E45] --> PE47[P-E47]
   PE47[P-E47] --> PE48[P-E48]
