@@ -348,6 +348,10 @@ save_recovered_kind = "save_recovered"
 save_unrecovered_kind = "save_unrecovered"
 backup_failed_kind = "backup_failed"
 restore_failed_kind = "restore_failed"
+# P-G42: giao diện không dựng được hoặc treo nên tự mở lại. Ngoài hai mã dưới, contract.version (loi.toml) là
+# WebView2 của máy không nhận tùy chọn giữ bản chụp lúc sập ở lại máy.
+ui_recovery_kind = "ui_recovery"
+ui_recovery_result = ["startup_failed", "unresponsive_reload"]
 resume_result = [
   "missing_context", "fallback_doc", "open_failed", "wrong_doc",
   "right_doc_no_anchor", "right_doc_default_position",

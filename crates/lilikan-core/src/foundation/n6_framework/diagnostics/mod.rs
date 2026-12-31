@@ -126,8 +126,24 @@ codes! {
         SaveUnrecovered => "save_unrecovered",
         BackupFailed => "backup_failed",
         RestoreFailed => "restore_failed",
+        /// Giao diện phải tự mở lại; không có khoảng thời gian (P-G42).
+        UiRecovery => "ui_recovery",
     }
 }
+
+codes! {
+    /// Lý do giao diện phải tự mở lại hoặc phải hiện màn báo (P-G42).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+    UiRecovery {
+        /// Trang không dựng được và đang hiện màn báo.
+        StartupFailed => "startup_failed",
+        /// Trang treo quá hạn nên adapter tự tải lại.
+        UnresponsiveReload => "unresponsive_reload",
+    }
+}
+
+/// Mã `loi.toml` khi WebView2 của máy không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+const CRASH_REPORT_OPTION_REJECTED: &str = "contract.version";
 
 /// Bản tóm tắt SD-02 sau khi bên gọi ghép các mốc của một lượt Viết tiếp.
 #[derive(Debug, Deserialize, Serialize, TS)]
@@ -152,6 +168,8 @@ pub enum DiagObservation {
         #[serde(flatten)]
         sample: ResumeSample,
     },
+    /// Phần khởi động của trang không dựng được giao diện (P-G42).
+    StartupFailed,
 }
 
 /// Yêu cầu cfg_diag_mark. Mỗi lượt Viết tiếp dùng một op_id ngẫu nhiên riêng, giữ nguyên khi gửi lại.
@@ -211,6 +229,7 @@ enum Event {
 
 /// Mẫu chỉ có mã trong danh mục, thời lượng và mốc lịch.
 struct CodedSample {
+    id: OpId,
     kind: SampleKind,
     code: &'static str,
     value_ms: Option<i64>,
@@ -250,11 +269,27 @@ impl SampleReporter {
         self.send(kind, known_code(code), Some(elapsed), utc_ms);
     }
 
+    /// Ghi một lượt adapter tự mở lại giao diện (P-G42).
+    pub fn ui_recovery(&self, reason: UiRecovery) {
+        self.send(SampleKind::UiRecovery, reason.code(), None, utc_now_ms());
+    }
+
+    /// Ghi rằng WebView2 của máy không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+    pub fn crash_report_option_rejected(&self) {
+        self.send(
+            SampleKind::UiRecovery,
+            CRASH_REPORT_OPTION_REJECTED,
+            None,
+            utc_now_ms(),
+        );
+    }
+
     fn send(&self, kind: SampleKind, code: &'static str, value_ms: Option<i64>, utc_ms: i64) {
         if self.enabled.load(Ordering::Relaxed)
             && let Some(sender) = self.sender.upgrade()
         {
             let _ = sender.try_send(Event::Coded(CodedSample {
+                id: OpId::new(),
                 kind,
                 code,
                 value_ms,
@@ -465,6 +500,18 @@ impl Recorder {
                     return Ok(CfgDiagMarkRes { accepted: false });
                 }
                 Event::Resume(req.op_id, sample)
+            }
+            DiagObservation::StartupFailed => {
+                // Mất mẫu này không làm thiếu số đo mở app, nên không bật cờ của HP-01.
+                let event = Event::Coded(CodedSample {
+                    id: req.op_id,
+                    kind: SampleKind::UiRecovery,
+                    code: UiRecovery::StartupFailed.code(),
+                    value_ms: None,
+                    utc_ms: utc_now_ms(),
+                });
+                let accepted = sender.try_send(event).is_ok();
+                return Ok(CfgDiagMarkRes { accepted });
             }
         };
         let accepted = self.enqueue(sender, event);

@@ -466,6 +466,7 @@ fn main() -> Result<(), AppError> {
                 started,
             )?;
             app.manage(window_memory);
+            window_recovery::create_main_window(app.handle())?;
             // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
             if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
                 window_state::restore(&window);

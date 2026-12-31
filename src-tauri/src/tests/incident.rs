@@ -119,6 +119,85 @@ fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
     assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 3);
 }
 
+// Nghiệm thu P-G42 ca 9, 10, 11, 14: sự kiện giả đi qua đúng bộ xử lý của adapter, với hạn rút ngắn.
+#[test]
+fn g42_an_unresponsive_page_is_reloaded_only_when_it_stays_silent() {
+    // Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca có tiến trình riêng.
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "tests::incident::g42_unresponsive_child",
+            "--ignored",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+#[ignore = "entry point for the subprocess that owns the diagnostics recorder"]
+fn g42_unresponsive_child() {
+    const LIMIT: Duration = Duration::from_millis(150);
+    const GRACE: Duration = Duration::from_millis(100);
+    let data = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(data.path(), None);
+    let handle = app._app.handle();
+    *handle.state::<AppState>().lock_recorder().unwrap() = Recorder::start(
+        data.path(),
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        std::num::NonZeroUsize::new(8).unwrap(),
+    );
+    app._app.manage(
+        WindowRecovery::from_defaults()
+            .unwrap()
+            .with_hang_limits(LIMIT, GRACE),
+    );
+    window_recovery::listen(handle);
+    let (sender, actions) = std::sync::mpsc::channel();
+    let report = || {
+        let sender = sender.clone();
+        window_recovery::webview_unresponsive(handle, move |_, action| {
+            sender.send(action).unwrap();
+        });
+    };
+
+    // Trang bận rồi trả lời: cả hai mốc hẹn trôi qua mà không có việc gì.
+    report();
+    handle
+        .emit("lilikan://window-activation-acknowledged", 1)
+        .unwrap();
+    assert!(actions.recv_timeout((LIMIT + GRACE) * 3).is_err());
+
+    // Trang im: sự kiện lặp không thêm lượt; mỗi đợt một lượt, hết lượt thì ra hộp.
+    for expected in [Action::Reload(1), Action::Reload(2), Action::Dialog] {
+        let started = Instant::now();
+        report();
+        report();
+        let action = actions.recv_timeout(desktop_wait::LIMIT).unwrap();
+        assert_eq!(action, expected);
+        assert!(started.elapsed() >= LIMIT + GRACE);
+        assert!(actions.recv_timeout((LIMIT + GRACE) * 2).is_err());
+    }
+    assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
+
+    handle.state::<AppState>().finish_recorder();
+    let samples: (i64, String) = open_machine_file(
+        data.path().join("diagnostics"),
+        DbFile::Diagnostics,
+    )
+    .unwrap()
+    .query_row(
+        "SELECT count(*), max(result_code) FROM diag_samples WHERE sample_kind = 'ui_recovery'",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap();
+    assert_eq!(samples, (2, "unresponsive_reload".into()));
+}
+
 fn sleep_until(wake_at: Instant) {
     thread::sleep(wake_at.saturating_duration_since(Instant::now()));
 }

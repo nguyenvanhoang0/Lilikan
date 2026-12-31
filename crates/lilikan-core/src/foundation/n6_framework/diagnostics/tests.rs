@@ -627,6 +627,7 @@ fn codes_match_catalog() {
         ("ready_mark", ReadyMark::CODES),
         ("resume_result", ResumeResult::CODES),
         ("resume_entry", ResumeEntry::CODES),
+        ("ui_recovery_result", UiRecovery::CODES),
     ] {
         let actual = codes[key]
             .as_array()
@@ -885,6 +886,49 @@ fn a_live_search_reporter_does_not_hold_shutdown() {
     assert!(search_samples(&dir).is_empty());
 }
 
+// Nghiệm thu P-G42 ca 14: màn báo và lượt tự tải lại mỗi thứ để một dòng, chỉ có loại; gửi lại không thêm dòng.
+#[test]
+fn ui_recovery_samples_keep_only_the_kind() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let request =
+        serde_json::json!({"op_id": OpId::new(), "observation": {"kind": "startup_failed"}});
+    for _ in 0..2 {
+        let request = serde_json::from_value(request.clone()).unwrap();
+        assert!(recorder.cfg_diag_mark(request).unwrap().accepted);
+    }
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    recorder.sample_reporter().crash_report_option_rejected();
+    recorder.set_enabled(false);
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    recorder.shutdown();
+
+    let conn = database(&dir);
+    let mut stmt = conn
+        .prepare(
+            "SELECT result_code, value_ms FROM diag_samples
+             WHERE sample_kind = 'ui_recovery' ORDER BY rowid",
+        )
+        .unwrap();
+    let samples: Vec<(String, Option<i64>)> = stmt
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        samples,
+        [
+            ("startup_failed".into(), None),
+            ("unresponsive_reload".into(), None),
+            ("contract.version".into(), None),
+        ]
+    );
+}
+
 fn coded_samples(directory: &TempDir) -> Vec<(String, String, i64, i64)> {
     let conn = database(directory);
     let mut stmt = conn
@@ -933,6 +977,20 @@ fn failure_samples_keep_kind_code_and_duration() {
             row("restore_failed", "io.unreadable"),
         ]
     );
+}
+
+// Nghiệm thu P-G42 ca 14: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_ui_recovery_without_flagging_marks() {
+    let (recorder, _receiver) = full_recorder();
+    recorder
+        .sample_reporter()
+        .ui_recovery(UiRecovery::UnresponsiveReload);
+    let request =
+        serde_json::json!({"op_id": OpId::new(), "observation": {"kind": "startup_failed"}});
+    let request = serde_json::from_value(request).unwrap();
+    assert!(!recorder.cfg_diag_mark(request).unwrap().accepted);
+    assert!(!recorder.has_missing_observations());
 }
 
 // Nghiệm thu P-G41 ca 5d: báo muộn thì dòng vẫn mang giờ của lượt lỗi cuối, không phải giờ báo.
