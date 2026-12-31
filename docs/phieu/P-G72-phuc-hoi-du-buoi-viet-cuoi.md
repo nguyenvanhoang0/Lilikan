@@ -104,4 +104,15 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** dừng ở mốc dừng cứng (ngữ cảnh 283k, mốc 150k) khi vừa đọc xong. **Chưa có mã, chưa có ca thử nào.** PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp.
+
+- **Đã đọc** 15/15. Đọc ngoài mục lục: `package/` (`snapshot.rs`, `reader.rs`, `reader/references.rs`, `reader/identity.rs`, `revision_order.rs`, `codecs.rs`), phần còn lại của `rebuild/payload.rs`, phần chụp của mọi codec mô-đun. Lý do: phải biết loại bản ghi nào trong gói Truyện chỉ là một phần. Kết quả nằm ở bảng trong thân PR, phiên sau không cần đọc lại.
+- **Cách ghép đề xuất:** thân PR, mục «Thiết kế ghép». Mỗi bản ghi có một chủ (Truyện, hoặc mục Thư viện); mỗi chủ lấy trọn từ một gói. Không phụ thuộc thứ tự ghép.
+- **Bước kế, mỗi bước một commit:**
+  1. Hàm ghép thuần ở `n1_vault/rebuild/` (một tệp mới), nhận các gói đã đọc, trả bộ bản ghi; ca đỏ 1, 3, 11c, 11d, 11e, 12, 12b, 13.
+  2. Nối vào `restore_vault`: đọc từng gói, lùi thế hệ (5b), bỏ phần ghép khi dựng hỏng (11b), ảnh lấy từ đúng thư mục gói.
+  3. Dò gói mới hơn ở `discovery.rs`, rồi lệnh, sổ phục hồi, hộp Phục hồi.
+- **Chỗ dễ sai:** `RestoreIdentity` chỉ có mã băm của gói cả kho, nên gửi lại cùng `op_id` với lựa chọn khác sẽ không bị nhận ra; `verify` so `commit_seq` với kê khai gói cả kho, trong khi phiếu đòi số lớn nhất.
+- **Môi trường:** `setup_env.sh` báo lỗi ở bước tải Chromium (mạng chặn `cdn.playwright.dev`); thư viện hệ thống và gói app đã cài. Chưa chạy bộ kiểm Rust hay Playwright.
+- **Câu hỏi cho TL:** 1) Tách phiếu thành phần lõi (bước 1, 2) và phần dò cùng giao diện (bước 3) được không? Riêng phần đọc đã vượt mốc một phiên. 2) Có chờ #1689 gộp rồi mới làm bước 3 không?
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất 283k; phần trăm hạn mức không đo được.
