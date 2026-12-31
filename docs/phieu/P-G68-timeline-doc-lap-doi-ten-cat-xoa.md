@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 14:50 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lưu trữ.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md); **Mở khóa** —
@@ -34,8 +34,10 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 | 1 | **Trên kho thật:** `tl_scene_move`, `tl_scene_archive`, lấy lại, ở Timeline độc lập | chạy như ở Truyện; nay `input.invalid` vì `FactsShift` coi ID Thư viện là ID một Truyện |
 | 1b | Mọi điểm nối nghe cảnh đổi (Dữ kiện theo mốc, Mệnh đề, Wiki) với ngữ cảnh Thư viện | bỏ qua khi mô-đun không có dữ liệu ở ngữ cảnh đó; lỗi khác vẫn quay lui cả lượt |
 | 2 | ⋯ của Timeline độc lập: «Đổi tên…» | bôi sẵn tên cũ, có Hoàn tác; ⋯ của Timeline ở Truyện cũng có |
-| 3 | ⋯: «Lưu trữ» | hộp nêu số mục, số Arc; cất cả Timeline trong một lượt, có Hoàn tác; danh sách hết hàng đó |
+| 3 | ⋯: «Lưu trữ» | hộp ghi «12 mục, trong đó 5 mục thuộc 2 Arc. Arc vẫn còn ở các Timeline khác.»; cất cả Timeline trong một lượt, có Hoàn tác; danh sách hết hàng đó |
+| 3b | Hai Timeline độc lập dùng chung một Arc, cất một | Arc còn ở Timeline kia, số thành viên không đếm mục của Timeline đã cất; lấy lại thì đủ thành viên như cũ |
 | 4 | Trang Lưu trữ | có hàng Timeline: tên, số mục; «Khôi phục» về đúng chỗ |
+| 4b | Một mục đã cất riêng, nay Timeline của nó cũng ở Lưu trữ | vẫn có hàng, ghi «Timeline đang ở Lưu trữ»; Khôi phục mờ kèm lý do, lõi từ chối và nêu Timeline |
 | 5 | Timeline đang mở ở Soạn thảo hay ở tab khác thì bị cất | màn đó nói Timeline đã vào Lưu trữ, có lối mở Lưu trữ |
 | 6 | Hồ sơ Wiki, ý nối tới mục trong Timeline đã cất | nối còn, ghi «đang ở Lưu trữ» như mục cất riêng |
 | 7 | Gửi lại cùng `op_id`; kho chỉ đọc; sao lưu, phục hồi, nhập gói khi Timeline đang cất | một kết quả; từ chối; đi theo, vẫn cất |
@@ -44,12 +46,13 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m07_facts/shift.rs` và điểm nối cảnh cùng loại ở mô-đun khác khi ca 1b cần; `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/foundation/n1_vault/` (danh sách Lưu trữ) và bộ thử; một migration của M4 ở `docs/phat-trien/sqlite/workspace/m04_tl/` (phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, mô tả `vault_archive_list`, phiếu cho phép); `src-tauri/src/`; `app/src/lib/features/timeline/`, `app/src/lib/features/archive/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m07_facts/shift.rs` và điểm nối cảnh cùng loại ở mô-đun khác khi ca 1b cần; `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/foundation/n1_vault/` (danh sách Lưu trữ) và bộ thử; một loại ở `[kind]` của `danh_muc_ma.toml` (phiếu cho phép); không migration; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, mô tả `vault_archive_list`, phiếu cho phép); `src-tauri/src/`; `app/src/lib/features/timeline/`, `app/src/lib/features/archive/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1 làm trước, một commit riêng.
-- Trạng thái cất nằm ở `tl_timelines` (cột `archived_utc_ms` và mã lượt), chủ M4. Nơi đọc cảnh lọc theo đó, không đổi trạng thái từng mục, như [P-G31](P-G31-luu-tru-ca-truyen.md) làm với Truyện.
+- Theo cách [P-M49](P-M49-luu-tru-arc.md) đã làm với Arc: Timeline độc lập là một loại `tl_timeline` ở `objects`, đăng ký lúc tạo; Timeline cũ đăng ký ở lượt cất đầu tiên. Cất và lấy lại đi qua `archive::archive`, `archive::restore` với đúng một mục, nên danh sách Lưu trữ và luật gửi lại dùng chung. Từng mục bên trong không đổi trạng thái; nơi đọc cảnh lọc theo Timeline.
+- Gói cũ không có dòng đối tượng của Timeline thì coi như đang dùng.
 - Lệnh mới `tl_timeline_archive` { `op_id`, `context_id`, `timeline_id` } và `tl_timeline_restore`; đổi tên dùng lệnh P-F27 đã thêm.
 - A25 mục 3 chưa vẽ hai lệnh này: ghi Chỗ lệch.
 
