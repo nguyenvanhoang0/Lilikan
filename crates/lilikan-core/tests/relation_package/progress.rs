@@ -432,6 +432,45 @@ fn refuses_a_person_whose_rank_or_skill_the_kept_side_lacks() {
     }
 }
 
+// Nghiệm thu P-A89: ca ở Mục tiêu và cây kỹ năng. Gói còn mang một Chương mới; lượt bị từ chối
+// không để lại Chương đó.
+#[test]
+fn refuses_before_the_chapters_of_the_package_enter_the_vault() {
+    for skills in [false, true] {
+        let w = World::filled();
+        let (v, _dir) = w.imported();
+        let owner = if skills {
+            exec(&v, "DELETE FROM rel_skill_learned", []);
+            with_skills(&v, |s| {
+                s.set_prerequisites(w.tree, &w.nodes[1], PrereqMode::All, &[])?;
+                s.remove_skill(w.tree, &w.nodes[0])
+            });
+            w.tree
+        } else {
+            w.hold(1, Some(2), Bound::Unknown);
+            w.set_ranks(&v, &[0, 1]);
+            w.system
+        };
+        let chapter = LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: w.f.story,
+            context_id: Some(w.f.context),
+            volume_id: None,
+        };
+        lib_chapter_create(&w.f.v, chapter, 1).unwrap();
+        let count = || dump(&v, "SELECT chapter_id FROM chapters").len();
+        let (chapters, before) = (count(), state(&v));
+        let choices = [(w.f.p[1], TAKE), (owner, KEEP)];
+        let error = import(&v, &w.f.package(), &choices).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail.as_deref(), Some(owner.to_string().as_str()));
+        assert_eq!((count(), state(&v)), (chapters, before));
+        // Lấy cả hai thì nhập được, và Chương vào kho.
+        import(&v, &w.f.package(), &[(w.f.p[1], TAKE), (owner, TAKE)]).unwrap();
+        assert_eq!(count(), chapters + 1);
+    }
+}
+
 // Nghiệm thu P-M96: ca 10. Ca kề: lần giữ và lần học ở cảnh, ở mốc thế giới, rời hệ.
 #[test]
 fn carries_repeated_records_and_every_kind_of_start() {

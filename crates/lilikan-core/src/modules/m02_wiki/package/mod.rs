@@ -97,6 +97,18 @@ impl RestoreCodec for WikiPackageCodec {
         incoming::support(db, record, group)
     }
 
+    fn refused_target(
+        &self,
+        db: &Connection,
+        kind: &str,
+        ids: &std::collections::BTreeSet<Uuid>,
+    ) -> Result<Option<Uuid>, AppError> {
+        if kind != PROFILE_KIND {
+            return Ok(None);
+        }
+        incoming::merged_away(db, ids)
+    }
+
     fn preview_metadata(
         &self,
         db: &Connection,

@@ -133,6 +133,20 @@ pub enum ImportComparison {
     LegacyDifference,
 }
 
+/// Các bản ghi mô-đun sắp được nạp từ gói, sau khi xét quyết định của mọi mục.
+#[derive(Default)]
+pub struct ImportChoices {
+    loads: BTreeSet<(String, Uuid)>,
+}
+
+impl ImportChoices {
+    /// Bản ghi loại này, theo ID đích, sẽ vào kho theo bản gói. Trả sai khi mục giữ bản máy,
+    /// giống hệt nên dùng lại, chưa quyết định, hoặc đã xong ở lô trước.
+    pub fn loads(&self, kind: &str, id: Uuid) -> bool {
+        self.loads.contains(&(kind.to_owned(), id))
+    }
+}
+
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext<'a> {

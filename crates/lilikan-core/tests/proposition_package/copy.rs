@@ -62,3 +62,37 @@ fn copying_one_proposition_keeps_its_implied_target() {
     let after = c.state();
     assert!(source.iter().all(|row| after.contains(row)));
 }
+
+// Nghiệm thu P-A89: Phần 2 hàng 1. «Chìa khóa» giống hệt nhưng ngụ ý «Ai đốt ghe», nên chép riêng
+// «Ai đốt ghe» là phải chọn cho nó. Làm đúng theo danh sách xem trước thì nhập được.
+#[test]
+fn preview_names_the_proposition_pulled_in_by_a_copy() {
+    let theirs = Case::new();
+    let ours = theirs.twin();
+    let i = ours.id;
+    assert!(ours.preview(&theirs.package()).items.is_empty());
+    edit_question(&theirs.v, i.ctx, i.fire, "Ai đốt chiếc ghe?").unwrap();
+    let package = theirs.package();
+    let preview = ours.preview(&package);
+    let item = |id| preview.items.iter().find(|item| item.id == id).unwrap();
+    assert!(item(i.fire).pulled_by.is_empty());
+    assert_eq!(item(i.key).pulled_by, [i.fire]);
+    assert!(item(i.key).take_incoming_allowed);
+    let counted: usize = preview
+        .kind_counts
+        .iter()
+        .map(|c| c.different + c.collides)
+        .sum();
+    assert_eq!(counted, preview.items.len());
+
+    let choose = |item: &ImportItem| {
+        let choice = if item.pulled_by.is_empty() {
+            Copy
+        } else {
+            KeepLocal
+        };
+        (item.id, choice)
+    };
+    let choices: Vec<_> = preview.items.iter().map(choose).collect();
+    ours.import(&package, &choices).unwrap();
+}

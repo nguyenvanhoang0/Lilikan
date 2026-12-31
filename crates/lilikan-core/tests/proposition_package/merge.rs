@@ -89,3 +89,30 @@ fn older_merge_log_is_dropped_from_the_copy_only() {
     undo(&c, id);
     assert_eq!(c.labeled(c.id.story), separate);
 }
+
+// Nghiệm thu P-A89: Phần 2 hàng 5. Máy đã gộp Lão Lục vào ông Sáu, gói thì chưa.
+#[test]
+fn taking_a_proposition_about_a_merged_profile_is_refused_before_writing() {
+    let theirs = case();
+    let ours = theirs.twin();
+    let i = ours.id;
+    merge(&ours, i.luc, i.sau);
+    theirs.ask_at("Câu hỏi chỉ có ở gói", NarrativePlace::Chapter(i.ch[0]));
+    let package = theirs.package();
+    let before = ours.state();
+    let mut choices = vec![(i.fire, TakeIncoming)];
+    choices.extend(
+        ours.preview(&package)
+            .items
+            .iter()
+            .filter_map(|item| (item.id != i.fire).then_some((item.id, KeepLocal))),
+    );
+    let error = ours.import(&package, &choices).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.detail.as_deref(), Some(i.luc.to_string().as_str()));
+    // Câu hỏi mới của gói cũng chưa vào.
+    assert_eq!(ours.state(), before);
+
+    choices[0].1 = KeepLocal;
+    ours.import(&package, &choices).unwrap();
+}
