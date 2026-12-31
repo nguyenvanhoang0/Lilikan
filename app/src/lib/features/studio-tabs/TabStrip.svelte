@@ -544,4 +544,11 @@
     border-color: transparent;
     background: transparent;
   }
+
+  @media (forced-colors: active) {
+    .dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

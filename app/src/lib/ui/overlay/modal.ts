@@ -13,7 +13,7 @@ function isChosen(option: HTMLElement): boolean {
 
 // Hộp có ô nhập thì gõ được ngay: focus vào trường đầu tiên, nhóm nút thì vào nút đang chọn. Hộp chỉ có nút thì vào
 // phần tử Tab tới được đầu tiên (phiếu P-F11).
-function focusFirst(node: HTMLDialogElement): void {
+function focusFirst(node: HTMLDialogElement, select: boolean): void {
   const items = tabbables(node);
   const first = items.find((item) => item.matches(FIELD));
   const options = first
@@ -26,19 +26,22 @@ function focusFirst(node: HTMLDialogElement): void {
     target instanceof HTMLTextAreaElement ||
     (target instanceof HTMLInputElement && target.selectionStart !== null)
   )
-    target.setSelectionRange(target.value.length, target.value.length);
+    target.setSelectionRange(
+      select ? 0 : target.value.length,
+      target.value.length,
+    );
 }
 
 export class ModalFocus {
   // Phần tử có focus trước khi mở; trả focus về đây khi đóng.
   #opener: HTMLElement | undefined;
 
-  sync(node: HTMLDialogElement, open: boolean): void {
+  sync(node: HTMLDialogElement, open: boolean, select = false): void {
     if (open && !node.open) {
       const focused = node.ownerDocument.activeElement;
       this.#opener = focused instanceof HTMLElement ? focused : undefined;
       node.showModal();
-      focusFirst(node);
+      focusFirst(node, select);
     } else if (!open && node.open) {
       node.close();
     }

@@ -143,7 +143,8 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [ ] Phần chính (còn 6e, 6f và các ca nêu ở Bàn giao)
+- [ ] Phần 3 (có mã, còn ca hàng 4, 5)
 - [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -161,4 +162,15 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng ở mốc 150k token; phiếu giữ `dang_lam`, PR giữ nháp.**
+
+- **Đã đọc** 14/14. Đọc thêm phần kiểu của các thành phần ở Phạm vi, `modal.ts`, `Floating.svelte` (chỗ đặt trần bề rộng).
+- **Đã có mã:** hàng 1, 2 đến 2l, 3, 4, 4c, 5, 5b, 5c, 6, 6b, 6c, 6d, 7; Phần 3 hàng 1 đến 5; ô `Picker` khi khóa nhạt viền, nhãn giữ đủ chữ. Dải báo đổi ở `ViewStateNotice`, `MoveSteps`, `DraftSteps`, `TimelineTab`, `ToolsetPage`, `ProfileEditor`, `ItemDialog`, `AssignKeyDialog`, hai `Band`, `NewTimelineDialog`.
+- **Có ca** (`app/tests/shared-controls.spec.js`, mười ca, đỏ cả mười trên mã cũ): 1, 2, 2d, 2e, 2f, 4, 6, 6c, 6d, Phần 3 hàng 1 đến 3.
+- **Có mã, chưa có ca:** 2f2, 2g, 2h, 2i, 2k, 2l, 3, 4c, 5, 5b, 5c, 6b, 7, ✓ ở `StoryDialog`, `AttachDialog`, Phần 3 hàng 4, 5.
+- **Chưa làm:** 6e, 6f; 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ); **cả Phần 2**.
+- **Chỗ lệch bản sao:** hàng 7, A22 vẽ mờ 50 %, mã dùng chữ `--color-text-muted`. Màu thẻ: «Màu mặc định» `#8A958D` của A22 dưới 3 : 1 ở bốn chủ đề sáng nên tối đi một chút; ở Tối thì Xanh lam, Đỏ gạch, Tím sáng lên một chút.
+- **Kiểm:** 3.225 ca giao diện đã chạy đều xanh: chạy cả bộ một lượt rồi chạy lại riêng các ca đỏ. Bốn ca đổi kỳ vọng theo Phần 3 hàng 5 (`pending-saves` P-F28 row 2, `save-retry` case 9 và P-F28 row 1, `timeline` deleting asks); `versions.spec.js:289` hết giờ một lần, chạy lại 8/8; 93 ca tự mở trình duyệt chạy bằng bản 1243 của máy. Ca mới 10/10. svelte-check, eslint, prettier, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt. Chưa chạy `cargo` (không sửa Rust).
+- **Bước kế:** `tiep-tuc`: thêm ca cho các hàng chưa có ca, làm 6e, 6f, rồi Phần 2.
+
+**Câu hỏi cho TL:** Không có.

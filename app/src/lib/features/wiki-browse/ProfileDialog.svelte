@@ -13,6 +13,8 @@
   interface Props {
     // Chữ đã qua t().
     title: string;
+    // Hộp đổi tên: bôi sẵn tên cũ (phiếu P-F42).
+    selectOnOpen?: boolean;
     // Nút chính; không có thì hộp chỉ có nút đóng.
     primary?: string;
     close: string;
@@ -34,6 +36,7 @@
 
   let {
     title,
+    selectOnOpen = false,
     primary,
     close,
     disabled = false,
@@ -129,7 +132,7 @@
 {/snippet}
 
 <div bind:this={root}>
-  <Dialog bind:open {title} {size} busy={pending || busy}>
+  <Dialog bind:open {title} {size} busy={pending || busy} {selectOnOpen}>
     <div class="content">
       {@render children()}
       {#if error}

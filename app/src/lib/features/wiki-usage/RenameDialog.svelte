@@ -65,6 +65,7 @@
 
 <UsageDialog
   bind:this={box}
+  selectOnOpen
   bind:seen
   {preview}
   title={t("wiki_usage.rename.title", { name: before })}

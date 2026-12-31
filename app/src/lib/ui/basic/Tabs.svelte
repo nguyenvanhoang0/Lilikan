@@ -158,6 +158,10 @@
     font-weight: var(--font-weight-strong);
   }
 
+  .tab:hover:not([aria-selected="true"]) {
+    background: var(--color-selected);
+  }
+
   .label {
     display: block;
     overflow: hidden;
@@ -173,5 +177,15 @@
 
   .panel {
     padding: var(--space-4) 0;
+  }
+
+  @media (forced-colors: active) {
+    .tab:not([aria-selected="true"]) {
+      border-bottom-color: Canvas;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
   }
 </style>

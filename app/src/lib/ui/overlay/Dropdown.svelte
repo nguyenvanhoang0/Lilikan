@@ -190,6 +190,7 @@
   {open}
   anchor={trigger}
   matchAnchorWidth
+  capped
   returnFocus={trigger}
   onDismiss={() => (open = false)}
 >
@@ -225,7 +226,7 @@
       >
         <span class="check" aria-hidden="true"></span>
         <span class="text">
-          <span>{option.label}</span>
+          <span title={option.label}>{option.label}</span>
           {#if option.description}
             <span class="description">{option.description}</span>
           {/if}
@@ -241,6 +242,7 @@
 
 <style>
   .trigger {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -256,12 +258,26 @@
     cursor: pointer;
   }
 
+  .label + .value {
+    min-width: min(50%, max-content);
+    flex-shrink: 0;
+    max-width: 70%;
+  }
+
   .field {
     border-color: var(--color-control-line);
   }
 
   .field .value {
     font-weight: var(--font-weight-regular);
+  }
+
+  .trigger:hover:not(:disabled) {
+    background: var(--color-selected);
+  }
+
+  .trigger[aria-expanded="true"] {
+    border-color: var(--color-accent);
   }
 
   .trigger:focus-visible {
@@ -276,11 +292,18 @@
   }
 
   .label {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
     color: var(--color-text-muted);
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  /* Giá trị đang chọn luôn thấy: nhãn dài co trước, giá trị giữ ít nhất nửa ô. */
   .value {
+    flex: 0 1 auto;
+    max-width: 100%;
     overflow: hidden;
     font-weight: var(--font-weight-strong);
     text-overflow: ellipsis;
@@ -306,9 +329,14 @@
     padding: 0 var(--space-2);
     background: var(--color-bg);
     color: var(--color-text);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     font: inherit;
+  }
+
+  .filter::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
 
   .filter:focus-visible {
@@ -357,6 +385,13 @@
   .text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+  }
+
+  .text > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .description {
@@ -369,5 +404,16 @@
   .empty {
     padding: var(--space-2);
     color: var(--color-text-muted);
+  }
+
+  @media (forced-colors: active) {
+    li[role="option"]:not([aria-selected="true"]) .check {
+      visibility: hidden;
+    }
+
+    li.active {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 </style>

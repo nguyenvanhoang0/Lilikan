@@ -18,6 +18,8 @@
     returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
+    // Rộng tối đa 420 px; tên dài hơn thì nơi dùng tự cắt (phiếu P-F42).
+    capped?: boolean;
     // Rộng vừa đủ nội dung, bỏ bề rộng tối thiểu của menu (thanh nổi chỉ có vài nút).
     autoWidth?: boolean;
     // Bộ chọn thay đổi chiều cao khi lọc, cần đặt lại vị trí cạnh neo.
@@ -35,6 +37,7 @@
     onDismiss,
     returnFocus,
     matchAnchorWidth = false,
+    capped = false,
     autoWidth = false,
     trackSize = false,
     aboveFrom,
@@ -87,7 +90,11 @@
       : autoWidth
         ? "0"
         : "";
-    style.maxWidth = `${Math.max(0, viewport.width - 2 * margin)}px`;
+    const widest = `${Math.max(0, viewport.width - 2 * margin)}px`;
+    // 5 × 72 + 48 + 12 = 420 px.
+    style.maxWidth = capped
+      ? `min(calc(5 * var(--space-8) + var(--space-7) + var(--space-3)), ${widest})`
+      : widest;
     const size = {
       width: element.offsetWidth,
       height:

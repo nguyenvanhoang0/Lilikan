@@ -12,6 +12,8 @@
   interface Props {
     // Chữ dưới đây đều đã qua t().
     title: string;
+    // Hộp đổi tên: bôi sẵn tên cũ (phiếu P-F42).
+    selectOnOpen?: boolean;
     crumb: string;
     primary: string;
     staleMessage: string;
@@ -31,6 +33,7 @@
 
   let {
     title,
+    selectOnOpen = false,
     crumb,
     primary,
     staleMessage,
@@ -104,7 +107,7 @@
 </script>
 
 <div bind:this={root}>
-  <Dialog bind:open {title} size="preview">
+  <Dialog bind:open {title} size="preview" {selectOnOpen}>
     <div class="content">
       <p class="crumb">{crumb}</p>
       {@render children()}

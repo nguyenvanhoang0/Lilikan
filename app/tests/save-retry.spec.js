@@ -272,7 +272,6 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("footer button")).toHaveText([
     "Đóng và bỏ phần chưa lưu",
-    "Sao chép phần đang viết",
     "Tiếp tục viết",
   ]);
   await button(dialog, "Sao chép phần đang viết").click();
@@ -339,17 +338,17 @@ test("P-F28 row 1: the close question names the cause and keeps writing by defau
   await expect(dialog).toContainText(/phần gõ từ \d{2}:\d{2} đến giờ sẽ mất/);
   await expect(dialog.locator("footer button")).toHaveText([
     "Đóng và bỏ phần chưa lưu",
-    "Sao chép phần đang viết",
     "Tiếp tục viết",
   ]);
   const keep = button(dialog, "Tiếp tục viết");
   await expect(keep).toBeFocused();
   const [danger, plain, primary, expected] = await Promise.all([
-    button(dialog, "Đóng và bỏ phần chưa lưu").evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
-    ),
+    button(dialog, "Đóng và bỏ phần chưa lưu").evaluate((el) => {
+      const { color, borderTopColor, backgroundColor } = getComputedStyle(el);
+      return { text: color, line: borderTopColor, fill: backgroundColor };
+    }),
     button(dialog, "Sao chép phần đang viết").evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
+      (el) => getComputedStyle(el).color,
     ),
     keep.evaluate((el) => getComputedStyle(el).backgroundColor),
     dialog.evaluate((el) => {
@@ -360,8 +359,14 @@ test("P-F28 row 1: the close question names the cause and keeps writing by defau
       return color;
     }),
   ]);
-  expect(danger).toBe(expected);
-  expect(new Set([danger, plain, primary]).size).toBe(3);
+  // Kiểu `danger` (P-F42): chữ và viền đỏ, nền trong; nút chính là ô duy nhất tô đặc.
+  expect(danger).toEqual({
+    text: expected,
+    line: expected,
+    fill: "rgba(0, 0, 0, 0)",
+  });
+  expect(new Set([danger.text, plain]).size).toBe(2);
+  expect(primary).not.toBe(danger.fill);
 
   // Focus rơi khỏi hộp rồi bấm đóng lần nữa: về nút chính, không về ×.
   await page.evaluate(() => document.activeElement.blur());

@@ -100,9 +100,55 @@
     cursor: default;
   }
 
+  .switch:disabled .track {
+    opacity: 0.5;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .thumb {
       transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .track,
+    .thumb {
+      forced-color-adjust: none;
+    }
+
+    .track {
+      border-color: ButtonText;
+      background: ButtonFace;
+    }
+
+    .thumb {
+      background: ButtonText;
+    }
+
+    [aria-checked="true"] .track {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    [aria-checked="true"] .thumb {
+      background: HighlightText;
+    }
+
+    .switch:disabled .track {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
+    .switch:disabled:not([aria-checked="true"]) .thumb {
+      background: GrayText;
+    }
+
+    .switch:disabled[aria-checked="true"] .track {
+      background: GrayText;
+    }
+
+    .switch:disabled[aria-checked="true"] .thumb {
+      background: Canvas;
     }
   }
 </style>

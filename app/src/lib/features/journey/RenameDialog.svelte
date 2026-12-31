@@ -35,7 +35,7 @@
 </script>
 
 <div use:dialogClosed={() => onclosed(result)}>
-  <Dialog bind:open title={t("journey.rename.title")}>
+  <Dialog bind:open title={t("journey.rename.title")} selectOnOpen>
     <p>{t("journey.rename.crumb")}</p>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div {onkeydown}>

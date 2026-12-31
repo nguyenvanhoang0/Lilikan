@@ -397,15 +397,15 @@
     gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 28%, transparent);
+      color-mix(in srgb, var(--color-warning) 28%, transparent);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }
 
   .hint svg {
-    color: var(--color-warm);
+    color: var(--color-warning);
   }
 
   .note {

@@ -510,4 +510,19 @@
   [data-gap="line"] .grip:focus-visible {
     outline-offset: 0;
   }
+
+  @media (forced-colors: active) {
+    .children button:not([aria-selected="true"]) {
+      border-bottom-color: Canvas;
+    }
+
+    .children button[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
+
+    .dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

@@ -107,6 +107,10 @@
     cursor: pointer;
   }
 
+  .option:hover {
+    background: var(--color-selected);
+  }
+
   .option[aria-selected="true"] {
     border-radius: var(--radius-control);
     background: var(--color-selected);

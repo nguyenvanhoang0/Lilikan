@@ -152,18 +152,16 @@
           onclick={() => (open = false)}
         />
       </span>
-      <span class:danger>
-        <Button
-          label={primary}
-          variant="primary"
-          disabled={disabled || staleMessage !== null}
-          busy={pending}
-          onclick={(event: MouseEvent) => {
-            // Lần bấm thứ hai của một cú bấm đúp không phải là ý định mới.
-            if (event.detail <= 1) void submit();
-          }}
-        />
-      </span>
+      <Button
+        label={primary}
+        variant={danger ? "danger" : "primary"}
+        disabled={disabled || staleMessage !== null}
+        busy={pending}
+        onclick={(event: MouseEvent) => {
+          // Lần bấm thứ hai của một cú bấm đúp không phải là ý định mới.
+          if (event.detail <= 1) void submit();
+        }}
+      />
     {/snippet}
   </Dialog>
 </div>
@@ -206,11 +204,5 @@
 
   .secondary {
     margin-inline-end: auto;
-  }
-
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
   }
 </style>

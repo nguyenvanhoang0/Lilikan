@@ -346,9 +346,9 @@ test("P-F28 row 2: the shared close question also stays by default", async ({
   await expect(stay).toBeFocused();
   const [danger, expected] = await dialog.evaluate((el) => {
     const probe = el.appendChild(document.createElement("i"));
-    probe.style.backgroundColor = "var(--color-error)";
+    probe.style.color = "var(--color-error)";
     const colors = [el.querySelector("footer button"), probe].map(
-      (node) => getComputedStyle(node).backgroundColor,
+      (node) => getComputedStyle(node).color,
     );
     probe.remove();
     return colors;

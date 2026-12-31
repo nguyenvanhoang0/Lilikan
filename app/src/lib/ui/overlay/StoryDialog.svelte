@@ -234,8 +234,22 @@
     line-height: var(--line-height-label);
   }
 
+  /* Nền chọn chỉ hơn nền giấy chút ít, nên có thêm viền và dấu ✓. */
   li[aria-selected="true"] {
     background: var(--color-selected);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-accent);
+  }
+
+  li[aria-selected="true"]::after {
+    content: "";
+    flex: none;
+    align-self: center;
+    inline-size: var(--space-1);
+    block-size: var(--space-2);
+    margin-inline: var(--space-1);
+    border-inline-end: var(--focus-ring-width) solid var(--color-accent);
+    border-block-end: var(--focus-ring-width) solid var(--color-accent);
+    transform: rotate(45deg);
   }
 
   li[aria-disabled] {
@@ -246,5 +260,17 @@
   li:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  @media (forced-colors: active) {
+    li[aria-selected="true"] {
+      outline: var(--border-width) solid Highlight;
+      outline-offset: calc(-1 * var(--border-width));
+    }
+
+    li:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 </style>

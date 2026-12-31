@@ -1,8 +1,9 @@
 <!-- Nút (phiếu P-B06, He-thiet-ke "Nút"). Nhãn chữ cho đích chính và thao tác có hậu quả;
      nút chỉ có biểu tượng vẫn mang tên truy cập và chú giải bằng chính nhãn. -->
 <script lang="ts" module>
-  // `primary` cho đích chính của màn hình, `secondary` cho mọi thao tác khác.
-  export type ButtonVariant = "primary" | "secondary";
+  // `primary` cho đích chính của màn hình, `danger` cho việc xóa hay bỏ không lấy lại được, `secondary` cho mọi
+  // thao tác khác.
+  export type ButtonVariant = "primary" | "secondary" | "danger";
 </script>
 
 <script lang="ts">
@@ -54,6 +55,7 @@
 <button
   class="button"
   class:primary={variant === "primary"}
+  class:danger={variant === "danger"}
   class:icon-only={iconOnly}
   class:at-limit={atLimit}
   {type}
@@ -102,6 +104,21 @@
     font-weight: var(--font-weight-strong);
   }
 
+  /* `.btn.dng` của A0: chữ đỏ, viền đỏ, nền trong. */
+  .danger {
+    border-color: var(--color-error);
+    background: transparent;
+    color: var(--color-error);
+  }
+
+  .button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-selected);
+  }
+
+  .primary:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-accent) 90%, white);
+  }
+
   .icon-only {
     inline-size: var(--control-height);
     padding: 0;
@@ -133,5 +150,12 @@
     color: var(--color-text-muted);
     background: var(--color-bg);
     border-color: var(--color-line);
+  }
+
+  @media (forced-colors: active) {
+    .at-limit {
+      border-color: GrayText;
+      color: GrayText;
+    }
   }
 </style>

@@ -2019,7 +2019,10 @@
       bind:this={pane}
     >
       {#if pageNotice}
-        <div class="page-notice">
+        <div
+          class="page-notice"
+          class:wide={inSettings || inSearch || inFeature}
+        >
           <IncidentBanner
             kind={pageNotice}
             unsavedMayBeLost
@@ -2180,12 +2183,11 @@
   >
     <p>{t("studio.close.description")}</p>
     {#snippet footer()}
-      <span class="danger">
-        <Button
-          label={t("studio.close.discard")}
-          onclick={() => void dropAndClose()}
-        />
-      </span>
+      <Button
+        variant="danger"
+        label={t("studio.close.discard")}
+        onclick={() => void dropAndClose()}
+      />
       <span bind:this={stayButton}>
         <Button
           variant="primary"
@@ -2590,6 +2592,11 @@
     padding: var(--space-4) var(--space-6) 0;
   }
 
+  /* Trang rộng hết cửa sổ thì dải cũng vậy. */
+  .page-notice.wide {
+    max-inline-size: none;
+  }
+
   .draft-error {
     margin-block-end: var(--space-4);
   }
@@ -2660,12 +2667,5 @@
     .content.settings {
       flex-direction: column;
     }
-  }
-
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
   }
 </style>

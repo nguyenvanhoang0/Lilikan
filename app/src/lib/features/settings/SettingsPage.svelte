@@ -1491,4 +1491,21 @@
       display: inline;
     }
   }
+
+  @media (forced-colors: active) {
+    .group[aria-current="page"] {
+      border-inline-start: calc(var(--space-3) / 4) solid Highlight;
+    }
+
+    .group:hover {
+      outline: var(--border-width) solid ButtonText;
+      outline-offset: calc(-1 * var(--border-width));
+    }
+
+    .mark:not(.large)[data-state="running"],
+    .mark[data-state="running"] i {
+      border-style: dotted;
+      border-width: var(--space-1);
+    }
+  }
 </style>

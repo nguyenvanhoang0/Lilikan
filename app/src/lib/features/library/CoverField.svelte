@@ -185,4 +185,10 @@
     background: var(--color-selected);
     border-radius: var(--radius-control);
   }
+
+  @media (forced-colors: active) {
+    button.cover {
+      border: var(--border-width) solid ButtonText;
+    }
+  }
 </style>

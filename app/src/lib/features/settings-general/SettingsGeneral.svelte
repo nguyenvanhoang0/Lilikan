@@ -425,4 +425,15 @@
       flex: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .group[aria-current="page"] {
+      border-inline-start: calc(var(--space-3) / 4) solid Highlight;
+    }
+
+    .group:hover {
+      outline: var(--border-width) solid ButtonText;
+      outline-offset: calc(-1 * var(--border-width));
+    }
+  }
 </style>
