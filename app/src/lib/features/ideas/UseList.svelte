@@ -12,6 +12,8 @@
     heading?: HTMLElement;
     onuse: (use: IdeaUse, code: UseCode) => void;
     onopen: (use: IdeaUse) => void;
+    // Mở Timeline của Truyện chứa cảnh; thiếu thì không có mục này.
+    ontimeline?: (storyId: string) => void;
     ondetach: (use: IdeaUse) => void;
   }
 
@@ -21,6 +23,7 @@
     heading = $bindable(),
     onuse,
     onopen,
+    ontimeline,
     ondetach,
   }: Props = $props();
 
@@ -76,16 +79,25 @@
             ...(use.openable
               ? [{ id: "open", label: t("ideas.detail.use_open") }]
               : []),
+            ...(ontimeline && use.timeline_story !== undefined
+              ? [{ id: "timeline", label: t("ideas.detail.use_timeline") }]
+              : []),
             {
               id: "detach",
               label: t("ideas.detail.use_detach"),
               danger: true,
               disabled: !writable,
-              separatorBefore: use.openable,
+              separatorBefore:
+                use.openable ||
+                (ontimeline !== undefined && use.timeline_story !== undefined),
             },
           ]}
-          onselect={(item: string) =>
-            item === "open" ? onopen(use) : ondetach(use)}
+          onselect={(item: string) => {
+            if (item === "open") onopen(use);
+            else if (item === "timeline" && use.timeline_story !== undefined)
+              ontimeline?.(use.timeline_story);
+            else ondetach(use);
+          }}
         >
           <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 12h.01M12 12h.01M18 12h.01" />

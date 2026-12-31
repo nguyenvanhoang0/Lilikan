@@ -161,16 +161,17 @@ test("the Library tab retries failed reads in place", async ({ page: p }) => {
     globalThis.lilikanSample = {
       calls: [],
       held: [],
-      faults: [{ command, callNumber: 1, code: "db.busy" }],
+      // Lượt đầu là lượt đếm cho số trên tab (P-E73).
+      faults: [{ command, callNumber: 2, code: "db.busy" }],
     };
   }, list);
   await p.goto("/#/library");
-  await p.getByRole("tab", { name: "Timeline", exact: true }).click();
+  await p.getByRole("tab", { name: /^Timeline/ }).click();
   const panel = p.getByRole("tabpanel", { name: "Timeline" });
   await expect(panel.getByRole("alert")).toBeVisible();
   await btn(panel, "Thử lại").click();
   await expect(panel.locator("[data-item]")).toContainText(["Mùa gió chướng"]);
-  expect(await calls(p, list)).toHaveLength(2);
+  expect(await calls(p, list)).toHaveLength(3);
 });
 
 // Lỗi còn lại của P-E01 (phiếu P-E19): tạo xong mà đọc lại lỗi thì không mời Tạo lần nữa, không tự mở Timeline mới.
@@ -204,7 +205,7 @@ test("timelines of a story come before the standalone ones", async ({
   await expect(rows(p)).toContainText(["Mùa gió chướng", "Vùng nước"]);
   // Quay lại thì đứng đúng Timeline vừa mở.
   await expect(rows(p).last()).toHaveAttribute("aria-selected", "true");
-  await expect(reader(p)).toContainText("Không gắn Truyện · 0 sự kiện");
+  await expect(reader(p)).toContainText("Không gắn Truyện · 0 mục");
   await expect(reader(p)).toContainText(
     "Timeline này còn trống. Mở ra để thêm cảnh hoặc sự kiện đầu tiên.",
   );
@@ -319,7 +320,7 @@ test("P-F73 a standalone timeline shows its last three events", async ({
   ]);
   await rows(p).first().click();
   await expect(lastScenes(p)).toHaveText(events.slice(1));
-  await expect(reader(p)).toContainText("Không gắn Truyện · 4 sự kiện");
+  await expect(reader(p)).toContainText("Không gắn Truyện · 4 mục");
   await expect(reader(p)).not.toContainText("Dự kiến");
 });
 

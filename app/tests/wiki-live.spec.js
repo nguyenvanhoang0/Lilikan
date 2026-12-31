@@ -295,12 +295,14 @@ for (const change of [false, true])
   test(
     "drops delayed page after " + (change ? "changing vault" : "leaving"),
     async ({ page }) => {
+      // Mở kho khác thì về Thư viện, nơi số trên tab Wiki dùng một lượt đọc (P-E73).
+      const second = change ? 3 : 2;
       const ipc = await open(page, {
         url: "/?backup-generations=3#/p/wiki",
         count: 501,
         faults: [
           { command: list, callNumber: 1, hold: true },
-          { command: list, callNumber: 2, hold: true },
+          { command: list, callNumber: second, hold: true },
         ],
       });
       await expect.poll(() => ipc.held()).toHaveLength(1);
@@ -323,9 +325,9 @@ for (const change of [false, true])
       await page.evaluate(() => (location.hash = "#/p/wiki"));
       await expect
         .poll(() => ipc.held())
-        .toEqual([{ command: list, callNumber: 2 }]);
+        .toEqual([{ command: list, callNumber: second }]);
       await expect(rows(page)).toHaveCount(0);
-      await ipc.release(list, 2);
+      await ipc.release(list, second);
       await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
     },
   );
@@ -357,16 +359,17 @@ test("returns to the selected Library tab and the same row", async ({
   page,
 }) => {
   await page.goto("/#/library");
-  await page.getByRole("tab", { name: "Wiki", exact: true }).click();
+  await page.getByRole("tab", { name: /^Wiki/ }).click();
   const row = rows(page).filter({ hasText: /^\s*Hạnh/ });
   await row.click();
   await expect(
     page.getByRole("heading", { name: "Hạnh", exact: true }),
   ).toBeVisible();
   await button(page, "Quay lại").click();
-  await expect(
-    page.getByRole("tab", { name: "Wiki", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: /^Wiki/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(row).toBeFocused();
 });
 
@@ -376,7 +379,7 @@ for (const changeVault of [true, false]) {
       (changeVault ? "the vault changes" : "the tab disappears"),
     async ({ page }) => {
       await page.goto("/?backup-generations=3#/library");
-      const tab = page.getByRole("tab", { name: "Wiki", exact: true });
+      const tab = page.getByRole("tab", { name: /^Wiki/ });
       const settings = () =>
         page.getByRole("link", { name: "Cài đặt", exact: true }).click();
       const library = () =>
@@ -481,7 +484,8 @@ test("B1 switching vaults clears the partial list and retry", async ({
     count: 501,
     faults: [
       { command: list, callNumber: 2, code: "db.busy" },
-      { command: list, callNumber: 3, hold: true },
+      // Lượt 3 là số trên tab Wiki của Thư viện (P-E73).
+      { command: list, callNumber: 4, hold: true },
     ],
   });
   await expect(button(page, "Thử lại")).toBeVisible();
@@ -496,10 +500,10 @@ test("B1 switching vaults clears the partial list and retry", async ({
   await page.evaluate(() => (location.hash = "#/p/wiki"));
   await expect
     .poll(() => ipc.held())
-    .toEqual([{ command: list, callNumber: 3 }]);
+    .toEqual([{ command: list, callNumber: 4 }]);
   await expect(rows(page)).toHaveCount(0);
   await expect(button(page, "Thử lại")).toHaveCount(0);
   await expect(page.getByText("Đang đọc hồ sơ…")).toBeVisible();
-  await ipc.release(list, 3);
+  await ipc.release(list, 4);
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
 });

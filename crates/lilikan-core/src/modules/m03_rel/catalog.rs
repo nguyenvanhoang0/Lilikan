@@ -167,7 +167,7 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
             min_age_gap: (code == "parent").then_some(12),
             variants: (code == "parent").then(|| vec!["ruột".into(), "nuôi".into()]),
         };
-        insert_type(tx, &r, family, Some(code), now)?;
+        insert_type(tx, Uuid::new_v4(), &r, family, Some(code), now)?;
     }
     Ok(())
 }

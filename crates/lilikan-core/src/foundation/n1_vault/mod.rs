@@ -10,6 +10,7 @@ pub mod export;
 mod file_errors;
 pub mod import;
 pub mod jobs;
+mod link_address;
 pub mod manuscript;
 pub mod object_registry;
 pub mod opening;

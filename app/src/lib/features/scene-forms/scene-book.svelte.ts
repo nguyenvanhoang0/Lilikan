@@ -8,6 +8,7 @@ import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
+import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { VolumeId } from "../../types/gen/VolumeId";
 import { toAppError } from "../../workspace/autosave";
 import { contentDoc, type DocParagraphs, type Passage } from "./scenes";
@@ -24,9 +25,14 @@ export interface SceneScope {
   readonly volume_id: VolumeId | null;
 }
 
+export interface ColumnScenes extends TlChapterScenesGetRes {
+  // Cảnh «Chưa phân bổ», khi cột đứng ở một Quyển (phiếu P-F27). Ngoài Quyển thì chúng đã nằm ở `planned`.
+  readonly unallocated: readonly TlPlannedScene[];
+}
+
 export interface SceneRead {
   // Lần đọc được sau cùng; lượt đọc lại lỗi thì vẫn giữ.
-  readonly res: TlChapterScenesGetRes | null;
+  readonly res: ColumnScenes | null;
   readonly error: AppError | null;
 }
 
@@ -99,14 +105,23 @@ export class SceneBook {
     this.#running.delete(key);
   }
 
-  async #fetch(scope: SceneScope): Promise<TlChapterScenesGetRes> {
+  async #fetch(scope: SceneScope): Promise<ColumnScenes> {
     const { context_id, chapter_id, volume_id } = scope;
-    if (chapter_id !== null)
-      return this.#commands.tlChapterScenesGet({ context_id, chapter_id });
+    if (chapter_id !== null) {
+      const res = await this.#commands.tlChapterScenesGet({
+        context_id,
+        chapter_id,
+      });
+      if (volume_id === null || !res.timeline)
+        return { ...res, unallocated: [] };
+      const { timeline_id } = res.timeline;
+      const view = await this.#commands.tlViewGet({ context_id, timeline_id });
+      return { ...res, unallocated: view.unallocated };
+    }
     const { enabled, timelines } = await this.#commands.tlTimelineAllList({});
     const timeline = timelines.find((row) => row.context_id === context_id);
     const empty = { enabled, timeline: null, scene_types: [], scenes: [] };
-    if (!timeline) return { ...empty, planned: [] };
+    if (!timeline) return { ...empty, planned: [], unallocated: [] };
     const view = await this.#commands.tlViewGet({
       context_id,
       timeline_id: timeline.timeline_id,
@@ -120,6 +135,7 @@ export class SceneBook {
           ? view.unallocated
           : (view.volumes.find((volume) => volume.volume_id === volume_id)
               ?.planned_scenes ?? []),
+      unallocated: volume_id === null ? [] : view.unallocated,
     };
   }
 

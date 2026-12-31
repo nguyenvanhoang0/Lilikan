@@ -79,7 +79,7 @@ fn pairs_emphasis_like_commonmark() {
 }
 
 // So từng ký tự kèm dấu nhấn. Khoảng trắng không mang dấu: bản xuất đẩy nó ra ngoài cặp dấu.
-fn characters(content: &Value) -> Vec<(String, Vec<(char, String)>)> {
+pub(super) fn characters(content: &Value) -> Vec<(String, Vec<(char, String)>)> {
     let mut blocks: Vec<_> = content["content"]
         .as_array()
         .unwrap()
@@ -113,17 +113,17 @@ fn characters(content: &Value) -> Vec<(String, Vec<(char, String)>)> {
     blocks
 }
 
-struct Random(u64);
+pub(super) struct Random(pub u64);
 
 impl Random {
-    fn below(&mut self, limit: usize) -> usize {
+    pub(super) fn below(&mut self, limit: usize) -> usize {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
         (self.0 % limit as u64) as usize
     }
 
-    fn inline(&mut self) -> Vec<Value> {
+    fn inline(&mut self, marks: fn(&mut Self) -> Vec<Value>) -> Vec<Value> {
         const PIECES: [&str; 40] = [
             "đêm", "a", "ế", "*", "**", "_", "#", "-", "+", "1.", "12)", ".", ")", " ", " ", "  ",
             "\t", "<", ">", "&", ";", "&amp;", "&#32;", "`", "~~~", "=", "\\", "[", "]", "«", "”",
@@ -137,11 +137,7 @@ impl Random {
                 let text: String = (0..1 + self.below(5))
                     .map(|_| PIECES[self.below(PIECES.len())])
                     .collect();
-                let marks: Vec<Value> = ["bold", "italic"]
-                    .into_iter()
-                    .filter(|_| self.below(3) == 0)
-                    .map(|mark| json!({ "type": mark }))
-                    .collect();
+                let marks = marks(self);
                 if marks.is_empty() {
                     json!({ "type": "text", "text": text })
                 } else {
@@ -151,13 +147,13 @@ impl Random {
             .collect()
     }
 
-    fn document(&mut self) -> Value {
+    pub(super) fn document(&mut self, marks: fn(&mut Self) -> Vec<Value>) -> Value {
         let blocks: Vec<Value> = (0..1 + self.below(6))
             .map(|_| match self.below(8) {
                 0 => json!({ "type": "sceneBreak" }),
-                1 => json!({ "type": "heading", "attrs": { "level": 2 + self.below(2), "id": "h" }, "content": self.inline() }),
+                1 => json!({ "type": "heading", "attrs": { "level": 2 + self.below(2), "id": "h" }, "content": self.inline(marks) }),
                 2 => json!({ "type": "paragraph", "attrs": { "id": "e" } }),
-                _ => json!({ "type": "paragraph", "attrs": { "id": "p" }, "content": self.inline() }),
+                _ => json!({ "type": "paragraph", "attrs": { "id": "p" }, "content": self.inline(marks) }),
             })
             .collect();
         json!({ "type": "doc", "content": blocks })
@@ -168,32 +164,40 @@ impl Random {
 #[test]
 fn round_trips_exported_markdown() {
     let mut random = Random(0x34_2026);
+    let emphasis = |random: &mut Random| {
+        ["bold", "italic"]
+            .into_iter()
+            .filter(|_| random.below(3) == 0)
+            .map(|mark| json!({ "type": mark }))
+            .collect()
+    };
     for round in 0..5_000 {
-        let original = random.document();
-        let exported = to_markdown("Đò *đêm* #1", original.clone()).unwrap();
-        let manuscript = markdown(&exported);
-        let split = split(&manuscript, SplitBy::Heading(1)).unwrap();
-        assert_eq!(split.chapters.len(), 1, "{exported}");
-        let chapter = &split.chapters[0];
-        assert_eq!(chapter.title.as_deref(), Some("Đò *đêm* #1"));
-        let mut expected = characters(&original);
-        // Đoạn rỗng ở hai đầu Chương được dọn.
-        while expected.first().is_some_and(|(kind, text)| {
-            kind == "\"paragraph\"null"
-                && text.iter().all(|(character, _)| character.is_whitespace())
-        }) {
-            expected.remove(0);
-        }
-        while expected.last().is_some_and(|(kind, text)| {
-            kind == "\"paragraph\"null"
-                && text.iter().all(|(character, _)| character.is_whitespace())
-        }) {
-            expected.pop();
-        }
-        let actual =
-            characters(&serde_json::to_value(manuscript.chapter_content(chapter)).unwrap());
-        assert_eq!(actual, expected, "round {round}: {original}\n{exported}");
+        assert_round_trip(&random.document(emphasis), &format!("round {round}"));
     }
+}
+
+/// Xuất rồi nhập lại phải ra đúng từng ký tự và dấu của cây gốc.
+pub(super) fn assert_round_trip(original: &Value, case: &str) {
+    let exported = to_markdown("Đò *đêm* #1", original.clone()).unwrap();
+    let manuscript = markdown(&exported);
+    let split = split(&manuscript, SplitBy::Heading(1)).unwrap();
+    assert_eq!(split.chapters.len(), 1, "{exported}");
+    let chapter = &split.chapters[0];
+    assert_eq!(chapter.title.as_deref(), Some("Đò *đêm* #1"));
+    let mut expected = characters(original);
+    // Đoạn rỗng ở hai đầu Chương được dọn.
+    while expected.first().is_some_and(|(kind, text)| {
+        kind == "\"paragraph\"null" && text.iter().all(|(character, _)| character.is_whitespace())
+    }) {
+        expected.remove(0);
+    }
+    while expected.last().is_some_and(|(kind, text)| {
+        kind == "\"paragraph\"null" && text.iter().all(|(character, _)| character.is_whitespace())
+    }) {
+        expected.pop();
+    }
+    let actual = characters(&serde_json::to_value(manuscript.chapter_content(chapter)).unwrap());
+    assert_eq!(actual, expected, "{case}: {original}\n{exported}");
 }
 
 // Nghiệm thu P-G34, ca 10: bảng mã theo BOM, xuống dòng CRLF, ba cách chia đoạn.

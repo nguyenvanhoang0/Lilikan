@@ -14,10 +14,14 @@ import type {
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
+import type { VaultCopyOf } from "../types/gen/VaultCopyOf";
 import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
+import type { VaultRegistryItem } from "../types/gen/VaultRegistryItem";
+import type { VaultRegistrySetPrimaryRes } from "../types/gen/VaultRegistrySetPrimaryRes";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 
+const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000a1";
 const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
 const DEFAULT_DESTINATION = "D:\\Sao lưu\\Lilikan";
 const STORAGE_KEY = "lilikan.backup-sample";
@@ -127,6 +131,60 @@ export function sampleBackup(
   let activeFolder = INITIAL_VAULT;
   let folderAvailable = options.missing === undefined;
   vaultBackups.set(activeFolder, destinations);
+  // Sổ kho mẫu theo luật của lõi (phiếu P-G43): thứ tự mở, và kho nào dựng từ bản sao lưu của kho đang có.
+  const known = new Map<
+    string,
+    {
+      opened: number;
+      openedAt: number | null;
+      copy: VaultCopyOf | null;
+      replacedBy: string | null;
+      // Nơi sao lưu riêng của kho khi nó không phải kho đang mở.
+      backup: string;
+    }
+  >([
+    [
+      activeFolder,
+      {
+        opened: 1,
+        openedAt: Date.now(),
+        copy: null,
+        replacedBy: null,
+        backup: "",
+      },
+    ],
+  ]);
+  let openCount = 1;
+
+  function markOpened(folder: string) {
+    openCount += 1;
+    // Mỗi kho có nơi sao lưu riêng: cất của kho vừa rời, lấy của kho vừa mở.
+    const leaving = known.get(activeFolder);
+    if (leaving) leaving.backup = settings["backup.destination"];
+    const entry = known.get(folder);
+    settings["backup.destination"] = entry?.backup ?? "";
+    saveSettings();
+    known.set(folder, {
+      copy: null,
+      replacedBy: null,
+      backup: "",
+      ...entry,
+      opened: openCount,
+      openedAt: Date.now(),
+    });
+  }
+
+  // Đi theo dấu tới kho không còn dấu; rỗng khi chính `folder` là kho chính.
+  function primaryOf(folder: string): string | null {
+    let found = folder;
+    for (let step = 0; step < known.size; step += 1) {
+      const entry = known.get(found);
+      const next = entry?.replacedBy ?? entry?.copy?.source_folder;
+      if (next === undefined || !known.has(next)) break;
+      found = next;
+    }
+    return found === folder ? null : found;
+  }
 
   function connectFolder(folder: string) {
     vaultBackups.delete(activeFolder);
@@ -135,6 +193,9 @@ export function sampleBackup(
     destinations.delete(activeFolder);
     if (inside) destinations.set(folder, inside);
     vaultBackups.set(folder, destinations);
+    const entry = known.get(activeFolder);
+    known.delete(activeFolder);
+    if (entry) known.set(folder, entry);
     activeFolder = folder;
     folderAvailable = true;
   }
@@ -169,8 +230,18 @@ export function sampleBackup(
     if (kind === "rebuild") return "E:\\Viết\\Kho Lilikan (dựng lại)";
     return DEFAULT_DESTINATION;
   }
-  const folderPicker: BackupSample["chooseFolder"] = (kind) =>
-    Promise.resolve(pickedFolder(kind));
+  let picks = 0;
+  // `denied`: hộp chọn của hệ điều hành không mở được; `denied-again`: chỉ lượt đầu mở được.
+  const folderPicker: BackupSample["chooseFolder"] = (kind) => {
+    picks += 1;
+    if (
+      options.picker === "denied" ||
+      (options.picker === "denied-again" && picks > 1)
+    )
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Bridge IPC trả lỗi theo AppError.
+      return Promise.reject(error("io.permission"));
+    return Promise.resolve(pickedFolder(kind));
+  };
 
   function generation(
     commit: number,
@@ -386,20 +457,42 @@ export function sampleBackup(
       const prior = submissions.get(op_id);
       if (prior) return Promise.resolve(prior);
       if (vault_folder !== null) checkDestination(vault_folder);
+      // Lõi kiểm đích trước khi đọc gói.
+      const refusal =
+        vault_folder === null
+          ? null
+          : known.has(vault_folder)
+            ? "folder_in_use"
+            : destinations.has(vault_folder)
+              ? "folder_not_empty"
+              : null;
+      // Gói của thư mục vừa dò còn đó dù đang mở kho nào.
       const selected = [...destinations.values()]
         .flatMap((listings) => listings.get("library")?.generations ?? [])
+        .concat(options.found ? seed(options.generations ?? 3) : [])
         .find((entry) => entry.directory === package_directory);
       return Promise.resolve(
         queue(op_id, () => {
+          if (refusal !== null)
+            return { error: error("conflict.state", refusal, "vault_folder") };
           if (selected === undefined || options.corrupt)
             return { error: error("io.unreadable") };
           const base = `${INITIAL_VAULT} (${selected.commit_seq})`;
           let folder = vault_folder ?? base;
-          if (vault_folder !== null && vaultBackups.has(folder))
-            return { error: error("conflict.state") };
           for (let copy = 2; vaultBackups.has(folder); copy += 1)
             folder = `${base} (${copy})`;
           vaultBackups.set(folder, new Map());
+          known.set(folder, {
+            opened: 0,
+            openedAt: null,
+            replacedBy: null,
+            backup: "",
+            copy: {
+              source_vault_id: SAMPLE_VAULT_ID,
+              source_folder: activeFolder,
+              backup_utc_ms: selected.published_utc_ms,
+            },
+          });
           return { receipt: { vault_folder: folder } };
         }),
       );
@@ -457,7 +550,38 @@ export function sampleBackup(
     folderExists: () => Promise.resolve(folderAvailable),
     hasDestination: () => active().path !== null,
     stories,
-    registered: (folder: string) => vaultBackups.has(folder),
+    registered: (folder: string) => known.has(folder),
+    vaults: (): VaultRegistryItem[] =>
+      [...known]
+        .sort(([, left], [, right]) => right.opened - left.opened)
+        .map(([folder, { openedAt, copy }]) => ({
+          vault_folder: folder,
+          last_opened_utc_ms: openedAt,
+          folder_exists: folder !== activeFolder || folderAvailable,
+          is_current: folder === activeFolder,
+          copy_of: copy,
+          primary_folder: primaryOf(folder),
+        })),
+    setPrimary(
+      folder: string,
+      take?: boolean,
+    ): VaultRegistrySetPrimaryRes | null {
+      const entry = known.get(folder);
+      if (entry === undefined) return null;
+      const previous = known.get(primaryOf(folder) ?? "");
+      if (previous === undefined) return { status: "done" };
+      if (previous.backup !== "" && take === undefined)
+        return { status: "ask_backup", destination: previous.backup };
+      if (previous.backup !== "" && take) {
+        settings["backup.destination"] = previous.backup;
+        saveSettings();
+        previous.backup = "";
+      }
+      entry.copy = null;
+      entry.replacedBy = null;
+      previous.replacedBy = folder;
+      return { status: "done" };
+    },
     found(): VaultFolderBackup {
       const kind = options.found ?? "none";
       if (kind === "unreadable") {
@@ -522,6 +646,7 @@ export function sampleBackup(
       const registered = vaultBackups.get(folder);
       if (registered) destinations = registered;
       else vaultBackups.set(folder, destinations);
+      markOpened(folder);
       activeFolder = folder;
       folderAvailable = true;
     },

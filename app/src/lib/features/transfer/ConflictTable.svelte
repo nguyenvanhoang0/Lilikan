@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
-  import { itemDifference, itemKind } from "./labels";
+  import { itemDifference, itemImpact, itemKind } from "./labels";
   import {
     choiceOf,
     choicesFor,
@@ -33,7 +33,12 @@
         <strong>{item.title}</strong>
         <small>{itemKind(item)}</small>
       </div>
-      <div role="cell">{itemDifference(item)}</div>
+      <div role="cell">
+        {itemDifference(item)}
+        {#if itemImpact(item)}
+          <small>{itemImpact(item)}</small>
+        {/if}
+      </div>
       <div role="cell">
         <SegmentedControl
           label={t("transfer.import.choice_label", { title: item.title })}
@@ -45,9 +50,9 @@
           value={choiceOf(item, choices)}
           onchange={(choice: ImportChoice) => onchoose(item, choice)}
         />
-        {#if item.copy_blocked}
-          <small class="reason">{item.copy_blocked}</small>
-        {/if}
+        {#each new Set( [item.take_blocked, item.copy_blocked] ) as reason (reason)}
+          {#if reason}<small class="reason">{reason}</small>{/if}
+        {/each}
       </div>
     </div>
   {/each}
@@ -78,6 +83,12 @@
     border-block-end: var(--border-width) solid var(--color-line);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  /* Gói có thể lệch hàng trăm mục: hàng ngoài khung nhìn chưa phải vẽ. */
+  .row:not(.head) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(var(--space-7) + var(--space-3));
   }
 
   .row > * {

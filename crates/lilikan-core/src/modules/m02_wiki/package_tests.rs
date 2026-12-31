@@ -733,6 +733,15 @@ fn rejects_conflicting_definition_without_business_writes() {
             ),
             ("m02_wiki", CODE, "field_kind")
         );
+        // Phiếu P-E28: màn nêu được tên trường ở máy và hai kiểu.
+        assert_eq!(
+            (
+                conflict.field_label.as_str(),
+                conflict.local_kind.as_str(),
+                conflict.incoming_kind.as_str()
+            ),
+            ("Nhóm máu", "text", "option")
+        );
         assert_eq!(target.count("SELECT count(*) FROM op_item_results"), 0);
     }
 }

@@ -6,8 +6,8 @@ use super::super::{
 use super::goal_tests::{OTHER_STORY, STORY_SCOPE, VOLUME, seed_gap, seed_goal, seed_other_story};
 use super::{
     Connection, DAY, DOC, DbFile, DocId, Edit, EditPlace, Journey, LIBRARY, MINUTE_MS, NEXT_DAY,
-    START, STORY, Scope, SessionFilter, SessionRecorder, TransactionKind, Uuid, Vault,
-    finish_session, observation, open_vault,
+    START, STORY, Scope, SessionRecorder, TransactionKind, Uuid, Vault, finish_session,
+    observation, open_vault,
 };
 
 const HOUR_MS: i64 = 60 * MINUTE_MS;
@@ -139,8 +139,9 @@ fn profile_only_day_has_no_writing_session() {
     );
     assert!(
         Journey::new(&vault, LIBRARY)
-            .list_sessions(DAY, NEXT_DAY, SessionFilter::All)
+            .list_sessions(DAY, NEXT_DAY, OutputScope::All)
             .unwrap()
+            .sessions
             .is_empty()
     );
 }
@@ -280,8 +281,8 @@ fn an_open_profile_session_is_not_missing_data() {
 }
 
 #[test]
-fn moving_straight_to_a_profile_leaves_both_times_pending() {
-    // Bất biến 7, 8: chuyển liền sang hồ sơ thì phiên viết chưa khép, nên phút hai bên cùng chờ, không trống.
+fn moving_straight_to_a_profile_leaves_only_its_time_pending() {
+    // Bất biến 7, 8, đổi theo P-G20: phiên viết chưa khép đã có phút; phút ở hồ sơ còn chờ khép, không trống.
     let (_dir, vault) = open_vault();
     let mut recorder = SessionRecorder::open(&vault).unwrap();
     write(&mut recorder, CHAPTER, MORNING, 40, 1_000);
@@ -289,7 +290,7 @@ fn moving_straight_to_a_profile_leaves_both_times_pending() {
     recorder.flush().unwrap();
     assert_eq!(
         read(&vault, STORY_OUTPUT, true).total,
-        both(1_300, Some(0.0), 0, 300, Some(0.0))
+        both(1_300, Some(40.0), 1, 300, Some(0.0))
     );
 }
 

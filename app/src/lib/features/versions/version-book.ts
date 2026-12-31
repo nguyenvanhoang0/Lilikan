@@ -49,6 +49,17 @@ export function sessionMarks(
     });
 }
 
+// Lần lưu cuối có đổi chữ của một phiên bản; bản vừa chép, chưa sửa thì không có.
+export function lastEdited(
+  list: VerListRes,
+  versionId: string,
+): number | undefined {
+  return list.revisions
+    .filter((item) => item.version_id === versionId && item.is_content_write)
+    .map((item) => item.saved_utc_ms)
+    .toSorted((a, b) => b - a)[0];
+}
+
 // Đã tự chọn bản này làm bản chính thì không còn gì để đặt; bản chính tự động vẫn ghim được.
 export function canSetMain(list: VerListRes, versionId: string): boolean {
   return list.main_auto || list.main_version_id !== versionId;

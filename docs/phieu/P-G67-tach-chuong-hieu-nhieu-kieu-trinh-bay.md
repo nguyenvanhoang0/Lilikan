@@ -2,19 +2,20 @@
 
 - **Tạo lúc** 2026-12-31 13:50 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-269 đến MD-272. P-G34 đã đóng; TL tách riêng phần tách Chương để làm song song với P-G35. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-269 đến MD-272. P-G34 đã đóng; TL tách riêng phần tách Chương để làm song song với P-G35. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo mô phỏng [#1648](https://github.com/nguyenvanhoang0/Lilikan/pull/1648).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1648 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G67`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**3 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G67`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–440 | 1–440 | 1.674 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/label.rs` | dòng 1–240 | 1–240 | 882 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/split.rs` | dòng 1–682 | 1–682 | 2.512 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/label.rs` | dòng 1–579 | 1–579 | 2.109 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/model.rs` | dòng 110–160 | 110–160 | 179 |
 
 ## Mục tiêu
 
@@ -59,7 +60,10 @@ Bộ 60 Chương trình bày kiểu sách in: dòng «CHƯƠNG 1», dòng dướ
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `SplitChapter` thêm số gốc và cờ không số; `SplitBy` thêm cách tách theo chữ đầu dòng, mang theo chữ đó. [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md) đưa hai thứ này ra lệnh: bên gộp sau nối.
 - Ca 1, 1b áp cho cả `.docx`, `.md`, `.txt`; đề mục thì áp ngay, đoạn thường theo ca 1d.
-- Đặt số khởi đầu cho Truyện là câu 43 của Kế hoạch đợt 5 và 6, không làm ở đây.
+- Đặt số khởi đầu cho Truyện là việc của [P-G69](P-G69-hop-cai-dat-cua-truyen.md), không làm ở đây.
+- `split_files` giữ nguyên chữ ký; thêm `split_files_by` nhận cách tách, có cách «Mỗi tệp một Chương». `SplitBy` mang chữ nên hết `Copy`.
+- `Split` thêm phần tóm tắt số: khoảng số theo từng Quyển, danh sách số trùng và số nhảy. Không nhồi vào `Report`, vốn chỉ đếm thứ không giữ được. Ca 4b: ô chữ trống là `input.invalid`; không dòng nào khớp thì trả không Chương nào.
+- Ca 1: đọc thêm căn giữa của đoạn Word (`w:jc`), thành một cờ ở `Block`. Ca 1e: một hàm riêng nhận tên tệp do Lilikan xuất, tách khỏi `file_group`.
 
 ## Miền hỗ trợ
 

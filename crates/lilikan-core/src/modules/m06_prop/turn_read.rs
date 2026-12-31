@@ -174,6 +174,7 @@ fn read_turns(
             kind: TurnKind::from_code(&r.get::<_, String>(3)?)?,
             chapter: optional(4)?.map(ChapterId),
             scene: optional(5)?,
+            stored_scene: optional(5)?,
             before_story: r.get(18)?,
             sort: r.get(6)?,
             from: vec![],

@@ -36,7 +36,7 @@ const blank = { type: "doc", content: [{ type: "paragraph" }] };
 async function seed(page, { volumes = [], chapters, marks = [] }) {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Truyện mới", exact: true }),
+    page.getByRole("button", { name: "+ Tạo Truyện", exact: true }),
   ).toBeVisible();
   const counts = {};
   const rows = chapters.map(([volume, kind = "main", day = 1], index) => ({
@@ -269,6 +269,120 @@ for (const [name, volume, kept] of [
       ).toBe(true);
     }
   });
+
+// P-A96 phần 2: Quyển nhận nhóm đứng theo chỗ kể của nhóm, và lõi quyết mở lại hay tạo Quyển.
+test("P-A96 ca 1: a volume gathered later but told first is Quyển 1", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Sau"], chapters: [[0], [0], [1], [1]] });
+  await open(page, STORY_URL);
+  const before = await stored(page);
+  await preview(page, "+ Quyển mới…");
+  await expect(dialog(page)).toContainText("Quyển 1 mới");
+  await submit(page);
+  await expect(toast(page)).toContainText("Đã gom 2 Chương vào Quyển 1 mới.");
+  const after = await stored(page);
+  expect(after.volumes.map((item) => item.title)).toEqual(["", "Sau"]);
+  expect(after.chapters.map(([title, number]) => [title, number])).toEqual(
+    before.chapters.map(([title, number]) => [title, number]),
+  );
+  await undo(page);
+  await expect(toast(page)).toContainText("và bỏ Quyển 1 mới.");
+  expect(await stored(page)).toEqual(before);
+});
+
+for (const [name, held] of [
+  ["ca 8: reopens the empty volume and moves it into place", false],
+  ["ca 6: leaves an untitled volume that modules use", true],
+])
+  test(`P-A96 gathering into a new volume, ${name}`, async ({ page }) => {
+    await seed(page, { volumes: ["Sau", ""], chapters: [[0], [0], [1]] });
+    if (held)
+      await page.evaluate(
+        ([key, id]) => {
+          const state = JSON.parse(sessionStorage.getItem(key));
+          state.module_volumes = [id];
+          sessionStorage.setItem(key, JSON.stringify(state));
+        },
+        [SAMPLE_KEY, volumeId(2)],
+      );
+    await open(page, STORY_URL);
+    const before = await stored(page);
+    await preview(page, "+ Quyển mới…");
+    await submit(page);
+    await expect(toast(page)).toContainText(
+      `Đã gom 2 Chương vào ${held ? "Quyển 1 mới" : "Quyển 1 · chưa đặt tên"}.`,
+    );
+    const [{ volume }] = await calls(page, "libChaptersMove");
+    expect(volume).toEqual({ kind: "new" });
+    const after = await stored(page);
+    const order = after.volumes.map((item) => item.volume_id);
+    const target = after.chapters[0][2];
+    expect(order).toEqual(
+      held ? [target, volumeId(1), volumeId(2)] : [volumeId(2), volumeId(1)],
+    );
+    expect(target === volumeId(2)).toBe(!held);
+    await undo(page);
+    await expect(toast(page)).toContainText("Đã hoàn tác lượt gom");
+    expect(await stored(page)).toEqual(before);
+  });
+
+test("P-A96 picking the empty volume itself keeps its place", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Sau", ""], chapters: [[0], [0], [1]] });
+  await open(page, STORY_URL);
+  await preview(page, /^Quyển 2/);
+  await submit(page);
+  await expect(toast(page)).toContainText("Đã gom 2 Chương");
+  expect((await stored(page)).volumes.map((item) => item.volume_id)).toEqual([
+    volumeId(1),
+    volumeId(2),
+  ]);
+});
+
+test("P-A96 ca 2, 3, 7: the sample bridge orders volumes like the core", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một", "Hai", "Ba"], chapters: [[1], [2]] });
+  const result = await page.evaluate(
+    async ({ story_id, ids }) => {
+      const { sampleCommands } =
+        await import("/src/lib/bridge/sample-commands.ts");
+      const commands = sampleCommands(sessionStorage, {
+        empty: false,
+        failLibraryWith: null,
+      });
+      const move = (volume_id, before_volume_id, op_id = crypto.randomUUID()) =>
+        commands
+          .libVolumeMove({ op_id, story_id, volume_id, before_volume_id })
+          .then(
+            ({ volumes }) => volumes.map((item) => ids.indexOf(item.volume_id)),
+            (error) => error.code,
+          );
+      const op = crypto.randomUUID();
+      return [
+        await move(ids[2], ids[0], op),
+        await move(ids[2], ids[0], op),
+        await move(ids[2], null),
+        await move(ids[0], ids[0]),
+        await move(ids[0], ids[1]),
+        await move(ids[2], null),
+        await move(ids[0], crypto.randomUUID()),
+      ];
+    },
+    { story_id: STORY, ids: [1, 2, 3].map(volumeId) },
+  );
+  expect(result).toEqual([
+    [2, 0, 1],
+    [2, 0, 1],
+    [0, 1, 2],
+    "input.invalid",
+    "input.invalid",
+    "input.invalid",
+    "notfound.object",
+  ]);
+});
 
 test("a chapter added elsewhere while the box is open: nothing is written until reviewed again", async ({
   page,

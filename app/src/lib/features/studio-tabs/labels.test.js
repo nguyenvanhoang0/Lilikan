@@ -37,6 +37,39 @@ test("split_never_breaks_combining_marks", () => {
   assert.equal(tail.normalize("NFC"), "ớc lớn");
 });
 
+test("snapshot_name_is_kept_apart_from_the_document", () => {
+  assert.deepEqual(
+    m.splitSnapshot("Chương 1 · Cầu · v1 · 29/12 22:16:40", {
+      name: "v1 · 29/12 22:16:40",
+    }),
+    ["Chương 1 · Cầu", " · v1 · 29/12 22:16:40", ""],
+  );
+  // Tên tác giả gõ là phần riêng, để đầu khung cắt được mà số bản vẫn còn.
+  assert.deepEqual(
+    m.splitSnapshot("Chương 1 · v2 · Bản gửi · lần hai", {
+      name: "v2 · Bản gửi · lần hai",
+      note: "Bản gửi · lần hai",
+    }),
+    ["Chương 1", " · v2", " · Bản gửi · lần hai"],
+  );
+  assert.deepEqual(m.splitSnapshot("Chương 1 · v2", { name: "v2", note: "" }), [
+    "Chương 1",
+    " · v2",
+    "",
+  ]);
+  // Khung bài thường, và lúc tên tài liệu chưa đọc xong.
+  assert.deepEqual(m.splitSnapshot("Chương 1 · v1", undefined), [
+    "Chương 1 · v1",
+    "",
+    "",
+  ]);
+  assert.deepEqual(m.splitSnapshot("v1 · 22:16", { name: "v1 · 22:16" }), [
+    "v1 · 22:16",
+    "",
+    "",
+  ]);
+});
+
 test("active_tab_is_always_visible", () => {
   assert.deepEqual(m.visibleTabs(3, 2, 5), [0, 1, 2]);
   assert.deepEqual(m.visibleTabs(12, 1, 4), [0, 1, 2, 3]);

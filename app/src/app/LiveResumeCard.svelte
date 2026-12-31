@@ -1,47 +1,45 @@
-<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm hoặc đọc điểm lỗi. Lần đọc
-     đầu chậm thì giữ chỗ cao bằng thẻ, kèm «Đang tải…» (phiếu P-E79). -->
+<!-- Điểm Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Không tự vẽ thẻ: đọc điểm rồi đưa xuống đầu trang Thư
+     viện, nơi có một dòng dưới tiêu đề và nút «Viết tiếp» (phiếu P-E73, quyết định TL 31/12). -->
 <script lang="ts">
   import { appCommands } from "../lib/bridge/app-commands";
   import type { WritingCommands } from "../lib/bridge/commands";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
-  import type { CardPlace } from "../lib/features/resume/resume";
-  import ResumeCard from "../lib/features/resume/ResumeCard.svelte";
+  import type { ResumeHead } from "../lib/features/library/resume-head";
+  import type { Snippet } from "svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
   import { paintPart } from "../lib/shell/first-paint.svelte";
   import { remembered } from "../lib/shell/session-memory";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
-  import LoadingState from "../lib/ui/basic/LoadingState.svelte";
-  import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { WORKSPACE_KEY } from "../lib/workspace/writing-session";
 
   interface Props {
     commands: WritingCommands;
     // Mở chỗ đang viết; `false` khi điểm không còn.
     onresume: () => Promise<boolean>;
+    children: Snippet<[ResumeHead]>;
   }
   interface Point {
-    readonly place: CardPlace;
-    readonly version: string;
-    readonly savedAt?: string;
-    readonly standIn?: "no_point" | "lost_point";
+    readonly line: string;
+    readonly detail: string;
+    readonly note: string | null;
   }
 
-  let { commands, onresume }: Props = $props();
+  let { commands, onresume, children }: Props = $props();
 
   const TIME = new Intl.DateTimeFormat("vi", {
     dateStyle: "short",
     timeStyle: "short",
   });
 
-  // `point` trống ở bộ nhớ là đã đọc và máy này không có điểm.
+  // `point` trống ở bộ nhớ là đã đọc và máy này không có điểm; `undefined` là chưa đọc xong lần nào trong phiên
+  // (phiếu P-E79).
   const memory = remembered<{ readonly point: Point | null }>(
     appCommands(),
     "resume.card",
   );
   const settle = paintPart(memory.data !== null);
-  let known = $state(memory.data !== null);
-  let point = $state.raw<Point | null>(memory.data?.point ?? null);
+  let point = $state.raw<Point | null | undefined>(memory.data?.point);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -81,14 +79,11 @@
     const saved = versions.revisions.find(
       (entry) => entry.revision_id === revision_id,
     );
-    const story = home.story_title || t("library.story.untitled");
-    let place: CardPlace;
+    let line: string;
     if (home.kind === "draft") {
-      place = {
-        kind: "draft",
-        story: home.story_id === null ? null : story,
+      line = t("library.resume.draft", {
         title: home.title || (await untitled(target)),
-      };
+      });
     } else {
       const { chapters } = await commands.libChapterList({
         story_id: home.story_id,
@@ -96,27 +91,29 @@
         scope: "story",
         volume_id: null,
       });
-      place = {
-        kind: "chapter",
-        story,
-        no:
-          chapters.find(({ doc_id }) => doc_id === target.doc_id)?.chapter_no ??
-          null,
-        title: home.title || t("library.chapter.untitled"),
-        version: t(
-          version_id === versions.main_version_id
-            ? "resume.version.main"
-            : "resume.version.draft",
-        ),
-      };
+      const no = chapters.find(
+        ({ doc_id }) => doc_id === target.doc_id,
+      )?.chapter_no;
+      const title = home.title || t("library.chapter.untitled");
+      line = no == null ? title : t("library.resume.chapter", { no, title });
     }
+    const name = version ? versionName(version) : "";
     return {
-      place,
-      version: version ? versionName(version) : "",
-      savedAt: saved && TIME.format(saved.saved_utc_ms),
-      ...(res.point_source === "main_pane"
-        ? { standIn: res.reason === null ? "no_point" : "lost_point" }
-        : {}),
+      line,
+      detail: saved
+        ? t("library.resume.detail", {
+            version: name,
+            time: TIME.format(saved.saved_utc_ms),
+          })
+        : name,
+      note:
+        res.point_source === "main_pane"
+          ? t(
+              res.reason === null
+                ? "resume.card.no_point"
+                : "resume.card.lost_point",
+            )
+          : null,
     };
   }
 
@@ -128,7 +125,6 @@
         settle(() => {
           if (stopped) return;
           memory.data = { point: found };
-          known = true;
           point = found;
           error = null;
         }),
@@ -153,28 +149,20 @@
       busy = false;
     }
   }
+
+  // Đọc lại hay mở bị lỗi thì điểm đã biết vẫn dùng được, lỗi đứng dưới nó (phiếu P-E79).
+  const failed = $derived(
+    error === null ? null : { error, retry: () => (attempt += 1) },
+  );
+  const head = $derived<ResumeHead>({
+    state: point
+      ? { kind: "point", ...point, failed }
+      : failed
+        ? { kind: "error", ...failed }
+        : { kind: point === undefined ? "loading" : "none" },
+    busy,
+    open: () => void open(),
+  });
 </script>
 
-<!-- Lượt đọc lại lỗi thì thẻ của lần trước vẫn dùng được, lỗi đứng trên nó. -->
-{#if error !== null}
-  <ErrorState {error} onretry={() => (attempt += 1)} />
-{:else if !known}
-  <div class="pending"><LoadingState /></div>
-{/if}
-{#if point !== null}
-  <ResumeCard story="" {point} {busy} onresume={() => void open()} />
-{/if}
-
-<style>
-  /* Cao bằng thẻ: ba dòng chữ, hai khoảng cách, đệm và viền của `ResumeCard`. */
-  .pending {
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    min-block-size: calc(
-      var(--line-height-label) + var(--line-height-body) +
-        var(--line-height-secondary) + var(--space-1) * 2 + var(--space-3) * 2 +
-        var(--border-width) * 2
-    );
-  }
-</style>
+{@render children(head)}

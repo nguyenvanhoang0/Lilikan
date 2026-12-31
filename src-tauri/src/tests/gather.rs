@@ -237,6 +237,28 @@ fn undo_keeps_a_new_volume_that_modules_use() {
             let read = read_timeline(&vault, line).unwrap();
             assert_eq!(read.volumes[0].planned_scenes.len(), 1);
         }
+
+        // Nghiệm thu P-A96 phần 2 ca 6: Quyển chưa đặt tên, không Chương mà còn mục của mô-đun thì
+        // «Quyển mới» và lượt gom vào Quyển mới đều tạo Quyển khác.
+        let again = shelf.gather(&list["stamp"]);
+        let second = shelf.app.call("lib_chapters_move", again.clone());
+        assert_eq!(second["volume_created"], true, "scene: {scene}");
+        shelf.undo(&again).unwrap();
+        let made = shelf.app.call(
+            "lib_volume_create",
+            json!({ "op_id": op(), "story_id": shelf.story }),
+        );
+        assert_eq!(made["reused"], false, "scene: {scene}");
+        let moved = shelf.app.call(
+            "lib_volume_move",
+            json!({
+                "op_id": op(), "story_id": shelf.story,
+                "volume_id": made["volume_id"], "before_volume_id": gathered["volume_id"],
+            }),
+        );
+        assert_eq!(moved["volumes"], json!(shelf.volumes()));
+        assert_eq!(moved["volumes"][0]["volume_id"], made["volume_id"]);
+        assert_eq!(moved["volumes"][1]["volume_id"], gathered["volume_id"]);
     }
 }
 

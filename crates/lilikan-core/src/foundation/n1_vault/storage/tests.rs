@@ -33,8 +33,8 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
 // Đếm mọi tệp migration của journal: sáu của dãy nen (P-C31 thêm 0006), năm của M8.
 const JOURNAL_MIGRATION_COUNT: i64 = 12;
 
-// P-B87 thêm index/0002.
-const INDEX_MIGRATION_COUNT: i64 = 2;
+// P-B87 thêm index/0002, P-G16 thêm index/0003.
+const INDEX_MIGRATION_COUNT: i64 = 3;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {

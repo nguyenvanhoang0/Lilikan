@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–80 | 1–80 | 264 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–80 | 1–80 | 342 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 1–120 | 1–120 | 513 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 1–120 | 1–120 | 508 |
 | 4 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–75 | 26–75 | 905 |
 
 ## Mục tiêu

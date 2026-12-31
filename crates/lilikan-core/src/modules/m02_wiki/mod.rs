@@ -15,6 +15,7 @@ use crate::{
 
 mod adoption;
 mod anchor_save;
+pub mod candidates;
 pub mod catalog;
 pub mod commands;
 pub mod copy;

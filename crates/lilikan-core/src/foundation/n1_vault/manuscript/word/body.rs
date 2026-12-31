@@ -7,6 +7,7 @@ use std::{
     collections::{HashMap, HashSet},
     io::{Read, Seek},
     rc::Rc,
+    sync::Arc,
 };
 
 use quick_xml::events::BytesStart;
@@ -20,14 +21,12 @@ use super::{
         rejected,
     },
     container::Container,
+    links::{link_field, with_anchor},
     numbering::Numbering,
     styles::{ListRef, RunStyle, Style, Styles, level, outline, outline_heading},
     xml::{Event, Xml, attribute, entity, toggle, value},
 };
 use crate::common::error::AppError;
-
-/// Mã trường dài hơn thế này không giúp nhận ra mục lục hay liên kết.
-const FIELD_CODE: usize = 256;
 
 /// Chú thích đã gặp, theo thứ tự chỗ dẫn đầu tiên trong thân tệp.
 #[derive(Default)]
@@ -65,6 +64,7 @@ pub(super) struct Story {
 pub(super) fn read_story<R: Read + Seek>(
     container: &mut Container<R>,
     part: &str,
+    addresses: &HashMap<String, Arc<str>>,
     styles: &Styles,
     numbering: &mut Numbering,
     budget: &mut Budget,
@@ -79,7 +79,7 @@ pub(super) fn read_story<R: Read + Seek>(
         };
         notes.0.clear();
         numbering.resume(&progress);
-        let mut parser = Parser::new(styles, numbering, budget, notes, follow_fields);
+        let mut parser = Parser::new(styles, addresses, numbering, budget, notes, follow_fields);
         let mut xml = Xml::new(reader, part);
         loop {
             match xml.next()? {
@@ -135,6 +135,8 @@ struct Field {
     code: String,
     in_result: bool,
     contents: bool,
+    // Liên kết của trường bên ngoài, trả lại khi trường liên kết này đóng.
+    outer_link: Option<Option<Arc<str>>>,
 }
 
 struct Paragraph {
@@ -161,7 +163,7 @@ impl Paragraph {
     }
 }
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 struct Run {
     marks: Marks,
     hidden: bool,
@@ -199,6 +201,7 @@ struct Shape {
 
 struct Parser<'a> {
     styles: &'a Styles,
+    addresses: &'a HashMap<String, Arc<str>>,
     numbering: &'a mut Numbering,
     budget: &'a mut Budget,
     notes: &'a mut Notes,
@@ -218,6 +221,10 @@ struct Parser<'a> {
     // Số trường đang che chữ: đang ở phần mã, hoặc là mục lục. Đếm sẵn để tệp mở hàng triệu
     // trường không làm chậm từng đoạn chữ.
     hiding_fields: usize,
+    // Trường có thể mở trong một phần tử và đóng ở ngoài, nên liên kết của trường và của phần tử
+    // giữ riêng. Có cả hai thì lấy của trường.
+    field_link: Option<Arc<str>>,
+    element_links: Vec<Option<Arc<str>>>,
     shapes: Vec<Shape>,
     // Mỗi `mc:AlternateContent` đang mở: đã lấy một nhánh chưa.
     alternatives: Vec<bool>,
@@ -232,6 +239,7 @@ struct Parser<'a> {
 impl<'a> Parser<'a> {
     fn new(
         styles: &'a Styles,
+        addresses: &'a HashMap<String, Arc<str>>,
         numbering: &'a mut Numbering,
         budget: &'a mut Budget,
         notes: &'a mut Notes,
@@ -239,6 +247,7 @@ impl<'a> Parser<'a> {
     ) -> Self {
         Self {
             styles,
+            addresses,
             numbering,
             budget,
             notes,
@@ -255,6 +264,8 @@ impl<'a> Parser<'a> {
             text: String::new(),
             fields: Vec::new(),
             hiding_fields: 0,
+            field_link: None,
+            element_links: Vec::new(),
             shapes: Vec::new(),
             alternatives: Vec::new(),
             contents_control: false,
@@ -346,7 +357,7 @@ impl<'a> Parser<'a> {
 
     fn start_in_drawing(&mut self, name: &str, element: &BytesStart<'_>) -> Result<(), AppError> {
         let rule = matches!(name, "rect" | "line") && attribute(element, "hr")?.is_some();
-        let outer = self.run;
+        let outer = self.run.clone();
         let Some(shape) = self.shapes.last_mut() else {
             return Ok(());
         };
@@ -356,6 +367,8 @@ impl<'a> Parser<'a> {
                 shape.in_text = true;
                 shape.outer = outer;
                 shape.boxes += 1;
+                // Hình có thể mang liên kết, chữ trong hộp của nó thì không.
+                self.element_links.push(None);
                 self.add(Loss::TextBox);
                 self.flows.push(Flow::default());
             }
@@ -412,11 +425,25 @@ impl<'a> Parser<'a> {
                 if self.follow_fields && is_contents_field(&code) {
                     self.drop_contents();
                     self.skipped = 1;
-                } else if is_link_field(&code) {
-                    self.add(Loss::Link);
+                } else {
+                    let link = match link_field(&code) {
+                        Some(link) => self.noted(link),
+                        None => self.element_links.last().cloned().flatten(),
+                    };
+                    self.element_links.push(link);
                 }
             }
-            "hyperlink" => self.add(Loss::Link),
+            "hyperlink" => {
+                let anchor = attribute(element, "anchor")?;
+                let address = attribute(element, "id")?
+                    .and_then(|id| self.addresses.get(id.as_ref()).cloned());
+                let link = match (address, anchor) {
+                    (Some(address), Some(anchor)) => with_anchor(&address, Some(&anchor)),
+                    (address, _) => address,
+                };
+                let link = self.noted(link);
+                self.element_links.push(link);
+            }
             "ins" | "moveTo" => self.add(Loss::TrackedChange),
             "del" | "moveFrom" => self.skip_change(),
             "sdt" => self.contents_control = false,
@@ -530,7 +557,8 @@ impl<'a> Parser<'a> {
                 if let Some(shape) = self.shapes.last_mut()
                     && std::mem::take(&mut shape.in_text)
                 {
-                    let outer = shape.outer;
+                    let outer = std::mem::take(&mut shape.outer);
+                    self.element_links.pop();
                     let blocks = self.close_flow()?;
                     self.flow().boxes.extend(blocks);
                     self.run = outer;
@@ -552,6 +580,9 @@ impl<'a> Parser<'a> {
             _ if self.properties != Properties::None => {}
             "t" | "instrText" => self.close_text(),
             "p" => self.close_paragraph()?,
+            "hyperlink" | "fldSimple" => {
+                self.element_links.pop();
+            }
             "tbl" => {
                 let flow = self.flow();
                 flow.tables = flow.tables.saturating_sub(1);
@@ -580,8 +611,9 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    // Đậm, nghiêng: khai ở chính đoạn chữ thì theo đó; kiểu chữ và kiểu đoạn cùng khai thì
-    // triệt nhau, như Word. Kiểu đề mục vốn in đậm nên không tính là tác giả nhấn mạnh.
+    // Đậm, nghiêng, gạch ngang: khai ở chính đoạn chữ thì theo đó; kiểu chữ và kiểu đoạn cùng
+    // khai thì triệt nhau, như Word. Gạch chân lấy chỗ khai gần chữ nhất. Kiểu đề mục vốn in đậm
+    // nên không tính là tác giả nhấn mạnh.
     fn resolve_run(&mut self) {
         let character = self
             .character_style
@@ -605,6 +637,13 @@ impl<'a> Parser<'a> {
             marks: Marks {
                 bold: mark(direct.bold, character.bold, paragraph.bold),
                 italic: mark(direct.italic, character.italic, paragraph.italic),
+                underline: pick(
+                    direct.underline,
+                    character.underline,
+                    paragraph.underline.map(|underline| underline && !heading),
+                ),
+                strike: mark(direct.strike, character.strike, paragraph.strike),
+                link: None,
             },
             hidden: pick(direct.hidden, character.hidden, paragraph.hidden),
             legacy: pick(
@@ -613,13 +652,6 @@ impl<'a> Parser<'a> {
                 paragraph.legacy_font,
             ),
         };
-        // Kiểu «Hyperlink» gạch chân sẵn; chỉ kể phần tác giả tự gạch.
-        if direct.underline == Some(true) {
-            self.add(Loss::Underline);
-        }
-        if direct.strike == Some(true) {
-            self.add(Loss::Strikethrough);
-        }
     }
 
     fn close_text(&mut self) {
@@ -639,9 +671,7 @@ impl<'a> Parser<'a> {
                 }
             }
             TextMode::FieldCode => {
-                if let Some(field) = self.fields.last_mut()
-                    && field.code.len() < FIELD_CODE
-                {
+                if let Some(field) = self.fields.last_mut() {
                     field.code.push_str(&text);
                 }
             }
@@ -667,7 +697,13 @@ impl<'a> Parser<'a> {
         if self.run.legacy {
             self.story.fonts.add(text);
         }
-        let marks = self.run.marks;
+        let marks = Marks {
+            link: self
+                .field_link
+                .clone()
+                .or_else(|| self.element_links.last().cloned().flatten()),
+            ..self.run.marks.clone()
+        };
         if let Some(paragraph) = &mut self.flow().paragraph {
             push_text(&mut paragraph.content, text, marks);
         }
@@ -711,16 +747,20 @@ impl<'a> Parser<'a> {
                 let Some(field) = self.fields.last_mut().filter(|field| !field.in_result) else {
                     return;
                 };
-                let link = is_link_field(&field.code);
+                let code = std::mem::take(&mut field.code);
                 field.in_result = true;
-                field.contents = is_contents_field(&field.code);
+                field.contents = is_contents_field(&code);
                 let contents = field.contents;
                 self.hiding_fields -= 1;
                 if contents {
                     self.drop_contents();
                     self.hiding_fields += 1;
-                } else if link {
-                    self.add(Loss::Link);
+                } else if let Some(link) = link_field(&code) {
+                    let link = self.noted(link);
+                    let outer = std::mem::replace(&mut self.field_link, link);
+                    if let Some(field) = self.fields.last_mut() {
+                        field.outer_link = Some(outer);
+                    }
                 }
             }
             "end" => {
@@ -729,10 +769,21 @@ impl<'a> Parser<'a> {
                     if field.contents {
                         self.mark_partial();
                     }
+                    if let Some(outer) = field.outer_link {
+                        self.field_link = outer;
+                    }
                 }
             }
             _ => {}
         }
+    }
+
+    // Liên kết không giữ được địa chỉ thì kể ra; chữ của nó vẫn vào đoạn.
+    fn noted(&mut self, link: Option<Arc<str>>) -> Option<Arc<str>> {
+        if link.is_none() {
+            self.add(Loss::Link);
+        }
+        link
     }
 
     fn drop_contents(&mut self) {
@@ -965,10 +1016,4 @@ fn is_contents_field(code: &str) -> bool {
     code.split_whitespace()
         .next()
         .is_some_and(|name| name.eq_ignore_ascii_case("TOC"))
-}
-
-fn is_link_field(code: &str) -> bool {
-    code.split_whitespace()
-        .next()
-        .is_some_and(|name| name.eq_ignore_ascii_case("HYPERLINK"))
 }

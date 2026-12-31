@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 600–790 | 600–790 | 648 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 301–341 | 301–341 | 154 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 419 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 416 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
-| 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 143 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 175 |
 
 ## Mục tiêu
 

@@ -3,7 +3,7 @@ use super::super::{OutputAmounts, OutputDayStatus, OutputQuery, OutputScope};
 use super::*;
 use crate::common::id::VolumeId;
 
-/// Phạm vi đọc Sản lượng.
+/// Phạm vi đọc Sản lượng và danh sách phiên viết.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "snake_case")]

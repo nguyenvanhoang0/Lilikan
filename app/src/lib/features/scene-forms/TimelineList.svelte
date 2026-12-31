@@ -11,9 +11,13 @@
   import ListReader from "../../ui/list-reader/ListReader.svelte";
   import type { LastScene } from "./last-scenes";
   import NewTimelineDialog from "./NewTimelineDialog.svelte";
-  import { canWrite, type StoryChoice, type TimelineItem } from "./scenes";
+  import {
+    canWrite,
+    type StoryChoice,
+    type TimelineItem,
+    type TimelineWrite,
+  } from "./scenes";
 
-  import type { OpId } from "../../types/gen/OpId";
   interface Props {
     // Khóa của phần nhớ mục chọn, nhóm gập, chỗ cuộn.
     view: string;
@@ -27,7 +31,7 @@
     oncreate: (
       name: string,
       storyId: string | null,
-      op: OpId,
+      pending: TimelineWrite,
     ) => void | Promise<string | void>;
     // Vài mục cuối: cảnh của Truyện, hoặc sự kiện của Timeline độc lập.
     readscenes: (
@@ -53,6 +57,7 @@
 
   type Entry = TimelineItem & { readonly id: string };
 
+  let title = $state<HTMLElement>();
   let dialogOpen = $state(false);
   let selected = $state.raw<readonly string[]>([]);
 
@@ -109,8 +114,16 @@
     onopentimeline(timelineId);
   }
 
-  async function create(name: string, storyId: string | null, op: OpId) {
-    const id = await oncreate(name, storyId, op);
+  export function focusTitle(): void {
+    title?.focus();
+  }
+
+  async function create(
+    name: string,
+    storyId: string | null,
+    pending: TimelineWrite,
+  ) {
+    const id = await oncreate(name, storyId, pending);
     if (id) await open(id);
     else dialogOpen = false;
   }
@@ -118,7 +131,9 @@
 
 <section>
   <ViewStateNotice state={situation} />
-  <h2>{t("scene_forms.timelines.title")}</h2>
+  <h2 bind:this={title} tabindex="-1">
+    {t("scene_forms.timelines.title")}
+  </h2>
   {#if situation === "off"}
     <p class="message" role="status">{t("loi.module.off")}</p>
   {:else}

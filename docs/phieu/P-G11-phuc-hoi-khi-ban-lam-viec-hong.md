@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 1–295 | 1–295 | 873 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 1–295 | 1–295 | 937 |
 | 2 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 66–97 | 66–97 | 720 |
-| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 355 |
+| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 363 |
 
 ## Mục tiêu
 

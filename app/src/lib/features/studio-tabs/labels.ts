@@ -12,6 +12,21 @@ export function splitLabel(label: string): readonly [string, string] {
   return [parts.slice(0, cut).join(""), parts.slice(cut).join("")];
 }
 
+// Tên khung bản cũ: tài liệu, số bản hay mốc, tên tác giả gõ. Phần giữa luôn hiện đủ, vì hai mốc chỉ khác nhau ở đó;
+// hai phần kia dài bao nhiêu cũng được nên phải co (P-F69).
+export function splitSnapshot(
+  label: string,
+  snapshot: { readonly name: string; readonly note?: string } | undefined,
+): readonly [string, string, string] {
+  const tail = ` · ${snapshot?.name}`;
+  if (!snapshot || !label.endsWith(tail)) return [label, "", ""];
+  const doc = label.slice(0, -tail.length);
+  const note = ` · ${snapshot.note}`;
+  return snapshot.note && tail.endsWith(note)
+    ? [doc, tail.slice(0, -note.length), note]
+    : [doc, tail, ""];
+}
+
 // Vị trí các tab còn chỗ trên dải: các tab đầu, và tab đang mở luôn thấy được. Tab còn lại vào nút ⌄.
 export function visibleTabs(
   count: number,

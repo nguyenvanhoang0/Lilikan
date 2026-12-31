@@ -538,6 +538,7 @@ fn rejects_duplicate_half_edge() {
 mod adoption;
 mod before_story;
 mod boundaries;
+mod commands;
 mod family;
 mod places;
 mod ranks;

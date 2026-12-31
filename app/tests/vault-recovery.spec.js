@@ -34,7 +34,7 @@ async function start(page, { destination = "", query = "" } = {}) {
 }
 
 async function write(page) {
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Nước lên chậm.");
@@ -144,7 +144,13 @@ test("ca 8b: a separate destination is not paused, and Settings offers both ways
   await button(dialog(page), "Xong").click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(missing(page)).toHaveCount(0);
-  await expect(page.getByTitle(NEW_FOLDER, { exact: true })).toBeVisible();
+  // Dòng thư mục kho và danh sách kho (P-G43) cùng sang đường dẫn mới.
+  const shown = page.getByTitle(NEW_FOLDER, { exact: true });
+  await expect(shown).toHaveCount(2);
+  await expect(shown.first()).toBeVisible();
+  await expect(
+    page.locator("[data-vault-list] li[data-current]").getByTitle(NEW_FOLDER),
+  ).toBeVisible();
 });
 
 for (const [name, code, reason_key, message] of [

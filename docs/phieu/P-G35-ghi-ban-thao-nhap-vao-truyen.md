@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo mô phỏng [#1622](https://github.com/nguyenvanhoang0/Lilikan/pull/1622). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1542 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 515 |
-| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 471 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 264 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 406 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 683 |
+| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 550 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 259 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 533 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 872 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
-| 8 | `src-tauri/src/state.rs` | dòng 259–282 | 259–282 | 71 |
+| 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 580 |
 
 ## Mục tiêu
 
@@ -45,7 +45,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 | 4b | Tệp có Quyển; đích là một Quyển đang có, hay cuối Truyện ngoài Quyển | bỏ cấp Quyển của tệp, nói ra ở bản xem trước |
 | 4c | «Phần đầu» | thành bản thảo của Truyện; tác giả đổi được thành Chương |
 | 4d | «Bỏ lượt nhập này», ngay sau khi nhập hoặc sau khi mở lại kho | đúng các Chương, Quyển, bản thảo của lượt vào Lưu trữ trong một lượt; đã sửa chữ hay thêm Chương vào đó thì `conflict.state` |
-| 5 | Ở bản xem trước: đổi tên, bỏ một Chương, gộp một Chương vào Chương trước | nhập đúng như đã chỉnh |
+| 5 | Ở bản xem trước: đổi tên, bỏ một Chương, gộp một Chương vào Chương trước, đổi loại (không số thành Chương thường và ngược lại) | nhập đúng như đã chỉnh |
 | 5b | Nhiều tệp, tệp không có dòng `#` hay «Chương N» | tên Chương đề sẵn từ tên tệp, bỏ phần đuôi và «Chương N» ở đầu; số đứng một mình chỉ bỏ khi liền sau là dấu ngăn (- . _ :). «12 - Bến sớm.docx», «03. Bến sớm.docx» thành «Bến sớm»; «3 ngày mưa.docx» giữ nguyên; chỉ còn số thì để chưa tên |
 | 5c | Tệp Word chừa một dòng trống sau mỗi đoạn | tùy chọn «Bỏ dòng trống giữa các đoạn», chọn sẵn khi quá nửa số chỗ giữa hai đoạn là dòng trống. Hai dòng trống liền nhau thì còn một; dấu ngăn cảnh giữ nguyên |
 | 6 | Trùng tên với Chương đang có | vẫn thêm mới, bản xem trước đánh dấu |
@@ -60,7 +60,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (hàm điều phối), `n1_vault/` (chỉ ghi `import_receipts`), `n4_versions/` (mốc đầu), `n3_editor/` (chỉ thêm đường tạo hàng loạt Chương kèm nội dung đầu, một chủ ghi) và bộ thử; `src-tauri/src/import_export.rs`, `jobs.rs`, `main.rs`, `state.rs` (hộp chọn nhiều tệp `.docx`, `.md`, `.txt`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh `vault_file_import_preview`, `vault_file_import`, `vault_file_import_discard`, phiếu cho phép; sửa câu «v0 chưa nhận» ở `vault_import`); `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (một dòng ở §6); tệp sinh. Không migration: `import_receipts` đã có `docx`, `md`, `txt`.
+`crates/lilikan-core/src/foundation/n2_library/` (hàm điều phối), `n1_vault/` (ghi `import_receipts`; `manuscript/` cho ca 5b, 5c và bộ thử `words.rs`), `n4_versions/` (mốc đầu), `n3_editor/` (chỉ thêm đường tạo hàng loạt Chương kèm nội dung đầu, một chủ ghi) và bộ thử; `src-tauri/src/import_export.rs`, `jobs.rs`, `main.rs`, `state.rs` (hộp chọn nhiều tệp `.docx`, `.md`, `.txt`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh `vault_file_import_preview`, `vault_file_import`, `vault_file_import_discard`, phiếu cho phép; sửa câu «v0 chưa nhận» ở `vault_import`); `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (một dòng ở §6); tệp sinh. `tools/ci_scope.sh` (đúng một dòng, ở Hợp đồng). Không migration: `import_receipts` đã có `docx`, `md`, `txt`.
 
 ## Hợp đồng
 
@@ -70,12 +70,15 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - Đọc và nén nội dung **ngoài** giao dịch; ghi trong **một** giao dịch. Khung khác tự lưu đúng lúc đó thì chờ rồi lưu được, không mất chữ, không báo lỗi. Hủy được trong lúc đọc, nén và giữa các Chương trong vòng ghi, trước khi giao dịch xong.
 - Nguồn gốc ghi ở `import_receipts`; loại giao dịch là `import`, đã có trong danh mục.
 - Mỗi Chương có một mốc đầu «Nhập từ Mua gio chuong.docx», không bị dọn: revision `save_kind = 'import'`, nhãn ghi ở `doc_versions.label` của v1. Không dùng `doc_checkpoints` (bị dọn) hay thêm mã mới vào `doc_pins`.
-- `vault_file_import_preview` khai `mutation` như `vault_import_preview`, vì mở hộp chọn tệp. `import_receipts.result` là JSON { `story_id`, `volume_ids`, `chapter_ids`, `draft_ids`, `initial_revision_ids` }: `vault_file_import_discard` so với kho bằng danh sách này.
+- `vault_file_import_preview` khai `mutation` như `vault_import_preview`, vì mở hộp chọn tệp. `import_receipts.result` là JSON { `story_id`, `volume_ids`, `chapter_ids`, `draft_ids`, `initial_revision_ids`, `drop_blank_paragraphs` }: `vault_file_import_discard` so với kho bằng danh sách này.
 - `n1_vault` không gọi ngược lên N2, N3.
 - `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.
 - Sửa dòng «Nhập tệp .docx, .md · đề xuất» ở đặc tả 02/12 §6 theo ba phiếu nhập tệp, bỏ chữ «đề xuất».
 - Bộ thử đếm tiếng ở `manuscript/words.rs` đọc thẳng `app/src/lib/editor/word-count-cases.json` và kiểm `rule_version`, thay cho bảy ca chép tay. Phiếu cho phép thêm **đúng một dòng** tệp này vào danh sách ở `tools/ci_scope.sh`.
-- Từ [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md): mỗi Chương ở kết quả xem trước có số gốc trong tệp, kèm chỗ trùng, chỗ nhảy; cách tách nhận thêm «Dòng bắt đầu bằng…» với chữ do tác giả gõ. Chương có cờ không số (Mở đầu, Vĩ thanh…) ghi bằng một loại Chương có `numbering = none`, thêm loại ở lần dùng đầu như P-F13 làm với `side`; Quyển đếm lại từ 1 thì khoảng số trả theo từng Quyển. P-G67 chưa gộp thì để bên gộp sau nối.
+- Từ [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md): mỗi Chương ở kết quả xem trước có số gốc trong tệp, kèm chỗ trùng, chỗ nhảy; cách tách nhận thêm «Dòng bắt đầu bằng…» với chữ do tác giả gõ. Chương có cờ không số (Mở đầu, Vĩ thanh…) ghi bằng một loại Chương, thêm ở lần dùng đầu như P-F13 làm với `side`: mã `unnumbered`, tên «Không số» (hiện qua khóa dịch), `counts_in_order = 1`, `numbering = none`, `builtin = 1`. Có tính vào thứ tự kể để cảnh, mốc ở «Mở đầu» đứng đúng chỗ; Quyển đếm lại từ 1 thì khoảng số trả theo từng Quyển. P-G67 chưa gộp thì để bên gộp sau nối.
+- Đích là Truyện mới: lệnh nhập nhận số của Chương đầu tiên, ghi vào thiết lập của [P-G69](P-G69-hop-cai-dat-cua-truyen.md). P-G69 chưa gộp thì để bên gộp sau nối.
+- Nhãn «Nhập từ <tên tệp>» ở `doc_versions.label` tối đa 200 ký tự (`TITLE_LIMIT`), không ký tự điều khiển: cắt ở ranh giới ký tự, bỏ ký tự lạ, không để cả lượt nhập lỗi vì tên tệp dài.
+- Khung khác chờ khóa ghi tối đa 5 giây (`busy_timeout`): ca 12 vượt mức này thì nêu ở PR. `run_job` chỉ kiểm cờ hủy giữa các lô, nên vòng ghi tự kiểm cờ và trả `op.cancelled` để quay lui.
 
 ## Miền hỗ trợ
 

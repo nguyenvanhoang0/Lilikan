@@ -547,13 +547,14 @@ test("restores a vault via Tauri commands and opens the new vault folder from re
   await button(dialog(page), "Tiếp").click();
   await button(dialog(page), "Phục hồi").click();
   await expect(dialog(page)).toContainText(
-    "Kho mới đã thêm vào danh sách chọn kho",
+    "Kho mới nằm ở Cài đặt › Dữ liệu › Kho.",
   );
   const restoreCalls = await ipcCalls(page, "vault_backup_restore");
   expect(restoreCalls).toHaveLength(1);
   expect(restoreCalls[0].args.req).toMatchObject({
     package_directory: "E:\\Sao lưu\\gen-1",
-    vault_folder: null,
+    // Gợi ý chỗ cạnh kho đang mở, tên theo giờ của bản sao lưu (P-G43).
+    vault_folder: expect.stringMatching(/\\Kho phục hồi [\d-]+ \d\d-\d\d$/),
   });
   await button(dialog(page), "Mở kho mới").click();
   await expect

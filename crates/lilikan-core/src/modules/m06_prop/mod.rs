@@ -83,6 +83,10 @@ pub struct Filter {
 }
 mod narrative_place;
 pub use narrative_place::NarrativePlace;
+mod create_full;
+pub use create_full::{
+    AnswerSource, CreateFull, FirstTurn, NewAnswer, SpokenIndex, create_full_proposition,
+};
 mod start;
 pub use start::set_proposition_start;
 mod validation;
@@ -127,6 +131,11 @@ pub use places::{PropositionPlaces, set_orphan_hidden};
 pub use review_places::{PropositionReviewNames, PropositionReviewPlaces};
 mod turns;
 pub use turns::{add_profile_answer, create_turn, reorder_turns, set_turn_hidden, update_turn};
+mod turn_removal;
+pub use turn_removal::{remove_turn, restore_turn};
+mod summaries;
+pub use summaries::{LatestTurn, PropositionSummary, ReadingPlace, list_summaries};
+pub mod commands;
 
 fn insert_answer(
     tx: &Transaction,
@@ -136,12 +145,39 @@ fn insert_answer(
     text: &str,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    check_answer(text)?;
+    let answer = Answer {
+        id: answer,
+        text: text.into(),
+        version: 1,
+        is_final: false,
+        profile: None,
+    };
+    insert_first_version(tx, ctx, id, &answer, now)
+}
+
+/// Ghi phiên bản đầu của một đáp án mới, kèm cờ cuối và hồ sơ nguồn. Chữ sai trả `input.invalid`.
+fn insert_first_version(
+    tx: &Transaction,
+    ctx: ContextId,
+    id: Uuid,
+    answer: &Answer,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    check_answer(&answer.text)?;
     tx.execute(
         "INSERT INTO prop_answers(context_id, proposition_id, answer_id, answer_text,
-                 created_utc_ms)
-             VALUES(?1, ?2, ?3, ?4, ?5)",
-        params![ctx.to_bytes(), id.as_bytes(), answer.as_bytes(), text, now],
+                 created_utc_ms, is_final, answer_profile_id, answer_profile_kind)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![
+            ctx.to_bytes(),
+            id.as_bytes(),
+            answer.id.as_bytes(),
+            answer.text,
+            now,
+            answer.is_final,
+            answer.profile.map(Uuid::into_bytes),
+            answer.profile.map(|_| "wiki_profile"),
+        ],
     )?;
     Ok(())
 }
@@ -176,33 +212,10 @@ pub fn create_proposition(
     let ctx = r.context_id;
     v.write(DbFile::Workspace, |tx| {
         let story = enabled(tx, ctx)?;
-        let exists = tx.query_row(
-            "SELECT EXISTS(SELECT 1
-             FROM objects
-             WHERE object_id=?1)",
-            [id.as_bytes()],
-            |row| row.get::<_, bool>(0),
-        )?;
-        let mut roles = Vec::new();
-        for (subject, role) in &r.participants {
-            // Với ID đã dùng, vai hoặc hồ sơ không hợp lệ không thể thuộc bộ tạo ban đầu.
-            // Giữ nguyên lỗi kho và lỗi cổng đọc để bên gọi còn xử lý được.
-            let resolved = match participant(tx, wiki, story, *subject, role) {
-                Err(e) if exists && e.code == "input.invalid" => return Err(conflict(id)),
-                result => result?,
-            };
-            roles.push((resolved, role.clone()));
-        }
-        roles.sort();
-        roles.dedup();
+        let exists = known_object(tx, id)?;
+        let roles = current_roles(tx, wiki, story, (id, exists), &r.participants)?;
         if exists {
-            let p = read_one(tx, ctx, id).map_err(|e| {
-                if e.code == "notfound.object" {
-                    conflict(id)
-                } else {
-                    e
-                }
-            })?;
+            let p = created_before(tx, ctx, id)?;
             let mut texts: Vec<_> = p.answers.into_iter().map(|a| a.text).collect();
             texts.sort();
             let mut expected = r.answers.clone();
@@ -217,27 +230,17 @@ pub fn create_proposition(
             }
             return Ok(id);
         }
-        unique(tx, ctx, id, &r.question)?;
-        check_start(tx, timeline, story, ctx, r.start)?;
         if r.answers.is_empty() {
             return Err(invalid("answer_text"));
         }
-        create_object(tx, id, "prop_proposition", Some(story.0), now)?;
-        tx.execute(
-            "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
-                 start_scene_id, start_scene_kind, start_before_story, created_utc_ms, note)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-            params![
-                ctx.to_bytes(),
-                id.as_bytes(),
-                r.question,
-                r.start.chapter().map(|c| c.to_bytes()),
-                r.start.scene().map(Uuid::into_bytes),
-                r.start.scene().map(|_| "tl_scene"),
-                r.start.is_before_story(),
-                now,
-                r.note
-            ],
+        insert_proposition(
+            tx,
+            timeline,
+            story,
+            (ctx, id),
+            (&r.question, &r.note),
+            r.start,
+            now,
         )?;
         for text in &r.answers {
             insert_answer(tx, ctx, id, Uuid::new_v4(), text, now)?;
@@ -247,6 +250,82 @@ pub fn create_proposition(
         }
         Ok(id)
     })
+}
+
+fn known_object(tx: &Transaction, id: Uuid) -> Result<bool, AppError> {
+    Ok(tx.query_row(
+        "SELECT EXISTS(SELECT 1
+             FROM objects
+             WHERE object_id=?1)",
+        [id.as_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
+/// Vai theo ID hồ sơ hiện hành, xếp ổn định và bỏ trùng.
+/// Với ID đã dùng, vai hoặc hồ sơ không hợp lệ không thể thuộc bộ tạo ban đầu nên là xung đột.
+/// Giữ nguyên lỗi kho và lỗi cổng đọc để bên gọi còn xử lý được.
+fn current_roles<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl wiki::WikiProvider<Transaction<'a>>,
+    story: StoryId,
+    (id, exists): (Uuid, bool),
+    participants: &[(Uuid, String)],
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    let mut roles = Vec::new();
+    for (subject, role) in participants {
+        let resolved = match participant(tx, wiki, story, *subject, role) {
+            Err(e) if exists && e.code == "input.invalid" => return Err(conflict(id)),
+            result => result?,
+        };
+        roles.push((resolved, role.clone()));
+    }
+    roles.sort();
+    roles.dedup();
+    Ok(roles)
+}
+
+/// Mệnh đề mà lượt tạo trước đã ghi. ID thuộc đối tượng khác là gửi nhầm.
+fn created_before(tx: &Transaction, ctx: ContextId, id: Uuid) -> Result<Proposition, AppError> {
+    read_one(tx, ctx, id).map_err(|e| {
+        if e.code == "notfound.object" {
+            conflict(id)
+        } else {
+            e
+        }
+    })
+}
+
+/// Kiểm câu hỏi và chỗ bắt đầu rồi ghi hàng của mệnh đề, chưa có đáp án.
+fn insert_proposition<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    story: StoryId,
+    (ctx, id): (ContextId, Uuid),
+    (question, note): (&str, &str),
+    start: NarrativePlace,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    unique(tx, ctx, id, question)?;
+    check_start(tx, timeline, story, ctx, start)?;
+    create_object(tx, id, "prop_proposition", Some(story.0), now)?;
+    tx.execute(
+        "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
+                 start_scene_id, start_scene_kind, start_before_story, created_utc_ms, note)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![
+            ctx.to_bytes(),
+            id.as_bytes(),
+            question,
+            start.chapter().map(|c| c.to_bytes()),
+            start.scene().map(Uuid::into_bytes),
+            start.scene().map(|_| "tl_scene"),
+            start.is_before_story(),
+            now,
+            note
+        ],
+    )?;
+    Ok(())
 }
 
 fn change<T>(
@@ -416,6 +495,74 @@ pub fn set_final(
         {
             return Err(invalid("answer_id"));
         }
+        Ok(())
+    })
+}
+
+/// Đặt cả tập đáp án cuối trong một giao dịch: đáp án ngoài `answers` thôi là đáp án cuối.
+/// Tập rỗng là chưa có đáp án cuối. Đặt lại cùng tập giữ nguyên kết quả.
+/// Có ID không phải đáp án của mệnh đề trả `input.invalid` (`answer_ids`), tập cũ giữ nguyên.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
+pub fn set_final_answers(
+    v: &Vault,
+    ctx: ContextId,
+    id: Uuid,
+    answers: &[Uuid],
+) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        let current = read_one(tx, ctx, id)?.answers;
+        if answers.iter().any(|x| current.iter().all(|a| a.id != *x)) {
+            return Err(invalid("answer_ids"));
+        }
+        let mut update = tx.prepare_cached(
+            "UPDATE prop_answers
+             SET is_final=?5
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3
+             AND answer_version=?4",
+        )?;
+        for a in current {
+            let wanted = answers.contains(&a.id);
+            if a.is_final != wanted {
+                update.execute(params![
+                    ctx.to_bytes(),
+                    id.as_bytes(),
+                    a.id.as_bytes(),
+                    a.version,
+                    wanted
+                ])?;
+            }
+        }
+        Ok(())
+    })
+}
+
+/// Bỏ đáp án cùng mọi phiên bản của nó. Đáp án không còn thì vẫn thành công.
+/// Còn lượt nhắc tới, kể cả lượt đang tắt và ngụ ý từ mệnh đề khác, trả `conflict.state`.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
+pub fn remove_answer(v: &Vault, ctx: ContextId, id: Uuid, answer: Uuid) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        let args = params![ctx.to_bytes(), id.as_bytes(), answer.as_bytes()];
+        if tx.query_row(
+            "SELECT EXISTS(SELECT 1
+             FROM prop_turns
+             WHERE context_id=?1
+             AND ((proposition_id=?2 AND leans_answer_id=?3)
+             OR (implied_proposition_id=?2 AND implied_answer_id=?3)))",
+            args,
+            |r| r.get::<_, bool>(0),
+        )? {
+            return Err(conflict(id));
+        }
+        tx.execute(
+            "DELETE
+             FROM prop_answers
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3",
+            args,
+        )?;
         Ok(())
     })
 }

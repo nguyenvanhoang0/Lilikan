@@ -74,14 +74,14 @@ async function newChapter(page, title, lines) {
 
 async function openChapter(page, lines = LINES) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", lines);
 }
 
 // Chương 1 «Thư» rồi Chương 2 «Cầu» đang mở.
 async function openTwo(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Cầu", LINES);
@@ -157,6 +157,10 @@ test("3 renaming from the column keeps the summary and the type, and can be undo
 }) => {
   await plannedScene(page, "Chờ chuyến cuối.", "rest");
   await more(page).click();
+  await item(page, "Xóa cảnh…").click();
+  await expect(dialog(page)).not.toContainText("Chữ trong Chương");
+  await button(dialog(page), "Hủy").click();
+  await more(page).click();
   await item(page, "Sửa cảnh…").click();
   await dialog(page).getByLabel("Tên").fill("Bến cũ");
   await button(dialog(page), "Lưu cảnh").click();
@@ -187,6 +191,7 @@ test("3 right click and Shift+F10 open the same menu; deleting asks and can be u
   await page.keyboard.press("Shift+F10");
   await item(page, "Xóa cảnh…").click();
   await expect(dialog(page)).toContainText("Xóa cảnh «Hạnh bước lên cầu»?");
+  await expect(dialog(page)).toContainText("Chữ trong Chương giữ nguyên.");
   await button(dialog(page), "Xóa cảnh").click();
   await expect(scenes(page)).toHaveCount(0);
   await expect(column(page).locator("[data-scene-column]")).toBeFocused();
@@ -621,11 +626,11 @@ test("1 a row picked in the column of a chapter open in another tab brings the c
 
 test("12 the rail follows the story being written", async ({ page }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ."]);
   const letter = new URL(page.url()).hash;
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", LINES);
   const bridge = new URL(page.url()).hash;
   await turnTimelineOff(page, "Thư");

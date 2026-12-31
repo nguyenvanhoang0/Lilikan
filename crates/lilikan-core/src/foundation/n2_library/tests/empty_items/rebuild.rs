@@ -88,7 +88,8 @@ pub(in crate::foundation::n2_library::tests) fn restore_from_files<T>(
         &RestoreVaultRequest {
             job_id: Uuid::new_v4(),
             package_directory: &package,
-            vault_folder: &destination,
+            // Thư mục có gói không nhận kho mới (P-G43).
+            vault_folder: &test.1.join("restored-folder"),
             staging_root: &test.1.join("staging"),
         },
         &RestoreCodecRegistry::default(),

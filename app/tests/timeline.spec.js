@@ -258,7 +258,7 @@ test.describe("arcs", () => {
     await expect(dialog(page)).toContainText(
       "Arc vào Lưu trữ. Chương và cảnh giữ nguyên.",
     );
-    await expect(dialog(page)).toContainText("Chương thuộc Arc: 2");
+    await expect(dialog(page)).toContainText("Thuộc Arc: 2 Chương");
     await button(dialog(page), "Xóa Arc").click();
     await expect(arcs(page)).toHaveCount(5);
     await expect(marked(page)).toHaveCount(0);

@@ -1234,19 +1234,23 @@ test("P-B25 keeps Word text and allowed marks within the published schema", asyn
   const paragraphs = stripIds(content).content;
   expect(paragraphs).toEqual(
     [
-      "e\u0302\u0301\u00a0Việt",
-      "Cầu Bến Gió",
-      "Bến\u202fGió",
-      "Gia đình 👩‍👩‍👧\u2007về",
-      "Đêm xuống.",
-      "Về nhà.",
-    ].map((text, index) => ({
+      ["e\u0302\u0301\u00a0Việt", { type: "italic" }],
+      ["Cầu Bến Gió"],
+      // P-F07: liên kết, gạch chân, gạch ngang được giữ.
+      [
+        "Bến\u202fGió",
+        { type: "link", attrs: { href: "https://example.com/" } },
+      ],
+      ["Gia đình 👩‍👩‍👧\u2007về", { type: "underline" }],
+      ["Đêm xuống.", { type: "strike" }],
+      ["Về nhà."],
+    ].map(([text, ...marks]) => ({
       type: "paragraph",
       content: [
         {
           type: "text",
           text,
-          ...(index === 0 ? { marks: [{ type: "italic" }] } : {}),
+          ...(marks.length > 0 ? { marks } : {}),
         },
       ],
     })),
@@ -2064,7 +2068,7 @@ const GOAL = docOf(
 
 async function openChapter(page, content) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(writing(page)).toBeFocused();
   await writing(page).evaluate(
@@ -2909,7 +2913,7 @@ test("P-B75 a read-only chapter keeps the format bar with every button dimmed", 
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
   await expect(formatBar(page)).toBeVisible();
   const buttons = formatBar(page).locator("button:visible");
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(8);
   for (const item of await buttons.all())
     await expect(item).toHaveAttribute("aria-disabled", "true");
   await tool(page, "Tìm trong tài liệu").click({ force: true });
@@ -2964,6 +2968,8 @@ test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and re
   for (let step = 0; step < 3; step += 1)
     await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(tool(page, "Thêm")).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(tool(page, "Chèn")).toBeFocused();
   await page.keyboard.press("Enter");
@@ -3120,7 +3126,7 @@ for (const width of [760, 1100, 1440]) {
       .evaluateAll((nodes) =>
         nodes.map((node) => node.getBoundingClientRect().toJSON()),
       );
-    expect(boxes).toHaveLength(7);
+    expect(boxes).toHaveLength(8);
     const frame = await formatBar(page).boundingBox();
     for (const [index, box] of boxes.entries()) {
       expect(box.height).toBeGreaterThanOrEqual(40);
@@ -3479,4 +3485,38 @@ test("P-E56 case 6 selecting several paragraphs leaves the query empty", async (
   await page.keyboard.press("Control+a");
   await page.keyboard.press("Control+f");
   await expect(findInput(page)).toHaveValue("");
+});
+
+// Nghiệm thu P-G16 ca 6: Ctrl+F nhận cả hai cách đặt dấu; Thay chỉ đổi vùng khớp, chỗ khác giữ nguyên cách đặt dấu.
+test("P-G16 case 6 finds both tone placements and replaces only the matches", async ({
+  page,
+}) => {
+  const decomposed = "Hoà".normalize("NFD");
+  await mountEditor(
+    page,
+    docOf(
+      block("a", "Hòa gặp Hoà, khỏe khoẻ"),
+      block("b", `${decomposed} thủy thuỷ`),
+    ),
+  );
+  await search(page, "Hòa");
+  await expect(page.locator(".find-hit")).toHaveText([
+    "Hòa",
+    "Hoà",
+    decomposed,
+  ]);
+  expect(await finder(page, "replaceAll", "Lan")).toBe(3);
+  expect(await getContent(page)).toEqual(
+    docOf(block("a", "Lan gặp Lan, khỏe khoẻ"), block("b", "Lan thủy thuỷ")),
+  );
+});
+
+test("P-G16 case 6 the other tone placement is not counted as a case difference", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "uỷ ban họp, Uỷ ban nghỉ, ủy ban")));
+  await search(page, "ủy ban");
+  expect(await finder(page, "preview")).toEqual({ total: 3, caseDiffers: 1 });
+  await search(page, "ủy ban", true);
+  expect(await finder(page, "preview")).toEqual({ total: 2, caseDiffers: 0 });
 });

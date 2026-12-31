@@ -11,6 +11,7 @@ import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { ToastRequest } from "../../shell/toast";
 import type { OpId } from "../../types/gen/OpId";
 import type { VolumeId } from "../../types/gen/VolumeId";
+import type { WriteSteps } from "./pending-write";
 import type { Board, BoardChapter, SceneFields, TabPlace } from "./timeline";
 
 export type TimelineSource = Pick<
@@ -33,6 +34,15 @@ export interface SceneWriterHost {
   readonly onfailed?: (cause: unknown) => void;
   readonly notify: (request: ToastRequest) => void;
   readonly reload: () => Promise<void>;
+  // Hoàn tác xong thì nút vừa bấm đã mất: đưa focus về cảnh.
+  readonly reveal?: (sceneId: string) => void;
+}
+
+export interface UndoOptions {
+  // Chạy khi đã hoàn tác và đọc lại xong.
+  readonly after?: () => void;
+  // Câu báo khi hoàn tác lỗi; thiếu thì theo mã lỗi.
+  readonly say?: (cause: unknown) => string;
 }
 
 export interface SceneKey {
@@ -41,14 +51,23 @@ export interface SceneKey {
 }
 
 export interface SceneWriter {
-  // Cùng nội dung thì gửi lại cùng `op_id`; `resent` cho biết lõi có thể đã ghi ở lượt trước.
-  readonly write: <T>(
-    content: readonly unknown[],
-    run: (op: OpId, resent: boolean) => Promise<T>,
-  ) => Promise<T>;
+  // Lượt trước chưa rõ kết quả thì được gửi lại nguyên vẹn trước khi nội dung mới thành một lượt sửa. `target` là hộp
+  // đang ghi: hộp khác thì không nối vào lượt cũ.
+  readonly write: <C, R>(
+    target: string,
+    content: C,
+    steps: WriteSteps<C, R>,
+  ) => Promise<R>;
+  // Lượt mà sửa tiếp cũng là chính lệnh ghi đè đó.
+  readonly overwrite: <C>(
+    target: string,
+    content: C,
+    run: (op: OpId, content: C) => Promise<unknown>,
+  ) => Promise<unknown>;
   readonly undoable: (
     message: string,
     undo: (op: OpId) => Promise<unknown>,
+    options?: UndoOptions,
   ) => void;
   // Bỏ lượt chưa có kết quả.
   readonly forget: () => void;
@@ -129,9 +148,12 @@ export async function readTimeline(
       },
       volumes: view.volumes.map((volume, index) => ({
         ...volume,
-        title:
-          volume.title ||
-          t("library.story.volume_full_untitled", { number: index + 1 }),
+        title: volume.title
+          ? t("library.story.volume_full", {
+              number: index + 1,
+              title: volume.title,
+            })
+          : t("library.story.volume_full_untitled", { number: index + 1 }),
         planned_scenes: planned.get(volume.volume_id) ?? [],
       })),
       unallocated: planned.get(null) ?? [],

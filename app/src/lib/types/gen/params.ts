@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 c53d14b66f435e53ebaf31f5215e6283d79d98e66e062da426e5c36712b3201e
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 26885ed003db6fe62e44d5ec0b282136dc0ac3e5999bc93a1dcad6b7b9c0aba6
 
 export const PARAMS = {
   "chan_doan": {
@@ -10,6 +10,7 @@ export const PARAMS = {
   },
   "cua_so": {
     "an_dai_khung_tap_trung": 1200, // Đơn vị: ms
+    "giao_dien_treo_toi_da": 30000, // Đơn vị: ms
     "hien_dang_luu_khi_dong": 600, // Đơn vị: ms
     "hien_dang_tai": 200, // Đơn vị: ms
     "hoi_giao_dien_toi_da": 3000, // Đơn vị: ms
@@ -19,6 +20,7 @@ export const PARAMS = {
     "nho_nhat_rong": 800, // Đơn vị: px
     "tai_lai_giao_dien_toi_da": 2, // Đơn vị: lần
     "thong_bao_tu_an": 8000, // Đơn vị: ms
+    "tu_nap_lai_khi_khoi_dong": 5, // Đơn vị: lần
     "xac_nhan_dong_toi_da": 3000, // Đơn vị: ms
   },
   "goi": {
@@ -106,7 +108,7 @@ export const PARAMS = {
     "cho_dong_worker_tim": 500, // Đơn vị: ms
     "hien_dang_tim": 200, // Đơn vị: ms
     "lo_cap_nhat_chi_muc": 200, // Đơn vị: sự kiện
-    "phien_ban_bo_phan_tich": 1, // Đơn vị: phiên bản
+    "phien_ban_bo_phan_tich": 2, // Đơn vị: phiên bản
     "thu_lai_chi_muc_ket": 30000, // Đơn vị: ms
   },
 } as const;
