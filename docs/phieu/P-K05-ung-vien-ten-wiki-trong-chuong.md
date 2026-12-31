@@ -110,7 +110,8 @@ Giao diện ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đề xuất giá tr�
 
 - **Trạng thái:** xong mã, chờ duyệt ở PR [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600). Đã đọc 12/12.
 - **Điểm nối:** `m02_wiki::candidates`: `find_candidates`, `decide_candidates` (nhận `ProfileMergeHook` để biết hồ sơ vừa tạo đã có chỗ dùng chưa), `next_review`. Ba lệnh cùng tên trong Hợp đồng.
-- **Ca đỏ:** phần mới không có mã cũ để chạy đỏ, nên đỏ bằng ba lượt làm hỏng mã; bảng ca ở thân PR.
+- **Ca đỏ:** phần mới không có mã cũ để chạy đỏ, nên mỗi ô được thử đỏ bằng cách làm hỏng mã (bốn lượt); bảng ở thân PR.
+- **Kiểm:** đủ bộ xanh, trừ 3 ca `rebuild_faults::p_c13_*` của N5 đỏ vì máy chạy bằng root; chạy bằng tài khoản thường thì đạt.
 - **Ngoài mục lục:** `anchor.rs`, `chapter.rs` (`read_chapters`), `lifecycle/purge.rs`, `lifecycle/preview.rs`, `contracts/profile_merge.rs`, để tìm điểm nối.
 - **Chạm mã sẵn có của M2:** `find_by_name` và phần dò dùng chung `read_known_names`; `archive_profile` có bản nhận `&Transaction`.
 - **Đã chọn cách hẹp:**
