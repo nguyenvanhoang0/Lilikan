@@ -6,6 +6,7 @@ import {
   includeResumeDoc,
   readLayout,
   type KnownViews,
+  type ReadingPlace,
 } from "../features/studio-tabs/saved-layout";
 import {
   findMain,
@@ -29,6 +30,10 @@ export interface OpenedLayout {
   // Doc của điểm Viết tiếp lúc ghi bố cục.
   readonly resume: DocTarget | null;
   readonly places: readonly DocPlace[];
+  // Chỗ đang đọc theo ID khung.
+  readonly reading: ReadonlyMap<string, ReadingPlace>;
+  // Số khung không mở lại vì Doc đã vào Lưu trữ hay đã xóa.
+  readonly dropped: number;
 }
 
 const docOf = (frame: Frame | undefined): DocTarget | null =>
@@ -36,7 +41,13 @@ const docOf = (frame: Frame | undefined): DocTarget | null =>
     ? null
     : { context_id: frame.contextId, doc_id: frame.docId as DocId };
 
-const NOTHING: OpenedLayout = { space: null, resume: null, places: [] };
+const NOTHING: OpenedLayout = {
+  space: null,
+  resume: null,
+  places: [],
+  reading: new Map(),
+  dropped: 0,
+};
 
 type LayoutCommands = Pick<WritingCommands, "edLayoutGet" | "libDocPlaceGet">;
 
@@ -96,7 +107,15 @@ async function readStored(
       }
     }),
   );
-  return { space: dropFrames(layout.space, gone), resume, places };
+  const space = dropFrames(layout.space, gone);
+  return {
+    space,
+    resume,
+    places,
+    // Không còn khung nào thì không gian mới đánh số khung lại từ đầu.
+    reading: space === null ? NOTHING.reading : layout.reading,
+    dropped: gone.size,
+  };
 }
 
 export interface ReopenedStudio {
@@ -110,7 +129,7 @@ export interface ReopenedStudio {
 // Các khung lúc đóng app, cộng Doc của điểm Viết tiếp khi app tắt ngang trước lượt ghi bố cục. `point` là `null` khi
 // kho chưa có điểm, hoặc điểm chỉ là đích dự phòng nên không nói tác giả vừa viết ở đâu.
 export function reopenStudio(
-  { space, resume }: OpenedLayout,
+  { space, resume }: Pick<OpenedLayout, "space" | "resume">,
   point: DocTarget | null,
   title: string,
 ): ReopenedStudio | null {

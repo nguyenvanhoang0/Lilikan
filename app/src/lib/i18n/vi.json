@@ -419,6 +419,7 @@
   "studio.page.back_writing": "← Về {doc} đang viết",
   "studio.page.back_writing_unnamed": "← Về tài liệu đang viết",
   "studio.page.draft_untitled": "Bản thảo chưa đặt tên",
+  "studio.page.frames_dropped": "Không mở lại {count} khung vì tài liệu đã vào Lưu trữ hoặc đã xóa.",
   "studio.page.name": "Soạn thảo",
   "studio.page.no_main": "Chưa có tài liệu đang mở",
   "studio.page.title": "Đang viết",

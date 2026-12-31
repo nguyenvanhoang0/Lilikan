@@ -60,7 +60,7 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
   row("look", "status_items"),
   row("look", "page_target"),
   row("look", "frame_gap"),
-  { group: "write", labelKey: "settings_general.group.write" },
+  row("write", "restore_tabs"),
   { group: "keys", id: "filter", labelKey: "settings_general.group.keys" },
   { group: "data", labelKey: "settings_general.group.data" },
   row("help", "guide"),

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-E49. Công tắc ở Cài đặt do TL chọn thêm. TL chốt 30/12 theo mô phỏng vòng 2 [#1378](https://github.com/nguyenvanhoang0/Lilikan/pull/1378). TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1378 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
@@ -83,10 +83,10 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca (xong Phần 1; còn ca 12 và câu báo của ca 2)
+- [x] Ca đỏ theo Bảng ca
 - [x] Phần 1: lệnh, dạng lưu, ghi, mở lại
-- [ ] Phần 2: chỗ đang đọc (ca 12), công tắc, câu báo (ca 2)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2: chỗ đang đọc (ca 12), công tắc, câu báo (ca 2)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -101,21 +101,19 @@ Mở Wiki, Timeline trong khung (P-E49).
 
 ## Bàn giao
 
-**Phần 1 xong 31/12; còn Phần 2** (chia theo Quyết định TL 31/12, #1587). Đã đọc 14/14. Đóng app rồi mở lại: đúng tab, khung, bản chính và khung đang sửa.
+**Xong cả hai Phần 31/12** (chia theo Quyết định TL 31/12, #1587). Đã đọc 14/14.
 
-- **Phần 1 nằm ở:**
-  - `workspace/open-layout.ts`: `openLayout` đọc bố cục và chỗ của mọi Doc lúc mở kho, bỏ khung `notfound.*`; `reopenStudio` cộng Doc của điểm Viết tiếp.
-  - `App.svelte`: `rememberLayout` ghi ở mỗi `keepSpace`; `openVault` ghi nốt rồi mới đổi kho; `resumeAtStartup` mở lại bố cục.
-  - `restored` của `StudioPage`: lượt mở đầu giữ nguyên không gian, không gọi `returnToDoc`.
-  - `onWindowClosing` ở `writing-session.ts`: ghi nốt lúc đóng, lỗi không giữ cửa sổ.
-  - `restoreTabs` ở `live.ts` đã đọc `ed.restore_tabs`; chưa có dòng ở Cài đặt.
-- **Điểm Viết tiếp:** bố cục nhớ Doc của điểm lúc ghi. Điểm không đổi từ đó thì không mở thêm tab; điểm là đích dự phòng cũng không. Kho không có điểm nào thì ở Thư viện (17 §5.2), bố cục chờ tới lúc vào Soạn thảo.
-- **Bước kế, Phần 2:**
-  1. Chỗ đang đọc: `DocPane` ghi đoạn đầu tiên đang thấy theo ID khung, giữ ở `App.svelte`, thay `new Map()` trong `rememberLayout`; lúc mở lấy từ `readLayout` (`openLayout` chưa trả `reading`).
-  2. Công tắc ở `SettingsGeneral`, nhóm `write`, đúng một dòng.
-  3. Câu báo khi có khung bị bỏ: `openLayout` cần trả số khung đã bỏ.
-- **Bộ thử:** `tests/studio-layout.spec.js` (ca 1, 1b, 2, 2b, 3, 4, 6, 7, 8, 9, 9b, 10, 11, khung tự đóng, tắt ngang), đỏ trên mã cũ; `saved-layout.test.js`; `docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json` chạy trên cả cầu mẫu và lõi. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng về một khung. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt, vì nay Chương chỉ mở xem cũng mở lại theo Bất biến 1.
-- **Chưa khớp:** ghi hoặc khôi phục phiên bản cũng dời điểm Viết tiếp mà không qua `onwrite`. Làm vậy, không gõ thêm, rồi đóng khung đó thì lần sau khung mở lại ở tab mới.
+- **Nằm ở:**
+  - `workspace/open-layout.ts`: `openLayout` đọc bố cục, chỗ của mọi Doc, chỗ đang đọc và số khung bị bỏ; `reopenStudio` cộng Doc của điểm Viết tiếp.
+  - `workspace/frame-reading.ts`: `followReading` nhớ đoạn đầu tiên đang thấy và đưa khung về đó; đầu giấy, dải báo hiện sau thì vẫn giữ, tác giả cuộn thì thôi.
+  - `App.svelte`: `rememberLayout` ghi ở mỗi lần đổi bố cục và mỗi lần cuộn, gộp theo nhịp; `readingPlaces` giữ chỗ đọc khi sang màn khác; `openVault` ghi nốt rồi mới đổi kho, và báo số khung không mở lại.
+  - `WriteGroup.svelte`: nhóm Cài đặt › Soạn thảo của kho đang mở, đúng một công tắc. [P-E57](P-E57-cai-dat-soan-thao-that.md) thêm dòng ở đây và thêm mã dòng vào `visibleRows`.
+- **Chỗ đọc và con trỏ:** chỉ khung không sửa được mới về đoạn đang đọc. Khung đang sửa, lượt Viết tiếp và kết quả Tìm kiếm giữ chỗ riêng.
+- **Điểm Viết tiếp:** điểm không đổi từ lượt ghi bố cục thì không mở thêm tab. Ghi hay khôi phục phiên bản cũng dời điểm, nay đã báo vỏ app nên khung đã đóng không mở lại.
+- **Bộ thử:** `tests/studio-layout.spec.js` có đủ ca 1–4, 6–12, công tắc, khung tự đóng, tắt ngang; ca 5 ở `saved-layout.test.js`. `docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json` chạy trên cả cầu mẫu và lõi. Ca «đoạn không còn» và «khung đang sửa theo con trỏ» là hồi quy, xanh trên mã cũ. Ở `studio-frames.spec.js` sửa ca 22, 23; ca 14 và ca «startup place» chỉ đổi phần dựng. B10-6 (`writing-flow.spec.js`) chạy với khôi phục tab tắt. `page-scroll.spec.js` chọn nhóm Dữ liệu theo tên, vì Cài đặt có thêm nhóm.
+- **Câu hỏi cho TL:**
+  1. Mở Chương B chỉ để xem rồi đóng app thì nay mở lại vào B, trước đây vào Chương đang viết. Làm theo Bất biến 1.
+  2. Khung bản cũ, So sánh và hồ sơ Wiki mở lại từ đầu, chưa nhớ chỗ đọc; ca 12 chỉ nêu Chương.
 - **Môi trường:** Playwright chạy bằng Chromium có sẵn qua cấu hình ngoài repo, không commit.
-- **Đọc ngoài mục lục:** `DocPane.svelte`, `edit-handover.ts`, `writing-place.svelte.ts` (đường mở và điểm Viết tiếp); `version-writer.ts` (nơi dời điểm).
-- **Tiêu hao:** ba phiên; ngữ cảnh khoảng 150k token mỗi phiên.
+- **Đọc ngoài mục lục:** `DocPane.svelte`, `caret.ts`, `tool-rail/reading-place.ts` (đường mở và chỗ cuộn), `version-writer.ts` (nơi dời điểm), `SettingsGeneral.svelte`.
+- **Tiêu hao:** bốn phiên; ngữ cảnh khoảng 150k token mỗi phiên.

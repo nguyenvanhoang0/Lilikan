@@ -186,5 +186,9 @@
   "settings_general.save_failed": "Không xác nhận được việc lưu thiết lập.",
   "settings_general.search": "Tìm trong Cài đặt",
   "settings_general.search_placeholder": "Tìm cài đặt, ví dụ “phím”",
-  "settings_general.title": "Cài đặt"
+  "settings_general.title": "Cài đặt",
+  "settings_general.write.live": "Áp dụng cho kho đang mở trên máy này.",
+  "settings_general.write.restore_tabs": "Khôi phục tab khi mở lại",
+  "settings_general.write.restore_tabs.description": "Tab, bố cục, tỷ lệ khung và vị trí lưu theo máy. Gói sao lưu không mang tab.",
+  "settings_general.write.summary": "Tab và khung khi mở lại"
 }

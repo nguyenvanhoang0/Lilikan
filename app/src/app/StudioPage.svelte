@@ -116,6 +116,8 @@
     endActiveSession,
     type StartupResume,
   } from "../lib/workspace/writing-session";
+  import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
+  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
   import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
@@ -140,6 +142,9 @@
     onspace: (space: Workspace) => void;
     // Có khi lượt mở này trở lại bố cục của lần mở app trước (phiếu P-E68), kèm chỗ của các Doc trong đó.
     restored: readonly DocPlace[] | null;
+    // Chỗ đang đọc của từng khung, do vỏ giữ (phiếu P-E68).
+    readingOf: (frameId: string) => ReadingPlace | null;
+    onreading: (frameId: string, place: ReadingPlace | null) => void;
     // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
     onwrite: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
@@ -221,6 +226,8 @@
     space,
     onspace,
     restored,
+    readingOf,
+    onreading,
     onwrite,
     frameGap,
     onframegap,
@@ -1132,8 +1139,17 @@
     },
   });
 
+  // Ghi phiên bản cũng dời điểm Viết tiếp của không gian: báo vỏ như một lượt lưu bền (phiếu P-E68).
+  const versionCommands = {
+    ...untrack(() => commands),
+    async edResumeSet(req: EdResumeSetReq) {
+      const res = await commands.edResumeSet(req);
+      if (req.scope.kind === "space") onwrite(req.point.target);
+      return res;
+    },
+  };
   const versionBook = new LiveVersions({
-    commands: untrack(() => commands),
+    commands: versionCommands,
     readOnly: () => readOnly,
     pane(doc) {
       // Quyền sửa đang chuyển sang khung khác thì chưa ghi: hai việc cùng khép và mở phiên.
@@ -2233,6 +2249,8 @@
                 vaultReadOnly={readOnly}
                 {shown}
                 {register}
+                {readingOf}
+                {onreading}
                 resume={!resumed && resume && docKey(resume.target) === key
                   ? resume
                   : null}

@@ -91,6 +91,8 @@ const reopenApp = async (page) => {
   await openApp(page);
 };
 
+const droppedNotice = (page) => page.getByText(/^Không mở lại/);
+
 async function openStory(page, ...titles) {
   await page.goto("/");
   await button(page, "Truyện mới").click();
@@ -253,6 +255,28 @@ test("a frame the author closed does not come back, though the resume point is s
   );
 });
 
+test("saving a version in a frame and closing it does not bring the frame back", async ({
+  page,
+}) => {
+  await openPair(page);
+  await takeEdit(page, "Mười một");
+  await page.locator('[data-tool-button="versions"]').click();
+  const column = page.locator("[data-tool-body]");
+  await button(column, "Tạo phiên bản…").click();
+  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await expect(button(column, "Tạo phiên bản…")).toBeEnabled();
+  await editable(page, "Mười một", true);
+  await frame(page, "Mười một")
+    .getByRole("button", { name: /^Đóng khung/ })
+    .click();
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+  await editable(page, "Mười hai", true);
+  await reopenApp(page);
+  await expect(writing(page)).toBeFocused();
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+});
+
 test("a chapter written after the last layout write opens in its own tab with the right", async ({
   page,
 }) => {
@@ -295,6 +319,13 @@ test("case 2: a chapter that is gone only takes its own frame, also in a hidden 
   await editable(page, "Mười hai", true);
   await expect(tabs(page)).toHaveCount(2);
   await expect(page.locator("[data-frame]")).toHaveCount(1);
+  await expect(droppedNotice(page)).toHaveText(
+    "Không mở lại 2 khung vì tài liệu đã vào Lưu trữ hoặc đã xóa.",
+  );
+  // Lần sau không còn khung nào phải bỏ nên không báo nữa.
+  await reopenApp(page);
+  await editable(page, "Mười hai", true);
+  await expect(droppedNotice(page)).toHaveCount(0);
 });
 
 test("case 2b: a chapter that cannot be read for now keeps its frame", async ({
@@ -313,6 +344,7 @@ test("case 2b: a chapter that cannot be read for now keeps its frame", async ({
   await openApp(page);
   await editable(page, "Mười hai", true);
   await expect(page.locator("[data-frame]")).toHaveCount(2);
+  await expect(droppedNotice(page)).toHaveCount(0);
   await button(frame(page, "Mười một"), "Thử lại").first().click();
   await expect(text(page, "Mười một")).toHaveText("Chữ của Mười một.");
 });
@@ -476,4 +508,169 @@ test("after coming back, opening a chapter follows the author's click", async ({
   await expect(mainTitle(page)).toHaveText("Mười");
   await expect(role(page, /Mười$/)).toHaveText("Chính");
   await expect(role(page, "Mười một")).toHaveText("Phụ");
+});
+
+// ---------- chỗ đang đọc ----------
+
+const PARAGRAPHS = 40;
+const body = (page, title) => frame(page, title).locator("[data-frame-body]");
+// Tên bài trên giấy của khung không phải khung Chính.
+const paperTitle = (page, title) => frame(page, title).locator(".paper h2");
+// Bài dài của một Chương, ghi thẳng vào kho mẫu khi app đã đóng; mỗi đoạn có mã riêng.
+const fillChapter = (page, hash, paragraphs = PARAGRAPHS) =>
+  change(
+    page,
+    `state.docs[arg.doc].content.content = Array.from({ length: arg.paragraphs }, (_, index) => ({
+      type: "paragraph",
+      attrs: { id: "p" + (index + 1) },
+      content: [{ type: "text", text: "Đoạn " + (index + 1) + ". " + "Chữ kể chuyện dài. ".repeat(30) }],
+    }));`,
+    { doc: docOf(hash), paragraphs },
+  );
+// Đoạn đầu tiên còn thấy ở mép trên của khung và phần đã cuộn qua của nó.
+const readingAt = (page, title) =>
+  body(page, title).evaluate((area) => {
+    const edge = area.getBoundingClientRect().top;
+    const block = [...area.querySelectorAll(".ProseMirror > [data-id]")].find(
+      (item) => item.getBoundingClientRect().bottom > edge + 1,
+    );
+    return {
+      block: block.dataset.id,
+      past: Math.round(edge - block.getBoundingClientRect().top),
+    };
+  });
+const readAt = async (page, title, id, past) => {
+  await body(page, title).evaluate(
+    (area, [block, offset]) => {
+      const { top } = area
+        .querySelector(`[data-id="${block}"]`)
+        .getBoundingClientRect();
+      area.scrollTop += top - area.getBoundingClientRect().top + offset;
+    },
+    [id, past],
+  );
+  await expect.poll(() => readingAt(page, title)).toEqual({ block: id, past });
+};
+const expectReading = async (page, title, id, past) => {
+  await expect(text(page, title).locator(`[data-id="${id}"]`)).toBeAttached();
+  // Đầu giấy hiện sau chữ và đẩy chữ xuống: chờ nó rồi mới đo.
+  await expect(paperTitle(page, title)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const now = await readingAt(page, title);
+      return now.block === id && Math.abs(now.past - past) <= 1;
+    })
+    .toBe(true);
+};
+
+// Mười hai đang sửa, Mười một ở khung bên dài bốn mươi đoạn, đang đọc ở đoạn 11.
+async function openReading(page) {
+  const docs = await openPair(page);
+  await closeApp(page);
+  await fillChapter(page, docs["Mười một"]);
+  await openApp(page);
+  await editable(page, "Mười hai", true);
+  await expect(
+    text(page, "Mười một").locator('[data-id="p40"]'),
+  ).toBeAttached();
+  await readAt(page, "Mười một", "p11", 30);
+  return docs;
+}
+
+test("case 12: a side frame comes back to the paragraph being read", async ({
+  page,
+}) => {
+  const docs = await openReading(page);
+  for (const place of ["#/library", "#/p/wiki", "#/settings"]) {
+    await page.evaluate((hash) => (location.hash = hash), place);
+    await expect(page.locator("[data-frame]")).toHaveCount(0);
+    await page.evaluate((hash) => (location.hash = hash), docs["Mười hai"]);
+    await expectReading(page, "Mười một", "p11", 30);
+  }
+  await reopenApp(page);
+  await expectReading(page, "Mười một", "p11", 30);
+  await editable(page, "Mười hai", true);
+  await expect(text(page, "Mười hai")).toBeFocused();
+  // Đọc tiếp ở tab ẩn rồi mở lại cũng không về chỗ cũ.
+  await readAt(page, "Mười một", "p20", 0);
+  await page.keyboard.press("Control+t");
+  await page.keyboard.press("Control+1");
+  await expectReading(page, "Mười một", "p20", 0);
+});
+
+test("case 12: a read-only vault also comes back to the paragraph being read", async ({
+  page,
+}) => {
+  await openReading(page);
+  await closeApp(page);
+  await openApp(page, "?vault=read-only");
+  await expectReading(page, "Mười một", "p11", 30);
+  await readAt(page, "Mười một", "p25", 10);
+  await closeApp(page);
+  await openApp(page, "?vault=read-only");
+  await expectReading(page, "Mười một", "p25", 10);
+});
+
+test("case 12: a paragraph that is gone opens the chapter at the top", async ({
+  page,
+}) => {
+  const docs = await openReading(page);
+  await closeApp(page);
+  await fillChapter(page, docs["Mười một"], 10);
+  await openApp(page);
+  await expect(
+    text(page, "Mười một").locator('[data-id="p10"]'),
+  ).toBeAttached();
+  await expect(paperTitle(page, "Mười một")).toBeVisible();
+  expect(await body(page, "Mười một").evaluate((area) => area.scrollTop)).toBe(
+    0,
+  );
+});
+
+test("case 12: the frame being edited follows the caret, not the place read", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười hai");
+  await closeApp(page);
+  await fillChapter(page, docs["Mười hai"]);
+  await openApp(page);
+  await editable(page, "Mười hai", true);
+  await text(page, "Mười hai").locator('[data-id="p3"]').click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Nối.");
+  await readAt(page, "Mười hai", "p30", 0);
+  await reopenApp(page);
+  await expect(text(page, "Mười hai")).toBeFocused();
+  await expect(
+    text(page, "Mười hai").locator('[data-id="p3"]'),
+  ).toBeInViewport();
+});
+
+test("the switch in Settings decides whether tabs come back", async ({
+  page,
+}) => {
+  await openPair(page);
+  await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+  await page
+    .locator("[data-settings-general] nav button")
+    .filter({ hasText: "Soạn thảo" })
+    .click();
+  await expect(page.locator("[data-setting]")).toHaveCount(1);
+  const toggle = page.getByRole("switch", {
+    name: "Khôi phục tab khi mở lại",
+    exact: true,
+  });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await reopenApp(page);
+  await expect(writing(page)).toBeFocused();
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+  // Tìm được trong Cài đặt, và bật lại là dùng được ngay.
+  await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+  await page.getByLabel("Tìm trong Cài đặt").fill("khoi phuc tab");
+  await page.locator(".results button").click();
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
 });

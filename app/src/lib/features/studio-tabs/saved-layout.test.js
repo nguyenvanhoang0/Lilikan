@@ -246,11 +246,17 @@ async function opening(commands, restore = true) {
 
 test("opening_drops_only_missing_docs_and_reads_every_name", async () => {
   // Ca 2, 2b, 11: `notfound.*` mới bỏ khung, kể cả ở tab ẩn.
+  const space = workspace();
+  const reading = new Map([
+    [frameOf(space, "c3").id, { block: "p11", offset: 30 }],
+  ]);
   const { layout } = await opening(
-    vault(write(workspace()), {
+    vault(write(space, { reading }), {
       fail: { c7: "notfound.object", c3: "db.busy" },
     }),
   );
+  assert.equal(layout.dropped, 1);
+  assert.deepEqual(layout.reading, reading);
   assert.equal(frameOf(layout.space, "c7"), undefined);
   assert.ok(frameOf(layout.space, "c3"));
   assert.deepEqual(
@@ -264,7 +270,13 @@ test("opening_decides_what_may_be_written", async () => {
   const text = write(workspace(), { resume });
   // Ca 9: tắt thì không mở lại, vẫn ghi và vẫn nhớ mốc của điểm Viết tiếp.
   const off = await opening(vault(text), false);
-  assert.deepEqual(off.layout, { space: null, resume, places: [] });
+  assert.deepEqual(off.layout, {
+    space: null,
+    resume,
+    places: [],
+    reading: new Map(),
+    dropped: 0,
+  });
   assert.deepEqual(off.writes, ["v1"]);
   // Ca 6, kho không có mã, và lượt đọc lỗi: mở như hôm nay, không ghi.
   const failing = () => {

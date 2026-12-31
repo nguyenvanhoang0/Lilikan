@@ -1,5 +1,5 @@
 <!-- Khung trang Cài đặt (A22 mục 2): cột nhóm 272 px và ba nhóm Giao diện, Phím tắt, Trợ giúp. Soạn thảo và Dữ liệu
-     nhận nội dung qua props. -->
+     nhận nội dung qua props; Soạn thảo của kho đang mở có sẵn dòng khôi phục tab (phiếu P-E68). -->
 <script lang="ts">
   import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
@@ -19,6 +19,7 @@
   } from "./settings";
   import type { Bindings } from "./shortcuts";
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
+  import WriteGroup from "./WriteGroup.svelte";
 
   interface Props {
     group?: Group;
@@ -78,8 +79,8 @@
       ? findSettings(query, t).filter(
           (entry) =>
             !visibleRows ||
-            (entry.group !== "write" &&
-              (entry.group !== "look" || visibleRows.includes(entry.id ?? ""))),
+            (entry.group !== "look" && entry.group !== "write") ||
+            visibleRows.includes(entry.id ?? ""),
         )
       : [],
   );
@@ -121,7 +122,7 @@
       bind:value={query}
     />
     <nav aria-label={t("settings_general.groups")}>
-      {#each GROUPS.filter((item) => !visibleRows || item !== "write") as item (item)}
+      {#each GROUPS as item (item)}
         <button
           type="button"
           class="group"
@@ -137,8 +138,8 @@
           <span>
             <strong>{t(`settings_general.group.${item}`)}</strong>
             <small>
-              {visibleRows && item === "keys"
-                ? t("settings_general.keys.summary")
+              {visibleRows && (item === "keys" || item === "write")
+                ? t(`settings_general.${item}.summary`)
                 : t(`settings_general.group.${item}.description`)}
             </small>
           </span>
@@ -192,6 +193,13 @@
       {:else if group === "write" || group === "data"}
         {#if slot}
           {@render slot(locked)}
+        {:else if group === "write"}
+          <p class="lead">{t("settings_general.write.live")}</p>
+          <WriteGroup
+            values={appearance}
+            disabled={locked}
+            onchange={onappearance}
+          />
         {:else}
           <p class="lead">{t("settings_general.empty_group")}</p>
         {/if}

@@ -158,7 +158,10 @@
     type OpenedScene,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
-  import { writeLayout } from "../lib/features/studio-tabs/saved-layout";
+  import {
+    writeLayout,
+    type ReadingPlace,
+  } from "../lib/features/studio-tabs/saved-layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
   import { LayoutKeeper } from "../lib/workspace/layout-keeper";
   import {
@@ -379,10 +382,22 @@
   // của các Doc vừa đọc lúc mở kho.
   let restoredPlaces = $state.raw<readonly DocPlace[] | null>(null);
 
+  // Chỗ đang đọc theo ID khung: còn nguyên khi sang màn khác rồi về, và ghi cùng bố cục.
+  let readingPlaces: ReadonlyMap<string, ReadingPlace> = new Map();
+
   function rememberLayout(space: Workspace) {
     layoutKeeper.changed(() =>
-      writeLayout({ space, reading: new Map(), resume: pointDoc }),
+      writeLayout({ space, reading: readingPlaces, resume: pointDoc }),
     );
+  }
+
+  function keepReading(frameId: string, place: ReadingPlace | null) {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Chỉ đọc lúc mở khung và lúc ghi, không vẽ theo.
+    const next = new Map(readingPlaces);
+    if (place === null) next.delete(frameId);
+    else next.set(frameId, place);
+    readingPlaces = next;
+    if (studioSpace) rememberLayout(studioSpace);
   }
 
   function docWritten(target: DocTarget) {
@@ -1647,6 +1662,16 @@
       );
       studioSpace = openedLayout.space;
       pointDoc = openedLayout.resume;
+      readingPlaces = openedLayout.reading;
+      if (openedLayout.dropped > 0) {
+        showToast({
+          message: t("studio.page.frames_dropped", {
+            count: openedLayout.dropped,
+          }),
+        });
+        // Ghi lại bố cục đã bớt khung, để lần mở sau không báo lại.
+        if (studioSpace) rememberLayout(studioSpace);
+      }
       lastStudio =
         landing === "startup" && route.page === "studio" ? route : null;
       writingPlace.reset(lastStudio?.target ?? null);
@@ -1978,6 +2003,7 @@
               "page_size",
               "status_items",
               "frame_gap",
+              "restore_tabs",
             ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
@@ -2305,6 +2331,8 @@
       onspace={keepSpace}
       onwrite={docWritten}
       restored={restoredPlaces}
+      readingOf={(frameId: string) => readingPlaces.get(frameId) ?? null}
+      onreading={keepReading}
       frameGap={appearance.frameGap}
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
