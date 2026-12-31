@@ -424,6 +424,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F78](P-F78-sau-man-giu-khung-khi-dang-tai.md) | Đang tải hay đọc lỗi thì sáu màn giữ nguyên khung: thanh công cụ, tab, tiêu đề không biến mất | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) | Cột Kiểm tra: đi tới từng chỗ lặp, độ dài dự kiến, lối sang Cần xử lý, nét và chữ dễ thấy | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E27 |
 | [P-F80](P-F80-gio-cho-chuong-chua-chia-canh-va-doi-ca-chuoi.md) | Giờ cho Chương chưa chia cảnh; đổi giờ một cảnh thì dời được các cảnh sau | B | Đợt 4 (8B) | M | Thường | UI/UX, Hợp đồng | P-E40, P-F14 |
+| [P-F81](P-F81-thanh-noi-di-theo-chu.md) | Thanh nổi khi bôi chữ: đi theo chữ, Esc tắt được, nói đúng lý do | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-F75 |
+| [P-F82](P-F82-tim-canh-o-timeline.md) | Timeline có ô «Tìm cảnh» theo tên và tóm tắt | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-F27 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-G36, P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-A88, P-C35 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -435,7 +437,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) | Nhãn lịch: chỉ tới bậc đã biết, đúng năm và đúng tên bậc (lõi) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5), Hợp đồng | P-G07 |
 | [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Bản làm việc hỏng hoặc mất thì phục hồi được bản sao lưu ngay trên máy này | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1), UI/UX | P-F28, P-E71 |
 | [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ trong một bước, và dời Chương làm mất khoảng quan hệ thì có báo (lõi, lệnh) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1), Hợp đồng | P-E36 |
-| [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Dữ kiện theo mốc: nhiều điều cùng lúc, và «Chỉ trong Chương này» (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1), Schema, Hợp đồng | P-M85 |
+| [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Dữ kiện theo mốc: nhiều điều cùng lúc, và «Chỉ trong Chương này» (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N1), Schema, Hợp đồng | P-M85 |
 | [P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu: quá năm bản thì dọn bản tự động trùng ngày trước, bản cuối các ngày trước còn nguyên (lõi) | A | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N1) | — |
 | [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm kiếm: ra theo tên Chương, «Hòa» và «Hoà» là một, mất điện xong vẫn thấy đủ chữ (lõi) | C | Đợt 5 (10-8) | L | Cơ chế | Cơ chế (N3, N5, N7) | P-B87 |
 | [P-G18](P-G18-so-sanh-ban-dan-ve.md) | So sánh hiểu được bản dán về: đoạn giống nhau thì ghép với nhau (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3, N7) | — |
@@ -468,6 +470,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) | Tên trong Wiki: ghi được tên chỉ khác dấu; tên đã xác nhận còn chỗ khi tách, nối, dời đoạn (lõi) | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3) | P-G36 |
 | [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) | Bậc và kỹ năng «Chỉ trong Chương này» (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1), Schema | P-M54, P-M55, P-M96 |
 | [P-G49](P-G49-lenh-cham-kho-khong-dung-luong-cua-so.md) | Lệnh chạm kho không làm cửa sổ đứng: chạy ngoài luồng chính | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2, N3) | — |
+| [P-G50](P-G50-cho-dung-cua-mot-ho-so.md) | Hồ sơ Wiki cho biết đang được dùng ở đâu | D | Đợt 4 (9) | M | Thường | UI/UX, Hợp đồng | P-E30 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G36, P-M85, P-G14 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
