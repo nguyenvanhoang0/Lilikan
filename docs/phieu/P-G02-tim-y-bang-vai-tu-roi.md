@@ -16,10 +16,10 @@
 | 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 600–790 | 600–790 | 648 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 275–341 | 275–341 | 268 |
-| 4 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 176–340 | 176–340 | 622 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 150–235 | 150–235 | 370 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–136 | 1–136 | 639 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 39–46 | 39–46 | 40 |
-| 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 257–304 | 257–304 | 170 |
+| 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 240–285 | 240–285 | 170 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 40–56 | 40–56 | 51 |
 | 9 | `app/src/lib/features/ideas/ideas.ts` | dòng 70–150 | 70–150 | 270 |
 | 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 120–160 | 120–160 | 175 |
