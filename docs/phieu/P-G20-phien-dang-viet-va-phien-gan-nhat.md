@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 745 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 776 |
 | 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 397–472 | 397–472 | 460 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 490–660 | 490–660 | 651 |
 | 4 | `src-tauri/src/journal.rs` | dòng 40–120 | 40–120 | 392 |
 | 5 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 18–70 | 18–70 | 200 |
 | 6 | `src-tauri/src/journal/worker.rs` | dòng 90–165 | 90–165 | 434 |
-| 7 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 120–168 | 120–168 | 165 |
+| 7 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 120–168 | 120–168 | 181 |
 
 ## Mục tiêu
 

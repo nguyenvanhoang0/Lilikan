@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–332 | 1–332 | 1.182 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 72–173 | 72–173 | 340 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–332 | 1–332 | 1.165 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 72–173 | 72–173 | 341 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 1–120 | 1–120 | 372 |
 | 4 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 

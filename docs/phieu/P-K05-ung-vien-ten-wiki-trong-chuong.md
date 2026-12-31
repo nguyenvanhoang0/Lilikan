@@ -16,15 +16,15 @@
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 211–221 | 211–221 | 151 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 137–178 | 137–178 | 235 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 137–178 | 137–178 | 120 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 393–459 | 393–459 | 276 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 79–141 | 79–141 | 281 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 79–141 | 79–141 | 295 |
 | 7 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–90 | 32–90 | 1.398 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 129–299 | 129–299 | 533 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 439–453 | 439–453 | 77 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 85–142 | 85–142 | 290 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 269–345 | 269–345 | 284 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 450–537 | 450–537 | 290 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 129–299 | 129–299 | 550 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 439–453 | 439–453 | 88 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 85–142 | 85–142 | 287 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 269–345 | 269–345 | 283 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 450–537 | 450–537 | 310 |
 
 ## Mục tiêu
 

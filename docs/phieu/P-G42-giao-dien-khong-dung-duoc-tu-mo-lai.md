@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 209 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 49 |
 | 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 38 |
-| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 31 |
+| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 32 |
 | 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 207 |
 | 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 188 |
 

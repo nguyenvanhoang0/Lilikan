@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G56`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G56`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–138 | 1–138 | 469 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 411 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–138 | 1–138 | 437 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 413 |
 
 ## Mục tiêu
 

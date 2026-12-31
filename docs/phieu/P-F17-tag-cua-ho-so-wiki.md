@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**19 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
+**19 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 37–58 | 37–58 | 103 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 113–151 | 113–151 | 155 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 188–214 | 188–214 | 65 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 116 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 110 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 229–269 | 229–269 | 203 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 264 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 158 |
@@ -30,7 +30,7 @@
 | 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 97 |
 | 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 284 |
 | 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
-| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 19 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 42 |
 | 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 169 |
 
 ## Mục tiêu

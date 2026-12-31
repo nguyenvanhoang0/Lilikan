@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–155 | 50–155 | 502 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 30 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 105 |
-| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1678–1772 | 1678–1772 | 318 |
+| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1678–1772 | 1678–1772 | 301 |
 | 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 219 |
 | 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–45 | 15–45 | 110 |
 | 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 161–181 | 161–181 | 45 |
