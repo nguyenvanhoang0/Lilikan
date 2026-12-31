@@ -2,7 +2,7 @@
 
 use rusqlite::Transaction;
 
-use super::{OWNER_PART, text_links};
+use super::{OWNER_PART, citations, text_links};
 use crate::{
     common::error::AppError,
     foundation::n3_editor::{
@@ -31,7 +31,7 @@ impl AnchorSaveHook for WikiAnchorSave {
     }
 
     fn returning_roles(&self) -> &'static [&'static str] {
-        &[text_links::NAME_ROLE]
+        &[text_links::NAME_ROLE, citations::CITATION_ROLE]
     }
 
     fn choose_returning(
@@ -40,7 +40,9 @@ impl AnchorSaveHook for WikiAnchorSave {
         target: DocTarget,
         returning: Vec<ReturningAnchor>,
     ) -> Result<Vec<ReturningAnchor>, AppError> {
-        text_links::choose_returning(tx, target, returning)
+        // Mỗi vai chỉ bỏ neo của mình.
+        let returning = text_links::choose_returning(tx, target, returning)?;
+        citations::choose_returning(tx, target, returning)
     }
 
     fn apply(&self, tx: &Transaction<'_>, notice: &AnchorSaveNotice<'_>) -> Result<(), AppError> {

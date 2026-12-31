@@ -13,6 +13,7 @@
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
   import ProfileScope from "./ProfileScope.svelte";
+  import ProfileSources from "./ProfileSources.svelte";
   import RenameDialog from "./RenameDialog.svelte";
   import StoryActions from "./StoryActions.svelte";
   import TypesDialog from "./TypesDialog.svelte";
@@ -223,6 +224,17 @@
   }
 </script>
 
+{#snippet sources()}
+  {#if read}
+    <ProfileSources
+      profileId={read.profile.id}
+      storyId={read.profile.shared ? null : read.profile.scope_id}
+      revision={read}
+      linked={beside === undefined}
+    />
+  {/if}
+{/snippet}
+
 {#snippet lines()}
   {#if read && merger}
     <MergeLog
@@ -248,6 +260,7 @@
 {#key id}
   <WikiProfile
     bind:this={screen}
+    lead={sources}
     result={page?.result ?? { kind: "not_found" }}
     types={page?.types ?? []}
     sections={page?.sections ?? []}

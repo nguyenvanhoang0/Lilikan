@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 34aad8a93f67ed669b03da9097f8a6fdb8b8e0c988a78a66d03efddf803d8a12
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2791a783121e95855808dfdb431bca861a1338aa9f672b50146cd7dfa2d1e978
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -533,6 +533,12 @@ import type { WikiCandidateDecideReq } from "../../types/gen/WikiCandidateDecide
 import type { WikiCandidateDecideRes } from "../../types/gen/WikiCandidateDecideRes";
 import type { WikiCandidateListReq } from "../../types/gen/WikiCandidateListReq";
 import type { WikiCandidateListRes } from "../../types/gen/WikiCandidateListRes";
+import type { WikiCitationAddReq } from "../../types/gen/WikiCitationAddReq";
+import type { WikiCitationAddRes } from "../../types/gen/WikiCitationAddRes";
+import type { WikiCitationListReq } from "../../types/gen/WikiCitationListReq";
+import type { WikiCitationListRes } from "../../types/gen/WikiCitationListRes";
+import type { WikiCitationRemoveReq } from "../../types/gen/WikiCitationRemoveReq";
+import type { WikiCitationRemoveRes } from "../../types/gen/WikiCitationRemoveRes";
 import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
@@ -1733,6 +1739,18 @@ export function wikiCandidateDecide(req: WikiCandidateDecideReq): Promise<WikiCa
 
 export function wikiCandidateList(req: WikiCandidateListReq): Promise<WikiCandidateListRes> {
   return invoke<WikiCandidateListRes>("wiki_candidate_list", { req }).catch(throwAppError);
+}
+
+export function wikiCitationAdd(req: WikiCitationAddReq): Promise<WikiCitationAddRes> {
+  return invoke<WikiCitationAddRes>("wiki_citation_add", { req }).catch(throwAppError);
+}
+
+export function wikiCitationList(req: WikiCitationListReq): Promise<WikiCitationListRes> {
+  return invoke<WikiCitationListRes>("wiki_citation_list", { req }).catch(throwAppError);
+}
+
+export function wikiCitationRemove(req: WikiCitationRemoveReq): Promise<WikiCitationRemoveRes> {
+  return invoke<WikiCitationRemoveRes>("wiki_citation_remove", { req }).catch(throwAppError);
 }
 
 export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<WikiDefinitionCreateRes> {

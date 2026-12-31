@@ -274,6 +274,30 @@ pub(crate) fn wiki_text_link_relink(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_citation_add(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationAddReq,
+) -> Result<commands::WikiCitationAddRes, AppError> {
+    commands::wiki_citation_add(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_remove(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationRemoveReq,
+) -> Result<commands::WikiCitationRemoveRes, AppError> {
+    commands::wiki_citation_remove(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_list(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationListReq,
+) -> Result<commands::WikiCitationListRes, AppError> {
+    commands::wiki_citation_list(&state.session()?.vault, &req)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_candidate_list(
     state: State<'_, AppState>,
     req: commands::WikiCandidateListReq,

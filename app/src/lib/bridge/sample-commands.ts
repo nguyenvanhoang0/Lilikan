@@ -110,6 +110,7 @@ import {
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
@@ -182,6 +183,8 @@ interface SampleState {
   wiki?: WikiProfileGetRes[];
   wikiShares?: SampleWikiShare[];
   wikiFields?: Record<string, SampleFieldBook>;
+  // Nguồn theo ID hồ sơ (P-K20).
+  wikiSources?: Record<string, WikiCitationListRes>;
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
   reviews?: LibReviewItem[];
@@ -2592,6 +2595,15 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
+    // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
+    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng và không có nguồn.
+    wikiCitationList: ({ profile_id }) =>
+      libraryRead(() => {
+        const id = options.terms
+          ? profile_id
+          : (wiki.get(profile_id) ?? fail("notfound.object")).id;
+        return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
+      }),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)

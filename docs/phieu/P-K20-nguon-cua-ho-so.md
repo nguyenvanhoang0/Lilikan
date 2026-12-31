@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, sao lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K02. Ca 6b, 6c do TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** [P-K23](P-K23-nguon-cua-du-kien.md), [P-F53](P-F53-gan-nguon-cho-ho-so.md)
 
 ## Mục lục đọc
@@ -84,10 +84,10 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp ([lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4, điều 5); bảng ca → bộ thử ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 4, 6, 7 qua đường thật.
@@ -99,4 +99,26 @@ Gạch chân trong bản văn.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 17/17. Đọc thêm: `package/placed.rs`, `copies.rs`, `load.rs` (khuôn codec), `n1_vault/import/apply/modules.rs`, `reconcile.rs` (N1 xử lý bản ghi không khai cha), `m01_idea/use_targets.rs` (cách đếm số Chương), `n3_editor/anchor/scan.rs`.
+
+**Xong:** ba lệnh `wiki_citation_add`, `wiki_citation_remove`, `wiki_citation_list`; vai neo `wiki_citation` đi theo chữ và trở lại như liên kết tên; xóa giá trị thì nguồn của trường đi theo; đọc theo chuyển hướng khi gộp; Sao chép hồ sơ; codec gói; dòng «Nguồn:» ở đầu trang hồ sơ.
+
+**Điểm nối**
+
+- `op_id` là ID nguồn. `citation_id` trả về khác `op_id` nghĩa là chỗ đó đã là nguồn, màn không được mời Hoàn tác.
+- Hoàn tác (ca 2b): màn giữ danh sách `wiki_citation_list`, đặt lại giá trị cùng `attribute_id`, rồi `wiki_citation_add` với `place.kind = "anchor"`. Gỡ một nguồn cũng Hoàn tác như vậy.
+- Gói: bản ghi `wiki_citation`, không khai cha. Nguồn vào kho khi hồ sơ là bản của gói (mới, Lấy, Sao chép) hoặc giống hệt bản ở máy, và neo có ở máy; còn lại `keep_local`. Nhập lại nguồn đã có cũng ghi `keep_local`.
+- Nguồn ở Truyện khác bị bỏ khỏi gói thì báo bằng ID của nguồn, không nêu Chương kia.
+
+**Chưa có:** nhảy tới đúng đoạn. P-F29 chưa gộp nên bấm chỉ mở Chương. Nguồn của từng trường và nút gắn, gỡ: P-F53. Ở khung bên của Soạn thảo dòng này chỉ đọc.
+
+**Lượt ghép 31/12** (theo Quyết định TL và duyệt vòng 2)
+
+- Lấy `main` có P-K14, P-K09, P-F16 và đợt #1612. Lượt Lấy không còn lý do `in_use`: P-E28 chuyển mục có bài sang `body_unlinked`, phiếu này cho nguồn đi theo trường, nên `table_in_use` đã bỏ.
+- Dòng cũ ở mục Tổng quan đổi thành «Phạm vi»; Chương ở Lưu trữ không có tên ghi «Chương chưa đặt tên».
+- Ca so cầu mẫu với lõi: `the_sample_file_is_what_the_core_returns` giữ `citation-list.json` đúng bằng bản trả của lõi, `sample-wiki-sources.test.js` so cầu mẫu với tệp đó. Tệp này đã có ở `tools/ci_scope.sh`.
+- Hai nguồn cùng trở lại một chỗ: giữ như cũ. Phần màn của ca 2b: P-F53.
+
+**Câu hỏi cho TL:** lệnh `wiki_profile_copy` (P-F16) báo hồ sơ và trường bị bỏ, chưa báo nguồn bị bỏ (`Omissions::omitted_citations` đã có ở lõi). Đưa vào hộp «Đã sao chép» ở P-F53? Chưa đổi, vì ngoài Phạm vi sửa.
+
+**Tiêu hao:** một phiên; ngữ cảnh vượt mốc 150k token vì đọc phần nhập gói của N1.

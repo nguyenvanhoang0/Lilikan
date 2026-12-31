@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 use uuid::Uuid;
 
 impl Copy<'_> {
-    pub(super) fn fields(&self, report: &mut Omissions) -> Result<(), AppError> {
+    pub(super) fn fields(&self, report: &mut Omissions) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+        let mut copied = BTreeMap::new();
         let mut query = self.tx.prepare(
             "SELECT attribute_id, attribute_code, value FROM wiki_attributes
              WHERE profile_id = ?1 ORDER BY section_code, position, attribute_id",
@@ -70,8 +71,9 @@ impl Copy<'_> {
             if src.kind == ValueKind::Ref {
                 self.references(old, id, report)?;
             }
+            copied.insert(Uuid::from_bytes(old), id);
         }
-        Ok(())
+        Ok(copied)
     }
 
     fn options(
