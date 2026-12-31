@@ -4,24 +4,24 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, trục thế giới.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66 (đỏ), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa và tách 30/12 theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310): phần nhãn sang P-G10. Vòng 2 [#1319](https://github.com/nguyenvanhoang0/Lilikan/pull/1319): TL chốt nốt; dời số dòng khi P-E39 gộp. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 1 đến 4. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 4 đến 6.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 273–325 | 273–325 | 173 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 1–100 | 1–100 | 458 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–273 | 1–273 | 1.136 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 273–325 | 273–325 | 281 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 1–100 | 1–100 | 459 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–273 | 1–273 | 1.285 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 582 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 686–755 | 686–755 | 275 |
-| 6 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 50–80 | 50–80 | 79 |
-| 7 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 98–116 | 98–116 | 136 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 686–755 | 686–755 | 197 |
+| 6 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 50–80 | 50–80 | 83 |
+| 7 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 98–116 | 98–116 | 144 |
 | 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 449–476 | 449–476 | 55 |
-| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 452–548 | 452–548 | 366 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 452–548 | 452–548 | 313 |
 
 ## Mục tiêu
 
@@ -78,15 +78,15 @@ Cảnh 4 lúc 4:40 ngày 278. Tác giả gắn cho cảnh 5 cùng ngày, chưa q
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4.5; bảng ca → bộ thử ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 8 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M46, P-M89, P-M90, P-M97, P-M98, P-M99 đạt; chỉ đổi kỳ vọng ở ca coi bậc trống là 0, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 8 đỏ trước khi sửa.
+- [x] Bộ thử của P-M46, P-M89, P-M90, P-M97, P-M98, P-M99 đạt; chỉ đổi kỳ vọng ở ca coi bậc trống là 0, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -95,4 +95,22 @@ Màn ([P-E40](P-E40-noi-man-lich.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm: phần lệnh, gói và bộ thử của M5 (phải sửa), báo cáo mô phỏng #1319.
+- **Đã xong:** cảnh chỉ ghi ngày không còn bị coi là 0:00. Migration `0003_do_dai_moc.sql` thêm `start_length_min`, `end_length_min` (REAL, trống là chính xác tới phút), đi đủ kho, gói, Hoàn tác, `lich.v1`. Phép so khoảng và điểm xếp ở `m05_cal/extent.rs`.
+- **Điểm nối cho P-E40, P-G10:**
+  - `cal_scene_time_set` nhận hai độ dài cho mốc `w`; mốc theo lịch gửi kèm là `input.invalid`.
+  - `cal_scene_time_list` trả `axis_world_min`: màn xếp theo điểm này rồi theo thứ tự kể, không tự so hai khoảng.
+  - Lý do mới `next_unclear`, không mở việc thiếu giờ.
+- **Đã chọn:**
+  - `cal_scene_time_preview` chỉ thêm độ dài của đầu. Lệnh này trả lời «để trống giờ cuối thì sao» nên không có mốc cuối để gắn độ dài.
+  - Độ dài gửi lên từ 1 phút trở xuống lưu là trống.
+  - Mốc cũ thiếu bậc giữa (chỉ tháng 3) gửi lại y nguyên vẫn nhận, giữ phút, độ dài trống.
+  - Cảnh chưa có bản văn, hoặc Timeline tắt: điểm xếp ở đầu khoảng.
+  - Neo lẻ (ví dụ 0,1): độ dài có thể lệch vài phần tỷ phút so với 1.440, để hai ngày liền nhau không chồng nhau. Màn so độ dài nên làm tròn.
+- **Kiểm:** `fmt`, `clippy`, kiểm SQLite, hợp đồng, mọi `tools/check_*.py`, `svelte-check`, `lint`, `format:check` đạt. `cargo test`: lõi 3.934 ca, tích hợp 348 ca, `src-tauri` 606 ca đạt. Ba ca `p_c13_round_*` chỉ đạt khi chạy lại bằng tài khoản thường (root thì đỏ). `node --test` trong `app/`: 643 ca đạt. Playwright: 106 ca của `calendar`, `world-time`, `live-review` đạt; đủ bộ do CI chạy
+- **Sửa sau duyệt vòng 1 (B1):** 7 hàng `cal_scene_times` trong `app/src/lib/samples/workspace.json` thêm hai cột mới, để trống vì cả 7 đều ghi đủ giờ, phút. Tệp ngoài Phạm vi sửa: ca P-D07 đòi mẫu đủ cột sau mọi migration (như P-K03).
+- **Số đo:** 10.000 cảnh lẫn lộn, đọc đủ bằng 20 lượt 500 cảnh: 0,73 giây (bản debug, Linux).
+- **Bộ thử cũ đã đổi:** `ends_and_hidden_calendar_links` (P-M98), `either_switch_allows_world_minutes` (P-M89): đầu vào chỉ có `ngay` nay thêm năm, tháng. Ca xem trước của P-E39: thêm `end_length_min` vào kết quả so.
+- **Phiếu kế:** P-G10, P-E40. **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL:** xem trước với mốc theo lịch thì màn lấy độ dài ở đâu? `cal_scene_time_preview` chỉ nhận phút, còn `cal_convert` phải giữ như nay. Ghi «năm 812» rồi xem trước mà không gửi độ dài thì hộp báo khác kết quả lưu. Đề xuất: P-G10 (đang sửa `cal_convert`) trả thêm độ dài cho mỗi mốc; lõi đã có `mark_extent` để dùng.

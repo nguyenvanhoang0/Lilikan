@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** Tệp báo lỗi.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md), MD-182 (05 DL-03, DL-04, DL-09); tách khỏi P-G11 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md) mục 6. TL sửa 30/12 theo mô phỏng [#1502](https://github.com/nguyenvanhoang0/Lilikan/pull/1502). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1517](https://github.com/nguyenvanhoang0/Lilikan/pull/1517).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G26](P-G26-chi-muc-loi-de-lai-dau.md) đã gộp #1409); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G41`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G41`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 271 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 295 |
-| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 221–378 | 221–378 | 344 |
-| 4 | `src-tauri/src/editor.rs` | dòng 214–260 | 214–260 | 208 |
-| 5 | `src-tauri/src/backup.rs` | dòng 110–207 | 110–207 | 309 |
-| 6 | `src-tauri/src/backup/manual.rs` | dòng 49–135 | 49–135 | 284 |
-| 7 | `src-tauri/src/backup/automatic.rs` | dòng 308–392 | 308–392 | 278 |
-| 8 | `src-tauri/src/state.rs` | dòng 284–366 | 284–366 | 218 |
-| 9 | `src-tauri/src/state.rs` | dòng 127–137 | 127–137 | 42 |
-| 10 | `src-tauri/src/state.rs` | dòng 379–391 | 379–391 | 34 |
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 264 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 227 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 221–378 | 221–378 | 367 |
+| 4 | `src-tauri/src/editor.rs` | dòng 214–260 | 214–260 | 219 |
+| 5 | `src-tauri/src/backup.rs` | dòng 110–207 | 110–207 | 348 |
+| 6 | `src-tauri/src/backup/manual.rs` | dòng 49–135 | 49–135 | 310 |
+| 7 | `src-tauri/src/backup/automatic.rs` | dòng 308–392 | 308–392 | 319 |
+| 8 | `src-tauri/src/state.rs` | dòng 284–366 | 284–366 | 272 |
+| 9 | `src-tauri/src/state.rs` | dòng 127–137 | 127–137 | 34 |
+| 10 | `src-tauri/src/state.rs` | dòng 379–391 | 379–391 | 59 |
 
 ## Mục tiêu
 
@@ -47,6 +47,7 @@ Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết». M
 | 5c | Đang lỗi lưu thì app treo hay sập, đi đường đóng dự phòng | đợt đang mở vẫn được ghi, loại «chưa qua» |
 | 5d | Lỗi rồi tác giả bỏ phần chưa lưu, ba giờ sau mới tắt app | «chưa qua», thời gian tính từ lượt lỗi đầu tới lượt lỗi **cuối**, không phải ba giờ |
 | 5e | Quyền sửa vừa sang khung khác (`conflict.edit_rights`); chỉ lỗi đúng một lượt | cũng là một đợt |
+| 5f | Ổ đĩa treo, lượt lưu chưa trả kết quả và đã quá `cho_ket_qua_toi_da` lúc đóng kho hay đóng dự phòng (TL bổ sung trên #1546) | một dòng `op.timeout`, loại «chưa qua», tính từ lúc lượt bắt đầu; bài đang có đợt mở thì gộp vào đợt đó, giữ mã đầu |
 | 6 | Tác giả tự hủy; thư mục kho vắng nên chờ | không ghi, vì không phải lỗi |
 | 7 | Không ghi được tệp báo lỗi | bỏ qua, việc lưu không chậm hơn và không lỗi theo |
 | 8 | Đọc lại tệp | không có chữ của truyện, tên Truyện, ID hay đường dẫn |
@@ -73,13 +74,13 @@ Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết». M
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 5, 5b, 5c đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 5, 5b, 5c đỏ trước khi sửa.
 - [ ] Bộ thử đóng phiên (b17, b33) không chậm hơn.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -89,4 +90,17 @@ Người thử báo «thỉnh thoảng chưa lưu được rồi tự hết». M
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10, báo cáo mô phỏng #1517, bổ sung của TL trên #1546 (đã làm cả hai điểm, thêm ca 5f).
+- **Đã xong** Lưu lỗi rồi tự hết, lỗi tới lúc đóng app, sao lưu lỗi và phục hồi lỗi đều để lại một dòng ở tệp chẩn đoán: loại, mã của `loi.toml`, khoảng thời gian, giờ.
+- **Chỗ đặt** Đợt lỗi lưu ở `src-tauri/src/editor/outages.rs` (tệp mới, con của `editor.rs`), mỗi phiên kho một danh sách. Tay cầm chung là `SampleReporter` với `SampleKind`; `SearchIndexReporter` là lớp bọc, `search/indexing.rs` không đổi. P-G40, P-G42 chỉ cần thêm một `SampleKind` và khóa `<loại>_kind`.
+- **Chọn khi phiếu chưa nói**
+  - Dòng «chưa qua» mang giờ của lượt lỗi **cuối**, không phải giờ đóng app.
+  - Ca 5b: thời gian là cả lượt lưu, tính từ lúc gửi.
+  - Lượt tự động của phạm vi vừa bị xóa không ghi, giống thẻ sao lưu hiện nay. Lượt tay thì ghi.
+  - Lượt tay tới nơi lưu khác vẫn ghi khi thư mục kho vắng; chỉ bỏ khi chính thư mục kho là nơi lưu.
+- **Ca đỏ** Gỡ phần nối thì ca 1, 2, 3, 5, 5b, 5c, 5d, 5e, 8 đỏ vì không có dòng nào. Gỡ riêng từng luật thì đúng ca của luật đó đỏ. Ca 6, 7 xanh sẵn vì mã cũ không ghi gì.
+- **Giới hạn** Hàng đợi chẩn đoán chứa 8 mẫu; đóng app khi hơn 8 bài cùng lỗi thì có thể mất dòng.
+- **Kiểm** (Linux, mã cuối) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, `check`, `lint`, `format:check` đạt. Tauri 607 ca đạt, gồm mọi ca `b33`. Lõi đạt, trừ ba ca `p_c13_…` về chỉ mục chỉ đọc: đỏ khi chạy bằng root, đạt bằng người dùng thường. Ca `b17` chỉ chạy trên Windows, chờ CI.
+- **Còn mở** CI. Chạm #1487 (`editor.rs`, `danh_muc_ma.toml`), #1497 (`danh_muc_ma.toml`), #1522 (`backup.rs`, `backup/manual.rs`, `backup/automatic.rs`): bên gộp sau lấy `main`.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** `ed_doc_save` là lệnh đồng bộ nên Tauri chạy nó trên luồng chính, và đường đóng dự phòng cũng chờ luồng chính (`run_on_main_thread`). Lượt lưu treo thật thì cửa sổ đứng theo và hai đường đóng có thể không tới, nên ca 5f mới chỉ chắc ở lõi của cơ chế. Có mở phiếu chuyển lệnh lưu sang luồng nền không?

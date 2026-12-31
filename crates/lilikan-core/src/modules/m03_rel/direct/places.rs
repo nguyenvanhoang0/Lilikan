@@ -101,6 +101,10 @@ impl Chapters {
             return Ok(Some((true, 0)));
         }
         let span = read_span(row)?;
+        // «Trước truyện» không ở cây, kể cả khi không chọn mốc.
+        let Some((from, to)) = span.between() else {
+            return Ok(None);
+        };
         // Cổng nơi chốn không nhận Timeline nên chưa hiểu biên theo cảnh.
         let position = |b: &Bound| match b {
             Bound::Chapter(id) => self.order.get(id).map(|&i| (i, i)),
@@ -112,8 +116,8 @@ impl Chapters {
             return Ok(None);
         }
         // Giữ luật P-M53: thiếu một biên là chưa chắc, kể cả ở đúng Chương bắt đầu.
-        let start = position(&span.start).map(|(first, _)| first);
-        let ended = span.end == Bound::Ongoing || position(&span.end).is_some();
+        let start = position(from).map(|(first, _)| first);
+        let ended = *to == Bound::Ongoing || position(to).is_some();
         Ok(Some((start.is_some() && ended, start.unwrap_or_default())))
     }
 }
@@ -173,7 +177,7 @@ impl View {
         };
         let mut q = tx.prepare(
             "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
-             s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,
+             s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
              r.source_id,r.target_id,t.builtin_code,r.created_utc_ms
              FROM rel_relations r JOIN rel_types t USING(type_id)
              JOIN objects o ON o.object_id=r.relation_id
@@ -188,10 +192,10 @@ impl View {
         let mut row = rows.next()?;
         while let Some(r) = row {
             let relation_id = uuid(r, 0)?;
-            let source = uuid(r, 11)?;
-            let target = uuid(r, 12)?;
-            let code: String = r.get(13)?;
-            let created = r.get(14)?;
+            let source = uuid(r, 12)?;
+            let target = uuid(r, 13)?;
+            let code: String = r.get(14)?;
+            let created = r.get(15)?;
             let mut coverage = chapters.coverage(r)?;
             loop {
                 row = rows.next()?;

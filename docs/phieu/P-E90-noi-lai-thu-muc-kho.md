@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn 4c, thanh trạng thái, Cài đặt › Dữ liệu, [P-A93](P-A93-chuyen-thu-muc-kho.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212): phần này phải sửa lõi N1. TL sửa 30/12 theo mô phỏng [#1495](https://github.com/nguyenvanhoang0/Lilikan/pull/1495). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1504](https://github.com/nguyenvanhoang0/Lilikan/pull/1504).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1504 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1504 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248) ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412); **Mở khóa** [P-A93](P-A93-chuyen-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -78,13 +78,13 @@ Tác giả dời thư mục kho sang ổ khác bằng Explorer rồi mở app, b
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca qua IPC thật; ca 2, 3, 5, 7, 8b đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca qua IPC thật; ca 2, 3, 5, 7, 8b đỏ trước khi sửa.
 - [ ] **Người kiểm:** ca 1, 2, 8 với ổ USB; đầu đọc thẻ còn cắm mà rỗng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -94,4 +94,16 @@ Chuyển kho khi thư mục cũ còn.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ Bảng ca, đã sửa hai lỗi Chặn của vòng 1, PR [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). Đã đọc 14/14.
+- **Lõi:** `backup/owner.rs` nhận ra kho theo gói Toàn Thư viện, Truyện và bản thảo độc lập; lúc nối kiểm đủ một thế hệ, lúc mở kho chỉ đọc kê khai và chỉ khi thấy gói của kho khác. Nối xong đổi luôn đích của lượt mở. «Thư mục cũ còn» xét như trạng thái kho.
+- **Adapter:** dựng lại xong thì nối khi thư mục cũ đã mất, hoặc khi đích chính là đường dẫn cũ; đích đã có gói đạt thì bỏ bước dựng. Biên nhận có `vault_folder` chỉ khi đã nối. Nối xong, lượt báo `opened` tạo bù mọi phạm vi. Nơi lưu riêng không dừng theo thư mục kho; nơi lưu là thư mục kho đang mất thì lượt tự động dừng, lượt tay trả `conflict.state`, kể cả khi tác giả tự chọn đúng thư mục đó.
+- **Giao diện:** màn 4c, hộp ba lối ở Soạn thảo và hàng ở Cài đặt dùng chung `VaultFolderRecovery`. Các màn nhận ra kho bằng thư mục lúc mở (`vaultKey`), nên nối lại không mất việc đang dở. Cài đặt đọc lại nơi lưu khi thư mục kho mất hoặc trở lại.
+- **Bộ thử:** lõi `rebuild/tests/relink.rs`, IPC `package_jobs/automatic/recovery.rs`, giao diện `vault-recovery.spec.js`, `backup-b28.spec.js`. Ca 2–7, 8b, 9 và ba ca của vòng 1 đã chạy đỏ trên mã cũ.
+- **Đổi bộ thử cũ:** ca «mất thư mục kho thì tạm dừng» của P-B61, P-E94 chuyển sang nơi lưu theo thư mục kho; `vault-gate.spec.js` đổi nút chính của 4c.
+- **Ngoài phạm vi:** `vault/restore.rs` chỉ mở `same_folder` để dùng chung.
+- **Chỗ lệch bản sao:** hộp ba lối và hàng ở Cài đặt không có mẫu. Nợ hình: [P-E90](../phat-trien/no-hinh/P-E90.md).
+- **Câu hỏi cho TL:**
+  1. Kho tạo cạnh bản sao lưu của kho khác và chỉ từng sao lưu ở nơi riêng: lần mở sau bị coi là mất thư mục. Vẫn viết, vẫn sao lưu được. Chấp nhận không? (Người duyệt đề xuất chấp nhận.)
+  2. Tác giả tự chọn đúng thư mục kho làm nơi lưu, rồi nối kho sang chỗ mới: nơi lưu vẫn là đường dẫn cũ. Có nên đổi theo không?
+- **Chưa làm:** ô Người kiểm (USB, đầu đọc thẻ rỗng trên Windows).
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.

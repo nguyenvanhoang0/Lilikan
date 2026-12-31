@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Tiến độ, Cần xử lý, Thuật ngữ, trang Truyện và trang Quyển.
 - **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05 viết phiếu này; hình chốt ở A1.2 #121. Mã nay chưa có phần chung nào, mỗi màn một kiểu dòng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1520](https://github.com/nguyenvanhoang0/Lilikan/pull/1520).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1520 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1520 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md)
 
 ## Mục lục đọc
@@ -67,15 +67,15 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Khung và mục ở danh mục thành phần
-- [ ] Danh sách Timeline
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Khung và mục ở danh mục thành phần
+- [x] Danh sách Timeline
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 2, 5, 6, 9 có ca riêng cho khung trên dữ liệu mẫu.
-- [ ] Danh sách Timeline cũ không còn đoạn CSS dòng riêng.
+- [x] Mọi ca của Bảng ca; ca 2, 5, 6, 9 có ca riêng cho khung trên dữ liệu mẫu.
+- [x] Danh sách Timeline cũ không còn đoạn CSS dòng riêng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem trên Windows ở 125 %.
 
@@ -85,4 +85,16 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: `lenh_nen_v0.toml` dòng `tl_view_get`, `tl_narrative_list` (nguồn cảnh cuối); A25 §3 bản HTML (cây khối cột trái).
+- **Đã xong:** khung `ui/list-reader/` có mục ở danh mục thành phần; danh sách Timeline dùng khung, bỏ CSS dòng riêng. Đủ 11 dòng Bảng ca.
+- **Dùng khung:** nơi dùng đưa `view` (mã màn, ghép kho nếu cần), `groups`, `row`, `rowHeight`, `load`, `reader`, `onprimary`, `filter`. `load` trả dữ liệu cho trang đọc; khung tự bỏ kết quả trễ, báo lỗi, thử lại. Chiều cao đổi bằng `--list-reader-height`.
+- **Ca đổi kỳ vọng** ở `live-timelines.spec.js`: bấm một lần là xem, bấm đúp mới mở; đủ 1.000 đọc ở `aria-setsize`; Thuộc Truyện đứng trước. Ở `scene-forms.spec.js` bỏ ca viên nhãn chủ vì hình mới không còn viên đó.
+- **Kiểm:** Playwright 13 tệp liên quan (292 ca), `node --test` 631 ca, `check`, `lint`, `format:check`, các bộ kiểm Python đạt. `cargo test`: 3 ca `p_c13_…read_only…`, `…denies_effective_index_write…` đỏ khi chạy bằng root (root bỏ qua quyền chỉ đọc), chạy bằng người dùng thường thì xanh; PR không sửa Rust. Cả bộ Playwright để CI chạy. Từng hành vi của ca 2, 5, 6, 9, 10 đã thử bỏ đi, ca tương ứng đỏ.
+- **Chỗ lệch bản sao** (A25, P-danh-sach-moi): nhãn «Cảnh cuối theo thứ tự kể» thay «Cảnh gần nhất», số cảnh hoặc «Dự kiến» thay giờ, vì không có giờ; tên dài cắt một dòng vì dòng cao cố định; vùng hẹp Enter mở mục theo ca 3, Space xem mục, còn bản sao cho Enter xem mục; khung cao theo cửa sổ, trong Thư viện nằm dưới Kệ Truyện nên trang vẫn cuộn.
+- **Ngoài danh sách tệp:** `scenes.ts`, `sample.ts` bỏ trường `fresh` của Timeline không còn ai đọc; `last-scenes.ts` mới.
+- **Còn mở:** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F73.md).
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Quyết định TL 30/12 (#1534), đã làm:** Timeline của Truyện đọc `tl_narrative_list`, ba cảnh cuối đã có bản văn, chưa có thì cảnh dự kiến; Timeline độc lập đọc `tl_view_get`, ba mục cuối, nhãn «Sự kiện cuối». Có ca «40 cảnh đã viết, 2 cảnh dự kiến».
+
+**Câu hỏi cho TL:** không có.

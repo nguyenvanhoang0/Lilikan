@@ -41,10 +41,10 @@ text_places: number,
  */
 referring_fields: number, 
 /**
- * Bài viết của các mục.
+ * Bài viết sẽ chuyển. Bài chưa từng có chữ ở lại nguồn nên không đếm.
  */
 bodies: number, 
 /**
- * Phần của `bodies` đang hiện mà mục cùng mã ở hồ sơ đích đang ẩn.
+ * Phần của `bodies` đang hiện ở nguồn mà sang đích thì khuất vì mục ở đó đang ẩn.
  */
 bodies_into_hidden: number, };

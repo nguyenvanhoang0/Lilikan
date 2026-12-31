@@ -131,6 +131,11 @@ pub(super) struct SceneTime {
     pub end_mark: Option<MarkJson>,
     pub start_world_min: Option<f64>,
     pub end_world_min: Option<f64>,
+    /// Gói cũ không có hai độ dài: mốc coi là chính xác tới phút.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_length_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_length_min: Option<f64>,
     pub shown_calendar_id: Option<Uuid>,
     pub calendar_link_hidden: bool,
     pub updated_utc_ms: i64,
@@ -231,6 +236,12 @@ impl Record {
                 let marks = std::iter::once(&r.start_mark).chain(&r.end_mark);
                 if marks.into_iter().any(|mark| mark.parse("mark").is_err()) {
                     return bad("mark");
+                }
+                let lengths = [r.start_length_min, r.end_length_min];
+                if lengths.into_iter().flatten().any(|length| length <= 0.)
+                    || r.end_mark.is_none() && r.end_length_min.is_some()
+                {
+                    return bad("length");
                 }
             }
             Self::Order(r) => {

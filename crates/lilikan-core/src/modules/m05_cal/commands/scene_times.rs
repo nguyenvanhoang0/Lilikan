@@ -16,6 +16,10 @@ pub struct CalSceneTimeRow {
     pub start_world_min: Option<f64>,
     /// Phút thế giới của mốc cuối đã gắn.
     pub end_world_min: Option<f64>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu. Trống là chính xác tới phút.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho mốc cuối đã gắn.
+    pub end_length_min: Option<f64>,
     /// Lịch dùng để hiện.
     pub shown_calendar_id: Option<Uuid>,
     /// Lịch đó đang ở Lưu trữ.
@@ -29,6 +33,8 @@ impl From<SceneTimeRow> for CalSceneTimeRow {
             end_mark: row.end_mark,
             start_world_min: row.start_world_min,
             end_world_min: row.end_world_min,
+            start_length_min: row.start_length_min,
+            end_length_min: row.end_length_min,
             shown_calendar_id: row.shown_calendar_id,
             calendar_link_hidden: row.calendar_link_hidden,
         }
@@ -43,6 +49,8 @@ impl CalSceneTimeRow {
             end_mark: self.end_mark,
             start_world_min: self.start_world_min,
             end_world_min: self.end_world_min,
+            start_length_min: self.start_length_min,
+            end_length_min: self.end_length_min,
             shown_calendar_id: self.shown_calendar_id,
             calendar_link_hidden: self.calendar_link_hidden,
             place_id: None,
@@ -67,6 +75,8 @@ pub enum CalEndReason {
     NextEarlier,
     /// Cảnh kế xa hơn ngưỡng của Truyện.
     NextTooFar,
+    /// Một trong hai cảnh chưa ghi đủ bậc nên không biết cảnh nào sớm hơn.
+    NextUnclear,
     /// Không có cảnh kế.
     NoNext,
     /// Cảnh chưa có bản văn.
@@ -81,6 +91,7 @@ impl From<EndReason> for CalEndReason {
             EndReason::NextMissing => Self::NextMissing,
             EndReason::NextEarlier => Self::NextEarlier,
             EndReason::NextTooFar => Self::NextTooFar,
+            EndReason::NextUnclear => Self::NextUnclear,
             EndReason::NoNext => Self::NoNext,
             EndReason::NotWritten => Self::NotWritten,
         }
@@ -97,6 +108,10 @@ pub struct CalSceneTime {
     pub saved: Option<CalSceneTimeRow>,
     /// Giờ cuối đã gắn hoặc suy từ cảnh kế.
     pub end_world_min: Option<f64>,
+    /// Độ dài của giờ cuối đó. Trống là chính xác tới phút.
+    pub end_length_min: Option<f64>,
+    /// Điểm xếp trên trục thế giới, trống khi chưa có giờ. Xếp theo điểm này rồi theo thứ tự kể.
+    pub axis_world_min: Option<f64>,
     /// Giờ cuối là suy ra.
     pub end_inferred: bool,
     /// Giờ cuối sớm hơn giờ đầu.
@@ -140,6 +155,8 @@ pub fn cal_scene_time_list(
                 scene_id: view.scene_id,
                 saved: rows.get(&view.scene_id).cloned().map(Into::into),
                 end_world_min: view.end_world_min,
+                end_length_min: view.end_length_min,
+                axis_world_min: view.axis_world_min,
                 end_inferred: view.end_inferred,
                 end_before_start: view.end_before_start,
                 next_scene_id: view.next_scene_id,
@@ -166,6 +183,11 @@ pub struct CalSceneTimeSetReq {
     /// Mốc cuối, trống thì suy từ cảnh kế.
     #[ts(as = "Option<Value>")]
     pub end: Option<MarkJson>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu `w`: chỉ có ngày thì 1.440. Trống là
+    /// chính xác tới phút. Mốc theo lịch thì để trống, lõi tự tính.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho mốc cuối.
+    pub end_length_min: Option<f64>,
     /// Lịch dùng để hiện, trống thì lấy lịch của mốc.
     pub shown_calendar_id: Option<Uuid>,
 }
@@ -188,6 +210,8 @@ pub fn cal_scene_time_set(
     let input = SceneTimeInput {
         start: Some(req.start),
         end: req.end,
+        start_length_min: req.start_length_min,
+        end_length_min: req.end_length_min,
         shown_calendar_id: req.shown_calendar_id,
     };
     vault.write(DbFile::Workspace, |tx| {
@@ -294,6 +318,8 @@ pub struct CalSceneTimePreviewReq {
     pub scene_id: Uuid,
     /// Giờ đầu định gắn, phút thế giới.
     pub start_world_min: f64,
+    /// Độ dài của bậc nhỏ nhất đã nhập ở giờ đầu đó. Trống là chính xác tới phút.
+    pub start_length_min: Option<f64>,
 }
 
 /// Giờ cuối sẽ có nếu để trống giờ cuối.
@@ -302,6 +328,8 @@ pub struct CalSceneTimePreviewReq {
 pub struct CalSceneTimePreviewRes {
     /// Phút cuối, trống khi không suy được.
     pub end_world_min: Option<f64>,
+    /// Độ dài của giờ cuối đó. Trống là chính xác tới phút.
+    pub end_length_min: Option<f64>,
     /// Cảnh kế trong mạch kể.
     pub next_scene_id: Option<Uuid>,
     /// Vì sao có hoặc trống.
@@ -321,10 +349,12 @@ pub fn cal_scene_time_preview(
             req.context_id,
             req.scene_id,
             req.start_world_min,
+            req.start_length_min,
         )
     })?;
     Ok(CalSceneTimePreviewRes {
         end_world_min: preview.end_world_min,
+        end_length_min: preview.end_length_min,
         next_scene_id: preview.next_scene_id,
         end_reason: preview.end_reason.into(),
     })
