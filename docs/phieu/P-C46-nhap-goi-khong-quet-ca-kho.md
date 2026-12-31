@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, tự lưu trong lúc nhập.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** —
@@ -39,12 +39,12 @@ Kho 1.000 Chương, 300.000 mốc lưu: nhập một gói ba Chương không t�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử. Không migration, không lệnh.
+`crates/lilikan-core/src/foundation/n1_vault/import/`, chỗ chốt giao dịch của việc nền ở `n1_vault/storage/` và bộ thử. Không migration, không lệnh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Kết nối ghi đã bật khóa ngoại. Trước khi chốt lô, hỏi SQLite số tham chiếu còn treo của **chính giao dịch này** (`SQLITE_DBSTATUS_DEFERRED_FKS`); có thì mới quét để tìm tên bảng. Thư viện không mở được chỉ số đó thì chỉ quét các bảng lô vừa ghi, nêu ở Bàn giao; không bỏ phép kiểm.
+- **Để SQLite tự từ chối lúc chốt lô:** kết nối ghi đã bật khóa ngoại, tham chiếu treo thì `COMMIT` báo lỗi. Chỉ khi bị từ chối mới quét để tìm tên bảng, rồi quay lui và trả `io.unreadable`. Không đọc `SQLITE_DBSTATUS_DEFERRED_FKS`: `rusqlite` 0.39 chưa mở, mà lõi cấm `unsafe`.
 - [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) (#1650), [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) (#1652) cùng sửa phần nhập: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
