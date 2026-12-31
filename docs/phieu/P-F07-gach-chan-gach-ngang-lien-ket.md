@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dán, xuất Markdown.
 - **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn. TL sửa 30/12 theo mô phỏng [#1396](https://github.com/nguyenvanhoang0/Lilikan/pull/1396). TL chốt 30/12 theo mô phỏng vòng 2 [#1406](https://github.com/nguyenvanhoang0/Lilikan/pull/1406). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1406 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
