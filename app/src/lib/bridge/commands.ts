@@ -111,6 +111,7 @@ import {
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
+  libVolumeMove,
   libVolumeUpdate,
   vaultArchive,
   vaultArchiveList,
@@ -288,6 +289,7 @@ export interface WritingCommands {
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
+  readonly libVolumeMove: typeof libVolumeMove;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
@@ -437,6 +439,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
+  libVolumeMove,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,

@@ -285,6 +285,7 @@
   "library.shelf.stories": "Truyện · {count}",
   "library.shelf.stories_empty": "Không còn Truyện ở trang này.",
   "library.story.back": "← Thư viện",
+  "library.story.chapter_inserted": "Đã tạo Chương {number}. {count} chương sau đổi số.",
   "library.story.chapters_tab": "Quyển và Chương",
   "library.story.journey": "Hành trình viết",
   "library.story.genre": "Thể loại",
