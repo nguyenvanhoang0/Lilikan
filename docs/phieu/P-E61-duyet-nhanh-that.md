@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–700 | 610–700 | 203 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 45–86 | 45–86 | 151 |
 | 7 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 640–650 | 640–650 | 334 |
-| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 248–259 | 248–259 | 161 |
+| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–261 | 250–261 | 121 |
 
 ## Mục tiêu
 

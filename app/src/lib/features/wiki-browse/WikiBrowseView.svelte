@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import type { WikiFilter } from "./browse";
   import WikiBrowse from "./WikiBrowse.svelte";
   import { session, typesOf, rowOf, profileHref, type ListData } from "./live";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -76,11 +77,11 @@
           ? "read_only"
           : "normal"}
       {profileHref}
-      oncreate={() =>
+      oncreate={(source: WikiFilter["source"]) =>
         commands.navigate({
           page: "feature",
           id: "wiki-new",
-          params: new URLSearchParams(),
+          params: new URLSearchParams(source === "shared" ? { source } : {}),
         })}
       onretry={retry}
     />

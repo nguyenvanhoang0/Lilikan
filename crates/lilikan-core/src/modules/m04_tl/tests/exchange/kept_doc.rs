@@ -15,8 +15,10 @@ use std::sync::atomic::AtomicBool;
 const PANE: &str = "main";
 const BASE: &str = "Hạnh đặt kiếm xuống bàn.";
 const INSERTED: &str = "Sáng ấy, Hạnh đặt kiếm xuống bàn.";
-const LOST_EDIT: &str = "Hạnh đặt bút xuống bàn.";
-const AMBIGUOUS_EDIT: &str = "xHạnh đặt kiếm xuống bàn. Hạnh đặt kiếm xuống bàn.";
+/// Xóa hết chữ của cảnh; đoạn còn lại có chữ khác để gắn tay.
+const LOST_EDIT: &[(&str, &str)] = &[("p0", "Mở đầu."), ("p1", "Hạnh xuống bàn đặt bút.")];
+/// Cắt đoạn của cảnh rồi dán hai lần.
+const AMBIGUOUS_EDIT: &[(&str, &str)] = &[("p0", "Mở đầu."), ("p8", BASE), ("p9", BASE)];
 
 fn doc_json(paragraphs: &[(&str, &str)]) -> Value {
     json!({
@@ -403,18 +405,18 @@ fn case_01_insert_before_anchor() {
     }
 }
 
-// Ca 2: sửa giữa vùng neo (lost) và lặp câu (ambiguous), kèm gói Thư viện và kiểm việc dư khác vai không được bỏ qua.
+// Ca 2: xóa hết chữ của vùng (lost) và dán hai lần (ambiguous), kèm gói Thư viện và kiểm việc dư khác vai không được bỏ qua.
 #[test]
-fn case_02_edit_middle_and_ambiguous() {
+fn case_02_lost_and_ambiguous() {
     for is_library in [false, true] {
-        for (explicit, text, code) in [
+        for (explicit, edit, code) in [
             (false, LOST_EDIT, "lost"),
             (true, LOST_EDIT, "lost"),
             (false, AMBIGUOUS_EDIT, "ambiguous"),
             (true, AMBIGUOUS_EDIT, "ambiguous"),
         ] {
             let s = Setup::new_with_scope(is_library, false, false, false);
-            s.save(&[("p0", "Mở đầu."), ("p1", text)]);
+            s.save(edit);
             let actual: String = s
                 .dest
                 .read(DbFile::Workspace, |db| {
@@ -519,19 +521,17 @@ fn case_03_delete_paragraph() {
 #[test]
 fn case_04_scene_mention_with_cases_1_to_3() {
     for explicit in [false, true] {
-        for (text, bump_mention) in [
-            (INSERTED, false),
-            (INSERTED, true),
+        let inserted: &[_] = &[("p0", "Mở đầu."), ("p1", INSERTED)];
+        let removed: &[_] = &[("p0", "Mở đầu."), ("p2", "Đoạn khác.")];
+        for (edit, bump_mention) in [
+            (inserted, false),
+            (inserted, true),
             (LOST_EDIT, false),
             (AMBIGUOUS_EDIT, false),
-            ("", false),
+            (removed, false),
         ] {
             let s = Setup::new(true, false, false);
-            if text.is_empty() {
-                s.save(&[("p0", "Mở đầu."), ("p2", "Đoạn khác.")]);
-            } else {
-                s.save(&[("p0", "Mở đầu."), ("p1", text)]);
-            }
+            s.save(edit);
             if bump_mention {
                 s.dest
                     .write(DbFile::Workspace, |tx| {
@@ -880,14 +880,14 @@ fn case_14_preview_case_8() {
 fn case_15_lost_then_manual_relink_same_anchor() {
     for explicit in [false, true] {
         let s = Setup::new(false, false, false);
-        let rev = s.save(&[("p0", "Mở đầu."), ("p1", LOST_EDIT)]);
+        let rev = s.save(LOST_EDIT);
         s.dest
             .write(DbFile::Workspace, |tx| {
                 relink(
                     tx,
                     s.part_key(),
                     Role::Prose,
-                    &para_range(rev, "p1", 5, 12),
+                    &para_range(rev, "p1", 15, 22),
                     NOW,
                 )?;
                 Ok(())
@@ -902,7 +902,7 @@ fn case_15_lost_then_manual_relink_same_anchor() {
 fn case_16_lost_then_unlink() {
     for explicit in [false, true] {
         let s = Setup::new(false, false, false);
-        s.save(&[("p0", "Mở đầu."), ("p1", LOST_EDIT)]);
+        s.save(LOST_EDIT);
         s.dest
             .write(DbFile::Workspace, |tx| {
                 unlink(tx, s.part_key(), Role::Prose, NOW)?;

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ.
-- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md). Chủ dự án chốt 31/12 10:05, câu 13, 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md). Chủ dự án chốt 31/12 10:05, câu 13, 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 870 |
 | 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 165 |
 | 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 592 |
-| 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 390 |
+| 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 392 |
 | 12 | `docs/phieu/P-M37-tien-do-dem-theo-muc-da-dat.md` | dòng 20–60 | 20–60 | 551 |
 
 ## Mục tiêu
@@ -42,6 +42,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 | 4b | «Chưa rõ bản» ở hộp ghi một Chương; về sau tìm ra đúng bản | hàng ghi «Đã đăng 01/12 · chưa gắn bản»; trang đọc có «Gắn bản…», chọn một mốc đã lưu; «Mở bản» và so sánh mờ kèm lý do tới khi gắn |
 | 5 | «Nơi đăng…» ở đầu trang | đổi tên, thêm nơi mới, đặt mặc định; lần cũ giữ nơi cũ. Đổi nơi mặc định khi còn Chương sẵn sàng ở nơi cũ: hỏi một lần có chuyển chúng sang nơi mới không |
 | 6 | Mất phản hồi, gửi lại; lỗi | theo hàng gửi của [P-E09](P-E09-noi-trang-tien-do.md); chữ và lựa chọn còn |
+| 6b | Ghi 32 Chương một lượt, sửa ngày của Chương 5, rồi bấm Hoàn tác ở thông báo của lượt | nêu Chương 5 đã đổi sau lượt ghi, không bỏ nửa lượt; màn so giá trị đang có với giá trị lúc ghi trước khi gọi |
 | 7 | Kho chỉ đọc; Đăng kỳ tắt | mờ kèm lý do; như nay |
 
 ## Phạm vi sửa
@@ -76,6 +77,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 | 3 | Chương đã đăng v1, v2 sẵn sàng | ở Theo Chương ghi «Đã đăng v1 · v2 chờ đăng»; ở Kho nằm nhóm «Bản cập nhật» |
 | 3b | Chương trong Kho đã sửa sau khi xác nhận; đã đặt lại «Đang viết» | hàng ghi «Đã sửa sau khi xác nhận» kèm «Xác nhận lại bản mới»; «Đang viết lại». Số trong kho giữ cách đếm của 09 |
 | 3c | Sửa năm Chương đã đăng (MD-251) | dòng phụ «Đã đăng v1 · đã sửa sau khi đăng»; lọc được đúng năm Chương đó. Không tính vào kho, không vào Cần xử lý; ghi lần đăng mới thì hết |
+| 3d | Lần đăng chưa gắn bản, nên không biết đã sửa hay chưa | «Chưa gắn bản nên chưa biết đã sửa hay chưa», kèm «Gắn bản…»; không nằm trong lọc «đã sửa sau khi đăng», không ghi là chưa sửa |
 | 4 | Đã biên tập rồi đặt lại «Đang viết» | trang Truyện, trang Quyển, Tiến độ cùng ghi «Đang viết»; không tính vào đã biên tập |
 | 5 | Đã đăng rồi đặt «Xong nháp» cho bản mới | nhãn «Xong nháp» kèm dấu «Đã đăng» ở cả ba trang |
 | 6 | Chương có chữ, chưa đặt nhãn | «Đang viết» ở cả ba trang; Chương trống là «Dự kiến» |
