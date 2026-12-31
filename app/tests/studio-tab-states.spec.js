@@ -1,6 +1,7 @@
 // Tab và khung nói rõ trạng thái (phiếu P-F10, Bảng ca hàng 1 đến 10), trên Soạn thảo thật với bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -51,12 +52,12 @@ async function openStory(page, titles, paragraphs = 1) {
         `Chữ của ${title}.${paragraphs > 1 ? " Dòng dài để xuống hàng khi khung hẹp lại.".repeat(6) : ""}`,
       );
     }
-    await heading(page).getByRole("button").click();
+    await paperName(page).click();
     await page.keyboard.type(title);
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText(title);
     if (title !== titles.at(-1))
-      await page.getByRole("link", { name: /^← / }).click();
+      await page.getByRole("link", { name: /^(← |Về )/ }).click();
   }
   await expect(writing(page)).toBeVisible();
 }

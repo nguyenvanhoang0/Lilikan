@@ -36,7 +36,7 @@ use lilikan_core::{
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::state::{AppState, FolderPicker};
+use crate::state::{AppState, FolderPicker, HomeFolders};
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
@@ -150,6 +150,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
+        wiki::wiki_profile_share,
+        wiki::wiki_profile_unshare,
+        wiki::wiki_profile_copy,
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
@@ -342,6 +345,7 @@ fn desktop_builder<R: tauri::Runtime>(
 fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
+    home_folders: HomeFolders,
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
@@ -350,7 +354,8 @@ fn setup_desktop<R: tauri::Runtime>(
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
     let state = AppState::new(directory, pick_folder, None)
         .with_zip_picker(pick_zip)
-        .with_image_picker(pick_image);
+        .with_image_picker(pick_image)
+        .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -378,6 +383,11 @@ fn main() -> Result<(), AppError> {
         .setup(move |app| {
             // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
             let directory = app.path().app_local_data_dir()?;
+            // Chỗ đặt kho ở lần mở đầu (P-E78); không biết chỗ nào thì app vẫn mở, ở màn Chưa mở kho.
+            let home_folders = HomeFolders {
+                documents: app.path().document_dir().ok(),
+                profile: app.path().home_dir().ok(),
+            };
             let handle = app.handle().clone();
             let pick_folder = Box::new(move || {
                 handle
@@ -408,7 +418,15 @@ fn main() -> Result<(), AppError> {
                     .and_then(|file| file.into_path().ok())
             });
             let window_memory = window_state::WindowMemory::load(&directory)?;
-            setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            setup_desktop(
+                app,
+                directory,
+                home_folders,
+                pick_folder,
+                pick_zip,
+                pick_image,
+                started,
+            )?;
             app.manage(window_memory);
             // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
             if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {

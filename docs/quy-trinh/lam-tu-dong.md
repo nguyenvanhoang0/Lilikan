@@ -151,7 +151,7 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
    Đối chiếu từng ô Bảng ca và từng dòng Nghiệm thu với bộ thử thật; ca đỏ phải bắt đúng lỗi riêng của nó. Từ vòng 2 chỉ xem lỗi cũ và phần đã đổi. Lỗi Chặn phải đủ bốn điều kiện ở duyet-pr.md mục 7.
    Phiếu UI/UX: duyệt cấu trúc, trạng thái, bàn phím và ca đo theo bản sao docs/thiet-ke (khung tạm); ghi "Phần hình: chưa xem trên canvas" để vào nợ hình, không kết luận phần hình Đạt.
-   CI đỏ chỉ ở nhóm ca Tauri Windows của quy tắc tạm (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
+   CI đỏ chỉ ở ca nhiễu đã biết (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
 4. Kiểm lại commit đầu nhánh: đã đổi so với lúc khai báo thì không đăng Đạt, ghi "Có commit mới, sẽ duyệt lại" và dừng.
    Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt hoặc Cần sửa, vòng, commit đủ 40 ký tự.
 
@@ -186,7 +186,7 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
    - từ **2** PR mở khóa nhiều phiếu (mỗi PR từ 3 phiếu trở lên, tính cả gián tiếp);
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
 
-   Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR phải dùng quy tắc tạm CI Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
+   Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR còn đỏ ở ca Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
 4. **Mô phỏng:** kiểm bằng chứng, sửa phiếu, ghi «đã duyệt» hoặc «cần vòng 2», đóng PR mô phỏng (giữ nhánh).
 5. **Báo cáo định kỳ và PR chờ TL** (kể cả hai sổ `so.md` của [ra-soat-dinh-ky.md](ra-soat-dinh-ky.md)): đối chiếu, trả lời câu kỹ thuật bằng Quyết định TL, để lại câu của chủ dự án.

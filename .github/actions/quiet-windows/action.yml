@@ -1,5 +1,5 @@
 name: Tắt cập nhật Windows
-description: Giảm việc Windows Update và Defender tự cập nhật giữa lúc chạy bộ thử (actions/runner-images#15542).
+description: Giảm việc Windows Update, Defender và Storage Service chạy nền giữa lúc chạy bộ thử (actions/runner-images#15542, P-B89).
 # Không chặn được lượt cập nhật Defender đầu tiên sau khi máy ảo khởi động.
 # Máy ảo của GitHub bị hủy sau mỗi job. Không dùng cho máy cá nhân.
 runs:
@@ -19,10 +19,11 @@ runs:
           Set-ItemProperty -Path $key -Name NoAutoUpdate -Value 1 -Type DWord
         }
         Invoke-Step 'SignatureUpdateCatchupInterval' { Set-MpPreference -SignatureUpdateCatchupInterval 0 }
-        foreach ($service in 'UsoSvc', 'wuauserv') {
+        # StorSvc (Storage Service) giữ đĩa khoảng 40 giây giữa bộ thử: 30 lượt để bật đỏ 8, tắt thì không đỏ (P-B89).
+        foreach ($service in 'UsoSvc', 'wuauserv', 'StorSvc') {
           Invoke-Step "$service disabled" { Set-Service -Name $service -StartupType Disabled }
           Invoke-Step "$service stopped" { Stop-Service -Name $service -Force -NoWait }
         }
-        Get-Service UsoSvc, wuauserv, WaaSMedicSvc, WinDefend -ErrorAction SilentlyContinue |
+        Get-Service UsoSvc, wuauserv, StorSvc, WaaSMedicSvc, WinDefend -ErrorAction SilentlyContinue |
           Format-Table Name, Status, StartType | Out-String | Write-Host
         exit 0

@@ -3,7 +3,7 @@ import type { VaultFolderBackup } from "./VaultFolderBackup";
 import type { VaultStatusSnapshot } from "./VaultStatusSnapshot";
 
 /**
- * Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, chưa từng có kho nào để mở, hoặc thư mục chưa phải kho
+ * Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, không có kho nào để tự mở, hoặc thư mục chưa phải kho
  * của máy này. `Unknown` chỉ đọc: không ghi sổ, không dựng gì, không đổi lượt mở gần nhất.
  */
 export type VaultOpenRes = { "status": "opened", 

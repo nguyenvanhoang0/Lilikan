@@ -24,6 +24,8 @@ import {
   type EditorState,
   type Transaction,
 } from "@tiptap/pm/state";
+import { STRUCTURAL_META } from "./activity-marks";
+import { AutoPair, beforeText, type AutoPairOptions } from "./auto-pair";
 
 // Cấp tiêu đề trong thân chương; tên chương nằm ở dữ liệu Chương, không trong Doc.
 export const HEADING_LEVELS = [2, 3] as const;
@@ -350,12 +352,13 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
       new Plugin({
         key: new PluginKey("sceneBreakTyping"),
         props: {
-          // Gõ chữ khi dấu đang được chọn: bỏ vùng chọn, chèn chữ vào đoạn kế bên, không thay dấu.
-          handleTextInput(view, _from, _to, text) {
+          // Gõ chữ khi dấu đang được chọn: đưa con trỏ sang đoạn kế bên rồi để chữ đi tiếp như mọi chỗ (P-F75, ca 18b),
+          // không thay dấu.
+          handleTextInput(view) {
             const tr = moveCaret(view.state);
-            if (tr === null) return false;
-            view.dispatch(tr.insertText(text));
-            return true;
+            if (tr !== null)
+              view.dispatch(beforeText(tr).setMeta(STRUCTURAL_META, true));
+            return false;
           },
           handleDOMEvents: {
             // IME bắt đầu soạn khi dấu đang được chọn: đưa con trỏ ra đoạn kế bên trước.
@@ -373,6 +376,7 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
 
 export function createExtensions(
   backspace: () => SceneBreakBackspace,
+  autoPair: Partial<AutoPairOptions> = {},
 ): Extensions {
   return [
     Document,
@@ -382,6 +386,8 @@ export function createExtensions(
     Bold,
     Italic,
     HardBreak,
+    // Tiptap chạy phần khai sau trước: `sceneBreakTyping` phải đưa con trỏ khỏi dấu phân cảnh rồi mới tới phần ngoặc.
+    AutoPair.configure(autoPair),
     SceneBreak.configure({ backspace }),
     BlockId,
     // Độ sâu hoàn tác dùng mặc định của Tiptap đến phiếu thanh công cụ (quyết định 05/12).

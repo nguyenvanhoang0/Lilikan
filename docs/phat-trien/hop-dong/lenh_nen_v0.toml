@@ -23,7 +23,7 @@ pub = "m09_pub"
 tr = "m10_tr"
 
 [lenh]
-vault_open = { loai = "mutation", buoc = 3, mo_ta = "Mở kho theo đường dẫn; trả thông tin kho, khóa vault_capabilities lạ nếu có. Thư mục chưa có trong sổ kho của máy chỉ được dựng kho khi kèm create_new; không kèm thì trả unknown cùng bản sao lưu nhận ra trong thư mục (library, stories_only, unreadable, none), chỉ đọc, không ghi sổ. Chưa từng mở kho nào mà bỏ trống đường dẫn thì trả cancelled, không bật hộp chọn (P-E71)" }
+vault_open = { loai = "mutation", buoc = 3, mo_ta = "Mở kho theo đường dẫn; trả thông tin kho, khóa vault_capabilities lạ nếu có. Thư mục chưa có trong sổ kho của máy chỉ được dựng kho khi kèm create_new; không kèm thì trả unknown cùng bản sao lưu nhận ra trong thư mục (library, stories_only, unreadable, none), chỉ đọc, không ghi sổ. Bỏ trống đường dẫn thì mở kho gần nhất, không bật hộp chọn (P-E71); máy chưa từng có kho thì dựng kho ở Documents hoặc hồ sơ người dùng, chỗ đó có bản sao lưu thì trả unknown, còn lại trả cancelled (P-E78)" }
 vault_status = { loai = "query", buoc = 3, mo_ta = "Trạng thái thư mục kho, chế độ chỉ đọc, sao lưu gần nhất" }
 vault_folder_pick = { loai = "query", buoc = 3, mo_ta = "Mở hộp chọn thư mục của hệ điều hành, trả đường dẫn hoặc null khi hủy; không đọc ghi kho. Đã có ở adapter từ P-B22; ghi vào hợp đồng 18/12 theo lượt kiểm 21:30 (dùng: B22, B26, B28)" }
 vault_last_get = { loai = "query", buoc = 4, mo_ta = "Hai đích kho cho màn Chưa mở kho: last_opened (mục sổ đăng ký kho có open_seq lớn nhất, MHT-05; dùng cho 4a) và last_attempt (thư mục của lượt vault_open gần nhất đã xác định đích, kể cả đích từ hộp chọn; ghi đè mỗi lượt, không xóa; dùng cho 4b, 4c). Mỗi phần trả đường dẫn đã chuẩn hóa và folder_exists kiểm trực tiếp, hoặc none. Chỉ đọc: khóa sổ ngắn, không chạy phục hồi, không ghi (dùng: P-B22; quyết định TL 11/12 chiều, sửa 12/12 theo duyệt #154)" }
@@ -119,6 +119,9 @@ wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập lo
 wiki_profile_volume_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hồ sơ vào một Quyển của Truyện, hoặc gỡ khi volume_id trống, qua place_profile; Res có previous_volume_id để hoàn tác (dùng: M87, phiếu nối Wiki ở trang Quyển, dự kiến)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }
 wiki_profile_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục hồ sơ qua restore_profile (dùng: B42, TL 20/12)" }
+wiki_profile_share = { loai = "mutation", buoc = 7, mo_ta = "Dùng hồ sơ Dùng chung trong một Truyện, vẫn một hồ sơ, qua reference_profile; Wiki tắt ở Truyện đó trả module.off, hồ sơ ở Lưu trữ trả conflict.state; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F16, TL 30/12)" }
+wiki_profile_unshare = { loai = "mutation", buoc = 7, mo_ta = "Thôi dùng hồ sơ trong một Truyện qua unreference_profile; Truyện còn chỗ trỏ tới trả conflict.state; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F16, TL 30/12)" }
+wiki_profile_copy = { loai = "mutation", buoc = 7, mo_ta = "Sao chép hồ sơ sang một Truyện, có dấu nguồn, qua copy_profile; op_id là ID hồ sơ mới; Res nêu tên phần không chép được, gửi lại thì replayed; hồ sơ ở Lưu trữ trả conflict.state (dùng: F16, TL 30/12)" }
 wiki_alias_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm bí danh qua add_alias; trùng tên chính sau bỏ dấu trả null, bí danh tương đương đã có trả ID bí danh đó (dùng: B42, TL 20/12, sửa 21/12)" }
 wiki_alias_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa bí danh qua edit_alias (dùng: B42, TL 20/12)" }
 wiki_alias_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ bí danh qua remove_alias (dùng: B42, TL 20/12)" }

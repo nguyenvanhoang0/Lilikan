@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 139 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 595 |
+| 1 | `app/src/app/App.svelte` | dòng 680–715 | 680–715 | 262 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 599 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 326 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 510 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 269 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 154 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 274 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 139 |
 | 7 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 8 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 9 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
@@ -68,6 +68,7 @@
 | 11 | Đang viết Chương 80, mở tab mới, Mở nhanh gõ «12», Enter | Chương 12 mở **vào ô trống của tab mới**, chỉ đọc, như «Chọn Chương khác…»; Chương 80 ở tab cũ còn nguyên. Nay Chương 12 thay chỗ Chương 80, tab mới vẫn trống (MD-189). Dòng «Viết tiếp» vẫn về bản chính |
 | 12 | Đang viết giữa Chương 12, Ctrl+F «bến sông», tới chỗ thứ ba, Esc | con trỏ ở lại chỗ khớp như nay; dưới thanh định dạng có một dòng «← Về chỗ đang viết». Bấm, hoặc F6 tới rồi Enter: con trỏ và chỗ cuộn về đúng câu đang viết trước lúc tìm |
 | 13 | Sau ca 12: gõ một chữ, bấm chỗ khác trong bài, đổi tab; Ctrl+F lần nữa; chỗ cũ còn trong tầm nhìn; đoạn cũ đã bị thay hết | dòng đó mất; tìm tiếp thì vẫn nhớ chỗ **trước lượt tìm đầu**; không hiện; về đầu đoạn gần nhất còn lại |
+| 13b | Bài có “Đi đi,” Hạnh nói.; Ctrl+F rồi gõ `"Đi` hay `Đi đi,"` (MD-266) | tìm ra: khóa so sánh coi `"` “ ” là một, `'` ‘ ’ là một; vùng tô trỏ đúng chữ gốc; chữ thay vào giữ nguyên như đã gõ |
 | 14 | Trang 2, chọn Chương 74, mở, rồi quay lại bằng Lùi, bằng «Tìm kiếm» trên thanh điều hướng, bằng Ctrl+Shift+F | vẫn trang 2, dòng Chương 74 đang chọn, đúng đoạn đang xem; focus ở dòng đó (Ctrl+Shift+F thì ở ô tìm). Kết quả đã đổi thì tới dòng gần nhất còn lại; gõ câu mới thì về đầu. Nay luôn về trang 1 (MD-237) |
 
 ## Phạm vi sửa

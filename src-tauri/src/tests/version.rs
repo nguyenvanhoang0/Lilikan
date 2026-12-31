@@ -575,7 +575,8 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     let binding_after_save = f.anchor_current(anchor_id);
     assert_eq!(binding_after_save.attachment, Attachment::Relinked);
     assert_eq!(binding_after_save.binding_no, 2);
-    assert_eq!(binding_after_save.range.start.offset, 2);
+    // Cảnh mở ở đầu đoạn thì chữ thêm ở đầu đoạn thuộc cảnh (P-G36).
+    assert_eq!(binding_after_save.range.start.offset, 0);
     assert_eq!(binding_after_save.range.end.offset, 8);
 
     f.reopen();
@@ -584,9 +585,10 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     assert_eq!(f.scene_part_binding(scene_id).0, anchor_id);
     let binding_after_restore = f.anchor_current(anchor_id);
     assert_eq!(binding_after_restore.attachment, Attachment::Relinked);
+    // Lần gắn do lượt lưu tạo được cập nhật tại chỗ, không thêm lần mới (P-G36).
     assert_eq!(
         binding_after_restore.binding_no,
-        binding_after_save.binding_no + 1
+        binding_after_save.binding_no
     );
     assert_eq!(
         binding_after_restore.range.start.offset,
@@ -609,9 +611,9 @@ fn case_1_restore_relinks_moved_anchor_across_reopen() {
     assert_eq!(saved["revision_id"], r3);
 }
 
-// Ca 2: khôi phục mốc mất đoạn 3 làm neo mất và tạo việc anchor_relink; khôi phục về mốc có đoạn 3 vẫn giữ mất.
+// Ca 2: khôi phục mốc mất đoạn 3 làm neo mất và tạo việc anchor_relink; khôi phục về mốc có đoạn 3 thì cảnh trở lại và việc tự đóng (P-G36).
 #[test]
-fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
+fn case_2_restore_missing_paragraph_marks_anchor_lost_until_it_returns() {
     let f = Fixture::new();
     let without_p3 = [("p1", "Mở đầu"), ("p2", "Giữa chương")];
     let with_p3 = [
@@ -624,7 +626,7 @@ fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
     let r_missing =
         f.save_paragraphs(&opened["revision_id"], "manual", &without_p3)["revision_id"].clone();
     let r_with_p3 = f.save_paragraphs(&r_missing, "manual", &with_p3)["revision_id"].clone();
-    let (_scene_id, anchor_id) = f.attach_scene_anchor(&r_with_p3, "p3", 8);
+    let (scene_id, anchor_id) = f.attach_scene_anchor(&r_with_p3, "p3", 8);
     assert_eq!(f.anchor_counts(), [1, 0, 0]);
 
     let r_lost = f.ver_restore(&op(), &r_with_p3, &r_missing)["revision_id"].clone();
@@ -633,12 +635,24 @@ fn case_2_restore_missing_paragraph_marks_anchor_lost_and_keeps_it_lost() {
     assert_eq!(lost.binding_no, 2);
     assert_eq!(f.anchor_counts(), [2, 1, 1]);
 
-    // Khôi phục lại mốc có đoạn 3: `scan_saved_doc` bỏ qua neo đã mất nên giữ nguyên trạng thái và việc.
+    // Khôi phục lại mốc có đoạn 3: chữ về đúng chỗ cũ nên phần cảnh sang lần gắn mới.
     f.ver_restore(&op(), &r_lost, &r_with_p3);
-    let still_lost = f.anchor_current(anchor_id);
-    assert_eq!(still_lost.attachment, Attachment::Lost);
-    assert_eq!(still_lost.binding_no, 2);
-    assert_eq!(f.anchor_counts(), [2, 1, 1]);
+    let returned = f.anchor_current(anchor_id);
+    assert_eq!(returned.attachment, Attachment::Relinked);
+    assert_eq!(returned.binding_no, 3);
+    assert_eq!(returned.range.start, lost.range.start);
+    assert_eq!(returned.range.end, lost.range.end);
+    assert_eq!(f.scene_part_binding(scene_id).1, 3);
+    let open: i64 = f.read(|conn| {
+        Ok(conn.query_row(
+            "SELECT (SELECT count(*) FROM tl_anchor_issues WHERE resolved_utc_ms IS NULL)
+                  + (SELECT count(*) FROM review_queue
+                     WHERE item_kind = 'anchor_relink' AND state = 'open')",
+            [],
+            |row| row.get(0),
+        )?)
+    });
+    assert_eq!(open, 0);
 }
 
 // Ca 3 (hồi quy): lưu một Chương có neo qua `ed_doc_save` chỉ dò một lần, tối đa 1 binding mới.
@@ -659,7 +673,8 @@ fn case_3_save_scans_anchor_once() {
     let current = f.anchor_current(anchor_id);
     assert_eq!(current.attachment, Attachment::Relinked);
     assert_eq!(current.binding_no, 2);
-    assert_eq!(current.range.start.offset, 2);
+    // Cảnh mở ở đầu đoạn thì chữ thêm ở đầu đoạn thuộc cảnh (P-G36).
+    assert_eq!(current.range.start.offset, 0);
     assert_eq!(current.range.end.offset, 8);
     assert_eq!(f.anchor_counts()[0], 2);
 }

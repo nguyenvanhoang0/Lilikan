@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 515 |
 | 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 471 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 608–676 | 608–676 | 253 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 264 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 406 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 38–52 | 38–52 | 778 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 683 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
-| 8 | `src-tauri/src/state.rs` | dòng 216–239 | 216–239 | 102 |
+| 8 | `src-tauri/src/state.rs` | dòng 259–282 | 259–282 | 71 |
 
 ## Mục tiêu
 
