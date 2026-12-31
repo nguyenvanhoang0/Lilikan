@@ -407,7 +407,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-397 | 🟡 | Timeline của Truyện và Arc | Từ khoảng 9 Arc, «Loại cảnh», công tắc và «+ Arc» trôi khỏi màn hình; ô chọn bị bóp còn 24 px; nên sửa cả thiết kế | TL nhận: P-F82 |
 | HD-398 | 🟡 | Timeline của Truyện và Arc | Danh sách Timeline mở ra chưa chọn mục nào, nửa phải trống; A25 chọn sẵn mục đầu | TL nhận: P-G68 |
 | HD-399 | 🟡 | Timeline của Truyện và Arc | Tạo Timeline xong, con trỏ ở khung cuộn thay vì tên Timeline mới | TL nhận: P-G68 |
-| HD-400 | 🟠 | Bộ lịch (mẫu) | Bảng tháng không nói phần dư bao nhiêu ngày, vào tháng nào: rút ba tháng về 1 ngày thì tháng 2 thành 118 ngày mà ô vẫn ghi 28; nên vào P-E40 | mở |
-| HD-401 | 🟡 | Bộ lịch (mẫu) | Bấm «Đặt neo» hoặc «Lấy tại con trỏ» xong focus về `body`; nên vào P-E40 | mở |
-| HD-402 | 🟡 | Bộ lịch (mẫu) | Tương phản cao: không biết tháng nào nhận phần dư, mất ô màu của lịch; nên vào P-E40 | mở |
-| HD-403 | 🟡 | Bộ lịch (mẫu) | «Về Timeline» thiếu mũi tên như A25 và như Trang Quyển, Mệnh đề | mở |
+| HD-400 | 🟠 | Bộ lịch (mẫu) | Bảng tháng không nói phần dư bao nhiêu ngày, vào tháng nào: rút ba tháng về 1 ngày thì tháng 2 thành 118 ngày mà ô vẫn ghi 28; nên vào P-E40 | TL nhận: P-E40 |
+| HD-401 | 🟡 | Bộ lịch (mẫu) | Bấm «Đặt neo» hoặc «Lấy tại con trỏ» xong focus về `body`; nên vào P-E40 | TL nhận: P-E40 |
+| HD-402 | 🟡 | Bộ lịch (mẫu) | Tương phản cao: không biết tháng nào nhận phần dư, mất ô màu của lịch; nên vào P-E40 | TL nhận: P-E40 |
+| HD-403 | 🟡 | Bộ lịch (mẫu) | «Về Timeline» thiếu mũi tên như A25 và như Trang Quyển, Mệnh đề | TL nhận: P-E40 |
+| HD-404 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Trục không có thanh cuộn: 1.100 px thì cảnh 8, 9 ngoài khung, chồng 12 cảnh chỉ thấy 5, không có dấu hiệu nào; nên vào P-E40 | mở |
+| HD-405 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tương phản cao: chấm chỉ còn số, chấm gộp trông như một cảnh, thanh giờ thành khoảng đứt của trục; nên vào P-E40 | mở |
+| HD-406 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Tên cảnh dài bị cắt trong bảng (199 px ở 1.100 px), không có chú giải; nên vào P-E40 | mở |
