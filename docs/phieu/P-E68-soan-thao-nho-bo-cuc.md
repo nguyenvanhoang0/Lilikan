@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@
 | 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 181 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 394 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 136 |
-| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 311 |
+| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 365 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 156 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
 | 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 554 |

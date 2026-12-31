@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G62`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G62`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 40–140 | 40–140 | 286 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 40–140 | 40–140 | 468 |
 | 2 | `docs/phieu/P-A84-diem-noi-chung-cua-lenh.md` | dòng 24–80 | 24–80 | 1.317 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 345–480 | 345–480 | 423 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–401 | 1–401 | 1.594 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 343–400 | 343–400 | 183 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 296–342 | 296–342 | 129 |
-| 7 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–66 | 1–66 | 342 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/scene_change.rs` | dòng 1–86 | 1–86 | 367 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 345–480 | 345–480 | 418 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 1–401 | 1–401 | 1.609 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 343–400 | 343–400 | 206 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 296–342 | 296–342 | 128 |
+| 7 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 1–66 | 1–66 | 371 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/scene_change.rs` | dòng 1–86 | 1–86 | 371 |
 | 9 | `src-tauri/src/module_hooks.rs` | dòng 41–58 | 41–58 | 44 |
 
 ## Mục tiêu

@@ -49,7 +49,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
   - danh sách ca đỏ, mỗi ca ứng với một ô của Bảng ca, cách làm cho ca đó đỏ trên mã hiện tại;
   - chỗ nghi ngờ hoặc hai cách hiểu.
 
-  Chủ dự án hoặc người duyệt trả lời trên PR rồi mới viết mã. Kế hoạch ngắn, khoảng 300–500 chữ. Ngoại lệ (chủ dự án 22/12, mở rộng 29/12): phiên làm theo [lam-tu-dong.md](lam-tu-dong.md) mục 5 viết mã ngay, không nộp kế hoạch, vì chỉ nhận phiếu có mô phỏng đã duyệt.
+  Chủ dự án hoặc người duyệt trả lời trên PR rồi mới viết mã. Kế hoạch ngắn, khoảng 300–500 chữ. Ngoại lệ (chủ dự án 22/12, mở rộng 29/12): phiên làm theo [lam-tu-dong.md](lam-tu-dong.md) mục 5 viết mã ngay, không nộp kế hoạch, vì phiếu Cơ chế chỉ nhận khi mô phỏng đã duyệt.
 
   **Kế hoạch chỉ duyệt một lượt** (quyết định 09/12, sau P-B16 hai lượt duyệt kế hoạch tốn như một vòng duyệt mã). Kết quả chỉ có hai: "Xác nhận kế hoạch", hoặc "Xác nhận kế hoạch kèm điều kiện" với danh sách điều kiện. Không nộp lại kế hoạch, không duyệt kế hoạch lượt hai. Người làm thực hiện điều kiện ngay trong phiên viết mã (ca đỏ trước) và ghi từng điều kiện vào Bàn giao; vòng 1 coi điều kiện chưa làm là lỗi Chặn có căn cứ. Câu hỏi cho chủ dự án trong lượt duyệt: TL trả lời trên PR; chỉ câu trả lời làm đổi bất biến mới cần TL sửa phiếu, người làm vẫn đi tiếp, không duyệt lại kế hoạch.
 

@@ -19,8 +19,8 @@
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
 | 6 | `app/src/app/DocPane.svelte` | dòng 580–684 | 580–684 | 442 |
-| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
-| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
+| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 64 |
+| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 136 |
 | 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 228 |
 | 10 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 64–108 | 64–108 | 170 |
 | 11 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 178–213 | 178–213 | 56 |

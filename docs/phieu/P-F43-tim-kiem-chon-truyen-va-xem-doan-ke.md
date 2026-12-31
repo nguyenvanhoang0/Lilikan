@@ -22,7 +22,7 @@
 | 7 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 970 |
 | 8 | `app/src/lib/bridge/search.ts` | dòng 150–192 | 150–192 | 99 |
 | 9 | `app/src/lib/features/search/SearchResults.svelte` | dòng 115–230 | 115–230 | 282 |
-| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 55 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 52 |
 | 11 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–30 | 1–30 | 180 |
 
 ## Mục tiêu

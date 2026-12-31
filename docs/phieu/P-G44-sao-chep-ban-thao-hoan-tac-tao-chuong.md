@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 22:20 (UTC+07:00)
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển; [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md).
-- **Bản sửa của** Không có. [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-193: đặc tả 09 (LIB-07) xếp Sao chép vào Cơ bản, hộp Dời còn chỉ sang lệnh này, nhưng lõi chưa có. Phần hoàn tác theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md), mục 3. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo mô phỏng [#1666](https://github.com/nguyenvanhoang0/Lilikan/pull/1666).
+- **Bản sửa của** Không có. [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-193: đặc tả 09 (LIB-07) xếp Sao chép vào Cơ bản, hộp Dời còn chỉ sang lệnh này, nhưng lõi chưa có. Phần hoàn tác theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md), mục 3. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo mô phỏng [#1666](https://github.com/nguyenvanhoang0/Lilikan/pull/1666). TL sửa 31/12 theo mô phỏng [#1682](https://github.com/nguyenvanhoang0/Lilikan/pull/1682). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1666 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1682 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–306 | 93–306 | 741 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_order.rs` | dòng 1–246 | 1–246 | 969 |
 | 7 | `src-tauri/src/module_hooks.rs` | dòng 1–72 | 1–72 | 283 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 432 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 423 |
 
 ## Mục tiêu
 
@@ -48,6 +48,8 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 | 9c | Quyển cũ đã xóa hay ở Lưu trữ | từ chối, lý do `volume_gone` |
 | 10 | Đã viết thêm chữ ở Chương đó rồi hoàn tác | vẫn được: chữ theo Doc về bản thảo |
 | 11 | Chương đã có lần đăng, có phiên bản làm bản chính khác, có tài liệu phụ, đã bị dời, đổi tên, chia, lưu trữ | từ chối bằng `conflict.state` kèm lý do; không đổi gì |
+| 11b | Tạo Chương rồi đánh dấu «Xong nháp», hoặc ghi chú vào Chương, rồi Hoàn tác | từ chối như ca 11, lý do `stage_set`, `has_notes`. Nhãn «Dự kiến» và nhãn đã rút lại thì không chặn, cùng luật với `empty_last_chapter` |
+| 11c | Bản thảo có bản tiếng Anh, tạo Chương thì bản tiếng Anh theo vào ([P-G25](P-G25-ban-dich-thuoc-chuong.md)), Hoàn tác ngay | cả hai về bản thảo. Chỉ bản dịch thêm **sau** đó mới bị từ chối bằng `extra_docs`. Phiếu kia chưa gộp thì để bên gộp sau nối |
 | 12 | Có cảnh Timeline, liên kết, việc cần xử lý trỏ tới Chương hay Doc | gắn theo Doc thì đi theo Doc; gắn theo **Chương** thì từ chối như ca 11 |
 | 13 | Ngắt giữa chừng; kho chỉ đọc | như chưa làm; `vault.read_only` |
 | 14 | Sao lưu, phục hồi, nhập gói sau mỗi ca | khớp, kể cả dấu nguồn |
@@ -56,7 +58,7 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/` và `n4_versions/` (chỉ chỗ tạo tài liệu và mốc đầu từ chữ có sẵn) và bộ thử; codec gói của phần nền nếu có cột mới; `src-tauri/src/library.rs`, `module_hooks.rs`, `main.rs`; phần trả lời điểm nối ở `m01_idea`, `m02_wiki`, `m03_rel`, `m04_tl`, `m06_prop`, `m07_facts`, `m09_pub`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh ở Hợp đồng, phiếu cho phép); một migration nền; `docs/phat-trien/sqlite/so_chu_so_huu.toml`; `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` (một câu); tệp sinh. Không giao diện.
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/` và `n4_versions/` (chỉ chỗ tạo tài liệu và mốc đầu từ chữ có sẵn) và bộ thử; `crates/lilikan-core/src/foundation/n1_vault/` (`package/`, `import/`, `rebuild/`: chỉ thêm bảng `doc_origins`); `src-tauri/src/library.rs`, `module_hooks.rs`, `main.rs`; phần trả lời điểm nối ở `m01_idea`, `m02_wiki`, `m03_rel`, `m04_tl`, `m06_prop`, `m07_facts`, `m09_pub`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh ở Hợp đồng, phiếu cho phép); một migration nền; `docs/phat-trien/sqlite/so_chu_so_huu.toml`; `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` (một câu); tệp sinh. Không giao diện.
 
 ## Hợp đồng
 
@@ -71,7 +73,8 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 - Màn: [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), cả sao chép lẫn nút Hoàn tác của «Đã tạo Chương».
 - **Ranh giới:** N2 không đọc bảng của mô-đun. Thêm một điểm nối ở `module_hooks.rs` hỏi từng mô-đun «bao nhiêu mục trỏ tới tài liệu này, tới Chương này»; ca 3, 8, 11, 12 đều dùng nó. Mô-đun tắt vẫn trả lời.
 - Ca 8 «bỏ hẳn» là chuyển đối tượng sang `purged_stub` như lượt gỡ Chương đang làm, không xóa hàng: `structure_op_items` có khóa ngoại tới `objects`, và gửi lại cùng `op_id` còn nhận ra.
-- Lý do từ chối: `archived`, `translation`, `edited`, `renamed`, `moved`, `referenced`, `published`, `other_main`, `extra_docs`, `split`, `volume_gone`. Bản sao đứng đầu bằng `DraftOrder::insert`; `place_draft` đặt ở cuối nên không dùng. ID mới cấp cho mọi nút có `attrs.id`, cả tiêu đề.
+- Lý do từ chối: `archived`, `translation`, `edited`, `renamed`, `moved`, `referenced` (gồm ý và ghi chú gắn vào), `published`, `stage_set`, `has_notes`, `other_main`, `extra_docs`, `split`, `volume_gone`. Bản sao đứng đầu bằng `DraftOrder::insert`, chỗ nhận chưa có bản nào đang dùng thì chèn đầu dãy; `place_draft` đặt ở cuối nên không dùng. ID mới cấp cho mọi nút có `attrs.id`, cả tiêu đề.
+- Mốc đầu của bản sao không mang nhãn: màn ghi «Sao chép từ …» từ `doc_origins`. `notes` là ghi chú của tài liệu (`doc_notes`). Bản dịch do P-G25 lo, điểm nối ở đây không hỏi `m10_tr`.
 
 ## Miền hỗ trợ
 

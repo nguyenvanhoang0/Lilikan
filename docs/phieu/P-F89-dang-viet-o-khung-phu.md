@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1348.md), mục 1 và 3. Lỗi có từ #1608 (P-F63): ⋯ nay làm trên bài đang viết, còn `App.svelte` vẫn coi «đang viết» là bài ở địa chỉ. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 734 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 154 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 186 |
 
 ## Mục tiêu
 

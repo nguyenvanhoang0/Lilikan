@@ -70,7 +70,6 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

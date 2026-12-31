@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–330 | 150–330 | 671 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–304 | 171–304 | 447 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–304 | 171–304 | 411 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–201 | 1–201 | 700 |
 | 4 | `docs/phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md` | dòng 36–62 | 36–62 | 563 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 58–89 | 58–89 | 418 |

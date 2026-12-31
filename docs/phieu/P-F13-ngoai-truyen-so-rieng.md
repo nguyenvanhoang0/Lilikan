@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Quyển, Soạn thảo, Lưu trữ và mọi chỗ hiện số Chương.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-303.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), UI/UX, Hợp đồng · **Mô phỏng** #1279 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -14,16 +14,16 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 150–168 | 150–168 | 48 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 160 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 209 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 28–60 | 28–60 | 152 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 446 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 419 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 394 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
-| 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 285 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 289 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 30–62 | 30–62 | 152 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 52 |
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 138 |
@@ -56,6 +56,7 @@ Truyện đã đăng tới Chương 80. Thêm «Đêm hội đèn» sau Chương
 | 4 | Dời, gom, Lưu trữ, khôi phục ngoại truyện | số tính đúng; hộp Gom bỏ chọn sẵn như quyết định cũ |
 | 5 | Mọi nơi hiện số: Kệ, trang Truyện, trang Quyển, tab và đầu trang Soạn thảo, Mở nhanh, Tìm kiếm, Timeline, Ý tưởng, Tiến độ, Hành trình viết, Lưu trữ, Dữ kiện theo mốc | «Ngoại truyện 1 · Đêm hội đèn» |
 | 6 | Tạo Chương mới khi Chương cuối là ngoại truyện | Chương thường, số kế tiếp của dãy chính |
+| 6b | Tạo Chương ở cuối một Quyển mà **mọi** Chương đều là ngoại truyện (MD-303) | Chương mới cũng là ngoại truyện, Hoàn tác và đổi lại như ca 2 |
 | 7 | Chia Quyển, đếm Chương ở Kệ | đếm mọi Chương, như nay |
 | 8 | Xuất Markdown | tên tệp và dòng đầu theo ca 4 của [P-G29](P-G29-tep-xuat-mang-so-chuong.md) (`NT-001-…`); phiếu đó chưa gộp thì như nay. Danh sách chọn Chương ở màn Xuất đổi nhãn |
 | 9 | Sao lưu, phục hồi, nhập gói vào máy chưa có loại này; hai bên khác loại của cùng Chương | kho trống: có đủ loại; hai bên khác loại: theo luật sẵn có của mọi trường của Chương, giữ loại ở máy này và không cho «Lấy bản gói» |
