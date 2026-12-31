@@ -30,13 +30,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | lõi đã sửa 31/12: P-A96; menu ở P-E91, xem MD-302 |
 | MD-21 | 🟠 | Cấu trúc Truyện | Không đánh dấu được ngoại truyện nên số Chương chính bị nhảy; chưa có phiếu | TL nhận: P-F13 |
 | MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | TL nhận: P-E91 (dời nhiều Chương), P-A99, P-F05 Phần 2 (chia Chương); gộp Chương để sau bản đầu |
-| MD-23 | 🔴 | Ghi ý, tìm lại, dùng ý | Lỡ bấm Esc hay × ở hộp «Ghi ý» thì mất cả đoạn đang ghi, không lấy lại được | TL nhận: P-F11 |
-| MD-24 | 🟠 | Ghi ý, tìm lại, dùng ý | Mở «Ghi ý» rồi gõ ngay: con trỏ ở nút ×, chữ đầu mất, dấu cách đóng luôn hộp; mọi hộp có ô nhập đều dễ gặp | TL nhận: P-F11 |
+| MD-23 | 🔴 | Ghi ý, tìm lại, dùng ý | Lỡ bấm Esc hay × ở hộp «Ghi ý» thì mất cả đoạn đang ghi, không lấy lại được | đã sửa 30/12: P-F11 |
+| MD-24 | 🟠 | Ghi ý, tìm lại, dùng ý | Mở «Ghi ý» rồi gõ ngay: con trỏ ở nút ×, chữ đầu mất, dấu cách đóng luôn hộp; mọi hộp có ô nhập đều dễ gặp | đã sửa 30/12: P-F11 |
 | MD-25 | 🟠 | Ghi ý, tìm lại, dùng ý | Tìm ý chỉ khớp một cụm liền nhau: «thư ông Sáu» không ra ý có cả hai chữ đó | TL nhận: P-G02 |
 | MD-26 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi ở Thư viện không đưa vào Truyện được; lõi có sẵn chép, dùng chung nhưng chưa phiếu nào nối | đã sửa 30/12: P-F12 |
 | MD-27 | 🟠 | Ghi ý, tìm lại, dùng ý | Trang Ý tưởng không gắn được ý vào nháp rời ở Thư viện | đã sửa 30/12: P-F12 |
-| MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | TL nhận: P-F11 |
-| MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | TL nhận: P-E61, P-F55 |
+| MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | đã sửa 30/12: P-F11 |
+| MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | TL nhận: P-E61, P-F62 hàng 17 |
 | MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | đã sửa 30/12: P-F15; Telex chờ Người kiểm |
 | MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31; phần còn lại ở P-F54 hàng 11 đến 13 |
 | MD-32 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ chỉ có sẵn hai trường; Tính cách, Giọng nói, Ngoại hình… phải tự tạo lại ở mỗi Truyện | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31 |
@@ -202,12 +202,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-192 | 🟠 | Cấu trúc Truyện | Truyện đã chia Quyển mà bấm «Chương mới» ở trang Truyện thì Chương nằm ngoài mọi Quyển, không báo; thiết kế đặt vào cuối Quyển cuối | TL nhận: P-F74 Phần 2 |
 | MD-193 | 🟠 | Cấu trúc Truyện | Hộp Dời chỉ sang «Sao chép ở bản thảo» mà app và lõi không có lệnh đó (LIB-07, Cơ bản); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F74 Phần 2 (câu ở hộp Dời), P-G44 (lõi), màn ở P-F08 |
 | MD-194 | 🟠 | Cấu trúc Truyện | Cắt một cảnh đã viết sang Chương khác thì cảnh thành «Cần gắn lại», liên kết tên mất hết; nên thêm một dòng vào P-A99 trước khi có người nhận | TL nhận: P-A99 (phần chuyển neo dùng chung), P-G45 (lệnh chuyển đoạn) |
-| MD-195 | 🟠 | Ghi ý, tìm lại, dùng ý | Cột Ý tưởng cạnh bản văn chỉ hiện dòng đầu; đọc trọn ý hay đánh dấu «Đã dùng» phải rời trang viết; nên thêm vào P-F45 trước khi có người nhận | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
+| MD-195 | 🟠 | Ghi ý, tìm lại, dùng ý | Cột Ý tưởng cạnh bản văn chỉ hiện dòng đầu; đọc trọn ý hay đánh dấu «Đã dùng» phải rời trang viết; nên thêm vào P-F45 trước khi có người nhận | TL nhận: P-F45 hàng 17 |
 | MD-196 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi lúc đang viết bị giữ trong Truyện đó: không chép sang Truyện khác, không về Thư viện được; lõi có sẵn, màn chưa cho, chưa có phiếu | TL nhận: P-F38 Phần 2 |
 | MD-197 | 🟠 | Ghi ý, tìm lại, dùng ý | Không có bộ lọc «Chưa sử dụng»; «Chưa gắn» bỏ sót mọi ý ghi lúc viết vì chúng được gắn sẵn | TL nhận: P-G02 ca 7b |
 | MD-198 | 🟠 | Ghi ý, tìm lại, dùng ý | Không để ý riêng cho một Quyển được (đã chốt ở TH); lõi có sẵn, chưa phiếu, chưa đợt nào nhận | TL nhận: Kế hoạch đợt 6 |
-| MD-199 | 🟡 | Ghi ý, tìm lại, dùng ý | Không đặt được tên cho ý; lõi có sẵn, màn không có ô | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
-| MD-200 | 🟡 | Ghi ý, tìm lại, dùng ý | Dán đoạn thoại nhiều dòng vào ô ghi ý nhanh thì các dòng dính thành một, không báo | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
+| MD-199 | 🟡 | Ghi ý, tìm lại, dùng ý | Không đặt được tên cho ý; lõi có sẵn, màn không có ô | TL nhận: P-F45 hàng 9b |
+| MD-200 | 🟡 | Ghi ý, tìm lại, dùng ý | Dán đoạn thoại nhiều dòng vào ô ghi ý nhanh thì các dòng dính thành một, không báo | TL nhận: P-F45 hàng 18 |
 | MD-201 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tạo hồ sơ trong Truyện mà Dùng chung đã có hồ sơ cùng tên: app không báo; hai hồ sơ đó về sau không gộp được. Màn mẫu lại có báo; nên thêm vào P-F16 trước khi có người nhận | TL nhận: P-F16 ca 8, 9 |
 | MD-202 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tên khác chỉ khác dấu (Thanh giả trai tên Thành) không thêm được, app nói «Trùng tên chính»; P-K05 so có dấu và dặn thêm tên khác; nên sửa trước P-K05 | TL nhận: P-G47 |
 | MD-203 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang lọc «Dùng chung» mà tạo hồ sơ thì hồ sơ vẫn vào Truyện đang viết và không hiện ở danh sách; nên thêm vào P-F54 | TL nhận: P-F16 ca 8, 9 |
@@ -308,9 +308,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | TL nhận: P-G72 |
 | MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | TL nhận: P-F88 hàng 24 |
 | MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | TL nhận: P-G73 |
-| MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | mở |
+| MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | TL nhận: P-G74 |
 | MD-302 | 🟠 | Cấu trúc Truyện | «Đưa lên trước» của Quyển (P-E91) chỉ đổi danh sách, Chương bên trong vẫn kể và xuất ở chỗ cũ; nên quyết trước khi mở P-E91 | mở |
-| MD-303 | 🟠 | Cấu trúc Truyện | Quyển ngoại truyện chiếm số Quyển; Chương mới trong đó vẫn vào dãy số chính, phải đánh dấu từng Chương; nên thêm một ca vào P-F13 | mở |
+| MD-303 | 🟠 | Cấu trúc Truyện | Quyển ngoại truyện chiếm số Quyển; Chương mới trong đó vẫn vào dãy số chính, phải đánh dấu từng Chương; nên thêm một ca vào P-F13 | TL nhận: P-F13 |
+| MD-304 | 🔴 | Ghi ý, tìm lại, dùng ý | Nháp rời đã ghi một ý thì không đưa vào Truyện được nữa; gỡ ý ra như app bảo cũng vẫn bị từ chối (thử ở lõi); nên xong trước P-F38, P-F08 và bản beta | mở |
+| MD-305 | 🟠 | Ghi ý, tìm lại, dùng ý | Bản thảo thành Chương thì cột Ý tưởng của Chương trống, ý vẫn gắn ở bản thảo cũ; cùng phiếu với MD-304 hoặc thêm ca vào P-G02 | mở |
+| MD-306 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý để dành cho một cảnh thì lúc viết Chương có cảnh đó không cột nào nhắc; cột còn ghi «Chưa có ý gắn»; chưa phiếu, chưa đợt nào nhận | mở |
+| MD-307 | 🟡 | Ghi ý, tìm lại, dùng ý | Truyện chưa đặt tên thành dòng trống ở ô Phạm vi, hộp «Gắn nơi dùng» và câu báo; nên vào P-F45 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
