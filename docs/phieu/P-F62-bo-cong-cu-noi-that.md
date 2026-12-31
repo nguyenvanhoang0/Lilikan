@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 11:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1116-bo-cong-cu.md), MD-260 đến MD-264. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 11:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1116-bo-cong-cu.md), MD-260 đến MD-264. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Chủ dự án chốt 31/12 16:06 (câu 41): mặc định cho Truyện mới không đổi công cụ của Thư viện.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
 
 ## Mục lục đọc
@@ -24,6 +24,11 @@
 
 Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thêm gì, phần nào chưa có trong bản này; áp xong thì tạo được lịch tu chân. Nay ba công cụ sáng lên «Nâng cao» mà không có gì mới, và hàng Lịch bật nhưng không có chỗ tạo lịch.
 
+## Bất biến
+
+1. Đổi mặc định cho Truyện mới không đổi công cụ của Thư viện và của Truyện đã có.
+2. Tắt công cụ không xóa hay sửa dữ liệu nào.
+
 ## Bảng ca
 
 | # | Nay | Sau khi sửa |
@@ -40,6 +45,8 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 | 9b | Bật Hành trình viết ở Truyện, hay chọn gói Đăng kỳ, Đời thường: báo đã bật mà công cụ vẫn tắt, vì nó chỉ xét công tắc của Thư viện (MD-260) | ở phạm vi Truyện, Quyển, hàng đó khóa, ghi «Theo cả Thư viện» kèm nút bật ở đó. Chọn gói có Hành trình viết khi Thư viện đang tắt: xem trước có dòng «Hành trình viết: bật cho cả Thư viện», bỏ được; áp thì bật thật |
 | 10 | Trong Soạn thảo không có lối nào tới Bộ công cụ; phải ra trang Truyện, bấm một liên kết nhỏ | cuối cột công cụ có nút «Bộ công cụ…», ngay trên «Sắp xếp», luôn có dù mọi công cụ đều tắt. Mở Bộ công cụ của **Truyện đang viết**; bật Timeline, bấm «Quay lại» hay Esc: về đúng Chương, đúng con trỏ, và nút Timeline đã có ở cột. Khung đang giữ quyền sửa là bản thảo ngoài Truyện thì nút mờ, kèm «Bản thảo này chưa thuộc Truyện nào» |
 | 11 | Cài đặt không có gì về bật tắt công cụ | nhóm «Công cụ»: câu đầu «Mỗi Truyện bật tắt công cụ riêng.»; một dòng «Mặc định cho Truyện mới» mở Bộ công cụ cho Truyện mới sẵn có; dưới là danh sách Truyện (tên, cách viết đang chọn), bấm thì mở Bộ công cụ của Truyện đó, Quay lại về đúng chỗ. Tìm trong Cài đặt với «timeline», «wiki», «bật», «công cụ» ra nhóm này |
+| 11b | Đặt mặc định cho Truyện mới là «Viết tự do» (không Wiki, không Timeline) | Wiki Dùng chung, ý ở Thư viện, Timeline độc lập vẫn dùng như trước, trước và sau khi mở lại app; Truyện tạo sau thì theo «Viết tự do» |
+| 11c | Nhóm «Công cụ» ở Cài đặt | có công tắc «Hành trình viết» cho cả Thư viện, cùng một giá trị với hàng 9b |
 | 12 | Mở phần của công cụ đang tắt: chỉ có «Tính năng này đang tắt ở đây.», bên dưới vẫn có «+ Cảnh dự kiến» và câu bảo dùng «Tạo cảnh từ vùng chọn» | **mọi** nơi báo công cụ tắt (cột, trang, tab, địa chỉ cũ) dùng một khối chung: «Timeline đang tắt ở Truyện này.», nút «Bật Timeline…» mở Bộ công cụ đúng dòng đó. Không hiện nút ghi hay câu hướng dẫn nào của công cụ. Cảnh đã có thì vẫn xem được, kèm «Dữ liệu cũ vẫn giữ» |
 | 12b | Truyện bật Timeline, riêng Quyển đang viết tắt | khối đó ghi «Timeline đang tắt ở Quyển 1.», nút mở Bộ công cụ ở **phạm vi Quyển 1**, không phải của Truyện |
 | 13 | Mở Bộ công cụ từ trang Truyện, từ Thư viện, bấm «Quay lại» hay Esc | về **đúng liên kết đã mở**, không về khung trang (nay phải Tab 7 lần); Esc chỉ khi không hộp, menu nào mở và không đang ghép chữ (HD-267) |
@@ -61,7 +68,7 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 - **Ca kiểm danh mục mới:** một bảng «tính năng cần tính năng», kiểm ở **mọi** mức của cách viết và gói: `tl.world`, `tl.calx`, `tl.warp` cần `tl.cal`; `wiki.relx`, `wiki.place` cần `wiki.rel`; `lang.term` cần `lang.pair`; `jour.sched` cần `lib.pub`.
 - Hàng 17: khoảng 23 ca Rust ở `n6_framework/configuration/` và `n1_vault/rebuild/tests/`, cùng `mau-cong-cu/cfg_tools_cases.json`, đổi kỳ vọng đúng ở hai bộ này (phiếu cho phép); kể tên ở Bàn giao. Bộ công cụ sẽ ghi Ý tưởng ở mức «Nâng cao» cho Truyện mới, giữ vậy tới khi chủ dự án chốt mức. Bảng A10 còn ghi không bật sẵn: ghi Chỗ lệch.
 - **Làm sớm:** Truyện áp gói trước phiếu này chỉ lưu tên gói nên vẫn đổi theo danh mục.
-- **Hàng 9b:** áp gói và bật Hành trình viết ở Thư viện là **một** giao dịch, một Hoàn tác trả cả hai nơi. Ca «chọn gói Đăng kỳ ở hộp Truyện mới» cũng có dòng đó. Công tắc này có đổi luôn mặc định của Truyện mới hay không: chờ câu 41 của Kế hoạch đợt 5 và 6; chưa có câu trả lời thì làm hàng 9b sau cùng.
+- **Hàng 9b:** áp gói và bật Hành trình viết ở Thư viện là **một** giao dịch, một Hoàn tác trả cả hai nơi. Ca «chọn gói Đăng kỳ ở hộp Truyện mới» cũng có dòng đó. Công tắc này không đổi mặc định của Truyện mới, và ngược lại.
 - Phiếu nào làm xong tính năng thì bỏ dấu ở danh mục: thêm câu này vào chú thích đầu bảng tính năng.
 - Hàng 8, 9: chủ dự án chốt 30/12 14:09; hàng 8 thay chốt 26/12.
 - [P-F18](P-F18-trang-truyen-co-tab.md), [P-E91](P-E91-sap-lai-trang-quyen.md) cũng sửa trang Truyện, trang Quyển: bên gộp sau lấy `main`.
@@ -71,7 +78,7 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 - Danh sách Truyện ở ca 11 đọc bằng lệnh của Kệ sẵn có, từng trang; không thêm lệnh.
 - Nút Bộ công cụ ở đầu Thư viện dời vào ⋯ ở phiếu này nếu [P-E57](P-E57-cai-dat-soan-thao-that.md) chưa làm.
 - Hàng 19: chỗ ghi dòng tắt là `choose` ở `tool_edit.rs`. Hàng 20 làm **sau** khi danh mục đã đổi xong ở hàng 4, 17, 18; không migration vì `kit` là JSON.
-- Hàng 11: «Mặc định cho Truyện mới» nay đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện), mà màn ghi ngược lại (MD-259). Chờ chủ dự án trả lời câu 41 của Kế hoạch đợt 5 và 6. Chưa có câu trả lời thì đầu trang ghi thêm «và cho công cụ của Thư viện: Wiki Dùng chung, ý ở Thư viện, Hành trình viết», xem trước có dòng «Hồ sơ Dùng chung chỉ còn xem được», và khối ở hàng 12 ở cấp Thư viện mở đúng trang này.
+- **Hàng 11, 11b (đã chốt 31/12):** đổi «Mặc định cho Truyện mới» chỉ đổi Truyện tạo sau. Ở phạm vi Thư viện, lõi trả Wiki, Ý tưởng, Timeline **luôn bật**, không đọc từ bộ mặc định. Dòng Hành trình viết ở phạm vi Thư viện chính là công tắc riêng của nó; màn mặc định không vẽ dòng đó. Không migration: giá trị Thư viện đang lưu giữ nghĩa «mặc định cho Truyện mới», riêng Hành trình viết giữ nghĩa công tắc.
 
 ## Miền hỗ trợ
 
