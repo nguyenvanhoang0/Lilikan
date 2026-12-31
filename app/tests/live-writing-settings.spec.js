@@ -375,6 +375,33 @@ const openWritingGroup = (page) =>
     .filter({ hasText: "Soạn thảo" })
     .click();
 
+test("library and story headings keep their font", async ({ page }) => {
+  const headings = () =>
+    page
+      .locator(":is(h1, h2, h3):visible")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => [
+          node.textContent,
+          getComputedStyle(node).fontFamily,
+          getComputedStyle(node).fontSize,
+        ]),
+      );
+  const unchanged = async () => {
+    await applyText(page, "serif", "medium");
+    const before = await headings();
+    expect(before.length).toBeGreaterThan(0);
+    await applyText(page, "segoe", "xlarge");
+    expect(await headings()).toEqual(before);
+  };
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+  await expect(button(page, "Truyện mới")).toBeVisible();
+  await unchanged();
+  await button(page, "Truyện mới").click();
+  await expect(button(page, "Chương mới")).toBeVisible();
+  await unchanged();
+});
+
 test("idea text follows the writing font and size", async ({ page }) => {
   await page.goto("/#/p/ideas");
   await button(page, "Ghi ý").first().click();

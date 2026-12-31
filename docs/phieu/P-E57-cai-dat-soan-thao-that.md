@@ -64,17 +64,17 @@
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Một ý đang mở đổi phông, cỡ theo.
-- [ ] Bật, tắt gạch chân khi đang viết: chữ, con trỏ còn nguyên. Bốn cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
+- [x] Một ý đang mở đổi phông, cỡ theo.
+- [x] Bật, tắt gạch chân khi đang viết: chữ, con trỏ còn nguyên. Bốn cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
 - [ ] Đi hết Mục tiêu trên kho thật; mở lại app còn đúng.
-- [ ] Đổi biến khi vùng viết đang mở (không đi qua Cài đặt, vì mở Cài đặt thì trang Soạn thảo bị gỡ; giữ Hoàn tác qua Cài đặt là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md)): con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.
-- [ ] Hai khung cùng mở đổi cùng lúc, thử như ô trên. Tiêu đề ở Thư viện, trang Truyện giữ phông. Bấm đổi nhanh ba lần: giá trị cuối thắng.
-- [ ] Lệnh ghi lỗi: về giá trị cũ, có Thử lại.
-- [ ] Ô độ dài: 99, 100, 50.000, 50.001, để trống, chữ.
+- [x] Đổi biến khi vùng viết đang mở (không đi qua Cài đặt, vì mở Cài đặt thì trang Soạn thảo bị gỡ; giữ Hoàn tác qua Cài đặt là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md)): con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.
+- [x] Hai khung cùng mở đổi cùng lúc, thử như ô trên. Tiêu đề ở Thư viện, trang Truyện giữ phông. Bấm đổi nhanh ba lần: giá trị cuối thắng.
+- [x] Lệnh ghi lỗi: về giá trị cũ, có Thử lại.
+- [x] Ô độ dài: 99, 100, 50.000, 50.001, để trống, chữ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** đổi phông, cỡ trên Windows và đọc thử một Chương dài.
 
@@ -85,11 +85,11 @@ Bộ danh sách của Thư viện và của Truyện; tô vai trò khi viết.
 ## Bàn giao
 
 - **Đã đọc:** 12/12. Đọc thêm phần khai báo và bộ thử của `create-editor.ts`, `StudioStatus.svelte`, `sample-commands.ts` để nối thiết lập.
-- **Đã xong:** Cài đặt › Soạn thảo có phông, cỡ (bốn nấc), hai dòng chữ mẫu, công tắc gạch chân chính tả và ô độ dài Chương. Vùng viết, tên bài, khung phiên bản, nội dung ý tưởng cùng dùng biến `--editor-*`; thanh trạng thái lấy độ dài từ thiết lập đang chạy. Ghi lỗi thì về giá trị cũ, có Thử lại.
-- **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/spellcheck.ts` (đưa công tắc tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
-- **Để phiếu khác:** «Tự đóng ngoặc», «Kiểu ngoặc kép» do P-F75 (#1565, chưa gộp) nối. Nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
+- **Đã xong:** Cài đặt › Soạn thảo có phông, cỡ (bốn nấc), hai dòng chữ mẫu, công tắc gạch chân chính tả, hai dòng ngoặc của P-F75 và ô độ dài Chương. Vùng viết, tên bài, khung phiên bản, nội dung ý tưởng cùng dùng biến `--editor-*`; thanh trạng thái lấy độ dài từ thiết lập đang chạy. Ghi lỗi thì về giá trị cũ, có Thử lại.
+- **Ngoài Phạm vi, có lý do:** `main.ts` (khung đầu không nháy), `studio-status.ts` (đưa độ dài xuống thanh), `PaperHead.svelte` (tên bài, Bất biến 2), `editor/typing-settings.ts` (đưa ba thiết lập gõ chữ tới mọi vùng viết, không qua từng tầng), `sample-commands.ts` (cầu mẫu trả mặc định như lõi), `src-tauri/src/tests/` và `editor.spec.js` (chỉ bộ thử).
+- **Để phiếu khác:** nút Bộ công cụ ở Thư viện đã được P-E73 (#1564) dời vào ⋯, nên không sửa `LibraryPage.svelte`.
 - **Chỗ lệch bản sao (A22):** thêm ô độ dài (P10b có, A22 không vẽ); thêm chữ mẫu (MD-144); cỡ chữ là dropdown vì có bốn nấc; chưa hiện Quy ước biên tập và Bộ danh sách. Phần hình: `docs/phat-trien/no-hinh/P-E57.md`.
-- **Kiểm:** @@KIEM@@ Còn chờ Người kiểm đọc thử trên Windows.
+- **Kiểm:** ca mới ở `live-writing-settings.spec.js` 14 ca đỏ trên mã cũ, 1 ca hồi quy (tiêu đề Thư viện, trang Truyện giữ phông); xanh 10/10 sau khi sửa; một ca so cầu mẫu với lõi thật qua cùng tệp mẫu; đủ bộ kiểm ở `AGENTS.md`. Đi hết Mục tiêu mới chạy trên cầu mẫu, chưa bấm trong app thật; Người kiểm đọc thử trên Windows.
 - **Tiêu hao:** một phiên; không đọc được hạn mức.
 
 **Câu hỏi cho TL:**
