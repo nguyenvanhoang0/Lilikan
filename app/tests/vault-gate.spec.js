@@ -34,6 +34,8 @@ async function start(
     lookupError = null,
     pickerErrors = [],
     resumePoint = null,
+    // Sổ không ghi lượt mở vừa lỗi.
+    staleAttempt = false,
     // Kết quả của từng lượt phục hồi: lỗi, hoặc thư mục kho mới (P-E71).
     restores = [],
   } = {},
@@ -50,6 +52,7 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      staleAttempt,
       restores,
     }) => {
       window.vaultRequests = [];
@@ -103,7 +106,7 @@ async function start(
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
               if (result.status === "unknown") return result;
-              if (args.req.vault_folder !== null) {
+              if (args.req.vault_folder !== null && !staleAttempt) {
                 mostRecentAttempt = {
                   vault_folder: args.req.vault_folder,
                   folder_exists:
@@ -193,6 +196,7 @@ async function start(
       lookupError,
       pickerErrors,
       resumePoint,
+      staleAttempt,
       restores,
     },
   );
@@ -1641,6 +1645,28 @@ test("P-F28 row 6: an unreadable vault list only hides the path", async ({
   await expect(page.getByRole("alert")).toHaveCount(1);
   await expect(page.getByText(attempted)).toHaveCount(0);
   await expect(button(page, "Thử lại")).toBeFocused();
+});
+
+// Duyệt vòng 1 của P-F28: lõi chưa ghi lượt mở khi thư mục vừa chọn lỗi ngay lúc xem, sổ còn giữ kho trước.
+test("P-F28 row 6: the screen names the folder just chosen, not the last recorded one", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, error("io.permission", false)],
+    folder(recent),
+    folder(attempted),
+    "F:\\Kho không đọc được",
+    { staleAttempt: true },
+  );
+  await button(page, "Mở kho…").click();
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("F:\\Kho không đọc được", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(attempted)).toHaveCount(0);
 });
 
 // Nghiệm thu P-F28 hàng 9.
