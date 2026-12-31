@@ -402,8 +402,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-392 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Hỏi lần hai hiểu ngược F7: hai hồ sơ có quan hệ («anh em») thì gộp ngay, không quan hệ mới hỏi; phải sửa ca 13 của P-E30 | TL nhận: P-K22 |
 | HD-393 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | «Cần xem lại: 1 quan hệ, 1 mệnh đề» tắt sau khoảng 8 giây, không có nút xem, không vào Cần xử lý; chưa phiếu nào nhận | TL nhận: P-K22 |
 | HD-394 | 🟡 | Wiki: đổi tên, gộp, nơi dùng | Hộp Gộp: gộp xong con trỏ về ⋯ thay vì tên hồ sơ; đổi bên, hồ sơ đã đổi, xem trước lại thì về `body`; nên vào P-K22 Phần 2 hàng 8 | TL nhận: P-K22 |
-| HD-395 | 🟠 | Timeline của Truyện và Arc | Chọn Arc tên dài: tên cảnh bị ép còn vài chữ, dòng cảnh cao tới 1.098 px; HD-178 mới sửa ở dòng Chương | mở |
-| HD-396 | 🟠 | Timeline của Truyện và Arc | «Chỉ hiện Arc này» với Arc chưa có thành viên (gồm Arc vừa tạo): cả Timeline trống, không câu, không «Bỏ lọc»; nên vào P-F82 | mở |
-| HD-397 | 🟡 | Timeline của Truyện và Arc | Từ khoảng 9 Arc, «Loại cảnh», công tắc và «+ Arc» trôi khỏi màn hình; ô chọn bị bóp còn 24 px; nên sửa cả thiết kế | mở |
-| HD-398 | 🟡 | Timeline của Truyện và Arc | Danh sách Timeline mở ra chưa chọn mục nào, nửa phải trống; A25 chọn sẵn mục đầu | mở |
-| HD-399 | 🟡 | Timeline của Truyện và Arc | Tạo Timeline xong, con trỏ ở khung cuộn thay vì tên Timeline mới | mở |
+| HD-395 | 🟠 | Timeline của Truyện và Arc | Chọn Arc tên dài: tên cảnh bị ép còn vài chữ, dòng cảnh cao tới 1.098 px; HD-178 mới sửa ở dòng Chương | TL nhận: P-F82 |
+| HD-396 | 🟠 | Timeline của Truyện và Arc | «Chỉ hiện Arc này» với Arc chưa có thành viên (gồm Arc vừa tạo): cả Timeline trống, không câu, không «Bỏ lọc»; nên vào P-F82 | TL nhận: P-F82 |
+| HD-397 | 🟡 | Timeline của Truyện và Arc | Từ khoảng 9 Arc, «Loại cảnh», công tắc và «+ Arc» trôi khỏi màn hình; ô chọn bị bóp còn 24 px; nên sửa cả thiết kế | TL nhận: P-F82 |
+| HD-398 | 🟡 | Timeline của Truyện và Arc | Danh sách Timeline mở ra chưa chọn mục nào, nửa phải trống; A25 chọn sẵn mục đầu | TL nhận: P-G68 |
+| HD-399 | 🟡 | Timeline của Truyện và Arc | Tạo Timeline xong, con trỏ ở khung cuộn thay vì tên Timeline mới | TL nhận: P-G68 |
+| HD-400 | 🟠 | Bộ lịch (mẫu) | Bảng tháng không nói phần dư bao nhiêu ngày, vào tháng nào: rút ba tháng về 1 ngày thì tháng 2 thành 118 ngày mà ô vẫn ghi 28; nên vào P-E40 | mở |
+| HD-401 | 🟡 | Bộ lịch (mẫu) | Bấm «Đặt neo» hoặc «Lấy tại con trỏ» xong focus về `body`; nên vào P-E40 | mở |
+| HD-402 | 🟡 | Bộ lịch (mẫu) | Tương phản cao: không biết tháng nào nhận phần dư, mất ô màu của lịch; nên vào P-E40 | mở |
+| HD-403 | 🟡 | Bộ lịch (mẫu) | «Về Timeline» thiếu mũi tên như A25 và như Trang Quyển, Mệnh đề | mở |
