@@ -1192,7 +1192,7 @@ async function restoreFrom(page) {
   await button(asked(page, FOUND), "Phục hồi từ bản này…").click();
   const dialog = page.getByRole("dialog");
   await button(dialog, "Tiếp").click();
-  await expect(dialog).toContainText("bạn chọn thư mục cho kho mới");
+  await expect(dialog).toContainText("Đặt kho mới trong");
   await button(dialog, "Phục hồi").click();
 }
 
@@ -1219,7 +1219,9 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   const [restore] = await page.evaluate(() => window.restoreRequests);
   expect(restore.package_directory).toBe(generation("moi").directory);
   // Thư mục kho mới do tác giả chọn, không mặc định là thư mục có bản sao lưu.
-  expect(restore.vault_folder).toBeNull();
+  expect(restore.vault_folder).toMatch(
+    /^E:\\Viết\\Kho chép sang\\Kho phục hồi [\d-]+ \d\d-\d\d$/,
+  );
   const requests = await vaultCalls(page);
   expect(requests).toHaveLength(3);
   expect(requests[2].vault_folder).toBe(other);
@@ -1448,7 +1450,7 @@ test("P-E71 a failed restore can run again for the same and another package (9, 
   expect(restores.map((req) => req.package_directory)).toEqual(
     ["moi", "cu", "moi"].map((id) => generation(id).directory),
   );
-  expect(restores[2].vault_folder).toBe(copied);
+  expect(restores[2].vault_folder.startsWith(`${copied}\\`)).toBe(true);
   expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
 });
 
@@ -1712,4 +1714,131 @@ test("P-F28 row 9: the badge keeps its ring in forced colors", async ({
       return [borderTopWidth, borderTopStyle];
     }),
   ).toEqual(["1px", "solid"]);
+});
+
+// Phiếu P-E78: máy chưa từng có kho thì lõi tự dựng; ở đây là phần giao diện khi việc đó không trọn.
+const firstError = (page) => page.locator("[data-first-vault-error]");
+
+for (const [code, reason] of [
+  [
+    "io.permission",
+    "Máy không cho Lilikan tạo thư mục trong Documents hay thư mục người dùng.",
+  ],
+  [
+    "io.unreadable",
+    "Documents và thư mục người dùng đang được đồng bộ hoặc không ghi được.",
+  ],
+  [
+    "conflict.state",
+    "Các tên thư mục từ «Lilikan» tới «Lilikan 100» đều đã có.",
+  ],
+]) {
+  test(`P-E78 a first vault that cannot be created (${code}) leaves the closed screen with the reason (4, 5)`, async ({
+    page,
+  }) => {
+    await start(
+      page,
+      [error(code, false), opened(true)],
+      null,
+      null,
+      "D:\\Viết",
+    );
+    await expect(closedHeading(page)).toBeVisible();
+    await expect(firstError(page)).toContainText(
+      "Lilikan định tạo sẵn kho cho bạn nhưng chưa tạo được.",
+    );
+    await expect(
+      firstError(page).getByText(reason, { exact: true }),
+    ).toBeVisible();
+    expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+    await expect(button(page, "Tạo kho mới…")).toBeFocused();
+    await button(page, "Tạo kho mới…").click();
+    await expect(libraryHeading(page)).toBeVisible();
+  });
+}
+
+test("P-E78 a new vault that did not open names its folder (7b)", async ({
+  page,
+}) => {
+  const made = "C:\\Users\\Hạnh\\Documents\\Lilikan";
+  await start(page, [error("db.busy", true)], null, folder(made));
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(firstError(page)).toContainText(
+    `Kho mới đã tạo ở ${made} nhưng chưa mở được.`,
+  );
+  await expect(firstError(page)).toContainText("Kho đang bận.");
+});
+
+test("P-E78 a locked new vault still offers retry (7b)", async ({ page }) => {
+  const made = folder("C:\\Users\\Hạnh\\Documents\\Lilikan");
+  await start(page, [error("vault.locked", true), opened(true)], null, made);
+  await expect(
+    page.getByRole("heading", {
+      name: "Kho đang bị một chương trình khác giữ",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(libraryHeading(page)).toBeVisible();
+});
+
+test("P-E78 a known vault that fails keeps its own error screen (7)", async ({
+  page,
+}) => {
+  await start(page, [error("db.integrity", false)]);
+  await expect(page.getByRole("alert")).toContainText(
+    "Dữ liệu trong kho có chỗ không khớp.",
+  );
+  await expect(closedHeading(page)).toHaveCount(0);
+  await expect(firstError(page)).toHaveCount(0);
+});
+
+test("P-E78 an unreadable registry keeps the general error screen (7)", async ({
+  page,
+}) => {
+  await start(page, [error("io.permission", false)], null, null, null, {
+    lookupError: error("io.permission", false),
+  });
+  await expect(button(page, "Mở kho khác…")).toBeVisible();
+  await expect(closedHeading(page)).toHaveCount(0);
+});
+
+test("P-E78 a backup in the default folder is asked about at startup (3)", async ({
+  page,
+}) => {
+  const found = "C:\\Users\\Hạnh\\Documents\\Lilikan";
+  await start(
+    page,
+    [
+      {
+        status: "unknown",
+        vault_folder: found,
+        backup: { kind: "stories_only" },
+      },
+      opened(true),
+    ],
+    null,
+    null,
+  );
+  const question = page.getByRole("dialog");
+  await expect(question).toContainText("Thư mục này có gói Truyện");
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(firstError(page)).toHaveCount(0);
+  await question.getByRole("button", { name: /Tạo kho mới|Vẫn tạo/ }).click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [startup, created] = await page.evaluate(() => window.vaultRequests);
+  expect(created).toEqual({
+    ...startup,
+    vault_folder: found,
+    create_new: true,
+  });
+});
+
+test("P-E78 the reason wraps in a narrow window (5)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  await start(page, [error("io.permission", false)], null, null);
+  await expect(firstError(page)).toBeVisible();
+  const box = await firstError(page).boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  expect(await pageWidth(page)).toBeLessThanOrEqual(360);
 });

@@ -9,6 +9,8 @@ import {
   LAYOUT_IDS,
   effectiveLayout,
   layoutFits,
+  compareFits,
+  placeFrames,
   type FrameGap,
   type LayoutId,
   type LayoutRatios,
@@ -25,6 +27,10 @@ export interface FrameSnapshot {
   readonly compareWith: string | null;
   // Tên phiên bản hay cặp phiên bản, đứng sau tên Doc ở đầu khung.
   readonly name: string;
+  // Tên tác giả gõ cho phiên bản, đứng cuối `name`: đầu khung hẹp thì phần này co được, số bản thì không.
+  readonly note?: string;
+  // Hàng của cột Phiên bản đã mở khung, để trả focus khi đóng.
+  readonly opener?: { readonly versionId: string; readonly command: string };
 }
 
 // Khung chứa một màn chỉ đọc thay cho Doc, ví dụ hồ sơ Wiki (phiếu P-F15). Mã màn ở sổ đăng ký và tham số dạng chữ là
@@ -46,11 +52,15 @@ export interface Frame {
   // Nhãn đủ ở đầu khung, ví dụ «Chương 12 · Cầu Bến Gió».
   readonly label: string;
   readonly role: FrameRole;
-  // Có thì khung hiện mốc này, vai trò luôn là `doc`.
+  // Có thì khung hiện mốc này: vai trò là `side` nhưng không bao giờ nhận quyền sửa hay thành khung Chính (P-F69).
   readonly snapshot?: FrameSnapshot;
   // Có thì khung chứa màn này, vai trò luôn là `doc`.
   readonly screen?: FrameScreen;
 }
+
+// Khung nhận được quyền sửa và làm khung Chính được.
+export const isWritable = (frame: Frame): boolean =>
+  frame.role !== "doc" && !frame.snapshot;
 
 export type NewFrame = Omit<Frame, "id" | "role"> & {
   readonly role: "side" | "doc";
@@ -197,7 +207,7 @@ function patchTab(
   };
 }
 
-// Tên tab khi tác giả chưa đặt: bản chính, không có thì khung đầu. Tab trống trả null để nơi dùng điền chữ.
+// Tên tab khi tác giả chưa đặt: khung Chính, không có thì khung đầu. Tab trống trả null để nơi dùng điền chữ.
 export function documentName(tab: StudioTab): string | null {
   const source =
     tab.frames.find((frame) => frame.role === "main") ?? tab.frames[0];
@@ -235,7 +245,7 @@ export function openView(
   });
 }
 
-// Về tab có khung đang sửa, không khung nào đang sửa thì tab có bản chính, rồi tab có khung bất kỳ.
+// Về tab có khung đang sửa, không khung nào đang sửa thì tab có khung Chính, rồi tab có khung bất kỳ.
 export function showWriting(space: Workspace): Workspace {
   const place =
     (space.editFrameId === null ? null : findFrame(space, space.editFrameId)) ??
@@ -258,8 +268,8 @@ export function stepTab(space: Workspace, step: 1 | -1): Workspace {
   return next ? { ...space, activeId: next.id } : space;
 }
 
-// Quyền sửa sau khi vài khung vừa đóng: đóng bản chính thì không khung nào giữ (hợp đồng P-B63);
-// đóng khung khác đang giữ quyền thì quyền về bản chính (A0, thao tác Đóng khung).
+// Quyền sửa sau khi vài khung vừa đóng: đóng khung Chính thì không khung nào giữ (hợp đồng P-B63);
+// đóng khung khác đang giữ quyền thì quyền về khung Chính (A0, thao tác Đóng khung).
 function settleEdit(before: Workspace, after: Workspace): Workspace {
   const main = findMain(after);
   if (findMain(before) && !main) return { ...after, editFrameId: null };
@@ -269,7 +279,7 @@ function settleEdit(before: Workspace, after: Workspace): Workspace {
   return after;
 }
 
-// Nơi dùng hỏi trước khi tab giữ bản chính (`tabHoldsMain`). Đóng tab cuối thì còn một tab trống.
+// Nơi dùng hỏi trước khi tab giữ khung Chính (`tabHoldsMain`). Đóng tab cuối thì còn một tab trống.
 export function closeTab(space: Workspace, tabId: string): Workspace {
   const index = space.tabs.findIndex((tab) => tab.id === tabId);
   if (index < 0) return space;
@@ -372,6 +382,21 @@ export function closeFrame(space: Workspace, frameId: string): Workspace {
   return settleEdit(space, patchTab(space, place.tab.id, { frames, number }));
 }
 
+// Đóng khung; tab mở riêng cho một mốc hay So sánh thì đóng theo và về tab có Doc của nó, để viết tiếp được ngay thay vì
+// đứng ở tab trống (P-F69). Tab tác giả đã đặt tên thì giữ.
+export function closeMark(space: Workspace, frameId: string): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  const { tab, frame } = place;
+  if (!frame.snapshot || tab.frames.length > 1 || tab.customName !== null)
+    return closeFrame(space, frameId);
+  const next = closeTab(space, tab.id);
+  const home = findDoc(next, frame.docId);
+  return home && space.activeId === tab.id
+    ? activateTab(next, home.tab.id)
+    : next;
+}
+
 // Đổi chỗ với khung đang thấy đứng trước, khung đầu đổi với khung thấy cuối (A0). Vai trò và quyền sửa không đổi.
 export function swapFrame(
   space: Workspace,
@@ -417,7 +442,7 @@ function childBeside(tab: StudioTab, frameId: string): ChildChoice | null {
   return index < tab.child.cellCount - 1 ? tab.child : null;
 }
 
-// Bản chính đang ở tab khác tab của `frameId`: nơi dùng phải hỏi trước khi gọi `setMain` (L3 mục 5).
+// Khung Chính đang ở tab khác tab của `frameId`: nơi dùng phải hỏi trước khi gọi `setMain` (L3 mục 5).
 export function mainInOtherTab(
   space: Workspace,
   frameId: string,
@@ -427,9 +452,10 @@ export function mainInOtherTab(
   return main && place && main.tab.id !== place.tab.id ? main : null;
 }
 
-// Bản chính cũ thành Phụ trong cùng một bước, nên không lúc nào có hai khung Chính.
+// Khung Chính cũ thành Phụ trong cùng một bước, nên không lúc nào có hai khung Chính.
 export function setMain(space: Workspace, frameId: string): Workspace {
-  if (findFrame(space, frameId)?.frame.role !== "side") return space;
+  const frame = findFrame(space, frameId)?.frame;
+  if (frame?.role !== "side" || !isWritable(frame)) return space;
   return {
     ...space,
     editFrameId: frameId,
@@ -448,7 +474,7 @@ export function setMain(space: Workspace, frameId: string): Workspace {
 
 export function takeEdit(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
-  if (!place || place.frame.role === "doc") return space;
+  if (!place || !isWritable(place.frame)) return space;
   return {
     ...patchTab(space, place.tab.id, {
       child: childBeside(place.tab, frameId),
@@ -474,8 +500,8 @@ export function createDocWorkspace(doc: NewFrame): Workspace {
   );
 }
 
-// Tới Doc: đang mở thì tới khung đó và đặt làm chính; chưa mở thì thay Doc của khung Chính; không còn bản chính
-// thì vào ô trống của tab đang xem, hết ô thì tab mới. Bản chính đang mở sẵn không lấy quyền sửa của khung khác.
+// Tới Doc: đang mở thì tới khung đó và đặt làm chính; chưa mở thì thay Doc của khung Chính; không còn khung Chính
+// thì vào ô trống của tab đang xem, hết ô thì tab mới. Khung Chính đang mở sẵn không lấy quyền sửa của khung khác.
 export function placeDoc(space: Workspace, doc: NewFrame): Workspace {
   for (const tab of space.tabs) {
     const frame = tab.frames.find((item) => holdsDoc(item, doc));
@@ -504,8 +530,8 @@ export function placeDoc(space: Workspace, doc: NewFrame): Workspace {
   return frame ? setMain(opened, frame.id) : opened;
 }
 
-// Quay lại Soạn thảo ở địa chỉ của bản chính: tới khung đang sửa, dù ở tab khác, để viết tiếp được ngay (Quyết định
-// TL 28/12, #834). Bản chính và quyền sửa giữ nguyên. Doc khác bản chính, hoặc không khung nào đang sửa, thì như
+// Quay lại Soạn thảo ở địa chỉ của khung Chính: tới khung đang sửa, dù ở tab khác, để viết tiếp được ngay (Quyết định
+// TL 28/12, #834). Khung Chính và quyền sửa giữ nguyên. Doc khác khung Chính, hoặc không khung nào đang sửa, thì như
 // `placeDoc`.
 export function returnToDoc(space: Workspace, doc: NewFrame): Workspace {
   const main = findMain(space);
@@ -635,6 +661,36 @@ function layoutForNext(
   );
 }
 
+// Hai bản so sánh có đủ chỗ đọc ở ô thứ `index` của tab không.
+const comparisonFits = (
+  tab: StudioTab,
+  layout: LayoutId,
+  index: number,
+  size: Size,
+  frameGap: FrameGap,
+): boolean => {
+  const { cells } = placeFrames(layout, tab.ratios, size, frameGap);
+  return compareFits(cells[frameCell(index, cells.length)]?.width ?? 0);
+};
+
+// So sánh không chen vào khung hẹp, và không hỏi: thiếu chỗ thì mở ở tab mới (P-E25, P-F69).
+export function planComparison(
+  space: Workspace,
+  docId: string,
+  size: Size,
+  snapshot: FrameSnapshot,
+): FramePlan {
+  const plan = planFrame(space, docId, size, snapshot);
+  if (plan.kind === "ask") return { kind: "new_tab" };
+  const tab =
+    plan.kind === "open" && space.tabs.find(({ id }) => id === plan.tabId);
+  return plan.kind === "open" &&
+    tab &&
+    !comparisonFits(tab, plan.layout, tab.frames.length, size, space.frameGap)
+    ? { kind: "new_tab" }
+    : plan;
+}
+
 // Việc phải làm khi có yêu cầu mở một Doc thành khung phụ; `size` là vùng khung lúc yêu cầu.
 export function planFrame(
   space: Workspace,
@@ -646,7 +702,7 @@ export function planFrame(
   const opened = findDoc(space, docId, snapshot, screen);
   if (opened) return { kind: "reveal", frameId: opened.frame.id };
   const active = activeTab(space);
-  // Tab là một màn không chứa khung: khung phụ mở cạnh bản chính.
+  // Tab là một màn không chứa khung: khung phụ mở cạnh khung Chính.
   const tab = active.viewId === null ? active : findMain(space)?.tab;
   if (!tab) return { kind: "new_tab" };
   if (tab.frames.length >= MAX_FRAMES) {
@@ -689,7 +745,7 @@ export function openFrameInNewTab(
 // ID khung là `f<số>`; so theo số vì chuỗi «f10» đứng trước «f9».
 const frameOrder = (frame: Frame) => Number(frame.id.slice(1));
 
-// Khung phụ mở gần nhất thay được: không phải bản chính, không giữ quyền sửa.
+// Khung phụ mở gần nhất thay được: không phải khung Chính, không giữ quyền sửa.
 export function replaceableFrame(
   space: Workspace,
   tabId: string,

@@ -8,9 +8,9 @@ use lilikan_core::{
         n3_editor::{
             self, DocTarget, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
             EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
-            EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
-            EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
-            EdResumeSetRes, SaveKind,
+            EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocLanguageSetReq,
+            EdDocLanguageSetRes, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
+            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
         },
     },
 };
@@ -19,7 +19,10 @@ use serde_json::Value;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::state::{AppState, EditGrant, Session};
+use crate::{
+    module_hooks,
+    state::{AppState, EditGrant, Session},
+};
 
 mod outages;
 pub(crate) use outages::SaveOutages;
@@ -90,7 +93,9 @@ pub(crate) fn ed_doc_open(
         None
     };
     let (target, is_main_pane) = (req.target, req.is_main_pane);
-    let res = match session.editor.ed_doc_open(req) {
+    let opened = session.editor.ed_doc_open(req);
+    report_damaged_history(&state, &session);
+    let res = match opened {
         Ok(res) => res,
         Err(error) => {
             if let Some(taken) = taken {
@@ -277,12 +282,50 @@ pub(crate) fn ed_doc_rename(
     state.session()?.editor.ed_doc_rename(req)
 }
 
+/// Đổi ngôn ngữ của Chương hoặc Bản thảo. Như đổi tên, không chạm quyền sửa nên chữ chưa lưu vẫn lưu tiếp được.
+#[tauri::command]
+pub(crate) fn ed_doc_language_set(
+    state: State<'_, AppState>,
+    req: EdDocLanguageSetReq,
+) -> Result<EdDocLanguageSetRes, AppError> {
+    let session = state.session()?;
+    let target = DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    };
+    let res = session
+        .editor
+        .ed_doc_language_set(req, module_hooks::DOC_LANGUAGE)?;
+    if matches!(res, EdDocLanguageSetRes::Saved { .. }) {
+        session.automatic.note_saved(target);
+    }
+    Ok(res)
+}
+
 #[tauri::command]
 pub(crate) fn ed_resume_get(
     state: State<'_, AppState>,
     req: EdResumeGetReq,
 ) -> Result<EdResumeGetRes, AppError> {
-    state.session()?.editor.ed_resume_get(req)
+    let session = state.session()?;
+    let result = session.editor.ed_resume_get(req);
+    report_damaged_history(&state, &session);
+    result
+}
+
+/// Để lại một dòng chẩn đoán cho mỗi mốc cũ hỏng mà lượt mở vừa bỏ qua (P-G40).
+fn report_damaged_history(state: &AppState, session: &Session) {
+    let codes = session.editor.take_damaged_history();
+    if codes.is_empty() {
+        return;
+    }
+    if let Ok(recorder) = state.lock_recorder()
+        && let Some(recorder) = recorder.as_ref()
+    {
+        for code in &codes {
+            recorder.damaged_revision(code);
+        }
+    }
 }
 
 #[tauri::command]

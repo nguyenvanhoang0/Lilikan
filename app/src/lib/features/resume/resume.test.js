@@ -209,17 +209,22 @@ const fold = (widths, available) =>
     24,
   );
 
-test("moves items into the overflow menu from the end, words last", () => {
-  const widths = { words: 100, paragraph: 80, version: 60 };
+test("moves items into the overflow menu from the end, words then the version last", () => {
+  const widths = { words: 100, paragraph: 80, ideas: 60 };
   assert.deepEqual(fold(widths, 243), []);
   // Thiếu một px: phải chừa thêm chỗ cho nút ⋯.
-  assert.deepEqual(fold(widths, 242), ["version"]);
-  assert.deepEqual(fold(widths, 206), ["paragraph", "version"]);
-  assert.deepEqual(fold(widths, 10), ["words", "paragraph", "version"]);
+  assert.deepEqual(fold(widths, 242), ["ideas"]);
+  assert.deepEqual(fold(widths, 206), ["paragraph", "ideas"]);
+  assert.deepEqual(fold(widths, 10), ["words", "paragraph", "ideas"]);
   assert.deepEqual(fold({}, 0), []);
-  // Số tiếng đứng sau hai mục mang tên nhưng vào ⋯ sau cùng.
+  // Số tiếng đứng sau hai mục mang tên nhưng vào ⋯ sau chúng; Phiên bản sau cùng (phiếu P-F69).
   const named = { edit_right: 100, main_version: 90, words: 80, version: 60 };
-  assert.deepEqual(fold(named, 107), ["edit_right", "main_version", "version"]);
+  assert.deepEqual(fold(named, 268), ["main_version"]);
+  assert.deepEqual(fold(named, 267), ["edit_right", "main_version"]);
+  assert.deepEqual(fold(named, 167), ["edit_right", "main_version"]);
+  assert.deepEqual(fold(named, 166), ["edit_right", "main_version", "words"]);
+  assert.deepEqual(fold(named, 86), ["edit_right", "main_version", "words"]);
+  assert.equal(fold(named, 85).length, 4);
 });
 
 test("long names shrink to 160 px before any item folds", () => {
@@ -247,10 +252,21 @@ test("a tab named after its document is written once, the tip has the full name"
   );
   assert.equal(
     say(itemTip("main_version", VALUES)),
-    "Tab đang chứa bản chính: Cầu Bến Gió",
+    "Tab có khung Chính: Cầu Bến Gió",
   );
   assert.equal(
     say(itemTip("words", VALUES)),
     "Số tiếng của tài liệu đang viết",
   );
+});
+
+test("the version names the main version", () => {
+  const text = (extra) =>
+    say(itemText("version", { version: "v2", isMainVersion: false, ...extra }));
+  assert.equal(text({ mainVersion: "v1" }), "v2 · bản chính là v1");
+  assert.equal(
+    text({ isMainVersion: true, mainVersion: "v2" }),
+    "v2 · bản chính",
+  );
+  assert.equal(text({}), "v2");
 });

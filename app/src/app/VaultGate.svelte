@@ -20,8 +20,14 @@
     onconnected: (folder: string) => void;
     openingVault: boolean;
     vaultLookupError: unknown;
+    // Lỗi mở hộp chọn thư mục từ hộp hỏi của màn này.
+    pickError: unknown;
     // Lỗi của lượt mở kho, chỉ hiện ở màn `failed` (P-F28).
     failure: unknown;
+    // Lỗi của lượt tự có kho lúc khởi động, khi máy chưa mở được kho nào (phiếu P-E78, ca 5).
+    firstVaultError: unknown;
+    // Kho đã dựng mà lần mở đầu chưa xong; rỗng khi chưa dựng được.
+    unfinishedFolder: string | null;
     canRetry: boolean;
     // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
     neverOpened: boolean;
@@ -42,7 +48,10 @@
     onconnected,
     openingVault,
     vaultLookupError,
+    pickError,
     failure,
+    firstVaultError,
+    unfinishedFolder,
     canRetry,
     neverOpened,
     open,
@@ -57,6 +66,7 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
+  const pickerError = $derived(desktopError ?? pickError);
   let relink = $state(false);
   let rebuild = $state(false);
   let recoveryBusy = $state(false);
@@ -72,6 +82,18 @@
       failure.code === ERROR_CODE["vault.format_newer"],
   );
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
+
+  // Lý do nói theo việc dựng kho; mã khác, và lỗi của kho đã dựng, dùng câu chung của mã.
+  const FIRST_VAULT_REASONS: Record<string, string> = {
+    "io.permission": "shell.vault.first_permission",
+    "io.unreadable": "shell.vault.first_unusable",
+    "conflict.state": "shell.vault.first_names_taken",
+  };
+  const firstVaultReason = $derived.by(() => {
+    if (unfinishedFolder !== null || !isAppError(firstVaultError)) return;
+    const key = FIRST_VAULT_REASONS[firstVaultError.code];
+    return key === undefined ? undefined : t(key);
+  });
 
   export function focusPrimary() {
     primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
@@ -141,6 +163,18 @@
   </h1>
   {#if screen === "closed"}
     <p>{t("shell.vault.empty_description")}</p>
+    {#if firstVaultError !== null}
+      <div class="first-error" data-first-vault-error>
+        <p>
+          {#if unfinishedFolder === null}
+            {t("shell.vault.first_failed")}
+          {:else}
+            {@render pathText("shell.vault.first_unopened", unfinishedFolder)}
+          {/if}
+        </p>
+        <ErrorState error={firstVaultError} message={firstVaultReason} />
+      </div>
+    {/if}
   {:else if screen === "failed"}
     {#if folder !== null}<p><b>{folder}</b></p>{/if}
     <div class="cause"><ErrorState error={failure} /></div>
@@ -327,8 +361,8 @@
       />
     </div>
   {/if}
-  {#if desktopError !== null}
-    <div class="below"><ErrorState error={desktopError} /></div>
+  {#if pickerError !== null}
+    <div class="below"><ErrorState error={pickerError} /></div>
   {/if}
 </main>
 
@@ -345,6 +379,12 @@
     color: var(--color-text);
     font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
     overflow-wrap: anywhere;
+  }
+
+  .first-error {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
   }
 
   .badge {

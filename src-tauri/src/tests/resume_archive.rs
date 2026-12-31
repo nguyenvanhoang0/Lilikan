@@ -69,7 +69,7 @@ impl Case {
 /// So với tệp mẫu, ID thật của mục được thay bằng `<item>`.
 fn assert_matches_sample(name: &str, found: &Value, item: &Value) {
     let samples: Value = serde_json::from_str(include_str!(
-        "../../../app/tests/fixtures/p-f20/resume-archive.json"
+        "../../../docs/phat-trien/hop-dong/mau-viet-tiep/resume-archive.json"
     ))
     .unwrap();
     let text = found.to_string().replace(item.as_str().unwrap(), "<item>");
@@ -91,6 +91,27 @@ fn the_only_chapter_archived_before_reopening() {
     case.archive(&chapter["chapter_id"]);
     let (app, found) = case.reopened(root.path());
     assert_matches_sample("chapter", &found, &chapter["chapter_id"]);
+    // Mở lại hay đặt điểm vào Chương đã cất: cùng một lỗi, cầu mẫu cũng so với tệp này.
+    let mut open = json!({ "context_id": target["context_id"], "doc_id": target["doc_id"], "pane_id": PANE_ID,
+                           "is_main_pane": true, "workspace_key": WORKSPACE_KEY, "continue_writing": false });
+    assert_eq!(
+        app.invoke("ed_doc_open", open.clone()).unwrap_err(),
+        found["reason"]
+    );
+    open["workspace_key"] = Value::Null;
+    let tip = app.call("ed_doc_open", open);
+    for scope in [
+        json!({ "kind": "space" }),
+        json!({ "kind": "doc", "target": target }),
+    ] {
+        let refused = app.invoke(
+            "ed_resume_set",
+            json!({ "op_id": op(), "workspace_key": WORKSPACE_KEY, "scope": scope,
+                    "point": { "target": target, "version_id": tip["version_id"],
+                               "revision_id": tip["revision_id"], "caret": null, "scroll_ratio": null } }),
+        );
+        assert_eq!(refused.unwrap_err(), found["reason"]);
+    }
     let rows = app.call("vault_archive_list", json!({ "limit": 24 }));
     assert_eq!(
         rows["items"][0]["object_id"],

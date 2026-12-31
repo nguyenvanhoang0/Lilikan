@@ -1,6 +1,7 @@
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 
@@ -254,7 +255,7 @@ test("a side frame can become the main copy or change places from the palette", 
   page,
 }) => {
   await openStory(page, 2, 2);
-  await runCommand(page, "dat lam chinh");
+  await runCommand(page, "dua vao khung chinh");
   await expect(anyPalette(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await besideChapter(page, "Tên 1");
@@ -262,7 +263,7 @@ test("a side frame can become the main copy or change places from the palette", 
   await runCommand(page, "doi cho");
   await expect(frame(page, "Tên 1")).toHaveAttribute("data-cell", "0");
   await frame(page, "Tên 1").locator("[data-frame-body]").focus();
-  await runCommand(page, "dat lam chinh");
+  await runCommand(page, "dua vao khung chinh");
   await expect(title(page)).toHaveText("Tên 1");
 });
 
@@ -277,7 +278,7 @@ test("moving frames is offered only for the tab on screen", async ({
   await expect(
     page.locator("[data-panel]:not([inert]) [data-cell]"),
   ).toHaveCount(2);
-  for (const name of ["Đổi chỗ", "Đặt làm chính"]) {
+  for (const name of ["Đổi chỗ", "Đưa vào khung Chính"]) {
     await page.keyboard.press("Control+Shift+P");
     await page.keyboard.type(`>${name}`);
     await expect(rows(page).filter({ hasText: name })).toHaveCount(0);
@@ -327,7 +328,7 @@ test("three thousand chapters: fast typing keeps every letter", async ({
 test("a chapter renamed a moment ago shows its new name", async ({ page }) => {
   await openStory(page, 2, 2);
   await ipcOf(page).hold("libChapterUpdate");
-  await title(page).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type("Bến mới");
   // Chưa bấm Enter: mở khung làm ô tên mất focus nên tên được lưu. Lượt lưu còn chạy thì danh sách phải chờ nó.
   await page.keyboard.press("Control+p");
@@ -711,7 +712,7 @@ test("P-E84 case 7: beside a Library draft the cell offers the Library's other d
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Nước lên.");
   await expect(saved(page)).toContainText("Đã lưu trên máy");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await button(page, "+ Tạo nháp").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Nước ròng.");

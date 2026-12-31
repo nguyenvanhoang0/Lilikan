@@ -138,6 +138,30 @@ pub(crate) fn wiki_profile_restore(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_share(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileShareReq,
+) -> Result<commands::WikiProfileShareRes, AppError> {
+    commands::wiki_profile_share(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_unshare(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileUnshareReq,
+) -> Result<commands::WikiProfileUnshareRes, AppError> {
+    commands::wiki_profile_unshare(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_copy(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileCopyReq,
+) -> Result<commands::WikiProfileCopyRes, AppError> {
+    commands::wiki_profile_copy(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_add(
     state: State<'_, AppState>,
     req: commands::WikiSectionAddReq,
@@ -247,6 +271,30 @@ pub(crate) fn wiki_text_link_relink(
     req: commands::WikiTextLinkRelinkReq,
 ) -> Result<commands::WikiTextLinkRelinkRes, AppError> {
     commands::wiki_text_link_relink(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_candidate_list(
+    state: State<'_, AppState>,
+    req: commands::WikiCandidateListReq,
+) -> Result<commands::WikiCandidateListRes, AppError> {
+    commands::wiki_candidate_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_candidate_decide(
+    state: State<'_, AppState>,
+    req: commands::WikiCandidateDecideReq,
+) -> Result<commands::WikiCandidateDecideRes, AppError> {
+    commands::wiki_candidate_decide(&state.session()?.vault, req, utc_now_ms()?, MERGE)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_review_next(
+    state: State<'_, AppState>,
+    req: commands::WikiReviewNextReq,
+) -> Result<commands::WikiReviewNextRes, AppError> {
+    commands::wiki_review_next(&state.session()?.vault, req)
 }
 
 /// Doc và chỗ chọn lấy từ M1 theo đúng mốc màn đã xem; M2 so mốc đó với mốc hiện hành khi ghi.

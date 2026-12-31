@@ -1,7 +1,14 @@
 <!-- Vùng viết một Doc (phiếu P-B04). Thanh công cụ do nơi dùng dựng, gọi lệnh qua docEditor(). -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import { t } from "../i18n/translate";
+  import { showToast } from "../shell/toast";
   import type { EditMark } from "./activity-marks";
+  import {
+    DEFAULT_AUTO_PAIR,
+    DEFAULT_QUOTE_STYLE,
+    type QuoteStyle,
+  } from "./auto-pair";
   import {
     createDocEditor,
     type DocContent,
@@ -11,26 +18,54 @@
     DEFAULT_SCENE_BREAK_BACKSPACE,
     type SceneBreakBackspace,
   } from "./extensions";
+  import type { LinkChoice, LinkTarget } from "./link";
+  import LinkDialog from "./LinkDialog.svelte";
+  import { openLink } from "./open-link";
 
   interface Props {
     content?: DocContent;
     label: string;
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
+    // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì dùng mặc định.
+    autoPair?: boolean;
+    quoteStyle?: QuoteStyle;
     onChange?: (content: DocContent, marks: EditMark[]) => void;
     // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
     topInset?: () => number;
   }
 
-  let { content, label, lang, sceneBreakBackspace, onChange, topInset }: Props =
-    $props();
+  let {
+    content,
+    label,
+    lang,
+    sceneBreakBackspace,
+    autoPair,
+    quoteStyle,
+    onChange,
+    topInset,
+  }: Props = $props();
 
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
+  let foreign = $state(false);
+  // Đang mở hộp Liên kết cho phần chữ này.
+  let linking = $state.raw<LinkTarget | null>(null);
 
   // Nơi dùng (thanh công cụ, luồng lưu) lấy editor để gọi lệnh.
   export function docEditor(): DocEditor | null {
     return instance;
+  }
+
+  function closeLink(choice: LinkChoice | null): void {
+    const target = linking;
+    linking = null;
+    if (instance === null || target === null) return;
+    const { editor, format } = instance;
+    if (choice?.href === null) format.removeLink(target);
+    else if (choice) format.setLink(target, choice.href, choice.label);
+    // Trình duyệt trả focus mà không trả con trỏ: đặt lại theo vùng chọn của bài.
+    editor.view.focus();
   }
 
   onMount(() => {
@@ -41,9 +76,18 @@
       label,
       lang,
       sceneBreakBackspace,
+      autoPair,
+      quoteStyle,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
+      onLinkRequest: () => (linking = instance?.format.linkTarget() ?? null),
+      onLinkOpen: (href) => {
+        openLink(href).catch(() => {
+          showToast({ message: t("studio.link.open_failed") });
+        });
+      },
     });
+    foreign = instance.isForeign();
     return () => {
       instance?.destroy();
       instance = null;
@@ -63,11 +107,39 @@
       sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
     );
   });
+  $effect(() => {
+    instance?.setAutoPair(autoPair ?? DEFAULT_AUTO_PAIR);
+  });
+  $effect(() => {
+    instance?.setQuoteStyle(quoteStyle ?? DEFAULT_QUOTE_STYLE);
+  });
 </script>
 
+{#if foreign}
+  <p class="foreign" role="status">{t("studio.editor.newer_version")}</p>
+{/if}
 <div class="doc-editor" bind:this={host}></div>
+{#if linking}
+  <LinkDialog
+    target={linking}
+    onclose={(choice: LinkChoice | null) => closeLink(choice)}
+  />
+{/if}
 
 <style>
+  .foreign {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .doc-editor :global(a) {
+    color: var(--color-accent);
+    cursor: inherit;
+    text-decoration: underline;
+  }
+
   .doc-editor {
     font-family: var(--font-writing);
     font-size: var(--font-size-writing);

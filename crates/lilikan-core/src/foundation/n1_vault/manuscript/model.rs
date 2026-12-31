@@ -1,6 +1,6 @@
 //! Danh sách khối đọc được từ một tệp rời, chưa tách Chương.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 use unicode_normalization::{UnicodeNormalization, char::canonical_combining_class, is_nfc};
 
@@ -42,9 +42,11 @@ pub enum Loss {
     TrackedChange,
     /// Phông, cỡ, màu, chỉ số trên dưới: bỏ dạng, giữ chữ. Số lượng là số đoạn chữ.
     TextStyle,
+    /// Gạch chân ở tên Chương, Quyển: tên không mang dạng chữ.
     Underline,
+    /// Gạch ngang ở tên Chương, Quyển.
     Strikethrough,
-    /// Liên kết: giữ chữ, bỏ địa chỉ.
+    /// Liên kết có địa chỉ không được phép, hoặc nằm ở tên: giữ chữ, bỏ địa chỉ.
     Link,
     /// Hộp chữ: chữ thành đoạn ngay sau đoạn neo.
     TextBox,
@@ -92,10 +94,14 @@ impl Report {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Marks {
+    /// Địa chỉ đã qua `link_address`.
+    pub link: Option<Arc<str>>,
     pub bold: bool,
     pub italic: bool,
+    pub underline: bool,
+    pub strike: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -198,7 +204,9 @@ pub(super) fn finish(mut block: Block, budget: &mut Budget) -> Result<Block, App
     let mut bytes = size_of::<Block>() + block.label.as_deref().map_or(0, str::len);
     for inline in &mut block.content {
         bytes += size_of::<Inline>();
-        if let Inline::Text { text, .. } = inline {
+        if let Inline::Text { text, marks } = inline {
+            // Cây nội dung chép địa chỉ vào từng nút chữ, nên một địa chỉ dài dùng nhiều lần tính đủ.
+            bytes += marks.link.as_deref().map_or(0, str::len);
             if !text.is_ascii() && !is_nfc(text) {
                 *text = text.nfc().collect();
             }

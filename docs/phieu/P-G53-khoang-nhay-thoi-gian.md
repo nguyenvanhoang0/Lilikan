@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:10 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16.
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
@@ -28,7 +28,7 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 2. Thiếu một trong các điều trên thì không gắn, không hỏi, không thành việc.
 3. Nhãn không đổi giờ của cảnh nào, và không tính là lỗi hay việc phải làm.
 4. Tác giả đánh dấu hay bỏ dấu bằng tay thì thắng phép tự gắn.
-5. Quy ước của Truyện để trống sẵn. Lilikan không đặt con số nào thay tác giả.
+5. Quy ước của Truyện để trống sẵn; để trống thì mọi khoảng chắc chắn đều có nhãn, đã đặt thì chỉ khoảng dài hơn quy ước. Lilikan không đặt con số nào thay tác giả.
 
 ## Bảng ca
 
@@ -38,6 +38,8 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 | 2 | Cảnh trước chưa ghi giờ cuối; cảnh sau cách 5 ngày; chưa có quy ước | không gắn; giờ cuối tạm tính như nay, vẫn vẽ là «tạm tính» |
 | 3 | Như ca 2, tác giả đặt quy ước «hơn 2 ngày là nhảy» | gắn «5 ngày sau», tính từ giờ đầu cảnh trước nên có chữ «khoảng»; không lấy giờ cảnh sau làm giờ cuối, và không mở việc thiếu giờ |
 | 4 | Quy ước «30 phút», «2 canh giờ», theo bậc của lịch đang dùng | nhận mọi số lớn hơn 0; đổi hay xóa quy ước thì nhãn đổi theo |
+| 4b | Có quy ước «hơn 2 ngày»; hai cảnh ghi đủ giờ, cách nhau 30 phút | không có nhãn: đã có quy ước thì chỉ khoảng dài hơn quy ước mới có. Nhãn tác giả tự đánh dấu vẫn hiện; xóa quy ước thì nhãn «30 phút sau» trở lại |
+| 4c | Mở lại ô quy ước đã nhập «2 canh giờ»; đổi sang lịch khác | hiện lại đúng «2 canh giờ»; giữ độ dài, hiện thêm «khoảng … theo lịch này» |
 | 5 | Cuối chỉ ghi tới «ngày 278», cảnh kế «ngày 280»; cảnh kế «ngày 278» | gắn «khoảng 1 ngày sau»; không gắn |
 | 6 | Cảnh kế sớm hơn (hồi tưởng); trùng giờ; cảnh ở dòng thời gian khác | không gắn |
 | 7 | Giữa hai cảnh có Chương chưa chia cảnh | không gắn: Lilikan không biết Chương đó kể lúc nào |
@@ -56,8 +58,8 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): bảng giữ dấu theo cặp (cảnh trước, cảnh kế).
 - Lõi trả một danh sách khoảng nhảy theo mạch kể: cặp cảnh, độ dài nhỏ nhất, chắc chắn hay ước chừng, và nguồn (tự gắn, quy ước, tác giả). Màn không tự tính. So giờ bằng đúng phép so khoảng của [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md).
-- Quy ước dùng cột `gap_threshold_min` và `cal_origin_set` sẵn có. Lệnh mới: `cal_time_skip_set` { `op_id`, `context_id`, `before_scene_id`, `after_scene_id`, `mark` (có, không, tự xét), `note` }, trả thay đổi để Hoàn tác.
-- Ca 3 đổi Bất biến 4 và ca 10 của [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md): cảnh kế xa quá quy ước là khoảng nhảy, không còn là việc thiếu giờ. Kể ca đổi kỳ vọng ở Bàn giao.
+- Quy ước dùng cột `gap_threshold_min` và `cal_origin_set` sẵn có; cùng migration thêm chỗ giữ số, bậc và lịch lúc nhập để hiện lại. So sánh vẫn theo phút. Lệnh mới: `cal_time_skip_set` { `op_id`, `context_id`, `before_scene_id`, `after_scene_id`, `mark` (có, không, tự xét), `note` }, trả thay đổi để Hoàn tác.
+- Khoảng nhảy không là việc thiếu giờ: [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) đã làm đúng vậy từ trước.
 - Nhãn là một dòng chữ nhỏ giữa hai cảnh ở Timeline và cột Timeline, không phải thẻ; độ dài đọc theo lịch đang hiện. Trục thời gian thế giới giữ khoảng trống thật. Màn đặt quy ước theo [P-T24](P-T24-thiet-ke-man-su-kien.md) khi có, chưa có thì ở Bộ lịch, ghi Chỗ lệch với A16.
 
 ## Miền hỗ trợ

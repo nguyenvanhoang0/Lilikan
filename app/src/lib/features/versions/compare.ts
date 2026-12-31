@@ -128,6 +128,9 @@ export interface TextRun {
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strike: boolean;
+  readonly link: boolean;
 }
 
 // Chữ của một đoạn, tách theo định dạng để vẽ.
@@ -137,7 +140,14 @@ export function runsOf(node: JsonValue): TextRun[] {
     if (typeof text !== "string") return runsOf(child);
     const names = Array.isArray(marks) ? marks.map(typeOf) : [];
     return [
-      { text, bold: names.includes("bold"), italic: names.includes("italic") },
+      {
+        text,
+        bold: names.includes("bold"),
+        italic: names.includes("italic"),
+        underline: names.includes("underline"),
+        strike: names.includes("strike"),
+        link: names.includes("link"),
+      },
     ];
   });
 }

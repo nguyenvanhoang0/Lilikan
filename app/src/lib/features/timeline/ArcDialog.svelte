@@ -40,7 +40,8 @@
   let list = $state<HTMLElement>();
   const removed = new SvelteSet<string>();
 
-  const members = $derived(
+  // Giữ thành viên lúc mở hộp: lượt sửa sau một lượt chưa rõ kết quả phải tính từ cùng một mốc.
+  const members = untrack(() =>
     arc ? arcMembers(board, arc.arc_id) : { chapters: [], scenes: [] },
   );
   const rows = $derived(

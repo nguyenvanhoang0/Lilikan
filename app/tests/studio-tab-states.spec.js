@@ -1,6 +1,7 @@
 // Tab và khung nói rõ trạng thái (phiếu P-F10, Bảng ca hàng 1 đến 10), trên Soạn thảo thật với bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
@@ -51,12 +52,12 @@ async function openStory(page, titles, paragraphs = 1) {
         `Chữ của ${title}.${paragraphs > 1 ? " Dòng dài để xuống hàng khi khung hẹp lại.".repeat(6) : ""}`,
       );
     }
-    await heading(page).getByRole("button").click();
+    await paperName(page).click();
     await page.keyboard.type(title);
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText(title);
     if (title !== titles.at(-1))
-      await page.getByRole("link", { name: /^← / }).click();
+      await page.getByRole("link", { name: /^(← |Về )/ }).click();
   }
   await expect(writing(page)).toBeVisible();
 }
@@ -325,7 +326,7 @@ test("rows 5 and 6: commands that cannot run are hidden, or say why", async ({
   await expect(side.getByText("⇥")).toHaveCount(0);
   await side.getByRole("button", { name: /^Lệnh của khung Phụ/ }).click();
   await expect(page.getByRole("menuitem")).toHaveText([
-    /Đặt làm chính/,
+    /Đưa vào khung Chính/,
     /Đổi chỗ/,
     /Đóng khung Phụ/,
   ]);
@@ -339,13 +340,13 @@ test("rows 5 and 6: commands that cannot run are hidden, or say why", async ({
   await pickLayout(page, "Hai cột");
   await emptyCell(page).getByRole("button", { name: /Một$/ }).click();
   const reason = "Kho đang mở chỉ để đọc nên không sửa được ở đây";
-  for (const name of ["Sửa ở đây", "Đặt làm chính"]) {
+  for (const name of ["Sửa ở đây", "Đưa vào khung Chính"]) {
     await expect(button(side, name)).toBeDisabled();
     await expect(button(side, name)).toHaveAttribute("title", reason);
   }
   await side.getByRole("button", { name: /^Lệnh của khung Phụ/ }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Đặt làm chính" }),
+    page.getByRole("menuitem", { name: "Đưa vào khung Chính" }),
   ).toHaveAccessibleDescription(reason);
 });
 

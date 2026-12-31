@@ -1,0 +1,136 @@
+//! Ghi thiết lập nghiệp vụ riêng của một Truyện hoặc Quyển (P-C40).
+
+use rusqlite::{OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use ts_rs::TS;
+
+use super::{
+    ScopeTarget,
+    catalog::{catalog, invalid},
+    scope::{Effective, ScopeSource, decode, scope_path, selections_at},
+};
+use crate::{
+    common::{UtcMs, error::AppError, id::OpId, language::is_well_formed},
+    foundation::n1_vault::{
+        core_events::{NewCoreEvent, append_core_event},
+        storage::{DbFile, Vault},
+    },
+};
+
+// Loại riêng: lượt hoàn tác công cụ coi mọi nội dung lạ ở `scope.level_changed` là đã chạm.
+const SETTING_CHANGED: &str = "scope.setting_changed";
+const LANG_DEFAULT: &str = "lang.default";
+
+/// Yêu cầu cfg_scope_set. Giữ op_id khi gửi lại cùng yêu cầu.
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export)]
+pub struct CfgScopeSetReq {
+    pub op_id: OpId,
+    /// Truyện hoặc Quyển. Chưa nhận Thư viện.
+    pub target: ScopeTarget,
+    /// Khóa ở `[setting.scope]`. Nay chỉ nhận `lang.default`.
+    pub key: String,
+    /// Giá trị riêng, hoặc `null` để bỏ giá trị riêng và theo cấp trên.
+    pub value: Value,
+}
+
+/// Giá trị hiệu lực sau lệnh, như một mục `settings` của cfg_scope_get.
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
+pub struct CfgScopeSetRes {
+    pub value: Value,
+    pub source: ScopeSource,
+}
+
+/// Đặt hoặc bỏ giá trị riêng và ghi một sự kiện cùng giao dịch. Dòng không đổi thì không ghi gì.
+/// Đích, khóa, giá trị sai trả `input.invalid`; đích vắng hoặc ở Lưu trữ trả `notfound.*`;
+/// op_id đã dùng cho nội dung khác trả `conflict.state`.
+pub fn cfg_scope_set(
+    vault: &Vault,
+    req: CfgScopeSetReq,
+    now: UtcMs,
+) -> Result<CfgScopeSetRes, AppError> {
+    validate(&req)?;
+    let catalog = catalog()?;
+    let CfgScopeSetReq {
+        op_id,
+        target,
+        key,
+        value,
+    } = req;
+    let id = target.id();
+    let payload = json!({ "op_id": op_id, "key": key, "value": value });
+    vault.write(DbFile::Workspace, |tx| {
+        let path = scope_path(tx, target)?;
+        let recorded: Option<(Option<[u8; 16]>, String)> = tx
+            .query_row(
+                "SELECT object_id, payload FROM core_events
+                 WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
+                params![SETTING_CHANGED, op_id.0.to_string()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((object_id, recorded)) = recorded {
+            if object_id != Some(*id.as_bytes()) || decode::<Value>(&recorded)? != payload {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Operation ID was used for another change"));
+            }
+        } else {
+            let changed = if value.is_null() {
+                tx.execute(
+                    "DELETE FROM scope_settings
+                     WHERE target_id = ?1 AND target_kind = ?2 AND setting_key = ?3",
+                    params![id.as_bytes(), target.kind(), key],
+                )?
+            } else {
+                tx.execute(
+                    "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                     VALUES (?1, ?2, ?3, ?4, ?5)
+                     ON CONFLICT (target_id, setting_key) DO UPDATE SET
+                         value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
+                     WHERE scope_settings.value <> excluded.value",
+                    params![id.as_bytes(), target.kind(), key, value.to_string(), now],
+                )?
+            };
+            if changed != 0 {
+                append_core_event(
+                    tx,
+                    &NewCoreEvent {
+                        event_kind: SETTING_CHANGED,
+                        scope_id: Some(path.scope_id()),
+                        context_id: None,
+                        object_id: Some(id),
+                        object_kind: Some(target.kind()),
+                        payload: Some(&payload),
+                    },
+                    now,
+                )?;
+            }
+        }
+        let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
+            .settings
+            .remove(&key)
+            .ok_or_else(|| {
+                AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
+            })?;
+        Ok(CfgScopeSetRes { value, source })
+    })
+}
+
+/// Chỉ khóa đã có phần đọc mới ghi được. Mở thêm khóa thì thêm phép kiểm giá trị của khóa đó ở đây.
+fn validate(req: &CfgScopeSetReq) -> Result<(), AppError> {
+    if req.key != LANG_DEFAULT {
+        return Err(invalid(
+            "key",
+            format!("Scope setting {} cannot be set", req.key),
+        ));
+    }
+    if matches!(req.target, ScopeTarget::Library(_)) {
+        return Err(invalid("target", "Library settings cannot be set"));
+    }
+    if !req.value.is_null() && !req.value.as_str().is_some_and(is_well_formed) {
+        return Err(invalid("value", "Malformed language tag"));
+    }
+    Ok(())
+}

@@ -46,6 +46,8 @@ mod archive_doc;
 
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
+// Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
+mod scope_setting;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
@@ -60,6 +62,9 @@ mod rename;
 mod drafts;
 mod edit_rights;
 
+// Mốc cũ hỏng không chặn lượt mở (P-G40).
+mod damaged_history;
+
 mod idea;
 
 // Ảnh bìa: nhập, liệt kê và đọc ảnh (P-B58).
@@ -67,9 +72,16 @@ mod image;
 // Điểm nối chung và lượt xét lại (P-A84).
 pub(crate) mod module_hooks;
 
+// Lần đầu mở app tự có kho (P-E78).
+mod first_run;
+
+// Phục hồi cạnh kho đang có, danh sách kho và kho chính (P-G43).
+mod side_vault;
+
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;
+mod relation;
 mod resume_archive;
 mod search;
 mod search_sources;

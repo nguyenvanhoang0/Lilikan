@@ -26,8 +26,14 @@ function targetLabel(
 }
 
 // Ý của Thư viện gắn được vào nhiều Truyện nên dòng ghi thêm tên Truyện.
-export function toUse(item: IdeaUseItem, ideaScope: string): IdeaUse {
+// `hasTimeline` cho biết Truyện nào đang bật Timeline.
+export function toUse(
+  item: IdeaUseItem,
+  ideaScope: string,
+  hasTimeline: (storyId: StoryId) => boolean = () => false,
+): IdeaUse {
   const kind = KINDS[item.target_kind] ?? "draft";
+  const story = item.story_id;
   return {
     use_id: item.use_id,
     target_id: item.target_id,
@@ -36,6 +42,12 @@ export function toUse(item: IdeaUseItem, ideaScope: string): IdeaUse {
       item.target_state === "available" ? "active" : item.target_state,
     use_code: item.use_code as UseCode,
     openable: item.target_state === "available" && item.open_doc_id !== null,
+    ...(kind === "scene" &&
+    item.target_state === "available" &&
+    story !== null &&
+    hasTimeline(story)
+      ? { timeline_story: story }
+      : {}),
     place:
       item.story_id !== null && item.story_id !== ideaScope
         ? (item.story_title ?? undefined)

@@ -48,20 +48,31 @@ export interface Placement {
 // L3 mục 7: ô lớn nhất giữ ít nhất 560 px, mọi ô còn lại 320 px.
 export const LARGE_MIN = 560;
 export const SMALL_MIN = 320;
+// P-F69: mỗi bản ở So sánh giữ ít nhất 320 px chữ. Khác `SMALL_MIN`, vốn là của cả ô khung.
+export const COMPARE_PANE_TEXT_MIN = 320;
+// Phần không phải chữ, theo token của `DocFrame` và `VersionPane`. Cả khung: viền, lề 2 × `--space-4`, khe `--space-4`.
+// Mỗi bản: viền, lề 2 × `--space-2`, lề đoạn 2 × `--space-2`, vạch dấu. Mỗi vùng cuộn thêm một thanh cuộn.
+const SCROLLBAR = 17;
+const COMPARE_FRAME_EDGE = 2 + 32 + 16 + SCROLLBAR;
+const COMPARE_PANE_EDGE = 2 + 16 + 16 + 2 + SCROLLBAR;
+
+// Ô rộng `width` có đủ chữ cho cả hai bản không.
+export const compareFits = (width: number): boolean =>
+  Math.floor((width - COMPARE_FRAME_EDGE) / 2) - COMPARE_PANE_EDGE >=
+  COMPARE_PANE_TEXT_MIN;
+
 // A1.2 #116: khung xếp chồng cao ít nhất 240 px.
 export const STACK_MIN = 240;
+// Hàng tab cao 44 px theo A0; cột công cụ nằm đè bắt đầu dưới hàng này.
+export const STRIP_HEIGHT = 44;
 // Mũi tên trên khe đổi 5 %.
 export const GRIP_STEP = 0.05;
-// Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau lề và khe, khi mức này cao hơn `STACK_MIN`.
+// Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau khe, khi mức này cao hơn `STACK_MIN`.
 const ROW_MIN_SHARE = 0.2;
 
-// `gap` bằng `--space-4`; bản sao là 18 px (ghi ở nợ hình).
-const SPACING: Readonly<
-  Record<FrameGap, { readonly gap: number; readonly pad: number }>
-> = {
-  gap: { gap: 16, pad: 16 },
-  line: { gap: 1, pad: 0 },
-};
+// Khe giữa hai khung; mép ngoài của vùng khung luôn sát (phiếu P-F63). `gap` bằng `--space-4`; bản sao là 18 px (ghi ở
+// nợ hình).
+const SPACING: Readonly<Record<FrameGap, number>> = { gap: 16, line: 1 };
 
 export const INITIAL_RATIOS: Readonly<Record<LayoutId, LayoutRatios>> = {
   one: { columns: [1], rows: [1] },
@@ -125,8 +136,8 @@ function availableOf(
   count: number,
   frameGap: FrameGap,
 ): number {
-  const { gap, pad } = SPACING[frameGap];
-  return Math.max(0, length - 2 * pad - gap * (count - 1));
+  const gap = SPACING[frameGap];
+  return Math.max(0, length - gap * (count - 1));
 }
 
 function columnsFit(layout: LayoutId, width: number, gap: FrameGap): boolean {
@@ -241,14 +252,13 @@ export function placeFrames(
   const layout = effectiveLayout(chosen, size, frameGap);
   const ratios = ratiosByLayout[layout] ?? INITIAL_RATIOS[layout];
   const { columns, rows } = measure(layout, size, frameGap, ratios);
-  // Một khung chiếm cả vùng, không lề ở cả hai kiểu khoảng cách.
-  const { gap, pad } = layout === "one" ? SPACING.line : SPACING[frameGap];
+  const gap = SPACING[frameGap];
   const inner = {
     width: sum(columns) + gap * (columns.length - 1),
     height: sum(rows) + gap * (rows.length - 1),
   };
   const start = (sizes: readonly number[], index: number) =>
-    pad + sum(sizes.slice(0, index)) + gap * index;
+    sum(sizes.slice(0, index)) + gap * index;
   const column = (index: number, top: number, height: number): Rect => ({
     left: start(columns, index),
     top,
@@ -272,7 +282,7 @@ export function placeFrames(
   const columnGrip = (index: number, height: number) =>
     grip("columns", index, {
       left: start(columns, index + 1) - gap,
-      top: pad,
+      top: 0,
       width: gap,
       height,
     });
@@ -285,8 +295,8 @@ export function placeFrames(
     return {
       layout,
       cells: [
-        column(0, pad, inner.height),
-        column(1, pad, upper),
+        column(0, 0, inner.height),
+        column(1, 0, upper),
         column(1, start(rows, 1), lower),
       ],
       grips: [columnGrip(0, inner.height), rowGrip(side, columns[1] ?? 0)],
@@ -297,16 +307,16 @@ export function placeFrames(
     return {
       layout,
       cells: [
-        column(0, pad, upper),
-        column(1, pad, upper),
-        { left: pad, top: start(rows, 1), width: inner.width, height: lower },
+        column(0, 0, upper),
+        column(1, 0, upper),
+        { left: 0, top: start(rows, 1), width: inner.width, height: lower },
       ],
-      grips: [columnGrip(0, upper), rowGrip(pad, inner.width)],
+      grips: [columnGrip(0, upper), rowGrip(0, inner.width)],
     };
   }
   return {
     layout,
-    cells: columns.map((_, index) => column(index, pad, inner.height)),
+    cells: columns.map((_, index) => column(index, 0, inner.height)),
     grips: columns.slice(1).map((_, index) => columnGrip(index, inner.height)),
   };
 }

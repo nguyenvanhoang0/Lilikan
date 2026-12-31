@@ -54,7 +54,7 @@ pub struct TextLinks {
 
 /// Neo tên cùng quyết định đang hiệu lực. `decided` trống khi chưa quyết định, đã hoàn tác, hoặc
 /// hồ sơ đích đã bị xóa vĩnh viễn.
-pub(super) struct StoredPlace {
+pub(in crate::modules::m02_wiki) struct StoredPlace {
     pub anchor_id: Uuid,
     pub attachment: Attachment,
     pub decided: Option<DecidedAs>,
@@ -123,7 +123,7 @@ const PLACES: &str = "WITH RECURSIVE
     ORDER BY place.created_utc_ms, place.anchor_id";
 
 /// Mọi neo tên của Doc, hoặc chỉ của một đoạn, theo lúc tạo. Gồm cả neo mất và neo chưa quyết định.
-pub(super) fn read_places(
+pub(in crate::modules::m02_wiki) fn read_places(
     conn: &Connection,
     target: DocTarget,
     paragraph_id: Option<&str>,

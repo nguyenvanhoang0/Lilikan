@@ -1,5 +1,8 @@
 //! N2 giữ định danh thao tác và lịch sử, M9 kiểm tra riêng hai mốc đăng.
-use super::{ConfirmProgress, ProgressRow, confirm_progress, current_progress, progress::invalid};
+use super::{
+    ConfirmProgress, ProgressRow, confirm_progress, current_progress, mark_language_sql,
+    progress::invalid,
+};
 use crate::{
     common::{
         UtcMs,
@@ -166,13 +169,17 @@ pub(crate) fn confirm_once(
     Ok(LibProgressConfirmRes { progress_id })
 }
 
+/// Phạm vi và nhãn của mốc. `language_tag` là ngôn ngữ mốc đang thuộc về, không phải lúc ghi.
 pub(crate) fn progress_scope(
     conn: &Connection,
     id: Uuid,
 ) -> Result<(LibProgressGetReq, String), AppError> {
     conn.query_row(
-        "SELECT context_id, chapter_id, language_tag, stage_code
-         FROM work_progress WHERE progress_id = ?1",
+        &format!(
+            "SELECT context_id, chapter_id, {}, stage_code
+             FROM work_progress mark WHERE progress_id = ?1",
+            mark_language_sql("mark")
+        ),
         [id.as_bytes()],
         |row| {
             let scope = LibProgressGetReq {

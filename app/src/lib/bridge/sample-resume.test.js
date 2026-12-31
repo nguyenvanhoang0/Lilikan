@@ -9,7 +9,7 @@ import { createServer } from "vite";
 const SAMPLES = JSON.parse(
   readFileSync(
     new URL(
-      "../../../tests/fixtures/p-f20/resume-archive.json",
+      "../../../../docs/phat-trien/hop-dong/mau-viet-tiep/resume-archive.json",
       import.meta.url,
     ),
     "utf8",
@@ -102,6 +102,69 @@ test("an archived chapter answers like the core, and comes back with its point",
   const back = await commands.edResumeGet(SPACE);
   assert.deepEqual(back.point.target, target);
   assert.equal(back.lost_archive_item, null);
+});
+
+test("an archived document cannot be reopened nor take the point, like the core", async () => {
+  const { commands, op_id, context_id, resumeAt, chapter } = await setup();
+  const { chapter_id, doc_id } = await chapter(null);
+  const target = await resumeAt(doc_id);
+  const open = (workspace_key) =>
+    commands.edDocOpen({
+      ...target,
+      pane_id: "pane",
+      is_main_pane: true,
+      workspace_key,
+      continue_writing: false,
+    });
+  const { version_id, revision_id } = await open("main");
+  const setPoint = (scope) =>
+    commands.edResumeSet({
+      op_id: op_id(),
+      workspace_key: "main",
+      scope,
+      point: {
+        target,
+        version_id,
+        revision_id,
+        caret: null,
+        scroll_ratio: null,
+      },
+    });
+  const scopes = [{ kind: "space" }, { kind: "doc", target }];
+  await commands.vaultArchive({
+    op_id: op_id(),
+    object_id: chapter_id,
+    undo_of_op_id: null,
+  });
+  const refused = SAMPLES.chapter.reason;
+  await assert.rejects(open("main"), refused);
+  for (const scope of scopes) await assert.rejects(setPoint(scope), refused);
+  // Không gửi không gian thì vẫn đọc được, như lõi.
+  assert.equal((await open(null)).revision_id, revision_id);
+
+  await commands.vaultRestore({
+    op_id: op_id(),
+    object_id: chapter_id,
+    outside_volume: false,
+  });
+  assert.equal((await open("main")).revision_id, revision_id);
+  for (const scope of scopes)
+    assert.deepEqual((await setPoint(scope)).point.target, target);
+
+  const draft = await commands.edDocCreate({
+    op_id: op_id(),
+    context_id,
+    volume_id: null,
+    title: "Cửa sông",
+    doc_kind: "prose",
+    language_tag: "vi",
+  });
+  await commands.vaultArchive({
+    op_id: op_id(),
+    object_id: draft.doc_id,
+    undo_of_op_id: null,
+  });
+  await assert.rejects(resumeAt(draft.doc_id), refused);
 });
 
 test("an archived volume and an archived draft answer like the core", async () => {

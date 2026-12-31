@@ -13,6 +13,17 @@ const OFF = "Tính năng này đang tắt ở đây.";
 const frame = (page) => page.locator("[data-feature-frame]");
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const bar = (page) => page.locator("[data-selection-bar]");
+// Tên mọi nút của thanh nổi, theo thứ tự.
+async function barNames(page) {
+  await expect(bar(page)).toBeVisible();
+  return bar(page)
+    .getByRole("button")
+    .evaluateAll((all) =>
+      all.map(
+        (item) => item.getAttribute("aria-label") ?? item.textContent.trim(),
+      ),
+    );
+}
 const panel = (page) => page.locator("[data-scene-panel]");
 const dialog = (page) => page.getByRole("dialog");
 const scene = (page, title) =>
@@ -185,6 +196,40 @@ test.describe("scene from text", () => {
     await expect(nameField(page, "Tên cảnh")).toHaveValue("Cảnh mới");
   });
 
+  test("P-F75 case 20 the bar is the shared one, with formatting and the scene command", async ({
+    page,
+  }) => {
+    await open(page, PAGE);
+    await selectParagraph(page, 1);
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc", CREATE]);
+    await expect(bar(page)).not.toContainText("Đoạn đang chọn");
+    await button(bar(page), "Nghiêng").click();
+    await expect(editor(page).locator("em")).toContainText("Hạnh bước lên cầu");
+  });
+
+  // Đo ở màn mẫu: bản thảo độc lập có ba nút, khung chỉ đọc có một nút.
+  for (const query of ["doc=draft", "state=off", "state=read_only", ""])
+    test(`P-F75 case 19 the bar is as wide as its buttons at «${query}»`, async ({
+      page,
+    }) => {
+      await open(page, PAGE, query);
+      await selectParagraph(page, 0);
+      await expect(bar(page)).toBeVisible();
+      const gaps = await bar(page).evaluate((node) => {
+        const outer = node.getBoundingClientRect();
+        const buttons = [...node.querySelectorAll("button")].map((item) =>
+          item.getBoundingClientRect(),
+        );
+        return {
+          left: buttons[0].left - outer.left,
+          right: outer.right - buttons.at(-1).right,
+          rows: new Set(buttons.map(({ top }) => top)).size,
+        };
+      });
+      expect(Math.abs(gaps.right - gaps.left)).toBeLessThan(1);
+      expect(gaps.rows).toBe(1);
+    });
+
   test("an empty selection shows no bar", async ({ page }) => {
     await open(page, PAGE);
     await selectParagraph(page, 1);
@@ -261,6 +306,8 @@ test.describe("scene from text", () => {
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeVisible();
     await page.keyboard.press("Tab");
+    await expect(button(bar(page), "Đậm")).toBeFocused();
+    await page.keyboard.press("End");
     await expect(button(bar(page), CREATE)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(bar(page)).toBeHidden();
@@ -345,7 +392,8 @@ test.describe("scene from text", () => {
     await expect(panel(page).getByRole("button")).toHaveCount(0);
     await selectParagraph(page, 0);
     expect(await selectedText(page)).not.toBe("");
-    await expect(bar(page)).toBeHidden();
+    // Như bản thảo thật: thanh còn định dạng, không có lệnh Cảnh (P-F03, Phần 2, ca 9).
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc"]);
   });
 });
 
@@ -364,7 +412,7 @@ test.describe("situations", () => {
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(panel(page), "Cảnh dự kiến")).toBeDisabled();
     await selectParagraph(page, 1);
-    await expect(button(bar(page), CREATE)).toBeDisabled();
+    expect(await barNames(page)).toEqual(["Chép"]);
     await scene(page, "Nước dâng dưới cầu").click();
     await expect(marked(page)).toHaveCount(1);
     await button(panel(page), "Chương sau").click();
@@ -415,7 +463,7 @@ test.describe("situations", () => {
       panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
     ).toBeDisabled();
     await selectParagraph(page, 1);
-    await expect(bar(page)).toBeHidden();
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc"]);
     await open(page, "timelines-sample", "state=off");
     await expect(frame(page)).toContainText(OFF);
     await expect(frame(page).getByRole("button")).toHaveCount(0);
@@ -445,7 +493,7 @@ test.describe("timelines-sample", () => {
       await expect(dialog(page)).toBeVisible();
       await page.keyboard.press("Enter");
       await expect(dialog(page)).toBeHidden();
-      await expect(inGroup(page, "Độc lập", name)).toContainText("0 sự kiện");
+      await expect(inGroup(page, "Độc lập", name)).toContainText("0 mục");
     }
     await expect(rows(page)).toHaveCount(before + 2);
     await button(toast(page), "Hoàn tác").click();

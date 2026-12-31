@@ -61,11 +61,13 @@ fn reused_counter(marker: bool) {
     f.workspace = f._directory.0.join("restored");
     let staging = f._directory.0.join("staging");
     fs::create_dir(&staging).unwrap();
+    // Thư mục có gói cũ không nhận kho mới (P-G43); các lượt sao lưu dưới vẫn ghi vào thư mục đó.
+    let folder = f._directory.0.join("restored-folder");
     vault_backup_restore(
         &RestoreVaultRequest {
             job_id: Uuid::new_v4(),
             package_directory: &full.package_directory(),
-            vault_folder: &f.destination,
+            vault_folder: &folder,
             staging_root: &staging,
         },
         &RestoreCodecRegistry::default(),

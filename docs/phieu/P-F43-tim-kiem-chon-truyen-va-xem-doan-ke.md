@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1210-tim-kiem.md), HD-343 đến HD-347, HD-349. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md), [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–176 | 60–176 | 394 |
-| 2 | `app/src/app/App.svelte` | dòng 1131–1164 | 1131–1164 | 207 |
+| 2 | `app/src/app/App.svelte` | dòng 1131–1164 | 1131–1164 | 150 |
 | 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 265–325 | 265–325 | 129 |
 | 4 | `app/src/lib/features/search/results.ts` | dòng 101–270 | 101–270 | 647 |
 | 5 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
@@ -41,6 +41,12 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 | 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì tìm lại là app tự thử. P-G26 chưa gộp thì bỏ ca này, ghi ở Bàn giao |
 | 9 | Không có kết quả | thêm «Mới tìm trong bản hiện tại của các Chương và bản thảo; chưa tìm trong bản cũ.» và «Tìm trong Ý tưởng», «Tìm trong Wiki», mang theo câu đang gõ; công cụ tắt thì ẩn lối đó |
 | 10 | Dòng phạm vi chỉ ghi «Truyện · Mùa gió chướng» | thêm «bản chính hiện tại» như B5 (MD-241) |
+| 11 | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả (HD-343) | chạy khi con trỏ ở danh sách (dòng, đoạn trích), trừ ô nhập và dải mật độ; trong Xem nhanh chỉ lấy ← →, còn ↑ ↓ để cuộn; đang ở đoạn trích thì → sang đoạn trích kế. Chú giải của bốn nút ghi phím |
+| 12 | «← Trở lại vùng viết» ở đầu trang sáng cả khi chưa viết gì, rồi đưa về Thư viện hay Cài đặt (HD-344) | có nơi đang viết thì ghi tên, dài thì «…», chú giải «Esc · câu tìm vẫn được giữ»; chưa có thì ghi đúng nơi sẽ về, «← Thư viện». Hai nút trong trang dùng một câu |
+| 13 | Câu tìm dài: nút «Tìm không dấu «…»» và câu báo tràn khỏi khung (HD-345) | cột `minmax(0, 1fr)`, câu tìm cắt bằng «…», đủ câu ở chú giải; thử 41, 66, 100 ký tự ở 1.100, 1.440 px |
+| 14 | Băng «Đang có 1 điều kiện Nâng cao» không nói điều kiện đang không áp; ô trống vẫn ghi «Khớp không dấu» (HD-346) | thêm «Điều kiện vẫn giữ nhưng chỉ áp khi ở mức Nâng cao.»; ô trống thì ẩn nhãn |
+| 15 | Rê dải mật độ không thấy tên Chương ngay; không có lời chỉ cách dùng (HD-347) | dòng «Đang xem» hiện tên và số đoạn của vạch gần nhất khi rê; không chọn gì thì «Bấm vào cột để mở Chương · ←/→ đi qua các Chương có khớp» |
+| 16 | «Thử lại» dính vào khối lỗi (HD-349) | cách `--space-3` |
 
 ## Phạm vi sửa
 
@@ -70,7 +76,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 
 ## Nghiệm thu
 
-- [ ] Chín hàng đạt, đỏ trước khi sửa; hàng 1, 2 với hai Truyện trên bộ lệnh thật giả lập.
+- [ ] Mọi hàng của Bảng ca đạt, đỏ trước khi sửa; hàng 1, 2 với hai Truyện trên bộ lệnh thật giả lập.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

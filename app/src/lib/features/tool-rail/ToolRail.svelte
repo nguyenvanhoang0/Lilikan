@@ -41,6 +41,8 @@
     tabId?: string;
     // Vùng viết phải còn ít nhất chừng này, không thì bảng nằm đè lên; thiếu thì bảng luôn đứng cạnh.
     leastRoom?: number;
+    // Phần trên cùng mà bảng nằm đè chừa ra, để nút ở hàng tab vẫn bấm được (phiếu P-F63).
+    coverTop?: number;
     // Bề rộng ray và cột đang chiếm của bố cục.
     onfootprint?: (width: number) => void;
     // Esc trên ray: trả focus về vùng viết.
@@ -54,6 +56,7 @@
     memory = new RailMemory(),
     tabId = "",
     leastRoom,
+    coverTop = 0,
     onfootprint,
     onleave,
   }: Props = $props();
@@ -260,6 +263,7 @@
   style:--rail-width={`${RAIL_WIDTH}px`}
   style:--column-width={`${width}px`}
   style:--tool-room={overlay ? `${room}px` : undefined}
+  style:--cover-top={`${coverTop}px`}
 >
   {#if view}
     <section
@@ -385,7 +389,7 @@
 
   .overlay .panel {
     position: absolute;
-    inset-block: 0;
+    inset-block: var(--cover-top) 0;
     inline-size: min(
       var(--column-width),
       calc(var(--tool-room) - var(--rail-width))

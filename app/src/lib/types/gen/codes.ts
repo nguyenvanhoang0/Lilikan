@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 4f721c25b4720d44775cec3c49fdeef12420f94d2fc5d2cad5c1ae2d496f3c6b
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 7159f37995644ff91dabc7b09271a3145492d05f2c2259c3cf5ba8a8587c9122
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 export const KIND = {
   "asset": "asset",
@@ -79,6 +79,7 @@ export const EVENT_KIND = {
   "cal.calendar_changed": "cal.calendar_changed",
   "cal.time_changed": "cal.time_changed",
   "doc.created": "doc.created",
+  "doc.language_changed": "doc.language_changed",
   "doc.main_changed": "doc.main_changed",
   "doc.renamed": "doc.renamed",
   "doc.saved": "doc.saved",
@@ -88,6 +89,7 @@ export const EVENT_KIND = {
   "object.purged": "object.purged",
   "object.restored": "object.restored",
   "scope.level_changed": "scope.level_changed",
+  "scope.setting_changed": "scope.setting_changed",
   "structure.created": "structure.created",
   "structure.moved": "structure.moved",
   "structure.updated": "structure.updated",
@@ -104,6 +106,7 @@ export const EVENT_KIND = {
 export const SETTING_KEY = {
   "local": {
     "backup.destination": "backup.destination",
+    "ed.auto_pair": "ed.auto_pair",
     "ed.chapter_length": "ed.chapter_length",
     "ed.check_items": "ed.check_items",
     "ed.font": "ed.font",
@@ -111,6 +114,7 @@ export const SETTING_KEY = {
     "ed.frame_actions": "ed.frame_actions",
     "ed.highlight_roles": "ed.highlight_roles",
     "ed.quick_open_target": "ed.quick_open_target",
+    "ed.quote_style": "ed.quote_style",
     "ed.restore_tabs": "ed.restore_tabs",
     "ed.scene_break_backspace": "ed.scene_break_backspace",
     "journal.enabled": "journal.enabled",

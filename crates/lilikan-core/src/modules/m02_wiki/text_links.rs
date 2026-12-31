@@ -24,8 +24,9 @@ use crate::{
 
 mod reader;
 
+use reader::StoredPlace;
+pub(super) use reader::read_places;
 pub use reader::{LinkedPlace, LinkedProfileName, LostPlace, PlaceDecision, TextLinks};
-use reader::{StoredPlace, read_places};
 
 /// Vai của neo giữ liên kết tên, tách khỏi neo của ý đưa vào hồ sơ.
 pub(super) const NAME_ROLE: &str = "wiki_name";
@@ -238,7 +239,7 @@ fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
 
 /// Trả Truyện chứa Doc. Bản thảo ở Thư viện bị từ chối vì có liên kết thì N2 không cho đưa nó vào
 /// Truyện. `anchor::create` nhận cả bản cũ còn đọc được, nên M2 tự so với đầu làm việc.
-fn open_story_doc(
+pub(super) fn open_story_doc(
     conn: &Connection,
     target: DocTarget,
     expected_rev: Uuid,

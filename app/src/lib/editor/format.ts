@@ -2,17 +2,22 @@
 // Trong lúc IME đang soạn, lệnh chờ chốt chữ rồi mới áp lên vùng chọn lúc đó.
 import type { Editor } from "@tiptap/core";
 import { closeHistory, redoDepth, undoDepth } from "@tiptap/pm/history";
-import { TextSelection } from "@tiptap/pm/state";
 import { STRUCTURAL_META } from "./activity-marks";
+import { toggleWrap } from "./auto-pair";
 import type { HeadingLevel } from "./extensions";
-import { selectedText } from "./selection";
+import { linkTarget, linkText, type LinkTarget } from "./link";
 
 // `null` ở `level` là đoạn thường.
 export type FormatCommand =
-  | { readonly type: "undo" | "redo" | "bold" | "italic" | "sceneBreak" }
+  | { readonly type: "undo" | "redo" | "sceneBreak" }
+  | { readonly type: "bold" | "italic" | "underline" | "strike" }
+  // Bỏ mọi dấu ở vùng chọn, giữ kiểu đoạn.
+  | { readonly type: "clear" }
+  // Mở hộp Liên kết.
+  | { readonly type: "link" }
   | { readonly type: "style"; readonly level: HeadingLevel | null }
   | { readonly type: "symbol"; readonly symbol: string }
-  // Bọc phần chữ đang chọn; vùng chọn vẫn là chữ cũ.
+  // Bọc phần chữ đang chọn, hoặc bỏ cặp cùng loại đã bọc (P-F75); vùng chọn vẫn là chữ cũ.
   | { readonly type: "wrap"; readonly open: string; readonly close: string };
 
 export interface FormatSnapshot {
@@ -21,6 +26,8 @@ export interface FormatSnapshot {
   readonly canRedo: boolean;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strike: boolean;
   // Cấp chung của mọi khối chữ trong vùng chọn; `undefined` khi các khối khác kiểu hoặc không có khối chữ.
   readonly level: HeadingLevel | null | undefined;
 }
@@ -31,6 +38,8 @@ export const LOCKED_FORMAT: FormatSnapshot = {
   canRedo: false,
   bold: false,
   italic: false,
+  underline: false,
+  strike: false,
   level: undefined,
 };
 
@@ -42,6 +51,10 @@ export interface Formatter {
   run(command: FormatCommand, focusEditor: boolean): void;
   // IME vừa kết thúc một lượt soạn: áp các lệnh đang chờ.
   settle(): void;
+  // Phần chữ mà hộp Liên kết sắp tác động.
+  linkTarget(): LinkTarget;
+  setLink(target: LinkTarget, href: string, label: string): void;
+  removeLink(target: LinkTarget): void;
 }
 
 function selectedLevel(editor: Editor): HeadingLevel | null | undefined {
@@ -72,33 +85,18 @@ function typeText(editor: Editor, text: string): void {
   if (!handled) view.dispatch(insert());
 }
 
-// Dấu mở vào đoạn đầu, dấu đóng vào đoạn cuối; mỗi dấu mang định dạng của chữ kề nó trong vùng chọn.
-function wrapText(editor: Editor, open: string, close: string): void {
-  const { state, view } = editor;
-  const range = selectedText(state);
-  if (range === null) return;
-  const { from, to } = range;
-  const { doc, schema, selection, tr } = state;
-  const marksAt = (position: number) => doc.nodeAt(position)?.marks;
-  tr.insert(to, schema.text(close, marksAt(to - 1)));
-  tr.insert(from, schema.text(open, marksAt(from)));
-  const start = from + open.length;
-  const end = to + open.length;
-  const backward = selection.head < selection.anchor;
-  tr.setSelection(
-    TextSelection.create(
-      tr.doc,
-      backward ? end : start,
-      backward ? start : end,
-    ),
-  );
-  view.dispatch(tr.scrollIntoView());
+export interface FormatHooks {
+  // Chạy ngay trước lượt chèn chữ, để dấu thao tác không lấy ý định của phím bấm trước đó.
+  readonly beforeTyping: () => void;
+  // Chạy một lượt chèn mà ký hiệu giữ nguyên, không bọc và không thêm dấu đóng (P-F75, ca 6b).
+  readonly literally: (insert: () => void) => void;
+  // Mở hộp Liên kết của màn (P-F07).
+  readonly requestLink: () => void;
 }
 
-// `beforeTyping` chạy ngay trước lượt chèn chữ, để dấu thao tác không lấy ý định của phím bấm trước đó.
 export function createFormatter(
   editor: Editor,
-  beforeTyping: () => void,
+  { beforeTyping, literally, requestLink }: FormatHooks,
 ): Formatter {
   let waiting: { command: FormatCommand; focusEditor: boolean }[] = [];
 
@@ -127,16 +125,35 @@ export function createFormatter(
       case "italic":
         editor.commands.toggleItalic();
         break;
+      case "underline":
+        editor.commands.toggleUnderline();
+        break;
+      case "strike":
+        editor.commands.toggleStrike();
+        break;
+      case "clear":
+        separately(() => {
+          const { state, view } = editor;
+          const { tr } = state;
+          for (const { $from, $to } of state.selection.ranges)
+            tr.removeMark($from.pos, $to.pos);
+          view.dispatch(tr.setStoredMarks([]));
+        });
+        break;
+      case "link":
+        requestLink();
+        break;
       case "symbol":
         separately(() => {
           beforeTyping();
-          typeText(editor, command.symbol);
+          literally(() => typeText(editor, command.symbol));
         });
         break;
       case "wrap":
         separately(() => {
           beforeTyping();
-          wrapText(editor, command.open, command.close);
+          const tr = toggleWrap(editor.state, [command.open, command.close]);
+          if (tr !== null) editor.view.dispatch(tr.scrollIntoView());
         });
         break;
       case "sceneBreak":
@@ -177,6 +194,8 @@ export function createFormatter(
       canRedo: redoDepth(editor.state) > 0,
       bold: editor.isActive("bold"),
       italic: editor.isActive("italic"),
+      underline: editor.isActive("underline"),
+      strike: editor.isActive("strike"),
       level: selectedLevel(editor),
     }),
     subscribe: (listener) => {
@@ -195,6 +214,23 @@ export function createFormatter(
       const ready = waiting;
       waiting = [];
       for (const { command, focusEditor } of ready) run(command, focusEditor);
+    },
+    linkTarget: () => linkTarget(editor.state),
+    setLink: (target, href, label) => {
+      if (!usable()) return;
+      separately(() => {
+        beforeTyping();
+        editor.view.dispatch(
+          linkText(editor.state, target, href, label).scrollIntoView(),
+        );
+      });
+    },
+    removeLink: ({ from, to }) => {
+      if (!usable()) return;
+      separately(() => {
+        const { schema, tr } = editor.state;
+        editor.view.dispatch(tr.removeMark(from, to, schema.marks.link));
+      });
     },
   };
 }

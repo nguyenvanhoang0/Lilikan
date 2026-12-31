@@ -2,30 +2,30 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G01`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 447 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/check_dismissals.rs` | dòng 1–120 | 1–120 | 454 |
 | 3 | `app/src/lib/features/tool-rail/NotesPanel.svelte` | dòng 1–120 | 1–120 | 449 |
 | 4 | `app/src/lib/features/tool-rail/notes.ts` | dòng 1–36 | 1–36 | 186 |
 | 5 | `app/src/lib/features/tool-rail/note-book.ts` | dòng 1–60 | 1–60 | 213 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2171–2181 | 2171–2181 | 158 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 60–63 | 60–63 | 118 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 61–64 | 61–64 | 118 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–91 | 34–91 | 317 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 53–83 | 53–83 | 194 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 323–369 | 323–369 | 201 |
-| 11 | `src-tauri/src/editor.rs` | dòng 224–235 | 224–235 | 41 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 67–110 | 67–110 | 305 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 440–486 | 440–486 | 201 |
+| 11 | `src-tauri/src/editor.rs` | dòng 236–247 | 236–247 | 36 |
 | 12 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4048–4052 | 4048–4052 | 121 |
-| 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 371–419 | 371–419 | 186 |
+| 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 488–549 | 488–549 | 241 |
 
 ## Mục tiêu
 
@@ -58,12 +58,13 @@
 | 10 | Mất phản hồi, gửi lại cùng `op_id` | một ghi chú **và một neo** |
 | 11 | Lọc «Chưa xong», «Tất cả»; huy hiệu trên ray | đúng số chưa xong |
 | 12 | Enter ngay trước chỗ có ghi chú, chữ sang đoạn mới | ghi chú theo chữ sang đoạn đó, không ghi «chữ đã đổi» |
+| 13 | Đang gõ hay sửa dở một ghi chú mà đóng cửa sổ (Alt+F4), đổi màn, đổi Chương | hỏi một lần; ở lại thì chữ và con trỏ còn nguyên. Đăng ký qua `registerPendingSave`; [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) chưa gộp thì chỉ có phần đóng cửa sổ, bên gộp sau nối phần đổi màn |
 | 13 | Backspace nối đoạn có ghi chú vào đoạn trên; ghi chú cho cả đoạn bị nối | theo sang đoạn nhận chữ |
 | 14 | Chữ trích có hai chỗ ở các đoạn liền kề | không đoán: giữ «chữ đã đổi» hoặc «Cần gắn lại» |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/` và bộ thử, gồm `anchor/scan.rs` (chỉ luật trở về của neo rỗng); `src-tauri/src/` (lệnh, `state.rs`, và `editor.rs`: lệnh lưu nay ghi cứng danh sách điểm nối chỉ có Timeline); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (độ dài một ghi chú, 4.000 ký tự, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (`ed_note_add` đã có, thêm lệnh đọc, sửa, xóa, đánh dấu; phiếu cho phép); `app/src/lib/features/tool-rail/`, `app/src/lib/editor/` (dấu ở lề), `app/src/app/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration, không codec: `doc_notes` đã có cột `done`; sao lưu, nhập gói, Sao chép, dời bản thảo đã mang ghi chú và neo.
+`crates/lilikan-core/src/foundation/n3_editor/` và bộ thử, gồm `anchor/scan.rs` (chỉ luật trở về của neo rỗng); `src-tauri/src/` (lệnh, `state.rs`: thêm vào danh sách điểm nối đã đăng ký, lệnh lưu đọc từ đó); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (độ dài một ghi chú, 4.000 ký tự, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (`ed_note_add` đã có, thêm lệnh đọc, sửa, xóa, đánh dấu; phiếu cho phép); `app/src/lib/features/tool-rail/`, `app/src/lib/editor/` (dấu ở lề), `app/src/app/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration, không codec: `doc_notes` đã có cột `done`; sao lưu, nhập gói, Sao chép, dời bản thảo đã mang ghi chú và neo.
 
 ## Hợp đồng
 
@@ -79,6 +80,7 @@
 - Thanh nổi có nút Ghi chú, cắm vào chỗ chung của [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) nếu đã gộp.
 - Nhận ra đoạn quay lại của neo rỗng ở `brings_back`: hai đầu cùng đoạn, cùng vị trí 0, và đoạn đó không có ở bản trước mà có ở bản sau. Không dùng `self.edit()` cho việc này: hàm đó coi đoạn thiếu như chữ trống. Không đổi `AnchorSaveHook`.
 - Tách, nối đoạn dùng lại phép của P-G36; ca Enter ở đầu đoạn có ghi chú thử cùng [P-E88](P-E88-enter-dau-doan-giu-id.md).
+- Ca 13: Phạm vi thêm `app/src/lib/workspace/` (chỉ phần đăng ký).
 
 ## Miền hỗ trợ
 

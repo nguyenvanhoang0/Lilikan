@@ -245,6 +245,7 @@ export function sampleRemoval<C extends RemovableChapter>(host: Host<C>) {
         order,
         from: chapters,
         created: null,
+        placed: null,
       }),
     );
   }

@@ -6,7 +6,7 @@ use std::{
     sync::atomic::AtomicBool,
 };
 
-use rusqlite::{OptionalExtension, Transaction};
+use rusqlite::{Connection, OptionalExtension, Transaction};
 use serde::Serialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -348,21 +348,25 @@ pub fn vault_import_with_cancel(
 }
 
 fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result<(), AppError> {
-    if manifest.scope == PackageScope::Library {
-        let target = vault.read(DbFile::Workspace, |db| {
-            Ok(db
-                .query_row(
-                    "SELECT vault_id FROM vault_info WHERE singleton = 1",
-                    [],
-                    |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
-                )
-                .optional()?)
-        })?;
-        if manifest.vault_id.is_none() || manifest.vault_id != target {
-            return Err(conflict("Full library import requires the same vault ID"));
-        }
+    if vault.read(DbFile::Workspace, |db| other_library(db, manifest))? {
+        return Err(conflict("Full library import requires the same vault ID"));
     }
     Ok(())
+}
+
+/// Gói cả Thư viện chỉ nhập lại được vào đúng kho đã tạo ra nó.
+pub(super) fn other_library(db: &Connection, manifest: &PackageManifest) -> Result<bool, AppError> {
+    if manifest.scope != PackageScope::Library {
+        return Ok(false);
+    }
+    let target = db
+        .query_row(
+            "SELECT vault_id FROM vault_info WHERE singleton = 1",
+            [],
+            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+        )
+        .optional()?;
+    Ok(manifest.vault_id.is_none() || manifest.vault_id != target)
 }
 
 struct ImportRun<'a> {

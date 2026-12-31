@@ -1,7 +1,7 @@
 //! Ghi lượt của mệnh đề (phiếu P-M41). Lượt mất cảnh theo P-M70.
 use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 // Miền số nguyên qua IPC (MHT-01).
 const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
@@ -32,7 +32,7 @@ pub(super) fn writable(
     Ok(story)
 }
 
-fn check_fields(r: &TurnContent) -> Result<(), AppError> {
+pub(super) fn check_fields(r: &TurnContent) -> Result<(), AppError> {
     let rules = r.kind.rules();
     if r.from.is_empty() == rules.from {
         return Err(invalid("from"));
@@ -60,7 +60,7 @@ fn check_fields(r: &TurnContent) -> Result<(), AppError> {
     Ok(())
 }
 
-fn is_safe(value: i64) -> bool {
+pub(super) fn is_safe(value: i64) -> bool {
     (-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&value)
 }
 
@@ -235,17 +235,26 @@ const AT_PLACE: &str = "context_id=?1
              AND (?4 IS NOT NULL OR chapter_id IS ?3)";
 
 /// Số để lượt đã có đứng cuối chỗ mới. Không dùng [`automatic_sort`]: hàm đó chỉ xét lượt tạo
-/// trước, nên lượt tạo sớm sẽ chen lên đầu.
+/// trước, nên lượt tạo sớm sẽ chen lên đầu. Không có thứ tự cảnh thì mọi lượt của Chương đọc
+/// liền nhau theo `sort`, nên phải xét cả các lượt đang lưu ở cảnh của Chương đó.
 fn last_sort(
     c: &Connection,
     (ctx, proposition, id): (ContextId, Uuid, Uuid),
     place: NarrativePlace,
+    order: &NarrativeOrder,
 ) -> Result<i64, AppError> {
+    let nearby = if order.scenes.is_none() && place.chapter().is_some() {
+        "context_id=?1
+             AND proposition_id=?2
+             AND (chapter_id=?3 OR scene_id=?4)"
+    } else {
+        AT_PLACE
+    };
     c.query_row(
         &format!(
             "SELECT coalesce(max(sort), 0)
              FROM prop_turns
-             WHERE {AT_PLACE}
+             WHERE {nearby}
              AND turn_id<>?5"
         ),
         params![
@@ -359,7 +368,7 @@ fn save<'a>(
     let sort = match (r.sort, previous) {
         (Some(sort), _) => sort,
         (None, Some(old)) if old.stands_at(place) => old.sort,
-        (None, Some(_)) => last_sort(tx, (ctx, proposition, id), place)?,
+        (None, Some(_)) => last_sort(tx, (ctx, proposition, id), place, &order)?,
         (None, None) => automatic_sort(tx, ctx, proposition, id)?,
     };
     tx.execute(
@@ -402,8 +411,19 @@ fn save<'a>(
              WHERE turn_id=?1",
         [id.as_bytes()],
     )?;
-    let from = people.from.iter().map(|&subject| (subject, "from", None));
-    let to = people.to.iter().map(|to| (to.subject, "to", to.reaction));
+    insert_people(tx, id, &people.from, &people.to)?;
+    Ok(order)
+}
+
+/// Ghi mọi người của một lượt chưa có hàng người nào.
+pub(super) fn insert_people(
+    tx: &Transaction,
+    id: Uuid,
+    from: &[TurnSubject],
+    to: &[Recipient],
+) -> Result<(), AppError> {
+    let from = from.iter().map(|&subject| (subject, "from", None));
+    let to = to.iter().map(|to| (to.subject, "to", to.reaction));
     for (subject, role, reaction) in from.chain(to) {
         let profile = match subject {
             TurnSubject::Profile(id) => Some(id.into_bytes()),
@@ -423,7 +443,7 @@ fn save<'a>(
             ],
         )?;
     }
-    Ok(order)
+    Ok(())
 }
 
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
@@ -443,48 +463,54 @@ pub fn create_turn(
     op: OpId,
     r: &TurnContent,
 ) -> Result<Uuid, AppError> {
-    let id = op.0;
     v.write(DbFile::Workspace, |tx| {
-        let story = writable(tx, ctx, proposition)?;
-        if let Some(old) = stored_turn(tx, id)? {
-            if old.context != ctx || old.proposition != proposition || !same_fields(&old.turn, r) {
-                return Err(conflict(id));
-            }
-            // Bỏ `sort` là yêu cầu số tự gán, không khớp với lượt đã gửi rõ một số khác.
-            let sort = match r.sort {
-                Some(sort) => sort,
-                None => automatic_sort(tx, ctx, proposition, id)?,
-            };
-            if sort != old.turn.sort {
-                return Err(conflict(id));
-            }
-            // Người không hợp lệ không thể thuộc lượt đã ghi. Lỗi kho và lỗi cổng đọc giữ nguyên.
-            let people = people(tx, wiki, story, r).map_err(|e| {
-                if e.code == "input.invalid" {
-                    conflict(id)
-                } else {
-                    e
-                }
-            })?;
-            return if people.from == old.turn.from && people.to == old.turn.to {
-                Ok(id)
-            } else {
-                Err(conflict(id))
-            };
-        }
-        // Lượt không có dòng ở sổ đối tượng, nhưng ID thao tác của đối tượng khác là gửi nhầm.
-        if tx.query_row(
-            "SELECT EXISTS(SELECT 1
-             FROM objects
-             WHERE object_id=?1)",
-            [id.as_bytes()],
-            |r| r.get::<_, bool>(0),
-        )? {
+        create_turn_in(tx, wiki, timeline, ctx, proposition, op.0, r)
+    })
+}
+
+/// Phần trong giao dịch của [`create_turn`].
+pub(super) fn create_turn_in<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl wiki::WikiProvider<Transaction<'a>>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    ctx: ContextId,
+    proposition: Uuid,
+    id: Uuid,
+    r: &TurnContent,
+) -> Result<Uuid, AppError> {
+    let story = writable(tx, ctx, proposition)?;
+    if let Some(old) = stored_turn(tx, id)? {
+        if old.context != ctx || old.proposition != proposition || !same_fields(&old.turn, r) {
             return Err(conflict(id));
         }
-        save(tx, wiki, timeline, story, (ctx, proposition, id), None, r)?;
-        Ok(id)
-    })
+        // Bỏ `sort` là yêu cầu số tự gán, không khớp với lượt đã gửi rõ một số khác.
+        let sort = match r.sort {
+            Some(sort) => sort,
+            None => automatic_sort(tx, ctx, proposition, id)?,
+        };
+        if sort != old.turn.sort {
+            return Err(conflict(id));
+        }
+        // Người không hợp lệ không thể thuộc lượt đã ghi. Lỗi kho và lỗi cổng đọc giữ nguyên.
+        let people = people(tx, wiki, story, r).map_err(|e| {
+            if e.code == "input.invalid" {
+                conflict(id)
+            } else {
+                e
+            }
+        })?;
+        return if people.from == old.turn.from && people.to == old.turn.to {
+            Ok(id)
+        } else {
+            Err(conflict(id))
+        };
+    }
+    // Lượt không có dòng ở sổ đối tượng, nhưng ID thao tác của đối tượng khác là gửi nhầm.
+    if known_object(tx, id)? {
+        return Err(conflict(id));
+    }
+    save(tx, wiki, timeline, story, (ctx, proposition, id), None, r)?;
+    Ok(id)
 }
 
 /// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ tác giả và tính lại tình trạng mất cảnh.
@@ -493,6 +519,7 @@ pub fn create_turn(
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
 /// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
 /// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
+/// Số mới chạm số của cảnh khác trong Chương thì đánh lại số quanh lượt này, trừ các việc ở chỗ cũ.
 /// Lỗi như `create_turn`, thêm `notfound.object` khi lượt không thuộc mệnh đề.
 #[allow(
     clippy::too_many_arguments,
@@ -520,6 +547,7 @@ pub fn update_turn(
             Some(&old),
             r,
         )?;
+        make_room(tx, &order, (ctx, proposition, id), &old)?;
         PropositionPlaces {
             timeline,
             hide: None,
@@ -528,8 +556,88 @@ pub fn update_turn(
     })
 }
 
+/// Giữ số của lượt vừa dời nằm giữa số của cảnh trước và cảnh sau trong Chương, để tắt Timeline
+/// thì nó vẫn đứng đúng cảnh. Chỉ làm khi chính lượt này chạm số của cảnh khác: các cảnh có thể đã
+/// chen số nhau từ trước vì tác giả quay lại thêm việc vào cảnh cũ.
+///
+/// Số ở chỗ cũ không bao giờ đổi, để Hoàn tác bằng `sort` cũ đưa lượt về đúng vị trí: dời lên thì
+/// lượt và các việc đứng trước nó lùi xuống, dời xuống hoặc từ Chương khác tới thì lượt và các
+/// việc đứng sau nó tăng lên. Thứ tự trong từng cảnh giữ nguyên. Lượt không đổi chỗ, hoặc
+/// Timeline tắt, thì không làm gì: đặt rõ `sort` tại chỗ được lưu đúng số đó.
+fn make_room(
+    tx: &Transaction,
+    order: &NarrativeOrder,
+    (ctx, proposition, id): (ContextId, Uuid, Uuid),
+    old: &Turn,
+) -> Result<(), AppError> {
+    if order.scenes.is_none() {
+        return Ok(());
+    }
+    let mut stmt = tx.prepare_cached(
+        "SELECT before_story, chapter_id, scene_id, sort, turn_id
+             FROM prop_turns
+             WHERE context_id=?1
+             AND proposition_id=?2",
+    )?;
+    let mut rows = stmt.query(params![ctx.to_bytes(), proposition.as_bytes()])?;
+    let mut turns = Vec::new();
+    while let Some(r) = rows.next()? {
+        if let Some(at) = order.position_of(NarrativePlace::read(r, 0)?) {
+            turns.push((at, r.get::<_, i64>(3)?, uuid(r, 4)?));
+        }
+    }
+    let Some(&(here, sort, _)) = turns.iter().find(|t| t.2 == id) else {
+        return Ok(());
+    };
+    let was = old.place().and_then(|place| order.position_of(place));
+    if was == Some(here) {
+        return Ok(());
+    }
+    turns.retain(|t| t.0.0 == here.0);
+    turns.sort_unstable();
+    let earlier = turns.iter().filter(|t| t.0 < here).map(|t| t.1).max();
+    let later = turns.iter().filter(|t| t.0 > here).map(|t| t.1).min();
+    if earlier.is_none_or(|earlier| earlier < sort) && later.is_none_or(|later| sort < later) {
+        return Ok(());
+    }
+    let Some(k) = turns.iter().position(|t| t.2 == id) else {
+        return Ok(());
+    };
+    let mut sorts: Vec<_> = turns.iter().map(|t| t.1).collect();
+    // Trong cùng một cảnh, số bằng nhau xếp theo ID nên chỉ phải tách khi hàng kề vừa đổi số.
+    let apart =
+        |a: usize, b: usize, sorts: &[i64]| turns[a].0 != turns[b].0 || sorts[a] != turns[a].1;
+    if was.is_some_and(|was| was.0 == here.0 && was > here) {
+        sorts[k] = later.map_or(sort, |later| sort.min(later - 1));
+        for i in (0..k).rev() {
+            if apart(i + 1, i, &sorts) {
+                sorts[i] = sorts[i].min(sorts[i + 1] - 1);
+            }
+        }
+    } else {
+        sorts[k] = earlier.map_or(sort, |earlier| sort.max(earlier + 1));
+        for i in k + 1..turns.len() {
+            if apart(i - 1, i, &sorts) {
+                sorts[i] = sorts[i].max(sorts[i - 1] + 1);
+            }
+        }
+    }
+    let mut update = tx.prepare_cached("UPDATE prop_turns SET sort=?2 WHERE turn_id=?1")?;
+    for ((_, sort, id), new) in turns.iter().zip(sorts) {
+        if !is_safe(new) {
+            return Err(invalid("sort"));
+        }
+        if new != *sort {
+            update.execute(params![id.as_bytes(), new])?;
+        }
+    }
+    Ok(())
+}
+
 /// Đặt lại thứ tự các việc cùng chỗ. `place` là chỗ đang lưu, không phụ thuộc Timeline bật hay
 /// tắt. `ids` là mọi việc ở chỗ đó, gồm việc đang ẩn, theo thứ tự mới. Gửi lại cho cùng kết quả.
+/// Các việc nhận lại đúng những số mà chỗ đó đang giữ, chỉ số trùng mới tăng lên: Timeline tắt
+/// thì cả Chương đọc theo `sort`, đánh lại từ 1 sẽ chen lên trước việc của cảnh khác.
 /// Trùng ID trả `input.invalid` (`ids`). Thiếu hay thừa so với kho trả `conflict.state` kèm ID
 /// mệnh đề. Lỗi tính năng và mệnh đề như `create_turn`.
 pub fn reorder_turns(
@@ -546,7 +654,9 @@ pub fn reorder_turns(
             return Err(invalid("ids"));
         }
         let stored = tx
-            .prepare_cached(&format!("SELECT turn_id FROM prop_turns WHERE {AT_PLACE}"))?
+            .prepare_cached(&format!(
+                "SELECT turn_id, sort FROM prop_turns WHERE {AT_PLACE}"
+            ))?
             .query_map(
                 params![
                     ctx.to_bytes(),
@@ -554,15 +664,23 @@ pub fn reorder_turns(
                     place.chapter().map(|c| c.to_bytes()),
                     place.scene().map(Uuid::into_bytes),
                 ],
-                |r| uuid(r, 0),
+                |r| Ok((uuid(r, 0)?, r.get::<_, i64>(1)?)),
             )?
-            .collect::<Result<HashSet<_>, _>>()?;
-        if stored != sent {
+            .collect::<Result<HashMap<_, _>, _>>()?;
+        if stored.len() != sent.len() || !sent.iter().all(|id| stored.contains_key(id)) {
             return Err(conflict(proposition));
         }
+        let mut held: Vec<_> = stored.into_values().collect();
+        held.sort_unstable();
+        let mut last = None;
         let mut update = tx.prepare_cached("UPDATE prop_turns SET sort=?2 WHERE turn_id=?1")?;
-        for (id, sort) in ids.iter().zip(1_i64..) {
+        for (id, sort) in ids.iter().zip(held) {
+            let sort = last.map_or(sort, |last: i64| sort.max(last + 1));
+            if !is_safe(sort) {
+                return Err(invalid("sort"));
+            }
             update.execute(params![id.as_bytes(), sort])?;
+            last = Some(sort);
         }
         Ok(())
     })
@@ -625,20 +743,14 @@ pub fn add_profile_answer(
                 Err(conflict(id))
             };
         }
-        insert_answer(tx, ctx, id, op.0, &card.title, now)?;
-        tx.execute(
-            "UPDATE prop_answers
-             SET answer_profile_id=?4, answer_profile_kind='wiki_profile'
-             WHERE context_id=?1
-             AND proposition_id=?2
-             AND answer_id=?3",
-            params![
-                ctx.to_bytes(),
-                id.as_bytes(),
-                op.0.as_bytes(),
-                card.id.as_bytes()
-            ],
-        )?;
+        let answer = Answer {
+            id: op.0,
+            text: card.title,
+            version: 1,
+            is_final: false,
+            profile: Some(card.id),
+        };
+        insert_first_version(tx, ctx, id, &answer, now)?;
         Ok(op.0)
     })
 }

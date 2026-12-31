@@ -32,7 +32,7 @@ fn old_machine() -> Machines {
     }
 }
 
-fn back_up(app: &Harness, folder: &PathBuf) -> Value {
+pub(super) fn back_up(app: &Harness, folder: &PathBuf) -> Value {
     let id = Uuid::new_v4();
     app.call(
         "vault_backup_now",
@@ -61,14 +61,14 @@ impl Machines {
     }
 }
 
-fn open(app: &Harness, folder: &PathBuf, create_new: bool) -> Value {
+pub(super) fn open(app: &Harness, folder: &PathBuf, create_new: bool) -> Value {
     app.call(
         "vault_open",
         json!({ "op_id": op(), "vault_folder": folder, "create_new": create_new }),
     )
 }
 
-fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value {
+pub(super) fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value {
     app.call(
         "vault_backup_restore",
         json!({ "op_id": id, "package_directory": package, "vault_folder": folder }),
@@ -76,7 +76,7 @@ fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value 
     finish(app, id)
 }
 
-fn story_count(app: &Harness) -> Value {
+pub(super) fn story_count(app: &Harness) -> Value {
     app.call(
         "lib_shelf_list",
         json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
@@ -196,13 +196,19 @@ fn an_unreadable_backup_is_not_an_empty_folder() {
     assert_eq!(machines.registry(), None);
 }
 
-// Ca 6: sổ trống thì khởi động không bật hộp chọn, dù hộp chọn sẵn sàng trả một thư mục.
+// Ca 6: sổ trống thì khởi động không bật hộp chọn, dù hộp chọn sẵn sàng trả một thư mục. Từ P-E78 ca 1 thì
+// có ngay kho ở Documents.
 #[test]
 fn first_startup_never_shows_the_picker() {
     let root = tempfile::tempdir().unwrap();
     let (state, picks) = counting_picker(&root.path().join("data"), Some(root.path().into()));
+    let state = state.with_home_folders(crate::state::HomeFolders {
+        documents: Some(root.path().join("Documents")),
+        profile: None,
+    });
     let opened = crate::vault::open_vault(&state, super::open_request(None)).unwrap();
-    assert!(matches!(opened, crate::vault::VaultOpenRes::Cancelled));
+    assert!(matches!(opened, crate::vault::VaultOpenRes::Opened { .. }));
+    assert!(root.path().join("Documents/Lilikan").is_dir());
     assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
 }
 

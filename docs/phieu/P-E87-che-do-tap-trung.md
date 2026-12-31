@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**19 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
+**19 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,17 +17,17 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 58–62 | 58–62 | 140 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
 | 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
-| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 64 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1621–1737 | 1621–1737 | 223 |
-| 7 | `app/src/app/StudioStatus.svelte` | dòng 194–237 | 194–237 | 120 |
-| 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 447 |
-| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 414 |
-| 10 | `app/src/app/DocPane.svelte` | dòng 714–744 | 714–744 | 71 |
-| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 183–287 | 183–287 | 207 |
-| 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 205–273 | 205–273 | 152 |
-| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 462–511 | 462–511 | 235 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 178 |
-| 15 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–461 | 433–461 | 169 |
+| 5 | `app/src/app/App.svelte` | dòng 1454–1500 | 1454–1500 | 168 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1621–1737 | 1621–1737 | 503 |
+| 7 | `app/src/app/StudioStatus.svelte` | dòng 194–237 | 194–237 | 157 |
+| 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–124 | 1–124 | 446 |
+| 9 | `app/src/app/App.svelte` | dòng 1889–2029 | 1889–2029 | 284 |
+| 10 | `app/src/app/DocPane.svelte` | dòng 714–744 | 714–744 | 60 |
+| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 183–287 | 183–287 | 180 |
+| 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 205–273 | 205–273 | 154 |
+| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 462–511 | 462–511 | 254 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 1278–1326 | 1278–1326 | 144 |
+| 15 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 433–461 | 433–461 | 172 |
 | 16 | `app/src/lib/editor/FindBar.svelte` | dòng 139–177 | 139–177 | 115 |
 | 17 | `app/src/app/TitleBar.svelte` | dòng 72–78 | 72–78 | 12 |
 | 18 | `app/src/app/TitleBar.svelte` | dòng 142–147 | 142–147 | 15 |

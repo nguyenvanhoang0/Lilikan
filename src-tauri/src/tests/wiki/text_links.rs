@@ -246,12 +246,13 @@ fn both_owners_move_in_the_transaction_of_the_save() {
     assert_eq!(places(), before);
     sql("DROP TRIGGER fail_wiki;");
 
+    // Cảnh vốn chiếm trọn đoạn nên bám mép đoạn (P-G36); liên kết tên đi theo chữ.
     let saved = c.save(&[RAIN, longer]);
     assert_eq!(
         places(),
         [
             ("m02_wiki".to_owned(), saved.clone(), 17),
-            ("m04_tl".to_owned(), saved, 13)
+            ("m04_tl".to_owned(), saved, 0)
         ]
     );
 }
@@ -386,3 +387,5 @@ fn save_time_with_one_and_two_owners() {
         }
     }
 }
+
+mod candidates;

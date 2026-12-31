@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 570 |
-| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 68 |
-| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 241 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 231 |
-| 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 160 |
-| 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 189 |
-| 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 58 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 163 |
-| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 163 |
-| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–407 | 366–407 | 123 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 594 |
+| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 96 |
+| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 282 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 205 |
+| 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 202 |
+| 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 142 |
+| 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 66 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 176 |
+| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 182 |
+| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–407 | 366–407 | 183 |
 
 ## Mục tiêu
 

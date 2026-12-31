@@ -54,6 +54,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | N5 bước 2 | Tìm cảnh theo Arc, góc nhìn, nhân vật (TK-04 đến TK-07; ô tìm theo tên đã có ở P-F82); tìm trong bản cũ của Chương (MD-239, 241) | 2–3 | P-G08, P-F82 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |
+| Tên gõ nhầm | Ở mục Từ khóa Wiki của Kiểm tra: «“Hanh” gần giống Hạnh · đoạn 1», bấm để tới, có Bỏ qua; chỉ tiếng viết hoa giữa câu, chưa có trong Wiki, gặp dưới ba lần, khác một chữ hay một dấu (MD-281) | 1 | P-E48, P-F79 |
 | Chuyển đoạn sang Chương khác | Đã viết [P-G45](../phieu/P-G45-chuyen-doan-sang-chuong-khac.md): cảnh, tên, ý, ghi chú đi theo đoạn. Sau beta và trước bản bán đầu (chủ dự án chốt 30/12 22:42) | 1 | P-A99, P-C30 |
 | Ý tưởng theo Quyển | Chọn Quyển khi ghi ý, lọc ý theo Quyển, tab Ý tưởng ở trang Quyển (TH dòng 115, 09 dòng 618). Lõi có sẵn từ P-M17, chưa có lệnh. Trước đó gắn tag là lối tạm (MD-198) | 1 | P-F41 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
@@ -72,8 +73,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). **Đã chốt 31/12 08:53:** có; mặc định vẫn là số tiếng mỗi ngày.
 11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F51). **Đã chốt 31/12 08:53:** có, hỏi lại trước khi xóa (P-G60).
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
-13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
-14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
+13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). **Đã chốt 31/12 10:05:** có.
+14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). **Đã chốt 31/12 10:05:** có (P-G64); lịch đăng, gỡ và đăng lại vẫn để sau.
 15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
@@ -99,3 +100,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 37. Tên riêng trùng chữ thường («Lan» khớp cả lần, lăn, lan can; «Hạnh» khớp cả «hạnh phúc»): có lựa chọn «Phân biệt hoa thường» và nút «Chỉ đúng «Lan»» không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, mặc định như nay (P-G57).
 38. Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không (P-G16, P-F43). **Đã chốt 31/12 08:03:** có, cụm liền nhau đứng trước; trong nháy kép thì đúng nguyên cụm (P-G57).
 39. Đang viết v2 mà đặt v1 làm bản chính thì chỗ viết có chuyển sang v1 không (P-F46 ca 12; luật nay là có, 09 dòng 282). **Đã chốt 31/12 08:03:** không dời: đặt bản chính chỉ đổi bản để đọc, xuất, đếm (P-F46).
+40. Đã đặt quy ước nhảy thời gian («hơn 2 ngày») thì khoảng ngắn mà chắc chắn («30 phút sau») có còn nhãn không (P-G53 ca 4b). **Đã chốt 31/12 10:05:** không; có quy ước thì chỉ khoảng dài hơn quy ước mới có nhãn; để trống thì mọi khoảng chắc chắn đều có.
+41. Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (MD-259, P-F62 hàng 11). Nay là có, mà màn ghi «Chỉ áp cho Truyện tạo sau này». TL đề xuất không: ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có một công tắc riêng ở Cài đặt. **Đã chốt 31/12 16:06:** không, theo đề xuất (P-F62 hàng 9b, 11).
+42. Kiểu ngoặc kép (“ ” hay " ") đặt cho từng Truyện hay cho cả máy (MD-265, P-E57). Tài liệu 04 và 10 ghi theo tác phẩm, bảng P10b ghi theo máy. TL đề xuất theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy, miễn là nói rõ. **Đã chốt 31/12 16:06:** theo từng Truyện, Truyện mới lấy mặc định của máy (P-G69).
+43. Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (MD-270). Nay số luôn liền từ 1. TL đề xuất có: một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn khi nhập bản thảo vào Truyện mới; tên tệp xuất, Tiến độ, lần đăng theo số đó. Bản beta có thể chỉ có câu báo ở bản xem trước (P-F66 ca 2c). **Đã chốt 31/12 16:06:** có, mặc định 1 (P-G69).
+44. Thuật ngữ tác giả tự gõ có phải bấm Duyệt lần nữa không. **Đã chốt 31/12 16:06:** không; hộp Thêm có nút chính «Thêm và duyệt», nút phụ «Để Đề xuất» (P-F76 ca 6b).

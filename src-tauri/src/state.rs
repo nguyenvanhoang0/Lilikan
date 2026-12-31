@@ -9,7 +9,10 @@ use std::{
 };
 
 #[cfg(any(test, windows))]
-use lilikan_core::foundation::n6_framework::{configuration, diagnostics::report_directory};
+use lilikan_core::foundation::n6_framework::{
+    configuration,
+    diagnostics::{UiRecovery, report_directory},
+};
 use lilikan_core::{
     common::{
         UtcMs,
@@ -39,6 +42,15 @@ use crate::{
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+
+/// Hai chỗ được phép đặt kho ở lần mở đầu tiên (P-E78). Rỗng thì không tự tạo kho.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct HomeFolders {
+    /// Thư mục Documents của tài khoản, thử trước.
+    pub(crate) documents: Option<PathBuf>,
+    /// Hồ sơ người dùng, dùng khi Documents ở nơi đồng bộ hoặc không ghi được.
+    pub(crate) profile: Option<PathBuf>,
+}
 
 /// Quyền sửa mà adapter đã nhận cho một khung, giữ để điền `edit_token` khi lưu.
 pub(crate) struct EditGrant {
@@ -165,6 +177,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec: ExtraCodec,
@@ -202,6 +215,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
@@ -275,6 +289,16 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn thư mục của tài khoản khi khởi động ứng dụng; bộ thử cấp thư mục tạm.
+    pub(crate) fn with_home_folders(mut self, home_folders: HomeFolders) -> Self {
+        self.home_folders = home_folders;
+        self
+    }
+
+    pub(crate) fn home_folders(&self) -> &HomeFolders {
+        &self.home_folders
     }
 
     /// Chọn một tệp ảnh cho thao tác; rỗng khi tác giả hủy. Gửi lại cùng `op_id` trong phiên kho
@@ -415,6 +439,19 @@ impl AppState {
             .ok()
             .and_then(|recorder| recorder.as_ref().map(Recorder::sample_reporter))
             .unwrap_or_default()
+    }
+
+    /// Để lại một dòng khi adapter tự tải lại giao diện vì treo (P-G42).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_unresponsive_reload(&self) {
+        self.sample_reporter()
+            .ui_recovery(UiRecovery::UnresponsiveReload);
+    }
+
+    /// Để lại một dòng khi WebView2 không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+    #[cfg(windows)]
+    pub(crate) fn report_crash_report_option_rejected(&self) {
+        self.sample_reporter().crash_report_option_rejected();
     }
 
     /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.

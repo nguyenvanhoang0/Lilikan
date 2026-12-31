@@ -4,11 +4,7 @@
      `WritingSession` (17 §5.2), cổng khóa và mở lại vùng viết. Tải lại trang không chờ được: chỉ gửi lượt chốt. Mở
      từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo mốc `resume_editable`. -->
 <script lang="ts">
-  import {
-    getText,
-    getTextSerializersFromSchema,
-    type Editor,
-  } from "@tiptap/core";
+  import type { Editor } from "@tiptap/core";
   import { flushSync, onMount, tick, untrack } from "svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
@@ -16,6 +12,7 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import { readDoc } from "../lib/editor/foreign-content";
   import type { SelectionCommand } from "../lib/editor/selection";
   import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
   import type {
@@ -35,6 +32,7 @@
   import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
@@ -60,6 +58,8 @@
   } from "../lib/workspace/writing-session";
   import { docCounts } from "./doc-counts";
   import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
+  import { textOf } from "./doc-text";
+  import DocTitle from "./DocTitle.svelte";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
 
@@ -84,6 +84,11 @@
     namesError: AppError | null;
     // Dòng nhỏ và tên bài ở đầu giấy; `null` khi chưa đọc được.
     head: { kicker: string; title: string; standIn: boolean } | null;
+    // Khung Chính đổi tên bài ngay trên giấy (phiếu P-F63); `null` thì tên là chữ thường.
+    naming: {
+      place: LibDocPlaceGetRes;
+      onrenamed: (target: DocTarget, place: LibDocPlaceGetRes) => void;
+    } | null;
     // Tên Doc trong ô tìm.
     findTarget: string;
     // Nơi nhận tiêu điểm khi vùng viết không nhận được.
@@ -118,6 +123,7 @@
     notice,
     namesError,
     head,
+    naming,
     findTarget,
     focusFallback,
     oneditable,
@@ -134,6 +140,7 @@
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
+  let title = $state<{ edit(): void }>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let finding = $state(false);
   let sceneCommand = $state.raw<SelectionCommand | null>(null);
@@ -269,6 +276,7 @@
     const content =
       latestSaved?.revisionId === expected_rev ? latestSaved?.content : null;
     if (expected_rev === undefined || !content) return;
+    if (editor?.docEditor()?.isForeign()) return;
     const res = await withDeadline(
       commands.edDocSave({
         op_id: newOpId(),
@@ -367,6 +375,7 @@
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
       screenText,
+      rename: () => title?.edit(),
     });
     return () => {
       alive = false;
@@ -507,8 +516,11 @@
     onopened(res.revision_id);
   }
 
-  const showsContent = (tiptap: Editor, content: DocContent) =>
-    tiptap.schema.nodeFromJSON(content).eq(tiptap.state.doc);
+  // Nội dung lạ chỉ hiện bản dựng để đọc, nên không bao giờ «đang hiện đúng».
+  const showsContent = (tiptap: Editor, content: DocContent) => {
+    const { doc, foreign } = readDoc(tiptap.schema, content);
+    return !foreign && doc.eq(tiptap.state.doc);
+  };
 
   // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
   $effect(() => {
@@ -518,7 +530,14 @@
     if (instance.editor.isDestroyed) return;
     prepared = true;
     untrack(() => {
-      prepare(instance.editor, res);
+      if (!instance.isForeign()) {
+        prepare(instance.editor, res);
+        return;
+      }
+      // Bài của bản app mới hơn: mọi nơi hỏi quyền sửa đều nhận là chỉ đọc, kể cả khi lõi đã cho sửa (P-F07).
+      const readOnly = { ...res, can_edit: false };
+      opened = readOnly;
+      prepare(instance.editor, readOnly);
     });
   });
 
@@ -580,7 +599,12 @@
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
     keepSaved(res.revision_id, res.content as DocContent);
     savedByRev.set(res.revision_id, res.content as DocContent);
-    if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
+    // Bản dựng để đọc của nội dung lạ không giữ thứ tự nút của revision: mở ở đầu bài thay vì báo lỗi.
+    if (
+      searchOpening &&
+      !placeSearchCaret(tiptap, searchOpening) &&
+      editor?.docEditor()?.isForeign() !== true
+    ) {
       invalidSearchPosition("Search segment is missing in the opened revision");
       return;
     }
@@ -698,16 +722,23 @@
   }
 
   function plainTextOf(tiptap: Editor, content: DocContent): string {
-    return textOf(tiptap.state.schema.nodeFromJSON(content));
-  }
-
-  function textOf(node: Editor["state"]["doc"]): string {
-    return getText(node, {
-      blockSeparator: "\n",
-      textSerializers: getTextSerializersFromSchema(node.type.schema),
-    });
+    return textOf(readDoc(tiptap.schema, content).doc);
   }
 </script>
+
+{#snippet nameField()}
+  {#if naming !== null}
+    <DocTitle
+      bind:this={title}
+      {commands}
+      {target}
+      place={naming.place}
+      standIn={head?.title ?? ""}
+      readOnly={vaultReadOnly}
+      onrenamed={naming.onrenamed}
+    />
+  {/if}
+{/snippet}
 
 <div class="pane" bind:this={root}>
   {#if error !== null}
@@ -777,7 +808,7 @@
     </div>
     <div class="paper">
       {#if head !== null}
-        <PaperHead {...head} />
+        <PaperHead {...head} name={naming === null ? undefined : nameField} />
       {/if}
       {#key generation}
         <DocEditor

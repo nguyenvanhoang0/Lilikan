@@ -15,6 +15,8 @@ pub mod anchor;
 pub(crate) mod body;
 mod check_dismissals;
 mod empty_drafts;
+mod history;
+mod language;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
@@ -28,6 +30,7 @@ pub use check_dismissals::{
 };
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
+pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
@@ -177,6 +180,7 @@ pub struct EdDocOpenRes {
     pub resume_relocated: bool,
     pub fallback: Option<ResumeFallback>,
     pub lost_version_id: Option<Uuid>,
+    pub language_tag: String,
 }
 
 /// Yêu cầu lưu nội dung đã chốt với mốc gốc và mã quyền của khung.
@@ -204,6 +208,7 @@ pub struct Editor {
     vault: Vault,
     edit_grant: Mutex<Option<EditGrant>>,
     anchor_hooks: Vec<Box<dyn anchor::AnchorSaveHook>>,
+    damaged_history: Mutex<history::DamagedHistory>,
 }
 
 struct EditGrant {
@@ -233,6 +238,7 @@ impl Editor {
             vault,
             edit_grant: Mutex::new(None),
             anchor_hooks,
+            damaged_history: Mutex::default(),
         }
     }
 
@@ -250,12 +256,12 @@ impl Editor {
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
         req.validate_workspace()?;
         let grant = self.lock_grant()?;
-        let open = |conn: &Connection| {
+        let open = |conn: &Connection, probe: &history::HistoryProbe| {
             let can_edit = grant
                 .as_ref()
                 .is_some_and(|grant| grant.matches(req.target, &req.pane_id));
             if let Some(key) = req.workspace_key.as_deref() {
-                let dest = resume::destination(conn, key, req.target, req.continue_writing)?;
+                let dest = resume::destination(conn, key, req.target, req.continue_writing, probe)?;
                 return Ok(EdDocOpenRes {
                     revision_id: dest.point.revision_id,
                     version_id: dest.point.version_id,
@@ -265,6 +271,7 @@ impl Editor {
                     resume_relocated: dest.relocated,
                     fallback: dest.fallback,
                     lost_version_id: dest.lost_version_id,
+                    language_tag: read_doc_language(conn, req.target.doc_id)?,
                 });
             }
             read_context_scope(conn, req.target.context_id)?;
@@ -280,28 +287,31 @@ impl Editor {
                 resume_relocated: false,
                 fallback: None,
                 lost_version_id: None,
+                language_tag: read_doc_language(conn, req.target.doc_id)?,
             })
         };
-        if req.is_main_pane && !self.vault.is_read_only() {
-            self.vault.write(DbFile::Workspace, |tx| {
-                let result = open(tx)?;
-                resume::record_open(tx, req.target, utc_now()?)?;
-                // Khung chính của một không gian thành nguồn dự phòng của Viết tiếp (P-B12, A09-Q2).
-                if let Some(key) = req.workspace_key.as_deref() {
-                    resume::record_main_pane(
-                        tx,
-                        key,
-                        &req.pane_id,
-                        req.target,
-                        result.version_id,
-                        result.revision_id,
-                    )?;
-                }
-                Ok(result)
-            })
-        } else {
-            self.vault.read(DbFile::Workspace, open)
-        }
+        self.probe_history(|probe| {
+            if req.is_main_pane && !self.vault.is_read_only() {
+                self.vault.write(DbFile::Workspace, |tx| {
+                    let result = open(tx, probe)?;
+                    resume::record_open(tx, req.target, utc_now()?)?;
+                    // Khung chính của một không gian thành nguồn dự phòng của Viết tiếp (P-B12, A09-Q2).
+                    if let Some(key) = req.workspace_key.as_deref() {
+                        resume::record_main_pane(
+                            tx,
+                            key,
+                            &req.pane_id,
+                            req.target,
+                            result.version_id,
+                            result.revision_id,
+                        )?;
+                    }
+                    Ok(result)
+                })
+            } else {
+                self.vault.read(DbFile::Workspace, |conn| open(conn, probe))
+            }
+        })
     }
 
     /// Thư viện, Truyện và Quyển chứa Doc trong nhánh, để bên nối bộ ghi phiên đọc cờ ghi hiệu lực
@@ -782,6 +792,17 @@ fn read_context_scope(conn: &Connection, context_id: ContextId) -> Result<Uuid, 
         )
         .optional()?;
     require_available(row).map(Uuid::from_bytes)
+}
+
+/// Ngôn ngữ hiện tại của Doc. Doc không có trả `notfound.object`.
+pub(super) fn read_doc_language(conn: &Connection, doc_id: DocId) -> Result<String, AppError> {
+    conn.query_row(
+        "SELECT language_tag FROM docs WHERE doc_id = ?1",
+        [doc_id.to_bytes()],
+        |row| row.get(0),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 fn read_doc_scope(conn: &Connection, doc_id: DocId) -> Result<Option<Uuid>, AppError> {

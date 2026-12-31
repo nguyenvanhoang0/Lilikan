@@ -51,6 +51,8 @@ export interface StatusValues {
   readonly paragraphs: number;
   readonly version: string;
   readonly isMainVersion: boolean;
+  // Phiên bản chính khi đang viết bản khác; vắng khi chưa biết.
+  readonly mainVersion?: string;
   // Ngôn ngữ của tài liệu và số ngôn ngữ của Truyện.
   readonly language: string;
   readonly languages: number;
@@ -66,7 +68,7 @@ export interface StatusValues {
   // Tài liệu và tab của khung đang giữ quyền sửa.
   readonly editDoc: string;
   readonly editTab: string;
-  // Tab đang chứa bản chính.
+  // Tab có khung Chính.
   readonly mainTab: string;
   // Giờ sao lưu gần nhất; `null` khi chưa sao lưu lần nào.
   readonly backupAt: string | null;
@@ -142,8 +144,12 @@ export function itemText(id: StatusItemId, values: StatusValues): StatusText {
       };
     case "version":
       return {
-        key: values.isMainVersion ? `${key}_main` : key,
-        params: { version: values.version },
+        key: values.isMainVersion
+          ? `${key}_main`
+          : values.mainVersion
+            ? `${key}_other`
+            : key,
+        params: { version: values.version, main: values.mainVersion ?? "" },
       };
     case "language":
       return { key, params: { language: values.language } };
@@ -199,7 +205,11 @@ export interface MeasuredItem {
   readonly width: number;
 }
 
-// Các mục phải vào ⋯: từ cuối lên, riêng Số tiếng sau cùng. `available` là chỗ còn lại sau những thứ luôn hiện. Mỗi
+// Vào ⋯ sau các mục khác, mục đứng trước ở lại lâu hơn: Phiên bản là chỗ duy nhất cho biết đang viết bản nào (phiếu
+// P-F69, HD-224), kế đó là Số tiếng (phiếu P-F20, hàng 3).
+const LAST_TO_FOLD: readonly StatusItemId[] = ["version", "words"];
+
+// Các mục phải vào ⋯: từ cuối lên, trừ `LAST_TO_FOLD`. `available` là chỗ còn lại sau những thứ luôn hiện. Mỗi
 // mục tốn thêm một khe.
 export function foldedItems(
   items: readonly MeasuredItem[],
@@ -212,9 +222,10 @@ export function foldedItems(
   const total = items.reduce((sum, item) => sum + least(item), 0);
   if (total <= available) return [];
   let left = available - moreWidth - gap;
-  const byWorth = items.toSorted(
-    (a, b) => Number(b.id === "words") - Number(a.id === "words"),
-  );
+  const byWorth = [
+    ...LAST_TO_FOLD.flatMap((id) => items.filter((item) => item.id === id)),
+    ...items.filter(({ id }) => !LAST_TO_FOLD.includes(id)),
+  ];
   const kept = byWorth.findIndex((item) => (left -= least(item)) < 0);
   const folded = new Set(byWorth.slice(kept).map(({ id }) => id));
   return items.map(({ id }) => id).filter((id) => folded.has(id));

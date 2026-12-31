@@ -1,5 +1,6 @@
 // Mở lại app: dải báo tự hết, chỗ đang viết đã vào Lưu trữ, và thanh trạng thái khi tên dài (phiếu P-F20, Bảng ca).
 import { expect, test } from "@playwright/test";
+import { paperName } from "./support/paper-name.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -50,7 +51,7 @@ async function newStory(page) {
 async function newChapter(page, title, words) {
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
-  await heading(page).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(heading(page)).toHaveText(title);
@@ -137,7 +138,7 @@ test("P-F20 row 1: saving another document leaves the notice alone", async ({
 }) => {
   await newStory(page);
   await newChapter(page, "Một", "Chữ của Một.");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Hai", "Chữ của Hai.");
   await loseResume(page, { fallback: "nearest_paragraph" });
   await reopen(page);
@@ -170,7 +171,7 @@ for (const width of [1100, 1440])
   }) => {
     await newStory(page);
     await newChapter(page, "Một", "Chữ của Một.");
-    await page.getByRole("link", { name: /^← / }).click();
+    await page.getByRole("link", { name: /^(← |Về )/ }).click();
     await newChapter(page, LONG, "Chữ của Hai.");
     await besideFirst(page, "Một");
     await page.keyboard.press("Control+t");
@@ -192,7 +193,7 @@ for (const width of [1100, 1440])
     );
     await expect(item(page, "main_version").locator("[title]")).toHaveAttribute(
       "title",
-      `Tab đang chứa bản chính: ${LONG}`,
+      `Tab có khung Chính: ${LONG}`,
     );
     // Không mục nào tràn thanh hay đè nhau.
     const boxes = await page
@@ -220,7 +221,7 @@ for (const width of [1100, 1440])
       );
   });
 
-test("P-F20 row 3: names shrink to 160 px, then items fold from the end, words last", async ({
+test("P-F20 row 3: names shrink to 160 px, then items fold from the end, words and the version last", async ({
   page,
 }) => {
   await page.goto(`/#/p/status-bar?name=${encodeURIComponent(LONG)}`);
@@ -254,13 +255,14 @@ test("P-F20 row 3: names shrink to 160 px, then items fold from the end, words l
   expect(names[0]).toBeGreaterThan(400);
   expect(names[cut - 1]).toBeLessThan(names[0]);
   expect(Math.min(...names)).toBeGreaterThanOrEqual(159.5);
-  // Từ cuối lên, riêng Số tiếng sau cùng.
-  const order = ["words", ...all.filter((id) => id !== "words")];
+  // Từ cuối lên, riêng Số tiếng rồi Phiên bản (phiếu P-F69) sau cùng.
+  const last = ["version", "words"];
+  const order = [...last, ...all.filter((id) => !last.includes(id))];
   for (const shown of seen)
     expect(shown).toEqual(
       all.filter((id) => order.slice(0, shown.length).includes(id)),
     );
-  expect(seen.some((shown) => shown.join() === "words")).toBe(true);
+  expect(seen.some((shown) => shown.join() === "words,version")).toBe(true);
   // Nới lại thì về đúng như trước.
   expect(await at(2400)).toEqual(all);
 });
@@ -397,7 +399,7 @@ test("P-F20 case 8b, 9, 11: the only chapter was archived, the library says so a
 }) => {
   await newStory(page);
   await newChapter(page, "Bến đợi", "Nước lên chậm.");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await page.locator("[data-more] button").click();
   await page.getByRole("menuitem", { name: "Lưu trữ", exact: true }).click();
   await expect(page.locator("[data-toast]")).toContainText("Đã lưu trữ");
