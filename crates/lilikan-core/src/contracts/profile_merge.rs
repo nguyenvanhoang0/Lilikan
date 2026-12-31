@@ -15,6 +15,11 @@ pub struct ProfileMerge {
     pub destination: Uuid,
     pub now: UtcMs,
 }
+/// Nhật ký gộp của Wiki, để mô-đun khác nhận ra phần do chính lượt gộp ghi (P-E36).
+pub trait ProfileMergeLog {
+    /// ID mọi lượt gộp có hồ sơ được giữ thuộc phạm vi này, kể cả lượt đã hoàn tác.
+    fn merge_ids(&self, tx: &Transaction<'_>, scope_id: Uuid) -> Result<Vec<Uuid>, AppError>;
+}
 /// Cặp trùng trong một ngữ cảnh sau khi M3 đổi đầu quan hệ.
 pub struct RelationDuplicate {
     pub context: Uuid,
@@ -67,9 +72,9 @@ pub struct MergeCounts {
     pub text_places: u32,
     /// Trường của hồ sơ khác đang trỏ tới.
     pub referring_fields: u32,
-    /// Bài viết của các mục.
+    /// Bài viết sẽ chuyển. Bài chưa từng có chữ ở lại nguồn nên không đếm.
     pub bodies: u32,
-    /// Phần của `bodies` đang hiện mà mục cùng mã ở hồ sơ đích đang ẩn.
+    /// Phần của `bodies` đang hiện ở nguồn mà sang đích thì khuất vì mục ở đó đang ẩn.
     pub bodies_into_hidden: u32,
 }
 

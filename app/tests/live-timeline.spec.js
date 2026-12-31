@@ -196,7 +196,7 @@ test("a first arc makes the timeline once even after a timeout", async ({
   expect(requests[0]).toEqual(requests[1]);
   expect(requests[0].name).toBe("Mùa gió chướng");
   await page.goto("/?chapters=14#/p/timelines");
-  await expect(page.locator("[data-timeline]")).toHaveCount(1);
+  await expect(page.locator("[data-item]")).toHaveCount(1);
 });
 
 test("200 chapters are one call, and a lost answer is sent again as it was", async ({
@@ -390,7 +390,7 @@ test("a failed reread after a write closes the dialog and keeps the board", asyn
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   await expect(chapter(page)).toHaveCount(15);
-  await button(page, "Thử lại").click();
+  await button(page.getByRole("alert"), "Thử lại").click();
   await expect(scene(page, "Cảnh mới")).toHaveCount(1);
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(await calls(page, "tlSceneCreate")).toHaveLength(1);
@@ -527,8 +527,8 @@ test("the back button returns to where the timeline was opened", async ({
   await expect(page).toHaveURL(new RegExp(`#/story/${STORY}$`));
 
   await page.goto("/#/library");
-  await page.getByRole("tab", { name: "Timeline", exact: true }).click();
-  await page.locator("[data-timeline]").first().click();
+  await page.getByRole("tab", { name: /^Timeline/ }).click();
+  await page.locator("[data-item]").first().dblclick();
   await expect(chapter(page)).toHaveCount(2);
   await button(page, "Quay lại").click();
   await expect(page).toHaveURL(/#\/library/);

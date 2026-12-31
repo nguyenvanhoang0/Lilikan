@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lilikan.app/schema/noi_dung.schema.json",
   "title": "Cây nội dung ProseMirror (khung)",
-  "description": "content_blobs.payload trước nén, local_rescue_buffers.content. Schema node chi tiết công bố cùng editor.",
+  "description": "content_blobs.payload trước nén, local_rescue_buffers.content. Schema node chi tiết công bố cùng editor (app/src/lib/editor/content-schema.json): dấu bold, italic, underline, strike và link chỉ có href http, https, mailto (P-F07).",
   "type": "object",
   "required": [
     "type"

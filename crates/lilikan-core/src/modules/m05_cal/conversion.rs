@@ -3,6 +3,8 @@ use super::*;
 use edit::{SCALE, units};
 const LIMIT: i128 = 1_000_000_000_000;
 const MS_PER_MINUTE: i128 = 60_000;
+/// Bậc phút của các mẫu. Nhập tới đây là đủ chính xác, dù tác giả đổi số giây của một phút.
+const MINUTE_LEVEL: &str = "phut";
 
 // Cộng chính xác năm số nhị phân bằng Grow-Expansion (TwoSum).
 // Mỗi lượt giữ sai số ở phần thấp, chuyển tổng đã làm tròn lên phần
@@ -268,6 +270,41 @@ impl Calendar {
         let first = self.count_at(id, self.first_unit(parent, at, depth)?)?;
         let last = self.count_at(id, self.first_unit(parent, at + 1, depth)? - 1)?;
         Ok((k - first, Some(last - first + 1)))
+    }
+    /// Độ dài, theo phút, của bậc nhỏ nhất trong `p`, tại đơn vị chứa phút `w` của `p`. Trống khi
+    /// `p` đã tới bậc nhỏ nhất nhập được của lịch hoặc tới phút. Bậc không liền nhau từ bậc lớn
+    /// nhất trả input.invalid.
+    pub(super) fn entered_length(&self, p: &Position, w: f64) -> Result<Option<f64>> {
+        let mut order = self.chain()?;
+        order.reverse();
+        let parts = self.data.levels.iter();
+        order.extend(
+            parts
+                .filter(|(_, l)| matches!(l.spec, Spec::Sub { input: true, .. }))
+                .map(|(id, _)| id.as_str()),
+        );
+        let (entered, rest) = order.split_at(p.len().min(order.len()));
+        if entered.is_empty() || !entered.iter().all(|id| p.contains_key(*id)) {
+            return Err(range());
+        }
+        if rest.is_empty() || entered.contains(&MINUTE_LEVEL) {
+            return Ok(None);
+        }
+        let x = self.base_unit(w)?;
+        let depth = self.data.levels.len();
+        // Bảng chia có thể dài hơn bậc chứa nó, nên đoạn kết thúc ở ranh giới sớm nhất.
+        let mut next = i128::MAX;
+        for id in entered {
+            next = next.min(self.first_unit(id, self.count_at(id, x)? + 1, depth)?);
+        }
+        let (start, end) = (self.boundary(x), self.boundary(next));
+        // Neo lẻ làm hiệu bị làm tròn. Giữ đầu + độ dài không vượt đầu đơn vị kế, để hai ngày liền
+        // nhau không chồng lên nhau.
+        let mut length = end - start;
+        while start + length > end {
+            length = length.next_down();
+        }
+        Ok(Some(length))
     }
 }
 /// Tính phút từ vị trí hợp lệ. Trả input.invalid nếu ngoài miền hoặc thuộc đoạn rỗng.

@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 433 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 204 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 97–166 | 97–166 | 223 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 434 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 164 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 103–172 | 103–172 | 222 |
 | 4 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
 
 ## Mục tiêu

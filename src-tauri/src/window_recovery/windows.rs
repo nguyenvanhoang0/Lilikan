@@ -3,10 +3,12 @@
 use lilikan_webview2::{Failure, on_failure};
 use tauri::{Theme, WebviewWindowBuilder, webview::Color};
 
-use super::{webview::Action, *};
+use super::{theme, webview::Action, *};
 
+mod environment;
 mod incident;
 
+pub(super) use environment::attach as attach_environment;
 #[cfg(test)]
 pub(crate) use incident::unresponsive_visible;
 pub(super) use incident::{cancel_unresponsive, show_unresponsive};
@@ -17,10 +19,7 @@ pub(super) fn reload_page<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Resul
 
 pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-        if let Ok(theme) = window.theme() {
-            apply_background(&window, theme);
-        }
-        listen_to(&window);
+        watch(&window);
     }
     let handle = app.clone();
     app.listen("lilikan://incident-open-logs", move |_| {
@@ -28,13 +27,55 @@ pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
     });
 }
 
-// Giá trị `--color-bg` của chủ đề hệ thống ở token Sáng/Tối, dùng trước khi WebView vẽ CSS.
-fn theme_background(theme: Theme) -> Color {
-    if theme == Theme::Dark {
-        Color(25, 35, 31, 255)
-    } else {
-        Color(243, 245, 242, 255)
+fn watch<R: Runtime>(window: &WebviewWindow<R>) {
+    if let Ok(theme) = window.theme() {
+        apply_background(window, theme);
     }
+    listen_to(window);
+}
+
+// Mọi lối dựng cửa sổ chính đi qua đây để có cùng thư mục dữ liệu và cùng môi trường WebView2.
+fn main_window<'a, R: Runtime>(
+    app: &'a AppHandle<R>,
+    clean: bool,
+) -> tauri::Result<WebviewWindowBuilder<'a, R, AppHandle<R>>> {
+    let config = main_config(app)?;
+    let directory = environment::main_directory(app, config.data_directory.as_ref())?;
+    let builder = WebviewWindowBuilder::from_config(app, config)?;
+    let (builder, reports) = environment::attach(app, builder, directory.clone());
+    if clean {
+        environment::clean_crash_dumps(app, &directory, reports);
+    }
+    Ok(builder)
+}
+
+/// Dựng cửa sổ chính lúc mở app và dọn bản chụp lúc sập đã quá hạn.
+pub(super) fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    let window = main_window(app, true)?.build()?;
+    watch(&window);
+    resume_activation(app);
+    Ok(())
+}
+
+// Giá trị `--color-bg` của chủ đề hệ thống ở token Sáng/Tối, dùng trước khi WebView vẽ CSS.
+fn theme_background(system: Theme) -> Color {
+    let code = if system == Theme::Dark {
+        "dark"
+    } else {
+        "sang"
+    };
+    opaque(theme::background(code).unwrap_or_default())
+}
+
+fn opaque((red, green, blue): (u8, u8, u8)) -> Color {
+    Color(red, green, blue, 255)
+}
+
+// Cửa sổ Sự cố theo chủ đề của kho đang mở; không đọc được thì theo Windows (P-F28).
+fn dress_incident<R: Runtime>(app: &AppHandle<R>, query: &str) -> (String, Color) {
+    let code = app.state::<AppState>().chosen_theme();
+    let (query, color) = theme::dress(query, code.as_deref());
+    (query, color.map_or_else(|| background(app), opaque))
 }
 
 fn background<R: Runtime>(app: &AppHandle<R>) -> Color {
@@ -74,7 +115,11 @@ fn listen_to<R: Runtime>(window: &WebviewWindow<R>) {
 }
 
 fn failed<R: Runtime>(app: &AppHandle<R>, failure: Failure) {
-    recover_webview(app, matches!(failure, Failure::Browser), perform);
+    match failure {
+        Failure::Browser => recover_webview(app, true, perform),
+        Failure::Renderer => recover_webview(app, false, perform),
+        Failure::Unresponsive => webview_unresponsive(app, perform),
+    }
 }
 
 #[cfg(test)]
@@ -185,13 +230,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
             let _ = app.run_on_main_thread(move || replacement_failed(&handle));
             return;
         }
-        let window = app
-            .config()
-            .app
-            .windows
-            .iter()
-            .find(|window| window.label == MAIN_WINDOW)
-            .and_then(|config| WebviewWindowBuilder::from_config(&app, config).ok())
+        let window = main_window(&app, false)
             .and_then(|builder| {
                 builder
                     .visible(false)
@@ -200,8 +239,8 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                         "globalThis.__LILIKAN_ACTIVATION_GENERATION__ = {generation};"
                     ))
                     .build()
-                    .ok()
-            });
+            })
+            .ok();
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let running = handle
@@ -216,10 +255,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 if let Ok(mut state) = handle.state::<WindowRecovery>().lifecycle.lock() {
                     state.webview.replacement_finished(true);
                 }
-                if let Ok(theme) = window.theme() {
-                    apply_background(&window, theme);
-                }
-                listen_to(&window);
+                watch(&window);
                 crate::window_state::restore(&window);
                 let _ = window.show();
                 resume_activation(&handle);

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 2 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-39, và [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-72. TL sửa 30/12 theo [đối chiếu mục đích 15:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1512-kiem-tra.md). TL sửa 30/12 theo mô phỏng [#1460](https://github.com/nguyenvanhoang0/Lilikan/pull/1460). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1470](https://github.com/nguyenvanhoang0/Lilikan/pull/1470).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1470 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1470 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp) ([P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) đã gộp #1123) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
@@ -74,7 +74,9 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 - [x] Chuyển khung, chuyển Chương: kết quả theo đúng Doc.
 - [x] 20.000 tiếng: gõ không trễ thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1497 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -95,3 +97,5 @@ Luật kiểm tra ngoài các dòng ở Hợp đồng; chỉnh ngưỡng (đợt
 1. Lệnh mở bài chưa trả ngôn ngữ của Doc, nên cột dùng ngôn ngữ mà vùng viết đang đặt (`pageLanguage()`). Đổi sang ngôn ngữ của Doc khi P-G24 gộp?
 2. Tiếng viết hoa trong tên **đã** có hồ sơ không làm chỗ viết hoa khác thành tên: có hồ sơ «Bến Gió» thì «Gió lên» vẫn tính là lặp. Đúng ý không?
 3. Hồ sơ được đọc lại khi mở cột, đổi Truyện và trở lại cửa sổ, vì chưa có tín hiệu «hồ sơ đổi». Đủ chưa?
+
+**Đóng phiếu (TL, 30/12):** PR #1497 đã gộp vào `main` qua PR ghép #1572. Ba câu ở Bàn giao đã trả lời ở PR; hai mục Nên sửa ở P-F79 hàng 10, 11.

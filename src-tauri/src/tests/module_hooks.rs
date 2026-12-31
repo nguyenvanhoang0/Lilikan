@@ -39,6 +39,7 @@ use crate::{state::utc_now_ms, vault::recheck_stories};
 
 mod calendar;
 mod places;
+mod proposition;
 mod recheck;
 mod settled;
 mod source;
@@ -263,8 +264,7 @@ impl Case {
         self.write(|tx| {
             let time = SceneTimeInput {
                 start: Some(MarkJson(json!(["w", 0]))),
-                end: None,
-                shown_calendar_id: None,
+                ..Default::default()
             };
             let scene = self.scenes[0];
             set_scene_time(

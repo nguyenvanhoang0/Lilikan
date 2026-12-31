@@ -30,15 +30,12 @@ export function volumeOptions(
           },
         ]
       : []),
-    ...(structure.empty_volume_id === null
-      ? [
-          {
-            value: "new",
-            label: t("structure.volume.new"),
-            description: t(`structure.volume.new_hint_${use}`),
-          },
-        ]
-      : []),
+    // Luôn có, kể cả khi Truyện đang có Quyển trống: chỉ lõi biết Quyển nào thật sự trống để mở lại (phiếu P-A96).
+    {
+      value: "new",
+      label: t("structure.volume.new"),
+      description: t(`structure.volume.new_hint_${use}`),
+    },
   ];
 }
 

@@ -27,6 +27,15 @@ import { windowFrame } from "./window-frame";
 const target = document.getElementById("app");
 if (!target) throw new Error("Missing application mount point.");
 
+// Phần khởi động nằm trong `index.html` (P-G42): thử tải lại khi tệp hỏng, gỡ màn chờ khi dựng xong.
+const { lilikanStartup: startup } = globalThis as {
+  lilikanStartup?: {
+    loadFailed: () => void;
+    failing: () => boolean;
+    ready: () => void;
+  };
+};
+
 const initialAppearance = startupAppearance();
 applyAppearance(initialAppearance.theme, DEFAULT_LAYOUT_STYLE);
 
@@ -40,17 +49,32 @@ const incidentWindow = desktop
   ? getCurrentWindow().label.startsWith("incident-")
   : import.meta.env.DEV;
 
-if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
+if (startup?.failing()) {
+  // Một tệp khác của trang đã hỏng: trang sắp tự tải lại, không dựng giao diện thiếu tệp.
+} else if (
+  incidentWindow &&
+  (incident === "crash" || incident === "unresponsive")
+) {
+  // Hồ sơ WebView riêng không có bản chép chủ đề nên adapter gửi mã qua địa chỉ (P-F28).
+  const sent = THEMES.find((theme) => theme === params.get("theme"));
+  if (sent) applyAppearance(sent, DEFAULT_LAYOUT_STYLE);
   applyScrollbar(initialAppearance.scrollbar);
-  const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
-  mount(IncidentWindow, {
-    target,
-    props: { kind: incident, count: Number(params.get("count")) },
-  });
+  try {
+    const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
+    mount(IncidentWindow, {
+      target,
+      props: { kind: incident, count: Number(params.get("count")) },
+    });
+    startup?.ready();
+  } catch {
+    // Tệp nạp trễ hỏng không ra sự kiện của thẻ `script`.
+    startup?.loadFailed();
+  }
 } else if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   const { default: CatalogPage } =
     await import("../lib/ui/catalog/CatalogPage.svelte");
   mount(CatalogPage, { target });
+  startup?.ready();
 } else {
   // Dưới 1.024 px vỏ tự dùng kiểu Phẳng; lựa chọn của tác giả (nay là mặc định của danh mục, P10 nối sau)
   // được giữ để áp lại khi cửa sổ rộng ra (quyết định P-B02 05/12, L3 §1). Catalog tự chọn kiểu nên không áp.
@@ -103,6 +127,7 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
       frame: windowFrame(closeWindow),
     },
   });
+  startup?.ready();
 }
 
 // Đổi giữa app và catalog bằng địa chỉ thì dựng lại từ đầu, giữ hai trang tách nhau.

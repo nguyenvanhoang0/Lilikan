@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -34,6 +34,9 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 | 4 | Đổi cặp ngôn ngữ; tìm theo tên gốc, tên đích, ghi chú | như nay, tìm trên mọi nhóm |
 | 5 | Tên duyệt lệch tên ở Wiki; hồ sơ đã lưu trữ; Wiki tắt | theo bảng «Tên giữa thuật ngữ và Wiki» của A28 |
 | 6 | Nhóm «Chưa có tên đích» | trang đọc có «Thêm thuật ngữ…», điền sẵn tên gốc |
+| 6b | Tác giả tự gõ một thuật ngữ ở «Thêm thuật ngữ…» | nút chính (Enter) «Thêm và duyệt»: mục vào thẳng Đã duyệt; nút phụ «Để Đề xuất» như nay. Một thông báo, Hoàn tác gỡ hẳn mục |
+| 6b2 | Như ca 6b mà tên gốc **đã có** cách dịch được duyệt | nút chính (Enter) là «Để Đề xuất», «Thêm và duyệt» là nút phụ, kèm câu «Đã có cách dịch được duyệt: …» |
+| 6c | Thêm xong mà bước duyệt lỗi | mục nằm ở Đề xuất, thông báo nói rõ, «Thử lại» chỉ duyệt lại, không thêm lần hai |
 | 7 | Ghi lỗi; kho chỉ đọc; mức Cơ bản; danh sách trống | báo ở thông báo nổi kèm «Thử lại»; nút mờ kèm lý do; theo A28 |
 | 8 | 2.000 thuật ngữ | như ca 6 của P-F73 |
 
@@ -44,9 +47,10 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 ## Hợp đồng
 
 - Dựng trên khung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md). Bỏ `TermTable` khi không còn nơi dùng.
-- Hộp Thêm, Sửa, Gắn hồ sơ và mọi lệnh giữ nguyên.
+- Hộp Sửa, Gắn hồ sơ và mọi lệnh giữ nguyên; hộp Thêm chỉ đổi nút (ca 6b): gọi `tr_term_save` rồi `tr_term_status_set`. Hoàn tác thì đưa về Đề xuất rồi `tr_term_remove`.
 - **Câu có tên đó ở hai thứ tiếng** (A28) cần lõi trả dữ liệu: chưa làm, không vẽ khối trống, ghi Chỗ lệch.
 - Duyệt vẫn không chép tên về Wiki; câu nhắc ở cuối trang đọc.
+- A28 còn ghi «Mới luôn là đề xuất» và nút «Thêm đề xuất», trái chốt 31/12 16:06: ghi Chỗ lệch, làm theo ca 6b.
 
 ## Miền hỗ trợ
 

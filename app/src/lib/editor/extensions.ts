@@ -1,5 +1,6 @@
 // Bộ extension Tiptap của editor tối thiểu (phiếu P-B04).
-// Chỉ các nút và dấu mà content-schema.json khai: đoạn, tiêu đề, dấu phân cảnh, xuống dòng chủ ý, đậm, nghiêng.
+// Chỉ các nút và dấu mà content-schema.json khai: đoạn, tiêu đề, dấu phân cảnh, xuống dòng chủ ý; đậm, nghiêng, gạch
+// chân, gạch ngang, liên kết.
 import {
   Extension,
   Node,
@@ -12,7 +13,9 @@ import Heading from "@tiptap/extension-heading";
 import HorizontalRule from "@tiptap/extension-horizontal-rule";
 import Italic from "@tiptap/extension-italic";
 import Paragraph from "@tiptap/extension-paragraph";
+import Strike from "@tiptap/extension-strike";
 import Text from "@tiptap/extension-text";
+import Underline from "@tiptap/extension-underline";
 import { UndoRedo } from "@tiptap/extensions";
 import { closeHistory } from "@tiptap/pm/history";
 import type { Node as PmNode } from "@tiptap/pm/model";
@@ -24,6 +27,9 @@ import {
   type EditorState,
   type Transaction,
 } from "@tiptap/pm/state";
+import { STRUCTURAL_META } from "./activity-marks";
+import { AutoPair, beforeText, type AutoPairOptions } from "./auto-pair";
+import { createLink, type LinkHandlers } from "./link";
 
 // Cấp tiêu đề trong thân chương; tên chương nằm ở dữ liệu Chương, không trong Doc.
 export const HEADING_LEVELS = [2, 3] as const;
@@ -350,12 +356,13 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
       new Plugin({
         key: new PluginKey("sceneBreakTyping"),
         props: {
-          // Gõ chữ khi dấu đang được chọn: bỏ vùng chọn, chèn chữ vào đoạn kế bên, không thay dấu.
-          handleTextInput(view, _from, _to, text) {
+          // Gõ chữ khi dấu đang được chọn: đưa con trỏ sang đoạn kế bên rồi để chữ đi tiếp như mọi chỗ (P-F75, ca 18b),
+          // không thay dấu.
+          handleTextInput(view) {
             const tr = moveCaret(view.state);
-            if (tr === null) return false;
-            view.dispatch(tr.insertText(text));
-            return true;
+            if (tr !== null)
+              view.dispatch(beforeText(tr).setMeta(STRUCTURAL_META, true));
+            return false;
           },
           handleDOMEvents: {
             // IME bắt đầu soạn khi dấu đang được chọn: đưa con trỏ ra đoạn kế bên trước.
@@ -371,8 +378,13 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
   },
 });
 
+// Phím có sẵn của gói là Ctrl+Shift+S; bảng phím chưa gán phím nào cho Gạch ngang.
+const PlainStrike = Strike.extend({ addKeyboardShortcuts: () => ({}) });
+
 export function createExtensions(
   backspace: () => SceneBreakBackspace,
+  autoPair: Partial<AutoPairOptions> = {},
+  link: LinkHandlers = { request: () => {}, open: () => {} },
 ): Extensions {
   return [
     Document,
@@ -381,7 +393,12 @@ export function createExtensions(
     StyledHeading.configure({ levels: [...HEADING_LEVELS] }),
     Bold,
     Italic,
+    Underline,
+    PlainStrike,
+    createLink(link),
     HardBreak,
+    // Tiptap chạy phần khai sau trước: `sceneBreakTyping` phải đưa con trỏ khỏi dấu phân cảnh rồi mới tới phần ngoặc.
+    AutoPair.configure(autoPair),
     SceneBreak.configure({ backspace }),
     BlockId,
     // Độ sâu hoàn tác dùng mặc định của Tiptap đến phiếu thanh công cụ (quyết định 05/12).

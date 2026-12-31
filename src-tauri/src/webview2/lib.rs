@@ -1,20 +1,29 @@
-//! Bọc đăng ký `ProcessFailed` của WebView2 bằng giao diện an toàn cho adapter Windows (P-B16).
+//! Bọc đăng ký `ProcessFailed` (P-B16) và dựng môi trường WebView2 (P-G42) bằng giao diện an toàn cho
+//! adapter Windows.
 
 #![cfg(windows)]
+
+mod environment;
+
+pub use environment::{Environment, identity};
+pub use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment;
 
 use webview2_com::{
     Microsoft::Web::WebView2::Win32::{
         COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED,
-        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED, ICoreWebView2Controller,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE, ICoreWebView2Controller,
     },
     ProcessFailedEventHandler,
 };
 
-/// Chỉ các lỗi làm mất tiến trình hiển thị của trang chính cần mở lại giao diện.
+/// Các lỗi của trang chính có thể phải mở lại giao diện.
 #[derive(Clone, Copy)]
 pub enum Failure {
     Browser,
     Renderer,
+    /// Trang không phản hồi. WebView2 báo lặp lại vài giây một lần khi trang còn treo.
+    Unresponsive,
 }
 
 /// Đăng ký một lần trong callback `with_webview` trên luồng sở hữu controller. WebView2 giữ
@@ -40,6 +49,9 @@ pub fn on_failure(
                 }
                 COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED => {
                     handler(Failure::Renderer)
+                }
+                COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE => {
+                    handler(Failure::Unresponsive)
                 }
                 _ => {}
             }

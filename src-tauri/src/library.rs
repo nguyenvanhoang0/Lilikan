@@ -14,7 +14,8 @@ use lilikan_core::{
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes,
+            LibVolumeMoveReq, LibVolumeMoveRes, LibVolumeUpdateReq, LibVolumeUpdateRes,
+            VaultArchiveDocGetReq, VaultArchiveDocGetRes, VaultArchiveListReq, VaultArchiveListRes,
             VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
             VaultRestoreReq, VaultRestoreRes,
         },
@@ -63,7 +64,15 @@ pub(crate) fn lib_volume_create(
     state: State<'_, AppState>,
     req: LibVolumeCreateReq,
 ) -> Result<LibVolumeCreateRes, AppError> {
-    n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_volume_create_with_hooks(&state.session()?.vault, req, utc_now_ms()?, VOLUME)
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_move(
+    state: State<'_, AppState>,
+    req: LibVolumeMoveReq,
+) -> Result<LibVolumeMoveRes, AppError> {
+    n2_library::lib_volume_move(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]
@@ -117,7 +126,13 @@ pub(crate) fn lib_chapters_move(
     state: State<'_, AppState>,
     req: LibChaptersMoveReq,
 ) -> Result<LibChaptersMoveRes, AppError> {
-    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
+    n2_library::lib_chapters_move(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        NARRATIVE,
+        VOLUME,
+    )
 }
 
 #[tauri::command]
@@ -271,15 +286,21 @@ use lilikan_core::{
     modules::{
         m01_idea::IdeaReviewNames,
         m02_wiki::{WikiReadProvider, WikiReviewNames},
-        m04_tl::TimelineReviewNames,
+        m04_tl::{TimelineArcReviewNames, TimelineReviewNames},
         m06_prop::{PropositionReviewNames, PropositionReviewPlaces},
         m07_facts::FactReviewPlaces,
     },
 };
 
-/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện, nên mệnh đề chỉ thêm ở Cần xử lý.
-const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] =
-    &[&IdeaReviewNames, &WikiReviewNames, &TimelineReviewNames];
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện. Arc chỉ có ở Lưu trữ: Cần xử lý không có việc
+/// nào nhắm Arc.
+const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &TimelineArcReviewNames,
+    &PropositionReviewNames,
+];
 pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
     &IdeaReviewNames,
     &WikiReviewNames,
@@ -348,6 +369,8 @@ mod tests {
     };
 
     use super::*;
+    // Tên riêng để ca quét điểm nối (P-A84) không nhầm lệnh Tauri này với `lib_volume_create` của lõi.
+    use super::lib_volume_create as create_volume_command;
 
     #[test]
     fn deleting_volume_moves_timeline_scenes_through_ipc() {
@@ -382,7 +405,7 @@ mod tests {
         let context_id = lib_story_get(app.state(), LibStoryGetReq { story_id })
             .unwrap()
             .context_id;
-        let volume_id = lib_volume_create(
+        let volume_id = create_volume_command(
             app.state(),
             LibVolumeCreateReq {
                 op_id: OpId::new(),
@@ -573,6 +596,13 @@ pub(crate) fn vault_archive_list(
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
     n2_library::vault_archive_list(&state.session()?.vault, req, ARCHIVE_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive_doc_get(
+    state: State<'_, AppState>,
+    req: VaultArchiveDocGetReq,
+) -> Result<VaultArchiveDocGetRes, AppError> {
+    n2_library::vault_archive_doc_get(&state.session()?.vault, req)
 }
 #[tauri::command]
 pub(crate) fn vault_archive_preview(

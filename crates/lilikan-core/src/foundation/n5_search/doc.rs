@@ -12,6 +12,12 @@ use super::{
     projectors::{SearchProjection, SearchProjector, SearchSegment, SearchTarget},
 };
 
+/// Tên mà tác giả thấy của một Doc: Chương giữ tên ở chính nó và để trống tên của Doc chính (phiếu
+/// P-A49), còn bản phần và bản thảo mang tên riêng. Câu dùng nó đặt bí danh `d` cho `docs`, `cd` cho
+/// `chapter_docs`, `ch` cho `chapters`. Bộ chiếu và phép đối chiếu lúc tìm phải cùng luật này.
+pub(super) const DOC_HEADING: &str =
+    "CASE WHEN cd.role_code = 'main' THEN ch.title ELSE d.title END";
+
 pub(super) struct DocProjector;
 
 impl SearchProjector for DocProjector {
@@ -34,7 +40,9 @@ impl SearchProjector for DocProjector {
             "doc.saved",
             "doc.main_changed",
             "object.restored",
+            "structure.created",
             "structure.moved",
+            "structure.updated",
         ]
     }
 
@@ -43,8 +51,10 @@ impl SearchProjector for DocProjector {
         source: &Connection,
         event: &CoreEvent,
     ) -> Result<Vec<SearchTarget>, AppError> {
-        if event.event_kind == "structure.moved" {
-            return moved_targets(event);
+        match event.event_kind.as_str() {
+            "structure.moved" => return moved_targets(event),
+            "structure.created" | "structure.updated" => return chapter_targets(source, event),
+            _ => {}
         }
         if !matches!(event.event_kind.as_str(), "object.restored" | "doc.renamed") {
             let (context, source_id) = event.context_id.zip(event.object_id).ok_or_else(|| {
@@ -120,28 +130,35 @@ impl SearchProjector for DocProjector {
         source: &Connection,
         target: SearchTarget,
     ) -> Result<Option<SearchProjection>, AppError> {
-        let head = source.query_row(
-            "SELECT d.title, r.revision_id, r.content_key, h.last_content_write_utc_ms IS NOT NULL
+        let sql = format!(
+            "SELECT {DOC_HEADING}, r.revision_id, r.content_key,
+                    h.last_content_write_utc_ms IS NOT NULL
              FROM doc_heads h JOIN docs d USING (doc_id)
+             LEFT JOIN chapter_docs cd ON (cd.context_id, cd.doc_id) = (h.context_id, h.doc_id)
+             LEFT JOIN chapters ch ON ch.chapter_id = cd.chapter_id
              JOIN objects o ON o.object_id = d.doc_id
              JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                        (h.context_id, h.doc_id, h.main_version_id)
              JOIN doc_revisions r ON (r.doc_id, r.revision_id) = (t.doc_id, t.revision_id)
              WHERE h.context_id = ?1 AND h.doc_id = ?2
-               AND o.presence = 'present' AND o.lifecycle = 'active'",
-            params![target.context_id.to_bytes(), target.source_id.as_bytes()],
-            |row| Ok((
-                row.get::<_, String>(0)?,
-                Uuid::from_bytes(row.get(1)?),
-                row.get::<_, String>(2)?,
-                row.get::<_, bool>(3)?,
-            )),
-        ).optional()?;
+               AND o.presence = 'present' AND o.lifecycle = 'active'"
+        );
+        let key = params![target.context_id.to_bytes(), target.source_id.as_bytes()];
+        let head = source
+            .query_row(&sql, key, |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    Uuid::from_bytes(row.get(1)?),
+                    row.get::<_, String>(2)?,
+                    row.get::<_, bool>(3)?,
+                ))
+            })
+            .optional()?;
         let Some((title, revision, content_key, written)) = head else {
             return Ok(None);
         };
 
-        // Con trỏ JSON rỗng mở cả Doc khi khớp tiêu đề, còn đoạn dùng đường dẫn trong revision.
+        // Con trỏ JSON rỗng mở cả Doc khi khớp tên, còn đoạn dùng đường dẫn trong revision.
         let mut segments = vec![SearchSegment {
             key: String::new(),
             text: title,
@@ -155,6 +172,28 @@ impl SearchProjector for DocProjector {
             segments,
         }))
     }
+}
+
+// Đổi tên Chương, hay bản thảo thành Chương, đổi dòng khớp tên mà không lưu bản văn nào. Chiếu lại mọi
+// đầu của Doc chính, vì lượt thành Chương còn xóa tên Doc vốn dùng chung cho mọi ngữ cảnh.
+fn chapter_targets(source: &Connection, event: &CoreEvent) -> Result<Vec<SearchTarget>, AppError> {
+    if event.object_kind.as_deref() != Some("chapter") {
+        return Ok(Vec::new());
+    }
+    let chapter = event.object_id.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail(format!("{} has no chapter ID", event.event_kind))
+    })?;
+    let mut heads = source.prepare(
+        "SELECT DISTINCT h.context_id, h.doc_id FROM chapter_docs cd JOIN doc_heads h USING (doc_id)
+         WHERE cd.chapter_id = ?1 AND cd.role_code = 'main'",
+    )?;
+    let targets = heads.query_map([chapter.as_bytes()], |row| {
+        Ok(SearchTarget {
+            context_id: ContextId::from_bytes(row.get(0)?),
+            source_id: Uuid::from_bytes(row.get(1)?),
+        })
+    })?;
+    Ok(targets.collect::<rusqlite::Result<_>>()?)
 }
 
 // Quyển và Chương dời thì Doc giữ nguyên ngữ cảnh. Bản thảo dời thì chiếu lại cả nơi cũ, vì

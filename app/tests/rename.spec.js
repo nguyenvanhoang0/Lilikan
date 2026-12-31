@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 // Đổi tên tại chỗ (phiếu P-B57) trên bộ lệnh mẫu. Mỗi dòng Nghiệm thu một nhóm ca:
 //   B57-1 đổi tên Truyện, Quyển, Chương, Bản thảo; tải lại vẫn đúng tên;
@@ -41,7 +42,8 @@ const calls = async (page, command) =>
     .filter((call) => call.command === command)
     .map((call) => call.req);
 const heading = (page) => page.getByRole("heading", { level: 1 });
-const nameButton = (page) => heading(page).getByRole("button");
+const nameButton = (page) =>
+  paperName(page).or(heading(page).getByRole("button"));
 const pencil = (page, name) =>
   page.getByRole("button", { name: `Đổi tên ${name}`, exact: true });
 const field = (page) => page.getByRole("textbox", { name: /^Đổi tên / });
@@ -63,7 +65,7 @@ test("B57-1 a new Story is renamed in place and keeps the saved name on the shel
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(heading(page)).toHaveText("Truyện chưa đặt tên");
   await nameButton(page).click();
   await expect(field(page)).toBeFocused();
@@ -184,13 +186,16 @@ for (const [place, url, title] of [
     await page.mouse.move(0, 0);
     await expect.poll(() => opacity(button)).toBe("0");
 
-    // Trang Truyện và Quyển có ô bìa đứng ngay trước tên (P-B58); Studio thì không.
-    const previous =
-      place === "Studio"
-        ? page.getByRole("link", { name: /^← / })
-        : page.locator("button.cover");
-    await previous.focus();
-    await page.keyboard.press("Tab");
+    // Trang Truyện và Quyển có ô bìa đứng ngay trước tên (P-B58); ở Studio tên đứng ngay trước vùng viết (P-F63).
+    if (place === "Studio") {
+      await page.getByRole("textbox", { name: "Vùng viết" }).focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+    } else {
+      await page.locator("button.cover").focus();
+      await page.keyboard.press("Tab");
+    }
     await expect(nameButton(page)).toBeFocused();
     await expect.poll(() => opacity(button)).toBe("1");
     await page.keyboard.press("Tab");
@@ -424,7 +429,9 @@ for (const [place, url, title] of [
       0,
     );
     await expect(nameButton(page)).toHaveCount(0);
-    await heading(page).click();
+    await (
+      place === "Studio" ? page.locator("[data-paper-name]") : heading(page)
+    ).click();
     await expect(field(page)).toHaveCount(0);
     const summary = page.locator("summary");
     if ((await summary.count()) > 0) {

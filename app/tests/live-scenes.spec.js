@@ -1,6 +1,7 @@
 // Cảnh ở nơi đang viết trên Soạn thảo thật (phiếu P-B48), chạy trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 // Rời trang thì Soạn thảo còn lưu lần cuối, nên kho đã sửa chỉ đặt vào lúc trang mới nạp.
@@ -78,7 +79,7 @@ async function newChapter(page, title, lines) {
   await button(page, "Chương mới").click();
   await expect(text(page)).toBeFocused();
   await write(page, lines);
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -86,7 +87,7 @@ async function newChapter(page, title, lines) {
 
 async function openChapter(page, lines = LINES, query = "") {
   await page.goto(`/${query}`);
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", lines);
 }
 
@@ -95,9 +96,9 @@ async function openPair(page) {
   // Đủ rộng để mở cột công cụ mà hai khung vẫn cùng hiện.
   await page.setViewportSize({ width: 1900, height: 800 });
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Cầu", LINES);
   await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
   await page
@@ -402,10 +403,10 @@ test("stepping stays in the column; picking a scene of a closed chapter opens an
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
   await makeScene(page, [2, 0], [2, null]);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Cầu", LINES);
   await tool(page).click();
   const address = page.url();
@@ -527,7 +528,7 @@ test("P-E70 a draft in a story whose chapters cannot be read says so and retries
   page,
 }) => {
   await openChapter(page);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await openStoryDraft(page);
   await reloadWith(page, [{ command: "libChapterList", code: "db.busy" }]);
   await tool(page).click();
@@ -555,7 +556,7 @@ test("P-E70 a draft in a story without chapters says the story has none", async 
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await openStoryDraft(page);
   await tool(page).click();
   await expect(panel(page)).toContainText("Truyện chưa có Chương");
@@ -565,7 +566,7 @@ test("P-E70 a draft in a story with chapters belongs to none of them", async ({
   page,
 }) => {
   await openChapter(page);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await openStoryDraft(page);
   await tool(page).click();
   await expect(column(page)).toContainText(

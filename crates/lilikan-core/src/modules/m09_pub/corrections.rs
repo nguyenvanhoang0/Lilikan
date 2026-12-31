@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use super::{
     PublicationScope, PublishedRevision, check_date,
+    language::editable_language_sql,
     marks::{owned_mark, refresh_mark, unstack_marks},
     records::{require_writable, scope_fields, write_revisions},
 };
@@ -48,9 +49,12 @@ pub fn update_publication(
     vault.write(DbFile::Workspace, |tx| {
         let ((context_id, chapter_id, language_tag, target_id), voided) = tx
             .query_row(
-                "SELECT context_id, chapter_id, language_tag, target_id, voided_utc_ms IS NOT NULL
-                 FROM pub_records
-                 WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                &format!(
+                    "SELECT context_id, chapter_id, {}, target_id, voided_utc_ms IS NOT NULL
+                     FROM pub_records record
+                     WHERE publication_id = ?1 AND record_kind IN ('publish', 'republish') AND edition_id IS NULL",
+                    editable_language_sql("record")
+                ),
                 [publication_id.as_bytes()],
                 |row| Ok((scope_fields(row)?, row.get::<_, bool>(4)?)),
             )
@@ -124,8 +128,9 @@ impl PublicationPick {
     fn read(self, conn: &Connection, context_id: ContextId) -> Result<Vec<PickedRecord>, AppError> {
         let records = conn
             .prepare(&format!(
-                "SELECT publication_id, chapter_id, language_tag, target_id, voided_utc_ms
-                 FROM pub_records WHERE context_id = ?1 AND {} = ?2 ORDER BY publication_id",
+                "SELECT publication_id, chapter_id, {}, target_id, voided_utc_ms
+                 FROM pub_records record WHERE context_id = ?1 AND {} = ?2 ORDER BY publication_id",
+                editable_language_sql("record"),
                 self.column()
             ))?
             .query_map(

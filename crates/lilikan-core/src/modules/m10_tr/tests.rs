@@ -25,6 +25,7 @@ use crate::{
 mod codec;
 mod create;
 mod fixture;
+mod language;
 mod review;
 use fixture::Fixture;
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1434–1486 | 1434–1486 | 2.113 |
 | 2 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 511 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 512 |
 | 4 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 29–63 | 29–63 | 754 |
 | 5 | `app/src/lib/features/relations/RelationsTab.svelte` | dòng 40–190 | 40–190 | 440 |
 | 6 | `app/src/lib/features/relations/RelationMap.svelte` | dòng 1–140 | 1–140 | 532 |
@@ -49,6 +49,7 @@
 | 7 | Hồ sơ chưa có quan hệ nào | vẫn mở được Cấp bậc, Kỹ năng |
 | 8 | Bốn trạng thái kỹ năng: Hạnh ở hai Chương; «đã mất» xem ở Ông Sáu, «Cầu Bến Gió» | đúng chữ và dấu |
 | 9 | Gỡ quan hệ cha của Hạnh, rồi Hoàn tác; sửa khoảng | cây theo kịp danh sách |
+| 10 | Bà Tư chưa ghi giới tính; chọn Nam; chọn Nữ | «chưa ghi giới tính của Bà Tư» kèm chỗ chọn; «bác hoặc chú»; «bác hoặc cô», cả hai kèm «chưa biết ai lớn hơn» |
 
 ## Phạm vi sửa
 
@@ -76,7 +77,7 @@
 - **Chọn cách xem bằng dropdown** «Cách xem» (sáu mục). Địa điểm chỉ có Danh sách, Mạng, Nơi chốn; Vật phẩm, Tổ chức có Danh sách, Mạng. **Cấp bậc** luôn có ở Nhân vật, và hiện thêm ở hồ sơ có loại mà ít nhất một hệ áp cho, như hệ «Phẩm cấp đan dược» của Vật phẩm; **Kỹ năng** hiện ở Nhân vật và Sinh vật (MD-215). Câu trống nằm trong từng cách xem: hồ sơ chưa có quan hệ vẫn xem được bậc.
 - Kỹ năng có đủ: chưa học (đủ điều kiện hoặc còn thiếu), đã học, đã học khi còn thiếu, đã mất.
 - Cạnh `certain` sai vẽ cùng dấu với thái độ «Chưa rõ ở mốc này»; cạnh đã kết thúc có chữ. Cờ «đã kết thúc» tên `former`, như `Kin.former`. Tên trường lấy đúng ở [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md).
-- **Dữ liệu thêm vào `sample.ts`:** một anh em trai của cha Hạnh, chưa rõ tuổi, là con **ruột** của Ông Sáu (Cha Hạnh là con nuôi, nên đường đi kèm dấu nuôi); vợ người đó, cưới từ «Cầu Bến Gió»; một người «đang ở» Bến Gió tới «Bên kia mùa nước lớn». Không thêm quan hệ trực tiếp cho Hạnh (nhiều ca đếm đúng năm dòng). `check()` đếm cha mẹ **ruột**. Đặt tên cho ba người mới. `first` giữ bậc và kỹ năng của Hạnh. `many` giữ đúng 300 quan hệ: đổi hai quan hệ thành cha, mẹ của Hạnh, phần còn lại của cây nối qua hai người đó.
+- **Dữ liệu thêm vào `sample.ts`:** một anh em trai của cha Hạnh, chưa rõ tuổi, là con **ruột** của Ông Sáu (Cha Hạnh là con nuôi, nên đường đi kèm dấu nuôi); vợ người đó, cưới từ «Cầu Bến Gió»; một người «đang ở» Bến Gió tới «Bên kia mùa nước lớn». Không thêm quan hệ trực tiếp cho Hạnh (nhiều ca đếm đúng năm dòng). `check()` đếm cha mẹ **ruột**. Đặt tên cho ba người mới. Người thứ tư là «Bà Tư», chị em ruột của cha Hạnh, chưa ghi giới tính, chưa rõ tuổi; mẫu mang sẵn ba kết quả xưng hô: chưa chọn, chọn Nam («bác hoặc chú»), chọn Nữ («bác hoặc cô»). `first` giữ bậc và kỹ năng của Hạnh. `many` giữ đúng 300 quan hệ: đổi hai quan hệ thành cha, mẹ của Hạnh, phần còn lại của cây nối qua hai người đó.
 - `RelationType` thêm số họ; tên họ, tầng ở `vi.json` theo đặc tả 30/11 §4.2; họ 17 cuối danh sách, không có tầng. `off` là một tình huống cho cả tab; ẩn từng phần do [P-E38](P-E38-noi-man-quan-he.md) làm.
 - Tình huống: `first`, `loading`, `read_only`, `off`, `many` (cây 80 người, 300 kỹ năng).
 - **Sửa kèm bốn chỗ của P-E37** (duyệt [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211)), mỗi chỗ một ca đỏ trước:

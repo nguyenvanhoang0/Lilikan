@@ -7,9 +7,14 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
+  import { ProfileMerger } from "./merge";
+  import MergeDialog from "./MergeDialog.svelte";
+  import MergeLog from "./MergeLog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
   import { ProfileWriter } from "./profile-writer";
+  import ProfileScope from "./ProfileScope.svelte";
   import RenameDialog from "./RenameDialog.svelte";
+  import StoryActions from "./StoryActions.svelte";
   import TypesDialog from "./TypesDialog.svelte";
   import WikiProfile from "./WikiProfile.svelte";
   import {
@@ -18,6 +23,7 @@
     editHref as editHrefOf,
     profileHref,
     readProfile,
+    replaceWithProfile,
     scopeOf,
     session,
     type ReadProfile,
@@ -46,12 +52,15 @@
   let timed = $state(false);
   // Liên kết vừa bấm ở khung bên biến mất cùng hồ sơ cũ nên tiêu đề mới nhận focus. Khung mới mở thì focus vẫn ở bài.
   let followed = $state(false);
-  let dialog = $state<"rename" | "names" | "types" | "archive">();
+  let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
+  let screen = $state<{ focusHeading(): void }>();
+  let stories = $state<{ open(mode: "share" | "copy"): void }>();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
   const page = $derived(read && pageOf(read.profile, read.storyTitle));
   // Ghi theo ID lõi trả, không theo ID ở địa chỉ.
   const writer = $derived(read && new ProfileWriter(commands, read.profile));
+  const merger = $derived(read && new ProfileMerger(commands, read.profile));
 
   const story = $derived(beside?.story ?? null);
   // Hồ sơ Dùng chung đọc cạnh bài thì theo Truyện đang viết, mở thành trang thì theo Thư viện.
@@ -151,6 +160,14 @@
   const items = $derived.by((): MenuItem[] => {
     const blocked = commands.readOnly() || wikiOff;
     const archived = read?.profile.archived === true;
+    // Hồ sơ Dùng chung theo Wiki của từng Truyện, hộp chọn nói Truyện nào đang tắt.
+    const reason = commands.readOnly()
+      ? t("wiki_browse.story.read_only")
+      : archived
+        ? t("wiki_browse.archived")
+        : wikiOff && !read?.profile.shared
+          ? t("wiki_browse.story.off")
+          : undefined;
     return [
       // Lõi từ chối sửa hồ sơ đang ở Lưu trữ.
       ...["rename", "types", "names"].map((command) => ({
@@ -158,6 +175,25 @@
         label: t(`wiki_browse.command.${command}`),
         disabled: blocked || archived,
       })),
+      // Hồ sơ ở Lưu trữ thì khôi phục trước đã (ca 14).
+      ...(archived
+        ? []
+        : [
+            {
+              id: "merge",
+              label: t("wiki_browse.command.merge"),
+              disabled: blocked,
+            },
+          ]),
+      ...(read?.profile.shared ? ["share", "copy"] : ["copy"]).map(
+        (command, index) => ({
+          id: command,
+          label: t(`wiki_browse.command.${command}`),
+          detail: reason,
+          disabled: reason !== undefined,
+          separatorBefore: index === 0,
+        }),
+      ),
       {
         id: archived ? "restore" : "archive",
         label: t(`wiki_browse.command.${archived ? "restore" : "archive"}`),
@@ -169,7 +205,13 @@
 
   function run(command: string): void {
     if (command === "restore") writer?.restore();
+    else if (command === "share" || command === "copy") stories?.open(command);
     else dialog = command as typeof dialog;
+  }
+
+  function openBeside(next: string, title: string): void {
+    followed = true;
+    beside?.onopenprofile(next, title);
   }
 
   const hidden = $derived(beside && (wikiOff || isWikiOff(error)));
@@ -181,8 +223,31 @@
   }
 </script>
 
+{#snippet lines()}
+  {#if read && merger}
+    <MergeLog
+      profile={read.profile}
+      {merger}
+      disabled={commands.readOnly() || wikiOff}
+      onundone={() => screen?.focusHeading()}
+    />
+  {/if}
+{/snippet}
+
+{#snippet scope()}
+  {#if read && !read.profile.redirected_from}
+    <ProfileScope
+      profile={read.profile}
+      writer={beside ? undefined : writer}
+      locked={commands.readOnly() || read.profile.archived}
+      onopenprofile={beside && openBeside}
+    />
+  {/if}
+{/snippet}
+
 {#key id}
   <WikiProfile
+    bind:this={screen}
     result={page?.result ?? { kind: "not_found" }}
     types={page?.types ?? []}
     sections={page?.sections ?? []}
@@ -196,13 +261,10 @@
     {profileHref}
     {onback}
     {items}
+    {scope}
     {timed}
     beside={beside !== undefined}
-    onopenprofile={beside &&
-      ((next: string, title: string) => {
-        followed = true;
-        beside.onopenprofile(next, title);
-      })}
+    onopenprofile={beside && openBeside}
     oncompose={beside?.oncompose}
     editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
       ? editHrefOf(read.profile.id)
@@ -210,18 +272,39 @@
     note={wikiOff ? t("loi.module.off") : undefined}
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}
+    lines={beside ? undefined : lines}
     onretry={retry}
     error={hidden ? undefined : error}
   />
 {/key}
 
 {#if read && writer}
+  <StoryActions
+    bind:this={stories}
+    profile={read.profile}
+    storyTitle={read.storyTitle}
+    {writer}
+  />
+{/if}
+
+{#if read && writer && merger}
   {#if dialog === "rename"}
     <RenameDialog title={read.profile.title} {writer} onclosed={closed} />
   {:else if dialog === "names"}
     <NamesDialog profile={read.profile} {writer} onclosed={closed} />
   {:else if dialog === "types"}
     <TypesDialog profile={read.profile} {writer} onclosed={closed} />
+  {:else if dialog === "merge"}
+    <MergeDialog
+      profile={read.profile}
+      {merger}
+      onmovedto={replaceWithProfile}
+      onclosed={(unsure: boolean) => {
+        dialog = undefined;
+        // Hồ sơ đang mở có thể đã gộp đi, nên đọc lại cả trang.
+        if (unsure) retry();
+      }}
+    />
   {:else if dialog === "archive"}
     <ArchiveDialog title={read.profile.title} {writer} onclosed={closed} />
   {/if}

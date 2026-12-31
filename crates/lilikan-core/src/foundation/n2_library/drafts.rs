@@ -71,12 +71,11 @@ pub struct LibDraftToChapterRes {
 }
 
 use super::{
-    draft_order::MANUAL_ORDER, draft_placement::require_draft_volume, storage::require_active,
-    story::default_shelf_page_size, update::invalid_field,
+    ReviewTarget, ReviewTitles, draft_order::MANUAL_ORDER, draft_placement::require_draft_volume,
+    review_titles, storage::require_active, story::default_shelf_page_size, update::invalid_field,
     volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::foundation::n4_versions;
-use serde_json::Value;
 
 /// Liệt kê Doc văn xuôi đang hoạt động. Trả `input.invalid` nếu sai phân trang,
 /// sai Quyển hoặc xếp `Manual` ở Thư viện, `notfound.*` nếu ngữ cảnh không còn dùng được.
@@ -128,55 +127,71 @@ pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftLis
             "SELECT d.doc_id,d.title,d.updated_utc_ms,h.working_revision_id {SOURCE}
  ORDER BY {order} LIMIT ?3 OFFSET ?4"
         ))?;
-        let mut rows = stmt.query(params![ctx, vol, limit, offset])?;
-        let mut drafts = Vec::new();
-        while let Some(row) = rows.next()? {
-            let doc_id = DocId::from_bytes(row.get(0)?);
-            let content = n4_versions::revision_content(
-                db,
-                req.context_id,
-                doc_id,
-                uuid::Uuid::from_bytes(row.get(3)?),
-            )?;
-            let mut first_line = String::new();
-            first_text(&content, &mut first_line);
-            drafts.push(Draft {
-                doc_id,
-                title: row.get(1)?,
-                updated_utc_ms: row.get(2)?,
-                first_line,
-            });
-        }
+        let rows = stmt
+            .query_map(params![ctx, vol, limit, offset], |row| {
+                Ok((
+                    DocId::from_bytes(row.get(0)?),
+                    row.get(1)?,
+                    row.get(2)?,
+                    uuid::Uuid::from_bytes(row.get(3)?),
+                ))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let revisions: Vec<_> = rows.iter().map(|row| row.3).collect();
+        let mut lines = n4_versions::first_lines(db, &revisions)?;
+        let drafts = rows
+            .into_iter()
+            .map(|(doc_id, title, updated_utc_ms, revision_id)| {
+                Ok(Draft {
+                    doc_id,
+                    title,
+                    updated_utc_ms,
+                    first_line: lines
+                        .remove(&revision_id)
+                        .ok_or_else(|| AppError::new("notfound.object"))?,
+                })
+            })
+            .collect::<Result<_, AppError>>()?;
         Ok(LibDraftListRes { drafts, total })
     })
 }
 
-// Dừng ở ngắt dòng hoặc hết khối chữ đầu, kể cả khi định dạng chia chữ thành nhiều nút.
-fn first_text(node: &Value, line: &mut String) -> bool {
-    let kind = node["type"].as_str();
-    if kind == Some("hardBreak") {
-        return true;
-    }
-    if let Some(text) = node["text"].as_str() {
-        let left = 80 - line.chars().count();
-        for (index, ch) in text.chars().enumerate() {
-            if index == left || matches!(ch, '\r' | '\n') {
-                return true;
-            }
-            line.push(ch);
-        }
-    }
-    if let Some(children) = node["content"].as_array()
-        && children.iter().any(|n| first_text(n, line))
-    {
-        return true;
-    }
-    matches!(kind, Some("paragraph" | "heading" | "codeBlock"))
+/// Dòng đầu của Chương (bản thảo chính) và bản thảo, đọc bản đang làm như danh sách Bản thảo.
+pub(super) fn prose_first_lines(
+    db: &Connection,
+    targets: &[ReviewTarget],
+) -> Result<ReviewTitles, AppError> {
+    target_first_lines(
+        db,
+        targets,
+        "SELECT ctx,id,hex(h.working_revision_id) FROM targets
+         LEFT JOIN chapter_docs cd ON cd.context_id=ctx AND cd.chapter_id=id AND cd.role_code='main'
+         JOIN doc_heads h ON h.context_id=ctx AND h.doc_id=coalesce(cd.doc_id,id)",
+    )
+}
+/// Dòng đầu theo lô của các đích. `query` như ở [`review_titles`], cột thứ ba là hex của mốc cần đọc.
+/// Mốc không có chữ hoặc blob hỏng thì vắng trong kết quả.
+pub(crate) fn target_first_lines(
+    db: &Connection,
+    targets: &[ReviewTarget],
+    query: &str,
+) -> Result<ReviewTitles, AppError> {
+    let revisions = review_titles(db, targets, query)?
+        .into_iter()
+        .filter_map(|(target, id)| Some((target, uuid::Uuid::try_parse(&id).ok()?)))
+        .collect::<Vec<_>>();
+    let ids: Vec<_> = revisions.iter().map(|(_, id)| *id).collect();
+    let lines = n4_versions::readable_first_lines(db, &ids)?;
+    Ok(revisions
+        .into_iter()
+        .filter_map(|(target, id)| Some((target, lines.get(&id)?.clone())))
+        .filter(|(_, line)| !line.trim().is_empty())
+        .collect())
 }
 
 use super::{
-    chapter::{LibChapterCreateReq, insert_chapter, link_main_doc, read_chapters},
-    storage::{creation_recorded, sort_key_between},
+    chapter::{LibChapterCreateReq, insert_chapter, key_after, link_main_doc, read_chapters},
+    storage::creation_recorded,
     structure::{Change, record_changes},
 };
 use serde_json::json;
@@ -304,13 +319,6 @@ fn placement_key(db: &Connection, req: LibDraftToChapterReq) -> Result<String, A
         ),
         None => same.next_back().or_else(|| chapters.last()),
     };
-    // Thứ tự kể là toàn Truyện. Chương kế có thể thuộc một Quyển khác hoặc đã lưu trữ.
-    let lower = previous.map(|ch| ch.sort_key.as_str());
-    let upper: Option<String> = db.query_row(
-        "SELECT min(sort_key) FROM chapter_placements
-         WHERE context_id=?1 AND (?2 IS NULL OR sort_key>?2)",
-        params![req.context_id.to_bytes(), lower],
-        |row| row.get(0),
-    )?;
-    sort_key_between(lower, upper.as_deref())
+    let previous = previous.map(|ch| ch.sort_key.as_str());
+    key_after(db, req.context_id, previous)
 }

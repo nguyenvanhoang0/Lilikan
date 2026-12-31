@@ -1,22 +1,33 @@
 <script lang="ts">
-  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import type { BackupRecoverySource } from "../lib/bridge/backup-commands";
   import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import { onMount } from "svelte";
+  import { isAppError } from "../lib/bridge/gen/commands";
   import { t } from "../lib/i18n/translate";
+  import { ERROR_CODE } from "../lib/types/gen/codes";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { showVaultFolder } from "../lib/bridge/vault";
   import LogoMark from "./LogoMark.svelte";
 
   interface Props {
-    screen: "closed" | "locked" | "missing";
+    screen: "closed" | "locked" | "missing" | "failed";
     folder: string | null;
     workspaceOpened: boolean;
-    // Kho đã chọn nơi lưu; chưa đọc được thì coi như chưa, để không nói quá về sao lưu (P-B61).
-    hasDestination: boolean;
-    backupSample?: BackupSample;
+    // Sao lưu đang tạm dừng vì nơi lưu là thư mục đang mất; chưa đọc được thì coi như không, để không nói quá (P-B61, P-E90).
+    backupPaused: boolean;
+    recovery?: BackupRecoverySource;
+    onconnected: (folder: string) => void;
     openingVault: boolean;
     vaultLookupError: unknown;
+    // Lỗi mở hộp chọn thư mục từ hộp hỏi của màn này.
+    pickError: unknown;
+    // Lỗi của lượt mở kho, chỉ hiện ở màn `failed` (P-F28).
+    failure: unknown;
+    // Lỗi của lượt tự có kho lúc khởi động, khi máy chưa mở được kho nào (phiếu P-E78, ca 5).
+    firstVaultError: unknown;
+    // Kho đã dựng mà lần mở đầu chưa xong; rỗng khi chưa dựng được.
+    unfinishedFolder: string | null;
     canRetry: boolean;
     // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
     neverOpened: boolean;
@@ -32,10 +43,15 @@
     screen,
     folder,
     workspaceOpened,
-    hasDestination,
-    backupSample,
+    backupPaused,
+    recovery,
+    onconnected,
     openingVault,
     vaultLookupError,
+    pickError,
+    failure,
+    firstVaultError,
+    unfinishedFolder,
     canRetry,
     neverOpened,
     open,
@@ -50,15 +66,34 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
+  const pickerError = $derived(desktopError ?? pickError);
   let relink = $state(false);
   let rebuild = $state(false);
   let recoveryBusy = $state(false);
   const canRecover = $derived(
-    screen === "missing" && workspaceOpened && backupSample !== undefined,
+    screen === "missing" && workspaceOpened && recovery !== undefined,
   );
-  // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
+  // Đã mở được bản làm việc thì «Chỉ chỗ mới…» là nút chính (P-E90); sang kho khác chỉ là liên kết phụ (P-E76).
   const canSwitch = $derived(screen === "missing" && workspaceOpened);
+  // Kho do bản mới hơn tạo thì thử lại vô ích: sang kho khác là việc chính.
+  const newerVault = $derived(
+    screen === "failed" &&
+      isAppError(failure) &&
+      failure.code === ERROR_CODE["vault.format_newer"],
+  );
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
+
+  // Lý do nói theo việc dựng kho; mã khác, và lỗi của kho đã dựng, dùng câu chung của mã.
+  const FIRST_VAULT_REASONS: Record<string, string> = {
+    "io.permission": "shell.vault.first_permission",
+    "io.unreadable": "shell.vault.first_unusable",
+    "conflict.state": "shell.vault.first_names_taken",
+  };
+  const firstVaultReason = $derived.by(() => {
+    if (unfinishedFolder !== null || !isAppError(firstVaultError)) return;
+    const key = FIRST_VAULT_REASONS[firstVaultError.code];
+    return key === undefined ? undefined : t(key);
+  });
 
   export function focusPrimary() {
     primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
@@ -77,7 +112,7 @@
     }
   }
 
-  function chooseFromMissing() {
+  function chooseOther() {
     const trigger = primary.querySelector("button");
     return runDesktop(async () => {
       try {
@@ -121,11 +156,28 @@
         ? "shell.vault.empty_title"
         : screen === "locked"
           ? "shell.vault.locked_title"
-          : "shell.vault.missing_title",
+          : screen === "failed"
+            ? "shell.vault.failed_title"
+            : "shell.vault.missing_title",
     )}
   </h1>
   {#if screen === "closed"}
     <p>{t("shell.vault.empty_description")}</p>
+    {#if firstVaultError !== null}
+      <div class="first-error" data-first-vault-error>
+        <p>
+          {#if unfinishedFolder === null}
+            {t("shell.vault.first_failed")}
+          {:else}
+            {@render pathText("shell.vault.first_unopened", unfinishedFolder)}
+          {/if}
+        </p>
+        <ErrorState error={firstVaultError} message={firstVaultReason} />
+      </div>
+    {/if}
+  {:else if screen === "failed"}
+    {#if folder !== null}<p><b>{folder}</b></p>{/if}
+    <div class="cause"><ErrorState error={failure} /></div>
   {:else}
     {#if folder !== null}
       <p>
@@ -142,7 +194,7 @@
         {t(
           screen === "locked"
             ? "shell.vault.locked_hint"
-            : hasDestination
+            : backupPaused
               ? "shell.vault.missing_hint"
               : "shell.vault.missing_hint_no_backup",
         )}
@@ -157,7 +209,9 @@
         {busy}
         onclick={() => void runDesktop(neverOpened ? open : create)}
       />
-    {:else if screen === "locked"}
+    {:else if newerVault}
+      <Button label={t("shell.vault.retry")} {busy} onclick={retry} />
+    {:else if screen === "locked" || screen === "failed"}
       <Button
         label={t("shell.vault.choose_other")}
         {busy}
@@ -189,7 +243,7 @@
           {busy}
           onclick={() => void runDesktop(neverOpened ? create : open)}
         />
-      {:else if screen === "locked"}
+      {:else if screen === "locked" || (screen === "failed" && !newerVault)}
         <Button
           variant="primary"
           label={t("shell.vault.retry")}
@@ -206,7 +260,7 @@
             relink = true;
           }}
         />
-      {:else if workspaceOpened}
+      {:else if workspaceOpened && !newerVault}
         <Button
           variant="primary"
           label={t("shell.vault.close_missing")}
@@ -218,15 +272,15 @@
           variant="primary"
           label={t("shell.vault.choose_other")}
           {busy}
-          onclick={() => void chooseFromMissing()}
+          onclick={() => void chooseOther()}
         />
       {/if}
     </span>
   </div>
 
-  {#if canRecover && backupSample}
+  {#if canRecover && recovery}
     <button
-      class="link"
+      class="link below"
       type="button"
       disabled={busy}
       onclick={() => {
@@ -236,7 +290,8 @@
       {t("settings.recovery.rebuild")}
     </button>
     <VaultFolderRecovery
-      sample={backupSample}
+      sample={recovery}
+      {onconnected}
       bind:relink
       bind:rebuild
       bind:pending={recoveryBusy}
@@ -260,7 +315,7 @@
         {t("shell.vault.reopen")}
       </button>
     </p>
-  {:else if screen !== "closed" && (folder !== null || canSwitch)}
+  {:else if (screen === "locked" || screen === "missing") && (folder !== null || canSwitch)}
     <p class="footer secondary" bind:this={footer}>
       {#if folder !== null}
         {@const target = folder}
@@ -290,7 +345,7 @@
   {/if}
   {#if screen === "closed" && restore}
     <button
-      class="link restore"
+      class="link below"
       type="button"
       disabled={busy}
       onclick={() => void runDesktop(restore)}
@@ -299,12 +354,16 @@
     </button>
   {/if}
   {#if vaultLookupError !== null}
-    <ErrorState
-      error={vaultLookupError}
-      message={t("shell.vault.lookup_error")}
-    />
+    <div class="below">
+      <ErrorState
+        error={vaultLookupError}
+        message={t("shell.vault.lookup_error")}
+      />
+    </div>
   {/if}
-  {#if desktopError !== null}<ErrorState error={desktopError} />{/if}
+  {#if pickerError !== null}
+    <div class="below"><ErrorState error={pickerError} /></div>
+  {/if}
 </main>
 
 <style>
@@ -320,6 +379,12 @@
     color: var(--color-text);
     font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
     overflow-wrap: anywhere;
+  }
+
+  .first-error {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
   }
 
   .badge {
@@ -366,8 +431,17 @@
     max-inline-size: 100%;
   }
 
+  .cause {
+    margin-block-end: var(--space-2);
+  }
+
+  /* Khung lỗi và liên kết đứng riêng cách phần trên 16 px, tính cả `gap` của khung (P-F28). */
+  .below {
+    margin-block-start: calc(var(--space-4) - var(--space-1) / 2);
+  }
+
   .footer {
-    margin-block-start: var(--space-4);
+    margin-block: var(--space-4) 0;
   }
 
   .link {
@@ -376,17 +450,22 @@
     background: none;
     color: var(--color-accent);
     font: inherit;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
     font-weight: var(--font-weight-strong);
     text-decoration: underline;
     cursor: pointer;
   }
 
-  .restore {
-    margin-block-start: var(--space-3);
-  }
-
   .link:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
+  }
+
+  /* Tương phản cao của Windows bỏ màu nền, dấu cần viền để còn thấy vòng. */
+  @media (forced-colors: active) {
+    .badge {
+      border: var(--border-width) solid ButtonText;
+    }
   }
 </style>

@@ -186,7 +186,9 @@ test("goal_flow_with_keyboard_only", async ({ page }) => {
 test("setting_side_frame_as_main_swaps_roles", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await cell(page, 1).getByRole("button", { name: "Đặt làm chính" }).click();
+  await cell(page, 1)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expectOneMain(page, CHAPTER_11);
   await expect(cell(page, 0)).toContainText("Phụ");
   await expect(editor(page, CHAPTER_11)).toBeFocused();
@@ -205,7 +207,7 @@ test("moving_main_from_other_tab_asks_first", async ({ page }) => {
   await expect(cells(page)).toHaveCount(2);
   await openChapter11(page);
   const makeMain = cell(page, 0).getByRole("button", {
-    name: "Đặt làm chính",
+    name: "Đưa vào khung Chính",
   });
   await makeMain.click();
   await expect(dialog(page)).toContainText(CHAPTER_12);
@@ -213,13 +215,15 @@ test("moving_main_from_other_tab_asks_first", async ({ page }) => {
   await dialog(page).getByRole("button", { name: "Hủy" }).click();
   await expectOneMain(page, CHAPTER_12);
   await makeMain.click();
-  await dialog(page).getByRole("button", { name: "Lưu và chuyển" }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expectOneMain(page, CHAPTER_11);
   await expect(tabs(page)).toHaveCount(2);
 });
 
 test("three_columns_follow_frame_area_width", async ({ page }) => {
-  await setAreaWidth(page, 1344);
+  await setAreaWidth(page, 1312);
   await pickLayout(page, "Ba cột");
   await openChapter11(page);
   await page.getByRole("button", { name: "Mở Ghi chép về Bến Gió" }).click();
@@ -227,12 +231,12 @@ test("three_columns_follow_frame_area_width", async ({ page }) => {
     .getByRole("tablist", { name: "Tab con của khung cuối" })
     .getByRole("tab");
   for (const [width, expected, childCount] of [
-    [1344, [640, 320, 320], 0],
-    [1264, [560, 320, 320], 0],
-    [1263, [729, 486], 2],
-    [928, [560, 320], 2],
-    [927, [927], 3],
-    [1344, [640, 320, 320], 0],
+    [1312, [640, 320, 320], 0],
+    [1232, [560, 320, 320], 0],
+    [1231, [729, 486], 2],
+    [896, [560, 320], 2],
+    [895, [895], 3],
+    [1312, [640, 320, 320], 0],
   ]) {
     await setAreaWidth(page, width);
     await expect(children).toHaveCount(childCount);
@@ -248,7 +252,7 @@ test("three_columns_follow_frame_area_width", async ({ page }) => {
 test("hidden_frames_become_child_tabs", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await setAreaWidth(page, 927);
+  await setAreaWidth(page, 895);
   const children = page
     .getByRole("tablist", { name: "Tab con của khung cuối" })
     .getByRole("tab");
@@ -266,21 +270,21 @@ test("hidden_frames_become_child_tabs", async ({ page }) => {
   expect(frame.y).toBeGreaterThanOrEqual(strip.y + strip.height - 0.5);
 });
 
-test("frame_gap_and_padding_are_exact", async ({ page }) => {
+test("frame_gap_is_exact_and_outer_edges_are_flush", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await setAreaWidth(page, 982);
+  await setAreaWidth(page, 950);
   await expectWidths(page, [560, 374]);
   const area = await page.locator("[data-panel]:not([inert])").boundingBox();
   let [first, second] = await boxes(page);
   expect(second.x - first.x - first.width).toBeCloseTo(16, 1);
-  expect(first.x - area.x).toBeCloseTo(16, 1);
-  expect(first.y - area.y).toBeCloseTo(16, 1);
+  expect(first.x - area.x).toBeCloseTo(0, 1);
+  expect(first.y - area.y).toBeCloseTo(0, 1);
   // Mép phải lệch tối đa nửa px vì vùng khung rộng lẻ px.
   expect(
-    Math.abs(area.x + area.width - second.x - second.width - 16),
+    Math.abs(area.x + area.width - second.x - second.width),
   ).toBeLessThanOrEqual(0.5);
-  expect(area.y + area.height - first.y - first.height).toBeCloseTo(16, 1);
+  expect(area.y + area.height - first.y - first.height).toBeCloseTo(0, 1);
 
   await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
   await page.getByRole("menuitemcheckbox", { name: "Liền khung" }).click();
@@ -301,7 +305,7 @@ test("frame_gap_and_padding_are_exact", async ({ page }) => {
 test("grip_stops_at_minimum_width", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await setAreaWidth(page, 1000);
+  await setAreaWidth(page, 968);
   const drag = async (delta) => {
     const box = await grip(page).boundingBox();
     const x = box.x + box.width / 2;
@@ -379,7 +383,7 @@ test("closing_tab_with_main_asks_and_cancel_keeps_focus", async ({ page }) => {
   await expectOneMain(page, null);
 });
 
-// Quyết định TL ở #570, câu 2 và 3: đóng khung không hỏi; chỉ đóng tab có bản chính mới hỏi.
+// Quyết định TL ở #570, câu 2 và 3: đóng khung không hỏi; chỉ đóng tab có khung Chính mới hỏi.
 test("closing_frames_moves_or_drops_edit_right_without_asking", async ({
   page,
 }) => {
@@ -449,7 +453,7 @@ test("f6_cycles_strip_and_visible_frames_only", async ({ page }) => {
     await page.keyboard.press(key);
     await expect(target).toBeFocused();
   }
-  await setAreaWidth(page, 900);
+  await setAreaWidth(page, 890);
   await page.keyboard.press("F6");
   await expect(text).toBeFocused();
   await page.keyboard.press("F6");
@@ -459,7 +463,7 @@ test("f6_cycles_strip_and_visible_frames_only", async ({ page }) => {
 test("closing_tab_asks_when_main_is_hidden_child", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await setAreaWidth(page, 900);
+  await setAreaWidth(page, 890);
   await page.getByRole("tab", { name: CHAPTER_11 }).click();
   await expect(editor(page, CHAPTER_12)).toBeHidden();
   await page.keyboard.press("Control+w");
@@ -536,7 +540,9 @@ test("typing_after_moving_main_goes_to_new_main", async ({ page }) => {
   await openChapter11(page);
   await cell(page, 0).locator("[data-frame-body]").focus();
   await page.keyboard.press("Control+Shift+m");
-  await dialog(page).getByRole("button", { name: "Lưu và chuyển" }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expect(dialog(page)).toBeHidden();
   await expect(editor(page, CHAPTER_11)).toBeFocused();
   await page.keyboard.type("Trăng lên. ");
@@ -551,7 +557,9 @@ test("rename_without_edit_keeps_following_document_title", async ({ page }) => {
   await input.press("Enter");
   await activeTab(page).dblclick();
   await input.blur();
-  await cell(page, 1).getByRole("button", { name: "Đặt làm chính" }).click();
+  await cell(page, 1)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expect(activeTab(page)).toHaveAttribute(
     "title",
     /^Bên kia mùa nước lớn ·/,
@@ -559,7 +567,7 @@ test("rename_without_edit_keeps_following_document_title", async ({ page }) => {
 });
 
 test("edit_and_swap_keep_visible_child", async ({ page }) => {
-  await setAreaWidth(page, 1344);
+  await setAreaWidth(page, 1312);
   await pickLayout(page, "Ba cột");
   await openChapter11(page);
   await page.getByRole("button", { name: "Mở Ghi chép về Bến Gió" }).click();
@@ -585,7 +593,7 @@ test("edit_and_swap_keep_visible_child", async ({ page }) => {
   await expect(cell(page, 0)).toContainText(CHAPTER_11);
   await expect(cell(page, 1)).toContainText("Tài liệu");
   // Hẹp lại còn một khung thì khung giữ quyền sửa vẫn thấy.
-  await setAreaWidth(page, 900);
+  await setAreaWidth(page, 890);
   await expect(editor(page, CHAPTER_11)).toBeVisible();
 });
 
@@ -853,7 +861,7 @@ test("replace_choice_swaps_latest_side_frame_only", async ({ page }) => {
 test("replace_shows_new_frame_when_side_is_hidden_child", async ({ page }) => {
   await openByAddress(page, "sample-chapter-11");
   await expect(cells(page)).toHaveCount(2);
-  await setAreaWidth(page, 900);
+  await setAreaWidth(page, 890);
   await openByAddress(page, "sample-notes");
   await expectAsk(page, TOO_NARROW);
   await askButton(page, "Thay khung phụ đang mở").click();

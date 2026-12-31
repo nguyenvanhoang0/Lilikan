@@ -6,10 +6,16 @@
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use super::{PublicationScope, PublishedRevision, summary::ORDERED_PUBLICATIONS};
+use super::{
+    PublicationScope, PublishedRevision,
+    language::{in_language_sql, record_language_sql},
+    summary::ordered_publications,
+};
 use crate::{
     common::{UtcMs, error::AppError, id::DocId},
-    foundation::n2_library::{ConfirmProgress, confirm_progress, replaced_progress, undo_progress},
+    foundation::n2_library::{
+        ConfirmProgress, confirm_progress, mark_language_sql, replaced_progress, undo_progress,
+    },
 };
 
 /// Mốc Đã đăng hiện hành do M9 đặt. Đọc trước khi đổi lần đăng.
@@ -25,10 +31,11 @@ fn latest_bound(
     conn: &Connection,
     scope: PublicationScope<'_>,
 ) -> Result<Option<(Uuid, PublishedRevision)>, AppError> {
+    let ordered = ordered_publications();
     Ok(conn
         .query_row(
             &format!(
-                "WITH RECURSIVE {ORDERED_PUBLICATIONS}, latest AS (
+                "WITH RECURSIVE {ordered}, latest AS (
                     SELECT publication_id FROM ordered_publications
                     WHERE record_kind IN ('publish', 'republish') AND unbound = 0
                     ORDER BY event_order LIMIT 1
@@ -64,14 +71,17 @@ fn current_mark(
 ) -> Result<Option<(OwnedMark, UtcMs)>, AppError> {
     Ok(conn
         .query_row(
-            "SELECT progress_id, revision_id, confirmed_utc_ms FROM work_progress
-             WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
-               AND stage_code = 'published' AND revoked_utc_ms IS NULL
-             ORDER BY confirmed_utc_ms DESC, progress_id DESC LIMIT 1",
+            &format!(
+                "SELECT progress_id, revision_id, confirmed_utc_ms FROM work_progress mark
+                 WHERE context_id = ?1 AND {} AND chapter_id = ?3
+                   AND stage_code = 'published' AND revoked_utc_ms IS NULL
+                 ORDER BY confirmed_utc_ms DESC, progress_id DESC LIMIT 1",
+                in_language_sql(&mark_language_sql("mark"))
+            ),
             params![
                 scope.context_id.to_bytes(),
+                scope.language_tag,
                 scope.chapter_id.to_bytes(),
-                scope.language_tag
             ],
             |row| {
                 Ok((
@@ -212,17 +222,20 @@ fn is_from_record(
     progress_id: Uuid,
 ) -> Result<bool, AppError> {
     Ok(conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM work_progress m JOIN pub_records p
-                          ON p.recorded_utc_ms = m.confirmed_utc_ms
-                        JOIN pub_record_revisions r
-                          ON r.publication_id = p.publication_id AND r.revision_id = m.revision_id
-                        WHERE m.progress_id = ?1
-                          AND p.context_id = ?2 AND p.chapter_id = ?3 AND p.language_tag = ?4)",
+        &format!(
+            "SELECT EXISTS (SELECT 1 FROM work_progress m JOIN pub_records p
+                              ON p.recorded_utc_ms = m.confirmed_utc_ms
+                            JOIN pub_record_revisions r
+                              ON r.publication_id = p.publication_id AND r.revision_id = m.revision_id
+                            WHERE p.context_id = ?1 AND {} AND p.chapter_id = ?3
+                              AND m.progress_id = ?4)",
+            in_language_sql(&record_language_sql("p"))
+        ),
         params![
-            progress_id.as_bytes(),
             scope.context_id.to_bytes(),
+            scope.language_tag,
             scope.chapter_id.to_bytes(),
-            scope.language_tag
+            progress_id.as_bytes(),
         ],
         |row| row.get(0),
     )?)

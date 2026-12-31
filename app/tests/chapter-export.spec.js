@@ -56,7 +56,7 @@ const menuButton = (page) =>
 async function openNewChapter(page, search = "") {
   await page.goto(`/${search}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Tạo Truyện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -616,7 +616,7 @@ test("P-E17 the ⋯ menu groups its commands and describes each one", async ({
   await menuButton(page).focus();
   await page.keyboard.press("Enter");
   const menu = page.getByRole("menu");
-  await expect(menu.locator(".heading")).toHaveText(["Mang ra ngoài"]);
+  await expect(menu.locator(".heading")).toHaveText([/^Tài liệu · /, "Tab"]);
   const details = [
     ["Sao chép Markdown", "giữ đoạn và nhấn mạnh"],
     ["Sao chép văn bản thuần", "chỉ chữ, bỏ định dạng"],
@@ -846,7 +846,7 @@ test("P-E70 a failed export is retried as a new run of the same chapter", async 
   await openNewChapter(page);
   const other = new URL(page.url()).hash;
   await page.keyboard.type("Chương kia.");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
   await expect

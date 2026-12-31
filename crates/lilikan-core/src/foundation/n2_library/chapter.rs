@@ -44,7 +44,8 @@ pub struct Chapter {
     pub doc_id: Option<DocId>,
 }
 
-/// Lệnh tạo Chương chính ở cuối Truyện, có thể thuộc một Quyển.
+/// Lệnh tạo Chương chính ở cuối Quyển được chọn. Không chọn Quyển, hoặc Quyển chưa có Chương,
+/// thì ở cuối mạch của Truyện.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibChapterCreateReq {
@@ -61,6 +62,10 @@ pub struct LibChapterCreateRes {
     pub chapter_id: ChapterId,
     pub doc_id: DocId,
     pub reused: bool,
+    /// Số của Chương lúc trả lời, trống khi loại Chương không đánh số.
+    pub chapter_no: Option<i64>,
+    /// Số Chương khác đổi số vì Chương này chen vào trước. Mở lại Chương trống thì là 0.
+    pub renumbered_count: i64,
 }
 
 /// Phạm vi đọc Chương. Số Chương luôn được tính trên cả Truyện.
@@ -112,7 +117,8 @@ pub struct LibChapterMoveRes {
     pub chapter_id: ChapterId,
 }
 
-/// Mở lại Chương cuối còn trống, hoặc thêm Chương cùng Doc trắng sau nó trong một giao dịch.
+/// Mở lại Chương cuối còn trống của Quyển được chọn (không chọn Quyển thì của mạch), hoặc thêm
+/// Chương cùng Doc trắng sau nó trong một giao dịch. Khóa thứ tự của các Chương đã có không đổi.
 /// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ, và `conflict.state`
 /// nếu mã lượt đã dùng cho việc khác hoặc Chương cũ chưa có Doc chính.
 pub fn lib_chapter_create(
@@ -137,24 +143,65 @@ pub fn lib_chapter_create(
                 .ok_or_else(|| {
                     AppError::new("conflict.state").with_detail("Chapter has no main doc")
                 })?;
-            return Ok(LibChapterCreateRes {
-                chapter_id,
-                doc_id,
-                reused: false,
-            });
+            return creation_result(tx, req.story_id, context_id, (chapter_id, doc_id), false);
         }
         if let Some(volume_id) = req.volume_id {
             require_volume(tx, req.story_id, volume_id)?;
         }
         if let Some((chapter_id, doc_id)) = empty_last_chapter(tx, context_id, req.volume_id)? {
-            return Ok(LibChapterCreateRes {
-                chapter_id,
-                doc_id,
-                reused: true,
-            });
+            return creation_result(tx, req.story_id, context_id, (chapter_id, doc_id), true);
         }
-        create_new_chapter(tx, req, context_id, now)
+        let created = create_new_chapter(tx, req, context_id, now)?;
+        creation_result(tx, req.story_id, context_id, created, false)
     })
+}
+
+/// Số của Chương vừa tạo hay mở lại, tính theo thứ tự hiện có nên gửi lại cũng dùng được.
+/// Chương đã rời mạch sau lượt đầu thì không có số và không làm Chương nào đổi số.
+fn creation_result(
+    conn: &Connection,
+    story_id: StoryId,
+    context_id: ContextId,
+    (chapter_id, doc_id): (ChapterId, DocId),
+    reused: bool,
+) -> Result<LibChapterCreateRes, AppError> {
+    let chapters = read_chapters(conn, context_id)?;
+    let index = chapters
+        .iter()
+        .position(|chapter| chapter.chapter_id == chapter_id);
+    let mut result = LibChapterCreateRes {
+        chapter_id,
+        doc_id,
+        reused,
+        chapter_no: index
+            .and_then(|index| chapters.get(index))
+            .and_then(|chapter| chapter.chapter_no),
+        renumbered_count: 0,
+    };
+    let (Some(index), false) = (index, reused) else {
+        return Ok(result);
+    };
+    // Chỉ các Chương đứng sau và cùng dãy số với Chương mới mới đổi số.
+    let sequences = conn
+        .prepare("SELECT kind_id, numbering FROM chapter_kinds WHERE story_id = ?1")?
+        .query_map([story_id.to_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<Result<HashMap<String, String>, _>>()?;
+    let sequence = |chapter: &Chapter| match sequences.get(&chapter.kind_id).map(String::as_str) {
+        Some("main_seq") => Some(None),
+        Some("own_seq") => Some(Some(chapter.kind_id.clone())),
+        _ => None,
+    };
+    if let Some((created, later)) = chapters.get(index..).and_then(<[_]>::split_first)
+        && let Some(own) = sequence(created)
+    {
+        let renumbered = later
+            .iter()
+            .filter(|chapter| sequence(chapter).as_ref() == Some(&own))
+            .count();
+        result.renumbered_count = i64::try_from(renumbered)
+            .map_err(|_| AppError::new("internal.bug").with_detail("Chapter count overflow"))?;
+    }
+    Ok(result)
 }
 
 fn create_new_chapter(
@@ -162,11 +209,17 @@ fn create_new_chapter(
     req: LibChapterCreateReq,
     context_id: ContextId,
     now: UtcMs,
-) -> Result<LibChapterCreateRes, AppError> {
+) -> Result<(ChapterId, DocId), AppError> {
     let chapter_id = ChapterId(req.op_id.0);
     let language_tag = default_doc_language(tx, context_id, req.volume_id)?;
-    let previous_key = previous_key(tx, context_id, None, None)?;
-    let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    let last_in_volume = match req.volume_id {
+        Some(volume_id) => last_key_in_volume(tx, context_id, volume_id)?,
+        None => None,
+    };
+    let sort_key = match last_in_volume {
+        Some(last) => key_after(tx, context_id, Some(&last))?,
+        None => sort_key_between(previous_key(tx, context_id, None, None)?.as_deref(), None)?,
+    };
     insert_chapter(tx, req, context_id, "", &sort_key, now)?;
     let doc = create_doc(
         tx,
@@ -181,11 +234,7 @@ fn create_new_chapter(
         },
     )?;
     link_main_doc(tx, context_id, chapter_id, doc.doc_id)?;
-    Ok(LibChapterCreateRes {
-        chapter_id,
-        doc_id: doc.doc_id,
-        reused: false,
-    })
+    Ok((chapter_id, doc.doc_id))
 }
 
 pub(super) fn insert_chapter(
@@ -248,7 +297,15 @@ pub(in crate::foundation) fn create_chapter_fixture(
         if let Some(volume) = req.volume_id {
             require_volume(tx, req.story_id, volume)?;
         }
-        create_new_chapter(tx, req, context, now)
+        let (chapter_id, doc_id) = create_new_chapter(tx, req, context, now)?;
+        // Không đếm số để dựng hàng nghìn Chương vẫn nhanh.
+        Ok(LibChapterCreateRes {
+            chapter_id,
+            doc_id,
+            reused: false,
+            chapter_no: None,
+            renumbered_count: 0,
+        })
     })
 }
 
@@ -472,6 +529,39 @@ fn chapter_neighbors(chapters: &[Chapter], index: usize) -> Value {
         "previous_chapter_id": previous.map(|chapter| chapter.chapter_id),
         "next_chapter_id": next.map(|chapter| chapter.chapter_id),
     })
+}
+
+/// Khóa ngay sau khóa `previous`, trước khóa kế của cả mạch: Chương kế có thể thuộc Quyển khác
+/// hoặc đang Lưu trữ.
+pub(super) fn key_after(
+    conn: &Connection,
+    context_id: ContextId,
+    previous: Option<&str>,
+) -> Result<String, AppError> {
+    let next: Option<String> = conn.query_row(
+        "SELECT MIN(sort_key) FROM chapter_placements
+         WHERE context_id = ?1 AND (?2 IS NULL OR sort_key > ?2)",
+        params![context_id.to_bytes(), previous],
+        |row| row.get(0),
+    )?;
+    sort_key_between(previous, next.as_deref())
+}
+
+/// Khóa của Chương cuối đang thấy trong Quyển. Bên gọi đã kiểm Quyển còn hoạt động.
+fn last_key_in_volume(
+    conn: &Connection,
+    context_id: ContextId,
+    volume_id: VolumeId,
+) -> Result<Option<String>, AppError> {
+    Ok(conn.query_row(
+        "SELECT MAX(p.sort_key) FROM chapter_placements p
+         JOIN chapters c ON c.chapter_id = p.chapter_id
+         JOIN objects o ON o.object_id = p.chapter_id
+         WHERE p.context_id = ?1 AND p.volume_id = ?2 AND c.detached = 0
+           AND o.lifecycle = 'active' AND o.presence = 'present'",
+        params![context_id.to_bytes(), volume_id.to_bytes()],
+        |row| row.get(0),
+    )?)
 }
 
 fn previous_key(

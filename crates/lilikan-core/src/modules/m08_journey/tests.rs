@@ -27,7 +27,7 @@ use crate::{
     },
 };
 
-use super::{Journey, MilestoneScope, SessionFilter, WritingSession};
+use super::{Journey, MilestoneScope, OutputScope, WritingSession};
 
 const LIBRARY: LibraryId = LibraryId(Uuid::from_u128(1));
 const STORY: StoryId = StoryId(Uuid::from_u128(0x10));
@@ -86,6 +86,10 @@ fn set_journey_feature(vault: &Vault, enabled: bool) {
     .unwrap();
 }
 
+fn listed(journey: &Journey<'_>, day: &str, scope: OutputScope) -> Vec<WritingSession> {
+    journey.list_sessions(day, day, scope).unwrap().sessions
+}
+
 fn fixture_session(vault: &Vault, kind: &str, start: i64, end: Option<i64>) -> Uuid {
     let id = Uuid::new_v4();
     vault
@@ -126,9 +130,7 @@ fn lists_real_writing_session_on_its_original_local_day() {
     finish_session(&mut recorder);
 
     let journey = Journey::new(&vault, LIBRARY);
-    let sessions = journey
-        .list_sessions(DAY, DAY, SessionFilter::Story(STORY))
-        .unwrap();
+    let sessions = listed(&journey, DAY, OutputScope::Story(STORY));
     assert_eq!(sessions.len(), 1);
     let session = &sessions[0];
     assert_eq!(session.local_day, DAY);
@@ -138,22 +140,12 @@ fn lists_real_writing_session_on_its_original_local_day() {
             session.ended_utc_ms,
             session.active_ms
         ),
-        (START, START + 30 * MINUTE_MS, Some(14 * MINUTE_MS))
+        (START, Some(START + 30 * MINUTE_MS), Some(14 * MINUTE_MS))
     );
     assert_eq!(session.doc_id, Some(DOC));
     assert_eq!(session.scope_id, Some(STORY.0));
-    assert!(
-        journey
-            .list_sessions(NEXT_DAY, NEXT_DAY, SessionFilter::All)
-            .unwrap()
-            .is_empty()
-    );
-    assert!(
-        journey
-            .list_sessions(DAY, DAY, SessionFilter::Story(StoryId(Uuid::nil())))
-            .unwrap()
-            .is_empty()
-    );
+    assert!(listed(&journey, NEXT_DAY, OutputScope::All).is_empty());
+    assert!(listed(&journey, DAY, OutputScope::Story(StoryId(Uuid::nil()))).is_empty());
 }
 
 #[test]
@@ -168,7 +160,7 @@ fn reads_measured_total_once_even_with_multiple_notes() {
     record_typing(&mut recorder, DOC, Scope::Story(STORY), None, &marks);
     finish_session(&mut recorder);
     let journey = Journey::new(&vault, LIBRARY);
-    let session = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap()[0].session_id;
+    let session = listed(&journey, DAY, OutputScope::All)[0].session_id;
     vault
         .write(DbFile::Journal, |tx| {
             for note_no in [1, 2] {
@@ -182,32 +174,34 @@ fn reads_measured_total_once_even_with_multiple_notes() {
         })
         .unwrap();
 
-    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    let sessions = listed(&journey, DAY, OutputScope::All);
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].active_ms, Some(35 * MINUTE_MS));
     assert_eq!(sessions[0].note_count, 2);
 }
 
 #[test]
-fn excludes_open_and_usage_sessions_and_sorts_finished_writing() {
-    // Nghiệm thu P-M23: chỉ phiên viết đã kết thúc; mới nhất đứng trước.
+fn lists_writing_sessions_newest_first_without_usage_sessions() {
+    // Nghiệm thu P-M23, đổi theo P-G20: chỉ phiên viết, gồm phiên đang mở; mới nhất đứng trước.
     let (_directory, vault) = open_vault();
     let older = fixture_session(&vault, "writing", START - MINUTE_MS, Some(START));
     let newer = fixture_session(&vault, "writing", START, Some(END));
-    fixture_session(&vault, "writing", END, None);
+    let open = fixture_session(&vault, "writing", END, None);
     fixture_session(&vault, "usage", START, Some(END));
 
-    let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, SessionFilter::All)
-        .unwrap();
+    let sessions = listed(&Journey::new(&vault, LIBRARY), DAY, OutputScope::All);
     assert_eq!(
         sessions
             .iter()
-            .map(|session| session.session_id)
+            .map(|session| (session.session_id, session.open))
             .collect::<Vec<_>>(),
-        [newer, older]
+        [(open, true), (newer, false), (older, false)]
     );
-    assert!(sessions.iter().all(|session| session.active_ms.is_none()));
+    assert!(
+        sessions[1..]
+            .iter()
+            .all(|session| session.active_ms.is_none())
+    );
 }
 
 #[test]
@@ -546,7 +540,7 @@ fn disables_all_journey_mutations_but_preserves_reads() {
     }
 
     assert_eq!(
-        journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap()[0].session_id,
+        listed(&journey, DAY, OutputScope::All)[0].session_id,
         session
     );
     assert_eq!(
@@ -627,12 +621,7 @@ fn retention_preserves_total_and_notes_after_each_prune() {
     );
     finish_session(&mut recorder);
     let journey = Journey::new(&vault, LIBRARY);
-    let read = || {
-        journey
-            .list_sessions(DAY, DAY, SessionFilter::All)
-            .unwrap()
-            .remove(0)
-    };
+    let read = || listed(&journey, DAY, OutputScope::All).remove(0);
     let session = read();
     assert_eq!(session.active_ms, Some(40_000));
     journey
@@ -667,8 +656,8 @@ fn retention_preserves_total_and_notes_after_each_prune() {
 }
 
 #[test]
-fn review_filters_standalone_and_story_by_the_start_of_the_session() {
-    // P-M23 B3: hai bản thảo độc lập và một phiên thuộc Truyện.
+fn review_filters_sessions_by_every_scope_they_edited() {
+    // P-M23 B3, đổi theo P-G20 ca 6: phiên đầu bắt đầu ở bản thảo rồi viết trong Truyện nên có ở cả hai.
     let (_directory, vault) = open_vault();
     let first = create_standalone(&vault, "Bản thảo 1");
     let second = create_standalone(&vault, "Bản thảo 2");
@@ -698,25 +687,18 @@ fn review_filters_standalone_and_story_by_the_start_of_the_session() {
         finish_session(&mut recorder);
     }
     let journey = Journey::new(&vault, LIBRARY);
-    assert_eq!(
-        journey
-            .list_sessions(DAY, DAY, SessionFilter::All)
-            .unwrap()
-            .len(),
-        3
-    );
+    assert_eq!(listed(&journey, DAY, OutputScope::All).len(), 3);
     for (filter, expected) in [
-        (SessionFilter::Standalone(first), first),
-        (SessionFilter::Standalone(second), second),
-        (SessionFilter::Story(STORY), DOC),
+        (OutputScope::Standalone, [second, first]),
+        (OutputScope::Story(STORY), [DOC, first]),
     ] {
-        let sessions = journey.list_sessions(DAY, DAY, filter).unwrap();
+        let sessions = listed(&journey, DAY, filter);
         assert_eq!(
             sessions
                 .iter()
                 .map(|session| session.doc_id)
                 .collect::<Vec<_>>(),
-            [Some(expected)]
+            expected.map(Some)
         );
     }
 }
@@ -800,7 +782,7 @@ fn review_keeps_every_recorded_version_target_and_its_availability() {
     finish_session(&mut recorder);
 
     let journey = Journey::new(&vault, LIBRARY);
-    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    let sessions = listed(&journey, DAY, OutputScope::All);
     assert_eq!(sessions.len(), 3);
     assert_eq!(listed_targets(&sessions[2]), [(doc, Some(v1), true)]);
     assert_eq!(listed_targets(&sessions[1]), [(doc, Some(v2), true)]);
@@ -826,7 +808,7 @@ fn review_keeps_every_recorded_version_target_and_its_availability() {
             )
         })
         .unwrap();
-    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    let sessions = listed(&journey, DAY, OutputScope::All);
     assert_eq!(listed_targets(&sessions[2]), [(doc, Some(v1), false)]);
     assert_eq!(listed_targets(&sessions[1]), [(doc, Some(v2), true)]);
 }
@@ -880,7 +862,7 @@ fn review_requires_full_coverage_before_reporting_session_time() {
         let vault = Vault::open(&directory.0).unwrap();
         SessionRecorder::open(&vault).unwrap();
         let journey = Journey::new(&vault, LIBRARY);
-        let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+        let sessions = listed(&journey, DAY, OutputScope::All);
         assert_eq!(sessions.len(), 1);
         let session = &sessions[0];
         assert_eq!(session.session_id, session_id);
@@ -890,7 +872,7 @@ fn review_requires_full_coverage_before_reporting_session_time() {
         } else {
             (3_000, Some(3_000))
         };
-        assert_eq!(session.ended_utc_ms, START + elapsed);
+        assert_eq!(session.ended_utc_ms, Some(START + elapsed));
         assert_eq!(session.note_count, 1);
         assert_eq!(
             journey.list_session_notes(session_id).unwrap()[0].body,
@@ -913,9 +895,7 @@ fn c17_clean_session_measures_zero_for_edits_61_seconds_apart() {
         &[(0, 1), (61_000, 1)],
     );
     finish_session(&mut recorder);
-    let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, SessionFilter::All)
-        .unwrap();
+    let sessions = listed(&Journey::new(&vault, LIBRARY), DAY, OutputScope::All);
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].active_ms, Some(0));
 }
@@ -934,7 +914,7 @@ fn c17_keeps_500_ms_after_pruning_the_detail() {
     );
     finish_session(&mut recorder);
     let journey = Journey::new(&vault, LIBRARY);
-    let read = || journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    let read = || listed(&journey, DAY, OutputScope::All);
     assert_eq!(read()[0].active_ms, Some(500));
     assert_eq!(
         recorder
@@ -963,9 +943,7 @@ fn c17_pre_migration_session_has_no_measured_total() {
             Ok(())
         })
         .unwrap();
-    let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, SessionFilter::All)
-        .unwrap();
+    let sessions = listed(&Journey::new(&vault, LIBRARY), DAY, OutputScope::All);
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].session_id, session_id);
     assert_eq!(sessions[0].active_ms, None);
@@ -1061,6 +1039,8 @@ mod goal_tests;
 mod output_tests;
 #[path = "output_wiki_tests.rs"]
 mod output_wiki_tests;
+#[path = "session_tests.rs"]
+mod session_tests;
 
 // Nghiệm thu P-B44: biên số IPC không được làm mất số hoặc để lại ghim không đọc được.
 #[test]

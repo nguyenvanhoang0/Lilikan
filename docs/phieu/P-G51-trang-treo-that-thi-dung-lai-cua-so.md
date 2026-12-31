@@ -1,0 +1,73 @@
+# P-G51 · Trang treo thật thì có cứu được không: đo trên WebView2, không được thì dựng lại cửa sổ
+
+- **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
+- **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy.
+
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G51`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 187 |
+| 2 | `docs/phieu/P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md` | dòng 24–70 | 24–70 | 828 |
+| 3 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | dòng 24–60 | 24–60 | 1.195 |
+
+## Mục tiêu
+
+Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao diện trong mức chờ của P-G42, chữ đã lưu còn nguyên, bản nháp chưa lưu theo đường cứu sẵn có. Không cần tác giả tắt app trong Trình quản lý Tác vụ.
+
+## Bất biến
+
+1. Không mất thêm chữ nào so với đường tải lại của P-G42.
+2. Mỗi lượt treo chỉ có một đường cứu chạy; đếm lượt và hạn thử như P-G42.
+3. Trang chỉ bận lâu (dưới mức chờ) không bị dựng lại.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Đo trên CI Windows với WebView2 thật: trang chạy `for (;;) {}`, gọi `Reload()` | ghi số đo vào Bàn giao: có hồi không, sau bao lâu |
+| 2 | Ca 1 không hồi | đổi sang dựng lại cửa sổ (`Action::Recreate`), giữ kích thước, vị trí, màn đang mở |
+| 3 | «Mở lại giao diện» ở hộp của [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) khi trang treo thật | cùng đường cứu, bấm là hồi |
+| 4 | Treo lại ngay sau khi dựng lại | hộp sự cố như P-G42, không lặp mãi |
+| 5 | Đang ghi dở một lượt lưu lúc dựng lại | lõi ghi xong; trang mới đọc đúng bản đã lưu |
+
+## Phạm vi sửa
+
+`src-tauri/src/window_recovery.rs`, `src-tauri/src/window_recovery/`, `src-tauri/src/webview2/` và bộ thử; bộ thử Windows ở `src-tauri/src/tests/incident.rs`. Không giao diện, không hợp đồng.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1 làm trước; nếu `Reload()` cứu được thì chỉ giữ ca đo làm ca hồi quy, đóng phiếu ở đó.
+- Kết thúc tiến trình hiển thị rồi tải lại cũng là một cách (đo ở lượt duyệt: 1,1 giây trên Chromium): chọn cách nào nêu số đo.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-01, MHT-06; Windows 10, 11.
+- **Ngoài miền:** treo của chính lõi Rust.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca 1, 3 chạy với trang treo thật trên WebView2, không dùng sự kiện giả.
+- [ ] Bộ thử của P-G42, P-B17 đạt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Tìm nguyên nhân trang treo.
+
+## Bàn giao
+
+Điền trước khi mở PR.

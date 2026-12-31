@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 360–440 | 360–440 | 149 |
+| 1 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 360–440 | 360–440 | 293 |
 | 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–260 | 225–260 | 100 |
 | 3 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 400–425 | 400–425 | 77 |
 | 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 715–745 | 715–745 | 70 |
 | 5 | `app/src/lib/features/review-queue/QueuePanel.svelte` | dòng 100–165 | 100–165 | 130 |
-| 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 208 |
+| 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 220 |
 | 7 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 205–240 | 205–240 | 92 |
 | 8 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
 

@@ -19,8 +19,6 @@ pub enum MergeBlock {
     Archived,
     /// Cả hai đều có loại mà không có loại nào chung.
     OtherType,
-    /// Hồ sơ nguồn có bài viết, tới khi có P-K09.
-    SourceHasBody,
 }
 
 impl MergeBlock {
@@ -156,14 +154,9 @@ fn survey(
         params![source.as_bytes(), PROFILE_KIND],
         |row| row.get(0),
     )?;
-    (survey.counts.bodies, survey.counts.bodies_into_hidden) = tx.query_row(
-        "SELECT count(*), count(*) FILTER (WHERE NOT s.hidden AND d.hidden)
-         FROM wiki_sections s LEFT JOIN wiki_sections d
-           ON d.profile_id = ?2 AND d.section_code = s.section_code
-         WHERE s.profile_id = ?1 AND s.body_doc_id IS NOT NULL",
-        pair,
-        |row| Ok((row.get(0)?, row.get(1)?)),
-    )?;
+    let (scope, _) = profile_state(tx, source)?;
+    (survey.counts.bodies, survey.counts.bodies_into_hidden) =
+        count_bodies(tx, scope, source, destination)?;
     for hook in hooks {
         hook.survey(tx, source, destination, &mut survey)?;
     }
@@ -174,6 +167,34 @@ fn survey(
         }
     }
     survey.finish()
+}
+
+/// Hồ sơ đã có dữ liệu khác trỏ tới: bản văn, trường, ý đã đưa vào, hồ sơ gộp vào, quan hệ, dữ kiện
+/// hay mệnh đề. Đếm như xem trước gộp, với một đích không tồn tại nên không hàng nào bị coi là trùng.
+pub(in crate::modules::m02_wiki) fn has_incoming_uses(
+    tx: &Transaction<'_>,
+    profile: Uuid,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<bool, AppError> {
+    let kept_here: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM wiki_redirects WHERE to_profile_id = ?1)
+             OR EXISTS (SELECT 1 FROM wiki_adoptions WHERE profile_id = ?1)",
+        [profile.as_bytes()],
+        |row| row.get(0),
+    )?;
+    let (counts, _) = survey(tx, profile, Uuid::nil(), hooks)?;
+    Ok(kept_here
+        || [
+            counts.active_relations,
+            counts.archived_relations,
+            counts.rank_holdings,
+            counts.propositions,
+            counts.facts,
+            counts.text_places,
+            counts.referring_fields,
+        ]
+        .iter()
+        .any(|count| *count > 0))
 }
 
 fn totals(conn: &Connection, scope: Uuid, counts: MergeCounts) -> Result<MergeTotals, AppError> {
@@ -235,9 +256,6 @@ fn block(
     )?;
     if other_type {
         return Ok(Some(MergeBlock::OtherType));
-    }
-    if !section_bodies(conn, source)?.is_empty() {
-        return Ok(Some(MergeBlock::SourceHasBody));
     }
     Ok(None)
 }

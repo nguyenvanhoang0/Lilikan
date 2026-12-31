@@ -143,44 +143,12 @@ impl WikiProvider<Connection> for WikiReadProvider {
         let key = fold_accents(&request.text);
         let exact_key = keep_accents(&request.text).to_lowercase();
         let mut matches = BTreeMap::<_, NameMatch>::new();
-        let mut query = conn.prepare(
-            &format!("{VISIBLE} , candidates(id, target) AS (
-               SELECT p.profile_id, p.profile_id
-               FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
-               WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
-                 AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
-               UNION
-               SELECT r.from_profile_id, c.target
-               FROM wiki_redirects r JOIN candidates c ON r.to_profile_id = c.id
-               JOIN objects o ON o.object_id = r.from_profile_id
-               JOIN objects target ON target.object_id = c.target
-               WHERE o.owner_scope_id = target.owner_scope_id AND o.lifecycle = 'active' AND o.presence = 'present'
-             )
-             SELECT c.target, n.name_text,
-               CASE WHEN c.id <> c.target AND n.name_role = 'primary' THEN 'alias' ELSE n.name_role END
-             FROM candidates c JOIN wiki_names n ON n.profile_id = c.id
-             WHERE n.review_code = 'confirmed' AND (?2 IS NULL OR n.language_tag = ?2)
-             UNION ALL
-             SELECT c.target, p.title, CASE WHEN c.id = c.target THEN 'primary' ELSE 'alias' END
-             FROM candidates c JOIN wiki_profiles p ON p.profile_id = c.id
-             WHERE ?2 IS NULL AND NOT EXISTS (
-               SELECT 1 FROM wiki_names n WHERE n.profile_id = c.id AND n.name_text = p.title
-                 AND n.name_role = 'primary' AND n.review_code = 'confirmed'
-             )
-             ORDER BY 1, 2, 3"),
-        )?;
-        let rows = query.query_map(
-            params![request.scope_id.as_bytes(), request.language_tag],
-            |row| {
-                Ok((
-                    Uuid::from_bytes(row.get(0)?),
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                ))
-            },
-        )?;
-        for row in rows {
-            let (profile_id, matched_text, role) = row?;
+        for known in read_known_names(conn, request.scope_id, request.language_tag.as_deref())? {
+            let KnownName {
+                profile_id,
+                text: matched_text,
+                role,
+            } = known;
             if fold_accents(&matched_text) != key {
                 continue;
             }
@@ -470,14 +438,15 @@ pub fn list_profiles(
     conn: &Connection,
     request: ProfilesListRequest,
 ) -> Result<ProfilePage, AppError> {
-    list_in_scopes(
+    let (page, _) = list_in_scopes(
         conn,
         Some(request.scope_id),
         None,
         request.types,
         request.after,
         request.limit,
-    )
+    )?;
+    Ok(page)
 }
 
 // Chỉ duyệt theo chủ sở hữu, không nối các lần dùng chung vào tập toàn kho.
@@ -493,7 +462,7 @@ pub(super) fn list_in_scopes(
     types: Option<Vec<String>>,
     after: Option<String>,
     limit: Option<u32>,
-) -> Result<ProfilePage, AppError> {
+) -> Result<(ProfilePage, usize), AppError> {
     let limit = limit.unwrap_or(DEFAULT_LIST_LIMIT);
     if !(1..=MAX_LIST_LIMIT).contains(&limit) {
         return Err(invalid("limit"));
@@ -547,6 +516,7 @@ pub(super) fn list_in_scopes(
         },
     )?;
     let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
+    let total = keys.len();
     if let Some(after) = after {
         keys.retain(|key| key > &after);
     }
@@ -568,10 +538,62 @@ pub(super) fn list_in_scopes(
             types: types.remove(&id).unwrap_or_default(),
         })
         .collect();
-    Ok(ProfilePage { items, next })
+    Ok((ProfilePage { items, next }, total))
 }
 
 // Đi xuôi từ ID đã tham chiếu trước khi tìm ngược các tên cũ của hồ sơ đích.
+/// Một tên đang tìm được trong Truyện hay Thư viện, theo hồ sơ hiện hành.
+pub(super) struct KnownName {
+    pub profile_id: Uuid,
+    pub text: String,
+    role: String,
+}
+
+/// Tiêu đề và tên đã xác nhận của mọi hồ sơ đang dùng thấy được từ `scope`, kể cả tên của hồ sơ đã
+/// gộp vào. `language` trống thì lấy mọi ngôn ngữ.
+pub(super) fn read_known_names(
+    conn: &Connection,
+    scope: Uuid,
+    language: Option<&str>,
+) -> Result<Vec<KnownName>, AppError> {
+    let mut query = conn.prepare(&format!(
+        "{VISIBLE} , candidates(id, target) AS (
+           SELECT p.profile_id, p.profile_id
+           FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
+           WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
+             AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
+           UNION
+           SELECT r.from_profile_id, c.target
+           FROM wiki_redirects r JOIN candidates c ON r.to_profile_id = c.id
+           JOIN objects o ON o.object_id = r.from_profile_id
+           JOIN objects target ON target.object_id = c.target
+           WHERE o.owner_scope_id = target.owner_scope_id AND o.lifecycle = 'active' AND o.presence = 'present'
+         )
+         SELECT c.target, n.name_text,
+           CASE WHEN c.id <> c.target AND n.name_role = 'primary' THEN 'alias' ELSE n.name_role END
+         FROM candidates c JOIN wiki_names n ON n.profile_id = c.id
+         WHERE n.review_code = 'confirmed' AND (?2 IS NULL OR n.language_tag = ?2)
+         UNION ALL
+         SELECT c.target, p.title, CASE WHEN c.id = c.target THEN 'primary' ELSE 'alias' END
+         FROM candidates c JOIN wiki_profiles p ON p.profile_id = c.id
+         WHERE ?2 IS NULL AND NOT EXISTS (
+           SELECT 1 FROM wiki_names n WHERE n.profile_id = c.id AND n.name_text = p.title
+             AND n.name_role = 'primary' AND n.review_code = 'confirmed'
+         )
+         ORDER BY 1, 2, 3"
+    ))?;
+    let names = query
+        .query_map(params![scope.as_bytes(), language], |row| {
+            Ok(KnownName {
+                profile_id: Uuid::from_bytes(row.get(0)?),
+                text: row.get(1)?,
+                role: row.get(2)?,
+            })
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(names)
+}
+
 pub(super) const VISIBLE: &str = "WITH RECURSIVE shared(id) AS (
  SELECT object_id FROM scope_shared_refs WHERE using_scope_id=?1 AND object_kind='wiki_profile'
  UNION SELECT r.to_profile_id FROM wiki_redirects r JOIN shared ON shared.id=r.from_profile_id

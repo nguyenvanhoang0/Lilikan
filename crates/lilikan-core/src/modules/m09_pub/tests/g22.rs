@@ -93,7 +93,11 @@ fn one(id: Uuid) -> PublicationPick {
 }
 
 fn mark(f: &Fixture, chapter: ChapterId) -> Option<(Uuid, Option<Uuid>)> {
-    let read = |conn: &Connection| current_progress(conn, f.context_id, chapter, "vi");
+    mark_in(f, chapter, "vi")
+}
+
+fn mark_in(f: &Fixture, chapter: ChapterId, tag: &str) -> Option<(Uuid, Option<Uuid>)> {
+    let read = |conn: &Connection| current_progress(conn, f.context_id, chapter, tag);
     let rows = f.vault.read(DbFile::Workspace, read).unwrap();
     let row = rows.into_iter().find(|r| r.stage_code == "published");
     row.map(|r| (r.progress_id, r.revision_id))
@@ -509,33 +513,35 @@ fn case_4_marks_stacked_before_this_change_are_unwound() {
     assert_eq!(mark(&f, scope.chapter_id).unwrap().0, own);
 }
 
-// Nghiệm thu P-F71 hàng 8: sửa bản của lần nào trước khi bỏ thì mốc cũng trở lại đúng.
+// Nghiệm thu P-F71 hàng 8: sửa bản của lần nào trước khi bỏ thì mốc cũng trở lại đúng, kể cả khi Doc đã đổi
+// ngôn ngữ sau các lần đăng (P-G24).
 #[test]
 fn stacked_marks_are_unwound_after_an_edited_revision() {
-    for edited in [0, 1] {
-        for authored in [true, false] {
+    for tag in ["vi", "en"] {
+        for (edited, authored) in [(0, true), (0, false), (1, true), (1, false)] {
             let (f, scope, v1) = setup();
             let v2 = f.save(v1.doc_id, "v2");
             let v3 = f.save(v1.doc_id, "v3");
             let own = authored.then(|| untargeted(&f, scope.chapter_id, v1, 10));
             let ids = stacked(&f, scope, [(v1, 20), (v2, 30)]);
+            if tag != "vi" {
+                f.change_language(v1.doc_id, tag);
+            }
+            let shown = || mark_in(&f, scope.chapter_id, tag);
             let change = PublicationEdit {
                 revisions: Some(&[v3]),
                 ..edit()
             };
             update_publication(&f.vault, ids[edited], &change, 40).unwrap();
             let current = [v2, v3][edited];
-            assert_eq!(
-                mark(&f, scope.chapter_id).unwrap().1,
-                Some(current.revision_id)
-            );
+            assert_eq!(shown().unwrap().1, Some(current.revision_id));
             // Gửi lại không đổi mốc.
-            let before = mark(&f, scope.chapter_id);
+            let before = shown();
             update_publication(&f.vault, ids[edited], &change, 41).unwrap();
-            assert_eq!(mark(&f, scope.chapter_id), before);
+            assert_eq!(shown(), before);
             void(&f, one(ids[1]), 50).unwrap();
             void(&f, one(ids[0]), 60).unwrap();
-            assert_eq!(mark(&f, scope.chapter_id).map(|row| row.0), own);
+            assert_eq!(shown().map(|row| row.0), own, "{tag}");
         }
     }
 }

@@ -1,9 +1,9 @@
-// Nối màn Cài đặt › Dữ liệu (P-B26) với các lệnh Tauri thật của P-B24 và N6 (P-B28).
+// Nối màn Cài đặt › Dữ liệu (P-B26) và lối nối, dựng lại thư mục kho (P-E90) với các lệnh Tauri thật.
 import type {
+  BackupCommands,
   BackupJobStatus,
+  BackupSample,
   BackupSettings,
-  BackupSettingsCommands,
-  BackupSettingsSource,
   BackupStory,
 } from "./backup-commands";
 import {
@@ -13,8 +13,11 @@ import {
   vaultBackupList,
   vaultBackupNow,
   vaultBackupRestore,
+  vaultFolderRelink,
   vaultJobCancel,
   vaultJobStatus,
+  vaultRebuildFolder,
+  vaultStatus,
 } from "./gen/commands";
 import { onBackupChanged } from "./runtime";
 import { pickVaultFolder } from "./vault";
@@ -79,11 +82,10 @@ async function loadShelfStories(): Promise<BackupStory[]> {
 
 export interface TauriBackupContext {
   folder(): string | null;
-  folderAvailable(): boolean;
 }
 
-export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
-  const commands: BackupSettingsCommands = {
+export function tauriBackup(context: TauriBackupContext): BackupSample {
+  const commands: BackupCommands = {
     async cfgLocalGet({ key, target }) {
       const res = await cfgLocalGet({ key, target });
       return { value: parseSettingValue(key, res.value) };
@@ -155,12 +157,24 @@ export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
     vaultJobCancel({ job_id, op_id }) {
       return vaultJobCancel({ job_id, op_id });
     },
+    vaultFolderRelink({ vault_folder, op_id }) {
+      return vaultFolderRelink({ vault_folder, op_id });
+    },
+    vaultRebuildFolder({ destination, op_id }) {
+      // Cùng hai phiên bản với lượt sao lưu tay.
+      return vaultRebuildFolder({
+        destination,
+        op_id,
+        policy_version: 1,
+        config_version: 1,
+      });
+    },
   };
 
   return {
     commands,
     folder: () => context.folder(),
-    folderAvailable: () => context.folderAvailable(),
+    folderExists: async () => (await vaultStatus({ path: null })).folder_exists,
     stories: () => [],
     loadStories: loadShelfStories,
     // Chốt 20/12 (P-B28): dùng pickVaultFolder() thay wrapper sinh bị lệch chữ ký.

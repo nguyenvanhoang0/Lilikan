@@ -2,24 +2,24 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, Wiki, Lịch; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-E28](P-E28-noi-man-nhap-goi.md).
-- **Bản sửa của** Không có. Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
+- **Bản sửa của** Không có. Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 204 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 159 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 105 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 165 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 104 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 49 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 150 |
-| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 224 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 41 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 108 |
+| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 200 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
 
 ## Mục tiêu
@@ -44,10 +44,12 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 | 4 | Gói đã gỡ giờ của cảnh, máy còn giờ; Lấy cảnh đó | bỏ giờ ở máy; xem trước báo cảnh đó có khác |
 | 5 | Máy kia gộp Ông Sáu vào Hạnh; máy này Giữ Hạnh | dựng chuyển hướng về Hạnh ở máy, không để Ông Sáu thành hồ sơ rời |
 | 6 | Nhập một gói Truyện: vào Truyện mới, vào Truyện có sẵn, Sao chép, chạy tiếp sau khi ngắt | `ImportResult` có `target_scope_id` đúng Truyện đích; gói Thư viện thì trống |
+| 7 | Nhập xong, có mục giữ ở máy hay bị trùng định danh | biên nhận trả danh sách **có kiểu**, đã gom theo mục: ID, loại, tên, lý do. Màn chỉ việc hiện |
+| 7b | Xem trước xong, sửa, đổi tên rồi **cất** một Chương | «1 mục… Chương 2 · Nước lên», tên đọc từ Lưu trữ (từ P-F88 hàng 11) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` (cả `apply/`, `ImportResult`), `n1_vault/package/codecs.rs`, `crates/lilikan-core/src/modules/m02_wiki/package/`, `m05_cal/package/` và bộ thử, cả `crates/lilikan-core/tests/import_package/`; `src-tauri/src/import_export.rs` (dùng ID đích thay phép so Kệ trước và sau); tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/import/` (cả `apply/`, `ImportResult`), `n1_vault/package/codecs.rs`, `crates/lilikan-core/src/modules/m02_wiki/package/`, `m05_cal/package/` và bộ thử, cả `crates/lilikan-core/tests/import_package/`; `src-tauri/src/import_export.rs` (dùng ID đích thay phép so Kệ trước và sau); `app/src/lib/features/transfer/import-source.ts` (bỏ phần tách khóa bằng biểu thức và phần đọc cả Kệ, ca 7), `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
@@ -61,7 +63,7 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06.
-- **Ngoài miền:** kiểm chéo quyết định trước khi ghi ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)); giao diện.
+- **Ngoài miền:** kiểm chéo quyết định trước khi ghi ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)); hình của màn nhập.
 
 ## Tiến độ
 

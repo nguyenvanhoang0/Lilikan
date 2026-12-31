@@ -13,7 +13,8 @@ use crate::{
     },
     foundation::{
         n3_editor::{
-            DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
+            DocKind, DocTarget, EdDocCreateReq, EdDocLanguageSetReq, EdDocOpenReq, EdDocSaveReq,
+            Editor, SaveKind,
         },
         n4_versions::{
             VerCreateReq, VerRestoreReq, VerSetMainReq, ver_create, ver_restore, ver_set_main,
@@ -185,6 +186,35 @@ impl Fixture {
         rows.swap_remove(index.expect("chapter row"))
     }
 
+    fn translation(&self, chapter_id: ChapterId, language_tag: &str) {
+        let doc_id = self
+            .editor
+            .ed_doc_create(EdDocCreateReq {
+                op_id: OpId::new(),
+                context_id: self.context,
+                volume_id: None,
+                title: String::new(),
+                doc_kind: DocKind::Prose,
+                language_tag: language_tag.into(),
+            })
+            .unwrap()
+            .doc_id;
+        self.v()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+                     VALUES (?1, ?2, ?3, 'translation')",
+                    params![
+                        self.context.to_bytes(),
+                        chapter_id.to_bytes(),
+                        doc_id.to_bytes()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+
     fn latest(&self, chapter_id: ChapterId) -> Option<Uuid> {
         let row = self.row(chapter_id);
         assert_eq!(
@@ -308,6 +338,8 @@ fn returns_only_current_stages_in_the_main_language() {
     let revoked = f.confirm(id, "edited", "vi", Some((doc, old)), 21);
     let new = f.save(doc, "Hai");
     let current = f.confirm(id, "draft_done", "vi", Some((doc, new)), 22);
+    // Mốc không gắn Doc chỉ thuộc bản dịch khi Chương có bản dịch đó (P-G24).
+    f.translation(id, "en");
     f.confirm(id, "writing", "en", None, 23);
     f.v()
         .write(DbFile::Workspace, |tx| revoke_progress(tx, revoked, 24))
@@ -715,5 +747,33 @@ fn reads_3000_chapters_with_20_confirmations_each() {
             clock.elapsed()
         );
         assert!(res.chapters.iter().all(|r| r.stages.len() == 1));
+    }
+}
+
+// Nghiệm thu P-G24 ca 3b, 4: danh sách Chương vẫn có mốc sau khi Doc chính đổi ngôn ngữ, giống đọc lẻ.
+#[test]
+fn stages_stay_after_the_main_doc_changes_language() {
+    let f = Fixture::new();
+    let (id, doc) = f.chapter();
+    let revision = f.save(doc, "Bản một");
+    f.confirm(id, "draft_done", "vi", Some((doc, revision)), 20);
+    f.confirm(id, "edited", "vi", Some((doc, revision)), 21);
+    for tag in ["vi-VN", "en"] {
+        f.editor
+            .ed_doc_language_set(
+                EdDocLanguageSetReq {
+                    op_id: OpId::new(),
+                    context_id: f.context,
+                    doc_id: doc,
+                    language_tag: tag.into(),
+                },
+                &[],
+            )
+            .unwrap();
+        let row = f.row(id);
+        assert_eq!(row.language_tag.as_deref(), Some(tag));
+        assert_eq!(codes(&row), ["draft_done", "edited"], "{tag}");
+        assert!(row.stages.iter().all(|stage| stage.language_tag == "vi"));
+        assert_eq!(row.stages, single(f.v(), f.context, &row));
     }
 }

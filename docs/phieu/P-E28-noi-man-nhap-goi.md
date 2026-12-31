@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–90 | 1–90 | 328 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 344 |
-| 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 243 |
-| 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 98–159 | 98–159 | 274 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 160–351 | 160–351 | 465 |
+| 1 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–90 | 1–90 | 368 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 342 |
+| 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 276 |
+| 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 98–159 | 98–159 | 268 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 160–351 | 160–351 | 541 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 230–274 | 230–274 | 514 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 433 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 118 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 460–492 | 460–492 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 432–450 | 432–450 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 87 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
+| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 27 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 351 |
 
 ## Mục tiêu
 
@@ -64,19 +64,26 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Chọn thư mục gói rồi nhập. Trường «Tuổi» là số ở máy, là chữ ở gói: làm theo lời khuyên trên màn rồi nhập được. Truyện giống hệt có đích đã Sẵn sàng: nút sao chép mờ kèm lý do. Sao chép cả Truyện khi có hồ sơ Dùng chung khác nhau: có hỏi hồ sơ đó.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Đi hết Mục tiêu với thư mục gói do app xuất và với chính thư mục đó nén lại; nhập lại lần hai không nhân đôi. Hộp chọn mở đúng một lần.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Hủy sau lô đầu, Chạy lại: xong đủ, không nhập lại từ đầu. Hủy, đổi một lựa chọn rồi Nhập: được.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Sửa một Chương sau khi xem trước rồi Nhập: màn nói Chương đó chưa xử lý. Áp «Nhận từ gói» cho tất cả khi có mục bị chặn: mục bị chặn giữ nguyên.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] 500 mục khác nhau: danh sách không vẽ hết một lượt. Số theo loại bằng số thật sau khi nhập.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1571 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -84,4 +91,37 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 13/13. Phiên đầu làm lõi và lệnh, phiên hai nối màn, phiên ba sửa theo duyệt vòng 1.
+
+**Sửa vòng 1** (đỏ trên mã cũ: chạy `import-package.spec.js`, `transfer.spec.js` với mã ở `ebca3b63`)
+
+- Gói cả Thư viện: `import-source.ts` hỏi chỗ của từng Doc rồi đọc Chương của Truyện đó, nên một Chương đổi chữ và tên là một mục có tên. Chỉ đổi tên, đổi tên Truyện, sửa bản thảo cũng nêu đúng tên. Không đọc được tên thì vẫn gom theo Doc.
+- Gói cả Thư viện của kho khác: `VaultImportReady` thêm `other_library`; bước xem trước nói lý do và chỉ còn «Chọn tệp khác…».
+- Xung đột định danh có sau khi xem trước không còn bị giấu vì một mục khác đã báo.
+- `package_jobs/library.rs` giữ dạng khóa lõi ghi trên kho thật.
+
+**Đã có**
+
+- Cài đặt › Dữ liệu › «Nhập gói…» mở màn: chọn tệp hoặc thư mục, xem trước theo loại, chọn cách xử lý, thẻ việc nền, khung «Đã nhập {n} mục».
+- `import-session.ts` giữ gói và việc ngoài màn. Chạy lại cùng lựa chọn thì cùng `op_id`; đổi lựa chọn hay xem trước lại thì `op_id` mới; đổi kho thì bỏ hết.
+- `import-source.ts` dựng dữ liệu màn từ `VaultImportReady` và đọc `unresolved_items`.
+- Trường lệch kiểu nêu từng tên và khóa Nhập, khóa cả chép Truyện. Mục bị khóa có lý do.
+- Chép cả Truyện chỉ hỏi mục Dùng chung (mục có `using_stories`).
+
+**Điểm nối:** `importSession(app)`; `importPreview(ready)`; `importResult(app, preview, request, receipt)`. Màn thật là `import-package`, bản mẫu là `import-package-sample`.
+
+**Chỗ lệch bản sao B4:** nút «Chọn thư mục gói…», nút «Tạo bản sao cả Truyện», dòng «Theo loại», khung kết quả, câu gói của kho khác đều chưa có ở B4. Ngày khác năm ghi đủ năm (HD-259). Hồ sơ Dùng chung nêu cả hai mốc sửa lẫn câu ảnh hưởng. Khung bỏ bóng (HD-265).
+
+**Ngoài Phạm vi sửa:** `App.svelte`, `SettingsPage.svelte`, `i18n/vi.json` vì không có nút «Nhập gói…» thì không vào được màn; `export-markdown.spec.js` một dòng, vì khối «Nhập và xuất» có thêm nút; `import-package.spec.js` mới.
+
+**Chưa làm được vì phiếu khác chưa gộp:** `kept_local`, dấu vị trí và ngôn ngữ, ca «viết rồi đặt tên ở máy kia» (P-G28); `pulled_by` (P-A89). Hôm nay Chương đổi cả tên lẫn chữ thì «Nhận từ gói» mờ kèm lý do chung.
+
+**Chưa kiểm:** gói 2 GB; hủy rồi chạy lại trên kho thật từ màn (mới có ca `op_id` ở cầu mẫu và ca tiếp tục ở lõi); Windows.
+
+**Chỗ chạm:** #1523 ở `features/transfer/` (`transfer.ts`, `vi.json`); #1547, #1461 ở `import/mod.rs`; #1547 ở `package/incoming.rs`. Bên gộp sau lấy main.
+
+**Quyết định TL 31/12:** nhập gói luôn dùng được, không gắn mã tính năng, nên màn không có trạng thái «công cụ tắt».
+
+**Tiêu hao:** 3 phiên, hai phiên đầu quanh mốc 150k ngữ cảnh.
+
+**Đóng phiếu (TL, 31/12):** PR #1571 đã gộp vào `main` qua PR ghép #1612. Mục Nên sửa còn lại nằm ở P-F88.

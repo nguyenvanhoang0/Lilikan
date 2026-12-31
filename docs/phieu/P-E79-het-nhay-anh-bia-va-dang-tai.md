@@ -2,29 +2,29 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
-- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532). TL chốt 31/12 theo mô phỏng vòng 2 [#1555](https://github.com/nguyenvanhoang0/Lilikan/pull/1555).
+- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532). TL chốt 31/12 theo mô phỏng vòng 2 [#1555](https://github.com/nguyenvanhoang0/Lilikan/pull/1555). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–107 | 1–107 | 321 |
 | 2 | `app/src/lib/features/library/CoverField.svelte` | dòng 30–96 | 30–96 | 206 |
 | 3 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 138 |
-| 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 322 |
+| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 186 |
+| 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 326 |
 | 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–117 | 1–117 | 403 |
-| 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
-| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
-| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 342 |
+| 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 297 |
+| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 242 |
+| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 348 |
 | 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
-| 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 80 |
-| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 229 |
+| 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 111 |
+| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 215 |
 
 ## Mục tiêu
 
@@ -88,13 +88,13 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 3. **Không ghi trên dữ liệu cũ.** Trong lúc đọc ngầm, lượt ghi vẫn đi với mốc đang hiện; lõi trả `conflict.stale` thì xử lý như nay.
 4. Đọc ngầm ra dữ liệu khác thì thay tại chỗ: focus, ô đang gõ, menu đang mở không mất.
 5. Đổi kho thì bỏ hết bộ nhớ. Kết quả của lượt cũ không đè lượt mới.
-6. Không giữ chữ của tác giả hay ảnh trong bộ nhớ này.
+6. Không giữ nội dung Doc hay ô đang gõ dở. Phần chữ mà lệnh danh sách đã trả (tên, đoạn đầu của ý, tóm tắt hồ sơ) thì giữ được. Ảnh bìa đã giải mã giữ trong phiên, tối đa 60 bìa, quá thì thu hồi bìa lâu không dùng; đổi kho thì bỏ hết.
 
 ### Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Mỗi hàng ở Số đo, lệnh trễ 25 ms | tối đa **một** lần đổi hình sau khi màn cũ rời, không tính nhịp thay màn |
+| 1 | Mỗi hàng ở Số đo, lệnh trễ 25 ms | tối đa **một** lần đổi hình sau khi màn cũ rời, không tính nhịp thay màn; kể cả Kệ có 12 Truyện có bìa: lần về thứ hai không thoáng bìa mặc định |
 | 2 | Timeline → Wiki → Timeline | lần hai không trống khung nào, chỗ cuộn như lúc rời |
 | 3 | Tạo hồ sơ ở nơi khác rồi về tab Wiki | hiện danh sách cũ, có hồ sơ mới khi đọc xong, không nhảy cuộn |
 | 4 | Một lượt đọc chậm 3 giây | phần kia dùng được ngay; phần chậm có «Đang tải…» tại chỗ |

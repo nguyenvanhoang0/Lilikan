@@ -13,6 +13,17 @@ const OFF = "Tính năng này đang tắt ở đây.";
 const frame = (page) => page.locator("[data-feature-frame]");
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const bar = (page) => page.locator("[data-selection-bar]");
+// Tên mọi nút của thanh nổi, theo thứ tự.
+async function barNames(page) {
+  await expect(bar(page)).toBeVisible();
+  return bar(page)
+    .getByRole("button")
+    .evaluateAll((all) =>
+      all.map(
+        (item) => item.getAttribute("aria-label") ?? item.textContent.trim(),
+      ),
+    );
+}
 const panel = (page) => page.locator("[data-scene-panel]");
 const dialog = (page) => page.getByRole("dialog");
 const scene = (page, title) =>
@@ -22,10 +33,17 @@ const marked = (page) => page.locator("[data-scene-passage]");
 const toast = (page) => page.locator("[data-toast]");
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
-const rows = (page) => page.locator("[data-timeline]");
+const rows = (page) => page.locator("[data-item]");
 const row = (page, name) => rows(page).filter({ hasText: name });
+const inGroup = (page, group, name) =>
+  page.getByRole("group", { name: group }).locator("[data-item]").filter({
+    hasText: name,
+  });
+const reader = (page) => page.locator("[data-list-reader-page]");
 const storyField = (page) =>
   page.locator("[data-timeline-story]").getByRole("combobox");
+// Dòng của danh sách Timeline cũng là `option`, nên chỉ tìm trong hộp.
+const storyOption = (page, name) => dialog(page).getByRole("option", { name });
 const nameField = (page, name) =>
   dialog(page).getByRole("textbox", { name, exact: true });
 
@@ -178,6 +196,40 @@ test.describe("scene from text", () => {
     await expect(nameField(page, "Tên cảnh")).toHaveValue("Cảnh mới");
   });
 
+  test("P-F75 case 20 the bar is the shared one, with formatting and the scene command", async ({
+    page,
+  }) => {
+    await open(page, PAGE);
+    await selectParagraph(page, 1);
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc", CREATE]);
+    await expect(bar(page)).not.toContainText("Đoạn đang chọn");
+    await button(bar(page), "Nghiêng").click();
+    await expect(editor(page).locator("em")).toContainText("Hạnh bước lên cầu");
+  });
+
+  // Đo ở màn mẫu: bản thảo độc lập có ba nút, khung chỉ đọc có một nút.
+  for (const query of ["doc=draft", "state=off", "state=read_only", ""])
+    test(`P-F75 case 19 the bar is as wide as its buttons at «${query}»`, async ({
+      page,
+    }) => {
+      await open(page, PAGE, query);
+      await selectParagraph(page, 0);
+      await expect(bar(page)).toBeVisible();
+      const gaps = await bar(page).evaluate((node) => {
+        const outer = node.getBoundingClientRect();
+        const buttons = [...node.querySelectorAll("button")].map((item) =>
+          item.getBoundingClientRect(),
+        );
+        return {
+          left: buttons[0].left - outer.left,
+          right: outer.right - buttons.at(-1).right,
+          rows: new Set(buttons.map(({ top }) => top)).size,
+        };
+      });
+      expect(Math.abs(gaps.right - gaps.left)).toBeLessThan(1);
+      expect(gaps.rows).toBe(1);
+    });
+
   test("an empty selection shows no bar", async ({ page }) => {
     await open(page, PAGE);
     await selectParagraph(page, 1);
@@ -254,6 +306,8 @@ test.describe("scene from text", () => {
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeVisible();
     await page.keyboard.press("Tab");
+    await expect(button(bar(page), "Đậm")).toBeFocused();
+    await page.keyboard.press("End");
     await expect(button(bar(page), CREATE)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(bar(page)).toBeHidden();
@@ -338,7 +392,8 @@ test.describe("scene from text", () => {
     await expect(panel(page).getByRole("button")).toHaveCount(0);
     await selectParagraph(page, 0);
     expect(await selectedText(page)).not.toBe("");
-    await expect(bar(page)).toBeHidden();
+    // Như bản thảo thật: thanh còn định dạng, không có lệnh Cảnh (P-F03, Phần 2, ca 9).
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc"]);
   });
 });
 
@@ -357,7 +412,7 @@ test.describe("situations", () => {
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(panel(page), "Cảnh dự kiến")).toBeDisabled();
     await selectParagraph(page, 1);
-    await expect(button(bar(page), CREATE)).toBeDisabled();
+    expect(await barNames(page)).toEqual(["Chép"]);
     await scene(page, "Nước dâng dưới cầu").click();
     await expect(marked(page)).toHaveCount(1);
     await button(panel(page), "Chương sau").click();
@@ -391,7 +446,7 @@ test.describe("situations", () => {
         ],
       };
     }, timeline);
-    await row(page, "Lịch sử vùng sông nước").click();
+    await row(page, "Lịch sử vùng sông nước").dblclick();
     await expect(
       page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
     ).toBeVisible();
@@ -408,7 +463,7 @@ test.describe("situations", () => {
       panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
     ).toBeDisabled();
     await selectParagraph(page, 1);
-    await expect(bar(page)).toBeHidden();
+    expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc"]);
     await open(page, "timelines-sample", "state=off");
     await expect(frame(page)).toContainText(OFF);
     await expect(frame(page).getByRole("button")).toHaveCount(0);
@@ -420,9 +475,7 @@ test.describe("situations", () => {
     for (const view of ["scene-panel-sample", "timelines-sample"]) {
       await open(page, view, "state=loading");
       await expect(frame(page).getByRole("status").first()).toBeVisible();
-      await expect(page.locator("[data-scene], [data-timeline]")).toHaveCount(
-        0,
-      );
+      await expect(page.locator("[data-scene], [data-item]")).toHaveCount(0);
     }
   });
 });
@@ -440,8 +493,7 @@ test.describe("timelines-sample", () => {
       await expect(dialog(page)).toBeVisible();
       await page.keyboard.press("Enter");
       await expect(dialog(page)).toBeHidden();
-      await expect(row(page, name)).toContainText("Độc lập");
-      await expect(row(page, name)).toContainText("0 sự kiện");
+      await expect(inGroup(page, "Độc lập", name)).toContainText("0 mục");
     }
     await expect(rows(page)).toHaveCount(before + 2);
     await button(toast(page), "Hoàn tác").click();
@@ -455,15 +507,15 @@ test.describe("timelines-sample", () => {
     await nameField(page, "Tên").fill("Thêm một");
     await expect(button(dialog(page), "Tạo")).toBeEnabled();
     await storyField(page).click();
-    await expect(
-      page.getByRole("option", { name: "Mùa gió chướng" }),
-    ).toContainText("Đã có Timeline");
-    await page.getByRole("option", { name: "Mùa gió chướng" }).click();
+    await expect(storyOption(page, "Mùa gió chướng")).toContainText(
+      "Đã có Timeline",
+    );
+    await storyOption(page, "Mùa gió chướng").click();
     await expect(button(dialog(page), "Tạo")).toBeDisabled();
     await nameField(page, "Tên").press("Enter");
     await expect(dialog(page)).toBeVisible();
     const timeline = await row(page, "Mùa gió chướng").getAttribute(
-      "data-timeline",
+      "data-item",
     );
     await button(dialog(page), "Mở Timeline").click();
     await expect(dialog(page)).toBeHidden();
@@ -482,7 +534,9 @@ test.describe("timelines-sample", () => {
     await chooseStory(page, "Nhà ga cuối tuyến");
     await nameField(page, "Tên").fill("Chuyến tàu");
     await button(dialog(page), "Tạo").click();
-    await expect(row(page, "Chuyến tàu")).toContainText("Nhà ga cuối tuyến");
+    await expect(inGroup(page, "Thuộc Truyện", "Chuyến tàu")).toHaveCount(1);
+    await row(page, "Chuyến tàu").click();
+    await expect(reader(page)).toContainText("Nhà ga cuối tuyến · 0 cảnh");
     await openNewTimeline(page);
     await expect(nameField(page, "Tên")).toHaveValue("");
     await chooseStory(page, "Nhà ga cuối tuyến");
@@ -590,13 +644,6 @@ test.describe("geometry", () => {
       .locator(".label")
       .evaluate((label) => label.scrollWidth - label.clientWidth);
     expect(cut).toBe(0);
-  });
-
-  test("the owner label of a Timeline is a filled pill", async ({ page }) => {
-    await open(page, "timelines-sample");
-    const owner = rows(page).first().locator(".owner");
-    await expect(owner).toHaveCSS("border-top-width", "0px");
-    await expect(owner).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 
   test("targets are at least 24 px and pages do not scroll sideways", async ({

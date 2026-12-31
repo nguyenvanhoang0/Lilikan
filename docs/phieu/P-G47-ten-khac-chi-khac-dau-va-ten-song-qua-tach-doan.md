@@ -4,20 +4,20 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E48](P-E48-man-duyet-wiki-sau-chuong.md).
 - **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G47`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G47`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 95–160 | 95–160 | 262 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 300–350 | 300–350 | 221 |
-| 3 | `app/src/lib/editor/extensions.ts` | dòng 195–225 | 195–225 | 97 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 417–467 | 417–467 | 221 |
+| 3 | `app/src/lib/editor/extensions.ts` | dòng 197–227 | 197–227 | 113 |
 | 4 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 26–70 | 26–70 | 891 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 117–123 | 117–123 | 195 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 356 |
 
 ## Mục tiêu
 

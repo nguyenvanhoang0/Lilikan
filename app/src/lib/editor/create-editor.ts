@@ -2,11 +2,14 @@
 // Không lưu: nơi gọi nhận nội dung qua onChange và tự quyết định ghi (P-B05).
 import {
   Editor,
+  Extension,
+  getSchema,
   getText,
   getTextSerializersFromSchema,
   type JSONContent,
 } from "@tiptap/core";
 import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import {
   inputIntent,
   keyIntent,
@@ -16,6 +19,11 @@ import {
   type InputIntent,
 } from "./activity-marks";
 import {
+  DEFAULT_AUTO_PAIR,
+  DEFAULT_QUOTE_STYLE,
+  type QuoteStyle,
+} from "./auto-pair";
+import {
   assignBlockIds,
   createExtensions,
   DEFAULT_SCENE_BREAK_BACKSPACE,
@@ -23,6 +31,7 @@ import {
   type SceneBreakBackspace,
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
+import { readDoc } from "./foreign-content";
 import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
 
@@ -40,11 +49,18 @@ export interface EditorOptions {
   readonly lang: string;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
+  // Thiết lập `ed.auto_pair` và `ed.quote_style` (P-F75); P-E57 đọc và truyền vào.
+  readonly autoPair?: boolean;
+  readonly quoteStyle?: QuoteStyle;
   // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2). `marks` là dấu thao tác của các giao
   // dịch đã chốt từ lần báo trước, theo thứ tự (P-B14); thay đổi chỉ định dạng có `marks` rỗng.
   readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
   // Chiều cao (px) phần mép trên cửa sổ bị thanh dính che, đọc lúc cuộn: con trỏ được cuộn ra dưới phần đó.
   readonly topInset?: () => number;
+  // Tác giả xin hộp Liên kết: Ctrl+K hoặc menu «Thêm» (P-F07).
+  readonly onLinkRequest?: () => void;
+  // Ctrl+bấm vào một liên kết. Địa chỉ đã qua `linkAddress`.
+  readonly onLinkOpen?: (href: string) => void;
 }
 
 export interface DocEditor {
@@ -53,6 +69,9 @@ export interface DocEditor {
   readonly find: Finder;
   // Lệnh và trạng thái của thanh định dạng (P-B75).
   readonly format: Formatter;
+  // Nội dung có dấu hay khối mà bản app này không biết: chỉ đọc, không báo thay đổi (P-F07, Bất biến 4).
+  isForeign(): boolean;
+  // Nội dung lạ thì trả nguyên bản gốc, không phải bản dựng để đọc.
   getContent(): DocContent;
   // Nạp lại nội dung thay toàn bộ Doc; không đi vào lịch sử hoàn tác. Giữ `attrs.id` có sẵn.
   setContent(content: DocContent): void;
@@ -68,6 +87,8 @@ export interface DocEditor {
   setLabel(label: string): void;
   setLang(lang: string): void;
   setSceneBreakBackspace(value: SceneBreakBackspace): void;
+  setAutoPair(value: boolean): void;
+  setQuoteStyle(value: QuoteStyle): void;
   destroy(): void;
 }
 
@@ -123,6 +144,9 @@ async function readClipboardHtml(): Promise<string | null> {
 export function createDocEditor(options: EditorOptions): DocEditor {
   let sceneBreakBackspace =
     options.sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE;
+  let autoPair = options.autoPair ?? DEFAULT_AUTO_PAIR;
+  let quoteStyle = options.quoteStyle ?? DEFAULT_QUOTE_STYLE;
+  let literal = false;
   const attributes: Record<string, string> = {
     "aria-label": options.label,
     "aria-multiline": "true",
@@ -165,10 +189,54 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     left: base,
   });
 
+  // Bản gốc của nội dung lạ đang hiện.
+  let foreign: DocContent | null = null;
+  // Khóa ở tầng trình soạn, để không nơi dùng nào mở sửa nhầm qua `setEditable`.
+  const foreignLock = Extension.create({
+    name: "foreignLock",
+    addProseMirrorPlugins: () => [
+      new Plugin({
+        key: new PluginKey("foreignLock"),
+        props: { editable: () => foreign === null },
+        filterTransaction: (tr) =>
+          foreign === null ||
+          reloading ||
+          !tr.docChanged ||
+          tr.getMeta("preventUpdate") === true,
+      }),
+    ],
+  });
+  // Trả nội dung để hiện; nội dung lạ thì ghi lại bản gốc và khóa vùng viết.
+  const admit = (schema: Schema, content: DocContent): DocContent => {
+    const read = readDoc(schema, content);
+    foreign = read.foreign ? content : null;
+    return read.foreign ? (read.doc.toJSON() as DocContent) : content;
+  };
+  const extensions = [
+    ...createExtensions(
+      () => sceneBreakBackspace,
+      {
+        enabled: () => autoPair,
+        quoteStyle: () => quoteStyle,
+        literal: () => literal,
+        wrap: (open, close) => format.run({ type: "wrap", open, close }, false),
+      },
+      {
+        request: () => {
+          format.run({ type: "link" }, true);
+        },
+        open: (href) => options.onLinkOpen?.(href),
+      },
+    ),
+    foreignLock,
+  ];
+
   const editor: Editor = new Editor({
     element: options.element,
-    extensions: createExtensions(() => sceneBreakBackspace),
-    content: options.content ?? null,
+    extensions,
+    content: options.content
+      ? admit(getSchema(extensions), options.content)
+      : null,
     // Không tự đổi ký hiệu tác giả gõ (`*…*`, `---`, `## `) thành định dạng: A14, “Không đổi bản văn”.
     enableInputRules: false,
     enablePasteRules: false,
@@ -294,8 +362,19 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     onUpdate: report,
   });
   tracker = new MarkTracker(editor.state.doc);
-  const format = createFormatter(editor, () => {
-    intent = "typing";
+  const format = createFormatter(editor, {
+    beforeTyping: () => {
+      intent = "typing";
+    },
+    literally: (insert) => {
+      literal = true;
+      try {
+        insert();
+      } finally {
+        literal = false;
+      }
+    },
+    requestLink: () => options.onLinkRequest?.(),
   });
 
   // Nội dung nạp lúc dựng không qua giao dịch: cấp ID cho khối thiếu ngay, không báo cập nhật.
@@ -316,14 +395,15 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editor,
     find: createFinder(editor),
     format,
-    getContent: () => editor.getJSON(),
+    isForeign: () => foreign !== null,
+    getContent: () => foreign ?? editor.getJSON(),
     setContent: (content) => {
       reloading = true;
       try {
         editor
           .chain()
           .setMeta("addToHistory", false)
-          .setContent(content, { emitUpdate: false })
+          .setContent(admit(editor.schema, content), { emitUpdate: false })
           .run();
       } finally {
         reloading = false;
@@ -343,6 +423,12 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     setLang: (lang) => setAttribute("lang", lang),
     setSceneBreakBackspace: (value) => {
       sceneBreakBackspace = value;
+    },
+    setAutoPair: (value) => {
+      autoPair = value;
+    },
+    setQuoteStyle: (value) => {
+      quoteStyle = value;
     },
     destroy: () => editor.destroy(),
   };

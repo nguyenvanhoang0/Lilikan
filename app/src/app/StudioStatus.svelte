@@ -1,6 +1,8 @@
 <!-- Thanh trạng thái của Soạn thảo thật (phiếu P-E26): đọc số của Doc ở khung đang sửa, không lấy của khung khác.
      Lượt đọc lỗi thì mục đó vắng, lần lưu, đổi Doc hoặc trở lại cửa sổ kế tiếp đọc lại. -->
 <script lang="ts">
+  import { tick } from "svelte";
+  import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
   import type { BackupScope } from "../lib/bridge/backup-commands";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
@@ -13,7 +15,7 @@
   } from "../lib/features/resume/status";
   import { appCommands } from "../lib/bridge/app-commands";
   import { readList } from "../lib/features/review-queue/live-list";
-  import { versionName } from "../lib/features/versions/labels";
+  import { versionName, versionNumber } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
@@ -24,7 +26,7 @@
   interface Props extends StudioStatusOptions {
     commands: WritingCommands;
     features: ScopeFeatures;
-    // Khung đang sửa; không khung nào sửa được thì là bản chính.
+    // Khung đang sửa; không khung nào sửa được thì là khung Chính.
     pane: DocPaneApi | undefined;
     target: DocTarget | null;
     // `undefined` khi chưa đọc được chỗ của Doc.
@@ -64,6 +66,9 @@
     backupChanges,
     onreview,
     onbackup,
+    recovery,
+    vaultFolder,
+    onconnected,
     onleave,
   }: Props = $props();
 
@@ -192,9 +197,30 @@
     );
   });
 
+  let askRecovery = $state(false);
+  let bar = $state<HTMLElement>();
+
+  // Mục «tạm dừng» đã mất cùng chỗ giữ focus: trả về vùng viết để chữ gõ tiếp không mất.
+  async function leaveRecovery() {
+    await tick();
+    // Hộp vừa đóng có thể còn giữ focus ở một nút đã ẩn.
+    const focused = bar?.ownerDocument.activeElement;
+    if (
+      !focused ||
+      focused === bar?.ownerDocument.body ||
+      focused.getClientRects().length === 0
+    )
+      onleave();
+  }
+
   const version = $derived(
     versions?.versions.find(
       ({ version_id }) => version_id === opened?.version_id,
+    ),
+  );
+  const mainVersion = $derived(
+    versions?.versions.find(
+      ({ version_id }) => version_id === versions?.main_version_id,
     ),
   );
   const today = $derived.by(() => {
@@ -211,6 +237,7 @@
     paragraphs: counts?.paragraphs ?? 0,
     version: version ? versionName(version) : "",
     isMainVersion: versions?.main_version_id === opened?.version_id,
+    mainVersion: mainVersion ? versionNumber(mainVersion) : "",
     language: "",
     languages: 0,
     reviewCount,
@@ -235,27 +262,50 @@
 
 <svelte:window onfocus={() => (visit += 1)} />
 
-<StatusBar
-  save={pane?.saveState() ?? "saved"}
-  savedAt={savedAt === null ? undefined : CLOCK.format(savedAt)}
-  retryingSince={retryingSince === null
-    ? undefined
-    : CLOCK.format(retryingSince)}
-  cause={saveError === null ? undefined : t(`loi.${saveError.code}`)}
-  {values}
-  enabled={on}
-  offered={LIVE_STATUS_ITEMS}
-  actions={["words", "review_queue", "last_backup", "version"]}
-  backupError={backup?.failed ?? false}
-  {readOnly}
-  ontoggle={(id: StatusItemId) => ontoggle(id)}
-  onitem={(id: StatusItemId | "save") => {
-    if (id === "review_queue" && story) onreview(story);
-    else if (id === "last_backup") onbackup();
-    else if (id === "version") onversions();
-    else if (id === "words") onwords();
-  }}
-  onretry={() => void pane?.saveAgain()}
-  {onbackup}
-  {onleave}
-/>
+<div class="holder" bind:this={bar}>
+  <StatusBar
+    save={pane?.saveState() ?? "saved"}
+    savedAt={savedAt === null ? undefined : CLOCK.format(savedAt)}
+    retryingSince={retryingSince === null
+      ? undefined
+      : CLOCK.format(retryingSince)}
+    cause={saveError === null ? undefined : t(`loi.${saveError.code}`)}
+    {values}
+    enabled={on}
+    offered={LIVE_STATUS_ITEMS}
+    actions={["words", "review_queue", "last_backup", "version"]}
+    backupError={backup?.failed ?? false}
+    backupPaused={backup?.paused ?? false}
+    onpaused={recovery ? () => (askRecovery = true) : undefined}
+    {readOnly}
+    ontoggle={(id: StatusItemId) => ontoggle(id)}
+    onitem={(id: StatusItemId | "save") => {
+      if (id === "review_queue" && story) onreview(story);
+      else if (id === "last_backup") onbackup();
+      else if (id === "version") onversions();
+      else if (id === "words") onwords();
+    }}
+    onretry={() => void pane?.saveAgain()}
+    {onbackup}
+    {onleave}
+  />
+</div>
+{#if recovery}
+  <VaultFolderRecovery
+    sample={recovery}
+    folder={vaultFolder}
+    bind:ask={askRecovery}
+    onconnected={(folder: string) => {
+      onconnected(folder);
+      visit += 1;
+    }}
+    onclose={() => void leaveRecovery()}
+    ondone={() => void leaveRecovery()}
+  />
+{/if}
+
+<style>
+  .holder {
+    display: contents;
+  }
+</style>

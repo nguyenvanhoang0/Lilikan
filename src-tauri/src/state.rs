@@ -5,9 +5,14 @@ use std::{
     collections::HashMap,
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard, OnceLock},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[cfg(any(test, windows))]
+use lilikan_core::foundation::n6_framework::{
+    configuration,
+    diagnostics::{UiRecovery, report_directory},
+};
 use lilikan_core::{
     common::{
         UtcMs,
@@ -20,7 +25,7 @@ use lilikan_core::{
         n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
         n6_framework::diagnostics::{
-            Recorder, RunOutcome, SearchIndexReporter, previous_run_outcome,
+            Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
         },
     },
     modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
@@ -29,12 +34,23 @@ use uuid::Uuid;
 
 use crate::{
     backup::automatic::AutomaticBackup,
+    default_parameter,
+    editor::SaveOutages,
     journal::{Clock, Journal, Timing},
     search::indexing::Indexing,
 };
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+
+/// Hai chỗ được phép đặt kho ở lần mở đầu tiên (P-E78). Rỗng thì không tự tạo kho.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct HomeFolders {
+    /// Thư mục Documents của tài khoản, thử trước.
+    pub(crate) documents: Option<PathBuf>,
+    /// Hồ sơ người dùng, dùng khi Documents ở nơi đồng bộ hoặc không ghi được.
+    pub(crate) profile: Option<PathBuf>,
+}
 
 /// Quyền sửa mà adapter đã nhận cho một khung, giữ để điền `edit_token` khi lưu.
 pub(crate) struct EditGrant {
@@ -50,6 +66,7 @@ pub(crate) struct Session {
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
+    pub(crate) save_outages: SaveOutages,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     /// Rỗng khi kho chỉ đọc: không có luồng nào cập nhật chỉ mục.
@@ -125,6 +142,7 @@ impl Session {
     }
 
     fn close(&self) {
+        self.save_outages.close();
         // Có thể còn lệnh giữ Arc<Session>. Ngắt đường đánh thức ngay tại mốc đóng.
         let closing = self.search.as_ref().and_then(Indexing::begin_close);
         self.automatic.cancel();
@@ -159,6 +177,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec: ExtraCodec,
@@ -173,6 +192,8 @@ pub(crate) struct AppState {
     clock: Clock,
     /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
     journal_timing: Option<Timing>,
+    /// `[luu] cho_ket_qua_toi_da`: lượt lưu lâu hơn thì màn đã báo chưa lưu được (P-G41).
+    pub(crate) save_limit: Option<Duration>,
 }
 
 /// Mọi phần có neo trong bản văn. Tự lưu, sửa ý và khôi phục phiên bản đều lấy danh sách này từ
@@ -194,6 +215,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
@@ -205,12 +227,47 @@ impl AppState {
             previous_outcome,
             clock: Clock::new(),
             journal_timing: Timing::from_defaults().ok(),
+            save_limit: default_parameter("luu", "cho_ket_qua_toi_da")
+                .ok()
+                .and_then(|millis| u64::try_from(millis).ok())
+                .map(Duration::from_millis),
         }
     }
 
     /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
     pub(crate) fn data_directory(&self) -> &PathBuf {
         &self.data_directory
+    }
+
+    /// Thư mục chỉ chứa phần chẩn đoán, tạo khi chưa có để trình quản lý tệp mở đúng chỗ (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_directory(&self) -> std::io::Result<PathBuf> {
+        let directory = report_directory(&self.data_directory);
+        std::fs::create_dir_all(&directory)?;
+        Ok(directory)
+    }
+
+    /// Chạy `run` trong lúc khóa phiên đang bị giữ, như khi một lệnh kẹt.
+    #[cfg(test)]
+    pub(crate) fn hold_session<T>(&self, run: impl FnOnce() -> T) -> Result<T, AppError> {
+        let _guard = self.lock_session()?;
+        Ok(run())
+    }
+
+    /// Mã `ui.theme` của kho đang mở, cho cửa sổ Sự cố. Rỗng khi chưa mở kho, đọc lỗi hoặc phiên đang bị giữ:
+    /// lúc giao diện kẹt thì không chờ khóa (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn chosen_theme(&self) -> Option<String> {
+        let vault = self.session.try_lock().ok()?.as_ref()?.vault.clone();
+        let setting = configuration::cfg_local_get(
+            &vault,
+            configuration::CfgLocalGetReq {
+                key: "ui.theme".to_owned(),
+                target: None,
+            },
+        )
+        .ok()?;
+        setting.value.as_str().map(str::to_owned)
     }
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
@@ -232,6 +289,16 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn thư mục của tài khoản khi khởi động ứng dụng; bộ thử cấp thư mục tạm.
+    pub(crate) fn with_home_folders(mut self, home_folders: HomeFolders) -> Self {
+        self.home_folders = home_folders;
+        self
+    }
+
+    pub(crate) fn home_folders(&self) -> &HomeFolders {
+        &self.home_folders
     }
 
     /// Chọn một tệp ảnh cho thao tác; rỗng khi tác giả hủy. Gửi lại cùng `op_id` trong phiên kho
@@ -318,11 +385,12 @@ impl AppState {
         let session = Arc::new(Session {
             image_picks: Mutex::default(),
             library_id,
-            automatic: AutomaticBackup::default(),
+            automatic: AutomaticBackup::new(self.sample_reporter()),
             vault_id,
             editor,
             vault,
             edit_grant: Mutex::new(None),
+            save_outages: SaveOutages::new(self.sample_reporter(), self.save_limit),
             journal,
             search,
         });
@@ -365,6 +433,27 @@ impl AppState {
             .unwrap_or_default()
     }
 
+    /// Tay cầm yếu để báo lỗi lưu, sao lưu và phục hồi (P-G41).
+    pub(crate) fn sample_reporter(&self) -> SampleReporter {
+        self.lock_recorder()
+            .ok()
+            .and_then(|recorder| recorder.as_ref().map(Recorder::sample_reporter))
+            .unwrap_or_default()
+    }
+
+    /// Để lại một dòng khi adapter tự tải lại giao diện vì treo (P-G42).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_unresponsive_reload(&self) {
+        self.sample_reporter()
+            .ui_recovery(UiRecovery::UnresponsiveReload);
+    }
+
+    /// Để lại một dòng khi WebView2 không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+    #[cfg(windows)]
+    pub(crate) fn report_crash_report_option_rejected(&self) {
+        self.sample_reporter().crash_report_option_rejected();
+    }
+
     /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.
     pub(crate) fn finish_recorder(&self) {
         if let Ok(mut recorder) = self.lock_recorder()
@@ -382,6 +471,12 @@ impl AppState {
         deadline: Instant,
         #[cfg(test)] before_return: impl FnOnce(bool),
     ) {
+        // Kết cục phải kịp hạn, nên đợt lỗi lưu còn mở chỉ được xả khi không phải chờ khóa nào.
+        if let Ok(current) = self.session.try_lock()
+            && let Some(session) = current.as_ref()
+        {
+            session.save_outages.try_close();
+        }
         let recorder = self.lock_recorder().ok().and_then(|mut slot| slot.take());
         let confirmed = recorder.is_some_and(|recorder| recorder.finish_before(outcome, deadline));
         #[cfg(test)]

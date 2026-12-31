@@ -18,6 +18,8 @@ use tauri::Emitter;
 use super::*;
 use crate::window_recovery::{self, CloseCheckpoint, WindowRecovery, webview::Action};
 
+#[path = "reopen/navigation.rs"]
+pub(super) mod desktop_navigation;
 #[path = "reopen/wait.rs"]
 pub(super) mod desktop_wait;
 
@@ -62,7 +64,8 @@ const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
     let directory = tempfile::tempdir().unwrap();
-    let connection = open_machine_file(directory.path(), DbFile::Diagnostics).unwrap();
+    let connection =
+        open_machine_file(directory.path().join("diagnostics"), DbFile::Diagnostics).unwrap();
     connection
         .execute(
             "INSERT INTO diag_runs (run_id, run_kind, app_version, platform, started_utc_ms, outcome)
@@ -114,6 +117,85 @@ fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
     });
     assert!(applied);
     assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 3);
+}
+
+// Nghiệm thu P-G42 ca 9, 10, 11, 14: sự kiện giả đi qua đúng bộ xử lý của adapter, với hạn rút ngắn.
+#[test]
+fn g42_an_unresponsive_page_is_reloaded_only_when_it_stays_silent() {
+    // Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca có tiến trình riêng.
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "tests::incident::g42_unresponsive_child",
+            "--ignored",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+#[ignore = "entry point for the subprocess that owns the diagnostics recorder"]
+fn g42_unresponsive_child() {
+    const LIMIT: Duration = Duration::from_millis(150);
+    const GRACE: Duration = Duration::from_millis(100);
+    let data = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(data.path(), None);
+    let handle = app._app.handle();
+    *handle.state::<AppState>().lock_recorder().unwrap() = Recorder::start(
+        data.path(),
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        std::num::NonZeroUsize::new(8).unwrap(),
+    );
+    app._app.manage(
+        WindowRecovery::from_defaults()
+            .unwrap()
+            .with_hang_limits(LIMIT, GRACE),
+    );
+    window_recovery::listen(handle);
+    let (sender, actions) = std::sync::mpsc::channel();
+    let report = || {
+        let sender = sender.clone();
+        window_recovery::webview_unresponsive(handle, move |_, action| {
+            sender.send(action).unwrap();
+        });
+    };
+
+    // Trang bận rồi trả lời: cả hai mốc hẹn trôi qua mà không có việc gì.
+    report();
+    handle
+        .emit("lilikan://window-activation-acknowledged", 1)
+        .unwrap();
+    assert!(actions.recv_timeout((LIMIT + GRACE) * 3).is_err());
+
+    // Trang im: sự kiện lặp không thêm lượt; mỗi đợt một lượt, hết lượt thì ra hộp.
+    for expected in [Action::Reload(1), Action::Reload(2), Action::Dialog] {
+        let started = Instant::now();
+        report();
+        report();
+        let action = actions.recv_timeout(desktop_wait::LIMIT).unwrap();
+        assert_eq!(action, expected);
+        assert!(started.elapsed() >= LIMIT + GRACE);
+        assert!(actions.recv_timeout((LIMIT + GRACE) * 2).is_err());
+    }
+    assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
+
+    handle.state::<AppState>().finish_recorder();
+    let samples: (i64, String) = open_machine_file(
+        data.path().join("diagnostics"),
+        DbFile::Diagnostics,
+    )
+    .unwrap()
+    .query_row(
+        "SELECT count(*), max(result_code) FROM diag_samples WHERE sample_kind = 'ui_recovery'",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap();
+    assert_eq!(samples, (2, "unresponsive_reload".into()));
 }
 
 fn sleep_until(wake_at: Instant) {
@@ -343,7 +425,7 @@ fn b16_window_child() {
     }
     wait_for(|| {
         rusqlite::Connection::open_with_flags(
-            directory.join("diagnostics.sqlite3"),
+            directory.join("diagnostics/diagnostics.sqlite3"),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )
         .and_then(|connection| {
@@ -1571,6 +1653,76 @@ fn b35_inconclusive_receipt_does_not_reset_the_retry_budget() {
     assert!(report.contains("metric=after_hide n=2 min_ms=900 median_ms=905.0 p95_ms=910"));
 }
 
+/// Lượt có mọi bằng chứng ghi nhưng con không báo `before_exit`.
+fn simulated_exit_without_checkpoint(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
+    let (mut attempt, coverage) = simulated_exit(elapsed_ms);
+    let (timing, coverage) = require_exit_checkpoint(None, attempt.timing.take(), coverage);
+    attempt.timing = timing;
+    (attempt, coverage)
+}
+
+// Nghiệm thu P-B89, ca 7: thiếu `before_exit` thì không biết con chậm trước hay sau mốc đó.
+#[test]
+fn b89_07_exit_without_its_checkpoint_is_inconclusive() {
+    let fast = || simulated_exit_without_checkpoint(899);
+    let slow = || simulated_exit_without_checkpoint(4_999);
+    for attempt in [fast, slow] {
+        let (attempt, coverage) = attempt();
+        assert!(
+            attempt.timing.is_none(),
+            "it must not enter the distribution"
+        );
+        assert!(coverage.unwrap_err().contains("before_exit"));
+    }
+
+    // Thay mẫu được, nhưng không quá ba lần.
+    let mut runs = 0;
+    let mut sample = ExitSample::default();
+    assert!(require_sample_evidence(|| {
+        sample.measure(|| {
+            runs += 1;
+            if runs <= 3 {
+                fast()
+            } else {
+                simulated_exit(899)
+            }
+        })
+    }));
+    assert_eq!(runs, 4);
+    let failure = std::panic::catch_unwind(|| {
+        let mut sample = ExitSample::default();
+        require_sample_evidence(|| sample.measure(fast))
+    })
+    .unwrap_err();
+    let message = failure.downcast_ref::<String>().unwrap();
+    assert!(message.contains("insufficient evidence after 3 replacements"));
+
+    // Thoát chậm vẫn đỏ: thiếu mốc không nới cận hay trần cứng.
+    for elapsed in [4_999, 5_000] {
+        assert!(
+            std::panic::catch_unwind(|| {
+                let mut sample = ExitSample::default();
+                require_sample_evidence(|| {
+                    sample.measure(|| simulated_exit_without_checkpoint(elapsed))
+                })
+            })
+            .is_err(),
+            "{elapsed}"
+        );
+    }
+
+    // Có mốc thì giữ nguyên, và lý do thiếu bằng chứng có trước không bị thay.
+    let (attempt, coverage) = simulated_exit(899);
+    let (timing, coverage) = require_exit_checkpoint(Some(1), attempt.timing, coverage);
+    assert!(timing.is_some());
+    assert_eq!(coverage, Ok(true));
+    let earlier = Err("missing SQLite receipt".to_owned());
+    assert_eq!(
+        require_exit_checkpoint(None, None, earlier.clone()).1,
+        earlier
+    );
+}
+
 /// Lượt đúng cận nhưng thiếu bằng chứng SQLite, như ca `b35_inconclusive_receipt_…`.
 fn simulated_inconclusive_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
     let (mut attempt, _) = simulated_exit(elapsed_ms);
@@ -1900,6 +2052,18 @@ fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bo
     )
 }
 
+/// Lượt đạt mọi phép kiểm mà thiếu mốc `before_exit` là «chưa kết luận»: thay mẫu, không tính đạt.
+fn require_exit_checkpoint(
+    before_exit: Option<u128>,
+    timing: Option<ExitTiming>,
+    coverage: Result<bool, String>,
+) -> (Option<ExitTiming>, Result<bool, String>) {
+    if before_exit.is_none() && coverage.is_ok() {
+        return (None, Err("the child did not report before_exit".into()));
+    }
+    (timing, coverage)
+}
+
 fn exit_detail(trace: &str, stages: ExitStages) -> String {
     format!("{trace}; {stages:?}")
 }
@@ -2161,6 +2325,7 @@ fn try_exercise_exit_with_return(
     };
     let mut timing = None;
     let finish = |timing, receipt, coverage| {
+        let (timing, coverage) = require_exit_checkpoint(before_exit, timing, coverage);
         (
             ExitAttempt {
                 elapsed_ms: elapsed,
@@ -2231,7 +2396,7 @@ fn try_exercise_exit_with_return(
         assert!(wait.pending.is_none(), "{}", detail());
     }
     let connection = rusqlite::Connection::open_with_flags(
-        directory.path().join("diagnostics.sqlite3"),
+        directory.path().join("diagnostics/diagnostics.sqlite3"),
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .unwrap();
@@ -2280,7 +2445,7 @@ fn try_exercise_exit_with_return(
         wait_for(|| backfill.0.try_wait().unwrap().is_some());
         assert!(backfill.0.wait().unwrap().success(), "{}", detail());
         let connection = rusqlite::Connection::open_with_flags(
-            directory.path().join("diagnostics.sqlite3"),
+            directory.path().join("diagnostics/diagnostics.sqlite3"),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )
         .unwrap();

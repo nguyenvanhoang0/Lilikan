@@ -117,7 +117,10 @@ fn creates_empty_story_visible_on_the_shelf() {
     assert_eq!(
         lib_shelf_list(vault, LibShelfListReq::default())
             .unwrap()
-            .stories,
+            .stories
+            .into_iter()
+            .map(|card| card.story)
+            .collect::<Vec<_>>(),
         [res.story]
     );
 }
@@ -146,7 +149,7 @@ fn filters_and_pages_stories_and_rejects_out_of_range_integers() {
     };
     let results = lib_shelf_list(vault, req).unwrap().stories;
     assert_eq!(results.len(), 1);
-    assert_eq!(results[0].story_id, ids[1]);
+    assert_eq!(results[0].story.story_id, ids[1]);
     for offset in [-1, 1 << f64::MANTISSA_DIGITS] {
         let req = LibShelfListReq {
             offset: Some(offset),
@@ -231,13 +234,13 @@ fn numbers_interleaved_chapters_before_filtering_by_volume() {
         numbers(chapters(vault, story_id, None)),
         [
             (first, Some(1), Some(1)),
-            (outside, Some(2), Some(2)),
-            (last, Some(3), Some(3)),
+            (last, Some(2), Some(2)),
+            (outside, Some(3), Some(3)),
         ]
     );
     assert_eq!(
         numbers(chapters(vault, story_id, Some(volume_id))),
-        [(first, Some(1), Some(1)), (last, Some(3), Some(3)),]
+        [(first, Some(1), Some(1)), (last, Some(2), Some(2)),]
     );
     assert!(chapters(vault, story_id, Some(empty)).is_empty());
 }
@@ -408,13 +411,16 @@ fn fractional_keys_leave_room_on_both_sides() {
 }
 
 mod chapter_moves;
+mod chapter_place;
 mod chapter_stages;
 mod creation;
 mod doc_id;
 mod empty_items;
 mod shared_refs;
+mod shelf;
 mod volume;
 mod volume_drafts_lifecycle;
+mod volume_order;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {
     let sample: Value = serde_json::from_str(include_str!(concat!(
@@ -465,7 +471,7 @@ fn review_default_shelf_pages_report_the_filtered_total() {
         !first
             .stories
             .iter()
-            .any(|story| story.story_id == second.stories[0].story_id)
+            .any(|card| card.story.story_id == second.stories[0].story.story_id)
     );
     for page in [first, second] {
         assert_eq!(
@@ -510,7 +516,7 @@ fn review_shelf_matches_vietnamese_titles_and_sorts_before_paging() {
         .unwrap();
         let page = lib_shelf_list(vault, req).unwrap();
         assert_eq!(page.stories.len(), 1);
-        let result = &page.stories[0];
+        let result = &page.stories[0].story;
         assert_eq!((result.story_id, &result.title), (expected.0, &expected.1));
     }
 }

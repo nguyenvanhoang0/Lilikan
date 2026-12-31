@@ -9,7 +9,7 @@
     BackupJobStatus,
     BackupListing,
     BackupScope,
-    BackupSettingsSource,
+    BackupSample,
   } from "../../bridge/backup-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
@@ -22,6 +22,7 @@
   import Tabs from "../../ui/basic/Tabs.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
+  import VaultFolderRecovery from "./VaultFolderRecovery.svelte";
   import {
     asAppError,
     backupDate,
@@ -31,16 +32,26 @@
     type BackupErrorAction,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
+  import VaultList from "./VaultList.svelte";
+  import type { VaultListSource } from "./vault-list";
+  import { parentFolder } from "./vault-path";
 
   interface Props {
     active: boolean;
-    sample?: BackupSettingsSource;
+    sample?: BackupSample;
     vaultFolder: string | null;
+    // Thư mục kho còn dùng được; độc lập với việc sao lưu có tạm dừng không (P-E90, ca 8b).
+    folderAvailable: boolean;
+    onconnected: (folder: string) => void;
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Các kho trên máy và lối mở kho khác (phiếu P-G43).
+    vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
     onexport?: () => void;
+    // Mở màn nhập gói (phiếu P-E28).
+    onimport?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
     grouped?: boolean;
     embedded?: boolean;
@@ -59,10 +70,14 @@
     active,
     sample,
     vaultFolder,
+    folderAvailable,
+    onconnected,
     returnLabel,
     onreturn,
     onopen,
+    vaults,
     onexport,
+    onimport,
     grouped = false,
     embedded = false,
   }: Props = $props();
@@ -80,9 +95,13 @@
   let destination = $state("");
   let followsVault = $state(false);
   let sameDrive = $state(false);
-  let folderMissing = $state(false);
+  // Nơi lưu là thư mục kho và thư mục đó đang mất.
+  let backupPaused = $state(false);
   // Lý do thư mục kho không làm nơi lưu được, có cả khi đang dùng nơi khác.
   let vaultFolderReason = $state<VaultBackupUnavailable | null>(null);
+  let relink = $state(false);
+  let rebuild = $state(false);
+  let recovering = $state(false);
   // Đã đọc xong danh sách ở `destination`.
   let listed = $state(false);
   // Câu mở đầu nói về nơi lưu nên chờ đọc xong lần đầu.
@@ -95,8 +114,13 @@
   let settingsError = $state<AppError | null>(null);
   let errorOpen = $state(false);
   let restoreOpen = $state(false);
-  let restoreFolder = $state<string | null>(null);
+  // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
+  let restoreParent = $state<string | null>(null);
   let restored = $state<string | null>(null);
+  const besideVault = $derived.by(() => {
+    const current = sample?.folder() ?? vaultFolder;
+    return current === null ? null : parentFolder(current);
+  });
   const run = new JobRun<Intent>();
   const job = $derived(run.job);
   let minimized = $state(false);
@@ -161,9 +185,6 @@
     return own ? listing.failure.error : undefined;
   }
 
-  const backupPaused = $derived(
-    sample?.folderAvailable() === false || folderMissing,
-  );
   // Câu nói bản sao lưu nằm đâu ở mục Kho. Đang đọc hoặc đọc lỗi thì không hiện.
   const vaultNote = $derived.by(() => {
     if (!listed) return null;
@@ -176,25 +197,28 @@
     return empty && !backupPaused ? "settings.vault.no_backup" : null;
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
+  const currentVaultFolder = $derived(vaultFolder ?? sample?.folder() ?? "");
   // Vì sao không quay về thư mục kho được. Thư mục đang mất mà đầu mục đã nói tạm dừng thì không nhắc lại.
   const vaultFolderNote = $derived.by(() => {
     if (!chosenDestination || vaultFolderReason === null) return null;
-    if (vaultFolderReason !== "missing")
-      return `settings.backup.vault_folder.${vaultFolderReason}`;
-    return backupPaused ? null : "shell.vault.missing_hint";
+    if (vaultFolderReason === "missing" && backupPaused) return null;
+    return t(`settings.backup.vault_folder.${vaultFolderReason}`, {
+      path: middlePath(currentVaultFolder),
+    });
   });
   const backupDisabled = $derived(
     backupPaused || loading || !!polling || run.busy,
   );
 
-  // Ghi lỗi của một lượt sao lưu. Đang theo thư mục kho thì đọc lại trước: thư mục vừa mất là tạm dừng, không phải lỗi.
+  // Ghi lỗi của một lượt sao lưu. Nơi lưu là thư mục kho, kể cả do tác giả tự chọn, thì đọc lại trước: thư mục vừa
+  // mất là tạm dừng, không phải lỗi.
   async function recordFailure(
     { row, destination: place }: Extract<Intent, { kind: "backup" }>,
     error: AppError | null,
   ) {
-    if (followsVault) {
-      await refresh("");
-      if (folderMissing || place !== destination) return;
+    if (followsVault || place === currentVaultFolder) {
+      await refresh(followsVault ? "" : place);
+      if (backupPaused || place !== destination) return;
     }
     if (error) failures.set(scopeKey(row.scope), { destination, error });
     markScope(row.scope, "failed");
@@ -229,9 +253,12 @@
     destinationRead = true;
   }
 
-  async function refresh(savedDestination?: string) {
-    if (!backup || !sample || (loading && savedDestination === undefined))
-      return;
+  // `restart`: lượt đang đọc đã cũ nên đọc lại từ đầu, không chờ nó.
+  async function refresh(
+    savedDestination?: string,
+    restart = savedDestination !== undefined,
+  ) {
+    if (!backup || !sample || (loading && !restart)) return;
     const id = ++refreshId;
     loading = true;
     try {
@@ -273,7 +300,7 @@
         const active = listings[0]?.listing;
         followsVault = active?.follows_vault === true;
         sameDrive = active?.same_drive === true;
-        folderMissing = active?.unavailable === "missing";
+        backupPaused = active?.unavailable === "missing";
         vaultFolderReason = active?.vault_folder_unavailable ?? null;
         showDestination(active?.destination ?? "");
         listed = true;
@@ -298,6 +325,16 @@
       heading?.focus();
       untrack(() => void refresh());
     }
+  });
+
+  // Thư mục kho vừa mất hoặc vừa trở lại lúc trang đang mở: sao lưu tạm dừng hay chạy tiếp theo đó.
+  let readWithFolder: boolean | undefined;
+  $effect(() => {
+    const available = folderAvailable;
+    if (!active) return;
+    if (readWithFolder !== undefined && readWithFolder !== available)
+      untrack(() => void refresh(undefined, true));
+    readWithFolder = available;
   });
 
   // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho. Nút vừa bấm biến mất nên focus sang nút còn lại của hàng.
@@ -460,9 +497,8 @@
     }
   }
 
-  function startRestore(folder: string | null = null) {
+  function startRestore() {
     restored = null;
-    restoreFolder = folder;
     restoreOpen = true;
   }
 
@@ -470,15 +506,29 @@
     if (!sample || run.busy) return;
     run.busy = true;
     try {
-      const folder = await sample.chooseFolder("restore");
-      if (folder !== null && job === current) {
+      const parent = await sample.chooseFolder("restore");
+      if (parent !== null && job === current) {
         run.job = null;
-        startRestore(folder);
+        restoreParent = parent;
+        startRestore();
       }
     } catch (reason) {
       showSettingsError(reason);
     } finally {
       run.busy = false;
+    }
+  }
+
+  async function chooseRestoreParent(): Promise<string | null> {
+    if (!sample) return null;
+    try {
+      const parent = await sample.chooseFolder("restore");
+      if (parent !== null) restoreParent = parent;
+      return parent;
+    } catch (reason) {
+      restoreOpen = false;
+      showSettingsError(reason);
+      return null;
     }
   }
 
@@ -507,6 +557,13 @@
     minimized = true;
     await tick();
     jobToggle?.focus();
+  }
+
+  // Hai nút nối lại mất đi khi đã nối: focus về đầu trang thay vì rơi ra ngoài.
+  async function focusLost() {
+    await tick();
+    const doc = heading?.ownerDocument;
+    if (doc && doc.activeElement === doc.body) heading?.focus();
   }
 
   function coverageDate(row: ScopeRow): string {
@@ -603,7 +660,7 @@
             <section class="block" aria-label={t("settings.vault.title")}>
               <h3>{t("settings.vault.title")}</h3>
               {#snippet path()}
-                {@const value = sample?.folder() ?? vaultFolder}
+                {@const value = vaultFolder ?? sample?.folder()}
                 <strong class="path" title={value ?? undefined}>
                   {value ? middlePath(value) : t("settings.backup.never")}
                 </strong>
@@ -613,8 +670,38 @@
                 t("settings.vault.description"),
                 path,
               )}
+              {#if sample && !folderAvailable}
+                <div class="setting-row" data-vault-missing>
+                  <p role="status">{t("shell.vault.missing_title")}</p>
+                  <div class="controls">
+                    <Button
+                      variant="primary"
+                      label={t("settings.recovery.relink")}
+                      busy={recovering}
+                      onclick={() => {
+                        relink = true;
+                      }}
+                    />
+                    <Button
+                      label={t("settings.recovery.rebuild")}
+                      disabled={recovering}
+                      onclick={() => {
+                        rebuild = true;
+                      }}
+                    />
+                  </div>
+                </div>
+              {/if}
               {#if vaultNote}
                 <p class="note" data-vault-note>{t(vaultNote)}</p>
+              {/if}
+              {#if vaults}
+                <VaultList
+                  source={vaults}
+                  current={vaultFolder}
+                  added={restored}
+                  {onopen}
+                />
               {/if}
             </section>
             {#if sample}
@@ -770,7 +857,7 @@
                 )}
                 {#if vaultFolderNote}
                   <div class="setting-row" data-vault-folder-reason>
-                    <p>{t(vaultFolderNote)}</p>
+                    <p>{vaultFolderNote}</p>
                   </div>
                 {/if}
                 {#if sameDrive && destination}
@@ -835,6 +922,19 @@
             {#if onexport}
               <section class="block" aria-label={t("settings.transfer.title")}>
                 <h3>{t("settings.transfer.title")}</h3>
+                {#if onimport}
+                  {#snippet importEntry()}
+                    <Button
+                      label={t("settings.transfer.import_entry")}
+                      onclick={onimport}
+                    />
+                  {/snippet}
+                  {@render settingRow(
+                    t("settings.transfer.import"),
+                    t("settings.transfer.import_description"),
+                    importEntry,
+                  )}
+                {/if}
                 {#snippet exportEntry()}
                   <Button
                     label={t("settings.transfer.export_entry")}
@@ -853,6 +953,18 @@
       </section>
     </div>
     {#if sample}
+      <VaultFolderRecovery
+        {sample}
+        bind:relink
+        bind:rebuild
+        bind:pending={recovering}
+        onconnected={(folder: string) => {
+          onconnected(folder);
+          void refresh();
+        }}
+        onclose={focusLost}
+        ondone={focusLost}
+      />
       <section class="statusbar" aria-label={t("settings.page.status")}>
         <span>
           {t(settingBusy ? "settings.page.saving" : "settings.page.saved")}
@@ -999,11 +1111,14 @@
   generations={libraryRow.listing.generations}
   {restored}
   {backupDisabled}
-  onrestore={(generation: BackupGeneration) =>
+  parent={restoreParent ?? besideVault}
+  taken={vaults?.items.map((item) => item.vault_folder) ?? []}
+  onchoose={chooseRestoreParent}
+  onrestore={(generation: BackupGeneration, folder: string) =>
     void submit({
       kind: "restore",
       directory: generation.directory,
-      folder: restoreFolder,
+      folder,
     })}
   onbackup={() => beginBackup(libraryRow)}
   {onopen}

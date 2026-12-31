@@ -408,6 +408,7 @@ export function sampleTerms(source: TermSource): Commands {
             { code: "place", name: "Địa điểm" },
             { code: "item", name: "Vật phẩm" },
           ].map((type) => ({ ...type, builtin: true, hidden: false })),
+          total: book().profiles.filter(({ archived }) => !archived).length,
         };
       }),
     // Khớp trọn tên sau khi bỏ dấu, như lõi.
@@ -448,6 +449,8 @@ export function sampleTerms(source: TermSource): Commands {
           other_names: [],
           sections: [],
           suggestions: [],
+          used_in: [],
+          copied_from: null,
         };
       }),
   };

@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang + 100;
@@ -26,7 +27,9 @@ const copyFromMenu = async (page, name) => {
   await letSettle(page);
 };
 const closeDialog = (page) =>
-  page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+  page.getByRole("dialog", {
+    name: /^(Chưa lưu được|Đã lưu xong) phần đang viết$/,
+  });
 const requestClose = (page) =>
   page.evaluate(() => globalThis.lilikanSample.requestClose());
 
@@ -60,7 +63,7 @@ async function newChapter(page, title, words) {
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type(words);
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -70,7 +73,7 @@ async function newChapter(page, title, words) {
 // Một Chương đã lưu «Nước lên chậm.»; đồng hồ đứng ở 20:59:58, chỉ chạy khi ca thử cho chạy.
 async function openChapter(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Bến đợi", "Nước lên chậm.");
   await freeze(page);
 }
@@ -246,9 +249,9 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Một", "Chữ của Một.");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Hai", "Chữ của Hai.");
   await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
   await page
@@ -268,9 +271,9 @@ test("case 9: the close question copies the frame that holds the unsaved text an
   const dialog = closeDialog(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("footer button")).toHaveText([
-    "Tiếp tục viết",
-    "Sao chép phần đang viết",
     "Đóng và bỏ phần chưa lưu",
+    "Sao chép phần đang viết",
+    "Tiếp tục viết",
   ]);
   await button(dialog, "Sao chép phần đang viết").click();
   await letSettle(page);
@@ -314,4 +317,60 @@ test("case 9: closing after the save went through behind the question keeps ever
   expect(await requestClose(page)).toBe(true);
   await page.reload();
   await expect(writing(page)).toHaveText("Nước lên chậm. Chưa lưu.");
+});
+
+// Nghiệm thu P-F28 hàng 1 (A19 hình 2e).
+test("P-F28 row 1: the close question names the cause and keeps writing by default", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await breakSaves(page, "db.disk_full");
+  await typeAtEnd(page, " Chưa lưu.");
+  expect(await requestClose(page)).toBe(false);
+  expect(await requestClose(page)).toBe(false);
+  const dialog = page.getByRole("dialog", {
+    name: "Chưa lưu được phần đang viết",
+    exact: true,
+  });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Ổ đĩa đã đầy.");
+  // Không vừa nói giữ lại vừa nói sẽ mất.
+  await expect(dialog).not.toContainText("vẫn được giữ lại");
+  await expect(dialog).toContainText(/phần gõ từ \d{2}:\d{2} đến giờ sẽ mất/);
+  await expect(dialog.locator("footer button")).toHaveText([
+    "Đóng và bỏ phần chưa lưu",
+    "Sao chép phần đang viết",
+    "Tiếp tục viết",
+  ]);
+  const keep = button(dialog, "Tiếp tục viết");
+  await expect(keep).toBeFocused();
+  const [danger, plain, primary, expected] = await Promise.all([
+    button(dialog, "Đóng và bỏ phần chưa lưu").evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    ),
+    button(dialog, "Sao chép phần đang viết").evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    ),
+    keep.evaluate((el) => getComputedStyle(el).backgroundColor),
+    dialog.evaluate((el) => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.backgroundColor = "var(--color-error)";
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    }),
+  ]);
+  expect(danger).toBe(expected);
+  expect(new Set([danger, plain, primary]).size).toBe(3);
+
+  // Focus rơi khỏi hộp rồi bấm đóng lần nữa: về nút chính, không về ×.
+  await page.evaluate(() => document.activeElement.blur());
+  await expect(keep).not.toBeFocused();
+  expect(await requestClose(page)).toBe(false);
+  await expect(keep).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(writing(page)).toHaveText("Nước lên chậm. Chưa lưu.");
+  await expect(writing(page)).toHaveAttribute("contenteditable", "true");
 });

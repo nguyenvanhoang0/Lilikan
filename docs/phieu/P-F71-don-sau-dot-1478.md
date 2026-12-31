@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F71`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 570 |
-| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 68 |
-| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 241 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 231 |
-| 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 160 |
-| 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 189 |
-| 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 58 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 163 |
-| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 163 |
-| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–407 | 366–407 | 123 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 235–410 | 235–410 | 594 |
+| 2 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 700–745 | 700–745 | 96 |
+| 3 | `app/src/app/App.svelte` | dòng 915–985 | 915–985 | 355 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 825–870 | 825–870 | 205 |
+| 5 | `crates/lilikan-core/src/modules/m09_pub/marks.rs` | dòng 150–194 | 150–194 | 202 |
+| 6 | `src-tauri/src/backup/manual.rs` | dòng 205–245 | 205–245 | 142 |
+| 7 | `src-tauri/src/tests/package_jobs/automatic/failure.rs` | dòng 225–245 | 225–245 | 66 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 93–125 | 93–125 | 176 |
+| 9 | `app/src/lib/features/timeline/labels.ts` | dòng 15–51 | 15–51 | 182 |
+| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–407 | 366–407 | 183 |
 
 ## Mục tiêu
 
@@ -80,11 +80,16 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 - **Đã đọc** 10/10. Đọc thêm: `marks.rs`, `corrections.rs`, `scene-book.svelte.ts`, `sample-backup.ts` (chính là mã phiếu sửa); báo cáo mô phỏng #1530, #1553.
 - **Đã xong**
   - Hàng 1: lỗi ngay hay lỗi lúc xong, khi đang theo thư mục kho thì đọc lại trước; thư mục mất thì «Chờ sao lưu» kèm dòng tạm chờ, còn lại vẫn giữ lý do lỗi.
-  - Hàng 2: `vault_folder_unavailable`; có lý do thì một dòng thay nút. `missing` mà đầu mục đã nói tạm dừng thì không nhắc lần hai.
+  - Hàng 2: `vault_folder_unavailable`; có lý do thì một dòng thay nút. `missing` khi đang dùng nơi khác ghi «Không thấy thư mục kho ở {đường dẫn}. Bản sao lưu vẫn ghi vào nơi bạn chọn.»; đầu mục đã nói tạm dừng thì không nhắc lần hai.
   - Hàng 3, 5, 6, 7: theo Bảng ca. `shownName` đi cùng hàm nhãn sang `lib/text/scene-label.ts`; `timeline/labels.ts` xuất lại vì `scene-forms` (ngoài phạm vi) còn dùng.
   - Hàng 8: mốc chồng cũ được gỡ **trước khi** đổi bản của lần đăng, vì đổi rồi thì không còn nhận ra. Không có giờ ghi thì giữ mốc.
   - Hàng 10: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét thứ tự ghi.
   - Kho mẫu: thêm `loseVaultFolder` (rút ổ giữa chừng) và `backup-vault=no_folder|not_local`.
+- **Lượt ghép 31/12** (lấy `main` sau #1589, #1612, #1660)
+  - P-E90: giữ `backupPaused`, bỏ `folderMissing`; `active_destination` đọc trạng thái kho một lần, tính luôn lý do của thư mục kho. Tác giả tự chọn đúng thư mục kho rồi thư mục mất: «Chờ sao lưu», câu tạm dừng hiện một lần, cả khi biết qua lượt sao lưu tay lỗi. Kho mẫu theo cùng luật.
+  - P-G24: `replaced_progress` xét ngôn ngữ của mốc hoặc ngôn ngữ lúc ghi, cùng luật giờ xác nhận; nhận mốc của lần đăng cũng theo ngôn ngữ hiện tại của Doc. Thêm ca phục hồi rồi đổi ngôn ngữ, và ca mốc chồng sau khi đổi ngôn ngữ.
+  - P-F27: `writtenSceneLabel` ở đó không đổi gì so với bản đã chuyển sang `lib/text`, không có gì phải chép.
+  - Hai mục Nên sửa của lượt duyệt: đã sửa câu và thêm ca; chú thích «Ca 5, 8c» về đúng chỗ.
 - **Ca đỏ, hồi quy**: hàng 1, 3, 5, 6, 8 (sửa bản rồi bỏ), 10 và phần giao diện hàng 2 đỏ trên mã cũ. Hàng 4, 9 và ca «không có giờ ghi» của hàng 8 là hồi quy; hàng 4, ca Rust hàng 2 và ca «không có giờ ghi» chưa chạy trên mã cũ.
 - **Kiểm**: `cargo fmt`, `clippy` sạch. `cargo test`: vỏ 608 ca, lõi mọi ca đạt; ba ca tệp chỉ đọc `p_c13_round_*` trượt khi chạy bằng root, đạt khi bỏ đặc quyền `dac_override`. Sáu bộ kiểm Python, `check`, `lint`, `format:check`, `node --test` 637 ca đạt. Playwright: 410 ca liên quan; một ca đo giờ của danh sách giấy phép (201,5/200 ms) trượt lúc máy đang biên dịch, chạy riêng đạt. Lấy `main` (#1572) xong chạy lại các bộ kiểm tĩnh và ca của vùng đã sửa. Chưa chạy trên Windows.
 - **Còn mở**

@@ -13,10 +13,18 @@ module: string,
  */
 field_code: string, 
 /**
+ * Tên trường ở máy, để tác giả nhận ra trường cần sửa.
+ */
+field_label: string, 
+/**
+ * Kiểu giá trị ở máy.
+ */
+local_kind: string, 
+/**
+ * Kiểu giá trị ở gói.
+ */
+incoming_kind: string, 
+/**
  * Khóa nguyên nhân để bên gọi chọn lời báo.
  */
-reason_key: string, 
-/**
- * Chi tiết chẩn đoán bổ sung của codec.
- */
-detail: string | null, };
+reason_key: string, };

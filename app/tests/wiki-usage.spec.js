@@ -415,6 +415,14 @@ test("says it is still checking the places while they load", async ({
   await expect(inDialog(page, "Lưu trữ")).toBeDisabled();
 });
 
+// Chưa đếm xong chỗ dùng thì tác giả chưa thấy ảnh hưởng của lượt gộp (phiếu P-E30, ca 9).
+test("cannot merge while the places are still loading", async ({ page }) => {
+  await open(page, "?state=loading");
+  await command(page, "Gộp với hồ sơ khác…");
+  await expect(dialog(page)).toContainText("Đang kiểm tra các chỗ dùng hồ sơ…");
+  await expect(inDialog(page, "Gộp hai hồ sơ")).toBeDisabled();
+});
+
 test("a read-only vault dims every write and still lets you look", async ({
   page,
 }) => {

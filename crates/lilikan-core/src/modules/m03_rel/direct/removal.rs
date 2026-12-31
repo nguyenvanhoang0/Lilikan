@@ -90,7 +90,15 @@ pub fn remove_relation(
         let r = load(tx, context, id)?;
         let req = operation(op_id, id, now);
         if replay(tx, &req)? {
-            return Ok(());
+            // Gửi lại với tập thái độ khác là một ý định khác, không phải lượt đã xong.
+            let mut asked: HashSet<_> = attitude_ids.iter().copied().collect();
+            asked.insert(id);
+            let done = recorded(tx, op_id)?.unwrap_or_default();
+            return if done.into_iter().collect::<HashSet<_>>() == asked {
+                Ok(())
+            } else {
+                Err(AppError::new("conflict.state"))
+            };
         }
         let mut allowed: HashSet<_> = attitudes(tx, &r)?.into_iter().collect();
         if !attitude_ids.iter().all(|i| allowed.remove(i)) {
@@ -152,13 +160,13 @@ fn members(c: &Connection, id: Uuid) -> Result<Vec<TypeMember>, AppError> {
     let mut spans = c.prepare(
         "SELECT
          relation_id,span_id,start_mode,start_chapter_id,start_scene_id,start_world_min,
-         end_mode,end_chapter_id,end_scene_id,end_world_min,note,context_id FROM
+         end_mode,end_chapter_id,end_scene_id,end_world_min,note,before_story,context_id FROM
          rel_spans s JOIN rel_relations USING(context_id,relation_id) WHERE
          type_id=?1 ORDER BY s.rowid",
     )?;
     let mut cursor = spans.query([id.as_bytes()])?;
     while let Some(row) = cursor.next()? {
-        if let Some(&i) = index.get(&(uuid(row, 11)?, uuid(row, 0)?)) {
+        if let Some(&i) = index.get(&(uuid(row, 12)?, uuid(row, 0)?)) {
             rows[i].relation.spans.push(read_span(row)?)
         }
     }
@@ -192,7 +200,8 @@ struct Pair {
     context: Uuid,
     source: Uuid,
     target: Uuid,
-    spans: std::collections::BTreeSet<(Endpoint, Endpoint)>,
+    /// Trống là «Trước truyện», khác khoảng chưa rõ cả hai đầu.
+    spans: std::collections::BTreeSet<Option<(Endpoint, Endpoint)>>,
 }
 
 impl Pair {
@@ -205,7 +214,7 @@ impl Pair {
             .spans
             .iter()
             .filter(|_| rules.directed && !rules.half)
-            .map(|s| ((&s.start).into(), (&s.end).into()))
+            .map(|s| s.between().map(|(start, end)| (start.into(), end.into())))
             .collect();
         Self {
             context: r.context,

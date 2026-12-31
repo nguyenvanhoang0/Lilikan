@@ -14,7 +14,9 @@ mod journal;
 mod journey;
 mod library;
 mod module_hooks;
+mod proposition;
 mod publishing;
+mod relation;
 mod search;
 mod state;
 #[cfg(test)]
@@ -36,7 +38,7 @@ use lilikan_core::{
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::state::{AppState, FolderPicker};
+use crate::state::{AppState, FolderPicker, HomeFolders};
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
@@ -73,6 +75,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
     builder.invoke_handler(tauri::generate_handler![
         vault::vault_open,
         vault::vault_last_get,
+        vault::known::vault_registry_list,
+        vault::known::vault_registry_set_primary,
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,
@@ -83,6 +87,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         configuration::cfg_local_get,
         configuration::cfg_local_set,
         configuration::cfg_scope_get,
+        configuration::cfg_scope_set,
         configuration::cfg_tools_change,
         configuration::cfg_tools_get,
         backup::vault_folder_relink,
@@ -149,17 +154,24 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
+        wiki::wiki_profile_share,
+        wiki::wiki_profile_unshare,
+        wiki::wiki_profile_copy,
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
         wiki::wiki_text_link_list,
         wiki::wiki_text_link_decide,
         wiki::wiki_text_link_relink,
+        wiki::wiki_candidate_list,
+        wiki::wiki_candidate_decide,
+        wiki::wiki_review_next,
         wiki::wiki_idea_adopt,
         wiki::wiki_idea_adoption_list,
         timeline::tl_view_get,
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,
+        timeline::tl_timeline_rename,
         timeline::tl_timeline_list,
         timeline::tl_chapter_scenes_get,
         timeline::tl_narrative_list,
@@ -176,6 +188,24 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_arc_save,
         timeline::tl_arc_archive,
         timeline::tl_arc_restore,
+        relation::rel_type_seed,
+        relation::rel_type_list,
+        relation::rel_type_create,
+        relation::rel_type_removal_preview,
+        relation::rel_type_remove,
+        relation::rel_type_restore,
+        relation::rel_list,
+        relation::rel_create,
+        relation::rel_update,
+        relation::rel_spans_set,
+        relation::rel_removal_preview,
+        relation::rel_remove,
+        relation::rel_restore,
+        relation::rel_removed_list,
+        relation::rel_family_get,
+        relation::rel_kinship_get,
+        relation::rel_place_tree,
+        relation::rel_occupants_list,
         calendar::cal_list,
         calendar::cal_get,
         calendar::cal_template_list,
@@ -204,6 +234,34 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         calendar::cal_event_conflict_get,
         calendar::cal_origin_get,
         calendar::cal_origin_set,
+        proposition::prop_list,
+        proposition::prop_get,
+        proposition::prop_create,
+        proposition::prop_question_set,
+        proposition::prop_note_set,
+        proposition::prop_archive,
+        proposition::prop_restore,
+        proposition::prop_answer_add,
+        proposition::prop_answer_revise,
+        proposition::prop_answer_final_set,
+        proposition::prop_answer_remove,
+        proposition::prop_participant_add,
+        proposition::prop_participant_remove,
+        proposition::prop_turn_list,
+        proposition::prop_turn_create,
+        proposition::prop_turn_update,
+        proposition::prop_turn_remove,
+        proposition::prop_turn_restore,
+        proposition::prop_turn_hidden_set,
+        proposition::prop_orphan_hidden_set,
+        proposition::prop_turn_order_set,
+        proposition::prop_table_get,
+        proposition::prop_closing_get,
+        proposition::prop_closing_suggest,
+        proposition::prop_close,
+        proposition::prop_reopen,
+        proposition::prop_closing_keep,
+        proposition::prop_closing_restore,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -259,6 +317,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         translation::tr_term_missing_list,
         library::lib_story_get,
         library::lib_volume_create,
+        library::lib_volume_move,
         library::lib_volume_delete,
         library::lib_volume_delete_undo,
         library::lib_chapter_create,
@@ -277,6 +336,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_doc_place_get,
         library::lib_draft_list,
         library::vault_archive_list,
+        library::vault_archive_doc_get,
         library::vault_archive_preview,
         library::vault_archive,
         library::vault_restore,
@@ -290,6 +350,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_open,
         editor::ed_doc_save,
         editor::ed_doc_rename,
+        editor::ed_doc_language_set,
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,
@@ -332,13 +393,20 @@ fn desktop_builder<R: tauri::Runtime>(
             window_recovery::activate_existing(app);
         }));
     Ok(register_commands(
-        builder.plugin(tauri_plugin_dialog::init()),
+        builder.plugin(tauri_plugin_dialog::init()).plugin(
+            // Đoạn mã có sẵn của plugin mở mọi liên kết `target="_blank"` khi bấm thường; trong bài chỉ Ctrl+bấm
+            // mới mở (phiếu P-F07).
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        ),
     ))
 }
 
 fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
+    home_folders: HomeFolders,
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
@@ -347,7 +415,8 @@ fn setup_desktop<R: tauri::Runtime>(
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
     let state = AppState::new(directory, pick_folder, None)
         .with_zip_picker(pick_zip)
-        .with_image_picker(pick_image);
+        .with_image_picker(pick_image)
+        .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
         *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
@@ -375,6 +444,11 @@ fn main() -> Result<(), AppError> {
         .setup(move |app| {
             // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
             let directory = app.path().app_local_data_dir()?;
+            // Chỗ đặt kho ở lần mở đầu (P-E78); không biết chỗ nào thì app vẫn mở, ở màn Chưa mở kho.
+            let home_folders = HomeFolders {
+                documents: app.path().document_dir().ok(),
+                profile: app.path().home_dir().ok(),
+            };
             let handle = app.handle().clone();
             let pick_folder = Box::new(move || {
                 handle
@@ -388,7 +462,7 @@ fn main() -> Result<(), AppError> {
                 handle
                     .dialog()
                     .file()
-                    .add_filter("ZIP", &["zip"])
+                    .add_filter("Gói Lilikan (.lilikan, .zip)", &["lilikan", "zip"])
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
@@ -405,8 +479,17 @@ fn main() -> Result<(), AppError> {
                     .and_then(|file| file.into_path().ok())
             });
             let window_memory = window_state::WindowMemory::load(&directory)?;
-            setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            setup_desktop(
+                app,
+                directory,
+                home_folders,
+                pick_folder,
+                pick_zip,
+                pick_image,
+                started,
+            )?;
             app.manage(window_memory);
+            window_recovery::create_main_window(app.handle())?;
             // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
             if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
                 window_state::restore(&window);

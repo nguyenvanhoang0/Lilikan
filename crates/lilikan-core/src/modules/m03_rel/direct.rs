@@ -9,6 +9,7 @@ use rusqlite::OptionalExtension;
 mod coverage;
 mod data;
 mod graph;
+pub(super) mod lists;
 pub(super) mod merge;
 mod reader;
 pub use data::{get_relation, list_relations};
@@ -27,13 +28,51 @@ pub enum Bound {
     Ongoing,
 }
 
+/// Thời gian của một khoảng. «Trước truyện» là dạng riêng để nơi đọc nào cũng phải xét,
+/// không lẫn với khoảng chưa rõ cả hai đầu.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Period {
+    /// Đã kết thúc trước Chương đầu, không có hiệu lực ở Chương hay cảnh nào.
+    BeforeStory,
+    Between {
+        start: Bound,
+        end: Bound,
+    },
+}
+
 /// Một khoảng tồn tại của quan hệ.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(try_from = "data::FlatSpan", into = "data::FlatSpan")]
 pub struct Span {
     pub id: Uuid,
-    pub start: Bound,
-    pub end: Bound,
+    pub period: Period,
     pub note: Option<String>,
+}
+
+impl Span {
+    /// Ghép từ dạng phẳng của kho và lệnh. Vừa «Trước truyện» vừa có biên trả input.invalid.
+    pub fn from_parts(
+        id: Uuid,
+        before_story: bool,
+        start: Bound,
+        end: Bound,
+        note: Option<String>,
+    ) -> Result<Self, AppError> {
+        let period = if !before_story {
+            Period::Between { start, end }
+        } else if (&start, &end) == (&Bound::Unknown, &Bound::Unknown) {
+            Period::BeforeStory
+        } else {
+            return Err(invalid("spans"));
+        };
+        Ok(Self { id, period, note })
+    }
+    fn between(&self) -> Option<(&Bound, &Bound)> {
+        match &self.period {
+            Period::BeforeStory => None,
+            Period::Between { start, end } => Some((start, end)),
+        }
+    }
 }
 
 /// Dữ liệu nền. Khi tạo, id là op_id của lượt ghi.
@@ -113,10 +152,16 @@ fn profile(
 fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<(), AppError> {
     let mut ids = std::collections::HashSet::new();
     for s in spans {
-        if !ids.insert(s.id) || s.start == Bound::Ongoing {
+        if !ids.insert(s.id) {
             return Err(invalid("spans"));
         }
-        for b in [&s.start, &s.end] {
+        let Some((start, end)) = s.between() else {
+            continue;
+        };
+        if *start == Bound::Ongoing {
+            return Err(invalid("spans"));
+        }
+        for b in [start, end] {
             match b {
                 Bound::Chapter(id) => {
                     if !tx
@@ -134,7 +179,7 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
                 _ => {}
             }
         }
-        if let (Bound::World(a), Bound::World(b)) = (&s.start, &s.end)
+        if let (Bound::World(a), Bound::World(b)) = (start, end)
             && a >= b
         {
             return Err(invalid("spans"));
@@ -209,10 +254,44 @@ pub fn create_relation(
 /// Sửa biến thể, ghi chú và mức quan trọng. Không sửa hai đầu qua ca dùng này.
 /// Đổi cha mẹ nuôi thành ruột khi đã đủ người thì trả input.invalid, không ghi.
 pub fn edit_relation(v: &Vault, r: &Relation) -> Result<(), AppError> {
+    edit_relation_seen(v, r, None)
+}
+
+/// Biến thể, ghi chú và mức quan trọng mà màn đọc được trước khi sửa.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RelationDetails {
+    pub variant: Option<String>,
+    pub note: Option<String>,
+    pub important: Option<bool>,
+}
+impl RelationDetails {
+    fn of(r: &Relation) -> Self {
+        Self {
+            variant: r.variant.clone(),
+            note: r.note.clone(),
+            important: r.important,
+        }
+    }
+}
+
+/// Như `edit_relation`, thêm phép so với bản màn đang thấy. Kho đã bằng giá trị gửi lên thì thành
+/// công, xét trước `seen` (MHT-06); khác `seen` trả conflict.stale.
+pub fn edit_relation_seen(
+    v: &Vault,
+    r: &Relation,
+    seen: Option<&RelationDetails>,
+) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let (scope, _) = scope_for(tx, r.context)?;
         check_object(tx, scope, r.id, "rel_relation", "relation_id")?;
         let mut stored = load(tx, r.context, r.id)?;
+        let current = RelationDetails::of(&stored);
+        if current == RelationDetails::of(r) {
+            return Ok(());
+        }
+        if seen.is_some_and(|seen| *seen != current) {
+            return Err(AppError::new("conflict.stale"));
+        }
         if stored.variant != r.variant {
             let mut rules = graph::rules(tx, scope, stored.type_id)?;
             // Chỉ xét khi cạnh bắt đầu chiếm chỗ: quan hệ vượt số từ lượt gộp hồ sơ vẫn sửa được.
@@ -258,10 +337,35 @@ fn validate_change(
 
 /// Thêm, sửa hoặc bỏ khoảng bằng tập mới. Tập rỗng nghĩa là suốt Truyện.
 pub fn replace_spans(v: &Vault, context: Uuid, id: Uuid, spans: &[Span]) -> Result<(), AppError> {
+    replace_spans_seen(v, context, id, spans, None)
+}
+
+/// Hai tập khoảng như nhau, không kể thứ tự gửi.
+fn same_spans(a: &[Span], b: &[Span]) -> bool {
+    a.len() == b.len() && a.iter().all(|span| b.contains(span))
+}
+
+/// Như `replace_spans`, thêm phép so với tập màn đang thấy. Kho đã bằng tập gửi lên thì thành công,
+/// xét trước `seen` (MHT-06); khác `seen` trả conflict.stale.
+pub fn replace_spans_seen(
+    v: &Vault,
+    context: Uuid,
+    id: Uuid,
+    spans: &[Span],
+    seen: Option<&[Span]>,
+) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
         let (scope, world) = scope_for(tx, context)?;
         check_object(tx, scope, id, "rel_relation", "relation_id")?;
         let mut r = load(tx, context, id)?;
+        if let Some(seen) = seen {
+            if same_spans(&r.spans, spans) {
+                return Ok(());
+            }
+            if !same_spans(&r.spans, seen) {
+                return Err(AppError::new("conflict.stale"));
+            }
+        }
         r.spans = spans.to_vec();
         validate_change(tx, &r, scope, world, SpanSource::Submitted)?;
         store(tx, &r)
@@ -330,3 +434,5 @@ mod removal;
 pub use removal::*;
 mod family;
 pub use family::*;
+pub(super) mod overlaps;
+pub use overlaps::overlapping_relations;

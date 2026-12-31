@@ -20,7 +20,7 @@ const rows = (scope) => scope.locator("li b");
 const dialog = (page) => page.getByRole("dialog");
 const marks = (page) => page.locator("[data-scene-passage]");
 const text = (page) => page.locator(".ProseMirror");
-const back = (page) => page.getByRole("link", { name: "← Timeline" });
+const back = (page) => page.getByRole("link", { name: "Về Timeline" });
 const paneTop = (page) =>
   page.locator("[data-scroll-pane]").evaluate((pane) => pane.scrollTop);
 const calls = (page, name) =>
@@ -328,7 +328,6 @@ test("a press in the text clears the mark while the scene column is closed", asy
   await expect(marks(page)).toHaveCount(0);
 });
 
-// Ca 5: cảnh dự kiến; ca 8c: sửa tên cảnh đã viết.
 const go = (page, hash) =>
   page.evaluate((to) => {
     globalThis.location.hash = to;
@@ -379,6 +378,7 @@ test("leaving the chapter clears the mark of the opened scene", async ({
   await expect(marks(page)).toHaveCount(0);
 });
 
+// Ca 5: cảnh dự kiến; ca 8c: sửa tên cảnh đã viết.
 test("a plan opens its dialog, and renaming a written scene keeps the rest", async ({
   page,
 }) => {
@@ -587,3 +587,22 @@ for (const width of [1100, 1440]) {
     ).toBeLessThanOrEqual(0);
   });
 }
+
+test("P-F27 deleting a written scene says its text stays, a planned one does not", async ({
+  page,
+}) => {
+  await open(page, { written: [[3, "Ra bến", 0]], plans: ["Cảnh sau"] });
+  const kept = "Chữ trong Chương giữ nguyên.";
+  const ask = async (name) => {
+    await button(page, `Lệnh cho cảnh ${name}`).click();
+    await page.getByRole("menuitem", { name: "Xóa cảnh…" }).click();
+  };
+  await ask("Ra bến");
+  await expect(dialog(page)).toContainText(
+    `${kept} Cảnh vào Lưu trữ, khôi phục được.`,
+  );
+  await button(dialog(page), "Hủy").click();
+  await ask("Cảnh sau");
+  await expect(dialog(page)).toContainText("Cảnh vào Lưu trữ, khôi phục được.");
+  await expect(dialog(page)).not.toContainText(kept);
+});

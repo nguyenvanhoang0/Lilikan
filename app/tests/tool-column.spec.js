@@ -1,6 +1,7 @@
 // Cột công cụ nhớ chỗ, không bóp vùng viết; cột Timeline sửa, xóa được cảnh (phiếu P-F14). Số trong tên ca là hàng của
 // Bảng ca.
 import { expect, test } from "@playwright/test";
+import { paperName } from "./support/paper-name.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -65,7 +66,7 @@ async function newChapter(page, title, lines) {
     if (index > 0) await page.keyboard.press("Enter");
     if (line) await page.keyboard.insertText(line);
   }
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -73,16 +74,16 @@ async function newChapter(page, title, lines) {
 
 async function openChapter(page, lines = LINES) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", lines);
 }
 
 // Chương 1 «Thư» rồi Chương 2 «Cầu» đang mở.
 async function openTwo(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Cầu", LINES);
 }
 
@@ -156,6 +157,10 @@ test("3 renaming from the column keeps the summary and the type, and can be undo
 }) => {
   await plannedScene(page, "Chờ chuyến cuối.", "rest");
   await more(page).click();
+  await item(page, "Xóa cảnh…").click();
+  await expect(dialog(page)).not.toContainText("Chữ trong Chương");
+  await button(dialog(page), "Hủy").click();
+  await more(page).click();
   await item(page, "Sửa cảnh…").click();
   await dialog(page).getByLabel("Tên").fill("Bến cũ");
   await button(dialog(page), "Lưu cảnh").click();
@@ -186,6 +191,7 @@ test("3 right click and Shift+F10 open the same menu; deleting asks and can be u
   await page.keyboard.press("Shift+F10");
   await item(page, "Xóa cảnh…").click();
   await expect(dialog(page)).toContainText("Xóa cảnh «Hạnh bước lên cầu»?");
+  await expect(dialog(page)).toContainText("Chữ trong Chương giữ nguyên.");
   await button(dialog(page), "Xóa cảnh").click();
   await expect(scenes(page)).toHaveCount(0);
   await expect(column(page).locator("[data-scene-column]")).toBeFocused();
@@ -447,7 +453,7 @@ test("1 the column, its width and hidden buttons survive leaving the Studio", as
     .click();
   await expect(page.locator("[data-tool-button]")).toHaveCount(before - 1);
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await expect(tool(page)).toHaveCount(0);
   await page.goBack();
   await expect(addPlan(page)).toBeVisible();
@@ -455,10 +461,30 @@ test("1 the column, its width and hidden buttons survive leaving the Studio", as
   await expect(page.locator("[data-tool-button]")).toHaveCount(before - 1);
 });
 
-test("2 at 1100 px the column covers the page instead of squeezing it", async ({
+// Soạn thảo sát mép (phiếu P-F63) nên vùng viết rộng thêm 64 px: ở 1.100 px cột mặc định nay đứng cạnh, ở `COVERED`
+// thì vùng viết còn 539 px như Bảng ca của P-F14.
+const COVERED = 1036;
+
+test("2 at 1100 px the column stands beside a page of at least 560 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
+  await openChapter(page);
+  await tool(page).click();
+  await expect(addPlan(page)).toBeVisible();
+  await expect(aside(page)).not.toHaveAttribute("data-tool-overlay");
+  const area = await page
+    .locator("[data-panel]:not([inert]) [data-frame]")
+    .boundingBox();
+  expect(area.width).toBeGreaterThanOrEqual(560);
+  const panel = await column(page).boundingBox();
+  expect(area.x + area.width).toBeLessThanOrEqual(panel.x + 1);
+});
+
+test("2 in a narrower window the column covers the page instead of squeezing it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: COVERED, height: 800 });
   await openChapter(page, ["Nước dâng dưới chân cầu. ".repeat(30), "Hết."]);
   const size = async () => {
     const { width, height } = await text(page)
@@ -484,7 +510,7 @@ test("2 at 1100 px the column covers the page instead of squeezing it", async ({
 test("2 Escape goes to the find bar first, then closes the covering column", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.setViewportSize({ width: COVERED, height: 800 });
   await openChapter(page);
   await tool(page).click();
   await text(page).focus();
@@ -498,7 +524,7 @@ test("2 Escape goes to the find bar first, then closes the covering column", asy
   await expect(tool(page)).toBeFocused();
 });
 
-for (const width of [900, 1100])
+for (const width of [900, COVERED])
   for (const open of [false, true])
     test(`2 at ${width} px the export card stays clickable with the column ${open ? "open" : "closed"}`, async ({
       page,
@@ -600,11 +626,11 @@ test("1 a row picked in the column of a chapter open in another tab brings the c
 
 test("12 the rail follows the story being written", async ({ page }) => {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ."]);
   const letter = new URL(page.url()).hash;
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Cầu", LINES);
   const bridge = new URL(page.url()).hash;
   await turnTimelineOff(page, "Thư");

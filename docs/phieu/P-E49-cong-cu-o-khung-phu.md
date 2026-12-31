@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
-| 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–113 | 1–113 | 420 |
-| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–78 | 1–78 | 386 |
+| 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–113 | 1–113 | 417 |
+| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–78 | 1–78 | 394 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
-| 5 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–157 | 1–157 | 649 |
+| 5 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–157 | 1–157 | 672 |
 | 6 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 30–91 | 30–91 | 1.041 |
 | 7 | `docs/phieu/P-F14-cot-cong-cu-va-cot-timeline.md` | dòng 24–75 | 24–75 | 917 |
 

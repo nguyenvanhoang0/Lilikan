@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 1–391 | 1–391 | 1.479 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 118–298 | 118–298 | 657 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 136–347 | 136–347 | 768 |
 | 3 | `docs/phieu/P-A74-lenh-luu-tru-va-khoi-phuc.md` | dòng 30–115 | 30–115 | 1.459 |
 
 ## Mục tiêu
@@ -43,18 +43,21 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 | 10 | Truyện 3.000 Chương | dưới 1 giây ở bản phát hành |
 | 11 | Mở một Chương của Truyện đang ở Lưu trữ để chép một đoạn | đọc được, chỉ đọc, bằng `vault_archive_doc_get` của P-G30, không phải khôi phục Truyện |
 | 12 | Chương đã cất riêng từ trước, Truyện của nó nay cũng ở Lưu trữ | vẫn có trong danh sách Lưu trữ, kèm dấu «Truyện đang ở Lưu trữ»; khôi phục riêng thì theo ca 3 |
-| 11b | Truyện 3.000 Chương đã cất: mở danh sách, đọc Chương 1.500 | `vault_archive_list` nhận `story_id` của Truyện đã cất, trả Quyển, Chương, bản thảo theo thứ tự kể, có phân trang |
+| 11b | Truyện 3.000 Chương đã cất: mở danh sách, đọc Chương 1.500 | `vault_archive_list` nhận `story_id` của Truyện đã cất, trả Quyển, Chương, bản thảo theo thứ tự kể, rồi **hồ sơ và ý** của Truyện, có phân trang; hồ sơ, ý đọc được ở chế độ chỉ xem và sao chép sang Truyện khác được, trừ mục đã **cất riêng từ trước** (`conflict.state` như nay) |
+| 14 | Hai cảnh cùng tên đã cất, ở Quyển 1 và Quyển 3 | mỗi hàng cảnh trả tóm tắt, Quyển hoặc Chương cũ, và Chương đó có đang ở Lưu trữ không; cảnh ở Timeline độc lập thì trả tên Timeline |
+| 14b | Khôi phục cảnh khi Chương của nó còn ở Lưu trữ | được, kết quả nêu Chương đang ở Lưu trữ |
 | 13 | Khôi phục Truyện khi đã có Truyện khác cùng tên | khôi phục được, vì app cho hai Truyện cùng tên |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/`, `n2_library/`, `n5_search/`, `n6_framework/` (chỉ chỗ lọc) và bộ thử; chỗ lọc Truyện ở các mô-đun khi ca 1 hoặc 6 cần; `src-tauri/src/`; mô tả `vault_archive`, `vault_archive_preview`, `vault_restore`, `vault_archive_list` (thêm `story_id?`), `vault_archive_doc_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/`, `n2_library/`, `n5_search/`, `n6_framework/` (chỉ chỗ lọc) và bộ thử; chỗ lọc Truyện ở các mô-đun khi ca 1 hoặc 6 cần; `m04_tl/` (ca 14, 14b), `m02_wiki/`, `m01_idea/` (ca 11b); mô tả `tl_scene_restore`, `wiki_profile_get`, `wiki_profile_copy`, `idea_get`, `idea_copy`; `src-tauri/src/`; mô tả `vault_archive`, `vault_archive_preview`, `vault_restore`, `vault_archive_list` (thêm `story_id?`), `vault_archive_doc_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - Mở rộng đúng các lệnh Lưu trữ đã có thêm loại `story`. Bản xem trước trả số Quyển, Chương, bản thảo, ý, hồ sơ.
 - Cất Truyện là đổi trạng thái của **Truyện**, nơi đọc lọc theo đó; không đi đổi trạng thái từng mục, để giữ Bất biến 1. Chỗ nào nay chỉ xét trạng thái của chính mục thì kê ở thân PR.
 - A20 bảng «Khôi phục về đâu», dòng Truyện, ghi trùng tên thì «giữ trong Lưu trữ»: ca 13 thắng, ghi Chỗ lệch.
+- Ca 11b, 14, 14b làm sau cùng, một commit riêng: cất và khôi phục Truyện phải xanh trước.
 
 ## Miền hỗ trợ
 

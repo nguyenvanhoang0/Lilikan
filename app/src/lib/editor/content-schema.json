@@ -130,12 +130,41 @@
       }
     },
     "mark": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": ["bold", "italic", "underline", "strike"]
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/link"
+        }
+      ]
+    },
+    "link": {
+      "description": "Liên kết (P-F07): chỉ lưu địa chỉ `http`, `https`, `mailto`.",
       "type": "object",
-      "required": ["type"],
+      "required": ["type", "attrs"],
       "additionalProperties": false,
       "properties": {
         "type": {
-          "enum": ["bold", "italic"]
+          "const": "link"
+        },
+        "attrs": {
+          "type": "object",
+          "required": ["href"],
+          "additionalProperties": false,
+          "properties": {
+            "href": {
+              "type": "string",
+              "pattern": "^([Hh][Tt][Tt][Pp][Ss]?://|[Mm][Aa][Ii][Ll][Tt][Oo]:)."
+            }
+          }
         }
       }
     },

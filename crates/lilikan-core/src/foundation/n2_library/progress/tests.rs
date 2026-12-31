@@ -180,6 +180,7 @@ fn editing_after_confirmation_keeps_the_confirmed_revision() {
             doc_id: Some(f.doc_id),
             revision_id: Some(r2),
             confirmed_utc_ms: 10,
+            language_tag: "vi".into(),
             revision_saved_utc_ms: Some(saved_at(&f.vault, r2)),
         }]
     );
@@ -601,6 +602,22 @@ fn undo_follows_write_order_within_one_millisecond() {
     assert_eq!(f.current("vi")[0].progress_id, ids[0]);
 }
 
+impl Fixture {
+    // Ghi lại các mốc theo ID, như sau khi phục hồi từ gói.
+    fn repack(&self) {
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch(
+                    "CREATE TEMP TABLE packed AS SELECT * FROM work_progress ORDER BY progress_id;
+                     DELETE FROM work_progress;
+                     INSERT INTO work_progress SELECT * FROM packed ORDER BY progress_id;",
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
 // Nghiệm thu P-F71 hàng 10: gói xếp hàng theo ID nên sau phục hồi thứ tự ghi không còn là thứ tự xác nhận.
 #[test]
 fn undo_follows_confirmation_time_when_rows_were_written_out_of_order() {
@@ -613,16 +630,7 @@ fn undo_follows_confirmation_time_when_rows_were_written_out_of_order() {
                 ..f.edited(revision, now)
             })
         });
-        f.vault
-            .write(DbFile::Workspace, |tx| {
-                tx.execute_batch(
-                    "CREATE TEMP TABLE packed AS SELECT * FROM work_progress ORDER BY progress_id;
-                     DELETE FROM work_progress;
-                     INSERT INTO work_progress SELECT * FROM packed ORDER BY progress_id;",
-                )?;
-                Ok(())
-            })
-            .unwrap();
+        f.repack();
         f.undo(new, 30).unwrap();
         assert_eq!(f.current("vi")[0].progress_id, old);
     }
@@ -637,4 +645,211 @@ fn undo_survives_a_clock_set_back() {
     let second = f.confirm(&f.edited(revision, 20));
     f.undo(second, 40).unwrap();
     assert_eq!(f.current("vi")[0].progress_id, first);
+}
+
+// Nghiệm thu P-G24: các ca đổi ngôn ngữ sau khi đã có mốc.
+mod language_change {
+    use super::*;
+    use crate::foundation::n3_editor::EdDocLanguageSetReq;
+
+    impl Fixture {
+        fn change_language(&self, doc_id: DocId, tag: &str) {
+            self.editor
+                .ed_doc_language_set(
+                    EdDocLanguageSetReq {
+                        op_id: OpId::new(),
+                        context_id: self.context_id,
+                        doc_id,
+                        language_tag: tag.into(),
+                    },
+                    &[],
+                )
+                .unwrap();
+        }
+
+        fn translation(&self, language_tag: &str) -> DocId {
+            self.vault
+                .write(DbFile::Workspace, |tx| {
+                    let doc_id = create_doc(
+                        tx,
+                        EdDocCreateReq {
+                            op_id: OpId::new(),
+                            context_id: self.context_id,
+                            volume_id: None,
+                            title: String::new(),
+                            doc_kind: DocKind::Prose,
+                            language_tag: language_tag.into(),
+                        },
+                    )?
+                    .doc_id;
+                    tx.execute(
+                        "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+                         VALUES (?1, ?2, ?3, 'translation')",
+                        params![
+                            self.context_id.to_bytes(),
+                            self.chapter_id.to_bytes(),
+                            doc_id.to_bytes()
+                        ],
+                    )?;
+                    Ok(doc_id)
+                })
+                .unwrap()
+        }
+
+        fn ids(&self, tag: &str) -> Vec<Uuid> {
+            self.current(tag)
+                .iter()
+                .map(|row| row.progress_id)
+                .collect()
+        }
+    }
+
+    // Nghiệm thu P-G24 ca 3b: đổi `vi` sang `vi-VN` không làm mất mốc.
+    #[test]
+    fn a_region_variant_keeps_the_mark() {
+        let f = Fixture::new();
+        let mark = f.confirm(&f.edited(f.save(f.doc_id, "Bản một"), 10));
+        f.change_language(f.doc_id, "vi-VN");
+        for tag in ["vi-VN", "vi", "VI"] {
+            assert_eq!(f.ids(tag), [mark], "{tag}");
+        }
+        // Ghi lại ở biến thể thay đúng mốc cũ, không để hai mốc cùng loại.
+        let request = ConfirmProgress {
+            language_tag: "vi-VN",
+            ..f.edited(f.save(f.doc_id, "Bản hai"), 20)
+        };
+        let again = f.confirm(&request);
+        assert_eq!(f.ids("vi"), [again]);
+    }
+
+    // Nghiệm thu P-G24 ca 4, bất biến 3: mốc đi theo Doc, kèm ngôn ngữ lúc ghi.
+    #[test]
+    fn marks_follow_their_doc_and_keep_the_recorded_language() {
+        let f = Fixture::new();
+        let revision = f.save(f.doc_id, "Bản một");
+        let edited = f.confirm(&f.edited(revision, 10));
+        let done = f.confirm(&ConfirmProgress {
+            stage_code: "draft_done",
+            ..f.edited(revision, 9)
+        });
+        f.change_language(f.doc_id, "en");
+        assert_eq!(f.ids("en"), [done, edited]);
+        assert!(f.current("en").iter().all(|row| row.language_tag == "vi"));
+        assert!(f.ids("vi").is_empty());
+    }
+
+    // Nghiệm thu P-G24 ca 4, ca kề: xác nhận lại thay mốc cũ; thu hồi hay hoàn tác không làm nó sống lại sai.
+    #[test]
+    fn confirming_again_replaces_the_mark_recorded_in_the_old_language() {
+        let f = Fixture::new();
+        let old = f.confirm(&f.edited(f.save(f.doc_id, "Bản một"), 10));
+        f.change_language(f.doc_id, "en");
+        let request = ConfirmProgress {
+            language_tag: "en",
+            ..f.edited(f.save(f.doc_id, "Bản hai"), 20)
+        };
+        let new = f.confirm(&request);
+        assert_eq!(f.ids("en"), [new]);
+        f.undo(new, 30).unwrap();
+        assert_eq!(f.ids("en"), [old]);
+
+        let last = f.confirm(&ConfirmProgress { now: 40, ..request });
+        f.vault
+            .write(DbFile::Workspace, |tx| revoke_progress(tx, last, 50))
+            .unwrap();
+        assert!(f.ids("en").is_empty());
+    }
+
+    // Nghiệm thu P-G24 ca 4: Dự kiến, Đang viết không gắn Doc vẫn ở lại Chương đã đổi ngôn ngữ, được thay
+    // khi xác nhận lại, và trả về bản dịch nếu Chương có Doc mang ngôn ngữ lúc ghi.
+    #[test]
+    fn a_mark_without_a_doc_stays_with_the_chapter() {
+        let f = Fixture::new();
+        let writing = ConfirmProgress {
+            stage_code: "writing",
+            doc_id: None,
+            revision_id: None,
+            ..f.edited(Uuid::nil(), 10)
+        };
+        let old = f.confirm(&writing);
+        f.change_language(f.doc_id, "en");
+        assert_eq!(f.ids("en"), [old]);
+        assert_eq!(f.current("en")[0].language_tag, "vi");
+        let new = f.confirm(&ConfirmProgress {
+            language_tag: "en",
+            now: 20,
+            ..writing
+        });
+        assert_eq!(f.ids("en"), [new]);
+        f.undo(new, 30).unwrap();
+        assert_eq!(f.ids("en"), [old]);
+        f.translation("vi");
+        assert_eq!(f.ids("vi"), [old]);
+        assert!(f.ids("en").is_empty());
+    }
+
+    // Nghiệm thu P-G24 ca kề: hoàn tác tìm đúng hàng đã thay dù hai hàng nay thuộc hai ngôn ngữ.
+    #[test]
+    fn undo_restores_a_mark_without_a_doc_after_the_change() {
+        let f = Fixture::new();
+        let planned = ConfirmProgress {
+            stage_code: "writing",
+            doc_id: None,
+            revision_id: None,
+            ..f.edited(Uuid::nil(), 10)
+        };
+        let first = f.confirm(&planned);
+        let second = f.confirm(&ConfirmProgress {
+            stage_code: "writing",
+            ..f.edited(f.save(f.doc_id, "Bản một"), 20)
+        });
+        f.change_language(f.doc_id, "en");
+        f.translation("vi");
+        assert_eq!(f.ids("en"), [second]);
+        f.undo(second, 30).unwrap();
+        assert_eq!(f.ids("vi"), [first]);
+    }
+
+    // Ca chung của P-F71 hàng 10 và P-G24: phục hồi rồi đổi ngôn ngữ, cả khi hai hàng nay thuộc hai ngôn ngữ.
+    #[test]
+    fn undo_restores_the_replaced_mark_after_a_restore_and_a_change() {
+        for (old, new) in [(1, 2), (2, 1)] {
+            let f = Fixture::new();
+            let first = f.confirm(&ConfirmProgress {
+                progress_id: Some(Uuid::from_u128(old)),
+                stage_code: "writing",
+                doc_id: None,
+                revision_id: None,
+                ..f.edited(Uuid::nil(), 10)
+            });
+            let second = f.confirm(&ConfirmProgress {
+                progress_id: Some(Uuid::from_u128(new)),
+                stage_code: "writing",
+                ..f.edited(f.save(f.doc_id, "Bản một"), 20)
+            });
+            f.repack();
+            f.change_language(f.doc_id, "en");
+            f.translation("vi");
+            assert_eq!(f.ids("en"), [second]);
+            f.undo(second, 30).unwrap();
+            assert_eq!(f.ids("vi"), [first]);
+            assert!(f.ids("en").is_empty());
+        }
+    }
+
+    // Nghiệm thu P-G24 ca kề: hai Doc của một Chương đổi chỗ ngôn ngữ, mốc của Doc nào theo Doc đó.
+    #[test]
+    fn a_new_translation_does_not_take_the_marks_of_the_original() {
+        let f = Fixture::new();
+        let original = f.confirm(&f.edited(f.save(f.doc_id, "Text"), 10));
+        f.change_language(f.doc_id, "en");
+        let translation = f.translation("vi");
+        assert!(f.ids("vi").is_empty());
+        let mark = f.confirm(&ConfirmProgress {
+            doc_id: Some(translation),
+            ..f.edited(f.save(translation, "Bản dịch"), 20)
+        });
+        assert_eq!(f.ids("vi"), [mark]);
+        assert_eq!(f.ids("en"), [original]);
+    }
 }

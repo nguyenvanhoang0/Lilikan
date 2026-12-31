@@ -5,4 +5,12 @@ import type { DocId } from "./DocId";
 /**
  * Định danh Chương và Doc chính đã tạo, giữ nguyên khi gửi lại.
  */
-export type LibChapterCreateRes = { chapter_id: ChapterId, doc_id: DocId, reused: boolean, };
+export type LibChapterCreateRes = { chapter_id: ChapterId, doc_id: DocId, reused: boolean, 
+/**
+ * Số của Chương lúc trả lời, trống khi loại Chương không đánh số.
+ */
+chapter_no: number | null, 
+/**
+ * Số Chương khác đổi số vì Chương này chen vào trước. Mở lại Chương trống thì là 0.
+ */
+renumbered_count: number, };

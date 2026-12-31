@@ -259,6 +259,13 @@ fn only_target_with_readiness_and_its_story_are_blocked() {
     let probe = Probe::default();
     restore.register(&probe).unwrap();
     let preview = vault_import_preview(&f.vault, &p, &capture, &restore).unwrap();
+    // Phiếu P-E28: Truyện giống hệt không thành mục nào nhưng vẫn báo vì sao không chép được cả Truyện.
+    assert!(preview.items.iter().all(|item| item.id != f.story_id.0));
+    let story = preview.story_copy_blocked.unwrap();
+    assert_eq!(
+        (story.parent_id, story.reason_key.as_str()),
+        (t, "pub_readiness")
+    );
     let rules = preview.copy_restrictions;
     assert_eq!(rules.len(), 2);
     assert_eq!(

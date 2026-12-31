@@ -2,27 +2,27 @@
 
 - **Tạo lúc** 2026-12-29 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, vùng viết, thanh trạng thái.
-- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321); #1284 cũng sửa `live.ts`, `App.svelte`: lấy `main` sau đợt gộp 30/12. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1321 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings-writing/WritingSettings.svelte` | dòng 77–103 | 77–103 | 44 |
-| 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 78 |
+| 1 | `app/src/lib/features/settings-writing/WritingSettings.svelte` | dòng 77–103 | 77–103 | 38 |
+| 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 75 |
 | 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–183 | 1–183 | 676 |
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
-| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 130 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 225 |
+| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 146 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 93 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 261 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
-| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 49 |
-| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 35 |
+| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 202 |
+| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 97 |
 | 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 
@@ -51,7 +51,8 @@
 - Nhóm Soạn thảo nay bị lọc khỏi ô tìm trong Cài đặt: cho tìm ra bốn thiết lập này. Phông của khung Cài đặt sửa ở gốc app bởi #1388: không làm lại.
 - **Chữ mẫu:** hai dòng tiếng Việt có dấu ngay dưới ô chọn, dùng đúng biến chữ của vùng viết (MD-144; A22 bỏ khối này: ghi Chỗ lệch).
 - **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **tắt** (chủ dự án chốt 30/12 14:09; MD-140): tên riêng tiếng Việt và tên tự đặt bị gạch đỏ khắp trang.
-- **Mặc định cho Truyện mới:** một nút «Mở danh sách công cụ…» tới `#/p/toolset?scope=new-story` ở nhóm này, theo A1.2 #88; nút ở đầu Thư viện dời vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
+- **Mặc định cho Truyện mới:** lối vào ở nhóm «Công cụ» của [P-F62](P-F62-bo-cong-cu-noi-that.md), không thêm nút ở nhóm này; phiếu nào gộp trước thì dời nút ở đầu Thư viện vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
+- **Độ dài Chương trên thanh trạng thái** lấy từ chỗ giữ thiết lập đang chạy (`live.ts`), không đọc lại khi cửa sổ nhận focus như nay: đổi 2.000 thành 3.000 thì phần trăm đổi ngay. Thêm `app/src/app/StudioStatus.svelte` vào Phạm vi.
 - Thêm hai dòng «Tự đóng ngoặc» (`ed.auto_pair`) và «Kiểu ngoặc kép» (`ed.quote_style`) của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), áp ngay cho khung đang mở; P-F75 chưa gộp thì để phiếu đó nối.
 
 ## Miền hỗ trợ

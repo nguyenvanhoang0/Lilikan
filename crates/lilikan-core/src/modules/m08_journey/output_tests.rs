@@ -20,8 +20,8 @@ const DAY_MS: i64 = 24 * HOUR_MS;
 /// 0 giờ ngày `DAY` ở UTC+07:00.
 const DAY_START: i64 = START - 23 * HOUR_MS - 50 * MINUTE_MS;
 const LATER: i64 = DAY_START + 10 * DAY_MS;
-const VOLUME_DOC: DocId = DocId(Uuid::from_u128(0x14));
-const OTHER_VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x112));
+pub(super) const VOLUME_DOC: DocId = DocId(Uuid::from_u128(0x14));
+pub(super) const OTHER_VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x112));
 const STORY_OUTPUT: OutputScope = OutputScope::Story(STORY);
 
 fn query<'a>(
@@ -45,14 +45,14 @@ fn read(journey: &Journey<'_>, scope: OutputScope, from: &str, to: &str) -> Outp
         .unwrap()
 }
 
-fn day(journey: &Journey<'_>, scope: OutputScope, day: &str) -> OutputDay {
+pub(super) fn day(journey: &Journey<'_>, scope: OutputScope, day: &str) -> OutputDay {
     let mut report = read(journey, scope, day, day);
     assert_eq!(report.days.len(), 1);
     assert_eq!(report.total, report.days[0].amounts);
     report.days.remove(0)
 }
 
-fn amounts(words: i64, minutes: impl Into<Option<f64>>, sessions: i64) -> OutputAmounts {
+pub(super) fn amounts(words: i64, minutes: impl Into<Option<f64>>, sessions: i64) -> OutputAmounts {
     OutputAmounts {
         words: Some(words),
         minutes: minutes.into(),
@@ -69,7 +69,7 @@ fn type_words(vault: &Vault, edits: &[(DocId, Scope, i64, u32)]) {
     finish_session(&mut recorder);
 }
 
-fn journal(vault: &Vault, sql: &str) {
+pub(super) fn journal(vault: &Vault, sql: &str) {
     vault
         .write(DbFile::Journal, |tx| Ok(tx.execute_batch(sql)?))
         .unwrap();
@@ -133,10 +133,10 @@ fn interrupted_session_loses_minutes_but_keeps_words() {
         &[(0, 7), (30_000, 5)],
     );
     recorder.flush().unwrap();
-    // Phiên đang mở đã có chữ, chưa có phút và chưa tính là phiên.
+    // Đổi theo P-G20: phiên đang mở có đủ chữ, phút và được tính là phiên.
     assert_eq!(
         day(&journey, STORY_OUTPUT, DAY).amounts,
-        amounts(12, 0.0, 0)
+        amounts(12, 0.5, 1)
     );
     drop(recorder);
     type_words(
@@ -475,7 +475,7 @@ fn empty_volume_minutes_are_not_an_amount() {
     assert_eq!(report.total, amounts(40, None, 1));
 }
 
-fn seed_volume_docs(vault: &Vault) -> (DocId, DocId) {
+pub(super) fn seed_volume_docs(vault: &Vault) -> (DocId, DocId) {
     let (chapter_doc, draft) = (
         create_standalone(vault, "Bản thảo của Quyển 1"),
         create_standalone(vault, "Bản thảo của Quyển 2"),

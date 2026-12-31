@@ -141,8 +141,10 @@ impl Fixture {
     fn span(&self, a: usize, b: usize) -> Span {
         Span {
             id: Uuid::new_v4(),
-            start: Bound::Chapter(self.chapters[a]),
-            end: Bound::Chapter(self.chapters[b]),
+            period: Period::Between {
+                start: Bound::Chapter(self.chapters[a]),
+                end: Bound::Chapter(self.chapters[b]),
+            },
             note: None,
         }
     }
@@ -209,6 +211,8 @@ fn assert_issue(error: AppError, field: &str, reason: &str) {
 }
 
 const MASTER: &str = "sư phụ của";
+/// Loại có số tối đa ở đầu đích và vẫn chặn sau P-G06.
+const BOSS: &str = "chỉ huy trực tiếp";
 const PARENT: &str = "cha/mẹ của";
 
 fn ready() -> Fixture {
@@ -294,10 +298,10 @@ fn limits_source() {
 fn limits_target() {
     let f = ready();
     for i in [1, 2] {
-        f.add(&f.edge(MASTER, 0, i, vec![])).unwrap();
+        f.add(&f.edge(BOSS, 0, i, vec![])).unwrap();
     }
     assert_issue(
-        f.invalid(&f.edge(MASTER, 3, 1, vec![])),
+        f.invalid(&f.edge(BOSS, 3, 1, vec![])),
         "type_id",
         "max_count_exceeded",
     );
@@ -307,7 +311,13 @@ fn limits_target() {
 #[test]
 fn limits_both_ends_during_overlap() {
     let f = ready();
-    let name = "vợ chồng";
+    // Loại mẫu không hướng có số tối đa duy nhất là vợ chồng, nay chỉ nhắc (P-G06).
+    let mut custom = request(f.scope, Some(5));
+    custom.directed = false;
+    custom.max_count = Some(1);
+    custom.name = "đính ước".into();
+    create_relation_type(&f.vault, custom, 2).unwrap();
+    let name = "đính ước";
     f.add(&f.edge(name, 0, 1, vec![f.span(1, 10)])).unwrap();
     f.add(&f.edge(name, 2, 0, vec![f.span(20, 41)])).unwrap();
     assert_issue(
@@ -321,13 +331,13 @@ fn limits_both_ends_during_overlap() {
 #[test]
 fn includes_last_chapter() {
     let f = ready();
-    f.add(&f.edge(MASTER, 0, 1, vec![f.span(3, 40)])).unwrap();
+    f.add(&f.edge(BOSS, 0, 1, vec![f.span(3, 40)])).unwrap();
     assert_issue(
-        f.invalid(&f.edge(MASTER, 2, 1, vec![f.span(40, 41)])),
+        f.invalid(&f.edge(BOSS, 2, 1, vec![f.span(40, 41)])),
         "type_id",
         "max_count_exceeded",
     );
-    f.add(&f.edge(MASTER, 2, 1, vec![f.span(41, 41)])).unwrap();
+    f.add(&f.edge(BOSS, 2, 1, vec![f.span(41, 41)])).unwrap();
 }
 
 // Nghiệm thu P-M42 ca 9.
@@ -335,7 +345,10 @@ fn includes_last_chapter() {
 fn accepts_uncertain_overlap() {
     let f = ready();
     let mut span = f.span(1, 3);
-    span.end = Bound::Unknown;
+    span.period = Period::Between {
+        start: Bound::Chapter(f.chapters[1]),
+        end: Bound::Unknown,
+    };
     f.add(&f.edge(MASTER, 0, 1, vec![span])).unwrap();
     let r = f.edge(MASTER, 2, 1, vec![f.span(2, 4)]);
     f.add(&r).unwrap();
@@ -397,8 +410,10 @@ fn edits_one_attitude() {
 fn rejects_disabled_world() {
     let f = ready();
     let mut s = f.span(1, 2);
-    s.start = Bound::World(1.0);
-    s.end = Bound::World(2.0);
+    s.period = Period::Between {
+        start: Bound::World(1.0),
+        end: Bound::World(2.0),
+    };
     assert_issue(
         f.invalid(&f.edge(MASTER, 0, 1, vec![s])),
         "spans",
@@ -432,7 +447,10 @@ fn rejects_foreign_chapter() {
     .unwrap()
     .chapter_id;
     let mut s = f.span(1, 2);
-    s.start = Bound::Chapter(id.0);
+    s.period = Period::Between {
+        start: Bound::Chapter(id.0),
+        end: Bound::Chapter(f.chapters[2]),
+    };
     f.invalid(&f.edge(MASTER, 0, 1, vec![s]));
 }
 
@@ -453,12 +471,11 @@ mod types;
 fn restores_only_without_overlap() {
     for start in [40, 41] {
         let f = ready();
-        let r = f.edge(MASTER, 0, 1, vec![f.span(3, 40)]);
+        let r = f.edge(BOSS, 0, 1, vec![f.span(3, 40)]);
         f.add(&r).unwrap();
         let change = |archive| set_archived(&f.vault, f.context, r.id, OpId::new(), archive, 5);
         change(true).unwrap();
-        f.add(&f.edge(MASTER, 2, 1, vec![f.span(start, 41)]))
-            .unwrap();
+        f.add(&f.edge(BOSS, 2, 1, vec![f.span(start, 41)])).unwrap();
         if start == 40 {
             assert_issue(
                 f.reject("input.invalid", || change(false)),
@@ -519,7 +536,9 @@ fn rejects_duplicate_half_edge() {
     f.reject("input.invalid", || create_relation_type(&f.vault, ty, 1));
 }
 mod adoption;
+mod before_story;
 mod boundaries;
+mod commands;
 mod family;
 mod places;
 mod ranks;

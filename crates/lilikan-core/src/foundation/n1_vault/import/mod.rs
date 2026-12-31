@@ -6,7 +6,7 @@ pub(super) mod directory;
 mod foreign;
 mod items;
 pub(super) mod legacy;
-pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
+pub use items::{ImportCopyBlock, ImportItem, ImportKindCount, ImportMetadata, ImportStory};
 pub(super) mod limits;
 mod parents;
 mod preview;
@@ -45,10 +45,14 @@ pub struct ImportConflict {
     pub module: String,
     /// Mã trường trong gói nguồn.
     pub field_code: String,
+    /// Tên trường ở máy, để tác giả nhận ra trường cần sửa.
+    pub field_label: String,
+    /// Kiểu giá trị ở máy.
+    pub local_kind: String,
+    /// Kiểu giá trị ở gói.
+    pub incoming_kind: String,
     /// Khóa nguyên nhân để bên gọi chọn lời báo.
     pub reason_key: String,
-    /// Chi tiết chẩn đoán bổ sung của codec.
-    pub detail: Option<String>,
 }
 
 /// Một lựa chọn Sao chép bị giới hạn bởi codec hoặc thiếu gốc Lưu trữ.
@@ -75,8 +79,14 @@ pub struct ImportPreview {
     pub new_count: usize,
     /// Mục dùng lại được.
     pub same_count: usize,
+    /// Số mục theo loại; cộng lại bằng `new_count`, `same_count` và `items`.
+    pub kind_counts: Vec<ImportKindCount>,
     /// Mục khác nhau hoặc xung đột định danh.
     pub items: Vec<ImportItem>,
+    /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
+    pub story_copy_blocked: Option<ImportCopyBlock>,
+    /// Gói cả Thư viện của kho khác: xem được nhưng `vault_import` luôn từ chối.
+    pub other_library: bool,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
@@ -194,7 +204,8 @@ impl ImportLoadContext<'_> {
 
     /// Đánh dấu bản ghi được đưa vào `load_import` mà codec quyết định không nạp, theo loại và ID
     /// đích. N1 ghi `keep_local` vào biên nhận từng mục và không đưa nó vào hậu kiểm. Bản ghi con
-    /// chỉ được đánh dấu khi cha đang được Lấy (`takes_incoming`), còn lại cả lô bị từ chối.
+    /// chỉ được đánh dấu khi cha đang được Lấy (`takes_incoming`) hoặc codec cho loại đó
+    /// (`RestoreCodec::may_skip_child`), còn lại cả lô bị từ chối.
     pub fn skip_record(&self, kind: &str, id: Uuid) {
         self.skipped.borrow_mut().insert((kind.to_owned(), id));
     }

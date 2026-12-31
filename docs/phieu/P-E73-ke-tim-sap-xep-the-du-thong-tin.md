@@ -4,30 +4,30 @@
 - **Ảnh hưởng đến** Thư viện.
 - **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md). TL sửa 30/12 theo mô phỏng [#1485](https://github.com/nguyenvanhoang0/Lilikan/pull/1485). TL chốt 30/12 theo mô phỏng vòng 2 [#1494](https://github.com/nguyenvanhoang0/Lilikan/pull/1494). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1494 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–130 | 1–130 | 771 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 231–424 | 231–424 | 392 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–130 | 1–130 | 768 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 231–424 | 231–424 | 692 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
-| 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
-| 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 634 |
-| 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
-| 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 156 |
-| 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 38 |
-| 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 133 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 325 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 391 |
+| 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 528 |
+| 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 546 |
+| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 664 |
+| 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 443 |
+| 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 174 |
+| 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 30 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 155 |
 
 ## Mục tiêu
 
@@ -112,22 +112,27 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2 (lõi, lệnh, Kệ mẫu), kèm `total` của `wiki_profile_list` cho Phần 3
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần 1 và Phần 3 (giao diện)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, có gõ Telex chưa xong tổ hợp.
-- [ ] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
-- [ ] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1564 đã duyệt Đạt).
+- [x] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
+- [x] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
 - [ ] **Người kiểm:** xem hình trên Windows.
-- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
-- [ ] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
-- [ ] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
-- [ ] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
+- [x] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
+- [x] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
+- [x] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
+- [x] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
 - [ ] Phần 3: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1564 đã duyệt Đạt.
 
 ## Không làm
 
@@ -135,4 +140,26 @@ Kiểu xem danh sách.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 15/15; thêm bước `tiep-tuc`, `ma-ts`, bốn màn có tab, `ui/` dùng chung và Quyết định TL 31/12 trên PR.
+- **Đã xong:** cả ba phần. Chỗ TL chốt: «Bộ công cụ cho Truyện mới» vào ⋯; thẻ Viết tiếp thành một dòng dưới tiêu đề và một nút; dải «Sao lưu lỗi» có viền, nền, biểu tượng lỗi và `role="status"`.
+- **Ca thử:** `library.spec.js` nhóm `P-E73` (13 ca: tìm, ghép chữ, sắp, thẻ, giữ trang, câu trả lời trễ, thẻ chờ, đầu trang, chỉ đọc, dải tab dính, kho trống, chỉ còn Lưu trữ, kho bị khóa); `n2_library/tests/shelf.rs` và `tests/import_package/shelf.rs` (nhập gói, phục hồi) cho Bảng ca của Phần 2.
+- **Quyết định TL 31/12 07:45:** «Sửa gần nhất» để Truyện chưa viết sau mọi Truyện đã viết; ca `edited_sort_puts_unwritten_stories_after_written_ones` đỏ trước khi sửa.
+- **Đỏ trên mã cũ:** cả 13 ca giao diện đỏ, phần lớn vì ô tìm, số trên tab, nút hay menu chưa có. Hai ca nhập gói, phục hồi viết sau khi lõi đã xong, chưa chạy trên cách tính cũ.
+- **Kiểm:** đạt fmt, clippy, mọi `check_*.py`, hai bộ kiểm hợp đồng và DDL, `pnpm` check, lint, format; bộ thử Rust (ba ca `rebuild_faults` về tệp chỉ đọc chỉ xanh khi chạy bằng tài khoản thường); 740 ca Playwright của các tệp dùng Thư viện. Các tệp Playwright còn lại để CI chạy.
+- **Ca cũ đổi kỳ vọng:** P-E26, P-E70 ở `resume.spec.js`, `writing-place.spec.js` (thẻ thành dòng và nút); P-B59 ở `drafts.spec.js` (thứ tự nút, câu chỉ đọc); P-B62 ở `feature-views.spec.js` (số trên tab, Lưu trữ đứng cuối); P-E04 ở `live-toolset.spec.js` (qua ⋯). Các tệp khác chỉ đổi tên nút thành «+ Tạo Truyện».
+- **Ngoài Phạm vi sửa:** `m02_wiki/wiki_reader.rs` (đếm trước khi cắt trang); `sample-wiki.ts`, `sample-terms.ts` (cầu mẫu trả `total` như lõi); `shell/view-count.ts`.
+- **Chỗ lệch bản sao:** tìm và sắp ở ngay Kệ, không có trang «Danh sách có lọc»; không có thanh tiến độ và nút «Bố cục Thư viện»; đệm 32 px thay 36 px; từ bảy ngày trở đi ghi ngày thay cho «tuần trước»; ⋯ chưa có «Xây dựng thế giới…», «Chế độ xem…».
+- **Chưa dựng được:** `vault.locked` khi đang ở Thư viện chỉ thử trên cầu mẫu, chưa thử trên kho thật.
+- **Chưa thử đủ:** Mục tiêu có ca cho gõ tìm bằng bàn phím và chữ đang ghép, chưa đi trọn một lượt chỉ bằng bàn phím với bộ gõ thật.
+- **Còn biết:** tab Wiki, Timeline ở kho chỉ đọc vẫn có dải riêng của màn đó, cùng câu với dải đầu trang.
+- **Lấy main 31/12 chiều (310522-27177):** gỡ xung đột với P-E78 (#1608) ở `LibraryPage.svelte`. Dòng «Kho của bạn ở…» và nhắc cùng ổ nằm dưới đầu trang mới; «Đã có truyện ở máy khác?» ở màn kho trống. «Bộ công cụ cho Truyện mới» chỉ còn ở ⋯. `studio-flush.spec.js` đổi tên nút thành «+ Tạo Truyện».
+- **Sửa theo duyệt vòng 1 (Đạt, ba mục Nên sửa):** câu `total` dời sang `wiki_profile_list`; phần chừa dưới dải tab cộng viền và vòng focus, ca «whole focus ring» đỏ trên CSS cũ (che 5,1 px), 10/10 sau khi sửa; cầu mẫu và lõi chạy chung `hop-dong/mau-ke/shelf_edited_sort.json`. Hai mục Gợi ý (chữ tìm gõ dở khi rời trang trong 200 ms, ca 7 chưa có bài đã viết) chưa làm.
+- **Tiêu hao:** không đo được hạn mức; ba phiên.
+
+**Câu hỏi cho TL** (TL trả lời 31/12 11:41: giữ cả ba lựa chọn dưới đây)
+
+1. Mục tiêu cần gõ «gio» ra «Mùa gió chướng», nhưng phép so tên của lõi giữ dấu. Đã chọn: gõ không dấu thì so bỏ dấu, gõ có dấu thì vẫn giữ dấu.
+2. Sửa ở nhánh có tính là sửa Truyện không? Đã chọn có; số Chương lấy theo mạch chính.
+3. Ở tab Wiki, Timeline của kho chỉ đọc có bỏ dải riêng của màn không? Phiếu này giữ, vì hai màn đó còn dùng ở nơi khác.
+
+**Đóng phiếu (TL, 31/12):** PR #1564 đã gộp vào `main` qua PR ghép #1627. Khi ghép đợt, hai bộ thử của P-F07, P-F27 đổi sang tên nút «+ Tạo Truyện».

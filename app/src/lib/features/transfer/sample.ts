@@ -12,7 +12,6 @@ import type {
   ExportStory,
   ImportItem,
   ImportPreview,
-  ImportRequest,
   TransferError,
   TransferJob,
 } from "./transfer";
@@ -30,10 +29,11 @@ function item(
     id,
     title,
     kind: "chapter",
-    stories: [STORY_TITLE],
+    stories: [],
     collides: false,
     edited: null,
     copy_blocked: null,
+    take_blocked: null,
     ...extra,
   };
 }
@@ -64,13 +64,20 @@ export function importPreview(
 ): ImportPreview {
   const base: ImportPreview = {
     file_name: "Mua-gio-chuong.lilikan",
-    story_title: STORY_TITLE,
+    scope: t("transfer.import.scope_story", { title: STORY_TITLE }),
     commit_seq: 355,
     created_ms: CREATED_MS,
     missing_links: 2,
     new_count: 14,
     same_count: 120,
+    kinds: [
+      { kind: "chapter", new: 12, same: 118, different: 3, collides: 1 },
+      { kind: "wiki_profile", new: 2, same: 2, different: 1, collides: 0 },
+    ],
     items: [...DIFFERING, COLLIDING],
+    conflicts: [],
+    story: { id: "story-1", title: STORY_TITLE, blocked: null },
+    other_library: false,
     unsupported: [],
   };
   if (situation === "many") {
@@ -82,7 +89,7 @@ export function importPreview(
   }
   switch (sampleCase as ImportCase | null) {
     case "same":
-      return { ...base, missing_links: 0, new_count: 0, items: [] };
+      return { ...base, missing_links: 0, new_count: 0, kinds: [], items: [] };
     case "new_only":
       return { ...base, items: [] };
     case "partial":
@@ -90,17 +97,6 @@ export function importPreview(
     default:
       return base;
   }
-}
-
-// Số mục gói ghi vào kho: mục mới, và mục nhận từ gói hay tạo bản sao.
-export function importedCount(
-  preview: ImportPreview,
-  request: ImportRequest,
-): number {
-  const written = Object.values(request.decisions).filter(
-    (decision) => decision !== "keep_local",
-  );
-  return preview.new_count + written.length;
 }
 
 export function packageSize(preview: ImportPreview): number {

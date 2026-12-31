@@ -11,6 +11,7 @@ use crate::state::AppState;
 
 mod automatic;
 mod backup;
+mod library;
 
 #[test]
 fn job_status_reads_committed_progress_and_cancel_keeps_done() {
@@ -557,6 +558,119 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
     assert_eq!(imported["chapter_count"], 1);
 }
 
+#[test]
+fn a_picked_package_folder_is_asked_for_once() {
+    // Nghiệm thu P-E28: chọn thư mục gói, xem trước trả đường dẫn, nhập gửi lại đúng đường dẫn đó.
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    let root = tempfile::tempdir().unwrap();
+    let [source_folder, target_folder, packages] =
+        ["source", "target", "packages"].map(|name| root.path().join(name));
+    for folder in [&source_folder, &target_folder, &packages] {
+        std::fs::create_dir(folder).unwrap();
+    }
+    let source = Harness::with_picker(&root.path().join("source-data"), Some(source_folder));
+    source.open_vault();
+    let story = source.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    source.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story["story_id"],
+            "context_id": null, "volume_id": null}),
+    );
+    let package = story_package(&source, &story["story_id"], &packages);
+
+    let asked = Arc::new(AtomicUsize::new(0));
+    let (count, picked) = (asked.clone(), package.clone());
+    let target = Harness::start(AppState::new(
+        root.path().join("target-data"),
+        Box::new(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+            Some(picked.clone())
+        }),
+        None,
+    ));
+    target.call(
+        "vault_open",
+        json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder, "create_new": true}),
+    );
+    let kinds = |preview: &serde_json::Value, state: &str| -> Vec<(String, u64)> {
+        preview["kind_counts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| {
+                let count = row[state].as_u64().unwrap();
+                (row["kind"].as_str().unwrap().to_owned(), count)
+            })
+            .collect()
+    };
+    let expected = [("chapter".to_owned(), 1), ("story".to_owned(), 1)];
+
+    let preview = target.call(
+        "vault_import_preview",
+        json!({"op_id": Uuid::new_v4(), "package_path": null, "source": "folder"}),
+    );
+    assert_eq!(preview["package_path"], json!(package));
+    assert_eq!(kinds(&preview, "new"), expected);
+    assert_eq!(preview["conflicts"], json!([]));
+    assert_eq!(preview["story_copy_blocked"], json!(null));
+
+    let job = Uuid::new_v4();
+    target.call(
+        "vault_import",
+        json!({"op_id": job, "package_path": preview["package_path"], "decisions": {},
+            "allow_partial": false}),
+    );
+    let status = finish(&target, job);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+
+    // Nhập lại lần hai: mọi mục trùng hệt, Kệ vẫn một Truyện.
+    let again = target.call(
+        "vault_import_preview",
+        json!({"op_id": Uuid::new_v4(), "package_path": preview["package_path"]}),
+    );
+    assert_eq!(
+        kinds(&again, "new"),
+        [("chapter".into(), 0), ("story".into(), 0)]
+    );
+    assert_eq!(kinds(&again, "same"), expected);
+    let shelf = target.call(
+        "lib_shelf_list",
+        json!({"offset": null, "limit": null, "title_filter": null, "sort": null}),
+    );
+    assert_eq!(shelf["total_stories"], 1);
+}
+
+/// Gói một Truyện của kho đang mở, ở dạng thư mục.
+fn story_package(
+    app: &Harness,
+    story_id: &serde_json::Value,
+    destination: &std::path::Path,
+) -> std::path::PathBuf {
+    use lilikan_core::foundation::n1_vault::package::{
+        CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, capture_package,
+    };
+
+    let session = app.state().session().unwrap();
+    let request = CaptureRequest {
+        destination,
+        job_id: Uuid::new_v4(),
+        scope: PackageScope::Story(serde_json::from_value(story_id.clone()).unwrap()),
+        history: HistoryPolicy::Full,
+        policy_version: 1,
+        config_version: 1,
+    };
+    let package = capture_package(&session.vault, &request, &CodecRegistry::default(), || {
+        false
+    })
+    .unwrap();
+    package.directory
+}
+
 pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
     loop {
@@ -831,7 +945,7 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
     let destination = root.path().join("destination");
     std::fs::create_dir(&folder).unwrap();
     std::fs::create_dir(&destination).unwrap();
-    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder.clone()));
     let opened = app.open_vault();
     let job_id = Uuid::new_v4();
     let request = json!({"op_id": job_id, "destination": destination, "policy_version": 1, "config_version": 1});
@@ -848,13 +962,30 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
         json!({"op_id": Uuid::new_v4(), "job_id": job_id}),
     );
     assert_eq!(cancel, json!({"cancelled": false}));
-    let occupied = Uuid::new_v4();
-    app.call(
-        "vault_rebuild_folder",
-        json!({"op_id": occupied, "destination": destination,
-        "policy_version": 1, "config_version": 1}),
-    );
-    assert_eq!(finish(&app, occupied)["error"]["code"], "conflict.state");
+    // Nghiệm thu P-E90, ca 6, 7: thư mục cũ còn thì chỉ dựng, chưa nối. Thư mục cũ mất rồi thì lượt sau vào
+    // cùng đích bỏ bước dựng và nối; đích khác có tệp lạ vẫn bị từ chối.
+    assert_eq!(status["receipt"]["vault_folder"], serde_json::Value::Null);
+    let rebuild = |destination: &std::path::Path| {
+        let job = Uuid::new_v4();
+        app.call(
+            "vault_rebuild_folder",
+            json!({"op_id": job, "destination": destination,
+            "policy_version": 1, "config_version": 1}),
+        );
+        finish(&app, job)
+    };
+    assert_eq!(rebuild(&destination)["error"]["code"], "conflict.state");
+    std::fs::remove_dir(&folder).unwrap();
+    let occupied = root.path().join("occupied");
+    std::fs::create_dir(&occupied).unwrap();
+    std::fs::write(occupied.join("ghi chú.txt"), "của tác giả").unwrap();
+    let error = &rebuild(&occupied)["error"];
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(error["fields"][0]["reason_key"], "folder_not_empty");
+    assert_eq!(std::fs::read_dir(&occupied).unwrap().count(), 1);
+    let connected = rebuild(&destination);
+    assert_eq!(connected["phase"], "done", "{connected}");
+    assert_eq!(connected["receipt"]["vault_folder"], json!(destination));
 }
 
 #[test]

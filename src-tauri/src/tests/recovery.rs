@@ -281,9 +281,9 @@ fn interrupted_first_open_does_not_become_the_recent_vault() {
 }
 
 #[test]
-// Bất biến 3: kho chỉ mới được chốt lúc phục hồi, chưa từng mở thành công, không được tự mở lúc khởi
-// động. P-E71 ca 6 đổi kỳ vọng: coi như lần đầu dùng, không hiện hộp chọn.
-fn startup_skips_the_picker_when_the_only_vault_was_never_opened() {
+// Kho duy nhất trong sổ mới được chốt lúc phục hồi, chưa mở thành công lần nào: khởi động không hiện hộp
+// chọn (P-E71 ca 6) và mở nốt đúng kho đó (P-E78 ca 7b).
+fn startup_finishes_the_only_vault_that_was_never_opened() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let folder = root.path().join("Kho A");
@@ -295,5 +295,5 @@ fn startup_skips_the_picker_when_the_only_vault_was_never_opened() {
     let (state, picks) = counting_picker(&data, None);
     let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
     assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
-    assert!(matches!(opened, VaultOpenRes::Cancelled));
+    assert_eq!(vec![opened_id(opened)], workspaces(&data));
 }

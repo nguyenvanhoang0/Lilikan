@@ -9,7 +9,10 @@ use crossbeam_channel::Receiver;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis};
+use super::{
+    Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis,
+    report_directory,
+};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
@@ -21,7 +24,6 @@ const EVENT_SCHEMA_VERSION: i64 = 1;
 const RESUME_EVENT_SCHEMA_VERSION: i64 = 2;
 const METRIC_RULE_VERSION: i64 = 1;
 const MISSING: &str = "observation_missing";
-const SEARCH_INDEX: &str = "search_index";
 
 struct Limits {
     retention_ms: i64,
@@ -29,7 +31,7 @@ struct Limits {
 }
 
 pub(super) fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppError> {
-    let file = directory.join("diagnostics.sqlite3");
+    let file = report_directory(directory).join("diagnostics.sqlite3");
     if !file.try_exists()? {
         return Ok(None);
     }
@@ -163,7 +165,7 @@ pub(super) fn record(
 }
 
 fn open(directory: &Path, limits: &Limits) -> Result<Connection, AppError> {
-    let conn = open_machine_file(directory, DbFile::Diagnostics)?;
+    let conn = open_machine_file(report_directory(directory), DbFile::Diagnostics)?;
     // Giữ tối đa một bản của mỗi trang trong WAL của một giao dịch ghi lô.
     conn.pragma_update(None, "cache_spill", false)?;
     checkpoint(&conn)?;
@@ -276,12 +278,12 @@ fn write_batch(
                     ],
                 )?;
             }
-            Event::SearchIndex(found) => {
+            Event::Coded(found) => {
                 sample(
                     &tx,
                     run,
-                    Uuid::new_v4(),
-                    SEARCH_INDEX,
+                    found.id.0,
+                    found.kind.code(),
                     found.code,
                     found.value_ms,
                     found.utc_ms,
@@ -338,6 +340,9 @@ fn sample(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
+    use super::super::SampleKind;
     use super::*;
 
     #[test]
@@ -358,7 +363,17 @@ mod tests {
             Some(METRIC_RULE_VERSION)
         );
         assert_eq!(codes["missing_observation"].as_str(), Some(MISSING));
-        assert_eq!(codes["search_index_kind"].as_str(), Some(SEARCH_INDEX));
+        // Mỗi loại mẫu có một khóa riêng trong danh mục, và danh mục không có khóa nào thừa.
+        let kinds = codes.as_table().unwrap().iter();
+        let kinds: BTreeSet<_> = kinds
+            .filter(|(key, value)| key.ends_with("_kind") && value.is_str())
+            .map(|(key, value)| (key.clone(), value.as_str().unwrap()))
+            .collect();
+        let expected = SampleKind::CODES
+            .iter()
+            .map(|code| (format!("{code}_kind"), *code))
+            .collect();
+        assert_eq!(kinds, expected);
         assert_eq!(
             codes["resume_event_schema_version"].as_integer(),
             Some(RESUME_EVENT_SCHEMA_VERSION),
@@ -401,7 +416,11 @@ mod tests {
             "CREATE TABLE size_test (payload BLOB); INSERT INTO size_test VALUES (zeroblob(8192));",
         )
         .unwrap();
-        let size = |file| std::fs::metadata(dir.0.join(file)).unwrap().len();
+        let size = |file| {
+            std::fs::metadata(report_directory(&dir.0).join(file))
+                .unwrap()
+                .len()
+        };
         assert!(
             size("diagnostics.sqlite3") + size("diagnostics.sqlite3-wal") <= limits.bytes as u64
         );

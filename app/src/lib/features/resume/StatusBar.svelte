@@ -1,5 +1,5 @@
 <!--
-  Thanh trạng thái (phiếu P-B76; A0 `.sb`, L3 §2, §3). Trạng thái lưu và lỗi sao lưu luôn hiện: không tắt được,
+  Thanh trạng thái (phiếu P-B76; A0 `.sb`, L3 §2, §3). Trạng thái lưu, lỗi sao lưu và sao lưu tạm dừng luôn hiện: không tắt được,
   không vào ⋯, và làm thanh đang ẩn hiện lại. Mọi giá trị và việc khi bấm nhận qua props.
 -->
 <script lang="ts">
@@ -7,7 +7,7 @@
   import { t } from "../../i18n/translate";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
-    fitCount,
+    fitItems,
     itemText,
     STATUS_ITEMS,
     visibleItems,
@@ -31,6 +31,8 @@
     size?: StatusSize;
     hidden?: boolean;
     backupError?: boolean;
+    // Nơi lưu là thư mục kho và thư mục đó đang mất (P-E90).
+    backupPaused?: boolean;
     // Kho chỉ đọc thì không thử lưu lại được.
     readOnly?: boolean;
     ontoggle: (id: StatusItemId) => void;
@@ -42,6 +44,8 @@
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
+    // Mở hộp nối lại thư mục kho tại chỗ.
+    onpaused?: () => void;
     // Thanh vừa biến mất, hoặc hết nút lưu, khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
   }
@@ -58,6 +62,7 @@
     size = "medium",
     hidden = false,
     backupError = false,
+    backupPaused = false,
     readOnly = false,
     ontoggle,
     onitem,
@@ -65,6 +70,7 @@
     actions = ACTIONS,
     onretry,
     onbackup,
+    onpaused,
     onleave,
   }: Props = $props();
 
@@ -73,13 +79,15 @@
   let message = $state<HTMLElement>();
   let more = $state<HTMLElement>();
   let fixed = $state<HTMLElement>();
-  let shown = $state<number>(STATUS_ITEMS.length);
+  let shown = $state.raw<ReadonlySet<StatusItemId>>(new Set(STATUS_ITEMS));
 
-  const visible = $derived(!hidden || save === "error" || backupError);
+  const visible = $derived(
+    !hidden || save === "error" || backupError || backupPaused,
+  );
   const items = $derived(
     visibleItems(enabled, values).filter((id) => offered.includes(id)),
   );
-  const overflow = $derived(items.slice(shown));
+  const overflow = $derived(items.filter((id) => !shown.has(id)));
   const saveText = $derived.by(() => {
     if (save === "saved" && values.writing && savedAt !== undefined)
       return t("resume.status.save.saved_at", { time: savedAt });
@@ -119,25 +127,31 @@
       clipped -
       width(fixed) -
       gap;
-    const next = fitCount(
+    const next = fitItems(
+      items,
       Array.from(bar.querySelectorAll("[data-status-item]"), width),
       gap,
       available,
       width(more),
     );
-    const fits = next >= items.length;
+    const fits = next.length >= items.length;
     // Đang mở ⋯ thì giữ nút tới khi menu đóng; `onfocusout` gọi lại hàm này lúc đó.
     if (fits && more.querySelector('[aria-expanded="true"]')) return;
-    const first = shown;
+    const first = overflow[0];
     const focused = more.contains(more.ownerDocument.activeElement);
-    shown = next;
+    shown = new Set(next);
     // Nút ⋯ đang giữ focus mà không cần nữa: chuyển sang mục đầu tiên vừa trở lại.
     if (fits && focused)
       void tick().then(() => {
-        const buttons = bar?.querySelectorAll<HTMLElement>(
-          "[data-status-item] button",
+        const buttons = Array.from(
+          bar?.querySelectorAll<HTMLElement>("[data-status-item] button") ?? [],
         );
-        buttons?.[Math.min(first, next - 1)]?.focus();
+        const back = buttons.find(
+          (button) =>
+            button.closest<HTMLElement>("[data-status-item]")?.dataset
+              .statusItem === first,
+        );
+        (back ?? buttons.at(-1))?.focus();
       });
   }
 
@@ -207,10 +221,10 @@
         />
       {/if}
     </div>
-    {#each items as id, index (id)}
+    {#each items as id (id)}
       <div
         class="item"
-        class:out={index >= shown}
+        class:out={!shown.has(id)}
         class:end={id === "last_backup"}
         data-status-item={id}
       >
@@ -238,6 +252,17 @@
       </MenuButton>
     </div>
     <div class="fixed" bind:this={fixed}>
+      {#if backupPaused}
+        <div data-status-backup-paused>
+          <StatusItem
+            text={t("resume.status.backup_paused")}
+            tip={t("resume.status.tip.backup_paused")}
+            tone="warn"
+            dot
+            onclick={onpaused}
+          />
+        </div>
+      {/if}
       {#if backupError}
         <div data-status-backup-error>
           <StatusItem

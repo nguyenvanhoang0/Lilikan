@@ -52,7 +52,7 @@ async function start(page, { destination = "D:\\Sao lưu", query = "" } = {}) {
 
 // Tạo Truyện, mở Chương đầu. Trả phạm vi sao lưu của Truyện.
 async function write(page) {
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await expect(page).toHaveURL(/#\/story\//);
   const id = page.url().split("/").at(-1);
   await button(page, "Chương mới").click();
@@ -86,6 +86,28 @@ test("ca 1, 3, 7, 12: a lost drive shows at once, explains itself, and clears af
 
   await link(page, "Thư viện").click();
   await expect(notice(page)).toContainText("Sao lưu lỗi · Bến đợi");
+  // P-E73: dải mang màu và biểu tượng lỗi, nằm giữa hàng tiêu đề và Kệ; cả trang chỉ có một nút «Viết tiếp».
+  await expect(notice(page)).toHaveRole("status");
+  await expect(notice(page).locator("svg")).toBeVisible();
+  const [border, errorColor] = await notice(page).evaluate((node) => {
+    const probe = node.ownerDocument.createElement("i");
+    probe.style.color = "var(--color-error)";
+    node.append(probe);
+    const colors = [
+      getComputedStyle(node).borderTopColor,
+      getComputedStyle(probe).color,
+    ];
+    probe.remove();
+    return colors;
+  });
+  expect(border).toBe(errorColor);
+  await expect(button(page, "Viết tiếp")).toHaveCount(1);
+  const place = async (locator) => (await locator.boundingBox()).y;
+  const bandTop = await place(notice(page));
+  expect(await place(button(page, "Viết tiếp"))).toBeLessThan(bandTop);
+  expect(
+    await place(page.getByRole("heading", { name: /^Truyện · / })),
+  ).toBeGreaterThan(bandTop);
   await expect(notice(page).getByRole("button")).toHaveText(["Xem"]);
   await button(notice(page), "Xem").click();
   await expect(page).toHaveURL(/#\/settings\/data$/);
@@ -178,7 +200,7 @@ test("ca 8: no destination and a missing vault folder are not failures", async (
 });
 
 test("ca 8: a paused vault keeps the known failure quiet", async ({ page }) => {
-  await start(page, { query: "?backup-missing=workspace" });
+  await start(page, { destination: "", query: "?backup-missing=workspace" });
   await button(page, "Để sau, vẫn viết").click();
   await settle(page, { scope: LIBRARY, error: LOST });
   const scope = await write(page);
