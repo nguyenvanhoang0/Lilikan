@@ -258,6 +258,54 @@ fn edited_sort_puts_unwritten_stories_after_written_ones() {
     assert_eq!(order, [written, empty, older_empty]);
 }
 
+// Cầu mẫu chạy cùng tệp này ở `app/src/lib/bridge/sample-shelf.test.js` (duyệt vòng 1 #1564): hai bên cùng cách sắp
+// và cùng lần sửa cuối.
+#[test]
+fn edited_sort_matches_the_cases_shared_with_the_sample() {
+    let test = TestVault::new();
+    let vault = test.vault();
+    let cases: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/hop-dong/mau-ke/shelf_edited_sort.json"
+    )))
+    .unwrap();
+    for entry in cases["stories"].as_array().unwrap() {
+        let story_id = story(vault);
+        let context_id = main_context(vault, story_id);
+        for at in entry["chapters"].as_array().unwrap() {
+            let chapter_id = chapter(vault, story_id, None);
+            if let Some(at) = at.as_i64() {
+                edited_at(vault, doc_of(vault, story_id, chapter_id), at);
+            }
+        }
+        for at in entry["drafts"].as_array().unwrap() {
+            edited_at(vault, draft(vault, context_id, None), at.as_i64().unwrap());
+        }
+        execute(
+            vault,
+            "UPDATE stories SET title = ?2, updated_utc_ms = ?3 WHERE story_id = ?1",
+            params![
+                story_id.to_bytes(),
+                entry["title"].as_str(),
+                entry["updated"].as_i64()
+            ],
+        );
+    }
+    let sorted: Vec<_> = shelf(vault, json!({"sort": "edited_utc_ms"}))
+        .stories
+        .into_iter()
+        .map(|card| {
+            json!({
+                "title": card.story.title,
+                "utc_ms": card.last_edited.utc_ms,
+                "chapter_no": card.last_edited.chapter.and_then(|chapter| chapter.chapter_no),
+                "chapter_count": card.chapter_count,
+            })
+        })
+        .collect();
+    assert_eq!(json!(sorted), cases["sorted"]);
+}
+
 // Nghiệm thu P-E73 phần 2, ca 5, phần mở Chương: mở mà không sửa thì mốc không đổi.
 #[test]
 fn shelf_card_ignores_opening_a_chapter() {

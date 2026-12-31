@@ -133,9 +133,12 @@
     padding-inline: calc(var(--space-3) + var(--space-1) / 2);
   }
 
-  /* Phần tử nhận focus trong nội dung không nằm khuất sau dải tab dính. */
+  /* Phần tử nhận focus trong nội dung không nằm khuất sau dải tab dính, tính cả viền của dải và vòng focus (dày bằng
+     khoảng hở của nó). */
   .groups :global([role="tabpanel"] *) {
-    scroll-margin-block-start: var(--tab-height);
+    scroll-margin-block-start: calc(
+      var(--tab-height) + var(--border-width) + 2 * var(--focus-ring-width)
+    );
   }
 
   /* Lưu trữ đứng cuối, sau một vạch ngăn. */

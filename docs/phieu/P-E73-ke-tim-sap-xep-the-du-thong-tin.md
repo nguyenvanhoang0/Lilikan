@@ -148,7 +148,8 @@ Kiểu xem danh sách.
 - **Chưa dựng được:** `vault.locked` khi đang ở Thư viện chỉ thử trên cầu mẫu, chưa thử trên kho thật.
 - **Chưa thử đủ:** Mục tiêu có ca cho gõ tìm bằng bàn phím và chữ đang ghép, chưa đi trọn một lượt chỉ bằng bàn phím với bộ gõ thật.
 - **Còn biết:** tab Wiki, Timeline ở kho chỉ đọc vẫn có dải riêng của màn đó, cùng câu với dải đầu trang.
-- **Lấy main 31/12 chiều (310522-27177):** gỡ xung đột với P-E78 (#1608) ở `LibraryPage.svelte`. Dòng «Kho của bạn ở…» và nhắc cùng ổ nằm dưới đầu trang mới; «Đã có truyện ở máy khác?» ở màn kho trống. «Bộ công cụ cho Truyện mới» chỉ còn ở ⋯. `studio-flush.spec.js` đổi tên nút thành «+ Tạo Truyện». Chưa có báo cáo duyệt nào nên không sửa gì khác.
+- **Lấy main 31/12 chiều (310522-27177):** gỡ xung đột với P-E78 (#1608) ở `LibraryPage.svelte`. Dòng «Kho của bạn ở…» và nhắc cùng ổ nằm dưới đầu trang mới; «Đã có truyện ở máy khác?» ở màn kho trống. «Bộ công cụ cho Truyện mới» chỉ còn ở ⋯. `studio-flush.spec.js` đổi tên nút thành «+ Tạo Truyện».
+- **Sửa theo duyệt vòng 1 (Đạt, ba mục Nên sửa):** câu `total` dời sang `wiki_profile_list`; phần chừa dưới dải tab cộng viền và vòng focus, ca «whole focus ring» đỏ trên CSS cũ (che 5,1 px), 10/10 sau khi sửa; cầu mẫu và lõi chạy chung `hop-dong/mau-ke/shelf_edited_sort.json`. Hai mục Gợi ý (chữ tìm gõ dở khi rời trang trong 200 ms, ca 7 chưa có bài đã viết) chưa làm.
 - **Tiêu hao:** không đo được hạn mức; ba phiên.
 
 **Câu hỏi cho TL** (TL trả lời 31/12 11:41: giữ cả ba lựa chọn dưới đây)

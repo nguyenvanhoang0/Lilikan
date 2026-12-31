@@ -1146,6 +1146,42 @@ test.describe("P-E73", () => {
     expect(await noSidewaysScroll(page)).toBe(true);
   });
 
+  test("items reached by keyboard show their whole focus ring below the strip", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 600 });
+    await page.goto("/");
+    const strip = groupTabs(page);
+    await strip.getByRole("tab", { name: "Wiki 9" }).click();
+    const panel = page.getByRole("tabpanel");
+    await panel.getByRole("link").last().focus();
+    const create = panel.getByRole("button", { name: "+ Tạo hồ sơ" });
+    // Đi ngược từ cuối trang, nên mỗi mục hiện ra từ phía dưới dải tab.
+    for (let step = 0; step < 20; step += 1) {
+      await page.keyboard.press("Shift+Tab");
+      if (await create.evaluate((node) => node === document.activeElement))
+        break;
+    }
+    await expect(create).toBeFocused();
+    // Chờ trang cuộn xong rồi mới đo.
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+    const hidden = await create.evaluate((node) => {
+      const bar = document
+        .querySelector('[role="tablist"]')
+        .getBoundingClientRect();
+      const { outlineWidth, outlineOffset } = getComputedStyle(node);
+      const ring = parseFloat(outlineWidth) + parseFloat(outlineOffset);
+      return bar.bottom - (node.getBoundingClientRect().top - ring);
+    });
+    // Vị trí cuộn làm tròn theo điểm ảnh nên còn lệch dưới 1 px.
+    expect(hidden).toBeLessThan(1);
+  });
+
   test("an idea keeps the vault from looking empty, and an unread count does too", async ({
     page,
   }) => {
