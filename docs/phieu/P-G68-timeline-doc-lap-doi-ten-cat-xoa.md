@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Timeline, Lưu trữ.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
 
 ## Mục lục đọc
 

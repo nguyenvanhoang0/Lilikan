@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
 
 ## Mục lục đọc
 

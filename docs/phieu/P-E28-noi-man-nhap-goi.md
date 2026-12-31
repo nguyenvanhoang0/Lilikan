@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
@@ -71,12 +71,19 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 ## Nghiệm thu
 
 - [ ] Chọn thư mục gói rồi nhập. Trường «Tuổi» là số ở máy, là chữ ở gói: làm theo lời khuyên trên màn rồi nhập được. Truyện giống hệt có đích đã Sẵn sàng: nút sao chép mờ kèm lý do. Sao chép cả Truyện khi có hồ sơ Dùng chung khác nhau: có hỏi hồ sơ đó.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Đi hết Mục tiêu với thư mục gói do app xuất và với chính thư mục đó nén lại; nhập lại lần hai không nhân đôi. Hộp chọn mở đúng một lần.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Hủy sau lô đầu, Chạy lại: xong đủ, không nhập lại từ đầu. Hủy, đổi một lựa chọn rồi Nhập: được.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Sửa một Chương sau khi xem trước rồi Nhập: màn nói Chương đó chưa xử lý. Áp «Nhận từ gói» cho tất cả khi có mục bị chặn: mục bị chặn giữ nguyên.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] 500 mục khác nhau: danh sách không vẽ hết một lượt. Số theo loại bằng số thật sau khi nhập.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1571 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1571 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -116,3 +123,5 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 **Quyết định TL 31/12:** nhập gói luôn dùng được, không gắn mã tính năng, nên màn không có trạng thái «công cụ tắt».
 
 **Tiêu hao:** 3 phiên, hai phiên đầu quanh mốc 150k ngữ cảnh.
+
+**Đóng phiếu (TL, 31/12):** PR #1571 đã gộp vào `main` qua PR ghép #1612. Mục Nên sửa còn lại nằm ở P-F88.

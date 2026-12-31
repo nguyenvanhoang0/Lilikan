@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Khởi động, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ). TL sửa 30/12 theo mô phỏng [#1484](https://github.com/nguyenvanhoang0/Lilikan/pull/1484). TL chốt 30/12 theo mô phỏng vòng 2 [#1493](https://github.com/nguyenvanhoang0/Lilikan/pull/1493). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -76,6 +76,7 @@
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
 - [x] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1582 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Phục hồi từ bản sao lưu.
 - **Còn mở** CI ở commit cuối. Đã lấy `main` có #1578: `damaged_revision` nay nằm trong bảng `SampleKind` của P-G41. Còn chạm #1556 (`diagnostics/`), #1487, #1565 (danh mục), #1435, #1521, #1545, #1570 (`App.svelte`, `vi.json`).
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** Tên `damaged_revision` do người làm đặt; giữ không?
+
+**Đóng phiếu (TL, 31/12):** PR #1582 đã gộp vào `main` qua PR ghép #1612.

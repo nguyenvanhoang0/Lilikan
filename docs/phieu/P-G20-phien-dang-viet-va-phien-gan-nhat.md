@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-108, MD-109, phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 9. TL sửa 30/12 theo mô phỏng [#1391](https://github.com/nguyenvanhoang0/Lilikan/pull/1391). TL chốt 30/12 theo mô phỏng vòng 2 [#1403](https://github.com/nguyenvanhoang0/Lilikan/pull/1403).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1403 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1403 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md)
 
 ## Mục lục đọc
@@ -76,6 +76,7 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 - [x] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật.
 - [x] Bộ thử của P-M95, P-C31, P-C32 đạt (đổi kỳ vọng ở hai ca nói về phiên đang mở).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1474 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Màn (P-F49).
 **Câu hỏi cho TL** Không còn.
 
 - **Tiêu hao** Hai phiên tự động, không đo được % hạn mức.
+
+**Đóng phiếu (TL, 31/12):** PR #1474 đã gộp vào `main` qua PR ghép #1612. Ca chập chờn của P-G41 sang P-F77 hàng 8s.
