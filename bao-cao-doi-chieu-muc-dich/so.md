@@ -46,7 +46,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-36 | 🟠 | Hồ sơ nhân vật, nơi chốn | Chi tiết trong hồ sơ không ghi được là lấy từ Chương, đoạn nào; chưa có phiếu | TL nhận: P-K20 |
 | MD-37 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên một tiếng ở đầu câu bị coi là mơ hồ: 6 trong 8 chỗ «Hạnh» ở Chương mẫu; đề xuất mặc định là bỏ | TL nhận: P-K05, màn ở P-E48 |
 | MD-38 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên trùng từ thường (Mai, Sáu): mỗi «ngày mai» có gạch chấm và một lượt hỏi, Chương nào cũng hỏi lại | TL nhận: P-K05, màn ở P-E48 |
-| MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | TL nhận: P-E27 |
+| MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | đã sửa 30/12: P-E27 |
 | MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | TL nhận: P-F29 (tách từ P-G03) |
 | MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | TL nhận: P-G03 (tự gắn lại, đã sửa 30/12), P-F21 (thay chữ) |
 | MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | TL nhận: P-E48 Phần 2 (P-G04 cũ) |
@@ -172,13 +172,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | TL nhận: P-G37, P-F67 |
 | MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | TL nhận: P-E44 (chữ), Kế hoạch đợt 6 (ô lý do) |
-| MD-165 | 🟠 | Kiểm tra trong lúc viết | Dấu lửng giữa câu bị coi là hết câu: «Tôi… tôi… tôi không biết» báo «3 câu liền mở đầu “Tôi”», câu dài thật bị bỏ sót; sửa trước P-E27 | TL nhận: P-E27 |
-| MD-166 | 🟠 | Kiểm tra trong lúc viết | «Từ lặp» đếm từng tiếng: «thành phố, trở thành, thành thật» ra «“thành” × 3»; sửa trước P-E27 | TL nhận: P-E27 |
-| MD-167 | 🟠 | Kiểm tra trong lúc viết | Chưa lập Wiki thì tên nhân vật đứng đầu danh sách từ lặp, phải bỏ qua từng tên; sửa trước P-E27 | TL nhận: P-E27 |
-| MD-168 | 🟠 | Kiểm tra trong lúc viết | Sửa một chữ lặp là các chữ còn lại hết tô, phải quay lại cột bấm lại dòng đó | TL nhận: P-E27 |
-| MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | TL nhận: P-E27; ngưỡng riêng ở Kế hoạch đợt 6 |
+| MD-165 | 🟠 | Kiểm tra trong lúc viết | Dấu lửng giữa câu bị coi là hết câu: «Tôi… tôi… tôi không biết» báo «3 câu liền mở đầu “Tôi”», câu dài thật bị bỏ sót; sửa trước P-E27 | đã sửa 30/12: P-E27 |
+| MD-166 | 🟠 | Kiểm tra trong lúc viết | «Từ lặp» đếm từng tiếng: «thành phố, trở thành, thành thật» ra «“thành” × 3»; sửa trước P-E27 | đã sửa 30/12: P-E27 (chữ bên cạnh từng chỗ) |
+| MD-167 | 🟠 | Kiểm tra trong lúc viết | Chưa lập Wiki thì tên nhân vật đứng đầu danh sách từ lặp, phải bỏ qua từng tên; sửa trước P-E27 | đã sửa 30/12: P-E27 |
+| MD-168 | 🟠 | Kiểm tra trong lúc viết | Sửa một chữ lặp là các chữ còn lại hết tô, phải quay lại cột bấm lại dòng đó | đã sửa 30/12: P-E27 |
+| MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | công tắc đã sửa 30/12: P-E27; ngưỡng riêng ở Kế hoạch đợt 6 |
 | MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 6 |
-| MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | TL nhận: P-E27 |
+| MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | đã sửa 30/12: P-E27 |
 | MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | TL nhận: P-F70 (gộp P-E67) |
 | MD-173 | 🟠 | Tự hiểu app | Bảng lệnh không có lối mở nào nhìn thấy được, chỉ mở bằng phím; A24 có nút và dòng ở ⋯, chưa phiếu nào nhận | TL nhận: P-F05 |
 | MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | TL nhận: P-F70 |
@@ -283,9 +283,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-273 | 🟠 | Lưu trữ, xóa, khôi phục | Timeline độc lập không đổi tên, không cất được, chưa phiếu nào nhận; xóa hay dời mục trong đó luôn báo `input.invalid` trên kho thật (đã báo TL ở #1557) | TL nhận: P-G68 |
 | MD-274 | 🟠 | Lưu trữ, xóa, khôi phục | Cảnh ở Lưu trữ chỉ có tên, không Quyển, Chương hay tóm tắt; lấy lại khi Chương của nó còn ở Lưu trữ thì báo xong mà không hiện ở đâu; P-F65 không có ca cho cảnh | TL nhận: P-G31, P-F65 |
 | MD-275 | 🟡 | Lưu trữ, xóa, khôi phục | Cất cả Truyện (P-G31) thì hồ sơ, ý của nó không xem được; muốn mang sang truyện khác phải lấy cả Truyện ra | TL nhận: P-G31, P-F65 |
-| MD-276 | 🟠 | Cần xử lý | Dời Chương sinh việc mà hộp Dời, thông báo và tab «Cần xử lý» đều không nói; số ở thanh trạng thái chỉ hiện khi đang viết; P-E42 có câu này cho lượt cất, lượt dời chưa phiếu nào nhận | mở |
-| MD-277 | 🟠 | Cần xử lý | Dời một Chương có mười hai dữ kiện thì ra mười hai việc (thử ở lõi), phải đóng từng việc một; chọn nhiều đã chốt cho mọi danh sách (P-T25) nhưng P-F67 không nhận | mở |
-| MD-278 | 🟡 | Cần xử lý | Xóa chữ của cảnh lúc Timeline tắt, bật lại thì không có việc «Cần gắn lại» (thử ở lõi); P-A47 để cho «phiếu sau», chưa có phiếu | mở |
+| MD-276 | 🟠 | Cần xử lý | Dời Chương sinh việc mà hộp Dời, thông báo và tab «Cần xử lý» đều không nói; số ở thanh trạng thái chỉ hiện khi đang viết; P-E42 có câu này cho lượt cất, lượt dời chưa phiếu nào nhận | TL nhận: P-F90, P-E82 |
+| MD-277 | 🟠 | Cần xử lý | Dời một Chương có mười hai dữ kiện thì ra mười hai việc (thử ở lõi), phải đóng từng việc một; chọn nhiều đã chốt cho mọi danh sách (P-T25) nhưng P-F67 không nhận | TL nhận: P-F90 |
+| MD-278 | 🟡 | Cần xử lý | Xóa chữ của cảnh lúc Timeline tắt, bật lại thì không có việc «Cần gắn lại» (thử ở lõi); P-A47 để cho «phiếu sau», chưa có phiếu | TL nhận: P-F67 |
+| MD-279 | 🟠 | Kiểm tra trong lúc viết | «Nàng», «chàng», «gã», «lão» và 13 chữ gọi người khác bị báo là từ lặp, còn «cô», «anh», «hắn» thì không; truyện cổ trang luôn thấy chúng ở đầu danh sách; thêm vào P-F79 | mở |
+| MD-280 | 🟠 | Kiểm tra trong lúc viết | Câu hát, câu cửa miệng cố ý lặp ba lần ra một dòng cho cả câu và một dòng cho từng tiếng; bỏ qua cả câu rồi vẫn còn bảy dòng; thêm vào P-F79 | mở |
+| MD-281 | 🟠 | Kiểm tra trong lúc viết | Gõ nhầm tên nhân vật («Hanh», «Hạn» khi có hồ sơ Hạnh) không nơi nào chỉ ra; P-K05, P-E48 không nhận, Kế hoạch đợt 6 chưa có dòng | mở |
+| MD-282 | 🟡 | Kiểm tra trong lúc viết | Bỏ qua hay tắt báo xong thì cột nói «Không có câu quá 40…» ngay dưới «Câu dài nhất 57 tiếng», hoặc để trống mà không nói đang tắt | mở |
+| MD-283 | 🟡 | Kiểm tra trong lúc viết | Thơ xuống dòng bằng Shift+Enter trong một đoạn bị tính là một câu: «Câu 56 tiếng» | mở |
 
 ## Câu hỏi chờ chủ dự án
 
