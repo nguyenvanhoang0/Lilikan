@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ, đường rời trang của cả app.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12). TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-157, HD-158, HD-163. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 19:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1911-wiki-soan.md), HD-387.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12). TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-157, HD-158, HD-163. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 19:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1911-wiki-soan.md), HD-387. TL sửa 31/12 theo mô phỏng [#1705](https://github.com/nguyenvanhoang0/Lilikan/pull/1705). TL sửa 1/1 theo mô phỏng [#1705](https://github.com/nguyenvanhoang0/Lilikan/pull/1705).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1705 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-E31](P-E31-noi-trang-soan-ho-so.md) đã gộp #1398); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
@@ -56,17 +56,18 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-edit/`, `app/src/lib/features/wiki-browse/` (trang đọc hiện bài), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/` và `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (đúng một lệnh đọc, phiếu cho phép), tệp sinh. Không sửa luật ở lõi.
+`app/src/lib/features/wiki-edit/`, `app/src/lib/features/wiki-browse/` (trang đọc hiện bài), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/modules/m02_wiki/` (đúng một lệnh đọc và bộ thử), `src-tauri/src/` và `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (lệnh đó, phiếu cho phép), tệp sinh. Không đổi luật ở lõi.
 
 ## Hợp đồng
 
 - **Hàm chờ của trang nhận `closing`:** đang đóng cửa sổ thì chỉ lo ô trường, để `closeWindow` khép phiên viết (`endActiveSession()` lúc đó luôn trả `false`); đổi màn thì lưu ô trường **trước**, xong mới khép phiên.
-- **Lệnh mới `wiki_profile_bodies_get`** (chỉ đọc): nhận hồ sơ, trả bài của mọi mục trong một lượt qua `body::read`, lỗi báo theo từng mục. `ed_doc_open` từ chối Doc ở Lưu trữ nên không dùng cho ca 10; chỉ dùng khi mở để sửa.
+- **Lệnh mới `wiki_profile_bodies_get`** (chỉ đọc): nhận hồ sơ, trả bài của mọi mục trong một lượt, lỗi báo theo từng mục. Hàm nằm ở `m02_wiki/commands/`, cạnh các lệnh đọc hồ sơ, vì `body::read` cần kết nối SQLite. Đọc được cả hồ sơ ở Lưu trữ và khi `wiki.prof` tắt, như `wiki_profile_list`. Mỗi mục kèm «có chữ hay không» do lõi tính: ca 11b và 12 dùng chung một câu trả lời. `ed_doc_open` từ chối Doc ở Lưu trữ nên không dùng cho ca 10; chỉ dùng khi mở để sửa.
 - Bài của các mục đọc bằng lệnh trên, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
 - Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
 - «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
 - **Trang đọc hồ sơ** hiện bài ở từng mục dưới dạng chữ tĩnh, theo đích `body` của P-K08, kể cả mục không có trường nào: nay `pageOf` ở `wiki-browse/live.ts` bỏ mục không có trường, còn `WikiProfile.svelte` chỉ vẽ tóm tắt và trường. Đọc bài lỗi thì báo tại mục đó, không che mục khác.
+- P-K20 (#1584), P-F17 (#1569) sửa cùng `WikiProfile.svelte` và cầu mẫu, đang vào `main` ở #1680: bắt đầu sau đó.
 - Bài của mục 17 px, **không** thụt đầu dòng, thẳng mép trái với trường ngay dưới (HD-163).
 - Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
 - Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
@@ -78,7 +79,6 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

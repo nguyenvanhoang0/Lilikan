@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Xóa Quyển, hộp Lưu trữ cả Quyển.
-- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md).
+- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) đã gộp #1458); **Mở khóa** —
@@ -32,7 +32,7 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 1. **Bỏ trống cả hai thì như trước phiếu này,** từng hàng; trước đó P-G33 đã cho hồ sơ, ý, cảnh dự kiến về lại Quyển khi lấy lại.
 2. Chọn và phần còn lại của lượt nằm trong một giao dịch; Hoàn tác, khôi phục trả lại đủ, kể cả mức công cụ.
 3. Mục nào đi theo Quyển thì chỉ về cùng Quyển; mục đã Lưu trữ riêng trước đó vẫn ở Lưu trữ.
-4. Chỉ nâng mức, không bao giờ hạ hay tắt công cụ của Truyện.
+4. Chỉ nâng mức hoặc bật, không bao giờ hạ hay tắt công cụ của Truyện.
 5. Ô không có dữ liệu liên quan thì không hiện.
 
 ## Bảng ca
@@ -47,6 +47,8 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 | 4c | Một Chương đã dời từ Quyển 3 sang Quyển 4, cất Quyển 3 có chọn «đi theo» | cảnh của Chương đó còn nguyên trên Timeline: cảnh đã có bản văn theo Chương của nó |
 | 5 | Nâng mức rồi Hoàn tác khi tác giả đã tự đổi mức | giữ mức tác giả đổi, nói rõ |
 | 6 | Hai công cụ cùng ở mức cao hơn | mỗi công cụ một ô |
+| 6b | Truyện **tắt** Timeline, Quyển 3 bật riêng, xóa Quyển | ô «Bật Timeline ở Truyện để không ẩn 12 cảnh»; bỏ trống thì cảnh ẩn, không mất. Bật kèm công cụ gốc nếu cần; Hoàn tác trả về tắt |
+| 6c | Mở trang Lưu trữ, xem một hồ sơ, ý hay cảnh đã đi theo Quyển 3 | hàng ghi «Cất cùng Quyển 3», nút «Khôi phục Quyển 3» như Chương đang có. Nay hàng đứng riêng, không nút, không lý do |
 | 7 | Số ở bản xem trước đổi giữa lúc hộp mở và lúc bấm | đọc lại, hỏi lại, không ghi |
 | 7b | Cất Quyển, bấm «Xem trong Lưu trữ», bấm Lùi; tải lại trang Quyển đang ở Lưu trữ (HD-307) | khối «Quyển 3 đang ở Lưu trữ.» kèm «Xem trong Lưu trữ», giữ «← Mùa gió chướng» và tên Quyển: Truyện đọc được mà thiếu Quyển thì hỏi `vault_archive_list` trước khi báo lỗi. Nay trang ghi «Có thể nó đã bị xóa» |
 | 7c | Đọc số mục đi kèm lỗi, «Thử lại» bằng Enter (HD-308) | đọc xong focus về «Hủy» |
@@ -54,12 +56,14 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, phần cấu hình N6 qua ca dùng sẵn có, và bộ thử; `src-tauri/src/library.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/lib/features/structure/`, `features/archive/` (hai hộp), `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Cần migration thì nêu DDL ở kế hoạch. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n2_library/`, phần cấu hình N6 qua ca dùng sẵn có, và bộ thử; `src-tauri/src/library.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/lib/features/structure/`, `features/archive/` (hai hộp và danh sách ở trang Lưu trữ), `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Cần migration thì nêu DDL ở kế hoạch. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - Hai lệnh sẵn có thêm trường tùy chọn: danh sách công cụ cần nâng mức; cờ cho mục đi theo. Bản xem trước (`vault_archive_preview`) trả số hồ sơ, ý tưởng, cảnh dự kiến và công cụ ở mức cao hơn.
 - Sửa kèm câu ở hộp Lưu trữ: bỏ vế «chuyển sang Neo cần gắn lại» ở `chapter_note_timeline`, `volume_note`, thay bằng «Cảnh trên Timeline giữ lại, khôi phục Chương thì trở về đúng chỗ.», nếu P-E33 (#1247) chưa sửa.
+- Ca 6b: xem trước trả thêm công cụ «Truyện đang tắt, Quyển đang bật» kèm số mục; trường gửi lên nhận một mức hoặc «bật». Dưới ô có dòng «Quyển 1, Quyển 2 cũng sẽ có Timeline.», vì Quyển đang theo Truyện sẽ bật theo.
+- Ca 6c: `vault_archive_list` trả thêm Quyển của lượt cất cho hồ sơ, ý, cảnh (`n2_library/archive_list.rs`). A20 chưa vẽ ca 6b: ghi Chỗ lệch.
 - N2 không ghi bảng của M1, M2, M4: gọi ca dùng của chủ bảng trong cùng giao dịch.
 - Menu ⋯ của Chương **không** thêm «Xóa»: «Lưu trữ» cho cùng kết quả và nói rõ hơn; phím Delete ở hàng Chương mở cùng lượt Lưu trữ. A20 vẽ «Xóa»: ghi Chỗ lệch (HD-250).
 - Hộp Lưu trữ, xóa Quyển nêu số hồ sơ Wiki của Quyển sẽ về Truyện, khi có.

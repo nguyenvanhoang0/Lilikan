@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F37`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F37`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–61 | 30–61 | 699 |
-| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–65 | 25–65 | 963 |
+| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–61 | 30–61 | 711 |
+| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–65 | 25–65 | 1.073 |
 | 3 | `app/src/lib/features/relations/RelationList.svelte` | dòng 1–90 | 1–90 | 230 |
 
 ## Mục tiêu
