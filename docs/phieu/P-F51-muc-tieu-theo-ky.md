@@ -9,26 +9,26 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 8.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 9.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
-| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 911 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 590 |
+| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 944 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 623 |
 | 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
-| 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 326 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 245 |
+| 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 411 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 229 |
 | 8 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 9 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
-| 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 93 |
-| 11 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 309–357 | 309–357 | 284 |
+| 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 148 |
+| 11 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 309–357 | 309–357 | 258 |
 | 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 198–216 | 198–216 | 47 |
-| 13 | `src-tauri/src/configuration.rs` | dòng 56–80 | 56–80 | 77 |
-| 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 96 |
-| 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 101 |
-| 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 261 |
+| 13 | `src-tauri/src/configuration.rs` | dòng 56–80 | 56–80 | 90 |
+| 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 124 |
+| 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 91 |
+| 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 282 |
 | 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 137 |
 
 ## Mục tiêu
@@ -147,31 +147,32 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 ## Bàn giao
 
-**Dừng giữa chừng ở mốc 150k token (phien-code.md §3), phiên 311723-10574.** PR giữ nháp, làm tiếp bằng `tiep-tuc`. Đã đọc 17/17.
+**Dừng giữa chừng lần hai, ở mốc 150k token (phien-code.md §3), phiên 312122-23160.** PR giữ nháp, làm tiếp bằng `tiep-tuc`. Đã đọc 17/17.
 
 **Đã xong**
 
-- Phần 2, bộ ghi phiên (`journal.rs`, `journal/worker.rs`, `configuration.rs`): lưu `journal.enabled` xong thì adapter báo bộ ghi. Phiên khép ngay tại lúc tắt, khoảng «Chưa đo» mở hoặc khép theo đúng phạm vi vừa đổi (ca 1, 1b, 2, 3). Bộ ghi giữ Doc của tín hiệu viết gần nhất và đọc cờ hiệu lực ở đó, nên tắt riêng Truyện B không cắt phiên ở Truyện A. Không sửa `n6_framework/`.
-- Phần 2, lõi (`goal_progress.rs`): có số và có khoảng tắt thì `PartiallyUnmeasured` kèm số; không có số nào thì không kèm số; ngày `RecordingOff` không tính vào chỉ tiêu tuần, tháng (ca 5b, 5c, 5d).
-- Dòng hôm nay và thanh trạng thái hiện số kèm «đo một phần», nói rõ khi tạm dừng do tắt theo dõi. Thanh nhận cả mục tiêu tuần («1.200 / 3.000 tiếng tuần này», ca 4 phần thanh). `today-goal.ts` hỏi `jour.goal` ở Thư viện (ca 8b, 8c phần thanh).
+- Phần 2, bộ ghi phiên và lõi (phiên trước): lưu `journal.enabled` thì phiên khép ngay, khoảng «Chưa đo» theo đúng phạm vi (ca 1, 1b, 2, 3); mục tiêu trả số kèm «đo một phần», ngày `RecordingOff` không vào chỉ tiêu (ca 5b, 5c, 5d).
+- Phần 2, Cài đặt › Dữ liệu › «Hoạt động trên máy này» (`RecordingSettings.svelte`): công tắc Thư viện, ô riêng cho Truyện, Quyển. Ô riêng chỉ ghi `false` hoặc `null`; cấp trên tắt thì mờ kèm lý do (ca 3, 3b, 6). Có câu về riêng tư và lối tới Trợ giúp.
+- Thanh trạng thái: mục tiêu tuần, số kèm «đo một phần» (ca 4, 8b, 8c phần thanh).
+- Góp ý TL 1/1 2:11: HD-417, HD-419, HD-421, HD-423.
 
 **Còn lại**
 
-- Phần 1: danh sách Mục tiêu theo A27, hộp Tạo và Đổi chỉ tiêu với phút, tuần ở Cơ bản (ca 2, 2b, 3, 4 phần danh sách, 5, 6, 7, 8, 9); nút ở tab khi Thư viện tắt (8b); đọc lại danh sách Phiên mỗi lần tab hiện ra.
-- Phần 2: mục «Hoạt động trên máy này» ở Cài đặt › Dữ liệu cùng thanh tab, ô riêng cho Truyện, Quyển (ca 3b, 6), câu ở Bộ công cụ (ca 4), câu ở Trợ giúp. Ô riêng chỉ nên ghi `false` hoặc `null`, không ghi `true`, vì lõi coi khoảng tắt của Thư viện phủ mọi Truyện.
-- Tệp nợ hình; ca so cầu mẫu với lõi thật (cầu mẫu nay luôn trả 0 cho mục tiêu, kỳ luôn một ngày); chạy đủ bộ kiểm.
+- HD-418: «Mục tiêu viết…» ở ⋯ của Chương và ở Bảng lệnh.
+- Phần 1: danh sách Mục tiêu theo A27; hộp Tạo, Đổi chỉ tiêu với phút, tuần ở Cơ bản (ca 2, 2b, 3, 4 phần danh sách, 5, 6, 7, 8, 9); nút ở tab khi Thư viện tắt (8b); đọc lại danh sách Phiên mỗi lần tab hiện ra.
+- Phần 2: Hành trình viết nói «Đang tắt ghi» kèm lối bật lại; câu ở Bộ công cụ (ca 4); câu «tắt được» ở Trợ giúp; ca TL thêm cho 5d: luật chia đã có (`days_without_recording_leave_the_weekly_target`, 3 ngày tắt còn 4/7), còn thiếu ca đúng số 2.100 → 1.500 và chữ «đã trừ 2 ngày tắt ghi» trên thẻ.
+- Ca so cầu mẫu với lõi thật (cầu mẫu luôn trả 0 cho mục tiêu, kỳ luôn một ngày).
 
-**Kiểm đã chạy**
-
-- Tám ca Rust mới (`recording_setting.rs`, `goal_tests.rs`) đỏ trên mã cũ, xanh sau khi sửa. `cargo test` đỏ ba ca `n5_search … read_only_index`, `denies_effective_index_write` chỉ vì máy chạy bằng root; chạy bằng người dùng thường thì đạt.
-- Giao diện: `daily-goal`, `resume`, `journey`, `live-journey` 142/142; ca mới lặp 10 lần 50/50. Chưa chạy cả bộ Playwright.
+**Kiểm đã chạy:** fmt, clippy, hợp đồng, DDL, `check_*.py`, `check`, `lint`, `format:check` đạt. Tauri 802/802. Lõi 4592 đạt, 3 đỏ ở `n5_search … read_only_index`, `denies_effective_index_write` vì máy chạy bằng root; chạy cả nhóm bằng người dùng thường thì đạt. Giao diện: 15 bộ thử liên quan đạt; ca mới 10/10, đỏ trên mã cũ (ca của tab mới đỏ vì chưa có tab). Chưa chạy cả bộ Playwright.
 
 **Chỗ lệch bản sao**
 
 - A27 chỉ cho mục tiêu ngày lên thanh trạng thái; mã cho cả mục tiêu tuần, theo ca 4.
 - A27 dòng 69, 70: ngày có quãng tắt mà vẫn có số nay hiện số kèm «đo một phần», theo ca 5b.
+- A22 có «Lịch sử phiên viết», «Xuất nhật ký»: chưa có ở tab mới, phiếu để sau bản đầu.
 
 **Câu hỏi cho TL**
 
 - Kỳ chỉ gồm ngày tắt ghi: mã giữ nguyên chỉ tiêu để không hiện chỉ tiêu 0. Đúng ý không?
 - Chữ gõ trong khoảng tắt mà lượt lưu tới sau khi bật lại (dưới vài giây) vẫn được tính theo cờ lúc nhận. Có cần chặn không?
+- Phần còn lại lớn hơn một phiên. Có nên tách danh sách Mục tiêu (Phần 1) thành phiếu riêng để phần đã xong được duyệt trước không?

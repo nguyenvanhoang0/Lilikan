@@ -386,7 +386,7 @@ test("the goal button shares the row of the journey sections", async ({
   await openFromPlus(page, JOURNEY);
   const goal = button(panel(page), "Mục tiêu viết…");
   await expect(goal).toBeEnabled();
-  const root = panel(page).locator(".page.embedded");
+  const root = panel(page).locator(".page").first();
   const [box, sections, frame] = await Promise.all(
     [goal, panel(page).getByRole("tab", { name: "Phiên" }), root].map((item) =>
       item.boundingBox(),
