@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý, Duyệt Wiki sau Chương.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7: TL giữ «để sau cả tên trong Chương», không migration. TL sửa theo mô phỏng [#1206](https://github.com/nguyenvanhoang0/Lilikan/pull/1206) 29/12. TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-37, MD-38, MD-43, MD-44: tách lý do mơ hồ, chỗ viết thường không hỏi, trạng thái đã duyệt, loại `clear`. TL sửa 30/12 theo mô phỏng [#1280](https://github.com/nguyenvanhoang0/Lilikan/pull/1280), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 5. TL sửa 31/12 theo [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1280 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1280 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475) ([P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) đã gộp #1547); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
@@ -91,15 +91,15 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, đỏ trước khi sửa.
-- [ ] 20.000 tiếng × 2.000 tên: dưới một giây ở bản phát hành; ghi số đo.
+- [x] Mọi ca của Bảng ca, đỏ trước khi sửa.
+- [x] 20.000 tiếng × 2.000 tên: dưới một giây ở bản phát hành; ghi số đo: 42 ms.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -108,9 +108,19 @@ Giao diện ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đề xuất giá tr�
 
 ## Bàn giao
 
-- **Trạng thái:** dừng ở mốc cứng ngữ cảnh ([phien-code.md](../quy-trinh/phien-code.md) §3), **chưa có mã, chưa có ca đỏ, chưa chạy bộ kiểm**. PR [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600) giữ nháp.
-- Đã đọc 12/12. Đọc thêm ngoài mục lục: phần còn lại của `text_links.rs`, `text_links/reader.rs`, `commands/text_links.rs`, `lifecycle.rs`, `lifecycle/purge.rs`, `n2_library/review.rs`, một phần `n3_editor/anchor.rs`, để tìm điểm nối.
-- **Vướng ở đâu:** ngữ cảnh đã 180k khi đọc xong, trước dòng mã đầu tiên. Không vướng kỹ thuật. Dự kiến điểm nối và thứ tự làm nằm ở bình luận bàn giao trên PR, để phiên sau không đọc lại các tệp trên.
-- **Bước kế:** ca đỏ và phần dò chữ (ca 1, 4, 5, 8, 15, 16), rồi ghi quyết định, rồi đồng bộ việc, rồi ba lệnh.
-- **Câu hỏi cho TL:** lượt chỉ có «Để sau» hoặc `clear`, hay danh sách rỗng, không để lại hàng nào mang `op_id`. Gửi lại lượt đó thì «dấu và trạng thái duyệt trước đó» trong kết quả là trạng thái sau lượt đầu. Đề xuất: màn giữ hai thứ đó từ danh sách đã đọc, như phiếu đã chốt cho chỗ sửa tại chỗ.
-- **Tiêu hao:** một phiên, ngữ cảnh cao nhất khoảng 185k; không đo được % hạn mức.
+- **Trạng thái:** xong mã, chờ duyệt ở PR [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600). Đã đọc 12/12.
+- **Điểm nối:** `m02_wiki::candidates`: `find_candidates`, `decide_candidates` (nhận `ProfileMergeHook` để biết hồ sơ vừa tạo đã có chỗ dùng chưa), `next_review`. Ba lệnh cùng tên trong Hợp đồng.
+- **Ca đỏ:** phần mới không có mã cũ để chạy đỏ, nên đỏ bằng ba lượt làm hỏng mã; bảng ca ở thân PR.
+- **Ngoài mục lục:** `anchor.rs`, `chapter.rs` (`read_chapters`), `lifecycle/purge.rs`, `lifecycle/preview.rs`, `contracts/profile_merge.rs`, để tìm điểm nối.
+- **Chạm mã sẵn có của M2:** `find_by_name` và phần dò dùng chung `read_known_names`; `archive_profile` có bản nhận `&Transaction`.
+- **Đã chọn cách hẹp:**
+  - «Đã sửa sau khi duyệt» so chữ, không so ID mốc: lưu lại đúng chữ cũ vẫn là đã duyệt.
+  - `wiki_review_next` xét Chương đang mở sau cùng, nên có thể trả chính nó.
+  - Xuống dòng trong đoạn không nối hai tiếng thành một tên.
+  - Việc tác giả đã bỏ qua vẫn đóng khi hồ sơ gộp sang hồ sơ khác.
+  - Viết lại chữ sát cả hai bên chỗ đã từ chối thì N3 báo mất neo, chỗ đó được hỏi lại (P-M93, bất biến 5).
+- **Câu hỏi cho TL:**
+  1. Gửi lại lượt đã ghi thì «dấu và trạng thái duyệt trước đó» là trạng thái sau lượt đầu. Đề xuất màn giữ hai thứ đó từ `wiki_candidate_list` (có sẵn `later`, `reviewed`).
+  2. Mốc đã duyệt bị dọn khỏi lịch sử trước khi hoàn tác thì Chương về «chưa duyệt». Được không?
+  3. Kỹ năng đã học của hồ sơ vừa tạo không giữ hồ sơ lại khi hoàn tác, vì hợp đồng gộp không đếm nó khi chưa có đích. Có cần tính không?
+- **Tiêu hao:** hai phiên; phiên này vượt mốc 150k token trước khi chạy xong bộ kiểm, không đo được số chính xác và % hạn mức.

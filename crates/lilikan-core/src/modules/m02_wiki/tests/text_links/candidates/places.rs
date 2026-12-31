@@ -292,10 +292,6 @@ fn finds_2000_names_in_20000_words() {
     let found = find(&case);
     let elapsed = started.elapsed();
     let places: usize = found.profiles.iter().map(|item| item.places.len()).sum();
-    println!(
-        "{} profiles, {places} places in {elapsed:?}",
-        found.profiles.len()
-    );
     assert!(places > 1_000);
-    assert!(elapsed.as_secs_f32() < 1.0);
+    assert!(elapsed.as_secs_f32() < 1.0, "{elapsed:?}");
 }
