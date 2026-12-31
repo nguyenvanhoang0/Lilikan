@@ -164,11 +164,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-154 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp rời ở Thư viện không cất, không xóa được; lõi có sẵn, chưa phiếu nào nối ở Thư viện | TL nhận: P-F65 |
 | MD-155 | 🟠 | Lưu trữ, xóa, khôi phục | Không đưa được một Truyện ra khỏi Kệ; thiết kế có, lõi chưa có lệnh, chưa có phiếu | TL nhận: P-G31, P-E82 |
 | MD-156 | 🟡 | Lưu trữ, xóa, khôi phục | Cất Chương có mệnh đề, dữ kiện gắn vào thì không báo và không có «ẩn luôn» (A1.2 #77); sửa trước khi P-E42, P-E44 xong | TL nhận: P-E42 |
-| MD-157 | 🔴 | Cần xử lý | Sửa một chữ trong cảnh là cảnh mất chỗ gắn và sinh một việc; Hoàn tác không trả lại. Trái chốt M02 (20/11); nên sửa trước P-F26 | TL nhận: P-G36 |
+| MD-157 | 🔴 | Cần xử lý | Sửa một chữ trong cảnh là cảnh mất chỗ gắn và sinh một việc; Hoàn tác không trả lại. Trái chốt M02 (20/11); nên sửa trước P-F26 | đã sửa 31/12: P-G36 |
 | MD-158 | 🟠 | Cần xử lý | Việc «Cần gắn lại» không có chỗ gắn lại; đánh dấu xong thì việc mất mà cảnh vẫn hỏng; lõi có sẵn hàm, chưa có lệnh, chưa có phiếu | TL nhận: P-G37, P-F67 |
 | MD-159 | 🟠 | Cần xử lý | Hàng không nói bản ghi nào và vì sao: ba dữ kiện của một hồ sơ thành ba hàng giống hệt nhau; lõi có gửi lý do | TL nhận: P-G37, P-F67 |
 | MD-160 | 🟠 | Cần xử lý | Việc về hồ sơ và cảnh không có nút mở, dù trang Wiki, Timeline đã có; chưa phiếu nào nhận | TL nhận: P-F67 |
-| MD-161 | 🟠 | Cần xử lý | «Đánh dấu xong» rồi dời một Chương khác là việc mở lại hết, còn «Bỏ qua» thì không; app không nói khác nhau chỗ nào | TL nhận: P-G37 |
+| MD-161 | 🟠 | Cần xử lý | «Đánh dấu xong» rồi dời một Chương khác là việc mở lại hết, còn «Bỏ qua» thì không; app không nói khác nhau chỗ nào | đã sửa 30/12 ở lõi: P-G37; câu giải thích ở P-F67 |
 | MD-162 | 🟠 | Cần xử lý | Không biết việc ở Chương nào, không lọc được theo Quyển, trang Quyển không có lối vào; chưa có phiếu | TL nhận: P-G37, P-F67 |
 | MD-163 | 🟠 | Cần xử lý | Ghi chú, câu hỏi mở của tác giả không có chỗ xem cho cả Truyện; P-G01 để ngoài miền, không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-164 | 🟡 | Cần xử lý | Bỏ qua không ghi được lý do; chữ «đây là chủ ý» của thiết kế không có ở app thật | TL nhận: P-E44 (chữ), Kế hoạch đợt 6 (ô lý do) |
@@ -227,7 +227,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G14 Phần 2, P-F24 ca 5b |
 | MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | TL nhận: Kế hoạch đợt 6 |
 | MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | TL nhận một phần: Kế hoạch đợt 6 (tô màu theo loại); tên loại ở dòng cảnh còn mở |
-| MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67 | TL nhận: P-F67 |
+| MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67; cất cả Chương cũng vậy (31/12 1518) | TL nhận: P-F67 |
 | MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | TL nhận một phần: Kế hoạch đợt 6 (mốc mở, khép); «Thuộc Arc…» cho Chương còn mở |
 | MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | mở |
 | MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | TL nhận: P-F74 |
@@ -280,9 +280,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | TL nhận: P-G67, P-F66; số khởi đầu: Kế hoạch mục 4 câu 43 |
 | MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | TL nhận: P-G67, P-G35 |
 | MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | TL nhận: P-G67, P-F66 |
-| MD-273 | 🟠 | Lưu trữ, xóa, khôi phục | Timeline độc lập không đổi tên, không cất được, chưa phiếu nào nhận; xóa hay dời mục trong đó luôn báo `input.invalid` trên kho thật (đã báo TL ở #1557) | mở |
-| MD-274 | 🟠 | Lưu trữ, xóa, khôi phục | Cảnh ở Lưu trữ chỉ có tên, không Quyển, Chương hay tóm tắt; lấy lại khi Chương của nó còn ở Lưu trữ thì báo xong mà không hiện ở đâu; P-F65 không có ca cho cảnh | mở |
-| MD-275 | 🟡 | Lưu trữ, xóa, khôi phục | Cất cả Truyện (P-G31) thì hồ sơ, ý của nó không xem được; muốn mang sang truyện khác phải lấy cả Truyện ra | mở |
+| MD-273 | 🟠 | Lưu trữ, xóa, khôi phục | Timeline độc lập không đổi tên, không cất được, chưa phiếu nào nhận; xóa hay dời mục trong đó luôn báo `input.invalid` trên kho thật (đã báo TL ở #1557) | TL nhận: P-G68 |
+| MD-274 | 🟠 | Lưu trữ, xóa, khôi phục | Cảnh ở Lưu trữ chỉ có tên, không Quyển, Chương hay tóm tắt; lấy lại khi Chương của nó còn ở Lưu trữ thì báo xong mà không hiện ở đâu; P-F65 không có ca cho cảnh | TL nhận: P-G31, P-F65 |
+| MD-275 | 🟡 | Lưu trữ, xóa, khôi phục | Cất cả Truyện (P-G31) thì hồ sơ, ý của nó không xem được; muốn mang sang truyện khác phải lấy cả Truyện ra | TL nhận: P-G31, P-F65 |
+| MD-276 | 🟠 | Cần xử lý | Dời Chương sinh việc mà hộp Dời, thông báo và tab «Cần xử lý» đều không nói; số ở thanh trạng thái chỉ hiện khi đang viết; P-E42 có câu này cho lượt cất, lượt dời chưa phiếu nào nhận | mở |
+| MD-277 | 🟠 | Cần xử lý | Dời một Chương có mười hai dữ kiện thì ra mười hai việc (thử ở lõi), phải đóng từng việc một; chọn nhiều đã chốt cho mọi danh sách (P-T25) nhưng P-F67 không nhận | mở |
+| MD-278 | 🟡 | Cần xử lý | Xóa chữ của cảnh lúc Timeline tắt, bật lại thì không có việc «Cần gắn lại» (thử ở lõi); P-A47 để cho «phiếu sau», chưa có phiếu | mở |
 
 ## Câu hỏi chờ chủ dự án
 
