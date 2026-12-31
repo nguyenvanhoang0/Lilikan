@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo, sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1605](https://github.com/nguyenvanhoang0/Lilikan/pull/1605), [#1587](https://github.com/nguyenvanhoang0/Lilikan/pull/1587), [#1569](https://github.com/nguyenvanhoang0/Lilikan/pull/1569), [#1637](https://github.com/nguyenvanhoang0/Lilikan/pull/1637), [#1649](https://github.com/nguyenvanhoang0/Lilikan/pull/1649), [#1593](https://github.com/nguyenvanhoang0/Lilikan/pull/1593), [#1588](https://github.com/nguyenvanhoang0/Lilikan/pull/1588), [#1570](https://github.com/nguyenvanhoang0/Lilikan/pull/1570), [#1688](https://github.com/nguyenvanhoang0/Lilikan/pull/1688), gom một phiếu để chạy CI một lần.
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1605](https://github.com/nguyenvanhoang0/Lilikan/pull/1605), [#1587](https://github.com/nguyenvanhoang0/Lilikan/pull/1587), [#1569](https://github.com/nguyenvanhoang0/Lilikan/pull/1569), [#1637](https://github.com/nguyenvanhoang0/Lilikan/pull/1637), [#1649](https://github.com/nguyenvanhoang0/Lilikan/pull/1649), [#1593](https://github.com/nguyenvanhoang0/Lilikan/pull/1593), [#1588](https://github.com/nguyenvanhoang0/Lilikan/pull/1588), [#1570](https://github.com/nguyenvanhoang0/Lilikan/pull/1570), [#1688](https://github.com/nguyenvanhoang0/Lilikan/pull/1688), gom một phiếu để chạy CI một lần. TL sửa 1/1 theo [đối chiếu thiết kế 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0310-tien-do.md), HD-427. Hàng 11 từ các lượt CI đỏ của #1735, #1716.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G02](P-G02-tim-y-bang-vai-tu-roi.md); **Mở khóa** —
@@ -30,10 +30,12 @@
 | 7 | Đã ẩn «Phiên bản» hay «Kiểm tra» khỏi cột công cụ: bấm «Mở» ở Thư viện chức năng thì về bài mà không cột nào mở, không nói gì | nút mờ kèm «Cột này đang ẩn. Mở Sắp xếp để hiện lại.» |
 | 8 | Bỏ điều kiện ngôn ngữ ở `replaced_progress` mà không ca nào đỏ | thêm ca: hai ngôn ngữ của một Chương xác nhận cùng một mili giây, hoàn tác một |
 | 9 | Trang Ý tưởng khi chỉ mục đang dựng lại: mỗi giây đọc lại mọi trang đã mở | giãn dần 1, 2, 5 giây; xong thì đọc một lượt cuối |
+| 10 | Bảng lệnh trong Soạn thảo gõ «tiến độ», «lần đăng», «cần xử lý» không ra gì (HD-427) | mở đúng tab ở Truyện của khung vừa viết; công cụ tắt thì ẩn |
+| 11 | Khung bên mở lại thỉnh thoảng không về đúng đoạn đang đọc: `studio-layout.spec.js` ca 12 đỏ rải rác trên máy CI chậm | đầu giấy hiện sau khi đã về chỗ thì vẫn bù đúng đoạn. Chạy ca này 30 lượt với CPU chậm sáu lần để thấy đỏ trước; không nới hạn chờ của ca thử |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-writing/`, `settings-general/`, `studio-tabs/`, `library/`, `ideas/`, `app/src/app/` (hàng 2, 6, 7), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/` và bộ thử; bộ thử ở `m04_tl/`, `n2_library/` (hàng 5, 8). Không migration, không lệnh.
+`app/src/lib/features/settings-writing/`, `settings-general/`, `studio-tabs/`, `library/`, `ideas/`, `command-palette/`, `app/src/app/` (hàng 2, 6, 7, 10, 11), `app/src/lib/editor/` (hàng 11), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/` và bộ thử; bộ thử ở `m04_tl/`, `n2_library/` (hàng 5, 8). Không migration, không lệnh.
 
 ## Hợp đồng
 
