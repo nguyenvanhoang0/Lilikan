@@ -103,7 +103,7 @@ import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
-import { sampleWiki } from "./sample-wiki";
+import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
@@ -166,6 +166,7 @@ interface SampleState {
   goals?: JourGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
+  wikiShares?: SampleWikiShare[];
   wikiFields?: Record<string, SampleFieldBook>;
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
