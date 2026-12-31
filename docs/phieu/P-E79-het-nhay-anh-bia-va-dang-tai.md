@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
-- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md).
+- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532). TL chốt 31/12 theo mô phỏng vòng 2 [#1555](https://github.com/nguyenvanhoang0/Lilikan/pull/1555). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**12 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–82 | 1–82 | 281 |
+| 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–107 | 1–107 | 321 |
 | 2 | `app/src/lib/features/library/CoverField.svelte` | dòng 30–96 | 30–96 | 206 |
 | 3 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
 | 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 138 |
@@ -22,8 +22,9 @@
 | 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 342 |
-| 10 | `app/src/app/App.svelte` | dòng 368–398 | 368–398 | 130 |
-| 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
+| 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
+| 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 80 |
+| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 224 |
 
 ## Mục tiêu
 
@@ -31,7 +32,7 @@ Truyện có ảnh bìa. Đổi trạng thái Chương 3 sang «Đã xong»: ch�
 
 ## Nguyên nhân đã tìm ra
 
-1. **Ảnh bìa:** `StoredImage` đọc ảnh trong một `$effect` phụ thuộc trực tiếp vào `assetId`. Đọc lại Truyện thì cả đối tượng `loaded` là mới, effect chạy lại dù ID ảnh vẫn thế: thu hồi ảnh, đọc lại từ kho, giải mã lại. TL thử bọc `assetId`, `mime` bằng `$derived`: ảnh đứng yên, số lượt đọc lại từ 1 xuống 0.
+1. **Ảnh bìa:** `StoredImage` đọc ảnh trong một `$effect` phụ thuộc trực tiếp vào `assetId`. Đọc lại Truyện thì cả đối tượng `loaded` là mới, effect chạy lại dù ID ảnh vẫn thế: thu hồi ảnh, đọc lại từ kho, giải mã lại. TL thử bọc `assetId`, `mime` bằng `$derived`: ảnh đứng yên, số lượt đọc lại từ 1 xuống 0. Đổi ảnh (ca 3, 4) còn cần giữ ảnh cũ tới khi ảnh mới giải mã xong, và đổi hàm `read` không được làm đọc lại.
 2. **«Đang tải…»:** `LoadingState` hiện ngay khi gắn, trong khi lệnh trả lời sau vài chục ms.
 
 ## Bảng ca
@@ -49,15 +50,16 @@ Truyện có ảnh bìa. Đổi trạng thái Chương 3 sang «Đã xong»: ch�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/StoredImage.svelte`, `app/src/lib/ui/basic/LoadingState.svelte`, `app/src/lib/features/structure/` (chỉ phần hiện nhãn); bộ thử ở `app/tests/`, kèm một tệp dùng chung `app/tests/support/` để ghi từng khung hình. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/features/library/StoredImage.svelte`, `app/src/lib/ui/basic/LoadingState.svelte`, `app/src/lib/features/structure/` (chỉ phần hiện nhãn), `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` và tệp sinh, `app/src/lib/features/library/StoryPage.svelte`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; bộ thử ở `app/tests/`, kèm một tệp dùng chung `app/tests/support/` để ghi từng khung hình. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
-- Độ trễ của `LoadingState` đặt ở **một chỗ**, dùng cho mọi màn, không thêm tham số ở nơi gọi. Trong lúc chờ vẫn giữ chỗ (ẩn bằng `visibility`), để lúc hiện không đẩy trang.
-- Trình đọc màn hình: chỉ báo «Đang tải…» khi chữ thật sự hiện. Vùng có `aria-busy` giữ như nay.
+- Độ trễ của `LoadingState` là tham số mới `[cua_so] hien_dang_tai = 200` ms, `thu`, ở `tham_so_mac_dinh.toml` (phiếu cho phép), đọc ở **một chỗ**, dùng cho mọi màn, không thêm tham số ở nơi gọi. Trong lúc chờ, vỏ ngoài vẫn giữ chỗ, để lúc hiện không đẩy trang.
+- Trình đọc màn hình: phần có `role="status"` chỉ dựng khi chữ thật sự hiện. Vùng có `aria-busy` giữ như nay.
 - Nút bấm đang bận, `Spinner` trong nút và thẻ việc nền không thuộc phiếu này.
 - Nhãn hiện trước là **hình**, không phải kết quả: trong lúc chờ, nút khóa như nay; đọc lại xong thì lấy theo lõi.
-- Màn Timeline của Truyện (`features/timeline/`) cũng mất thanh công cụ khi đang tải: vẽ thanh mờ và ba hàng chờ, có `aria-busy`, ngay cả lần tải đầu (HD-172); phiếu cho phép chạm thư mục đó. Hành trình viết (`features/journey/`) cũng vậy: tab và bộ lọc đứng sẵn khi đang tải (HD-232). Tiến độ (`features/progress/`) cũng vậy, và khi đọc lỗi thì giữ hàng tab, thêm câu «chưa có gì bị đổi» (HD-235). Cần xử lý (`features/review-queue/`) cũng vậy: giữ ô lọc, `aria-busy`, ẩn số việc khi đang đọc (HD-244).
+- Giữ thanh công cụ, khung và tiêu đề ở sáu màn khi đang tải hay đọc lỗi (Timeline, Hành trình viết, Tiến độ, Cần xử lý, Xuất Markdown, Bộ công cụ) đã tách sang [P-F78](P-F78-sau-man-giu-khung-khi-dang-tai.md), làm song song được.
+- #1398, #1425, #1497, #1521, #1522 chạm cùng vùng: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -82,17 +84,17 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 ### Bất biến
 
 1. **Màn đã xem trong phiên thì hiện ngay** dữ liệu lần trước, rồi đọc lại ngầm; giữ chỗ cuộn, bộ lọc, mục đang chọn.
-2. **Lần đầu thì hiện một lượt:** các phần nhìn thấy ngay trong khung đầu chờ nhau. Phần nào quá 200 ms thì phần còn lại hiện trước và phần đó giữ chỗ đúng chiều cao dự kiến.
+2. **Lần đầu thì hiện một lượt:** các phần nhìn thấy ngay trong khung đầu chờ nhau. Phần nào quá `hien_dang_tai` thì phần còn lại hiện trước và phần đó giữ chỗ đúng chiều cao dự kiến.
 3. **Không ghi trên dữ liệu cũ.** Trong lúc đọc ngầm, lượt ghi vẫn đi với mốc đang hiện; lõi trả `conflict.stale` thì xử lý như nay.
 4. Đọc ngầm ra dữ liệu khác thì thay tại chỗ: focus, ô đang gõ, menu đang mở không mất.
 5. Đổi kho thì bỏ hết bộ nhớ. Kết quả của lượt cũ không đè lượt mới.
-6. Không giữ chữ của tác giả hay ảnh trong bộ nhớ này.
+6. Không giữ nội dung Doc hay ô đang gõ dở. Phần chữ mà lệnh danh sách đã trả (tên, đoạn đầu của ý, tóm tắt hồ sơ) thì giữ được. Ảnh bìa đã giải mã giữ trong phiên, tối đa 60 bìa, quá thì thu hồi bìa lâu không dùng; đổi kho thì bỏ hết.
 
 ### Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Mỗi hàng ở Số đo, lệnh trễ 25 ms | tối đa **một** lần đổi hình sau khi màn cũ rời, không tính nhịp thay màn |
+| 1 | Mỗi hàng ở Số đo, lệnh trễ 25 ms | tối đa **một** lần đổi hình sau khi màn cũ rời, không tính nhịp thay màn; kể cả Kệ có 12 Truyện có bìa: lần về thứ hai không thoáng bìa mặc định |
 | 2 | Timeline → Wiki → Timeline | lần hai không trống khung nào, chỗ cuộn như lúc rời |
 | 3 | Tạo hồ sơ ở nơi khác rồi về tab Wiki | hiện danh sách cũ, có hồ sơ mới khi đọc xong, không nhảy cuộn |
 | 4 | Một lượt đọc chậm 3 giây | phần kia dùng được ngay; phần chậm có «Đang tải…» tại chỗ |
@@ -109,7 +111,7 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 
 - Một cách giữ dữ liệu chung, rút từ `session(commands)` của Wiki; khóa theo kho và tham số màn. Không chép riêng ở từng mô-đun.
 - Trang Truyện bắt đầu đọc Truyện, bản thảo và công cụ **cùng lúc**, không đợi nhau rồi mới đọc.
-- Kế hoạch nộp bảng: màn nào giữ gì, đọc lại khi nào, bao nhiêu lượt lệnh trước và sau. Số lượt lệnh không được tăng.
+- Thân PR có bảng: màn nào giữ gì, đọc lại khi nào, bao nhiêu lượt lệnh trước và sau. Số lượt lệnh không được tăng.
 
 ### Miền hỗ trợ
 

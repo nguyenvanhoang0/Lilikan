@@ -171,7 +171,7 @@ const screens = [
       );
       await page.goto("/");
       await expect(
-        page.getByRole("heading", { name: "Chưa mở kho" }),
+        page.getByRole("heading", { name: "Chưa mở được kho" }),
       ).toBeVisible();
     },
   },

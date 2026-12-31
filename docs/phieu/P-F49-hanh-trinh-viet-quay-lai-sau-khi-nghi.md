@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, Thư viện, thẻ Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) ([P-E34](P-E34-noi-san-luong.md) đã gộp #1295); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 77–293 | 77–293 | 625 |
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 637 |
 | 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 484 |
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 941 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
-| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–133 | 1–133 | 979 |
+| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 987 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 115–177 | 115–177 | 411 |
 
 ## Mục tiêu
@@ -56,6 +56,7 @@ Bệnh ba tuần, mở lại Hành trình viết: «Kỳ này không có phiên.
 - Không câu nào trách việc nghỉ; không đếm số ngày đã nghỉ.
 - [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đưa màn vào tab Soạn thảo, [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đổi đầu trang Thư viện: bên gộp sau lấy `main`.
 - A26 chưa vẽ nút lùi, tiến và hai dòng ở Thư viện: ghi Chỗ lệch.
+- Mở từ một nháp hay cột mốc «Cá nhân» khi không có Truyện nào: dùng lối ở ca 10 của [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md); chưa gộp thì bên gộp sau nối.
 
 ## Miền hỗ trợ
 

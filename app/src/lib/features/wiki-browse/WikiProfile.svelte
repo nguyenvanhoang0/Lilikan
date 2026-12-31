@@ -1,7 +1,7 @@
 <!-- Trang đọc một hồ sơ Wiki theo tám nhóm (phiếu P-B65; thẻ mục `.sc` của A23 §3, hàng trường `.hs-it` của A9).
      Thanh mốc và Góc nhìn thuộc đợt 4 nên chưa vẽ; mỗi trường có một giá trị. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
@@ -27,14 +27,26 @@
     types: readonly WikiTypeEntry[];
     sections: readonly WikiSectionEntry[];
     situation: ViewState;
+    // Địa chỉ trang hồ sơ, cho liên kết tới hồ sơ khác. Khung bên đưa `onopenprofile` thay vào, để bấm không đổi trang.
     profileHref: (id: string) => string;
+    onopenprofile?: (id: string, title: string) => void;
     onback: () => void;
+    // Có thì hiện «Soạn», mở trang Wiki.
+    oncompose?: () => void;
+    // Ở khung bên của Soạn thảo: không có «Quay lại», tiêu đề xuống một bậc vì trang đã có tên bài.
+    beside?: boolean;
+    // Nhóm Tình trạng nói «tại mốc»: Truyện đã bật Dữ kiện theo mốc.
+    timed?: boolean;
     // Lệnh trong «⋯»; bỏ trống thì là `edit`, `rename`, `merge`, `archive` của bản mẫu.
     items?: readonly MenuItem[];
+    // Nơi đang dùng và nguồn của bản sao, nằm dưới đầu hồ sơ.
+    scope?: Snippet;
     // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
     note?: string;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
     focusTitle?: boolean;
+    // Địa chỉ trang soạn; bỏ trống thì không có nút «Soạn» (phiếu P-E31).
+    editHref?: string;
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
     onretry: () => void;
@@ -47,10 +59,16 @@
     sections,
     situation,
     profileHref,
+    onopenprofile,
     onback,
+    oncompose,
+    beside = false,
+    timed = false,
     items,
+    scope,
     note,
     focusTitle = false,
+    editHref,
     oncommand,
     onadd,
     onretry,
@@ -105,7 +123,11 @@
     };
     return applicableGroups(sections, row.types).map((group) => ({
       code: group.code,
-      name: t(`wiki_browse.group.${group.code}`),
+      name: t(
+        group.code === "status" && timed
+          ? "wiki_browse.group.status_timed"
+          : `wiki_browse.group.${group.code}`,
+      ),
       shown: group.sections.flatMap(
         ({ section_code, name }): ShownSection[] => {
           const content = contents.find(
@@ -139,20 +161,39 @@
     if (!openQuotes.delete(code)) openQuotes.add(code);
   }
 
-  // Vỏ không đổi chỗ cuộn khi đổi màn: mở từ hàng cuối danh sách thì hồ sơ vẫn phải bắt đầu từ đầu trang.
-  onMount(() => root && pageScroller(root).scrollTo({ top: 0 }));
+  // Vỏ không đổi chỗ cuộn khi đổi màn: mở từ hàng cuối danh sách thì hồ sơ vẫn phải bắt đầu từ đầu trang. Ở khung bên
+  // thì chỉ thân khung cuộn.
+  onMount(
+    () =>
+      root &&
+      (root.closest("[data-frame-body]") ?? pageScroller(root)).scrollTo({
+        top: 0,
+      }),
+  );
 </script>
 
-<div class="profile" bind:this={root}>
-  <div class="lead">
-    <button class="back" type="button" onclick={onback}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M19 12H5M11 6l-6 6 6 6" />
-      </svg>
-      {t("wiki_browse.profile.back")}
+{#snippet link(id: string, title: string, label: string, look: string)}
+  {#if onopenprofile}
+    <button class={look} type="button" onclick={() => onopenprofile(id, title)}>
+      {label}
     </button>
-    <ViewStateNotice state={situation} {onretry} />
-  </div>
+  {:else}
+    <a class={look} href={profileHref(id)}>{label}</a>
+  {/if}
+{/snippet}
+
+<div class="profile" class:beside bind:this={root}>
+  {#if !beside}
+    <div class="lead">
+      <button class="back" type="button" onclick={onback}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
+        {t("wiki_browse.profile.back")}
+      </button>
+      <ViewStateNotice state={situation} {onretry} />
+    </div>
+  {/if}
   {#if error}<ErrorState {error} {onretry} />
   {:else if situation === "loading"}
     <LoadingState label={t("wiki_browse.loading")} />
@@ -169,9 +210,12 @@
   {:else if result.kind === "merged"}
     {@const { title, into } = result}
     {#snippet openKept()}
-      <a class="open-kept" href={profileHref(into.id)}>
-        {t("wiki_browse.merged.open", { name: into.title })}
-      </a>
+      {@render link(
+        into.id,
+        into.title,
+        t("wiki_browse.merged.open", { name: into.title }),
+        "open-kept",
+      )}
     {/snippet}
     <EmptyState
       title={t("wiki_browse.merged.title", { name: into.title })}
@@ -182,10 +226,24 @@
     />
   {:else}
     <header class="bar">
-      <h1 bind:this={heading} tabindex="-1">
+      <svelte:element
+        this={beside ? "h2" : "h1"}
+        class="title"
+        bind:this={heading}
+        tabindex="-1"
+      >
         {result.row.title}
-      </h1>
+      </svelte:element>
       <span class="types">{typeNames(types, result.row.types)}</span>
+      {#if oncompose}
+        <button class="compose" type="button" onclick={oncompose}>
+          {t("wiki_browse.profile.compose")}
+        </button>
+      {:else if editHref}
+        <a class="edit" href={editHref}>
+          {t("wiki_browse.profile.compose")}
+        </a>
+      {/if}
       {#if oncommand}<MenuButton
           items={commands}
           label={t("wiki_browse.command.label")}
@@ -198,11 +256,22 @@
     </header>
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
+    {@render scope?.()}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>
-        <h2 id={`${uid}-${group.code}`}>{group.name}</h2>
+        <svelte:element
+          this={beside ? "h3" : "h2"}
+          class="group"
+          id={`${uid}-${group.code}`}
+        >
+          {group.name}
+        </svelte:element>
         {#each group.shown as section (section.section_code)}
-          {#if section.name !== group.name}<h3>{section.name}</h3>{/if}
+          {#if section.name !== group.name}
+            <svelte:element this={beside ? "h4" : "h3"} class="section">
+              {section.name}
+            </svelte:element>
+          {/if}
           {#if section.text}<p>{section.text}</p>{/if}
           {#if section.fields}
             <dl>
@@ -216,9 +285,12 @@
                           {#if target.purged || !target.title?.trim()}<span>
                               {t("wiki_browse.deleted")}
                             </span>
-                          {:else}<a href={profileHref(target.id)}>
-                              {target.title}
-                            </a>
+                          {:else}{@render link(
+                              target.id,
+                              target.title,
+                              target.title,
+                              "target",
+                            )}
                             {#if target.archived}<span>
                                 {t("wiki_browse.archived")}
                               </span>{/if}{/if}
@@ -335,9 +407,11 @@
   }
 
   .back:focus-visible,
-  dd a:focus-visible,
+  .target:focus-visible,
+  .compose:focus-visible,
   .disclosure:focus-visible,
   .open-kept:focus-visible,
+  .edit:focus-visible,
   .add button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
@@ -356,7 +430,7 @@
     background: var(--color-paper);
   }
 
-  h1 {
+  .title {
     min-inline-size: 0;
     margin: 0;
     overflow-wrap: anywhere;
@@ -367,7 +441,7 @@
   }
 
   /* Tiêu đề nhận focus để trình đọc màn hình bắt đầu từ đây, không phải chỗ bấm. */
-  h1:focus {
+  .title:focus {
     outline: none;
   }
 
@@ -391,7 +465,7 @@
     overflow-wrap: anywhere;
   }
 
-  h2 {
+  .group {
     margin: 0 0 var(--space-1);
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
@@ -401,7 +475,7 @@
     text-transform: uppercase;
   }
 
-  h3 {
+  .section {
     margin: var(--space-2) 0 0;
     font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-strong);
@@ -430,9 +504,17 @@
     border-block-start: var(--border-width) solid var(--color-line);
   }
 
-  dd a {
+  .target {
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--color-accent);
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
   }
+
   dt {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
@@ -494,7 +576,38 @@
     opacity: 0.55;
   }
 
+  .compose,
+  .edit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font-size: var(--font-size-secondary);
+    text-decoration: none;
+  }
+
+  .compose:hover,
+  .edit:hover {
+    background: var(--color-selected);
+  }
+
+  /* Khung bên hẹp bằng một phần cửa sổ: bớt lề và cột tên trường. */
+  .beside {
+    padding: var(--space-3);
+  }
+
+  .beside .field {
+    grid-template-columns: calc(var(--space-8) * 1.5) minmax(0, 1fr);
+  }
+
   .open-kept {
+    border: 0;
     display: inline-flex;
     align-items: center;
     min-block-size: var(--control-height);

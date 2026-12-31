@@ -2,30 +2,30 @@
 
 - **Tạo lúc** 2026-12-29 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** chuyển Truyện sang máy khác, [P-E28](P-E28-noi-man-nhap-goi.md).
-- **Bản sửa của** Không có. Gộp P-E69 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 16:04: có trước bản beta. Mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164), câu 7: app chỉ tạo được gói dạng thư mục, chưa phiếu nào tạo `.zip`. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 9 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1465](https://github.com/nguyenvanhoang0/Lilikan/pull/1465). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1481](https://github.com/nguyenvanhoang0/Lilikan/pull/1481).
+- **Bản sửa của** Không có. Gộp P-E69 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 16:04: có trước bản beta. Mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164), câu 7: app chỉ tạo được gói dạng thư mục, chưa phiếu nào tạo `.zip`. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 9 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1465](https://github.com/nguyenvanhoang0/Lilikan/pull/1465). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1481](https://github.com/nguyenvanhoang0/Lilikan/pull/1481). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10), UI/UX · **Mô phỏng** #1481 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md) đã gộp #1276); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–350 | 1–350 | 1.299 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 101–231 | 101–231 | 592 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–387 | 1–387 | 1.454 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 110–281 | 110–281 | 780 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 1–80 | 1–80 | 287 |
 | 4 | `src-tauri/src/vault/package_scope.rs` | dòng 1–35 | 1–35 | 110 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 116–159 | 116–159 | 106 |
-| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 35–43 | 35–43 | 570 |
-| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–141 | 1–141 | 531 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–133 | 1–133 | 565 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 36–44 | 36–44 | 570 |
+| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–153 | 1–153 | 593 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–141 | 1–141 | 617 |
 | 9 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
 | 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 397 |
-| 11 | `src-tauri/src/state.rs` | dòng 138–190 | 138–190 | 199 |
+| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 406 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 90–145 | 90–145 | 230 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 40–100 | 40–100 | 257 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 42–102 | 42–102 | 257 |
 
 ## Mục tiêu
 
@@ -56,11 +56,12 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 | 10 | Kho chỉ đọc | xuất được, kho không đổi một byte |
 | 11 | Tệp trùng tên xuất hiện **sau** khi đã chọn nơi lưu | `conflict.state`, `exists` |
 | 12 | Tên tệp gợi ý; xuất hai lần trong một ngày | «Tên Truyện · ngày.lilikan» (A1.2 #102), ruột là ZIP; trùng tên thì theo ca 5 |
+| 12b | «Mở thư mục» khi thư mục đã mất, USB đã rút; khi việc chưa xong hay không phải việc xuất | `vault.not_found` kèm một câu ngắn; `conflict.state`. Lượt xuất ở kho chỉ đọc lấy thư mục từ bộ nhớ |
 | 13 | Xuất **Markdown** từ kho chỉ đọc | xuất được, dùng chung cách giữ tiến độ trong bộ nhớ của Bất biến 5; nay báo «chưa sửa được» dù tác giả không sửa gì (MD-149) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/export/`, `n1_vault/package/` (đường chụp dùng lại) và bộ thử; `src-tauri/src/import_export.rs`, `main.rs`, `jobs.rs` và `n1_vault/jobs.rs` (tiến độ trong bộ nhớ khi kho chỉ đọc: nay trạng thái việc luôn đọc từ kho), `state.rs` (hộp lưu tệp), hộp chọn nơi lưu tệp, bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. Không migration, không đổi định dạng gói. Cộng Phạm vi sửa của các phần sau. Thêm phần ghi việc nền của `n1_vault/export/` (ca 13).
+`crates/lilikan-core/src/foundation/n1_vault/export/`, `n1_vault/package/` (đường chụp dùng lại) và bộ thử; `src-tauri/src/import_export.rs`, `main.rs`, `jobs.rs` và `n1_vault/jobs.rs` (tiến độ trong bộ nhớ khi kho chỉ đọc: nay trạng thái việc luôn đọc từ kho), `state.rs` (hộp lưu tệp), `vault/desktop.rs` (mở Explorer), hộp chọn nơi lưu tệp, bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. Không migration, không đổi định dạng gói. Cộng Phạm vi sửa của các phần sau. Thêm phần ghi việc nền của `n1_vault/export/` (ca 13).
 
 ## Hợp đồng
 
@@ -70,6 +71,7 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 - «Ngày» ở tên tệp là ngày trên máy.
 - #1296, #1365, #1409, #1423, #1424 chạm cùng tệp lệnh, `main.rs` hay `state.rs`: bên gộp sau lấy `main`.
 - Kho chỉ đọc: số mục đã xong giữ 0 tới khi xong là đủ.
+- **«Mở thư mục»** sau khi xuất, cả gói lẫn Markdown (B4, HD-260): lõi Tauri đã có cách mở Explorer ở `vault/desktop.rs`. Thêm lệnh `vault_job_folder_show` { `job_id` }, lõi tự lấy thư mục của lượt xuất đó, không nhận đường dẫn từ giao diện (phiếu cho phép ở `lenh_nen_v0.toml`).
 
 ## Miền hỗ trợ
 

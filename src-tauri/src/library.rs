@@ -14,9 +14,10 @@ use lilikan_core::{
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes,
-            VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
-            VaultRestoreReq, VaultRestoreRes,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveDocGetReq, VaultArchiveDocGetRes,
+            VaultArchiveListReq, VaultArchiveListRes, VaultArchivePreviewReq,
+            VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes, VaultRestoreReq,
+            VaultRestoreRes,
         },
         n3_editor::DocTarget,
     },
@@ -266,20 +267,49 @@ pub(crate) fn lib_draft_to_chapter(
 use lilikan_core::{
     foundation::n2_library::{
         LibReviewListReq, LibReviewListRes, LibReviewResolveReq, LibReviewResolveRes,
-        ReviewTargetNames,
+        ReviewItemPlaces, ReviewTargetNames,
     },
-    modules::{m01_idea::IdeaReviewNames, m02_wiki::WikiReviewNames, m04_tl::TimelineReviewNames},
+    modules::{
+        m01_idea::IdeaReviewNames,
+        m02_wiki::{WikiReadProvider, WikiReviewNames},
+        m04_tl::{TimelineArcReviewNames, TimelineReviewNames},
+        m06_prop::{PropositionReviewNames, PropositionReviewPlaces},
+        m07_facts::FactReviewPlaces,
+    },
 };
 
-const REVIEW_NAMES: &[&dyn ReviewTargetNames] =
-    &[&IdeaReviewNames, &WikiReviewNames, &TimelineReviewNames];
+/// Loại có tên ở đây cũng là loại Lưu trữ biết hiện, nên mệnh đề chỉ thêm ở Cần xử lý. Arc thì ngược lại:
+/// Cần xử lý không có việc nào nhắm Arc.
+const ARCHIVE_NAMES: &[&dyn ReviewTargetNames] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &TimelineArcReviewNames,
+];
+pub(crate) const REVIEW_NAMES: &[&dyn ReviewTargetNames] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &PropositionReviewNames,
+];
+/// Mô-đun tính Chương, Quyển của việc. Việc thiếu giờ của M5 có đích là cảnh nên Timeline trả lời.
+pub(crate) const REVIEW_PLACES: &[&dyn ReviewItemPlaces] = &[
+    &IdeaReviewNames,
+    &WikiReviewNames,
+    &TimelineReviewNames,
+    &PropositionReviewPlaces(&TimelineReviewNames),
+    &FactReviewPlaces {
+        scenes: &TimelineReviewNames,
+        wiki: &WikiReadProvider,
+    },
+];
 
 #[tauri::command]
 pub(crate) fn lib_review_list(
     state: State<'_, AppState>,
     req: LibReviewListReq,
 ) -> Result<LibReviewListRes, AppError> {
-    n2_library::lib_review_list(&state.session()?.vault, req, REVIEW_NAMES)
+    n2_library::lib_review_list(&state.session()?.vault, req, REVIEW_NAMES, REVIEW_PLACES)
 }
 
 #[tauri::command]
@@ -287,7 +317,13 @@ pub(crate) fn lib_review_resolve(
     state: State<'_, AppState>,
     req: LibReviewResolveReq,
 ) -> Result<LibReviewResolveRes, AppError> {
-    n2_library::lib_review_resolve(&state.session()?.vault, req, utc_now_ms()?, REVIEW_NAMES)
+    n2_library::lib_review_resolve(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        REVIEW_NAMES,
+        REVIEW_PLACES,
+    )
 }
 
 #[cfg(test)]
@@ -542,7 +578,14 @@ pub(crate) fn vault_archive_list(
     state: State<'_, AppState>,
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
-    n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+    n2_library::vault_archive_list(&state.session()?.vault, req, ARCHIVE_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive_doc_get(
+    state: State<'_, AppState>,
+    req: VaultArchiveDocGetReq,
+) -> Result<VaultArchiveDocGetRes, AppError> {
+    n2_library::vault_archive_doc_get(&state.session()?.vault, req)
 }
 #[tauri::command]
 pub(crate) fn vault_archive_preview(
@@ -583,5 +626,11 @@ pub(crate) fn vault_restore(
     state: State<'_, AppState>,
     req: VaultRestoreReq,
 ) -> Result<VaultRestoreRes, AppError> {
-    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
+    n2_library::vault_restore(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        VOLUME,
+        NARRATIVE,
+    )
 }

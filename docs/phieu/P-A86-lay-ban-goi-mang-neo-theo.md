@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) (đăng ký `WikiAnchorSave`) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 689–709 | 689–709 | 67 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1198–1237 | 1198–1237 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–231 | 125–231 | 606 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 713–733 | 713–733 | 67 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1240–1279 | 1240–1279 | 115 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 613 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 118 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–65 | 45–65 | 175 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–199 | 62–199 | 400 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 83–450 | 83–450 | 1.165 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 404 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 110–583 | 110–583 | 1.479 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
 
 ## Mục tiêu

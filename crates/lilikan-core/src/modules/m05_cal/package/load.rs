@@ -19,6 +19,26 @@ use crate::{
     foundation::n1_vault::{import::ImportLoadContext, object_registry::create_object},
 };
 
+// Bốn câu dưới chạy một lần cho mỗi sự kiện lấy bản gói, nên phải nêu đủ cột của chỉ mục.
+/// Chỗ đặt hiện có của một sự kiện. Chỉ mục theo sự kiện chỉ phủ `confirmed`, là mã duy nhất M5
+/// ghi và chụp được.
+pub(super) const PLACED: &str =
+    "SELECT line_id,start_point_id,end_point_id FROM cal_event_placements
+     WHERE context_id=? AND event_id=? AND placement_code='confirmed'";
+pub(super) const CLEAR_PLACED: &str = "DELETE FROM cal_event_placements
+     WHERE context_id=? AND event_id=? AND placement_code='confirmed'";
+pub(super) const CLEAR_POINT: &str =
+    "DELETE FROM cal_world_points WHERE context_id=? AND line_id=? AND point_id=?";
+/// Quan hệ thứ tự của một sự kiện, kèm sự kiện ở đầu kia. Mỗi phía một chỉ mục; phía sau bỏ
+/// quan hệ mà phía trước đã trả.
+pub(super) const ORDERS_OF: &str = "SELECT constraint_id,right_event_id FROM cal_event_constraints
+     WHERE context_id IN (SELECT context_id FROM cal_events WHERE event_id=?1)
+       AND left_event_id=?1
+     UNION ALL
+     SELECT constraint_id,left_event_id FROM cal_event_constraints
+     WHERE context_id IN (SELECT context_id FROM cal_events WHERE event_id=?1)
+       AND right_event_id=?1 AND left_event_id<>?1";
+
 type Import<'a> = Option<&'a ImportLoadContext<'a>>;
 
 pub(super) fn load(
@@ -370,22 +390,19 @@ fn store_event(tx: &Transaction<'_>, r: &Event, replace: bool, import: Import<'_
             "UPDATE cal_events SET title=?3,summary=?4 WHERE context_id=?1 AND event_id=?2",
             params![keys[0], keys[1], r.title, r.summary],
         )?;
-        let points: Vec<[Option<[u8; 16]>; 2]> = tx
-            .prepare_cached(
-                "SELECT start_point_id,end_point_id FROM cal_event_placements
-                 WHERE context_id=? AND event_id=?",
-            )?
-            .query_map(keys, |row| Ok([row.get(0)?, row.get(1)?]))?
+        let placed: Vec<[Option<[u8; 16]>; 3]> = tx
+            .prepare_cached(PLACED)?
+            .query_map(keys, |row| Ok([row.get(0)?, row.get(1)?, row.get(2)?]))?
             .collect::<rusqlite::Result<_>>()?;
-        for table in ["cal_event_placements", "cal_tellings"] {
-            let sql = format!("DELETE FROM {table} WHERE context_id=? AND event_id=?");
-            tx.execute(&sql, keys)?;
-        }
-        for point in points.into_iter().flatten().flatten() {
-            tx.execute(
-                "DELETE FROM cal_world_points WHERE context_id=? AND point_id=?",
-                params![keys[0], point],
-            )?;
+        tx.execute(CLEAR_PLACED, keys)?;
+        tx.execute(
+            "DELETE FROM cal_tellings WHERE context_id=? AND event_id=?",
+            keys,
+        )?;
+        for [line, start, end] in placed {
+            for point in [start, end].into_iter().flatten() {
+                tx.execute(CLEAR_POINT, params![keys[0], line, point])?;
+            }
         }
     } else {
         register(tx, r.id, EVENT_KIND, r.owner_scope_id, r.created_utc_ms)?;
@@ -455,10 +472,12 @@ fn store_scene_time(tx: &Transaction<'_>, r: &SceneTime, import: Import<'_>) -> 
     };
     tx.execute(
         "INSERT INTO cal_scene_times(context_id,scene_id,start_mark,end_mark,start_world_min,
-         end_world_min,shown_calendar_id,calendar_link_hidden,updated_utc_ms)
-         VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(context_id,scene_id) DO UPDATE SET
+         end_world_min,shown_calendar_id,calendar_link_hidden,updated_utc_ms,start_length_min,
+         end_length_min)
+         VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(context_id,scene_id) DO UPDATE SET
          start_mark=excluded.start_mark,end_mark=excluded.end_mark,
          start_world_min=excluded.start_world_min,end_world_min=excluded.end_world_min,
+         start_length_min=excluded.start_length_min,end_length_min=excluded.end_length_min,
          shown_calendar_id=excluded.shown_calendar_id,
          calendar_link_hidden=excluded.calendar_link_hidden,updated_utc_ms=excluded.updated_utc_ms",
         params![
@@ -470,7 +489,9 @@ fn store_scene_time(tx: &Transaction<'_>, r: &SceneTime, import: Import<'_>) -> 
             r.end_world_min,
             r.shown_calendar_id.map(Uuid::into_bytes),
             hidden,
-            r.updated_utc_ms
+            r.updated_utc_ms,
+            r.start_length_min,
+            r.end_length_min
         ],
     )?;
     Ok(())
@@ -507,12 +528,7 @@ fn merge_orders(
     // Hai đầu cùng lấy bản gói thì theo gói, kể cả khi gói không có cặp.
     for event in loaded.intersection(replacements) {
         let others: Vec<([u8; 16], Uuid)> = tx
-            .prepare_cached(
-                "SELECT constraint_id,CASE left_event_id WHEN ?1 THEN right_event_id
-                   ELSE left_event_id END FROM cal_event_constraints
-                 WHERE context_id IN (SELECT context_id FROM cal_events WHERE event_id=?1)
-                   AND ?1 IN (left_event_id,right_event_id)",
-            )?
+            .prepare_cached(ORDERS_OF)?
             .query_map([event.as_bytes()], |r| {
                 Ok((r.get(0)?, r.get(1).map(Uuid::from_bytes)?))
             })?

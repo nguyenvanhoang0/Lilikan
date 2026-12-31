@@ -449,7 +449,9 @@ for (const [state, message] of [
     await expect(add(page)).toBeDisabled();
     await expect(edit(page, "Bến sông")).toBeDisabled();
     await expect(hide(page, "Bến sông")).toBeDisabled();
-    await expect(page.getByRole("switch")).toBeDisabled();
+    await expect(
+      page.getByRole("switch", { name: "Tô vai trò trong vùng viết" }),
+    ).toBeDisabled();
     await expect(page.getByRole("radio", { name: "Segoe UI" })).toBeDisabled();
     await expect(
       page.getByRole("radio", { name: "Lớn", exact: true }),
@@ -476,11 +478,15 @@ test("undoing a list change keeps the font chosen in between", async ({
   await open(page);
   await hide(page, "Địa danh ven sông").click();
   await choose(page, "Segoe UI");
-  await page.getByRole("switch").click();
+  await page
+    .getByRole("switch", { name: "Tô vai trò trong vùng viết" })
+    .click();
   await undo(page).click();
   await expect(row(page, "Địa danh ven sông")).not.toContainText("Đã ẩn");
   await expect(page.getByRole("radio", { name: "Segoe UI" })).toBeChecked();
-  await expect(page.getByRole("switch")).toBeChecked();
+  await expect(
+    page.getByRole("switch", { name: "Tô vai trò trong vùng viết" }),
+  ).toBeChecked();
 });
 
 test("a link opens the right list with focus on its item", async ({ page }) => {
@@ -677,4 +683,23 @@ test("P-E56 case 11 converting previews the items that share a library name", as
   await expect(row(page, "do ngang")).toContainText("2 hồ sơ");
   // Nút vừa bấm không còn: tiêu điểm sang nút áp bộ.
   await expect(applyButton(page)).toBeFocused();
+});
+
+test("P-F75 auto pair and the quote style have rows with their defaults", async ({
+  page,
+}) => {
+  await open(page);
+  const autoPair = page.getByRole("switch", { name: "Tự đóng ngoặc" });
+  const style = page.getByRole("radiogroup", { name: "Kiểu ngoặc kép" });
+  const radio = (name) => style.getByRole("radio", { name, exact: true });
+  await expect(autoPair).toBeChecked();
+  await expect(radio("Cong")).toBeChecked();
+  await autoPair.click();
+  await choose(page, "Thẳng");
+  await expect(autoPair).not.toBeChecked();
+  await expect(radio("Thẳng")).toBeChecked();
+
+  await open(page, "?state=read_only");
+  await expect(autoPair).toBeDisabled();
+  await expect(radio("Thẳng")).toBeDisabled();
 });

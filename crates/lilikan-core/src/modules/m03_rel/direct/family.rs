@@ -1,6 +1,7 @@
 //! M3 · Cây và vai gia đình tính lại trên cùng ảnh đọc với thẻ Wiki.
 use super::{
-    AppError, Bound, Lifecycle, ProfileGetRequest, Ranks, Span, Transaction, Uuid, WikiProvider,
+    AppError, Bound, Lifecycle, Period, ProfileGetRequest, Ranks, Span, Transaction, Uuid,
+    WikiProvider,
     coverage::{Coverage, coverage},
     invalid, read_span, story_scope, uuid,
 };
@@ -31,6 +32,8 @@ struct Link {
     step: Step,
     adopted: bool,
     state: Coverage,
+    /// Việc nhận nuôi «Trước truyện» không có mặt trong cây ở mốc nào (P-G06 ca 3).
+    before_story: bool,
 }
 
 struct Row {
@@ -40,6 +43,15 @@ struct Row {
     parent: bool,
     adopted: bool,
     spans: Vec<Span>,
+}
+impl Row {
+    /// Việc nhận nuôi đã chấm dứt trước Chương đầu. Cha mẹ ruột thì ở mốc nào cũng là ruột.
+    fn adopted_before_story(&self) -> bool {
+        self.parent
+            && self.adopted
+            && !self.spans.is_empty()
+            && self.spans.iter().all(|s| s.period == Period::BeforeStory)
+    }
 }
 
 #[derive(Default)]
@@ -76,12 +88,14 @@ impl Graph {
                 .map(|s| coverage(s, |b| positions.units(b), *units))
                 .max()
                 .unwrap_or(Coverage::Certain),
+            None if row.adopted_before_story() => Coverage::Past,
             None if !row.parent
                 && !row.spans.is_empty()
                 && row
                     .spans
                     .iter()
-                    .all(|s| !matches!(s.end, Bound::Unknown | Bound::Ongoing)) =>
+                    .filter_map(Span::between)
+                    .all(|(_, end)| !matches!(end, Bound::Unknown | Bound::Ongoing)) =>
             {
                 Coverage::Past
             }
@@ -89,7 +103,7 @@ impl Graph {
         };
         let mut q = tx.prepare(
             "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
- s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,
+ s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
  r.source_id,r.target_id,t.builtin_code='parent',coalesce(r.variant='nuôi',0)
  FROM rel_relations r JOIN rel_types t USING(type_id)
  JOIN objects o ON o.object_id=r.relation_id
@@ -106,10 +120,10 @@ impl Graph {
             if rows.last().is_none_or(|row| row.id != id) {
                 rows.push(Row {
                     id,
-                    source: uuid(r, 11)?,
-                    target: uuid(r, 12)?,
-                    parent: r.get(13)?,
-                    adopted: r.get(14)?,
+                    source: uuid(r, 12)?,
+                    target: uuid(r, 13)?,
+                    parent: r.get(14)?,
+                    adopted: r.get(15)?,
                     spans: vec![],
                 });
             }
@@ -161,6 +175,7 @@ impl Graph {
                     step: if row.parent { step } else { Marriage },
                     adopted: row.parent && row.adopted,
                     state,
+                    before_story: row.adopted_before_story(),
                 });
             }
         }
@@ -257,11 +272,22 @@ pub fn kinship<'a>(
     let mut found = BTreeMap::new();
     let mut states = BTreeMap::new();
     let mut paternal = BTreeSet::new();
-    for &(role, steps) in ROUTES {
+    // Vai đã kết thúc chỉ được giữ khi người đó không có vai nào còn hiệu lực: ông nội từng nhận
+    // nuôi cháu thì sau đó vẫn là ông nội (P-G06 ca 9).
+    let routes = [false, true].into_iter().flat_map(|ended| {
+        let of = move |&(role, steps): &(Role, &'static [Step])| (ended, role, steps);
+        ROUTES.iter().map(of)
+    });
+    for (ended, role, steps) in routes {
         graph.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
             let Some(&profile_id) = people.last() else {
                 return;
             };
+            // Đường yếu bằng cạnh yếu nhất, người theo đường mạnh nhất.
+            let state = path.iter().map(|l| l.state).min();
+            if (state == Some(Coverage::Past)) != ended {
+                return;
+            }
             let k = found.entry(profile_id).or_insert_with(|| Kin {
                 profile_id,
                 role,
@@ -276,8 +302,6 @@ pub fn kinship<'a>(
                 return;
             }
             k.adopted &= path.iter().any(|l| l.adopted);
-            // Đường yếu bằng cạnh yếu nhất, người theo đường mạnh nhất.
-            let state = path.iter().map(|l| l.state).min();
             let best = states.entry(profile_id).or_insert(state);
             *best = state.max(*best);
             k.former = *best == Some(Coverage::Past);
@@ -310,7 +334,11 @@ pub fn family_tree<'a>(
     ego: Uuid,
     at: Option<ChapterId>,
 ) -> Result<FamilyTree, AppError> {
-    let (graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
+    let (mut graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
+    graph.links.retain(|_, links| {
+        links.retain(|link| !link.before_story);
+        !links.is_empty()
+    });
     let known = graph.known_from(ego);
     let mut seen = BTreeSet::from([ego]);
     let mut queue = VecDeque::from([(ego, 0)]);

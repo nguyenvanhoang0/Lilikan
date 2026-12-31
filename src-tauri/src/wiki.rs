@@ -2,17 +2,36 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
-    modules::m02_wiki::commands::{
-        self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
-        WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq, WikiProfileArchiveRes,
-        WikiProfileCreateReq, WikiProfileCreateRes, WikiProfileFindReq, WikiProfileFindRes,
-        WikiProfileGetReq, WikiProfileGetRes, WikiProfileListReq, WikiProfileListRes,
-        WikiProfileRenameReq, WikiProfileRenameRes, WikiProfileRestoreReq, WikiProfileRestoreRes,
-        WikiProfileTypesSetReq, WikiProfileTypesSetRes, WikiProfileVolumeSetReq,
-        WikiProfileVolumeSetRes,
+    contracts::profile_merge::ProfileMergeHook,
+    foundation::n1_vault::storage::DbFile,
+    modules::{
+        m01_idea::{read_idea_text, read_seen_idea_text},
+        m02_wiki::{
+            IdeaPart, SeenDoc, WikiReadProvider,
+            commands::{
+                self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
+                WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq,
+                WikiProfileArchiveRes, WikiProfileCreateReq, WikiProfileCreateRes,
+                WikiProfileFindReq, WikiProfileFindRes, WikiProfileGetReq, WikiProfileGetRes,
+                WikiProfileListReq, WikiProfileListRes, WikiProfileRenameReq, WikiProfileRenameRes,
+                WikiProfileRestoreReq, WikiProfileRestoreRes, WikiProfileTypesSetReq,
+                WikiProfileTypesSetRes, WikiProfileVolumeSetReq, WikiProfileVolumeSetRes,
+            },
+        },
+        m03_rel::RelationMerge,
+        m04_tl::TimelineReadProvider,
+        m06_prop::PropositionMerge,
+        m07_facts::FactsMerge,
     },
 };
 use tauri::State;
+
+/// Phần của các mô-đun trong một lượt gộp hồ sơ. Xem trước, gộp và hoàn tác dùng chung.
+const MERGE: &[&dyn ProfileMergeHook] = &[
+    &RelationMerge(&WikiReadProvider),
+    &PropositionMerge,
+    &FactsMerge(&TimelineReadProvider),
+];
 
 #[tauri::command]
 pub(crate) fn wiki_profile_create(
@@ -119,6 +138,30 @@ pub(crate) fn wiki_profile_restore(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_share(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileShareReq,
+) -> Result<commands::WikiProfileShareRes, AppError> {
+    commands::wiki_profile_share(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_unshare(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileUnshareReq,
+) -> Result<commands::WikiProfileUnshareRes, AppError> {
+    commands::wiki_profile_unshare(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_copy(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileCopyReq,
+) -> Result<commands::WikiProfileCopyRes, AppError> {
+    commands::wiki_profile_copy(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_add(
     state: State<'_, AppState>,
     req: commands::WikiSectionAddReq,
@@ -204,4 +247,104 @@ pub(crate) fn wiki_option_list(
     req: commands::WikiOptionListReq,
 ) -> Result<commands::WikiOptionListRes, AppError> {
     commands::wiki_option_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_list(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkListReq,
+) -> Result<commands::WikiTextLinkListRes, AppError> {
+    commands::wiki_text_link_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_decide(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkDecideReq,
+) -> Result<commands::WikiTextLinkDecideRes, AppError> {
+    commands::wiki_text_link_decide(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_text_link_relink(
+    state: State<'_, AppState>,
+    req: commands::WikiTextLinkRelinkReq,
+) -> Result<commands::WikiTextLinkRelinkRes, AppError> {
+    commands::wiki_text_link_relink(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+/// Doc và chỗ chọn lấy từ M1 theo đúng mốc màn đã xem; M2 so mốc đó với mốc hiện hành khi ghi.
+#[tauri::command]
+pub(crate) fn wiki_idea_adopt(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptReq,
+) -> Result<commands::WikiIdeaAdoptRes, AppError> {
+    let session = state.session()?;
+    let (doc, part) = session.vault.read(DbFile::Workspace, |conn| {
+        let Some(text) = read_seen_idea_text(conn, req.idea_id, req.expected_rev)? else {
+            return Ok((None, None));
+        };
+        let part = req
+            .selection
+            .map(|selection| text.boundaries(selection.start..selection.end))
+            .transpose()?
+            .map(|(start, end)| IdeaPart { start, end });
+        let doc = SeenDoc {
+            doc_id: text.doc_id,
+            revision_id: text.revision_id,
+        };
+        Ok((Some(doc), part))
+    })?;
+    commands::wiki_idea_adopt(&session.vault, req, doc, part, utc_now_ms()?)
+}
+
+/// Đọc ý và các lượt đưa vào trong cùng một ảnh chụp, để vị trí khớp nội dung hiện hành.
+#[tauri::command]
+pub(crate) fn wiki_idea_adoption_list(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptionListReq,
+) -> Result<commands::WikiIdeaAdoptionListRes, AppError> {
+    state.session()?.vault.read(DbFile::Workspace, |conn| {
+        let text = read_idea_text(conn, req.idea_id)?;
+        commands::wiki_idea_adoption_list(conn, &req, |start, end| {
+            let (range, excerpt) = text.as_ref()?.locate(start, end)?;
+            let selection = commands::WikiIdeaSelection {
+                start: range.start,
+                end: range.end,
+            };
+            Some((selection, excerpt))
+        })
+    })
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_preview(
+    state: State<'_, AppState>,
+    req: commands::WikiMergePreviewReq,
+) -> Result<commands::WikiMergePreviewRes, AppError> {
+    commands::wiki_merge_preview(&state.session()?.vault, req, MERGE)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_list(
+    state: State<'_, AppState>,
+    req: commands::WikiMergeListReq,
+) -> Result<commands::WikiMergeListRes, AppError> {
+    commands::wiki_merge_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_merge(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileMergeReq,
+) -> Result<commands::WikiProfileMergeRes, AppError> {
+    commands::wiki_profile_merge(&state.session()?.vault, req, utc_now_ms()?, MERGE)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_undo(
+    state: State<'_, AppState>,
+    req: commands::WikiMergeUndoReq,
+) -> Result<commands::WikiMergeUndoRes, AppError> {
+    commands::wiki_merge_undo(&state.session()?.vault, req, utc_now_ms()?, MERGE)
 }

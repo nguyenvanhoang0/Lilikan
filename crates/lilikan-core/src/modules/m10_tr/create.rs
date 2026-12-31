@@ -6,13 +6,14 @@ use uuid::Uuid;
 use super::{
     CreateTranslationReq, SetSourceReq, SourceReference, TrTranslationCreateRes,
     require_translation,
-    source::{bind_source, invalid, require_pair_enabled, same_language},
+    source::{bind_source, invalid, require_pair_enabled},
 };
 use crate::{
     common::{
         UtcMs,
         error::AppError,
         id::{DocId, VolumeId},
+        language::same_language,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},

@@ -31,7 +31,7 @@ const TABLES: &[&str] = &[
 ];
 
 /// Cột M5 chưa ghi, hoặc giá trị chưa có mã ghi. Bản ghi không có chỗ cho chúng.
-const COLUMNS: &[(&str, &str, &str)] = &[
+pub(super) const COLUMNS: &[(&str, &str, &str)] = &[
     ("cal_calendars", "edit_mode", "t.edit_mode<>'basic'"),
     ("cal_calendars", "owner_id", "t.owner_id IS NOT NULL"),
     (
@@ -76,12 +76,15 @@ const COLUMNS: &[(&str, &str, &str)] = &[
         "t.coordinate_kind<>'world_min' OR t.world_min IS NULL",
     ),
     ("cal_world_points", "label", "t.label IS NOT NULL"),
-    // Điểm không chỗ đặt nào trỏ tới thì không bản ghi nào mang nó.
+    // Điểm không chỗ đặt nào trỏ tới thì không bản ghi nào mang nó. Hỏi riêng từng phía vì gộp
+    // hai cột vào một `IN` thì không chỉ mục nào dùng được, mỗi điểm quét cả dòng.
     (
         "cal_world_points",
         "point_id",
         "NOT EXISTS(SELECT 1 FROM cal_event_placements p WHERE p.context_id=t.context_id
-           AND p.line_id=t.line_id AND t.point_id IN (p.start_point_id,p.end_point_id))",
+           AND p.line_id=t.line_id AND p.start_point_id=t.point_id)
+         AND NOT EXISTS(SELECT 1 FROM cal_event_placements p WHERE p.context_id=t.context_id
+           AND p.line_id=t.line_id AND p.end_point_id=t.point_id)",
     ),
     (
         "cal_event_placements",
@@ -138,16 +141,21 @@ fn check_tables(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-fn check_columns(db: &Connection, scope: Uuid) -> Result<()> {
+/// Câu tìm hàng của phạm vi `?1` mà bản ghi chưa mang được.
+pub(super) fn column_sql(table: &str, filled: &str) -> String {
+    let scoped = match table {
+        "cal_calendars" => "t.scope_id=?1",
+        "cal_regions" => {
+            "t.calendar_id IN (SELECT calendar_id FROM cal_calendars WHERE scope_id=?1)"
+        }
+        _ => "t.context_id IN (SELECT context_id FROM contexts WHERE scope_id=?1)",
+    };
+    format!("SELECT EXISTS(SELECT 1 FROM {table} t WHERE {scoped} AND ({filled}))")
+}
+
+pub(super) fn check_columns(db: &Connection, scope: Uuid) -> Result<()> {
     for (table, column, filled) in COLUMNS {
-        let scoped = match *table {
-            "cal_calendars" => "t.scope_id=?1",
-            "cal_regions" => {
-                "t.calendar_id IN (SELECT calendar_id FROM cal_calendars WHERE scope_id=?1)"
-            }
-            _ => "t.context_id IN (SELECT context_id FROM contexts WHERE scope_id=?1)",
-        };
-        let sql = format!("SELECT EXISTS(SELECT 1 FROM {table} t WHERE {scoped} AND ({filled}))");
+        let sql = column_sql(table, filled);
         if db.query_row(&sql, [scope.as_bytes()], |r| r.get(0))? {
             return Err(unsupported(format!("{table}.{column}")));
         }

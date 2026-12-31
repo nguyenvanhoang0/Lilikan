@@ -3,4 +3,4 @@
 /**
  * Vì sao giờ cuối có hoặc trống.
  */
-export type CalEndReason = "set" | "inferred" | "next_missing" | "next_earlier" | "next_too_far" | "no_next" | "not_written";
+export type CalEndReason = "set" | "inferred" | "next_missing" | "next_earlier" | "next_too_far" | "next_unclear" | "no_next" | "not_written";

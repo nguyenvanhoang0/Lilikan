@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** trình soạn, cảnh gắn đoạn, ghi chú, điểm Viết tiếp.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221), hàng 13 của P-E70 cũ. **Làm sớm:** lỗi thật đang làm sai chỗ gắn cảnh, trước đây tưởng là ca thử chập chờn (cũng làm đỏ CI của #1182, #1139). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221), hàng 13 của P-E70 cũ. **Làm sớm:** lỗi thật đang làm sai chỗ gắn cảnh, trước đây tưởng là ca thử chập chờn (cũng làm đỏ CI của #1182, #1139). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/extensions.ts` | dòng 120–200 | 120–200 | 355 |
+| 1 | `app/src/lib/editor/extensions.ts` | dòng 122–202 | 122–202 | 355 |
 | 2 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
 | 3 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
 
@@ -48,7 +48,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Hợp đồng
 
-- Sửa ở bước chọn khối giữ ID khi hai khối trùng ID sau một lần tách: xét nội dung trước vị trí. Đường dán và đường nạp nội dung giữ luật hiện tại.
+- Sửa ở bước chọn khối giữ ID khi hai khối trùng ID sau một lần tách: xét nội dung trước vị trí. Đường dán và đường nạp nội dung giữ luật hiện tại. Lượt đổi ID của lần tách ở đầu đoạn nằm **trong cùng bước hoàn tác**, như đường dán đang làm: để ngoài lịch sử thì Ctrl+Z nối hai đoạn lại sẽ giữ ID mới và cảnh mất chỗ. Ca 6 hôm nay đang đúng, là ca hồi quy: xanh cả trước lẫn sau.
 - **Sửa ca cũ** `keeps a paragraph id while its text is edited or split`: chờ con trỏ về đầu dòng rồi mới bấm Enter. Nay ca chỉ xanh khi con trỏ chưa kịp về đầu dòng, tức không hề kiểm điều nó nói.
 
 ## Miền hỗ trợ

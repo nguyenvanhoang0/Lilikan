@@ -90,8 +90,8 @@ pub fn decide_text_link(
 ///
 /// Bản văn đã sang revision khác trả `conflict.stale`. Vùng chồng liên kết đang xác nhận, neo đang
 /// mất chỗ, hoặc `op_id` đã dùng cho nội dung khác trả `conflict.state`. Vùng, đích hoặc hồ sơ
-/// ngoài phạm vi trả `input.invalid`; hồ sơ Lưu trữ trả `notfound.archived`; Wiki tắt trả
-/// `module.off`.
+/// ngoài phạm vi trả `input.invalid`; bản văn, Chương, Truyện hoặc hồ sơ ở Lưu trữ trả
+/// `notfound.archived`; Wiki tắt trả `module.off`.
 pub fn decide_text_link_in(
     tx: &Transaction<'_>,
     req: &DecideTextLink,
@@ -207,13 +207,18 @@ pub fn list_text_links(tx: &Connection, target: DocTarget) -> Result<TextLinks, 
 struct DocHead {
     scope: Uuid,
     is_story_text: bool,
+    archived: bool,
     working: Uuid,
 }
 
 fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
     conn.query_row(
         "SELECT c.scope_id, c.context_kind = 'main' AND s.scope_kind = 'story',
-                h.working_revision_id
+                h.working_revision_id,
+                EXISTS (SELECT 1 FROM objects o WHERE o.lifecycle = 'archived' AND o.object_id IN (
+                    h.doc_id, c.scope_id,
+                    (SELECT chapter_id FROM chapter_docs d
+                     WHERE d.context_id = h.context_id AND d.doc_id = h.doc_id)))
          FROM doc_heads h JOIN contexts c ON c.context_id = h.context_id
          JOIN scopes s ON s.scope_id = c.scope_id
          WHERE h.context_id = ?1 AND h.doc_id = ?2",
@@ -223,6 +228,7 @@ fn read_doc(conn: &Connection, target: DocTarget) -> Result<DocHead, AppError> {
                 scope: Uuid::from_bytes(row.get(0)?),
                 is_story_text: row.get(1)?,
                 working: Uuid::from_bytes(row.get(2)?),
+                archived: row.get(3)?,
             })
         },
     )
@@ -242,6 +248,10 @@ fn open_story_doc(
         return Err(invalid("target"));
     }
     require_wiki_enabled(conn, doc.scope)?;
+    // Cất Chương chỉ đánh dấu Chương, không đánh dấu Doc của nó, nên phải xét cả hai và Truyện.
+    if doc.archived {
+        return Err(AppError::new("notfound.archived"));
+    }
     if doc.working != expected_rev {
         return Err(AppError::new("conflict.stale").with_detail("Document has a newer revision"));
     }

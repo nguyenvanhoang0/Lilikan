@@ -49,6 +49,7 @@ import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
 import { MAIN_CHAPTER_KIND } from "./chapter-kind";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
+import type { CheckDismissal } from "../types/gen/CheckDismissal";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -102,7 +103,8 @@ import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
-import { sampleWiki } from "./sample-wiki";
+import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
+import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -155,6 +157,8 @@ type PublicationState = Pick<
   "records" | "targets" | "readiness" | "untargeted"
 >;
 interface SampleState {
+  // Điều đã bỏ qua ở cột Kiểm tra, kèm ngữ cảnh chứa nó (phiếu P-E27).
+  checkDismissals?: { context_id: ContextId; item: CheckDismissal }[];
   timelines?: TlTimeline[];
   timelineBook?: TimelineBook;
   marks?: SampleMark[];
@@ -163,6 +167,8 @@ interface SampleState {
   goals?: JourGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
+  wikiShares?: SampleWikiShare[];
+  wikiFields?: Record<string, SampleFieldBook>;
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
@@ -1096,6 +1102,54 @@ export function sampleCommands(
         value: stored ?? (key === "ed.chapter_length" ? 2000 : null),
       });
     },
+    edCheckDismissalList: ({ context_id, doc_id }) =>
+      libraryRead(() => ({
+        dismissals: (state.checkDismissals ?? [])
+          .filter(
+            (row) =>
+              row.context_id === context_id &&
+              (row.item.scope === "story" || row.item.doc_id === doc_id),
+          )
+          .map(({ item }) => item),
+      })),
+    edCheckDismissalAdd: (req) =>
+      writeOnce(req.op_id, () => {
+        const { context_id, scope, key, title, detail } = req;
+        const rows = (state.checkDismissals ??= []);
+        if (
+          scope === "story" &&
+          context_id === SAMPLE_WORKSPACE.library_context_id
+        )
+          fail("input.invalid");
+        const item: CheckDismissal = {
+          dismissal_id: req.op_id,
+          scope,
+          doc_id: scope === "story" ? null : req.doc_id,
+          key,
+          paragraph_ids: [...new Set(req.paragraph_ids)].sort(),
+          title,
+          detail,
+          created_utc_ms: Date.now(),
+        };
+        // Cùng một điều thì trả dòng đang có.
+        const same = rows.find(
+          (row) =>
+            row.context_id === context_id &&
+            row.item.scope === scope &&
+            row.item.doc_id === item.doc_id &&
+            row.item.key === key &&
+            row.item.paragraph_ids.join() === item.paragraph_ids.join(),
+        );
+        if (!same) rows.push({ context_id, item });
+        return { dismissal: same?.item ?? item };
+      }),
+    edCheckDismissalRemove: ({ op_id, dismissal_id }) =>
+      writeOnce(op_id, () => {
+        state.checkDismissals = (state.checkDismissals ?? []).filter(
+          ({ item }) => item.dismissal_id !== dismissal_id,
+        );
+        return { dismissal_id };
+      }),
     jourGoalList: ({ scope, today, include_archived }) =>
       libraryRead(() => ({
         goals: goals
@@ -2206,6 +2260,7 @@ export function sampleCommands(
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
+          language_tag: "vi",
         };
       }),
     edDocSave: (req) => {

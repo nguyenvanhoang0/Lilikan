@@ -5,10 +5,11 @@ import TranslationTerms from "./TranslationTerms.svelte";
 export default [
   {
     id: "translation-terms",
-    place: "page",
+    place: "tab",
     titleKey: "translation_terms.title",
     order: 301,
     component: TranslationTerms,
-    needsParams: true,
+    needsStory: true,
+    feature: "lang.term",
   },
 ] satisfies readonly FeatureView[];

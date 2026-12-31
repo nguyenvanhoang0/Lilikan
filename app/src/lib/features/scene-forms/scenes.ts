@@ -23,6 +23,7 @@ export interface ChapterItem {
 export interface SceneItem {
   readonly scene_id: string;
   readonly title: string;
+  readonly summary?: string | null;
   // Null là cảnh không đặt loại.
   readonly type_code: string | null;
   // Tên loại do kho trả; thiếu thì dùng tên có sẵn theo mã.
@@ -34,6 +35,23 @@ export interface SceneItem {
   // Chỗ của từng phần khi cảnh có nhiều phần trong Chương.
   readonly parts?: readonly PartPassage[];
   readonly fresh?: boolean;
+}
+
+// Dải đoạn có chữ chưa thuộc cảnh nào (phiếu P-F14).
+export interface SceneGap {
+  // Khóa theo ID đoạn đầu, để dải đang tô còn nhận ra được khi bài đổi số đoạn.
+  readonly gap_id: string;
+  readonly passage: Passage;
+}
+
+export type ColumnRow =
+  | { readonly kind: "scene"; readonly scene: SceneItem }
+  | { readonly kind: "gap"; readonly gap: SceneGap };
+
+// ID các đoạn của một bài theo thứ tự, và những đoạn không có chữ.
+export interface DocParagraphs {
+  readonly ids: readonly string[];
+  readonly blank: readonly string[];
 }
 
 export interface StoryChoice {
@@ -48,7 +66,6 @@ export interface TimelineItem {
   // Null là Timeline độc lập.
   readonly story_id: string | null;
   readonly count: number;
-  readonly fresh?: boolean;
 }
 
 // Nơi đang viết: Chương của Truyện, bản thảo độc lập, hoặc Truyện chưa có Chương.
@@ -91,19 +108,31 @@ export function sceneName(text: string): string {
 }
 
 interface ContentBlock {
+  readonly text?: string;
   readonly type?: string;
   readonly attrs?: Record<string, unknown>;
   readonly content?: readonly ContentBlock[];
 }
 
-// ID các đoạn của một nội dung đã lưu, đếm như `paragraphIds` trên trình soạn.
-export function contentParagraphs(content: unknown): string[] {
-  const read = (block: ContentBlock): string[] =>
+const blockText = (block: ContentBlock): string =>
+  block.text ?? (block.content ?? []).map(blockText).join("");
+
+// Các đoạn của một nội dung đã lưu, đếm như `docParagraphs` trên trình soạn.
+export function contentDoc(content: unknown): DocParagraphs {
+  const read = (block: ContentBlock): ContentBlock[] =>
     block.type === "paragraph" || block.type === "heading"
-      ? [String(block.attrs?.id)]
+      ? [block]
       : (block.content ?? []).flatMap(read);
-  return read(content as ContentBlock);
+  const idOf = (block: ContentBlock) => String(block.attrs?.id);
+  const blocks = read(content as ContentBlock);
+  return {
+    ids: blocks.map(idOf),
+    blank: blocks.filter((block) => !hasText(blockText(block))).map(idOf),
+  };
 }
+
+export const contentParagraphs = (content: unknown): readonly string[] =>
+  contentDoc(content).ids;
 
 // Đoạn đầu và đoạn cuối theo thứ tự hiện tại của bài; ID không còn thì mất chỗ.
 export function passageAt(
@@ -135,21 +164,23 @@ export function sceneItems(
     };
   };
   return [
-    ...res.scenes.map(({ scene_id, title, type_code, parts }) => {
+    ...res.scenes.map(({ scene_id, title, summary, type_code, parts }) => {
       const places = parts.map(({ place }) => passageAt(paragraphs, place));
       const first: PartPassage = places.find((place) => place !== LOST) ?? LOST;
       return {
         scene_id,
         title,
+        summary,
         ...typed(type_code),
         chapter_id: chapterId,
         passage: first,
         parts: places,
       };
     }),
-    ...res.planned.map(({ scene_id, title, type_code }) => ({
+    ...res.planned.map(({ scene_id, title, summary, type_code }) => ({
       scene_id,
       title,
+      summary,
       ...typed(type_code),
       chapter_id: chapterId,
       passage: null,
@@ -173,6 +204,64 @@ export function scenesOfChapter(
         return sceneRank(a) - sceneRank(b);
       return at.first - to.first || at.last - to.last;
     });
+}
+
+// Các dải đoạn liền nhau chưa thuộc cảnh nào; đoạn trống ở hai đầu bỏ đi, nên dải chỉ gồm đoạn trống thì không có.
+export function sceneGaps(
+  scenes: readonly SceneItem[],
+  { ids, blank }: DocParagraphs,
+): SceneGap[] {
+  const empty = new Set(blank);
+  const taken = new Set<number>();
+  for (const { first, last } of scenes.flatMap(placedParts))
+    for (let no = first; no <= last; no += 1) taken.add(no);
+  const gaps: { first: number; last: number }[] = [];
+  let open: { first: number; last: number } | undefined;
+  ids.forEach((id, index) => {
+    const no = index + 1;
+    if (taken.has(no)) open = undefined;
+    else if (!empty.has(id)) {
+      if (open) open.last = no;
+      else gaps.push((open = { first: no, last: no }));
+    }
+  });
+  return gaps.map((passage) => ({
+    gap_id: `gap:${ids[passage.first - 1] ?? ""}`,
+    passage,
+  }));
+}
+
+// Hàng của cột: dải chưa gắn cảnh đứng trước cảnh đầu tiên bắt đầu sau nó; cảnh mất chỗ và cảnh dự kiến ở cuối.
+export function columnRows(
+  scenes: readonly SceneItem[],
+  gaps: readonly SceneGap[],
+): ColumnRow[] {
+  const rows: ColumnRow[] = [];
+  let next = 0;
+  for (const scene of scenes) {
+    const at = scene.passage;
+    for (; next < gaps.length; next += 1) {
+      const gap = gaps[next];
+      if (at !== null && at !== LOST && at.first < gap.passage.first) break;
+      rows.push({ kind: "gap", gap });
+    }
+    rows.push({ kind: "scene", scene });
+  }
+  for (const gap of gaps.slice(next)) rows.push({ kind: "gap", gap });
+  return rows;
+}
+
+// Các đoạn phải tô của hàng đang chọn, dù là cảnh hay dải chưa gắn.
+export function rowPassages(
+  key: string | null,
+  scenes: readonly SceneItem[],
+  gaps: readonly SceneGap[],
+): Passage[] {
+  const scene = scenes.find(({ scene_id }) => scene_id === key);
+  if (scene) return placedParts(scene);
+  return gaps.flatMap(({ gap_id, passage }) =>
+    gap_id === key ? [passage] : [],
+  );
 }
 
 // Loại cảnh lấy theo cảnh ngay trước trong Chương; chưa có cảnh nào trước thì theo cảnh đầu tiên của Chương.

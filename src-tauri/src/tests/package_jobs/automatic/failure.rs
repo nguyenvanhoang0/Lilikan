@@ -133,15 +133,21 @@ fn a_failure_of_another_story_leaves_the_written_one_dated() {
 
 #[test]
 fn a_paused_vault_or_no_destination_is_not_a_failure() {
-    // Ca 8. Thư mục kho trở lại thì lỗi đã biết hiện lại.
-    let (root, destination) = root_with_backup();
+    // Ca 8. Thư mục kho trở lại thì lỗi đã biết hiện lại. Nơi lưu riêng không bị thư mục kho che lỗi (P-E90, ca 8b).
+    let (root, _) = root_with_backup();
     let desk = Desk::open(root.path(), "vault");
     let failure = || desk.list_library()["failure"].clone();
     assert_eq!(failure(), Value::Null);
-    desk.choose(&destination);
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
-    fs::rename(&destination, root.path().join("rút")).unwrap();
+    desk.leave();
+    let listed = desk.list_story(&chapter.story);
+    let blocked = Path::new(listed["generations"][0]["directory"].as_str().unwrap())
+        .parent()
+        .unwrap();
+    fs::remove_dir_all(blocked).unwrap();
+    fs::write(blocked, "chặn").unwrap();
+    desk.save(&chapter.target, "Chữ mới", "session_end");
     desk.leave();
     assert_ne!(failure(), Value::Null);
     let (folder, away) = (root.path().join("vault"), root.path().join("kho rút"));

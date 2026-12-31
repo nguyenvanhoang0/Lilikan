@@ -2,24 +2,24 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ, đường rời trang của cả app.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12). TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-157, HD-158, HD-163.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12). TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-157, HD-158, HD-163. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-E31](P-E31-noi-trang-soan-ho-so.md) đã gộp #1398); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 952–1018 | 952–1018 | 312 |
+| 1 | `app/src/app/App.svelte` | dòng 1167–1237 | 1167–1237 | 347 |
 | 2 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.345 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1178–1178 | 1178–1178 | 2 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1330–1330 | 1330–1330 | 4 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
-| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
+| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
-| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–153 | 1–153 | 688 |
+| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–153 | 1–153 | 694 |
 
 ## Mục tiêu
 
@@ -44,20 +44,24 @@
 | 5 | Lệnh tạo hết hạn chờ rồi gửi lại; lệnh tạo lỗi | một Doc; chữ còn trong ô, có Thử lại |
 | 6 | Bấm mục B rồi về A khi A đang lưu | chỉ một mục sửa được, hai bài đủ chữ |
 | 7 | Chương 12 đang mở ở Soạn thảo, sang trang hồ sơ gõ, quay lại | cả hai đủ chữ, quyền về Chương |
-| 8 | Đóng cửa sổ khi mục còn chữ chưa lưu; khi một ô trường còn chữ chưa lưu | cả hai: lưu xong mới đóng |
+| 8 | Đóng cửa sổ khi mục còn chữ chưa lưu; khi một ô trường còn chữ chưa lưu | cả hai: lưu xong là đóng, **ngay lần đầu** |
+| 8b | Bấm Lùi khi một ô trường lưu lỗi, bài của mục đang mở | ở lại trang, bài vẫn gõ tiếp được |
 | 9 | Mở hồ sơ 18 mục có bài | mở trang không chờ cả 18 bài; ghi số đo |
 | 10 | Kho chỉ đọc; hồ sơ ở Lưu trữ | đọc được, không sửa |
 | 11 | Trang đọc có mục chỉ có bài, chỉ có trường, có cả hai, mục đang ẩn; một bài đọc lỗi | ba mục đầu hiện đúng, mục ẩn không hiện; lỗi báo tại mục |
+| 11b | Bấm vào mục trống rồi rời, chưa gõ | bài không có chữ coi như chưa có: trang đọc không hiện mục, dòng ở ca 12 không hiện |
 | 12 | Đang ở Điền trường, mục có bài | dòng «Bài của mục · 6 chữ, vẫn giữ nguyên» kèm nút «Mở ở Bản thảo»; nay bài biến mất, trông như mất chữ (HD-157) |
 | 13 | Đang ở Bản thảo, mục chưa có bài | chữ gợi ý mờ «Gõ để viết về tình trạng»; còn trường trống thì một dòng «Còn 3 trường trống» kèm nút sang Điền trường; kho chỉ đọc thì không chừa ô trống (HD-158) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-edit/`, `app/src/lib/features/wiki-browse/` (trang đọc hiện bài), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`. Không sửa lõi, adapter.
+`app/src/lib/features/wiki-edit/`, `app/src/lib/features/wiki-browse/` (trang đọc hiện bài), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/` và `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (đúng một lệnh đọc, phiếu cho phép), tệp sinh. Không sửa luật ở lõi.
 
 ## Hợp đồng
 
-- Đọc bài của các mục bằng `ed_doc_open`, không xin quyền, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
+- **Hàm chờ của trang nhận `closing`:** đang đóng cửa sổ thì chỉ lo ô trường, để `closeWindow` khép phiên viết (`endActiveSession()` lúc đó luôn trả `false`); đổi màn thì lưu ô trường **trước**, xong mới khép phiên.
+- **Lệnh mới `wiki_profile_bodies_get`** (chỉ đọc): nhận hồ sơ, trả bài của mọi mục trong một lượt qua `body::read`, lỗi báo theo từng mục. `ed_doc_open` từ chối Doc ở Lưu trữ nên không dùng cho ca 10; chỉ dùng khi mở để sửa.
+- Bài của các mục đọc bằng lệnh trên, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
 - Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
 - «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).

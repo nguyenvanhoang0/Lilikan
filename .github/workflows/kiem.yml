@@ -24,9 +24,13 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
+      pull-requests: read
     outputs:
       rust: ${{ steps.pv.outputs.rust }}
       giao_dien: ${{ steps.pv.outputs.giao_dien }}
+      rust_windows: ${{ steps.pv.outputs.rust_windows }}
+      giao_dien_windows: ${{ steps.pv.outputs.giao_dien_windows }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +38,7 @@ jobs:
       - id: pv
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bash tools/ci_scope.sh
 
   tai-lieu:
@@ -83,7 +88,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # Xếp loại lỗi thì chạy cả hai.
+        os: ${{ fromJSON(needs.pham-vi.outputs.rust_windows == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -200,29 +206,34 @@ jobs:
             exit 1
           fi
 
+  # Đo 30 lượt bộ thử Tauri: chỉ chạy khi PR còn nháp và tiêu đề có `[đo Windows]`.
   lap-tauri-windows:
-    name: ${{ contains(github.event.pull_request.title, '[đo hẹp Windows]') && 'Chẩn đoán Tauri Windows' || 'Lặp Tauri Windows' }} (${{ matrix.luot }})
+    name: Lặp Tauri Windows (${{ matrix.luot }})
     needs: pham-vi
     if: >-
       !cancelled() && needs.pham-vi.outputs.rust != 'false' &&
       github.event_name == 'pull_request' && github.event.pull_request.draft &&
-      startsWith(github.head_ref, 'lam/P-B52-') &&
-      (contains(github.event.pull_request.title, '[đo hẹp Windows]') ||
-      contains(github.event.pull_request.title, '[đo Windows]'))
+      contains(github.event.pull_request.title, '[đo Windows]')
+    env:
+      # Cùng bản Rust với job Tauri (windows-latest).
+      RUSTUP_TOOLCHAIN: "1.101.0"
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        luot: >-
-          ${{ fromJSON(contains(github.event.pull_request.title, '[đo hẹp Windows]') && '[1,2,3,4,5,6,7,8,9,10]' ||
-          '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]') }}
+        luot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
       - uses: Swatinem/rust-cache@v2
         with:
-          key: tauri-windows
+          # Dùng đúng cache của job `tauri`. Khóa mặc định gắn tên job nên lượt lặp phải biên dịch
+          # lại, và bộ thử chạy khi máy ảo đã qua khoảng phút 5 đến 10, lúc các ca đỏ xảy ra.
+          key: tauri-windows-tauri
+          add-job-id-key: "false"
           save-if: false
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
         shell: bash
@@ -230,8 +241,8 @@ jobs:
       - name: Làm ấm Tauri trên Windows
         shell: pwsh
         run: ./src-tauri/src/tests/warmup.ps1
-      - name: Đo bộ thử Rust sau làm ấm
-        if: ${{ !contains(github.event.pull_request.title, '[đo hẹp Windows]') }}
+      - name: Đo bộ thử Tauri sau làm ấm
+        shell: pwsh
         env:
           LILIKAN_MEASURE_TAURI: '1'
           LILIKAN_B52_WRITER_TRACE: '1'
@@ -240,12 +251,8 @@ jobs:
           $debugger = & ./src-tauri/src/tests/find_debugger.ps1
           if ($debugger) { $env:LILIKAN_B52_STACK_DEBUGGER = $debugger }
           Write-Host "B52_STACK_TOOL path=$debugger"
-          Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
-          cargo test --no-fail-fast
-      - name: Đo hẹp nhóm b17 và ca release-slot của B52
-        if: contains(github.event.pull_request.title, '[đo hẹp Windows]')
-        shell: pwsh
-        run: ./src-tauri/src/tests/narrow_probe.ps1 -Job ${{ matrix.luot }}
+          Write-Host "B89_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          cargo test --no-fail-fast -p lilikan
 
   do-ngan-xep-tauri:
     name: Ngăn xếp và luồng Tauri Windows
@@ -280,20 +287,17 @@ jobs:
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
-    # Windows chia Playwright thành hai phần chạy song song. Các bước kiểm khác chỉ chạy ở phần 1.
-    name: Giao diện (${{ matrix.os }}${{ matrix.shard && format(', {0}', matrix.shard) }})
+    # Mỗi hệ điều hành chia Playwright thành hai phần chạy song song. Các bước kiểm khác chỉ chạy ở phần 1.
+    name: Giao diện (${{ matrix.os }}, ${{ matrix.shard }})
     needs: pham-vi
     if: ${{ !cancelled() && needs.pham-vi.outputs.giao_dien != 'false' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-          - os: windows-latest
-            shard: 1/2
-          - os: windows-latest
-            shard: 2/2
+        # Xếp loại lỗi thì chạy cả hai.
+        os: ${{ fromJSON(needs.pham-vi.outputs.giao_dien_windows == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -353,4 +357,4 @@ jobs:
       - name: Bộ thử Playwright
         if: steps.co.outputs.co == 'true'
         working-directory: app
-        run: pnpm test --browser=chromium ${{ matrix.shard && format('--shard={0}', matrix.shard) }}
+        run: pnpm test --browser=chromium --shard=${{ matrix.shard }}

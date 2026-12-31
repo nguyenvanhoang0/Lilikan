@@ -3,6 +3,7 @@ import type { AppCommands } from "../../bridge/app-commands";
 import { t } from "../../i18n/translate";
 import type { Story } from "../../types/gen/Story";
 import { WORKSPACE_KEY } from "../../workspace/writing-session";
+import { isWikiOff } from "./live";
 
 export interface ScopeChoices {
   // `value` là ID Truyện hoặc ID Thư viện.
@@ -26,7 +27,10 @@ async function writingStory(commands: AppCommands): Promise<string | null> {
   }
 }
 
-export async function readScopes(commands: AppCommands): Promise<ScopeChoices> {
+// Mọi Truyện đang dùng của kho, kèm ID Thư viện.
+export async function readShelf(
+  commands: AppCommands,
+): Promise<{ stories: Story[]; libraryId: string | null }> {
   const stories: Story[] = [];
   let libraryId: string | null;
   let total: number;
@@ -43,6 +47,15 @@ export async function readScopes(commands: AppCommands): Promise<ScopeChoices> {
     total = shelf.total_stories;
     read = shelf.stories.length;
   } while (read > 0 && stories.length < total);
+  return { stories, libraryId };
+}
+
+// `shared`: danh sách đang lọc «Dùng chung» thì hồ sơ mới cũng vào đó (phiếu P-F16).
+export async function readScopes(
+  commands: AppCommands,
+  shared: boolean,
+): Promise<ScopeChoices> {
+  const { stories, libraryId } = await readShelf(commands);
   const writing = await writingStory(commands);
   const first =
     stories.find(({ story_id }) => story_id === writing) ?? stories[0];
@@ -61,13 +74,16 @@ export async function readScopes(commands: AppCommands): Promise<ScopeChoices> {
         label: title,
       })),
     ],
-    initial: first?.story_id ?? libraryId ?? "",
+    initial: (shared ? libraryId : null) ?? first?.story_id ?? libraryId ?? "",
     libraryId,
   };
 }
 
 export interface SameName {
   readonly id: string;
+  readonly title: string;
+  // Hồ sơ Dùng chung mà Truyện đang chọn chưa dùng (phiếu P-F16).
+  readonly unused: boolean;
   // Câu đã dịch, nêu hồ sơ trùng ở tên chính hay ở tên khác.
   readonly message: string;
 }
@@ -93,6 +109,8 @@ export async function findSameName(
     .join(", ");
   return {
     id,
+    title,
+    unused: false,
     message: t(
       match.role === "primary"
         ? "wiki_browse.new.same_main"
@@ -104,4 +122,39 @@ export async function findSameName(
       },
     ),
   };
+}
+
+// Hồ sơ Dùng chung trùng đúng tên mà Truyện chưa dùng. Trong Truyện chưa có tên này thì mới cần tra.
+export async function findUnusedShared(
+  commands: AppCommands,
+  libraryId: string,
+  text: string,
+): Promise<SameName | undefined> {
+  try {
+    const { matches } = await commands.wikiProfileFind({
+      scope_id: libraryId,
+      text,
+      limit: 1,
+    });
+    const [match] = matches;
+    if (!match?.exact) return undefined;
+    const { id, title } = await commands.wikiProfileGet({
+      profile_id: match.profile_id,
+    });
+    return {
+      id,
+      title,
+      unused: true,
+      message: t(
+        match.role === "primary"
+          ? "wiki_browse.new.shared_main"
+          : "wiki_browse.new.shared_alias",
+        { title, name: match.matched_text },
+      ),
+    };
+  } catch (error) {
+    // Wiki tắt ở Thư viện không cản việc tạo trong Truyện.
+    if (isWikiOff(error)) return undefined;
+    throw error;
+  }
 }

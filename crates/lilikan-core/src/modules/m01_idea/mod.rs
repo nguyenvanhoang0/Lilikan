@@ -33,6 +33,7 @@ pub use review::{
     card_position, close_review, next_card, open_review, rate_card, undo_review, view_review,
 };
 mod tags;
+mod text_positions;
 mod use_targets;
 mod uses;
 
@@ -45,6 +46,8 @@ pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
 pub use package::IdeaPackageCodec;
 pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
+pub use text_positions::{IdeaText, read_idea_text, read_seen_idea_text};
+
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
 pub use uses::{
@@ -225,5 +228,53 @@ impl crate::foundation::n2_library::ReviewTargetNames for IdeaReviewNames {
             targets,
             "SELECT ctx,id,title FROM targets JOIN ideas ON idea_id=id",
         )
+    }
+    fn first_lines(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::target_first_lines(
+            conn,
+            targets,
+            "SELECT ctx,id,hex(h.working_revision_id) FROM targets JOIN ideas ON idea_id=id
+             JOIN doc_heads h ON h.context_id=ctx AND h.doc_id=body_doc_id",
+        )
+    }
+}
+
+impl crate::foundation::n2_library::ReviewItemPlaces for IdeaReviewNames {
+    fn kinds(&self) -> &[&str] {
+        &["idea_target_relink"]
+    }
+    fn places(
+        &self,
+        conn: &rusqlite::Connection,
+        items: &[&crate::foundation::n2_library::ReviewItemRef],
+    ) -> Result<
+        std::collections::HashMap<uuid::Uuid, crate::foundation::n2_library::ReviewPlace>,
+        crate::common::error::AppError,
+    > {
+        use crate::foundation::n2_library::{ReviewPlace, optional_id, review_rows};
+        let keys = items
+            .iter()
+            .filter_map(|i| Some((i.item_id, i.scope_id, i.context_id, i.target_id?)));
+        // Việc của ý không mang ngữ cảnh thì xét chỗ ở mạch chính của Truyện.
+        let rows = review_rows(
+            conn,
+            keys,
+            "SELECT t.item,p.volume_id FROM targets t
+             JOIN contexts c ON c.context_id=t.ctx
+               OR (t.ctx IS NULL AND c.scope_id=t.scope AND c.context_kind='main')
+             JOIN idea_placements p ON p.context_id=c.context_id AND p.idea_id=t.id",
+            |r| {
+                let place = ReviewPlace {
+                    volume_id: optional_id(r, 1)?.map(crate::common::id::VolumeId),
+                    ..ReviewPlace::default()
+                };
+                Ok((uuid::Uuid::from_bytes(r.get(0)?), place))
+            },
+        )?;
+        Ok(rows.into_iter().collect())
     }
 }

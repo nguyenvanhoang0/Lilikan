@@ -1,6 +1,6 @@
 //! Lịch sử từng lượt đổi công cụ trong nhật ký sự kiện: gửi lại, hoàn tác và dò lượt sau đã chạm.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
@@ -26,10 +26,33 @@ pub(super) struct KitStep {
 
 impl KitStep {
     pub(super) fn load_new(&self, conn: &Connection) -> Result<Option<Kit>, AppError> {
-        self.new
-            .map(|id| kit_by_id(conn, id.to_bytes()))
-            .transpose()
+        load_kit(conn, self.new)
     }
+
+    /// Mô-đun có khóa tự chỉnh khác nhau giữa bộ trước và bộ sau.
+    fn manual_owners(
+        &self,
+        conn: &Connection,
+        catalog: &Catalog,
+    ) -> Result<BTreeSet<String>, AppError> {
+        let manual = |id| {
+            Ok::<_, AppError>(load_kit(conn, id)?.map_or_else(BTreeMap::new, |kit| kit.manual))
+        };
+        let (old, new) = (manual(self.old)?, manual(self.new)?);
+        Ok(old
+            .keys()
+            .chain(new.keys())
+            .filter(|key| old.get(*key) != new.get(*key))
+            .filter_map(|key| catalog.features.get(key))
+            .map(|feature| feature.owner.clone())
+            .collect())
+    }
+}
+
+fn load_kit(conn: &Connection, apply_id: Option<OpId>) -> Result<Option<Kit>, AppError> {
+    apply_id
+        .map(|id| kit_by_id(conn, id.to_bytes()))
+        .transpose()
 }
 
 /// Một lượt của `change_tools`, lưu nguyên ở payload của sự kiện để hoàn tác và biết dòng đã chạm.
@@ -232,6 +255,7 @@ pub(super) fn is_undone(
 }
 
 /// Có lượt sau còn hiệu lực đã chạm một dòng của `turn`, dù giá trị nay giống nhau.
+/// Khóa tự chỉnh nằm trong bộ, không ở `items`: lượt sau chạm mô-đun của khóa đó cũng tính.
 pub(super) fn touched_later(
     conn: &Connection,
     catalog: &Catalog,
@@ -239,6 +263,10 @@ pub(super) fn touched_later(
     seq: i64,
     turn: &Turn,
 ) -> Result<bool, AppError> {
+    let manual_owners = match &turn.kit {
+        Some(step) => step.manual_owners(conn, catalog)?,
+        None => BTreeSet::new(),
+    };
     let mut stmt = conn.prepare(
         "SELECT payload FROM core_events
          WHERE event_kind = ?1 AND object_id = ?2 AND seq > ?3 ORDER BY seq",
@@ -249,10 +277,11 @@ pub(super) fn touched_later(
         match Recorded::parse(&row.get::<_, String>(0)?)? {
             Recorded::Turn(turn) => later.push(turn),
             Recorded::Module(module) => {
-                if turn
-                    .items
-                    .iter()
-                    .any(|item| item.owner(catalog) == Some(&module))
+                if manual_owners.contains(&module)
+                    || turn
+                        .items
+                        .iter()
+                        .any(|item| item.owner(catalog) == Some(&module))
                 {
                     return Ok(true);
                 }
@@ -278,6 +307,11 @@ pub(super) fn touched_later(
                     .items
                     .iter()
                     .any(|item| other.items.iter().any(|entry| item.same_row(entry)))
+                || other.items.iter().any(|entry| {
+                    entry
+                        .owner(catalog)
+                        .is_some_and(|owner| manual_owners.contains(owner))
+                })
         }))
 }
 

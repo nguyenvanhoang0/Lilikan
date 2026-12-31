@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2026-12-29 03:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Mệnh đề; lệnh Mệnh đề ([P-E41](P-E41-lenh-tauri-menh-de.md)).
-- **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc.
+- **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** —
+- **Cần có trước** [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md), [P-E42](P-E42-noi-man-menh-de.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 25–64 | 25–64 | 611 |
+| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 33–76 | 33–76 | 830 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–145 | 1–145 | 405 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 100–140 | 100–140 | 184 |
@@ -73,7 +73,7 @@ Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả k�
 
 ### Hợp đồng
 
-- Theo khuôn P-M69. Bảng trước khi dời phải đọc **trước** khi N2 ghi: nêu ở kế hoạch cách lấy, và lưu nhãn gốc ở `payload`. **So với nhãn nào:** việc đang mở hay đã bỏ qua thì so với nhãn gốc ở `payload`; việc đã xong thì so với nhãn ngay trước lượt dời mới. Tác giả sửa lượt hay đáp án của mệnh đề nào thì mệnh đề đó rời khỏi việc.
+- Theo khuôn P-M69. Bảng trước khi dời đọc ở điểm gọi của [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md); lưu nhãn gốc ở `payload`. **So với nhãn nào:** việc đang mở hay đã bỏ qua thì so với nhãn gốc ở `payload`; việc đã xong thì so với nhãn ngay trước lượt dời mới. Tác giả sửa lượt hay đáp án của mệnh đề nào thì mệnh đề đó rời khỏi việc.
 - Mở từ Cần xử lý thì tới mệnh đề đầu tiên trong danh sách, cột có nhãn đổi, bằng lối mở `prop_proposition` của [P-E42](P-E42-noi-man-menh-de.md).
 
 ### Miền hỗ trợ

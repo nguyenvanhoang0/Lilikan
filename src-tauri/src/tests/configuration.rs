@@ -335,3 +335,37 @@ fn cfg_tools_change_names_the_missing_root_of_a_volume() {
         json!(["m02_wiki"])
     );
 }
+
+#[test]
+fn f28_incident_theme_follows_the_open_vault_without_waiting() {
+    // Nghiệm thu P-F28 hàng 7: chưa mở kho hoặc phiên đang bị giữ thì rỗng, không chờ khóa.
+    let root = tempfile::tempdir().unwrap();
+    let app = start(root.path(), "vault");
+    assert_eq!(app.state().chosen_theme(), None);
+    app.open_vault();
+    app.call(
+        "cfg_local_set",
+        json!({ "op_id": op(), "key": "ui.theme", "target": null, "value": "giay_am" }),
+    );
+    assert_eq!(app.state().chosen_theme().as_deref(), Some("giay_am"));
+    let busy = app
+        .state()
+        .hold_session(|| app.state().chosen_theme())
+        .unwrap();
+    assert_eq!(busy, None);
+}
+
+#[test]
+fn f28_report_directory_is_created_on_demand() {
+    // Nghiệm thu P-F28 hàng 4: chưa có phần chẩn đoán nào thì vẫn có thư mục để mở, không rơi về gốc.
+    let root = tempfile::tempdir().unwrap();
+    let app = start(root.path(), "vault");
+    app.open_vault();
+    let data = root.path().join("vault-data");
+    let _ = std::fs::remove_dir(data.join("diagnostics"));
+    let directory = app.state().report_directory().unwrap();
+    assert_eq!(directory, data.join("diagnostics"));
+    assert!(directory.is_dir());
+    assert_eq!(std::fs::read_dir(directory).unwrap().count(), 0);
+    assert!(data.join("vaults").is_dir());
+}

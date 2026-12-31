@@ -25,6 +25,7 @@ mod vault;
 mod version;
 mod wiki;
 mod window_recovery;
+mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
@@ -82,6 +83,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         configuration::cfg_local_get,
         configuration::cfg_local_set,
         configuration::cfg_scope_get,
+        configuration::cfg_scope_set,
         configuration::cfg_tools_change,
         configuration::cfg_tools_get,
         backup::vault_folder_relink,
@@ -132,11 +134,15 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_attribute_set,
         wiki::wiki_definition_create,
         wiki::wiki_definition_list,
+        wiki::wiki_merge_list,
+        wiki::wiki_merge_preview,
+        wiki::wiki_merge_undo,
         wiki::wiki_option_add,
         wiki::wiki_option_list,
         wiki::wiki_profile_create,
         wiki::wiki_profile_get,
         wiki::wiki_profile_list,
+        wiki::wiki_profile_merge,
         wiki::wiki_profile_find,
         wiki::wiki_profile_rename,
         wiki::wiki_profile_summary_set,
@@ -144,9 +150,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
+        wiki::wiki_profile_share,
+        wiki::wiki_profile_unshare,
+        wiki::wiki_profile_copy,
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
+        wiki::wiki_text_link_list,
+        wiki::wiki_text_link_decide,
+        wiki::wiki_text_link_relink,
+        wiki::wiki_idea_adopt,
+        wiki::wiki_idea_adoption_list,
         timeline::tl_view_get,
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,
@@ -182,6 +196,18 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         calendar::cal_scene_time_clear,
         calendar::cal_scene_time_restore,
         calendar::cal_scene_time_preview,
+        calendar::cal_event_list,
+        calendar::cal_event_create,
+        calendar::cal_event_update,
+        calendar::cal_event_archive,
+        calendar::cal_event_restore,
+        calendar::cal_event_time_set,
+        calendar::cal_event_order_set,
+        calendar::cal_event_scene_link,
+        calendar::cal_event_scene_unlink,
+        calendar::cal_event_conflict_get,
+        calendar::cal_origin_get,
+        calendar::cal_origin_set,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -255,6 +281,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_doc_place_get,
         library::lib_draft_list,
         library::vault_archive_list,
+        library::vault_archive_doc_get,
         library::vault_archive_preview,
         library::vault_archive,
         library::vault_restore,
@@ -268,6 +295,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_open,
         editor::ed_doc_save,
         editor::ed_doc_rename,
+        editor::ed_doc_language_set,
         editor::ed_check_dismissal_list,
         editor::ed_check_dismissal_add,
         editor::ed_check_dismissal_remove,
@@ -275,6 +303,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_resume_set,
         version::ver_list,
         version::ver_create,
+        version::ver_create_undo,
+        version::ver_rename,
         version::ver_set_main,
         version::ver_restore,
         version::ver_compare,
@@ -380,11 +410,21 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            app.manage(window_memory);
+            // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
+            if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
+                window_state::restore(&window);
+                window.show()?;
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    app.run(window_recovery::run_event);
+    app.run(|app, event| {
+        window_state::run_event(app, &event);
+        window_recovery::run_event(app, event);
+    });
     Ok(())
 }

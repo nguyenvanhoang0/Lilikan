@@ -7,12 +7,14 @@
   interface Props {
     row: CheckRowData;
     asking?: boolean;
+    // Dòng đang được tô trên trang; bấm lại thì thôi tô.
+    active?: boolean;
     // Thiếu thì dòng chỉ để đọc.
     ongo?: () => void;
     onask?: (open: boolean) => void;
   }
 
-  let { row, asking = false, ongo, onask }: Props = $props();
+  let { row, asking = false, active = false, ongo, onask }: Props = $props();
 
   const id = $props.id();
   let ask = $state<HTMLButtonElement>();
@@ -28,14 +30,24 @@
 
 {#snippet text()}
   {#if row.dot}<span class="dot {row.dot}" aria-hidden="true"></span>{/if}
-  <span class="text"><b>{row.title}</b><small>{row.detail}</small></span>
+  <span class="text">
+    <b>{row.title}</b>
+    {#if row.places}<small data-check-places>{row.places}</small>{/if}
+    <small>{row.detail}</small>
+  </span>
 {/snippet}
 
 <li data-check-row={row.key}>
   <div role="presentation" {onkeydown}>
     <div class="line" class:wrap={row.actions.length > 1}>
       {#if ongo}
-        <button type="button" class="go" data-go onclick={ongo}>
+        <button
+          type="button"
+          class="go"
+          aria-pressed={active}
+          data-go
+          onclick={ongo}
+        >
           {@render text()}
         </button>
       {:else}
@@ -50,6 +62,8 @@
             aria-label={action.name}
             aria-expanded={asking}
             aria-controls={asking ? id : undefined}
+            disabled={action.disabled}
+            title={action.disabled ? action.reason : undefined}
             onclick={() => onask?.(!asking)}
           >
             {action.label}
@@ -59,6 +73,7 @@
             type="button"
             class="action"
             aria-label={action.name}
+            title={action.disabled ? action.reason : undefined}
             disabled={action.disabled}
             onclick={action.run}
           >

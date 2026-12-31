@@ -432,16 +432,14 @@ test("the two keys stay quiet behind a dialog or a word being composed, and neve
   await expect(anyPalette(page)).toHaveCount(0);
 });
 
-test("the wiki prefixes find nothing and are not offered", async ({ page }) => {
+test("the tag prefix finds nothing and is not offered", async ({ page }) => {
   await openStory(page, 2, 2);
   await quickOpen(page);
   await expect(palette(page)).toContainText("Esc đóng · > lệnh");
-  await expect(palette(page)).not.toContainText("@ Wiki");
-  for (const prefix of ["@", "#"]) {
-    await anyPalette(page).fill(`${prefix}ten`);
-    await expect(rows(page)).toHaveCount(0);
-    await expect(palette(page)).toContainText("Không có kết quả khớp.");
-  }
+  await expect(palette(page)).not.toContainText("# thẻ");
+  await anyPalette(page).fill("#ten");
+  await expect(rows(page)).toHaveCount(0);
+  await expect(palette(page)).toContainText("Không có kết quả khớp.");
 });
 
 test("a screen command leaves the studio and quick open starts from the palette", async ({
