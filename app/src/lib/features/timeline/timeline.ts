@@ -1,5 +1,6 @@
 // Quy tắc của tab Timeline (phiếu P-B70): thứ tự danh sách, cách xếp và lọc Arc, đổi dãy Chương thành thành viên.
 // Hàm thuần, không đọc bộ mẫu, để phiếu nối lệnh dùng lại.
+import type { SceneFields } from "../../workspace/scene-writer";
 import type { ViewState } from "../../shell/view-state";
 import type { TlArc } from "../../types/gen/TlArc";
 import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
@@ -9,7 +10,6 @@ import type { TlChapter } from "../../types/gen/TlChapter";
 import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlScenePosition } from "../../types/gen/TlScenePosition";
-import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { VolumeId } from "../../types/gen/VolumeId";
 
@@ -41,11 +41,7 @@ export interface Board extends Omit<TlViewGetRes, "chapters"> {
   chapters: BoardChapter[];
 }
 
-// Lõi ghi đè cả ba trường khi sửa cảnh, nên nơi lưu luôn nhận đủ ba.
-export type SceneFields = Pick<
-  TlSceneUpdateReq,
-  "title" | "summary" | "type_code"
->;
+export type { SceneFields };
 
 export type GroupKind = "volume" | "outside" | "unallocated";
 

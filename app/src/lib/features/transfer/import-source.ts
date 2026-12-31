@@ -8,6 +8,7 @@ import type { ImportItem as CoreItem } from "../../types/gen/ImportItem";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { VaultImportReady } from "../../types/gen/VaultImportReady";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
+import { readShelfStories } from "../../workspace/shelf-pages";
 import { fieldKindName, kindName, partName } from "./labels";
 import {
   importedKinds,
@@ -187,31 +188,20 @@ async function readChapters(
 
 // Truyện trên Kệ, đọc hết mọi trang.
 async function readShelf(app: AppCommands): Promise<Map<string, Named>> {
-  const stories = new Map<string, Named>();
-  for (;;) {
-    const page = await attempt(
-      app.libShelfList({
-        offset: stories.size,
-        limit: null,
-        title_filter: null,
-        sort: null,
-      }),
-    );
-    const before = stories.size;
-    for (const { story_id: id, title } of page?.stories ?? [])
-      stories.set(id, {
+  const { stories } = await readShelfStories((req) =>
+    attempt(app.libShelfList(req)),
+  );
+  return new Map(
+    stories.map(({ story_id: id, title }) => [
+      id,
+      {
         id,
         name: t("transfer.import.scope_story", {
           title: title || t("library.story.untitled"),
         }),
-      });
-    if (
-      page === null ||
-      stories.size === before ||
-      stories.size >= page.total_stories
-    )
-      return stories;
-  }
+      },
+    ]),
+  );
 }
 
 interface Owners {

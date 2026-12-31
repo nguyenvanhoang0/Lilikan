@@ -19,7 +19,7 @@ before(async () => {
   });
   const load = (path) => server.ssrLoadModule(`/src/lib/${path}`);
   ({ IdeaCapture } = await load("workspace/idea-capture.svelte.ts"));
-  ({ PendingOp } = await load("features/ideas/pending-op.ts"));
+  ({ PendingOp } = await load("bridge/pending-op.ts"));
   ({ ERROR_RETRY } = await load("types/gen/codes.ts"));
   gate = await load("workspace/pending-saves.ts");
 });
@@ -134,4 +134,49 @@ test("tag and use writes keep the operation through a busy retry", async () => {
   await assert.rejects(pending.run("k", send("db.busy")));
   await pending.run("k", send());
   assert.notEqual(ops[3], ops[4]);
+});
+
+// P-C43 hàng 6: `notfound` ở lượt gửi lại nói lượt đầu chưa vào kho, nên đổi nơi chứa là một lượt mới, không kẹt ở mã cũ.
+test("a lost reply then a missing place lets the idea go elsewhere", async () => {
+  write("Bến sớm", "truyen-da-mat");
+  faults = ["op.timeout", "notfound.object"];
+  await capture.save();
+  await capture.save();
+  assert.equal(sent[1].op_id, sent[0].op_id);
+  assert.equal(capture.uncertain, false);
+  assert.equal(capture.text, "Bến sớm");
+  capture.aim(place("thu-vien-a"));
+  await capture.save();
+  assert.equal(sent.length, 3);
+  assert.equal(sent[2].scope_id, "thu-vien-a");
+  assert.equal(sent[2].body, "Bến sớm");
+  assert.notEqual(sent[2].op_id, sent[0].op_id);
+  assert.equal(capture.text, "");
+});
+
+test("a lost reply then a resend writes one idea", async () => {
+  faults = ["op.timeout"];
+  write("Bến sớm", "thu-vien-a");
+  await capture.save();
+  assert.equal(capture.text, "Bến sớm");
+  await capture.save();
+  assert.equal(new Set(sent.map(({ op_id }) => op_id)).size, 1);
+  assert.equal(capture.text, "");
+});
+
+test("tag and use writes start over once the target is known to be gone", async () => {
+  const pending = new PendingOp();
+  const ops = [];
+  const send = (code) =>
+    pending
+      .run("tag", (opId) => {
+        ops.push(opId);
+        return code ? Promise.reject(fail(code)) : Promise.resolve();
+      })
+      .catch(() => undefined);
+  await send("op.timeout");
+  await send("notfound.object");
+  await send();
+  assert.equal(ops[1], ops[0]);
+  assert.notEqual(ops[2], ops[0]);
 });

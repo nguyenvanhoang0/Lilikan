@@ -1,4 +1,5 @@
 // Chữ có tham số của tab Timeline (phiếu P-B70).
+import { shownName } from "../../text/shown-name";
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import { foldVi } from "../../text/fold-vi";
@@ -12,9 +13,7 @@ import {
 } from "./timeline";
 
 // Tên trống của cảnh và Arc ghi nhãn như Thư viện; hộp sửa vẫn mở với tên trống.
-export function shownName(title: string): string {
-  return title.trim() ? title : t("library.move.untitled");
-}
+export { shownName };
 
 export function errorText(error: unknown): string {
   return t(isAppError(error) ? `loi.${error.code}` : "loi.internal.bug");

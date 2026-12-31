@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
-| 2 | `app/src/lib/features/ideas/pending-op.ts` | dòng 1–35 | 1–35 | 157 |
+| 2 | `app/src/lib/workspace/idea-writes.ts` | dòng 1–25 | 1–25 | 157 |
 | 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
-| 4 | `app/src/lib/features/wiki-browse/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
+| 4 | `app/src/lib/shell/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
 | 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
 
@@ -58,9 +58,9 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 ## Tiến độ
 
-- [ ] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
-- [ ] Hàng 1 đến 5
-- [ ] Hàng 6 đến 8
+- [x] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
+- [ ] Hàng 1 đến 5 (còn câu hỏi 1, 2)
+- [x] Hàng 6 đến 9
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -75,8 +75,19 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 ## Bàn giao
 
-Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.
+- **Đã đọc** 6/6. Mục 2, 4 của Mục lục trỏ tệp đã bỏ, đổi sang tệp thay thế.
+- **Đã xong**
+  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`. Import chéo còn 13 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3. Luật riêng của bộ thử và codec phục hồi ghi ở đầu tệp.
+  - Hàng 4: ba trong sáu chỗ đã dời xuống `text/`, `workspace/`; ba chỗ còn là ngoại lệ, xem câu hỏi 1.
+  - Hàng 5: `tools/check_commands.py`; ba lệnh ở danh sách «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng, xem câu hỏi 2.
+  - Hàng 6: một luật `mayBeWritten` ở `bridge/pending-op.ts`. `toolset/change.svelte.ts` để nguyên: ở đó một lần bấm giữ một `op_id` kể cả khi bị từ chối, dùng chung là đổi hành vi.
+  - Hàng 7: `workspace/shelf-pages.ts`, sáu nơi dùng. Hàng 8: `shell/leave-guard.ts`.
+  - Hàng 9 (#1557 đã gộp): `workspace/scene-writer.ts`. Sửa, xóa cảnh đã có hạn chờ từ P-F27; chỗ còn thiếu là Hoàn tác, nay quá hạn thì báo và gửi lại cùng `op_id`.
+- **Kiểm** KIEM
+- **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Khi gộp với #1570: `shownName` nay ở `text/shown-name.ts`.
+- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Câu hỏi cho TL**
+  1. Tách `studio-tabs/tabs.ts`, `versions/version-book.ts` đã thử và chạy được, nhưng làm Mục lục đọc của P-F29, P-F39, P-F46 trỏ ra ngoài tệp nên CI đỏ; người làm không được sửa phiếu khác. Đề xuất: TL đổi ba mục đó, rồi một phiếu nhỏ dời nốt.
+  2. Hàng 5b đòi bỏ `cfg_kit_apply`, chuyển `cfg_module_set` thành hàm giúp bộ thử, còn Phạm vi ghi «Không sửa mã Rust». Đã theo Phạm vi: hai hàm Rust còn nguyên. Xin mở phạm vi hoặc giao phiếu khác.
+  3. `tl_arc_list`, `search_index_rebuild` chưa phiếu nào nhận phần đăng ký; danh sách đang ghi phiếu đã để lại chúng (P-E19, P-C13).
+  4. `tools/test_check_boundaries.py` chưa chạy trong CI: `kiem.yml` gọi từng tệp bộ thử theo tên và ngoài phạm vi. Xin thêm một dòng.

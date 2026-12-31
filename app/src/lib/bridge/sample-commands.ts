@@ -105,8 +105,8 @@ import {
   type SampleGather,
   type SampleMark,
 } from "./sample-structure";
-import { firstLine } from "../features/library/draft-text";
-import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
+import { firstLine } from "../text/first-line";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../workspace/shelf-pages";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";

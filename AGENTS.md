@@ -29,7 +29,7 @@ Repo này giữ cả mã nguồn và tài liệu phát triển. Tài liệu nghi
 ## Quy tắc cứng
 
 - **Một chủ ghi.** Mỗi bảng do đúng một phần ghi (`docs/phat-trien/sqlite/so_chu_so_huu.toml`). Cần ghi dữ liệu phần khác thì gọi ca dùng của phần đó trong cùng giao dịch.
-- **Mô-đun không import mô-đun khác.** Đọc nhau qua `crate::contracts`. Phần nền không phụ thuộc mô-đun. `tools/check_boundaries.py` chặn.
+- **Mô-đun không import mô-đun khác.** Đọc nhau qua `crate::contracts`. Phần nền không phụ thuộc mô-đun. `tools/check_boundaries.py` chặn, kể cả câu SQL viết thẳng ghi vào bảng của phần khác.
 - **Không sửa migration đã có.** Thay đổi schema là tệp mới số kế tiếp trong đúng thư mục chủ (`docs/phat-trien/sqlite/README.md`). Không thêm `CHECK IN` cho tập sẽ còn tăng.
 - **Không tự đặt mã, số, tên.** Mã loại, sự kiện, thiết lập, quy tắc: `danh_muc_ma.toml`. Số (nhịp lưu, giữ lịch sử, lô): `tham_so_mac_dinh.toml`. Mã lỗi: `hop-dong/loi.toml`. Tên lệnh: `hop-dong/lenh_nen_v0.toml`.
 - **Lệnh Tauri** tên `<tiền tố>_<đối tượng>_<việc>`, một `Req` một `Res`, trả `Result<Res, AppError>`; mutation có `op_id`; sửa Doc có `expected_rev`.

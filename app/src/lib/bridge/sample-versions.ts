@@ -1,6 +1,6 @@
 // Phiên bản của bộ lệnh mẫu (phiếu P-E25), theo luật của lõi ở `n4_versions`. Đầu làm việc nằm ở chính Doc mẫu, sổ
 // này giữ phần còn lại; Doc chưa có sổ là Doc một phiên bản.
-import { compareContents } from "../features/versions/compare.sample";
+import { compareContents } from "../workspace/compare.sample";
 import {
   createVersion,
   recordWrite,
