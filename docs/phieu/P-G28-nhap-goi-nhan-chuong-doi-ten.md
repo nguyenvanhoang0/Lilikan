@@ -80,7 +80,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
