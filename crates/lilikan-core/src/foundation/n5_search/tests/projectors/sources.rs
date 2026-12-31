@@ -97,7 +97,7 @@ fn old_index(read_only: bool) -> (Workspace, Uuid) {
     (workspace, note)
 }
 
-fn notes() -> Arc<Notes> {
+pub(super) fn notes() -> Arc<Notes> {
     Arc::new(Notes {
         fail: AtomicBool::new(false),
         visits: AtomicUsize::new(0),

@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 188–214 | 188–214 | 65 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 110 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 229–269 | 229–269 | 203 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 264 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 241–321 | 241–321 | 279 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 158 |
 | 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 378 |
 | 9 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 50–100 | 50–100 | 224 |

@@ -1,5 +1,6 @@
 //! Cách tìm trước P-C35: đối chiếu từng hàng khớp, đọc lại bản văn khi cần. Chép nguyên làm chuẩn so
-//! kết quả, thứ tự và số đếm; không dùng ngoài bộ thử.
+//! kết quả, thứ tự và số đếm; không dùng ngoài bộ thử. P-G16 đổi chữ của dòng khớp tên, thứ tự xếp và
+//! khóa có dấu; phần còn lại giữ nguyên.
 
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 
@@ -20,7 +21,7 @@ use crate::{
 };
 
 use super::super::{
-    analyzer::{fold_accents, has_accents, keep_accents},
+    analyzer::{Analyzer, fold_accents, has_accents},
     doc::read_segment,
     index::{DOC_PART, read_index_meta, vault_id},
     matches::Manuscript,
@@ -42,13 +43,8 @@ pub(super) fn search_every_row(
     // Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
     let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
     let folded = fold_accents(query);
-    let original = phrase("body", &keep_accents(query));
+    let original = phrase("body", &Analyzer::CURRENT.accented(query));
     let match_folded = !has_accents(query);
-    let analyze = if match_folded {
-        fold_accents
-    } else {
-        keep_accents
-    };
     let pattern = if match_folded {
         phrase("body_folded", &folded)
     } else {
@@ -76,7 +72,8 @@ pub(super) fn search_every_row(
                         CASE WHEN s.source_part = ?4 AND ?7 THEN p.body_folded ELSE p.body END
                  FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
                  WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
-                 ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
+                 ORDER BY (s.source_part = ?4 AND s.segment_key = '') DESC,
+                          (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
                           CASE WHEN ?1 <> ?6 THEN p.rowid IN (
                               SELECT rowid FROM search_postings WHERE search_postings MATCH ?6
                           ) ELSE 0 END DESC,
@@ -140,7 +137,7 @@ pub(super) fn search_every_row(
                         continue;
                     };
                     // Mọi đoạn phải qua cùng phép đối chiếu, kể cả sau khi đủ số hit để trả.
-                    if analyze(&indexed_text) != key {
+                    if Analyzer::CURRENT.key(&indexed_text, match_folded) != key {
                         continue;
                     }
                     if is_segment && let Some(manuscript) = doc.manuscript {
@@ -190,6 +187,7 @@ pub(super) fn search_every_row(
 
 struct ResolvedDoc {
     title: String,
+    heading: String,
     volume_title: Option<String>,
     chapter_title: Option<String>,
     content_key: String,
@@ -205,7 +203,7 @@ impl ResolvedDoc {
         limit: usize,
     ) -> Result<Option<(String, usize)>, AppError> {
         if segment_key.is_empty() {
-            return Ok(Some((self.title.clone(), 0)));
+            return Ok(Some((self.heading.clone(), 0)));
         }
         // Chỉ dùng lại blob đã kiểm trong snapshot của lượt tìm này.
         // Giới hạn số blob giữ lại khi quét hết phạm vi để đếm.
@@ -242,7 +240,8 @@ fn resolve_doc(
         "SELECT d.title, v.title, ch.title, r.content_key,
                 CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part')
                      THEN cd.chapter_id END,
-                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL)
+                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
+                CASE WHEN cd.role_code = 'main' THEN ch.title ELSE d.title END
          FROM docs d JOIN doc_heads h USING (doc_id)
          JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                    (h.context_id, h.doc_id, h.main_version_id)
@@ -274,6 +273,7 @@ fn resolve_doc(
                 volume_title: row.get(1)?,
                 chapter_title: row.get(2)?,
                 content_key: row.get(3)?,
+                heading: row.get(6)?,
                 manuscript,
             })
         },

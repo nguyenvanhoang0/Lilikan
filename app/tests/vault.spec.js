@@ -95,7 +95,7 @@ for (const cancelFirst of [true, false]) {
 
     const library = page.getByRole("region", { name: "Thư viện" });
     await expect(
-      library.getByRole("button", { name: "Truyện mới", exact: true }),
+      library.getByRole("button", { name: "+ Tạo Truyện", exact: true }),
     ).toBeEnabled();
     const observed = await page.evaluate(
       () =>
@@ -104,7 +104,7 @@ for (const cancelFirst of [true, false]) {
         ),
     );
     // Tab Wiki đứng trước nên phải chọn Ý tưởng thì màn đó mới đọc.
-    await library.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
+    await library.getByRole("tab", { name: /^Ý tưởng/ }).click();
     await expect
       .poll(() => page.evaluate(() => window.ideaScopeReads))
       .toEqual([0]);

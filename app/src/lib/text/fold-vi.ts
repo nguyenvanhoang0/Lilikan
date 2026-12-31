@@ -1,5 +1,5 @@
 // Bỏ dấu tiếng Việt cho ô lọc và nhảy chữ đầu của bộ chọn (phiếu P-B09).
-// Bản TypeScript của `bo_dau()` trong docs/phat-trien/sqlite/bo_dau.py, phiên bản bộ phân tích 1;
+// Bản TypeScript của `bo_dau()` trong docs/phat-trien/sqlite/bo_dau.py, phiên bản bộ phân tích 2 (phép này không đổi từ bản 1);
 // bộ thử chạy mọi ca của `bo_dau_mau.json`. Đổi bước nào ở bản Python thì đổi đúng bước đó ở đây.
 // Không dùng cho tìm kiếm toàn kho: việc đó làm ở lõi (P-C04).
 

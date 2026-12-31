@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md` | dòng 20–60 | 20–60 | 1.633 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | dòng 1–48 | 1–48 | 2.650 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 78–91 | 78–91 | 395 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 78–91 | 78–91 | 396 |
 
 ## Mục tiêu
 

@@ -16,8 +16,8 @@ use crate::common::{
 use crate::foundation::n4_versions::read_content;
 
 use super::{
-    analyzer::{fold_accents, has_accents, keep_accents},
-    doc::read_segment,
+    analyzer::{Analyzer, fold_accents, has_accents},
+    doc::{DOC_HEADING, read_segment},
     index::DOC_PART,
     query::{SearchDocKind, SearchQueryReq, SearchScope},
 };
@@ -31,14 +31,16 @@ pub(super) struct Pattern {
     /// Khóa không dấu, so với cả tiêu đề.
     pub folded_key: String,
     pub folded: bool,
+    /// Luật của chính chỉ mục đang đọc.
+    pub analyzer: Analyzer,
 }
 
 impl Pattern {
     /// Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
-    pub fn new(query: &str) -> Self {
+    pub fn new(query: &str, analyzer: Analyzer) -> Self {
         let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
         let folded_key = fold_accents(query);
-        let accented = phrase("body", &keep_accents(query));
+        let accented = phrase("body", &analyzer.accented(query));
         let folded = !has_accents(query);
         Self {
             matching: if folded {
@@ -49,6 +51,7 @@ impl Pattern {
             accented,
             folded_key,
             folded,
+            analyzer,
         }
     }
 }
@@ -65,7 +68,8 @@ pub(super) struct Eligible {
 #[derive(Clone, Copy)]
 pub(super) struct Posting {
     pub row_id: i64,
-    /// Tiêu đề trùng hẳn truy vấn đứng trước, rồi tới đoạn đúng cả dấu.
+    /// Tên trùng hẳn truy vấn đứng đầu, rồi tên khớp một phần, rồi nội dung. Cùng bậc thì đúng cả dấu
+    /// đứng trước.
     priority: i64,
     rank: f64,
 }
@@ -112,8 +116,8 @@ pub(super) fn read_postings(
     // Không ORDER BY: với hàng chục nghìn hàng, bộ xếp của SQLite tốn gần bằng cả phần dò.
     let mut statement = index.prepare(
         "SELECT p.rowid,
-                CASE WHEN s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5
-                     THEN 2 ELSE 0 END
+                CASE WHEN s.source_part <> ?4 OR s.segment_key <> '' THEN 0
+                     WHEN p.body_folded = ?5 THEN 4 ELSE 2 END
                 + CASE WHEN ?1 <> ?6 THEN p.rowid IN (
                     SELECT rowid FROM search_postings WHERE search_postings MATCH ?6
                 ) ELSE 0 END,
@@ -217,6 +221,8 @@ impl Manuscript {
 
 pub(super) struct ResolvedDoc {
     pub title: String,
+    /// Chữ của dòng khớp tên, cùng luật với bộ chiếu Doc.
+    heading: String,
     pub volume_title: Option<String>,
     pub chapter_title: Option<String>,
     content_key: String,
@@ -256,7 +262,7 @@ impl<'a> Docs<'a> {
         .as_ref())
     }
 
-    /// Chữ hiện hành của một đoạn và số nút xuống dòng đầu đoạn. Khóa rỗng là tiêu đề.
+    /// Chữ hiện hành của một đoạn và số nút xuống dòng đầu đoạn. Khóa rỗng là tên.
     pub fn segment(
         &mut self,
         key: DocKey,
@@ -266,7 +272,7 @@ impl<'a> Docs<'a> {
             return Ok(None);
         };
         if segment_key.is_empty() {
-            return Ok(Some((doc.title.clone(), 0)));
+            return Ok(Some((doc.heading.clone(), 0)));
         }
         let content_key = doc.content_key.clone();
         if self.contents.len() >= self.req.limit.get() as usize
@@ -301,11 +307,12 @@ fn resolve_doc(
         return Ok(None);
     }
     // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
-    let result = conn.prepare_cached(
+    let result = conn.prepare_cached(&format!(
         "SELECT d.title, v.title, ch.title, r.content_key,
                 CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part')
                      THEN cd.chapter_id END,
-                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL)
+                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
+                {DOC_HEADING}
          FROM docs d JOIN doc_heads h USING (doc_id)
          JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                    (h.context_id, h.doc_id, h.main_version_id)
@@ -320,8 +327,8 @@ fn resolve_doc(
          WHERE d.doc_id = ?1 AND h.context_id = ?2
            AND o.lifecycle = 'active' AND o.presence = 'present'
            AND (cd.chapter_id IS NULL OR (chapter_obj.lifecycle = 'active' AND chapter_obj.presence = 'present'))
-           AND (?3 IS NULL OR v.volume_id = ?3) AND t.revision_id = ?4",
-    )?.query_row(
+           AND (?3 IS NULL OR v.volume_id = ?3) AND t.revision_id = ?4"
+    ))?.query_row(
         params![
             id.to_bytes(),
             req.scope.context().to_bytes(),
@@ -337,6 +344,7 @@ fn resolve_doc(
                 volume_title: row.get(1)?,
                 chapter_title: row.get(2)?,
                 content_key: row.get(3)?,
+                heading: row.get(6)?,
                 manuscript,
             })
         },
