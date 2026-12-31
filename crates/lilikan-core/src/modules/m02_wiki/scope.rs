@@ -23,11 +23,12 @@ pub(super) fn require_story(c: &Connection, story: Uuid) -> Result<(), AppError>
     require_wiki_enabled(c, story)
 }
 
-/// Thêm một lần cho mỗi cặp. Sai nguồn trả `input.invalid`, Wiki tắt trả `module.off`.
+/// Thêm một lần cho mỗi cặp, kể cả khi bên gọi đưa ID cũ của hồ sơ đã gộp. Sai nguồn trả
+/// `input.invalid`, hồ sơ ở Lưu trữ trả `conflict.state`, Wiki tắt trả `module.off`.
 pub fn reference_profile(vault: &Vault, story: Uuid, id: Uuid, now: UtcMs) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         require_story(tx, story)?;
-        add_shared_ref(tx, story, id, PROFILE_KIND, now)
+        ensure_reference(tx, story, resolve_profile_in(tx, id)?, now)
     })
 }
 
@@ -71,11 +72,7 @@ pub fn unreference_profile(vault: &Vault, story: Uuid, id: Uuid) -> Result<(), A
         if stored.is_empty() {
             return Ok(());
         }
-        let (links, refs): (i64, i64) = tx.query_row(
-            &format!("{TARGETS} {USAGE}"),
-            params![story.as_bytes(), current.as_bytes()],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )?;
+        let (links, refs) = count_uses(tx, story, current)?;
         if links + refs > 0 {
             let mut e = AppError::new("conflict.state")
                 .with_detail(format!("text_link={links}, attribute_ref={refs}"));
@@ -96,6 +93,54 @@ pub fn unreference_profile(vault: &Vault, story: Uuid, id: Uuid) -> Result<(), A
         }
         Ok(())
     })
+}
+
+/// Một Truyện đang dùng hồ sơ Dùng chung.
+pub(super) struct UsingStory {
+    pub id: Uuid,
+    pub title: String,
+    /// Số chỗ trong Truyện còn trỏ tới hồ sơ, đúng số làm `unreference_profile` từ chối.
+    pub use_count: i64,
+}
+
+/// Các Truyện đang dùng hồ sơ, xếp theo lúc thêm, tính cả quan hệ ghi ở ID cũ trước khi gộp.
+/// Không tính Truyện ở Lưu trữ.
+pub(super) fn list_using_stories(
+    c: &Connection,
+    current: Uuid,
+) -> Result<Vec<UsingStory>, AppError> {
+    let stories = c
+        .prepare(&format!(
+            "{TARGETS} SELECT s.story_id, s.title FROM scope_shared_refs r
+             JOIN stories s ON s.story_id = r.using_scope_id
+             JOIN objects o ON o.object_id = s.story_id
+             WHERE r.object_kind = ?1 AND r.object_id IN targets
+               AND o.lifecycle = 'active' AND o.presence = 'present'
+             GROUP BY s.story_id ORDER BY min(r.added_utc_ms), s.story_id"
+        ))?
+        .query_map(params![PROFILE_KIND, current.as_bytes()], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    stories
+        .into_iter()
+        .map(|(id, title)| {
+            let (links, refs) = count_uses(c, id, current)?;
+            Ok(UsingStory {
+                id,
+                title,
+                use_count: links + refs,
+            })
+        })
+        .collect()
+}
+
+fn count_uses(c: &Connection, story: Uuid, current: Uuid) -> Result<(i64, i64), AppError> {
+    Ok(c.query_row(
+        &format!("{TARGETS} {USAGE}"),
+        params![story.as_bytes(), current.as_bytes()],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?)
 }
 
 const TARGETS: &str = "WITH RECURSIVE targets(id) AS (

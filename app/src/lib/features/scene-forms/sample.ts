@@ -180,7 +180,6 @@ export class SceneSampleStore {
       name,
       story_id: storyId,
       count: 0,
-      fresh: true,
     };
     this.#timelines = [...this.#timelines, timeline];
     this.#notify();

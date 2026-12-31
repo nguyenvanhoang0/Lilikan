@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1542 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G35`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 515 |
 | 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 471 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 608–676 | 608–676 | 264 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 608–676 | 608–676 | 253 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 406 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 38–52 | 38–52 | 683 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 38–52 | 38–52 | 778 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
-| 8 | `src-tauri/src/state.rs` | dòng 216–239 | 216–239 | 114 |
+| 8 | `src-tauri/src/state.rs` | dòng 216–239 | 216–239 | 102 |
 
 ## Mục tiêu
 
@@ -73,6 +73,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - `n1_vault` không gọi ngược lên N2, N3.
 - `vault_file_import_discard` đọc danh sách của lượt từ biên nhận, đi qua đường Lưu trữ sẵn có; không xóa gì.
 - Sửa dòng «Nhập tệp .docx, .md · đề xuất» ở đặc tả 02/12 §6 theo ba phiếu nhập tệp, bỏ chữ «đề xuất».
+- Bộ thử đếm tiếng ở `manuscript/words.rs` đọc thẳng `app/src/lib/editor/word-count-cases.json` và kiểm `rule_version`, thay cho bảy ca chép tay. Phiếu cho phép thêm **đúng một dòng** tệp này vào danh sách ở `tools/ci_scope.sh`.
 
 ## Miền hỗ trợ
 

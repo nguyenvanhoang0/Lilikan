@@ -2,29 +2,29 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Gộp P-G23 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-94, MD-95. Gộp hai việc vì cùng phải dựng lại chỉ mục một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 7, 10. TL sửa 30/12 theo mô phỏng [#1459](https://github.com/nguyenvanhoang0/Lilikan/pull/1459). TL chốt 30/12 theo mô phỏng vòng 2 [#1471](https://github.com/nguyenvanhoang0/Lilikan/pull/1471). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Không có. Gộp P-G23 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-94, MD-95. Gộp hai việc vì cùng phải dựng lại chỉ mục một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 7, 10. TL sửa 30/12 theo mô phỏng [#1459](https://github.com/nguyenvanhoang0/Lilikan/pull/1459). TL chốt 30/12 theo mô phỏng vòng 2 [#1471](https://github.com/nguyenvanhoang0/Lilikan/pull/1471). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): làm ở P-G57.
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N5, N7) · **Mô phỏng** #1471 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G16`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G16`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 15–158 | 15–158 | 422 |
-| 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 128–300 | 128–300 | 664 |
+| 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 128–300 | 128–300 | 673 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–275 | 186–275 | 285 |
 | 4 | `docs/phat-trien/sqlite/bo_dau.py` | dòng 1–41 | 1–41 | 248 |
 | 5 | `docs/phieu/P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md` | dòng 30–60 | 30–60 | 442 |
 | 6 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 378 |
-| 7 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–60 | 1–60 | 216 |
-| 8 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 181–257 | 181–257 | 258 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 72 |
+| 7 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–60 | 1–60 | 217 |
+| 8 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 181–257 | 181–257 | 281 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 54 |
 | 10 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | dòng 52–62 | 52–62 | 115 |
 | 11 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 807 |
-| 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 316–369 | 316–369 | 168 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 316–369 | 316–369 | 177 |
 | 13 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 198–337 | 198–337 | 336 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 101–165 | 101–165 | 322 |
 
@@ -72,7 +72,7 @@ Tác giả nhớ «Cầu Bến Gió» là tên một Chương: gõ vào Tìm ki�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02; Telex, VNI; kho 20 triệu từ.
-- **Ngoài miền:** sửa lỗi chính tả; tìm nhiều từ rời (chờ chủ dự án).
+- **Ngoài miền:** sửa lỗi chính tả; phân biệt hoa thường, tìm nhiều từ rời ([P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md)).
 
 ## Phần 2 · Mất điện xong mở lại, Tìm kiếm vẫn thấy đủ chữ đã lưu (lõi) (từ P-G23 cũ)
 

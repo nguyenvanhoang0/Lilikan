@@ -12,6 +12,7 @@ use uuid::Uuid;
 use super::super::{
     backup::{Backup, publish_rebuilt_library},
     file_errors::with_file_retry,
+    opening::{VaultStatusReq, vault_status},
     package::{
         BACKUP_PACKAGE, CaptureRequest, CodecRegistry, HistoryPolicy, PackageManifest,
         PackageScope, capture_package, open_package,
@@ -21,7 +22,7 @@ use super::super::{
 use super::files::copy_package;
 use crate::common::{
     clock::{Clock, SystemClock},
-    error::AppError,
+    error::{AppError, FieldError},
 };
 
 /// Đích dựng bộ tệp và các phiên bản cấu hình đã xác định ở bên gọi.
@@ -32,9 +33,10 @@ pub struct RebuildFolderRequest<'a> {
     pub config_version: u32,
 }
 
-/// Nối kho với bộ tệp hợp lệ có đúng ID. Trả `vault.id_mismatch` nếu ID khác,
-/// `io.unreadable` nếu gói không mở được. Đổi đường dẫn và đánh dấu con trỏ
-/// tìm kiếm trong cùng giao dịch. N5 xử lý con trỏ khi chạy tiếp.
+/// Nối kho với bộ tệp hợp lệ có đúng ID; một thế hệ đạt của phạm vi bất kỳ là đủ. Trả `vault.id_mismatch`
+/// nếu ID khác, `io.unreadable` nếu không có gói nào đạt, `conflict.state` nếu thư mục cũ còn dùng được.
+/// Đổi đường dẫn và đánh dấu con trỏ tìm kiếm trong cùng giao dịch, rồi lượt mở hiện tại nhận ngay đích mới.
+/// N5 xử lý con trỏ khi chạy tiếp.
 pub fn vault_folder_relink(
     vault: &Vault,
     destination: &Path,
@@ -42,18 +44,16 @@ pub fn vault_folder_relink(
 ) -> Result<Uuid, AppError> {
     let destination = absolute(destination)?;
     let clock = SystemClock::default();
-    let package_id = Backup::new(vault, &clock)
-        .published_library_manifest(&destination, codecs)?
-        .and_then(|manifest| manifest.vault_id)
-        .ok_or_else(|| {
-            AppError::new("io.unreadable").with_detail("No published full library backup")
-        })?;
+    let package_id = Backup::new(vault, &clock).folder_vault_id(&destination, codecs)?;
+    let origin = destination.canonicalize()?;
     let destination_text = destination.to_str().ok_or_else(|| {
         AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
     })?;
     let now = vault.utc_now_ms()?;
+    // Cùng cách xét với trạng thái kho: ổ chưa sẵn sàng hay thư mục của kho khác đều là đã mất.
+    let previous = vault_status(vault, VaultStatusReq::default())?;
 
-    vault.write(DbFile::Workspace, |tx| {
+    let vault_id = vault.write(DbFile::Workspace, |tx| {
         let info = tx
             .query_row(
                 "SELECT vault_id, vault_folder FROM vault_info WHERE singleton = 1",
@@ -72,19 +72,11 @@ pub fn vault_folder_relink(
         if info.0 != package_id {
             return Err(AppError::new("vault.id_mismatch"));
         }
-        if let Some(old_folder) = info.1.as_deref() {
-            if old_folder == destination_text {
-                return Ok(info.0);
-            }
-            match Path::new(old_folder).metadata() {
-                Ok(_) => {
-                    return Err(
-                        AppError::new("conflict.state").with_detail("Vault folder still exists")
-                    );
-                }
-                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error.into()),
-            }
+        if info.1.as_deref() == Some(destination_text) {
+            return Ok(info.0);
+        }
+        if previous.folder_exists || info.1 != previous.vault_folder {
+            return Err(AppError::new("conflict.state").with_detail("Vault folder still exists"));
         }
         tx.execute(
             "UPDATE vault_info SET vault_folder = ?1, folder_state = 'ok' WHERE singleton = 1",
@@ -98,7 +90,9 @@ pub fn vault_folder_relink(
             params![now],
         )?;
         Ok(info.0)
-    })
+    })?;
+    vault.set_folder_origin(origin);
+    Ok(vault_id)
 }
 
 /// Dựng gói Toàn Thư viện đã kiểm từ bản làm việc vào thư mục rỗng.
@@ -202,7 +196,13 @@ fn empty_folder_exists(path: &Path, clock: &dyn Clock) -> Result<bool, AppError>
         Some(true) => Ok(true),
         None => Ok(false),
         Some(false) => {
-            Err(AppError::new("conflict.state").with_detail("Vault folder is not empty"))
+            let mut error =
+                AppError::new("conflict.state").with_detail("Vault folder is not empty");
+            error.fields = Some(vec![FieldError {
+                field: "destination".into(),
+                reason_key: "folder_not_empty".into(),
+            }]);
+            Err(error)
         }
     }
 }

@@ -3,14 +3,23 @@
 use rusqlite::params;
 use uuid::Uuid;
 
-use super::{PublicationScope, PublishedRevision, records::chapter_volume, target_in_context};
+use super::{
+    PublicationScope, PublishedRevision,
+    language::{in_language_sql, on_page_sql, record_language_sql},
+    records::chapter_volume,
+    target_in_context,
+};
 use crate::{
     common::{
         UtcMs,
         error::AppError,
         id::{ChapterId, ContextId, DocId},
+        language::primary_sql,
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n2_library::mark_language_sql,
+    },
 };
 
 /// Lần đăng đã xác nhận. Danh sách mốc theo thứ tự công bố; `None` là chưa gắn bản.
@@ -48,24 +57,32 @@ const ACTIVE_CHAPTERS: &str = "
 
 // Bỏ qua lần ghi nhầm đã bỏ (P-G22). Giữ cả lần gỡ khi lần chuỗi. Chỉ nối cùng Chương và cùng giờ trong phạm vi này.
 // UNION bỏ cặp đã gặp để chuỗi vòng của gói sửa tay cũng dừng.
-// ?3 trống khi N2 chọn trên mọi đích. Tách phần dư trước khi cộng độ lệch
+// Tính một lần vì ngôn ngữ của mỗi hàng phải tra Doc. ?3 trống khi N2 chọn trên mọi đích. Tách phần dư trước khi cộng độ lệch
 // để không tràn i64. Dịch phần dư lên hai ngày rồi trừ lại để SQLite chia
 // số không âm, tương đương lấy sàn ngay cả trước 1970.
-pub(super) const ORDERED_PUBLICATIONS: &str = "
-    scoped_publications AS (
-        SELECT publication_id, chapter_id, target_id, language_tag, published_utc_ms, published_link,
+/// Lần đăng còn hiệu lực theo thứ tự mới trước, lọc theo ngôn ngữ đang thuộc về ở `?2`, trống là mọi ngôn ngữ.
+pub(super) fn ordered_publications() -> String {
+    ordered_publications_where(&in_language_sql(&record_language_sql("record")))
+}
+
+fn ordered_publications_where(in_scope: &str) -> String {
+    let language = primary_sql(&record_language_sql("record"));
+    format!(
+        "
+    scoped_publications AS MATERIALIZED (
+        SELECT publication_id, chapter_id, target_id, {language} AS language, published_utc_ms, published_link,
                record_kind, unbound, replaces_publication_id, recorded_utc_ms, tz_offset_min,
                published_utc_ms / 86400000 +
                (published_utc_ms % 86400000 + coalesce(tz_offset_min, 0) * 60000
                 + 2 * 86400000) / 86400000 - 2 AS local_day
-        FROM pub_records
-        WHERE context_id = ?1 AND (?2 IS NULL OR language_tag = ?2) AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
+        FROM pub_records record
+        WHERE context_id = ?1 AND (?2 IS NULL OR {in_scope}) AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
           AND voided_utc_ms IS NULL
           AND (?4 IS NULL OR chapter_id = ?4)
     ), same_time_replacements AS (
         SELECT child.publication_id AS child_id, parent.publication_id AS parent_id
         FROM scoped_publications child JOIN scoped_publications parent
-          ON parent.publication_id = child.replaces_publication_id AND parent.language_tag = child.language_tag
+          ON parent.publication_id = child.replaces_publication_id AND parent.language = child.language
          AND parent.target_id = child.target_id AND parent.chapter_id = child.chapter_id AND parent.published_utc_ms = child.published_utc_ms
     ), publication_predecessors(publication_id, predecessor_id) AS (
         SELECT child_id, parent_id FROM same_time_replacements
@@ -82,7 +99,9 @@ pub(super) const ORDERED_PUBLICATIONS: &str = "
                row_number() OVER (ORDER BY p.local_day DESC, p.recorded_utc_ms DESC, p.published_utc_ms DESC,
                    coalesce(d.depth, 0) DESC, p.publication_id DESC) AS event_order
         FROM scoped_publications p LEFT JOIN publication_depths d USING (publication_id)
-    )";
+    )"
+    )
+}
 
 const LATEST_PUBLICATIONS: &str = "
     latest_publications AS (
@@ -90,14 +109,18 @@ const LATEST_PUBLICATIONS: &str = "
         WHERE event_order IN (SELECT min(event_order) FROM ordered_publications GROUP BY chapter_id, target_id)
     )";
 
-const CURRENT_READY: &str = "current_ready AS (
+fn current_ready(in_scope: &str) -> String {
+    format!(
+        "current_ready AS (
     SELECT progress_id, chapter_id, doc_id, revision_id,
            row_number() OVER (PARTITION BY chapter_id
                ORDER BY confirmed_utc_ms DESC, progress_id DESC) AS rank
-    FROM work_progress
-    WHERE context_id = ?1 AND language_tag = ?2
+    FROM work_progress mark
+    WHERE context_id = ?1 AND {in_scope}
       AND stage_code = 'ready' AND revoked_utc_ms IS NULL
- )";
+ )"
+    )
+}
 
 /// Đọc lịch sử đúng mốc ở đích, kể cả khi tính năng tắt hoặc Chương lưu trữ.
 /// Đích khác Truyện hay Chương ngoài nhánh trả `notfound.object`.
@@ -108,8 +131,9 @@ pub fn list_publications(
     vault.read(DbFile::Workspace, |conn| {
         target_in_context(conn, scope.context_id, scope.target_id)?;
         chapter_volume(conn, scope)?;
+        let ordered = ordered_publications();
         let mut query = conn.prepare(&format!(
-            "WITH RECURSIVE {ORDERED_PUBLICATIONS}
+            "WITH RECURSIVE {ordered}
              SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id, p.published_link,
                     p.recorded_utc_ms, p.tz_offset_min
              FROM ordered_publications p LEFT JOIN pub_record_revisions r USING (publication_id)
@@ -165,36 +189,39 @@ pub fn summarize_progress(
     vault.read(DbFile::Workspace, |conn| {
         target_in_context(conn, context_id, target_id)?;
         let scope = params![context_id.to_bytes(), language_tag, target_id.as_bytes(), rusqlite::types::Null];
+        let ordered = ordered_publications();
+        let marked = in_language_sql(&mark_language_sql("wp"));
+        let recorded = in_language_sql(&record_language_sql("p"));
         let (draft_done, edited) = conn.query_row(
             &format!("WITH active_chapters AS ({ACTIVE_CHAPTERS})
              SELECT count(DISTINCT chapter_id),
                     count(DISTINCT CASE WHEN stage_code IN ('edited', 'ready', 'published') THEN chapter_id END)
-             FROM work_progress JOIN active_chapters USING (chapter_id)
-             WHERE context_id = ?1 AND language_tag = ?2 AND revoked_utc_ms IS NULL
+             FROM work_progress wp JOIN active_chapters USING (chapter_id)
+             WHERE context_id = ?1 AND {marked} AND revoked_utc_ms IS NULL
                AND stage_code IN ('draft_done', 'edited', 'ready', 'published')"),
             params![context_id.to_bytes(), language_tag],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
         // Mốc N2 không mang đích. Chỉ dùng mốc khi chưa có lịch sử đăng cho Chương và ngôn ngữ này.
         let published = conn.query_row(
-            &format!("WITH RECURSIVE {ORDERED_PUBLICATIONS}, {LATEST_PUBLICATIONS}
+            &format!("WITH RECURSIVE {ordered}, {LATEST_PUBLICATIONS}
              SELECT count(*) FROM (
                  SELECT chapter_id FROM latest_publications
                  WHERE record_kind IN ('publish', 'republish')
                  UNION
                  SELECT wp.chapter_id FROM work_progress wp
-                 WHERE wp.context_id = ?1 AND wp.language_tag = ?2
+                 WHERE wp.context_id = ?1 AND {marked}
                    AND wp.stage_code = 'published' AND wp.revoked_utc_ms IS NULL
                    AND NOT EXISTS (
                        SELECT 1 FROM pub_records p
                        WHERE p.context_id = wp.context_id AND p.chapter_id = wp.chapter_id
-                         AND p.language_tag = wp.language_tag AND p.voided_utc_ms IS NULL
+                         AND {recorded} AND p.voided_utc_ms IS NULL
                    )
              )"),
             scope, |row| row.get(0),
         )?;
         let mut unbound = conn.prepare(&format!(
-            "WITH RECURSIVE {ORDERED_PUBLICATIONS}
+            "WITH RECURSIVE {ordered}
              SELECT publication_id FROM ordered_publications
              WHERE record_kind IN ('publish', 'republish') AND unbound = 1
              ORDER BY event_order"
@@ -207,7 +234,7 @@ pub fn summarize_progress(
         // có thể cắt chuỗi cha. Lần đăng từ gói có thể chưa qua kiểm của write_revisions.
         let mut backlog = Vec::new();
         let mut pending_updates = Vec::new();
-        for (item, initial) in ready_rows(conn, context_id, language_tag, Some(target_id))? {
+        for (item, initial) in ready_rows(conn, context_id, language_tag, Some(target_id), false)? {
             if initial {
                 backlog.push(item.chapter_id);
             } else {
@@ -218,18 +245,29 @@ pub fn summarize_progress(
     })
 }
 
-// Chung cho trang và thống kê. Lấy lịch sử của mọi Doc theo quy tắc history_contexts trong một lượt.
+// Chung cho trang và thống kê. `on_page` chọn hàng theo `on_page_sql`, không thì đúng một ngôn ngữ. Lấy lịch sử của mọi Doc theo quy tắc history_contexts trong một lượt.
 pub(super) fn ready_rows(
     conn: &rusqlite::Connection,
     context_id: ContextId,
     language_tag: &str,
     target: Option<Uuid>,
+    on_page: bool,
 ) -> Result<Vec<(super::snapshot::StoryReady, bool)>, AppError> {
+    let in_scope = |row: &str, language: &str| {
+        if on_page {
+            on_page_sql(row, language, "?2")
+        } else {
+            in_language_sql(language)
+        }
+    };
+    let ordered = ordered_publications_where(&in_scope("record", &record_language_sql("record")));
+    let current_ready = current_ready(&in_scope("mark", &mark_language_sql("mark")));
+    let prior_in_scope = in_scope("prior", &record_language_sql("prior"));
     let write_order = crate::foundation::n4_versions::revision_write_order(conn)?;
 
     let mut ready = conn.prepare(
-            &format!("WITH RECURSIVE {ORDERED_PUBLICATIONS}, {LATEST_PUBLICATIONS},
-             active_chapters AS ({ACTIVE_CHAPTERS}), {CURRENT_READY},
+            &format!("WITH RECURSIVE {ordered}, {LATEST_PUBLICATIONS},
+             active_chapters AS ({ACTIVE_CHAPTERS}), {current_ready},
              history(doc_id, context_id) AS MATERIALIZED (
                 SELECT doc_id, ?1 FROM current_ready WHERE rank=1
                 UNION
@@ -257,7 +295,7 @@ pub(super) fn ready_rows(
                         JOIN pub_records prior USING (publication_id)
                         WHERE entry.doc_id = r.doc_id AND entry.revision_id = r.revision_id
                           AND prior.context_id = ?1 AND prior.chapter_id = r.chapter_id
-                          AND prior.language_tag = ?2 AND prior.target_id = pr.target_id
+                          AND {prior_in_scope} AND prior.target_id = pr.target_id
                           AND prior.record_kind IN ('publish', 'republish') AND prior.edition_id IS NULL
                           AND prior.voided_utc_ms IS NULL
                     ), 0), r.progress_id, pr.target_id, r.revision_id

@@ -116,16 +116,13 @@ fn replay_report() {
         let first = copy(&v, H, B).unwrap();
         let retry = copy(&v, H, B).unwrap();
         assert_eq!(first.id, retry.id);
-        let Omissions {
-            omitted_refs: targets,
-            omitted_fields: mut fields,
-        } = created(first);
-        fields.sort();
+        let report = created(first);
         if rich_source {
-            assert_eq!(targets, [X, X]);
-            assert_eq!(fields, ["other", "role"]);
+            // X bị bỏ ở hai trường, chỉ nêu một lần (P-F16).
+            assert_eq!(ref_ids(&report), [X]);
+            assert_eq!(field_codes(&report), ["other", "role"]);
         } else {
-            assert!(targets.is_empty() && fields.is_empty());
+            assert!(ref_ids(&report).is_empty() && field_codes(&report).is_empty());
         }
         assert!(matches!(retry.outcome, CopyOutcome::Replayed));
         let c = dir.workspace();

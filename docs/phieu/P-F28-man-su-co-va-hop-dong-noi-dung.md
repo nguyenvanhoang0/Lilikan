@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đóng app khi lưu lỗi, mở lại sau sự cố, mở kho lỗi.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1, 8, 9. TL sửa 30/12 theo mô phỏng [#1317](https://github.com/nguyenvanhoang0/Lilikan/pull/1317). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1317 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md)
 
 ## Mục lục đọc
@@ -71,16 +71,18 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín hàng đạt; hàng 1, 3, 4, 6, 7 có ca đỏ trước khi sửa.
-- [ ] Được đổi kỳ vọng ở `vault-gate.spec.js`, `page-scroll.spec.js`, `window-frame.spec.js` (tên nút «Mở kho», tiêu đề, vị trí nút), `incident.spec.js` (các ca từ Thư viện chờ Soạn thảo), `writing-flow.spec.js` (tên hộp). Kể tên ở Bàn giao.
+- [x] Chín hàng đạt; hàng 1, 3, 4, 6, 7 có ca đỏ trước khi sửa.
+- [x] Được đổi kỳ vọng ở `vault-gate.spec.js`, `page-scroll.spec.js`, `window-frame.spec.js` (tên nút «Mở kho», tiêu đề, vị trí nút), `incident.spec.js` (các ca từ Thư viện chờ Soạn thảo), `writing-flow.spec.js` (tên hộp). Kể tên ở Bàn giao.
 - [ ] **Người kiểm:** trên Windows, cửa sổ Sự cố kéo được, đúng chủ đề; «Mở thư mục báo lỗi» mở đúng chỗ.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Tại máy đã đạt, trừ ba ca chỉ đỏ khi chạy bằng root, xem thân PR; CI chờ sau khi đẩy.)
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1535 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,4 +90,23 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+PR #1535. Đã đọc 16/16. Đọc thêm: `state.rs`, `configuration/local.rs`, `ErrorState.svelte`, `drag.js` của Tauri 2.11.
+
+- **Hàng 1, 2:** nút cảnh báo, sao chép, nút chính; Enter là ở lại. Bấm đóng lần nữa khi focus đã ra khỏi hộp thì về nút chính; focus còn trong hộp thì giữ nguyên (P-B13).
+- **Hàng 3:** có địa chỉ và không phải Soạn thảo thì ở lại, không đọc điểm Viết tiếp.
+- **Hàng 4, 5:** `diagnostics.sqlite3` nay ở `diagnostics/`; mở thư mục thì tạo nếu chưa có. Tệp cũ ở gốc để yên, nên lần mở đầu sau khi cập nhật không biết kết cục của lần chạy trước.
+- **Hàng 6, 9:** trạng thái `failed` của `VaultGate`. «Thử lại» gửi lại đúng yêu cầu cũ, cả khi không đọc được đường dẫn. P-G11 đặt liên kết dưới hàng nút bằng lớp `.below`.
+- **Hàng 7, 8:** mã chủ đề qua `theme=`, `sys` và mã lạ thì như trước. Quyền ở `capabilities/incident.json`.
+- **Bộ thử:** 21 ca `P-F28` ở Playwright, 6 ca `f28_` ở Rust; bảng hàng → ca ở thân PR.
+- **Ca cũ đổi kỳ vọng:** các tệp phiếu cho phép: `vault-gate`, `page-scroll`, `window-frame`, `incident`, `writing-flow`. Ngoài danh sách, vì tìm hộp Soạn thảo theo tiêu đề cũ hoặc thứ tự nút cũ: `save-retry.spec.js` (case 9), `pending-saves.spec.js` (case 10).
+- **Chỗ lệch bản sao:** ba nút không vừa một hàng ở hộp 420 px. Màn «Chưa mở được kho» chưa có trên A19, dựng theo khung 4b, 4c. Khung tạm, bản sao A19 `1798614438-7b78`; nợ hình ở `docs/phat-trien/no-hinh/P-F28.md`.
+- **Sửa sau duyệt vòng 1:** «Đã hiểu» bằng phím trả focus về trang; màn lỗi mở kho nêu thư mục vừa chọn; ổ đầy có câu ngắn riêng trong hộp đóng; trang ở lại không còn đọc điểm Viết tiếp.
+- **Đã lấy `main`** có đợt #1500, #1543; giữ cả luật của P-F18 (địa chỉ có tab của trang Truyện) ở `staysPut`.
+- **Người kiểm:** chưa làm.
+
+**Câu hỏi cho TL**
+
+1. App lưu xong trong lúc hộp còn mở thì tiêu đề «Chưa lưu được…» thành sai, nên hộp đổi sang «Đã lưu xong phần đang viết». Giữ câu này không?
+2. Mã Rust đọc `tokens.css` thì `tools/ci_scope.sh` phải liệt kê tệp đó, mà phiên làm không được sửa `tools/`. Nên «ca so hai bên» của hàng 7 thành hai ca ghi cố định cùng năm màu.
+
+**Đóng phiếu (TL, 30/12):** PR #1535 đã gộp vào `main` qua PR ghép #1589. Không còn mục nào; hàng 8f, 8g, 8h của P-F77 đã làm ở đây. Người kiểm trên Windows còn trống.

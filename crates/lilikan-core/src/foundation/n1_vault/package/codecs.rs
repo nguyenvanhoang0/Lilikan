@@ -217,6 +217,12 @@ pub trait RestoreCodec: Send + Sync {
         Ok(None)
     }
 
+    /// Cho `skip_record` một bản ghi con loại này cả khi cha là mới hay bản sao. Chỉ khai khi
+    /// thiếu nó vẫn là một kết quả đúng, vì cha mới thường mang đủ mọi thứ con cần.
+    fn may_skip_child(&self, _kind: &str) -> bool {
+        false
+    }
+
     /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
     /// Chỉ khai tham chiếu phải đi theo đầu Doc đã nhận ở kho đích. Các tham chiếu
     /// lịch sử hay nguồn độc lập tiếp tục dùng ánh xạ theo loại đã khai.

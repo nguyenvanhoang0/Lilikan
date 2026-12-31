@@ -142,6 +142,7 @@ export function marksOf(
         doc_id,
         revision_id,
         confirmed_utc_ms,
+        language_tag,
         revision_saved_utc_ms,
       }) => ({
         progress_id,
@@ -149,6 +150,7 @@ export function marksOf(
         doc_id,
         revision_id,
         confirmed_utc_ms,
+        language_tag,
         revision_saved_utc_ms,
       }),
     );
@@ -179,6 +181,7 @@ export function confirmMark(
     revision_id: req.revision_id ?? null,
     confirmed_utc_ms: now,
     revoked_utc_ms: null,
+    language_tag: req.language_tag,
     revision_saved_utc_ms: saved,
   });
 }

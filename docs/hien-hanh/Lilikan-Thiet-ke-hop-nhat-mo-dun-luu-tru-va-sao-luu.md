@@ -232,7 +232,7 @@ Phần vật lý nên dùng khóa ngoại đến bản ghi được bảo vệ n
 
 **Đầu nội dung và điểm cục bộ.** `doc_heads` giữ bản chính và mốc làm việc đã ghi bền. Gói phục hồi bảo toàn hai đầu cùng các revision cần thiết. Điểm Viết tiếp theo Doc và không gian giữ đích và neo cục bộ. Mở thường đọc bản chính. Viết tiếp kiểm điểm cục bộ theo [09 · Mở tài liệu và Viết tiếp](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Khi thiếu điểm hợp lệ, mở bản chính hoặc bản mới nhất trong nhánh theo lối dự phòng. Mốc làm việc từ gói vẫn mở được qua lịch sử phiên bản. Mốc đã rà, gửi hoặc đăng dùng revision đã ghim.
 
-Khi tác giả xác nhận đổi bản chính, chốt phần sửa rồi cập nhật lựa chọn và điểm Viết tiếp của Doc trong cùng giao dịch. Cập nhật điểm không gian nếu đang trỏ đúng Doc và nhánh. Khi mở, kiểm đích nội dung trước tọa độ. Điểm có đích hợp lệ nhưng hỏng neo dùng vị trí dự phòng trên cùng revision. Mở đích dự phòng hoặc không tìm được vị trí cần được ghi riêng khi đo.
+Khi tác giả xác nhận đổi bản chính, chốt phần sửa rồi cập nhật lựa chọn; chỗ viết và điểm Viết tiếp **ở yên** bản đang viết (chủ dự án chốt 31/12, đặc tả 09 «Ghi tiếp»). Khi mở, kiểm đích nội dung trước tọa độ. Điểm có đích hợp lệ nhưng hỏng neo dùng vị trí dự phòng trên cùng revision. Mở đích dự phòng hoặc không tìm được vị trí cần được ghi riêng khi đo.
 
 Bố cục và tập khung phụ đi cùng Doc chính giữ cục bộ theo Doc và ngữ cảnh. Khôi phục kiểm đúng đích, phiên bản, quyền và mô-đun đang bật cho từng khung. Quyền ghi tạm thời vẫn do lõi cấp lại. Mở khung phụ lúc khôi phục là sự kiện đọc, còn cách xếp Mở gần nhất chỉ dùng sự kiện mở thành công ở khung chính.
 
