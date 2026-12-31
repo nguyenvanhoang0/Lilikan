@@ -213,12 +213,14 @@
         />
       {:else}
         <div class="split">
-          <RelationMap
-            {profile}
-            {rows}
-            selected={picked.length > 0 ? selected : null}
-            onselect={(id: string | null) => (selected = id)}
-          />
+          <div class="diagram">
+            <RelationMap
+              {profile}
+              {rows}
+              selected={picked.length > 0 ? selected : null}
+              onselect={(id: string | null) => (selected = id)}
+            />
+          </div>
           <aside aria-label={t("relations.map.panel")}>
             <h2>
               {picked[0]
@@ -230,6 +232,7 @@
                 {board}
                 {profile}
                 rows={picked.length > 0 ? picked : rows}
+                level={3}
                 {writable}
                 {profileHref}
                 onedit={openEdit}
@@ -364,6 +367,10 @@
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
     gap: var(--space-4);
+  }
+
+  .diagram {
+    min-inline-size: 0;
   }
 
   aside {

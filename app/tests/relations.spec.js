@@ -20,6 +20,12 @@ const toast = (page) => page.locator("[data-toast]");
 const map = (page) => page.locator("[data-relation-map]");
 const mapNode = (page, id) => map(page).locator(`[data-node="${id}"]`);
 
+const centerNode = (page) => map(page).locator("[data-center]");
+const middleOf = ({ x, y, width, height }) => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
 async function open(page, id = HANH, query = "") {
   await page.goto(`/#/p/relations?id=${id}${query}`);
   await expect(tab(page)).toBeVisible();
@@ -76,12 +82,123 @@ test("all time shows five relations, each with its span", async ({ page }) => {
   await open(page);
   await expect(rows(page)).toHaveCount(5);
   await expect(rows(page).locator("[data-span]")).toHaveText([
+    "Luôn có",
+    "Luôn có",
+    "Chưa rõ → Bên kia mùa nước lớn",
     `${BRIDGE} → Còn tiếp diễn`,
     "Bên kia mùa nước lớn → Còn tiếp diễn",
-    "Chưa rõ → Bên kia mùa nước lớn",
-    "Luôn có",
-    "Luôn có",
   ]);
+});
+
+test("the list groups relations by tier and family", async ({ page }) => {
+  await open(page);
+  await expect(tab(page).locator("[data-tier]")).toHaveText([
+    "Cấu trúc",
+    "Nội tâm",
+  ]);
+  await expect(tab(page).locator("[data-family]")).toHaveText([
+    "Gia đình và tông môn",
+    "Vị trí và cấu thành",
+    "Thái độ và tình cảm",
+  ]);
+});
+
+test("case 1: a type without an inverse shows its direction on the map", async ({
+  page,
+}) => {
+  await open(page, LAMP);
+  await showMap(page);
+  const heads = map(page).locator("[data-arrow]");
+  await expect(heads).toHaveCount(1);
+  const reach = async () => {
+    const at = middleOf(await heads.boundingBox());
+    const to = (box) =>
+      Math.hypot(at.x - middleOf(box).x, at.y - middleOf(box).y);
+    return {
+      lamp: to(await centerNode(page).boundingBox()),
+      holder: to(await mapNode(page, SAU).boundingBox()),
+    };
+  };
+  // Đầu mũi tên nằm sát vật, không sát người giữ.
+  const lampSide = await reach();
+  expect(lampSide.lamp).toBeLessThan(lampSide.holder);
+});
+
+test("case 2: an attitude with an unknown bound does not look like none", async ({
+  page,
+}) => {
+  await open(page);
+  await button(
+    row(page, "kính trọng"),
+    "Sửa khoảng: Hạnh kính trọng Ông Sáu",
+  ).click();
+  await choose(page, dialog(page), "Từ", "Chưa rõ");
+  await choose(page, dialog(page), "Đến", BRIDGE);
+  await button(dialog(page), "Lưu").click();
+  await chooseMoment(page, "Bên kia mùa nước lớn");
+  await showMap(page);
+  const half = map(page).locator('[data-half="mine"]');
+  await expect(half).toHaveAttribute("data-uncertain", "true");
+  await expect(map(page).locator('[data-edge="mine"]')).toHaveText(
+    "kính trọng (chưa rõ)",
+  );
+  const dash = (target) =>
+    target.evaluate((line) => getComputedStyle(line).strokeDasharray);
+  const uncertain = await dash(half);
+  expect(uncertain).not.toBe("none");
+  // Ở «Cầu Bến Gió», Ông Sáu không còn thái độ nào khi gỡ «nghi ngờ».
+  await button(tab(page), "Gỡ: Ông Sáu nghi ngờ Hạnh").click();
+  await button(dialog(page), "Gỡ quan hệ").click();
+  const none = map(page).locator('[data-half="none"]');
+  await expect(none).toHaveCount(1);
+  expect(await dash(none)).not.toBe(uncertain);
+  await expect(tab(page).locator("[data-legend] li")).toHaveCount(5);
+});
+
+test("case 4: the map opens whole and the first zoom keeps its center", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  await showMap(page);
+  const frame = await map(page).boundingBox();
+  const inside = await map(page)
+    .locator("[data-node], [data-node] b, [data-node] small")
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const { left, right, top, bottom } = item.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }),
+    );
+  for (const box of inside) {
+    expect(box.left).toBeGreaterThanOrEqual(frame.x);
+    expect(box.top).toBeGreaterThanOrEqual(frame.y);
+    expect(box.right).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(box.bottom).toBeLessThanOrEqual(frame.y + frame.height);
+  }
+  const offCenter = async () => {
+    const node = middleOf(await centerNode(page).boundingBox());
+    const view = middleOf(frame);
+    return Math.hypot(node.x - view.x, node.y - view.y);
+  };
+  expect(await offCenter()).toBeLessThan(12);
+  const opened = Number(await map(page).getAttribute("data-zoom"));
+  await button(tab(page), "Phóng to").click();
+  await expect
+    .poll(async () => Number(await map(page).getAttribute("data-zoom")))
+    .toBeGreaterThan(opened);
+  expect(await offCenter()).toBeLessThan(12);
+});
+
+test("case 4: a map of three hundred opens readable around the profile", async ({
+  page,
+}) => {
+  await open(page, HANH, "&state=many");
+  await showMap(page);
+  await expect(map(page)).toHaveAttribute("data-zoom", "0.6");
+  const node = middleOf(await centerNode(page).boundingBox());
+  const view = middleOf(await map(page).boundingBox());
+  expect(Math.hypot(node.x - view.x, node.y - view.y)).toBeLessThan(12);
 });
 
 test("the two sides of an attitude differ at the chosen chapter and scene", async ({
@@ -369,7 +486,7 @@ test("three hundred relations drag, zoom and stay reachable", async ({
   expect(Math.round(to[1] - from[1])).toBe(120);
 
   await button(tab(page), "Phóng to").click();
-  await expect(map(page)).toHaveAttribute("data-zoom", "1.25");
+  await expect(map(page)).toHaveAttribute("data-zoom", "0.75");
   await button(tab(page), "Vừa khung").click();
   await expect
     .poll(async () => Number(await map(page).getAttribute("data-zoom")))
@@ -383,6 +500,7 @@ test("three hundred relations drag, zoom and stay reachable", async ({
 test("dragging from a profile does not select it", async ({ page }) => {
   await open(page);
   await showMap(page);
+  await button(tab(page), "Phóng to").click();
   const node = mapNode(page, SAU);
   const box = await node.boundingBox();
   await page.mouse.move(box.x + 20, box.y + 20);

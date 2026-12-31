@@ -1,18 +1,12 @@
-<!-- Mạng quan hệ quanh một hồ sơ (phiếu P-E37; A18 `.rq-cv`): kéo hai chiều bằng chuột, phóng bằng nút hoặc Ctrl + lăn.
-     Bàn phím: một điểm dừng Tab cho cả sơ đồ, phím mũi tên chuyển giữa các hồ sơ. -->
+<!-- Mạng quan hệ quanh một hồ sơ (phiếu P-E37; A18 `.rq-cv`), kèm chú giải các dấu trên cạnh (phiếu P-E64). -->
 <script lang="ts">
-  import { tick } from "svelte";
   import { t } from "../../i18n/translate";
-  import Button from "../../ui/basic/Button.svelte";
+  import DiagramFrame from "./DiagramFrame.svelte";
   import { typeName } from "./labels";
   import {
     CENTER_RADIUS,
-    clampZoom,
-    MAX_ZOOM,
-    MIN_ZOOM,
     NODE_RADIUS,
     relationMap,
-    ZOOM_STEP,
     type MapEdge,
     type MapLabel,
   } from "./map";
@@ -28,112 +22,22 @@
 
   let { profile, rows, selected, onselect }: Props = $props();
 
-  // Di chuột quá chừng này mới là kéo, chưa tới thì vẫn là bấm.
-  const DRAG_START = 4;
+  const LEGEND = ["mine", "theirs", "none", "uncertain", "arrow"] as const;
 
-  let canvas = $state<HTMLElement>();
-  let zoom = $state(1);
   let active = $state(0);
-  let drag = $state<{
-    id: number;
-    x: number;
-    y: number;
-    left: number;
-    top: number;
-    moved: boolean;
-  } | null>(null);
 
   const map = $derived(relationMap(rows));
   const center = $derived(map.size / 2);
   const current = $derived(Math.min(active, map.nodes.length));
 
-  // Đưa hồ sơ đang mở về giữa khi mở sơ đồ và khi cỡ sơ đồ đổi.
-  $effect(() => {
-    if (map.size > 0 && canvas) centerView(canvas);
-  });
-
-  function centerView(view: HTMLElement): void {
-    view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
-    view.scrollTop = (view.scrollHeight - view.clientHeight) / 2;
-  }
-
-  // Giữ nguyên điểm đang ở giữa khung khi phóng.
-  async function setZoom(next: number): Promise<void> {
-    const view = canvas;
-    if (!view) return;
-    const before = zoom;
-    const x = (view.scrollLeft + view.clientWidth / 2) / before;
-    const y = (view.scrollTop + view.clientHeight / 2) / before;
-    zoom = clampZoom(next);
-    await tick();
-    view.scrollLeft = x * zoom - view.clientWidth / 2;
-    view.scrollTop = y * zoom - view.clientHeight / 2;
-  }
-
-  async function fit(): Promise<void> {
-    if (!canvas) return;
-    zoom = clampZoom(
-      Math.min(
-        1,
-        canvas.clientWidth / map.size,
-        canvas.clientHeight / map.size,
-      ),
-    );
-    await tick();
-    centerView(canvas);
-  }
-
-  function onwheel(event: WheelEvent): void {
-    if (!event.ctrlKey) return;
-    event.preventDefault();
-    void setZoom(event.deltaY < 0 ? zoom * ZOOM_STEP : zoom / ZOOM_STEP);
-  }
-
-  function onpointerdown(event: PointerEvent): void {
-    if (event.button !== 0 || !canvas) return;
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      left: canvas.scrollLeft,
-      top: canvas.scrollTop,
-      moved: false,
-    };
-  }
-
-  function onpointermove(event: PointerEvent): void {
-    if (!drag || !canvas || event.pointerId !== drag.id) return;
-    const x = event.clientX - drag.x;
-    const y = event.clientY - drag.y;
-    if (!drag.moved) {
-      if (Math.hypot(x, y) < DRAG_START) return;
-      drag.moved = true;
-      // Từ đây sự kiện `click` thuộc về khung, nên thả chuột trên một hồ sơ không chọn nó.
-      canvas.setPointerCapture(drag.id);
-    }
-    canvas.scrollLeft = drag.left - x;
-    canvas.scrollTop = drag.top - y;
-  }
-
-  function endDrag(): void {
-    drag = null;
-  }
-
-  async function onkeydown(event: KeyboardEvent): Promise<void> {
-    const last = map.nodes.length;
-    const next = {
-      ArrowRight: current + 1,
-      ArrowDown: current + 1,
-      ArrowLeft: current - 1,
-      ArrowUp: current - 1,
-      Home: 0,
-      End: last,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    active = (next + last + 1) % (last + 1);
-    await tick();
-    canvas?.querySelector<HTMLElement>("button[tabindex='0']")?.focus();
+  function labelText(label: MapLabel): string {
+    return label.rows
+      .map((row) =>
+        row.presence === "uncertain"
+          ? t("relations.map.uncertain", { relation: row.label })
+          : row.label,
+      )
+      .join(" · ");
   }
 </script>
 
@@ -144,6 +48,7 @@
     class="half"
     class:far={edge.far}
     data-half={edge[side] ? side : "none"}
+    data-uncertain={edge[side]?.uncertain}
     x1={from.x}
     y1={from.y}
     x2={to.x}
@@ -156,189 +61,127 @@
     <span
       class="edge"
       data-edge={kind}
-      title={label.text}
+      title={labelText(label)}
       style:left="{label.x}px"
       style:top="{label.y}px"
     >
-      {label.text}
+      {labelText(label)}
     </span>
   {/if}
 {/snippet}
 
-<div class="frame">
-  <div
-    class="zoom"
-    role="group"
-    aria-label={t("relations.map.zoom", { percent: Math.round(zoom * 100) })}
+<DiagramFrame
+  label={t("relations.map.label", { profile: profile.title })}
+  head={t("relations.map.head", {
+    profile: profile.title,
+    count: map.nodes.length,
+  })}
+  width={map.size}
+  height={map.size}
+  focus={{ x: center, y: center }}
+  count={map.nodes.length + 1}
+  bind:active={() => current, (next) => (active = next)}
+>
+  <svg width={map.size} height={map.size} aria-hidden="true">
+    {#each map.nodes as { profile: other, edge } (other.profile_id)}
+      {#if edge.mine || edge.theirs}
+        {@render half(edge, "mine")}
+        {@render half(edge, "theirs")}
+      {:else}
+        <line
+          class:far={edge.far}
+          data-uncertain={edge.facts?.uncertain}
+          x1={edge.from.x}
+          y1={edge.from.y}
+          x2={edge.to.x}
+          y2={edge.to.y}
+        />
+      {/if}
+      {#each edge.arrows as { towards, points } (towards)}
+        <polygon {points} data-arrow={towards} />
+      {/each}
+    {/each}
+  </svg>
+  {#each map.nodes as { profile: other, edge } (other.profile_id)}
+    {@render text(edge.facts, "facts")}
+    {@render text(edge.mine, "mine")}
+    {@render text(edge.theirs, "theirs")}
+  {/each}
+  <button
+    type="button"
+    class="node center"
+    data-center
+    tabindex={current === 0 ? 0 : -1}
+    aria-pressed={selected === null}
+    style:left="{center}px"
+    style:top="{center}px"
+    style:inline-size="{CENTER_RADIUS * 2}px"
+    style:block-size="{CENTER_RADIUS * 2}px"
+    onfocus={() => (active = 0)}
+    onclick={() => onselect(null)}
   >
-    <Button
-      label={t("relations.map.zoom_out")}
-      disabled={zoom <= MIN_ZOOM}
-      onclick={() => void setZoom(zoom / ZOOM_STEP)}
-    />
-    <Button
-      label={t("relations.map.zoom_in")}
-      disabled={zoom >= MAX_ZOOM}
-      onclick={() => void setZoom(zoom * ZOOM_STEP)}
-    />
-    <Button label={t("relations.map.fit")} onclick={() => void fit()} />
-    <span class="count">
-      {t("relations.map.head", {
-        profile: profile.title,
-        count: map.nodes.length,
+    <b>{profile.title}</b>
+  </button>
+  {#each map.nodes as node, index (node.profile.profile_id)}
+    <button
+      type="button"
+      class="node"
+      class:above={node.y < center}
+      data-node={node.profile.profile_id}
+      tabindex={current === index + 1 ? 0 : -1}
+      aria-pressed={selected === node.profile.profile_id}
+      aria-label={t("relations.map.node", {
+        profile: node.profile.title,
+        relations: node.rows
+          .map((row) =>
+            row.incoming
+              ? t("relations.sentence", {
+                  source: node.profile.title,
+                  type: row.label,
+                  target: profile.title,
+                })
+              : row.label,
+          )
+          .join(", "),
       })}
-    </span>
-  </div>
-  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div
-    bind:this={canvas}
-    class="canvas"
-    class:dragging={drag?.moved}
-    role="group"
-    aria-label={t("relations.map.label", { profile: profile.title })}
-    data-relation-map
-    data-zoom={zoom}
-    {onwheel}
-    {onpointerdown}
-    {onpointermove}
-    onpointerup={endDrag}
-    onpointercancel={endDrag}
-    onkeydown={(event: KeyboardEvent) => void onkeydown(event)}
-  >
-    <div
-      class="extent"
-      style:inline-size="{map.size * zoom}px"
-      style:block-size="{map.size * zoom}px"
+      style:left="{node.x}px"
+      style:top="{node.y}px"
+      style:inline-size="{NODE_RADIUS * 2}px"
+      style:block-size="{NODE_RADIUS * 2}px"
+      onfocus={() => (active = index + 1)}
+      onclick={() => onselect(node.profile.profile_id)}
     >
-      <div
-        class="layer"
-        style:inline-size="{map.size}px"
-        style:block-size="{map.size}px"
-        style:transform="scale({zoom})"
-      >
-        <svg width={map.size} height={map.size} aria-hidden="true">
-          {#each map.nodes as { profile: other, edge, rows: group } (other.profile_id)}
-            {#if edge.mine || edge.theirs}
-              {@render half(edge, "mine")}
-              {@render half(edge, "theirs")}
-            {:else}
-              <line
-                class:far={edge.far}
-                class:uncertain={group.every(
-                  ({ presence }) => presence === "uncertain",
-                )}
-                x1={edge.from.x}
-                y1={edge.from.y}
-                x2={edge.to.x}
-                y2={edge.to.y}
-              />
-            {/if}
-          {/each}
-        </svg>
-        {#each map.nodes as { profile: other, edge } (other.profile_id)}
-          {@render text(edge.facts, "facts")}
-          {@render text(edge.mine, "mine")}
-          {@render text(edge.theirs, "theirs")}
-        {/each}
-        <button
-          type="button"
-          class="node center"
-          tabindex={current === 0 ? 0 : -1}
-          aria-pressed={selected === null}
-          style:left="{center}px"
-          style:top="{center}px"
-          style:inline-size="{CENTER_RADIUS * 2}px"
-          style:block-size="{CENTER_RADIUS * 2}px"
-          onfocus={() => (active = 0)}
-          onclick={() => onselect(null)}
-        >
-          <b>{profile.title}</b>
-        </button>
-        {#each map.nodes as node, index (node.profile.profile_id)}
-          <button
-            type="button"
-            class="node"
-            class:above={node.y < center}
-            data-node={node.profile.profile_id}
-            tabindex={current === index + 1 ? 0 : -1}
-            aria-pressed={selected === node.profile.profile_id}
-            aria-label={t("relations.map.node", {
-              profile: node.profile.title,
-              relations: node.rows
-                .map((row) =>
-                  row.incoming
-                    ? t("relations.sentence", {
-                        source: node.profile.title,
-                        type: row.label,
-                        target: profile.title,
-                      })
-                    : row.label,
-                )
-                .join(", "),
-            })}
-            style:left="{node.x}px"
-            style:top="{node.y}px"
-            style:inline-size="{NODE_RADIUS * 2}px"
-            style:block-size="{NODE_RADIUS * 2}px"
-            onfocus={() => (active = index + 1)}
-            onclick={() => onselect(node.profile.profile_id)}
-          >
-            <b>{node.profile.title}</b>
-            <small>{typeName(node.profile.type_code)}</small>
-          </button>
-        {/each}
-      </div>
-    </div>
-  </div>
-</div>
+      <b>{node.profile.title}</b>
+      <small>{typeName(node.profile.type_code)}</small>
+    </button>
+  {/each}
+</DiagramFrame>
+<ul class="legend" aria-label={t("relations.legend.label")} data-legend>
+  {#each LEGEND as mark (mark)}
+    <li>
+      <svg class="sign" viewBox="0 0 32 12" aria-hidden="true">
+        {#if mark === "arrow"}
+          <line x1="0" y1="6" x2="22" y2="6" />
+          <polygon points="32,6 20,0 20,12" />
+        {:else}
+          <line
+            class="half"
+            data-half={mark === "uncertain" ? "mine" : mark}
+            data-uncertain={mark === "uncertain"}
+            x1="2"
+            y1="6"
+            x2="30"
+            y2="6"
+          />
+        {/if}
+      </svg>
+      {t(`relations.legend.${mark}`, { profile: profile.title })}
+    </li>
+  {/each}
+</ul>
 
 <style>
-  .frame {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-inline-size: 0;
-  }
-
-  .zoom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .count {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-  }
-
-  .canvas {
-    block-size: calc(var(--space-8) * 8);
-    overflow: auto;
-    overscroll-behavior: contain;
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background: var(--color-bg);
-    cursor: grab;
-  }
-
-  .canvas.dragging {
-    cursor: grabbing;
-    user-select: none;
-  }
-
-  .extent {
-    position: relative;
-    overflow: hidden;
-    margin-inline: auto;
-  }
-
-  .layer {
-    position: relative;
-    transform-origin: 0 0;
-  }
-
-  svg {
+  svg:not(.sign) {
     position: absolute;
     inset: 0;
   }
@@ -348,9 +191,18 @@
     stroke-width: 2;
   }
 
-  line.uncertain,
+  polygon {
+    fill: var(--color-text-soft);
+  }
+
   .half[data-half="none"] {
     stroke-dasharray: 5 5;
+  }
+
+  /* Chấm tròn: chưa rõ ở mốc này, khác nét đứt là không có thái độ. */
+  line[data-uncertain="true"] {
+    stroke-dasharray: 0.1 9;
+    stroke-linecap: round;
   }
 
   .half[data-half="mine"] {
@@ -368,6 +220,29 @@
   .half.far[data-half] {
     stroke-width: 1;
     opacity: 0.5;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    list-style: none;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .sign {
+    inline-size: var(--space-6);
+    block-size: var(--space-3);
   }
 
   .edge {

@@ -95,8 +95,9 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Phần 1: bốn chỗ sửa kèm của P-E37 (ca 1–4), tầng và họ ở danh sách
+- [ ] Phần 2: ô «Cách xem», gia đình và xưng hô (ca 5, 6, 7, 9, 10, 11)
+- [ ] Phần 3: cấp bậc, kỹ năng, nơi chốn (ca 7, 8), tình huống `many` đủ 80 người và 300 kỹ năng
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -114,4 +115,36 @@ Lệnh thật ([P-E38](P-E38-noi-man-quan-he.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** làm dở, phiếu giữ `dang_lam`, PR nháp. Phiên 1 dừng ở mốc ngữ cảnh ([phien-code.md](../quy-trinh/phien-code.md) §3). Đã đọc 18/18.
+
+**Đã làm (Phần 1).**
+
+- Loại không có tên ngược có đầu mũi tên ở phía đích.
+- Thái độ chưa rõ vẽ chấm, nhãn thêm «(chưa rõ)»; nét đứt chỉ còn nghĩa «không có thái độ». Nửa cạnh chia theo `source_id`.
+- Sơ đồ mở vừa khung, không dưới 0,6; phóng giữ tâm. Có chú giải.
+- Danh sách có tiêu đề tầng, họ; `RelationType` có `family_no`.
+
+| Ca | Bộ thử | Trên mã cũ |
+|---|---|---|
+| 1, 2, 4 | `relations.spec.js` «case 1», «case 2», hai ca «case 4» | đỏ, đã chạy |
+| 3 | `relations.test.js` «case 3» | đỏ, đã chạy |
+| Tầng, họ | «the list groups relations by tier and family» | đỏ, đã chạy |
+
+Đổi kỳ vọng của P-E37: «all time shows five relations» (thứ tự dòng), hai ca kéo (cỡ mở đã khác 1).
+
+**Điểm nối cho phiên sau.**
+
+- `DiagramFrame.svelte`: khung kéo, phóng, phím mũi tên. Truyền `width`, `height`, `focus`, `count`, `bind:active`; nút đang đứng mang `tabindex="0"`. Dùng lại cho cây gia đình và cây kỹ năng.
+- `groupByFamily` ở `relations.ts`; chữ họ ở `relations.family.<số>`.
+- `presenceAt` trả `absent` cho cả «chưa tới» lẫn «đã hết»: cây cần phép tách `former`.
+- Cha Hạnh, Mẹ Hạnh có `variant: null` trong bộ mẫu: khi đếm cha mẹ ruột coi như «ruột».
+- `RelationsTab` đang che cả tab khi `!hasAny`; ca 7 cần đưa câu trống vào từng cách xem.
+- Bậc, kỹ năng của bộ mẫu đều bắt đầu ở Chương, nên bảng tính sẵn theo Chương dùng được cho cảnh của Chương đó.
+
+**Chỗ lệch bản sao.** Chú giải dùng năm dấu của mức Cơ bản, chưa có màu theo từng thái độ như A18.
+
+**Câu hỏi cho TL.**
+
+1. Ca 11, «vợ của em chồng» không xảy ra được trong cây của Hạnh ở bộ mẫu, vì Hạnh chưa có chồng và phiếu chỉ tính xưng hô cho Hạnh. Đề xuất: «cha của ông nội» thử ở `many`, câu kia thử ở bộ thử hàm dựng chữ.
+
+**Chưa làm:** Phần 2, Phần 3, tệp nợ hình, ô Người kiểm.

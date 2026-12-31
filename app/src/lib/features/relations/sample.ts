@@ -63,6 +63,7 @@ function sampleTypes(): Map<string, RelationType> {
   const stored = SAMPLE_WORKSPACE.rel_types.map((type) => ({
     type_id: type.type_id,
     code: type.builtin_code,
+    family_no: type.family_no,
     name: type.name,
     inverse_name: type.inverse_name,
     directed: type.directed === 1,

@@ -20,6 +20,8 @@ export interface Span {
 export interface RelationType {
   readonly type_id: string;
   readonly code: string | null;
+  // Số họ ở đặc tả 30/11 §4.2.
+  readonly family_no: number;
   readonly name: string;
   readonly inverse_name: string | null;
   readonly directed: boolean;
@@ -231,6 +233,37 @@ export function rowsFor(
       },
     ];
   });
+}
+
+// Thứ tự của bảng họ ở đặc tả 30/11 §4.2; họ 17 «Khác» cuối danh sách và không có tầng.
+const TIERS = [
+  { tier: "structure", families: [5, 10, 11, 12, 13, 1] },
+  { tier: "social", families: [2, 3, 4, 6, 9, 8, 15] },
+  { tier: "inner", families: [7, 14, 16] },
+  { tier: null, families: [17] },
+] as const;
+
+export interface FamilyGroup {
+  readonly family_no: number;
+  readonly rows: readonly RelationRow[];
+}
+
+export interface TierGroup {
+  readonly tier: "structure" | "social" | "inner" | null;
+  readonly families: readonly FamilyGroup[];
+}
+
+// Trong một họ giữ thứ tự tạo.
+export function groupByFamily(rows: readonly RelationRow[]): TierGroup[] {
+  return TIERS.map(({ tier, families }) => ({
+    tier,
+    families: families
+      .map((family_no) => ({
+        family_no,
+        rows: rows.filter(({ type }) => type.family_no === family_no),
+      }))
+      .filter((family) => family.rows.length > 0),
+  })).filter(({ families }) => families.length > 0);
 }
 
 export function attitudesBetween(

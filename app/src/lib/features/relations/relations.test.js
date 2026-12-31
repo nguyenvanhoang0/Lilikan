@@ -40,6 +40,7 @@ const type = (type_id, name, inverse_name, from_types, to_types, more = {}) => [
     code: type_id,
     name,
     inverse_name,
+    family_no: 5,
     directed: true,
     half_edge: false,
     variants: null,
@@ -213,4 +214,27 @@ test("three hundred profiles never share a place on the map", () => {
     for (const b of nodes.slice(index + 1))
       assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 140);
   }
+});
+
+test("case 3: an attitude named from both ends stays on its owner's half", () => {
+  const admired = {
+    ...board,
+    types: new Map([
+      ...board.types,
+      type(
+        "admire",
+        "mến mộ",
+        "được mến mộ bởi",
+        ["character"],
+        ["character"],
+        {
+          half_edge: true,
+        },
+      ),
+    ]),
+    relations: [relation("r6", "admire", "sau", "hanh")],
+  };
+  const [node] = relationMap(rowsFor(admired, "hanh", null)).nodes;
+  assert.equal(node.edge.mine, null);
+  assert.equal(node.edge.theirs.rows[0].label, "được mến mộ bởi");
 });
