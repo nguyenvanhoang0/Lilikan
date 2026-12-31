@@ -24,6 +24,8 @@
     busy?: boolean;
     // Hộp đổi tên: bôi sẵn chữ cũ để gõ đè được ngay (phiếu P-F42). Mặc định con trỏ ở cuối chữ.
     selectOnOpen?: boolean;
+    // Hộp hỏi hay báo kết quả: con trỏ ở nút chính, Enter là đi tiếp (phiếu P-F42).
+    primaryOnOpen?: boolean;
     // Gọi khi người dùng đóng bằng Esc hoặc nút ×; nơi dùng coi như Hủy.
     oncancel?: () => void;
     children: Snippet;
@@ -36,6 +38,7 @@
     size = "confirm",
     busy = false,
     selectOnOpen = false,
+    primaryOnOpen = false,
     oncancel,
     children,
     footer,
@@ -46,7 +49,8 @@
   const focus = new ModalFocus();
 
   $effect(() => {
-    if (dialog) focus.sync(dialog, open, selectOnOpen);
+    const start = primaryOnOpen ? "primary" : selectOnOpen ? "select" : "field";
+    if (dialog) focus.sync(dialog, open, start);
   });
 
   function cancel(): void {

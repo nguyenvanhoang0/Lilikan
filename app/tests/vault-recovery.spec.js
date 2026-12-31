@@ -59,12 +59,20 @@ test("ca 8: the status bar says backups are paused and reconnects without leavin
   const url = page.url();
   await paused(page).click();
   await expect(dialog(page)).toContainText("Không thấy thư mục kho");
-  // Đúng ba lối của màn 4c, «Chỉ chỗ mới…» là nút chính ở cuối.
+  // Đúng ba lối của màn 4c: «Chỉ chỗ mới…» là nút chính và nhận focus, «Dựng lại bộ tệp…» là dòng dưới
+  // (phiếu P-F42, hàng 6e).
   await expect(dialog(page).locator("footer button")).toHaveText([
     "Để sau, vẫn viết",
-    "Dựng lại bộ tệp từ bản làm việc…",
     "Chỉ chỗ mới…",
+    "Dựng lại bộ tệp từ bản làm việc…",
   ]);
+  await expect(button(dialog(page), "Chỉ chỗ mới…")).toBeFocused();
+  const top = async (name) =>
+    (await button(dialog(page), name).boundingBox()).y;
+  expect(await top("Chỉ chỗ mới…")).toBe(await top("Để sau, vẫn viết"));
+  expect(await top("Dựng lại bộ tệp từ bản làm việc…")).toBeGreaterThan(
+    await top("Chỉ chỗ mới…"),
+  );
   await button(dialog(page), "Để sau, vẫn viết").click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(paused(page)).toBeFocused();
@@ -74,6 +82,7 @@ test("ca 8: the status bar says backups are paused and reconnects without leavin
   await paused(page).click();
   await button(dialog(page), "Chỉ chỗ mới…").click();
   await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");
+  await expect(button(dialog(page), "Xong")).toBeFocused();
   await expect(dialog(page)).toContainText(NEW_FOLDER);
   await expect(paused(page)).toHaveCount(0);
   const reports = (await requests(page, "vaultBackupAuto")).slice(reported);
@@ -100,6 +109,7 @@ test("ca 8: rebuilding from the studio stays in the studio, also when it is dism
   await button(dialog(page), "Chọn…").click();
   await button(dialog(page), "Dựng lại").click();
   await expect(dialog(page)).toContainText("Đã dựng lại bộ tệp kho");
+  await expect(button(dialog(page), "Xong")).toBeFocused();
   await button(dialog(page), "Xong").click();
   await expect(paused(page)).toHaveCount(0);
   await expect(editor(page)).toContainText("Nước lên chậm.");

@@ -197,6 +197,7 @@
 {#if askShown}
   <Dialog
     bind:open={ask}
+    primaryOnOpen
     title={t("shell.vault.missing_title")}
     size="medium"
     busy={pending}
@@ -216,20 +217,24 @@
         }}
       />
       <Button
-        label={t("settings.recovery.rebuild")}
+        variant="primary"
+        label={t("settings.recovery.relink")}
+        busy={pending}
+        onclick={() => void recover("relink")}
+      />
+      <!-- Lối phụ là dòng liên kết dưới hàng nút, như màn 4c (HD-333). -->
+      <button
+        type="button"
+        class="link"
         disabled={pending}
         onclick={() => {
           ask = false;
           asked = true;
           rebuild = true;
         }}
-      />
-      <Button
-        variant="primary"
-        label={t("settings.recovery.relink")}
-        busy={pending}
-        onclick={() => void recover("relink")}
-      />
+      >
+        {t("settings.recovery.rebuild")}
+      </button>
     {/snippet}
   </Dialog>
 {/if}
@@ -274,6 +279,7 @@
   {@const presentation = backupError(error)}
   <Dialog
     bind:open={failureOpen}
+    primaryOnOpen
     title={error.code === "vault.id_mismatch"
       ? t("settings.recovery.mismatch")
       : t("settings.backup.error_title")}
@@ -306,6 +312,7 @@
 {#if result !== null}
   <Dialog
     bind:open={resultOpen}
+    primaryOnOpen
     title={t(
       retryKind === "relink"
         ? "settings.recovery.relinked"
@@ -340,6 +347,24 @@
     padding: calc(var(--space-1) + var(--border-width)) var(--space-3);
     border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
+  }
+  .link {
+    flex-basis: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    font-weight: var(--font-weight-strong);
+    text-align: end;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
   p,
   span {

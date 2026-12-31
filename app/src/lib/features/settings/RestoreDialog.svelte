@@ -252,6 +252,7 @@
 {#if restored !== null}
   {@const folder = restored}
   <Dialog
+    primaryOnOpen
     open
     title={t("settings.restore.complete")}
     size="medium"

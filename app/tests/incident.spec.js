@@ -959,3 +959,28 @@ test("P-F28 row 3: a page that stays put does not wait for the resume point", as
   ).toBeVisible();
   await expect(banner(page, restored)).toBeVisible();
 });
+
+// Phiếu P-F42, hàng 5c: trang rộng hết cửa sổ thì dải cũng vậy.
+for (const [name, hash, narrow] of [
+  ["Search", "#/search", false],
+  ["Settings", "#/settings", false],
+  ["the Library", "#/", true],
+]) {
+  test(`the notice after a reload ${narrow ? "keeps" : "drops"} the reading width on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockIncident(page);
+    await page.goto(`/${hash}`);
+    await setIncident(page, 1, "clean");
+    const notice = banner(page, restored);
+    await expect(notice).toBeVisible();
+    const pane = await page.locator("[data-scroll-pane]").boundingBox();
+    const box = await notice.boundingBox();
+    const left = box.x - pane.x;
+    const right = pane.x + pane.width - box.x - box.width;
+    if (narrow) expect(right).toBeGreaterThan(100);
+    // Lề hai bên bằng nhau; thanh cuộn được phép chiếm chỗ ở mép phải.
+    else expect(Math.abs(right - left)).toBeLessThanOrEqual(20);
+  });
+}

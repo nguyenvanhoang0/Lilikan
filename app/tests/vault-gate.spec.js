@@ -1213,6 +1213,8 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   await expect(button(dialog, "Vẫn tạo kho mới")).toHaveCount(0);
   await restoreFrom(page);
   await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  // Hộp báo kết quả: Enter là đi tiếp (phiếu P-F42, hàng 6f).
+  await expect(button(page, "Mở kho mới")).toBeFocused();
   await button(page, "Mở kho mới").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [restore] = await page.evaluate(() => window.restoreRequests);
@@ -1227,8 +1229,8 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   expect(requests.some((req) => req.create_new)).toBe(false);
 });
 
-for (const [name, results, lastOpened, trigger, title, primary] of [
-  ["4a", [cancelled], folder(recent), "Mở kho…", closedHeading, "Mở kho…"],
+for (const [name, results, lastOpened, trigger, title] of [
+  ["4a", [cancelled], folder(recent), "Mở kho…", closedHeading],
   [
     "4b",
     [error("vault.locked", true)],
@@ -1238,23 +1240,14 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
       page.getByRole("heading", {
         name: "Kho đang bị một chương trình khác giữ",
       }),
-    "Thử lại",
   ],
-  [
-    "4c",
-    [missing],
-    folder(recent),
-    "Mở kho khác…",
-    missingHeading,
-    "Mở kho khác…",
-  ],
+  ["4c", [missing], folder(recent), "Mở kho khác…", missingHeading],
   [
     "4c with an open workspace",
     [opened(false)],
     folder(recent),
     "Mở kho khác…",
     missingHeading,
-    "Chỉ chỗ mới…",
   ],
   [
     "the general error screen",
@@ -1263,7 +1256,6 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     "Mở kho khác…",
     (page) =>
       page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
-    "Thử lại",
   ],
 ]) {
   test(`P-E71 asks before creating and cancels back to ${name} (2)`, async ({
@@ -1281,12 +1273,14 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     await button(page, trigger).click();
     const dialog = asked(page, CREATE_HERE);
     await expect(dialog).toBeVisible();
+    await expect(button(dialog, "Tạo kho mới")).toBeFocused();
     expect(await vaultCalls(page)).toHaveLength(2);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(title(page)).toBeVisible();
     expect(await page.locator("main").innerText()).toBe(before);
-    if (primary !== null) await expect(button(page, primary)).toBeFocused();
+    // Hủy thì về đúng nút đã bấm (phiếu P-F42, hàng 6f).
+    await expect(button(page, trigger)).toBeFocused();
     if (name === "4c with an open workspace") {
       await button(page, "Để sau, vẫn viết").click();
       await expect(libraryHeading(page)).toBeVisible();

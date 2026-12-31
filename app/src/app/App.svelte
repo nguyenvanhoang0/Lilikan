@@ -389,7 +389,8 @@
   let vaultItemsError = $state.raw<AppError | null>(null);
   let vaultItemsRead = 0;
   const currentVault = $derived(vaultItems.find((item) => item.is_current));
-  let gateView = $state<{ focusPrimary: () => void }>();
+  let gateView = $state<{ focusBack: () => void }>();
+  let gatePressed = $state<string | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
@@ -1798,11 +1799,11 @@
     });
   }
 
-  // Hộp vừa đóng: focus về nút chính của màn phía sau.
+  // Hộp vừa đóng: focus về nút đã mở nó ở màn phía sau.
   async function focusBehindVaultDialog() {
     await tick();
     if (vaultQuestion !== null || restoreOpen) return;
-    if (gateView) gateView.focusPrimary();
+    if (gateView) gateView.focusBack();
     else if (pane) focusPane(pane);
   }
 
@@ -1953,6 +1954,7 @@
         >
           <VaultGate
             bind:this={gateView}
+            bind:pressed={gatePressed}
             screen={vaultGate}
             folder={vaultGate === "closed"
               ? vaultTargets?.last_opened?.folder_exists

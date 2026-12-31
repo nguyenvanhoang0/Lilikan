@@ -60,7 +60,7 @@
   });
 </script>
 
-<Dialog open {title} size="medium" {oncancel}>
+<Dialog open primaryOnOpen {title} size="medium" {oncancel}>
   <p class="path">{folder}</p>
   {#if backup.kind === "library"}
     <p>{summary}</p>

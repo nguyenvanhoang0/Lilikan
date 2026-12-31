@@ -142,9 +142,9 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính (còn 6e, 6f và các ca nêu ở Bàn giao)
-- [ ] Phần 3 (có mã, còn ca hàng 4, 5)
+- [x] Ca đỏ theo Bảng ca (Phần chính, Phần 3)
+- [x] Phần chính
+- [x] Phần 3
 - [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -162,15 +162,15 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-**Dừng giữa chừng ở mốc 150k token; phiếu giữ `dang_lam`, PR giữ nháp.**
+**Dừng giữa chừng ở mốc 150k token (phiên thứ hai); phiếu giữ `dang_lam`, PR giữ nháp. Còn cả Phần 2.**
 
-- **Đã đọc** 14/14. Đọc thêm phần kiểu của các thành phần ở Phạm vi, `modal.ts`, `Floating.svelte` (chỗ đặt trần bề rộng).
-- **Đã có mã:** hàng 1, 2 đến 2l, 3, 4, 4c, 5, 5b, 5c, 6, 6b, 6c, 6d, 7; Phần 3 hàng 1 đến 5; ô `Picker` khi khóa nhạt viền, nhãn giữ đủ chữ. Dải báo đổi ở `ViewStateNotice`, `MoveSteps`, `DraftSteps`, `TimelineTab`, `ToolsetPage`, `ProfileEditor`, `ItemDialog`, `AssignKeyDialog`, hai `Band`, `NewTimelineDialog`.
-- **Có ca** (`app/tests/shared-controls.spec.js`, mười ca, đỏ cả mười trên mã cũ): 1, 2, 2d, 2e, 2f, 4, 6, 6c, 6d, Phần 3 hàng 1 đến 3.
-- **Có mã, chưa có ca:** 2f2, 2g, 2h, 2i, 2k, 2l, 3, 4c, 5, 5b, 5c, 6b, 7, ✓ ở `StoryDialog`, `AttachDialog`, Phần 3 hàng 4, 5.
-- **Chưa làm:** 6e, 6f; 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ); **cả Phần 2**.
+- **Đã đọc** 14/14 (phiên đầu). Đọc thêm: `VaultGate`, `VaultQuestion`, `VaultFolderRecovery`, `RestoreDialog`, luồng hỏi thư mục ở `App.svelte` (hàng 6e, 6f sửa đúng các tệp này).
+- **Xong, có ca đỏ trên mã cũ:** mọi hàng Phần chính (trừ 4b của P-F45) và Phần 3. Ca ở `shared-controls.spec.js` (trang catalog), `shared-controls-pages.spec.js` (trên màn), `incident.spec.js` (5c; ca Thư viện là hồi quy), `vault-gate.spec.js`, `vault-recovery.spec.js` (6e, 6f), `wiki-sharing.spec.js` (✓ ở `StoryDialog`), `save-retry.spec.js` (Phần 3 hàng 5).
+- **Chưa có ca riêng:** dấu «Đang sao lưu» khác hình ở hàng 2l; làm cùng Phần 2.
+- **6e, 6f:** `Dialog` thêm `primaryOnOpen` (con trỏ ở nút chính; nút đó mờ thì tới nút đầu trong thân hộp, hàng 9b dùng được). `VaultGate` nhớ nút vừa bấm qua `pressed` vì màn dựng lại trong lúc mở kho; hủy thì về nút đó. Ca `P-E71 asks before creating…` đổi kỳ vọng.
+- **Chưa làm:** **cả Phần 2**; 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ).
 - **Chỗ lệch bản sao:** hàng 7, A22 vẽ mờ 50 %, mã dùng chữ `--color-text-muted`. Màu thẻ: «Màu mặc định» `#8A958D` của A22 dưới 3 : 1 ở bốn chủ đề sáng nên tối đi một chút; ở Tối thì Xanh lam, Đỏ gạch, Tím sáng lên một chút.
-- **Kiểm:** 3.225 ca giao diện đã chạy đều xanh: chạy cả bộ một lượt rồi chạy lại riêng các ca đỏ. Bốn ca đổi kỳ vọng theo Phần 3 hàng 5 (`pending-saves` P-F28 row 2, `save-retry` case 9 và P-F28 row 1, `timeline` deleting asks); `versions.spec.js:289` hết giờ một lần, chạy lại 8/8; 93 ca tự mở trình duyệt chạy bằng bản 1243 của máy. Ca mới 10/10. svelte-check, eslint, prettier, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt. Chưa chạy `cargo` (không sửa Rust).
-- **Bước kế:** `tiep-tuc`: thêm ca cho các hàng chưa có ca, làm 6e, 6f, rồi Phần 2.
+- **Kiểm:** phiên này chạy lại 747 ca giao diện của các bộ dùng hộp, màn kho, Cài đặt, Wiki, Ý tưởng, sự cố: xanh hết; **chưa chạy lại cả bộ giao diện** (phiên đầu 3.225 ca xanh, trước hàng 6e, 6f). Ca mới và ca đổi 10/10 (270 lượt), trừ ca Wiki chỉ thêm một phép đo. svelte-check, eslint, prettier, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py`, `cargo fmt`, `clippy` đạt. `cargo test`: lõi 4.492 đạt, 3 đỏ `p_c13_round_*` (chỉ mục chỉ đọc) vì máy chạy bằng root, như P-A79; `cargo test` dừng ở đó nên chưa chạy bộ tích hợp của lõi. PR không sửa Rust. Chạy bằng Chromium 1243 của máy.
+- **Bước kế:** `tiep-tuc`, làm Phần 2. Chỗ bắt đầu: `minimized` ở `$effect` hỏi tiến độ của `SettingsPage.svelte` (hàng 1); đưa `JobRun` lên `App.svelte` để ô góc dưới sống qua các màn (hàng 2, 2b, 2b2, 2c).
 
 **Câu hỏi cho TL:** Không có.
