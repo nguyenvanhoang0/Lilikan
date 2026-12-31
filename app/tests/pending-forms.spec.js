@@ -64,7 +64,7 @@ async function openMilestones(page) {
 }
 async function openChapter(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   await expect(page.locator(".ProseMirror")).toBeFocused();
   await page.keyboard.type("Một.");
