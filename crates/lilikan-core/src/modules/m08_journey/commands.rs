@@ -139,9 +139,9 @@ pub struct JourSessionListReq {
 #[ts(export)]
 pub struct JourSessionListRes {
     pub sessions: Vec<JourSession>,
-    /// Ngày của phiên gần nhất trước kỳ trong phạm vi đang lọc.
+    /// Ngày của phiên gần nhất trước kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
     pub nearest_before_day: Option<String>,
-    /// Ngày của phiên gần nhất sau kỳ trong phạm vi đang lọc.
+    /// Ngày của phiên gần nhất sau kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
     pub nearest_after_day: Option<String>,
 }
 

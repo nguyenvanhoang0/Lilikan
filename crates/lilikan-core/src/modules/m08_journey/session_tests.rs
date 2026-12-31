@@ -354,8 +354,10 @@ fn a_read_only_vault_has_no_open_session() {
 
 thread_local! {static QUERIES: Cell<usize> = const { Cell::new(0) };}
 
-// Nghiệm thu P-G20, ca 8: nhật ký ba năm, ngày nào cũng viết 98 phút, mỗi 5 giây một lô. Số câu SQL không
-// theo số phiên; ngưỡng 100 ms chỉ xét ở bản phát hành, nên bản gỡ lỗi dùng ít lô hơn.
+// Nghiệm thu P-G20, ca 8: nhật ký ba năm, ngày nào cũng viết 98 phút, mỗi 5 giây một lô; 30 ngày đầu viết
+// Quyển nay đã xong. Số câu SQL không theo số phiên. Kỳ có phiên dưới 100 ms; Quyển không có phiên trong kỳ
+// phải dò xa hơn, dưới 400 ms (Quyết định TL 31/12). Ngưỡng chỉ xét ở bản phát hành, nên bản gỡ lỗi dùng ít
+// lô hơn. Đo: cargo test --release -p lilikan-core three_years_of_sessions -- --nocapture
 #[test]
 fn three_years_of_sessions_use_a_fixed_number_of_queries() {
     let batches = if cfg!(debug_assertions) { 20 } else { 1_176 };
@@ -364,17 +366,18 @@ fn three_years_of_sessions_use_a_fixed_number_of_queries() {
     let journey = Journey::new(&vault, LIBRARY);
     let (own_draft, idle_draft) = seed_volume_docs(&vault);
     let hex = |id: Uuid| format!("X'{}'", id.simple());
-    let (story, doc) = (hex(STORY.0), hex(own_draft.0));
+    let (story, doc, written_first) = (hex(STORY.0), hex(own_draft.0), hex(idle_draft.0));
     journal(
         &vault,
         &format!(
             "CREATE TEMP TABLE seeds AS
              WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 1094)
              SELECT i, randomblob(16) AS id, date('2024-01-01', i || ' days') AS day,
-                    unixepoch(date('2024-01-01', i || ' days')) * 1000 AS start FROM n;
+                    unixepoch(date('2024-01-01', i || ' days')) * 1000 AS start,
+                    iif(i < 30, {written_first}, {doc}) AS doc FROM n;
              INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
                  ended_utc_ms, local_day, tz_offset_min, rule_version, scope_id, doc_id)
-             SELECT id, 'writing', 'auto', start, start + 5880000, day, 0, 1, {story}, {doc} FROM seeds;
+             SELECT id, 'writing', 'auto', start, start + 5880000, day, 0, 1, {story}, doc FROM seeds;
              INSERT INTO act_session_day_totals SELECT id, day, 5880000 FROM seeds;
              INSERT INTO act_session_day_scope_totals
              SELECT id, day, 'story', {story}, 5880000 FROM seeds;
@@ -382,11 +385,11 @@ fn three_years_of_sessions_use_a_fixed_number_of_queries() {
              SELECT day, 'story', {story}, 1, 1 FROM seeds;
              WITH RECURSIVE part(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM part WHERE n < 19)
              INSERT INTO act_spans SELECT id, n, start + n * 294000, start + (n + 1) * 294000, 294000,
-                 0, 'editor', 'writing', {story}, {doc} FROM seeds CROSS JOIN part;
+                 0, 'editor', 'writing', {story}, doc FROM seeds CROSS JOIN part;
              WITH RECURSIVE batch(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM batch WHERE n < {batches} - 1)
              INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added,
                  rule_version, doc_id, scope_kind, scope_id)
-             SELECT id, n, 0, day, 'typing', 1, 1, {doc}, 'story', {story}
+             SELECT id, n, 0, day, 'typing', 1, 1, doc, 'story', {story}
              FROM seeds CROSS JOIN batch;
              DROP TABLE seeds;"
         ),
@@ -415,33 +418,74 @@ fn three_years_of_sessions_use_a_fixed_number_of_queries() {
             .docs,
         [idle_draft.0]
     );
-    for (scope, written) in [
-        (OutputScope::All, true),
-        (OutputScope::Story(STORY), true),
-        (OutputScope::Volume(VOLUME), true),
-        // Không có phiên nào: phải xét hết nhật ký mới biết không có phiên gần nhất.
-        (OutputScope::Story(OTHER_STORY), false),
-        (OutputScope::Volume(OTHER_VOLUME), false),
-        (OutputScope::Standalone, false),
-    ] {
-        let (week_queries, week_time, week) = measure(scope, "2025-06-02", "2025-06-08");
-        let (month_queries, month_time, month) = measure(scope, "2025-06-01", "2025-06-30");
+    let check = |scope, (from, week_to, month_to): (&str, &str, &str), listed, nearest| {
+        let (week_queries, week_time, week) = measure(scope, from, week_to);
+        let (month_queries, _, month) = measure(scope, from, month_to);
+        let label = format!("{scope:?} from {from}");
         assert_eq!(
             [week.sessions.len(), month.sessions.len()],
-            if written { [7, 30] } else { [0, 0] },
-            "{scope:?}"
+            listed,
+            "{label}"
         );
-        assert_eq!(week.nearest_before_day.is_some(), written);
-        assert_eq!(week.nearest_after_day.is_some(), written);
+        let written = listed != [0, 0];
+        let limit = match scope {
+            OutputScope::Volume(_) if !written => 400,
+            _ => 100,
+        };
+        eprintln!("{label}: {week_time:?}");
+        if !cfg!(debug_assertions) {
+            assert!(week_time.as_millis() < limit, "{label} took {week_time:?}");
+        }
+        let found = [&week.nearest_before_day, &week.nearest_after_day].map(Option::as_deref);
+        assert_eq!(found, nearest, "{label}");
         if written {
-            assert_eq!(week_queries, month_queries, "{scope:?}");
+            assert_eq!(week_queries, month_queries, "{label}");
             assert_eq!(week.sessions[0].active_ms, Some(5_880_000));
             assert_eq!(week.sessions[0].docs[0].words, batches);
         }
-        eprintln!("{scope:?}: 7 days {week_time:?}, 30 days {month_time:?}");
-        // Quyển có bài mà chưa viết bao giờ phải dò hết nhật ký: chỉ ghi số đo.
-        if !cfg!(debug_assertions) && scope != OutputScope::Volume(OTHER_VOLUME) {
-            assert!(week_time.as_millis() < 100, "{scope:?} took {week_time:?}");
-        }
+    };
+    let recent = ("2025-06-01", "2025-06-07", "2025-06-30");
+    let finished = OutputScope::Volume(OTHER_VOLUME);
+    let nowhere = [None, None];
+    for (scope, period, listed, nearest) in [
+        // Quyển đã viết xong: xem lại tuần cuối đang viết, tuần kế, và rất lâu sau.
+        (
+            finished,
+            ("2024-01-24", "2024-01-30", "2024-02-22"),
+            [7, 7],
+            nowhere,
+        ),
+        (
+            finished,
+            ("2024-01-31", "2024-02-06", "2024-02-29"),
+            [0, 0],
+            [Some("2024-01-30"), None],
+        ),
+        (finished, recent, [0, 0], [Some("2024-01-30"), None]),
+        (OutputScope::All, recent, [7, 30], nowhere),
+        (OutputScope::Story(STORY), recent, [7, 30], nowhere),
+        (OutputScope::Volume(VOLUME), recent, [7, 30], nowhere),
+        (OutputScope::Story(OTHER_STORY), recent, [0, 0], nowhere),
+        (OutputScope::Standalone, recent, [0, 0], nowhere),
+        // Quyển đang viết, xem lại lúc chưa bắt đầu.
+        (
+            OutputScope::Volume(VOLUME),
+            ("2024-01-01", "2024-01-07", "2024-01-30"),
+            [0, 0],
+            [None, Some("2024-01-31")],
+        ),
+    ] {
+        check(scope, period, listed, nearest);
     }
+
+    // Cùng nhật ký, Quyển có bài mà chưa viết bao giờ.
+    journal(
+        &vault,
+        &["act_sessions", "act_spans", "act_counts"]
+            .map(|table| {
+                format!("UPDATE {table} SET doc_id = {doc} WHERE doc_id = {written_first};")
+            })
+            .concat(),
+    );
+    check(finished, recent, [0, 0], nowhere);
 }

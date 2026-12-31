@@ -43,7 +43,7 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 | 6 | Bộ lọc nhận đúng bốn phạm vi của `jour_output_get`: Tất cả, Truyện, Quyển, mọi bản thảo độc lập | mọi phiên **có sửa** bài trong phạm vi, không chỉ phiên bắt đầu ở đó |
 | 6b | Phiên 5 phút ở Truyện A, 90 phút ở Truyện B; lọc theo A | hàng ghi 5 phút: phút **trong phạm vi đang chọn**, kèm tổng của cả phiên ở trường riêng. Lọc theo Quyển mà quãng chi tiết đã hết hạn thì phút để trống |
 | 7 | App sập giữa phiên | như nay: khép ước tính ở lần mở sau |
-| 8 | Nhật ký ba năm | dưới 100 ms ở bản phát hành |
+| 8 | Nhật ký ba năm | dưới 100 ms ở bản phát hành. Lọc theo Quyển không có phiên nào trong kỳ (viết xong từ lâu, hay chưa viết bao giờ): dưới 400 ms, không thêm chỉ mục (Quyết định TL 31/12, #1474) |
 
 ## Phạm vi sửa
 
@@ -56,7 +56,8 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 - Tắt ghi hoạt động khi phiên đang mở là việc của [P-F51](P-F51-muc-tieu-theo-ky.md): phiên khép tại lúc tắt.
 - **Hợp đồng `jour_session_list`** (phiếu cho phép đổi): giờ kết thúc có thể trống, cờ phiên đang mở, tổng phút của phiên, danh sách từng Doc, ngày của phiên gần nhất trước và sau kỳ; bộ lọc `standalone` là **mọi** bản thảo độc lập, thêm Quyển. Kê tên trường ở thân PR.
 - Kiểu sinh lại làm gãy `app/src/lib/features/journey/` (`labels.ts` đọc giờ kết thúc bắt buộc): sửa ở đó vừa đủ cho kiểm kiểu và bộ thử xanh, phần hiện do P-F49 làm.
-- Đọc gộp theo kỳ, không một câu SQL cho mỗi phiên; không thêm chỉ mục, đo ở bản phát hành.
+- Đọc gộp theo kỳ, không một câu SQL cho mỗi phiên; không thêm chỉ mục, đo ở bản phát hành. `jour_session_list` chạy ngoài luồng cửa sổ (Quyết định TL 31/12, #1474).
+- Bài đổi nơi giữa phiên có hai mục ở `docs`, mỗi nơi lúc viết một mục; P-F49 gộp theo `doc_id` khi hiện tên (Quyết định TL 31/12, #1474).
 
 ## Miền hỗ trợ
 
@@ -72,7 +73,7 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật. Còn ca 8 ở một phạm vi, xem câu hỏi 1.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật.
 - [x] Bộ thử của P-M95, P-C31, P-C32 đạt (đổi kỳ vọng ở hai ca nói về phiên đang mở).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -88,11 +89,10 @@ Màn (P-F49).
 - **Kho chỉ đọc** không có bộ ghi nên phiên chưa khép ở đó là phiên bị ngắt: ẩn như trước.
 - **Bộ thử cũ đổi** `interrupted_session…`, `moving_straight_to_a_profile…`: phiên viết đang mở nay có phút và được đếm; phút ở hồ sơ Wiki vẫn chờ khép. `excludes_open…`, `review_filters…` đổi tên, đổi theo ca 1, 6.
 - **Màn** Hàng đang mở chỉ hiện giờ bắt đầu cùng số phút; câu «Đang viết» do P-F49.
-- **Số đo** bản phát hành, Linux, 1.095 phiên, 1,29 triệu dòng đếm, kỳ 7 ngày: dưới 11 ms; riêng Quyển có bài mà chưa viết bao giờ 230 ms.
+- **Phiên gần nhất** chỉ tìm khi kỳ không có phiên, đúng ca 4; kỳ có phiên thì hai ngày để trống. Nếu không, xem lại tuần cuối đang viết của một Quyển đã xong mất 236 ms.
+- **Số đo** (SQLite tối ưu như bản phát hành, Linux, 1.095 phiên, 1,29 triệu dòng đếm, kỳ 7 ngày): kỳ có phiên dưới 6 ms; Quyển không có phiên trong kỳ khoảng 155 ms, máy người duyệt 289–333 ms. `cargo test` thường là bản gỡ lỗi nên không xét ngưỡng; sửa câu đọc này thì đo bằng `cargo test --release -p lilikan-core three_years_of_sessions -- --nocapture`.
+- **Ca đỏ của vòng 1** `three_years_of_sessions…` (mã cũ 236 ms ở kỳ có phiên), `listing_sessions_does_not_run_on_the_window_thread` (mã cũ trả lời ngay trên luồng gửi).
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL** Không còn.
 
-1. Ca 8 chưa đạt ở Quyển có bài mà nhật ký chưa ghi lần viết nào: phải dò hết `act_counts` mới biết không có phiên gần nhất, vì phiếu cấm thêm chỉ mục. Mẫu đo rất nặng (ngày nào cũng 98 phút, 5 giây một lô). Chấp nhận, hay mở phiếu N6 thêm chỉ mục theo Doc?
-2. Bài đổi nơi giữa phiên có hai mục ở `docs`, mỗi nơi lúc viết một mục. Giữ không?
-
-- **Tiêu hao** Một phiên tự động, không đo được % hạn mức.
+- **Tiêu hao** Hai phiên tự động, không đo được % hạn mức.

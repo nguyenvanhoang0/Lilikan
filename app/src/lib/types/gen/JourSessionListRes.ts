@@ -6,10 +6,10 @@ import type { JourSession } from "./JourSession";
  */
 export type JourSessionListRes = { sessions: Array<JourSession>, 
 /**
- * Ngày của phiên gần nhất trước kỳ trong phạm vi đang lọc.
+ * Ngày của phiên gần nhất trước kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
  */
 nearest_before_day: string | null, 
 /**
- * Ngày của phiên gần nhất sau kỳ trong phạm vi đang lọc.
+ * Ngày của phiên gần nhất sau kỳ trong phạm vi đang lọc; chỉ có khi kỳ không có phiên nào.
  */
 nearest_after_day: string | null, };

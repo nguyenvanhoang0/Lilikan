@@ -1,6 +1,7 @@
 //! Nghiệm thu P-G20 qua luồng nhật ký và bộ gọi IPC thật: đọc phiên khi tác giả còn đang viết.
 use std::{
     path::Path,
+    sync::mpsc,
     thread,
     time::{Duration, Instant},
 };
@@ -13,6 +14,11 @@ use lilikan_core::{
     },
 };
 use serde_json::{Value, json};
+use tauri::{
+    ipc::{CallbackFn, InvokeBody, InvokeResponse},
+    test::INVOKE_KEY,
+    webview::InvokeRequest,
+};
 use uuid::Uuid;
 
 use super::{
@@ -205,4 +211,33 @@ fn a_session_lists_every_doc_with_the_longest_first() {
         ])
     );
     recorder.close();
+}
+
+// Quyết định TL 31/12 ở P-G20: lọc theo Quyển có thể dò lâu, nên lệnh không giữ luồng cửa sổ. Lệnh đồng bộ
+// trả lời ngay trên luồng gửi.
+#[test]
+fn listing_sessions_does_not_run_on_the_window_thread() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let (sender, receiver) = mpsc::channel();
+    app.webview.as_ref().clone().on_message(
+        InvokeRequest {
+            cmd: "jour_session_list".into(),
+            callback: CallbackFn(0),
+            error: CallbackFn(1),
+            url: app.webview.url().unwrap(),
+            body: InvokeBody::Json(
+                json!({"req":{"from_day":DAY,"through_day":DAY,"filter":"all"}}),
+            ),
+            headers: Default::default(),
+            invoke_key: INVOKE_KEY.into(),
+        },
+        Box::new(move |_, _, response, _, _| {
+            let listed = matches!(response, InvokeResponse::Ok(_));
+            sender.send((listed, thread::current().id())).unwrap();
+        }),
+    );
+    let (listed, answered_on) = receiver.recv_timeout(Duration::from_secs(60)).unwrap();
+    assert!(listed);
+    assert_ne!(answered_on, thread::current().id());
 }

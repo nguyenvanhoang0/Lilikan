@@ -71,14 +71,14 @@ pub struct WritingSession {
     pub note_count: i64,
 }
 
-/// Phiên viết của một kỳ và phiên gần nhất ở hai phía của kỳ.
+/// Phiên viết của một kỳ; kỳ trống thì có phiên gần nhất ở hai phía.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct SessionReport {
     /// Phiên bắt đầu trong kỳ, mới nhất trước.
     pub sessions: Vec<WritingSession>,
-    /// Ngày bắt đầu của phiên gần nhất trước kỳ, cùng phạm vi.
+    /// Ngày bắt đầu của phiên gần nhất trước kỳ, cùng phạm vi. Chỉ tìm khi kỳ không có phiên.
     pub nearest_before_day: Option<String>,
-    /// Ngày bắt đầu của phiên gần nhất sau kỳ, cùng phạm vi.
+    /// Ngày bắt đầu của phiên gần nhất sau kỳ, cùng phạm vi. Chỉ tìm khi kỳ không có phiên.
     pub nearest_after_day: Option<String>,
 }
 
@@ -89,7 +89,8 @@ fn edited_in(scope: OutputScope) -> String {
     let (started, counted) = match scope {
         OutputScope::All => return "1".into(),
         OutputScope::Volume(_) => {
-            // Chỉ dòng đếm biết Doc: Quyển chưa viết bao giờ phải dò hết nhật ký mới biết là không có.
+            // Chỉ dòng đếm biết Doc. Quyển không có phiên quanh kỳ, vì đã xong từ lâu hay chưa viết bao giờ,
+            // phải dò xa trong nhật ký; Quyết định TL 31/12 nhận tới 400 ms để khỏi thêm chỉ mục.
             let docs = "doc_id IN (SELECT unhex(value) FROM json_each(?5))";
             return format!(
                 "(s.{docs} OR EXISTS (
@@ -205,6 +206,11 @@ impl Journey<'_> {
             for (session, spent) in sessions.iter_mut().zip(spent) {
                 session.apply_spent_time(&spent, scope, volume_docs);
             }
+            // Xem lại lúc đang viết một Quyển đã xong không phải dò cả phần nhật ký về sau.
+            return Ok(SessionReport {
+                sessions,
+                ..SessionReport::default()
+            });
         }
         let nearest = |side: &str| -> Result<Option<String>, AppError> {
             Ok(conn

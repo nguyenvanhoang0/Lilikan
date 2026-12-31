@@ -1281,42 +1281,44 @@ export function sampleCommands(
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => {
         const inScope = writingSessions(filter);
-        const days = inScope.map((s) => s.local_day).sort();
+        const listed = inScope.filter(
+          (s) => s.local_day >= from_day && s.local_day <= through_day,
+        );
+        // Như lõi: chỉ kỳ trống mới có phiên gần nhất.
+        const days = listed.length
+          ? []
+          : inScope.map((s) => s.local_day).sort();
         return {
-          sessions: inScope
-            .filter(
-              (s) => s.local_day >= from_day && s.local_day <= through_day,
-            )
-            .map((s) => {
-              const spans = SAMPLE_WORKSPACE.act_spans.filter(
-                (span) => span.session_id === s.session_id,
-              );
-              const active_ms = spans.length
-                ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
-                : null;
-              return {
-                session_id: s.session_id,
-                doc_id: s.doc_id as DocId,
-                scope_id: s.scope_id,
-                local_day: s.local_day,
-                started_utc_ms: s.started_utc_ms,
-                ended_utc_ms: s.ended_utc_ms,
-                open: false,
-                end_estimated: false,
-                active_ms,
-                total_active_ms: active_ms,
-                targets: [],
-                docs: [
-                  {
-                    doc_id: s.doc_id as DocId,
-                    story_id: s.scope_id as StoryId | null,
-                    words: Math.round((active_ms ?? 0) / 3_000),
-                    active_ms,
-                  },
-                ],
-                note_count: 0,
-              };
-            }),
+          sessions: listed.map((s) => {
+            const spans = SAMPLE_WORKSPACE.act_spans.filter(
+              (span) => span.session_id === s.session_id,
+            );
+            const active_ms = spans.length
+              ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
+              : null;
+            return {
+              session_id: s.session_id,
+              doc_id: s.doc_id as DocId,
+              scope_id: s.scope_id,
+              local_day: s.local_day,
+              started_utc_ms: s.started_utc_ms,
+              ended_utc_ms: s.ended_utc_ms,
+              open: false,
+              end_estimated: false,
+              active_ms,
+              total_active_ms: active_ms,
+              targets: [],
+              docs: [
+                {
+                  doc_id: s.doc_id as DocId,
+                  story_id: s.scope_id as StoryId | null,
+                  words: Math.round((active_ms ?? 0) / 3_000),
+                  active_ms,
+                },
+              ],
+              note_count: 0,
+            };
+          }),
           nearest_before_day: days.findLast((day) => day < from_day) ?? null,
           nearest_after_day: days.find((day) => day > through_day) ?? null,
         };
