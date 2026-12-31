@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
