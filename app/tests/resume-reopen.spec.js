@@ -262,7 +262,8 @@ test("P-F20 row 3: names shrink to 160 px, then items fold from the end, words a
     expect(shown).toEqual(
       all.filter((id) => order.slice(0, shown.length).includes(id)),
     );
-  expect(seen.some((shown) => shown.join() === "words,version")).toBe(true);
+  for (const kept of ["words,version", "version"])
+    expect(seen.map((shown) => shown.join())).toContain(kept);
   // Nới lại thì về đúng như trước.
   expect(await at(2400)).toEqual(all);
 });

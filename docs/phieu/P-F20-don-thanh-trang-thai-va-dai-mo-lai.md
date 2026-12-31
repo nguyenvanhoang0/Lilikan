@@ -107,10 +107,10 @@ Thêm mục mới vào thanh.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 21/21 mục phiếu, 1/1 Rust, 1/1 TypeScript, mô phỏng #1563. Ngoài mục lục: `archive_list.rs`, `sample-removal.ts`, `idea-capture.svelte.ts`.
+- **Đã đọc** 12/12 mục bước, 21/21 mục phiếu, 1/1 Rust, 1/1 TypeScript, mô phỏng #1563.
 - **Đã xong** Phần 1: sáu hàng. Phần 2: `ed_resume_get` trả `lost_archive_item`; điểm, khung chính và Mở gần nhất không còn nhận Chương đã vào Lưu trữ. Lượt lưu không đổi; `ed_doc_open` có `workspace_key` tới Chương đã cất nay trả `notfound.archived`, cầu mẫu cũng vậy. Dải và thẻ Viết tiếp có «Xem trong Lưu trữ». `?focus=` đọc tiếp tới đúng trang; không thấy thì báo «Mục này đã được lấy lại».
 - **Kiểm** Lõi `resume_archive.rs` 6 ca, IPC `tests/resume_archive.rs` 3 ca, cầu mẫu 3 ca, hai bên so cùng `mau-viet-tiep/resume-archive.json`. Giao diện: `resume-reopen.spec.js` 14 ca, `archive-live` 2, `pending-saves` 1. Trên mã cũ 5 ca lõi, 15 ca giao diện đỏ đúng lỗi. Ca giao diện mới lặp 10/10. Bộ kiểm đầy đủ đạt sau khi lấy `main`; ba ca `p_c13_…` của N5 đỏ khi chạy bằng root, xanh bằng người dùng thường.
-- **Sửa bộ thử cũ** `resume.spec.js`: «folds from the end» (Số tiếng, Phiên bản ở lại sau cùng); hai ca phiên bản, Chương ở Lưu trữ (nút theo hàng, ca 10). `resume.test.js`: `inArchive`, gấp mục.
+- **Sửa bộ thử cũ** `resume.spec.js`: «folds from the end» (Số tiếng, Phiên bản ở lại sau cùng); hai ca phiên bản, Chương ở Lưu trữ (nút theo hàng, ca 10). `resume.test.js`: `inArchive`, gấp mục. `versions-live.spec.js`: ở 620 px mục vào ⋯ là Khung Chính.
 - **Ngoài phạm vi** `app/src/lib/bridge/sample-*.ts`: cầu mẫu phải trả trường mới như lõi. `docs/phat-trien/hop-dong/`: tệp mẫu, một mục README. `App.svelte`: truyền đường mở Lưu trữ cho thẻ.
 - **Điểm nối** [P-G31](P-G31-luu-tru-ca-truyen.md): thêm `story` ở `find_archive_item`. [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md): thẻ một dòng nhận `archived`, `onarchive` của `ResumeCard`.
 - **Còn mở** Ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F20.md).
