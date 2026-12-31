@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 04:05 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Timeline.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md), MD-225, MD-226. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md), MD-225, MD-226. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
 - **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md) ([P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) đã gộp #1425); **Mở khóa** —
@@ -37,9 +37,10 @@ Truyện đăng kỳ, mỗi Chương một mạch, không chia cảnh. Ở Timel
 | 6d | Chỉ đổi giờ đầu của cảnh đang sửa, cảnh đó có giờ cuối | hộp dời luôn giờ cuối cùng khoảng, hiện ra trước khi lưu |
 | 6e | Cảnh đang sửa chưa từng có giờ | không có ô dời |
 | 7 | Cảnh sau chỉ ghi tới ngày hay tới tháng, khoảng dời lẻ giờ | giữ đúng độ rõ của mốc: dời theo số trọn bậc, dưới một bậc thì để nguyên và nêu số cảnh không dời |
+| 7b | Trong chuỗi có cảnh ghi theo lịch đang tắt, hoặc lịch đã bỏ | để nguyên, nêu trước khi lưu: «Dời 9 cảnh, 3 cảnh ghi theo lịch đang tắt để nguyên» |
 | 8 | Hoàn tác khi một cảnh trong chuỗi đã sửa tiếp | `conflict.stale`, không đổi cảnh nào |
 | 9 | Gửi lại cùng `op_id`; kho chỉ đọc; `tl.world` và `tl.cal` đều tắt | một kết quả; từ chối theo luật sẵn có; không có mục nào |
-| 10 | 3.000 cảnh sau | một giao dịch, ghi số đo |
+| 10 | 3.000 cảnh sau | một giao dịch, dưới 1 giây ở bản phát hành; Hoàn tác cũng vậy |
 
 ## Phạm vi sửa
 
@@ -51,6 +52,7 @@ Truyện đăng kỳ, mỗi Chương một mạch, không chia cảnh. Ở Timel
 - Lệnh đặt giờ của cảnh nhận thêm `shift_following`, mặc định sai, trả **danh sách** cảnh đã dời kèm hàng trước và sau. Hoàn tác bằng lệnh mới `cal_scene_times_restore`: nhận cả danh sách, khôi phục trong một giao dịch, một cảnh khác hàng «sau» thì từ chối cả lượt; theo khuôn P-E39, không cần bảng mới. Số cảnh sẽ dời đọc trước bằng lệnh xem trước sẵn có, thêm trường `following`.
 - «Cảnh sau» là theo thứ tự kể, trong cùng Truyện.
 - Mốc tương đối thật (giờ tự đi theo cảnh khác) chờ chủ dự án.
+- Dời cả chuỗi: đọc mạch kể **một lần**, ghi hết các cảnh rồi xét việc thiếu giờ một lần, cả ở `cal_scene_times_restore`. Hàm ghi giờ hiện nay làm hai việc đó sau mỗi cảnh.
 
 ## Miền hỗ trợ
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1664](https://github.com/nguyenvanhoang0/Lilikan/pull/1664).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1664](https://github.com/nguyenvanhoang0/Lilikan/pull/1664). TL sửa 31/12 theo mô phỏng [#1671](https://github.com/nguyenvanhoang0/Lilikan/pull/1671).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Mô phỏng** #1664 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Mô phỏng** #1671 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**15 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@
 | 11 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 50–78 | 50–78 | 154 |
 | 12 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–25 | 1–25 | 232 |
 | 13 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 1–25 | 1–25 | 174 |
+| 14 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 100–115 | 100–115 | 102 |
+| 15 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–92 | 34–92 | 317 |
 
 ## Mục tiêu
 
@@ -72,14 +74,14 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/` (tạo mốc, đọc nhãn mốc), `n1_vault/` (`chapter_notes` và gói), `crates/lilikan-core/src/contracts/` (một điểm nối mới), phần nhận của `m01_idea`, `m02_wiki`, `m03_rel`, `m04_tl`, `m06_prop`, `m07_facts`, `m10_tr` và bộ thử; `src-tauri/src/library.rs`, `version.rs`, `module_hooks.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh, phiếu cho phép); một migration nền; `app/src/lib/bridge/` (cầu mẫu); tệp sinh.
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/` (tạo mốc, đọc nhãn mốc), `n1_vault/` (`chapter_notes` và gói), `crates/lilikan-core/src/contracts/` (một điểm nối mới), phần nhận của `m01_idea`, `m02_wiki`, `m03_rel`, `m04_tl`, `m06_prop`, `m07_facts`, `m10_tr` và bộ thử; `src-tauri/src/library.rs`, `version.rs`, `module_hooks.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh và mô tả `ver_list`, phiếu cho phép); một migration nền; `app/src/lib/bridge/` (cầu mẫu); tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - **Bảng giữ neo** (đã đối chiếu DDL): N1 `chapter_notes`; N3 `relation_evidence`, `doc_notes` (không có số lần gắn); M1 `idea_uses`, `idea_use_milestones`; M2 `wiki_text_links`, `wiki_citations`, `wiki_adoptions` (cột `source_anchor_id`); M4 `tl_scene_parts`, `tl_mentions`, `tl_anchor_issues`; M7 `moc_fact_states`, `moc_relation_states`, `moc_knowledge`, `moc_reveals`. N4 `branch_meta` (`fork_anchor_id`, điểm rẽ nhánh; nhánh ngoài miền nhưng neo vẫn phải chuyển đúng). M3, M6 chỉ giữ Chương và cảnh.
-- **M10** `tr_alignment_members`: bản dịch ở lại Chương đầu, neo cũ giữ nguyên, vào Cần rà (ca 9); không chuyển sang Chương sau.
-- **Ca 17:** `doc_pins.reason_code` có `CHECK IN`: cùng migration dựng lại bảng, bỏ `CHECK`, thêm mã `before_split`, ID Chương sau nằm ở `reason_ref` sẵn có; `ver_list` trả hai điều này.
+- **M10** `tr_alignment_members`: bản dịch ở lại Chương đầu, neo cũ giữ nguyên, vào Cần rà (ca 9); không chuyển sang Chương sau. Neo đó thuộc mốc trước khi chia, không tính là mất chỗ (Bất biến 3).
+- **Ca 17:** `doc_pins.reason_code` có `CHECK IN`: cùng migration dựng lại bảng, bỏ `CHECK`, thêm mã `before_split` (`reason_part` là `n4`), ID Chương sau nằm ở `reason_ref` sẵn có; `ver_list` trả hai điều này.
 - **Neo không đổi Doc được:** `anchor_revisions` khóa theo (`anchor_id`, `doc_id`). Vì vậy tạo neo **mới** ở Doc sau cho từng neo thuộc nửa sau, N3 trả bảng «neo cũ, lần gắn cũ → neo mới, lần gắn mới», rồi mỗi phần chủ đổi tham chiếu của mình qua điểm nối, theo khuôn `ProfileMergeHook`. Neo cũ giữ lịch sử, không ai trỏ tới nữa thì không tính là mất.
 - Ba lệnh `lib_chapter_split_preview`, `lib_chapter_split`, `lib_chapter_split_undo`: xem trước (chỉ đọc, trả số chữ hai nửa, số mục đi theo, số Chương đổi số, các mục vắt qua điểm chia), chia, hoàn tác. Lệnh chia nhận Doc, `expected_rev`, đoạn và offset, `op_id`.
 - `structure_ops.op_kind` đang có `CHECK IN`: migration dựng lại bảng, bỏ `CHECK` thay vì thêm mã vào.
