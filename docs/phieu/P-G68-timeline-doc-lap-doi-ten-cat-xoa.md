@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 14:50 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lưu trữ.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-398, HD-399.
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
@@ -43,10 +43,12 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 | 7 | Gửi lại cùng `op_id`; kho chỉ đọc; sao lưu, phục hồi, nhập gói khi Timeline đang cất | một kết quả; từ chối; đi theo, vẫn cất |
 | 8 | Hộp xóa Arc ở Timeline độc lập | nêu số thành viên như ở Truyện (câu người làm để lại ở #1557) |
 | 9 | Bộ lệnh mẫu | cho phép và từ chối đúng như lõi; có một chuỗi lệnh chạy ở cả hai bên |
+| 10 | Mở danh sách Timeline lần đầu: chưa chọn mục nào, nửa phải trống (HD-398) | chọn sẵn mục đầu, con trỏ không đổi chỗ; là một lựa chọn của khung danh sách để màn khác dùng lại |
+| 11 | Tạo Timeline xong (HD-399) | con trỏ vào tên Timeline mới |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m07_facts/shift.rs` và điểm nối cảnh cùng loại ở mô-đun khác khi ca 1b cần; `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/foundation/n1_vault/` (danh sách Lưu trữ) và bộ thử; một loại ở `[kind]` của `danh_muc_ma.toml` (phiếu cho phép); không migration; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, mô tả `vault_archive_list`, phiếu cho phép); `src-tauri/src/`; `app/src/lib/features/timeline/`, `app/src/lib/features/archive/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m07_facts/shift.rs` và điểm nối cảnh cùng loại ở mô-đun khác khi ca 1b cần; `app/src/lib/ui/list-reader/` và `app/src/lib/features/scene-forms/` (ca 10, 11), `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/foundation/n1_vault/` (danh sách Lưu trữ) và bộ thử; một loại ở `[kind]` của `danh_muc_ma.toml` (phiếu cho phép); không migration; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, mô tả `vault_archive_list`, phiếu cho phép); `src-tauri/src/`; `app/src/lib/features/timeline/`, `app/src/lib/features/archive/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
