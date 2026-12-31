@@ -81,13 +81,13 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 
 ## Bàn giao
 
-- **Đã đọc** 7/7, `ma-ts` 1/1, báo cáo mô phỏng #1457, #1625. Đọc thêm `writing-session.ts`, `App.svelte`, `EditableTitle.svelte`, `modal.ts` và thân các hộp phải nối.
+- **Đã đọc** 7/7, `ma-ts` 1/1, báo cáo mô phỏng #1457, #1625. Đọc thêm `writing-session.ts`, `App.svelte`, `modal.ts`, thân các hộp phải nối.
 - **Đã xong**
   - `pending-saves.ts`: `registerPendingSave(drain, { discard })`; hàm chờ biết đang rời màn, đổi kho hay đóng cửa sổ. `discard` chỉ chạy khi chắc chắn đi tiếp: phiên viết lưu lỗi hay kho mới không mở được thì chữ còn nguyên.
   - `pending-form.svelte.ts` (mới): mọi hộp nhập tay nối bằng `askAboutForm`. Chỉ đăng ký khi còn chữ khác lúc mở hoặc đang gửi; đang gửi thì chờ kết quả, lỗi mới hỏi.
-  - Hộp hỏi chung dời từ `App.svelte` sang `LeaveQuestion.svelte`. Đóng cửa sổ khi đang hỏi rời màn thì chính hộp đó đổi câu.
+  - Hộp hỏi chung dời từ `App.svelte` sang `LeaveQuestion.svelte`. Đóng cửa sổ khi đang hỏi rời màn thì chính hộp đó đổi câu. «Ở lại» trả focus và con trỏ về ô đang gõ; Lùi khi đang hỏi đổi kho là ở lại kho.
   - Đã nối: tên tag, Cảnh (Timeline và Soạn thảo), Arc, mục tiêu, ô tạo và đổi tên cột mốc, tên phiên bản, thuật ngữ, ghi lần đăng, thêm nơi đăng, tên sửa tại chỗ, «Ghi ý» khi đổi kho.
-- **Kiểm** `pending-forms.spec.js` 36 ca, chạy lặp 10/10: trên mã cũ 24 đỏ, 12 xanh là hồi quy (hàng 2, 5b). Thêm 2 ca Node. Ca cũ đổi kỳ vọng: `idea-dialog` 5b (TL cho phép ở #1635), `rename` P-E56 ca 12 (lưu tên xong mới rời trang), `story-progress` R1 (hộp nhập tay hỏi ngay), `versions` (màn mẫu đổi trạng thái trước rồi mới gõ). Kết quả bộ kiểm ở thân PR.
+- **Kiểm** `pending-forms.spec.js` 41 ca, chạy lặp 10/10. Trên mã cũ 24 đỏ, 12 hồi quy (hàng 2, 5b); 5 ca của vòng 1 trên `c5285b4b`: 4 đỏ, 1 hồi quy. Thêm 2 ca Node. Ca cũ đổi kỳ vọng: `idea-dialog` 5b (TL cho phép ở #1635), `rename` P-E56 ca 12 (lưu tên xong mới rời trang), `story-progress` R1 (hộp nhập tay hỏi ngay), `versions` (màn mẫu đổi trạng thái trước rồi mới gõ).
 - **Hộp chưa nối**, ngoài danh sách, cho TL viết phiếu: `CreateSceneDialog`, `NewTimelineDialog`, hộp đổi tên hồ sơ Wiki. Dữ kiện, mệnh đề, quan hệ, giờ thế giới mới có màn mẫu: phiếu nối màn đó gọi `askAboutForm`. Cột Ghi chú để [P-G01](P-G01-ghi-chu-gan-doan.md).
 - **Còn mở** Ca 1b: trình duyệt của bộ thử không có phím tắt Alt+←, nên ca thử gọi `history.back()`; Người kiểm bấm phím thật trên WebView2. Phần hình: [P-F25](../phat-trien/no-hinh/P-F25.md).
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
@@ -96,3 +96,4 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 
 1. Chỉ tính chữ gõ, theo hàng 2 của Bảng ca. Đổi mỗi Loại cảnh, dãy Chương hay thành viên Arc, hồ sơ gắn thuật ngữ mà không gõ gì thì rời màn vẫn không hỏi. Có muốn hỏi cả không?
 2. Có sẵn từ P-E60: ở lại sau khi bị chặn đổi màn thì lịch sử có hai mục cùng địa chỉ, nên lần Lùi kế tiếp có thể không đi đâu. Có mở phiếu riêng không?
+3. Hai lỗi có sẵn ngoài phạm vi, chi tiết ở bình luận #1635: `Dialog` đóng bằng chuột không trả con trỏ về ô; bốn hộp đóng trước khi gửi nên gửi lỗi thì mất chữ. Có mở phiếu không?

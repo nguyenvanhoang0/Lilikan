@@ -35,6 +35,18 @@ const closed = (page) => page.evaluate(() => window.closing);
 const library = (page) =>
   page.locator("main").getByRole("heading", { level: 1, name: "Thư viện" });
 
+// Vùng viết nhận focus ở khung hình sau, nên chờ qua vài khung hình rồi mới gõ tiếp.
+const settled = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let left = 5;
+        const next = () =>
+          left-- > 0 ? requestAnimationFrame(next) : resolve(undefined);
+        next();
+      }),
+  );
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(installSampleHook);
@@ -338,6 +350,52 @@ test("P-F25 case 3: a story name that cannot be saved is asked about, and droppi
   expect(await calls(page, "libStoryUpdate")).toHaveLength(sent);
 });
 
+test("P-F25 case 3: staying at the close question goes back to the story name", async ({
+  page,
+}) => {
+  await visit(page, `#/story/${STORY}`);
+  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  const field = nameField(page);
+  await field.fill(WORDS);
+  await busy(page, "libStoryUpdate", 1, 2, 3, 4, 5, 6);
+  await close(page);
+  await button(question(page, CLOSE), KEEP).click();
+  await expect(questions(page)).toHaveCount(0);
+  await settled(page);
+  // Mất focus vì hộp mở thì ô tự gửi lại, chỉ đọc cho tới khi có kết quả.
+  await expect(field).toBeEditable();
+  await page.keyboard.type(" xưa");
+  await expect(field).toHaveValue(`${WORDS} xưa`);
+});
+
+for (const [way, leave] of Object.entries({
+  "closing the window": [CLOSE, (page) => close(page)],
+  "changing the screen": [LEAVE, (page) => go(page, "#/library")],
+}))
+  test(`P-F25 case 3: staying after ${way} keeps typing in the chapter name, not in the chapter`, async ({
+    page,
+  }) => {
+    const [title, start] = leave;
+    await openChapter(page);
+    await paperName(page).click();
+    const field = nameField(page);
+    await field.fill(WORDS);
+    await busy(page, "libChapterUpdate", 1, 2, 3, 4, 5, 6, 7, 8);
+    await start(page);
+    await button(question(page, title), KEEP).click();
+    await expect(questions(page)).toHaveCount(0);
+    await settled(page);
+    await expect(field).toBeEditable();
+    await page.keyboard.type(" xưa");
+    await expect(field).toHaveValue(`${WORDS} xưa`);
+    await expect(page.locator(".ProseMirror")).toHaveText("Một.");
+    // Vùng viết vẫn mở: bấm vào là gõ tiếp được.
+    await page.locator(".ProseMirror").click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" Hai.");
+    await expect(page.locator(".ProseMirror")).toHaveText("Một. Hai.");
+  });
+
 test("P-F25 case 3: a chapter name being typed in the Studio is saved when the window closes", async ({
   page,
 }) => {
@@ -455,6 +513,56 @@ test("P-F25 case 4b: words that cannot be saved are asked about, dropped ones ne
   await close(page);
   expect(await closed(page)).toBe(true);
   expect(await calls(page, "ideaCreate")).toHaveLength(3);
+});
+
+test("P-F25 case 3: staying while the chapter itself is being typed goes on at the same caret", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await paperName(page).click();
+  await busy(page, "libChapterUpdate", 1, 2, 3, 4, 5, 6, 7, 8);
+  await nameField(page).fill(WORDS);
+  // Tên lưu lỗi còn mở, tác giả đã sang viết tiếp trong bài.
+  await page.locator(".ProseMirror").click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Hai.");
+  await close(page);
+  await button(question(page, CLOSE), KEEP).click();
+  await expect(questions(page)).toHaveCount(0);
+  await expect(page.locator(".ProseMirror")).toBeFocused();
+  await settled(page);
+  await page.keyboard.type(" Ba.");
+  await expect(page.locator(".ProseMirror")).toHaveText("Một. Hai. Ba.");
+  await expect(nameField(page)).toHaveValue(WORDS);
+});
+
+test("P-F25 case 1b: going back while the vault question is open answers it as staying", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const callNumber of [1, 2, 3, 4])
+      window.lilikanSample.faults.push({
+        command: "ideaCreate",
+        callNumber,
+        code: "db.busy",
+      });
+  });
+  await switchVault(page);
+  await expect(page.locator("[data-toast]")).toContainText(
+    "Ý đang gõ chưa ghi được.",
+  );
+  await other(page).click();
+  await expect(question(page, VAULT)).toBeVisible();
+  await page.evaluate(() => history.back());
+  await expect.poll(() => hash(page)).toBe("#/p/ideas");
+  await expect(questions(page)).toHaveCount(0);
+  expect(await calls(page, "vaultOpen")).toHaveLength(1);
+  // Lượt đổi kho đã khép: nút dùng lại được và chữ còn nguyên.
+  await go(page, "#/settings/data");
+  await expect(other(page)).toBeEnabled();
+  await other(page).click();
+  await button(question(page, VAULT), DROP).click();
+  await opened(page);
 });
 
 test("P-F25 case 5: a read-only vault never asks, and nothing stays registered after leaving", async ({
