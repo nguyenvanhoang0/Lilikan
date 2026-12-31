@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184). TL sửa 31/12 theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184). TL sửa 31/12 theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo mô phỏng [#1631](https://github.com/nguyenvanhoang0/Lilikan/pull/1631).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1538 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1631 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A89`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,10 @@
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 325–348 | 325–348 | 36 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 33–94 | 33–94 | 211 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 136 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 1–60 | 1–60 | 211 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 88–120 | 88–120 | 115 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 160–190 | 160–190 | 111 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 145–205 | 145–205 | 370 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 80–125 | 80–125 | 117 |
 
 ## Mục tiêu
 
@@ -52,7 +55,9 @@ Tác giả Lấy bản gói của Hạnh nhưng Giữ hệ bậc ở máy, trong
 
 - Codec nhận tập quyết định theo loại và ID, bản ghi của gói, và đường đọc kho; trả ID mục chặn hoặc không.
 - Phần 1 dựng hàm và kiểm bằng codec thử. Codec thật nối ngay ở phiếu này là M6 (Phần 2, hàng 5); M10 và phần còn lại ghi ở Bàn giao để TL viết phiếu nối.
-- #1411, #1461, #1473, #1488, #1498 chạm cùng vùng: bên gộp sau lấy `main`. Codec và kết quả nhập là việc của [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
+- Codec và kết quả nhập là việc của [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
+- **Hàng 5, hồ sơ đã gộp ở máy:** M6 không đọc bảng của M2. N1 gom các ID đích mà bản ghi đang **Lấy** trỏ tới (`reference_targets` đã khai), hỏi codec **chủ** của loại đích bằng một hàm mới, mặc định «nhận được hết»; codec Wiki trả các hồ sơ đã gộp, đọc `wiki_redirects` của chính nó, cả khi Wiki đang tắt. Ở phiếu này chỉ bật phép hỏi cho bản ghi của M6; mô-đun khác giữ hành vi nay, ghi ở Bàn giao.
+- **Hàng 1:** `pulled_by` tính từ `reference_targets` và `optional_reference_targets` đã khai. Lịch, Timeline thiếu cạnh nào thì ghi Bàn giao, không sửa codec của chúng.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 
 ## Miền hỗ trợ
@@ -71,7 +76,7 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 | 5 | Máy đã gộp Lão Lục vào Ông Sáu, gói thì chưa; Lấy mệnh đề của gói | trạng thái gộp theo máy: từ chối bằng `conflict.state` trước khi ghi, như Bất biến 6 của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) |
 
 - Mỗi hàng một ca đỏ trước khi sửa.
-- Phạm vi thêm: `n1_vault/import/` (cả `apply/`), `m06_prop/package/` (hàng 5), `ImportItem` và tệp sinh; bộ thử. Hàng 2, 4, 6 và phần nhập lại gói có lượt gộp đã tách sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
+- Phạm vi thêm: `n1_vault/import/` (cả `apply/`), `m06_prop/package/` và `m02_wiki/package/` (hàng 5, một hàm), `ImportItem` và tệp sinh; bộ thử. Hàng 2, 4, 6 và phần nhập lại gói có lượt gộp đã tách sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
 
 ## Tiến độ
 
