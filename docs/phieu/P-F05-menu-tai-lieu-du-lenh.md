@@ -5,15 +5,15 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md). TL sửa 31/12 theo [đối chiếu giao diện 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2312-bang-lenh.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [đối chiếu giao diện 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-255.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md), [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
+- **Cần có trước** [P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294) ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1120–1241 | 1120–1241 | 429 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1120–1241 | 1120–1241 | 544 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 278 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |

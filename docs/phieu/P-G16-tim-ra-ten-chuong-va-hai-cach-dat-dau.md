@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 15–158 | 15–158 | 422 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 128–300 | 128–300 | 673 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–275 | 186–275 | 285 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–275 | 186–275 | 289 |
 | 4 | `docs/phat-trien/sqlite/bo_dau.py` | dòng 1–41 | 1–41 | 248 |
 | 5 | `docs/phieu/P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md` | dòng 30–60 | 30–60 | 442 |
 | 6 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 378 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–60 | 1–60 | 217 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 181–257 | 181–257 | 281 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 54 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 52 |
 | 10 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | dòng 52–62 | 52–62 | 115 |
 | 11 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 807 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 316–369 | 316–369 | 177 |

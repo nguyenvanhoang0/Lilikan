@@ -438,10 +438,7 @@
 </dialog>
 
 <style>
-  /* Ngoài dòng chảy: khối rỗng mà ăn một khe của trang thì mở bảng làm khung viết thấp đi (P-F01). */
   .anchor {
-    position: absolute;
-    inset-inline: 0;
     block-size: 0;
   }
 

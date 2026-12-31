@@ -64,6 +64,12 @@
     type DraftPromoted,
     type DraftRef,
   } from "../lib/features/library/draft-moves";
+  import {
+    hideSameDriveNotice,
+    isPlaceHidden,
+    rememberPlaceHidden,
+    sameDriveDue,
+  } from "../lib/features/library/vault-notices";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import type { ShelfReturn } from "../lib/features/library/page-size";
   import type { ChapterBlock } from "../lib/features/library/chapter-block";
@@ -254,6 +260,10 @@
   let vaultSynced = $state(false);
   let backupNoticeHidden = $state(false);
   let gateBackupPaused = $state(false);
+  // Nơi lưu cùng ổ với bản đang viết và đã tới ngày nhắc; `null` khi chưa đọc xong (phiếu P-E78, ca 9–11).
+  let sameDrive = $state<boolean | null>(null);
+  let sameDriveReads = 0;
+  let placeHidden = $state(isPlaceHidden());
 
   // Chỉ báo thời điểm, adapter tự chọn phạm vi. Lỗi không hiện ở đây: thẻ sao lưu của Cài đặt nói thay.
   function reportBackup(trigger: VaultBackupTrigger) {
@@ -276,6 +286,30 @@
     if (openingReported && !noDestination) return;
     openingReported = true;
     reportBackup("opened");
+  }
+
+  // Mỗi lần Kệ hiện là một lần tính ngày và đọc lại nơi lưu, để dòng nhắc theo kịp chỗ vừa đổi ở Cài đặt và app
+  // mở qua đêm vẫn đếm.
+  async function checkSameDrive() {
+    const id = vaultId;
+    const read = ++sameDriveReads;
+    if (id === null || !sameDriveDue(id)) {
+      sameDrive = false;
+      return;
+    }
+    const listing = await readActiveBackup();
+    if (read === sameDriveReads) sameDrive = listing?.same_drive === true;
+  }
+
+  function hideSameDrive() {
+    if (vaultId !== null) hideSameDriveNotice(vaultId);
+    sameDriveReads += 1;
+    sameDrive = false;
+  }
+
+  function hidePlace() {
+    rememberPlaceHidden();
+    placeHidden = true;
   }
 
   // Nơi lưu đang dùng, hoặc lý do chưa có; `null` khi không đọc được.
@@ -352,6 +386,8 @@
   // Thư mục lúc mở kho, dùng để nhận ra đã sang kho khác. Nối lại thư mục giữa phiên không đổi giá trị này, nếu
   // không thì hồ sơ hay ý đang viết dở sẽ bị coi là của kho trước (P-E90).
   let vaultKey = $state<string | null>(null);
+  // Kho chỉ đọc cũ có thể chưa có mã.
+  let vaultId = $state<string | null>(null);
   // `vault_status.read_only` của lượt mở kho: khai báo trước `provideCommands` để màn đăng ký đọc được ngay (P-C26).
   // Trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57), mọi màn không cho tạo bản thảo (P-B59).
   let vaultReadOnly = $state(false);
@@ -659,22 +695,39 @@
     inLibrary || (inFeature && !featureInSettings),
   );
   const settingsCurrent = $derived(inSettings || featureInSettings);
-  // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2). Vỏ chưa đọc tên Truyện, Quyển, Chương nên chỉ
-  // ghi được Thư viện; trang khác ghi tên ứng dụng (câu hỏi ở Bàn giao P-B23).
-  const place = $derived(
-    inShell && inLibrary
-      ? [t("shell.nav.library")]
-      : inShell && inSearch
-        ? [t("shell.nav.search")]
-        : inShell && inSettings
-          ? [
-              t("shell.nav.settings"),
-              t(`settings_general.group.${group}`),
-              // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
-              ...(group === "data" ? [t("settings.backup.tab")] : []),
-            ]
-          : [t("shell.frame.app_name")],
+  // Đường dẫn mà trang Truyện, trang Quyển và Soạn thảo báo lên khi đọc xong tên (phiếu P-F63).
+  let pagePlace = $state.raw<string[] | null>(null);
+  const reportPlace = (next: string[] | null) => (pagePlace = next);
+  // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2); `null` khi Soạn thảo chưa đọc xong tên.
+  // Màn mô-đun là tab của trang Truyện (Cần xử lý, Tiến độ) vẫn thuộc Thư viện như ở thanh điều hướng (P-F22), nên
+  // giữ «Thư viện» đứng trước tên Truyện.
+  const placeNow = $derived(
+    inShell && inStudio
+      ? pagePlace
+      : inShell && inLibrary
+        ? route.page === "library" || pagePlace === null
+          ? [t("shell.nav.library")]
+          : route.page === "story" && route.tab !== undefined
+            ? [t("shell.nav.library"), ...pagePlace]
+            : pagePlace
+        : inShell && inSearch
+          ? [t("shell.nav.search")]
+          : inShell && inSettings
+            ? [
+                t("shell.nav.settings"),
+                t(`settings_general.group.${group}`),
+                // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
+                ...(group === "data" ? [t("settings.backup.tab")] : []),
+              ]
+            : [t("shell.frame.app_name")],
   );
+  // Chưa đọc xong thì giữ chữ đang hiện, không nháy qua tên ứng dụng.
+  let place = $state.raw(
+    untrack(() => placeNow) ?? [t("shell.frame.app_name")],
+  );
+  $effect.pre(() => {
+    if (placeNow !== null) place = placeNow;
+  });
 
   function storyHref(storyId: StoryId): string {
     return routeHref({ page: "story", storyId });
@@ -1131,6 +1184,7 @@
           markReady(commands, "library_ready");
       }
       vaultUsable();
+      void checkSameDrive();
     });
   }
 
@@ -1431,10 +1485,14 @@
     vaultTargets = targets;
     vaultLookupError = lookupError;
     // Nếu IPC trả sổ hợp lệ mà thiếu đích đang bị giữ, hiện lỗi mở kho chung như trước.
-    phase =
+    const shown =
       screen === "locked" && targets !== null && targets.last_attempt === null
         ? "failed"
         : screen;
+    // Lượt khởi động lỗi khi máy chưa mở được kho nào là lượt tự dựng kho đầu tiên (P-E78, ca 5).
+    const firstVault =
+      lastOpen?.request.vault_folder === null && targets?.last_opened === null;
+    phase = shown === "failed" && firstVault ? "closed" : shown;
   }
 
   async function continueStartup() {
@@ -1537,6 +1595,8 @@
       }
       vaultFolder = opened.vault_status.vault_folder;
       vaultKey = vaultFolder;
+      vaultId = opened.vault_id;
+      sameDrive = null;
       openingReported = false;
       noDestination = false;
       backupNoticeHidden = false;
@@ -1762,6 +1822,8 @@
             vaultLookupError={vaultGate === "failed" ? null : vaultLookupError}
             canRetry={vaultGate === "failed" || retryFolder !== null}
             failure={startError}
+            firstVaultError={vaultGate === "closed" ? startError : null}
+            unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ?? null}
             neverOpened={vaultTargets !== null &&
               vaultTargets.last_opened === null}
             open={() => chooseVaultFolder("open")}
@@ -1979,7 +2041,7 @@
   />
 {/if}
 
-{#if settingsBackup && !inShell}
+{#if settingsBackup}
   <VaultRestore
     source={settingsBackup}
     generations={restoreGenerations}
@@ -2059,6 +2121,13 @@
       failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
+      {sameDrive}
+      onhidesamedrive={hideSameDrive}
+      vaultFolder={placeHidden || !folderAvailable ? null : vaultFolder}
+      onhideplace={hidePlace}
+      openVault={() => chooseVaultFolder("open", "library")}
+      restoreVault={settingsBackup &&
+        (() => chooseVaultFolder("restore", "library"))}
     >
       {#snippet resumeCard()}
         <LiveResumeCard {commands} onresume={resumeFromCard} />
@@ -2113,6 +2182,7 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onplace={reportPlace}
       onarchive={archiveItem}
     />
     {#key storyId}
@@ -2134,6 +2204,7 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onplace={reportPlace}
       onarchive={archiveItem}
     />
     {#key route.volumeId}
@@ -2162,6 +2233,7 @@
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
+      onplace={reportPlace}
       onopenview={(id: string, params = new URLSearchParams()) =>
         navigate({ page: "feature", id, params })}
       {commands}
@@ -2334,8 +2406,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--content-max-width);
-    --page-inset: var(--space-6);
-    padding: var(--page-inset);
+    padding: var(--space-6);
   }
 
   @media (width < 840px) {
@@ -2355,7 +2426,7 @@
     }
 
     .content {
-      --page-inset: var(--space-4);
+      padding: var(--space-4);
     }
   }
 
@@ -2365,7 +2436,11 @@
     flex-direction: column;
     max-inline-size: none;
     block-size: calc(100dvh - var(--frame-height));
-    padding-block-end: 0;
+    padding: 0;
+  }
+
+  .content.studio > .draft-error {
+    margin: var(--space-4);
   }
 
   .content.feature,

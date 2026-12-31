@@ -9,27 +9,27 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
+| 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 94 |
 | 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–179 | 139–179 | 95 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 293–311 | 293–311 | 55 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 194 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 239 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
-| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
-| 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
+| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 304 |
+| 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 146 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
 | 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
 | 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
 | 11 | `app/src/lib/ui/token/tokens.css` | dòng 326–419 | 326–419 | 321 |
 | 12 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
 | 13 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
-| 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 93 |
+| 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 101 |
 | 15 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 73–86 | 73–86 | 56 |
 | 16 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 184–224 | 184–224 | 101 |
-| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 201 |
+| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 198 |
 | 18 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3799–3805 | 3799–3805 | 176 |
 
 ## Mục tiêu
@@ -135,10 +135,10 @@ Mở Soạn thảo ở sáu chủ đề: trang giấy và các khung tách nhau 
 ## Bàn giao
 
 - **Đã đọc** 12/12 mục bước, 18/18 mục phiếu, 1/1 TypeScript, mô phỏng #1357. Ngoài mục lục: `caret.ts` (mở lại), `extensions.ts` (dấu phân cảnh), `scrollbars.css` (bề rộng thanh cuộn).
-- **Đã xong** Phần 1: `.ProseMirror` rộng hết khung bằng đệm, không tự bắt chuột; `endRoom` (1/3 khung) vừa là đệm cuối vừa là lề cuộn dưới, chỉ khi con trỏ ở khối cuối; bấm dưới dấu phân cảnh cuối bài thêm một đoạn. Thanh trạng thái sát mép; Mở nhanh không đẩy khung. Phần 2: tờ giấy `data-sheet` 827 px đứng giữa, chữ 685 px. Phần 3: hai biến bóng là `none` ở Trang giấy và Phẳng.
-- **Kiểm** Ca mới `studio-paper.spec.js` (24), `studio-palette` 1, `wiki-edit` 1, đều 10/10. Trên mã cũ đỏ đúng lỗi: ca 1, 2, 3, 5, 7, 8, 9, giấy một khung, bóng, thanh trạng thái, Mở nhanh; hồi quy xanh: ca 6, 7b, ô Wiki. Ca Ctrl+Enter ở 535 px, ca hai khung và ca đổi một hay hai khung viết sau khi sửa, chưa chạy trên mã cũ. Toàn bộ thử giao diện đạt sau khi lấy `main`. Rust chạy trước khi lấy `main` (PR không sửa Rust): đạt, trừ ba ca `p_c13_…` chỉ đỏ khi chạy bằng root.
+- **Đã xong** Phần 1: `.ProseMirror` rộng hết khung bằng đệm, không tự bắt chuột; `endRoom` (1/3 khung) vừa là đệm cuối vừa là lề cuộn dưới, chỉ khi con trỏ ở khối cuối; bấm dưới dấu phân cảnh cuối bài thêm một đoạn. Thanh trạng thái sát mép và Mở nhanh không đẩy khung: P-F63 vào `main` trước đã làm, ở đây chỉ giữ ca đo. Phần 2: tờ giấy `data-sheet` 827 px đứng giữa, chữ 685 px. Phần 3: hai biến bóng là `none` ở Trang giấy và Phẳng.
+- **Kiểm** Ca mới `studio-paper.spec.js` (24), `studio-palette` 1, `wiki-edit` 1, đều 10/10. Trên mã cũ đỏ đúng lỗi: ca 1, 2, 3, 5, 7, 8, 9, giấy một khung, bóng, thanh trạng thái, Mở nhanh; hồi quy xanh: ca 6, 7b, ô Wiki. Ca Ctrl+Enter ở vùng cao 503 px, ca hai khung và ca đổi một hay hai khung viết sau khi sửa, chưa chạy trên mã cũ. Toàn bộ thử giao diện đạt trước khi lấy P-F63; sau đó chạy lại nhóm Soạn thảo, đạt. Rust chạy trước khi lấy `main` lần cuối (PR không sửa Rust): đạt, trừ ba ca `p_c13_…` chỉ đỏ khi chạy bằng root.
 - **Tương phản viền** với nền bàn 1,22 đến 1,87 (số của mô phỏng, màu không đổi), không chủ đề nào tới 3:1.
-- **Điểm nối** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md): khoảng trống cuối bài nằm trong đệm của `.ProseMirror`, nên hàng «Chương sau» phải chuyển biến `--end-room` xuống dưới hàng đó. [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md): kiểu tên bài ở lớp `.title` của `PaperHead`, không theo thẻ.
+- **Điểm nối** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md): khoảng trống cuối bài nằm trong đệm của `.ProseMirror`, nên hàng «Chương sau» phải chuyển biến `--end-room` xuống dưới hàng đó. Kiểu tên bài ở lớp `.title` của `PaperHead`, dùng chung hai loại thẻ.
 - **Còn mở** Ba ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F01.md).
 - **Tiêu hao** Một phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** 1) Bấm đúp ngay dưới dấu phân cảnh cuối bài chỉ thêm một đoạn (từ lần bấm đầu). Giữ vậy không? 2) Khung một ô đang hiện hồ sơ Wiki cũng nằm trong tờ giấy 827 px. Có cần chừa ngoại lệ không?

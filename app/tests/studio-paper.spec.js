@@ -222,7 +222,7 @@ for (const width of [1440, 1100, 760]) {
       cell.width > 830 ? 1 : 5,
     );
     // Tên bài thẳng mép với chữ.
-    const title = await page.locator("[data-paper-title]").boundingBox();
+    const title = await page.locator("[data-paper-name]").boundingBox();
     expect(Math.abs(title.x - text.x)).toBeLessThan(1);
     await expect(sheet).toHaveCSS("border-top-width", "1px");
     await expect(sheet).toHaveCSS("border-left-width", "1px");
@@ -316,7 +316,7 @@ test("two frames keep their frames, and a click does not write in the read-only 
     await expect(cell.locator("section")).toHaveCSS("border-top-width", "1px");
     await expect(cell.locator("section")).toHaveCSS("box-shadow", "none");
     // Tên bài ở khung Chính và khung phụ giống nhau.
-    const title = cell.locator("[data-paper-title]");
+    const title = cell.locator("[data-paper-name], .head > h2");
     await expect(title).toHaveCSS("font-weight", "500");
     await expect(title).toHaveCSS("margin-bottom", "18px");
     await expect(cell.locator(".kicker")).toHaveCSS("font-size", "11px");

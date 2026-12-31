@@ -328,7 +328,7 @@ test("B58-3 volume covers on the story page open the volume", async ({
 }) => {
   await open(page, VOLUME_URL);
   await setCover(page, 3);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   const small = page.getByRole("link", { name: /^Mở trang Quyển 1/ });
   // Ảnh chỉ tải khi vào khung nhìn; hàng tab đẩy mục Quyển xuống dưới mép (phiếu P-F18).
   await small.scrollIntoViewIfNeeded();
