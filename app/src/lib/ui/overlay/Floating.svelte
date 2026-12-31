@@ -18,6 +18,8 @@
     returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
+    // Rộng vừa đủ nội dung, bỏ bề rộng tối thiểu của menu (thanh nổi chỉ có vài nút).
+    autoWidth?: boolean;
     // Bộ chọn thay đổi chiều cao khi lọc, cần đặt lại vị trí cạnh neo.
     trackSize?: boolean;
     // Có thì ưu tiên đặt trên neo, không vượt lên khỏi mép nó trả về (px trong cửa sổ).
@@ -33,6 +35,7 @@
     onDismiss,
     returnFocus,
     matchAnchorWidth = false,
+    autoWidth = false,
     trackSize = false,
     aboveFrom,
     anchorRun = 0,
@@ -81,7 +84,9 @@
     // Bề rộng không giữ vị trí cuộn dọc: áp giới hạn trước rồi đo bề rộng thật.
     style.minWidth = matchAnchorWidth
       ? `max(calc(3 * var(--space-8)), ${box.width}px)`
-      : "";
+      : autoWidth
+        ? "0"
+        : "";
     style.maxWidth = `${Math.max(0, viewport.width - 2 * margin)}px`;
     const size = {
       width: element.offsetWidth,

@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 099fdacc497c762fa1b4a2dec28e23c5a0f0d08975e3504433d27979a553a8a0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e35b77ec4145af12f7b316cbd74d13c72ebd2faa4d4a3688c9c608f8b56ceb78
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 import { invoke } from "@tauri-apps/api/core";
@@ -445,6 +445,8 @@ import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
 import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
+import type { WikiProfileCopyReq } from "../../types/gen/WikiProfileCopyReq";
+import type { WikiProfileCopyRes } from "../../types/gen/WikiProfileCopyRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
 import type { WikiProfileCreateRes } from "../../types/gen/WikiProfileCreateRes";
 import type { WikiProfileFindReq } from "../../types/gen/WikiProfileFindReq";
@@ -459,10 +461,14 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
+import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
+import type { WikiProfileUnshareRes } from "../../types/gen/WikiProfileUnshareRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
@@ -1443,6 +1449,10 @@ export function wikiProfileArchive(req: WikiProfileArchiveReq): Promise<WikiProf
   return invoke<WikiProfileArchiveRes>("wiki_profile_archive", { req }).catch(throwAppError);
 }
 
+export function wikiProfileCopy(req: WikiProfileCopyReq): Promise<WikiProfileCopyRes> {
+  return invoke<WikiProfileCopyRes>("wiki_profile_copy", { req }).catch(throwAppError);
+}
+
 export function wikiProfileCreate(req: WikiProfileCreateReq): Promise<WikiProfileCreateRes> {
   return invoke<WikiProfileCreateRes>("wiki_profile_create", { req }).catch(throwAppError);
 }
@@ -1471,12 +1481,20 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
 }
 
+export function wikiProfileShare(req: WikiProfileShareReq): Promise<WikiProfileShareRes> {
+  return invoke<WikiProfileShareRes>("wiki_profile_share", { req }).catch(throwAppError);
+}
+
 export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<WikiProfileSummarySetRes> {
   return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileUnshare(req: WikiProfileUnshareReq): Promise<WikiProfileUnshareRes> {
+  return invoke<WikiProfileUnshareRes>("wiki_profile_unshare", { req }).catch(throwAppError);
 }
 
 export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {

@@ -153,6 +153,11 @@ async function openStudio(
         other_names: [],
         sections: [],
       }));
+      // Truyện đang viết dùng mọi hồ sơ Dùng chung của ca.
+      if (!library)
+        state.wikiShares = profiles
+          .filter(({ shared }) => shared)
+          .map(({ id }) => ({ profile_id: id, story_id: story }));
       state.wiki = [...profiles, ...many].map((item) => ({
         ...item,
         scope_id: item.scope_id ?? story,

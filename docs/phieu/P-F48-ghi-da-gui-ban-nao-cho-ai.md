@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–32 | 1–32 | 275 |
-| 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.285 |
+| 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.276 |
 | 3 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 108–140 | 108–140 | 385 |
 | 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 30–98 | 30–98 | 1.182 |
 
@@ -40,105 +40,7 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 | 6 | Chương dời, Lưu trữ, khôi phục, xóa vĩnh viễn | đi theo Chương; xóa thì xem trước đếm đủ như nay |
 | 7 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | đủ; codec N1 đã mang bảng này, có ca chứng minh cả ghim |
 | 8 | Gửi lại cùng `op_id`; kho chỉ đọc | một dòng; mờ kèm lý do |
-|
- 
-9
- 
-|
- 
-X
-u
-ấ
-t
- 
-ở
- 
-m
-à
-n
- 
-đ
-a
-n
-g
- 
-v
-i
-ế
-t
- 
-v
-2
- 
-r
-ồ
-i
- 
-g
-h
-i
- 
-«
-Đ
-ã
- 
-g
-ử
-i
-»
- 
-|
- 
-b
-ả
-n
- 
-đ
-ư
-ợ
-c
- 
-g
-h
-i
-m
- 
-đ
-ú
-n
-g
- 
-l
-à
- 
-b
-ả
-n
- 
-n
-ằ
-m
- 
-t
-r
-o
-n
-g
- 
-t
-ệ
-p
- 
-v
-ừ
-a
- 
-x
-u
-ấ
-t
- 
-|
+| 9 | Xuất ở màn đang viết v2 rồi ghi «Đã gửi» | bản được ghim đúng là bản nằm trong tệp vừa xuất |
 
 ## Phạm vi sửa
 

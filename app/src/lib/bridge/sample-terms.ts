@@ -449,6 +449,8 @@ export function sampleTerms(source: TermSource): Commands {
           other_names: [],
           sections: [],
           suggestions: [],
+          used_in: [],
+          copied_from: null,
         };
       }),
   };

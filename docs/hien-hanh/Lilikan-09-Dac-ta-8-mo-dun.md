@@ -1187,9 +1187,9 @@ Lần đăng, đích đăng, kho Chương chờ đăng và lịch đăng. Không
 | Mã | Chức năng | Mức |
 |---|---|---|
 | HTV-08 | Đọc tổng hợp lần đăng, phiên bản và kho Chương theo đích. Lõi dự án ghi lần đăng từ luồng Tiến độ | Cơ bản |
-| TD-01 | Ghi lần đăng thủ công theo Chương, phiên bản và đích; một đích mặc định đặt tên ở Truyện | Cơ bản |
+| TD-01 | Ghi lần đăng thủ công theo Chương, phiên bản và đích; một hay nhiều đích đặt tên ở Truyện, một đích mặc định | Cơ bản |
 | TD-02 | Kho Chương sẵn sàng chưa đăng theo đích, nhánh, ngôn ngữ | Cơ bản |
-| TD-03 | Nhiều đích, edition, lịch đăng, gỡ và đăng lại | Nâng cao |
+| TD-03 | Edition, lịch đăng, gỡ và đăng lại | Nâng cao |
 
 <a id="tien-do-phat-hanh"></a>
 
@@ -1199,11 +1199,11 @@ Danh sách Chương có sáu nhãn theo hai trục. **Công việc** gồm Dự 
 
 Lõi dự án ghi Xong nháp, Đã biên tập và Sẵn sàng đăng trên đúng Chapter, nhánh, ngôn ngữ và mốc nội dung. Sẵn sàng đăng có đích. Tác giả xác nhận hoặc thu hồi tại P02/P03 **Tiến độ** hoặc P04 **Phiên bản và tiến độ**. Hành trình viết đọc kết quả và dẫn tới đúng nguồn. Bản mới có tiến độ của nó. Sắp xếp Chương thay vị trí kể và lịch sử vẫn mở được bản đã xác nhận.
 
-**Đã đăng** gắn với Chapter và Version/Revision tại đích đã xác nhận. Lần đầu giao ghi đăng thủ công với một đích mặc định có thể đặt tên ở Truyện. Nếu ghi việc đã từng đăng mà thiếu mốc, hiện **Có lần đăng đã xác nhận · Chưa gắn bản** tại lịch sử Chapter và cho bổ sung mốc. Báo riêng các trường hợp chưa gắn bản. Khi Chương 8/v2 đã đăng, v3 đang sửa, có thể mở bản v2 đã ghim và tiếp tục v3. Chương 7 có thể chưa đăng. Nhãn **Có bản cập nhật chờ đăng** xuất hiện khi bản mới được xác nhận sẵn sàng ở đích.
+**Đã đăng** gắn với Chapter và Version/Revision tại đích đã xác nhận. Lần đầu giao ghi đăng thủ công ở một hay nhiều đích đặt tên ở Truyện, một đích mặc định. Nếu ghi việc đã từng đăng mà thiếu mốc, hiện **Có lần đăng đã xác nhận · Chưa gắn bản** tại lịch sử Chapter và cho bổ sung mốc. Báo riêng các trường hợp chưa gắn bản. Khi Chương 8/v2 đã đăng, v3 đang sửa, có thể mở bản v2 đã ghim và tiếp tục v3. Chương 7 có thể chưa đăng. Nhãn **Có bản cập nhật chờ đăng** xuất hiện khi bản mới được xác nhận sẵn sàng ở đích.
 
 **Ca 60/48/32.** Trong cùng nhánh, ngôn ngữ và đích, 60 Chương Xong nháp, 48 Đã biên tập, 32 Đã đăng và 16 Chương khác được xác nhận Sẵn sàng đăng. Hiện **60 Xong nháp · 48 Đã biên tập · 32 Đã đăng · 16 trong kho**. Kho đếm theo dữ kiện sẵn sàng và tình trạng ở đích, một lần mỗi Chapter. Bản cập nhật của chương đã đăng có lối đọc riêng. Dữ liệu trước đó và theo dõi khi tắt tiếp tục truy được theo quyền.
 
-Nhiều đích, edition, lịch đăng đầy đủ và quản lý gỡ/đăng lại thuộc mức Nâng cao. Khi có gỡ hoặc đăng lại, ghi sự kiện mới ở đúng đích và giữ lần đã công bố trong lịch sử. Công bố ở nhiều ngôn ngữ/đích giữ các revision riêng. Lịch dự kiến thuộc Tiến độ và có thể dùng khi tắt Hành trình viết. Đến ngày, lịch hiện đến hạn theo ngày đã đặt. Dấu Đã đăng dựa trên xác nhận thực tế. Chỉ lưu vị trí hay tựa công khai khi cần đối chiếu tại kênh. Khi có lệnh thực sự sửa bản công bố, xác nhận đúng đích và revision.
+Nhiều đích có từ bản đầu, ở mọi mức (chủ dự án chốt 31/12, P-G64). Edition, lịch đăng đầy đủ và quản lý gỡ/đăng lại thuộc mức Nâng cao. Khi có gỡ hoặc đăng lại, ghi sự kiện mới ở đúng đích và giữ lần đã công bố trong lịch sử. Công bố ở nhiều ngôn ngữ/đích giữ các revision riêng. Lịch dự kiến thuộc Tiến độ và có thể dùng khi tắt Hành trình viết. Đến ngày, lịch hiện đến hạn theo ngày đã đặt. Dấu Đã đăng dựa trên xác nhận thực tế. Chỉ lưu vị trí hay tựa công khai khi cần đối chiếu tại kênh. Khi có lệnh thực sự sửa bản công bố, xác nhận đúng đích và revision.
 
 ### 3. Chạy độc lập
 

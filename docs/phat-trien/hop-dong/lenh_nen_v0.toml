@@ -119,6 +119,9 @@ wiki_profile_types_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt tập lo
 wiki_profile_volume_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt hồ sơ vào một Quyển của Truyện, hoặc gỡ khi volume_id trống, qua place_profile; Res có previous_volume_id để hoàn tác (dùng: M87, phiếu nối Wiki ở trang Quyển, dự kiến)" }
 wiki_profile_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ hồ sơ qua archive_profile (dùng: B42, TL 20/12)" }
 wiki_profile_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục hồ sơ qua restore_profile (dùng: B42, TL 20/12)" }
+wiki_profile_share = { loai = "mutation", buoc = 7, mo_ta = "Dùng hồ sơ Dùng chung trong một Truyện, vẫn một hồ sơ, qua reference_profile; Wiki tắt ở Truyện đó trả module.off, hồ sơ ở Lưu trữ trả conflict.state; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F16, TL 30/12)" }
+wiki_profile_unshare = { loai = "mutation", buoc = 7, mo_ta = "Thôi dùng hồ sơ trong một Truyện qua unreference_profile; Truyện còn chỗ trỏ tới trả conflict.state; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F16, TL 30/12)" }
+wiki_profile_copy = { loai = "mutation", buoc = 7, mo_ta = "Sao chép hồ sơ sang một Truyện, có dấu nguồn, qua copy_profile; op_id là ID hồ sơ mới; Res nêu tên phần không chép được, gửi lại thì replayed; hồ sơ ở Lưu trữ trả conflict.state (dùng: F16, TL 30/12)" }
 wiki_alias_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm bí danh qua add_alias; trùng tên chính sau bỏ dấu trả null, bí danh tương đương đã có trả ID bí danh đó (dùng: B42, TL 20/12, sửa 21/12)" }
 wiki_alias_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa bí danh qua edit_alias (dùng: B42, TL 20/12)" }
 wiki_alias_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ bí danh qua remove_alias (dùng: B42, TL 20/12)" }
