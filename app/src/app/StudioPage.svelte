@@ -482,7 +482,12 @@
           : draftStandIn("");
       if (!stopped)
         savedPoint = { target: point.target, name: home.title || untitled };
-    })().catch(() => undefined);
+    })()
+      .catch(() => undefined)
+      // Không có bản chính thì không còn phần nào khác để đợi (phiếu P-E79).
+      .then(() => {
+        if (!stopped) paint.finish();
+      });
     return () => {
       stopped = true;
     };
@@ -1218,7 +1223,7 @@
   const place = $derived(places.get(mainKey) ?? null);
   // Đủ phần của bản chính cho nhịp hiện đầu: vùng viết, tên, số Chương và số phiên bản. Phần nào lỗi thì không đợi.
   const mainSettled = $derived.by(() => {
-    if (!mainTarget) return savedPoint !== null;
+    if (!mainTarget) return false;
     if (opened === null || (chapterMeta ?? metaError) === null) return false;
     if (place === null) return placeErrors.has(mainKey);
     const { context_id } = mainTarget;

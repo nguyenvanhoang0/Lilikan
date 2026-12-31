@@ -151,14 +151,13 @@ test("P-E79 part 2 case 1: the four rows change at most once after the old scree
     () => go(page, STORY_HASH),
     () => expect(drafts).toBeVisible(),
   );
-  console.log(JSON.stringify(measured));
   for (const [name, count] of Object.entries(measured))
     expect
       .soft(count, name)
       .toBeLessThanOrEqual(/again|library/.test(name) ? 0 : 1);
 });
 
-test("P-E79 part 2 case 3: returning to Wiki shows the old list, then the new profile, in place", async ({
+test("P-E79 part 2 case 3: a profile created elsewhere joins the Wiki tab without moving it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1100, height: 700 });
@@ -166,23 +165,97 @@ test("P-E79 part 2 case 3: returning to Wiki shows the old list, then the new pr
   const count = page.getByText(/^\d+ hồ sơ$/);
   await tab(page, "Wiki").click();
   await expect(count).toHaveText("9 hồ sơ");
-  await tab(page, "Timeline").click();
-  await expect(page.locator("[data-item]").first()).toBeVisible();
-  // Hồ sơ tạo ở nơi khác: ghi thẳng vào kho mẫu.
-  await page.evaluate(() => {
-    const { calls } = globalThis.lilikanSample;
-    calls.length = 0;
-  });
+  await go(page, "#/p/wiki-new");
+  await page.getByRole("combobox", { name: /^Thuộc về/ }).click();
+  await page.getByRole("option", { name: "Mùa gió chướng" }).first().click();
+  await page.getByRole("textbox", { name: "Tên hồ sơ" }).fill("Ông Tư");
+  await page.getByText("Nhân vật", { exact: true }).click();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/p\/wiki-profile/);
   await ipc(page).hold("wikiProfileList", undefined);
-  await tab(page, "Wiki").click();
-  await expect(count).toHaveText("9 hồ sơ");
-  const pane = page.locator("[data-scroll-pane]");
-  const top = await pane.evaluate((node) => node.scrollTop);
+  await go(page, "#/");
+  // Danh sách có ngay trong lúc lượt đọc lại còn bị giữ.
+  await expect(count).toBeVisible();
   await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  const pane = page.locator("[data-scroll-pane]");
+  await count.scrollIntoViewIfNeeded();
+  const top = await pane.evaluate((node) => node.scrollTop);
   const [{ callNumber }] = await ipc(page).held();
   await ipc(page).release("wikiProfileList", callNumber);
-  await expect(count).toHaveText("9 hồ sơ");
+  await expect(count).toHaveText("10 hồ sơ");
   expect(await pane.evaluate((node) => node.scrollTop)).toBe(top);
+});
+
+// Bất biến 1: bộ lọc, mục đang chọn và chỗ cuộn còn nguyên khi về lại.
+test("P-E79 part 2 keeps the filter, the open idea and the scroll of the Ideas tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await openLibrary(page);
+  await tab(page, "Ý tưởng").click();
+  const rows = page.locator("[data-idea-id]");
+  const detail = page.locator("[data-idea-detail]");
+  for (const text of ["Lá thư trong mái chèo", "Bến cũ đổi tên"]) {
+    await button(page, "Ghi ý").first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Nội dung").fill(text);
+    await button(dialog, "Ghi ý").click();
+    await expect(detail.getByLabel("Nội dung")).toHaveValue(text);
+  }
+  const search = page.getByRole("textbox", { name: "Tìm trong ý tưởng" });
+  await search.fill("mái chèo");
+  await expect(rows).toHaveCount(1);
+  await button(rows.first(), "Mở ý").click();
+  await expect(detail.getByLabel("Nội dung")).toHaveValue(
+    "Lá thư trong mái chèo",
+  );
+  const pane = page.locator("[data-scroll-pane]");
+  const top = await pane.evaluate((node) => node.scrollTop);
+  await tab(page, "Wiki").click();
+  await expect(page.getByText("9 hồ sơ")).toBeVisible();
+  const lists = await callsOf(page, "ideaList");
+  await tab(page, "Ý tưởng").click();
+  await expect(search).toHaveValue("mái chèo");
+  await expect(rows).toHaveCount(1);
+  await expect(detail.getByLabel("Nội dung")).toHaveValue(
+    "Lá thư trong mái chèo",
+  );
+  // Mở lại không lấy focus khỏi tab vừa bấm.
+  await expect(tab(page, "Ý tưởng")).toBeFocused();
+  expect(await pane.evaluate((node) => node.scrollTop)).toBe(top);
+  expect(await callsOf(page, "ideaList")).toBe(lists + 1);
+});
+
+// Timeline và Wiki đã tự trả chỗ cuộn từ trước; Ý tưởng thì chưa.
+test("P-E79 part 2 gives a tab back its own scroll position after a shorter tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 600 });
+  await openLibrary(page);
+  await tab(page, "Ý tưởng").click();
+  const rows = page.locator("[data-idea-id]");
+  const detail = page.locator("[data-idea-detail]");
+  for (let number = 1; number <= 6; number += 1) {
+    await button(page, "Ghi ý").first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Nội dung").fill(`Ý số ${number}`);
+    await button(dialog, "Ghi ý").click();
+    await expect(rows).toHaveCount(number);
+    await expect(dialog).toHaveCount(0);
+  }
+  await button(detail, "Đóng chi tiết").click();
+  await expect(detail).toHaveCount(0);
+  const pane = page.locator("[data-scroll-pane]");
+  const scroll = () => pane.evaluate((node) => Math.round(node.scrollTop));
+  await pane.evaluate((node) => node.scrollBy(0, 9999));
+  const bottom = await scroll();
+  // Bấm từ mã để trình duyệt không tự cuộn tới dải tab.
+  await tab(page, "Lưu trữ").evaluate((node) => node.click());
+  await expect(page.getByText(/^Mục đã xóa/)).toBeVisible();
+  await expect.poll(scroll).toBeLessThan(bottom);
+  await tab(page, "Ý tưởng").evaluate((node) => node.click());
+  await expect(rows).toHaveCount(6);
+  await expect.poll(scroll).toBe(bottom);
 });
 
 test("P-E79 part 2 case 4: a slow draft list leaves the shelf usable and loads in its own place", async ({

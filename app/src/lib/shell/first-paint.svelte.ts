@@ -1,7 +1,14 @@
 // Một nhịp hiện cho cả màn (phiếu P-E79, Phần 2). Các phần đọc riêng của một màn báo xong qua `part`; màn hiện một lần
 // khi mọi phần đã xong, hoặc khi quá khoảng chờ chung thì phần còn thiếu tự hiện «Đang tải…» tại chỗ. Màn dựng từ bộ
 // nhớ phiên thì hiện ngay, và kết quả đọc lại của các phần được thay vào cùng một lúc.
-import { getContext, onDestroy, onMount, setContext, tick, untrack } from "svelte";
+import {
+  getContext,
+  onDestroy,
+  onMount,
+  setContext,
+  tick,
+  untrack,
+} from "svelte";
 import { afterLoadingDelay } from "../ui/basic/loading-delay";
 
 const KEY = Symbol("first-paint");
@@ -12,9 +19,7 @@ export type Settle = (apply?: () => void) => void;
 // Thanh tự co theo bề rộng chỉ đo được sau khi khung hình có nội dung mới đã xếp chỗ. Cửa sổ đang ẩn thì không có
 // khung hình nào, khi đó hạn chờ chung vẫn cho hiện.
 const afterLayout = (run: () => void): void => {
-  globalThis.requestAnimationFrame(() =>
-    globalThis.requestAnimationFrame(run),
-  );
+  globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(run));
 };
 
 const now: Settle = (apply) => apply?.();

@@ -191,6 +191,8 @@ for (const ms of [400, 3000])
     const drafts = page.getByRole("heading", { name: /^Bản thảo/ });
     await expect(drafts).toBeVisible();
     await page.goto("/#/");
+    // Màn đã dịch xong mã, nhưng phiên mới nên chưa có bản nào của trang Truyện để hiện ngay.
+    await page.reload();
     await expect(page.locator("[data-story-id]").first()).toBeVisible();
     await setLatency(page, 0, { libDraftList: ms });
     await startFrames(page, () => {
