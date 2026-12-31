@@ -177,15 +177,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | đã sửa một phần 31/12 (P-E30: đã hỏi lần hai); phần hiểu ngược dấu quan hệ ở HD-392 |
 | HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | đã sửa một phần 31/12 (P-E30); TL nhận: P-G50 (từng chỗ dùng) |
 | HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | đã sửa 31/12 (P-E05, P-E30) |
-| HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | TL nhận: P-E59 |
+| HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | đã sửa 31/12 (P-F27) |
 | HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | TL nhận: P-F62 |
-| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | TL nhận: P-E79 |
-| HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | TL nhận: P-F26 |
-| HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | TL nhận: P-E59 |
-| HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | TL nhận: P-E59 |
-| HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | TL nhận: P-E59 |
-| HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | TL nhận: P-E59 |
-| HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | TL nhận: P-E59 |
+| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | TL nhận: P-F78 |
+| HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | đã sửa 30/12 (P-F26) |
+| HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | đã sửa 31/12 (P-F27) |
+| HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | đã sửa 31/12 (P-F27) |
+| HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | đã sửa 31/12 (P-F27) |
+| HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | đã sửa 31/12 (P-F27) |
+| HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | sửa một phần 31/12 (P-F27); dòng cảnh còn, ghi ở HD-395 |
 | HD-179 | 🟠 | Bộ lịch (mẫu) | Esc không về Timeline; A25 ghi Esc về nơi mở | TL nhận: P-E40 |
 | HD-180 | 🟠 | Bộ lịch (mẫu) | Lịch tắt: có câu nhưng không có nút mở Công cụ và kiểm tra; P-F62 chỉ làm cho Timeline | TL nhận: P-E40 |
 | HD-181 | 🟠 | Bộ lịch (mẫu) | Con số của bậc và nhuận không có câu nói nghĩa (phần lẻ dồn thành nhuận, năm trung bình dài bao nhiêu) | TL nhận: P-E40 |
@@ -398,7 +398,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-388 | 🟡 | Wiki: tạo và soạn hồ sơ | «Thử lại» ở ô trường, Tóm tắt, màn đọc lỗi xong thì focus về `body` | TL nhận: P-F54 |
 | HD-389 | 🟡 | Wiki: tạo và soạn hồ sơ | Bấm «Soạn» thì trang nhảy chỗ: thẻ từ 1.116 px còn 760 px, tên và nút về đổi kiểu | TL nhận: P-F54 |
 | HD-390 | 🟡 | Wiki: tạo và soạn hồ sơ | «+ Mục nhỏ» là nút viền đậm ở mọi mục, nổi hơn «+ Trường»; 21 điều khiển trong khung, A23 đặt 10 | TL nhận: P-F54 |
-| HD-391 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Gộp hai hồ sơ trùng tên: dòng chọn, bên giữ và nút giống hệt nhau, không biết đang giữ hồ sơ nào; nên vào P-K22 | mở |
-| HD-392 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Hỏi lần hai hiểu ngược F7: hai hồ sơ có quan hệ («anh em») thì gộp ngay, không quan hệ mới hỏi; phải sửa ca 13 của P-E30 | mở |
-| HD-393 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | «Cần xem lại: 1 quan hệ, 1 mệnh đề» tắt sau khoảng 8 giây, không có nút xem, không vào Cần xử lý; chưa phiếu nào nhận | mở |
-| HD-394 | 🟡 | Wiki: đổi tên, gộp, nơi dùng | Hộp Gộp: gộp xong con trỏ về ⋯ thay vì tên hồ sơ; đổi bên, hồ sơ đã đổi, xem trước lại thì về `body`; nên vào P-K22 Phần 2 hàng 8 | mở |
+| HD-391 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Gộp hai hồ sơ trùng tên: dòng chọn, bên giữ và nút giống hệt nhau, không biết đang giữ hồ sơ nào; nên vào P-K22 | TL nhận: P-K22 |
+| HD-392 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | Hỏi lần hai hiểu ngược F7: hai hồ sơ có quan hệ («anh em») thì gộp ngay, không quan hệ mới hỏi; phải sửa ca 13 của P-E30 | TL nhận: P-K22 |
+| HD-393 | 🟠 | Wiki: đổi tên, gộp, nơi dùng | «Cần xem lại: 1 quan hệ, 1 mệnh đề» tắt sau khoảng 8 giây, không có nút xem, không vào Cần xử lý; chưa phiếu nào nhận | TL nhận: P-K22 |
+| HD-394 | 🟡 | Wiki: đổi tên, gộp, nơi dùng | Hộp Gộp: gộp xong con trỏ về ⋯ thay vì tên hồ sơ; đổi bên, hồ sơ đã đổi, xem trước lại thì về `body`; nên vào P-K22 Phần 2 hàng 8 | TL nhận: P-K22 |
+| HD-395 | 🟠 | Timeline của Truyện và Arc | Chọn Arc tên dài: tên cảnh bị ép còn vài chữ, dòng cảnh cao tới 1.098 px; HD-178 mới sửa ở dòng Chương | mở |
+| HD-396 | 🟠 | Timeline của Truyện và Arc | «Chỉ hiện Arc này» với Arc chưa có thành viên (gồm Arc vừa tạo): cả Timeline trống, không câu, không «Bỏ lọc»; nên vào P-F82 | mở |
+| HD-397 | 🟡 | Timeline của Truyện và Arc | Từ khoảng 9 Arc, «Loại cảnh», công tắc và «+ Arc» trôi khỏi màn hình; ô chọn bị bóp còn 24 px; nên sửa cả thiết kế | mở |
+| HD-398 | 🟡 | Timeline của Truyện và Arc | Danh sách Timeline mở ra chưa chọn mục nào, nửa phải trống; A25 chọn sẵn mục đầu | mở |
+| HD-399 | 🟡 | Timeline của Truyện và Arc | Tạo Timeline xong, con trỏ ở khung cuộn thay vì tên Timeline mới | mở |
