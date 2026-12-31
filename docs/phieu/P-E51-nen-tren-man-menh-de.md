@@ -24,7 +24,7 @@ Trên kho thật, tác giả thêm lượt «Trước truyện» cho Ông Sáu �
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (tệp lệnh Mệnh đề) và kiểu Req, Res của `m06_prop/`; `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh bằng `gen_ts.py` và `cargo test`; tệp nợ hình của phiếu. Thêm đúng một lệnh `prop_start_set` (hàm có ở P-K03) vào `lenh_nen_v0.toml`; không sửa luật ở lõi. Cộng Phạm vi sửa của các phần sau.
+`src-tauri/src/` (tệp lệnh Mệnh đề) và kiểu Req, Res của `m06_prop/`; `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh bằng `gen_ts.py` và `cargo test`; tệp nợ hình của phiếu. Lệnh `prop_start_set` (hàm có ở P-K03): [P-F34](P-F34-menh-de-sua-sau-khi-tao.md) thêm, chưa gộp thì thêm ở đây; không sửa luật ở lõi. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
