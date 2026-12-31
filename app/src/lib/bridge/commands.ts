@@ -82,6 +82,7 @@ import {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
@@ -89,9 +90,12 @@ import {
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
+  tlSceneMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
+  tlArcMemberAdd,
+  tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
   trTermList,
@@ -112,6 +116,7 @@ import {
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
+  libVolumeMove,
   libVolumeUpdate,
   vaultArchive,
   vaultArchiveList,
@@ -119,6 +124,10 @@ import {
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiMergePreview,
+  wikiMergeList,
+  wikiProfileMerge,
+  wikiMergeUndo,
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
@@ -142,6 +151,8 @@ import {
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
+  vaultImport,
+  vaultImportPreview,
   vaultJobCancel,
   vaultJobStatus,
   vaultLastGet,
@@ -151,6 +162,8 @@ import {
   edCheckDismissalList,
   edCheckDismissalRemove,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
 import type { OpId } from "../types/gen/OpId";
@@ -176,12 +189,18 @@ export interface WritingCommands {
   readonly edCheckDismissalList: typeof edCheckDismissalList;
   readonly edCheckDismissalRemove: typeof edCheckDismissalRemove;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultRegistryList: typeof vaultRegistryList;
+  readonly vaultRegistrySetPrimary: typeof vaultRegistrySetPrimary;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
   readonly vaultArchivePreview: typeof vaultArchivePreview;
   readonly vaultRestore: typeof vaultRestore;
   readonly wikiProfileArchive: typeof wikiProfileArchive;
   readonly wikiProfileRestore: typeof wikiProfileRestore;
+  readonly wikiMergePreview: typeof wikiMergePreview;
+  readonly wikiMergeList: typeof wikiMergeList;
+  readonly wikiProfileMerge: typeof wikiProfileMerge;
+  readonly wikiMergeUndo: typeof wikiMergeUndo;
   readonly wikiProfileShare: typeof wikiProfileShare;
   readonly wikiProfileUnshare: typeof wikiProfileUnshare;
   readonly wikiProfileCopy: typeof wikiProfileCopy;
@@ -205,6 +224,8 @@ export interface WritingCommands {
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
+  readonly vaultImport: typeof vaultImport;
+  readonly vaultImportPreview: typeof vaultImportPreview;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
   readonly ideaList: typeof ideaList;
@@ -229,6 +250,7 @@ export interface WritingCommands {
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
+  readonly tlTimelineRename: typeof tlTimelineRename;
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
@@ -236,9 +258,12 @@ export interface WritingCommands {
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
+  readonly tlSceneMove: typeof tlSceneMove;
   readonly tlSceneArchive: typeof tlSceneArchive;
   readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlArcSave: typeof tlArcSave;
+  readonly tlArcMemberAdd: typeof tlArcMemberAdd;
+  readonly tlArcMemberRemove: typeof tlArcMemberRemove;
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
   readonly trTermList: typeof trTermList;
@@ -281,6 +306,7 @@ export interface WritingCommands {
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
+  readonly libVolumeMove: typeof libVolumeMove;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
@@ -322,12 +348,18 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edCheckDismissalList,
   edCheckDismissalRemove,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
   vaultArchive,
   vaultArchiveList,
   vaultArchivePreview,
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
+  wikiMergePreview,
+  wikiMergeList,
+  wikiProfileMerge,
+  wikiMergeUndo,
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
@@ -351,6 +383,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
+  vaultImport,
+  vaultImportPreview,
   vaultJobStatus,
   vaultJobCancel,
   ideaList,
@@ -375,6 +409,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineRename,
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
@@ -382,9 +417,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
+  tlSceneMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
+  tlArcMemberAdd,
+  tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
   trTermList,
@@ -427,6 +465,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
+  libVolumeMove,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,

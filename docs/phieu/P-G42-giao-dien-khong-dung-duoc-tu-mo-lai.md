@@ -4,31 +4,31 @@
 - **Ảnh hưởng đến** Cửa sổ chính, khởi động.
 - **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo mô phỏng [#1507](https://github.com/nguyenvanhoang0/Lilikan/pull/1507). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1515](https://github.com/nguyenvanhoang0/Lilikan/pull/1515).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/index.html` | dòng 1–12 | 1–12 | 23 |
-| 2 | `app/src/app/main.ts` | dòng 1–114 | 1–114 | 549 |
-| 3 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
+| 1 | `app/index.html` | dòng 1–12 | 1–12 | 69 |
+| 2 | `app/src/app/main.ts` | dòng 1–114 | 1–114 | 586 |
+| 3 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 220 |
 | 4 | `src-tauri/src/window_recovery/webview.rs` | dòng 1–59 | 1–59 | 144 |
-| 5 | `src-tauri/src/window_recovery/windows.rs` | dòng 60–125 | 60–125 | 204 |
-| 6 | `src-tauri/src/window_recovery/activation.rs` | dòng 277–470 | 277–470 | 563 |
+| 5 | `src-tauri/src/window_recovery/windows.rs` | dòng 60–125 | 60–125 | 228 |
+| 6 | `src-tauri/src/window_recovery/activation.rs` | dòng 277–470 | 277–470 | 564 |
 | 7 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | dòng 26–66 | 26–66 | 1.304 |
-| 8 | `src-tauri/src/window_recovery/activation.rs` | dòng 1–155 | 1–155 | 442 |
-| 9 | `src-tauri/src/window_recovery.rs` | dòng 138–249 | 138–249 | 272 |
-| 10 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 1–116 | 1–116 | 402 |
-| 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 236 |
-| 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 70 |
-| 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 36 |
-| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 92 |
-| 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 137 |
+| 8 | `src-tauri/src/window_recovery/activation.rs` | dòng 1–155 | 1–155 | 459 |
+| 9 | `src-tauri/src/window_recovery.rs` | dòng 138–249 | 138–249 | 271 |
+| 10 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 1–116 | 1–116 | 400 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 209 |
+| 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 49 |
+| 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 38 |
+| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 32 |
+| 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 207 |
+| 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 188 |
 
 ## Mục tiêu
 
@@ -113,19 +113,24 @@ Giao diện sập giữa lúc đang viết: bản chụp bộ nhớ có thể l�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Khởi động: ca 1 đến 8
-- [ ] Treo: ca 9 đến 13; ca 14
-- [ ] Phần 2: ca P1 đến P3
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Khởi động: ca 1 đến 8
+- [x] Treo: ca 9 đến 13; ca 14
+- [x] Phần 2: ca P1 đến P3
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca. Ca 1, 2 đỏ trước khi sửa: Playwright chặn vài tệp rồi `reload()`. Ca 5b chạy trên kết quả `pnpm build`. Ca 9 đến 13 bằng sự kiện giả gửi vào bộ xử lý, như bộ thử của P-B16.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1556 đã duyệt Đạt).
 - [ ] Bộ thử của P-B16, P-B17, P-B21, P-B34 đạt, không đổi kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1556 đã duyệt Đạt).
 - [ ] Phần 2: P1 đọc lại thuộc tính từ môi trường thật trên Windows của CI, cho cả ba lối dựng cửa sổ.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1556 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1556 đã duyệt Đạt.
 - [ ] **Người kiểm:** chạy `pnpm tauri dev` trên Windows, tắt rồi bật Wi-Fi, cho máy ngủ rồi thức: app tự lên lại.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -133,4 +138,22 @@ Sửa cách Vite tải lại trang.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 16/16. Đọc thêm: `windows/incident.rs` (cửa sổ Sự cố, ca 12); mã `wry` 0.55 và Tauri 2.11 (tùy chọn môi trường phải chép); diff #1486, #1546 (chỗ sẽ xung đột).
+- **Đã xong**
+  - **Khởi động** (ca 1 đến 8): đoạn đầu `<head>` của `index.html`; `main.ts` báo dựng xong, bọc lần nạp trễ của cửa sổ Sự cố.
+  - **Treo** (ca 9 đến 13): `window_recovery/hang.rs`. Câu hỏi dùng chung dãy số với `activation.rs`. Trang vừa báo sẵn sàng nghe cũng tính là trả lời.
+  - **Ca 14:** loại mẫu `ui_recovery`; `cfg_diag_mark` nhận thêm kiểu `startup_failed`.
+  - **Phần 2:** `webview2/environment.rs` dựng môi trường; `windows/environment.rs` gắn cho cả ba lối; `crash_dumps.rs` dọn bản chụp, hỏi WebView2 nơi để (`FailureReportFolderPath`) thay vì đoán đường dẫn.
+- **Ngoài Phạm vi sửa:** `Cargo.toml`, `Cargo.lock`, `webview2/Cargo.toml` thêm `windows` (đúng bản `webview2-com` đang dùng) để ép kiểu COM và đọc ngôn ngữ Windows; `licenses.json` sinh lại theo; một ca ở `src-tauri/src/tests/incident.rs`.
+- **Kiểm:** kết quả ở thân PR. Phần Windows ở máy này chỉ biên dịch chéo; ca P1 chạy trên WebView2 thật ở CI Windows. Còn chờ: **Người kiểm**.
+- **P1 đọc lại được tới đâu:** WebView2 không cho hỏi `IsCustomCrashReportingEnabled` từ môi trường đã dựng. Ca thử đọc lại thuộc tính trên tùy chọn đã đưa, kiểm môi trường có `Environment11` (ra cùng bản với tùy chọn), rồi so từng cửa sổ thật có dùng đúng môi trường đó.
+- **Lấy `main` 31/12 (Quyết định TL 00:42, 03:48):**
+  - `ui_recovery` là một loại của `SampleKind`, đi qua `SampleReporter` và `Event::Coded` của P-G41; mẫu không có khoảng thời gian. `CodedSample` mang thêm `op_id` để gửi lại `startup_failed` không thêm dòng.
+  - `main.ts` giữ cả phần nhận chủ đề của P-F28 lẫn phần khởi động.
+  - «Thoát Lilikan» ở cửa sổ «không phản hồi» gửi `quit`, adapter đóng cửa sổ chính theo đường thường. Ca ở `startup.spec.js` đỏ trước khi sửa; ca trên WebView2 thật nằm cuối `g42_window_paths_child`, chỉ chạy ở CI Windows.
+- **Việc sau:** trang treo thật và `Reload()` sang P-G51.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** không còn. TL đã trả lời ba câu cũ: giữ `contract.version` cho P2, giữ `startup_failed` cho ca 5 và 7, giữ 3 giây chờ khi thoát.
+
+**Đóng phiếu (TL, 31/12):** PR #1556 đã gộp vào `main` qua PR ghép #1612. Khi ghép đợt, bộ thử chỉ có trên Windows nhận thêm tham số chỗ đặt kho của P-E78.

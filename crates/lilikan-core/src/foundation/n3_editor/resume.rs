@@ -6,7 +6,9 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::{DocTarget, Editor, read_context_scope, read_doc_scope, utc_now};
+use super::{
+    DocTarget, Editor, history::HistoryProbe, read_context_scope, read_doc_scope, utc_now,
+};
 use crate::{
     common::{
         UtcMs,
@@ -202,38 +204,48 @@ impl Editor {
     /// hay không còn hiện diện trả lý do trong kết quả.
     pub fn ed_resume_get(&self, req: EdResumeGetReq) -> Result<EdResumeGetRes, AppError> {
         validate_workspace_key(&req.workspace_key)?;
-        self.vault.read(DbFile::Workspace, |conn| {
-            let recent = read_recent(conn)?;
-            let (outcome, reason) = match req.scope {
-                ResumeScope::Doc(target) => {
-                    match destination(conn, &req.workspace_key, target, true) {
-                        Ok(result) => (Some((result, ResumeSource::SavedPoint)), None),
-                        Err(error) if is_lost_target(&error) => (None, Some(error)),
-                        Err(error) => return Err(error),
-                    }
-                }
-                ResumeScope::Space => space_resume(conn, &req.workspace_key)?,
-            };
-            let mut result = EdResumeGetRes {
-                point: None,
-                reason,
-                recent,
-                resume_relocated: false,
-                point_source: None,
-                fallback: None,
-                lost_version_id: None,
-            };
-            if let Some((dest, source)) = outcome {
-                result.point = Some(dest.point);
-                result.point_source = Some(source);
-                result.resume_relocated = dest.relocated;
-                result.reason = result.reason.or(dest.reason);
-                result.fallback = dest.fallback;
-                result.lost_version_id = dest.lost_version_id;
-            }
-            Ok(result)
+        self.probe_history(|probe| {
+            self.vault.read(DbFile::Workspace, |conn| {
+                read_resume(conn, &req.workspace_key, req.scope, probe)
+            })
         })
     }
+}
+
+/// Điểm và lịch sử của `scope` trong snapshot của `conn`.
+fn read_resume(
+    conn: &Connection,
+    workspace_key: &str,
+    scope: ResumeScope,
+    probe: &HistoryProbe,
+) -> Result<EdResumeGetRes, AppError> {
+    let recent = read_recent(conn)?;
+    let (outcome, reason) = match scope {
+        ResumeScope::Doc(target) => match destination(conn, workspace_key, target, true, probe) {
+            Ok(result) => (Some((result, ResumeSource::SavedPoint)), None),
+            Err(error) if is_lost_target(&error) => (None, Some(error)),
+            Err(error) => return Err(error),
+        },
+        ResumeScope::Space => space_resume(conn, workspace_key, probe)?,
+    };
+    let mut result = EdResumeGetRes {
+        point: None,
+        reason,
+        recent,
+        resume_relocated: false,
+        point_source: None,
+        fallback: None,
+        lost_version_id: None,
+    };
+    if let Some((dest, source)) = outcome {
+        result.point = Some(dest.point);
+        result.point_source = Some(source);
+        result.resume_relocated = dest.relocated;
+        result.reason = result.reason.or(dest.reason);
+        result.fallback = dest.fallback;
+        result.lost_version_id = dest.lost_version_id;
+    }
+    Ok(result)
 }
 
 pub(super) fn validate_workspace_key(key: &str) -> Result<(), AppError> {
@@ -336,6 +348,7 @@ pub(super) fn destination(
     key: &str,
     target: DocTarget,
     writing: bool,
+    probe: &HistoryProbe,
 ) -> Result<Destination, AppError> {
     require_target(conn, target)?;
     let (first, second) = if writing {
@@ -374,7 +387,7 @@ pub(super) fn destination(
         && let Some(old) = saved.as_ref()
         && let Some(id) = old.caret.as_ref().and_then(|c| c["paragraph_id"].as_str())
     {
-        point.caret = nearest(conn, old, id, &content)?;
+        point.caret = nearest(conn, old, id, &content, probe)?;
         Some(if point.caret.is_some() {
             ResumeFallback::NearestParagraph
         } else {
@@ -418,6 +431,7 @@ fn nearest(
     old: &ResumePoint,
     id: &str,
     content: &Value,
+    probe: &HistoryProbe,
 ) -> Result<Option<Value>, AppError> {
     let DocTarget { context_id, doc_id } = old.target;
     let key = match n4_versions::find_visible_revision(conn, context_id, doc_id, old.revision_id)? {
@@ -437,7 +451,9 @@ fn nearest(
             key
         }
     };
-    let previous = n4_versions::read_content(conn, &key)?;
+    let Some(previous) = probe.read_old_content(conn, old.revision_id, &key)? else {
+        return Ok(None);
+    };
     let mut order = Vec::new();
     paragraph_ids(&previous, &mut order);
     let Some(index) = order.iter().position(|&item| item == id) else {
@@ -464,7 +480,11 @@ type SpaceResume = (Option<(Destination, ResumeSource)>, Option<AppError>);
 
 /// Điểm cấp không gian, kèm lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
 /// hoặc điểm mất hiệu lực) thì dùng Doc ở khung chính (09, A09-Q2; duyệt #86 C4).
-fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, AppError> {
+fn space_resume(
+    conn: &Connection,
+    workspace_key: &str,
+    probe: &HistoryProbe,
+) -> Result<SpaceResume, AppError> {
     // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn điểm trước khi đọc neo.
     let (kind, key) = ResumeScope::Space.key(workspace_key);
     let target = conn
@@ -483,7 +503,7 @@ fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, A
         .optional()?;
     let mut reason = None;
     if let Some(target) = target {
-        match destination(conn, workspace_key, target, true) {
+        match destination(conn, workspace_key, target, true, probe) {
             Ok(result) => return Ok((Some((result, ResumeSource::SavedPoint)), None)),
             Err(error) if is_lost_target(&error) => reason = Some(error),
             Err(error) => return Err(error),
@@ -491,7 +511,7 @@ fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, A
     }
     let fallback = main_pane_target(conn, workspace_key)?
         .map(|target| {
-            destination(conn, workspace_key, target, true)
+            destination(conn, workspace_key, target, true, probe)
                 .map(|dest| (dest, ResumeSource::MainPane))
         })
         .transpose()?;

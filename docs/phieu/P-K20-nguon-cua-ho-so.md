@@ -18,18 +18,18 @@
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 442 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 716–720 | 716–720 | 140 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 10–20 | 10–20 | 250 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–198 | 81–198 | 506 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 241–392 | 241–392 | 536 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–198 | 81–198 | 518 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 241–392 | 241–392 | 554 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–123 | 92–123 | 190 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 154–166 | 154–166 | 33 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 257 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 198–212 | 198–212 | 41 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 198–212 | 198–212 | 80 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/adoption/reader.rs` | dòng 26–91 | 26–91 | 210 |
-| 13 | `src-tauri/src/state.rs` | dòng 310–319 | 310–319 | 15 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 284–321 | 284–321 | 140 |
+| 13 | `src-tauri/src/state.rs` | dòng 310–319 | 310–319 | 31 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 284–321 | 284–321 | 123 |
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 184–204 | 184–204 | 101 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 309–332 | 309–332 | 58 |
-| 17 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 193–202 | 193–202 | 76 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 193–202 | 193–202 | 34 |
 
 ## Mục tiêu
 
@@ -112,13 +112,12 @@ Gạch chân trong bản văn.
 
 **Chưa có:** nhảy tới đúng đoạn. P-F29 chưa gộp nên bấm chỉ mở Chương. Nguồn của từng trường và nút gắn, gỡ: P-F53. Ở khung bên của Soạn thảo dòng này chỉ đọc.
 
-**Lượt ghép 31/12** (theo Quyết định TL trên PR)
+**Lượt ghép 31/12** (theo Quyết định TL và duyệt vòng 2)
 
-- Lấy `main` có P-K14, P-K09, P-F16: gói Wiki nhận cả nguồn, dấu ở gợi ý và lượt duyệt Chương.
+- Lấy `main` có P-K14, P-K09, P-F16 và đợt #1612. Lượt Lấy không còn lý do `in_use`: P-E28 chuyển mục có bài sang `body_unlinked`, phiếu này cho nguồn đi theo trường, nên `table_in_use` đã bỏ.
 - Dòng cũ ở mục Tổng quan đổi thành «Phạm vi»; Chương ở Lưu trữ không có tên ghi «Chương chưa đặt tên».
-- Ca so cầu mẫu với lõi: `the_sample_file_is_what_the_core_returns` giữ `app/tests/fixtures/p-k20/citation-list.json` đúng bằng bản trả của lõi, `sample-wiki-sources.test.js` so cầu mẫu với tệp đó. Ca này lộ một chỗ lệch đã sửa: hồ sơ không có thì cầu mẫu trả danh sách rỗng, lõi báo `notfound.object`.
+- Ca so cầu mẫu với lõi: `the_sample_file_is_what_the_core_returns` giữ `citation-list.json` đúng bằng bản trả của lõi, `sample-wiki-sources.test.js` so cầu mẫu với tệp đó. Tệp này đã có ở `tools/ci_scope.sh`.
 - Hai nguồn cùng trở lại một chỗ: giữ như cũ. Phần màn của ca 2b: P-F53.
-- Vòng 2: thêm tệp mẫu `citation-list.json` vào `tools/ci_scope.sh`. Ca đỏ trước: `python3 -m unittest tools/test_ci_scope.py` (`test_app_files_read_by_rust_are_listed`).
 
 **Câu hỏi cho TL:** lệnh `wiki_profile_copy` (P-F16) báo hồ sơ và trường bị bỏ, chưa báo nguồn bị bỏ (`Omissions::omitted_citations` đã có ở lõi). Đưa vào hộp «Đã sao chép» ở P-F53? Chưa đổi, vì ngoài Phạm vi sửa.
 

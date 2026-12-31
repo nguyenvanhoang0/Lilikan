@@ -23,9 +23,7 @@ use crate::{
 
 /// Lượt gộp quanh hồ sơ ở gói khác ở máy.
 const MERGE_STATE: &str = "merge_state";
-/// Hàng con sắp bỏ còn được bảng gói chưa mang trỏ tới.
-const IN_USE: &str = "in_use";
-/// Mục ở máy đã có bài, còn gói trỏ mục đó tới bài khác.
+/// Mục ở máy đã có bài, còn gói bỏ mục đó hoặc trỏ nó tới bài khác.
 const BODY_UNLINKED: &str = "body_unlinked";
 
 /// Các cặp (trường, hồ sơ đích) mà trường của hồ sơ đang trỏ tới.
@@ -133,15 +131,6 @@ fn profile_support(
             format!("Wiki profile {} is merged differently here", profile.id),
         );
     }
-    if let Some(table) = table_in_use(db, profile.id, details)? {
-        return blocked(
-            IN_USE,
-            format!(
-                "{table} still uses rows the package drops from {}",
-                profile.id
-            ),
-        );
-    }
     if let Some(code) = unlinked_body(db, profile.id, details)? {
         return blocked(
             BODY_UNLINKED,
@@ -154,17 +143,21 @@ fn profile_support(
     Ok(IncomingSupport::Allowed)
 }
 
-/// Mục đầu tiên có bài ở máy mà gói trỏ sang bài khác. Mục ở gói chưa viết thì không tính:
-/// bước nạp giữ bài ở máy.
+/// Mục đầu tiên có bài ở máy mà gói bỏ mục hoặc trỏ sang bài khác. Mục ở gói chưa viết thì
+/// không tính: bước nạp giữ bài ở máy.
 fn unlinked_body(db: &Connection, id: Uuid, details: &Details) -> Result<Option<String>, AppError> {
     let incoming: BTreeMap<_, _> = details
         .sections
         .iter()
-        .filter_map(|item| Some((item.section_code.as_str(), item.body_doc_id?)))
+        .map(|item| (item.section_code.as_str(), item.body_doc_id))
         .collect();
     Ok(section_bodies(db, id)?
         .into_iter()
-        .find(|(code, local)| incoming.get(code.as_str()).is_some_and(|doc| doc != local))
+        .find(|(code, local)| {
+            incoming
+                .get(code.as_str())
+                .is_none_or(|doc| doc.is_some_and(|doc| doc != *local))
+        })
         .map(|(code, _)| code))
 }
 
@@ -178,29 +171,6 @@ fn local_links(db: &Connection, id: Uuid) -> Result<BTreeSet<Link>, AppError> {
         Ok((id(0)?, id(1)?, id(2)?))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
-}
-
-/// Bảng đầu tiên còn trỏ tới hàng con mà gói bỏ. Bài của mục cũng mất chỗ trỏ khi bỏ mục.
-fn table_in_use(
-    db: &Connection,
-    id: Uuid,
-    details: &Details,
-) -> Result<Option<&'static str>, AppError> {
-    let sections: BTreeSet<_> = details
-        .sections
-        .iter()
-        .map(|item| item.section_code.as_str())
-        .collect();
-    Ok(
-        if section_bodies(db, id)?
-            .iter()
-            .any(|(code, _)| !sections.contains(code.as_str()))
-        {
-            Some("wiki_sections")
-        } else {
-            None
-        },
-    )
 }
 
 /// Sửa hàng gốc, bỏ hàng con gói không có và gỡ các liên kết để bước nạp ghi lại.

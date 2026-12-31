@@ -28,7 +28,13 @@
 
   function addScene(fields: SceneFields): string {
     const { id, undo } = store.addScene(timelineId, fields);
-    undoable(t("timeline.toast.scene_added", { name: fields.title }), undo);
+    undoable(
+      t("timeline.toast.scene_added", {
+        name: fields.title,
+        place: t("timeline.unallocated"),
+      }),
+      undo,
+    );
     return id;
   }
 

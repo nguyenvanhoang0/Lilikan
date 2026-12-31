@@ -702,3 +702,27 @@ fn propositions_are_read_in_a_read_transaction() {
         })
         .unwrap();
 }
+
+// Nghiệm thu P-E41: xóa lượt mất cảnh thì việc đóng, Hoàn tác thì về như cũ.
+#[test]
+fn removing_a_lost_turn_closes_its_review_until_undo() {
+    let (f, p, a, _) = sample();
+    f.lost(true);
+    assert_eq!((&*f.code(a), &*f.task(a)), ("scene_deleted", "open"));
+    let before = f.rows();
+    let gone = f.remove(p, a).unwrap().unwrap();
+    assert_eq!(f.task(a), "done");
+    f.put_back(p, &gone).unwrap();
+    assert_eq!(f.task(a), "open");
+    assert_eq!(f.rows(), before);
+    // Việc tác giả đã tự đóng thì xóa rồi Hoàn tác không mở lại.
+    f.sql("UPDATE review_queue SET state='dismissed'");
+    let gone = f.remove(p, a).unwrap().unwrap();
+    f.put_back(p, &gone).unwrap();
+    assert_eq!(f.task(a), "dismissed");
+    // Cảnh về trong lúc lượt đã xóa: đặt lại thì lượt không còn mất cảnh.
+    f.remove(p, a).unwrap();
+    f.lost(false);
+    f.put_back(p, &gone).unwrap();
+    assert_eq!(f.code(a), "none");
+}

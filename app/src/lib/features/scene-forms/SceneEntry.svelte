@@ -16,6 +16,8 @@
     // Thiếu thì hàng không có menu: kho chỉ đọc, Timeline tắt, màn mẫu.
     onedit?: () => void;
     onarchive?: () => void;
+    // Đưa cảnh «Chưa phân bổ» vào Quyển của Chương đang xem (phiếu P-F27).
+    onadopt?: () => void;
     // Cảnh vừa thêm: tên mở sẵn để gõ.
     naming?: boolean;
     onrename?: (opId: OpId, title: string) => Promise<unknown>;
@@ -28,6 +30,7 @@
     picked,
     onedit,
     onarchive,
+    onadopt,
     naming = false,
     onrename,
     onnamed,
@@ -43,6 +46,7 @@
   const label = $derived(t("timeline.scene.menu", { name }));
   const items = $derived([
     { id: "edit", label: t("timeline.scene.edit") },
+    ...(onadopt ? [{ id: "adopt", label: t("scene_forms.panel.adopt") }] : []),
     {
       id: "archive",
       label: t("timeline.scene.archive"),
@@ -54,6 +58,7 @@
 
   function select(id: string): void {
     if (id === "edit") onedit?.();
+    else if (id === "adopt") onadopt?.();
     else onarchive?.();
   }
 

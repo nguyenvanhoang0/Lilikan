@@ -161,7 +161,23 @@ pub(crate) fn vault_export(
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultImportPreviewReq {
     op_id: OpId,
+    /// Có đường dẫn thì kiểm đúng gói đó, không mở hộp chọn.
     package_path: Option<String>,
+    /// Hộp chọn cần mở: một hộp của Windows không chọn được cả tệp lẫn thư mục.
+    #[serde(default)]
+    source: VaultImportSource,
+}
+
+/// Dạng gói mà tác giả sắp chọn.
+#[derive(Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+enum VaultImportSource {
+    /// Tệp `.lilikan` hoặc `.zip`.
+    #[default]
+    Zip,
+    /// Thư mục gói do app xuất.
+    Folder,
 }
 
 #[derive(Serialize)]
@@ -204,23 +220,36 @@ impl From<import::ImportMatch> for VaultImportMatch {
     }
 }
 
+/// Bản xem trước của gói đã chọn.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportReady {
+    /// Đường dẫn đã kiểm; `vault_import` nhận lại đúng đường dẫn này để không hỏi lần hai.
+    package_path: String,
+    story_title: Option<String>,
+    package_utc_ms: i64,
+    new_count: usize,
+    same_count: usize,
+    kind_counts: Vec<import::ImportKindCount>,
+    items: Vec<import::ImportItem>,
+    /// Trường khác kiểu giữa máy và gói; còn một trường thì cả lượt nhập bị từ chối.
+    conflicts: Vec<import::ImportConflict>,
+    story_copy_blocked: Option<import::ImportCopyBlock>,
+    /// Gói cả Thư viện của kho khác, không nhập vào kho đang mở được.
+    other_library: bool,
+    job_id: Uuid,
+    scope: VaultPackageScope,
+    snapshot_commit_seq: i64,
+    missing_endpoints: Vec<VaultImportEndpoint>,
+    matches: Vec<VaultImportMatch>,
+    unsupported_codecs: Vec<String>,
+}
+
 #[derive(Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultImportPreviewRes {
-    Ready {
-        story_title: Option<String>,
-        package_utc_ms: i64,
-        new_count: usize,
-        same_count: usize,
-        items: Vec<import::ImportItem>,
-        job_id: Uuid,
-        scope: VaultPackageScope,
-        snapshot_commit_seq: i64,
-        missing_endpoints: Vec<VaultImportEndpoint>,
-        matches: Vec<VaultImportMatch>,
-        unsupported_codecs: Vec<String>,
-    },
+    Ready(Box<VaultImportReady>),
     Cancelled,
 }
 
@@ -230,18 +259,32 @@ pub(crate) fn vault_import_preview(
     state: State<'_, AppState>,
     req: VaultImportPreviewReq,
 ) -> Result<VaultImportPreviewRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || state.pick_zip())? else {
+    let Some(source) = choose_path(req.package_path, || match req.source {
+        VaultImportSource::Zip => state.pick_zip(),
+        VaultImportSource::Folder => state.pick_folder(),
+    })?
+    else {
         return Ok(VaultImportPreviewRes::Cancelled);
     };
+    // Bản rút gọn của đường dẫn không phải Unicode sẽ trỏ sang chỗ khác khi gửi lại.
+    let package_path = source
+        .to_str()
+        .ok_or_else(|| AppError::new("input.invalid").with_detail("Package path is not Unicode"))?
+        .to_owned();
     let (codecs, restore) = crate::backup::package_codecs()?;
     let preview =
         import::vault_import_preview(&state.session()?.vault, &source, &codecs, &restore)?;
-    Ok(VaultImportPreviewRes::Ready {
+    Ok(VaultImportPreviewRes::Ready(Box::new(VaultImportReady {
+        package_path,
         story_title: preview.story_title,
         package_utc_ms: preview.package_utc_ms,
         new_count: preview.new_count,
         same_count: preview.same_count,
+        kind_counts: preview.kind_counts,
         items: preview.items,
+        conflicts: preview.conflicts,
+        story_copy_blocked: preview.story_copy_blocked,
+        other_library: preview.other_library,
         job_id: req.op_id.0,
         scope: preview.scope.into(),
         snapshot_commit_seq: preview.snapshot_commit_seq,
@@ -252,7 +295,7 @@ pub(crate) fn vault_import_preview(
             .collect(),
         matches: preview.matches.into_iter().map(Into::into).collect(),
         unsupported_codecs: preview.unsupported_codecs,
-    })
+    })))
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]

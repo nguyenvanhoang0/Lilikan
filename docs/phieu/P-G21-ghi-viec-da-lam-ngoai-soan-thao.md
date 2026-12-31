@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G21`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G21`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 360–410 | 360–410 | 172 |
-| 2 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 180–300 | 180–300 | 378 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 180–300 | 180–300 | 341 |
 | 3 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 484 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1114–1126 | 1114–1126 | 217 |
 

@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BRANCH = "bao-cao-chu-viet"
+PER_DAY = 4  # số mục mỗi ngày, tính từ bản tổng hợp 6:00; nhiều hơn thì chủ dự án duyệt không kịp
 VN = timezone(timedelta(hours=7))
 COMMON = "app/src/lib/i18n/vi.json"
 CATALOG = "docs/phat-trien/sqlite/danh_muc_ma.toml"
@@ -181,13 +182,24 @@ def choose():
     fetch()
     codes = [section[0] for section in SECTIONS]
     paths = git("ls-tree", "-r", "--name-only", f"origin/{BRANCH}", f"{BRANCH}/").stdout.split()
-    done = sorted(m.groups() for path in paths if (m := REPORT.search(path)) and m[3] in codes)
-    section = SECTIONS[(codes.index(done[-1][2]) + 1) % len(codes) if done else 0]
+    done = sorted((datetime.strptime(m[1] + m[2], "%Y-%m-%d%H%M").replace(tzinfo=VN), m[3])
+                  for path in paths if (m := REPORT.search(path)) and m[3] in codes)
+    now = datetime.now(VN)
+    morning = (now - timedelta(hours=6)).replace(hour=6, minute=0, second=0, microsecond=0)
+    if sum(when >= morning for when, _ in done) >= PER_DAY:
+        print(f"Không có mục nào cần rà: đã đủ {PER_DAY} mục cho bản tổng hợp kế")
+        return
+    recent = {code for when, code in done if now - when < timedelta(hours=24)}
+    start = codes.index(done[-1][1]) + 1 if done else 0
     sha = git("rev-parse", "origin/main").stdout.strip()
-    left = waiting(section, sha)
-    print(f"CHỌN {section[0]} · {section[1]} · {len(left)} câu cần xem · main {sha}")
-    for key, text in left.items():
-        print(json.dumps({"khoa": key, "nay": text}, ensure_ascii=False))
+    for section in SECTIONS[start:] + SECTIONS[:start]:
+        left = {} if section[0] in recent else waiting(section, sha)
+        if left:
+            print(f"CHỌN {section[0]} · {section[1]} · {len(left)} câu cần xem · main {sha}")
+            for key, text in left.items():
+                print(json.dumps({"khoa": key, "nay": text}, ensure_ascii=False))
+            return
+    print("Không có mục nào cần rà: mọi câu đã chốt hoặc vừa rà trong 24 giờ")
 
 
 def check(path):

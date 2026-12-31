@@ -16,15 +16,15 @@
 | 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–107 | 1–107 | 321 |
 | 2 | `app/src/lib/features/library/CoverField.svelte` | dòng 30–96 | 30–96 | 206 |
 | 3 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 138 |
-| 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 322 |
+| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 186 |
+| 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 326 |
 | 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–117 | 1–117 | 403 |
 | 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
-| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 236 |
+| 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 242 |
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 348 |
 | 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
-| 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 80 |
-| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 224 |
+| 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 111 |
+| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 215 |
 
 ## Mục tiêu
 

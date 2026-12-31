@@ -851,6 +851,45 @@ pub fn tl_timeline_create(
     })
 }
 
+/// Đổi tên Timeline.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineRenameReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Ngữ cảnh.
+    pub context_id: ContextId,
+    /// ID Timeline.
+    pub timeline_id: Uuid,
+    /// Tên mới.
+    pub name: String,
+}
+
+/// Kết quả đổi tên.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineRenameRes {}
+
+/// Đổi tên Timeline; gửi lại thì ghi đúng tên đó lần nữa. Trả `input.invalid` khi tên trống sau khi bỏ khoảng trắng,
+/// còn lại chuyển nguyên lỗi của `rename_timeline`.
+pub fn tl_timeline_rename(
+    vault: &Vault,
+    req: TlTimelineRenameReq,
+) -> Result<TlTimelineRenameRes, AppError> {
+    if req.name.trim().is_empty() {
+        return Err(invalid("name"));
+    }
+    super::rename_timeline(
+        vault,
+        TimelineKey {
+            context_id: req.context_id,
+            timeline_id: req.timeline_id,
+        },
+        &req.name,
+    )?;
+    Ok(TlTimelineRenameRes {})
+}
+
 /// Đọc cả khi tắt, chuyển nguyên lỗi kho.
 pub fn tl_timeline_all_list(
     vault: &Vault,

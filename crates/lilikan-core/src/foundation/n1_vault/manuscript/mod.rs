@@ -27,7 +27,7 @@ use std::{
 
 use serde_json::json;
 
-pub use content::{BlockAttrs, DocContent, InlineNode, MarkNode, Node};
+pub use content::{BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node};
 pub use model::{Loss, Manuscript, ManuscriptFormat, Report};
 pub use split::{
     ChapterKind, Split, SplitBy, SplitChapter, SplitOption, SplitSuggestion, SplitVolume, split,

@@ -286,28 +286,42 @@ impl<R: Read> Read for RetryingReader<'_, R> {
     }
 }
 
-fn read_package(
-    mut root: Source<'_>,
-    readers: Readers<'_, '_>,
+/// Kê khai của gói thư mục và mã băm của nó, chưa đọc hay kiểm tệp nào khác trong gói (P-G43).
+pub(in crate::foundation::n1_vault) fn peek_manifest(
+    root: &Path,
+    codecs: &RestoreCodecRegistry<'_>,
+    clock: &dyn Clock,
+) -> Result<(PackageManifest, [u8; 32]), AppError> {
+    read_manifest(
+        &mut Source::Directory(root),
+        &Readers::Restore(codecs),
+        StagingIo(Some(clock)),
+    )
+    .map_err(ReadError::into_app_error)
+}
+
+const MANIFEST: &str = "manifest.json";
+
+fn read_manifest(
+    root: &mut Source<'_>,
+    readers: &Readers<'_, '_>,
     io: StagingIo<'_>,
-) -> Result<RestorePackage, ReadError> {
+) -> Result<(PackageManifest, [u8; 32]), ReadError> {
     let version = limits().map_err(ReadError::Unverified)?.version;
-    let manifest_name = "manifest.json";
     let mut bytes = Vec::new();
-    root.open(manifest_name, io)?
+    root.open(MANIFEST, io)?
         .read_to_end(&mut bytes)
-        .map_err(|error| ReadError::io(manifest_name, error))?;
+        .map_err(|error| ReadError::io(MANIFEST, error))?;
     if matches!(readers, Readers::Restore(_)) {
-        let header: ManifestVersion = serde_json::from_slice(&bytes)
-            .map_err(|error| ReadError::invalid(manifest_name, error))?;
+        let header: ManifestVersion =
+            serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(MANIFEST, error))?;
         if needs_newer_reader(&header, version) {
             return Err(ReadError::Invalid(newer_format()));
         }
     }
     let manifest_sha256 = Sha256::digest(&bytes).into();
     let manifest: PackageManifest =
-        serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(manifest_name, error))?;
-    drop(bytes);
+        serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(MANIFEST, error))?;
     if manifest.format_version != version
         || manifest.min_reader_format_version == 0
         || manifest.min_reader_format_version > version
@@ -316,16 +330,25 @@ fn read_package(
         || (manifest.scope == super::PackageScope::Library && manifest.vault_id.is_none())
     {
         return Err(ReadError::invalid(
-            manifest_name,
+            MANIFEST,
             "Invalid package version, scope or snapshot",
         ));
     }
+    Ok((manifest, manifest_sha256))
+}
+
+fn read_package(
+    mut root: Source<'_>,
+    readers: Readers<'_, '_>,
+    io: StagingIo<'_>,
+) -> Result<RestorePackage, ReadError> {
+    let (manifest, manifest_sha256) = read_manifest(&mut root, &readers, io)?;
 
     let mut unsupported_codecs = Vec::new();
     for (name, directory) in &manifest.module_codecs {
         if !valid_codec_name(name) || *directory != codec_directory(name) {
             return Err(ReadError::invalid(
-                manifest_name,
+                MANIFEST,
                 format!("Invalid codec directory: {name}"),
             ));
         }
@@ -334,7 +357,7 @@ fn read_package(
         }
     }
 
-    let mut paths = BTreeSet::from([manifest_name]);
+    let mut paths = BTreeSet::from([MANIFEST]);
     for entry in &manifest.files {
         let relative = entry.path.as_str();
         if !paths.insert(relative) {
@@ -390,7 +413,7 @@ fn read_package(
     for codec in manifest.module_codecs.keys() {
         if !used_codecs.contains(codec) {
             return Err(ReadError::invalid(
-                manifest_name,
+                MANIFEST,
                 format!("No batch declared for codec: {codec}"),
             ));
         }

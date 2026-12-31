@@ -48,16 +48,19 @@
       });
   }
 
-  function setMain(versionId: string): void {
+  function setMain(versionId: string | null): void {
     const target = store;
-    if (!target.reach(versionId)) return;
+    if (versionId !== null && !target.reach(versionId)) return;
     // Đọc bản chính cũ lúc đặt, không phải lúc bấm Hoàn tác.
     const { main_auto, main_version_id } = target.book.list;
     const previous = main_auto ? null : main_version_id;
     const version = target.setMain(versionId);
     if (!version) return;
     undoable = showToast({
-      message: t("versions.main.done", { version: versionNumber(version) }),
+      message: t(
+        versionId === null ? "versions.main.now" : "versions.main.done",
+        { version: versionNumber(version), main: versionNumber(version) },
+      ),
       onundo: () => {
         const back = target.setMain(previous);
         if (!back) return;

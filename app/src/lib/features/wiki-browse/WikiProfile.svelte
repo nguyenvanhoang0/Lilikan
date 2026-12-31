@@ -49,6 +49,8 @@
     editHref?: string;
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
+    // Dòng của kho thật nằm giữa tên hồ sơ và các nhóm (phiếu P-E30).
+    lines?: Snippet;
     onretry: () => void;
     // Dòng ngay dưới tên hồ sơ.
     lead?: Snippet;
@@ -73,6 +75,7 @@
     editHref,
     oncommand,
     onadd,
+    lines,
     onretry,
     lead,
   }: Props = $props();
@@ -86,6 +89,10 @@
     if (activeElement === null || activeElement.contains(heading))
       heading.focus({ preventScroll: true });
   });
+  export function focusHeading(): void {
+    heading?.focus({ preventScroll: true });
+  }
+
   const uid = $props.id();
   const readOnly = $derived(situation === "read_only");
   const openQuotes = new SvelteSet<string>();
@@ -260,6 +267,7 @@
     {@render lead?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
+    {@render lines?.()}
     {@render scope?.()}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>

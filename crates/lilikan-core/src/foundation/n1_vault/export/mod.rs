@@ -4,6 +4,7 @@ mod files;
 pub(super) mod markdown;
 mod naming;
 mod snapshot;
+mod tree;
 
 use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
@@ -376,6 +377,14 @@ mod test_support {
             .as_str()
             .unwrap()
             .to_owned()
+    }
+
+    pub(super) fn assert_markdown(case: &str, content: Value) {
+        let actual = to_markdown("Ra khơi", content).unwrap();
+        assert_eq!(actual, expected(case));
+        if let Some(output) = std::env::var_os("LILIKAN_EXPORT_TEST_FIXTURES") {
+            fs::write(PathBuf::from(output).join(case), actual).unwrap();
+        }
     }
 
     pub(super) fn doc(blocks: Vec<Value>) -> Value {

@@ -31,9 +31,9 @@ pub(super) fn load(
 ) -> Result<Vec<Uuid>, AppError> {
     let scope = profile.owner_scope_id.as_bytes();
     let definition = &field.definition;
-    let local = local_field_kind(tx, profile.owner_scope_id, &field.attribute_code)?;
+    let local = local_field(tx, profile.owner_scope_id, &field.attribute_code)?;
     match local {
-        Some(kind) if kind != definition.value_kind => {
+        Some(local) if local.value_kind != definition.value_kind => {
             return Err(AppError::new("conflict.state").with_detail(format!(
                 "Wiki attribute definition has a different value kind: {}",
                 field.attribute_code
@@ -110,16 +110,27 @@ pub(super) fn load(
     Ok(missing)
 }
 
-pub(in crate::modules::m02_wiki::package) fn local_field_kind(
+/// Định nghĩa trường ở máy, phần cần để so với gói và gọi tên cho tác giả.
+pub(in crate::modules::m02_wiki::package) struct LocalField {
+    pub(in crate::modules::m02_wiki::package) name: String,
+    pub(in crate::modules::m02_wiki::package) value_kind: String,
+}
+
+pub(in crate::modules::m02_wiki::package) fn local_field(
     db: &Connection,
     scope: Uuid,
     code: &str,
-) -> Result<Option<String>, AppError> {
+) -> Result<Option<LocalField>, AppError> {
     Ok(db
         .query_row(
-            "SELECT value_kind FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
+            "SELECT name,value_kind FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
             params![scope.as_bytes(), code],
-            |row| row.get(0),
+            |row| {
+                Ok(LocalField {
+                    name: row.get(0)?,
+                    value_kind: row.get(1)?,
+                })
+            },
         )
         .optional()?)
 }

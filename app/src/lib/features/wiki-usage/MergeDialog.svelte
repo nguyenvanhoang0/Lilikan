@@ -95,7 +95,7 @@
   crumb={profileCrumb(profile)}
   primary={t("wiki_usage.merge.submit")}
   staleMessage={t("wiki_usage.merge.stale")}
-  disabled={!candidate || candidate.block !== null}
+  disabled={!candidate || candidate.block !== null || seen.usage === null}
   onsubmit={submit}
   onrefresh={() => (asked = false)}
   {onretry}
@@ -109,7 +109,9 @@
     bind:value={chosen}
     onchange={() => (asked = false)}
   />
-  {#if candidate}
+  {#if seen.usage === null}
+    <p role="status">{t("wiki_usage.checking")}</p>
+  {:else if candidate}
     <div class="moves">
       {#if candidate.block === null}
         <p><b>{t("wiki_usage.merge.moves")}</b> {mergeMoves(candidate)}</p>

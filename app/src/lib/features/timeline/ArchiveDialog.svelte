@@ -11,8 +11,8 @@
     title: string;
     lead: string;
     confirm: string;
-    // Số Chương thuộc Arc; null thì không hiện dòng này.
-    chapterCount: number | null;
+    // Dòng nói thêm, đã qua t(); thiếu thì không hiện.
+    note?: string;
     // Đang chờ lõi: hộp ở lại và không gửi thêm.
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
@@ -25,7 +25,7 @@
     title,
     lead,
     confirm,
-    chapterCount,
+    note = "",
     busy,
     error,
     onconfirm,
@@ -42,9 +42,7 @@
 
 <Dialog {busy} bind:open {title}>
   <p>{lead}</p>
-  {#if chapterCount !== null}
-    <p>{t("timeline.archive.chapters", { count: chapterCount })}</p>
-  {/if}
+  {#if note}<p>{note}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#snippet footer()}
     <span bind:this={cancelSlot}>

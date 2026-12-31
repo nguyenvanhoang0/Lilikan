@@ -5,6 +5,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+// Tin hỏi và tin trả lời dùng chung với `hang.rs`.
+pub(super) const QUERY: &str = "lilikan://window-activation";
+pub(super) const ACKNOWLEDGEMENT: &str = "lilikan://window-activation-acknowledged";
+pub(super) const READY: &str = "lilikan://window-activation-ready";
+
 #[derive(Clone, Copy)]
 struct Probe {
     id: u32,
@@ -39,9 +44,8 @@ impl Activation {
     }
 
     fn hold_until(&mut self, deadline: Instant) -> Probe {
-        self.next_id = self.next_id.wrapping_add(1);
         let probe = Probe {
-            id: self.next_id,
+            id: self.next_id(),
             deadline,
         };
         self.phase = Phase::Waiting {
@@ -50,6 +54,22 @@ impl Activation {
             sent: false,
         };
         probe
+    }
+
+    /// Mã cho mọi câu hỏi gửi tới trang, để câu trả lời của lượt này không khép lượt khác.
+    pub(super) fn next_id(&mut self) -> u32 {
+        self.next_id = self.next_id.wrapping_add(1);
+        self.next_id
+    }
+
+    pub(super) fn dialog_open(&self) -> bool {
+        matches!(self.phase, Phase::Dialog(_))
+    }
+
+    #[cfg(test)]
+    pub(super) fn show_dialog_for_test(&mut self, now: Instant, timeout: Duration) {
+        let probe = self.start(now, timeout).unwrap();
+        assert!(self.expire(probe.id, probe.deadline));
     }
 
     pub(super) fn detach_window(&mut self) {
@@ -164,10 +184,6 @@ mod desktop {
 
     use super::*;
     use crate::window_recovery::{MAIN_WINDOW, WindowRecovery, windows};
-
-    const QUERY: &str = "lilikan://window-activation";
-    const ACKNOWLEDGEMENT: &str = "lilikan://window-activation-acknowledged";
-    const READY: &str = "lilikan://window-activation-ready";
 
     /// Nhận tín hiệu từ lần mở thứ hai. Trả callback trước khi thao tác với cửa sổ cũ.
     pub(crate) fn activate_existing<R: Runtime>(app: &AppHandle<R>) {

@@ -160,7 +160,7 @@ export const volumeScope = (volume_id: string): string =>
 export const scopeVolume = (scope: string): string | null =>
   scope.startsWith(VOLUME_PREFIX) ? scope.slice(VOLUME_PREFIX.length) : null;
 
-// Lõi mới lọc theo Truyện và bản thảo (`JourSessionFilter`), nên lọc theo Quyển ở đây qua Doc đầu phiên.
+// Màn đọc mọi phiên của kỳ rồi lọc ở đây theo nơi bắt đầu phiên; P-F49 chuyển sang bộ lọc của lõi.
 function inScope(
   data: JourneyData,
   session: JourneySession,

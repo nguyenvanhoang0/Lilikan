@@ -688,6 +688,7 @@ pub fn wiki_profile_restore(
 }
 
 mod adoption;
+mod candidates;
 mod citations;
 mod fields;
 mod text_links;
@@ -697,5 +698,6 @@ pub use fields::*;
 mod merge;
 pub use merge::*;
 mod sharing;
+pub use candidates::*;
 pub use sharing::*;
 pub use text_links::*;

@@ -40,6 +40,7 @@ use crate::{
 const PANE: &str = "main";
 const BODY: &str = "Trời hửng, Ông Sáu đã chống sào. Bà Tư nhóm bếp.";
 
+#[derive(Clone, Copy)]
 struct Text {
     target: DocTarget,
     token: Uuid,
@@ -1082,5 +1083,6 @@ fn saves_and_reads_500_links() {
     std::fs::write(std::env::temp_dir().join("p-m93-timing.txt"), report).unwrap();
 }
 
+mod candidates;
 mod citations;
 mod returning;

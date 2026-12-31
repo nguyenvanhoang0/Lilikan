@@ -157,6 +157,10 @@ test("3 renaming from the column keeps the summary and the type, and can be undo
 }) => {
   await plannedScene(page, "Chờ chuyến cuối.", "rest");
   await more(page).click();
+  await item(page, "Xóa cảnh…").click();
+  await expect(dialog(page)).not.toContainText("Chữ trong Chương");
+  await button(dialog(page), "Hủy").click();
+  await more(page).click();
   await item(page, "Sửa cảnh…").click();
   await dialog(page).getByLabel("Tên").fill("Bến cũ");
   await button(dialog(page), "Lưu cảnh").click();
@@ -187,6 +191,7 @@ test("3 right click and Shift+F10 open the same menu; deleting asks and can be u
   await page.keyboard.press("Shift+F10");
   await item(page, "Xóa cảnh…").click();
   await expect(dialog(page)).toContainText("Xóa cảnh «Hạnh bước lên cầu»?");
+  await expect(dialog(page)).toContainText("Chữ trong Chương giữ nguyên.");
   await button(dialog(page), "Xóa cảnh").click();
   await expect(scenes(page)).toHaveCount(0);
   await expect(column(page).locator("[data-scene-column]")).toBeFocused();

@@ -24,8 +24,9 @@ use crate::{
 
 mod reader;
 
+use reader::StoredPlace;
+pub(super) use reader::read_places;
 pub use reader::{LinkedPlace, LinkedProfileName, LostPlace, PlaceDecision, TextLinks};
-use reader::{StoredPlace, read_places};
 
 /// Vai của neo giữ liên kết tên, tách khỏi neo của ý đưa vào hồ sơ.
 pub(super) const NAME_ROLE: &str = "wiki_name";

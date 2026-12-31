@@ -282,7 +282,7 @@ fn write_batch(
                 sample(
                     &tx,
                     run,
-                    Uuid::new_v4(),
+                    found.id.0,
                     found.kind.code(),
                     found.code,
                     found.value_ms,
