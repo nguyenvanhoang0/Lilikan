@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 290 |
-| 2 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 27–82 | 27–82 | 1.214 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 355 |
+| 2 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 27–82 | 27–82 | 1.134 |
 
 ## Mục tiêu
 
