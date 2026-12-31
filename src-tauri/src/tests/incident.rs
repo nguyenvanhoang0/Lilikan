@@ -184,14 +184,17 @@ fn g42_unresponsive_child() {
     assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
 
     handle.state::<AppState>().finish_recorder();
-    let samples: (i64, String) = open_machine_file(data.path(), DbFile::Diagnostics)
-        .unwrap()
-        .query_row(
-            "SELECT count(*), max(result_code) FROM diag_samples WHERE sample_kind = 'ui_recovery'",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .unwrap();
+    let samples: (i64, String) = open_machine_file(
+        data.path().join("diagnostics"),
+        DbFile::Diagnostics,
+    )
+    .unwrap()
+    .query_row(
+        "SELECT count(*), max(result_code) FROM diag_samples WHERE sample_kind = 'ui_recovery'",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap();
     assert_eq!(samples, (2, "unresponsive_reload".into()));
 }
 
