@@ -1,46 +1,14 @@
 // Dòng «Nguồn» ở đầu hồ sơ (P-K20 ca 1, 3, 4, 5, 6c).
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
-
-const id = (i) => "00000000-0000-0000-0000-" + String(i).padStart(12, "0");
-const STORY = id(10);
-const PROFILE = id(21);
-const DOC = { context_id: id(11), doc_id: id(12) };
-
-const profile = (extra = {}) => ({
-  id: PROFILE,
-  scope_id: STORY,
-  title: "Ông Sáu",
-  summary: "Lái đò",
-  type_codes: ["character"],
-  types: [
-    { code: "character", name: "Nhân vật", hidden: false, builtin: true },
-  ],
-  archived: false,
-  shared: false,
-  aliases: [],
-  other_names: [],
-  updated_utc_ms: 0,
-  redirected_from: null,
-  sections: [],
-  suggestions: [],
-  ...extra,
-});
-const boundary = (offset) => ({ paragraph_id: "p8", offset });
-const source = (i, extra = {}) => ({
-  citation_id: id(100 + i),
-  target: { kind: "profile", profile_id: PROFILE },
-  anchor_id: id(200 + i),
-  doc: DOC,
-  doc_title: "Cầu Bến Gió",
-  story_id: STORY,
-  story_title: "Mùa gió chướng",
-  chapter: { chapter_id: id(13), number: 12 },
-  archived: false,
-  excerpt: "mất ngón út bàn tay trái",
-  place: { paragraph_no: 8, span: { start: boundary(0), end: boundary(24) } },
-  ...extra,
-});
+import {
+  DOC,
+  id,
+  profile,
+  PROFILE,
+  source,
+  STORY,
+} from "./support/wiki-source-rows.js";
 
 async function open(page, { texts = [], ideas = [], shared, faults = [] }) {
   await page.addInitScript(
@@ -126,6 +94,34 @@ test("a changed or archived source says so and keeps its words", async ({
     "title",
     "mất ngón út bàn tay trái",
   );
+});
+
+// Chương mới có tên trống, ở Lưu trữ lại không có số.
+test("an untitled chapter in the archive is still called a chapter", async ({
+  page,
+}) => {
+  const untitled = { doc_title: "", archived: true };
+  await open(page, {
+    texts: [
+      source(1, {
+        ...untitled,
+        chapter: { chapter_id: id(13), number: null },
+      }),
+      source(2, { ...untitled, chapter: null }),
+    ],
+  });
+  await expect(line(page)).toHaveText(
+    "Nguồn: Chương chưa đặt tên, đoạn 8, đang ở Lưu trữ · Bản thảo chưa đặt tên, đoạn 8, đang ở Lưu trữ",
+  );
+});
+
+// Dòng ở mục Tổng quan nói hồ sơ dùng ở đâu; chữ «Nguồn» chỉ dành cho đoạn được dẫn.
+test("the overview calls where the profile belongs its scope", async ({
+  page,
+}) => {
+  await open(page, { texts: [source(1)] });
+  await expect(page.getByRole("term")).toHaveText(["Phạm vi"]);
+  await expect(line(page)).toHaveText("Nguồn: Chương 12, đoạn 8");
 });
 
 test("a shared profile names the story of each source", async ({ page }) => {

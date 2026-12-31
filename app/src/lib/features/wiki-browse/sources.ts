@@ -17,7 +17,12 @@ function placeText(source: WikiCitation): string {
   const doc =
     chapter?.number != null
       ? t("wiki_browse.sources.chapter", { number: chapter.number })
-      : doc_title || t("wiki_browse.sources.untitled");
+      : doc_title ||
+        t(
+          chapter
+            ? "wiki_browse.sources.untitled_chapter"
+            : "wiki_browse.sources.untitled",
+        );
   return place
     ? t("wiki_browse.sources.paragraph", { doc, number: place.paragraph_no })
     : t("wiki_browse.sources.changed", { doc });

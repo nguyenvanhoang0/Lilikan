@@ -2365,10 +2365,14 @@ export function sampleCommands(
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
     // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
+    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng và không có nguồn.
     wikiCitationList: ({ profile_id }) =>
-      libraryRead(
-        () => state.wikiSources?.[profile_id] ?? { texts: [], ideas: [] },
-      ),
+      libraryRead(() => {
+        const id = options.terms
+          ? profile_id
+          : (wiki.get(profile_id) ?? fail("notfound.object")).id;
+        return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
+      }),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)

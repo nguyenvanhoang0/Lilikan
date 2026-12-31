@@ -112,9 +112,13 @@ Gạch chân trong bản văn.
 
 **Chưa có:** nhảy tới đúng đoạn. P-F29 chưa gộp nên bấm chỉ mở Chương. Nguồn của từng trường và nút gắn, gỡ: P-F53. Ở khung bên của Soạn thảo dòng này chỉ đọc.
 
-**Câu hỏi cho TL**
+**Lượt ghép 31/12** (theo Quyết định TL trên PR)
 
-1. Đầu hồ sơ có «Nguồn: Chương 12, đoạn 8», còn mục Tổng quan đã có dòng «Nguồn» nghĩa là Dùng chung hay Truyện nào. Hai nhãn trùng chữ. Đổi nhãn cũ thành «Phạm vi»? Chưa đổi.
-2. Hai nguồn cùng một điều, cùng mất chỗ rồi chữ trở lại đúng một vùng: nguồn gắn trước trở lại, nguồn sau vẫn «đoạn này đã đổi». Giữ không?
+- Lấy `main` có P-K14, P-K09, P-F16: gói Wiki nhận cả nguồn, dấu ở gợi ý và lượt duyệt Chương.
+- Dòng cũ ở mục Tổng quan đổi thành «Phạm vi»; Chương ở Lưu trữ không có tên ghi «Chương chưa đặt tên».
+- Ca so cầu mẫu với lõi: `the_sample_file_is_what_the_core_returns` giữ `app/tests/fixtures/p-k20/citation-list.json` đúng bằng bản trả của lõi, `sample-wiki-sources.test.js` so cầu mẫu với tệp đó. Ca này lộ một chỗ lệch đã sửa: hồ sơ không có thì cầu mẫu trả danh sách rỗng, lõi báo `notfound.object`.
+- Hai nguồn cùng trở lại một chỗ: giữ như cũ. Phần màn của ca 2b: P-F53.
+
+**Câu hỏi cho TL:** lệnh `wiki_profile_copy` (P-F16) báo hồ sơ và trường bị bỏ, chưa báo nguồn bị bỏ (`Omissions::omitted_citations` đã có ở lõi). Đưa vào hộp «Đã sao chép» ở P-F53? Chưa đổi, vì ngoài Phạm vi sửa.
 
 **Tiêu hao:** một phiên; ngữ cảnh vượt mốc 150k token vì đọc phần nhập gói của N1.

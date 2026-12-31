@@ -79,3 +79,44 @@ fn a_stale_or_foreign_source_is_refused() {
     assert_eq!(foreign.unwrap_err()["code"], "input.invalid");
     assert_eq!(c.sources(&sau), json!([]));
 }
+
+/// Thay mỗi UUID bằng số thứ tự theo lần gặp đầu, để hai lượt chạy cho cùng một tệp.
+fn stable_ids(value: &mut Value, seen: &mut Vec<String>) {
+    match value {
+        Value::String(text) if Uuid::parse_str(text).is_ok() => {
+            let index = seen.iter().position(|id| id == text).unwrap_or_else(|| {
+                seen.push(text.clone());
+                seen.len() - 1
+            });
+            *text = format!("00000000-0000-0000-0000-{:012}", index + 1);
+        }
+        Value::Array(items) => items.iter_mut().for_each(|item| stable_ids(item, seen)),
+        Value::Object(fields) => fields.values_mut().for_each(|item| stable_ids(item, seen)),
+        _ => {}
+    }
+}
+
+// Tệp mẫu là bản trả thật của lõi; `sample-wiki-sources.test.js` so cầu mẫu với chính tệp này.
+#[test]
+fn the_sample_file_is_what_the_core_returns() {
+    let c = Chapter::new();
+    let sau = create(&c.app, c.story, "Ông Sáu");
+    let list = |profile: &str| {
+        c.app
+            .invoke("wiki_citation_list", json!({"profile_id":profile}))
+    };
+    let rev = c.save(&[RAIN, BOAT]);
+    let empty = list(&sau).unwrap();
+    c.cite(&rev, &span(2, BOAT, "chống đò"), &sau).unwrap();
+    let cited = list(&sau).unwrap();
+    c.save(&[RAIN, "Không còn ai."]);
+    let lost = list(&sau).unwrap();
+    let missing = list(&op()).unwrap_err()["code"].clone();
+    let mut actual = json!({"empty":empty,"cited":cited,"lost":lost,"missing":missing});
+    stable_ids(&mut actual, &mut Vec::new());
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../../../../app/tests/fixtures/p-k20/citation-list.json"
+    ))
+    .unwrap();
+    assert_eq!(actual, sample, "core now returns:\n{actual:#}");
+}
