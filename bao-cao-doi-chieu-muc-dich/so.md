@@ -197,8 +197,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
 | MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | TL nhận: P-E68 |
 | MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | TL nhận: P-F39 |
-| MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | TL nhận: P-G43 |
-| MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | TL nhận: P-G43 |
+| MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | đã sửa 31/12: P-G43 |
+| MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | đã sửa 31/12: P-G43 |
 | MD-192 | 🟠 | Cấu trúc Truyện | Truyện đã chia Quyển mà bấm «Chương mới» ở trang Truyện thì Chương nằm ngoài mọi Quyển, không báo; thiết kế đặt vào cuối Quyển cuối | TL nhận: P-F74 Phần 2 |
 | MD-193 | 🟠 | Cấu trúc Truyện | Hộp Dời chỉ sang «Sao chép ở bản thảo» mà app và lõi không có lệnh đó (LIB-07, Cơ bản); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F74 Phần 2 (câu ở hộp Dời), P-G44 (lõi), màn ở P-F08 |
 | MD-194 | 🟠 | Cấu trúc Truyện | Cắt một cảnh đã viết sang Chương khác thì cảnh thành «Cần gắn lại», liên kết tên mất hết; nên thêm một dòng vào P-A99 trước khi có người nhận | TL nhận: P-A99 (phần chuyển neo dùng chung), P-G45 (lệnh chuyển đoạn) |
@@ -302,9 +302,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | TL nhận: P-F88 hàng 21, P-A90 ca 14 |
 | MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | TL nhận: P-F88 hàng 22 |
 | MD-294 | 🟡 | Mở app tới chữ đầu tiên | Danh sách gọi nháp bằng câu đầu, hộp «Đưa vào Truyện» và thông báo lại gọi «Chưa đặt tên»: nhiều nháp thì không biết đang dời cái nào; nên vào P-F08 | TL nhận: P-F08 ca 5g |
-| MD-295 | 🟠 | Viết hằng ngày | Mở Chương khác bằng Mở nhanh hay từ trang Truyện để tra thì không có lối về Chương đang viết; «Trở lại vùng viết» trỏ vào chính Chương vừa mở, gõ tiếp là vào nhầm Chương; nên vào P-F39 | mở |
-| MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | mở |
-| MD-297 | 🟠 | Viết hằng ngày | Bấm chuột trong hộp «Không đủ chỗ để mở thêm khung» xong thì vùng viết sáng viền mà chữ gõ tiếp mất, không báo; nên vào P-F88 | mở |
+| MD-295 | 🟠 | Viết hằng ngày | Mở Chương khác bằng Mở nhanh hay từ trang Truyện để tra thì không có lối về Chương đang viết; «Trở lại vùng viết» trỏ vào chính Chương vừa mở, gõ tiếp là vào nhầm Chương; nên vào P-F39 | TL nhận: P-F39 hàng 11b |
+| MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | TL nhận: P-F72 ca 8b |
+| MD-297 | 🟠 | Viết hằng ngày | Bấm chuột trong hộp «Không đủ chỗ để mở thêm khung» xong thì vùng viết sáng viền mà chữ gõ tiếp mất, không báo; nên vào P-F88 | TL nhận: P-F88 hàng 23 |
+| MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | mở |
+| MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | mở |
+| MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
