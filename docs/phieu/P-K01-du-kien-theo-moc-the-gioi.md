@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `moc.v1`, codec M7.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 4. Chủ dự án chốt 31/12 08:03, câu 35 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168); **Mở khóa** M7 bước 2 (đợt 6)
 
 ## Mục lục đọc
@@ -65,16 +65,34 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 - Trong miền: MHT-02, MHT-05, MHT-06; một dòng thời gian.
 - **Ngoài miền:** nhánh, du hành; hiệu lực theo lịch lặp.
 
+## Phần 2 · Chương hồi tưởng đọc theo lúc việc xảy ra
+
+Nay tra tại một Chương luôn theo thứ tự kể: Chương 9 hồi tưởng về năm ngoái vẫn ghi Hạnh «gãy tay», dù tay gãy ở Chương 5 là chuyện năm nay.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 12 | «gãy tay» từ Chương 5 (cảnh đầu ngày 300); Chương 9 kể chuyện ngày 10, có giờ | tra tại Chương 9: chưa gãy; Chương 10 (ngày 302): gãy |
+| 13 | Chương 9 chưa ghi giờ | theo số Chương như nay, kèm dấu «chưa có giờ, đọc theo thứ tự Chương» |
+| 14 | Chương 9 có giờ, Chương 5 thì chưa | không so được bằng giờ: như ca 13 |
+| 15 | Chỉ biết ngày, trùng ngày | theo thứ tự kể, có dấu |
+| 16 | Bản ghi «Chỉ trong Chương này» ở Chương 9 | luôn thắng ở Chương 9, như [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) |
+| 17 | Cảnh ở dòng thời gian khác; tắt cả Thời gian thế giới và Lịch | theo số Chương, không có dấu |
+| 18 | Truyện chưa cảnh nào có giờ | y như nay, không có dấu ở đâu cả |
+
+- Chỉ đổi khi **cả** chỗ đang tra lẫn mốc của bản ghi có giờ. Không ghi lại dữ kiện nào; `record_from` vẫn cắt theo thứ tự kể.
+- `moc.v1` trả thêm cách đã so (`by_time`, `by_order`, `by_order_no_time`) để màn đặt dấu. Lưới Wiki × Timeline giữ trục theo Chương, ô tính theo luật này.
+- Bộ thử P-M47 đổi kỳ vọng chỉ ở ca có giờ; kể tên ở Bàn giao. Quan hệ theo mốc (`relations_at`) theo cùng luật ở phiếu sau, TL viết khi phần này gộp.
+
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Kế hoạch ghi ở thân PR, không dừng chờ duyệt
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đủ 11 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Đủ 11 ca của Bảng ca, đỏ trước khi sửa. Phần 2: ca 12 đến 18, ca 12 đỏ trước.
 - [ ] Bộ thử [P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
