@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 07:05 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-395 đến HD-397. TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-395 đến HD-397. TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
@@ -67,10 +67,12 @@ Lập 30 cảnh cho Truyện mới rồi nhận ra ba cảnh cuối phải nằm
 | 14 | Chọn mười cảnh dự kiến rồi «Chuyển tới…» một Quyển | một lượt ghi, đứng liền nhau, giữ thứ tự giữa chúng; một Hoàn tác |
 | 15 | Chọn tám cảnh rồi «Thuộc Arc…» | một lượt `tl_arc_save`; một Hoàn tác; cảnh đã ở Arc khác vẫn ở đó |
 | 16 | Trong các cảnh chọn có cảnh đã gắn vào Chương | «Chuyển tới…» mờ, nêu «2 cảnh đang gắn với bản văn»; «Thuộc Arc…» vẫn dùng được |
-| 17 | Shift bấm, Ctrl bấm, phím cách; Esc | chọn dải, thêm bớt; Esc bỏ chọn |
+| 17 | Shift bấm, Ctrl bấm, phím cách; Esc | chọn dải (chỉ cảnh đang hiện, bỏ cảnh bị lọc), thêm bớt; Esc lần đầu bỏ chọn, lần hai đóng tìm |
+| 18 | Mười cảnh lấy từ ba Quyển, dời rồi Hoàn tác | về đúng ba nơi cũ, một lượt |
+| 19 | Chọn quá 100 cảnh | nút mờ kèm lý do |
 
-- Ca 14: một lệnh mới `tl_scenes_move`, nhận tối đa 100 cảnh và nơi đứng như `tl_scene_move`, trả nơi đứng cũ của từng cảnh để Hoàn tác trong một lượt; thêm `crates/lilikan-core/src/modules/m04_tl/`, `src-tauri/src/`, `lenh_nen_v0.toml`, `tham_so_mac_dinh.toml` (số 100) vào Phạm vi (phiếu cho phép). Không migration.
-- Chọn nhiều dùng khung chọn nhiều sẵn có của danh sách; chưa có trong bản thiết kế thì ghi Chỗ lệch. Kéo thả vẫn ngoài miền.
+- Ca 14: một lệnh mới `tl_scenes_move`, { `op_id`, `context_id`, `moves`: danh sách { cảnh, nơi đứng } theo thứ tự, tối đa 100 }, cả lượt một giao dịch, trả nơi đứng cũ cùng dạng: dời đi và Hoàn tác dùng chung lệnh này. Cảnh đứng kế mà cũng đang được dời thì lõi tìm cảnh kế tiếp không nằm trong lượt. Gửi lại cùng `op_id` trả kết quả cũ (ghi ở `core_events`); thêm `crates/lilikan-core/src/modules/m04_tl/`, `src-tauri/src/`, `lenh_nen_v0.toml`, `tham_so_mac_dinh.toml` (số 100), `danh_muc_ma.toml` (một loại sự kiện) vào Phạm vi (phiếu cho phép). Không migration.
+- Phần chọn (Shift, Ctrl, phím cách, Esc) là **một tệp chung** ở `app/src/lib/ui/list-reader/`, thêm vào Phạm vi; [P-E91](P-E91-sap-lai-trang-quyen.md) Phần 3 cũng cần, phiếu nào gộp trước thì làm; chưa có trong bản thiết kế thì ghi Chỗ lệch. Kéo thả vẫn ngoài miền.
 
 ## Tiến độ
 
