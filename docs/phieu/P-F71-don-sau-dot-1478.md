@@ -77,28 +77,23 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 
 ## Bàn giao
 
-- **Đã đọc** 10/10. Đọc thêm: `marks.rs`, `corrections.rs`, `scene-book.svelte.ts`, `sample-backup.ts` (chính là mã phiếu sửa); báo cáo mô phỏng #1530, #1553.
-- **Đã xong**
-  - Hàng 1: lỗi ngay hay lỗi lúc xong, khi đang theo thư mục kho thì đọc lại trước; thư mục mất thì «Chờ sao lưu» kèm dòng tạm chờ, còn lại vẫn giữ lý do lỗi.
-  - Hàng 2: `vault_folder_unavailable`; có lý do thì một dòng thay nút. `missing` khi đang dùng nơi khác ghi «Không thấy thư mục kho ở {đường dẫn}. Bản sao lưu vẫn ghi vào nơi bạn chọn.»; đầu mục đã nói tạm dừng thì không nhắc lần hai.
-  - Hàng 3, 5, 6, 7: theo Bảng ca. `shownName` đi cùng hàm nhãn sang `lib/text/scene-label.ts`; `timeline/labels.ts` xuất lại vì `scene-forms` (ngoài phạm vi) còn dùng.
-  - Hàng 8: mốc chồng cũ được gỡ **trước khi** đổi bản của lần đăng, vì đổi rồi thì không còn nhận ra. Không có giờ ghi thì giữ mốc.
-  - Hàng 10: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét thứ tự ghi.
-  - Kho mẫu: thêm `loseVaultFolder` (rút ổ giữa chừng) và `backup-vault=no_folder|not_local`.
-- **Lượt ghép 31/12** (lấy `main` sau #1589, #1612, #1660)
-  - P-E90: giữ `backupPaused`, bỏ `folderMissing`; `active_destination` đọc trạng thái kho một lần, tính luôn lý do của thư mục kho. Tác giả tự chọn đúng thư mục kho rồi thư mục mất: «Chờ sao lưu», câu tạm dừng hiện một lần, cả khi biết qua lượt sao lưu tay lỗi. Kho mẫu theo cùng luật.
-  - P-G24: `replaced_progress` xét ngôn ngữ của mốc hoặc ngôn ngữ lúc ghi, cùng luật giờ xác nhận; nhận mốc của lần đăng cũng theo ngôn ngữ hiện tại của Doc. Thêm ca phục hồi rồi đổi ngôn ngữ, và ca mốc chồng sau khi đổi ngôn ngữ.
-  - P-F27: `writtenSceneLabel` ở đó không đổi gì so với bản đã chuyển sang `lib/text`, không có gì phải chép.
-  - Hai mục Nên sửa của lượt duyệt: đã sửa câu và thêm ca; chú thích «Ca 5, 8c» về đúng chỗ.
-- **Ca đỏ, hồi quy**: hàng 1, 3, 5, 6, 8 (sửa bản rồi bỏ), 10 và phần giao diện hàng 2 đỏ trên mã cũ. Hàng 4, 9 và ca «không có giờ ghi» của hàng 8 là hồi quy; hàng 4, ca Rust hàng 2 và ca «không có giờ ghi» chưa chạy trên mã cũ.
-- **Kiểm**: `cargo fmt`, `clippy` sạch. `cargo test`: vỏ 608 ca, lõi mọi ca đạt; ba ca tệp chỉ đọc `p_c13_round_*` trượt khi chạy bằng root, đạt khi bỏ đặc quyền `dac_override`. Sáu bộ kiểm Python, `check`, `lint`, `format:check`, `node --test` 637 ca đạt. Playwright: 410 ca liên quan; một ca đo giờ của danh sách giấy phép (201,5/200 ms) trượt lúc máy đang biên dịch, chạy riêng đạt. Lấy `main` (#1572) xong chạy lại các bộ kiểm tĩnh và ca của vùng đã sửa. Chưa chạy trên Windows.
+- **Đã đọc** 10/10, cùng mã phiếu sửa và báo cáo mô phỏng #1530, #1553.
+- **Đã xong**: mọi hàng của Bảng ca (hàng 11 bỏ qua theo phiếu).
+  - Hàng 2: thư mục kho mất khi đang dùng nơi khác thì ghi «Không thấy thư mục kho ở {đường dẫn}. Bản sao lưu vẫn ghi vào nơi bạn chọn.»
+  - Hàng 7: `timeline/labels.ts` xuất lại `shownName` vì `scene-forms` (ngoài phạm vi) còn dùng.
+  - Hàng 8: gỡ mốc chồng cũ **trước khi** đổi bản của lần đăng; không có giờ ghi thì giữ mốc.
+- **Lượt ghép 31/12** (sau #1589, #1612, #1660)
+  - P-E90: giữ `backupPaused`, bỏ `folderMissing`; `active_destination` đọc trạng thái kho một lần. Tự chọn đúng thư mục kho rồi nó mất: «Chờ sao lưu», câu tạm dừng hiện một lần, cả sau lượt sao lưu tay lỗi.
+  - P-G24: `replaced_progress` giữ điều kiện ngôn ngữ cùng luật giờ xác nhận; nhận mốc của lần đăng theo ngôn ngữ hiện tại của Doc.
+  - P-F27: `writtenSceneLabel` không đổi, không có gì phải chép.
+  - Hai mục Nên sửa của lượt duyệt: đã sửa.
+- **Ca đỏ**: hàng 1, 3, 5, 6, 8, 10, phần giao diện hàng 2 và bốn ca giao diện của lượt ghép. Còn lại là hồi quy; hàng 4, ca Rust hàng 2, ca «không có giờ ghi», hai ca đổi ngôn ngữ chưa chạy trên mã cũ.
+- **Kiểm** (lượt ghép): `fmt`, `clippy` sạch; `cargo test` lõi 4.501, vỏ 753 ca đạt (bỏ `dac_override` vì chạy bằng root); bộ kiểm Python, `check`, `lint`, `format:check`, `node --test` 679 ca đạt. Playwright chạy các nhóm liên quan, đều đạt; không chạy cả bộ. Chưa chạy trên Windows.
 - **Còn mở**
   - Gói cũ có hai mốc trùng đúng một mili-giây: chưa chữa được (phiếu đã chốt).
-  - Lần đăng gắn bản sau khi ghi, trên mã trước P-G22: mốc mang giờ gắn, không khớp giờ ghi nên vẫn có thể sót.
+  - Lần đăng gắn bản sau khi ghi, trên mã trước P-G22: vẫn có thể sót mốc.
   - Phần hình: `docs/phat-trien/no-hinh/P-F71.md`.
-- **Chỗ lệch bản sao**: B4 không vẽ dòng lý do; dựng theo dòng «Nơi lưu cùng ổ…» sẵn có.
-- **Tiêu hao**: một phiên; không đo được % hạn mức.
 
-**Câu hỏi cho TL** (hàng 8): lần đăng cũ không có giờ ghi mà **không** kèm mốc nào của nó, mốc tác giả trùng bản đứng một mình thì `owned_mark` vẫn coi là mốc của lần đăng và gỡ khi bỏ, như trước. Mã cũ luôn đặt mốc kèm lần đăng nên chỉ gặp khi mốc kèm đã bị thu hồi tay. Đã giữ nguyên (cách hẹp nhất); có cần đổi không?
+**Câu hỏi cho TL** (hàng 8): lần đăng cũ không có giờ ghi, không kèm mốc nào của nó, mà mốc tác giả trùng bản thì `owned_mark` vẫn gỡ mốc đó khi bỏ, như trước. Đã giữ nguyên; có cần đổi không?
 
 **Câu hỏi cho chủ dự án:** Không có.

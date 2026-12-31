@@ -348,7 +348,7 @@ test("a scene of the chapter being written leads back to the timeline at its pla
   await expect(main(page)).toHaveCount(0);
   await go(page, doc(40));
   await expect(text(page)).toContainText("Chương 40, đoạn 1.");
-  await expect(page.getByRole("link", { name: "← Truyện" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Về Truyện" })).toBeVisible();
   await go(page, TIMELINE);
   await opener(chapter(page, 40)).scrollIntoViewIfNeeded();
   await scene(page, "Gặp ông lái đò").scrollIntoViewIfNeeded();

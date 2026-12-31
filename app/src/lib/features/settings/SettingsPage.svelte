@@ -216,7 +216,7 @@
     { row, destination: place }: Extract<Intent, { kind: "backup" }>,
     error: AppError | null,
   ) {
-    if (followsVault || place === currentVaultFolder) {
+    if (followsVault || (place !== "" && place === currentVaultFolder)) {
       await refresh(followsVault ? "" : place);
       if (backupPaused || place !== destination) return;
     }
