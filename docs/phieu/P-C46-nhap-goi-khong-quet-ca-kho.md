@@ -1,10 +1,10 @@
-# P-C46 · Nhập gói nhỏ vào kho lớn: không quét khóa ngoại cả kho sau mỗi lô (lõi)
+# P-C46 · Nhập gói: kho lớn không phải quét cả kho sau mỗi lô; bản thảo đã thành Chương ở máy khác được hỏi ngay (lõi)
 
 - **Tạo lúc** 2026-12-31 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, tự lưu trong lúc nhập.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt.
 
-- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -51,6 +51,17 @@ Kho 1.000 Chương, 300.000 mốc lưu: nhập một gói ba Chương không t�
 
 - Trong miền: MHT-05, MHT-06, MHT-07.
 - **Ngoài miền:** dọn lịch sử tự lưu ([P-G70](P-G70-don-lich-su-chay-that.md)).
+
+## Phần 2 · Bản thảo đã thành Chương ở máy khác: hỏi ngay ở lượt nhập đầu
+
+Từ lượt duyệt [#1652](https://github.com/nguyenvanhoang0/Lilikan/pull/1652) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md)), lỗi có từ trước. Làm sau khi #1652 gộp, một commit riêng.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Bản thảo có ở cả hai máy; máy xách tay tạo Chương từ nó rồi viết thêm; nhập gói ở nhà lần đầu | xem trước có mục đó để chọn. Nhận thì thành Chương, đủ chữ. Nay Chương vào mà chưa gắn bài, báo mục chưa xử lý, nhập lại cùng gói mới chọn được |
+| 2 | Bản thảo ở nhà cũng đã sửa | hai lựa chọn như Chương khác nhau; «Giữ bản máy này» thì vẫn là bản thảo, không có Chương rỗng |
+| 3 | Bản thảo ở nhà đang ở Lưu trữ | theo luật Lưu trữ sẵn có, không có Chương rỗng |
+| 4 | Ngắt giữa lượt, nhập lại cùng gói | một Chương, không hỏi lại mục đã nhận |
 
 ## Tiến độ
 
