@@ -89,6 +89,14 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-E88](../phieu/P-E88-enter-dau-doan-giu-id.md) | Enter ở đầu đoạn giữ ID, cảnh không nhảy (thêm 29/12, làm sớm) | — |
 | 0 | [P-E93](../phieu/P-E93-tu-thu-lai-khi-luu-loi.md) | Lưu lỗi thoáng qua thì tự thử lại (thêm 29/12, làm sớm) | — |
 | 0 | [P-E94](../phieu/P-E94-bao-loi-sao-luu-dung-truyen.md) | Báo đúng lỗi sao lưu của Truyện đang viết (thêm 29/12, làm sớm) | — |
+| 1 | [P-F89](../phieu/P-F89-dang-viet-o-khung-phu.md) | Viết ở khung phụ rồi đưa bản thảo vào Truyện: gõ tiếp được, không mất chữ (thêm 31/12) | — |
+| 2 | [P-F90](../phieu/P-F90-bao-viec-moi-khi-doi-va-dong-nhieu-viec.md) | Dời Chương xong biết ngay sinh ra việc gì; đóng nhiều việc ở Cần xử lý một lượt (thêm 31/12) | P-F67, P-E91 |
+| 1 | [P-F91](../phieu/P-F91-khung-viet-gon-va-thanh-tim-mot-hang.md) | Khung viết gọn: nút sao, nút bút, bấm đúp để lên khung Chính, thanh Tìm một hàng (thêm 31/12) | — |
+| 2 | [P-F92](../phieu/P-F92-thut-dau-dong-va-kieu-xem-mac-dinh.md) | Cài đặt: thụt đầu dòng bật tắt được, kiểu xem mặc định của danh sách (thêm 31/12) | P-E57 |
+| 1 | [P-F93](../phieu/P-F93-viet-tiep-va-mo-ta-o-trang-truyen-quyen.md) | Trang Truyện, trang Quyển có «Viết tiếp» và mô tả; Quyển lưu được mô tả (thêm 31/12) | — |
+| 1 | [P-G68](../phieu/P-G68-timeline-doc-lap-doi-ten-cat-xoa.md) | Timeline độc lập: dời, xóa cảnh chạy được; đổi tên, cất và lấy lại cả Timeline (thêm 31/12) | — |
+| 2 | [P-G69](../phieu/P-G69-hop-cai-dat-cua-truyen.md) | Cài đặt của Truyện: kiểu ngoặc kép và số của Chương đầu tiên theo từng Truyện (thêm 31/12) | P-E57 |
+| 2 | [P-G70](../phieu/P-G70-don-lich-su-chay-that.md) | Lịch sử tự lưu được dọn thật: kho không phình mãi, không khựng lúc viết (thêm 31/12) | P-E95 |
 | 2 | [P-E91](../phieu/P-E91-sap-lai-trang-quyen.md) | Trang Quyển theo thiết kế: «Viết tiếp», tab, menu ⋯ đủ lệnh, chọn nhiều Chương rồi dời | P-T25, P-E82, P-A96, P-E33, P-F06 |
 | 0 | [P-E87](../phieu/P-E87-che-do-tap-trung.md) | Chế độ Tập trung, F11 (thêm 29/12) | — |
 | 0 | [P-E79](../phieu/P-E79-het-nhay-anh-bia-va-dang-tai.md) | Hết nháy: ảnh bìa đứng yên, «Đang tải…» không chớp, mở màn nào cũng một nhịp | — |

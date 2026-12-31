@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-375 đến HD-377, HD-381, HD-382.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-375 đến HD-377, HD-381, HD-382. TL sửa 31/12 theo [đối chiếu giao diện 31/12 19:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1911-wiki-soan.md), HD-383 đến HD-385, HD-388 đến HD-390.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,6 +63,22 @@
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Kho 5.000 hồ sơ.
 - **Ngoài miền:** nhớ cách xếp qua lần mở app.
+
+## Phần 2 · Trang soạn hồ sơ: đọc đủ trường dài, không mất con trỏ, chọn đúng hồ sơ
+
+Một commit riêng, sau Phần 1.
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 19 | Trường chữ dài một dòng, rộng 329 px: «Ngoại hình» 106 ký tự mất hơn nửa câu, kể cả khi chỉ đọc (HD-383) | trường kiểu Chữ là ô tự cao, chiếm cả hàng; số, ngày, lựa chọn giữ hai cột |
+| 20 | «Xuống dưới» ở ⋯ của mục làm con trỏ về `body`; «Lên trên» thì không (HD-384) | con trỏ về ⋯ của đúng mục vừa dời, cả mục lớn và mục nhỏ |
+| 21 | Hộp chọn hồ sơ cho trường: hai «Bến Cầu Gió», một Địa điểm, một Tổ chức, hiện y hệt nhau; ↓ không vào danh sách (HD-385) | hiện loại, vẫn trùng thì thêm tóm tắt, cả ở thẻ đã chọn; ↓ vào danh sách |
+| 22 | «Thử lại» ở ô trường, ở Tóm tắt, ở màn đọc lỗi xong thì con trỏ về `body` (HD-388) | về ô vừa lưu; màn đọc lỗi thì về tên hồ sơ |
+| 23 | Bấm «Soạn» thì trang nhảy: thẻ mục từ x 190 rộng 1.116 px sang x 419 rộng 760 px, tên đổi kiểu, nút về đổi chữ (HD-389) | cùng bề rộng, mép trái, kiểu tên và nút về với trang đọc |
+| 24 | «+ Mục nhỏ» viền đậm nổi hơn «+ Trường» ở mọi mục (HD-390) | hai nút một hàng, cùng kiểu không viền, thẳng mép trái với ô |
+
+- Phạm vi thêm: cả `app/src/lib/features/wiki-edit/`. [P-E53](P-E53-viet-bai-o-muc-ho-so.md) sửa cùng thư mục: bên gộp sau lấy `main`.
+- Đổi tên trường và lựa chọn (HD-386) ở đợt 6, cùng «Ẩn trường».
 
 ## Tiến độ
 

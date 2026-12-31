@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 21:40 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
 - **Làn** TL · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas; chỉ Claude 1 nhận) · **Trạng thái** dang_lam · **Nhận** Claude 1
 - **Cần có trước** —; **Mở khóa** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E61](P-E61-duyet-nhanh-that.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
@@ -52,6 +52,7 @@ Canvas gốc: `P-danh-sach-moi`, A20, A21, A24, A25, A26, A28, và A0, B2, B3 �
 - Thuật ngữ là tab trong Soạn thảo (A1.2 #119), không vào dải tab của trang Truyện như bản thử.
 
 Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết phiếu sửa hình cho Thuật ngữ, Cần xử lý, Tiến độ, Lưu trữ.
+- Vẽ chỗ đặt nút đổi kiểu xem (Danh sách, Lưới) ở mục Quyển của trang Truyện, vì thiết lập ở [P-F92](P-F92-thut-dau-dong-va-kieu-xem-mac-dinh.md) áp cho mục này.
 
 ## Miền hỗ trợ
 

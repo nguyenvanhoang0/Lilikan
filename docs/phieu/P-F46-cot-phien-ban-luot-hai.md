@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1646](https://github.com/nguyenvanhoang0/Lilikan/pull/1646).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1646](https://github.com/nguyenvanhoang0/Lilikan/pull/1646). TL sửa 31/12 theo mô phỏng [#1655](https://github.com/nguyenvanhoang0/Lilikan/pull/1655).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1646 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1655 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) đã gộp #1401) ([P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) đã gộp #1558); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F46`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**16 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F46`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,11 +20,15 @@
 | 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 194 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 34 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
-| 8 | `app/src/lib/features/versions/version-writer.ts` | dòng 225–294 | 225–294 | 296 |
-| 9 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 55 |
-| 10 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–140 | 1–140 | 560 |
-| 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 233 |
-| 12 | `src-tauri/src/tests/version.rs` | dòng 800–890 | 800–890 | 405 |
+| 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 55 |
+| 9 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–140 | 1–140 | 560 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 233 |
+| 11 | `app/src/lib/features/versions/version-writer.ts` | dòng 118–294 | 118–294 | 654 |
+| 12 | `app/src/lib/features/versions/version-writer.test.js` | dòng 165–295 | 165–295 | 525 |
+| 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 145 |
+| 14 | `src-tauri/src/tests/version.rs` | dòng 800–985 | 800–985 | 728 |
+| 15 | `src-tauri/src/tests/version.rs` | dòng 1195–1210 | 1195–1210 | 54 |
+| 16 | `crates/lilikan-core/src/foundation/n4_versions/tests/rename_undo.rs` | dòng 400–420 | 400–420 | 107 |
 
 ## Mục tiêu
 
@@ -70,7 +74,9 @@
 - Mô-đun không import nhau: Tiến độ mở bản cũ qua đường mở chung của app, không gọi `versions/`.
 - Ca 12 đổi luật ở lõi: `ver_set_main` (`n4_versions/main_version.rs`) thôi gọi `retarget_resume_points` **và giữ nguyên `working_revision_id`**, phiếu cho phép sửa hàm này và bộ thử của nó. Chỉ bỏ lời gọi thì cột ghi sai «đang viết v1», và Khôi phục hay Tạo phiên bản từ v2 báo `conflict.stale`. Đặc tả 03, 09, 10, 11 và thiết kế lưu trữ đã sửa theo. Đặt bản chính bằng tay thì ghim, nên gõ ở v2 không giành lại bản chính: có ca chứng minh. Ca 4 (`return_revision_id`) kiểm lại vì chỗ viết nay không dời.
 - **Lệnh mới `ver_set_working`** { `op_id`, Doc như `ver_set_main`, `expected_rev`, `version_id` }: dời `working_revision_id` và điểm Viết tiếp sang phiên bản đó, không đổi bản chính. Ca 13 dùng lệnh này. `#align()` ở `version-writer.ts` nay mượn `ver_set_main` để dời chỗ viết; sau ca 12 cách đó luôn ra `conflict.stale`, nên đổi sang lệnh mới. `ed_resume_set` không thay được vì chỉ ghi điểm Viết tiếp.
-- Gửi lại `ver_set_main` cùng `op_id`: chỉ so bản chính. Các ca thử cũ khẳng định `ver_set_main` dời chỗ viết (`tests/version.rs`, `n4_versions/tests/resume.rs`) đổi kỳ vọng, kể tên ở Bàn giao.
+- `ver_set_working`: `version_id` bắt buộc, trả { `version_id`, `working_revision_id` }. Khóa quyền sửa và báo đã lưu như `ver_set_main` ở `src-tauri/src/version.rs`; không thêm mã sự kiện; `expected_rev` cũ mà chỗ viết đã đúng bản đó thì thành công, khác thì `conflict.stale`.
+- `ver_set_main` với `expected_rev` cũ: chỉ so bản chính, bỏ phần so chỗ viết ở `main_version.rs`. `landed()` ở `version-writer.ts` cũng bỏ điều kiện «chỗ viết trùng bản chính», không thì lượt mất phản hồi bị báo lỗi oan. Câu «Bản chính là…» ở `live-versions.svelte.ts` đổi theo.
+- Các ca thử cũ khẳng định `ver_set_main` dời chỗ viết đổi kỳ vọng, kể tên ở Bàn giao: `tests/version.rs` (khoảng dòng 880, 975, 1200), `n4_versions/tests/resume.rs`, `rename_undo.rs`, `version-writer.test.js`.
 - Ca 14 cần nhãn mốc của [P-A99](P-A99-chia-chuong-loi.md): chưa gộp thì để bên gộp sau nối. A24 mục 2, A3 F12: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
