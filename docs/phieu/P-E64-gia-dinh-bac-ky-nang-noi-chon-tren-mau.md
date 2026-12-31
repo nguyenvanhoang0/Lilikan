@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
@@ -23,9 +23,9 @@
 | 8 | `app/src/lib/features/relations/sample.ts` | dòng 1–320 | 1–320 | 1.166 |
 | 9 | `app/tests/relations.spec.js` | dòng 142–169 | 142–169 | 102 |
 | 10 | `app/tests/relations.spec.js` | dòng 333–397 | 333–397 | 277 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 32 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 113 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 114 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 42 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 91 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 126 |
 | 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 11–37 | 11–37 | 101 |
 | 15 | `app/tests/relations.spec.js` | dòng 75–85 | 75–85 | 49 |
 | 16 | `app/src/lib/features/relations/RelationList.svelte` | dòng 31–83 | 31–83 | 114 |
@@ -50,6 +50,7 @@
 | 8 | Bốn trạng thái kỹ năng: Hạnh ở hai Chương; «đã mất» xem ở Ông Sáu, «Cầu Bến Gió» | đúng chữ và dấu |
 | 9 | Gỡ quan hệ cha của Hạnh, rồi Hoàn tác; sửa khoảng | cây theo kịp danh sách |
 | 10 | Bà Tư chưa ghi giới tính; chọn Nam; chọn Nữ | «chưa ghi giới tính của Bà Tư» kèm chỗ chọn; «bác hoặc chú»; «bác hoặc cô», cả hai kèm «chưa biết ai lớn hơn» |
+| 11 | Người có trong cây mà bảng xưng hô không có từ (MD-320) | ghi đường đi: «vợ của em chồng», «cha của ông nội»; không để trống |
 
 ## Phạm vi sửa
 

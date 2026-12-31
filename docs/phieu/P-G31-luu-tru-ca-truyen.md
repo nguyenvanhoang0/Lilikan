@@ -19,10 +19,10 @@
 | 4 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 31–195 | 31–195 | 647 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_doc.rs` | dòng 69–146 | 69–146 | 235 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 45–109 | 45–109 | 238 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 521–544 | 521–544 | 118 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 521–544 | 521–544 | 72 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 753–774 | 753–774 | 93 |
 | 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 49–121 | 49–121 | 207 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 153 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 198 |
 | 11 | `src-tauri/src/library.rs` | dòng 593–653 | 593–653 | 149 |
 | 12 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–40 | 1–40 | 211 |
 

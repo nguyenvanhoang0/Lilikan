@@ -22,6 +22,8 @@ import {
   edDocOpen,
   edDocRename,
   edDocSave,
+  edLayoutGet,
+  edLayoutSet,
   edResumeGet,
   verCompare,
   verCreate,
@@ -107,8 +109,10 @@ import {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
+  wikiTagList,
   libShelfList,
   libStoryCreate,
   libReviewList,
@@ -136,6 +140,7 @@ import {
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
+  wikiProfileTagSet,
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
@@ -157,6 +162,7 @@ import {
   vaultImportPreview,
   vaultJobCancel,
   vaultJobStatus,
+  vaultAppInfoGet,
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,
@@ -188,6 +194,7 @@ export interface WritingCommands {
   readonly libProgressRevoke: typeof libProgressRevoke;
 
   readonly vaultLastGet: typeof vaultLastGet;
+  readonly vaultAppInfoGet: typeof vaultAppInfoGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
@@ -212,6 +219,7 @@ export interface WritingCommands {
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
+  readonly wikiProfileTagSet: typeof wikiProfileTagSet;
   readonly wikiAliasAdd: typeof wikiAliasAdd;
   readonly wikiAliasEdit: typeof wikiAliasEdit;
   readonly wikiAliasRemove: typeof wikiAliasRemove;
@@ -331,6 +339,8 @@ export interface WritingCommands {
   readonly verRestore: typeof verRestore;
   readonly verRevisionGet: typeof verRevisionGet;
   readonly verSetMain: typeof verSetMain;
+  readonly edLayoutGet: typeof edLayoutGet;
+  readonly edLayoutSet: typeof edLayoutSet;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -339,12 +349,15 @@ export interface WritingCommands {
   readonly cfgScopeGet: typeof cfgScopeGet;
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
+  readonly wikiCitationList: typeof wikiCitationList;
   readonly wikiProfileGet: typeof wikiProfileGet;
   readonly wikiProfileList: typeof wikiProfileList;
+  readonly wikiTagList: typeof wikiTagList;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
+  vaultAppInfoGet,
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,
@@ -370,6 +383,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
+  wikiProfileTagSet,
   wikiAliasAdd,
   wikiAliasEdit,
   wikiAliasRemove,
@@ -483,6 +497,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocOpen,
   edDocSave,
   edDocRename,
+  edLayoutGet,
+  edLayoutSet,
   edResumeGet,
   verCompare,
   verCreate,
@@ -507,6 +523,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgScopeGet,
   cfgToolsChange,
   cfgToolsGet,
+  wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
+  wikiTagList,
 };

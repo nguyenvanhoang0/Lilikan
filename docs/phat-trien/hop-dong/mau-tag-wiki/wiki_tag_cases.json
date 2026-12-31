@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "name": "no_tag_yet",
+      "steps": [],
+      "expect": {"tags": {"sau": [], "hai": [], "khach": []}, "used": {"story": [], "other": []}}
+    },
+    {
+      "name": "the_first_spelling_is_reused",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "hai", "name": "  bến   GIÓ ", "linked": true}
+      ],
+      "expect": {"tags": {"sau": ["Bến Gió"], "hai": ["Bến Gió"], "khach": []}, "used": {"story": ["Bến Gió"], "other": []}}
+    },
+    {
+      "name": "accents_keep_tags_apart_and_order_is_by_folded_name",
+      "steps": [
+        {"profile": "sau", "name": "Phe ta", "linked": true},
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "sau", "name": "Bến Giò", "linked": true},
+        {"profile": "sau", "name": "ấp Bắc", "linked": true}
+      ],
+      "expect": {"tags": {"sau": ["ấp Bắc", "Bến Giò", "Bến Gió", "Phe ta"], "hai": [], "khach": []}, "used": {"story": ["ấp Bắc", "Bến Giò", "Bến Gió", "Phe ta"], "other": []}}
+    },
+    {
+      "name": "another_story_keeps_its_own_spelling",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "khach", "name": "bến gió", "linked": true}
+      ],
+      "expect": {"tags": {"sau": ["Bến Gió"], "hai": [], "khach": ["bến gió"]}, "used": {"story": ["Bến Gió"], "other": ["bến gió"]}}
+    },
+    {
+      "name": "setting_twice_changes_nothing",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "sau", "name": "bến gió", "linked": true},
+        {"profile": "sau", "name": "Lái đò", "linked": false}
+      ],
+      "expect": {"tags": {"sau": ["Bến Gió"], "hai": [], "khach": []}, "used": {"story": ["Bến Gió"], "other": []}}
+    },
+    {
+      "name": "the_last_removal_drops_the_tag",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "sau", "name": "bến gió", "linked": false}
+      ],
+      "expect": {"tags": {"sau": [], "hai": [], "khach": []}, "used": {"story": [], "other": []}}
+    },
+    {
+      "name": "an_unused_tag_keeps_its_spelling",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "sau", "name": "Bến Gió", "linked": false},
+        {"profile": "hai", "name": "bến gió", "linked": true}
+      ],
+      "expect": {"tags": {"sau": [], "hai": ["Bến Gió"], "khach": []}, "used": {"story": ["Bến Gió"], "other": []}}
+    },
+    {
+      "name": "an_archived_profile_keeps_its_tags_out_of_the_list",
+      "steps": [
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"archive": "sau"},
+        {"profile": "sau", "name": "Lái đò", "linked": true, "error": "notfound.archived"},
+        {"profile": "hai", "name": "bến gió", "linked": true},
+        {"profile": "hai", "name": "Bến Gió", "linked": false}
+      ],
+      "expect": {"tags": {"sau": ["Bến Gió"], "hai": [], "khach": []}, "used": {"story": [], "other": []}}
+    },
+    {
+      "name": "a_bad_name_is_rejected_before_the_profile",
+      "steps": [
+        {"profile": "sau", "name": "   ", "linked": true, "error": "input.invalid"},
+        {"profile": "sau", "name": "Bến\tGió", "linked": true, "error": "input.invalid"},
+        {"profile": "sau", "name": "", "linked": false, "error": "input.invalid"},
+        {"profile": "missing", "name": " ", "linked": true, "error": "input.invalid"},
+        {"profile": "missing", "name": "Bến Gió", "linked": true, "error": "notfound.object"}
+      ],
+      "expect": {"tags": {"sau": [], "hai": [], "khach": []}, "used": {"story": [], "other": []}}
+    },
+    {
+      "name": "a_copy_takes_the_spelling_of_its_new_story",
+      "steps": [
+        {"profile": "khach", "name": "bến gió", "linked": true},
+        {"profile": "sau", "name": "Bến Gió", "linked": true},
+        {"profile": "sau", "name": "Lái đò", "linked": true},
+        {"copy": "sau", "as": "ban"}
+      ],
+      "expect": {"tags": {"sau": ["Bến Gió", "Lái đò"], "hai": [], "khach": ["bến gió"], "ban": ["bến gió", "Lái đò"]}, "used": {"story": ["Bến Gió", "Lái đò"], "other": ["bến gió", "Lái đò"]}}
+    }
+  ]
+}

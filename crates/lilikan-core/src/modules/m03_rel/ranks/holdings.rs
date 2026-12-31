@@ -33,12 +33,7 @@ impl Ranks<'_, '_> {
             _ => Err(missing().with_detail(field)),
         }
     }
-    pub(in super::super) fn start(
-        &self,
-        scope: Uuid,
-        context: Uuid,
-        from: Bound,
-    ) -> Result<Start, AppError> {
+    fn start(&self, scope: Uuid, context: Uuid, from: Bound) -> Result<Start, AppError> {
         let mut start = Start {
             mode: "unknown",
             chapter: None,
@@ -68,6 +63,19 @@ impl Ranks<'_, '_> {
             _ => return Err(invalid_fields([("from", "mode_not_supported")])),
         }
         Ok(start)
+    }
+    /// «Chỉ trong Chương này» chỉ nhận mốc là một Chương.
+    pub(in super::super) fn start_of(
+        &self,
+        scope: Uuid,
+        context: Uuid,
+        from: Bound,
+        only_here: bool,
+    ) -> Result<Start, AppError> {
+        if only_here && !matches!(from, Bound::Chapter(_)) {
+            return Err(invalid_fields([("from", "mode_not_supported")]));
+        }
+        self.start(scope, context, from)
     }
     /// Trả ID hiện hành của hồ sơ đang dùng, mang ít nhất một trong các nhãn `kinds`.
     pub(in super::super) fn holder(
@@ -124,6 +132,9 @@ impl Ranks<'_, '_> {
             .optional()?)
     }
     /// Ghi bậc hoặc rời hệ. Gửi lại cùng ý định trả ID cũ, trùng mốc trả conflict.state.
+    /// `only_here` là «Chỉ trong Chương này»: mốc phải là Chương, và là một hàng riêng cạnh hàng
+    /// thường của Chương đó.
+    #[allow(clippy::too_many_arguments)]
     pub fn hold_rank(
         &self,
         op_id: OpId,
@@ -132,6 +143,7 @@ impl Ranks<'_, '_> {
         holder: Uuid,
         rank: Option<&str>,
         from: Bound,
+        only_here: bool,
     ) -> Result<Uuid, AppError> {
         let h = op_id.0;
         let old = self.target(h)?;
@@ -147,13 +159,19 @@ impl Ranks<'_, '_> {
         // MHT-06: so ý định đã lưu trước khi kiểm loại của một lượt ghi mới.
         if let Some((_, _, stored_holder)) = old {
             self.same_profile(scope, holder, stored_holder, "holder_id")?;
-            let (stored, bound) = self.tx.query_row(
-                "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min FROM
+            let (stored, bound, flag) = self.tx.query_row(
+                "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min,only_here FROM
             rel_rank_holdings WHERE holding_id=?",
                 [h.as_bytes()],
-                |r| Ok((r.get::<_, Option<String>>(0)?, read::bound(r, 1)?)),
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        read::bound(r, 1)?,
+                        r.get::<_, bool>(5)?,
+                    ))
+                },
             )?;
-            return if stored.as_deref() == rank && bound == from {
+            return if stored.as_deref() == rank && bound == from && flag == only_here {
                 Ok(h)
             } else {
                 Err(conflict())
@@ -163,10 +181,10 @@ impl Ranks<'_, '_> {
         if let Some(rank) = rank {
             self.sort(s, rank)?;
         }
-        let start = self.start(scope, context, from)?;
+        let start = self.start_of(scope, context, from, only_here)?;
         let sql = "INSERT INTO
-            rel_rank_holdings(holding_id,context_id,system_id,rank_id,holder_id,holder_kind,from_mode,from_chapter_id,from_scene_id)
-            VALUES(?,?,?,?,?,'wiki_profile',?,?,?)";
+            rel_rank_holdings(holding_id,context_id,system_id,rank_id,holder_id,holder_kind,from_mode,from_chapter_id,from_scene_id,only_here)
+            VALUES(?,?,?,?,?,'wiki_profile',?,?,?,?)";
         self.tx
             .execute(
                 sql,
@@ -178,27 +196,41 @@ impl Ranks<'_, '_> {
                     holder.as_bytes(),
                     start.mode,
                     start.chapter,
-                    start.scene
+                    start.scene,
+                    only_here
                 ],
             )
             .map_err(constraint)?;
         Ok(h)
     }
-    /// Chỉ thay bậc và mốc. Trùng với lần giữ khác trả conflict.state.
-    pub fn edit_holding(&self, h: Uuid, rank: Option<&str>, from: Bound) -> Result<(), AppError> {
+    /// Chỉ thay bậc, mốc và cờ. Trùng với lần giữ khác trả conflict.state.
+    pub fn edit_holding(
+        &self,
+        h: Uuid,
+        rank: Option<&str>,
+        from: Bound,
+        only_here: bool,
+    ) -> Result<(), AppError> {
         let (context, s, holder) = self.target(h)?.ok_or_else(missing)?;
         let (scope, kind) = self.system(s, true)?;
         self.holder(scope, holder, &[&kind], "holder_id")?;
         if let Some(rank) = rank {
             self.sort(s, rank)?;
         }
-        let start = self.start(scope, context, from)?;
+        let start = self.start_of(scope, context, from, only_here)?;
         self.tx
             .execute(
                 "UPDATE rel_rank_holdings SET
-            rank_id=?,from_mode=?,from_chapter_id=?,from_scene_id=?,from_world_min=NULL WHERE
+            rank_id=?,from_mode=?,from_chapter_id=?,from_scene_id=?,from_world_min=NULL,only_here=? WHERE
             holding_id=?",
-                params![rank, start.mode, start.chapter, start.scene, h.as_bytes()],
+                params![
+                    rank,
+                    start.mode,
+                    start.chapter,
+                    start.scene,
+                    only_here,
+                    h.as_bytes()
+                ],
             )
             .map_err(constraint)?;
         Ok(())

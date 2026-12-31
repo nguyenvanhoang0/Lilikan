@@ -47,6 +47,10 @@ shared: boolean,
  */
 other_names: Array<WikiOtherName>, 
 /**
+ * Tên các tag, gồm tag của hồ sơ đã gộp vào, xếp theo tên bỏ dấu.
+ */
+tags: Array<string>, 
+/**
  * Quyển đang dùng mà hồ sơ được xếp vào, vắng khi chưa xếp Quyển.
  */
 volume_id?: VolumeId, };

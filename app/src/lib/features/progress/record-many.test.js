@@ -1,8 +1,8 @@
 // Ghi nhiều Chương đã đăng một lượt (phiếu P-F57, ca 4, 6b).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyAction } from "./progress.ts";
-import { changedSince, manyRange, paceDay, parsePace } from "./record-many.ts";
+import { applyAction, changedSince } from "./progress.ts";
+import { manyRange, paceDay, parsePace } from "./record-many.ts";
 
 const chapter = (chapter_id) => ({ chapter_id, revisions: [] });
 const record = (chapter_id, extra) => ({

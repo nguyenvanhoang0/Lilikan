@@ -125,20 +125,24 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
 
 ## Bàn giao
 
-**Làm dở, giữ nháp** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)). Phiên 311823-32231 dừng ở mốc ngữ cảnh; phiên sau nhận bằng `tiep-tuc`.
+**Làm dở, giữ nháp** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)). Phiên 311823-32231 và 312024-17713 dừng ở mốc ngữ cảnh; phiên sau nhận bằng `tiep-tuc`.
 
-- **Đã đọc** 12/12. Đọc thêm: Bàn giao P-G22, P-F73 (chữ ký lệnh, khung danh sách); `sample-commands.ts` phần `pub_`.
+- **Đã đọc** 12/12. Đọc thêm: Bàn giao P-G22; `m09_pub/batch.rs`, `commands.rs` (luật từ chối cả lượt); `sample-commands.ts` phần `pub_`.
 - **Đã xong**
-  - Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 4b (trừ «Mở bản», so sánh mờ kèm lý do), 6 cho sửa và bỏ. Ca 3: hai lệnh sửa, bỏ nằm ở ⋯ của hàng Lần đăng.
+  - Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 4, 4b (trừ «Mở bản», so sánh mờ kèm lý do), 6, 6b. Ca 3: hai lệnh sửa, bỏ nằm ở ⋯ của hàng Lần đăng.
   - Phần 2: ca 1; phần đếm của ca 4.
 - **Chưa làm**
-  - Phần 1: ca 4, 6b (`pub_record_add_many`), 5; «Mở bản v1» của ca 3 (đang ở #1678); hình mới theo A26 trên `ui/list-reader/`, khi đó hai lệnh ở ⋯ dời sang trang đọc.
+  - Phần 1: ca 5; «Mở bản v1» của ca 3 (đang ở #1678); hình mới theo A26 trên `ui/list-reader/`, khi đó hai lệnh ở ⋯ dời sang trang đọc.
   - Phần 2: ca 2, 3, 3b, 3c, 3d, nhãn ở trang Truyện và trang Quyển (4, 5, 6), 7 đến 12.
   - Ca so cầu mẫu với lõi thật; ca 1, 3, 4 qua lệnh thật; nợ hình; ảnh chụp.
-- **Điểm nối** `record-choice.ts` (`recordChoices`, `suggestedChoice`) dùng lại được cho từng Chương ở ca 4. `levelCounts` ở `progress.ts` là hàm đếm duy nhất. `update`, `void` là hai việc mới của `ProgressAction`, đi qua hàng gửi cũ. Hoàn tác lúc thông báo còn hiện là không gửi, nên chưa cần `pub_record_restore`; ca 6b mới cần.
+- **Điểm nối**
+  - `record-choice.ts`: bản để chọn, bản chọn sẵn. `record-many.ts`: đoạn Chương và ngày theo nhịp. `levelCounts` ở `progress.ts` là hàm đếm duy nhất.
+  - Lượt nhiều Chương (`record_many`) gửi ngay, không chờ thông báo đóng. «Hoàn tác cả lượt» nằm trong trang tới khi đóng hoặc rời trang, gửi `pub_record_void` theo mã lượt. Lõi đặt ID cho từng lần nên `changedSince` so theo giá trị.
+  - Cửa sổ khác vừa ghi nên lõi trả `blocked`: màn nêu tên Chương vướng, tác giả mở lại hộp; không tự gửi lại.
 - **Ca đổi kỳ vọng** `progress.spec.js`, `story-progress.spec.js`: «Bổ sung bản…» thành «Gắn bản…», ô bản luôn là dropdown, câu đếm mới, Chương chưa có bản ghi được «Chưa rõ bản».
-- **Kiểm** Sáu ca ở `progress-records.spec.js` đỏ trên mã cũ, xanh 10/10 trên mã mới; `progress.spec.js`, `story-progress.spec.js` 58/58; `node --test`, `check`, `lint`, `format:check`, mọi bộ kiểm Python, `cargo fmt` đạt. Không sửa Rust; `cargo clippy`, `cargo test` xem thân PR. Một lượt hiện cảnh báo Svelte `derived_inert` ở hai tệp cũ, chưa rõ ca nào và chưa rõ có từ trước không.
+- **Kiểm** Xem thân PR. Cảnh báo Svelte `derived_inert` của phiên trước chưa rõ nguồn.
 - **Câu hỏi cho TL**
   1. Bản đã xác nhận được lưu **sau** ngày đăng vừa nhập: đang chọn mốc hợp ngày, không chọn bản đã xác nhận. Đúng ý không?
   2. Chương đặt lại «Đang viết» mà còn mốc sẵn sàng: đang tính vào kho, không tính vào đã biên tập. Đúng ý không?
-- **Tiêu hao** 1 phiên; không đọc được % hạn mức.
+  3. «Hoàn tác cả lượt» đặt ở một dòng trong trang thay cho thông báo nổi, vì thông báo nổi bị thay ngay khi tác giả sửa Chương 5 nên ca 6b không bấm tới được. Đúng ý không?
+- **Tiêu hao** 2 phiên; không đọc được % hạn mức.

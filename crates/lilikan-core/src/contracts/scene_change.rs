@@ -8,7 +8,10 @@ use crate::{
     contracts::timeline::v1::NarrativeUnit,
 };
 use rusqlite::Transaction;
-use std::collections::{HashMap, HashSet};
+use std::{
+    any::Any,
+    collections::{HashMap, HashSet},
+};
 use uuid::Uuid;
 
 /// Một thao tác đã làm mạch kể của ngữ cảnh khác đi.
@@ -33,11 +36,30 @@ pub struct RelocatedScene {
     pub to: Option<ChapterId>,
 }
 
-/// Mô-đun nhận trạng thái sau ghi. Lỗi làm quay lui toàn bộ thao tác.
+/// Mô-đun nghe mạch kể trước và sau khi ghi. Lỗi ở lần nào cũng quay lui toàn bộ thao tác.
 /// Timeline không xét công tắc `tl.lin` trước khi báo, bên nhận tự quyết định bỏ qua.
 pub trait SceneChangeHook {
+    /// Đọc phần mô-đun cần giữ khi kho còn ở trạng thái cũ, trong cùng giao dịch. Không được ghi.
+    /// Lúc này chưa biết cảnh nào đổi. Thao tác không đổi mạch kể, kể cả lần gửi lại,
+    /// thì thứ trả về bị bỏ.
+    fn before(
+        &self,
+        _tx: &Transaction<'_>,
+        _context_id: ContextId,
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        Ok(None)
+    }
     /// Ghi phần thuộc mô-đun trong giao dịch của Timeline. Lỗi trả nguyên cho bên gọi.
     fn apply(&self, tx: &Transaction<'_>, change: &SceneChange<'_>) -> Result<(), AppError>;
+    /// Timeline gọi sau khi ghi, `held` là đúng thứ [`Self::before`] trả về ở lượt này.
+    fn apply_after(
+        &self,
+        tx: &Transaction<'_>,
+        change: &SceneChange<'_>,
+        _held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
+        self.apply(tx, change)
+    }
 }
 
 impl SceneChange<'_> {

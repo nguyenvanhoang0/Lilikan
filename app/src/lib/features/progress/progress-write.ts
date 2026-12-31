@@ -8,11 +8,11 @@ import { t } from "../../i18n/translate";
 import { chapterName } from "./labels";
 import { PARAMS } from "../../types/gen/params";
 import {
+  changedSince,
   chaptersOfAction,
   type ProgressAction,
   type PublicationRecord,
 } from "./progress";
-import { changedSince } from "./record-many";
 
 const recordFields = (record: PublicationRecord) => ({
   target_id: record.target_id,

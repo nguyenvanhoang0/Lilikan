@@ -14,9 +14,9 @@ use super::{
     chapter_marks::ChapterMarks,
     placed::Candidates,
     records::{
-        ADOPTION, CATALOG, CHAPTER_REVIEW, Catalog, Details, KeptStub, MERGE, Merge, MergeLog,
-        Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind, SectionCatalog, TEXT_LINK,
-        TypeCatalog, VERSION, unreadable,
+        ADOPTION, CATALOG, CHAPTER_REVIEW, CITATION, Catalog, Details, KeptStub, MERGE, Merge,
+        MergeLog, Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind, SectionCatalog,
+        TEXT_LINK, TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -171,6 +171,9 @@ pub(super) fn capture(
         let docs = adoption.source_doc_id.into_iter().chain(anchored);
         output.document_ids.extend(docs);
         output.records.push(encode(ADOPTION, adoption)?);
+    }
+    for citation in super::cited::capture(db, selection, &visited, &mut endpoints)? {
+        output.records.push(encode(CITATION, &citation)?);
     }
     for mark in marks.settle(&visited, &mut endpoints) {
         output.records.push(encode(SUGGESTION_MARK, &mark)?);

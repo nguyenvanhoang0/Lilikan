@@ -30,8 +30,11 @@ export function keepReadingPlace(
     if (top >= 0 && top < area.clientHeight)
       return { position: caret, top, caret: true };
     const text = view.dom.getBoundingClientRect();
+    // Vùng viết có thể chạy hết bề ngang giấy, lề là đệm của nó (P-F01): đo ở cột chữ, không đo trong đệm.
+    const side =
+      Number.parseFloat(getComputedStyle(view.dom).paddingInlineStart) || 0;
     const first = view.posAtCoords({
-      left: text.left + 1,
+      left: text.left + side + 1,
       top: Math.max(text.top, area.getBoundingClientRect().top) + 1,
     });
     return (

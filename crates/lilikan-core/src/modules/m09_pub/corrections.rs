@@ -8,7 +8,7 @@ use uuid::Uuid;
 use super::{
     PublicationScope, PublishedRevision, check_date,
     language::editable_language_sql,
-    marks::{owned_mark, refresh_mark},
+    marks::{owned_mark, refresh_mark, unstack_marks},
     records::{require_writable, scope_fields, write_revisions},
 };
 use crate::{
@@ -70,7 +70,10 @@ pub fn update_publication(
         if voided {
             return Err(AppError::new("conflict.state").with_detail("Publication was voided"));
         }
-        let owned = owned_mark(tx, scope)?;
+        let mut owned = owned_mark(tx, scope)?;
+        if edit.revisions.is_some() {
+            owned = unstack_marks(tx, scope, owned, now)?;
+        }
         if let Some((published_utc_ms, tz_offset_min)) = edit.published {
             check_date(published_utc_ms, tz_offset_min, now)?;
             tx.execute(

@@ -1,8 +1,6 @@
 // Quy tắc của màn Tiến độ (phiếu P-B73): nhãn của Chương, lần đăng gần nhất, kho sẵn sàng, bộ lọc và ngày đăng.
 // Không giữ trạng thái và không có chữ giao diện.
 
-import { changedSince } from "./record-many.ts";
-
 export type StageCode =
   "planned" | "writing" | "draft_done" | "edited" | "ready" | "published";
 export type RecordKind = "publish" | "unpublish" | "republish";
@@ -190,6 +188,30 @@ export function chaptersOfAction(action: ProgressAction): string[] {
     default:
       return [action.chapter_id];
   }
+}
+
+const sameRecord = (a: PublicationRecord, b: PublicationRecord): boolean =>
+  a.chapter_id === b.chapter_id &&
+  a.target_id === b.target_id &&
+  a.language_tag === b.language_tag &&
+  a.record_kind === b.record_kind &&
+  a.published_utc_ms === b.published_utc_ms &&
+  a.published_link === b.published_link &&
+  a.revision_id === b.revision_id;
+
+// Lần ghi của lượt không còn đúng như lúc ghi: đã sửa, đã bỏ, hoặc đã có lần gỡ hay đăng lại trỏ tới. Lõi tự đặt ID
+// cho từng lần trong lượt nên so theo giá trị.
+export function changedSince(
+  records: readonly PublicationRecord[],
+  written: readonly PublicationRecord[],
+): PublicationRecord[] {
+  const replaced = new Set(records.map((item) => item.replaces_publication_id));
+  return written.filter(
+    (item) =>
+      !records.some(
+        (now) => sameRecord(now, item) && !replaced.has(now.publication_id),
+      ),
+  );
 }
 
 // Áp một việc ghi lên dữ liệu. Áp lại việc đã có thì không đổi gì thêm.

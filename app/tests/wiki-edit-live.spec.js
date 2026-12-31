@@ -52,6 +52,7 @@ const profile = (id, title, extra = {}) => ({
   redirected_from: null,
   aliases: [],
   other_names: [],
+  tags: [],
   sections: [],
   suggestions: SUGGESTED,
   ...extra,

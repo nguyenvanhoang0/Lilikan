@@ -1,10 +1,6 @@
-// Ghi nhiều Chương đã đăng một lượt (phiếu P-F57 ca 4, 6b): Chương nào vào lượt, ngày của từng Chương, và so lượt đã
-// ghi với giá trị đang có trước khi Hoàn tác. Không giữ trạng thái và không có chữ giao diện.
-import type {
-  ProgressChapter,
-  ProgressData,
-  PublicationRecord,
-} from "./progress";
+// Ghi nhiều Chương đã đăng một lượt (phiếu P-F57 ca 4): Chương nào vào lượt và ngày của từng Chương. Không giữ trạng
+// thái và không có chữ giao diện.
+import type { ProgressChapter, ProgressData } from "./progress";
 
 export interface ManyRange {
   readonly items: readonly ProgressChapter[];
@@ -62,28 +58,4 @@ export function paceDay(
   );
   if (day.toDateString() === now.toDateString()) return now.getTime();
   return day.getTime() > now.getTime() ? null : day.getTime();
-}
-
-const sameRecord = (a: PublicationRecord, b: PublicationRecord): boolean =>
-  a.chapter_id === b.chapter_id &&
-  a.target_id === b.target_id &&
-  a.language_tag === b.language_tag &&
-  a.record_kind === b.record_kind &&
-  a.published_utc_ms === b.published_utc_ms &&
-  a.published_link === b.published_link &&
-  a.revision_id === b.revision_id;
-
-// Lần ghi của lượt không còn đúng như lúc ghi: đã sửa, đã bỏ, hoặc đã có lần gỡ hay đăng lại trỏ tới. Lõi tự đặt ID
-// cho từng lần trong lượt nên so theo giá trị.
-export function changedSince(
-  records: readonly PublicationRecord[],
-  written: readonly PublicationRecord[],
-): PublicationRecord[] {
-  const replaced = new Set(records.map((item) => item.replaces_publication_id));
-  return written.filter(
-    (item) =>
-      !records.some(
-        (now) => sameRecord(now, item) && !replaced.has(now.publication_id),
-      ),
-  );
 }

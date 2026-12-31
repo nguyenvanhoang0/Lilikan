@@ -8,9 +8,9 @@ use crate::{
 };
 use rusqlite::Transaction;
 use std::{cell::RefCell, num::NonZeroU32};
-type ResultOf<T = ()> = Result<T, AppError>;
+pub(super) type ResultOf<T = ()> = Result<T, AppError>;
 
-fn request<T>(story_id: StoryId, id: T) -> LifecycleReq<T> {
+pub(super) fn request<T>(story_id: StoryId, id: T) -> LifecycleReq<T> {
     LifecycleReq {
         story_id,
         id,
@@ -18,7 +18,7 @@ fn request<T>(story_id: StoryId, id: T) -> LifecycleReq<T> {
         context_id: None,
     }
 }
-fn group(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteReq {
+pub(super) fn group(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteReq {
     LibVolumeDeleteReq {
         story_id,
         volume_id,
@@ -32,7 +32,7 @@ fn setup(v: &Vault) -> (StoryId, VolumeId, ChapterId, ChapterId) {
     let b = volume(v, s);
     (s, b, chapter(v, s, Some(b)), chapter(v, s, Some(b)))
 }
-fn movement(
+pub(super) fn movement(
     story_id: StoryId,
     chapter_id: ChapterId,
     volume_id: Option<VolumeId>,
@@ -58,36 +58,37 @@ pub(super) fn history(v: &Vault, op: OpId, kind: &str, undo: Option<OpId>) {
         .unwrap();
     assert_eq!(row, (kind.into(), undo.map(|id| id.to_bytes())));
 }
-pub(super) fn snapshot(v: &Vault) -> Vec<Vec<Vec<rusqlite::types::Value>>> {
-    v.read(DbFile::Workspace, |db| {
-        let mut tables = vec![];
-        for table in [
-            "objects",
-            "archive_ops",
-            "archive_op_items",
-            "structure_ops",
-            "structure_op_items",
-            "core_events",
-            "chapter_placements",
-            "doc_heads",
-            "chapter_docs",
-            "volumes",
-        ] {
-            let mut stmt = db.prepare(&format!("SELECT * FROM {table}"))?;
-            let width = stmt.column_count();
-            let mut rows = stmt
-                .query_map([], |r| {
-                    (0..width)
-                        .map(|i| r.get(i))
-                        .collect::<rusqlite::Result<Vec<rusqlite::types::Value>>>()
-                })?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            rows.sort_by_cached_key(|r| format!("{r:?}"));
-            tables.push(rows);
-        }
-        Ok(tables)
-    })
-    .unwrap()
+pub(super) type Tables = Vec<Vec<Vec<rusqlite::types::Value>>>;
+pub(super) fn snapshot(v: &Vault) -> Tables {
+    v.read(DbFile::Workspace, tables).unwrap()
+}
+pub(super) fn tables(db: &rusqlite::Connection) -> ResultOf<Tables> {
+    let mut tables = vec![];
+    for table in [
+        "objects",
+        "archive_ops",
+        "archive_op_items",
+        "structure_ops",
+        "structure_op_items",
+        "core_events",
+        "chapter_placements",
+        "doc_heads",
+        "chapter_docs",
+        "volumes",
+    ] {
+        let mut stmt = db.prepare(&format!("SELECT * FROM {table}"))?;
+        let width = stmt.column_count();
+        let mut rows = stmt
+            .query_map([], |r| {
+                (0..width)
+                    .map(|i| r.get(i))
+                    .collect::<rusqlite::Result<Vec<rusqlite::types::Value>>>()
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        rows.sort_by_cached_key(|r| format!("{r:?}"));
+        tables.push(rows);
+    }
+    Ok(tables)
 }
 fn rejected(v: &Vault, f: impl FnOnce() -> ResultOf) {
     let before = snapshot(v);
@@ -189,7 +190,7 @@ fn separate() {
     assert_eq!(ids(v, s), [d]);
     history(v, r.op_id, "volume_restore", Some(g.op_id));
 }
-fn ids(v: &Vault, s: StoryId) -> Vec<ChapterId> {
+pub(super) fn ids(v: &Vault, s: StoryId) -> Vec<ChapterId> {
     chapters(v, s, None).iter().map(|c| c.chapter_id).collect()
 }
 // Nghiệm thu P-A60 ca 5.

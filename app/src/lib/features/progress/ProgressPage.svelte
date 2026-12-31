@@ -25,6 +25,7 @@
     canConfirm,
     applyAction,
     chapterMatches,
+    changedSince,
     chaptersOfAction,
     chapterStatus,
     formatDay,
@@ -50,7 +51,6 @@
   import ProgressRow from "./ProgressRow.svelte";
   import RecordDialog from "./RecordDialog.svelte";
   import RecordManyDialog from "./RecordManyDialog.svelte";
-  import { changedSince } from "./record-many";
   import type { RecordDialogMode, RowView } from "./rows";
 
   // Hàng kèm hộp mà nút việc của hàng mở.
