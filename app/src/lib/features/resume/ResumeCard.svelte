@@ -16,21 +16,11 @@
       // Đích lấy ở khung chính thay cho điểm đã lưu: máy chưa có điểm, hoặc điểm có mà không mở được nữa.
       readonly standIn?: "no_point" | "lost_point";
     } | null;
-    // Không còn gì để viết tiếp vì chỗ viết lần trước đã vào Lưu trữ (phiếu P-F20, ca 8b); tên trống khi chưa đọc được.
-    archived?: { readonly name: string | null } | null;
     busy?: boolean;
     onresume: () => void;
-    onarchive?: () => void;
   }
 
-  let {
-    story,
-    point,
-    archived = null,
-    busy = false,
-    onresume,
-    onarchive,
-  }: Props = $props();
+  let { story, point, busy = false, onresume }: Props = $props();
   const place = $derived(point && placeMessage(point.place));
 </script>
 
@@ -51,28 +41,18 @@
           })}
         {/if}
       </small>
-    {:else if archived}
-      <strong>
-        {archived.name === null
-          ? t("resume.card.archived_unnamed")
-          : t("resume.card.archived", { name: archived.name })}
-      </strong>
     {:else}
       <strong>{t("resume.card.none")}</strong>
     {/if}
   </div>
-  {#if archived && !point}
-    <Button label={t("resume.notice.view_archive")} onclick={onarchive} />
-  {:else}
-    <Button
-      variant="primary"
-      label={point
-        ? t("resume.card.resume")
-        : t("resume.card.open_main", { story })}
-      {busy}
-      onclick={onresume}
-    />
-  {/if}
+  <Button
+    variant="primary"
+    label={point
+      ? t("resume.card.resume")
+      : t("resume.card.open_main", { story })}
+    {busy}
+    onclick={onresume}
+  />
 </section>
 
 <style>

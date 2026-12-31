@@ -1,17 +1,19 @@
-<!-- Thẻ Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Chỉ hiện khi máy này có điểm, điểm đã vào Lưu trữ hoặc
-     đọc điểm lỗi; Kệ đã có trạng thái đang tải riêng nên thẻ không chen thêm. -->
+<!-- Điểm Viết tiếp của Thư viện trên kho thật (phiếu P-E26). Không tự vẽ thẻ: đọc điểm rồi đưa xuống đầu trang Thư
+     viện, nơi có một dòng dưới tiêu đề và nút «Viết tiếp» (phiếu P-E73, quyết định TL 31/12). -->
 <script lang="ts">
   import { tick } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
   import { rowName } from "../lib/features/archive/labels";
   import { findRow } from "../lib/features/archive/vault-list";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
-  import type { CardPlace } from "../lib/features/resume/resume";
-  import ResumeCard from "../lib/features/resume/ResumeCard.svelte";
+  import type {
+    ResumeHead,
+    ResumeState,
+  } from "../lib/features/library/resume-head";
+  import type { Snippet } from "svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
-  import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { WORKSPACE_KEY } from "../lib/workspace/writing-session";
 
   interface Props {
@@ -20,33 +22,16 @@
     onresume: () => Promise<boolean>;
     // Mở trang Lưu trữ ở đúng hàng của mục.
     onarchive: (id: string) => void;
+    children: Snippet<[ResumeHead]>;
   }
-  interface Point {
-    readonly place: CardPlace;
-    readonly version: string;
-    readonly savedAt?: string;
-    readonly standIn?: "no_point" | "lost_point";
-  }
-  // Chỗ viết lần trước đã vào Lưu trữ và không còn tài liệu nào khác để mở (phiếu P-F20, ca 8b).
-  interface Archived {
-    readonly id: string;
-    readonly name: string | null;
-  }
-  interface Found {
-    readonly point: Point | null;
-    readonly archived: Archived | null;
-  }
-
-  let { commands, onresume, onarchive }: Props = $props();
+  let { commands, onresume, onarchive, children }: Props = $props();
 
   const TIME = new Intl.DateTimeFormat("vi", {
     dateStyle: "short",
     timeStyle: "short",
   });
 
-  let host = $state<HTMLElement>();
-  let point = $state.raw<Point | null>(null);
-  let archived = $state.raw<Archived | null>(null);
+  let found = $state.raw<ResumeState>({ kind: "loading" });
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -69,19 +54,23 @@
     return draftStandIn(line);
   }
 
-  async function read(): Promise<Found> {
+  async function read(): Promise<ResumeState> {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
       scope: { kind: "space" },
     });
     if (res.point === null) {
       const item = res.lost_archive_item;
-      if (item === null) return { point: null, archived: null };
-      // Không đọc được tên thì vẫn chỉ được đường tới Lưu trữ.
+      if (item === null) return { kind: "none" };
+      // Chỗ viết lần trước đã vào Lưu trữ và không còn tài liệu nào khác để mở (phiếu P-F20, ca 8b). Không đọc được
+      // tên thì vẫn chỉ được đường tới Lưu trữ.
       const row = await findRow(commands, item.kind, item.id).catch(() => null);
       return {
-        point: null,
-        archived: { id: item.id, name: row && rowName(row) },
+        kind: "archived",
+        line: row
+          ? t("resume.card.archived", { name: rowName(row) })
+          : t("resume.card.archived_unnamed"),
+        view: () => onarchive(item.id),
       };
     }
     const { target, version_id, revision_id } = res.point;
@@ -95,14 +84,11 @@
     const saved = versions.revisions.find(
       (entry) => entry.revision_id === revision_id,
     );
-    const story = home.story_title || t("library.story.untitled");
-    let place: CardPlace;
+    let line: string;
     if (home.kind === "draft") {
-      place = {
-        kind: "draft",
-        story: home.story_id === null ? null : story,
+      line = t("library.resume.draft", {
         title: home.title || (await untitled(target)),
-      };
+      });
     } else {
       const { chapters } = await commands.libChapterList({
         story_id: home.story_id,
@@ -110,54 +96,55 @@
         scope: "story",
         volume_id: null,
       });
-      place = {
-        kind: "chapter",
-        story,
-        no:
-          chapters.find(({ doc_id }) => doc_id === target.doc_id)?.chapter_no ??
-          null,
-        title: home.title || t("library.chapter.untitled"),
-        version: t(
-          version_id === versions.main_version_id
-            ? "resume.version.main"
-            : "resume.version.draft",
-        ),
-      };
+      const no = chapters.find(
+        ({ doc_id }) => doc_id === target.doc_id,
+      )?.chapter_no;
+      const title = home.title || t("library.chapter.untitled");
+      line = no == null ? title : t("library.resume.chapter", { no, title });
     }
+    const name = version ? versionName(version) : "";
     return {
-      point: {
-        place,
-        version: version ? versionName(version) : "",
-        savedAt: saved && TIME.format(saved.saved_utc_ms),
-        ...(res.point_source === "main_pane"
-          ? { standIn: res.reason === null ? "no_point" : "lost_point" }
-          : {}),
-      },
-      archived: null,
+      kind: "point",
+      line,
+      detail: saved
+        ? t("library.resume.detail", {
+            version: name,
+            time: TIME.format(saved.saved_utc_ms),
+          })
+        : name,
+      note:
+        res.point_source === "main_pane"
+          ? t(
+              res.reason === null
+                ? "resume.card.no_point"
+                : "resume.card.lost_point",
+            )
+          : null,
     };
   }
 
-  // Thay nội dung thẻ. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của thẻ, hết điểm thì tới tiêu đề
-  // Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
-  async function show(found: Found): Promise<void> {
+  // Thay nội dung đầu trang. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của chỗ viết tiếp, không còn gì thì
+  // tới tiêu đề Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
+  async function show(next: ResumeState): Promise<void> {
     const { document } = globalThis;
-    const held = host?.contains(document.activeElement) ?? false;
-    ({ point, archived } = found);
+    const held = document.activeElement?.closest("[data-resume-line]") != null;
+    found = next;
     error = null;
     await tick();
     if (!held || document.activeElement !== document.body) return;
-    const next =
-      host?.querySelector<HTMLElement>("button") ??
-      document.getElementById("library-title");
-    next?.focus();
+    const target =
+      document.querySelector<HTMLElement>(
+        "[data-resume-line] button, [data-resume-action] button",
+      ) ?? document.getElementById("library-title");
+    target?.focus();
   }
 
   $effect(() => {
     void attempt;
     let stopped = false;
     read().then(
-      (found) => {
-        if (!stopped) void show(found);
+      (next) => {
+        if (!stopped) void show(next);
       },
       (received: unknown) => {
         if (!stopped) error = received;
@@ -179,26 +166,15 @@
       busy = false;
     }
   }
+
+  const head = $derived<ResumeHead>({
+    state:
+      error !== null
+        ? { kind: "error", error, retry: () => (attempt += 1) }
+        : found,
+    busy,
+    open: () => void open(),
+  });
 </script>
 
-<div bind:this={host}>
-  {#if error !== null}
-    <ErrorState {error} onretry={() => (attempt += 1)} />
-  {:else if point !== null || archived !== null}
-    <ResumeCard
-      story=""
-      {point}
-      {archived}
-      {busy}
-      onresume={() => void open()}
-      onarchive={() => archived && onarchive(archived.id)}
-    />
-  {/if}
-</div>
-
-<style>
-  /* Chỉ để biết focus có đang ở trong thẻ không; thẻ vắng thì không để lại khe nào. */
-  div {
-    display: contents;
-  }
-</style>
+{@render children(head)}

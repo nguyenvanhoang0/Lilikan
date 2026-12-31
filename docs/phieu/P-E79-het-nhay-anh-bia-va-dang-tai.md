@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 186 |
 | 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 326 |
 | 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–117 | 1–117 | 403 |
-| 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
+| 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 297 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 242 |
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 348 |
 | 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |

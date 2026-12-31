@@ -145,13 +145,37 @@ impl Desk {
         failing
     }
 
+    /// Đóng kho sau khi ghi một năng lực lạ, để lượt mở sau chỉ đọc.
+    fn close_as_read_only(&self) {
+        let session = self.app.state().session().unwrap();
+        session
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO vault_capabilities
+                        (capability_key, owner_part, format_version, need_to_write,
+                         first_app_version, added_utc_ms)
+                     VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        drop(session);
+        self.settle();
+        self.app.state().close_vault();
+    }
+
+    fn index_path(&self) -> PathBuf {
+        self.root
+            .join("data/vaults")
+            .join(self.vault_id.as_str().unwrap())
+            .join("index.sqlite3")
+    }
+
     /// Thay bản ghi cấu trúc FTS5 trong tệp chỉ mục và trả bản cũ.
     fn swap_structure(&self, block: &[u8]) -> Vec<u8> {
-        let vault = self.root.join("data/vaults");
-        let path = vault
-            .join(self.vault_id.as_str().unwrap())
-            .join("index.sqlite3");
-        let db = rusqlite::Connection::open(path).unwrap();
+        let db = rusqlite::Connection::open(self.index_path()).unwrap();
         db.busy_timeout(WAIT).unwrap();
         let old = db
             .query_row(
@@ -441,23 +465,7 @@ fn a_read_only_vault_is_stalled_only_while_its_index_is_behind() {
         let mut desk = Desk::open(root.path(), None, false);
         desk.fail_commits().store(behind, Ordering::SeqCst);
         desk.save_and_settle("Mùa đông");
-        let session = desk.app.state().session().unwrap();
-        session
-            .vault
-            .write(DbFile::Workspace, |tx| {
-                tx.execute(
-                    "INSERT INTO vault_capabilities
-                        (capability_key, owner_part, format_version, need_to_write,
-                         first_app_version, added_utc_ms)
-                     VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
-                    [],
-                )?;
-                Ok(())
-            })
-            .unwrap();
-        drop(session);
-        desk.settle();
-        desk.app.state().close_vault();
+        desk.close_as_read_only();
         desk.app.open_vault();
         let session = desk.app.state().session().unwrap();
         assert!(session.vault.is_read_only());
@@ -465,6 +473,31 @@ fn a_read_only_vault_is_stalled_only_while_its_index_is_behind() {
             assert_eq!(desk.status(), (flag(behind), flag(behind)));
             desk.hits("Mùa đông");
         }
+    }
+}
+
+// Nghiệm thu P-G16 Phần 2 ca 5d: kho chỉ đọc mà chỉ mục lùi, khác phiên bản hoặc chưa có mốc đều báo kẹt,
+// vẫn tìm được từ phần đang có.
+#[test]
+fn a_read_only_vault_is_stalled_by_every_kind_of_stale_index() {
+    for change in [
+        "indexed_seq = indexed_seq - 1",
+        "analyzer_version = 1",
+        "indexed_seq = NULL",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut desk = Desk::open(root.path(), None, false);
+        desk.save_and_settle("Mùa đông");
+        desk.close_as_read_only();
+        rusqlite::Connection::open(desk.index_path())
+            .unwrap()
+            .execute(&format!("UPDATE search_meta SET {change}"), [])
+            .unwrap();
+        desk.app.open_vault();
+        assert!(desk.app.state().session().unwrap().vault.is_read_only());
+        assert_eq!(desk.status(), (flag(true), flag(true)), "{change}");
+        assert_eq!(desk.hits("Mùa đông"), 1, "{change}");
+        assert_eq!(desk.status(), (flag(true), flag(true)), "{change}");
     }
 }
 

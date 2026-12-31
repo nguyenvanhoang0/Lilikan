@@ -29,7 +29,7 @@ const FOLDED_MATCH: &str = "chìm";
 
 pub(super) struct SearchFixture {
     pub(super) workspace: Workspace,
-    story: StoryId,
+    pub(super) story: StoryId,
     pub(super) context: ContextId,
 }
 

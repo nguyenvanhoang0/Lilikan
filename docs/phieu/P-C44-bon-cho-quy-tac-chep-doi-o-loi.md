@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:15 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, danh sách Timeline.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn mã) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, M8), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
@@ -38,10 +38,11 @@ Chương xong nháp ở tuần 1. Tuần 2 đổi ngôn ngữ Chương sang ti�
 | 5 | Timeline | Ba cảnh cuối khi có cảnh Lưu trữ, cảnh chưa gắn; Truyện chưa viết cảnh nào | đúng như trang đọc nay hiện; lấy ba cảnh dự kiến cuối |
 | 6 | Đếm tiếng | Mọi ca mẫu chạy trên hai hàm cũ và hàm mới | bằng nhau; chỉ còn một hàm ở `common/`, một tệp ca mẫu |
 | 7 | Quan hệ | Sáu câu SQL đọc khoảng quan hệ | dùng chung một hằng danh sách cột đặt cạnh `read_span`; bộ thử Quan hệ như cũ |
+| 8 | Chữ của đoạn | Đọc chữ một đoạn: `paragraph_text` (`n3_editor/anchor.rs`), `relocate_caret` (`resume.rs`), `collect_paragraphs` (`m02_wiki/candidates.rs`) | N3 mở một hàm đọc các đoạn kèm chữ, ba nơi gọi hàm đó; vị trí ký tự như cũ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m08_journey/`, `crates/lilikan-core/src/common/`, `crates/lilikan-core/src/foundation/n3_editor/word_count.rs`, `crates/lilikan-core/src/foundation/n1_vault/manuscript/words.rs`, `crates/lilikan-core/src/modules/m03_rel/direct/`, `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/modules/m10_tr/terms.rs` (bỏ `base_language`) và bộ thử; `src-tauri/src/timeline.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đọc, phiếu cho phép); `app/src/lib/features/scene-forms/Timelines.svelte`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m08_journey/`, `crates/lilikan-core/src/common/`, `crates/lilikan-core/src/foundation/n3_editor/` (`word_count.rs`, `anchor.rs`, `resume.rs`), `crates/lilikan-core/src/modules/m02_wiki/candidates.rs`, `crates/lilikan-core/src/foundation/n1_vault/manuscript/words.rs`, `crates/lilikan-core/src/modules/m03_rel/direct/`, `crates/lilikan-core/src/modules/m04_tl/`, `crates/lilikan-core/src/modules/m10_tr/terms.rs` (bỏ `base_language`) và bộ thử; `src-tauri/src/timeline.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đọc, phiếu cho phép); `app/src/lib/features/scene-forms/Timelines.svelte`, `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 

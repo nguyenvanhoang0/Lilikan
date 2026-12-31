@@ -1,5 +1,6 @@
 // Bộ thử so khớp chữ của tìm trong Chương (phiếu P-B74; Bảng ca, phần không cần trình soạn; MHT-12).
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -7,6 +8,7 @@ import { createServer } from "vite";
 let server;
 let find;
 let firstCaseDiffers;
+let placeTones;
 
 before(async () => {
   server = await createServer({
@@ -16,6 +18,9 @@ before(async () => {
   });
   const module = await server.ssrLoadModule("/src/lib/editor/find-match.ts");
   firstCaseDiffers = module.firstCaseDiffers;
+  ({ placeTones } = await server.ssrLoadModule(
+    "/src/lib/text/tone-placement.ts",
+  ));
   find = (text, query, matchCase = false) =>
     module
       .matchRun(
@@ -93,4 +98,107 @@ test("match case keeps only the exact form", () => {
 
 test("an empty query matches nothing", () => {
   assert.deepEqual(find("abc", ""), []);
+});
+
+// Nghiệm thu P-G16: cùng bảng cặp và ca chuẩn với bo_dau.py và lõi Rust.
+test("tone placement matches the shared table and cases", async () => {
+  const { bang: pairs, ca: cases } = JSON.parse(
+    await readFile(
+      new URL(
+        "../../../../docs/phat-trien/sqlite/dat_dau_mau.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const segmenter = new Intl.Segmenter("vi", { granularity: "grapheme" });
+  const place = (text) =>
+    placeTones(
+      Array.from(segmenter.segment(text), ({ segment }) =>
+        segment.normalize("NFC"),
+      ),
+    ).letters.join("");
+  assert.equal(pairs.length, 15);
+  for (const { dau_truoc: first, dau_sau: second } of pairs) {
+    for (const form of [first, second, nfd(first), nfd(second)])
+      assert.equal(place(form), second);
+    assert.equal(place(first.toUpperCase()), second.toUpperCase());
+  }
+  assert.ok(cases.length > 0);
+  for (const { vao: input, quy: expected } of cases)
+    assert.equal(place(input), expected, JSON.stringify(input));
+});
+
+// Nghiệm thu P-G16 ca 6, ca 4.
+test("both tone placements match each other at the original offsets", () => {
+  for (const query of ["Hòa", "Hoà", nfd("Hòa"), nfd("Hoà")]) {
+    assert.deepEqual(find("Hòa và Hoà", query), [
+      [0, 3],
+      [7, 10],
+    ]);
+    assert.deepEqual(find("🧑‍🚀 Hoà", query, true), [[6, 9]]);
+    assert.deepEqual(find("hoà", query, true), []);
+  }
+  assert.deepEqual(find(nfd("a Hoà b"), "hòa"), [[2, 6]]);
+  assert.deepEqual(find("thuỷ thủy", "thủy"), [
+    [0, 4],
+    [5, 9],
+  ]);
+  assert.deepEqual(find("hòan hoàn", "hoàn"), [
+    [0, 4],
+    [5, 9],
+  ]);
+});
+
+// Nghiệm thu P-G16 ca 6b (hồi quy) và ca kề: biên khớp không cắt đôi cặp vừa dời dấu.
+test("a half-typed word still matches and a moved pair is never split", () => {
+  assert.deepEqual(find("Hòa", "Hò"), [[0, 2]]);
+  assert.deepEqual(find("Hòa", "Ho"), []);
+  assert.deepEqual(find("Hòa", "à"), []);
+  assert.deepEqual(find("Hòa", "a"), [[2, 3]]);
+  assert.deepEqual(find("Hoà", "Ho"), [[0, 2]]);
+});
+
+// Nghiệm thu P-G16 ca 5.
+test("the u of qu never takes part in tone placement", () => {
+  assert.deepEqual(find("quý quỳ", "quý"), [[0, 3]]);
+  assert.deepEqual(find("quý", "qúy"), []);
+  assert.deepEqual(find("quý", "úy"), []);
+  assert.deepEqual(find("quý", "uý"), [[1, 3]]);
+  assert.deepEqual(find("giòa gioà", "gioà"), [
+    [0, 4],
+    [5, 9],
+  ]);
+  assert.deepEqual(find("giò a", "gioà"), []);
+});
+
+// Nghiệm thu P-G16 ca 6: hai cách đặt dấu không phải là khác hoa thường (luật của P-B74).
+test("only letter case counts as a different first letter", () => {
+  const pairs = [
+    ["ủy ban", "uỷ ban"],
+    ["òa khóc", "oà khóc"],
+    ["óe", "oé"],
+  ];
+  const upper = (text) => text[0].toUpperCase() + text.slice(1);
+  for (const [first, second] of pairs) {
+    for (const form of [(text) => text, nfd]) {
+      for (const [matched, query] of [
+        [form(second), first],
+        [form(first), second],
+      ]) {
+        assert.equal(firstCaseDiffers(matched, query), false);
+        assert.equal(firstCaseDiffers(upper(matched), upper(query)), false);
+        assert.equal(firstCaseDiffers(upper(matched), query), true);
+        assert.equal(firstCaseDiffers(matched, upper(query)), true);
+      }
+    }
+    // Chỉ chữ đầu quyết định, chữ hoa ở sau thì không.
+    assert.equal(
+      firstCaseDiffers(
+        second.slice(0, -1) + second.at(-1).toUpperCase(),
+        first,
+      ),
+      false,
+    );
+  }
 });

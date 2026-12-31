@@ -18,15 +18,15 @@
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–176 | 1–176 | 939 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 565 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
-| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 410 |
-| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 227 |
+| 6 | `app/src/app/App.svelte` | dòng 1346–1427 | 1346–1427 | 385 |
+| 7 | `app/src/app/App.svelte` | dòng 1232–1268 | 1232–1268 | 225 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 459–540 | 459–540 | 394 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 301–324 | 301–324 | 91 |
 | 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 311 |
 | 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
-| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 519 |
-| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 141 |
+| 13 | `app/src/app/App.svelte` | dòng 1336–1445 | 1336–1445 | 471 |
+| 14 | `app/src/app/App.svelte` | dòng 1237–1262 | 1237–1262 | 184 |
 
 ## Mục tiêu
 

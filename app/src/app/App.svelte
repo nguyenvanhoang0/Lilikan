@@ -3,7 +3,7 @@
      rồi đọc điểm Viết tiếp của không gian; có điểm thì vào Studio, không thì vào Thư viện. Địa chỉ đã chỉ định
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import {
     hasPendingSaves,
     sendPendingSaves,
@@ -73,7 +73,11 @@
     sameDriveDue,
   } from "../lib/features/library/vault-notices";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
-  import type { ShelfReturn } from "../lib/features/library/page-size";
+  import {
+    NO_SHELF_FILTER,
+    type ShelfFilter,
+    type ShelfReturn,
+  } from "../lib/features/library/page-size";
   import type { ChapterBlock } from "../lib/features/library/chapter-block";
   import { resetWrites } from "../lib/features/review-queue/resolve";
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
@@ -133,6 +137,7 @@
     savedTrail,
     type Route,
   } from "./router";
+  import type { ResumeHead } from "../lib/features/library/resume-head";
   import LiveResumeCard from "./LiveResumeCard.svelte";
   import {
     failedName,
@@ -415,11 +420,29 @@
       flagsVersion += 1;
     },
   };
+  // Số lượt ghi đã xong của các màn đăng ký, để số trên tab của Thư viện theo kịp (phiếu P-E73).
+  let viewWrites = $state(0);
+  function countWrites(all: WritingCommands): WritingCommands {
+    const counted = Object.entries(all).map(([name, run]) => [
+      name,
+      (...args: unknown[]) => {
+        const result = (run as (...args: unknown[]) => unknown)(...args);
+        const [req] = args;
+        if (typeof req === "object" && req !== null && "op_id" in req) {
+          const done = () => (viewWrites += 1);
+          // Lượt lỗi có thể đã tới kho, nên cũng đếm lại.
+          void Promise.resolve(result).then(done, done);
+        }
+        return result;
+      },
+    ]);
+    return Object.fromEntries(counted) as WritingCommands;
+  }
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
   untrack(() =>
     provideCommands({
       navigate,
-      ...commands,
+      ...countWrites(commands),
       pickFolder: pickExportFolder ?? pickVaultFolder,
       backupError: (error) => backupError(error),
       vaultFolder: () => vaultKey,
@@ -472,6 +495,7 @@
   let cardResume: StartupResume | null = null;
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
   let shelfPage = $state(1);
+  let shelfFilter = $state.raw<ShelfFilter>(NO_SHELF_FILTER);
   let appearance = $state.raw(DEFAULT_APPEARANCE);
   const preferences = untrack(() =>
     liveSettings(
@@ -624,6 +648,10 @@
     return (await Promise.all(each)).includes(true);
   }
   const libraryGroups = realFeatureViews("library");
+  // Chưa có màn nhập gói thì Thư viện không có lối vào (phiếu P-E28).
+  const importView = realFeatureViews().find(
+    ({ id }) => id === "import-package",
+  );
   const toast = $derived(currentToast());
 
   const libraryHref = routeHref({ page: "library" });
@@ -823,7 +851,14 @@
   async function newDraft(home: DraftHome | null) {
     if (creatingDraft || leavingTo !== null || isWindowClosing()) return;
     if (vaultReadOnly) {
-      showToast({ message: t("library.draft.locked") });
+      // Thư viện đã có dải báo chỉ đọc: nói cùng một câu.
+      showToast({
+        message: t(
+          route.page === "library"
+            ? "loi.vault.read_only"
+            : "library.draft.locked",
+        ),
+      });
       return;
     }
     creatingDraft = true;
@@ -1609,6 +1644,8 @@
         resetWrites();
         awayFromStudio = false;
         movedDocs.clear();
+        shelfFilter = NO_SHELF_FILTER;
+        shelfPage = 1;
       }
       vaultFolder = opened.vault_status.vault_folder;
       vaultKey = vaultFolder;
@@ -1996,6 +2033,7 @@
         class:settings={inSettings}
         class:feature={inFeature}
         class:studio={inStudio}
+        class:shelf={route.page === "library"}
       >
         {#if draftError !== null}
           <div class="draft-error" bind:this={draftErrorSlot}>
@@ -2240,6 +2278,7 @@
     <LibraryPage
       {library}
       bind:page={shelfPage}
+      bind:filter={shelfFilter}
       pageSize={Number(appearance.pageSize)}
       onpagesize={(n) =>
         preferences.change({
@@ -2264,6 +2303,16 @@
       readOnly={vaultReadOnly}
       groups={libraryGroups}
       onready={libraryReady}
+      writes={viewWrites}
+      importPackage={importView &&
+        (() =>
+          navigate({
+            page: "feature",
+            id: importView.id,
+            params: new URLSearchParams(),
+          }))}
+      onreopen={() =>
+        void start({ op_id: newOpId(), vault_folder: vaultFolder }, "library")}
       needsBackup={noDestination && !backupNoticeHidden}
       {vaultSynced}
       failedBackup={backupFailure && failedName(backupFailure)}
@@ -2277,7 +2326,7 @@
       restoreVault={settingsBackup &&
         (() => chooseVaultFolder("restore", "library"))}
     >
-      {#snippet resumeCard()}
+      {#snippet resume(head: Snippet<[ResumeHead]>)}
         <LiveResumeCard
           {commands}
           onresume={resumeFromCard}
@@ -2287,6 +2336,7 @@
               id: "archive",
               params: new URLSearchParams({ focus }),
             })}
+          children={head}
         />
       {/snippet}
     </LibraryPage>
@@ -2604,6 +2654,11 @@
 
   .content.studio > .draft-error {
     margin: var(--space-4);
+  }
+
+  /* Kệ dùng hết bề ngang vùng giữa (phiếu P-E73). */
+  .content.shelf {
+    max-inline-size: none;
   }
 
   .content.feature,

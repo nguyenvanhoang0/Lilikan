@@ -10,6 +10,8 @@ Thư mục này giữ hợp đồng giao tiếp v0 (`lenh_nen_v0.toml`, `loi.tom
 
 `mau-cong-cu/cfg_tools_cases.json`: mỗi ca bắt đầu từ kho mới có một Truyện và một Quyển, áp lần lượt `steps` rồi so tính năng đang bật, mục tự chỉnh và mô-đun gốc còn thiếu ở ba phạm vi. Bộ thử `tools_cases.rs` của N6 giữ đáp án theo lõi; cầu mẫu của giao diện đọc cùng tệp.
 
+`mau-ke/shelf_edited_sort.json`: cách sắp «Sửa gần nhất» của Kệ và lần sửa cuối trên thẻ. Bộ thử `tests/shelf.rs` của N2 giữ đáp án theo lõi; cầu mẫu của giao diện đọc cùng tệp (phiếu P-E73).
+
 ## Ca chung của Timeline (P-F27)
 
 `mau-timeline/tl_write_cases.json`: một chuỗi lệnh ghi của Timeline, cảnh và Arc, kèm kết quả hoặc mã lỗi của từng lượt và bảng đọc lại sau cùng. Bộ thử `timeline.rs` của `src-tauri` chạy chuỗi này trên kho thật; cầu mẫu của giao diện chạy cùng tệp ở `sample-timelines.test.js`.

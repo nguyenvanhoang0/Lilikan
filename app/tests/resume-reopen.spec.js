@@ -11,7 +11,8 @@ const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const heading = (page) => page.getByRole("heading", { level: 1 });
-const card = (page) => page.locator("[data-resume-card]");
+// Chỗ viết tiếp ở đầu trang Thư viện (P-E73).
+const line = (page) => page.locator("[data-resume-line]");
 const notice = (page) => page.locator("[data-resume-notice]");
 const bar = (page) => page.locator("[data-status-bar]");
 const save = (page) => page.locator("[data-status-save]");
@@ -46,7 +47,7 @@ test.beforeEach(async ({ page }) => {
 
 async function newStory(page) {
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
 }
 async function newChapter(page, title, words) {
   await button(page, "Chương mới").click();
@@ -343,7 +344,21 @@ test.describe("P-F20 row 6: retrying the card", () => {
   test("moves the focus to «Viết tiếp»", async ({ page }) => {
     await failCard(page);
     await button(page, "Thử lại").press("Enter");
-    await expect(button(card(page), "Viết tiếp")).toBeFocused();
+    await expect(button(page, "Viết tiếp")).toBeFocused();
+  });
+
+  test("moves the focus to the way to the archive", async ({ page }) => {
+    await failCard(page);
+    await page.evaluate(() => {
+      const patch = {
+        point: null,
+        point_source: null,
+        lost_archive_item: { kind: "chapter", id: "ch12" },
+      };
+      globalThis.lilikanSample.faults.push({ command: "edResumeGet", patch });
+    });
+    await button(page, "Thử lại").press("Enter");
+    await expect(button(line(page), "Xem trong Lưu trữ")).toBeFocused();
   });
 
   test("moves the focus to the title when the point is gone", async ({
@@ -357,7 +372,7 @@ test.describe("P-F20 row 6: retrying the card", () => {
     await button(page, "Thử lại").press("Enter");
     await expect(heading(page)).toHaveText("Thư viện");
     await expect(heading(page)).toBeFocused();
-    await expect(card(page)).toHaveCount(0);
+    await expect(line(page)).toHaveCount(0);
   });
 
   test("leaves the focus the author has moved elsewhere", async ({ page }) => {
@@ -367,7 +382,7 @@ test.describe("P-F20 row 6: retrying the card", () => {
     await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
     await library(page).focus();
     await ipcOf(page).release("edResumeGet", failed + 1);
-    await expect(card(page)).toContainText("Bến đợi");
+    await expect(line(page)).toContainText("Bến đợi");
     await expect(library(page)).toBeFocused();
   });
 });
@@ -406,9 +421,9 @@ test("P-F20 case 8b, 9, 11: the only chapter was archived, the library says so a
   await expect(page.locator("[data-toast]")).toContainText("Đã lưu trữ");
   await reopen(page);
   await expect(heading(page)).toHaveText("Thư viện");
-  await expect(card(page)).toContainText("Chương 1 · Bến đợi đã vào Lưu trữ");
-  await expect(card(page).getByRole("button")).toHaveCount(1);
-  await button(card(page), "Xem trong Lưu trữ").click();
+  await expect(line(page)).toContainText("Chương 1 · Bến đợi đã vào Lưu trữ");
+  await expect(line(page).getByRole("button")).toHaveCount(1);
+  await button(line(page), "Xem trong Lưu trữ").click();
   await expect(marked(page)).toContainText("Chương 1 · Bến đợi");
   await expect(marked(page)).toBeInViewport({ ratio: 1 });
 });
@@ -431,8 +446,8 @@ test("P-F20 case 8b: the row cannot be read, the way to the archive stays", asyn
     }),
   );
   await reopen(page);
-  await expect(card(page)).toContainText("Chỗ viết lần trước đã vào Lưu trữ");
-  await button(card(page), "Xem trong Lưu trữ").click();
+  await expect(line(page)).toContainText("Chỗ viết lần trước đã vào Lưu trữ");
+  await button(line(page), "Xem trong Lưu trữ").click();
   // Ca 11: mục đã được lấy lại trước khi bấm.
   await expect(page.locator("[data-toast]")).toContainText(
     "Mục này đã được lấy lại",

@@ -315,7 +315,7 @@ test("P-E60 case 10: another screen refusing keeps the text and unlocks the edit
     window.lilikanSample = { faults: [], held: [], calls: [] };
   });
   await page.goto("/");
-  await button(page, "Truyện mới").click();
+  await button(page, "+ Tạo Truyện").click();
   await button(page, "Chương mới").click();
   const paper = page.locator(".ProseMirror");
   await expect(paper).toBeFocused();

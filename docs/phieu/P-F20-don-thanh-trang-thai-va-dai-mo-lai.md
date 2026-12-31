@@ -19,14 +19,14 @@
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 115 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 217–322 | 217–322 | 224 |
 | 6 | `app/src/app/StudioStatus.svelte` | dòng 214–237 | 214–237 | 72 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 88 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 118–147 | 118–147 | 85 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
 | 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 276 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
 | 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
 | 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
-| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 196 |
-| 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 42 |
+| 13 | `app/tests/resume.spec.js` | dòng 423–460 | 423–460 | 182 |
+| 14 | `app/src/lib/features/archive/register.ts` | dòng 1–13 | 1–13 | 54 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 203–236 | 203–236 | 133 |
 | 16 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–345 | 330–345 | 71 |
 | 17 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 467–524 | 467–524 | 245 |
@@ -108,16 +108,16 @@ Thêm mục mới vào thanh.
 ## Bàn giao
 
 - **Đã đọc** 12/12 mục bước, 21/21 mục phiếu, 1/1 Rust, 1/1 TypeScript, mô phỏng #1563.
-- **Đã xong** Phần 1: sáu hàng. Phần 2: `ed_resume_get` trả `lost_archive_item`; điểm, khung chính và Mở gần nhất không còn nhận Chương đã vào Lưu trữ. Lượt lưu không đổi; `ed_doc_open` có `workspace_key` tới Chương đã cất nay trả `notfound.archived`, cầu mẫu cũng vậy. Dải và thẻ Viết tiếp có «Xem trong Lưu trữ». `?focus=` đọc tiếp tới đúng trang; không thấy thì báo «Mục này đã được lấy lại».
-- **Kiểm** Lõi `resume_archive.rs` 6 ca, IPC `tests/resume_archive.rs` 3 ca, cầu mẫu 3 ca, hai bên so cùng `mau-viet-tiep/resume-archive.json`. Giao diện: `resume-reopen.spec.js` 14 ca, `archive-live` 2, `pending-saves` 1. Trên mã cũ 5 ca lõi, 15 ca giao diện đỏ đúng lỗi. Ca giao diện mới lặp 10/10. Bộ kiểm đầy đủ đạt sau khi lấy `main`; ba ca `p_c13_…` của N5 đỏ khi chạy bằng root, xanh bằng người dùng thường.
+- **Đã xong** Phần 1: sáu hàng. Phần 2: `ed_resume_get` trả `lost_archive_item`; điểm, khung chính và Mở gần nhất không còn nhận Chương đã vào Lưu trữ. Lượt lưu không đổi; `ed_doc_open` có `workspace_key` tới Chương đã cất nay trả `notfound.archived`, cầu mẫu cũng vậy. Dải và dòng Viết tiếp ở đầu Thư viện (P-E73) có «Xem trong Lưu trữ». `?focus=` đọc tiếp tới đúng trang; không thấy thì báo «Mục này đã được lấy lại».
+- **Kiểm** Lõi `resume_archive.rs` 6 ca, IPC `tests/resume_archive.rs` 3 ca, cầu mẫu 3 ca, hai bên so cùng `mau-viet-tiep/resume-archive.json`. Giao diện: `resume-reopen.spec.js` 15 ca, `archive-live` 2, `pending-saves` 1. Trên mã cũ 5 ca lõi, 15 ca giao diện đỏ đúng lỗi. Ca mới lặp 10/10. Bộ kiểm đầy đủ đạt sau khi lấy `main`; ba ca `p_c13_…` của N5 đỏ khi chạy bằng root, xanh bằng người dùng thường.
 - **Sửa bộ thử cũ** `resume.spec.js`: «folds from the end» (Số tiếng, Phiên bản ở lại sau cùng); hai ca phiên bản, Chương ở Lưu trữ (nút theo hàng, ca 10). `resume.test.js`: `inArchive`, gấp mục. `versions-live.spec.js`: ở 620 px mục vào ⋯ là Khung Chính.
-- **Ngoài phạm vi** `app/src/lib/bridge/sample-*.ts`: cầu mẫu phải trả trường mới như lõi. `docs/phat-trien/hop-dong/`: tệp mẫu, một mục README. `App.svelte`: truyền đường mở Lưu trữ cho thẻ.
-- **Điểm nối** [P-G31](P-G31-luu-tru-ca-truyen.md): thêm `story` ở `find_archive_item`. [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md): thẻ một dòng nhận `archived`, `onarchive` của `ResumeCard`.
+- **Ngoài phạm vi** `app/src/lib/bridge/sample-*.ts`: cầu mẫu phải trả trường mới như lõi. `docs/phat-trien/hop-dong/`: tệp mẫu, một mục README. `App.svelte`, `LibraryPage.svelte`, `resume-head.ts`: nối ca 8b và focus vào đầu trang của P-E73.
+- **Điểm nối** [P-G31](P-G31-luu-tru-ca-truyen.md): thêm `story` ở `find_archive_item`.
 - **Còn mở** Ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F20.md).
-- **Tiêu hao** Một phiên; không có số đo hạn mức.
-- **Câu hỏi cho TL** 1) Mục của công cụ đang tắt không có trong danh sách, nên `?focus=` tới nó cũng báo «đã được lấy lại». Giữ vậy không? 2) Không đọc được tên mục đã cất thì thẻ ghi «Chỗ viết lần trước đã vào Lưu trữ» (câu tôi đặt). Đúng chữ chưa? 3) Hàng 3 giữ Số tiếng sau cùng, P-F69 giữ Phiên bản sau cùng. Tôi để Phiên bản ở lại lâu nhất, kế là Số tiếng. Đúng chưa?
+- **Tiêu hao** Một phiên; không đo hạn mức.
+- **Câu hỏi cho TL** 1) Mục của công cụ đang tắt không có trong danh sách, nên `?focus=` tới nó cũng báo «đã được lấy lại». Giữ vậy không? 2) Không đọc được tên mục đã cất thì ghi «Chỗ viết lần trước đã vào Lưu trữ» (câu tôi đặt). Đúng chữ chưa? 3) Hàng 3 giữ Số tiếng sau cùng, P-F69 giữ Phiên bản sau cùng. Tôi để Phiên bản ở lại lâu nhất, kế là Số tiếng. Đúng chưa?
 
 ### Chỗ lệch bản sao
 
 - A24 có «Xem trong Lưu trữ» khi phiên bản đã cất; phiếu (ca 10) bỏ nút vì trang Lưu trữ chưa có hàng.
-- Thẻ Viết tiếp của mục đã cất không có trong bản sao, dựng theo thẻ có sẵn, nút phụ.
+- Dòng Viết tiếp của mục đã cất không có trong bản sao, dựng theo dòng của P-E73, nút phụ đứng cùng dòng.
