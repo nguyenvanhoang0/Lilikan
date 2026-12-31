@@ -118,10 +118,10 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Phần 3
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Phần 3
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -138,4 +138,36 @@ Danh sách giấy phép trong Trợ giúp đủ và đúng cho bản beta: khôn
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Phiên 310022-5619 dừng ở mốc ngữ cảnh** (phien-code.md §3) khi mã ba phần đã xong; PR giữ nháp. **Phiên sau:** xem mục Còn lại.
+- **Đã đọc:** 11/11. Đọc thêm vì mục lục không đủ: `App.svelte`, `StudioPage.svelte`, `VaultGate.svelte`, `ToolRail.svelte`, `ChapterScenes.svelte`, `SceneLayer.svelte`, `toolset/catalog.ts`, hai tệp `tools/*licenses.py`.
+- **Phần chính:** ca 1 đến 11. Bảy trang của vỏ là lệnh «Mở …»; `#/settings/keys`, `#/settings/help` là địa chỉ mới cạnh `#/settings/data`. Menu «⋯ tài liệu» lên đầu danh mục để «tên» ra «Đổi tên» trước «Mũi tên →» (hai lệnh cùng bậc). «Gắn cảnh» mở cột Timeline và hộp tạo cảnh cho chữ đang bôi, không bôi thì cho đoạn có con trỏ.
+- **Thư viện chức năng** là màn `feature-library`. Tên và công tắc lấy từ danh mục Bộ công cụ; bộ thử đỏ khi sổ đăng ký có màn thật mà danh mục chưa nhắc. Màn Lịch chưa có thật nên «lịch» chỉ ra Phiên bản, Hành trình viết và các mục có chữ đó.
+- **Phần 2:** lệnh `vault_app_info_get`; Trợ giúp mở được ở màn chưa mở kho, kho bị giữ, kho hỏng. Số phiên bản dùng chung một hằng với bộ ghi chẩn đoán, và có ca so với số ghi trong kho.
+- **Phần 3:** `nsis_tauri_utils` 0.5.3 là bản tauri-cli 2.11.5 tải về (đọc trong tệp nhị phân của gói CLI), giấy phép lấy ở nhãn đó của `tauri-apps/nsis-tauri-utils`. Điều khoản WebView2 Runtime: `developer.microsoft.com/microsoft-edge/api/eula/webview2`. Phép kiểm đỏ trên danh sách cũ: GPL ở `zstd-sys`, thiếu hai mục ghi tay. `tools/` sửa theo Phạm vi sửa của phiếu, không để qua kiểm.
+- **Đỏ trên mã cũ:** bốn ca mới của `palette.test.js` (ca 1, 1b, 1c và 1d, 2). Ca Playwright mới chưa chạy trên mã cũ.
+- **Ngoài phạm vi, lý do:** `ChapterScenes.svelte`, `SceneLayer.svelte`, `scene-book.svelte.ts`, `passage-editor.ts` của `scene-forms/`, vì ca 1c cần mở form cảnh từ Bảng lệnh.
+- **Đổi kỳ vọng bộ thử cũ:** nhóm lệnh khi gõ «>» không còn 8 dòng; «Trợ giúp» trên thanh lúc chưa mở kho không còn mờ; các câu ở ca 8, 9.
+- **Đường bấm sáu mục:** đối chiếu với nhãn trong mã và chạy nút trên cầu mẫu; chưa thử trên Windows. «Báo lỗi» có nút «Sao chép phiên bản» vì chỗ gửi chưa chốt. Không ghi giờ viết «tắt được» (P-F51 chưa gộp), không viết câu về mạng (P-C30 chưa đo).
+- **Tiêu hao:** không đo được số chính xác; đã vượt mốc 150k.
+
+**Còn lại**
+
+Đã chạy tại máy, đạt: `cargo fmt`, `clippy`, bộ thử `src-tauri` (615), `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`; app `check`, `lint`, `format:check`, `build`, `node --test`; Playwright 15 tệp chạm tới (Chromium 1243, không phải bản của gói). Bộ thử lõi 3.974 đạt, 3 đỏ ở `rebuild_faults::p_c13_*`: đúng ba ca các PR trước đã gặp khi máy chạy bằng root; chưa chạy lại bằng người dùng thường. Phiếu không sửa `crates/`. Ca «20,000 words…» đỏ một lần khi máy nặng tải, chạy riêng thì đạt.
+
+1. Chưa chạy xong tại máy: bộ thử tích hợp của lõi (`--test '*'`, quá 8 phút thì dừng) và cả bộ Playwright. Xem CI.
+2. Chạy các ca Playwright mới trên mã cũ để có bằng chứng đỏ.
+3. Tự duyệt diff (phien-code.md §4), rồi `cho_duyet`, bỏ nháp, xin duyệt.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Thứ tự kết quả lệnh | theo danh mục, so chuỗi con | ba bậc khớp, đúng dấu trước | phiếu chốt (HD-273) |
+| Nền dòng rê chuột | có, trùng nền dòng chọn | không có | phiếu chốt (HD-277) |
+| Thư viện chức năng | số lần dùng, lọc, kỳ đếm | chỉ danh mục, ô tìm, chọn Truyện | chủ dự án chốt 30/12 21:05 |
+| Trợ giúp | Hướng dẫn, Giấy phép | thêm Phiên bản, Câu hỏi thường gặp | phiếu chốt |
+
+**Câu hỏi cho TL**
+
+1. Ca 5 ghi «chọn nơi lưu rồi app mới tự sao lưu», nhưng P-E75 đã gộp nên thư mục kho là nơi lưu đầu tiên. Đã viết: tự sao lưu vào thư mục kho; chỉ khi thư mục đó do OneDrive, Dropbox đồng bộ mới phải chọn nơi khác. Giữ không?
+2. Câu ở trang gỡ cài dài khoảng ba đến bốn dòng, ô chữ của NSIS cao 30 đơn vị (khoảng ba dòng). Cần người xem trên Windows; bị cắt thì rút câu hay nới ô?
