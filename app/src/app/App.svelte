@@ -2334,7 +2334,8 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--content-max-width);
-    padding: var(--space-6);
+    --page-inset: var(--space-6);
+    padding: var(--page-inset);
   }
 
   @media (width < 840px) {
@@ -2354,7 +2355,7 @@
     }
 
     .content {
-      padding: var(--space-4);
+      --page-inset: var(--space-4);
     }
   }
 

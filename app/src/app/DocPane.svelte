@@ -207,6 +207,18 @@
     return keepReadingPlace(area, shownEditor);
   });
 
+  // Khoảng trống dưới dòng cuối, một phần ba khung (A1.2 #54): đệm của vùng viết và lề cuộn dùng chung một số.
+  let endRoom = $state(0);
+  $effect(() => {
+    const area = root?.closest<HTMLElement>("[data-frame-body]");
+    if (!area) return;
+    const measure = () => (endRoom = Math.round(area.clientHeight / 3));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  });
+
   const frameBody = () => root?.closest<HTMLElement>("[data-frame-body]");
 
   // Đầu giấy hiện khi đọc xong tên và đẩy chữ xuống: đặt lại dòng đang viết vào giữa, trừ khi tác giả đã cuộn hay dời
@@ -775,9 +787,9 @@
         target={findTarget}
       />
     </div>
-    <div class="paper">
+    <div class="paper" style:--end-room={`${endRoom}px`}>
       {#if head !== null}
-        <PaperHead {...head} />
+        <div class="head"><PaperHead {...head} /></div>
       {/if}
       {#key generation}
         <DocEditor
@@ -787,6 +799,7 @@
           {lang}
           onChange={changed}
           topInset={coveredTop}
+          endRoom={() => endRoom}
         />
       {/key}
     </div>
@@ -824,6 +837,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    /* Cao hết khung, trừ khoảng đầu bài của khung cuộn, và lấn cả đệm dưới: bấm sát mép dưới vẫn là vùng viết. */
+    min-block-size: calc(100% - var(--space-5) + var(--frame-end));
+    margin-block-end: calc(-1 * var(--frame-end));
   }
 
   .notice {
@@ -855,13 +871,54 @@
     inset-block-start: var(--cause-height);
   }
 
-  /* Cùng chữ và cùng độ rộng với vùng viết, để tên bài thẳng mép với chữ. */
+  /* Hết bề ngang khung, kể cả nền bàn hai bên: vùng viết là cả mặt giấy nên bấm hay kéo từ chỗ trống đều do
+     trình duyệt lo. Cột chữ đứng giữa nhờ đệm; tên bài dùng cùng đệm để thẳng mép với chữ. */
   .paper {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: var(--writing-measure);
-    margin-inline: auto;
+    --text-start: max(
+      var(--space-5),
+      calc((100% + var(--frame-gutter, 0px) - var(--writing-measure)) / 2)
+    );
+    --text-end: max(
+      var(--space-5),
+      calc((100% - var(--frame-gutter, 0px) - var(--writing-measure)) / 2)
+    );
+
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-inline: calc(-1 * var(--frame-side));
     font-family: var(--font-writing);
     font-size: var(--font-size-writing);
+  }
+
+  .head {
+    padding-inline: var(--text-start) var(--text-end);
+  }
+
+  .paper > :global(.doc-editor) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .paper :global(.doc-editor > .ProseMirror) {
+    flex: 1 0 auto;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-inline: var(--text-start) var(--text-end);
+    padding-block-end: var(--end-room);
+  }
+
+  /* Con trỏ nháy là đủ biết đang ở đâu; viền quanh chữ suốt buổi viết chỉ làm rối. */
+  .paper :global(.doc-editor > .ProseMirror:focus-visible) {
+    outline: none;
+  }
+
+  @media (forced-colors: active) {
+    .paper :global(.doc-editor > .ProseMirror:focus-visible) {
+      outline: var(--focus-ring-width) solid var(--color-focus);
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 </style>

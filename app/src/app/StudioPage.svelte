@@ -2121,26 +2121,28 @@
 
   <LiveQuickIdea bind:this={quickIdea} bind:available={canQuickIdea} />
 
-  <StudioStatus
-    {commands}
-    {features}
-    {...status}
-    pane={statusPane}
-    target={statusTarget}
-    story={statusTarget
-      ? places.get(docKey(statusTarget))?.story_id
-      : undefined}
-    frames={frames.length}
-    tabs={current.tabs.length}
-    editDoc={statusFrame ? namesOf(statusFrame).title : ""}
-    editTab={tabOf(statusFrame?.id)}
-    mainTab={tabOf(mainFrame?.id)}
-    {readOnly}
-    versionWrites={versionBook.writes}
-    onversions={() => toolRail?.show("versions")}
-    onwords={() => toolRail?.show("writing-checks")}
-    onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
-  />
+  <div class="status">
+    <StudioStatus
+      {commands}
+      {features}
+      {...status}
+      pane={statusPane}
+      target={statusTarget}
+      story={statusTarget
+        ? places.get(docKey(statusTarget))?.story_id
+        : undefined}
+      frames={frames.length}
+      tabs={current.tabs.length}
+      editDoc={statusFrame ? namesOf(statusFrame).title : ""}
+      editTab={tabOf(statusFrame?.id)}
+      mainTab={tabOf(mainFrame?.id)}
+      {readOnly}
+      versionWrites={versionBook.writes}
+      onversions={() => toolRail?.show("versions")}
+      onwords={() => toolRail?.show("writing-checks")}
+      onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
+    />
+  </div>
 
   {#if paletteMode !== null}
     <StudioPalette
@@ -2359,7 +2361,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-inline: var(--space-5);
+    margin-inline: var(--frame-side);
     padding-block: var(--space-2) var(--space-3);
     border-block-start: var(--border-width) solid var(--color-line);
     color: var(--color-text-muted);
@@ -2367,6 +2369,13 @@
     font-size: var(--font-size-label);
     font-style: italic;
     line-height: var(--line-height-label);
+  }
+
+  /* Chạy hết bề ngang vùng trang và sát khung viết: bù lề của trang (App.svelte) và khe của `.studio`. */
+  .status {
+    flex: none;
+    margin-block-start: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--page-inset, 0px));
   }
 
   .bar-actions {

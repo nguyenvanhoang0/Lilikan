@@ -20,10 +20,19 @@
     onChange?: (content: DocContent, marks: EditMark[]) => void;
     // Phần mép trên cửa sổ bị thanh dính che (create-editor.ts).
     topInset?: () => number;
+    // Khoảng trống giữ dưới dòng cuối bài (create-editor.ts); vắng thì như ô viết thường.
+    endRoom?: () => number;
   }
 
-  let { content, label, lang, sceneBreakBackspace, onChange, topInset }: Props =
-    $props();
+  let {
+    content,
+    label,
+    lang,
+    sceneBreakBackspace,
+    onChange,
+    topInset,
+    endRoom,
+  }: Props = $props();
 
   let host: HTMLDivElement;
   let instance = $state<DocEditor | null>(null);
@@ -43,6 +52,7 @@
       sceneBreakBackspace,
       onChange: (next, marks) => onChange?.(next, marks),
       topInset: () => topInset?.() ?? 0,
+      endRoom: endRoom && (() => endRoom()),
     });
     return () => {
       instance?.destroy();
@@ -100,7 +110,7 @@
   .doc-editor :global(h2),
   .doc-editor :global(h3) {
     margin: var(--space-6) 0 var(--space-4);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-strong);
   }
 
   /* Chỗ khớp khi tìm (P-B74): chỉ là lớp tô, không vào nội dung. */

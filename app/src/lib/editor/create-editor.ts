@@ -6,7 +6,10 @@ import {
   getTextSerializersFromSchema,
   type JSONContent,
 } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
+import { TextSelection } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
 import {
   inputIntent,
   keyIntent,
@@ -19,6 +22,7 @@ import {
   assignBlockIds,
   createExtensions,
   DEFAULT_SCENE_BREAK_BACKSPACE,
+  SceneBreak,
   type HeadingLevel,
   type SceneBreakBackspace,
 } from "./extensions";
@@ -45,6 +49,9 @@ export interface EditorOptions {
   readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
   // Chiều cao (px) phần mép trên cửa sổ bị thanh dính che, đọc lúc cuộn: con trỏ được cuộn ra dưới phần đó.
   readonly topInset?: () => number;
+  // Vùng viết là cả trang giấy (Soạn thảo): khoảng trống (px) giữ dưới dòng đang gõ khi con trỏ ở khối cuối, đọc
+  // lúc cuộn. Có khoảng này thì bấm vào giấy trắng dưới dấu phân cảnh cuối bài cũng viết được.
+  readonly endRoom?: () => number;
 }
 
 export interface DocEditor {
@@ -161,9 +168,37 @@ export function createDocEditor(options: EditorOptions): DocEditor {
       return base + (options.topInset?.() ?? 0);
     },
     right: base,
-    bottom: base,
+    // Chỉ ở khối cuối: giữa bài mà cũng chừa thì mỗi lần gõ gần mép dưới bài lại nhảy (P-F01, ca 7 và 7b).
+    get bottom() {
+      const { $head } = editor.state.selection;
+      const atEnd = $head.index(0) >= editor.state.doc.childCount - 1;
+      return Math.max(base, atEnd ? (options.endRoom?.() ?? 0) : 0);
+    },
     left: base,
   });
+  // Bài kết bằng dấu phân cảnh thì dưới dấu không có chỗ đặt con trỏ, mặc định của ProseMirror là chọn cả dấu và chữ
+  // gõ tiếp rơi lên cảnh trước. Thêm một đoạn trống ngay trong cú bấm để phím kế tiếp đã có chỗ vào.
+  const writeAfterLastBreak = (view: EditorView, event: MouseEvent) => {
+    const { doc, schema } = view.state;
+    const last = view.dom.lastElementChild;
+    if (
+      !options.endRoom ||
+      !view.editable ||
+      event.button !== 0 ||
+      doc.lastChild?.type.name !== SceneBreak.name ||
+      !last ||
+      event.clientY <= last.getBoundingClientRect().bottom
+    )
+      return false;
+    intent = "typing";
+    const { tr } = view.state;
+    tr.insert(doc.content.size, schema.nodes.paragraph.create());
+    tr.setSelection(TextSelection.atEnd(tr.doc));
+    // Nhóm hoàn tác riêng: Ctrl+Z chỉ bỏ đoạn này, không kéo theo chữ vừa gõ trước đó.
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    view.focus();
+    return true;
+  };
 
   const editor: Editor = new Editor({
     element: options.element,
@@ -201,6 +236,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         });
         return text.length === 0 ? Slice.empty : parsePlainText(text, schema);
       },
+      handleClick: (view, _position, event) => writeAfterLastBreak(view, event),
       handlePaste: (_view, _event, slice) => {
         let { invalid } = clipboardSource;
         clipboardSource = { html: false, invalid: false };

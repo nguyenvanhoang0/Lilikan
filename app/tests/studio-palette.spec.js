@@ -703,6 +703,27 @@ for (const sideEdits of [false, true]) {
   });
 }
 
+// Khung xếp chồng cần 528 px. Bảng Mở nhanh từng ăn 16 px của vùng khung lúc đang mở, nên cao 528 đến 543 px thì bị
+// báo thiếu chỗ (P-F01).
+test("P-F01 a third frame joins when the area is just tall enough", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStory(page, 14, 12);
+  await quickBeside(page, 3);
+  await showsBeside(page, 3);
+  const area = page.locator("[data-panel]:not([inert])");
+  const height = () => area.evaluate((node) => node.clientHeight);
+  await page.setViewportSize({
+    width: 1440,
+    height: 900 + 535 - (await height()),
+  });
+  await expect.poll(height).toBe(535);
+  await quickBeside(page, 5);
+  await showsBeside(page, 5);
+  await expect(cells(page)).toHaveCount(3);
+});
+
 test("P-E84 case 7: beside a Library draft the cell offers the Library's other drafts", async ({
   page,
 }) => {
