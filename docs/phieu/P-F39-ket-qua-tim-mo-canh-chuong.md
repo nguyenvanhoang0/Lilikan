@@ -18,8 +18,8 @@
 | 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 276 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 204 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 262 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 220 |
 | 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 520 |
 | 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 269 |
 | 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
