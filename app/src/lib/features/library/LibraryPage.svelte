@@ -84,6 +84,15 @@
     failedBackup?: string | null;
     onchoosebackup?: () => void;
     onhidebackup?: () => void;
+    // Bản sao lưu cùng ổ với bản đang viết, đã tới ngày nhắc; `null` khi chưa đọc xong (phiếu P-E78).
+    sameDrive?: boolean | null;
+    onhidesamedrive?: () => void;
+    // Chỗ đặt kho; rỗng khi tác giả đã ẩn dòng này hoặc thư mục đang vắng (phiếu P-E78).
+    vaultFolder?: string | null;
+    onhideplace?: () => void;
+    // Hai lối vào cho người có truyện ở máy khác, hiện ở màn kho trống (phiếu P-E78, ca 8).
+    openVault?: () => Promise<void>;
+    restoreVault?: () => Promise<void>;
   }
 
   let {
@@ -112,6 +121,12 @@
     failedBackup = null,
     onchoosebackup,
     onhidebackup,
+    sameDrive = false,
+    onhidesamedrive,
+    vaultFolder = null,
+    onhideplace,
+    openVault,
+    restoreVault,
   }: Props = $props();
 
   const SORTS = {
@@ -211,6 +226,37 @@
       : []),
     { id: "tools", label: t("library.shelf.new_story_tools") },
   ]);
+  // Mỗi lúc một dòng: lỗi sao lưu, chưa có bản sao lưu, cùng ổ, rồi mới tới chỗ đặt kho (P-E78, ca 11).
+  const showsPlace = $derived(
+    vaultFolder !== null &&
+      sameDrive === false &&
+      failedBackup === null &&
+      !needsBackup &&
+      shelf !== null,
+  );
+  const elsewhere = $derived([
+    ...(openVault ? [{ id: "open", label: t("shell.vault.open") }] : []),
+    ...(restoreVault
+      ? [{ id: "restore", label: t("shell.vault.restore") }]
+      : []),
+  ]);
+  let elsewhereError = $state<unknown>(null);
+
+  // Hủy hộp chọn thì vẫn ở màn này; chỉ lỗi của hộp chọn mới cần báo.
+  async function lookElsewhere(id: string) {
+    elsewhereError = null;
+    try {
+      await (id === "restore" ? restoreVault : openVault)?.();
+    } catch (received) {
+      elsewhereError = received;
+    }
+  }
+
+  function hide(remember: (() => void) | undefined) {
+    remember?.();
+    title?.focus();
+  }
+
   const sizeOptions = PAGE_SIZE_CHOICES.map((size) => ({
     value: String(size),
     label: t("library.shelf.page_size_option", { count: size }),
@@ -465,12 +511,23 @@
       <Button label={t("library.backup.choose")} onclick={onchoosebackup} />
       <Button
         label={t("library.backup.hide")}
-        onclick={() => {
-          onhidebackup?.();
-          title?.focus();
-        }}
+        onclick={() => hide(onhidebackup)}
       />
     </div>
+  {:else if sameDrive}
+    <div class="backup-notice" data-backup-notice>
+      <p>{t("library.backup.same_drive")}</p>
+      <Button
+        label={t("library.backup.choose_other")}
+        onclick={onchoosebackup}
+      />
+      <Button
+        label={t("library.backup.hide")}
+        onclick={() => hide(onhidesamedrive)}
+      />
+    </div>
+  {:else if showsPlace && !empty}
+    {@render place()}
   {/if}
 
   {#if shelf === null && error !== null}
@@ -494,6 +551,18 @@
         {/snippet}
       </EmptyState>
     </div>
+    {#if showsPlace}{@render place()}{/if}
+    {#if elsewhere.length > 0}
+      <div class="elsewhere">
+        <MenuButton
+          items={elsewhere}
+          label={t("library.empty.elsewhere")}
+          variant="ghost"
+          onselect={(id: string) => void lookElsewhere(id)}
+        />
+      </div>
+      {#if elsewhereError !== null}<ErrorState error={elsewhereError} />{/if}
+    {/if}
   {:else}
     <section aria-labelledby="library-stories" aria-busy={loading}>
       <div class="shelf-head">
@@ -739,6 +808,19 @@
   />
 {/snippet}
 
+{#snippet place()}
+  {@const [before, after] = t("library.vault.place", {
+    path: "{path}",
+  }).split("{path}")}
+  <div class="place" data-vault-place>
+    <p>{before}<b>{vaultFolder}</b>{after}</p>
+    <Button
+      label={t("library.backup.hide")}
+      onclick={() => hide(onhideplace)}
+    />
+  </div>
+{/snippet}
+
 {#snippet draftPanel()}
   {@const context_id = shelf?.library_context_id}
   {#if drafts !== null && context_id}
@@ -942,6 +1024,28 @@
   .backup-notice p {
     flex: 1;
     margin: 0;
+  }
+
+  /* Dòng chỗ đặt kho là thông tin, không phải việc cần làm, nên nhẹ hơn dòng nhắc sao lưu: không khung. */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .place p {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .place b {
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
   }
 
   /* Lưới thẻ Kệ theo canvas A0 09/12 (`.sh-cards`): cột tối thiểu 156 px, khoảng cách 18 px; bộ token

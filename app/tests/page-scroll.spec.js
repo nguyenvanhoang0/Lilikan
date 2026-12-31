@@ -103,7 +103,7 @@ test("E18-1 a gate longer than the window scrolls below the frame", async ({
   await page.setViewportSize({ width: 360, height: 240 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Chưa mở được kho" }),
+    page.getByRole("heading", { name: "Chưa mở kho" }),
   ).toBeVisible();
   expect(await pageOverflow(page)).toBeGreaterThan(0);
   expect(await gutters(page)).toEqual([

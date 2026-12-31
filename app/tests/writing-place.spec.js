@@ -1,6 +1,7 @@
 // «Trở lại vùng viết» về Chương có lần sửa gần nhất (phiếu P-E81, Bảng ca), trên bộ lệnh mẫu. Chương «Màu mắt» là
 // Chương đang viết; kết quả Tìm kiếm mở ra «Cầu Bến Gió», Chương 1 của Truyện mẫu.
 import { expect, test } from "@playwright/test";
+import { paperName } from "./support/paper-name.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "#/story/00000000-0000-0000-0000-000000000010";
@@ -139,7 +140,7 @@ async function newChapter(page, name, words) {
   await button(page, "Chương mới").click();
   await expect(editor(page)).toBeFocused();
   if (words) await page.keyboard.type(words);
-  await title(page).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(name);
   await page.keyboard.press("Enter");
   await expect(title(page)).toHaveText(name);
@@ -288,7 +289,7 @@ test("case 4: every page outside the editor names the chapter and leads to it", 
 
 test("case 4: the hint follows a new chapter name", async ({ page }) => {
   await writeColour(page);
-  await title(page).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.press("Control+a");
   await page.keyboard.type("Đôi mắt");
   await page.keyboard.press("Enter");
@@ -408,6 +409,35 @@ test("case 8: the way back leaves once the found chapter is edited", async ({
   await expect(back).toHaveCount(0);
 });
 
+// Hàng tab của phiếu P-F63: lối về đứng cạnh «←», không đẩy bố cục và ⋯ ra ngoài.
+for (const width of [1100, 840])
+  test(`case 8: the way back shares the tab row at ${width} px`, async ({
+    page,
+  }) => {
+    await writeColour(page);
+    await openFound(page);
+    await page.setViewportSize({ width, height: 700 });
+    const strip = page.locator("[data-tab-strip]");
+    const back = strip.locator("[data-writing-back]");
+    await expect(back).toHaveText("← Về Chương 3 đang viết");
+    expect(
+      await back.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    ).toBe(true);
+    let edge = 0;
+    for (const item of [
+      strip.locator("a.back").first(),
+      back,
+      strip.getByRole("tab").first(),
+      strip.getByRole("button", { name: /^Bố cục của tab/ }),
+      strip.getByRole("button", { name: "Lệnh của tài liệu" }),
+    ]) {
+      const at = await item.boundingBox();
+      expect(at.x).toBeGreaterThanOrEqual(edge);
+      edge = at.x + at.width;
+    }
+    expect(edge).toBeLessThanOrEqual(width);
+  });
+
 // Chương 3 đang được sửa ở khung phụ, khung Chính là kết quả Tìm kiếm: liên kết trùng địa chỉ đang mở.
 async function foundBesideColour(page) {
   await writeColour(page);
@@ -497,7 +527,7 @@ test("case 9: relaunching into a chapter leads back to its story", async ({
   await saved(page, "Mắt Hạnh");
   await relaunch(page);
   await expect(title(page)).toHaveText("Màu mắt");
-  const back = page.getByRole("link", { name: "← Truyện" });
+  const back = page.getByRole("link", { name: "Về Truyện" });
   await expect(back).toHaveAttribute("href", STORY);
   await back.click();
   await expect(title(page)).toHaveText("Mùa gió chướng");
@@ -510,7 +540,7 @@ test("case 9: a chapter opened from the Library still leads back there", async (
   await railLink(page, "Thư viện").click();
   await page.getByRole("button", { name: "Viết tiếp", exact: true }).click();
   await expect(title(page)).toHaveText("Màu mắt");
-  await expect(page.getByRole("link", { name: "← Thư viện" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Về Thư viện" })).toHaveAttribute(
     "href",
     "#/library",
   );

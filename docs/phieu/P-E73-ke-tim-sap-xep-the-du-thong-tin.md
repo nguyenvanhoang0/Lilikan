@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–130 | 1–130 | 771 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 231–424 | 231–424 | 392 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–130 | 1–130 | 768 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 231–424 | 231–424 | 692 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 316 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 325 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 391 |
-| 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
-| 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 634 |
-| 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
-| 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 156 |
-| 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 38 |
+| 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 528 |
+| 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 546 |
+| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 664 |
+| 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 443 |
+| 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 174 |
+| 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 30 |
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 155 |
 
 ## Mục tiêu
@@ -150,7 +150,7 @@ Kiểu xem danh sách.
 - **Còn biết:** tab Wiki, Timeline ở kho chỉ đọc vẫn có dải riêng của màn đó, cùng câu với dải đầu trang.
 - **Tiêu hao:** không đo được hạn mức; hai phiên.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL** (TL trả lời 31/12 11:41: giữ cả ba lựa chọn dưới đây)
 
 1. Mục tiêu cần gõ «gio» ra «Mùa gió chướng», nhưng phép so tên của lõi giữ dấu. Đã chọn: gõ không dấu thì so bỏ dấu, gõ có dấu thì vẫn giữ dấu.
 2. Sửa ở nhánh có tính là sửa Truyện không? Đã chọn có; số Chương lấy theo mạch chính.

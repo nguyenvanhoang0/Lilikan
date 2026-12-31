@@ -13,16 +13,16 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings-writing/WritingSettings.svelte` | dòng 77–103 | 77–103 | 44 |
-| 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 78 |
+| 1 | `app/src/lib/features/settings-writing/WritingSettings.svelte` | dòng 77–103 | 77–103 | 38 |
+| 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 75 |
 | 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–183 | 1–183 | 676 |
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
-| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 90 |
+| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 98 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 79 |
 | 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 261 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
-| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 93 |
-| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 104 |
+| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 109 |
+| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 86 |
 | 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 

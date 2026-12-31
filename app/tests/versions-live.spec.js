@@ -287,7 +287,7 @@ test("comparing shows the last typed words, and two equal versions say so", asyn
 // Chương sau ở khung Chính, đang sửa; Chương đầu ở khung bên.
 async function openTwoChapters(page) {
   await openColumn(page);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Chương sau.");

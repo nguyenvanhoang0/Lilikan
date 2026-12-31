@@ -50,7 +50,7 @@ const inDialog = (page, name) =>
 const rows = (page) => page.getByRole("tabpanel").getByRole("listitem");
 const section = (page) => page.getByRole("region", { name: /^Bản thảo/ });
 const toast = (page) => page.locator("[data-toast]");
-const back = (page) => page.getByRole("link", { name: /^← / });
+const back = (page) => page.getByRole("link", { name: /^(← |Về )/ });
 const hash = (page) => page.evaluate(() => location.hash);
 const move = (page) => page.getByRole("button", { name: "Đưa vào Truyện…" });
 
@@ -203,9 +203,10 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(editor(page)).toBeFocused();
   // Đã là Chương: menu không còn lệnh của bản thảo.
   await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(4);
+  await expect(page.getByRole("menuitem")).toHaveCount(6);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
-    "Mang ra ngoài",
+    /^Tài liệu · /,
+    "Tab",
   ]);
 });
 
@@ -220,7 +221,7 @@ test("B60-1 Later keeps the moved draft and returns to the page", async ({
   await inDialog(page, "Để sau").click();
   await expect(editor(page)).toBeFocused();
   expect(await calls(page, "libDraftToChapter")).toEqual([]);
-  await expect(back(page)).toHaveText("← Truyện");
+  await expect(back(page)).toHaveAccessibleName("Về Truyện");
 });
 
 test("B60-2 moving a first-page row after Show more rebuilds the list", async ({
@@ -717,10 +718,10 @@ test("P-E17 the draft commands form their own described group in the ⋯ menu", 
   await page.goto(`/?vault=read-only${OLD_URL}`);
   await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
-    "Mang ra ngoài",
-    "Bản thảo",
+    /^Tài liệu · /,
+    "Tab",
   ]);
-  await expect(page.getByRole("separator")).toHaveCount(0);
+  await expect(page.getByRole("separator")).toHaveCount(1);
   await describe("Dời vào Truyện…", "giữ nguyên lịch sử");
   await describe("Tạo Chương từ bản thảo…", "thành một Chương của Truyện");
 });

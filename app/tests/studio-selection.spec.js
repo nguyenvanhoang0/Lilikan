@@ -1,6 +1,7 @@
 // Dọn Soạn thảo, thanh nổi và menu chuột phải (phiếu P-F03), trên bộ lệnh mẫu. Tên ca: «1.n» là Bảng ca đầu,
 // «2.n» là Bảng ca của Phần 2.
 import { expect, test } from "@playwright/test";
+import { paperName } from "./support/paper-name.js";
 
 const SCENE = "Tạo cảnh từ vùng chọn…";
 const LINES = ["Gió chướng về sớm.", "Hạnh bước lên cầu.", "Trời mưa."];
@@ -53,7 +54,7 @@ async function write(page, paragraphs) {
 async function newChapter(page, title, paragraphs) {
   await button(page, "Chương mới").click();
   await write(page, paragraphs);
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -77,7 +78,7 @@ async function openPair(page) {
   await page.goto("/");
   await button(page, "+ Tạo Truyện").click();
   await newChapter(page, "Thư", ["Lá thư cũ.", "Mực đã phai."]);
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await newChapter(page, "Cầu", LINES);
   await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
   await page
@@ -304,7 +305,7 @@ test.describe("1 · dọn Soạn thảo", () => {
 
   test("1.6 the way back is no larger than body text", async ({ page }) => {
     await openChapter(page);
-    const back = page.locator("article > header a").first();
+    const back = page.locator("[data-tab-strip] a.back");
     expect(parseFloat(await styleOf(back, "font-size"))).toBeLessThanOrEqual(
       parseFloat(await token(page, "--font-size-body", "font-size")),
     );
