@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 00:50 (UTC+07:00)
 - **Ảnh hưởng đến** Gộp hồ sơ, Cần xử lý.
-- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn.
+- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn. TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K22](P-K22-gop-ho-so-giu-du-truong.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md); **Mở khóa** —
@@ -25,8 +25,8 @@ Gộp «Ông lái đò» vào «Ông Sáu», lõi thấy một quan hệ vượt
 ## Bất biến
 
 1. Mở việc nằm trong cùng giao dịch với lượt gộp; Hoàn tác gộp thì việc đang mở của lượt đó tự đóng.
-2. Mô-đun nào giữ chỗ lệch thì chính mô-đun đó viết câu mô tả; Wiki không đọc bảng của mô-đun khác.
-3. Không mở hai việc cho cùng một chỗ của cùng một lượt gộp.
+2. Mô-đun nào giữ chỗ lệch thì chính mô-đun đó trả mã lý do và các tên; Wiki không đọc bảng của mô-đun khác, màn ghép câu.
+3. Mỗi chỗ lệch chỉ có **một** việc đang mở, kể cả qua nhiều lượt gộp: lượt sau cập nhật việc đó, Hoàn tác lượt sau thì việc về như sau lượt trước.
 
 ## Bảng ca
 
@@ -36,7 +36,8 @@ Gộp «Ông lái đò» vào «Ông Sáu», lõi thấy một quan hệ vượt
 | 2 | Bậc, kỹ năng còn kẹt ở hồ sơ cũ | — | mỗi thứ một việc, nêu tên bậc, tên kỹ năng |
 | 3 | Hoàn tác gộp; hoàn tác khi một việc đã «Đánh dấu xong» | — | việc đang mở tự đóng; việc đã xong giữ nguyên |
 | 4 | Gộp A vào B, B vào C | — | việc theo hồ sơ đang giữ |
-| 5 | Công cụ Quan hệ hoặc Mệnh đề đang tắt | — | việc ẩn theo luật sẵn có của Cần xử lý, bật lại thì hiện |
+| 5 | Tắt Mệnh đề, Quan hệ còn bật | — | việc của mệnh đề ẩn, việc của quan hệ vẫn hiện; bật lại thì hiện đủ |
+| 5b | Tắt Quan hệ | — | việc của quan hệ, bậc, kỹ năng ẩn theo công cụ của nó |
 | 6 | Gửi lại cùng `op_id`; ngắt giữa lượt | trước khi chốt | một bộ việc |
 | 7 | Thông báo sau khi gộp | — | «Đã gộp. 2 chỗ cần xem lại.» kèm nút «Xem», mở Cần xử lý đã lọc theo hồ sơ này |
 | 8 | Nhật ký gộp cũ, loại `Unknown` | — | không mở việc, không lỗi |
@@ -44,7 +45,7 @@ Gộp «Ông lái đò» vào «Ông Sáu», lõi thấy một quan hệ vượt
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/contracts/profile_merge.rs` (thêm câu mô tả vào mục cần xem), phần gộp ở `m02_wiki/lifecycle/`, `m03_rel/`, `m06_prop/`, `m07_facts/` (chỉ chỗ trả mục cần xem), `crates/lilikan-core/src/foundation/n2_library/review.rs` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại việc, phiếu cho phép); `src-tauri/src/wiki.rs`; `app/src/lib/features/review-queue/`, `app/src/lib/features/wiki-browse/` (thông báo), `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/contracts/profile_merge.rs` (thêm câu mô tả vào mục cần xem), phần gộp ở `m02_wiki/lifecycle/`, `m03_rel/`, `m06_prop/`, `m07_facts/` (chỉ chỗ trả mục cần xem), `crates/lilikan-core/src/foundation/n2_library/review.rs` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (ba loại việc: quan hệ, mệnh đề, bậc và kỹ năng, vì luật ẩn gắn mỗi loại với một công cụ; phiếu cho phép); `src-tauri/src/wiki.rs`; `app/src/lib/features/review-queue/`, `app/src/lib/features/wiki-browse/` (thông báo), `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 

@@ -362,7 +362,10 @@ fn conversion_reports_each_mark_on_its_own() {
             {"kind":"from_world","world_min":1e300},
         ]),
     );
-    assert_eq!(reasons[0], json!({"kind":"world","world_min":15000.5}));
+    assert_eq!(
+        reasons[0],
+        json!({"kind":"world","world_min":15000.5,"length_min":60.0})
+    );
     let reasons: Vec<_> = (1..6).map(|i| &reasons[i]["reason_key"]).collect();
     assert_eq!(
         reasons,
@@ -373,6 +376,30 @@ fn conversion_reports_each_mark_on_its_own() {
             "invalid",
             "out_of_range"
         ]
+    );
+    // P-G10: mỗi mốc tự chọn bậc nhỏ nhất, dạng và việc bỏ năm.
+    let labels = c.convert(
+        &calendar,
+        json!([
+            {"kind":"from_world","world_min":14400.5,"length_min":1440,"style":"short"},
+            {"kind":"from_world","world_min":15000.5,"min_level":"gio","style":"short",
+             "omit_same_year":true},
+            {"kind":"from_world","world_min":15000.5,"min_level":"nam"},
+            {"kind":"from_world","world_min":0,"min_level":"nam","length_min":1440},
+        ]),
+    );
+    let text: Vec<_> = (0..3).map(|i| &labels[i]["label"]).collect();
+    assert_eq!(
+        text,
+        [
+            "11 tháng Giêng năm 1",
+            "11 tháng Giêng · 10 giờ",
+            "năm 1 (Giáp Tý)"
+        ]
+    );
+    assert_eq!(
+        labels[3],
+        json!({"kind":"error","field":"length_min","reason_key":"invalid"})
     );
     items.push(json!({"kind":"from_world","world_min":0}));
     let error = c.fail("cal_convert", json!({"calendar_id":calendar,"items":items}));

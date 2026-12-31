@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7. Chủ dự án chốt 31/12 08:03, câu 30 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
+- **Cần có trước** [P-E40](P-E40-noi-man-lich.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 1–142 | 1–142 | 539 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 20–70 | 20–70 | 169 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 75–125 | 75–125 | 230 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 75–125 | 75–125 | 202 |
 | 4 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
 | 5 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
 

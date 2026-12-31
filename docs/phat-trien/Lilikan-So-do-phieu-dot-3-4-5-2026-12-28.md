@@ -188,6 +188,7 @@ graph LR
 | 2 | [P-G14](../phieu/P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Nhiều điều cùng lúc, chỉ trong Chương này (lõi) (thêm 30/12) | P-M85 |
 | 3 | [P-G71](../phieu/P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Bản ghi kề bên khi gỡ, sửa, cất Chương (lõi) (tách 31/12) | P-G14 |
 | 4 | [P-G13](../phieu/P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ một bước, báo khi dời Chương (lõi) (thêm 30/12) | P-E36 |
+| 4 | [P-G77](../phieu/P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) | Cất Chương thì mốc bậc, kỹ năng, quan hệ được lo (tách từ P-G13, 1/1) | P-G13, P-G71 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
@@ -243,6 +244,7 @@ graph LR
 | 2 | [P-G27](../phieu/P-G27-nguon-tim-theo-cong-cu.md) | Nguồn tìm theo công cụ (lõi) (thêm 30/12) | P-B87 |
 | 1 | [P-C40](../phieu/P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Thiết lập của Truyện; hoàn tác đổi công cụ (lõi) (gộp 30/12) | — |
 | 2 | [P-K22](../phieu/P-K22-gop-ho-so-giu-du-truong.md) | Gộp hồ sơ giữ đủ trường, chọn trường khi khác nhau (gộp 30/12) | P-K09, P-G32, P-E30 |
+| 3 | [P-K25](../phieu/P-K25-viec-can-xem-sau-khi-gop-ho-so.md) | Việc cần xem sau khi gộp hồ sơ (đợt 3, thêm 1/1) | P-K22, P-F67 |
 | 4 | [P-G21](../phieu/P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc ngoài Soạn thảo (thêm 30/12) | P-F49 |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu, chỉ mục khi mất điện (lõi) (gộp 30/12) | — |
 | 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |

@@ -683,6 +683,7 @@ test.describe("in the studio", () => {
         const [story] = state.stories;
         state.wiki = Array.from({ length: 600 }, (_, index) => ({
           other_names: [],
+          tags: [],
           id: `profile-${index + 1}`,
           scope_id: story.story.story_id,
           title: index === 599 ? "Quyên" : `Người ${index + 1}`,

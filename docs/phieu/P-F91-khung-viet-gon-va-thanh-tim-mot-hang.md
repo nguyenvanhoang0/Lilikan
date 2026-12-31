@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 422 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 413 |
-| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 137 |
+| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 477 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 438 |
+| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 141 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 36–75 | 36–75 | 104 |
 | 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 169 |
 | 6 | `app/src/lib/editor/FindBar.svelte` | dòng 378–451 | 378–451 | 133 |
 | 7 | `app/src/lib/ui/basic/LineGlyph.svelte` | dòng 1–81 | 1–81 | 363 |
-| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 | 10 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
 | 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 358 |
@@ -28,7 +28,7 @@
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
 | 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 259 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 195 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 276 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
 

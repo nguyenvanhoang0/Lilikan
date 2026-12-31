@@ -208,6 +208,7 @@
       shared,
       title: request.title,
       other_names: [],
+      tags: [],
       types: request.type_codes,
       summary: "",
       updated_utc_ms: 0,

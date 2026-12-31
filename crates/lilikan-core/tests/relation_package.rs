@@ -620,6 +620,10 @@ impl<F: Fn(&mut Value) + Send + Sync> PackageCodec for Altered<F> {
         }
         Ok(captured)
     }
+    // Thứ tự bản ghi trong gói theo cha của nó, nên phải giống bộ mã thật.
+    fn capture_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {
+        RelationPackageCodec.capture_parent(record)
+    }
 }
 
 // Nghiệm thu P-M84: ca 9. Kho nhập không có hàng nào của gói.

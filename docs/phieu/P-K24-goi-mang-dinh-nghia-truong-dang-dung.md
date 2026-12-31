@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 301 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 309 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 1–190 | 1–190 | 502 |
 | 3 | `docs/phieu/P-M34-codec-goi-wiki.md` | dòng 30–60 | 30–60 | 796 |
 

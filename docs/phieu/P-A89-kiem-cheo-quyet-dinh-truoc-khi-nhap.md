@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 33–94 | 33–94 | 211 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 136 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 88–120 | 88–120 | 115 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 160–190 | 160–190 | 111 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 160–190 | 160–190 | 147 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 145–205 | 145–205 | 370 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 80–125 | 80–125 | 117 |
 

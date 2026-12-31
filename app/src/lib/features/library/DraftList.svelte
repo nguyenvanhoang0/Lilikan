@@ -18,6 +18,8 @@
     docHref: (target: DocTarget) => string;
     // Dòng phụ dưới tên, đã dịch.
     note?: string;
+    // Câu khi chưa có bản thảo nào, đã dịch.
+    empty?: string;
     // Các lệnh ở cuối mỗi dòng (phiếu P-B60, P-E33). `index` là chỗ của dòng, để trả focus sau khi dòng rời danh sách.
     actions?: readonly {
       label: string;
@@ -26,7 +28,15 @@
     }[];
   }
 
-  let { library, home, first, docHref, note, actions = [] }: Props = $props();
+  let {
+    library,
+    home,
+    first,
+    docHref,
+    note,
+    empty = t("library.draft.none"),
+    actions = [],
+  }: Props = $props();
 
   let more = $state.raw<readonly Draft[]>([]);
   // Vị trí lượt kế và tổng theo lượt tải sau cùng; `null` là mới có lượt đầu.
@@ -75,7 +85,7 @@
 </script>
 
 {#if drafts.length === 0}
-  <p class="empty">{t("library.draft.none")}</p>
+  <p class="empty">{empty}</p>
 {:else}
   <ul bind:this={list}>
     {#each drafts as draft, index (draft.doc_id)}
