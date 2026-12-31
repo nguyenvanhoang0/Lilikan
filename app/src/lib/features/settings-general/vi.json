@@ -190,5 +190,5 @@
   "settings_general.title": "Cài đặt",
   "settings_general.write.restore_tabs": "Khôi phục tab khi mở lại",
   "settings_general.write.restore_tabs.description": "Tab, bố cục, tỷ lệ khung và vị trí lưu theo máy. Gói sao lưu không mang tab.",
-  "settings_general.write.summary": "Phông, cỡ chữ, chính tả, ngoặc, độ dài Chương, tab khi mở lại"
+  "settings_general.write.summary": "Phông, chính tả, tab"
 }
