@@ -16,8 +16,8 @@
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–528 | 1–528 | 2.068 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
 | 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 647 |
-| 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 429 |
-| 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 265 |
+| 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 445 |
+| 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 232 |
 | 6 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 171 |
 | 7 | `src-tauri/src/journal/worker.rs` | dòng 285–345 | 285–345 | 270 |
 | 8 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 88 |

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,11 +17,11 @@
 | 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
 | 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
 | 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 714–734 | 714–734 | 56 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 714–734 | 714–734 | 24 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 170–189 | 170–189 | 102 |
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
 | 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 834–847 | 834–847 | 38 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 834–847 | 834–847 | 54 |
 | 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 152 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 202–241 | 202–241 | 226 |
 | 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–32 | 22–32 | 57 |

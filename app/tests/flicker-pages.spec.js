@@ -383,18 +383,24 @@ test("P-E79 part 2 case 8: the Studio has the Chapter title from its first frame
   await expect(page.locator(".story .cover")).toBeVisible();
   await setLatency(page, 25);
   await startFrames(page, () => {
-    const bar = globalThis.document.querySelector(".studio > .bar");
-    return bar?.checkVisibility({ opacityProperty: true })
-      ? (bar.querySelector("#studio-title")?.textContent.trim() ?? "")
-      : null;
+    const { document } = globalThis;
+    const paper = document.querySelector("[data-paper-name]");
+    return {
+      bar: document.querySelector(".frame .title").textContent.trim(),
+      paper: paper?.checkVisibility({ opacityProperty: true })
+        ? paper.textContent.trim()
+        : null,
+    };
   });
   await go(page, STUDIO_HASH);
   await expect(page.locator("[data-frame] .ProseMirror").first()).toBeVisible();
   await page.waitForTimeout(300);
-  const titles = changes(await stopFrames(page)).filter(
-    (title) => title !== null,
-  );
-  expect(titles).toEqual(["Cầu Bến Gió"]);
+  const seen = changes(await stopFrames(page));
+  // Tên trên giấy và trên dải khung cửa sổ cùng đổi một nhịp, không qua «Đang viết» hay đường dẫn thiếu số Chương.
+  expect(seen).toHaveLength(2);
+  expect(seen[0].paper).toBeNull();
+  expect(seen[1].paper).toBe("Cầu Bến Gió");
+  expect(seen[1].bar).toMatch(/Chương \d+.*Cầu Bến Gió$/s);
 });
 
 // TL 31/12: từ lần mở thứ hai Lưu trữ không hiện chữ chờ, kể cả khi lệnh trễ 150 ms và cần ba lượt đọc nối nhau.
