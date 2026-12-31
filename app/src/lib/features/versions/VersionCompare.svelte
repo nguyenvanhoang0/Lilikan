@@ -20,6 +20,8 @@
   export interface VersionText {
     readonly version: DocVersionInfo;
     readonly content: JsonValue;
+    // Tên của mốc khi không phải bản mới nhất của phiên bản.
+    readonly name?: string;
   }
 
   interface Props {
@@ -154,8 +156,8 @@
     <div class="bar" role="region" aria-label={t("versions.compare.label")}>
       <b>
         {t("versions.compare.pair", {
-          before: versionNumber(before.version),
-          after: versionNumber(after.version),
+          before: before.name ?? versionNumber(before.version),
+          after: after.name ?? versionNumber(after.version),
         })}
       </b>
       {#if places.length === 0}
@@ -187,7 +189,7 @@
     </div>
     <div class="split two">
       <VersionPane
-        heading={versionName(before.version)}
+        heading={before.name ?? versionName(before.version)}
         content={before.content}
         marks={beforeMarks}
         {place}
@@ -195,7 +197,7 @@
         compared
       />
       <VersionPane
-        heading={versionName(after.version)}
+        heading={after.name ?? versionName(after.version)}
         content={after.content}
         marks={afterMarks}
         {place}

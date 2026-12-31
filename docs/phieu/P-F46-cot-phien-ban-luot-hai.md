@@ -102,4 +102,14 @@ Ghi đã gửi cho ai (P-F48).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** làm dở ở PR nháp #1678, dừng vì chạm mốc ngữ cảnh. Đã đọc 16/16. Phần đã làm có bộ thử xanh, đẩy được riêng.
+
+- **Xong:** ca 4, 5, 9, 11, 12, 12b, 13; lệnh `ver_set_working`; `ver_set_main` không dời chỗ viết.
+- **Chưa làm:** ca 1, 2, 3, 3b, 3c, 6, 7, 8, 14; ca 10 mới có ở hai lệnh của khung bản cũ, chưa có bộ thử riêng; ca so cầu mẫu với lõi thật; tệp nợ hình; ảnh chụp.
+- **Cách làm:** đặt bản chính không khép phiên viết nữa, nên con trỏ, chữ chưa lưu và Hoàn tác của trang còn. Tự lưu chen giữa thì đọc lại rồi đặt tiếp, tối đa 3 lượt. Tạo từ bản trên màn gửi thẳng `source_revision_id`, không dời chỗ viết trước; Hoàn tác về đúng mốc đang viết lúc trước.
+- **Điểm nối cho phần còn lại:** `LiveVersions.create/compareMark`, `MarkCommands.svelte` (hàng lệnh trên khung bản cũ). Ca 1 cần `opener` hoặc cách khác để biết phiên bản khi mở từ Tiến độ. Ca 3 đọc `pub_story_progress_get` ở app rồi đưa vào `VersionsPanel`, vì `versions/` không import `progress/`.
+- **Ca thử cũ đổi kỳ vọng** (đặt bản chính không dời chỗ viết): `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (`undo_after_leaving…`), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js`.
+- **Ngoài Phạm vi sửa, chỉ bộ thử:** `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`. Các ca này gửi `expected_rev` hoặc cần chỗ viết theo luật cũ.
+- **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên. Hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung, vì đầu khung hẹp không đủ chỗ.
+- **Câu hỏi cho TL:** (1) Mở v1 từ mục lục khi đang viết v2, Tạo v3 rồi Hoàn tác: nay về v2, theo dòng Ca 4 ở Hợp đồng. Có đúng ý không? (2) Đã bỏ v3 bằng Hoàn tác thì lõi cấp số kế tiếp là v4, còn hộp Tạo ghi «v3», vì danh sách không có số đã bỏ. Có cần lõi trả số kế tiếp không?
+- **Tiêu hao:** 1 phiên; ngữ cảnh ước lượng trên 150k; không đo được % hạn mức.

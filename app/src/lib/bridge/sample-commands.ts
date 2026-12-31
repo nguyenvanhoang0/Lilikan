@@ -87,7 +87,10 @@ import {
   restoreSample,
   sampleRevision,
   saveVersion,
+  renameSampleVersion,
   setSampleMain,
+  setSampleWorking,
+  undoSampleVersion,
   versionTip,
 } from "./sample-versions";
 import {
@@ -2485,6 +2488,14 @@ export function sampleCommands(
       ),
     verSetMain: (req) =>
       versionWrite(req.op_id, () => setSampleMain(findDoc(req), req, fail)),
+    verSetWorking: (req) =>
+      versionWrite(req.op_id, () => setSampleWorking(findDoc(req), req, fail)),
+    verCreateUndo: (req) =>
+      versionWrite(req.op_id, () => undoSampleVersion(findDoc(req), req, fail)),
+    verRename: (req) =>
+      versionWrite(req.op_id, () =>
+        renameSampleVersion(findDoc(req), req, fail),
+      ),
     verRestore: (req) =>
       versionWrite(req.op_id, () => restoreSample(findDoc(req), req, fail)),
     verCompare: (req) =>

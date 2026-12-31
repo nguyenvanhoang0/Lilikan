@@ -14,11 +14,13 @@
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
     createdText,
     markNames,
     shortMoment,
+    versionLabel,
     versionName,
     versionNumber,
   } from "./labels";
@@ -28,6 +30,7 @@
     canSetMain,
     lastEdited,
     newestFirst,
+    nextVersionNo,
     sessionMarks,
     workingVersionId,
   } from "./version-book";
@@ -47,7 +50,11 @@
     // Các phiên bản đang mở dòng «Các mốc».
     expanded?: SvelteSet<string>;
     // Tên trống thì là `null`.
-    oncreate: (label: string | null) => void;
+    oncreate: (label: string | null, kept?: string | null) => void;
+    // Có thì đổi được tên ngay ở hàng, bằng F2 hay ⋯.
+    onrename?: (versionId: string, label: string | null) => void;
+    // Có thì hàng của bản không đang viết có «Viết bản này».
+    onwork?: (versionId: string) => void;
     // `null` là để bản chính tự theo bản viết gần nhất.
     onsetmain: (versionId: string | null) => void;
     onopen: (versionId: string) => void;
@@ -70,6 +77,8 @@
     source,
     expanded = new SvelteSet(),
     oncreate,
+    onrename,
+    onwork,
     onsetmain,
     onopen,
     oncompare,
@@ -145,6 +154,81 @@
     onsetmain(null);
   }
 
+  // Phiên bản đang sửa tên tại hàng, và tên đang gõ.
+  let renaming = $state<string>();
+  let draftName = $state("");
+
+  async function startRename(version: DocVersionInfo): Promise<void> {
+    if (!onrename || readOnly || gone.has(version.version_id)) return;
+    draftName = versionLabel(version);
+    renaming = version.version_id;
+    // Menu ⋯ trả focus về nút của nó khi đóng, nên đợi xong mới vào ô.
+    await tick();
+    globalThis.requestAnimationFrame(() => {
+      const field = root?.querySelector<HTMLInputElement>("[data-rename]");
+      field?.focus();
+      field?.select();
+    });
+  }
+
+  function endRename(version: DocVersionInfo, save: boolean): void {
+    if (renaming !== version.version_id) return;
+    renaming = undefined;
+    const label = draftName.trim();
+    if (save && !readOnly && label !== versionLabel(version))
+      onrename?.(version.version_id, label || null);
+  }
+
+  async function onrenamekey(
+    event: KeyboardEvent,
+    version: DocVersionInfo,
+  ): Promise<void> {
+    if (isComposing(event)) return;
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    endRename(version, event.key === "Enter");
+    await tick();
+    rowOf(version.version_id)?.focus();
+  }
+
+  function onrowkey(event: KeyboardEvent, version: DocVersionInfo): void {
+    if (event.key !== "F2" || isComposing(event) || renaming !== undefined)
+      return;
+    event.preventDefault();
+    void startRename(version);
+  }
+
+  const menuOf = (version: DocVersionInfo) => [
+    ...(onrename
+      ? [
+          {
+            id: "rename",
+            label: t("versions.panel.rename"),
+            disabled: readOnly || gone.has(version.version_id),
+          },
+        ]
+      : []),
+    ...(!list.main_auto && version.version_id === list.main_version_id
+      ? [
+          {
+            id: "auto",
+            label: t("versions.panel.main_follow"),
+            disabled: readOnly,
+          },
+        ]
+      : []),
+  ];
+
+  // Nút vừa bấm biến mất cùng lượt ghi: để focus ở hàng như `submitMain`.
+  async function workOn(versionId: string): Promise<void> {
+    rowOf(versionId)?.focus();
+    await run((id) => onwork?.(id), versionId);
+  }
+
+  const rowOf = (versionId: string) =>
+    root?.querySelector<HTMLElement>(`[data-version="${versionId}"]`);
+
   function askMain(version: DocVersionInfo): void {
     target = version;
     settingMain = true;
@@ -174,14 +258,28 @@
         {@const current = id === workingId}
         {@const missing = gone.has(id)}
         {@const edited = lastEdited(list, id)}
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions (F2 đổi tên từ bất cứ nút nào của hàng; ⋯ vẫn có lệnh riêng.) -->
         <li
           data-version={id}
           class:current
           tabindex="-1"
           aria-current={current || undefined}
+          onkeydown={(event) => onrowkey(event, version)}
         >
           <div class="head">
-            <b>{versionName(version)}</b>
+            {#if renaming === id}
+              <input
+                data-rename
+                aria-label={t("versions.panel.rename_label", {
+                  version: versionNumber(version),
+                })}
+                bind:value={draftName}
+                onkeydown={(event) => void onrenamekey(event, version)}
+                onblur={() => endRename(version, true)}
+              />
+            {:else}
+              <b>{versionName(version)}</b>
+            {/if}
             <!-- Hai nhãn là hai phần riêng của hàng: gộp lại thì phông rộng đẩy cả cụm xuống, thành ba dòng (P-F69). -->
             {#if id === list.main_version_id}
               <span class="tag">
@@ -195,20 +293,17 @@
             {#if current}
               <span class="tag">{t("versions.panel.working")}</span>
             {/if}
-            {#if !list.main_auto && id === list.main_version_id}
+            {#if menuOf(version).length > 0}
               <MenuButton
-                items={[
-                  {
-                    id: "auto",
-                    label: t("versions.panel.main_follow"),
-                    disabled: readOnly,
-                  },
-                ]}
+                items={menuOf(version)}
                 label={t("versions.panel.menu", {
                   version: versionNumber(version),
                 })}
                 variant="quiet"
-                onselect={() => void followLast(id)}
+                onselect={(item) =>
+                  void (item === "rename"
+                    ? startRename(version)
+                    : followLast(id))}
               >
                 ⋯
               </MenuButton>
@@ -246,6 +341,15 @@
                   label={t("versions.panel.set_main")}
                   disabled={readOnly || missing}
                   onclick={() => askMain(version)}
+                />
+              </span>
+            {/if}
+            {#if onwork && !current}
+              <span data-command="work">
+                <Button
+                  label={t("versions.panel.write_here")}
+                  disabled={readOnly || missing}
+                  onclick={() => void workOn(id)}
                 />
               </span>
             {/if}
@@ -295,6 +399,7 @@
     {docTitle}
     source={copied}
     sourceWorking={copied === working}
+    nextNumber={nextVersionNo(list)}
     {oncreate}
   />
 {/if}
@@ -410,6 +515,21 @@
   b {
     font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
+  }
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0 var(--space-1);
+    border: var(--border-width) solid var(--color-control-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .actions {

@@ -1,25 +1,30 @@
-// Một lượt ghi phiên bản (phiếu P-E25): Tạo, Đặt làm bản chính, Khôi phục và Hoàn tác đi chung một thứ tự.
+// Một lượt ghi phiên bản (phiếu P-E25, P-F46): Tạo, Viết bản này, Khôi phục và Hoàn tác đi chung một thứ tự.
 //   1. khép phiên viết; lưu lỗi thì dừng, chưa ghi gì;
-//   2. đọc `ver_list`; bản trên màn khác bản đang viết thì đưa bản đang viết về bản trên màn;
+//   2. đọc `ver_list`; khôi phục mà bản trên màn khác bản đang viết thì đưa chỗ viết về bản trên màn;
 //   3. gửi lệnh ghi;
 //   4. dời điểm Viết tiếp sang bản mới;
 //   5. mở lại khung, kể cả khi ghi lỗi.
-// Thử lại gửi đúng yêu cầu đầu: lượt trước có thể đã ghi xong mà mất phản hồi.
+// Đặt làm bản chính không dời chỗ viết, nên không khép phiên: con trỏ, chữ chưa lưu và lượt hoàn tác của trang còn
+// nguyên. Thử lại gửi đúng yêu cầu đầu: lượt trước có thể đã ghi xong mà mất phản hồi.
 import { newOpId } from "../../bridge/commands";
 import type {
   edResumeSet,
   verCreate,
+  verCreateUndo,
   verList,
   verRestore,
   verSetMain,
+  verSetWorking,
 } from "../../bridge/gen/commands";
 import type { AppError } from "../../types/gen/AppError";
 import { ERROR_RETRY } from "../../types/gen/codes";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { VerCreateReq } from "../../types/gen/VerCreateReq";
+import type { VerCreateUndoReq } from "../../types/gen/VerCreateUndoReq";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
+import type { VerSetWorkingReq } from "../../types/gen/VerSetWorkingReq";
 import {
   canResend,
   TIMED_OUT,
@@ -31,16 +36,30 @@ import { setResumePoint, WORKSPACE_KEY } from "../../workspace/writing-session";
 import { versionOf, workingVersionId } from "./version-book";
 
 export type VersionAction =
-  // Nguồn là bản đang viết; tên trống thì là `null`.
-  | { readonly kind: "create"; readonly label: string | null }
+  // Nguồn trống là bản đang hiện trên màn; tên trống thì là `null`.
+  | {
+      readonly kind: "create";
+      readonly label: string | null;
+      readonly sourceRevisionId?: string;
+    }
+  // `returnRevisionId`: mốc đang viết trước lúc tạo.
+  | {
+      readonly kind: "undo_create";
+      readonly versionId: string;
+      readonly returnRevisionId: string;
+    }
   // `null` là để bản chính tự động.
   | { readonly kind: "set_main"; readonly versionId: string | null }
+  // Dời chỗ viết, bản chính giữ nguyên.
+  | { readonly kind: "set_working"; readonly versionId: string }
   | { readonly kind: "restore"; readonly revisionId: string };
 
 export interface VersionWriteCommands {
   readonly verList: typeof verList;
   readonly verCreate: typeof verCreate;
+  readonly verCreateUndo: typeof verCreateUndo;
   readonly verSetMain: typeof verSetMain;
+  readonly verSetWorking: typeof verSetWorking;
   readonly verRestore: typeof verRestore;
   readonly edResumeSet: typeof edResumeSet;
 }
@@ -61,7 +80,9 @@ export interface VersionWriteHost {
 
 type Request =
   | { readonly kind: "create"; readonly req: VerCreateReq }
+  | { readonly kind: "undo_create"; readonly req: VerCreateUndoReq }
   | { readonly kind: "set_main"; readonly req: VerSetMainReq }
+  | { readonly kind: "set_working"; readonly req: VerSetWorkingReq }
   | { readonly kind: "restore"; readonly req: VerRestoreReq };
 
 export type VersionWriteResult =
@@ -101,8 +122,12 @@ function send(
   switch (request.kind) {
     case "create":
       return answered(commands.verCreate(request.req));
+    case "undo_create":
+      return answered(commands.verCreateUndo(request.req));
     case "set_main":
       return answered(commands.verSetMain(request.req));
+    case "set_working":
+      return answered(commands.verSetWorking(request.req));
     case "restore":
       return answered(commands.verRestore(request.req));
   }
@@ -117,24 +142,26 @@ function landed({ kind, req }: Request, list: VerListRes): boolean {
       return list.revisions.some(
         ({ revision_id }) => revision_id === req.op_id,
       );
-    case "set_main": {
-      const main = versionOf(list, list.main_version_id);
+    case "undo_create":
+      return versionOf(list, req.version_id) === undefined;
+    case "set_main":
       return (
         list.main_auto === (req.version_id === null) &&
-        (req.version_id === null || req.version_id === list.main_version_id) &&
-        main?.tip_revision_id === list.working_revision_id
+        (req.version_id === null || req.version_id === list.main_version_id)
       );
-    }
+    case "set_working":
+      return workingVersionId(list) === req.version_id;
   }
 }
 
-function undoOf(
-  action: VersionAction,
-  before: VerListRes,
-): VersionAction | null {
-  switch (action.kind) {
+function undoOf(request: Request, before: VerListRes): VersionAction | null {
+  switch (request.kind) {
     case "create":
-      return null;
+      return {
+        kind: "undo_create",
+        versionId: request.req.op_id,
+        returnRevisionId: before.working_revision_id,
+      };
     case "set_main":
       // Gửi ID khi trước đó tự động sẽ tắt chế độ tự động.
       return {
@@ -143,33 +170,67 @@ function undoOf(
       };
     case "restore":
       return { kind: "restore", revisionId: before.working_revision_id };
+    case "undo_create":
+    case "set_working":
+      return null;
   }
 }
 
 function requestOf(
   action: VersionAction,
   { context_id, doc_id }: DocTarget,
-  expected_rev: string,
+  list: VerListRes,
+  shown: string | undefined,
 ): Request {
-  const head = { op_id: newOpId(), context_id, doc_id, expected_rev };
+  const head = { op_id: newOpId(), context_id, doc_id };
+  const expected_rev = list.working_revision_id;
   switch (action.kind) {
-    case "create":
+    case "create": {
+      // Mở từ mục lục thì màn hiện bản chính còn chỗ viết ở bản khác: chép đúng bản tác giả đang thấy.
+      const seen = shown === workingVersionId(list) ? undefined : shown;
+      const source_revision_id =
+        action.sourceRevisionId ??
+        versionOf(list, seen ?? "")?.tip_revision_id ??
+        null;
       return {
         kind: "create",
-        req: { ...head, source_revision_id: null, label: action.label },
+        req: { ...head, expected_rev, source_revision_id, label: action.label },
+      };
+    }
+    case "undo_create":
+      return {
+        kind: "undo_create",
+        req: {
+          ...head,
+          version_id: action.versionId,
+          return_revision_id: action.returnRevisionId,
+        },
       };
     case "set_main":
       return {
         kind: "set_main",
-        req: { ...head, version_id: action.versionId },
+        req: { ...head, expected_rev, version_id: action.versionId },
+      };
+    case "set_working":
+      return {
+        kind: "set_working",
+        req: { ...head, expected_rev, version_id: action.versionId },
       };
     case "restore":
       return {
         kind: "restore",
-        req: { ...head, source_revision_id: action.revisionId },
+        req: { ...head, expected_rev, source_revision_id: action.revisionId },
       };
   }
 }
+
+interface Prepared {
+  readonly request: Request;
+  readonly undo: VersionAction | null;
+}
+
+// Tự lưu có thể xen giữa lúc đọc danh sách và lúc đặt bản chính; đọc lại rồi gửi tiếp chừng này lượt.
+const MAIN_TRIES = 3;
 
 export class VersionWriter {
   readonly #host: VersionWriteHost;
@@ -181,33 +242,52 @@ export class VersionWriter {
 
   // Có lượt ghi đang chạy thì trả kết quả của lượt đó, không ghi thêm.
   run(action: VersionAction): Promise<VersionWriteResult> {
-    return this.#once(action.kind === "restore", async () => {
-      const before = await this.#align();
-      const request = requestOf(
-        action,
-        this.#host.target,
-        before.working_revision_id,
-      );
-      return { request, undo: undoOf(action, before) };
-    });
+    return this.#once(() =>
+      action.kind === "set_main"
+        ? this.#choose(() => this.#prepare(action))
+        : this.#go(action.kind === "restore", () => this.#prepare(action)),
+    );
   }
 
-  #once(
-    keepMark: boolean,
-    prepare: () => Promise<{ request: Request; undo: VersionAction | null }>,
-  ): Promise<VersionWriteResult> {
-    this.#running ??= this.#go(keepMark, prepare).finally(() => {
+  #once(go: () => Promise<VersionWriteResult>): Promise<VersionWriteResult> {
+    this.#running ??= go().finally(() => {
       this.#running = null;
     });
     return this.#running;
   }
 
+  async #prepare(action: VersionAction): Promise<Prepared> {
+    const list =
+      action.kind === "restore" ? await this.#align() : await this.#list();
+    const { target, shownVersionId } = this.#host;
+    const request = requestOf(action, target, list, shownVersionId());
+    return { request, undo: undoOf(request, list) };
+  }
+
+  // Đặt bản chính: phiên viết vẫn mở, khung không dựng lại.
+  async #choose(prepare: () => Promise<Prepared>): Promise<VersionWriteResult> {
+    for (let left = MAIN_TRIES; ; left -= 1) {
+      let ready: Prepared | null = null;
+      try {
+        ready = await prepare();
+        const list = await this.#write(ready.request);
+        return { status: "done", list, undo: ready.undo };
+      } catch (reason) {
+        const error = toAppError(reason);
+        if (error.code === "conflict.stale" && left > 1) continue;
+        return this.#failed(error, ready, (sent) =>
+          this.#choose(() => Promise.resolve(sent)),
+        );
+      }
+    }
+  }
+
   async #go(
     keepMark: boolean,
-    prepare: () => Promise<{ request: Request; undo: VersionAction | null }>,
+    prepare: () => Promise<Prepared>,
   ): Promise<VersionWriteResult> {
     const host = this.#host;
-    let ready: Awaited<ReturnType<typeof prepare>> | null = null;
+    let ready: Prepared | null = null;
     let ended = false;
     try {
       ended = await host.endSession(keepMark);
@@ -218,16 +298,25 @@ export class VersionWriter {
       if (list) await this.#moveResume(list, caret);
       return { status: "done", list, undo: ready.undo };
     } catch (reason) {
-      const error = toAppError(reason);
-      const sent = canResend(error) ? ready : null;
-      return {
-        status: "failed",
-        error,
-        retry: sent && (() => this.#once(false, () => Promise.resolve(sent))),
-      };
+      return this.#failed(toAppError(reason), ready, (sent) =>
+        this.#go(false, () => Promise.resolve(sent)),
+      );
     } finally {
       if (ended) await host.reopen();
     }
+  }
+
+  #failed(
+    error: AppError,
+    ready: Prepared | null,
+    again: (sent: Prepared) => Promise<VersionWriteResult>,
+  ): VersionWriteResult {
+    const sent = canResend(error) ? ready : null;
+    return {
+      status: "failed",
+      error,
+      retry: sent && (() => this.#once(() => again(sent))),
+    };
   }
 
   // Trả danh sách sau khi ghi; `null` khi ghi xong mà không đọc lại được.
@@ -247,26 +336,23 @@ export class VersionWriter {
     return answered(commands.verList(target));
   }
 
-  // Mở từ mục lục thì màn hiện bản chính còn bản đang viết có thể là bản khác. Đặt lại đúng thiết lập bản chính
-  // hiện có chỉ dời chỗ viết về bản chính, để lượt ghi áp vào bản tác giả đang thấy.
+  // Mở từ mục lục thì màn hiện bản chính còn bản đang viết có thể là bản khác: dời chỗ viết sang bản trên màn, để
+  // khôi phục ghi vào bản tác giả đang thấy.
   async #align(): Promise<VerListRes> {
     const { commands, target, shownVersionId } = this.#host;
     const list = await this.#list();
     const shown = shownVersionId();
     if (shown === undefined || shown === workingVersionId(list)) return list;
     await answered(
-      commands.verSetMain({
+      commands.verSetWorking({
         op_id: newOpId(),
-        ...target,
+        context_id: target.context_id,
+        doc_id: target.doc_id,
         expected_rev: list.working_revision_id,
-        version_id: list.main_auto ? null : list.main_version_id,
+        version_id: shown,
       }),
     );
-    const aligned = await this.#list();
-    // Bản trên màn không còn là bản chính: mở lại cho tác giả thấy bản đang viết, không ghi vào bản khuất.
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Đi chung nhánh lỗi với AppError của lõi.
-    if (shown !== workingVersionId(aligned)) throw appError("conflict.stale");
-    return aligned;
+    return this.#list();
   }
 
   async #moveResume(list: VerListRes, caret: Caret | null): Promise<void> {

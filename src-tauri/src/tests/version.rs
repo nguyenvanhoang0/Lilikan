@@ -253,6 +253,14 @@ impl Fixture {
         )
     }
 
+    fn ver_set_working(&self, expected_rev: &Value, version_id: &Value) -> Value {
+        self.app.call(
+            "ver_set_working",
+            json!({ "op_id": op(), "context_id": self.context, "doc_id": self.doc,
+                    "expected_rev": expected_rev, "version_id": version_id }),
+        )
+    }
+
     fn ver_set_main(&self, expected_rev: &Value, version_id: Option<&Value>) -> Value {
         self.app.call(
             "ver_set_main",
@@ -833,7 +841,10 @@ fn case_6_replays_and_version_switch_keep_new_grant() {
 
     for target in [Some(&v2), Some(&v1), None] {
         let head = f.ver_list()["working_revision_id"].clone();
-        f.ver_set_main(&head, target);
+        match target {
+            Some(version) => f.ver_set_working(&head, version),
+            None => f.ver_set_main(&head, None),
+        };
         assert_ne!(
             f.ver_list()["working_revision_id"],
             r1,
@@ -883,7 +894,8 @@ fn case_7_create_and_set_main_updates_version_list() {
     let list_manual = f.ver_list();
     assert_eq!(list_manual["main_version_id"], v1);
     assert_eq!(list_manual["main_auto"], false);
-    assert_eq!(list_manual["working_revision_id"], r1);
+    // Đặt bản chính không dời chỗ viết (P-F46, ca 12).
+    assert_eq!(list_manual["working_revision_id"], r2_initial);
 
     // Non-tip ancestor trả `conflict.stale`; tip `v2` vẫn lưu được theo P-A61 (Bất biến 7):
     // tip `v2` nhận chữ mới, tip `v1` giữ nguyên `r1`.
@@ -948,7 +960,7 @@ fn case_8_compare_and_pruned_revision() {
     assert_eq!(error["code"], "notfound.object");
 }
 
-// Ca 9 (+ điều kiện 2): từng lệnh ghi (`ver_create`, `ver_set_main`, `ver_restore` tươi, `ver_restore` gửi lại)
+// Ca 9 (+ điều kiện 2): từng lệnh ghi (`ver_create`, `ver_set_main`, `ver_set_working`, `ver_restore` tươi, `ver_restore` gửi lại)
 // đều kích hoạt lượt sao lưu tự động khi rời Studio trong phiên mới.
 #[test]
 fn case_9_each_version_mutation_triggers_automatic_backup() {
@@ -975,18 +987,22 @@ fn case_9_each_version_mutation_triggers_automatic_backup() {
     assert_eq!(f.counter.calls.load(Ordering::Acquire), 1);
     assert_eq!(f.backup_policies(), vec!["session_end", "session_end"]);
 
-    // 3. `ver_restore` (tươi)
+    // 3. `ver_set_working`
+    f.reopen();
+    f.ver_set_working(&r_v2, &v1);
+    f.leave_studio_and_wait();
+    assert_eq!(f.counter.calls.load(Ordering::Acquire), 1);
+    assert_eq!(f.backup_policies(), vec!["session_end"; 3]);
+
+    // 4. `ver_restore` (tươi)
     f.reopen();
     let restore_op = op();
     let restored = f.ver_restore(&restore_op, &r2, &r1);
     f.leave_studio_and_wait();
     assert_eq!(f.counter.calls.load(Ordering::Acquire), 1);
-    assert_eq!(
-        f.backup_policies(),
-        vec!["session_end", "session_end", "session_end"]
-    );
+    assert_eq!(f.backup_policies(), vec!["session_end"; 4]);
 
-    // 4. `ver_restore` (gửi lại cùng `op_id`): đổi sang nơi lưu mới vì `commit_seq` không đổi sau lượt gửi lại,
+    // 5. `ver_restore` (gửi lại cùng `op_id`): đổi sang nơi lưu mới vì `commit_seq` không đổi sau lượt gửi lại,
     // nếu không `is_covered` của N1 sẽ bỏ qua trước khi chạy `capture`.
     f.reopen();
     let replay_backup = f._root.path().join("backup-replay");
@@ -1003,14 +1019,11 @@ fn case_9_each_version_mutation_triggers_automatic_backup() {
     assert_eq!(f.ver_restore(&restore_op, &r2, &r1), restored);
     f.leave_studio_and_wait();
     assert_eq!(f.counter.calls.load(Ordering::Acquire), 1);
-    assert_eq!(
-        f.backup_policies(),
-        vec!["session_end", "session_end", "session_end", "session_end"]
-    );
+    assert_eq!(f.backup_policies(), vec!["session_end"; 5]);
 }
 
 // Ca 10: kho chỉ đọc cho phép đọc nhưng từ chối ghi bằng `vault.read_only`; Doc lưu trữ trả `notfound.archived`;
-// Doc thiếu trả `notfound.object` trên cả tám lệnh.
+// Doc thiếu trả `notfound.object` trên cả chín lệnh.
 #[test]
 fn case_10_read_only_archived_and_missing_errors() {
     let mut f = Fixture::new();
@@ -1036,6 +1049,11 @@ fn case_10_read_only_archived_and_missing_errors() {
                     "expected_rev": r2, "version_id": v1 }),
         ),
         (
+            "ver_set_working",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                    "expected_rev": r2, "version_id": v1 }),
+        ),
+        (
             "ver_restore",
             json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
                     "expected_rev": r2, "source_revision_id": r1 }),
@@ -1055,7 +1073,7 @@ fn case_10_read_only_archived_and_missing_errors() {
         assert_eq!(error["code"], "vault.read_only", "{cmd}: {error}");
     }
 
-    // Doc lưu trữ: cả tám lệnh trả `notfound.archived`.
+    // Doc lưu trữ: cả chín lệnh trả `notfound.archived`.
     let archived = Fixture::new();
     let a_open = archived.open_doc();
     let a_r1 = archived.save_paragraphs(&a_open["revision_id"], "manual", &[("p1", "Lưu trữ")])["revision_id"].clone();
@@ -1063,7 +1081,7 @@ fn case_10_read_only_archived_and_missing_errors() {
     archived.archive_doc();
     assert_all_return(&archived, &archived.doc, &a_r1, &a_v1, "notfound.archived");
 
-    // Doc không tồn tại: cả tám lệnh trả `notfound.object`.
+    // Doc không tồn tại: cả chín lệnh trả `notfound.object`.
     let missing_doc = json!(Uuid::new_v4());
     assert_all_return(&archived, &missing_doc, &a_r1, &a_v1, "notfound.object");
 }
@@ -1081,6 +1099,11 @@ fn assert_all_return(f: &Fixture, doc: &Value, rev: &Value, version: &Value, cod
         ),
         (
             "ver_set_main",
+            json!({ "op_id": op(), "context_id": f.context, "doc_id": doc,
+                    "expected_rev": rev, "version_id": version }),
+        ),
+        (
+            "ver_set_working",
             json!({ "op_id": op(), "context_id": f.context, "doc_id": doc,
                     "expected_rev": rev, "version_id": version }),
         ),
@@ -1174,8 +1197,7 @@ fn typing_after_create_goes_to_the_new_version() {
     assert_eq!(version_tip(&list, &opened["version_id"]), r1);
 }
 
-// P-E25, ca 3, 4: màn hiện bản chính v1 còn bản đang viết là v2. Đặt lại đúng thiết lập bản chính hiện có đưa chỗ
-// viết về v1 mà không đổi bản chính; khôi phục sau đó ghi vào v1, v2 còn nguyên.
+// P-E25, ca 3, 4: màn hiện bản chính v1 còn bản đang viết là v2. `ver_set_working` đưa chỗ viết về v1 (P-F46) mà không đổi bản chính; khôi phục sau đó ghi vào v1, v2 còn nguyên.
 #[test]
 fn realigning_moves_writing_to_the_shown_main_version() {
     let f = Fixture::new();
@@ -1194,7 +1216,11 @@ fn realigning_moves_writing_to_the_shown_main_version() {
         .clone();
     assert_eq!(f.open_doc()["version_id"], v1);
 
-    f.ver_set_main(&tip2, Some(&v1));
+    let moved = f.ver_set_working(&tip2, &v1);
+    assert_eq!(
+        moved,
+        json!({ "version_id": v1, "working_revision_id": r1 })
+    );
     let list = f.ver_list();
     assert_eq!(list["working_revision_id"], r1);
     assert_eq!(list["main_version_id"], v1);
@@ -1205,6 +1231,43 @@ fn realigning_moves_writing_to_the_shown_main_version() {
     assert_eq!(reopened["version_id"], v1);
     assert_eq!(reopened["content"], paragraphs_content(&[("p1", "Hai")]));
     assert_eq!(version_tip(&f.ver_list(), &v2), tip2);
+}
+
+// P-F46, ca 12, 12b: đặt v1 làm bản chính khi đang viết v2; gõ tiếp, khôi phục, tạo rồi hoàn tác đều ở v2, mở lại vẫn v2.
+#[test]
+fn choosing_main_leaves_the_writer_in_the_same_version() {
+    let mut f = Fixture::new();
+    let opened = f.open_doc();
+    let v1 = opened["version_id"].clone();
+    let r1 = f.save_paragraphs(&opened["revision_id"], "manual", &[("p1", "Một")])["revision_id"]
+        .clone();
+    let v2 = f.ver_create(&op(), &r1, None, None)["version_id"].clone();
+    let tip2 = f.save_paragraphs(
+        &f.reopen_working()["revision_id"],
+        "manual",
+        &[("p1", "Hai")],
+    )["revision_id"]
+        .clone();
+    f.ver_set_main(&tip2, Some(&v1));
+    // Quyền sửa còn nguyên: không mở lại bài mà vẫn lưu được.
+    let typed = f.save_paragraphs(&tip2, "auto", &[("p1", "Hai thêm")])["revision_id"].clone();
+    let restored = f.ver_restore(&op(), &typed, &tip2);
+    assert_eq!(restored["version_id"], v2);
+    let made = f.ver_create(&op(), &restored["revision_id"], None, None);
+    let undone = f.app.call(
+        "ver_create_undo",
+        json!({ "op_id": op(), "context_id": f.context, "doc_id": f.doc,
+                "version_id": made["version_id"],
+                "return_revision_id": restored["revision_id"] }),
+    );
+    assert_eq!(undone["working_version_id"], v2);
+
+    f.reopen();
+    let list = f.ver_list();
+    assert_eq!(list["main_version_id"], v1);
+    assert_eq!(list["main_auto"], false);
+    assert_eq!(f.reopen_working()["version_id"], v2);
+    assert_eq!(version_tip(&list, &v1), r1);
 }
 
 /// Đi hết Mục tiêu của P-E25 qua lệnh thật, kể cả mốc thêm cho bản đã tự lưu xong trước khi khôi phục.

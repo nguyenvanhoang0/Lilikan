@@ -11,6 +11,7 @@ import {
   newestFirst,
   recordWrite,
   setMain,
+  setWorking,
   tipContent,
   workingVersionId,
 } from "./version-book.ts";
@@ -114,15 +115,16 @@ test("the automatic main version follows only new text, a chosen one never moves
   assert.deepEqual(tipContent(chosen, "v1"), V1);
 });
 
-test("setting the main version moves writing there, also when it is undone", () => {
+test("setting the main version leaves the writing place alone, moving it leaves the main version alone", () => {
   const set = setMain(write(create(book(false), 2)), "v2");
   assert.deepEqual(marks(set), ["v2", false, "v2"]);
-  assert.deepEqual(marks(setMain(set, "v1")), ["v1", false, "v1"]);
+  assert.deepEqual(marks(setMain(set, "v1")), ["v1", false, "v2"]);
+  assert.deepEqual(marks(setWorking(set, "v1")), ["v2", false, "v1"]);
 });
 
 test("back to automatic picks the version with the last written text", () => {
   const copied = setMain(create(book(true), 2), "v2");
-  assert.deepEqual(marks(setMain(copied, null)), ["v1", true, "v1"]);
+  assert.deepEqual(marks(setMain(copied, null)), ["v1", true, "v2"]);
   const written = setMain(write(create(book(true), 2)), "v2");
   assert.deepEqual(marks(setMain(written, null)), ["v2", true, "v2"]);
 });

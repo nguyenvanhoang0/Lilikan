@@ -65,6 +65,10 @@ export function canSetMain(list: VerListRes, versionId: string): boolean {
   return list.main_auto || list.main_version_id !== versionId;
 }
 
+// Số của phiên bản sắp tạo. Lõi có thể cấp số lớn hơn khi một phiên bản mới hơn đã bị bỏ.
+export const nextVersionNo = (list: VerListRes): number =>
+  Math.max(0, ...list.versions.map((item) => item.version_no)) + 1;
+
 export function tipContent(book: VersionBook, versionId: string): JsonValue {
   const tip = versionOf(book.list, versionId)?.tip_revision_id;
   return (tip === undefined ? undefined : book.contents[tip]) ?? null;
@@ -74,20 +78,22 @@ interface NewVersion {
   readonly version_id: string;
   readonly revision_id: string;
   readonly label: string | null;
+  // Mốc được chép; không có thì là bản đang viết.
+  readonly source?: string | null;
   readonly now: number;
 }
 
-// Bản sao của bản đang viết, và chỗ viết chuyển sang đó. Chép không tính là ghi nội dung, nên bản chính tự động
+// Bản sao của mốc nguồn, và chỗ viết chuyển sang đó. Chép không tính là ghi nội dung, nên bản chính tự động
 // chưa đổi cho tới khi có chữ mới.
 export function createVersion(
   book: VersionBook,
-  { version_id, revision_id, label, now }: NewVersion,
+  { version_id, revision_id, label, source: chosen, now }: NewVersion,
 ): VersionBook {
   const { list, contents } = book;
-  const source = list.working_revision_id;
+  const source = chosen ?? list.working_revision_id;
   const version: DocVersionInfo = {
     version_id,
-    version_no: Math.max(0, ...list.versions.map((v) => v.version_no)) + 1,
+    version_no: nextVersionNo(list),
     label,
     source_revision_id: source,
     tip_revision_id: revision_id,
@@ -144,7 +150,7 @@ export function recordWrite(
   };
 }
 
-// `null` bật lại tự động: bản chính là bản có lần ghi nội dung cuối. Chỗ đang viết luôn sang bản chính.
+// `null` bật lại tự động: bản chính là bản có lần ghi nội dung cuối. Chỗ đang viết giữ nguyên (P-F46).
 export function setMain(
   book: VersionBook,
   versionId: string | null,
@@ -156,15 +162,65 @@ export function setMain(
       ? list.main_version_id
       : (list.revisions.findLast((item) => item.is_content_write)?.version_id ??
         list.main_version_id));
-  const tip = versionOf(list, main)?.tip_revision_id;
+  if (!versionOf(list, main)) return book;
+  return {
+    ...book,
+    list: { ...list, main_version_id: main, main_auto: versionId === null },
+  };
+}
+
+// Dời chỗ viết sang một phiên bản, bản chính giữ nguyên.
+export function setWorking(book: VersionBook, versionId: string): VersionBook {
+  const tip = versionOf(book.list, versionId)?.tip_revision_id;
   if (tip === undefined) return book;
+  return { ...book, list: { ...book.list, working_revision_id: tip } };
+}
+
+// Phiên bản vừa tạo, chưa có chữ mới và chưa là bản chính: còn bỏ đi được.
+export function isUntouched(list: VerListRes, versionId: string): boolean {
+  return (
+    list.main_version_id !== versionId &&
+    !list.revisions.some(
+      (item) => item.version_id === versionId && item.is_content_write,
+    )
+  );
+}
+
+export function removeVersion(
+  book: VersionBook,
+  versionId: string,
+  returnRevisionId: string,
+): VersionBook {
+  const { list } = book;
   return {
     ...book,
     list: {
       ...list,
-      main_version_id: main,
-      main_auto: versionId === null,
-      working_revision_id: tip,
+      working_revision_id:
+        workingVersionId(list) === versionId
+          ? returnRevisionId
+          : list.working_revision_id,
+      versions: list.versions.filter((item) => item.version_id !== versionId),
+      revisions: list.revisions.filter((item) => item.version_id !== versionId),
+      checkpoints: list.checkpoints.filter(
+        (item) => item.version_id !== versionId,
+      ),
+    },
+  };
+}
+
+export function renameVersion(
+  book: VersionBook,
+  versionId: string,
+  label: string | null,
+): VersionBook {
+  return {
+    ...book,
+    list: {
+      ...book.list,
+      versions: book.list.versions.map((item) =>
+        item.version_id === versionId ? { ...item, label } : item,
+      ),
     },
   };
 }

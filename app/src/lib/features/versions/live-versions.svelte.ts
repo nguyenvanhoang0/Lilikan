@@ -13,8 +13,15 @@ import type { VerListRes } from "../../types/gen/VerListRes";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
 import { markNames, versionLabel, versionName, versionNumber } from "./labels";
 import type { OpenedRow } from "./return-focus";
-import { sessionMarks, versionOf, workingVersionId } from "./version-book";
 import {
+  isUntouched,
+  sessionMarks,
+  versionOf,
+  workingVersionId,
+} from "./version-book";
+import { newOpId } from "../../bridge/commands";
+import {
+  answered,
   VersionWriter,
   type VersionAction,
   type VersionWriteHost,
@@ -74,6 +81,13 @@ export class LiveVersions {
   writes = $state(0);
   failure = $state.raw<WriteFailure | null>(null);
   #undoable: ToastRequest | undefined;
+  // Phiên bản mà Hoàn tác đang chờ sẽ bỏ, và tên cũ của bản được chép nếu lượt tạo đã đổi.
+  #created:
+    | {
+        readonly versionId: string;
+        renamed?: { readonly versionId: string; readonly label: string | null };
+      }
+    | undefined;
   #left = false;
 
   constructor(host: LiveVersionsHost) {
@@ -121,12 +135,71 @@ export class LiveVersions {
   dropUndo(): void {
     if (this.#undoable) dismissToast(this.#undoable);
     this.#undoable = undefined;
+    this.#created = undefined;
   }
 
   // Rời Soạn thảo: lượt đang ghi vẫn chạy nốt, lỗi của nó báo bằng thông báo ngắn vì không còn chỗ khác.
   leave(): void {
     this.#left = true;
     this.dropUndo();
+  }
+
+  // Tạo xong mới đặt tên cho bản được chép: lượt tạo lỗi thì không tên nào đổi.
+  async create(
+    target: DocTarget,
+    label: string | null,
+    kept?: string | null,
+    source?: { readonly revisionId: string; readonly versionId: string },
+  ): Promise<void> {
+    const list = this.listOf(target);
+    const copied = source
+      ? list && versionOf(list, source.versionId)
+      : this.writesTo(target);
+    const done = await this.write(target, {
+      kind: "create",
+      label,
+      ...(source && { sourceRevisionId: source.revisionId }),
+    });
+    if (!done || kept === undefined || !copied) return;
+    const { version_id: versionId, label: old } = copied;
+    const created = this.#created;
+    if ((await this.rename(target, versionId, kept)) && created)
+      created.renamed = { versionId, label: old };
+  }
+
+  // Tên không nằm trong chữ của bài nên không cần khép phiên viết.
+  async rename(
+    target: DocTarget,
+    versionId: string,
+    label: string | null,
+  ): Promise<boolean> {
+    const list = this.listOf(target);
+    const version = list && versionOf(list, versionId);
+    if (this.readOnly || !version) return false;
+    const req = {
+      op_id: newOpId(),
+      context_id: target.context_id,
+      doc_id: target.doc_id,
+      version_id: versionId,
+      expected_label: version.label,
+      label,
+    };
+    const send = async (): Promise<boolean> => {
+      this.failure = null;
+      try {
+        await answered(this.#host.commands.verRename(req));
+        return true;
+      } catch (reason) {
+        const error = toAppError(reason);
+        if (error.code.startsWith("notfound.")) this.gone.add(versionId);
+        if (this.#left) showToast({ message: t(`loi.${error.code}`) });
+        else this.failure = { error, retry: () => void send() };
+        return false;
+      } finally {
+        await this.load(target);
+      }
+    };
+    return send();
   }
 
   async write(target: DocTarget, action: VersionAction): Promise<boolean> {
@@ -183,6 +256,18 @@ export class LiveVersions {
     }
     if (result.status === "unsaved") return false;
     const { error, retry } = result;
+    // Đã gõ thêm vào phiên bản vừa tạo thì giữ nó lại, không coi là lỗi.
+    if (action.kind === "undo_create" && error.code === "conflict.state") {
+      const list = await this.load(target);
+      const version = list && versionOf(list, action.versionId);
+      if (version)
+        showToast({
+          message: t("versions.create.in_use", {
+            version: versionNumber(version),
+          }),
+        });
+      return false;
+    }
     if (error.code.startsWith("notfound.") && action.kind !== "create") {
       const missing =
         action.kind === "restore" ? action.revisionId : action.versionId;
@@ -218,11 +303,8 @@ export class LiveVersions {
       t(key, { version: versionNumber(version), main: versionNumber(main) });
     const onundo =
       undo && !undoing && !this.#left
-        ? () => void this.#write(target, undo, true)
+        ? () => void this.#undo(target, undo)
         : undefined;
-    // Trước lượt ghi, chỗ viết ở bản khác bản chính: Hoàn tác đưa cả hai về bản chính (09).
-    const apart = (book: VerListRes | undefined) =>
-      book !== undefined && workingVersionId(book) !== book.main_version_id;
     let message: string;
     if (action.kind === "create")
       message = say("versions.create.done", working);
@@ -230,26 +312,40 @@ export class LiveVersions {
       message = undoing
         ? t("versions.restore.back")
         : say("versions.restore.done", working);
+    else if (action.kind === "undo_create") {
+      const removed = before && versionOf(before, action.versionId);
+      message = t("versions.create.undone", {
+        version: removed ? versionNumber(removed) : "",
+        working: versionNumber(working),
+      });
+    } else if (action.kind === "set_working")
+      message = say(
+        main === working
+          ? "versions.working.done"
+          : "versions.working.done_other",
+        working,
+      );
     else if (undoing)
       message = say(
-        action.versionId === null
-          ? "versions.main.auto"
-          : this.#wroteElsewhere
-            ? "versions.main.now"
-            : "versions.main.back",
+        action.versionId === null ? "versions.main.auto" : "versions.main.back",
         main,
       );
-    // Bản được chọn là do lõi tính, nên nói cả bản chính lẫn bản đang viết.
-    else if (action.versionId === null)
+    // Đang viết bản khác, hay bản chính do lõi tính: nói cả bản chính lẫn bản đang viết.
+    else if (action.versionId === null || main !== working)
       message = say("versions.main.now", working);
     else message = say("versions.main.done", main);
-    if (!undoing) this.#wroteElsewhere = apart(before);
     const toast = showToast({ message, ...(onundo && { onundo }) });
-    if (onundo) this.#undoable = toast;
+    if (!onundo) return;
+    this.#undoable = toast;
+    if (undo?.kind === "undo_create")
+      this.#created = { versionId: undo.versionId };
   }
 
-  // Lượt đặt bản chính gần nhất chạy khi tác giả đang viết bản khác bản chính.
-  #wroteElsewhere = false;
+  async #undo(target: DocTarget, undo: VersionAction): Promise<void> {
+    const renamed = this.#created?.renamed;
+    if ((await this.#write(target, undo, true)) && renamed)
+      await this.rename(target, renamed.versionId, renamed.label);
+  }
 
   async openVersion(target: DocTarget, versionId: string): Promise<void> {
     const list = await this.#fresh(target);
@@ -280,6 +376,39 @@ export class LiveVersions {
         after: versionNumber(after),
       }),
       opener: { versionId, command: "compare" },
+    });
+  }
+
+  // Một mốc đang đọc với bản đang viết, theo cùng thứ tự với `compare`; cùng một phiên bản thì mốc đứng trước.
+  async compareMark(
+    target: DocTarget,
+    mark: {
+      readonly revisionId: string;
+      readonly name: string;
+      readonly opener: OpenedRow;
+    },
+  ): Promise<void> {
+    const list = await this.#fresh(target);
+    const row = list && versionOf(list, mark.opener.versionId);
+    const working = list && versionOf(list, workingVersionId(list) ?? "");
+    if (!row || !working) return;
+    const marked = { id: mark.revisionId, name: mark.name };
+    const written = {
+      id: working.tip_revision_id,
+      name: versionNumber(working),
+    };
+    const [before, after] =
+      row.version_no <= working.version_no
+        ? [marked, written]
+        : [written, marked];
+    this.#host.openFrame(target, {
+      revisionId: before.id,
+      compareWith: after.id,
+      name: t("versions.compare.pair", {
+        before: before.name,
+        after: after.name,
+      }),
+      opener: mark.opener,
     });
   }
 
@@ -322,6 +451,14 @@ export class LiveVersions {
 
   #keep(key: string, list: VerListRes): void {
     this.#lists.set(key, list);
+    const created = this.#created?.versionId;
+    // Đã gõ vào phiên bản vừa tạo thì không còn Hoàn tác lượt tạo.
+    if (
+      created !== undefined &&
+      versionOf(list, created) &&
+      !isUntouched(list, created)
+    )
+      this.dropUndo();
     this.#errors.delete(key);
   }
 }

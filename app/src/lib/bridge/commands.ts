@@ -22,10 +22,13 @@ import {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   jourGoalList,
   jourGoalPinList,
@@ -321,10 +324,13 @@ export interface WritingCommands {
   readonly edDocRename: typeof edDocRename;
   readonly verCompare: typeof verCompare;
   readonly verCreate: typeof verCreate;
+  readonly verCreateUndo: typeof verCreateUndo;
   readonly verList: typeof verList;
+  readonly verRename: typeof verRename;
   readonly verRestore: typeof verRestore;
   readonly verRevisionGet: typeof verRevisionGet;
   readonly verSetMain: typeof verSetMain;
+  readonly verSetWorking: typeof verSetWorking;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -480,10 +486,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,

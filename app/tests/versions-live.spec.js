@@ -71,7 +71,7 @@ async function openColumn(page) {
 
 async function create(page) {
   await button(column(page), "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
 }
 
 async function setMain(page, no) {
@@ -180,7 +180,7 @@ test("case 4: restoring from the shown v1 writes to v1, not to the hidden v2", a
   await expectStored(page, { v1: "Một. Hai. Bốn.", v2: "Một. Hai." });
 });
 
-test("case 5, 6: setting v1 as main moves the text there, undo turns automatic back on", async ({
+test("setting v1 as main leaves the text in v2, undo turns automatic back on", async ({
   page,
 }) => {
   await openColumn(page);
@@ -188,17 +188,20 @@ test("case 5, 6: setting v1 as main moves the text there, undo turns automatic b
   await type(page, " Hai.");
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await setMain(page, 1);
-  await expect(toast(page)).toContainText("Đã đặt v1 làm bản chính.");
-  await expect(writing(page)).toHaveText("Một.");
+  await expect(toast(page)).toContainText(
+    "Bản chính là v1. Bạn vẫn đang viết v2.",
+  );
+  await expect(writing(page)).toHaveText("Một. Hai.");
   await button(toast(page), "Hoàn tác").click();
   await expect(toast(page)).toContainText(
     "Bản chính theo bản viết gần nhất: v2.",
   );
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await setMain(page, 1);
-  await expect(row(page, 1)).toContainText("Đang viết");
+  await expect(row(page, 2)).toContainText("Đang viết");
   await type(page, " Năm.");
-  await expectStored(page, { v1: "Một. Năm.", v2: "Một. Hai." });
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai. Năm." });
+  await expect(row(page, 1)).toContainText("Bản chính");
 });
 
 test("case 7: the text from right before a restore is kept as a mark after the app reopens", async ({
@@ -667,6 +670,7 @@ async function openDatedMarks(page) {
   await create(page);
   await expect(row(page, 2)).toBeVisible();
   await setMain(page, 1);
+  await button(row(page, 1), "Viết bản này").click();
   await expect(row(page, 1)).toContainText("Đang viết");
   await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 40));
   await type(page, " Hai.");
@@ -726,9 +730,9 @@ test("at 1600px a long typed version name ends in an ellipsis, its number stays"
   await button(column(page), "Tạo phiên bản…").click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByRole("textbox")
+    .getByRole("textbox", { name: /bản sẽ viết/ })
     .fill("Bản gửi biên tập lần hai, sau khi sửa theo góp ý của chị Hà");
-  await button(dialog, "Lưu phiên bản").click();
+  await button(dialog, "Tạo phiên bản").click();
   await type(page, " Hai.");
   await create(page);
   await expect(row(page, 3)).toBeVisible();
@@ -808,7 +812,7 @@ test("Enter sets the main version; the restore dialog starts at cancel", async (
   const dialog = page.getByRole("dialog");
   await expect(button(dialog, "Đặt làm bản chính")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(toast(page)).toContainText("Đã đặt v1 làm bản chính.");
+  await expect(toast(page)).toContainText("Bản chính là v1.");
   await openMark(page, 1, 0);
   await button(page, "Khôi phục…").click();
   await expect(button(dialog, "Hủy")).toBeFocused();
@@ -844,7 +848,7 @@ test("the main version can follow the last written one again, and undo pins it b
   await create(page);
   await type(page, " Hai.");
   await setMain(page, 1);
-  await expect(row(page, 1)).toContainText("Đang viết");
+  await expect(row(page, 2)).toContainText("Đang viết");
   // Tạo v3 mà chưa gõ: bản viết gần nhất vẫn là v2.
   await create(page);
   await expect(row(page, 3)).toContainText("Đang viết");
@@ -854,7 +858,9 @@ test("the main version can follow the last written one again, and undo pins it b
       name: "Để bản chính tự theo bản viết gần nhất",
     })
     .click();
-  await expect(toast(page)).toContainText("Bản chính là v2. Bạn đang viết v2.");
+  await expect(toast(page)).toContainText(
+    "Bản chính là v2. Bạn vẫn đang viết v3.",
+  );
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await expect(writing(page)).toHaveText("Một. Hai.");
   await button(toast(page), "Hoàn tác").click();
@@ -902,4 +908,117 @@ test("a lost answer to a restore and a retry leave one restored save", async ({
   await expect(toast(page)).toContainText("Đã khôi phục mốc vào v2.");
   await expect(writing(page)).toHaveText("Một.");
   expect(await saves()).toBe(before + 1);
+});
+
+// ---------- P-F46 ----------
+
+test("P-F46 case 12, 12b: after setting v1 as main the page keeps its undo, and v2 can still be restored and copied", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await setMain(page, 1);
+  await expect(toast(page)).toContainText("Bạn vẫn đang viết v2.");
+  // Hoàn tác của trang còn nguyên vì phiên viết không khép.
+  await writing(page).click();
+  await page.keyboard.press("Control+z");
+  await expect(writing(page)).not.toHaveText("Một. Hai.");
+  await page.keyboard.press("Control+Shift+z");
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await create(page);
+  await expect(row(page, 3)).toContainText("Đang viết");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(toast(page)).toContainText("Đã bỏ v3. Bạn đang viết v2.");
+  await expect(row(page, 3)).toHaveCount(0);
+  await expect(row(page, 1)).toContainText("Bản chính");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai. Ba." });
+});
+
+test("P-F46 case 13: writing v1 moves only the writing place", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await setMain(page, 2);
+  await expect(button(row(page, 2), "Viết bản này")).toHaveCount(0);
+  await button(row(page, 1), "Viết bản này").click();
+  await expect(toast(page)).toContainText(
+    "Bạn đang viết v1. Bản chính vẫn là v2.",
+  );
+  await expect(row(page, 2)).toContainText("Bản chính");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một. Ba.", v2: "Một. Hai." });
+});
+
+test("P-F46 case 11: the dialog says which version is kept and names both", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await expect(column(page)).toContainText(
+    "Tạo phiên bản mới để giữ nguyên bản này rồi viết tiếp ở bản chép.",
+  );
+  await button(column(page), "Tạo phiên bản…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await expect(box).toContainText(
+    "v1 giữ nguyên như bây giờ. Bạn viết tiếp ở v2.",
+  );
+  await box.getByLabel("Tên cho v1 (bản giữ lại)").fill("Bản gửi chị Lam");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Bản gửi chị Lam");
+  await expect(row(page, 2).locator("b")).toHaveText("v2");
+  // Hoàn tác trả cả tên cũ của v1.
+  await button(toast(page), "Hoàn tác").click();
+  await expect(row(page, 2)).toHaveCount(0);
+  await expect(row(page, 1).locator("b")).toHaveText("v1");
+});
+
+test("P-F46 case 9: F2 and the menu rename a version in its row, typing ends the undo of creating", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await row(page, 1).focus();
+  await page.keyboard.press("F2");
+  await expect(page.getByLabel("Tên của v1")).toBeFocused();
+  await page.keyboard.type("Nháp đầu");
+  await page.keyboard.press("Enter");
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Nháp đầu");
+  await expect(row(page, 1)).toBeFocused();
+  await row(page, 1).getByRole("button", { name: "Lệnh của v1" }).click();
+  await page.getByRole("menuitem", { name: "Đổi tên…" }).click();
+  await expect(page.getByLabel("Tên của v1")).toBeFocused();
+  await page.keyboard.type("Khác");
+  await page.keyboard.press("Escape");
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Nháp đầu");
+  await create(page);
+  await expect(button(toast(page), "Hoàn tác")).toBeVisible();
+  await type(page, " Hai.");
+  await expect(button(toast(page), "Hoàn tác")).toHaveCount(0);
+  await expect(row(page, 2)).toBeVisible();
+});
+
+test("P-F46 case 4, 5: an old version compares with the written one and starts a new version", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expect(row(page, 2)).toContainText("Bản chính (tự động)");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(revision(page)).toHaveText(/Một\./);
+  await button(page, "Viết bản mới từ đây…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await expect(box).toContainText("Nguồn: v1.");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 3)).toContainText("Đang viết");
+  await expect(writing(page)).toHaveText("Một.");
+  // Bản chính không bị ghim.
+  await expect(row(page, 2)).toContainText("Bản chính (tự động)");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai.", v3: "Một. Ba." });
+  await button(page, "So sánh với bản đang viết").click();
+  const compared = page.getByRole("region", { name: "So sánh", exact: true });
+  await expect(compared).toContainText("v1 ↔ v3");
 });

@@ -4,7 +4,11 @@ import { compareContents } from "../features/versions/compare.sample";
 import {
   createVersion,
   recordWrite,
+  isUntouched,
+  removeVersion,
+  renameVersion,
   setMain,
+  setWorking,
   versionOf,
   workingVersionId,
   type VersionBook,
@@ -22,7 +26,9 @@ export interface VersionedDoc {
   versions?: VersionBook;
 }
 
-type Fail = (code: "conflict.stale" | "notfound.object") => never;
+type Fail = (
+  code: "conflict.stale" | "conflict.state" | "notfound.object",
+) => never;
 
 // Đầu làm việc luôn đọc ở Doc, để sửa thẳng Doc mẫu (bộ thử dựng kho) không để lại nội dung cũ trong sổ.
 function bookOf(doc: VersionedDoc): VersionBook {
@@ -168,13 +174,22 @@ function withCheckpoint(
 
 export function createSampleVersion(
   doc: VersionedDoc,
-  req: { op_id: string; expected_rev: string; label: string | null },
+  req: {
+    op_id: string;
+    expected_rev: string;
+    source_revision_id: string | null;
+    label: string | null;
+  },
   fail: Fail,
 ) {
   if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+  const source = req.source_revision_id;
+  if (source !== null && bookOf(doc).contents[source] === undefined)
+    fail("notfound.object");
   keep(
     doc,
     createVersion(bookOf(doc), {
+      source,
       version_id: req.op_id,
       revision_id: crypto.randomUUID(),
       label: req.label,
@@ -193,13 +208,67 @@ export function setSampleMain(
   req: { expected_rev: string; version_id: string | null },
   fail: Fail,
 ) {
-  if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
   const book = bookOf(doc);
   if (req.version_id !== null && !versionOf(book.list, req.version_id))
     fail("notfound.object");
-  keep(doc, setMain(book, req.version_id));
-  const { main_version_id, main_auto } = listVersions(doc);
+  const next = setMain(book, req.version_id);
+  const { main_version_id, main_auto } = next.list;
+  const isSet =
+    main_version_id === book.list.main_version_id &&
+    main_auto === book.list.main_auto;
+  if (!isSet) {
+    if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+    keep(doc, next);
+  }
   return { main_version_id, main_auto };
+}
+
+export function setSampleWorking(
+  doc: VersionedDoc,
+  { expected_rev, version_id }: { expected_rev: string; version_id: string },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  if (!versionOf(book.list, version_id)) fail("notfound.object");
+  if (doc.revision_id === expected_rev) keep(doc, setWorking(book, version_id));
+  else if (doc.version_id !== version_id) fail("conflict.stale");
+  return { version_id, working_revision_id: doc.revision_id };
+}
+
+export function undoSampleVersion(
+  doc: VersionedDoc,
+  req: { version_id: string; return_revision_id: string },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  if (versionOf(book.list, req.version_id)) {
+    if (!isUntouched(book.list, req.version_id)) fail("conflict.state");
+    keep(doc, removeVersion(book, req.version_id, req.return_revision_id));
+  }
+  return {
+    working_revision_id: doc.revision_id,
+    working_version_id: doc.version_id,
+  };
+}
+
+export function renameSampleVersion(
+  doc: VersionedDoc,
+  req: {
+    version_id: string;
+    expected_label: string | null;
+    label: string | null;
+  },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  const version = versionOf(book.list, req.version_id);
+  if (!version) return fail("notfound.object");
+  const label = req.label?.trim() || null;
+  if (version.label !== label) {
+    if (version.label !== req.expected_label) fail("conflict.stale");
+    keep(doc, renameVersion(book, req.version_id, label));
+  }
+  return { version_id: req.version_id, label };
 }
 
 export function restoreSample(

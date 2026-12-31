@@ -8,8 +8,8 @@ use crate::{
         n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
         n4_versions::{
             VerCreateReq, VerCreateRes, VerCreateUndoReq, VerListReq, VerListRes, VerRenameReq,
-            VerSetMainReq, has_empty_history, ver_create, ver_create_undo, ver_list, ver_rename,
-            ver_set_main,
+            VerSetMainReq, VerSetWorkingReq, has_empty_history, ver_create, ver_create_undo,
+            ver_list, ver_rename, ver_set_main, ver_set_working,
         },
     },
 };
@@ -162,6 +162,14 @@ fn select(vault: &Vault, target: DocTarget, version_id: Uuid) {
         version_id: Some(version_id),
     };
     ver_set_main(vault, req, 6).unwrap();
+    let working = VerSetWorkingReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev: req.expected_rev,
+        version_id,
+    };
+    ver_set_working(vault, working, 6).unwrap();
 }
 
 /// Kết quả của từng mục, bỏ cột ID đích.

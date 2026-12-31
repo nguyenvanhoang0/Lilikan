@@ -2239,6 +2239,8 @@
               target={doc}
               revisionId={frame.snapshot.revisionId}
               compareWith={frame.snapshot.compareWith}
+              name={frame.snapshot.name}
+              opener={frame.snapshot.opener}
               onclose={() => studioTabs?.requestCloseFrame(frame.id)}
             />
           {:else}{#key key}

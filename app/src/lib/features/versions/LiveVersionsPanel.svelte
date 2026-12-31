@@ -35,8 +35,12 @@
       ? undefined
       : t("versions.panel.elsewhere")}
     writing={book.writing}
-    oncreate={(label: string | null) =>
-      void book.write(target, { kind: "create", label })}
+    oncreate={(label: string | null, kept?: string | null) =>
+      void book.create(target, label, kept)}
+    onrename={(versionId: string, label: string | null) =>
+      void book.rename(target, versionId, label)}
+    onwork={(versionId: string) =>
+      void book.write(target, { kind: "set_working", versionId })}
     onsetmain={(versionId: string | null) =>
       void book.write(target, { kind: "set_main", versionId })}
     onopen={(versionId: string) => void book.openVersion(target, versionId)}

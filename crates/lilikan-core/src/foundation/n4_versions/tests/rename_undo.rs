@@ -408,8 +408,7 @@ fn undo_after_leaving_keeps_the_current_place_and_grant() {
     write_text(&f.editor, f.target, "Chữ của v1");
     let v1 = f.list().versions[0].version_id;
     let (_, v2) = f.create(5);
-    let selected = main_req(&f.editor, f.target, Some(v1));
-    ver_set_main(&f.vault, selected, 6).unwrap();
+    work_on(&f.vault, f.target, v1, 6);
     let tip = write_text(&f.editor, f.target, "Viết tiếp ở v1");
     let token = f.editor.acquire_edit_rights(f.target, PANE).unwrap();
     let res = f.undo(v2.version_id, Uuid::new_v4()).unwrap();

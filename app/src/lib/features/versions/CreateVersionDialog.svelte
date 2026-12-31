@@ -1,12 +1,14 @@
-<!-- Hộp «Lưu phiên bản» (phiếu P-B82; A24 mục 2, A3 F12). Tên không bắt buộc nên Enter hay nút Lưu luôn gửi được. -->
+<!-- Hộp «Tạo phiên bản» (phiếu P-B82, P-F46; A24 mục 2, A3 F12). Hai tên đều không bắt buộc nên Enter hay nút Tạo luôn gửi
+     được. -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { versionName } from "./labels";
+  import { versionLabel, versionName, versionNumber } from "./labels";
 
   interface Props {
     open: boolean;
@@ -16,7 +18,12 @@
     // Bản được chép sang bản mới, và nó có phải bản đang viết không.
     source: DocVersionInfo;
     sourceWorking: boolean;
-    oncreate: (label: string | null) => void;
+    // Tên của mốc đang đọc, khi chép một mốc chứ không phải bản mới nhất của `source`.
+    markName?: string;
+    // Số của phiên bản sắp tạo.
+    nextNumber: number;
+    // `kept`: tên mới của bản được chép; không có khi tên giữ nguyên.
+    oncreate: (label: string | null, kept?: string | null) => void;
   }
 
   let {
@@ -25,16 +32,22 @@
     docTitle,
     source,
     sourceWorking,
+    markName,
+    nextNumber,
     oncreate,
   }: Props = $props();
 
   let name = $state("");
+  let keptName = $state("");
+  const next = $derived(t("versions.panel.version", { number: nextNumber }));
+  const kept = $derived(versionNumber(source));
   let form = $state<HTMLElement>();
 
   // Mỗi lần mở là một tên mới, và con trỏ vào thẳng ô tên thay vì nút đóng của hộp.
   $effect(() => {
     if (!open) return;
     name = "";
+    keptName = untrack(() => versionLabel(source));
     const frame = globalThis.requestAnimationFrame(() =>
       form?.querySelector("input")?.focus(),
     );
@@ -44,7 +57,9 @@
   function submit(): void {
     if (!open || readOnly) return;
     open = false;
-    oncreate(name.trim() || null);
+    const label = keptName.trim();
+    if (label === versionLabel(source)) oncreate(name.trim() || null);
+    else oncreate(name.trim() || null, label || null);
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -58,12 +73,17 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="content" bind:this={form} {onkeydown}>
     <p class="crumb">{docTitle}</p>
-    <p>
-      {t(sourceWorking ? "versions.create.source" : "versions.create.shown", {
-        version: versionName(source),
-      })}
-    </p>
-    <TextField label={t("versions.create.name")} bind:value={name} />
+    {#if markName !== undefined}
+      <p>{t("versions.create.from", { name: markName })}</p>
+    {:else if !sourceWorking}
+      <p>{t("versions.create.shown", { version: versionName(source) })}</p>
+    {/if}
+    <p>{t("versions.create.effect", { kept, next })}</p>
+    <TextField label={t("versions.create.name", { next })} bind:value={name} />
+    <TextField
+      label={t("versions.create.kept_name", { kept })}
+      bind:value={keptName}
+    />
   </div>
   {#snippet footer()}
     <Button
