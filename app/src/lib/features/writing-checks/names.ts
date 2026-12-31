@@ -103,7 +103,10 @@ export function markUnknownNames(
     }
   }
   for (const token of tokens)
-    if (token.capital && names.has(token.key)) token.plain = true;
+    if (token.capital && names.has(token.key)) {
+      token.plain = true;
+      token.name = true;
+    }
 }
 
 // Đánh dấu `plain` cho tiếng thuộc tên đã xác nhận. Tên chờ xác nhận tìm ở lượt riêng nên không che tên đã xác nhận;
@@ -122,6 +125,7 @@ export function findNames(
     for (const place of known)
       for (const token of place.tokens) {
         token.plain = true;
+        token.name = true;
         placeOf.set(token, place);
       }
     const waiting = placesIn(tokens, pending, (own) => {
