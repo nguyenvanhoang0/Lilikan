@@ -315,6 +315,8 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "ed.check_items" = { chu = "n3", kieu = "string", mac_dinh = "totals,repeat,length,wiki,word_repeat,phrase_repeat,long,same_start", ten = "Cột Kiểm tra: thứ tự các mục rồi tới các loại báo, mã cách nhau bằng dấu phẩy, dấu trừ đứng trước là tắt; mã vắng thì bật và đứng cuối, mã lạ bỏ qua (P-E27)" }
 "ed.chapter_length" = { chu = "n3", kieu = "int", mac_dinh = 2000, ten = "Độ dài chương dự kiến, tính bằng tiếng; dùng cho mục «Độ dài chương dự kiến» trên thanh trạng thái (P10b, P-E26)" }
 "ed.highlight_roles" = { chu = "n3", kieu = "bool", mac_dinh = false, ten = "Tô vai trò của đoạn khi viết (P-B78)" }
+"ed.auto_pair" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Tự đóng ngoặc khi gõ dấu mở (P-F75)" }
+"ed.quote_style" = { chu = "n3", kieu = "enum", mac_dinh = "curly", chon = ["curly", "straight"], ten = "Kiểu ngoặc kép, ngoặc đơn khi gõ phím ngoặc thẳng: cong hoặc thẳng (P10b, P-F75)" }
 "lib.view" = { chu = "n2", kieu = "enum", mac_dinh = "auto", chon = ["auto", "list", "grid"], ten = "Kiểu xem ở Thư viện" }
 "lib.page_size" = { chu = "n2", kieu = "int", mac_dinh = 24, ten = "Số mục mỗi trang ở Thư viện" }
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
