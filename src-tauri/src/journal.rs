@@ -46,7 +46,7 @@ use worker::run;
 pub(crate) use worker::{Pace, place_mark, run_with};
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
-const RECORDING_SETTING: &str = "journal.enabled";
+pub(crate) const RECORDING_SETTING: &str = "journal.enabled";
 
 /// Tín hiệu gửi cho luồng nhật ký, mỗi tín hiệu một mốc quan sát.
 pub(crate) enum Signal {
@@ -62,6 +62,13 @@ pub(crate) enum Signal {
     },
     /// Hoạt động có ích: một lần lưu đã tạo revision mới.
     Activity { now: Observation },
+    /// Tác giả vừa đổi `journal.enabled` ở `scope` (phiếu P-F51). `now` mang cờ hiệu lực tại Doc đang viết;
+    /// `scope_enabled` là cờ của chính phạm vi vừa đổi, để mở hoặc khép khoảng chưa đo của nó.
+    SettingChanged {
+        now: Observation,
+        scope: RecordingScope,
+        scope_enabled: bool,
+    },
     /// Dấu thao tác của một lượt lưu thành công, theo thứ tự gửi; `received` là mốc nhận của adapter.
     Marks {
         received: Observation,
@@ -79,6 +86,7 @@ impl Signal {
             Self::Opened { now, .. }
             | Self::DocOpened { now, .. }
             | Self::Activity { now }
+            | Self::SettingChanged { now, .. }
             | Self::Tick { now }
             | Self::Closed { now } => *now,
             Self::Marks { received, .. } => *received,
@@ -145,6 +153,9 @@ pub(crate) struct Journal {
     /// Đích của lô dấu lấy từ `revision_id` (Hợp đồng giao tiếp §2, B14-Q2); adapter không đọc SQL nên
     /// revision chỉ được biết qua `ed_doc_open` và `ed_doc_save` đã đi qua nó.
     revisions: Mutex<HashMap<Uuid, (DocTarget, Uuid)>>,
+    /// Doc của tín hiệu viết gần nhất. Đổi thiết lập ghi chỉ khép phiên khi cờ hiệu lực tại Doc này tắt, nên tắt
+    /// riêng một Truyện khác không cắt phiên đang viết (phiếu P-F51, ca 1b và 3).
+    writing: Mutex<Option<DocTarget>>,
 }
 
 impl Journal {
@@ -184,6 +195,7 @@ impl Journal {
             reported: Mutex::new(Vec::new()),
             marked: Mutex::new(HashSet::new()),
             revisions: Mutex::new(HashMap::new()),
+            writing: Mutex::new(None),
         };
         if let Some(now) = opened {
             let disabled = disabled_scopes(editor, vault).unwrap_or_default();
@@ -205,6 +217,7 @@ impl Journal {
         if let Ok(mut revisions) = self.revisions.lock() {
             revisions.insert(revision_id, (target, version_id));
         }
+        self.set_writing(target);
         if let Ok((recording_enabled, setting_scope)) = recording_setting(editor, vault, target)
             && let Ok(now) = self.clock.observe(recording_enabled)
         {
@@ -227,6 +240,7 @@ impl Journal {
         if !first_report(&self.reported, target, op_id) {
             return;
         }
+        self.set_writing(target);
         if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
             && let Ok(now) = self.clock.observe(recording_enabled)
         {
@@ -256,6 +270,7 @@ impl Journal {
         if req.marks.is_empty() || !first {
             return true;
         }
+        self.set_writing(target);
         let Ok(scope) = editor.doc_scope(target) else {
             return true;
         };
@@ -291,6 +306,44 @@ impl Journal {
             self.send(Signal::Marks { received, marks });
         }
         true
+    }
+
+    fn set_writing(&self, target: DocTarget) {
+        if let Ok(mut writing) = self.writing.lock() {
+            *writing = Some(target);
+        }
+    }
+
+    /// Báo `journal.enabled` vừa được lưu ở `target` (rỗng: cấp máy, tức Thư viện). Đọc lại giá trị đã lưu, nên
+    /// gửi lại cùng `op_id` hay chọn lại «Theo Thư viện» đều cho đúng trạng thái hiện có. Lỗi đọc bị bỏ qua như
+    /// mọi tín hiệu khác: thiết lập đã lưu, lần mở kho sau báo lại phạm vi đang tắt.
+    pub(crate) fn setting_changed(
+        &self,
+        editor: &Editor,
+        vault: &Vault,
+        target: Option<ScopeTarget>,
+    ) {
+        let Ok(Some((scope, scope_enabled))) = changed_scope(editor, vault, target) else {
+            return;
+        };
+        let writing = self.writing.lock().ok().and_then(|writing| *writing);
+        // Chưa viết ở Doc nào thì chỉ cấp Thư viện quyết định cờ của các nhịp kế tiếp.
+        let recording_enabled = writing
+            .and_then(|target| recording_setting(editor, vault, target).ok())
+            .map(|(enabled, _)| enabled)
+            .or_else(|| {
+                read_setting(vault, None)
+                    .and_then(|value| enabled(&value))
+                    .ok()
+            })
+            .unwrap_or(true);
+        if let Ok(now) = self.clock.observe(recording_enabled) {
+            self.send(Signal::SettingChanged {
+                now,
+                scope,
+                scope_enabled,
+            });
+        }
     }
 
     /// Gửi một tín hiệu; luồng đã dừng thì bỏ qua.
@@ -365,6 +418,28 @@ fn read_setting(vault: &Vault, target: Option<ScopeTarget>) -> Result<Effective<
             target,
         },
     )
+}
+
+/// Phạm vi vừa đổi và phạm vi đó có đang tự tắt ghi không. Truyện, Quyển theo cấp trên thì không có khoảng riêng:
+/// khoảng của cấp trên đã phủ.
+fn changed_scope(
+    editor: &Editor,
+    vault: &Vault,
+    target: Option<ScopeTarget>,
+) -> Result<Option<(RecordingScope, bool)>, AppError> {
+    let (scope, level) = match target {
+        None | Some(ScopeTarget::Library(_)) => {
+            let enabled = enabled(&read_setting(vault, None)?)?;
+            return Ok(editor
+                .library_scope()?
+                .map(|library| (RecordingScope::Library(library), enabled)));
+        }
+        Some(ScopeTarget::Story(id)) => (RecordingScope::Story(id), LocalSettingSource::Story),
+        Some(ScopeTarget::Volume(id)) => (RecordingScope::Volume(id), LocalSettingSource::Volume),
+    };
+    let effective = read_setting(vault, target)?;
+    let off = effective.source == ScopeSource::Local(level) && !enabled(&effective)?;
+    Ok(Some((scope, !off)))
 }
 
 /// Các phạm vi đang tắt ghi theo N6: Thư viện nếu giá trị chung tắt, và mọi Truyện, Quyển có lựa

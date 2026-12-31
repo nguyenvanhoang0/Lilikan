@@ -197,7 +197,97 @@ fn splits_words_and_minutes_at_midnight_but_counts_one_session() {
     }
 }
 
-// Nghiệm thu P-M29: tắt ở Quyển gây thiếu đo một phần ở Truyện cha và toàn Thư viện.
+fn seed_day_words(vault: &Vault, day: &str, kind: &str, scope: &[u8], words: i64) {
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO act_daily_totals (day, scope_kind, scope_id, words_added, words_typed, rule_version)
+                 VALUES (?1, ?2, ?3, ?4, ?4, 1)",
+                params![day, kind, scope, words],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-F51 ca 5b: tắt một phút buổi sáng, ngày viết 200 tiếng vẫn trả 200; tuần cũng có ngày đó.
+#[test]
+fn keeps_the_words_of_a_day_with_a_short_gap() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let day_goal = seed_goal(&vault, "words", "day", STORY_SCOPE);
+    let week_goal = seed_goal(&vault, "words", "week", STORY_SCOPE);
+    seed_day_words(&vault, DAY, "story", &STORY.to_bytes(), 200);
+    seed_gap(&vault, "library", LIBRARY.0, START, Some(START + MINUTE_MS));
+
+    let day = daily(&journey, day_goal, DAY);
+    assert_eq!(day.status, GoalDayStatus::PartiallyUnmeasured);
+    assert_eq!(day.value, Some(200.0));
+    let week = progress(&journey, week_goal, DAY);
+    assert_eq!(
+        week.days.iter().filter_map(|day| day.value).sum::<f64>(),
+        200.0
+    );
+}
+
+// Nghiệm thu P-F51 ca 5d: ba ngày tắt ghi không có số nào thì chỉ tiêu tuần tính trên bốn ngày còn lại.
+#[test]
+fn days_without_recording_leave_the_weekly_target() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let goal = seed_goal(&vault, "words", "week", STORY_SCOPE);
+    let before = progress(&journey, goal, DAY);
+    let day_ms = 24 * 60 * MINUTE_MS;
+    seed_gap(
+        &vault,
+        "story",
+        STORY.0,
+        START - 2 * day_ms,
+        Some(START + MINUTE_MS),
+    );
+
+    let week = progress(&journey, goal, DAY);
+    let off = week
+        .days
+        .iter()
+        .filter(|day| day.status == GoalDayStatus::RecordingOff)
+        .count();
+    assert_eq!(off, 3);
+    assert_eq!(before.days.len(), 7);
+    assert_eq!(week.target, (before.target * 4.0 / 7.0).ceil());
+}
+
+// Nghiệm thu P-F51 ca 5c, 5d: tắt riêng một Truyện cả ngày. Mục tiêu «Mọi Truyện» giữ 900 của Truyện khác;
+// mục tiêu của chính Truyện đó không có số nào thì là tắt ghi, không phải 0.
+#[test]
+fn a_story_kept_off_all_day_does_not_hide_the_words_of_the_others() {
+    let (_dir, vault) = open_vault();
+    seed_other_story(&vault);
+    let journey = Journey::new(&vault, LIBRARY);
+    let all = seed_goal(&vault, "words", "day", GoalScope::All);
+    let story = seed_goal(&vault, "words", "day", STORY_SCOPE);
+    seed_day_words(&vault, DAY, "all", &[], 900);
+    seed_gap(&vault, "story", STORY.0, START - 24 * 60 * MINUTE_MS, None);
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "UPDATE act_unmeasured SET last_seen_utc_ms = ?1",
+                [START + 24 * 60 * MINUTE_MS],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let whole = daily(&journey, all, DAY);
+    assert_eq!(whole.status, GoalDayStatus::PartiallyUnmeasured);
+    assert_eq!(whole.value, Some(900.0));
+    let own = daily(&journey, story, DAY);
+    assert_eq!(own.status, GoalDayStatus::RecordingOff);
+    assert_eq!(own.value, None);
+}
+
+// Nghiệm thu P-M29: tắt ở Quyển gây thiếu đo một phần ở Truyện cha và toàn Thư viện. P-F51 đổi kỳ vọng: ngày có
+// số thì trả kèm số, ngày không có số nào thì rỗng.
 #[test]
 fn marks_volume_gap_as_partial_for_story_and_all() {
     let (_dir, vault) = open_vault();
@@ -210,6 +300,13 @@ fn marks_volume_gap_as_partial_for_story_and_all() {
         let day = daily(&journey, goal, DAY);
         assert_eq!(day.status, GoalDayStatus::PartiallyUnmeasured);
         assert_eq!(day.value, None);
+    }
+    seed_day_words(&vault, DAY, "story", &STORY.to_bytes(), 120);
+    seed_day_words(&vault, DAY, "all", &[], 150);
+    for (goal, words) in [(story, 120.0), (all, 150.0)] {
+        let day = daily(&journey, goal, DAY);
+        assert_eq!(day.status, GoalDayStatus::PartiallyUnmeasured);
+        assert_eq!(day.value, Some(words));
     }
 }
 
