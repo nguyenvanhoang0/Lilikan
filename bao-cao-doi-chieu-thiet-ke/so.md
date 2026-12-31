@@ -99,16 +99,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | đã sửa 31/12 (P-F28) |
 | HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | đã sửa 31/12 (P-F28, xác nhận qua mã) |
 | HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | đã sửa 31/12 (P-F28) |
-| HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | TL nhận: P-F32; đếm đủ và tải trang kế ở P-G08 |
-| HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | TL nhận: P-F32 |
-| HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | TL nhận: P-F32 |
-| HD-95 | 🟠 | Tìm kiếm | Dải mật độ: mỗi Chương một nút rộng 4–6 px, thiếu Chương không khớp; thiết kế là một vùng bấm | TL nhận: P-F32 |
-| HD-96 | 🟠 | Tìm kiếm | Ctrl+Shift+F không mở Tìm kiếm; mở màn rồi vẫn phải bấm vào ô tìm; chưa có phiếu | TL nhận: P-F32 |
-| HD-97 | 🟡 | Tìm kiếm | Mười nút bấm xong thì focus về `body` | TL nhận: P-F32 |
-| HD-98 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: xem nhanh luôn «Đoạn 1 / 1», ← → không chạy | TL nhận: P-F32 |
-| HD-99 | 🟡 | Tìm kiếm | Nút ↑ ↓ ở đầu, cuối danh sách không mờ, bấm không có gì | TL nhận: P-F32 |
-| HD-100 | 🟡 | Tìm kiếm | Cửa sổ 1.100 px: nút › ở Xem nhanh và phân trang rơi xuống hàng riêng | TL nhận: P-F32 |
-| HD-101 | 🟡 | Tìm kiếm | Chữ: «0 điều kiện», «Tìm không dấu» thiếu câu sẽ tìm, lặp tên Quyển ở từng dòng | TL nhận: P-F32 |
+| HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | đã sửa 31/12 (P-F32; đếm đủ và tải trang kế còn ở P-G08) |
+| HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | đã sửa 31/12 (P-F32) |
+| HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | đã sửa 31/12 (P-F32) |
+| HD-95 | 🟠 | Tìm kiếm | Dải mật độ: mỗi Chương một nút rộng 4–6 px, thiếu Chương không khớp; thiết kế là một vùng bấm | đã sửa 31/12 (P-F32) |
+| HD-96 | 🟠 | Tìm kiếm | Ctrl+Shift+F không mở Tìm kiếm; mở màn rồi vẫn phải bấm vào ô tìm; chưa có phiếu | đã sửa 31/12 (P-F32) |
+| HD-97 | 🟡 | Tìm kiếm | Mười nút bấm xong thì focus về `body` | đã sửa 31/12 (P-F32) |
+| HD-98 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: xem nhanh luôn «Đoạn 1 / 1», ← → không chạy | đã sửa 31/12 (P-F32) |
+| HD-99 | 🟡 | Tìm kiếm | Nút ↑ ↓ ở đầu, cuối danh sách không mờ, bấm không có gì | đã sửa 31/12 (P-F32) |
+| HD-100 | 🟡 | Tìm kiếm | Cửa sổ 1.100 px: nút › ở Xem nhanh và phân trang rơi xuống hàng riêng | đã sửa 31/12 (P-F32) |
+| HD-101 | 🟡 | Tìm kiếm | Chữ: «0 điều kiện», «Tìm không dấu» thiếu câu sẽ tìm, lặp tên Quyển ở từng dòng | đã sửa 31/12 (P-F32) |
 | HD-102 | 🟠 | Cài đặt chung | Tìm không ra «sao lưu», «phục hồi», «xuất», phím nào; báo «Không có thiết lập khớp»; chưa có phiếu | TL nhận: P-F33 |
 | HD-103 | 🟠 | Cài đặt chung | Ctrl+, rồi gõ thì không vào ô tìm; Enter không chọn kết quả, phải Tab sáu lần | TL nhận: P-F33 |
 | HD-104 | 🟠 | Cài đặt chung | Danh sách Phím tắt thiếu mười phím app đang nhận (tab, khung, cột công cụ, F6) | TL nhận: P-F33 |
@@ -338,7 +338,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | TL nhận: P-F85 |
 | HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | TL nhận: P-F05 |
 | HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F85 |
-| HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | mở |
+| HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | TL nhận: P-F83 |
 | HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
 | HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
 | HD-334 | 🟠 | Khung app | F6 chỉ chạy ở Soạn thảo; ở Thư viện, Truyện, Tìm kiếm, Cài đặt, Lưu trữ bấm không có gì; nên vào P-F33 | TL nhận: P-F33 |
@@ -346,7 +346,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | TL nhận: P-F86 |
 | HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | TL nhận: P-F86 |
 | HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | TL nhận: P-F86 |
-| HD-339 | 🟠 | Sự cố và Chưa mở kho | Phục hồi gặp gói hỏng: «Chọn tệp khác…» mở lại đúng danh sách có gói vừa hỏng; thư mục một gói thì đi vòng; nên sửa cả B4; chưa có phiếu | mở |
-| HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | mở |
-| HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | mở |
-| HD-342 | 🟡 | Sự cố và Chưa mở kho | Dải mở lại dừng ở 1.116 px, lệch mép ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ | mở |
+| HD-339 | 🟠 | Sự cố và Chưa mở kho | Phục hồi gặp gói hỏng: «Chọn tệp khác…» mở lại đúng danh sách có gói vừa hỏng; thư mục một gói thì đi vòng; nên sửa cả B4; chưa có phiếu | TL nhận: P-F88 |
+| HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | TL nhận: P-F42 |
+| HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | TL nhận: P-F42 |
+| HD-342 | 🟡 | Sự cố và Chưa mở kho | Dải mở lại dừng ở 1.116 px, lệch mép ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ | TL nhận: P-F42 |
+| HD-343 | 🟠 | Tìm kiếm | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả; bấm đoạn trích hay nút ‹ › rồi thì phím không có tác dụng; chưa có phiếu | mở |
+| HD-344 | 🟠 | Tìm kiếm | «← Trở lại vùng viết» ở đầu trang vẫn sáng khi chưa viết gì và đưa về Thư viện, Cài đặt; có nơi viết thì không ghi tên; chưa có phiếu | mở |
+| HD-345 | 🟡 | Tìm kiếm | Không có kết quả với câu từ 41 ký tự (1.100 px): nút và câu báo tràn khỏi khung, bị cắt | mở |
+| HD-346 | 🟡 | Tìm kiếm | Chữ: băng điều kiện ở Cơ bản không nói là chưa áp; ô trống vẫn ghi «vì truy vấn không dấu» (nên sửa cả B5) | mở |
+| HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | mở |
+| HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | mở |
+| HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | mở |
