@@ -108,4 +108,9 @@ Giao diện ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đề xuất giá tr�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** dừng ở mốc cứng ngữ cảnh ([phien-code.md](../quy-trinh/phien-code.md) §3), **chưa có mã, chưa có ca đỏ, chưa chạy bộ kiểm**. PR [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600) giữ nháp.
+- Đã đọc 12/12. Đọc thêm ngoài mục lục: phần còn lại của `text_links.rs`, `text_links/reader.rs`, `commands/text_links.rs`, `lifecycle.rs`, `lifecycle/purge.rs`, `n2_library/review.rs`, một phần `n3_editor/anchor.rs`, để tìm điểm nối.
+- **Vướng ở đâu:** ngữ cảnh đã 180k khi đọc xong, trước dòng mã đầu tiên. Không vướng kỹ thuật. Dự kiến điểm nối và thứ tự làm nằm ở bình luận bàn giao trên PR, để phiên sau không đọc lại các tệp trên.
+- **Bước kế:** ca đỏ và phần dò chữ (ca 1, 4, 5, 8, 15, 16), rồi ghi quyết định, rồi đồng bộ việc, rồi ba lệnh.
+- **Câu hỏi cho TL:** lượt chỉ có «Để sau» hoặc `clear`, hay danh sách rỗng, không để lại hàng nào mang `op_id`. Gửi lại lượt đó thì «dấu và trạng thái duyệt trước đó» trong kết quả là trạng thái sau lượt đầu. Đề xuất: màn giữ hai thứ đó từ danh sách đã đọc, như phiếu đã chốt cho chỗ sửa tại chỗ.
+- **Tiêu hao:** một phiên, ngữ cảnh cao nhất khoảng 185k; không đo được % hạn mức.
