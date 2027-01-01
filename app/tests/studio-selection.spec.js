@@ -251,7 +251,7 @@ test.describe("1 · dọn Soạn thảo", () => {
     await open.click();
     await expect(open).toHaveAttribute("aria-pressed", "true");
     // Focus trong bảng cũng là ở cột công cụ.
-    await page.locator("[data-tool-body] button:enabled").first().focus();
+    await page.locator("[data-tool-body] textarea").first().focus();
     await page.keyboard.press("Shift+F6");
     await inFrame("Thư")();
     await text(frame(page, "Thư")).click();
@@ -426,7 +426,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
   test("2.1 the goal, from the bar", async ({ page }) => {
     await openChapter(page);
     await select(page, [1, 0], [1, 10]);
-    await expect(bar(page).getByRole("button")).toHaveCount(4);
+    await expect(bar(page).getByRole("button")).toHaveCount(5);
     expect(
       await bar(page)
         .getByRole("button")
@@ -436,7 +436,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
               item.getAttribute("aria-label") ?? item.textContent.trim(),
           ),
         ),
-    ).toEqual(["Đậm", "Nghiêng", "Ngoặc", SCENE]);
+    ).toEqual(["Đậm", "Nghiêng", "Ngoặc", "Ghi chú", SCENE]);
     await button(bar(page), "Nghiêng").click();
     await expect(text(page).locator("em")).toHaveText("Gió chướng");
     expect(await chosen(page)).toBe("Gió chướng");
@@ -467,6 +467,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
         "Đậm",
         "Nghiêng",
         ...BRACKETS.map(([name]) => name),
+        "Ghi chú",
         SCENE,
       ]);
       await menuItem(page, "Đậm").click();
@@ -737,9 +738,9 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
     await reopen(page, "timeline=off");
     await select(page, [1, 0], [1, 3]);
     await expect(button(bar(page), "Đậm")).toBeVisible();
-    await expect(bar(page).getByRole("button")).toHaveCount(3);
+    await expect(bar(page).getByRole("button")).toHaveCount(4);
     await page.keyboard.press("Shift+F10");
-    await expect(menu(page).locator('[role^="menuitem"]')).toHaveCount(10);
+    await expect(menu(page).locator('[role^="menuitem"]')).toHaveCount(11);
   });
 
   test("2.9 an independent draft has the format and no scene command", async ({
@@ -752,7 +753,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
       .click();
     await write(page, ["Nháp một."]);
     await select(page, [1, 0], [1, 4]);
-    await expect(bar(page).getByRole("button")).toHaveCount(3);
+    await expect(bar(page).getByRole("button")).toHaveCount(4);
   });
 
   test("2.10 brackets over several paragraphs open in the first and close in the last", async ({

@@ -607,7 +607,7 @@ test("the rail holds only registered tools and keeps the line being written", as
     ...Array.from({ length: 14 }, () => "Nước dâng dưới chân cầu. ".repeat(12)),
     "Dòng cuối.",
   ]);
-  await expect(page.locator("[data-tool-button]")).toHaveCount(4);
+  await expect(page.locator("[data-tool-button]")).toHaveCount(5);
   const last = text(page).locator("p").last();
   await text(page).focus();
   await page.keyboard.press("Control+End");

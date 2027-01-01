@@ -623,15 +623,12 @@ fn saves_with_500_notes() {
             )
         })
         .collect();
-    let rows = |texts: &[(String, String)], run: &dyn Fn(&[(&str, &str)])| {
-        run(&texts
-            .iter()
-            .map(|(id, text)| (&**id, &**text))
-            .collect::<Vec<_>>());
-    };
+    fn rows(texts: &[(String, String)]) -> Vec<(&str, &str)> {
+        texts.iter().map(|(id, text)| (&**id, &**text)).collect()
+    }
     for count in [0, 100, 500] {
         let case = std::cell::RefCell::new(Case::new(&[("p0", "")]));
-        rows(&texts, &|rows| case.borrow_mut().save(rows));
+        case.borrow_mut().save(&rows(&texts));
         for index in 0..count {
             let id = &texts[index % texts.len()].0;
             let place = if index < count / 2 {
@@ -642,11 +639,10 @@ fn saves_with_500_notes() {
             case.borrow().add(place);
         }
         let time = |name: &str, texts: &[(String, String)]| {
-            rows(texts, &|rows| {
-                let clock = Instant::now();
-                case.borrow_mut().save(rows);
-                eprintln!("{count} notes, {name}: {:?}", clock.elapsed());
-            });
+            let rows = rows(texts);
+            let clock = Instant::now();
+            case.borrow_mut().save(&rows);
+            eprintln!("{count} notes, {name}: {:?}", clock.elapsed());
         };
         let mut edited = texts.clone();
         edited[249].1.push('.');

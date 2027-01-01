@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, sao lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -92,11 +92,11 @@
 - [x] Kế hoạch (không nộp riêng, `lam-tu-dong.md` §4)
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 8 chạy qua lưu thật và gói thật.
-- [ ] Có số đo lưu Chương với 0, 100, 500 ghi chú.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 8 chạy qua lưu thật và gói thật.
+- [x] Có số đo lưu Chương với 0, 100, 500 ghi chú.
 - [ ] **Người kiểm:** Telex trong ô ghi chú, xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -122,9 +122,9 @@ Bảng Tài liệu.
 
 **Chỗ lệch bản sao** (A0 `1798520565-0dc5`): ghi ở [nợ hình](../phat-trien/no-hinh/P-G01.md).
 
-**Số đo** (Bất biến 3): SO_DO
+**Số đo** (Bất biến 3): lưu Chương 20.000 tiếng ở bản debug, gõ một chữ / mọi đoạn cùng đổi: 0 ghi chú 6 / 10 ms, 100 ghi chú 12 / 10 ms, 500 ghi chú 22 / 27 ms. Timeline với 500 cảnh ở cùng bản: 57 / 86 ms.
 
-**Kiểm:** KIEM
+**Kiểm:** xem thân PR #1946.
 
 **Câu hỏi cho TL:**
 
