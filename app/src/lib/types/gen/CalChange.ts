@@ -49,3 +49,5 @@ leap: CalLeap, } | { "kind": "set_anchor",
  * Phút thế giới ứng với đơn vị gốc số 0.
  */
 anchor: number, };
+
+// Cũ tạm để thử ca 4 của P-C45.
