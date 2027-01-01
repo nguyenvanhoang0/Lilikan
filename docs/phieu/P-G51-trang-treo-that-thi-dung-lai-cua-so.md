@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy. TL sửa 1/1 theo mô phỏng [#1750](https://github.com/nguyenvanhoang0/Lilikan/pull/1750). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,12 +61,12 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca 1, 3 chạy với trang treo thật trên WebView2, không dùng sự kiện giả.
-- [ ] Bộ thử của P-G42, P-B17 đạt.
+- [x] Ca 1, 3 chạy với trang treo thật trên WebView2, không dùng sự kiện giả.
+- [x] Bộ thử của P-G42, P-B17 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -77,17 +77,17 @@ Tìm nguyên nhân trang treo.
 ## Bàn giao
 
 - **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/incident.rs`, `windows/environment.rs`, `window_state.rs`.
-- **Số đo ca 1** (CI Windows, lượt 53132055535): `Reload()` không cứu được trang `for (;;) {}`, chờ hết 38,5 giây vẫn kẹt; cả hai đường cũ chỉ gọi `Reload()` nên ca 2 đến 5 đỏ trên mã cũ. Cửa sổ mới hồi sau 0,3 đến 1,3 giây khi máy rảnh. Lượt đó ca 1, 4, 5 đạt; ca 2, 3 quá hạn vì năm trang kẹt chạy cùng lúc làm nghẽn máy CI, nay chạy lần lượt.
+- **Số đo ca 1** (WebView2 ở CI Windows, commit 0e86f38b): `Reload()` không cứu được trang `for (;;) {}`, chờ 30 giây vẫn kẹt. Cửa sổ mới hồi sau 0,3 đến 0,9 giây; từ lúc báo treo tới lúc hồi 33,2 giây, đúng hạn P-G42. Hai đường cũ chỉ gọi `Reload()`, nên suy ra ca 2 đến 5 đỏ trên mã cũ; không chạy riêng từng ca trên mã cũ.
 - **Đã làm**
   - Treo thật (tự mở lại) và nút «Mở lại giao diện» của P-B17 cùng dựng lại cửa sổ, ở địa chỉ đọc bằng `url()` trước khi hủy, hạn một giây. Nút không tính lượt và bật cờ đang thay cửa sổ.
   - Treo hết lượt thì ra hộp sự cố; nút ở hộp dựng cửa sổ mới ở trang Thư viện.
   - Sập (không phải treo) giữ nguyên đường tải lại của P-B16.
-- **Bộ thử:** `windows/stuck_page_tests.rs`, ca 1 đến 5 với trang `for (;;) {}` thật, chỉ chạy ở CI Windows; ca đơn vị ở `hang.rs`, `activation.rs`. Ca 4b không áp dụng: không kết thúc tiến trình hiển thị.
+- **Bộ thử:** `windows/stuck_page_tests.rs`, ca 1 đến 5 với trang treo thật, chỉ chạy ở CI Windows; ca 2, 4, 5 tự phát tín hiệu báo treo. Các ca chạy lần lượt: năm trang kẹt cùng lúc làm nghẽn máy CI. Ca đơn vị ở `hang.rs`, `activation.rs`. Ca 4b không áp dụng: không kết thúc tiến trình hiển thị.
 - **Bộ thử cũ đổi kỳ vọng:** ba ca treo của P-G42 nhận «dựng lại cửa sổ» thay cho «tải lại»; `b17_second_launch_times_out_a_webview_that_holds_its_reply` chờ cửa sổ thay, vẫn kiểm không tính lượt.
-- **Chọn cách hẹp:** chỉ đường treo giữ trang đang mở; tiến trình trình duyệt thoát vẫn mở trang đầu như trước.
+- **Tiến trình trình duyệt thoát** vẫn mở trang đầu như P-B16 (TL trả lời 1/1).
 - **Khác với tải lại:** cửa sổ mới không còn `sessionStorage`, nên vị trí cuộn không giữ, và dải «lần trước bị đóng đột ngột» có thể hiện lại một lần.
 - **Ngoài Phạm vi sửa:** `src-tauri/src/tests/reopen/` (bộ thử P-B17).
-- **Còn chờ:** ca 2, 3 ở CI Windows; gỡ `[đo CI]` ở tiêu đề PR; Người kiểm.
+- **Còn chờ:** Người kiểm.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
-**Câu hỏi cho TL:** (1) trang treo mà không ai bấm hay gõ thì WebView2 không báo «không phản hồi» trong 38,5 giây đo được, nên lượt tự mở lại của P-G42 chưa chắc bắt đầu; có cần phiếu để app tự hỏi định kỳ không? Chưa đo khi có gõ phím. (2) Tiến trình trình duyệt thoát có nên cũng mở lại đúng trang không? Nay giữ như P-B16.
+**Câu hỏi cho TL:** trang treo mà không ai bấm hay gõ thì WebView2 không báo «không phản hồi» trong 30 giây đo được, nên lượt tự mở lại có thể không bắt đầu; có cần phiếu để app tự hỏi định kỳ không? Chưa đo khi có gõ phím.
