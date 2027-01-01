@@ -129,6 +129,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         idea::idea_share,
         idea::idea_unshare,
         idea::idea_copy,
+        idea::idea_draft_create,
         idea::idea_review_open,
         idea::idea_review_begin,
         idea::idea_review_next,

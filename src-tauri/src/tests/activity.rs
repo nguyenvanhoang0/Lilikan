@@ -694,7 +694,7 @@ impl ClockChange {
 }
 
 // Ngày địa phương `YYYY-MM-DD` của một mốc UTC với độ lệch cho trước, như `act_counts.day`.
-fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
+pub(super) fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
     chrono::DateTime::from_timestamp_millis(utc_ms + i64::from(tz_offset_min) * 60_000)
         .unwrap()
         .date_naive()
