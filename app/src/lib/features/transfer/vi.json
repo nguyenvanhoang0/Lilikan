@@ -130,5 +130,10 @@
   "transfer.kind.tl_scene": "Cảnh",
   "transfer.kind.unknown": "Mục khác",
   "transfer.kind.volume": "Quyển",
-  "transfer.kind.wiki_profile": "Wiki"
+  "transfer.kind.wiki_profile": "Wiki",
+  "transfer.slot.done": "Xong · {job}",
+  "transfer.slot.failed": "Lỗi · {job}",
+  "transfer.slot.reopen": "Mở lại",
+  "transfer.slot.unread": "Chưa đọc được tiến độ · {job}",
+  "transfer.slot.unresolved": "Xong, còn {count} mục chưa xử lý · {job}"
 }

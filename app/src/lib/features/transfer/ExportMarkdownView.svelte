@@ -1,6 +1,6 @@
 <!-- Nối màn xuất Markdown với kho đang mở (phiếu P-B97): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -119,7 +119,10 @@
   }
 
   void loadStories();
-  onDestroy(() => session.leave());
+  onMount(() => {
+    session.enter();
+    return () => session.leave();
+  });
 </script>
 
 {#if stories}

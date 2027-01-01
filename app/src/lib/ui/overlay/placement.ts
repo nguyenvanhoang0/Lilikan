@@ -30,6 +30,8 @@ export interface PlacementOptions {
   readonly gap: number;
   // Lề tối thiểu giữa lớp nổi và mép cửa sổ.
   readonly margin: number;
+  // Mép trên lớp nổi không được vượt, khi khác `margin`: dải khung của cửa sổ nằm ở đó (HD-464).
+  readonly topEdge?: number;
   // Có thì đặt phía trên neo trước, miễn không vượt lên khỏi mép này (px trong cửa sổ).
   readonly aboveFrom?: number;
 }
@@ -41,21 +43,21 @@ export function placeFloating(
   anchor: Box,
   floating: Size,
   viewport: Size,
-  { gap, margin, aboveFrom }: PlacementOptions,
+  { gap, margin, topEdge = margin, aboveFrom }: PlacementOptions,
 ): Placement {
   const anchorBottom = anchor.top + anchor.height;
   const spaceBelow = Math.max(0, viewport.height - anchorBottom - gap - margin);
-  const spaceAbove = Math.max(0, anchor.top - gap - margin);
+  const spaceAbove = Math.max(0, anchor.top - gap - topEdge);
   const fitsAbove =
     aboveFrom !== undefined &&
-    anchor.top - gap - floating.height >= Math.max(aboveFrom, margin);
+    anchor.top - gap - floating.height >= Math.max(aboveFrom, topEdge);
   const side: Side =
     !fitsAbove && (floating.height <= spaceBelow || spaceBelow >= spaceAbove)
       ? "below"
       : "above";
   // Neo có thể đã ra ngoài cửa sổ (cuộn khi lớp nổi đang mở): chỗ trống tính từ neo khi đó vượt
   // cửa sổ, nên giới hạn chiều cao và kẹp `top` để lớp nổi luôn nằm trong lề (hồi quy B07-3).
-  const innerHeight = Math.max(0, viewport.height - 2 * margin);
+  const innerHeight = Math.max(0, viewport.height - topEdge - margin);
   const maxHeight = Math.min(
     side === "below" ? spaceBelow : spaceAbove,
     innerHeight,
@@ -64,7 +66,7 @@ export function placeFloating(
   const preferredTop =
     side === "below" ? anchorBottom + gap : anchor.top - gap - height;
   const top = Math.min(
-    Math.max(preferredTop, margin),
+    Math.max(preferredTop, topEdge),
     viewport.height - margin - height,
   );
 

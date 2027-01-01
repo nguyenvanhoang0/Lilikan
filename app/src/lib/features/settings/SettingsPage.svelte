@@ -23,6 +23,9 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import BackupWaiting from "./BackupWaiting.svelte";
   import CoverageTable from "./CoverageTable.svelte";
+  import { topWork, type SlotWork } from "../../shell/work-slot";
+  import RecoveryCard from "./RecoveryCard.svelte";
+  import type { RecoveryKind, RecoveryRun } from "./recovery-run.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
   import VaultFolderRecovery from "./VaultFolderRecovery.svelte";
   import {
@@ -50,6 +53,12 @@
     // Kho mở chỉ đọc: không sao lưu, không đổi thiết lập được; phục hồi vẫn được vì tạo kho mới.
     readOnly?: boolean;
     onconnected: (folder: string) => void;
+    // Lượt nối lại, dựng lại thư mục kho; vỏ giữ vì Soạn thảo cũng bắt đầu được.
+    recovery?: RecoveryRun;
+    // Việc nền của màn khác mà tác giả đang không ở đó: ô ở góc dưới nói cả các việc này.
+    awayWork?: readonly SlotWork[];
+    // Đóng thẻ lúc đang ở màn khác: nơi đó nhận lại con trỏ.
+    onleave?: () => void;
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
@@ -74,6 +83,9 @@
     folderAvailable,
     readOnly = false,
     onconnected,
+    recovery,
+    awayWork = [],
+    onleave,
     returnLabel,
     onreturn,
     onopen,
@@ -103,7 +115,8 @@
   let vaultFolderReason = $state<VaultBackupUnavailable | null>(null);
   let relink = $state(false);
   let rebuild = $state(false);
-  let recovering = $state(false);
+  let choosing = $state(false);
+  const recovering = $derived(choosing || (recovery?.pending ?? false));
   // Đã đọc xong danh sách ở `destination`.
   let listed = $state(false);
   // Câu mở đầu nói về nơi lưu nên chờ đọc xong lần đầu.
@@ -249,6 +262,20 @@
           scope: job.intent.row.title,
         });
   });
+  const slotWork = $derived(
+    topWork([
+      job && minimized
+        ? {
+            label: jobLabel,
+            state: jobState,
+            order: run.order,
+            open: openCard,
+          }
+        : null,
+      recovery?.work ?? null,
+      ...awayWork,
+    ]),
+  );
 
   // Lõi trả lỗi đầu tiên của mọi phạm vi, nên chỉ nhận khi đúng dòng này. Bản thảo độc lập thuộc dòng Toàn Thư viện.
   function ownFailure({ scope, listing }: ScopeRow): AppError | undefined {
@@ -585,6 +612,32 @@
     );
   });
 
+  $effect(() => {
+    const current = recovery;
+    const jobId = current?.run.polling;
+    if (!current || !jobId) return;
+    return untrack(() => current.poll(jobId, folderFound));
+  });
+
+  function folderFound(folder: string) {
+    onconnected(folder);
+    void refresh();
+    // Hai nút nối lại vừa mất, có thể cùng với con trỏ.
+    if (active) void focusLost();
+  }
+
+  function closeRecovery() {
+    if (recovery) recovery.run.job = null;
+    if (active) void focusLost();
+    else onleave?.();
+  }
+
+  function chooseAgain(kind: RecoveryKind) {
+    if (recovery) recovery.run.job = null;
+    if (kind === "relink") relink = true;
+    else rebuild = true;
+  }
+
   async function cancelJob() {
     if (!backup || !polling || cancelling) return;
     cancelling = true;
@@ -684,11 +737,20 @@
     await focusLost();
   }
 
-  async function minimize() {
-    minimized = true;
-    run.slowDown();
+  async function focusSlot() {
     await tick();
     jobToggle?.focus();
+  }
+
+  function minimize() {
+    minimized = true;
+    run.slowDown();
+    void focusSlot();
+  }
+
+  function minimizeRecovery() {
+    recovery?.minimize();
+    void focusSlot();
   }
 
   // Hai nút nối lại mất đi khi đã nối: focus về đầu trang thay vì rơi ra ngoài.
@@ -719,21 +781,21 @@
 </script>
 
 {#snippet jobSlot()}
-  <!-- Thẻ đang mở thì thẻ đã tự đọc; ô chỉ đọc khi thẻ thu gọn. -->
-  <span role="status" aria-live={minimized ? undefined : "off"}>
+  <!-- Thẻ đang mở thì thẻ đã tự đọc; ô chỉ đọc khi nói về một việc không có thẻ trên màn. -->
+  <span role="status" aria-live={slotWork ? undefined : "off"}>
     <button
       bind:this={jobToggle}
       type="button"
-      aria-expanded={!minimized}
-      class:failed={(minimized ? jobState : backupState) === "failed"}
+      aria-expanded={slotWork?.action ? undefined : slotWork === null}
+      class:failed={(slotWork?.state ?? backupState) === "failed"}
       onclick={() => {
-        if (minimized) openCard();
-        else void minimize();
+        if (slotWork) slotWork.open();
+        else minimize();
       }}
     >
-      <StateMark state={minimized ? jobState : backupState} />{minimized
-        ? jobLabel
-        : stateLabel}
+      <StateMark state={slotWork?.state ?? backupState} />{slotWork?.label ??
+        stateLabel}
+      {#if slotWork?.action}<strong>{slotWork.action}</strong>{/if}
     </button>
   </span>
 {/snippet}
@@ -1096,18 +1158,6 @@
       </section>
     </div>
     {#if sample}
-      <VaultFolderRecovery
-        {sample}
-        bind:relink
-        bind:rebuild
-        bind:pending={recovering}
-        onconnected={(folder: string) => {
-          onconnected(folder);
-          void refresh();
-        }}
-        onclose={focusLost}
-        ondone={focusLost}
-      />
       <section class="statusbar" aria-label={t("settings.page.status")}>
         <span>
           {t(settingBusy ? "settings.page.saving" : "settings.page.saved")}
@@ -1119,8 +1169,8 @@
             })}
           </span>
         {/if}
-        {#if rows.length || job}
-          {#if job}
+        {#if rows.length || job || slotWork}
+          {#if job || slotWork}
             {@render jobSlot()}
           {:else}
             <span
@@ -1135,12 +1185,12 @@
       </section>
     {/if}
   </div>
-{:else if job || backupState === "failed"}
+{:else if job || slotWork || backupState === "failed"}
   <section
     class="statusbar outside-status"
     aria-label={t("settings.page.status")}
   >
-    {#if job}
+    {#if job || slotWork}
       {@render jobSlot()}
     {:else}
       <span
@@ -1154,64 +1204,87 @@
   </section>
 {/if}
 
-{#if job && !minimized}
+{#if sample && recovery}
+  <!-- Ở ngoài trang: «Chọn thư mục khác…» của thẻ dùng được từ mọi màn. -->
+  <VaultFolderRecovery
+    {sample}
+    background={recovery}
+    bind:relink
+    bind:rebuild
+    bind:pending={choosing}
+    onclose={() => (active ? void focusLost() : onleave?.())}
+    ondone={focusLost}
+  />
+{/if}
+
+{#if recovery?.shown || (job && !minimized)}
   <div class="job-slot">
-    <BackgroundJob
-      title={jobTitle}
-      status={job.status.phase === "running" && job.intent.kind === "restore"
-        ? t("settings.job.verifying")
-        : t(`settings.job.${job.status.phase}`, {
-            count: job.status.item_count,
-          })}
-      running={job.status.phase === "running"}
-      failed={job.status.phase === "failed"}
-      message={jobError?.message ??
-        (run.unread
-          ? t("settings.job.unread")
-          : polling
-            ? t(
-                job.intent.kind === "restore"
-                  ? "settings.job.keeps_vault"
-                  : "settings.job.keep_writing",
-              )
-            : undefined)}
-      onminimize={() => void minimize()}
-    >
-      {#snippet actions()}
-        {#if !polling}
-          <Button
-            label={t("settings.common.close")}
-            onclick={() => void closeCard()}
-          />
-          {#if jobError && jobError.action !== "close"}
+    {#if recovery?.shown}
+      <RecoveryCard
+        {recovery}
+        onminimize={minimizeRecovery}
+        onclose={closeRecovery}
+        onchoose={chooseAgain}
+      />
+    {/if}
+    {#if job && !minimized}
+      <BackgroundJob
+        title={jobTitle}
+        status={job.status.phase === "running" && job.intent.kind === "restore"
+          ? t("settings.job.verifying")
+          : t(`settings.job.${job.status.phase}`, {
+              count: job.status.item_count,
+            })}
+        running={job.status.phase === "running"}
+        failed={job.status.phase === "failed"}
+        message={jobError?.message ??
+          (run.unread
+            ? t("settings.job.unread")
+            : polling
+              ? t(
+                  job.intent.kind === "restore"
+                    ? "settings.job.keeps_vault"
+                    : "settings.job.keep_writing",
+                )
+              : undefined)}
+        onminimize={minimize}
+      >
+        {#snippet actions()}
+          {#if !polling}
             <Button
-              variant="primary"
-              label={jobError.label}
-              busy={run.busy}
-              disabled={jobError.action === "retry" &&
-                job?.intent.kind === "backup" &&
-                backupPaused}
-              onclick={() => jobAction(jobError.action)}
+              label={t("settings.common.close")}
+              onclick={() => void closeCard()}
             />
+            {#if jobError && jobError.action !== "close"}
+              <Button
+                variant="primary"
+                label={jobError.label}
+                busy={run.busy}
+                disabled={jobError.action === "retry" &&
+                  job?.intent.kind === "backup" &&
+                  backupPaused}
+                onclick={() => jobAction(jobError.action)}
+              />
+            {/if}
+          {:else}
+            {#if job?.intent.kind === "backup"}
+              <Button
+                label={t("settings.common.cancel")}
+                busy={cancelling}
+                onclick={() => void cancelJob()}
+              />
+            {/if}
+            {#if run.unread}
+              <Button
+                variant="primary"
+                label={t("settings.backup.retry")}
+                onclick={() => run.askNow()}
+              />
+            {/if}
           {/if}
-        {:else}
-          {#if job?.intent.kind === "backup"}
-            <Button
-              label={t("settings.common.cancel")}
-              busy={cancelling}
-              onclick={() => void cancelJob()}
-            />
-          {/if}
-          {#if run.unread}
-            <Button
-              variant="primary"
-              label={t("settings.backup.retry")}
-              onclick={() => run.askNow()}
-            />
-          {/if}
-        {/if}
-      {/snippet}
-    </BackgroundJob>
+        {/snippet}
+      </BackgroundJob>
+    {/if}
   </div>
 {/if}
 
@@ -1486,7 +1559,14 @@
     font-weight: bold;
   }
 
+  .statusbar button strong {
+    flex: none;
+    text-decoration: underline;
+  }
+
   .job-slot {
+    display: grid;
+    gap: var(--space-2);
     position: fixed;
     z-index: 2;
     inset-inline-end: var(--job-inset-end);

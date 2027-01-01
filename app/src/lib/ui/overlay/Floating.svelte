@@ -18,7 +18,7 @@
     returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
-    // Rộng tối đa 420 px; tên dài hơn thì nơi dùng tự cắt (phiếu P-F42).
+    // Rộng tối đa 420 px, tên dài hơn thì nơi dùng tự cắt; cao tối đa 340 px, phần dư cuộn bên trong (phiếu P-F42).
     capped?: boolean;
     // Rộng vừa đủ nội dung, bỏ bề rộng tối thiểu của menu (thanh nổi chỉ có vài nút).
     autoWidth?: boolean;
@@ -95,18 +95,28 @@
     style.maxWidth = capped
       ? `min(calc(5 * var(--space-8) + var(--space-7) + var(--space-3)), ${widest})`
       : widest;
+    // 4 × 72 + 48 + 4 = 340 px (A21 `.dd-menu`).
+    const tallest = capped
+      ? 4 * spacing(view, "--space-8") +
+        spacing(view, "--space-7") +
+        spacing(view, "--space-1")
+      : Infinity;
     const size = {
       width: element.offsetWidth,
-      height:
+      height: Math.min(
+        tallest,
         element.scrollHeight + element.offsetHeight - element.clientHeight,
+      ),
     };
     const options = {
       gap: spacing(view, "--space-1"),
       margin,
+      // Chừa dải khung 36 px ở đỉnh cửa sổ (32 + 4 px, như `--frame-height` của vỏ).
+      topEdge: spacing(view, "--space-6") + spacing(view, "--space-1") + margin,
       aboveFrom: aboveFrom?.(),
     };
     const natural = placeFloating(box, size, viewport, options);
-    const availableHeight = `${natural.maxHeight}px`;
+    const availableHeight = `${Math.min(tallest, natural.maxHeight)}px`;
     style.maxHeight = `min(${availableHeight}, var(--floating-height-limit, ${availableHeight}))`;
     // Khi có trần riêng, dùng chiều cao đã kẹp để menu mở lên vẫn nằm sát neo.
     const placement = trackSize

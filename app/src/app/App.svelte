@@ -43,7 +43,9 @@
   import { liveSettings } from "../lib/features/settings-general/live";
   import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
   import { provideTyping } from "../lib/editor/typing-settings";
+  import { RecoveryRun } from "../lib/features/settings/recovery-run.svelte";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
+  import { transferWork } from "../lib/features/transfer/transfer-work";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
@@ -368,6 +370,8 @@
     vaultFolder = folder;
     folderAvailable = true;
     openingReported = true;
+    // Thanh trạng thái đang ghi «tạm dừng»: đọc lại ngay, không chờ lượt sao lưu kế.
+    backupChanges += 1;
     reportBackup("opened");
   }
 
@@ -496,7 +500,7 @@
     return Object.fromEntries(counted) as WritingCommands;
   }
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
-  untrack(() =>
+  const screenCommands = untrack(() =>
     provideCommands({
       navigate,
       ...countWrites(commands),
@@ -516,6 +520,16 @@
             folder: () => vaultFolder,
           })
         : undefined),
+  );
+  // Nối lại, dựng lại thư mục kho chạy nền (phiếu P-F42). Sang kho khác thì bỏ lượt của kho trước.
+  const recoveryRun = $derived.by(() => {
+    void vaultKey;
+    return settingsBackup && new RecoveryRun(settingsBackup.commands);
+  });
+  const awayWork = $derived(
+    transferWork(screenCommands, (id) =>
+      navigate({ page: "feature", id, params: new URLSearchParams() }),
+    ),
   );
   // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
   let backupChanges = $state(0);
@@ -1649,9 +1663,9 @@
     onreview: (story: StoryId) =>
       navigate({ page: "story", storyId: story, tab: "review-queue" }),
     onbackup: () => navigate({ page: "settings", group: "data" }),
-    recovery: settingsBackup,
+    recovery: settingsBackup &&
+      recoveryRun && { source: settingsBackup, run: recoveryRun },
     vaultFolder,
-    onconnected: folderConnected,
   });
 
   async function showVaultGate(
@@ -2289,6 +2303,12 @@
           {folderAvailable}
           readOnly={vaultReadOnly}
           onconnected={folderConnected}
+          recovery={recoveryRun}
+          {awayWork}
+          onleave={() => {
+            if (inStudio) studioPage?.focusWriting();
+            else if (pane) focusPane(pane);
+          }}
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}

@@ -6,6 +6,7 @@ import type {
   JobSubmission,
 } from "../../bridge/backup-commands";
 import { newOpId } from "../../bridge/commands";
+import { nextWorkOrder } from "../../shell/work-slot";
 import type { AppError } from "../../types/gen/AppError";
 import type { OpId } from "../../types/gen/OpId";
 import { PARAMS } from "../../types/gen/params";
@@ -43,6 +44,8 @@ const UNREAD_AFTER = 3;
 
 export class JobRun<Intent> {
   job = $state.raw<Job<Intent> | null>(null);
+  // Việc này bắt đầu thứ mấy, để ô ở góc dưới chọn giữa nhiều việc.
+  order = $state(0);
   // Đang gửi lệnh, hoặc đang mở hộp chọn cho lượt sau.
   busy = $state(false);
   // Đã nhiều lượt liền không đọc được tiến độ; việc có thể vẫn đang chạy.
@@ -71,6 +74,7 @@ export class JobRun<Intent> {
   ): Promise<JobSubmission["status"] | AppError> {
     const { intent } = attempt;
     this.busy = true;
+    this.order = nextWorkOrder();
     try {
       const result = await send(attempt);
       this.#unanswered.delete(key);

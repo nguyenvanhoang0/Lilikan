@@ -8,7 +8,7 @@ import { t } from "../../i18n/translate";
 import type { AppError } from "../../types/gen/AppError";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
-import { PARAMS } from "../../types/gen/params";
+import { Presence } from "./presence";
 import {
   jobActive,
   readsAgain,
@@ -64,6 +64,7 @@ export class ExportSession {
   #current: ExportState;
   #run: Run | null = null;
   #picking = false;
+  readonly #presence = new Presence();
   #notify: () => void = () => undefined;
   readonly #subscribe = createSubscriber((update) => {
     this.#notify = update;
@@ -80,6 +81,20 @@ export class ExportSession {
   get state(): ExportState {
     this.#subscribe();
     return this.#live();
+  }
+
+  // Việc mà ô ở góc dưới phải nói tới: màn này đang đóng và tác giả chưa thấy kết quả (phiếu P-F42).
+  get away(): { readonly job: TransferJob; readonly order: number } | null {
+    const { job } = this.state;
+    return job !== null && this.#presence.away(jobActive(job))
+      ? { job, order: this.#presence.order }
+      : null;
+  }
+
+  // Màn vừa mở.
+  enter(): void {
+    this.#presence.enter();
+    this.#notify();
   }
 
   start(form: ExportRequest, name: string, command: Command): void {
@@ -168,7 +183,9 @@ export class ExportSession {
 
   // Rời màn: kết quả đã xem và đã đóng thẻ thì không hiện lại.
   leave(): void {
+    this.#presence.leave();
     if (this.#live().job === null) this.#update({ result: null });
+    else this.#notify();
   }
 
   #empty(): ExportState {
@@ -192,6 +209,7 @@ export class ExportSession {
 
   #update(changes: Partial<ExportState>): void {
     this.#current = { ...this.#live(), ...changes };
+    if (changes.job && !jobActive(changes.job)) this.#presence.stopped();
     this.#notify();
   }
 
@@ -227,6 +245,7 @@ export class ExportSession {
       cancelling: false,
     };
     this.#run = run;
+    this.#presence.started();
     this.#update({
       job: { title, phase: "queued", item_count: 0, error: null },
       result: null,
@@ -271,7 +290,7 @@ export class ExportSession {
           this.#patchJob({ checkError });
           return;
         }
-        await this.#pause();
+        await this.#presence.pause();
         continue;
       }
       const { job } = this.#live();
@@ -294,14 +313,8 @@ export class ExportSession {
           },
         });
       if (!active) return;
-      await this.#pause();
+      await this.#presence.pause();
     }
-  }
-
-  #pause(): Promise<void> {
-    return new Promise((resolve) =>
-      setTimeout(resolve, PARAMS.goi.chu_ky_hoi_tien_do),
-    );
   }
 }
 

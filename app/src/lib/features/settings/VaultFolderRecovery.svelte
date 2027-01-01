@@ -18,9 +18,12 @@
     unansweredSubmission,
     type BackupErrorAction,
   } from "./backup-text";
+  import type { RecoveryKind, RecoveryRun } from "./recovery-run.svelte";
 
   interface Props {
     sample: BackupRecoverySource;
+    // Chạy nền: gửi xong thì đóng hộp, thẻ việc nền lo phần còn lại (phiếu P-F42). Không có thì hộp ở lại tới khi xong.
+    background?: RecoveryRun;
     // Hộp chọn lối nối tại chỗ, có đúng các lối của màn 4c (P-E90).
     ask?: boolean;
     // Đường dẫn cũ, để hộp nói rõ thư mục nào không thấy.
@@ -28,14 +31,16 @@
     relink?: boolean;
     rebuild?: boolean;
     pending?: boolean;
-    // Kho đã trỏ sang `folder`; gọi ngay khi xong, trước khi tác giả đóng hộp kết quả.
-    onconnected: (folder: string) => void;
+    // Kho đã trỏ sang `folder`; gọi ngay khi xong, trước khi tác giả đóng hộp kết quả. Chạy nền thì nơi hỏi tiến độ báo.
+    onconnected?: (folder: string) => void;
     onclose: () => void;
+    // Đóng hộp kết quả; chạy nền thì là lúc đã gửi.
     ondone: () => void;
   }
 
   let {
     sample,
+    background,
     ask = $bindable(false),
     folder = null,
     relink = $bindable(false),
@@ -53,7 +58,6 @@
   let asked = false;
   // Chỉ dựng hộp khi có người mở: hai nơi dùng còn lại không có hộp này.
   let askShown = $state(false);
-  type RecoveryKind = "relink" | "rebuild";
   interface RecoveryAttempt {
     kind: RecoveryKind;
     folder: string;
@@ -92,7 +96,7 @@
       closeChoices();
       result = status.receipt.vault_folder;
       resultOpen = true;
-      onconnected(result);
+      onconnected?.(result);
     } else {
       // Thư mục cũ vừa trở lại nên không có gì để nối.
       closeChoices();
@@ -100,7 +104,36 @@
     }
   }
 
+  async function runInBackground(run: RecoveryRun, kind: RecoveryKind) {
+    if (pending || run.pending) return;
+    pending = true;
+    try {
+      if (!(await run.resume(kind))) {
+        const folder =
+          kind === "relink" ? await sample.chooseFolder("relink") : destination;
+        if (folder === null) {
+          if (!ask) onclose();
+          return;
+        }
+        await run.submit({ kind, folder });
+      }
+      closeChoices();
+      destination = null;
+      ondone();
+    } catch (reason) {
+      // Hộp chọn thư mục của hệ điều hành không mở được: chưa có việc nào để lên thẻ.
+      retryKind = kind;
+      showError(asAppError(reason));
+    } finally {
+      pending = false;
+    }
+  }
+
   async function recover(kind: RecoveryKind) {
+    if (background) {
+      await runInBackground(background, kind);
+      return;
+    }
     if (pending) return;
     if (attempt !== null && attempt.kind !== kind) {
       failureOpen = true;
@@ -176,8 +209,8 @@
   function closeRebuild() {
     rebuild = false;
     destination = null;
-    // Mở từ hộp chọn lối thì nút đã bấm không còn; nơi khác hộp tự trả focus về nút mở nó.
-    if (asked) onclose();
+    // Mở từ hộp chọn lối hay từ thẻ thì nút đã bấm không còn; nơi khác hộp tự trả focus về nút mở nó.
+    if (asked || background) onclose();
     asked = false;
   }
 
@@ -241,6 +274,7 @@
 
 <Dialog
   bind:open={rebuild}
+  primaryOnOpen
   title={t("settings.recovery.rebuild_title")}
   busy={pending}
   oncancel={closeRebuild}

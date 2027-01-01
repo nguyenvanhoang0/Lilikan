@@ -290,7 +290,7 @@ test("row 5b: a missing vault folder is unread, not never backed up", async ({
   await expect(dialog).not.toContainText("Chưa có gói");
   await button(dialog, "Chỉ chỗ mới…").click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(card(page)).toContainText("Kho đang trỏ tới");
 });
 
 test("row 6: the first read holds the place of the card and the table", async ({
@@ -394,4 +394,27 @@ test("row 10: one tab shows no tab strip", async ({ page }) => {
   await expect(table(page)).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByText("Kho, sao lưu, xuất")).toBeVisible();
+});
+
+test("row 2l: in high contrast a running backup has another mark than a waiting one", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const ipc = await settings(page);
+  await ipc.hold("vaultJobStatus", 1);
+  const shape = (locator) =>
+    locator
+      .locator("[data-state]")
+      .evaluate((mark) => [
+        mark.dataset.state,
+        getComputedStyle(mark).borderTopStyle,
+        getComputedStyle(mark).borderTopWidth,
+      ]);
+  const story = row(page, "Mùa gió chướng");
+  await expect(story.locator('[data-state="pending"]')).toBeVisible();
+  const [, ...waiting] = await shape(story);
+  await backupNow(story).click();
+  await expect(story.locator('[data-state="running"]')).toBeVisible();
+  const [, ...running] = await shape(story);
+  expect(running).not.toEqual(waiting);
 });

@@ -5,6 +5,7 @@ import type {
   BackupScope,
   BackupSettingsCommands,
 } from "../lib/bridge/backup-commands";
+import type { RecoveryRun } from "../lib/features/settings/recovery-run.svelte";
 import { t } from "../lib/i18n/translate";
 import type { StatusItemId } from "../lib/features/resume/status";
 import type { StoryId } from "../lib/types/gen/StoryId";
@@ -30,10 +31,11 @@ export interface StudioStatusOptions {
   readonly backupChanges: number;
   readonly onreview: (story: StoryId) => void;
   readonly onbackup: () => void;
-  // Nối lại hoặc dựng lại thư mục kho ngay ở Soạn thảo; vắng thì thanh chỉ báo.
-  readonly recovery: BackupRecoverySource | undefined;
+  // Nối lại hoặc dựng lại thư mục kho ngay ở Soạn thảo; vắng thì thanh chỉ báo. Thẻ của lượt đang chạy do vỏ giữ.
+  readonly recovery:
+    | { readonly source: BackupRecoverySource; readonly run: RecoveryRun }
+    | undefined;
   readonly vaultFolder: string | null;
-  readonly onconnected: (folder: string) => void;
 }
 
 // Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi không có nơi lưu nào dùng được.

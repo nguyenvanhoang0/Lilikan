@@ -74,7 +74,6 @@
     onbackup,
     recovery,
     vaultFolder,
-    onconnected,
     onleave,
     onexit,
   }: Props = $props();
@@ -272,7 +271,13 @@
     actions={["words", "review_queue", "last_backup", "version"]}
     backupError={backup?.failed ?? false}
     backupPaused={backup?.paused ?? false}
-    onpaused={recovery ? () => (askRecovery = true) : undefined}
+    onpaused={recovery
+      ? () => {
+          // Đang nối lại thì mở thẻ của lượt đó, không hỏi lần nữa.
+          if (recovery.run.pending) recovery.run.minimized = false;
+          else askRecovery = true;
+        }
+      : undefined}
     {readOnly}
     ontoggle={(id: StatusItemId) => ontoggle(id)}
     onitem={(id: StatusItemId | "save") => {
@@ -289,15 +294,12 @@
 </div>
 {#if recovery}
   <VaultFolderRecovery
-    sample={recovery}
+    sample={recovery.source}
+    background={recovery.run}
     folder={vaultFolder}
     bind:ask={askRecovery}
-    onconnected={(folder: string) => {
-      onconnected(folder);
-      visit += 1;
-    }}
     onclose={() => void leaveRecovery()}
-    ondone={() => void leaveRecovery()}
+    ondone={onleave}
   />
 {/if}
 

@@ -9,8 +9,8 @@ import type { AppError } from "../../types/gen/AppError";
 import type { OpId } from "../../types/gen/OpId";
 import type { VaultImportSource } from "../../types/gen/VaultImportSource";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
-import { PARAMS } from "../../types/gen/params";
 import { importPreview, importResult } from "./import-source";
+import { Presence } from "./presence";
 import {
   jobActive,
   readsAgain,
@@ -60,6 +60,7 @@ export class ImportSession {
   #run: Run | null = null;
   // Lượt kiểm gói đang chờ; lượt khác hay đổi kho thì kết quả của nó bị bỏ.
   #check: symbol | null = null;
+  readonly #presence = new Presence();
   #notify: () => void = () => undefined;
   readonly #subscribe = createSubscriber((update) => {
     this.#notify = update;
@@ -76,6 +77,20 @@ export class ImportSession {
   get state(): ImportState {
     this.#subscribe();
     return this.#live();
+  }
+
+  // Việc mà ô ở góc dưới phải nói tới: màn này đang đóng và tác giả chưa thấy kết quả (phiếu P-F42).
+  get away(): { readonly job: TransferJob; readonly order: number } | null {
+    const { job } = this.state;
+    return job !== null && this.#presence.away(jobActive(job))
+      ? { job, order: this.#presence.order }
+      : null;
+  }
+
+  // Màn vừa mở.
+  enter(): void {
+    this.#presence.enter();
+    this.#notify();
   }
 
   pick(source: VaultImportSource): void {
@@ -112,6 +127,7 @@ export class ImportSession {
       cancelling: false,
     };
     this.#run = run;
+    this.#presence.started();
     this.#update({
       form,
       result: null,
@@ -165,8 +181,10 @@ export class ImportSession {
 
   // Rời màn: việc dở thì giữ, còn kết quả đã xem thì không hiện lại.
   leave(): void {
+    this.#presence.leave();
     const { job } = this.#live();
     if (job === null || job.phase === "done") this.reset();
+    else this.#notify();
   }
 
   #empty(): ImportState {
@@ -194,6 +212,7 @@ export class ImportSession {
 
   #update(changes: Partial<ImportState>): void {
     this.#current = { ...this.#live(), ...changes };
+    if (changes.job && !jobActive(changes.job)) this.#presence.stopped();
     this.#notify();
   }
 
@@ -291,7 +310,7 @@ export class ImportSession {
           this.#patchJob({ checkError });
           return;
         }
-        await this.#pause();
+        await this.#presence.pause();
         continue;
       }
       // Thẻ báo xong cùng lúc với kết quả, để số trên thẻ và trên khung là một.
@@ -319,14 +338,8 @@ export class ImportSession {
         },
       });
       if (!active) return;
-      await this.#pause();
+      await this.#presence.pause();
     }
-  }
-
-  #pause(): Promise<void> {
-    return new Promise((resolve) =>
-      setTimeout(resolve, PARAMS.goi.chu_ky_hoi_tien_do),
-    );
   }
 }
 

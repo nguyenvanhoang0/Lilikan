@@ -184,6 +184,48 @@ test("a long option stays inside 420 px with its full name (6c, 6d)", async ({
   expect(value.x + value.width).toBeLessThanOrEqual(outer.x + outer.width);
 });
 
+// HD-464: danh sách 24 Quyển từng cao hết cửa sổ, che cả tên hộp và dải khung.
+for (const [name, top, height] of [
+  ["below the button", 300, 760],
+  ["above the button", 600, 760],
+  ["above, in a low window", 300, 420],
+]) {
+  test(`a list of 24 options ${name} is at most 340 px and clear of the title bar (6c)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height });
+    await openCatalog(page);
+    const box = entry(page, "Dropdown").getByRole("combobox").first();
+    await box.evaluate((node, y) => {
+      Object.assign(node.style, {
+        position: "fixed",
+        zIndex: 1,
+        top: `${y}px`,
+      });
+    }, top);
+    await box.click();
+    const list = page.locator(".floating:popover-open");
+    await list.evaluate((node) => {
+      const option = node.querySelector("[role=option]");
+      for (let count = 0; count < 24; count += 1)
+        option.parentElement.append(option.cloneNode(true));
+      window.dispatchEvent(new Event("resize"));
+    });
+    const shown = await list.boundingBox();
+    expect(shown.height).toBeLessThanOrEqual(340);
+    expect(shown.y).toBeGreaterThanOrEqual(36);
+    expect(await list.evaluate((node) => node.scrollHeight)).toBeGreaterThan(
+      340,
+    );
+    // Vẫn nằm sát nút đã mở nó.
+    const gap =
+      shown.y > top
+        ? shown.y - (top + (await box.boundingBox()).height)
+        : top - (shown.y + shown.height);
+    expect(Math.round(gap)).toBe(4);
+  });
+}
+
 test("hover answers on every shared button, not on a locked one (P3-1, P3-2)", async ({
   page,
 }) => {
