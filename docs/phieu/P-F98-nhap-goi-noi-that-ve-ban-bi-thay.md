@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Màn nhập gói.
 - **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). Ca 9, 10 từ [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md) (MD-363).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
 
 ## Mục lục đọc
