@@ -278,7 +278,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-268 | 🟡 | Bộ công cụ | Tiêu đề cửa sổ chỉ là «Lilikan»; mọi màn mô-đun đều vậy, P-F33 chỉ sửa hai màn nhập, xuất | TL nhận: P-F33 |
 | HD-269 | 🟡 | Bộ công cụ | Quyển tắt Wiki: đầu trang ghi «1 mục đổi riêng» mà hai hàng mang nhãn «Khác Truyện» | TL nhận: P-F62 |
 | HD-270 | 🟡 | Bộ công cụ | Ô «Gói» khi khóa vẫn giữ viền như bấm được (`Picker` dùng chung) | TL nhận: P-F42 |
-| HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | TL nhận: P-E79 |
+| HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | đã sửa 01/01 (P-F78) |
 | HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | TL nhận: P-F62 |
 | HD-273 | 🟠 | Bảng lệnh và Mở nhanh | Dòng chọn sẵn là lệnh khớp giữa từ: gõ «ghi» rồi Enter thì bật chữ nghiêng, «>mở» chọn «Một khung»; nên sửa cả thiết kế | đã sửa 01/01 (P-F70) |
 | HD-274 | 🟠 | Bảng lệnh và Mở nhanh | «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» không ra gì dù hai cột đã chạy thật; chưa phiếu nào nhận | vế Bảng lệnh đã sửa 01/01 (P-F70); vế menu TL nhận: P-F05 |
@@ -483,6 +483,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-473 | 🟠 | Ray và cột công cụ | Cửa sổ lớn của Timeline che thông báo: xóa, thêm, chuyển cảnh xong không thấy câu báo, không bấm được Hoàn tác; nên vào P-F79 Phần 2 | TL nhận: P-F94 |
 | HD-474 | 🟠 | Ray và cột công cụ | Ẩn nút khỏi ray rồi bấm «v1 · bản chính», «26 tiếng» ở thanh trạng thái: không có gì, không câu nào; A0 vẫn mở cột; nên vào P-F94 hàng 7 | TL nhận: P-F94 |
 | HD-475 | 🟡 | Ray và cột công cụ | Chỉ nhóm «Chưa phân bổ» đọc lỗi mà mất cả cột, kể cả cảnh đã đọc xong; nên vào P-F79 Phần 2 | TL nhận: P-F94 |
-| HD-476 | 🟡 | Viết tiếp và thanh trạng thái | Bấm «Viết tiếp» gặp lỗi: focus về `body`, Tab bỏ qua «Thử lại», «Thử lại» không mở bài; nên vào P-F94 hàng 6 | mở |
-| HD-477 | 🟡 | Viết tiếp và thanh trạng thái | Tương phản cao: chấm «đã lưu» và ô vuông báo lỗi trùng màu nền thanh, mất hẳn; nên vào P-F42 cạnh hàng 2i, 2l | mở |
-| HD-478 | 🟡 | Viết tiếp và thanh trạng thái | Dòng «Viết tiếp»: tên Chương dài cắt mất câu «chỗ viết trước không còn mở được», chú giải cũng không có; nên vào P-F97 hàng 9 | mở |
+| HD-476 | 🟡 | Viết tiếp và thanh trạng thái | Bấm «Viết tiếp» gặp lỗi: focus về `body`, Tab bỏ qua «Thử lại», «Thử lại» không mở bài; nên vào P-F94 hàng 6 | TL nhận: P-F94 |
+| HD-477 | 🟡 | Viết tiếp và thanh trạng thái | Tương phản cao: chấm «đã lưu» và ô vuông báo lỗi trùng màu nền thanh, mất hẳn; nên vào P-F42 cạnh hàng 2i, 2l | TL nhận: P-F94 |
+| HD-478 | 🟡 | Viết tiếp và thanh trạng thái | Dòng «Viết tiếp»: tên Chương dài cắt mất câu «chỗ viết trước không còn mở được», chú giải cũng không có; nên vào P-F97 hàng 9 | TL nhận: P-F97 |
+| HD-479 | 🟠 | Bộ công cụ | Đổi phạm vi: lúc chờ vẫn hiện công tắc của phạm vi cũ, không «Đang tải…», không `aria-busy`; đọc lỗi thì đầu trang vẫn nói phạm vi cũ; nên vào P-F62 hàng 14 | mở |
+| HD-480 | 🟡 | Bộ công cụ | Mở từ Bảng lệnh ở Soạn thảo: nút về ghi «Mùa gió chướng» nhưng đưa về Chương; nên vào P-F62 hàng 10 | mở |
+| HD-481 | 🟡 | Bộ công cụ | Áp gặp «Cấu hình đã thay đổi»: focus về `body`, phải Tab ba lần mới tới «Tải lại»; nên vào P-F62 | mở |
