@@ -49,7 +49,7 @@ Nhập gói từ máy kia, chọn nhận bản trong gói cho «Ông Sáu». Hô
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** Bản giữ là gói .zip thường của [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), đặt ở vùng dữ liệu của app, cạnh bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md).
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt (`lam-tu-dong.md` §4).** Bản giữ là gói .zip thường của [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), đặt ở vùng dữ liệu của app, cạnh bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md).
 - «Bị thay hẳn» là loại mục mà lõi ghi đè không tạo phiên bản, theo đúng bảng P-F98 đã lập ở Bàn giao; một hàm ở lõi trả lời, không liệt kê ở màn.
 - Nằm trong cùng một việc với lượt nhập; biên nhận ghi tên các bản giữ để màn kết quả nói «Đã giữ bản trước khi nhập».
 

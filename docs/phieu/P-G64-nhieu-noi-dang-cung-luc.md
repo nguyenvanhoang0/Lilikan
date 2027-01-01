@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 10:15 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, Phiên bản, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Hàng 13, 14 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
@@ -49,6 +49,8 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 | 10 | Hoàn tác khi một trong hai lần đã được sửa ngày, liên kết hay bản | `conflict.state`, nêu nơi đó, không bỏ nửa lượt |
 | 11 | Gửi lại cùng `op_id`; sao lưu, phục hồi, nhập gói | một lượt; đủ mọi nơi |
 | 12 | 5 nơi, 3.000 Chương | thời gian đọc không quá 1,2 lần nay |
+| 13 | Đang lọc «đã sửa sau khi đăng», 30 Chương vừa đăng lại (MD-349) | «Ghi đã đăng lại 30 Chương…»: hộp ghi nhiều Chương, một ngày, mỗi Chương chọn sẵn mốc theo ngày, bỏ ra được từng Chương; một Hoàn tác. Nay phải ghi từng Chương, 120 lần bấm |
+| 14 | Nhập 32 Chương từ đúng tệp đã đăng rồi ghi đã đăng (MD-350) | nút thứ ba cho cả danh sách: «Chữ đã nhập là chữ đã đăng», chọn mốc nhập của mỗi Chương; chỉ hiện khi có Chương không có bản nào trước ngày đăng. «Gắn bản…» ở Chương đó chọn sẵn mốc nhập. App không tự chọn |
 
 ## Phạm vi sửa
 

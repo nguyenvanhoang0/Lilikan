@@ -523,6 +523,7 @@ fn compare_context_matches_load_context_in_one_fixture() {
             volume_id: None,
         },
         20,
+        &[],
     )
     .unwrap();
 
@@ -647,6 +648,7 @@ fn compare_context_matches_load_context_in_one_fixture() {
             volume_id: None,
         },
         20,
+        &[],
     )
     .unwrap();
     let seed_staged2 = stage_import_package(&target2, &pkg, Uuid::new_v4(), &readers).unwrap();

@@ -61,7 +61,15 @@ fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
     app.open_vault();
     let story = app.call("lib_story_create", json!({"op_id": op()}))["story_id"].clone();
     let context = app.call("lib_story_get", json!({"story_id": story}))["context_id"].clone();
-    // Chương còn trống thì lượt tạo sau dùng lại, nên viết vào từng Chương.
+    let rename = |chapter: &Value, title: &str| {
+        app.call(
+            "lib_chapter_update",
+            json!({"op_id": op(), "story_id": story, "chapter_id": chapter["chapter_id"],
+                "title": title}),
+        );
+    };
+    // Chương còn trống thì lượt tạo sau dùng lại, nên viết vào từng Chương. Có tên sẵn trong gói, vì gói
+    // chưa có tên thì tên đặt sau ở kho không tính là khác (P-G28).
     let [before, edited, renamed] = [(); 3].map(|()| {
         let mut chapter = app.call(
             "lib_chapter_create",
@@ -69,6 +77,7 @@ fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
         );
         chapter["context_id"] = context.clone();
         type_text(&app, &chapter, "Chữ đầu");
+        rename(&chapter, "Tên đầu");
         chapter
     });
     let package = library_package(&app, &destination);
@@ -85,11 +94,7 @@ fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
     assert_eq!(own["items"].as_array().unwrap().len(), 1);
     type_text(&app, &edited, "Sửa sau khi xem");
     for chapter in [&edited, &renamed] {
-        app.call(
-            "lib_chapter_update",
-            json!({"op_id": op(), "story_id": story, "chapter_id": chapter["chapter_id"],
-                "title": "Nước lên"}),
-        );
+        rename(chapter, "Nước lên");
     }
     let kept = before["chapter_id"].as_str().unwrap();
     let status = import(&app, &package, json!({ kept: "keep_local" }));

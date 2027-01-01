@@ -21,6 +21,8 @@ export interface ImportItem extends Pick<VaultImportMatch, "id" | "kind"> {
   readonly copy_blocked: string | null;
   // Câu nói vì sao không nhận bản trong gói được; trống khi nhận được.
   readonly take_blocked: string | null;
+  // Các câu nói phần nào khác nhau mà nhận bản trong gói vẫn giữ như máy này.
+  readonly kept: readonly string[];
 }
 
 // Một trường mà máy và gói đặt hai kiểu; còn một trường thì lõi từ chối cả lượt nhập.
