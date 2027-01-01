@@ -233,13 +233,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | đã sửa 31/12 (P-F69); nhãn tab còn cắt mất số bản: HD-414 |
 | HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | đã sửa 31/12 (P-F69: giữ nhãn ở thanh trạng thái); chỗ ghi sai: HD-411 |
 | HD-225 | 🟠 | Hành trình viết và Mục tiêu | Ngày «Chưa đo» ở Sản lượng bấm vào lại ghi «Ngày này không có phiên viết.»; danh sách Phiên không có hàng «Chưa đo» | TL nhận: P-F49 |
-| HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | TL nhận: P-F49 |
+| HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | đã sửa một phần 02/01 (P-F78: khung còn); TL nhận: P-F49 (Cột mốc, Sản lượng dùng được khi phiên lỗi) |
 | HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | TL nhận: P-F49 |
 | HD-228 | 🟠 | Hành trình viết và Mục tiêu | Hàng phiên thiếu dòng phụ: 0 phút không nói vì sao; ở «Tất cả» không có tên Truyện; P-F49 chưa kể | TL nhận: P-F49 |
 | HD-229 | 🟡 | Hành trình viết và Mục tiêu | Mục Tiến độ không có ở màn thật, chưa phiếu nào nhận; nên sửa thiết kế vì đã là tab trang Truyện | TL nhận: P-T25 (bỏ mục này ở A26, A27) |
 | HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | đã sửa một phần 01/01 (P-F11: focus vào ô nhập); TL nhận: P-F42 (bôi sẵn ở hộp Đổi tên); hộp Mục tiêu viết ở HD-417 |
-| HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | TL nhận: P-F49 |
-| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | TL nhận: P-F78 (tách từ P-E79) |
+| HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | đã sửa một phần 02/01 (đổi kỳ lỗi giữ focus); TL nhận: P-F49 |
+| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | đã sửa 02/01 (P-F78) |
 | HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
 | HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | TL nhận: P-F57 |
 | HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-F78 (tách từ P-E79) |
@@ -429,7 +429,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-419 | 🟡 | Hành trình viết và Mục tiêu | Đọc mục tiêu lỗi: ở Cột mốc, Sản lượng, phạm vi khác thì nút «Mục tiêu viết…» mờ, không lý do, không Thử lại; nên vào P-F51 | mở |
 | HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | TL nhận: P-F49 |
 | HD-421 | 🟡 | Hành trình viết và Mục tiêu | Trong tab, nút Mục tiêu chiếm riêng một hàng: hàng mục cách mép 68 px, A26 vẽ 14 px; nên vào P-F51 | mở |
-| HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | TL nhận: P-F79; phiếu ghi đã xong, lượt sau xem lại |
+| HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | đã sửa 02/01 (P-F79) |
 | HD-423 | 🟡 | Hành trình viết và Mục tiêu | Tên phiên, cột mốc 16 px thay vì 13,5 px; lúc tính năng tắt, nút mở Bộ công cụ chạm ô Phạm vi; nên vào P-F51 | mở |
 | HD-424 | 🟠 | Tiến độ và Ghi lần đăng | Ghi lỗi khi đã cuộn xuống: hàng lặng lẽ về như cũ, dải lỗi ở trên khung nhìn 117 px, dù thông báo vừa ghi «Đã ghi»; nên vào P-F57 ca 6 | mở |
 | HD-425 | 🟠 | Tiến độ và Ghi lần đăng | Rời tab Tiến độ rồi về, Lùi rồi Tiến: mất mục đang xem (Kho, Lần đăng) và bộ lọc; P-F57, P-F73 chưa kể | mở |
@@ -472,7 +472,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
 | HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | TL nhận: P-E91 (ca 6b) |
 | HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | mở |
-| HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | mở |
+| HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | TL nhận: P-F88; phiếu ghi đã xong, lượt sau xem lại |
 | HD-466 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi Ctrl+K: Esc đầu chỉ tắt thanh nổi, phải Esc lần hai mới đóng hộp Liên kết; nên vào P-F91 Phần 2 ca 5 | TL nhận: P-F91 |
 | HD-467 | 🟡 | Soạn thảo: vùng viết | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px, đứng giữa khoảng trống tạm | TL nhận: P-F91 |
 | HD-468 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: viền focus của bài chạy ra nền bàn, cắt ngang tờ giấy; nên vào P-F91 ca 7 | TL nhận: P-F91 |
@@ -536,10 +536,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-526 | 🟠 | Wiki: tạo và soạn hồ sơ | «+ Trường» 43 dòng không có ô lọc; gõ tên thì dấu cách chọn luôn: gõ «ten cung com» lưu «cung com» vào «Nghề phụ»; nên vào P-K42 hàng 7 | TL nhận: P-K42 (hàng 7) |
 | HD-527 | 🟡 | Wiki: tạo và soạn hồ sơ | Đang mở, đọc lỗi, không có hồ sơ: không có nút về, thẻ lỗi dính góc trang; nên vào P-F54 hàng 22 | TL nhận: P-F54 (hàng 22) |
 | HD-528 | 🟡 | Wiki: tạo và soạn hồ sơ | Bỏ mục bằng bàn phím: nhãn nổi «Lệnh của mục…» kẹt ở góc trái trên cửa sổ, lỗi `state_unsafe_mutation` (do P-F88); chưa có phiếu | TL nhận: P-F54 (hàng 20c) |
-| HD-529 | 🟠 | Phiên bản và so sánh | So sánh mở từ khung của bản có tên: nhãn tab tràn ra ngoài (chữ 369 trên ô 176 px), đè lên × và ＋, mất tên Chương; nên vào P-F91 | mở |
-| HD-530 | 🟠 | Phiên bản và so sánh | Đổi tên phiên bản tại hàng: ô chỉ rộng 41 đến 100 px trong hàng 247 px, không đọc lại được tên đang gõ; nên vào P-F95 | mở |
-| HD-531 | 🟠 | Phiên bản và so sánh | So sánh rộng 1.176 px mà đầu khung và tờ giấy 827 px: hai bản chìa ra ngoài giấy, đáy thò dải trắng; nên vào P-F91 hàng 8 | mở |
-| HD-532 | 🟡 | Phiên bản và so sánh | Phiên bản có tên: nút ⋯ rơi xuống một dòng riêng, hàng cao 176 đến 244 px; sửa cùng HD-530 | mở |
-| HD-533 | 🟡 | Phiên bản và so sánh | Khung bản cũ ở 1.440 px: đầu khung và hai lệnh xếp nhiều dòng, mất 130 đến 174 px trước chữ | mở |
-| HD-534 | 🟡 | Phiên bản và so sánh | Bản cũ không thụt đầu dòng, đoạn cách 20 px; khung Chính cạnh đó thụt 25,9 px, cách 8 px | mở |
-| HD-535 | 🟡 | Phiên bản và so sánh | Tương phản cao: chữ khác trong đoạn «Sửa» mất cả nền lẫn gạch; nên vào P-F42 cùng HD-415 | mở |
+| HD-529 | 🟠 | Phiên bản và so sánh | So sánh mở từ khung của bản có tên: nhãn tab tràn ra ngoài (chữ 369 trên ô 176 px), đè lên × và ＋, mất tên Chương; nên vào P-F91 | TL nhận: P-F91 (ca 8d) |
+| HD-530 | 🟠 | Phiên bản và so sánh | Đổi tên phiên bản tại hàng: ô chỉ rộng 41 đến 100 px trong hàng 247 px, không đọc lại được tên đang gõ; nên vào P-F95 | TL nhận: P-C50 (hàng 20) |
+| HD-531 | 🟠 | Phiên bản và so sánh | So sánh rộng 1.176 px mà đầu khung và tờ giấy 827 px: hai bản chìa ra ngoài giấy, đáy thò dải trắng; nên vào P-F91 hàng 8 | TL nhận: P-F91 (ca 8c) |
+| HD-532 | 🟡 | Phiên bản và so sánh | Phiên bản có tên: nút ⋯ rơi xuống một dòng riêng, hàng cao 176 đến 244 px; sửa cùng HD-530 | TL nhận: P-C50 (hàng 21) |
+| HD-533 | 🟡 | Phiên bản và so sánh | Khung bản cũ ở 1.440 px: đầu khung và hai lệnh xếp nhiều dòng, mất 130 đến 174 px trước chữ | TL nhận: P-C50 (hàng 22) |
+| HD-534 | 🟡 | Phiên bản và so sánh | Bản cũ không thụt đầu dòng, đoạn cách 20 px; khung Chính cạnh đó thụt 25,9 px, cách 8 px | TL nhận: P-C50 (hàng 23) |
+| HD-535 | 🟡 | Phiên bản và so sánh | Tương phản cao: chữ khác trong đoạn «Sửa» mất cả nền lẫn gạch; nên vào P-F42 cùng HD-415 | TL nhận: P-C50 (hàng 24) |
+| HD-536 | 🟠 | Hành trình viết và Mục tiêu | Gõ dở tên cột mốc rồi bấm mục khác, × hay Ctrl+W của tab: chữ mất, không hỏi; P-F25 chỉ hỏi khi đổi màn; nên vào P-F95 | mở |
+| HD-537 | 🟠 | Hành trình viết và Mục tiêu | Một ghi chú đọc lỗi làm mất cả danh sách phiên đang xem, cả Cột mốc và Sản lượng; nên vào P-F49 ca 13 | mở |
+| HD-538 | 🟡 | Hành trình viết và Mục tiêu | Mỗi lần mở tab, ô Kỳ nhảy ngang 29 px, tên Truyện dài thì 556 px, vì «Truyện này» đổi thành tên thật; nên vào P-F49 ca 17 | mở |
