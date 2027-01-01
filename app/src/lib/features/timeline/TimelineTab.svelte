@@ -611,7 +611,7 @@
   <div class="main" data-timeline-main>
     {#if !board && loading}
       {@render toolbar(null)}
-      {#if left?.mapOpen && left.mapHeight}
+      {#if left?.mapOpen && left.mapHeight && !readError}
         <div
           class="map-place"
           style:--map-height={`${left.mapHeight}px`}

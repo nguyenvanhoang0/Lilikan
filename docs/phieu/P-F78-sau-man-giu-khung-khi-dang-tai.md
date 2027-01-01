@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F78`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,8 +21,8 @@
 | 6 | `app/src/lib/features/transfer/ExportMarkdown.svelte` | dòng 165–250 | 165–250 | 296 |
 | 7 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 205–240 | 205–240 | 91 |
 | 8 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 115 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 202 |
+| 9 | `app/src/app/Navbar.svelte` | dòng 70–110 | 70–110 | 119 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 275–345 | 275–345 | 171 |
 
 ## Mục tiêu
 
@@ -110,13 +110,15 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 - **Ca thử:** chạy lặp 10/10 (350 lượt). `loading-frames.spec.js`, năm nhóm «P-F78 row» ở `navbar.spec.js`. 32 ca đỏ trên mã cũ; ca 5 của Phần 2 (tiêu đề cửa sổ) là hồi quy.
 - **Ca cũ đổi kỳ vọng:** P-E56 số 8 ở `live-review.spec.js`: focus ở lại ô lọc. «a failed first read can be retried» ở `live-timeline.spec.js`: khung còn khi lỗi.
 - **Chọn cách hẹp:**
-  - «Chưa có gì bị đổi.» chỉ hiện khi trước đó không ghi gì. Cần xử lý vừa ghi xong mà đọc lại lỗi thì không nói câu này.
+  - «Chưa có gì bị đổi.» chỉ hiện khi trước đó không ghi gì. Cần xử lý vừa ghi xong thì không nói câu này cho tới khi đọc lại xong, dù lỗi bao nhiêu lần.
   - Bảng Timeline đã đọc được mà đọc lại lỗi thì giữ bảng cũ và dải báo ở trên, như trước.
-  - Chỗ của Bản đồ Chương lấy theo chiều cao lúc rời màn (`map_height` trong địa chỉ).
+  - Chỗ của Bản đồ Chương lấy theo chiều cao lúc rời màn (`map_height` trong địa chỉ); đọc lỗi thì bỏ chỗ này.
   - Khóa chữ mới: `journey.scope.story`, `progress.unchanged`, `toolset.page.back`.
 - **Chạm phiếu khác:** `ExportMarkdownView.svelte` dài đúng 153 dòng; Mục lục đọc của P-A90 trỏ tới dòng 153, ngắn hơn thì `check_phieu_doc.py` đỏ.
 
-- **Kiểm tại máy:** cargo fmt, clippy, test; các bộ kiểm Python; svelte-check, lint, format, `node --test`. Playwright: 42 bộ có chạm vùng sửa, 1.239 ca đạt. Chưa chạy hết 3.248 ca, phần còn lại do CI.
+- **Kiểm tại máy:** cargo fmt, clippy, test; các bộ kiểm Python; svelte-check, lint, format, `node --test`. Playwright: 42 bộ chạm vùng sửa đạt; phần còn lại do CI.
+
+- **Sửa vòng 1:** ca cuộn ở Tìm kiếm đo ở 1.100 × 620 (cỡ thấp nhất app cho kéo) thay 500; khung Xem nhanh hết tràn ở cỡ đó nên ca đệm thêm. Bốn ca mới, hai ca đỏ trên mã cũ («a write keeps…», «a failed read drops…»). Lặp 10/10; Playwright vùng sửa 483 ca đạt.
 
 **Câu hỏi cho TL**
 

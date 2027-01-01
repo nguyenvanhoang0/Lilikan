@@ -31,7 +31,7 @@
   let archived = $state(false);
   let problem = $state("");
   let loading = $state(true);
-  // Lượt đọc này đi sau một lượt ghi: đọc lỗi thì không được nói «chưa có gì bị đổi».
+  // Đã ghi mà chưa đọc lại xong: đọc lỗi bao nhiêu lần cũng không được nói «chưa có gì bị đổi».
   let wrote = $state(false);
   let filtering = $state(false);
   let requestedPage: number | undefined;
@@ -77,7 +77,7 @@
     afterWrite = false,
   ) {
     const ticket = ++generation;
-    wrote = afterWrite;
+    if (afterWrite) wrote = true;
     reading = true;
     failed = false;
     try {
@@ -90,6 +90,7 @@
       list = next;
       rows = result.rows;
       view.page = result.page;
+      wrote = false;
       remembered.set(storyId, $state.snapshot(view));
     } catch (error) {
       if (ticket !== generation) return;

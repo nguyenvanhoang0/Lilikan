@@ -264,6 +264,58 @@ test("P-F78 case 7: tabs and filters still change while Tiến độ shows an er
   await expect(retry(page)).toBeVisible();
 });
 
+test("P-F78 case 7: filters still change while Cần xử lý shows an error", async ({
+  page,
+}) => {
+  await open(
+    page,
+    `/#/story/${STORY}?tab=review-queue`,
+    each("libReviewList", { code: "db.busy" }),
+  );
+  await expect(retry(page)).toBeVisible();
+  const state = combobox(page, "Tình trạng");
+  await state.click();
+  await page.getByRole("option", { name: "Đã xong", exact: true }).click();
+  await expect(state.locator(".value")).toHaveText("Đã xong");
+  await expect(retry(page)).toBeVisible();
+  await page.evaluate(() => {
+    globalThis.lilikanSample.faults.length = 0;
+  });
+  await retry(page).click();
+  await expect(page.locator("[data-count]")).toBeVisible();
+  // «Thử lại» đọc đúng tình trạng vừa chọn.
+  const reads = (await ipc(page).calls()).filter(
+    ({ command }) => command === "libReviewList",
+  );
+  expect(reads[0].req.state).toBe("open");
+  expect(reads.at(-1).req.state).toBe("done");
+});
+
+test("P-F78 case 7: choices still change while Xuất Markdown shows an error", async ({
+  page,
+}) => {
+  await open(
+    page,
+    "/#/p/export-markdown",
+    each("libShelfList", { code: "db.busy" }),
+  );
+  await expect(retry(page)).toBeVisible();
+  const scope = page.getByRole("radiogroup", { name: /Phạm vi/ });
+  const volume = scope.getByRole("radio", { name: "Quyển", exact: true });
+  const archived = pane(page).getByRole("checkbox");
+  await volume.check({ force: true });
+  await archived.check({ force: true });
+  await expect(retry(page)).toBeVisible();
+  await page.evaluate(() => {
+    globalThis.lilikanSample.faults.length = 0;
+  });
+  await retry(page).click();
+  await expect(combobox(page, "Truyện")).toBeVisible();
+  // Đọc xong vẫn giữ lựa chọn lúc lỗi.
+  await expect(volume).toBeChecked();
+  await expect(archived).toBeChecked();
+});
+
 test("P-F78 case 5: the export error sits in the right column, 12 px below the row above", async ({
   page,
 }) => {
@@ -322,4 +374,21 @@ test("P-F78 case 1: an open chapter map keeps its place until the board is read"
   await release(page);
   await expect(page.locator("[data-chapter-map]")).toBeVisible();
   await expect(page.locator("[data-map-place]")).toHaveCount(0);
+});
+
+test("P-F78 case 1: a failed read drops the place kept for the chapter map", async ({
+  page,
+}) => {
+  await open(
+    page,
+    `/?chapters=3#/p/timeline?story=${STORY}&row=none&top=0&map=1&map_height=300`,
+    each("tlViewGet", { code: "db.busy" }),
+  );
+  await expect(retry(page)).toBeVisible();
+  await expect(page.locator("[data-map-place]")).toHaveCount(0);
+  const [bar, error] = await places([
+    page.locator("[data-timeline-main] > header"),
+    retry(page),
+  ]);
+  expect(error.y - (bar.y + bar.height)).toBeLessThan(60);
 });
