@@ -518,5 +518,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-508 | 🟡 | Cài đặt › Dữ liệu | Ba câu lỗi sai việc: đặt kho ở OneDrive báo «không lưu gói», tên «con» hay trống báo bỏ ký tự, đọc danh sách kho lỗi báo «tệp này» và không có Thử lại; nên vào P-F88 | TL nhận: P-K34 |
 | HD-509 | 🟡 | Cài đặt › Dữ liệu | «Các kho trên máy này»: nút nào cũng tên «Mở», đường dẫn cắt còn 37 ký tự dù còn chỗ, tiêu đề 12 px; nên vẽ thêm ở B4; nên vào P-F42 Phần 2 | TL nhận: P-K34 |
 | HD-510 | 🟡 | Cài đặt soạn thảo (mẫu) | Hộp «Ghi ý» vẫn 14 px phông giao diện dù đã chọn «Rất lớn»; lưu xong ô «Nội dung» mới thành 26 px; nên vào P-F94 hàng 1b | TL nhận: P-F94 (hàng 1b) |
-| HD-511 | 🟠 | Ý tưởng | Chỉ mục đang cập nhật mà có kết quả: «Đang cập nhật tìm kiếm…» nằm dưới 24 hàng, y 1.576 px, ngoài khung nhìn; B5 đặt băng trên kết quả; nên vào P-F94 hàng 9 | mở |
-| HD-512 | 🟡 | Ý tưởng | Kho chỉ đọc: trang riêng không có dải báo, «Ghi ý» mờ không lý do; ở Thư viện thì câu báo lặp trong cột; nên vào P-F45 hàng 7, P-F97 hàng 8 | mở |
+| HD-511 | 🟠 | Ý tưởng | Chỉ mục đang cập nhật mà có kết quả: «Đang cập nhật tìm kiếm…» nằm dưới 24 hàng, y 1.576 px, ngoài khung nhìn; B5 đặt băng trên kết quả; nên vào P-F94 hàng 9 | TL nhận: P-F94 (hàng 9) |
+| HD-512 | 🟡 | Ý tưởng | Kho chỉ đọc: trang riêng không có dải báo, «Ghi ý» mờ không lý do; ở Thư viện thì câu báo lặp trong cột; nên vào P-F45 hàng 7, P-F97 hàng 8 | TL nhận: P-F45 (hàng 7) |
+| HD-513 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Vừa «Tạo Chương» trong Soạn thảo: ô ghi ý, tiêu đề cửa sổ, đầu trang, chân trang thiếu số Chương tới khi mở lại bài (`StudioPage.svelte:2365`); chưa có phiếu, nên vào P-F89 | mở |
+| HD-514 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Thẻ ý của cảnh: «ở cảnh chưa đặt tên» dính vào «Mới · Tham khảo · 1» trên một dòng; tên cảnh dài chiếm bốn dòng; nên vào P-F45 hàng 17 | mở |
+| HD-515 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Ở bản thảo mà cột báo «Chưa có ý gắn với Chương này.»; nên vào P-F45 hàng 22 | mở |
