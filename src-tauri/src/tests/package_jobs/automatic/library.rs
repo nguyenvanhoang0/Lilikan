@@ -44,6 +44,15 @@ impl Desk {
         self.list(json!({"kind": "library"}))["state"].clone()
     }
 
+    fn library_generations(&self) -> Vec<Value> {
+        self.list(json!({"kind": "library"}))["generations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|generation| generation["id"].clone())
+            .collect()
+    }
+
     fn idea(&self, title: &str) {
         self.app.call(
             "idea_create",
@@ -332,6 +341,41 @@ fn an_overdue_library_without_changes_is_compared_at_most_once() {
     desk.report("left_studio");
     desk.wait_idle();
     assert_eq!(desk.library_policies(), ["session_end", "session_end"]);
+}
+
+#[test]
+fn a_goal_set_after_the_comparison_reaches_the_next_package() {
+    // Nghiệm thu P-G65 ca 1b: gói đã quá 24 giờ, không gõ chữ nào. Lượt đầu chỉ so; đặt mục tiêu rồi thì lần
+    // báo sau trong cùng phiên ra gói mới, và gói đó thay gói tự động cũ.
+    let (_root, destination, desk, _) = backed_up();
+    // Bật Hành trình viết đổi cấu hình của kho, nên có gói riêng trước khi xét nhật ký.
+    crate::tests::journey::set_enabled(&desk.app, true);
+    desk.age_library_package(&destination, 25);
+    desk.report("left_studio");
+    desk.wait_idle();
+    let first = desk.library_generations();
+    assert_eq!(first.len(), 2);
+
+    desk.age_library_package(&destination, 25);
+    let captures = desk.library_captures();
+    for _ in 0..2 {
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert_eq!(desk.library_generations(), first);
+        assert_eq!(desk.library_captures(), captures + 1);
+    }
+
+    desk.app.call(
+        "jour_goal_create",
+        crate::tests::journey::goal_create(&Uuid::new_v4().to_string()),
+    );
+    desk.report("left_studio");
+    desk.wait_idle();
+    let second = desk.library_generations();
+    assert_eq!(second.len(), 2);
+    assert_eq!(second[0], first[0]);
+    assert_ne!(second[1], first[1]);
+    assert_eq!(desk.library_state(), "up_to_date");
 }
 
 #[test]

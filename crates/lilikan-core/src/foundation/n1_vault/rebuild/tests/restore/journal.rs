@@ -6,6 +6,7 @@ use std::{
     fs,
     num::NonZeroUsize,
     path::{Path, PathBuf},
+    time::Instant,
 };
 
 use rusqlite::{Connection, params};
@@ -33,7 +34,10 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n2_library::{LibStoryCreateReq, create_story_fixture},
-        n6_framework::configuration::{CfgLocalGetReq, ScopeTarget, cfg_local_get},
+        n6_framework::{
+            configuration::{CfgLocalGetReq, ScopeTarget, cfg_local_get},
+            session_recorder::{journal_continues, writing_stamp},
+        },
     },
 };
 
@@ -451,5 +455,55 @@ fn recording_stays_off_at_the_same_scope() {
             })
             .unwrap();
         assert_eq!(choices, i64::from(kind == "story" && end.is_none()));
+    }
+}
+
+// Ca 10: 100.000 phiên, mỗi phiên ba quãng viết và ba lô số đếm.
+#[test]
+#[ignore = "100000 sessions, timing only"]
+fn measures_a_hundred_thousand_sessions() {
+    const SESSIONS: i64 = 100_000;
+    for sessions in [0, SESSIONS] {
+        let backup = Backup::new(|journal, _| {
+            execute(
+                journal,
+                &format!(
+                    "WITH RECURSIVE n(i) AS (SELECT 1 WHERE {sessions} > 0
+                       UNION ALL SELECT i + 1 FROM n WHERE i < {sessions})
+                     INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
+                       ended_utc_ms, local_day, tz_offset_min, rule_version)
+                     SELECT randomblob(16), 'writing', 'test', i, i + 1, '2026-12-31', 420, 1 FROM n;
+                     INSERT INTO act_spans (session_id, span_no, start_utc_ms, end_utc_ms, measured_ms,
+                       tz_offset_min, area_code, activity_code)
+                     SELECT session_id, value, 1, 2, 1, 420, 'studio', 'writing'
+                     FROM act_sessions, json_each('[1,2,3]');
+                     INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added, rule_version)
+                     SELECT session_id, value, 1, '2026-12-31', 'typing', 40, 1
+                     FROM act_sessions, json_each('[1,2,3]');"
+                ),
+            );
+        });
+        let journal = Connection::open(backup.journal()).unwrap();
+        let started = Instant::now();
+        writing_stamp(&journal).unwrap();
+        let stamp = started.elapsed();
+        let started = Instant::now();
+        assert!(journal_continues(&journal, &journal).unwrap());
+        let continues = started.elapsed();
+        drop(journal);
+        let bytes = fs::metadata(backup.journal()).unwrap().len();
+        let started = Instant::now();
+        let (result, vault) = backup.restore();
+        let restore = started.elapsed();
+        assert_eq!(result, JournalRestore::Restored);
+        let restored: i64 = vault
+            .read(DbFile::Journal, |db| {
+                Ok(db.query_row("SELECT count(*) FROM act_sessions", [], |row| row.get(0))?)
+            })
+            .unwrap();
+        assert_eq!(restored, sessions);
+        eprintln!(
+            "{sessions} sessions, {bytes} bytes: restore {restore:?}, stamp {stamp:?}, continues {continues:?}"
+        );
     }
 }

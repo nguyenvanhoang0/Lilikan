@@ -121,8 +121,9 @@ struct LibraryTurn {
     running: bool,
     /// Số lượt tay đang chờ hoặc đang chạy. Còn lượt tay thì không bắt đầu lượt tự chụp Thư viện.
     manual: usize,
-    /// Nơi lưu đã chụp chỉ để so mà không ra gói mới. Doc lưu bền sau đó mới cho so lại trong phiên này.
-    compared_at: Option<String>,
+    /// Nơi lưu và dấu nhật ký đã chụp chỉ để so mà không ra gói mới. Doc lưu bền hay nhật ký đổi sau đó mới
+    /// cho so lại trong phiên này.
+    compared_at: Option<(String, Option<String>)>,
     /// Nơi lưu mà lượt gần nhất đã lỗi. Không tự thử lại ở đó cho tới khi một lượt tay thành công.
     failed_at: Option<String>,
 }
@@ -447,19 +448,29 @@ impl AutomaticBackup {
         {
             let progress = lock(&self.0.progress);
             let here = Some(destination.as_str());
-            if progress.library.compared_at.as_deref() == here
-                || progress.library.failed_at.as_deref() == here
-            {
+            if progress.library.failed_at.as_deref() == here {
                 return;
             }
         }
         let started = Instant::now();
-        let due =
-            Backup::new(vault, &SystemClock::default()).library_is_due(Path::new(&destination));
+        let clock = SystemClock::default();
+        let backup = Backup::new(vault, &clock);
+        // Đọc dấu nhật ký trước khi chụp: điều ghi xen giữa làm dấu khác đi nên lần báo sau so lại.
+        let due = backup
+            .library_is_due(Path::new(&destination))
+            .and_then(|due| {
+                if !due {
+                    return Ok(None);
+                }
+                let stamp = with_backup_request(Path::new(&destination), SCOPE, policy, |req| {
+                    backup.journal_stamp(req)
+                })?;
+                Ok(Some((destination.clone(), stamp)))
+            });
         let result = match due {
-            Ok(false) => return,
-            Ok(true) => {
-                if !self.begin_library(&destination) {
+            Ok(None) => return,
+            Ok(Some(compared)) => {
+                if !self.begin_library(compared) {
                     return;
                 }
                 let cancel = &self.0.cancel_library;
@@ -501,15 +512,18 @@ impl AutomaticBackup {
         lock(&self.0.progress).release_claimed(scope, result.is_err());
     }
 
-    /// Không bắt đầu khi phiên kho đã kết thúc hoặc có lượt tay đang chờ.
-    fn begin_library(&self, destination: &str) -> bool {
+    /// Không bắt đầu khi phiên kho đã kết thúc, có lượt tay đang chờ, hoặc đã so đúng nội dung này rồi.
+    fn begin_library(&self, compared: (String, Option<String>)) -> bool {
         let mut progress = lock(&self.0.progress);
-        if self.0.cancel.load(Ordering::Acquire) || progress.library.manual > 0 {
+        if self.0.cancel.load(Ordering::Acquire)
+            || progress.library.manual > 0
+            || progress.library.compared_at.as_ref() == Some(&compared)
+        {
             return false;
         }
         progress.library.running = true;
         // Đặt trước khi chụp: Doc lưu xen giữa sẽ xóa dấu này, không bị kết quả của lượt đang chạy che mất.
-        progress.library.compared_at = Some(destination.to_owned());
+        progress.library.compared_at = Some(compared);
         true
     }
 

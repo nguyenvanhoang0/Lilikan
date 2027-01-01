@@ -78,9 +78,18 @@ impl BackupPolicy {
 pub type DependencyStamp<'a> =
     dyn Fn(&Transaction<'_>) -> Result<Option<String>, AppError> + Sync + 'a;
 
-/// Giờ của lượt ghi cuối trong nhật ký, đọc trên chính ảnh chụp của gói (P-G65). Nhật ký có bảng của N6 lẫn
+/// Điều N1 cần biết về một tệp nhật ký (P-G65).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JournalMark {
+    /// Giờ của lượt ghi cuối, trống khi nhật ký chưa có gì.
+    pub through_utc_ms: Option<i64>,
+    /// Đổi khi và chỉ khi có điều đáng sao lưu đã đổi.
+    pub stamp: String,
+}
+
+/// Đọc dấu của nhật ký, trên chính ảnh chụp của gói hoặc trên nhật ký đang dùng. Nhật ký có bảng của N6 lẫn
 /// M8 nên bên gọi ghép; N1 không biết Hành trình viết.
-pub type JournalLastWrite<'a> = dyn Fn(&Connection) -> Result<Option<i64>, AppError> + Sync + 'a;
+pub type JournalMarkReader<'a> = dyn Fn(&Connection) -> Result<JournalMark, AppError> + Sync + 'a;
 
 /// Nguồn, đích và phiên bản chính sách dùng cho cả kiểm độ phủ lẫn công bố.
 pub struct BackupRequest<'a> {
@@ -98,8 +107,9 @@ pub struct BackupRequest<'a> {
     pub tz_offset_min: i32,
     /// Đích có phụ thuộc dùng chung truyền bộ đọc; đích độc lập có thể để trống.
     pub shared_dependencies: Option<&'a DependencyStamp<'a>>,
-    /// Trống thì gói không ghi giờ của nhật ký, bên đọc dùng giờ công bố.
-    pub journal_last_write: Option<&'a JournalLastWrite<'a>>,
+    /// Trống thì gói không ghi giờ và dấu của nhật ký: bên đọc dùng giờ công bố, và nhật ký đổi không làm
+    /// gói hết phủ.
+    pub journal_mark: Option<&'a JournalMarkReader<'a>>,
 }
 
 /// Tình trạng tệp nhật ký trong thư mục thế hệ lúc đọc. Nhật ký hỏng không làm hỏng gói truyện (P-G65).
@@ -394,16 +404,34 @@ impl<'a> Backup<'a> {
         let Some(current) = current else {
             return Ok(false);
         };
+        if !current.trusted || !current.journal.is_intact() {
+            return Ok(false);
+        }
         let journal = support::include_journal(self.vault, req.scope)?;
-        self.vault.read_transaction(DbFile::Workspace, |tx| {
-            Ok(current.trusted
-                && current.journal.is_intact()
-                && current.covered_seq == workspace_commit_seq(tx)?
+        let covered = self.vault.read_transaction(DbFile::Workspace, |tx| {
+            Ok(current.covered_seq == workspace_commit_seq(tx)?
                 && current.manifest.policy_version == req.policy_version
                 && current.manifest.config_version == req.config_version
                 && current.info.journal_hash.is_some() == journal
                 && current.info.shared_deps_stamp == dependency_stamp(req, tx)?)
-        })
+        })?;
+        // Nhật ký không đọc được thì chưa thể nói là đã phủ; lượt chụp sẽ trả đúng lỗi của nó.
+        Ok(covered
+            && self
+                .journal_stamp(req)
+                .is_ok_and(|stamp| stamp.is_none() || stamp == current.info.journal_stamp))
+    }
+
+    /// Dấu của nhật ký đang dùng. Trống khi gói của phạm vi không kèm nhật ký.
+    pub fn journal_stamp(&self, req: &BackupRequest<'_>) -> Result<Option<String>, AppError> {
+        let Some(read) = req.journal_mark else {
+            return Ok(None);
+        };
+        if !support::include_journal(self.vault, req.scope)? {
+            return Ok(None);
+        }
+        let mark = self.vault.read(DbFile::Journal, |conn| read(conn))?;
+        Ok(Some(mark.stamp))
     }
 }
 

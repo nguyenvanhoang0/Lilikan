@@ -8,20 +8,23 @@ use std::{
 use chrono::{Local, Offset};
 use lilikan_core::foundation::n6_framework::{
     configuration::{CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set},
-    session_recorder::last_recorded_utc_ms,
+    session_recorder::{last_recorded_utc_ms, writing_stamp},
 };
 use lilikan_core::{
     common::{clock::SystemClock, error::AppError, id::OpId},
     foundation::n1_vault::{
         backup::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
-            DependencyStamp, GenerationJournal, JournalLastWrite, check_location,
+            DependencyStamp, GenerationJournal, JournalMark, JournalMarkReader, check_location,
         },
         opening::{self, VaultStatusReq, VaultStatusRes},
         package::{CodecRegistry, PackageCodec, PackageScope},
         storage::Vault,
     },
-    modules::{m02_wiki::shared_wiki_stamp, m08_journey::last_journey_write_utc_ms},
+    modules::{
+        m02_wiki::shared_wiki_stamp,
+        m08_journey::{journey_stamp, last_journey_write_utc_ms},
+    },
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -523,8 +526,12 @@ pub(super) fn with_backup_request<T>(
         PackageScope::Story(id) => shared_wiki_stamp(tx, id),
         PackageScope::LibraryItem(_) | PackageScope::Library => Ok(None),
     };
-    let journal_last_write: &JournalLastWrite<'_> =
-        &|conn| Ok(last_recorded_utc_ms(conn)?.max(last_journey_write_utc_ms(conn)?));
+    let journal_mark: &JournalMarkReader<'_> = &|conn| {
+        Ok(JournalMark {
+            through_utc_ms: last_recorded_utc_ms(conn)?.max(last_journey_write_utc_ms(conn)?),
+            stamp: format!("{}:{}", writing_stamp(conn)?, journey_stamp(conn)?),
+        })
+    };
     action(&BackupRequest {
         destination,
         scope,
@@ -533,7 +540,7 @@ pub(super) fn with_backup_request<T>(
         config_version: 1,
         tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
         shared_dependencies: Some(read_stamp),
-        journal_last_write: Some(journal_last_write),
+        journal_mark: Some(journal_mark),
     })
 }
 

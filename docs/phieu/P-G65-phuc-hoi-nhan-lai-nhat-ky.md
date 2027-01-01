@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Hành trình viết.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md), mục 1 (đỏ). TL đã tìm trong mã: sao lưu ghi `journal.sqlite3` vào gói, hộp Phục hồi ghi «Có kèm», còn `crates/lilikan-core/src/foundation/n1_vault/rebuild/` không đọc tệp đó. Trái dòng 575 của đặc tả lưu trữ. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1647](https://github.com/nguyenvanhoang0/Lilikan/pull/1647). TL sửa 31/12 theo mô phỏng [#1654](https://github.com/nguyenvanhoang0/Lilikan/pull/1654). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1654 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1654 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
 
 ## Mục lục đọc
@@ -85,14 +85,14 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca (còn 1b, 1d, 10)
-- [ ] Lõi, lượt phục hồi
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi, lượt phục hồi
 - [x] Hộp và câu kết quả
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 8 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 8 qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** phục hồi trên một máy Windows khác từ USB.
 
@@ -102,21 +102,22 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Bàn giao
 
-- **Trạng thái:** phần phục hồi, danh sách bản sao lưu và hộp Phục hồi đã xong; còn gói tạo vì nhật ký và số đo. Phiên TIẾP 311924-4770 dừng ở mốc cứng 150k token. Đã đọc 11/11.
-- **Đã xong:** ca 1, 1c, 2, 3, 4, 4b, 4c, 5, 6, 7, 7b, 8, 9, 11. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs` (lõi), `src-tauri/src/tests/restore_journal.rs` (IPC thật), `backup-b28.spec.js` (hộp, và so cầu mẫu với lõi qua `app/tests/backup-journal.json`).
-- **Điểm nối cho phiên sau:**
-  - `GenerationJournal` (`backup/mod.rs`) là tình trạng nhật ký của một thế hệ: `verify` không loại gói vì nhật ký, `is_covered` và `same_content` chỉ tin gói có nhật ký nguyên.
-  - `BackupRequest.journal_last_write` đọc giờ ghi cuối trên ảnh chụp nhật ký; adapter ghép `last_recorded_utc_ms` (N6) với `last_journey_write_utc_ms` (M8) ở `with_backup_request`. Dấu thay đổi của ca 1b đi cùng đường này.
-- **Còn lại, theo thứ tự nên làm:**
-  1. Gói tạo vì nhật ký (ca 1b, 1d). `compared_at` ở `automatic.rs` phải nhớ cả dấu nhật ký. Ca 1d cần N6 ghi hàng `journal_info` khi mở bộ ghi; nay hàng này mới được ghi lúc phục hồi.
-  2. Ca 10: số đo 100.000 phiên và tiến độ của lượt phục hồi.
+- **Đã đọc:** 11/11.
+- **Đã xong:** mọi ca của Bảng ca. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs` (lõi); `src-tauri/src/tests/restore_journal.rs`, `package_jobs/automatic/library.rs` (IPC thật); `backup-b28.spec.js` (hộp, và so cầu mẫu với lõi qua `app/tests/backup-journal.json`).
+- **Điểm nối:**
+  - `GenerationJournal` là tình trạng nhật ký của một thế hệ: `verify` không loại gói vì nhật ký.
+  - `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi. Adapter ghép N6 (`writing_stamp`) với M8 (`journey_stamp`) ở `with_backup_request`.
+  - `Publication.replaces` ghi gói bị thay, nên bị ngắt trước khi dọn vẫn dọn đúng gói đó.
+- **Ca 10 (bản release, Linux):** phục hồi kho có 100.000 phiên, nhật ký 62 MB, mất 0,70 giây; nhật ký trống mất 0,30 giây. Đo lại bằng ca `measures_a_hundred_thousand_sessions`. Lượt phục hồi nay không có tiến độ theo bước nên không có gì để cộng vào.
 - **Lệch với phiếu:**
-  - `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói, như `published_with` đang làm.
+  - `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói.
   - Tệp nhật ký mất hẳn thì câu kết quả không ghi «còn trong bản sao lưu», vì câu đó sai ở ca này.
-  - Giờ ghi cuối tính theo phiên, quãng viết và lúc tạo mục tiêu, cột mốc, ghi chú. Sửa hay ẩn một mục không có giờ trong bảng nên không tính.
+  - Giờ ghi cuối không tính lượt sửa hay ẩn một mục, vì bảng không có giờ đó; dấu thay đổi thì có tính.
+  - Hai ca cũ ở `catch_up.rs`, `workflow.rs` giữ nguyên kỳ vọng: chúng chỉ sửa `journal_info`, không phải thay đổi theo ca 1b.
 - **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh` cho tệp mẫu (phien-code.md §3 cho phép); `SelectionCards.catalog.svelte` đổi hai khóa chữ vừa bỏ.
+- **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình.
 - **Câu hỏi cho TL:**
-  1. Ca 11: khi đóng kho, bộ ghi tự khép khoảng tắt. Gói chụp sau lúc đó không còn dấu «đang tắt», nên máy mới sẽ bật ghi lại. Có cho ghi lựa chọn tắt vào `publication.json` lúc tạo gói không?
-  2. Có tách ca 1b, 1d thành phiếu riêng không? Câu này còn từ hai phiên trước.
+  1. Ca 11: khi đóng kho, bộ ghi tự khép khoảng tắt, nên gói chụp sau đó không còn dấu «đang tắt» và máy mới bật ghi lại. Có cho ghi lựa chọn tắt vào `publication.json` không?
+  2. Ca 1b: lúc xét sao lưu vẫn như nay (mở kho, rời Studio, ngừng gõ). Đặt mục tiêu rồi đóng app thì lần mở sau mới vào gói; máy hỏng trước đó thì mất mục tiêu ấy. Có cần thêm một lượt xét sau khi ghi ở Hành trình viết không?
 - **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; chạy Playwright với `executablePath` là `/opt/pw-browsers/chromium`.
-- **Tiêu hao:** 3 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).
+- **Tiêu hao:** 4 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).

@@ -1,16 +1,31 @@
 //! P-G65: nhật ký hỏng không loại gói khỏi danh sách, nhưng gói đó không còn phủ và nhường chỗ khi dọn.
 
 use super::*;
-use crate::foundation::n1_vault::backup::{
-    BackupStatus, FoundBackup, GenerationJournal, discover_backup,
+use crate::{
+    common::error::AppError,
+    foundation::{
+        n1_vault::backup::{
+            BackupStatus, FoundBackup, GenerationJournal, JournalMark, discover_backup,
+        },
+        n6_framework::session_recorder::writing_stamp,
+    },
 };
 
 const LIBRARY: PackageScope = PackageScope::Library;
 
+/// Dấu thật của N6, cộng số mục tiêu thay cho dấu của M8 mà phần nền không được gọi.
+fn read_mark(conn: &rusqlite::Connection) -> Result<JournalMark, AppError> {
+    let goals: i64 = conn.query_row("SELECT count(*) FROM journey_goals", [], |row| row.get(0))?;
+    Ok(JournalMark {
+        through_utc_ms: Some(77),
+        stamp: format!("{}:{goals}", writing_stamp(conn)?),
+    })
+}
+
 fn automatic(destination: &Path) -> BackupRequest<'_> {
     BackupRequest {
         policy: BackupPolicy::CatchUp,
-        journal_last_write: Some(&|_| Ok(Some(77))),
+        journal_mark: Some(&read_mark),
         ..manual(destination, LIBRARY)
     }
 }
@@ -86,7 +101,6 @@ fn pruning_drops_a_bad_journal_before_an_older_sound_generation() {
     let bad = kept.remove(1);
     damage(&bad);
     kept.push(publish_version(&fixture, retain));
-    let ids = |items: &[BackupGeneration]| items.iter().map(|item| item.id).collect::<Vec<_>>();
     assert_eq!(ids(&listed(&fixture).generations), ids(&kept));
     assert!(!bad.directory.exists());
 }
@@ -111,7 +125,7 @@ fn the_newest_generation_survives_with_a_bad_journal() {
 fn an_older_generation_reports_its_publication_time() {
     let fixture = Fixture::new();
     let req = BackupRequest {
-        journal_last_write: None,
+        journal_mark: None,
         ..automatic(&fixture.destination)
     };
     let first = publish(&fixture, &req);
@@ -154,4 +168,206 @@ fn a_receipt_from_an_older_app_still_reads() {
             .unwrap();
         assert_eq!((again.id, again.journal), (first.id, expected));
     }
+}
+
+fn add_goal(fixture: &Fixture) {
+    fixture
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO journey_goals (goal_id, measure, scope_kind, period_kind, created_utc_ms)
+                 VALUES (?1, 'words', 'all', 'day', 1)",
+                [Uuid::new_v4().as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+/// Một phiên viết; `words` bằng 0 là mở app mà không viết chữ nào.
+fn add_session(fixture: &Fixture, words: i64) {
+    let id = Uuid::new_v4();
+    fixture
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
+                     local_day, tz_offset_min, rule_version)
+                 VALUES (?1, 'writing', 'test', 1, '2026-12-31', 420, 1)",
+                [id.as_bytes()],
+            )?;
+            if words > 0 {
+                tx.execute(
+                    "INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added, rule_version)
+                     VALUES (?1, 1, 1, '2026-12-31', 'typing', ?2, 1)",
+                    params![id.as_bytes(), words],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+/// Như khi tệp nhật ký ở máy bị mất và app dựng tệp trống: giờ dựng khác, không còn phiên nào.
+fn lose_journal(fixture: &Fixture) {
+    fixture
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute_batch(
+                "DELETE FROM act_counts; DELETE FROM act_sessions; DELETE FROM journey_goals;
+                 UPDATE schema_migrations SET applied_utc_ms = applied_utc_ms + 1;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+fn ids(generations: &[BackupGeneration]) -> Vec<Uuid> {
+    generations.iter().map(|item| item.id).collect()
+}
+
+// Ca 1b: truyện không đổi mà có thêm mục tiêu hay phiên có chữ thì ra gói mới, thế chỗ gói tự động liền
+// trước. Mở app không viết gì thì vẫn là gói cũ.
+#[test]
+fn a_journal_change_replaces_the_previous_automatic_generation() {
+    let fixture = Fixture::new();
+    let older = publish_version(&fixture, 0);
+    let req = automatic(&fixture.destination);
+    let mut previous = publish(&fixture, &req);
+    let changes: [fn(&Fixture); 2] = [add_goal, |fixture| add_session(fixture, 120)];
+    for change in changes {
+        add_session(&fixture, 0);
+        assert_eq!(listed(&fixture).state, BackupState::UpToDate);
+        assert_eq!(publish(&fixture, &req).id, previous.id);
+
+        change(&fixture);
+        assert_eq!(listed(&fixture).state, BackupState::Pending);
+        let next = publish(&fixture, &req);
+        assert_ne!(next.id, previous.id);
+        let status = listed(&fixture);
+        assert_eq!(status.state, BackupState::UpToDate);
+        assert_eq!(ids(&status.generations), [older.id, next.id]);
+        previous = next;
+    }
+}
+
+// Ca 1b: gói liền trước do tác giả bấm sao lưu thì còn nguyên cạnh gói mới.
+#[test]
+fn a_journal_change_keeps_the_generation_made_by_hand() {
+    let fixture = Fixture::new();
+    let by_hand = publish(
+        &fixture,
+        &BackupRequest {
+            policy: BackupPolicy::FullLibrary,
+            ..automatic(&fixture.destination)
+        },
+    );
+    add_goal(&fixture);
+    let next = publish(&fixture, &automatic(&fixture.destination));
+    assert_eq!(ids(&listed(&fixture).generations), [by_hand.id, next.id]);
+}
+
+// Ca 1d: nhật ký mới không nối tiếp nhật ký trong gói cũ thì gói cũ ở lại, và lượt sau chỉ thay gói mới.
+#[test]
+fn a_journal_that_started_over_never_replaces_the_old_one() {
+    let fixture = Fixture::new();
+    for _ in 0..3 {
+        add_session(&fixture, 120);
+    }
+    let req = automatic(&fixture.destination);
+    let full = publish(&fixture, &req);
+    lose_journal(&fixture);
+    add_goal(&fixture);
+    let restarted = publish(&fixture, &req);
+    assert_eq!(ids(&listed(&fixture).generations), [full.id, restarted.id]);
+
+    add_goal(&fixture);
+    let next = publish(&fixture, &req);
+    assert_eq!(ids(&listed(&fixture).generations), [full.id, next.id]);
+}
+
+// Ca 1d: cùng giờ dựng mà thiếu một phiên thì cũng không thay.
+#[test]
+fn a_journal_missing_a_session_never_replaces_the_old_one() {
+    let fixture = Fixture::new();
+    add_session(&fixture, 120);
+    add_session(&fixture, 0);
+    let req = automatic(&fixture.destination);
+    let full = publish(&fixture, &req);
+    fixture
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "DELETE FROM act_sessions WHERE session_id NOT IN (SELECT session_id FROM act_counts)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    add_goal(&fixture);
+    let next = publish(&fixture, &req);
+    assert_eq!(ids(&listed(&fixture).generations), [full.id, next.id]);
+}
+
+/// Lượt sao lưu dừng ngay sau khi công bố; trả ID thế hệ đã nằm ở nơi lưu.
+fn interrupt_before_pruning(fixture: &Fixture, req: &BackupRequest<'_>) -> Uuid {
+    let job = Uuid::new_v4();
+    Backup::new(&fixture.vault, fixture.clock.as_ref())
+        .run_observed(
+            job,
+            req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+            &mut |boundary| match boundary {
+                Boundary::AfterRename => Err(AppError::new("op.cancelled")),
+                _ => Ok(()),
+            },
+            |path| fs2::available_space(path),
+        )
+        .unwrap_err();
+    job
+}
+
+// Ca 1b: bị ngắt sau khi công bố, trước khi dọn. Mở lại vẫn dọn đúng gói bị thay, không đẩy gói cũ hơn.
+#[test]
+fn an_interrupted_replacement_still_prunes_the_replaced_generation() {
+    let fixture = Fixture::new();
+    let older = publish_version(&fixture, 0);
+    let req = automatic(&fixture.destination);
+    let replaced = publish(&fixture, &req);
+    add_goal(&fixture);
+    let job = interrupt_before_pruning(&fixture, &req);
+    assert!(replaced.directory.exists());
+    assert_eq!(ids(&listed(&fixture).generations), [older.id, job]);
+    assert!(!replaced.directory.exists());
+}
+
+// Gói thay thế mà hỏng nhật ký trước khi kịp dọn thì gói bị thay còn là bản nhật ký tốt duy nhất: giữ lại.
+#[test]
+fn a_damaged_replacement_does_not_drop_the_replaced_generation() {
+    let fixture = Fixture::new();
+    let req = automatic(&fixture.destination);
+    let replaced = publish(&fixture, &req);
+    add_goal(&fixture);
+    let job = interrupt_before_pruning(&fixture, &req);
+    let replacement = replaced.directory.with_file_name(format!("2-{job}"));
+    fs::write(replacement.join(publications::JOURNAL), b"broken").unwrap();
+    assert_eq!(ids(&listed(&fixture).generations), [replaced.id, job]);
+}
+
+// Gói của bản app cũ chưa ghi dấu: lượt tới nhịp kế tạo một gói có dấu, thế chỗ gói cũ.
+#[test]
+fn a_generation_without_a_stamp_is_renewed_once() {
+    let fixture = Fixture::new();
+    let req = automatic(&fixture.destination);
+    publish(
+        &fixture,
+        &BackupRequest {
+            journal_mark: None,
+            ..automatic(&fixture.destination)
+        },
+    );
+    let renewed = publish(&fixture, &req);
+    assert_eq!(publish(&fixture, &req).id, renewed.id);
+    assert_eq!(ids(&listed(&fixture).generations), [renewed.id]);
 }

@@ -77,6 +77,13 @@ pub(super) struct Publication {
     /// Giờ ghi cuối của nhật ký trong gói (P-G65). Gói cũ không có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub journal_through_utc_ms: Option<i64>,
+    /// Dấu của nhật ký trong gói, để biết nhật ký có đổi khi truyện không đổi. Gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_stamp: Option<String>,
+    /// Gói tự động liền trước, cùng truyện, mà gói này thay chỗ vì nhật ký đã viết thêm. Ghi vào kê khai để
+    /// lượt bị ngắt trước khi dọn vẫn dọn đúng gói đó, không đẩy gói cũ hơn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<Generation>,
     /// Số Truyện đang hoạt động trong ảnh chụp của gói Toàn Thư viện (P-E71). Gói cũ không có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub story_count: Option<u32>,
@@ -179,6 +186,8 @@ pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
         shared_deps_stamp: None,
         journal_hash: None,
         journal_through_utc_ms: None,
+        journal_stamp: None,
+        replaces: None,
         story_count: Some(vault.read_transaction(DbFile::Workspace, support::active_story_count)?),
         content_day: None,
     };
@@ -246,6 +255,20 @@ impl Inventory {
         self.verified
             .last()
             .filter(|v| Some(&v.info.generation) == self.managed.last())
+    }
+
+    /// Gói đã có gói sau thay chỗ, khi gói sau đó còn nguyên cả truyện lẫn nhật ký.
+    fn replaced(&self) -> Vec<Generation> {
+        self.verified
+            .iter()
+            .filter(|item| item.journal.is_intact())
+            .filter_map(|item| {
+                item.info
+                    .replaces
+                    .filter(|older| *older < item.info.generation)
+            })
+            .filter(|older| self.managed.contains(older))
+            .collect()
     }
 
     pub fn status(&self, source: Source, state: BackupState) -> BackupStatus {
@@ -845,9 +868,13 @@ pub(super) fn stale(
     if source.scope != PackageScope::Library {
         return Ok(retention::beyond_daily(inventory, limits.retain));
     }
+    let mut stale = inventory.replaced();
     let mut automatic = Vec::new();
     let mut manual = Vec::new();
     for &generation in &inventory.managed {
+        if stale.contains(&generation) {
+            continue;
+        }
         let verified = inventory
             .verified
             .iter()
@@ -864,7 +891,11 @@ pub(super) fn stale(
             manual.push(generation);
         }
     }
-    let mut stale = beyond(inventory, &automatic, limits.retain_automatic_library);
+    stale.extend(beyond(
+        inventory,
+        &automatic,
+        limits.retain_automatic_library,
+    ));
     stale.extend(beyond(inventory, &manual, limits.retain));
     Ok(stale)
 }

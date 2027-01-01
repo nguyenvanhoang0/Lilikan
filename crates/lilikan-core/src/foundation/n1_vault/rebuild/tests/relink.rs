@@ -15,7 +15,7 @@ fn publish(vault: &Vault, destination: &Path, scope: PackageScope) -> BackupGene
                 config_version: 1,
                 tz_offset_min: 0,
                 shared_dependencies: None,
-                journal_last_write: None,
+                journal_mark: None,
             },
             &CodecRegistry::default(),
             &std::sync::atomic::AtomicBool::new(false),

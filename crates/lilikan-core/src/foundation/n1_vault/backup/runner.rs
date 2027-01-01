@@ -169,10 +169,7 @@ impl Backup<'_> {
                     let journal = if with_journal {
                         // Kiểm trước khi dùng chỗ trên ổ Workspace để đóng băng nhật ký.
                         support::check_space(io, self.vault.directory(), &base, bytes, available)?;
-                        Some(JournalSnapshot::prepare(
-                            self.vault,
-                            req.journal_last_write,
-                        )?)
+                        Some(JournalSnapshot::prepare(self.vault, req.journal_mark)?)
                     } else {
                         None
                     };
@@ -181,6 +178,7 @@ impl Backup<'_> {
                         let previous = inventory.verified.last().map(|item| &item.info);
                         ContentDay::new(latest_saved, published_utc_ms, previous, req.tz_offset_min)
                     });
+                    let mark = journal.as_ref().and_then(|snapshot| snapshot.mark.as_ref());
                     let info = Publication {
                         generation,
                         policy: req.policy,
@@ -188,9 +186,9 @@ impl Backup<'_> {
                         manifest_hash: manifest_hash.to_owned(),
                         shared_deps_stamp: stamp.take(),
                         journal_hash: journal.as_ref().map(|snapshot| snapshot.hash.clone()),
-                        journal_through_utc_ms: journal
-                            .as_ref()
-                            .and_then(|snapshot| snapshot.through_utc_ms),
+                        journal_through_utc_ms: mark.and_then(|mark| mark.through_utc_ms),
+                        journal_stamp: mark.map(|mark| mark.stamp.clone()),
+                        replaces: None,
                         story_count,
                         content_day,
                     };
@@ -214,27 +212,41 @@ impl Backup<'_> {
             published: false,
         };
         let stage_dir = &stage.path;
-        let (info, journal) = plan.ok_or_else(|| {
+        let (mut info, journal) = plan.ok_or_else(|| {
             AppError::new("internal.bug").with_detail("Missing measured backup plan")
         })?;
         if req.policy.automatic()
             && let Some(current) = inventory.current()
-            && current.same_content(&info, &captured.manifest, || {
+            && current.same_stories(&info, &captured.manifest, || {
                 observe(Boundary::Comparing)?;
                 check_cancelled(cancel)
             })?
         {
-            let seq = captured.manifest.snapshot_commit_seq;
-            let publication = self.queue.publication(&root);
-            let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
-            current.remember(io, &root, job_id, seq, || {
-                observe(Boundary::BeforeCoverage)?;
-                check_cancelled(cancel)
-            })?;
-            if let Some(coverage) = cached.as_mut().and_then(|status| status.coverage.as_mut()) {
-                coverage.commit_seq = seq;
+            if !current.same_journal(&info) {
+                // Chỉ nhật ký đổi: thay gói tự động liền trước, trừ khi nhật ký trong đó không nằm trọn trong
+                // nhật ký mới (tệp ở máy từng bị mất). Gói tác giả tự tạo thì giữ cả hai.
+                if current.info.policy.automatic()
+                    && current.journal.is_intact()
+                    && journal
+                        .as_ref()
+                        .is_some_and(|journal| journal.continues(&current.path))
+                {
+                    info.replaces = Some(current.info.generation);
+                }
+            } else {
+                let seq = captured.manifest.snapshot_commit_seq;
+                let publication = self.queue.publication(&root);
+                let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+                current.remember(io, &root, job_id, seq, || {
+                    observe(Boundary::BeforeCoverage)?;
+                    check_cancelled(cancel)
+                })?;
+                if let Some(coverage) = cached.as_mut().and_then(|status| status.coverage.as_mut())
+                {
+                    coverage.commit_seq = seq;
+                }
+                return Ok((current.label(), Some(current.checksum(seq)?)));
             }
-            return Ok((current.label(), Some(current.checksum(seq)?)));
         }
         if let Some(journal) = journal {
             journal.save(io, stage_dir)?;

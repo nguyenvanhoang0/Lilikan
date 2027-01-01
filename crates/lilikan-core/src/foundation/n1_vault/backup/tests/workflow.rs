@@ -52,7 +52,7 @@ fn c13_dependency_stamp_change_requires_catch_up() {
     let request = BackupRequest {
         policy: BackupPolicy::CatchUp,
         shared_dependencies: Some(&read),
-        journal_last_write: None,
+        journal_mark: None,
         ..manual(&fixture.destination, scope)
     };
     let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
