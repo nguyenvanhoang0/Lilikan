@@ -365,6 +365,30 @@ fn an_edit_waits_for_a_destination_without_failing() {
 }
 
 #[test]
+fn an_edit_without_a_usable_destination_is_kept_quietly() {
+    // Ca 10: nơi lưu đi theo thư mục kho đang mất thì tạm dừng, không báo lỗi; có lại thì phần đổi được sao lưu.
+    let (root, _) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    let story = desk.chapter().story;
+    desk.report("opened");
+    desk.wait_idle();
+    desk.rest(PAUSE);
+    desk.enter(Some(&story));
+    let before = desk.published().len();
+    let (folder, away) = (root.path().join("vault"), root.path().join("kho rút"));
+    fs::rename(&folder, &away).unwrap();
+    desk.profile(&story, "Lão Lục");
+    desk.rest(PAUSE);
+    fs::rename(&away, &folder).unwrap();
+    assert_eq!(desk.published().len(), before);
+    assert_eq!(desk.list_story(&story)["failure"], Value::Null);
+    desk.enter(None);
+    desk.shared_profile("Hồ sơ dùng chung");
+    desk.rest(PAUSE);
+    assert_eq!(desk.story_scopes()[before..], [id(&story)]);
+}
+
+#[test]
 fn leaving_the_studio_covers_the_edits_of_the_written_story_only() {
     // Kề ca 6: lượt rời Studio đã chụp cả hồ sơ vừa sửa; phần đổi ở Truyện khác vẫn giữ hẹn giờ.
     let (_root, _destination, desk, chapters) = settled_stories(2);
