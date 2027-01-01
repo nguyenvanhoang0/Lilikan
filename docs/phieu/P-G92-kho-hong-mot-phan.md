@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** mở Chương, mở kho.
-- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
+- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689); **Mở khóa** —
@@ -40,10 +40,11 @@ Nhật ký viết hỏng mà bản văn còn lành: kho vẫn mở, nhật ký l
 | 1c | Một gói sao lưu đọc được có **đúng** chữ đó (cùng mã nội dung) | giữa lượt thay | mời lối này **trước** mốc hôm qua: thay phần hỏng, cất phần cũ; không mất chữ nào |
 | 1d | Gõ lại đúng bài cũ, hay nhập Chương từ gói mà chữ trùng mã với phần hỏng | — | ghi lại phần đó; nay lượt ghi thấy trùng mã nên bỏ qua, báo đã lưu mà lần sau vẫn không đọc được |
 | 3 | Lấy Chương 12 từ gói | — | chỉ Chương 12 đổi; dùng đường nhập gói sẵn có với một mục |
+| 3b | Mở một Chương hỏng (HD-490) | **không** hiện hộp «Không mở được trang này» che mất lối phục hồi; khung nói thẳng về Chương, không nhắc «tệp không phải của Lilikan»; con trỏ ở nút phục hồi, hủy hộp phục hồi thì về đúng nút đó. Mở lại app ở Chương hỏng mà chưa biết tên thì bỏ câu có tên, không ghi «Chương này» trong ngoặc |
 | 4 | Phần hỏng nằm ở một mốc cũ, không phải bản đang viết | — | như [P-G40](P-G40-moc-cu-hong-khong-chan-mo-app.md): kho và Chương mở bình thường |
 | 5 | Chỉ `journal.sqlite3` hỏng hoặc mất | giữa lượt thay | kho mở; cất tệp hỏng, lấy nhật ký từ gói mới nhất đọc được, không có thì dựng mới; một dòng nói thiếu từ ngày nào |
 | 6 | Cả nhật ký lẫn bản văn hỏng | — | như P-G11 |
-| 5b | Tác giả đã xóa toàn bộ nhật ký ([P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)), tuần sau tệp nhật ký hỏng | — | chỉ lấy gói tạo **sau** giờ xóa; không có thì dựng mới và nói rõ |
+| 5b | Tác giả đã xóa toàn bộ nhật ký ([P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)), tuần sau tệp nhật ký hỏng | — | chỉ lấy gói tạo **sau** giờ xóa; không lấy từ bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md) nếu biên nhận ghi nhật ký đã xóa; không có thì dựng mới và nói rõ |
 | 7 | Ổ báo lỗi đọc vùng hỏng (mã CRC của Windows) | — | nói ổ đĩa có vùng hỏng, nhắc sao lưu sang ổ khác và phục hồi ở máy hay ổ lành; không ghi đè lên vùng đó. Lõi trả dấu riêng cho lỗi đọc ổ, nay chung mã `db.integrity` |
 | 8 | Kho chỉ đọc; gửi lại cùng `op_id` | — | chỉ xem được mốc cũ; một kết quả |
 

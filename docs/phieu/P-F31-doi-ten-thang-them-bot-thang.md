@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
 | 2 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
-| 3 | `docs/phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md` | dòng 30–70 | 30–70 | 781 |
+| 3 | `docs/phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md` | dòng 30–70 | 30–70 | 802 |
 
 ## Mục tiêu
 
