@@ -51,6 +51,7 @@ mod archive_doc;
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
 // Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
+mod recording_setting;
 mod scope_setting;
 mod story_settings;
 mod writing_settings;
@@ -95,6 +96,7 @@ mod missing_folder;
 mod package_export;
 mod package_jobs;
 mod relation;
+mod restore_journal;
 mod resume_archive;
 mod search;
 mod search_sources;

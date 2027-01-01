@@ -49,6 +49,10 @@ for (const mode of ["mouse", "keyboard"]) {
     await press(page, mode, "Phục hồi");
     const done = page.getByRole("dialog", { name: "Đã phục hồi" });
     await expect(done).toContainText("đúng chỗ cũ");
+    // Nhật ký được nói như ở lượt phục hồi thường (P-G65).
+    await expect(done.locator("dl")).toContainText(
+      /Nhật ký cá nhân\s*Đã phục hồi/,
+    );
     await expect(done.locator("[data-old-copy]")).toContainText("Bản cũ đã");
     await press(page, mode, "Mở thư mục");
     await closing(done).click();
@@ -153,7 +157,10 @@ async function writeBesideDamage(page) {
                   directory: "D:\\Sao lưu\\g1",
                   published_utc_ms: Date.now() - 3_600_000,
                   commit_seq: 9,
-                  journal_included: true,
+                  journal: {
+                    status: "present",
+                    through_utc_ms: Date.now() - 3_600_000,
+                  },
                 },
               ],
             },

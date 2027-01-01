@@ -1,4 +1,5 @@
-//! Hẹn giờ sao lưu khi tác giả ngừng gõ mà vẫn ở trang viết (17 §7.3, P-E97).
+//! Hẹn giờ sao lưu khi tác giả ngừng gõ mà vẫn ở trang viết (17 §7.3, P-E97), hoặc ngừng ghi mà vẫn ở Hành
+//! trình viết (P-G65).
 //! Một luồng của phiên kho ngủ tới hạn trên khóa `progress`; lượt sao lưu chạy ở luồng nền như khi rời Studio.
 
 use std::{
@@ -24,7 +25,8 @@ use crate::{
 
 #[derive(Default)]
 pub(super) struct IdleTurn {
-    /// Lượt lưu bền sau cùng có chữ mới. Rỗng khi lần ngừng gõ đó đã có một lượt sao lưu nhận.
+    /// Lượt lưu bền sau cùng có chữ mới, hoặc lượt ghi sau cùng ở Hành trình viết. Rỗng khi lần ngừng đó đã
+    /// có một lượt sao lưu nhận.
     pub(super) last_saved: Option<Instant>,
     /// Lượt lưu gần nhất lỗi: bản trong kho thiếu chữ đang hiện, nên chờ tới khi lưu được.
     save_failing: bool,
@@ -71,7 +73,8 @@ enum Step {
     Wait(Option<Duration>),
 }
 
-/// `unsaved`: lượt lưu gần nhất lỗi. `pending`: còn Doc vừa viết chưa có lượt sao lưu nào nhận.
+/// `unsaved`: lượt lưu gần nhất lỗi. `pending`: còn Doc vừa viết hay điều vừa ghi ở nhật ký chưa có lượt sao
+/// lưu nào nhận.
 /// Máy ngủ thì đồng hồ có thể chạy tiếp hoặc đứng yên tùy hệ điều hành; cả hai đều ra một lượt trong vòng
 /// `limit` sau khi dậy (ca 7).
 fn next_step(
@@ -174,7 +177,7 @@ impl AutomaticBackup {
                 return None;
             }
             let idle = &progress.idle;
-            let pending = !progress.written.is_empty();
+            let pending = progress.has_pending();
             progress = match next_step(
                 idle.last_saved,
                 idle.now(),
@@ -209,10 +212,13 @@ impl AutomaticBackup {
         }
         let written = self.take_written(&session.editor)?;
         let scopes = unique_scopes(&written);
-        if scopes.is_empty() {
-            return Ok(false);
+        {
+            let mut progress = lock(&self.0.progress);
+            if scopes.is_empty() && !progress.library.asked {
+                return Ok(false);
+            }
+            progress.idle.claimed.extend(written);
         }
-        lock(&self.0.progress).idle.claimed.extend(written);
         Ok(self.enqueue(scopes, BackupPolicy::SessionEnd))
     }
 
@@ -253,7 +259,7 @@ impl AutomaticBackup {
         let limit = idle_limit().unwrap();
         let progress = lock(&self.0.progress);
         let idle = &progress.idle;
-        let pending = !progress.written.is_empty();
+        let pending = progress.has_pending();
         !progress.working
             && next_step(
                 idle.last_saved,
