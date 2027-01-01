@@ -106,7 +106,7 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 - **Lấy `main` có P-G11 (Quyết định TL 1/1 16:50):** biên nhận giữ đủ trường của hai phiếu. Lượt thay kho hỏng:
   - Nhật ký tại máy còn đọc được và có nội dung thì giữ, biên nhận ghi `restored`. Trống, hỏng hay mất thì lấy của bản sao lưu và ghi đúng kết quả của nó.
   - Lựa chọn «Ghi hoạt động» đang dùng trên máy thắng lựa chọn tắt cũ trong gói (`cfg_machine_settings_restore`).
-  - Ca: `a_replaced_vault_has_its_journal_and_reports_it` (sáu tổ hợp), `a_replaced_vault_keeps_the_current_recording_choice`. Cả hai đỏ khi chỉ ghép mã của hai bên.
+  - Ca: `a_replaced_vault_has_its_journal_and_reports_it` (sáu tổ hợp), `a_replaced_vault_keeps_the_current_recording_choice`. Cả hai đỏ khi chỉ ghép mã.
 - **Nên sửa vòng 2:** `leaving_the_journey_during_a_comparison_…` giữ lượt sau khi nhật ký đã chép; đỏ khi bỏ `library.asked` ở `stop()`.
 - **Bộ thử khác:** `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs`; `restore_journal.rs`, `recording_setting.rs`, `package_jobs/automatic/` (IPC thật); `backup-auto.spec.js`, `backup-b28.spec.js`, `damaged-vault.spec.js`.
 - **Điểm nối:** `GenerationJournal` là tình trạng nhật ký của một thế hệ; `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi; `Publication.replaces` ghi gói bị thay; `JournalSettler` chờ bộ ghi ghi bền trước khi chụp.
@@ -116,8 +116,7 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
   - Giờ ghi cuối không tính lượt sửa hay ẩn một mục, vì bảng không có giờ đó; dấu thay đổi thì có tính.
   - Hai ca cũ ở `catch_up.rs`, `workflow.rs` giữ nguyên kỳ vọng vì chỉ sửa `journal_info`.
 - **Chạm #1714:** phần báo bộ ghi lấy nguyên từ nhánh đó. Bên gộp sau lấy `main`.
-- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh`; `SelectionCards.catalog.svelte`; `App.svelte` (TL cho phép); tệp mẫu `mau-kho/damaged_vault.json` thêm `journal`.
+- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh`; `SelectionCards.catalog.svelte`; `App.svelte` (TL cho phép); tệp mẫu `mau-kho/damaged_vault.json` thêm `journal`; một dòng ở `export/package_archive/tests.rs` (P-A90).
 - **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình. Danh sách vẫn ghi «Nhật ký hỏng» khi chưa đọc được tệp, vì Hợp đồng chỉ có bốn tình trạng.
-- **Câu hỏi cho TL:** nhật ký ở máy từng mất rồi dựng lại, đã có vài phiên mới, sau đó kho hỏng: nay giữ nhật ký mới theo Hợp đồng, nhật ký cũ còn trong bản sao lưu. Có nên nói cho tác giả?
-- **Môi trường:** `cdn.playwright.dev` bị chặn; chạy Playwright với `/opt/pw-browsers/chromium`.
-- **Tiêu hao:** 6 phiên.
+- **Câu hỏi cho TL:** nhật ký ở máy từng mất rồi dựng lại, đã có vài phiên mới, sau đó kho hỏng: nay giữ nhật ký mới theo Hợp đồng, nhật ký cũ còn trong bản sao lưu. Có nên nói cho tác giả? Câu thứ hai ở bình luận PR 1/1.
+- **Tiêu hao:** 7 phiên.
