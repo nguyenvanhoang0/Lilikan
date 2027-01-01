@@ -145,8 +145,9 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [x] Ca đỏ theo Bảng ca (Phần chính, Phần 3)
 - [x] Phần chính
 - [x] Phần 3
-- [x] Phần 2 (hàng 9b còn phần điền sẵn đường dẫn cũ, chờ TL)
+- [x] Phần 2 (hàng 9b bỏ phần điền sẵn đường dẫn cũ, TL 1/1)
 - [x] Bộ kiểm đầy đủ, Bàn giao
+- [x] Sửa theo duyệt vòng 1
 
 ## Nghiệm thu
 
@@ -162,8 +163,9 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-- **Đã đọc** 14/14. Đã lấy `main` (c1c6b2fa).
-- **Xong** mọi hàng, trừ 4b (P-F45), 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ) và phần điền sẵn của 9b (câu hỏi 1).
+- **Đã đọc** 14/14. Đã lấy `main` (7d35f5ad).
+- **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
+- **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
 - **Điểm nối của phiên năm:**
   - `shell/work-slot.ts`: kiểu `SlotWork`, `topWork` chọn việc cho ô (lỗi trước, rồi việc bắt đầu sau). Ở `shell/` vì các tính năng không import nhau.
   - `transfer/presence.ts`, `transfer-work.ts`: việc xuất, nhập báo ở ô khi tác giả vắng mặt; đã thấy tại màn thì không nhắc lại. Còn mục chưa xử lý thì ô nói số mục.
@@ -173,9 +175,9 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Ca đỏ:** mọi ca mới đỏ trên bản trước. «row 8» ở 1.440 px là hồi quy. Ca 2l và HD-415 thử đỏ trên `main`.
 - **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
 - **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
-- **Chỗ lệch bản sao:** hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
+- **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
 - **Kiểm:** 16 ca mới 10/10; trọn bộ giao diện 3.561 ca đạt (99 ca phải chạy lại với Chromium 1243 vì máy thiếu bản ghim); `cargo test` đạt, trừ 3 ca `p_c13_round_*` đỏ vì chạy bằng root. Chi tiết ở thân PR.
 
 **Câu hỏi cho TL:**
 
-1. Hàng 9b đòi điền sẵn đường dẫn cũ khi thư mục cha còn. Không lệnh nào trả lời được điều đó: `vault_status` từ chối đường dẫn không phải của kho, và phiếu không cho sửa Rust. Nay ô để trống, con trỏ ở «Chọn…». Giao phiếu lõi thêm phép đọc này, hay bỏ phần điền sẵn?
+1. Hàng 6 đòi không nhảy, hàng 7 chỉ hiện Truyện lỗi hoặc chờ. Trước khi đọc xong, app chưa biết có bao nhiêu Truyện như vậy, nên khung chờ giữ đủ năm dòng. Thư viện trên năm Truyện mà có ít Truyện cần chú ý hơn thì bảng vẫn ngắn lại khi đọc xong. Chấp nhận, hay nhớ số dòng của lần đọc trước?
