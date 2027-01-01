@@ -6,7 +6,12 @@
   // Vỏ giữ cùng danh sách màn suốt phiên. Mỗi bản mẫu có danh sách riêng.
   const choices = new WeakMap<
     readonly FeatureView[],
-    { folder: string | null; id: string }
+    {
+      folder: string | null;
+      id: string;
+      // Chỗ cuộn của trang lúc rời từng tab (phiếu P-E79).
+      tops: Record<string, number>;
+    }
   >();
 </script>
 
@@ -15,16 +20,20 @@
   import { tick, type Snippet } from "svelte";
   import { t } from "../i18n/translate";
   import Tabs from "../ui/basic/Tabs.svelte";
+  import FirstPaintPanel from "./FirstPaintPanel.svelte";
+  import { pageScroller } from "./scroll-pane";
 
   interface Props {
     views: readonly FeatureView[];
-    // Nhãn đã dịch, số bản thảo và nội dung của tab Bản thảo.
-    drafts?: { label: string; count: number; panel: Snippet };
+    // Nhãn đã dịch, số bản thảo và nội dung của tab Bản thảo; số `null` là chưa đọc xong.
+    drafts?: { label: string; count: number | null; panel: Snippet };
     // Số hàng của từng màn theo `id`; vắng hoặc `null` thì tab không hiện số.
     counts?: Readonly<Record<string, number | null>>;
+    // `false`: số bản thảo và số hàng còn là của lần trước hoặc chưa đọc xong, nên tab tự mở còn đổi được (P-E79).
+    settled?: boolean;
   }
 
-  let { views, drafts, counts = {} }: Props = $props();
+  let { views, drafts, counts = {}, settled = true }: Props = $props();
 
   // Dấu `:` không có trong id của màn đăng ký nên không trùng.
   const DRAFTS = "library:drafts";
@@ -56,19 +65,34 @@
     if (kept) return kept.id;
     // Chưa có bản thảo thì mở tab đầu tiên có nội dung (MD-186); không tab nào có thì tab đầu.
     const id =
-      (drafts && drafts.count > 0
+      (drafts && drafts.count !== 0
         ? DRAFTS
         : views.find((view) => (counts[view.id] ?? 0) > 0)?.id) ??
       tabs[0]?.id ??
       "";
-    opening = { folder, id };
+    if (settled) opening = { folder, id };
     return id;
   });
+  // Trang vẫn cuộn ở chỗ của tab cũ cho tới khi vẽ lại; tab đã xem thì về đúng chỗ lúc rời. Theo tab đang vẽ, vì tab
+  // tự mở có thể đổi mà không qua `remember`.
+  let left = "";
+  $effect(() => {
+    left = selected;
+  });
+  let hold = $state(0);
 
   // Tab tự mở chưa phải lựa chọn. Khi có bản thảo đầu tiên, đường về từ vùng viết vẫn phải mở danh sách Bản thảo
   // (P-B59).
   function remember(id: string) {
-    choices.set(views, { folder, id });
+    const previous = choices.get(views);
+    const tops = previous?.folder === folder ? previous.tops : {};
+    choices.set(views, { folder, id, tops });
+    if (!host) return;
+    const pane = pageScroller(host);
+    tops[left] = pane.scrollTop;
+    hold = host.querySelector('[role="tabpanel"]')?.clientHeight ?? 0;
+    const top = tops[id];
+    if (top !== undefined) void tick().then(() => (pane.scrollTop = top));
   }
 
   // Mở một tab từ chỗ khác của trang và đưa focus tới nó.
@@ -106,7 +130,11 @@
         {#if selected === DRAFTS}
           {@render drafts?.panel()}
         {:else if view}
-          <view.component {params} onback={stay} />
+          {#key view}
+            <FirstPaintPanel {hold}>
+              <view.component {params} onback={stay} />
+            </FirstPaintPanel>
+          {/key}
         {/if}
       {/snippet}
     </Tabs>

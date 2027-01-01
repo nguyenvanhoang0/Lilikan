@@ -113,5 +113,6 @@
   "progress.toast.revoke_untargeted": "Đã thu hồi nhãn không đích của {name}.",
   "progress.version": "Bản v{number}",
   "progress.views": "Xem",
+  "progress.unchanged": "Chưa có gì bị đổi.",
   "progress.waiting": "Việc tiếp theo của «{name}» chưa gửi. Đóng lần nữa sẽ bỏ việc đang chờ."
 }

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** mở kho, cập nhật app.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-300. Bản beta đầu chưa cần; phải có trước bản thứ hai gửi ra ngoài. TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
-- **Làn** A · **Bước** Đợt 5 (sau bản beta đầu) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (sau bản beta đầu) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689); **Mở khóa** —
 
 ## Mục lục đọc
 

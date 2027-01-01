@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import {
@@ -16,7 +16,6 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Button from "../../ui/basic/Button.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ProgressPage from "./ProgressPage.svelte";
   import { prepare, attempt } from "./progress-write";
   import type { ProgressAction, ProgressData, SavedText } from "./progress";
@@ -26,7 +25,7 @@
   const vault = app.vaultFolder();
   let context: ContextId;
   let data = $state.raw<PubStoryProgressGetRes>();
-  let page = $state<{ flush: () => void }>();
+  let page = $state<{ flush: () => void; focusHeading: () => void }>();
   let adding = $state(false),
     name = $state(""),
     saving = $state(false),
@@ -35,6 +34,7 @@
     failed = $state(""),
     waiting = $state(""),
     retryable = $state(false);
+  let notice = $state<HTMLDivElement>();
   let warned = false;
   // Lõi đã từ chối vì công cụ tắt. Trang Truyện giữ tab này tới khi không còn gì chưa lưu, nên phải được báo lại
   // lúc tác giả đã đọc câu lỗi (phiếu P-F18, ca 6).
@@ -43,22 +43,30 @@
   let loadingError = $state(false);
   const queue: (ReturnType<typeof prepare> & { done: () => void })[] = [];
   let running: Promise<void> | undefined;
-  const view = $derived(
-    data
-      ? ({
-          ...data,
-          connected: true,
-          enabled_stages: [
-            "planned",
-            "writing",
-            "draft_done",
-            "edited",
-            "ready",
-            "published",
-          ],
-        } as ProgressData)
-      : null,
-  );
+  // Khung của trang khi chưa đọc được gì (phiếu P-F78).
+  const NOTHING: PubStoryProgressGetRes = {
+    enabled: true,
+    story_title: "",
+    language_tag: "",
+    volumes: [],
+    chapters: [],
+    targets: [],
+    readiness: [],
+    untargeted: [],
+    records: [],
+  };
+  const view = $derived({
+    ...(data ?? NOTHING),
+    connected: true,
+    enabled_stages: [
+      "planned",
+      "writing",
+      "draft_done",
+      "edited",
+      "ready",
+      "published",
+    ],
+  } as ProgressData);
   // Đi bằng địa chỉ của Soạn thảo: mô-đun này không gọi phần Phiên bản (phiếu P-F46). Vỏ bỏ phần sau dấu `?` khi đã nhận.
   function openSaved(saved: SavedText) {
     const published =
@@ -206,8 +214,14 @@
     waiting = "";
     warned = false;
     if (loadingError)
-      void load().then(() => {
+      void load().then(async () => {
         if (!loadingError && queue.length) void start(retryable);
+        // Nút vừa bấm đã mất: đọc được thì về tiêu đề, lại lỗi thì về nút mới.
+        await tick();
+        const { activeElement, body } = globalThis.document;
+        if (disposed || activeElement !== body) return;
+        if (loadingError) notice?.querySelector("button")?.focus();
+        else page?.focusHeading();
       });
     else void start(retryable).then(acknowledge);
   }
@@ -273,9 +287,10 @@
 
 {#snippet warning()}
   {#if error}
-    <div role="alert" class="warning">
+    <div role="alert" class="warning" bind:this={notice}>
       <span>
         {error}
+        {#if !data}{t("progress.unchanged")}{/if}
         {#if failed}{t("progress.failed", { name: failed })}{/if}
         {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
       </span>
@@ -287,21 +302,26 @@
     </div>
   {/if}
 {/snippet}
-{#if view && data}
-  <ProgressPage
-    bind:this={page}
-    data={view}
-    situation={!data.enabled ? "off" : app.readOnly() ? "read_only" : "normal"}
-    blocked={!!error}
-    {warning}
-    {capture}
-    onretry={retry}
-    onopensaved={openSaved}
-    onstory={() => (globalThis.location.hash = "#/story/" + story)}
-    onadd={() => (adding = true)}
-    embedded
-  />
-{:else if error}{@render warning()}{:else}<LoadingState />{/if}
+<ProgressPage
+  bind:this={page}
+  data={view}
+  situation={!data
+    ? "loading"
+    : !data.enabled
+      ? "off"
+      : app.readOnly()
+        ? "read_only"
+        : "normal"}
+  blocked={!!error}
+  unread={!data && !!error}
+  {warning}
+  {capture}
+  onretry={retry}
+  onopensaved={openSaved}
+  onstory={() => (globalThis.location.hash = "#/story/" + story)}
+  onadd={() => (adding = true)}
+  embedded
+/>
 <Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
   <TextField
     label={t("progress.target_name")}

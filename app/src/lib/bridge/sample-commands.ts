@@ -807,6 +807,7 @@ export function sampleCommands(
     const last = lastWrite(item);
     return {
       ...story,
+      context_id: item.context_id,
       volume_count: volumes.length,
       chapter_count: chapters.length,
       last_edited: {
@@ -954,7 +955,9 @@ export function sampleCommands(
   }
   if (options.firstRun) backup.open(FIRST_RUN_VAULT);
   let hasVaultTarget =
-    options.backup?.missing !== undefined || options.firstRun === true;
+    options.backup?.missing !== undefined ||
+    options.backup?.workspace !== undefined ||
+    options.firstRun === true;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1678,6 +1681,9 @@ export function sampleCommands(
         last_attempt: vaultTarget(),
       }),
     vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultWorkspaceCheck: ({ backup_folder }) =>
+      Promise.resolve(backup.check(backup_folder)),
+    vaultReplacedFolderShow: () => Promise.resolve({}),
     vaultRegistrySetPrimary: ({ vault_folder, take_backup_destination }) => {
       const result = backup.setPrimary(vault_folder, take_backup_destination);
       return result === null
@@ -1707,6 +1713,9 @@ export function sampleCommands(
         vault_folder === null
       ) {
         return rejectWith(appError("vault.not_found"));
+      }
+      if (backup.unreadable(vault_folder)) {
+        return rejectWith(appError("io.unreadable"));
       }
       backup.open(vault_folder);
       if (vault_folder !== null) hasVaultTarget = true;
@@ -2486,6 +2495,7 @@ export function sampleCommands(
       }),
     edDocOpen: (req) =>
       attempt(() => {
+        if (backup.chapterUnreadable()) fail("io.unreadable");
         const target = { context_id: req.context_id, doc_id: req.doc_id };
         const doc = findDoc(target);
         if (req.workspace_key !== null) requireInUse(target);

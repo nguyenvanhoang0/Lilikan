@@ -2,12 +2,14 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import { foldVi } from "../text/fold-vi";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
+import type { StoryId } from "../types/gen/StoryId";
 import type { VolumeId } from "../types/gen/VolumeId";
 import { PARAMS } from "../types/gen/params";
 import { fail, wrapSampleCommands } from "./sample-commands";
 import type {
   DocKindFilter,
   DocResult,
+  SearchHint,
   SearchInput,
   SearchQuery,
   SearchScope,
@@ -17,6 +19,12 @@ import type {
   TargetResult,
   WikiProfile,
   WikiType,
+} from "./search";
+import {
+  contextOption,
+  docOption,
+  volumeOption,
+  withStoryScopes,
 } from "./search";
 import { phraseRange } from "./search-matches";
 
@@ -314,6 +322,42 @@ function searchDrafts(
   };
 }
 
+// Các Quyển của Truyện mẫu và Chương đang mở.
+function storyScopes(storyId: StoryId, hint: SearchHint): ScopeOption[] {
+  const story = SAMPLE_WORKSPACE.stories.find(
+    ({ story_id }) => story_id === storyId,
+  );
+  if (!story) return [];
+  const owner = { kind: "story", id: storyId } as const;
+  const chapter = sampleDocs.find(
+    ({ id, kind, contextId }) =>
+      id === hint.target?.doc_id &&
+      kind === "chapter" &&
+      contextId === story.context_id,
+  );
+  const openVolume = hint.volumeId ?? chapter?.volumeId;
+  const volumes =
+    storyId === sampleStory.story_id
+      ? [{ id: mainVolume.volume_id, title: mainVolume.title }, firstVolume]
+      : [];
+  const parts = volumes.map(({ id, title }) =>
+    volumeOption(story.context_id, id, {
+      title,
+      owner,
+      current: id === openVolume,
+    }),
+  );
+  if (chapter)
+    parts.push(
+      docOption(
+        "doc",
+        { context_id: story.context_id, doc_id: chapter.id },
+        { title: chapter.title, owner, current: true },
+      ),
+    );
+  return parts;
+}
+
 export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
   const scenario = params.get("search_target");
   const statusParam = params.get("search_index");
@@ -324,65 +368,72 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
     rebuilding || building || ["missing", "waiting"].includes(statusParam ?? "")
       ? null
       : 1;
+  // `stalled`: kẹt 1,5 giây rồi tự hết; `stuck`: kẹt mãi.
+  const stalledUntil =
+    statusParam === "stuck"
+      ? Infinity
+      : statusParam === "stalled"
+        ? Date.now() + 1500
+        : 0;
   const updatingUntil =
     building || statusParam === "updating" ? Date.now() + 1500 : 0;
   let rebuildEndsAt = 0;
 
   const commands: SearchCommands = {
-    searchScopes(hint) {
-      const doc = sampleDocs.find(({ id }) => id === hint.target?.doc_id);
-      const story =
-        SAMPLE_WORKSPACE.stories.find(({ story_id, context_id }) =>
-          hint.storyId
-            ? story_id === hint.storyId
-            : context_id === hint.target?.context_id,
-        ) ?? sampleStory;
-      const options: ScopeOption[] = [
-        {
-          kind: "story",
-          title: story.title,
-          scope: { kind: "context", context_id: story.context_id },
-          storyId: story.story_id,
-        },
-      ];
-      const volume = hint.volumeId
-        ? SAMPLE_WORKSPACE.volumes.find(
-            ({ volume_id }) => volume_id === hint.volumeId,
-          )
-        : null;
-      const volumeId =
-        volume?.volume_id ??
-        doc?.volumeId ??
-        (story.story_id === sampleStory.story_id ? mainVolume.volume_id : null);
-      const volumeTitle = volume?.title ?? doc?.volumeTitle ?? mainVolume.title;
-      if (volumeId && story.context_id !== libraryContext)
-        options.push({
-          kind: "volume",
-          title: volumeTitle,
-          scope: {
-            kind: "volume",
-            context_id: story.context_id,
-            volume_id: volumeId,
-          },
-        });
-      const chapter =
-        doc ?? (story.story_id === sampleStory.story_id ? sampleDocs[0] : null);
-      if (chapter?.kind === "chapter")
-        options.push({
-          kind: "doc",
-          title: chapter.title,
-          scope: {
-            kind: "doc",
-            context_id: chapter.contextId,
-            doc_id: chapter.id,
-          },
-        });
-      options.push({
+    searchScopes({ chosen, ...hint }) {
+      const { stories } = SAMPLE_WORKSPACE;
+      const { target } = hint;
+      const openStory = stories.find(({ story_id, context_id }) =>
+        hint.storyId
+          ? story_id === hint.storyId
+          : context_id === target?.context_id,
+      );
+      const options = stories.map(({ story_id, context_id, title }) =>
+        contextOption("story", context_id, {
+          title,
+          owner: { kind: "story", id: story_id },
+          current: story_id === openStory?.story_id,
+          storyId: story_id,
+        }),
+      );
+      const owner = {
         kind: "library",
-        title: "",
-        scope: { kind: "context", context_id: libraryContext },
+        id: SAMPLE_WORKSPACE.library_id,
+      } as const;
+      if (target?.context_id === libraryContext)
+        options.unshift(
+          docOption("draft", target, { title: "", owner, current: true }),
+        );
+      options.push(
+        contextOption("library", libraryContext, { title: "", owner }),
+      );
+      const first =
+        target?.context_id === libraryContext
+          ? undefined
+          : sampleStory.story_id;
+      const story = chosen ?? openStory?.story_id ?? first;
+      return Promise.resolve(
+        story
+          ? withStoryScopes(options, story, storyScopes(story, hint))
+          : options,
+      );
+    },
+    searchStoryScopes({ story_id, hint }) {
+      return Promise.resolve(storyScopes(story_id, hint));
+    },
+    verRevisionGet({ doc_id, revision_id }) {
+      const doc = docs.find(({ id }) => id === doc_id);
+      if (!doc || (scenario === "pruned" && revision_id === doc.rev))
+        fail("notfound.object");
+      return Promise.resolve({
+        content: {
+          type: "doc",
+          content: doc.paragraphs.map((text) => ({
+            type: "paragraph",
+            content: text ? [{ type: "text", text }] : [],
+          })),
+        },
       });
-      return Promise.resolve(options);
     },
     searchQuery(req) {
       return Promise.resolve(searchDrafts(docs, req, req));
@@ -428,7 +479,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
         index: {
           generation,
           updating: Date.now() < updatingUntil,
-          stalled: false,
+          stalled: Date.now() < stalledUntil,
           analyzer_version: generation,
         },
         rebuilding,

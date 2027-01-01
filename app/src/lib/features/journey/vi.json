@@ -110,6 +110,7 @@
   "journey.scope.all": "Tất cả",
   "journey.scope.personal": "Cá nhân",
   "journey.scope.standalone": "Bản thảo độc lập",
+  "journey.scope.story": "Truyện này",
   "journey.sessions.lead": "Thời gian viết tích cực từ {from} đến {through}",
   "journey.sessions.many": "{count} phiên · danh sách cuộn, nạp thêm khi cuộn tới cuối.",
   "journey.sessions.no_revision": "Không còn mốc để mở lại",

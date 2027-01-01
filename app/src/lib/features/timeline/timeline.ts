@@ -32,6 +32,8 @@ export interface TabPlace {
   readonly arc: string | null;
   readonly volume: string | null;
   readonly mapOpen: boolean;
+  // Chiều cao bản đồ lúc rời màn, để giữ sẵn chỗ khi bảng chưa đọc xong.
+  readonly mapHeight?: number;
   // Chương hoặc cảnh vừa bấm, và khoảng từ mép trên cửa sổ tới dòng đó.
   readonly row: string;
   readonly top: number;

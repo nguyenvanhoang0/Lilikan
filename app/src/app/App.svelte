@@ -45,6 +45,11 @@
   import { provideTyping } from "../lib/editor/typing-settings";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
+  import {
+    VaultDamage,
+    mayBeDamaged,
+    provideVaultDamage,
+  } from "../lib/features/settings/vault-damage.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
@@ -92,6 +97,7 @@
   import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
+  import { ERROR_CODE } from "../lib/types/gen/codes";
   import type { ContextId } from "../lib/types/gen/ContextId";
   import type { DocId } from "../lib/types/gen/DocId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -120,6 +126,7 @@
   import {
     cancelWindowClose,
     discardScreensAndClose,
+    dropActiveSession,
     endActiveSession,
     findStartupResume,
     isWindowClosing,
@@ -142,6 +149,7 @@
   } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
+  import { placeName } from "./place-name";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
     navigate,
@@ -521,6 +529,12 @@
           })
         : undefined),
   );
+  // Kho có bản làm việc hỏng: màn không mở được kho và khung Chương đọc lỗi cùng dùng (phiếu P-G11).
+  const damage = new VaultDamage(
+    (req) => commands.vaultWorkspaceCheck(req),
+    () => settingsBackup?.chooseFolder("restore") ?? pickVaultFolder(),
+  );
+  provideVaultDamage(damage);
   // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
   let backupChanges = $state(0);
   let backupFailure = $state.raw<BackupFailure | null>(null);
@@ -633,6 +647,8 @@
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
+  // Tên của `searchReturn`, ghi lúc rời trang đó vì trang Truyện chỉ báo tên khi đang mở.
+  let searchReturnName = $state(placeName({ page: "library" }, null));
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
   let searchOpening = $state.raw<SearchOpenTarget | null>(null);
@@ -748,6 +764,14 @@
       ? (studioPage?.writingName() ?? null)
       : (writingPlace.name?.full ?? null),
   );
+  // Nút quay lại của Tìm kiếm: nơi đang viết, không có thì trang đã mở Tìm kiếm (phiếu P-F43).
+  const searchBackLabel = $derived.by(() => {
+    const place = writingPlace.address
+      ? writingPlace.name?.full
+      : searchReturnName;
+    if (place) return t("search.back_to", { place });
+    return t(writingPlace.address ? "search.back_writing" : "search.back_page");
+  });
   // Kết quả Tìm kiếm đang che Chương đang viết: Soạn thảo có lối về Chương đó.
   const writingBack = $derived.by(() => {
     const { address, name, target } = writingPlace;
@@ -959,7 +983,7 @@
       if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
         // Các màn còn chữ chưa lưu được hỏi trước khi khép phiên viết (P-E29).
-        const left = await leaveScreen();
+        const left = (await leaveScreen()) === "left";
         leaveQuestion?.finish();
         if (!left || moved()) return;
         gated = true;
@@ -1439,15 +1463,24 @@
       dismissNotice();
     }
 
-    if (next.page === "search" && route.page !== "search")
+    if (next.page === "search" && route.page !== "search") {
+      // Quay về Tìm kiếm từ màn khác thì nơi trở lại vẫn là nơi cũ, nên giữ tên đã ghi.
+      if (samePlace(opener, route))
+        searchReturnName = placeName(route, pagePlace);
+      else if (!samePlace(opener, searchReturn))
+        searchReturnName = placeName(opener, null);
       searchReturn = opener;
+    }
     if (next.page === "search" && route.page !== "search" && !returning) {
       searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
-      else if (lastStudio) searchHint = { target: lastStudio.target };
+      // Chưa mở Truyện nào thì không giữ gợi ý của lần trước, để «Truyện đang mở» luôn đúng.
+      else searchHint = lastStudio ? { target: lastStudio.target } : {};
+      const { kind } = searchPreferences.scope;
+      searchPreferences.scope = { kind, key: null };
     }
     if (
       next.page !== "studio" ||
@@ -1500,29 +1533,34 @@
     ),
   );
 
-  // Chờ các màn đã đăng ký, hỏi nếu cần. `null` là ở lại; không thì nơi gọi chạy hàm trả về khi đã chắc chắn đi, rồi
-  // báo `leaveQuestion.finish()` dù đi được hay không.
+  // Vì sao chưa rời được: tác giả chọn ở lại (gồm cả lúc cửa sổ đang đóng), hay còn phần chưa lưu được.
+  type Held = "stay" | "unsaved";
+
+  // Chờ các màn đã đăng ký, hỏi nếu cần. Đi được thì nơi gọi chạy hàm trả về khi đã chắc chắn đi, rồi báo
+  // `leaveQuestion.finish()` dù đi được hay không.
   async function settleScreens(
     reason: "screen" | "vault",
-  ): Promise<(() => void) | null> {
+  ): Promise<(() => void) | Held> {
     const outcome = await sendPendingSaves(reason === "vault", reason);
     if (outcome === "done") return () => undefined;
-    if (outcome === "blocked" || isWindowClosing()) return null;
+    if (isWindowClosing()) return "stay";
+    if (outcome === "blocked") return "unsaved";
     const discard = askedDiscards();
-    return (await leaveQuestion?.ask(reason)) ? discard : null;
+    return (await leaveQuestion?.ask(reason)) ? discard : "stay";
   }
 
   // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
-  async function leaveScreen(): Promise<boolean> {
+  async function leaveScreen(): Promise<"left" | Held> {
     const discard = hasPendingSaves()
       ? await settleScreens("screen")
       : () => undefined;
-    if (discard === null) return false;
-    if (route.page === "studio" && !(await endActiveSession())) return false;
+    if (typeof discard === "string") return discard;
+    const ended = route.page !== "studio" || (await endActiveSession());
     // Cửa sổ bắt đầu đóng trong lúc chờ thì lượt này không đi nữa.
-    if (isWindowClosing()) return false;
+    if (isWindowClosing()) return "stay";
+    if (!ended) return "unsaved";
     discard();
-    return true;
+    return "left";
   }
 
   // Rời Studio đi qua cổng kết phiên, rời màn khác đi qua cổng lưu chung: lưu xong mới đổi tuyến; lưu lỗi thì ở lại và
@@ -1552,10 +1590,11 @@
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void leaveScreen().then((ended) => {
+    void leaveScreen().then((result) => {
       const target = leavingTo;
       leavingTo = null;
-      if (ended && target !== null && !isWindowClosing()) show(target);
+      if (result === "left" && target !== null && !isWindowClosing())
+        show(target);
       else replaceRoute(route, trail);
       leaveQuestion?.finish();
     });
@@ -1715,13 +1754,14 @@
     purpose: VaultPurpose,
   ) {
     const discard = await settleScreens("vault");
-    if (discard === null) return;
+    if (typeof discard === "string") return;
     // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
     const before = { phase, startError, lastOpen };
     lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
     vaultPickError = null;
+    damage.reset();
     leaveQuestion?.finish();
     try {
       await preferences.drain();
@@ -1846,6 +1886,8 @@
         );
       } else {
         await showVaultGate("failed", action);
+        if (activeVaultAction === action && mayBeDamaged(received))
+          await damage.inspect(retryFolder);
       }
       return;
     }
@@ -1882,6 +1924,74 @@
 
   function openFolder(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Mở kho vừa phục hồi, rồi ghi nơi sao lưu tác giả vừa chọn cho nó.
+  async function openRestored(folder: string, destination: string | null) {
+    await start({ op_id: newOpId(), vault_folder: folder }, "library");
+    if (destination === null || vaultFolder !== folder || phase !== "ready")
+      return;
+    try {
+      await settingsBackup?.commands.cfgLocalSet({
+        key: "backup.destination",
+        target: null,
+        value: destination,
+        op_id: newOpId(),
+      });
+    } catch (received) {
+      vaultItemsError = received as AppError;
+    }
+  }
+
+  // Kho hỏng có thể không bao giờ ghi được nữa: lưu không xong thì hỏi tác giả bỏ phần đó hay ở lại.
+  // Hộp chỉ dựng từ lần hỏi đầu, như hộp hỏi chung khi đóng cửa sổ.
+  let lossDialogNeeded = $state(false);
+  let askingToLose = $state(false);
+  let answerLoss: ((lose: boolean) => void) | null = null;
+
+  function askToLose(): Promise<boolean> {
+    lossDialogNeeded = askingToLose = true;
+    return new Promise((resolve) => (answerLoss = resolve));
+  }
+
+  function loseUnsaved(lose: boolean) {
+    askingToLose = false;
+    answerLoss?.(lose);
+    answerLoss = null;
+  }
+
+  // Thay kho đang mở mà đọc lỗi: qua cổng kết phiên như mọi lối rời màn, rồi về màn «Chưa mở được kho» để lõi
+  // đóng phiên; phục hồi lỗi thì ở đó còn «Thử lại» với kho cũ (phiếu P-G11, ca 6c).
+  async function leaveDamagedVault(folder: string): Promise<boolean> {
+    if (phase !== "ready") return true;
+    const result = await leaveScreen();
+    if (result === "stay") {
+      leaveQuestion?.finish();
+      return false;
+    }
+    if (result === "unsaved") {
+      // Đã bỏ phần của màn khác mà bản văn cũng không lưu được: đóng hộp trước rồi mới hỏi về bản văn.
+      leaveQuestion?.finish();
+      if (!(await askToLose())) return false;
+      // Phần không lưu được có thể của màn khác: bản văn còn ghi được thì vẫn ghi.
+      if (!(await endActiveSession())) dropActiveSession();
+    }
+    lastOpen = {
+      request: { op_id: newOpId(), vault_folder: folder },
+      landing: "library",
+      purpose: "open",
+    };
+    startError = {
+      code: ERROR_CODE["io.unreadable"],
+      retry: false,
+      detail: null,
+      fields: null,
+    } satisfies AppError;
+    workspaceOpened = false;
+    // Màn cũ đã gỡ thì mới đóng hộp hỏi, như lúc đổi kho.
+    await runVaultAction((action) => showVaultGate("failed", action));
+    leaveQuestion?.finish();
+    return true;
   }
 
   // Nơi sao lưu riêng của kho cũ, khi lõi hỏi trước lúc đổi kho chính.
@@ -2153,6 +2263,7 @@
               pickError={vaultPickError}
               canRetry={vaultGate === "failed" || retryFolder !== null}
               failure={startError}
+              {damage}
               firstVaultError={vaultGate === "closed" ? startError : null}
               unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ??
                 null}
@@ -2379,6 +2490,29 @@
   onclose={() => void dropAndClose()}
 />
 
+{#if lossDialogNeeded}
+  <Dialog
+    bind:open={askingToLose}
+    title={t("studio.close.title_failed")}
+    oncancel={() => loseUnsaved(false)}
+  >
+    <p>{t("shell.vault.damaged.unsaved")}</p>
+    {#snippet footer()}
+      <span class="danger">
+        <Button
+          label={t("shell.vault.damaged.discard")}
+          onclick={() => loseUnsaved(true)}
+        />
+      </span>
+      <Button
+        variant="primary"
+        label={t("studio.close.stay")}
+        onclick={() => loseUnsaved(false)}
+      />
+    {/snippet}
+  </Dialog>
+{/if}
+
 {#if toast}
   {#key toast}
     <Toast {...toast} ondismiss={() => dismissToast(toast)} />
@@ -2405,11 +2539,16 @@
   <VaultRestore
     source={settingsBackup}
     generations={restoreGenerations}
+    {damage}
+    ready={phase === "ready"}
+    onleave={leaveDamagedVault}
+    onshowreplaced={() => commands.vaultReplacedFolderShow({})}
     bind:open={restoreOpen}
     bind:pending={restoring}
     noVault={!inShell}
     taken={vaultItems.map((item) => item.vault_folder)}
-    onopen={openFolder}
+    onopen={(folder: string, destination: string | null) =>
+      void openRestored(folder, destination)}
     onclose={() => {
       void readVaultItems();
       void focusBehindVaultDialog();
@@ -2605,6 +2744,7 @@
       commands={searchCommands}
       bind:preferences={searchPreferences}
       hint={searchHint}
+      backLabel={searchBackLabel}
       onback={() => {
         const target = writingPlace.address;
         navigate(target ? { page: "studio", target } : searchReturn);
