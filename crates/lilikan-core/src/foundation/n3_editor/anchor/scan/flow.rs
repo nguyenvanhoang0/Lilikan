@@ -387,7 +387,7 @@ impl<'a> Alignment<'a> {
         let mut new = self.new.paragraph(to);
         let mut found = self.compare(&old, &new);
         loop {
-            let new_end = self.split_end(&old, &new, to, &found);
+            let new_end = self.split_end(&old, &new, &found);
             if new_end != new.end {
                 new.end = new_end;
                 found = self.compare(&old, &new);
@@ -418,13 +418,7 @@ impl<'a> Alignment<'a> {
 
     /// Mép cuối của đoạn mới dưới cùng nhận chữ từ `old`; không có thì mép cũ. Chỉ nhận khi giải thích
     /// được ít nhất nửa số chữ thiếu.
-    fn split_end(
-        &self,
-        old: &Range<usize>,
-        new: &Range<usize>,
-        to: usize,
-        found: &[Hunk],
-    ) -> usize {
+    fn split_end(&self, old: &Range<usize>, new: &Range<usize>, found: &[Hunk]) -> usize {
         let last = self.new.paragraph_at(new.end);
         let fresh = last
             + self.taken[last + 1..]
@@ -442,7 +436,7 @@ impl<'a> Alignment<'a> {
         let kept = self.kept_words(old, found);
         let missing = word_chars(&self.old.chars[old.clone()]) - kept;
         let extra = word_chars(&self.new.chars[new.clone()]).saturating_sub(kept);
-        let wide = self.new.paragraph(to).start..self.new.paragraph(fresh).end;
+        let wide = new.start..self.new.paragraph(fresh).end;
         let split = self.compare(old, &wide);
         let gain = self.kept_words(old, &split).saturating_sub(kept);
         // Chữ thay ngay trong đoạn nhiều hơn chữ tìm lại được thì đoạn dưới là chữ viết mới.

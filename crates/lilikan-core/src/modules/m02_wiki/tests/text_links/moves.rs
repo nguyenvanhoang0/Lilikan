@@ -346,6 +346,41 @@ fn a_split_with_other_edits_only_moves_names_it_can_place() {
     );
 }
 
+// Nghiệm thu P-G63 ca 6: nối hai đoạn rồi tách ở chỗ khác, hoặc tách rồi nối phần dưới với đoạn kế, trong một lượt
+// lưu. Tên ở phần cuối theo chữ sang đoạn mới.
+#[test]
+fn moving_a_break_in_one_save_keeps_the_names_below_it() {
+    let body = [
+        ("p0", "Sáu nhìn bến sông."),
+        ("p1", "Đò sang chậm. Hạnh ngồi chờ bà Tư."),
+        ("p2", "Hết."),
+    ];
+    check(
+        &body,
+        &[("p0", "Sáu", 0), ("p1", "Hạnh", 0), ("p1", "bà Tư", 0)],
+        &[
+            ("p0", "Sáu nhìn bến sông.Đò sang chậm. "),
+            ("x", "Hạnh ngồi chờ bà Tư."),
+            ("p2", "Hết."),
+        ],
+        &[
+            Some(("p0", "Sáu", 0)),
+            Some(("x", "Hạnh", 0)),
+            Some(("x", "bà Tư", 0)),
+        ],
+    );
+    check(
+        &body,
+        &[("p0", "bến", 0), ("p1", "Hạnh", 0)],
+        &[
+            ("p0", "Sáu nhìn "),
+            ("x", "bến sông.Đò sang chậm. Hạnh ngồi chờ bà Tư."),
+            ("p2", "Hết."),
+        ],
+        &[Some(("x", "bến", 0)), Some(("x", "Hạnh", 0))],
+    );
+}
+
 #[test]
 #[ignore = "500 links in 20000 words, timing only"]
 fn saves_a_split_with_500_links() {
