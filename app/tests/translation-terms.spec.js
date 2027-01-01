@@ -894,17 +894,33 @@ test("P-F76 a narrow page shows one half and Escape goes back to the list", asyn
   await expect(row(page, "Hạnh")).toBeFocused();
 });
 
+// Khung danh sách rộng dưới 860 px thì chỉ hiện một nửa. Thanh điều hướng rộng theo chữ (phiếu P-F78), nên phông rộng lấy
+// mất vài px ở cửa sổ 1.100 px: đặt theo bề rộng của khung thay vì của cửa sổ.
+async function keepTwoHalves(page) {
+  const frame = page.locator(".frame").filter({ has: rows(page).first() });
+  const { width, height } = page.viewportSize();
+  const missing = 868 - Math.round((await frame.boundingBox()).width);
+  if (missing <= 0) return;
+  await page.setViewportSize({ width: width + missing, height });
+  await expect
+    .poll(async () => (await frame.boundingBox()).width)
+    .toBeGreaterThanOrEqual(860);
+}
+
 test("P-F76 the two halves stay inside the window and never overlap", async ({
   page,
 }) => {
   for (const width of [1100, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
+    if (width === 1100) await keepTwoHalves(page);
     await choose(page, "Xóm Lưới");
     const list = await page.getByRole("listbox").boundingBox();
     const paper = await reader(page).boundingBox();
     expect(list.x + list.width).toBeLessThanOrEqual(paper.x);
-    expect(paper.x + paper.width).toBeLessThanOrEqual(width);
+    expect(paper.x + paper.width).toBeLessThanOrEqual(
+      page.viewportSize().width,
+    );
     for (const item of [
       chip(page),
       command(page, "Lệnh của thuật ngữ Xóm Lưới"),
