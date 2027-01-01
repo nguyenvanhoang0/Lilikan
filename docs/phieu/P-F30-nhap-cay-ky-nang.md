@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Tên lệnh ở ca 6a theo [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-367). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Tên lệnh ở ca 6a theo [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-367). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md); **Mở khóa** —
+- **Cần có trước** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-G89](P-G89-ba-cho-nho-timeline-quan-he.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -46,7 +46,8 @@ Tác giả bấm «Tạo cây kỹ năng…», đặt tên «Kiếm thuật», t
 - Trang Lưu trữ có dòng chỉ chỗ lấy lại ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md) ca 10f): thêm «cây kỹ năng đã bỏ» vào danh sách loại của dòng đó, nếu P-F65 đã gộp.
 - Dùng lệnh `rel_skill_*` của [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), khuôn hộp và cách báo lỗi của [P-F24](P-F24-nhap-he-bac-va-ky-nang.md). Luật là của lõi, không viết lại ở giao diện.
 - Mở từ một Chương thì ô «Từ» đặt sẵn Chương đó. A18 chưa vẽ chỗ nhập: ghi Chỗ lệch bản sao.
-- Cây kỹ năng tổng mở được từ mục «Hệ bậc và kỹ năng» ở trang Wiki của Truyện ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md)), không cần chọn hồ sơ; hiện ai đã học thì dùng cùng ô chọn mốc ở đó. Kỹ năng ghi được cho Sinh vật.
+- Ai đã giữ, kỹ năng nào đang dùng, vòng đi qua đâu nằm trong `detail` dạng JSON (`RelSkillUsed`, `RelSkillCycle`; TL giữ cách của P-E62). Đọc không được thì hiện câu chung. `loi.toml` thêm ngoại lệ cho các kiểu này (phiếu cho phép): `detail` có tên nhân vật nên không ghi vào nhật ký lỗi.
+- Cây kỹ năng tổng mở được từ mục «Hệ bậc và kỹ năng» ở trang Wiki của Truyện ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md)), không cần chọn hồ sơ; hiện ai đã học bằng `rel_skill_learners_get` của [P-G89](P-G89-ba-cho-nho-timeline-quan-he.md), cùng ô chọn mốc ở đó. Kỹ năng ghi được cho Sinh vật.
 
 ## Miền hỗ trợ
 

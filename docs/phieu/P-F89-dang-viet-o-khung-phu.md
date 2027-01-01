@@ -6,6 +6,7 @@
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Gấp** (1/1): đưa bản thảo vào Truyện lúc đang viết thì mất chữ; phải xong trước beta.
 
 ## Mục lục đọc
 

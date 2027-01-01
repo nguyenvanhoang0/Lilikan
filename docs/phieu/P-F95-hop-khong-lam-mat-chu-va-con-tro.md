@@ -6,6 +6,7 @@
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md) ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Gấp** (1/1): hộp gửi lỗi làm mất chữ đã nhập; phải xong trước beta.
 
 ## Mục lục đọc
 

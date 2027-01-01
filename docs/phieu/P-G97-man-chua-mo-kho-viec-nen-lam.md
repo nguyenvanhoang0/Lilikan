@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 19:34 (UTC+07:00)
 - **Ảnh hưởng đến** màn Chưa mở kho, hộp phục hồi.
-- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md), HD-485 đến HD-489. TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
+- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md), HD-485 đến HD-489. TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL thêm ca 7 ngày 1/1 theo [đối chiếu giao diện 1/1 22:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2211-cai-dat-du-lieu.md), HD-507.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md), [P-F88](P-F88-don-sau-cac-dot-31-12.md); **Mở khóa** —
@@ -34,6 +34,7 @@ Kho trên máy hỏng. Màn báo đúng điều đó, nút chính là «Phục h
 | 4 | Đang phục hồi (HD-488) | chỉ nút vừa bấm có vòng quay; nút khác mờ, không đổi bề rộng; liên kết khóa thì mờ, con trỏ chuột thường |
 | 5 | Hộp «Đã phục hồi»: bấm «Dùng tiếp» bằng Enter (HD-489) | con trỏ về «Đóng»; câu hỏi một hàng, hai nút cùng hàng bên dưới |
 | 6 | 1.100 và 1.440 px; sáu chủ đề | khung lỗi cách hàng nút 16 px như các khung khác |
+| 7 | Đang ở một kho, bấm «Mở» ở kho khác trong Cài đặt mà kho đó bị giữ hay không có quyền đọc | ở lại Cài đặt, báo lỗi ngay tại dòng của kho đó, kèm «Thử lại»; kho đang viết vẫn mở. Nay cả app bị thay bằng màn «Chưa mở được kho», không có lối về |
 
 ## Phạm vi sửa
 
