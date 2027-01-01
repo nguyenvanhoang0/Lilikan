@@ -28,8 +28,10 @@ export interface Token {
   readonly capital: boolean;
   // Số thứ tự câu trong cả bài; tiêu đề là -1.
   sentence: number;
-  // Hư từ hoặc tên Wiki: không báo là từ lặp.
+  // Hư từ hoặc tên: không báo là từ lặp.
   plain: boolean;
+  // Tên có hồ sơ hay chưa: không ghép với tiếng bên cạnh thành từ hai tiếng.
+  name: boolean;
 }
 
 // Dạng tách dấu vẫn có chữ cái gốc viết hoa đứng đầu, nên không cần chuẩn hóa.

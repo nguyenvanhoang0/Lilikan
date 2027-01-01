@@ -46,6 +46,7 @@ mod proposition;
 mod recheck;
 mod settled;
 mod source;
+mod story_archive;
 
 thread_local! {
     static CALLS: RefCell<Vec<String>> = const { RefCell::new(vec![]) };

@@ -15,6 +15,7 @@ use std::{
 };
 mod types;
 pub use types::*;
+mod paths;
 mod terms;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -184,12 +185,16 @@ impl Graph {
     fn neighbors(&self, id: Uuid) -> impl Iterator<Item = &Link> {
         self.links.get(&id).into_iter().flatten()
     }
-    /// Những người tới được mà không qua cạnh chưa rõ.
+    /// Chỉ các cạnh có mặt trong cây.
+    fn tree_neighbors(&self, id: Uuid) -> impl Iterator<Item = &Link> {
+        self.neighbors(id).filter(|link| !link.before_story)
+    }
+    /// Những người trong cây tới được mà không qua cạnh chưa rõ.
     fn known_from(&self, ego: Uuid) -> BTreeSet<Uuid> {
         let mut seen = BTreeSet::from([ego]);
         let mut stack = vec![ego];
         while let Some(person) = stack.pop() {
-            for link in self.neighbors(person) {
+            for link in self.tree_neighbors(person) {
                 if link.state != Coverage::Unclear && seen.insert(link.to) {
                     stack.push(link.to);
                 }
@@ -227,6 +232,12 @@ const ROUTES: &[(Role, &[Step])] = &[
     (Role::ChildSpouse, &[Down, Marriage]),
 ];
 
+// Xét sau mọi vai ở trên, kể cả vai đã kết thúc: chồng cũ nay là anh của chồng thì vẫn là chồng cũ.
+const LATER_ROUTES: &[(Role, &[Step])] = &[
+    (Role::StepParent, &[Up, Marriage]),
+    (Role::SpouseSibling, &[Marriage, Up, Down]),
+];
+
 impl Graph {
     fn walk(
         &self,
@@ -255,7 +266,7 @@ impl Graph {
     }
 }
 
-/// Tính vai theo bảng P-M71. Greater nghĩa là người thứ nhất lớn hơn.
+/// Tính vai theo bảng P-M71 rồi P-G78. Greater nghĩa là người thứ nhất lớn hơn.
 /// Có `at` thì hôn nhân và việc nhận nuôi xét theo khoảng tại Chương đó, cha mẹ ruột thì không.
 /// Trả notfound.object nếu thiếu người xem, contract.provider_off nếu Wiki tắt,
 /// input.invalid nếu ngữ cảnh không thuộc Truyện hoặc Chương không có vị trí kể.
@@ -269,63 +280,10 @@ pub fn kinship<'a>(
     seniority: impl Fn(Uuid, Uuid) -> Option<Ordering>,
 ) -> Result<Vec<Kin>, AppError> {
     let (graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
-    let mut found = BTreeMap::new();
-    let mut states = BTreeMap::new();
-    let mut paternal = BTreeSet::new();
-    // Vai đã kết thúc chỉ được giữ khi người đó không có vai nào còn hiệu lực: ông nội từng nhận
-    // nuôi cháu thì sau đó vẫn là ông nội (P-G06 ca 9).
-    let routes = [false, true].into_iter().flat_map(|ended| {
-        let of = move |&(role, steps): &(Role, &'static [Step])| (ended, role, steps);
-        ROUTES.iter().map(of)
-    });
-    for (ended, role, steps) in routes {
-        graph.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
-            let Some(&profile_id) = people.last() else {
-                return;
-            };
-            // Đường yếu bằng cạnh yếu nhất, người theo đường mạnh nhất.
-            let state = path.iter().map(|l| l.state).min();
-            if (state == Some(Coverage::Past)) != ended {
-                return;
-            }
-            let k = found.entry(profile_id).or_insert_with(|| Kin {
-                profile_id,
-                role,
-                terms: vec![],
-                via: vec![],
-                adopted: true,
-                half: role == Role::Sibling && graph.half(ego, profile_id),
-                former: false,
-                certain: false,
-            });
-            if k.role != role {
-                return;
-            }
-            k.adopted &= path.iter().any(|l| l.adopted);
-            let best = states.entry(profile_id).or_insert(state);
-            *best = state.max(*best);
-            k.former = *best == Some(Coverage::Past);
-            k.certain = *best != Some(Coverage::Unclear);
-            k.via.push(path.iter().map(|l| l.id).collect());
-            if role == Role::ParentSibling
-                && graph.gender.get(&people[1]) != Some(&Some(Gender::Female))
-            {
-                paternal.insert(profile_id);
-            }
-            graph.add_terms(k, people, &seniority);
-        });
-    }
-    let mut result: Vec<_> = found.into_values().collect();
-    for k in &mut result {
-        k.via.sort();
-        terms::order(k, paternal.contains(&k.profile_id));
-    }
-    result.sort_by_key(|k| (k.role, k.profile_id));
-    Ok(result)
+    Ok(graph.kin(ego, &seniority))
 }
 
-/// Duyệt rộng để lấy đời theo đường ngắn nhất, kể cả khi có vòng.
-/// Lỗi như kinship. Người đứng riêng trả cây rỗng.
+/// Cây gia đình kèm đường đi tới người không có vai. Lỗi như kinship. Người đứng riêng trả cây rỗng.
 pub fn family_tree<'a>(
     tx: &Transaction<'a>,
     wiki: &impl WikiProvider<Transaction<'a>>,
@@ -334,58 +292,7 @@ pub fn family_tree<'a>(
     ego: Uuid,
     at: Option<ChapterId>,
 ) -> Result<FamilyTree, AppError> {
-    let (mut graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
-    graph.links.retain(|_, links| {
-        links.retain(|link| !link.before_story);
-        !links.is_empty()
-    });
-    let known = graph.known_from(ego);
-    let mut seen = BTreeSet::from([ego]);
-    let mut queue = VecDeque::from([(ego, 0)]);
-    let mut nodes = vec![];
-    let mut edges = BTreeMap::new();
-    while let Some((person, d)) = queue.pop_front() {
-        if graph.links.contains_key(&person) {
-            nodes.push(FamilyMember {
-                profile_id: person,
-                generation: d,
-                certain: known.contains(&person),
-            });
-        }
-        for link in graph.neighbors(person) {
-            edges.insert(link.id, link.state);
-            if seen.insert(link.to) {
-                queue.push_back((
-                    link.to,
-                    d + match link.step {
-                        Up => -1,
-                        Down => 1,
-                        Marriage => 0,
-                    },
-                ));
-            }
-        }
-    }
-    Ok(FamilyTree {
-        nodes,
-        edges: edges
-            .into_iter()
-            .map(|(relation_id, state)| FamilyEdge {
-                relation_id,
-                certain: state != Coverage::Unclear,
-                former: state == Coverage::Past,
-            })
-            .collect(),
-    })
-}
-
-/// Vì sao một từ xưng hô chưa chốt được.
-#[derive(Debug, Default, PartialEq, Eq)]
-pub struct KinshipGaps {
-    /// Hồ sơ chưa ghi giới tính mà ghi vào thì bớt được từ, xếp theo ID.
-    pub gender: Vec<Uuid>,
-    /// Người họ hàng còn thiếu thứ bậc tuổi so với người xem, xếp theo ID.
-    pub seniority: Vec<Uuid>,
+    Ok(family_view(tx, wiki, timeline, context, ego, at)?.0)
 }
 
 /// Thử từng giới tính, từng thứ bậc trên đúng đường của vai: chỉ nêu điều thật sự đổi được từ.
@@ -398,52 +305,191 @@ pub fn kinship_gaps<'a>(
     ego: Uuid,
     at: Option<ChapterId>,
 ) -> Result<KinshipGaps, AppError> {
-    let kin = kinship(tx, wiki, timeline, context, ego, at, |_, _| None)?;
+    Ok(family_view(tx, wiki, timeline, context, ego, at)?.1)
+}
+
+/// Cây và điều còn thiếu, chỉ đọc quan hệ và thẻ Wiki một lần. Lỗi như kinship.
+pub fn family_view<'a>(
+    tx: &Transaction<'a>,
+    wiki: &impl WikiProvider<Transaction<'a>>,
+    timeline: &impl TimelineProvider<Transaction<'a>>,
+    context: Uuid,
+    ego: Uuid,
+    at: Option<ChapterId>,
+) -> Result<(FamilyTree, KinshipGaps), AppError> {
     let (mut graph, ego) = Graph::read(tx, wiki, timeline, context, ego, at)?;
-    let roles: HashMap<_, _> = kin.iter().map(|k| (k.profile_id, k)).collect();
-    let mut routes = vec![];
-    for &(role, steps) in ROUTES {
-        graph.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
-            // Chỉ xét đường đã cho ra vai được chọn.
-            let via = |k: &&Kin| {
-                k.role == role
-                    && k.via
-                        .iter()
-                        .any(|ids| ids.iter().eq(path.iter().map(|l| &l.id)))
-            };
-            if let Some(k) = people
-                .last()
-                .and_then(|id| roles.get(id))
-                .filter(|k| via(k))
-            {
-                routes.push((k.profile_id, role, people.to_vec()));
-            }
-        });
-    }
-    let (mut gender, mut seniority) = (BTreeSet::new(), BTreeSet::new());
-    for (profile_id, role, people) in routes {
-        let known = graph.terms_of(profile_id, role, &people, None);
-        if known.len() < 2 {
-            continue;
+    let kin = graph.kin(ego, &|_, _| None);
+    Ok((graph.tree(ego, &kin), graph.gaps(ego, &kin)))
+}
+
+impl Graph {
+    fn kin(&self, ego: Uuid, seniority: &impl Fn(Uuid, Uuid) -> Option<Ordering>) -> Vec<Kin> {
+        let mut found = BTreeMap::new();
+        let mut states = BTreeMap::new();
+        let mut paternal = BTreeSet::new();
+        let mut hidden = paths::Hidden::default();
+        // Vai đã kết thúc chỉ được giữ khi người đó không có vai nào còn hiệu lực: ông nội từng
+        // nhận nuôi cháu thì sau đó vẫn là ông nội (P-G06 ca 9).
+        let current = ROUTES.iter().map(|route| (false, route));
+        let past = ROUTES.iter().map(|route| (true, route));
+        let later = LATER_ROUTES.iter().map(|route| (false, route));
+        for (ended, &(role, steps)) in current.chain(past).chain(later) {
+            self.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
+                let Some(&profile_id) = people.last() else {
+                    return;
+                };
+                // Đường yếu bằng cạnh yếu nhất, người theo đường mạnh nhất.
+                let Some(state) = path.iter().map(|l| l.state).min() else {
+                    return;
+                };
+                if (state == Coverage::Past) != ended
+                    || (role == Role::StepParent && !self.is_step_parent(ego, path))
+                {
+                    return;
+                }
+                let k = found.entry(profile_id).or_insert_with(|| Kin {
+                    profile_id,
+                    role,
+                    terms: vec![],
+                    via: vec![],
+                    adopted: true,
+                    half: role == Role::Sibling && self.half(ego, profile_id),
+                    former: false,
+                    certain: false,
+                    extra_path: vec![],
+                });
+                if k.role != role {
+                    if role == Role::StepParent {
+                        hidden.offer(profile_id, state, path);
+                    }
+                    return;
+                }
+                k.adopted &= path.iter().any(|l| l.adopted);
+                let best = states.entry(profile_id).or_insert(state);
+                *best = state.max(*best);
+                k.former = *best == Coverage::Past;
+                k.certain = *best != Coverage::Unclear;
+                k.via.push(path.iter().map(|l| l.id).collect());
+                if role == Role::ParentSibling
+                    && self.gender.get(&people[1]) != Some(&Some(Gender::Female))
+                {
+                    paternal.insert(profile_id);
+                }
+                self.add_terms(k, people, seniority);
+            });
         }
-        for &person in &people {
-            if !matches!(graph.gender.get(&person), Some(None)) {
-                continue;
+        let mut result: Vec<_> = found.into_values().collect();
+        for k in &mut result {
+            k.via.sort();
+            k.extra_path = hidden.path(self, k.profile_id);
+            terms::order(k, paternal.contains(&k.profile_id));
+        }
+        result.sort_by_key(|k| (k.role, k.profile_id));
+        result
+    }
+
+    /// Duyệt rộng để lấy đời theo đường ngắn nhất, kể cả khi có vòng.
+    fn tree(&self, ego: Uuid, kin: &[Kin]) -> FamilyTree {
+        let known = self.known_from(ego);
+        let mut paths = self.paths(ego);
+        for k in kin {
+            paths.remove(&k.profile_id);
+        }
+        let mut seen = BTreeSet::from([ego]);
+        let mut queue = VecDeque::from([(ego, 0)]);
+        let mut nodes = vec![];
+        let mut edges = BTreeMap::new();
+        while let Some((person, d)) = queue.pop_front() {
+            if self.tree_neighbors(person).next().is_some() {
+                nodes.push(FamilyMember {
+                    profile_id: person,
+                    generation: d,
+                    certain: known.contains(&person),
+                    path: paths.remove(&person).unwrap_or_default(),
+                });
             }
-            for guess in [Gender::Male, Gender::Female] {
-                graph.gender.insert(person, Some(guess));
-                if graph.terms_of(profile_id, role, &people, None) != known {
-                    gender.insert(person);
+            for link in self.tree_neighbors(person) {
+                edges.insert(link.id, link.state);
+                if seen.insert(link.to) {
+                    queue.push_back((
+                        link.to,
+                        d + match link.step {
+                            Up => -1,
+                            Down => 1,
+                            Marriage => 0,
+                        },
+                    ));
                 }
             }
-            graph.gender.insert(person, None);
         }
-        if graph.terms_of(profile_id, role, &people, Some(Ordering::Less)) != known {
-            seniority.insert(profile_id);
+        FamilyTree {
+            nodes,
+            edges: edges
+                .into_iter()
+                .map(|(relation_id, state)| FamilyEdge {
+                    relation_id,
+                    certain: state != Coverage::Unclear,
+                    former: state == Coverage::Past,
+                })
+                .collect(),
         }
     }
-    Ok(KinshipGaps {
-        gender: gender.into_iter().collect(),
-        seniority: seniority.into_iter().collect(),
-    })
+
+    fn gaps(&mut self, ego: Uuid, kin: &[Kin]) -> KinshipGaps {
+        let roles: HashMap<_, _> = kin.iter().map(|k| (k.profile_id, k)).collect();
+        let mut routes = vec![];
+        for &(role, steps) in ROUTES.iter().chain(LATER_ROUTES) {
+            self.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
+                // Chỉ xét đường đã cho ra vai được chọn.
+                let via = |k: &&Kin| {
+                    k.role == role
+                        && k.via
+                            .iter()
+                            .any(|ids| ids.iter().eq(path.iter().map(|l| &l.id)))
+                };
+                if let Some(k) = people
+                    .last()
+                    .and_then(|id| roles.get(id))
+                    .filter(|k| via(k))
+                {
+                    routes.push((k.profile_id, role, people.to_vec()));
+                }
+            });
+        }
+        let (mut gender, mut seniority) = (BTreeSet::new(), BTreeSet::new());
+        for (profile_id, role, people) in routes {
+            let known = self.terms_of(profile_id, role, &people, None);
+            if known.len() < 2 {
+                continue;
+            }
+            for &person in &people {
+                if !matches!(self.gender.get(&person), Some(None)) {
+                    continue;
+                }
+                for guess in [Gender::Male, Gender::Female] {
+                    self.gender.insert(person, Some(guess));
+                    if self.terms_of(profile_id, role, &people, None) != known {
+                        gender.insert(person);
+                    }
+                }
+                self.gender.insert(person, None);
+            }
+            if self.terms_of(profile_id, role, &people, Some(Ordering::Less)) != known {
+                seniority.insert(profile_id);
+            }
+        }
+        KinshipGaps {
+            gender: gender.into_iter().collect(),
+            seniority: seniority.into_iter().collect(),
+        }
+    }
+}
+
+/// Vì sao một từ xưng hô chưa chốt được.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct KinshipGaps {
+    /// Hồ sơ chưa ghi giới tính mà ghi vào thì bớt được từ, xếp theo ID.
+    pub gender: Vec<Uuid>,
+    /// Người họ hàng còn thiếu thứ bậc tuổi so với người xem, xếp theo ID.
+    pub seniority: Vec<Uuid>,
 }

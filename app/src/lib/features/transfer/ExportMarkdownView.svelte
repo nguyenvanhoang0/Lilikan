@@ -1,4 +1,4 @@
-<!-- Nối màn xuất Markdown với kho đang mở (phiếu P-B97): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
+<!-- Nối màn xuất Markdown và gói Truyện với kho đang mở (phiếu P-B97, P-A90): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
@@ -18,9 +18,9 @@
     storyName,
     type StoryEntries,
   } from "./export-source";
-  import type { ExportRequest, TransferError } from "./transfer";
+  import type { ExportForm, ExportRequest, TransferError } from "./transfer";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
 
   const app = appCommands();
   const session = exportSession(app);
@@ -125,6 +125,13 @@
       : advice;
   }
 
+  // `vault.not_found` ở đây là thư mục chứa tệp vừa xuất, không phải thư mục kho.
+  function folderMessage(error: AppError): string {
+    return error.code === "vault.not_found"
+      ? t("loi.io.unreadable.target_lost")
+      : app.backupError(error).message;
+  }
+
   void loadStories();
   onMount(() => {
     session.enter();
@@ -136,6 +143,7 @@
      «Hủy» luôn bấm được. -->
 <ExportMarkdown
   {...listState}
+  focusPackage={params.get("focus") === "package"}
   directory={work.directory}
   job={work.job}
   result={work.result}
@@ -146,6 +154,14 @@
   onrestart={() => session.retry()}
   onreplace={() => session.replace()}
   onpickdirectory={() => void session.pickDirectory()}
+  onpackage={(form: ExportForm) =>
+    session.startPackage(
+      form,
+      stories?.find(({ id }) => id === form.story_id)?.label ?? "",
+    )}
+  onrechoose={() => session.chooseAgain()}
+  onopenfolder={() => void session.showFolder()}
+  folderError={work.folderError && folderMessage(work.folderError)}
   oncancel={() => void session.cancel()}
   ondismiss={() => session.dismiss()}
   onretry={() => void loadStories()}

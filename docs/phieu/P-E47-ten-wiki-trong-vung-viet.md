@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
-| 3 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–229 | 1–229 | 810 |
+| 3 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–229 | 1–229 | 809 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 230–265 | 230–265 | 194 |
 | 5 | `app/src/app/DocPane.svelte` | dòng 810–840 | 810–840 | 61 |
 | 6 | `app/src/lib/editor/create-editor.ts` | dòng 50–70 | 50–70 | 239 |

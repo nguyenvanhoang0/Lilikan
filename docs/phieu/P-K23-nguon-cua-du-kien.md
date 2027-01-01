@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki × Timeline, Lịch sử hồ sơ.
-- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1854](https://github.com/nguyenvanhoang0/Lilikan/pull/1854). TL sửa 1/1 theo mô phỏng [#1861](https://github.com/nguyenvanhoang0/Lilikan/pull/1861).
+- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1854](https://github.com/nguyenvanhoang0/Lilikan/pull/1854). TL sửa 1/1 theo mô phỏng [#1861](https://github.com/nguyenvanhoang0/Lilikan/pull/1861). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1861 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-A99](P-A99-chia-chuong-loi.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584); **Mở khóa** —
@@ -40,6 +40,7 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 | 2 | Gỡ bản ghi, lấy lại, hoàn tác lượt ghi | theo Bất biến 2 |
 | 3 | Sửa biên của bản ghi | nguồn còn |
 | 4 | Sửa giá trị («cụt hai ngón» thành «cụt ba ngón») | nguồn còn, lượt đọc trả kèm dấu «giá trị đã đổi sau khi gắn nguồn». Tác giả gỡ, hoặc bấm «Vẫn đúng» thì dấu tắt cho tới khi giá trị đổi lần nữa; sửa về đúng giá trị lúc gắn thì dấu tự tắt |
+| 4b | Nguồn đang mang dấu «giá trị đã đổi»: gỡ rồi Hoàn tác; bấm «Vẫn đúng» rồi Hoàn tác | dấu vẫn còn như trước |
 | 5 | Hai nguồn cho một dữ kiện; gắn hai lần đúng một vùng chữ | giữ cả hai; một hàng, trả lại hàng cũ, như P-K20 ca 8 |
 | 6 | Một đoạn vừa là chỗ bắt đầu vừa là nguồn, sửa một chữ | chỗ bắt đầu vẫn chắc; nguồn báo «đoạn này đã đổi» |
 | 7 | Gộp hồ sơ, hoàn tác gộp | nguồn theo bản ghi, về đúng chỗ |
@@ -55,6 +56,7 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Bảng riêng của M7 trỏ dữ kiện và neo, nhận nhiều nguồn; `evidence_id` để trống như nay, vì `relation_evidence` thuộc N3 và buộc đích có trong `objects`. M7 không ghi `wiki_citations`. Bảng giữ ảnh chụp giá trị lúc gắn, so theo nội dung chứ không theo chuỗi JSON. Ở gói là bản ghi độc lập, không khai cha, khuôn `m02_wiki/package/cited.rs` của P-K20: dữ kiện đã nạp và neo đúng bài, đúng lần gắn thì nhận, không thì `skip_record`; lúc chụp thì lọc theo bài có trong gói. Không dùng `takes_incoming` với mã dữ kiện, vì mã đó không có trong `objects`.
+- **Hoàn tác (ca 4b):** `moc_fact_source_add` nhận kèm neo cũ và ảnh chụp cũ; `moc_fact_source_keep` trả ảnh chụp trước đó. Thiếu hai điều này thì gắn lại lấy giá trị hiện tại và dấu biến mất.
 - `moc_fact_source_add` nhận `op_id`, `expected_rev` của bài; `moc_fact_source_keep` nhận `op_id` và giá trị đang thấy, lệch thì `conflict.stale`; `moc_fact_source_remove` nhận `op_id`.
 - Nối vai neo mới vào hai chỗ [P-K02](P-K02-du-kien-theo-doan-van.md) đã nối cho M7: `anchor_hooks` ở `src-tauri/src/state.rs` (đi theo chữ khi lưu), và điểm nối chia Chương của [P-A99](P-A99-chia-chuong-loi.md).
 

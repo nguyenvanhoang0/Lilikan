@@ -39,7 +39,7 @@ use lilikan_core::{
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::state::{AppState, FolderPicker, HomeFolders};
+use crate::state::{AppState, FolderPicker, HomeFolders, SavePicker};
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
@@ -83,6 +83,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::desktop::vault_folder_show,
         vault::replaced::vault_workspace_check,
         vault::replaced::vault_replaced_folder_show,
+        vault::desktop::vault_job_folder_show,
         vault::vault_status,
         backup::automatic::vault_backup_auto,
         backup::manual::vault_backup_list,
@@ -100,6 +101,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         jobs::vault_job_cancel,
         import_export::vault_chapter_markdown_get,
         import_export::vault_export,
+        import_export::vault_package_export,
         import_export::vault_import_preview,
         import_export::vault_import,
         image::lib_image_import,
@@ -215,6 +217,31 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         relation::rel_kinship_get,
         relation::rel_place_tree,
         relation::rel_occupants_list,
+        relation::rel_rank_system_list,
+        relation::rel_rank_system_create,
+        relation::rel_rank_system_rename,
+        relation::rel_rank_system_archive,
+        relation::rel_rank_system_restore,
+        relation::rel_rank_levels_set,
+        relation::rel_rank_history_get,
+        relation::rel_rank_at_get,
+        relation::rel_rank_holders_get,
+        relation::rel_rank_holding_add,
+        relation::rel_rank_holding_update,
+        relation::rel_rank_holding_remove,
+        relation::rel_skill_tree_list,
+        relation::rel_skill_tree_get,
+        relation::rel_skill_at_get,
+        relation::rel_skill_tree_create,
+        relation::rel_skill_tree_rename,
+        relation::rel_skill_tree_archive,
+        relation::rel_skill_tree_restore,
+        relation::rel_skill_history_get,
+        relation::rel_skill_save,
+        relation::rel_skill_remove,
+        relation::rel_skill_prereqs_set,
+        relation::rel_skill_record_add,
+        relation::rel_skill_record_remove,
         calendar::cal_list,
         calendar::cal_get,
         calendar::cal_template_list,
@@ -317,6 +344,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         translation::tr_translation_list,
         translation::tr_draft_list,
         translation::tr_translation_create,
+        translation::tr_source_clear,
+        translation::tr_source_clear_undo,
+        translation::tr_story_status,
         translation::tr_review_record,
         translation::tr_review_undo,
         translation::tr_term_list,
@@ -414,19 +444,26 @@ fn desktop_builder<R: tauri::Runtime>(
     ))
 }
 
+/// Bốn hộp chọn của hệ điều hành mà các lệnh dùng.
+struct Pickers {
+    folder: FolderPicker,
+    zip: FolderPicker,
+    image: FolderPicker,
+    save: SavePicker,
+}
+
 fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     home_folders: HomeFolders,
-    pick_folder: FolderPicker,
-    pick_zip: FolderPicker,
-    pick_image: FolderPicker,
+    pickers: Pickers,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None)
-        .with_zip_picker(pick_zip)
-        .with_image_picker(pick_image)
+    let state = AppState::new(directory, pickers.folder, None)
+        .with_zip_picker(pickers.zip)
+        .with_image_picker(pickers.image)
+        .with_save_picker(pickers.save)
         .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
@@ -489,14 +526,27 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let handle = app.handle().clone();
+            let pick_save = Box::new(move |suggested: &str| {
+                handle
+                    .dialog()
+                    .file()
+                    .add_filter("Gói Lilikan (.lilikan)", &["lilikan"])
+                    .set_file_name(suggested)
+                    .blocking_save_file()
+                    .and_then(|file| file.into_path().ok())
+            });
             let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(
                 app,
                 directory,
                 home_folders,
-                pick_folder,
-                pick_zip,
-                pick_image,
+                Pickers {
+                    folder: pick_folder,
+                    zip: pick_zip,
+                    image: pick_image,
+                    save: pick_save,
+                },
                 started,
             )?;
             app.manage(window_memory);
