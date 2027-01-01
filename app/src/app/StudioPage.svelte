@@ -128,6 +128,7 @@
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
+  import type { VerSetMainReq } from "../lib/types/gen/VerSetMainReq";
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
   import type { DocPlace } from "../lib/workspace/open-layout";
@@ -381,9 +382,14 @@
   const openProfilePage = (id: string) =>
     onopenview(PROFILE_VIEW, new URLSearchParams({ id }));
 
-  // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
+  // Khung đã rời kết quả này, vì mở nhanh hay vì tác giả chọn phiên bản: mở lại Doc của nó là mở bản đang viết, như khi
+  // rời qua địa chỉ.
   let leftSearch = $state.raw<SearchOpenTarget | null>(null);
   const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+  // Từ lúc tác giả chọn bản để viết hay ghi phiên bản, khung theo lựa chọn đó chứ không theo đoạn tìm được (P-F46).
+  function leaveSearch(doc: DocTarget) {
+    if (search && docKey(search.target) === docKey(doc)) leftSearch = search;
+  }
   // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
   let reopeningKey = $state<string | null>(null);
 
@@ -1328,6 +1334,7 @@
       }
     },
     reopen() {
+      leaveSearch(doc);
       pane.openWorkingNext();
       return frameId === undefined
         ? handover.resume()
@@ -1346,6 +1353,12 @@
     async edResumeSet(req: EdResumeSetReq) {
       const res = await commands.edResumeSet(req);
       if (req.scope.kind === "space") onwrite(req.point.target);
+      return res;
+    },
+    // Đặt bản chính không mở lại khung, nên rời kết quả ngay ở đây.
+    async verSetMain(req: VerSetMainReq) {
+      const res = await commands.verSetMain(req);
+      leaveSearch(req);
       return res;
     },
   };
@@ -1450,6 +1463,7 @@
   });
 
   function openWorking(frameId: string) {
+    leaveSearch(near);
     panes.get(frameId)?.openResumeNext();
     void askEdit((now) => takeEdit(now, frameId));
   }

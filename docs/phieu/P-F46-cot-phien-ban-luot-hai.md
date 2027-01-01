@@ -15,17 +15,17 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
 | 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 648 |
-| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 374 |
+| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 390 |
 | 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 614 |
 | 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 217 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 36 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
-| 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 81 |
+| 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 80 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–140 | 1–140 | 517 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 262 |
 | 11 | `app/src/lib/features/versions/version-writer.ts` | dòng 118–294 | 118–294 | 626 |
 | 12 | `app/src/lib/features/versions/version-writer.test.js` | dòng 165–295 | 165–295 | 506 |
-| 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 87 |
+| 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 82 |
 | 14 | `src-tauri/src/tests/version.rs` | dòng 800–985 | 800–985 | 757 |
 | 15 | `src-tauri/src/tests/version.rs` | dòng 1195–1210 | 1195–1210 | 82 |
 | 16 | `crates/lilikan-core/src/foundation/n4_versions/tests/rename_undo.rs` | dòng 400–420 | 400–420 | 87 |
@@ -105,15 +105,15 @@ Ghi đã gửi cho ai (P-F48).
 **Trạng thái:** đủ các ca, trừ ca 14. Đã đọc 16/16. Hai Quyết định TL 31/12 và bốn mục HD-411…414 đã làm.
 
 - **Ca 14 chưa làm:** [P-A99](P-A99-chia-chuong-loi.md) chưa gộp nên chưa có nhãn mốc; bên gộp sau nối, đúng mục Hợp đồng.
-- **Ca 12c:** khung chính đọc thêm bản đang viết lúc nhận quyền; khác bản trên màn thì chỉ đọc, không dựng phiên viết. «Mở v2» về điểm Viết tiếp của v2. Áp cho mọi đường mở Chương, kể cả kết quả Tìm kiếm. Tạo, Khôi phục từ khung đó vẫn chép hay ghi vào bản trên màn như [P-E25](P-E25-noi-cot-phien-ban.md); khung khác đang giữ quyền sửa thì chỉ còn hai nút của dải báo.
+- **Ca 12c:** khung chính đọc thêm bản đang viết lúc nhận quyền; khác bản trên màn thì chỉ đọc, không dựng phiên viết. «Mở v2» về điểm Viết tiếp của v2. Áp cho mọi đường mở Chương. Tạo, Khôi phục từ khung đó theo bản trên màn.
 - **Số kế tiếp:** `ver_list` trả thêm `next_version_no` (không bắt buộc), tính cả phiên bản đã bỏ.
 - **Ca 8:** so theo tiếng ở `changedWords` (`compare.ts`). «Khác gần hết» hiểu là chung chưa tới nửa số tiếng.
-- **Cầu mẫu và lõi:** cùng chạy `hop-dong/mau-ke/version_commands.json` (11 bước, cả mã lỗi). Cầu mẫu từng báo «Không tìm thấy mục này» khi mở bản chính lúc đang viết bản khác; đã sửa theo lõi.
-- **Cách làm, lượt trước:** Tiến độ mở bản cũ bằng địa chỉ có `?revision=&version=&published=`; `planMark`: thiếu chỗ thì sang tab mới, không hỏi. Đặt bản chính không khép phiên viết.
-- **Kho sẵn sàng:** nút hàng mở thẳng bản đã lưu, «Ghi lần đăng…» vào ⋯.
+- **Cầu mẫu và lõi:** cùng chạy `hop-dong/mau-ke/version_commands.json`, cả mã lỗi.
 - **Ca thử cũ đổi kỳ vọng:** `n4_versions/tests/resume.rs` (3 ca), `rename_undo.rs` (2 ca), `src-tauri/src/tests/version.rs` (`case_7`, `case_9`, `case_10`, `realigning…`, ca gửi lại `ver_restore`, `undoing_a_version…`), `version-writer.test.js`, `versions.test.js`, `versions.spec.js`, `versions-live.spec.js` (`case 12`: bản chính mở ra chỉ đọc), `writing-session.test.js`, các ca đếm lượt mở Doc (`isWorkingProbe`), `progress.spec.js`.
 - **Ngoài Phạm vi sửa:** bộ thử `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`; tệp ca `version_commands.json`.
 - **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên; hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
-- **Gặp Tập trung (P-E87):** dải báo của ca 12c cất theo các dải khác; khung vẫn chỉ đọc, ra khỏi Tập trung thì hai nút còn nguyên (có ca thử).
+- **Gặp Tập trung (P-E87):** dải báo của ca 12c cất theo các dải khác; ra khỏi Tập trung thì hai nút còn nguyên (có ca thử).
 - **Câu hỏi cho TL:** ngưỡng «nửa số tiếng» ở ca 8 có đúng ý «khác gần hết» không? Đang Tập trung ở ca 12c có cần giữ dải báo?
-- **Tiêu hao:** 3 phiên, thêm một lượt lấy `main`; không đo được % hạn mức.
+- **Sửa theo duyệt vòng 1:** khung mở từ Tìm kiếm nay rời kết quả khi tác giả chọn bản để viết hay ghi phiên bản (`leaveSearch`). Ca đỏ trên mã cũ ở `search-b29.spec.js`: «Mở v2», tạo khi đang viết v2, tạo khi đang viết v1, đổi bản chính rồi nhận lại quyền sửa; «Viết bản này» là hồi quy. Hoàn tác lượt tạo trả cả tên cũ khi tên chỉ ghi được ở «Thử lại» (ca đỏ ở `versions-live.spec.js`). Thêm ca cho Kho sẵn sàng, Lưu trữ, ngôn ngữ khác.
+- **Gặp P-F25, P-E95 (lấy `main`):** hộp «Tạo phiên bản» hỏi khi rời màn nếu một trong hai ô tên có chữ mới. Ô đổi tên tại hàng (ca 9) tự lưu khi rời ô, chưa nối cổng chờ lưu: cho TL.
+- **Tiêu hao:** 4 phiên.

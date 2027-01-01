@@ -25,8 +25,8 @@ const today = () => {
   return `${two(now.getDate())}/${two(now.getMonth() + 1)}`;
 };
 
-// Đăng «Một.» rồi viết tiếp « Hai.»; đang ở Soạn thảo.
-async function publishThenWrite(page) {
+// Chương có chữ «Một.» và một nơi đăng; đang ở Tiến độ.
+async function startChapter(page) {
   await page.goto("/");
   await button(page, "+ Tạo Truyện").click();
   const story = await page.evaluate(() => globalThis.location.hash);
@@ -41,17 +41,28 @@ async function publishThenWrite(page) {
   await box.getByRole("textbox").fill("Blog");
   await button(box, "Thêm").click();
   await expect(box).toHaveCount(0);
-  await button(page, "Ghi lần đăng…").click();
-  await box.getByRole("combobox", { name: /Chương/ }).click();
-  await page.getByRole("option", { name: /Chương/ }).click();
-  await button(box, "Ghi lần đăng").click();
-  await expect(button(page, "Hoàn tác")).toBeVisible();
-  // Rời trang thì việc ghi được gửi ngay.
+  return { chapter, progress };
+}
+
+// Về Soạn thảo viết tiếp « Hai.». Rời Tiến độ thì việc ghi ở đó được gửi ngay.
+async function writeMore(page, chapter) {
   await go(page, chapter);
   await expect(writing(page)).toHaveText("Một.");
   await writing(page).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Hai.");
+}
+
+// Đăng «Một.» rồi viết tiếp « Hai.»; đang ở Soạn thảo.
+async function publishThenWrite(page) {
+  const { chapter, progress } = await startChapter(page);
+  await button(page, "Ghi lần đăng…").click();
+  const box = page.getByRole("dialog");
+  await box.getByRole("combobox", { name: /Chương/ }).click();
+  await page.getByRole("option", { name: /Chương/ }).click();
+  await button(box, "Ghi lần đăng").click();
+  await expect(button(page, "Hoàn tác")).toBeVisible();
+  await writeMore(page, chapter);
   return { chapter, progress };
 }
 
@@ -87,6 +98,27 @@ test("case 1, 7: Progress opens the exact published text beside the chapter, com
   await button(page, "Đóng so sánh").first().click();
   await expect(writing(page)).toHaveText("Một. Hai.");
   expect(await saves(page)).toBe(before);
+});
+
+test("case 1: the ready stock opens its saved text in the writing page, the second time too", async ({
+  page,
+}) => {
+  const { chapter, progress } = await startChapter(page);
+  await page
+    .getByRole("button", { name: /^Thêm lệnh của/ })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Xác nhận sẵn sàng đăng…" }).click();
+  await button(page.getByRole("dialog"), "Xác nhận").click();
+  await expect(button(page, "Hoàn tác")).toBeVisible();
+  await writeMore(page, chapter);
+  for (let round = 0; round < 2; round += 1) {
+    await go(page, progress);
+    await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
+    await button(page, "Mở bản đã lưu").click();
+    await expect(revision(page)).toHaveText(/Một\.\s*$/);
+    await expect(writing(page)).toHaveText("Một. Hai.");
+  }
 });
 
 test("case 2: a published text that is gone says so and opens nothing else", async ({

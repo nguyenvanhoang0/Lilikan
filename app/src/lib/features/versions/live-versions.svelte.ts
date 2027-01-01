@@ -180,8 +180,10 @@ export class LiveVersions {
     if (!done || kept === undefined || !copied) return;
     const { version_id: versionId, label: old } = copied;
     const created = this.#created;
-    if ((await this.rename(target, versionId, kept)) && created)
-      created.renamed = { versionId, label: old };
+    // Cả khi «Thử lại» mới ghi được tên, Hoàn tác vẫn phải trả tên cũ.
+    await this.rename(target, versionId, kept, () => {
+      if (created) created.renamed = { versionId, label: old };
+    });
   }
 
   // Tên không nằm trong chữ của bài nên không cần khép phiên viết.
@@ -189,6 +191,7 @@ export class LiveVersions {
     target: DocTarget,
     versionId: string,
     label: string | null,
+    onrenamed?: () => void,
   ): Promise<boolean> {
     const list = this.listOf(target);
     const version = list && versionOf(list, versionId);
@@ -205,6 +208,7 @@ export class LiveVersions {
       this.failure = null;
       try {
         await answered(this.#host.commands.verRename(req));
+        onrenamed?.();
         return true;
       } catch (reason) {
         const error = toAppError(reason);

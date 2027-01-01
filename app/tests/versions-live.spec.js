@@ -987,6 +987,23 @@ test("P-F46 case 11: the dialog says which version is kept and names both", asyn
   await expect(row(page, 1).locator("b")).toHaveText("v1");
 });
 
+test("P-F46 case 11: undoing takes back a kept name that was only saved on retry", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await button(column(page), "Tạo phiên bản…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await box.getByLabel("Tên cho v1 (bản giữ lại)").fill("Bản gửi chị Lam");
+  await ipcOf(page).fail("verRename", 1, "db.busy");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 2)).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Bản gửi chị Lam");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(row(page, 2)).toHaveCount(0);
+  await expect(row(page, 1).locator("b")).toHaveText("v1");
+});
+
 test("P-F46 case 9: F2 and the menu rename a version in its row, typing ends the undo of creating", async ({
   page,
 }) => {
