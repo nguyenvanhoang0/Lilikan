@@ -307,6 +307,22 @@ pub trait RestoreCodec: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// Đối tượng và mã trường của nó mà bản ghi này đang dùng, khi định nghĩa trường thuộc codec khác.
+    fn used_field(&self, _record: &Value) -> Option<(Uuid, String)> {
+        None
+    }
+
+    /// Như `check_conflicts`, biết thêm các trường mà bản ghi của codec khác trong gói đang dùng.
+    /// Trường lệch kiểu không ai dùng thì không phải xung đột.
+    fn check_import_conflicts(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        _used: &BTreeSet<(Uuid, String)>,
+    ) -> Result<Vec<crate::foundation::n1_vault::import::ImportConflict>, AppError> {
+        self.check_conflicts(workspace, records)
+    }
+
     /// Nạp dữ liệu đã kiểm, giữ nguyên ID và thời điểm trong gói.
     fn load(
         &self,
@@ -375,6 +391,29 @@ pub trait RestoreCodec: Send + Sync {
         _context: &crate::foundation::n1_vault::import::ImportLoadContext,
     ) -> Result<(), AppError> {
         self.verify(workspace, records)
+    }
+
+    /// Các ID không có dòng sổ mà bản ghi của codec khác dùng làm giá trị, nay ứng với ID khác ở
+    /// kho, ví dụ lựa chọn cùng tên. `records` và khóa kết quả theo ID trong gói, `target` đổi ID
+    /// có dòng sổ sang kho đích. Chỉ đọc; dùng để so trước khi ghi, còn lúc nạp codec báo qua
+    /// `ImportLoadContext::map_value_id`.
+    fn local_value_ids(
+        &self,
+        _db: &Connection,
+        _records: &[Value],
+        _target: &dyn Fn(Uuid) -> Uuid,
+    ) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+        Ok(BTreeMap::new())
+    }
+
+    /// Đổi các ID như trên nằm trong giá trị của `data`: một bản ghi, hoặc phần nhật ký gộp do
+    /// codec này ghi. `ids` trả ID mới, chỉ cho ID đã đổi.
+    fn remap_values(
+        &self,
+        _data: &mut Value,
+        _ids: &dyn Fn(Uuid) -> Option<Uuid>,
+    ) -> Result<(), AppError> {
+        Ok(())
     }
 
     /// Đổi ID trong phần nhật ký gộp hồ sơ mà chính codec này ghi. `ids` trả ID mới,

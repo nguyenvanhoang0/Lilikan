@@ -198,6 +198,32 @@ pub(super) fn receipt_item(
     Ok(())
 }
 
+const VALUE_ID: &str = "value:";
+
+/// Ghi bảng `ImportLoadContext::map_value_id` của một lô, chỉ ID đã đổi. Trả số dòng.
+pub(super) fn value_id_receipts(
+    tx: &Transaction<'_>,
+    job: Uuid,
+    codec: &str,
+    ids: &BTreeMap<Uuid, Uuid>,
+) -> Result<usize, AppError> {
+    let mut count = 0;
+    for (source, target) in ids.iter().filter(|(source, target)| source != target) {
+        let key = format!("{VALUE_ID}{codec}:{source}");
+        receipt_item(tx, job, &key, "reuse", Some(*target), None)?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+/// Bảng ID của các lô đã xong trong lượt này.
+pub(super) fn committed_value_ids(items: &CommittedItems) -> impl Iterator<Item = (Uuid, Uuid)> {
+    items.iter().filter_map(|(key, item)| {
+        let (_, source) = key.strip_prefix(VALUE_ID)?.split_once(':')?;
+        Some((Uuid::parse_str(source).ok()?, item.target?))
+    })
+}
+
 fn hex(hash: &[u8]) -> String {
     hash.iter().map(|byte| format!("{byte:02x}")).collect()
 }

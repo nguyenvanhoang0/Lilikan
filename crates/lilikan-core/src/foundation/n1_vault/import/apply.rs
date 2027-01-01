@@ -210,7 +210,17 @@ pub fn vault_import_with_cancel(
                 codecs,
                 &|id, namespace| proof.copy_id(id, namespace),
             )?;
+            plan.value_ids
+                .extend(receipts::committed_value_ids(&import.committed));
             plan.check_copy_blocks()?;
+            let used_fields = source
+                .module_records
+                .iter()
+                .filter_map(|(name, records)| Some((codecs.get(name)?, records)))
+                .flat_map(|(codec, records)| {
+                    records.iter().filter_map(|record| codec.used_field(record))
+                })
+                .collect::<BTreeSet<_>>();
             // Kiểm lại ngay tại biên ghi. Lô đã bền không được tự xung đột khi tiếp tục.
             for (name, records) in &source.module_records {
                 let codec = codecs
@@ -236,7 +246,9 @@ pub fn vault_import_with_cancel(
                     &pending
                 };
                 if !group.is_empty()
-                    && let Some(first_conflict) = codec.check_conflicts(tx, group)?.first()
+                    && let Some(first_conflict) = codec
+                        .check_import_conflicts(tx, group, &used_fields)?
+                        .first()
                 {
                     return Err(conflict(json!(first_conflict).to_string()));
                 }
