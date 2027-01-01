@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 327 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 309 |
 
 ## Mục tiêu
 

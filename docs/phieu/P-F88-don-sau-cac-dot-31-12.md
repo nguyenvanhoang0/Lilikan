@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 152 |
-| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 879 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 430 |
+| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 143 |
+| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 993 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 492 |
 | 4 | `src-tauri/src/vault/first_run.rs` | dòng 105–132 | 105–132 | 152 |
 | 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 69 |
-| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 197 |
+| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 160 |
 | 7 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 55–82 | 55–82 | 95 |
-| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 97 |
-| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 142 |
+| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 83 |
+| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 193 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 60–130 | 60–130 | 339 |
 | 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 113 |
 
