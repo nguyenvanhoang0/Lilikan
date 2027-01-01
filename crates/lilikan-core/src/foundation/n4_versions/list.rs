@@ -8,6 +8,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    create::next_version_no,
     history_contexts,
     retention::{SavedPoint, default_policy, select_day_history},
     storage::{optional_uuid_at, read_head, uuid_at},
@@ -110,6 +111,10 @@ pub struct VerListRes {
     pub versions: Vec<DocVersionInfo>,
     pub revisions: Vec<RevisionInfo>,
     pub checkpoints: Vec<CheckpointInfo>,
+    /// Số mà lượt `ver_create` kế tiếp sẽ cấp, tính cả phiên bản đã bỏ. Thiếu khi không cấp thêm được.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub next_version_no: Option<i64>,
     pub last_day: DayRevisions,
 }
 
@@ -134,6 +139,7 @@ pub fn ver_list_at(vault: &Vault, req: VerListReq, now: UtcMs) -> Result<VerList
             versions,
             revisions,
             checkpoints,
+            next_version_no: next_version_no(conn, req.doc_id).ok(),
         })
     })
 }

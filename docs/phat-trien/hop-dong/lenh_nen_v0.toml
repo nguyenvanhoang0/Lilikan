@@ -71,7 +71,8 @@ ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc
 ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
 ver_create_undo = { loai = "mutation", buoc = 3, mo_ta = "Hoàn tác tạo phiên bản khi chưa có chữ và chưa gì trỏ tới. Req có version_id, return_revision_id (mốc đang viết trước lúc tạo); trả mốc và phiên bản đang viết hiện tại (P-G19)" }
 ver_rename = { loai = "mutation", buoc = 3, mo_ta = "Đổi hoặc bỏ tên phiên bản. Req có version_id, expected_label (tên đang thấy), label; trả tên đã lưu (P-G19)" }
-ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính" }
+ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính; chỗ đang viết và điểm Viết tiếp giữ nguyên (P-F46)" }
+ver_set_working = { loai = "mutation", buoc = 3, mo_ta = "Chuyển chỗ viết và điểm Viết tiếp sang phiên bản khác, bản chính giữ nguyên. Req có expected_rev, version_id; trả version_id, working_revision_id (P-F46)" }
 ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc thành bản làm việc" }
 ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
 ver_revision_get = { loai = "query", buoc = 3, mo_ta = "Nội dung một mốc, cho khung chỉ đọc" }

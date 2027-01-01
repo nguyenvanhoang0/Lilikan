@@ -1,6 +1,6 @@
 //! Tạo phiên bản từ revision nguồn và chuyển đầu làm việc sang phiên bản mới.
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -202,8 +202,8 @@ fn read_initial_revision(
     .ok_or_else(|| AppError::new("notfound.object"))
 }
 
-fn next_version_no(tx: &Transaction<'_>, doc_id: DocId) -> Result<i64, AppError> {
-    let last: i64 = tx.query_row(
+pub(super) fn next_version_no(conn: &Connection, doc_id: DocId) -> Result<i64, AppError> {
+    let last: i64 = conn.query_row(
         "SELECT COALESCE(MAX(version_no), 0) FROM doc_versions WHERE doc_id = ?1",
         [doc_id.to_bytes()],
         |row| row.get(0),

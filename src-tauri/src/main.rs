@@ -370,6 +370,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         version::ver_create_undo,
         version::ver_rename,
         version::ver_set_main,
+        version::ver_set_working,
         version::ver_restore,
         version::ver_compare,
         version::ver_revision_get,

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isWorkingProbe } from "./support/sample-ipc.js";
 
 const id = (number) =>
   `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
@@ -346,6 +347,9 @@ const calls = (page, command) =>
     (name) => window.searchIpc.filter((call) => call.command === name),
     command,
   );
+// Các lượt mở Doc, bỏ lượt chỉ hỏi bản đang viết: khung Chính hỏi thêm nó khi nhận quyền sửa (P-F46, ca 12c).
+const opens = async (page) =>
+  (await calls(page, "ed_doc_open")).filter(({ req }) => !isWorkingProbe(req));
 const search = async (page) => {
   await queryBox(page).fill("ông Sáu");
 };
@@ -537,7 +541,7 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
     { hit, version: "hit_revision" },
     { hit, version: "main_tip" },
   ]);
-  expect(await calls(page, "ed_doc_open")).toEqual([
+  expect(await opens(page)).toEqual([
     {
       command: "ed_doc_open",
       req: expect.objectContaining({ is_main_pane: true }),
@@ -572,6 +576,247 @@ for (const [name, stops] of [
     await expect(page).toHaveURL(new RegExp(`#/studio/${contextId}/${docId}$`));
     await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
   });
+
+// Phiếu P-F46, ca 12c từ kết quả Tìm kiếm: lõi giả có v1 là bản chính đặt tay, v2 chép từ v1 rồi viết thêm. `working`:
+// số của bản đang viết. Bản mở theo luật của lõi: không gian `main` ra bản chính, `null` hay Viết tiếp ra bản đang viết.
+async function twoVersions(page, working) {
+  await page.evaluate(
+    ({ ids, text, working }) => {
+      const point = (no) => ({ no, id: ids[no].version, tip: ids[no].tip });
+      const book = {
+        main: 1,
+        working,
+        rows: [point(1), point(2)],
+        texts: { 1: text, 2: `${text} Hai.` },
+      };
+      window.versionBook = book;
+      const list = () => ({
+        main_version_id: book.rows.find(({ no }) => no === book.main).id,
+        main_auto: false,
+        working_revision_id: book.rows.find(({ no }) => no === book.working)
+          .tip,
+        versions: book.rows.map(({ no, id, tip }) => ({
+          version_id: id,
+          version_no: no,
+          label: null,
+          source_revision_id: null,
+          tip_revision_id: tip,
+          created_utc_ms: 0,
+        })),
+        revisions: book.rows.map(({ id, tip }) => ({
+          revision_id: tip,
+          version_id: id,
+          parent_revision_id: null,
+          save_kind: "manual",
+          is_content_write: true,
+          saved_utc_ms: 0,
+        })),
+        checkpoints: [],
+        last_day: { day_points: [], latest_saves: [] },
+        next_version_no: book.rows.length + 1,
+      });
+      window.searchReply = (command, req) => {
+        if (command === "pub_story_progress_get")
+          return { chapters: [], records: [], targets: [], readiness: [] };
+        if (req?.doc_id !== ids.doc) return undefined;
+        switch (command) {
+          case "ver_list":
+            return list();
+          case "ver_create": {
+            const from = book.rows.find(
+              ({ tip }) =>
+                tip === (req.source_revision_id ?? list().working_revision_id),
+            );
+            const no = book.rows.length + 1;
+            book.rows.push({ no, id: req.op_id, tip: ids[no].tip });
+            book.texts[no] = book.texts[from.no];
+            book.working = no;
+            return {
+              version_id: req.op_id,
+              version_no: no,
+              revision_id: ids[no].tip,
+            };
+          }
+          case "ver_set_main": {
+            const row = book.rows.find(({ id }) => id === req.version_id);
+            book.main = row.no;
+            return { main_version_id: row.id, main_auto: false };
+          }
+          case "ver_set_working": {
+            const row = book.rows.find(({ id }) => id === req.version_id);
+            book.working = row.no;
+            return { version_id: row.id, working_revision_id: row.tip };
+          }
+          case "ed_resume_set":
+            return {};
+          case "ed_doc_open": {
+            const no =
+              req.workspace_key === null || req.continue_writing
+                ? book.working
+                : book.main;
+            const { id, tip } = book.rows.find((row) => row.no === no);
+            return {
+              revision_id: tip,
+              version_id: id,
+              can_edit: req.is_main_pane,
+              resume: null,
+              resume_relocated: false,
+              content: {
+                type: "doc",
+                content: [
+                  {
+                    type: "paragraph",
+                    attrs: { id: ids.paragraph },
+                    content: [{ type: "text", text: book.texts[no] }],
+                  },
+                ],
+              },
+            };
+          }
+        }
+        return undefined;
+      };
+    },
+    {
+      ids: {
+        doc: docId,
+        paragraph: paragraphId,
+        1: { version: id(21), tip: revisionId },
+        2: { version: id(22), tip: id(32) },
+        3: { tip: id(33) },
+      },
+      text,
+      working,
+    },
+  );
+}
+
+const mainText = (page) =>
+  page.locator("[data-frame]").first().locator(".tiptap");
+const openHit = (page) =>
+  preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+const workingNotice = (page) => page.locator("[data-working-notice]");
+
+async function openBehind(page) {
+  await start(page);
+  await twoVersions(page, 2);
+  await search(page);
+  await openHit(page);
+  await expect(workingNotice(page)).toContainText(
+    "Bạn đang viết v2. Khung này đang mở v1.",
+  );
+  await expect(mainText(page)).toHaveText(text);
+  await expect(mainText(page)).toHaveAttribute("contenteditable", "false");
+}
+
+test("P-F46 case 12c: «Mở v2» leaves a search result for the written version, and the result still opens again", async ({
+  page,
+}) => {
+  await openBehind(page);
+  for (let round = 0; round < 2; round += 1) {
+    await workingNotice(page)
+      .getByRole("button", { name: "Mở v2", exact: true })
+      .click();
+    await expect(mainText(page)).toHaveText(`${text} Hai.`);
+    await expect(mainText(page)).toHaveAttribute("contenteditable", "true");
+    await expect(mainText(page)).toBeFocused();
+    await expect(workingNotice(page)).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    if (round > 0) break;
+    // Mở lại chính kết quả đó: về v1, đúng chỗ khớp.
+    await page.goBack();
+    await openHit(page);
+    await expect(workingNotice(page)).toBeVisible();
+    await expect(mainText(page)).toHaveText(text);
+  }
+});
+
+test("P-F46 case 12c: «Viết bản này» on a search result makes the shown version writable", async ({
+  page,
+}) => {
+  await openBehind(page);
+  await workingNotice(page)
+    .getByRole("button", { name: "Viết bản này", exact: true })
+    .click();
+  await expect(workingNotice(page)).toHaveCount(0);
+  await expect(mainText(page)).toHaveText(text);
+  await expect(mainText(page)).toHaveAttribute("contenteditable", "true");
+});
+
+// Chép từ bản chính đang mở chỉ đọc (đang viết v2), và từ bản chính đang viết.
+for (const working of [2, 1]) {
+  test(`P-F46 case 12c: creating from a search result while v${working} is written opens the new version ready to type`, async ({
+    page,
+  }) => {
+    if (working === 2) await openBehind(page);
+    else {
+      await start(page);
+      await twoVersions(page, 1);
+      await search(page);
+      await openHit(page);
+      await expect(mainText(page)).toHaveAttribute("contenteditable", "true");
+    }
+    await page.locator('[data-tool-button="versions"]').click();
+    await page
+      .getByRole("button", { name: "Tạo phiên bản…", exact: true })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Tạo phiên bản", exact: true })
+      .click();
+    await expect
+      .poll(() => page.evaluate(() => window.versionBook.working))
+      .toBe(3);
+    await expect(mainText(page)).toHaveAttribute("contenteditable", "true");
+    await expect(mainText(page)).toHaveText(text);
+    await expect(workingNotice(page)).toHaveCount(0);
+  });
+}
+
+// Đặt bản chính không dời chỗ viết, nên khung rời đi rồi nhận lại quyền sửa vẫn phải ở bản đang viết.
+test("P-F46 case 12: after choosing another main version, a search result that takes the right back stays at the written version", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1900, height: 900 });
+  await start(page, "khop", true);
+  await twoVersions(page, 1);
+  await search(page);
+  await openHit(page);
+  await expect(mainText(page)).toHaveAttribute("contenteditable", "true");
+  await page.locator('[data-tool-button="versions"]').click();
+  await page
+    .getByRole("button", { name: "Đặt làm bản chính…", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Đặt làm bản chính", exact: true })
+    .click();
+  await expect.poll(() => page.evaluate(() => window.versionBook.main)).toBe(2);
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Mở Chương 2/ }).click();
+  const [main, side] = [0, 1].map((at) => page.locator("[data-frame]").nth(at));
+  for (const [frame, other] of [
+    [side, main],
+    [main, side],
+  ]) {
+    await frame.getByRole("button", { name: "Sửa ở đây", exact: true }).click();
+    await expect(frame.locator(".tiptap")).toHaveAttribute(
+      "contenteditable",
+      "true",
+    );
+    await expect(other.locator(".tiptap")).toHaveAttribute(
+      "contenteditable",
+      "false",
+    );
+  }
+  await expect(mainText(page)).toHaveText(text);
+  await expect(workingNotice(page)).toHaveCount(0);
+});
 
 // Mốc cũ của Chương 1 ở khung Chính, Chương 2 ở khung Phụ. Mở nhanh không được để chữ cũ mất dòng báo (duyệt vòng 1).
 async function oldBeside(page) {
@@ -650,7 +895,7 @@ for (const sideEdits of [true, false])
       "contenteditable",
       String(!sideEdits),
     );
-    expect((await calls(page, "ed_doc_open")).at(-1)?.req).toMatchObject({
+    expect((await opens(page)).at(-1)?.req).toMatchObject({
       doc_id: docId,
       is_main_pane: !sideEdits,
     });
@@ -745,10 +990,7 @@ test("P-B95 case 21: a side frame takes the right from an old revision, and open
     "true",
   );
   expect(
-    (await calls(page, "ed_doc_open")).map(({ req }) => [
-      req.doc_id,
-      req.is_main_pane,
-    ]),
+    (await opens(page)).map(({ req }) => [req.doc_id, req.is_main_pane]),
   ).toEqual([
     [otherDraftId, false],
     [otherDraftId, true],

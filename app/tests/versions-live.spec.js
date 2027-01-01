@@ -1,7 +1,7 @@
 // Cột Phiên bản, khung mốc và So sánh trong Soạn thảo thật (phiếu P-E25, Bảng ca), trên bộ lệnh mẫu theo luật của
 // lõi. Thứ tự năm bước của một lượt ghi ở `version-writer.test.js`; ở đây kiểm chữ vào đúng bản trên màn.
 import { expect, test } from "@playwright/test";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 
@@ -71,7 +71,7 @@ async function openColumn(page) {
 
 async function create(page) {
   await button(column(page), "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
 }
 
 async function setMain(page, no) {
@@ -103,7 +103,7 @@ const openFromList = async (page) => {
     location.hash = `#/story/${id}`;
   }, story);
   await page.locator(`a[href*="${doc}"]`).first().click();
-  await expect(writing(page)).toBeVisible();
+  await expect(page.locator(".ProseMirror").first()).toBeVisible();
 };
 
 const reopenApp = async (page) => {
@@ -152,7 +152,7 @@ async function openPinned(page) {
   // Rời đi khi chưa tự lưu, để lượt chốt phiên ghi mốc cho v2.
   await type(page, " Hai.");
   await openFromList(page);
-  await expect(writing(page)).toHaveText("Một.");
+  await expect(page.locator(".ProseMirror")).toHaveText("Một.");
   if ((await column(page).count()) === 0)
     await page.locator('[data-tool-button="versions"]').click();
   await expect(row(page, 2)).toBeVisible();
@@ -180,7 +180,7 @@ test("case 4: restoring from the shown v1 writes to v1, not to the hidden v2", a
   await expectStored(page, { v1: "Một. Hai. Bốn.", v2: "Một. Hai." });
 });
 
-test("case 5, 6: setting v1 as main moves the text there, undo turns automatic back on", async ({
+test("setting v1 as main leaves the text in v2, undo turns automatic back on", async ({
   page,
 }) => {
   await openColumn(page);
@@ -188,17 +188,20 @@ test("case 5, 6: setting v1 as main moves the text there, undo turns automatic b
   await type(page, " Hai.");
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await setMain(page, 1);
-  await expect(toast(page)).toContainText("Đã đặt v1 làm bản chính.");
-  await expect(writing(page)).toHaveText("Một.");
+  await expect(toast(page)).toContainText(
+    "Bản chính là v1. Bạn vẫn đang viết v2.",
+  );
+  await expect(writing(page)).toHaveText("Một. Hai.");
   await button(toast(page), "Hoàn tác").click();
   await expect(toast(page)).toContainText(
     "Bản chính theo bản viết gần nhất: v2.",
   );
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await setMain(page, 1);
-  await expect(row(page, 1)).toContainText("Đang viết");
+  await expect(row(page, 2)).toContainText("Đang viết");
   await type(page, " Năm.");
-  await expectStored(page, { v1: "Một. Năm.", v2: "Một. Hai." });
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai. Năm." });
+  await expect(row(page, 1)).toContainText("Bản chính");
 });
 
 test("case 7: the text from right before a restore is kept as a mark after the app reopens", async ({
@@ -269,7 +272,9 @@ test("case 10: a mark opens beside its own chapter, never editable, and never sa
     await expect(revision(page)).toHaveCount(0);
   }
   const opens = await callsOf(page, "edDocOpen");
-  expect(opens.every(({ req }) => req.is_main_pane)).toBe(true);
+  expect(
+    opens.every(({ req }) => req.is_main_pane || isWorkingProbe(req)),
+  ).toBe(true);
 });
 
 test("comparing shows the last typed words, and two equal versions say so", async ({
@@ -283,7 +288,10 @@ test("comparing shows the last typed words, and two equal versions say so", asyn
   await type(page, " Hai.");
   await button(row(page, 1), "So sánh").click();
   await expect(revision(page).nth(0)).toContainText("Một.");
-  await expect(revision(page).nth(1)).toContainText("Một. Hai.");
+  // Nhãn ẩn cho trình đọc màn hình đứng trước chữ mới (P-F46, ca 8).
+  await expect(revision(page).nth(1)).toContainText(
+    /Một\.\s*chữ thêm:\s*Hai\./,
+  );
   await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
 });
 
@@ -383,7 +391,8 @@ test("case 12: reopening the app goes on in v2, the list opens v1 and leads to v
   await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
   await openFromList(page);
   await expect(notice(page)).toContainText("Bạn đang viết v2.");
-  await expect(writing(page)).toHaveText("Một.");
+  await expect(page.locator(".ProseMirror")).toHaveText("Một.");
+  await expect(writing(page)).toHaveCount(0);
   await button(notice(page), "Mở v2").click();
   await expect(writing(page)).toHaveText("Một. Hai.");
   await expect(notice(page)).toHaveCount(0);
@@ -605,7 +614,6 @@ test("an old version alone in a tab is not called a side frame", async ({
   await openColumn(page);
   await create(page);
   await button(row(page, 1), "Mở ở khung Phụ").click();
-  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
   await expect(revision(page)).toHaveText("Một.");
   const frame = frames(page);
   await expect(frame.getByText("Phụ", { exact: true })).toHaveCount(0);
@@ -627,7 +635,6 @@ test("a mark has one name in the list, on the frame and on the tab, and takes fo
   await expect(mark).toHaveText(/^v1 · \d{2}:\d{2}$/);
   const name = (await mark.innerText()).trim();
   await mark.click();
-  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
   await expect(frames(page).getByText(name)).toHaveCount(1);
   await expect(
     page.locator('[data-tab-strip] [aria-selected="true"]'),
@@ -667,6 +674,7 @@ async function openDatedMarks(page) {
   await create(page);
   await expect(row(page, 2)).toBeVisible();
   await setMain(page, 1);
+  await button(row(page, 1), "Viết bản này").click();
   await expect(row(page, 1)).toContainText("Đang viết");
   await page.clock.setFixedTime(new Date(2026, 11, 29, 22, 16, 40));
   await type(page, " Hai.");
@@ -726,9 +734,9 @@ test("at 1600px a long typed version name ends in an ellipsis, its number stays"
   await button(column(page), "Tạo phiên bản…").click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByRole("textbox")
+    .getByRole("textbox", { name: /bản sẽ viết/ })
     .fill("Bản gửi biên tập lần hai, sau khi sửa theo góp ý của chị Hà");
-  await button(dialog, "Lưu phiên bản").click();
+  await button(dialog, "Tạo phiên bản").click();
   await type(page, " Hai.");
   await create(page);
   await expect(row(page, 3)).toBeVisible();
@@ -808,7 +816,7 @@ test("Enter sets the main version; the restore dialog starts at cancel", async (
   const dialog = page.getByRole("dialog");
   await expect(button(dialog, "Đặt làm bản chính")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(toast(page)).toContainText("Đã đặt v1 làm bản chính.");
+  await expect(toast(page)).toContainText("Bản chính là v1.");
   await openMark(page, 1, 0);
   await button(page, "Khôi phục…").click();
   await expect(button(dialog, "Hủy")).toBeFocused();
@@ -852,7 +860,7 @@ test("the main version can follow the last written one again, and undo pins it b
   await create(page);
   await type(page, " Hai.");
   await setMain(page, 1);
-  await expect(row(page, 1)).toContainText("Đang viết");
+  await expect(row(page, 2)).toContainText("Đang viết");
   // Tạo v3 mà chưa gõ: bản viết gần nhất vẫn là v2.
   await create(page);
   await expect(row(page, 3)).toContainText("Đang viết");
@@ -862,7 +870,9 @@ test("the main version can follow the last written one again, and undo pins it b
       name: "Để bản chính tự theo bản viết gần nhất",
     })
     .click();
-  await expect(toast(page)).toContainText("Bản chính là v2. Bạn đang viết v2.");
+  await expect(toast(page)).toContainText(
+    "Bản chính là v2. Bạn vẫn đang viết v3.",
+  );
   await expect(row(page, 2)).toContainText("Bản chính (tự động)");
   await expect(writing(page)).toHaveText("Một. Hai.");
   await button(toast(page), "Hoàn tác").click();
@@ -910,6 +920,335 @@ test("a lost answer to a restore and a retry leave one restored save", async ({
   await expect(toast(page)).toContainText("Đã khôi phục mốc vào v2.");
   await expect(writing(page)).toHaveText("Một.");
   expect(await saves()).toBe(before + 1);
+});
+
+// ---------- P-F46 ----------
+
+test("P-F46 case 12, 12b: after setting v1 as main the page keeps its undo, and v2 can still be restored and copied", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await setMain(page, 1);
+  await expect(toast(page)).toContainText("Bạn vẫn đang viết v2.");
+  // Hoàn tác của trang còn nguyên vì phiên viết không khép.
+  await writing(page).click();
+  await page.keyboard.press("Control+z");
+  await expect(writing(page)).not.toHaveText("Một. Hai.");
+  await page.keyboard.press("Control+Shift+z");
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await create(page);
+  await expect(row(page, 3)).toContainText("Đang viết");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(toast(page)).toContainText("Đã bỏ v3. Bạn đang viết v2.");
+  await expect(row(page, 3)).toHaveCount(0);
+  await expect(row(page, 1)).toContainText("Bản chính");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai. Ba." });
+});
+
+test("P-F46 case 13: writing v1 moves only the writing place", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await setMain(page, 2);
+  await expect(button(row(page, 2), "Viết bản này")).toHaveCount(0);
+  await button(row(page, 1), "Viết bản này").click();
+  await expect(toast(page)).toContainText(
+    "Bạn đang viết v1. Bản chính vẫn là v2.",
+  );
+  await expect(row(page, 2)).toContainText("Bản chính");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một. Ba.", v2: "Một. Hai." });
+});
+
+test("P-F46 case 11: the dialog says which version is kept and names both", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await expect(column(page)).toContainText(
+    "Tạo phiên bản mới để giữ nguyên bản này rồi viết tiếp ở bản chép.",
+  );
+  await button(column(page), "Tạo phiên bản…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await expect(box).toContainText(
+    "v1 giữ nguyên như bây giờ. Bạn viết tiếp ở v2.",
+  );
+  await box.getByLabel("Tên cho v1 (bản giữ lại)").fill("Bản gửi chị Lam");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Bản gửi chị Lam");
+  await expect(row(page, 2).locator("b")).toHaveText("v2");
+  // Hoàn tác trả cả tên cũ của v1.
+  await button(toast(page), "Hoàn tác").click();
+  await expect(row(page, 2)).toHaveCount(0);
+  await expect(row(page, 1).locator("b")).toHaveText("v1");
+});
+
+test("P-F46 case 11: undoing takes back a kept name that was only saved on retry", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await button(column(page), "Tạo phiên bản…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await box.getByLabel("Tên cho v1 (bản giữ lại)").fill("Bản gửi chị Lam");
+  await ipcOf(page).fail("verRename", 1, "db.busy");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 2)).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Bản gửi chị Lam");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(row(page, 2)).toHaveCount(0);
+  await expect(row(page, 1).locator("b")).toHaveText("v1");
+});
+
+test("P-F46 case 9: F2 and the menu rename a version in its row, typing ends the undo of creating", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await row(page, 1).focus();
+  await page.keyboard.press("F2");
+  await expect(page.getByLabel("Tên của v1")).toBeFocused();
+  await page.keyboard.type("Nháp đầu");
+  await page.keyboard.press("Enter");
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Nháp đầu");
+  await expect(row(page, 1)).toBeFocused();
+  await row(page, 1).getByRole("button", { name: "Lệnh của v1" }).click();
+  await page.getByRole("menuitem", { name: "Đổi tên…" }).click();
+  await expect(page.getByLabel("Tên của v1")).toBeFocused();
+  await page.keyboard.type("Khác");
+  await page.keyboard.press("Escape");
+  await expect(row(page, 1).locator("b")).toHaveText("v1 · Nháp đầu");
+  await create(page);
+  await expect(button(toast(page), "Hoàn tác")).toBeVisible();
+  await type(page, " Hai.");
+  await expect(button(toast(page), "Hoàn tác")).toHaveCount(0);
+  await expect(row(page, 2)).toBeVisible();
+});
+
+test("P-F46 case 4, 5: an old version compares with the written one and starts a new version", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expect(row(page, 2)).toContainText("Bản chính (tự động)");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(revision(page)).toHaveText(/Một\./);
+  await button(page, "Viết bản mới từ đây…").click();
+  const box = page.getByRole("dialog", { name: "Tạo phiên bản" });
+  await expect(box).toContainText("Nguồn: v1.");
+  await button(box, "Tạo phiên bản").click();
+  await expect(row(page, 3)).toContainText("Đang viết");
+  await expect(writing(page)).toHaveText("Một.");
+  // Bản chính không bị ghim.
+  await expect(row(page, 2)).toContainText("Bản chính (tự động)");
+  await type(page, " Ba.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai.", v3: "Một. Ba." });
+  await button(page, "So sánh với bản đang viết").click();
+  const compared = page.getByRole("region", { name: "So sánh", exact: true });
+  await expect(compared).toContainText("v1 ↔ v3");
+});
+
+const paper = (page) => page.locator(".ProseMirror").first();
+
+test("P-F46 case 12c: the main version opened while v2 is written takes no text until chosen, and leads back to the caret of v2", async ({
+  page,
+}) => {
+  await openPinned(page);
+  await openFromList(page);
+  await expect(notice(page)).toContainText(
+    "Bạn đang viết v2. Khung này đang mở v1.",
+  );
+  await expect(paper(page)).toHaveAttribute("contenteditable", "false");
+  await expect(page.getByText("Tài liệu này đang mở chỉ để đọc")).toHaveCount(
+    0,
+  );
+  await expect(page.locator("[data-frame-body] [role=alert]")).toHaveCount(0);
+  await paper(page).click();
+  await page.keyboard.type("tieengs");
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.imeSetComposition", {
+    text: "tiếng",
+    selectionStart: 5,
+    selectionEnd: 5,
+  });
+  await client.send("Input.insertText", { text: "tiếng" });
+  await page.evaluate(() => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", "dán");
+    document.querySelector(".ProseMirror").dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+  await expect(paper(page)).toHaveText("Một.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+
+  await button(notice(page), "Mở v2").click();
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await expect(writing(page)).toBeFocused();
+  // Con trỏ ở cuối chữ vừa viết, không phải chỗ vừa bấm trong v1.
+  await page.keyboard.type(" Ba.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai. Ba." });
+});
+
+test("P-F46 case 12c: nothing chosen leaves Continue at v2, choosing v1 makes it the written version", async ({
+  page,
+}) => {
+  await openPinned(page);
+  await reopenApp(page);
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await openFromList(page);
+  await button(notice(page), "Viết bản này").click();
+  await expect(notice(page)).toHaveCount(0);
+  await expect(writing(page)).toHaveText("Một.");
+  await type(page, " Bốn.");
+  await expectStored(page, { v1: "Một. Bốn.", v2: "Một. Hai." });
+  await reopenApp(page);
+  await expect(writing(page)).toHaveText("Một. Bốn.");
+});
+
+// P-E87 gộp sau: Tập trung cất dải báo, khung vẫn chỉ đọc; ra thì dải báo và hai lối đi còn nguyên.
+test("P-F46 case 12c: focus mode keeps the main version read-only and gives the choice back on leaving", async ({
+  page,
+}) => {
+  await openPinned(page);
+  await openFromList(page);
+  await expect(notice(page)).toBeVisible();
+  await page.keyboard.press("F11");
+  await expect(notice(page)).toBeHidden();
+  await paper(page).click();
+  await page.keyboard.type("Lạc.");
+  await expect(paper(page)).toHaveText("Một.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+
+  await page.keyboard.press("F11");
+  await button(notice(page), "Mở v2").click();
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await expect(writing(page)).toBeFocused();
+});
+
+test("P-F46 case 12c: the main version that is also written opens ready to type", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await openFromList(page);
+  await expect(writing(page)).toHaveText("Một. Hai.");
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test("P-F46 case 8: one changed word in a long paragraph is marked on both sides", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "+ Tạo Truyện").click();
+  await button(page, "Chương mới").click();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.insertText(`${"gió ".repeat(149)}bắc`);
+  await page.locator('[data-tool-button="versions"]').click();
+  await create(page);
+  await expect(row(page, 2)).toContainText("Đang viết");
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  for (let at = 0; at < 3; at += 1) await page.keyboard.press("Backspace");
+  await page.keyboard.type("nam");
+  await button(row(page, 1), "So sánh").click();
+  await expect(page.locator("output")).toHaveText("1 / 1");
+  // Trình đọc màn hình đọc cả nhãn ẩn trước chữ khác.
+  await expect(revision(page).locator("del")).toHaveText(/^\s*chữ bớt:\s*bắc$/);
+  await expect(revision(page).locator("ins")).toHaveText(
+    /^\s*chữ thêm:\s*nam$/,
+  );
+});
+
+test("P-F46 case 10: in a read-only vault an old version is read and compared, its writing command says why it is off", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+  const { hash } = new URL(page.url());
+  await page.goto("about:blank");
+  await page.goto(`/?vault=read-only${hash}`);
+  await page.locator('[data-tool-button="versions"]').click();
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(revision(page)).toHaveText(/Một\./);
+  await expect(button(page, "Viết bản mới từ đây…")).toBeDisabled();
+  await expect(
+    page.getByText("Chưa tạo được phiên bản: kho hoặc bài đang chỉ đọc."),
+  ).toBeVisible();
+  await expect(button(row(page, 1), "Viết bản này")).toBeDisabled();
+  await button(page, "So sánh với bản đang viết").click();
+  await expect(page.locator("output")).toHaveText("1 / 1");
+});
+
+test("HD-411: the status bar follows the automatic main version after typing in v2", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await expect(statusItem(page, "version")).toHaveText("v2 · bản chính là v1");
+  await type(page, " Hai.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+  await expect(statusItem(page, "version")).toHaveText("v2 · bản chính");
+});
+
+test("HD-412, HD-413: at 1440px an old version keeps its text width and one scroll bar, alone or compared", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openColumn(page);
+  await page.keyboard.insertText(" gió".repeat(900));
+  await create(page);
+  await type(page, " Hai.");
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(revision(page)).toHaveCount(1);
+  const measure = () =>
+    page.evaluate(() => {
+      const pane = [...document.querySelectorAll("[data-pane-text]")].findLast(
+        (item) => item.checkVisibility({ visibilityProperty: true }),
+      );
+      const body = pane.closest("[data-frame-body]");
+      const text = pane.querySelector("p").getBoundingClientRect().width;
+      return {
+        text,
+        outer: body.scrollHeight - body.clientHeight,
+        inner: pane.scrollHeight - pane.clientHeight,
+      };
+    });
+  const alone = await measure();
+  expect.soft(alone.text).toBeGreaterThanOrEqual(265);
+  expect(alone.outer).toBe(0);
+  expect(alone.inner).toBeGreaterThan(0);
+  await button(page, "So sánh với bản đang viết").click();
+  await expect(button(page, "Đóng so sánh")).toBeVisible();
+  await expect(revision(page).filter({ visible: true })).toHaveCount(2);
+  const compared = await measure();
+  expect(compared.outer).toBe(0);
+  expect(compared.inner).toBeGreaterThan(0);
+});
+
+test("HD-414: the tab of an old version keeps its version number when the name is cut", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1240, height: 900 });
+  await openColumn(page);
+  await create(page);
+  await button(row(page, 1), "Mở ở khung Phụ").click();
+  await expect(revision(page)).toHaveCount(1);
+  const tab = page.locator(
+    '[data-tab-strip] [role="tab"][aria-selected="true"]',
+  );
+  await expect(tab.locator(".tail")).toHaveText("· v1");
 });
 
 // Phiếu P-E95: chữ của v1 qua các lúc trong một ngày; mỗi lúc chờ lưu xong rồi mới sang lúc kế.

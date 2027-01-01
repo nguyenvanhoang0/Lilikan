@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ce7ee5174d9c814d6b25db6c09b6a7836a3bca901d397d49b51490c9f5e516
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1d2e8004d7d3a56423e5ccd7f4821f185c346668faed05dfbbb6a5893bb45ea4
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -523,6 +523,8 @@ import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
 import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
+import type { VerSetWorkingReq } from "../../types/gen/VerSetWorkingReq";
+import type { VerSetWorkingRes } from "../../types/gen/VerSetWorkingRes";
 import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
 import type { WikiAliasAddRes } from "../../types/gen/WikiAliasAddRes";
 import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
@@ -1725,6 +1727,10 @@ export function verRevisionGet(req: VerRevisionGetReq): Promise<VerRevisionGetRe
 
 export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {
   return invoke<VerSetMainRes>("ver_set_main", { req }).catch(throwAppError);
+}
+
+export function verSetWorking(req: VerSetWorkingReq): Promise<VerSetWorkingRes> {
+  return invoke<VerSetWorkingRes>("ver_set_working", { req }).catch(throwAppError);
 }
 
 export function wikiAliasAdd(req: WikiAliasAddReq): Promise<WikiAliasAddRes> {

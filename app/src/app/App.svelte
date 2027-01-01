@@ -134,7 +134,12 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import { PROFILE_VIEW, type AidOpening, type SceneOpening } from "./doc-pane";
+  import {
+    PROFILE_VIEW,
+    type AidOpening,
+    type SavedOpening,
+    type SceneOpening,
+  } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
@@ -865,6 +870,8 @@
 
   // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
   let sceneOpening = $state.raw<SceneOpening | null>(null);
+  // Bản đã lưu vừa bấm ở Tiến độ (phiếu P-F46).
+  let savedOpening = $state.raw<SavedOpening | null>(null);
   // Cột hay bảng mở kèm khi «Thư viện chức năng» đưa về nơi đang viết (phiếu P-F70).
   let aidOpening = $state.raw<AidOpening | null>(null);
 
@@ -1454,6 +1461,7 @@
       docHref(sceneOpening.target) !== routeHref(next)
     )
       sceneOpening = null;
+    savedOpening = next.page === "studio" ? (next.saved ?? null) : null;
     if (
       next.page !== "studio" ||
       aidOpening === null ||
@@ -2628,6 +2636,7 @@
       resume={startupResume}
       {searchOpening}
       {sceneOpening}
+      {savedOpening}
       {aidOpening}
       status={studioStatus}
       features={scopeFeatures}

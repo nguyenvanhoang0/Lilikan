@@ -7,7 +7,7 @@ use lilikan_core::{
         n4_versions::{
             self, VerCompareReq, VerCompareRes, VerCreateReq, VerCreateRes, VerCreateUndoReq,
             VerCreateUndoRes, VerListReq, VerListRes, VerRenameReq, VerRenameRes, VerRestoreReq,
-            VerRestoreRes, VerSetMainReq, VerSetMainRes,
+            VerRestoreRes, VerSetMainReq, VerSetMainRes, VerSetWorkingReq, VerSetWorkingRes,
         },
     },
 };
@@ -124,6 +124,25 @@ pub(crate) fn ver_set_main(
         // Tuần tự hóa với tiền kiểm của `ver_restore` để không xen đổi đầu làm việc.
         let _grant = session.lock_grant()?;
         n4_versions::ver_set_main(&session.vault, req, utc_now_ms()?)?
+    };
+    session.automatic.note_saved(target);
+    Ok(res)
+}
+
+#[tauri::command]
+pub(crate) fn ver_set_working(
+    state: State<'_, AppState>,
+    req: VerSetWorkingReq,
+) -> Result<VerSetWorkingRes, AppError> {
+    let session = state.session()?;
+    let target = DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    };
+    let res = {
+        // Tuần tự hóa với tiền kiểm của `ver_restore` để không xen đổi đầu làm việc.
+        let _grant = session.lock_grant()?;
+        n4_versions::ver_set_working(&session.vault, req, utc_now_ms()?)?
     };
     session.automatic.note_saved(target);
     Ok(res)
