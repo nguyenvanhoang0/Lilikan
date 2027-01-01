@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use rusqlite::Transaction;
 use uuid::Uuid;
 
-use super::{commands::IdeaUseItem, idea_target, uses::IdeaUseTargetState};
+use super::{commands::IdeaUseItem, idea_target, link_target::MAIN_DOCS, uses::IdeaUseTargetState};
 use crate::{
     common::{
         error::AppError,
@@ -24,10 +24,17 @@ pub(super) fn read_linked(
 ) -> Result<Vec<IdeaUseItem>, AppError> {
     idea_target(tx, idea_id)?;
     // Số Chương và Doc chính theo cùng điều kiện với N2 `read_chapters`. Doc đã dời sang
-    // ngữ cảnh khác không còn ở `doc_heads` của lượt dùng nên không có chỗ mở.
-    let mut statement = tx.prepare(
-        "WITH linked AS (
-            SELECT * FROM idea_uses WHERE idea_id = ?1 AND detached_utc_ms IS NULL
+    // ngữ cảnh khác không còn ở `doc_heads` của lượt dùng nên không có chỗ mở. Lượt ghi theo Doc
+    // chính của một Chương đọc ra là lượt ở Chương đó.
+    let mut statement = tx.prepare(&format!(
+        "WITH {MAIN_DOCS}, linked AS (
+            SELECT w.use_id, w.context_id, w.use_code, w.created_utc_ms,
+                   coalesce(m.chapter_id, w.target_id) AS target_id,
+                   iif(m.chapter_id IS NULL, w.target_kind, 'chapter') AS target_kind
+            FROM idea_uses w
+            LEFT JOIN main_docs m ON w.target_kind = 'doc' AND m.context_id = w.context_id
+                                 AND m.doc_id = w.target_id
+            WHERE w.idea_id = ?1 AND w.detached_utc_ms IS NULL
          ), numbered AS MATERIALIZED (
             SELECT p.context_id, c.chapter_id,
                    CASE k.numbering
@@ -70,8 +77,8 @@ pub(super) fn read_linked(
          LEFT JOIN chapters c ON u.target_kind = 'chapter' AND c.chapter_id = u.target_id
          LEFT JOIN docs d ON u.target_kind = 'doc' AND d.doc_id = u.target_id
          LEFT JOIN numbered n ON n.context_id = u.context_id AND n.chapter_id = u.target_id
-         ORDER BY u.created_utc_ms, u.use_id",
-    )?;
+         ORDER BY u.created_utc_ms, u.use_id"
+    ))?;
     let mut items = statement
         .query_map([idea_id.as_bytes()], |row| {
             let presence: Option<String> = row.get(4)?;
@@ -101,6 +108,36 @@ pub(super) fn read_linked(
     Ok(items)
 }
 
+/// Tên các cảnh của một ngữ cảnh qua `timeline.v1`. Timeline tắt không làm mất lượt dùng, chỉ không
+/// đọc được tên cảnh; cảnh không còn thì không có trong kết quả.
+pub(super) fn scene_titles<'tx>(
+    tx: &Transaction<'tx>,
+    timeline: &impl TimelineProvider<Transaction<'tx>>,
+    context_id: ContextId,
+    ids: Vec<Uuid>,
+) -> Result<HashMap<Uuid, String>, AppError> {
+    let mut titles = HashMap::new();
+    for batch in ids.chunks(SCENE_BATCH) {
+        let request = SceneGetRequest {
+            context_id,
+            ids: batch.to_vec(),
+        };
+        match timeline.scene_get(tx, request) {
+            Ok(found) => {
+                titles.extend(
+                    found
+                        .scenes
+                        .into_iter()
+                        .map(|scene| (scene.id, scene.title)),
+                );
+            }
+            Err(error) if error.code == "contract.provider_off" => break,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(titles)
+}
+
 /// Điền tên cảnh qua `timeline.v1`, một lô cho mỗi ngữ cảnh.
 fn name_scenes(
     tx: &Transaction<'_>,
@@ -116,23 +153,11 @@ fn name_scenes(
     }
     let mut titles = HashMap::new();
     for (context_id, ids) in wanted {
-        for batch in ids.chunks(SCENE_BATCH) {
-            let request = SceneGetRequest {
-                context_id,
-                ids: batch.to_vec(),
-            };
-            match timeline.scene_get(tx, request) {
-                Ok(found) => titles.extend(
-                    found
-                        .scenes
-                        .into_iter()
-                        .map(|scene| ((context_id, scene.id), scene.title)),
-                ),
-                // Timeline tắt không làm mất lượt dùng, chỉ không đọc được tên cảnh.
-                Err(error) if error.code == "contract.provider_off" => break,
-                Err(error) => return Err(error),
-            }
-        }
+        titles.extend(
+            scene_titles(tx, timeline, context_id, ids)?
+                .into_iter()
+                .map(|(id, title)| ((context_id, id), title)),
+        );
     }
     for item in items.iter_mut() {
         if let Some(title) = titles.remove(&(item.context_id, item.target_id)) {

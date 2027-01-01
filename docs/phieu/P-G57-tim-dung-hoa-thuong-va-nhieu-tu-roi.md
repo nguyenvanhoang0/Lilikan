@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
@@ -40,9 +40,12 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 | 5b | Dòng đếm của câu nhiều từ | «12 đoạn đúng cụm · 40 đoạn có đủ từ», bấm được để chỉ xem đúng cụm; «Theo Chương» theo lựa chọn đó |
 | 6 | «đèn» ở đoạn 3, «mưa» ở đoạn 9 | không ra: phạm vi là một đoạn |
 | 7 | «"đèn mưa"» trong nháy kép, kể cả ngoặc cong | chỉ cụm liền nhau, như nay |
+| 7b | Chỉ có một dấu nháy («"Đi»), hoặc trong nháy không có chữ nào | bỏ qua dấu đó, tìm như câu thường |
 | 8 | Một từ lặp («từ từ»); từ rất hay gặp («và đèn») | đòi đủ hai lần; vẫn trong mức thời gian của P-C35 |
 | 9 | Dòng khớp tên Chương, nhóm Hồ sơ Wiki, «Theo Chương» | cùng cách tìm đang chọn |
 | 9b | «Tìm chỗ nhắc tên và bí danh» của ông Sáu; đoạn «ông Bảy về lúc sáu giờ» | cách gọi luôn là nguyên cụm: đoạn này không ra |
+| 9c | Bản văn tiếng Anh: tìm «Seraph», «Heart Sword» khi bài viết «Seraphina», «Heart Swords» (MD-341) | từ **cuối** của câu tìm khớp cả phần đầu của từ; số đếm gồm cả các chỗ đó. Cách gọi ở ca 9b và câu trong nháy kép giữ trọn từ |
+| 9d | Bản văn tiếng Việt, tìm «Seraph» ra 0 | giữ trọn từ; khi ra 0 thì mời «Tìm cả từ bắt đầu bằng «Seraph»» |
 | 10 | Ctrl+F trong bài | có «Phân biệt hoa thường»; nhiều từ vẫn là cụm liền nhau như nay |
 | 11 | Đổi cách tìm rồi quay lại từ Chương | giữ cách tìm và chỗ đang xem |
 | 12 | Kho 20 triệu từ | ghi số đo cho ca 1, 5, 8 |

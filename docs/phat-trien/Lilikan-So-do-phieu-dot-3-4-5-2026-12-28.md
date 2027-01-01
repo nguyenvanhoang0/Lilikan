@@ -195,6 +195,11 @@ graph LR
 | 4 | [P-G82](../phieu/P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) | Bản riêng của hồ sơ Dùng chung nhận chỗ nối (lõi) (thêm 1/1) | — |
 | 4 | [P-G83](../phieu/P-G83-qua-doi-thi-con-ho-hang.md) | Qua đời thì họ hàng vẫn gọi như cũ (lõi) (thêm 1/1) | P-G78 |
 | 4 | [P-G84](../phieu/P-G84-su-kien-chi-biet-nam.md) | Sự kiện chỉ biết năm (lõi) (thêm 1/1) | — |
+| 5 | [P-G86](../phieu/P-G86-giu-moc-truoc-khi-khoi-phuc.md) | Bản trước khi khôi phục luôn còn, «Giữ mốc này» (thêm 1/1) | P-F46 |
+| 4 | [P-G87](../phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md) | Sửa lịch: tên tháng, giữ ngày đã ghi (lõi, tách từ P-F31 1/1) | P-G84 |
+| 5 | [P-G88](../phieu/P-G88-lan-dang-giu-so-chuong.md) | Lần đăng nhớ số Chương lúc đăng (thêm 1/1) | — |
+| 4 | [P-G89](../phieu/P-G89-ba-cho-nho-timeline-quan-he.md) | Ba chỗ nhỏ ở lõi Timeline, Quan hệ (thêm 1/1) | — |
+| 3 | [P-F99](../phieu/P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên, ý: mở bản đang viết (thêm 1/1) | P-F46 |
 | 6 | [P-G81](../phieu/P-G81-quyen-ngoai-truyen.md) | Quyển ngoại truyện (thêm 1/1) | P-F13, P-C30 |
 | 6 | [P-G85](../phieu/P-G85-giu-ban-truoc-khi-nhap-goi.md) | Giữ một bản trước khi nhập gói (thêm 1/1) | P-F98, P-A90, P-C30 |
 | 6 | [P-K26](../phieu/P-K26-hai-nhan-vat-goi-nhau.md) | Hai nhân vật gọi nhau (lõi) (thêm 1/1) | P-G83, P-C30 |

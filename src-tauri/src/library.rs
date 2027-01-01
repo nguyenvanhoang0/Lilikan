@@ -26,7 +26,7 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{NARRATIVE, VOLUME},
+    module_hooks::{DRAFT_MOVE, NARRATIVE, VOLUME},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -211,7 +211,7 @@ pub(crate) fn lib_draft_move(
         doc_id: req.doc_id,
     };
     let res = with_released_rights(&session, &[source], || {
-        n2_library::lib_draft_move(&session.editor, req, now)
+        n2_library::lib_draft_move(&session.editor, req, now, DRAFT_MOVE)
     })?;
     let context_id = res.context_id;
     session.automatic.note_moved(
@@ -235,7 +235,7 @@ pub(crate) fn lib_drafts_move(
     let now = utc_now_ms()?;
     let sources = n2_library::drafts_leaving_library(&session.vault, &req)?;
     let res = with_released_rights(&session, &sources, || {
-        n2_library::lib_drafts_move(&session.editor, req, now)
+        n2_library::lib_drafts_move(&session.editor, req, now, DRAFT_MOVE)
     })?;
     let context_id = res.context_id;
     for source in sources {
@@ -261,7 +261,7 @@ pub(crate) fn lib_drafts_move_undo(
     let returning = n2_library::drafts_returning_to_library(&session.vault, req.move_op_id)?;
     let sources: Vec<_> = returning.iter().map(|(source, _)| *source).collect();
     let res = with_released_rights(&session, &sources, || {
-        n2_library::lib_drafts_move_undo(&session.editor, req, now)
+        n2_library::lib_drafts_move_undo(&session.editor, req, now, DRAFT_MOVE)
     })?;
     for (source, target) in returning {
         session.automatic.note_moved(source, target);
