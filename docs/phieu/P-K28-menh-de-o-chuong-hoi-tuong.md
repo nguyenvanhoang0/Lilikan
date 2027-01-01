@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề, bảng ai biết gì.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 52 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-331. Cùng luật với Phần 2 của [P-K01](P-K01-du-kien-theo-moc-the-gioi.md). TL sửa 31/12 theo mô phỏng [#1804](https://github.com/nguyenvanhoang0/Lilikan/pull/1804). TL sửa 1/1 theo mô phỏng [#1827](https://github.com/nguyenvanhoang0/Lilikan/pull/1827). TL sửa 31/12 theo mô phỏng [#1827](https://github.com/nguyenvanhoang0/Lilikan/pull/1827).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 52 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-331. Cùng luật với Phần 2 của [P-K01](P-K01-du-kien-theo-moc-the-gioi.md). TL sửa 31/12 theo mô phỏng [#1804](https://github.com/nguyenvanhoang0/Lilikan/pull/1804). TL sửa 1/1 theo mô phỏng [#1827](https://github.com/nguyenvanhoang0/Lilikan/pull/1827).
 
 - **Làn** D · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1827 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
