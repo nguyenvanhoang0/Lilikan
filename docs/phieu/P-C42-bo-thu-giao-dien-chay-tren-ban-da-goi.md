@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/playwright.config.js` | dòng 1–12 | 1–12 | 30 |
 | 2 | `app/tests/warm-up.js` | dòng 1–21 | 1–21 | 123 |
-| 3 | `.github/workflows/kiem.yml` | dòng 1–60 | 1–60 | 281 |
+| 3 | `.github/workflows/kiem.yml` | dòng 1–60 | 1–60 | 297 |
 
 ## Mục tiêu
 

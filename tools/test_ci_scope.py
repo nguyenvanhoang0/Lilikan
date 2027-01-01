@@ -123,6 +123,8 @@ class CiScope(unittest.TestCase):
             ("docs/phat-trien/sqlite/danh_muc_ma.toml",): BOTH,
             ("docs/phat-trien/hop-dong/loi.toml",): BOTH,
             ("tools/gen_ts.py",): BOTH,
+            ("app/tests/fixtures/p-z99/steps.json",): BOTH,
+            ("tools/ci_scope.sh",): BOTH,
             (".github/workflows/kiem.yml",): BOTH,
             ("vendor/x/src/lib.rs",): BOTH,
             ("rust-toolchain.toml",): BOTH,
@@ -143,7 +145,8 @@ class CiScope(unittest.TestCase):
             ("crates/lilikan-core/Cargo.toml",): RUST,
             ("app/pnpm-lock.yaml",): UI,
             (".github/workflows/kiem.yml",): BOTH,
-            ("tools/ci_scope.sh",): BOTH,
+            # Phiếu hay thêm một dòng tệp mẫu vào công cụ này: không vì thế mà chạy cả Windows.
+            ("tools/ci_scope.sh", "app/tests/fixtures/p-g80/volume-moves.json"): NONE,
         }
         for files, expected in cases.items():
             with self.subTest(files=files):

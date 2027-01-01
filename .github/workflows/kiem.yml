@@ -4,6 +4,13 @@ on:
   pull_request:
     # Thêm `ready_for_review`: PR nháp chỉ kiểm nhẹ, chuyển sang xin duyệt thì chạy đủ (tools/ci_scope.sh).
     types: [opened, synchronize, reopened, ready_for_review]
+    # Báo cáo và mô phỏng không bao giờ gộp vào main: PR chỉ có các tệp này thì không tạo lượt CI (1/1/2027, chủ dự án 19:12).
+    # Tính theo tệp, nên nhánh đó mà chạm chỗ khác thì CI vẫn chạy.
+    paths-ignore:
+      - "bao-cao-*/**"
+      - "docs/mo-phong/**"
+      - "ket-qua-kiem-tra-quan-trong/**"
+      - "tong-hop-bao-cao/**"
   push:
     branches: [main]
   # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.

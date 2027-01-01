@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, cây gia đình.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 26 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-52. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Phần 2 chuyển thành [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md). TL sửa 1/1 theo mô phỏng [#1855](https://github.com/nguyenvanhoang0/Lilikan/pull/1855). TL sửa 1/1 theo mô phỏng [#1863](https://github.com/nguyenvanhoang0/Lilikan/pull/1863).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 26 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-52. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Phần 2 chuyển thành [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md). TL sửa 1/1 theo mô phỏng [#1855](https://github.com/nguyenvanhoang0/Lilikan/pull/1855). TL sửa 1/1 theo mô phỏng [#1863](https://github.com/nguyenvanhoang0/Lilikan/pull/1863). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1863 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** —
@@ -40,10 +40,10 @@ Cha Hạnh và chú Tám đều là con ông Sáu. Ở cây gia đình, tác gi�
 | 3 | Con cùng cha khác mẹ | theo thứ tự ở phía cha; hai phía trái nhau thì hiện hai từ, nêu lý do |
 | 3b | Xếp dưới ông bà Sáu, rồi gỡ quan hệ của cả hai con với ông Sáu | thứ tự còn, theo phía bà Sáu |
 | 4 | Con nuôi | xếp chung được, có dấu nuôi như nay |
-| 5 | Anh chị em ruột trực tiếp | «anh», «em», «chị» đúng theo thứ tự |
+| 5 | Hai con cùng cha mẹ, xem xưng hô với nhau; hai người chỉ nối bằng «anh chị em của» | «anh», «em», «chị» đúng theo thứ tự; như nay, mời «Nối chung cha mẹ» như [P-E38](P-E38-noi-man-quan-he.md) |
 | 6 | Đường xa hơn: con của bác, con của chú | «anh họ», «em họ» theo vai cha mẹ, đúng luật sẵn có của bảng xưng hô |
 | 7 | Sinh đôi | xếp như thường; để trống thì hai từ |
-| 8 | Gộp hồ sơ hai người con; gỡ một quan hệ cha con; khôi phục | thứ tự giữ, không trùng chỗ |
+| 8 | Gộp hồ sơ hai người con; gỡ một quan hệ cha con; khôi phục | thứ tự giữ, không trùng chỗ; Hoàn tác gộp thì thứ tự về như trước |
 | 9 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện; gói cũ | đủ; trống |
 | 10 | Chỉ bàn phím | «Lên», «Xuống» ở ⋯ của từng người trong nhóm con |
 
