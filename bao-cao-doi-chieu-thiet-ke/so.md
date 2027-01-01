@@ -41,17 +41,17 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-31 | 🟡 | Trang Quyển | Tên Chương 16 px gạch chân, dòng cao 53 px; thiết kế 13,5 px và 46 px | TL nhận: P-E91 |
 | HD-32 | 🟡 | Trang Quyển | Chỉ chữ tên mở được Chương, bấm chỗ khác trên dòng không có gì | TL nhận: P-E91 |
 | HD-33 | 🟡 | Trang Quyển | Lỗi đọc trang: bấm «Thử lại» xong focus rơi về `body`; trang Truyện cũng vậy | TL nhận: P-E91 |
-| HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | TL nhận: P-F01 |
-| HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | TL nhận: P-F01 |
-| HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | TL nhận: P-F01 |
-| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | TL nhận: P-F01 |
+| HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | đã sửa 01/01 (P-F01) |
+| HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | đã sửa 01/01 (P-F01) |
+| HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | đã sửa 01/01 (P-F01) |
+| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | đã sửa 01/01 (P-F01) |
 | HD-38 | 🟠 | Soạn thảo: vùng viết | Kho chỉ đọc: câu «ở khung này» sai chỗ, nút mờ không nêu lý do | đã sửa 30/12 (P-F03) |
-| HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | TL nhận: P-F07 |
+| HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | mở phần danh sách, đánh số, trích dẫn: chưa có phiếu, chỉ issue #383; phần còn lại đã sửa 01/01 (P-F07) |
 | HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | đã sửa 30/12 (P-F03) |
 | HD-41 | 🟠 | Soạn thảo: vùng viết | Menu ⋯ của tài liệu thiếu lệnh quản lý; bản thảo cũng ghi «Thao tác Chương» | TL nhận: P-F05; tên nút đã sửa 30/12 (P-F03) |
 | HD-42 | 🟠 | Soạn thảo: vùng viết | F6 bỏ qua thanh điều hướng, cột công cụ, thanh trạng thái | đã sửa 30/12 (P-F03) |
 | HD-43 | 🟡 | Soạn thảo: vùng viết | Mở Tìm từ chữ đang bôi: thanh nổi «Tạo cảnh…» vẫn che bài | đã sửa 30/12 (P-F03) |
-| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | TL nhận: P-F01 |
+| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | đã sửa 01/01 (P-F01) |
 | HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | đã sửa 30/12 (P-F03) |
 | HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | đã sửa 30/12 (P-F03) |
 | HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | đã sửa 30/12 (P-F10) |
@@ -318,11 +318,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-308 | 🟡 | Trang Quyển | Hộp Lưu trữ: «Thử lại» khi đọc lỗi xong thì focus về `body` | TL nhận: P-A95 |
 | HD-309 | 🟡 | Trang Quyển | ⋯ của Chương không có «Đổi tên…» (cả ở trang Truyện); P-E82, P-E91 chưa nhắc | TL nhận: P-E82 |
 | HD-310 | 🟡 | Trang Quyển | Tương phản cao: ô bìa mất khung, chỉ còn chữ giữa vùng trống; nên vào P-F42 | TL nhận: P-F42 |
-| HD-311 | 🟠 | Soạn thảo: vùng viết | Thanh nổi không ở trong khung viết: cuộn thì đè dải tên cửa sổ, Ctrl+A thì che thanh trạng thái; chưa có phiếu | TL nhận: P-F81 |
-| HD-312 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi bấm Esc không tắt thanh nổi, trái ca 4 của P-F03; P-F14 đã hỏi, chưa phiếu nào nhận | TL nhận: P-F81 |
-| HD-313 | 🟡 | Soạn thảo: vùng viết | Kho chỉ đọc: nút «Tìm» mờ, nêu lý do «Kho chỉ đọc» mà Ctrl+F vẫn tìm được; nút kiểu ghi «Kiểu đoạn: Kiểu đoạn» | TL nhận: P-F81 |
+| HD-311 | 🟠 | Soạn thảo: vùng viết | Thanh nổi không ở trong khung viết: cuộn thì đè dải tên cửa sổ, Ctrl+A thì che thanh trạng thái; chưa có phiếu | TL nhận: P-F91 (P-F81 đã gộp vào) |
+| HD-312 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi bấm Esc không tắt thanh nổi, trái ca 4 của P-F03; P-F14 đã hỏi, chưa phiếu nào nhận | TL nhận: P-F91 (P-F81 đã gộp vào) |
+| HD-313 | 🟡 | Soạn thảo: vùng viết | Kho chỉ đọc: nút «Tìm» mờ, nêu lý do «Kho chỉ đọc» mà Ctrl+F vẫn tìm được; nút kiểu ghi «Kiểu đoạn: Kiểu đoạn» | TL nhận: P-F91 (P-F81 đã gộp vào) |
 | HD-314 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: nút Đậm, Nghiêng bật và tắt giống hệt nhau; nên vào P-F42 | TL nhận: P-F42 |
-| HD-315 | 🟡 | Soạn thảo: vùng viết | Thanh nổi ít nút vẫn rộng 216 px: «Chép» đứng trong ô trống ba phần tư | TL nhận: P-F81 |
+| HD-315 | 🟡 | Soạn thảo: vùng viết | Thanh nổi ít nút vẫn rộng 216 px: «Chép» đứng trong ô trống ba phần tư | đã sửa 01/01 (P-F75) |
 | HD-316 | 🟠 | Soạn thảo: tab và khung | Tab Hành trình viết, Thuật ngữ vẫn mang cột công cụ của Chương ở tab khác; A0 ẩn; chưa có phiếu | TL nhận: P-F83 |
 | HD-317 | 🟠 | Soạn thảo: tab và khung | Tab có Chương của Truyện khác không ghi tên Truyện trên nhãn hay chú giải (L3 §6); chưa có phiếu | TL nhận: P-F83 |
 | HD-318 | 🟡 | Soạn thảo: tab và khung | Danh sách tab thừa xếp theo chữ cái («10, 11, 12, 2»), nút ghi «Chưa chọn»; `Picker` dùng chung | TL nhận: P-F83 |
@@ -470,5 +470,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-460 | 🟠 | Trang Truyện | Gom Chương, tạo Quyển xong mà đọc lại lỗi: mất cả đầu trang, tab, danh sách, chỉ còn «Truyện» và thẻ lỗi; focus về `body`; nên vào P-E82 | TL nhận: P-E82, P-E91 |
 | HD-461 | 🟠 | Trang Truyện | Gom vào Quyển mới đứng trước: Quyển 1, 2 thành 2, 3 mà xem trước chỉ ghi «Không Chương nào khác đổi số»; nên sửa cả A21 theo P-A96 | TL nhận: P-E91 |
 | HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
-| HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | mở |
+| HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | TL nhận: P-E91 (ca 6b) |
 | HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | mở |
+| HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | mở |
+| HD-466 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi Ctrl+K: Esc đầu chỉ tắt thanh nổi, phải Esc lần hai mới đóng hộp Liên kết; nên vào P-F91 Phần 2 ca 5 | mở |
+| HD-467 | 🟡 | Soạn thảo: vùng viết | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px, đứng giữa khoảng trống tạm | mở |
+| HD-468 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: viền focus của bài chạy ra nền bàn, cắt ngang tờ giấy; nên vào P-F91 ca 7 | mở |
+| HD-469 | 🟡 | Soạn thảo: vùng viết | Menu «Thêm»: «Liên kết…», «Xóa định dạng» lệch trái 24 px so với hai mục trên; nên vào P-F94 hàng 13 | mở |
