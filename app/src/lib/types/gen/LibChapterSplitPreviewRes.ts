@@ -15,6 +15,6 @@ renumbered_count: number, counts: ChapterSplitCounts,
  */
 versions_staying: number, 
 /**
- * Mốc đã ghi là đã đăng, ở lại Chương đầu.
+ * Dấu «Đã đăng» của Chương, mỗi ngôn ngữ một dấu, ở lại Chương đầu.
  */
 published_staying: number, };

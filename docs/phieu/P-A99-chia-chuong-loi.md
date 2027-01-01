@@ -117,4 +117,17 @@ Màn ([P-F84](P-F84-chia-chuong-tai-con-tro.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15. Ngoài mục lục, vì phải nối vào: `n3_editor/mod.rs`, `anchor/scan.rs`, `n4_versions/` (`mod`, `list`, `restore`, `create_undo`), `n2_library/` (`chapter`, `draft_moves`, `narrative`), `m04_tl/parts.rs`, `module_hooks.rs`.
+- **Làm được:** ba lệnh `lib_chapter_split_preview`, `lib_chapter_split`, `lib_chapter_split_undo`; `ver_list` trả `before_splits` (mốc, Chương sau, `is_archived`). Migration `0021_n2_chia_chuong.sql` bỏ `CHECK` của `op_kind`, `reason_code`.
+- **Cách giữ neo:** N3 tạo neo mới ở Doc sau; neo cũ giữ lịch sử nhưng bỏ lần gắn hiện hành, nên lượt lưu sau không dò và không thành mất. Mỗi phần tự đổi bảng của mình qua `contracts/text_move.rs` và trả nhật ký.
+- **Hoàn tác:** ngay sau khi chia, lõi ghi dấu của mọi hàng có khóa ngoại tới hai Chương, hai Doc, neo, mốc; dấu khác thì `conflict.state`. Bảng thêm sau này tự được xét. Chương sau bị xóa hẳn, ID còn `purged_stub`.
+- **Cho P-G45:** `anchor::plan_transfer` và `transfer` nhận bảng đoạn cũ sang đoạn mới kèm độ lệch; có ca đích đã có chữ, có neo và trùng ID đoạn. Chuyển giữa bài thì neo **sau** vùng chuyển trong cùng đoạn còn phải dò lại.
+- **Cho P-F84:** lưu xong rồi mới gọi; lệnh tự thu quyền sửa của khung chính, khung phải mở lại Doc. Cầu mẫu trả số mục đi theo bằng 0 vì không giữ neo.
+- **Ca đỏ:** lệnh mới nên mọi ca đỏ trên mã cũ vì chưa có lệnh. Bộ thử neo, dời Chương, gói sẵn có không đổi kỳ vọng.
+- **Bất biến 6:** Sản lượng đọc nhật ký gõ, không đọc mốc đã lưu; lượt chia không đụng nhật ký.
+- **Ngoài phạm vi:** một dòng ở `features/versions/sample.ts` và ở tệp mẫu `versions-last-day.json`, vì `VerListRes` thêm trường bắt buộc; một dòng bảng từ ở `quy-uoc-ma.md`.
+
+### Câu hỏi cho TL
+
+1. Ý gắn vào cả Chương, không gắn đoạn (cách app đang ghi), ở lại Chương đầu; xem trước chưa nêu. Có cần cả hai Chương cùng có như Arc?
+2. Điều bỏ qua «Chỗ này» ở đúng đoạn bị cắt đôi: có ở cả hai Chương, vì không biết nằm ở nửa nào. Đúng ý ca 6f?

@@ -87,7 +87,7 @@ pub struct LibChapterSplitPreviewRes {
     pub counts: SplitCounts,
     /// Phiên bản khác bản đang viết, ở lại Chương đầu.
     pub versions_staying: u32,
-    /// Mốc đã ghi là đã đăng, ở lại Chương đầu.
+    /// Dấu «Đã đăng» của Chương, mỗi ngôn ngữ một dấu, ở lại Chương đầu.
     pub published_staying: u32,
 }
 
@@ -257,9 +257,14 @@ pub fn lib_chapter_split_preview(
         let (versions, published): (i64, i64) = conn.query_row(
             "SELECT (SELECT count(*) FROM doc_version_tips t JOIN objects o ON o.object_id = t.version_id
                      WHERE t.context_id = ?1 AND t.doc_id = ?2 AND o.lifecycle = 'active'),
-                    (SELECT count(DISTINCT p.revision_id) FROM doc_revisions r JOIN doc_pins p USING (revision_id)
-                     WHERE r.doc_id = ?2 AND p.reason_code = 'published')",
-            params![point.context_id.to_bytes(), point.doc_id.to_bytes()],
+                    (SELECT count(*) FROM work_progress
+                     WHERE context_id = ?1 AND chapter_id = ?3 AND stage_code = 'published'
+                       AND revoked_utc_ms IS NULL)",
+            params![
+                point.context_id.to_bytes(),
+                point.doc_id.to_bytes(),
+                ground.place.chapter_id.to_bytes()
+            ],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
         Ok(LibChapterSplitPreviewRes {

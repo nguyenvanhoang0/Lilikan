@@ -1,8 +1,17 @@
 //! Ca 4, 5, 6, 9: từng loại hàng khi điểm chia rơi vào giữa nó, hoặc khi nó gắn cả Chương.
 use super::fixture::*;
 use lilikan_core::{
-    foundation::n1_vault::archive::{ArchiveOperation, archive},
-    modules::m10_tr::{SourceStatus, list_sources},
+    contracts::facts::v1::{FactsProvider, Phase, StateAtRequest},
+    foundation::{
+        n1_vault::archive::{ArchiveOperation, archive},
+        n4_versions::{VerCreateReq, ver_create},
+        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
+    },
+    modules::{
+        m02_wiki::WikiReadProvider,
+        m07_facts::FactsReader,
+        m10_tr::{SourceStatus, list_sources},
+    },
 };
 
 /// Chia giữa đoạn p6, sau «06 Hạnh». Nửa sau của đoạn mang ID mới.
@@ -298,6 +307,70 @@ fn facts_follow_their_paragraph_and_whole_chapter_facts_stay() {
     book.assert_same(&before);
 }
 
+// Ca 6d: «khỏe» từ Chương trước, «gãy tay» từ Chương 14. Cả hai nửa đọc ra «gãy tay», không mở việc nào.
+#[test]
+fn both_halves_read_the_state_that_starts_in_the_split_chapter() {
+    const READER: FactsReader<'static, TimelineReadProvider, WikiReadProvider> = FactsReader {
+        timeline: &TimelineReadProvider,
+        wiki: &WikiReadProvider,
+    };
+    let book = Book::new();
+    for feature_key in ["wiki.prof", "wiki.time", "tl.lin"] {
+        let request = CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(book.story),
+            change: ModuleChange::Feature {
+                feature_key: feature_key.into(),
+                enabled: true.into(),
+            },
+        };
+        cfg_module_set(&book.vault, request, 1).unwrap();
+    }
+    let Cell::Blob(earlier) = book
+        .rows("SELECT chapter_id FROM chapter_placements ORDER BY sort_key")
+        .remove(0)
+        .remove(0)
+    else {
+        panic!("no chapter")
+    };
+    let chapter = ("chapter", book.first.to_bytes().to_vec());
+    let healthy = fact(
+        &book,
+        "suc_khoe",
+        ("chapter", earlier),
+        Some(chapter.clone()),
+    );
+    let broken = fact(&book, "suc_khoe", chapter, None);
+    for (id, value) in [(healthy, "\"khỏe\""), (broken, "\"gãy tay\"")] {
+        book.sql(
+            "UPDATE moc_fact_states SET value = ?2 WHERE fact_id = ?1",
+            params![id.as_bytes(), value],
+        );
+    }
+    let before = book.dump();
+    let (op, res) = book.split(AT.0, AT.1);
+    assert_eq!(book.dump()["moc_fact_states"], before["moc_fact_states"]);
+    assert_eq!(book.count("SELECT count(*) FROM review_queue"), 0);
+    for chapter_id in [res.first_chapter_id, res.second_chapter_id] {
+        let state = book.tx(|tx| {
+            READER.state_at(
+                tx,
+                StateAtRequest {
+                    context_id: book.context,
+                    profile_id: book.profile,
+                    attribute_code: "suc_khoe".into(),
+                    chapter_id: Some(chapter_id),
+                    scene_id: None,
+                    phase: Phase::During,
+                },
+            )
+        });
+        assert_eq!(state.value, json!("gãy tay"), "{state:?}");
+    }
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
 // Ca 6b, 6c, 6e, 6f: mệnh đề ở lại, quan hệ dời biên cuối, Arc và góc nhìn có ở cả hai Chương, điều đã
 // bỏ qua và tên để sau không hiện lại ở nửa nào.
 #[test]
@@ -446,6 +519,57 @@ fn whole_chapter_records_go_where_they_stay_true() {
             ("doc", "[]".into())
         ])
     );
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+// Ca 9: phiên bản khác bản đang viết và lần đăng ở lại Chương đầu; nửa sau lấy từ bản đang viết.
+#[test]
+fn other_versions_and_the_published_mark_stay() {
+    let book = Book::new();
+    let (published, _) = book.open(book.target);
+    book.sql(
+        "INSERT INTO work_progress (progress_id, context_id, chapter_id, language_tag, stage_code,
+             doc_id, revision_id, confirmed_utc_ms)
+         VALUES (randomblob(16), ?1, ?2, 'vi', 'published', ?3, ?4, 1)",
+        params![
+            book.context.to_bytes(),
+            book.first.to_bytes(),
+            book.target.doc_id.to_bytes(),
+            published.as_bytes()
+        ],
+    );
+    ver_create(
+        &book.vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: book.context,
+            doc_id: book.target.doc_id,
+            expected_rev: published,
+            source_revision_id: None,
+            label: Some("Bản thử".into()),
+        },
+        5,
+    )
+    .unwrap();
+    let before = book.dump();
+    let preview = book.preview(AT.0, AT.1);
+    assert_eq!(
+        (preview.versions_staying, preview.published_staying),
+        (1, 1)
+    );
+    let (op, res) = book.split(AT.0, AT.1);
+    let versions = |doc: DocId| {
+        book.count(&format!(
+            "SELECT count(*) FROM doc_versions WHERE doc_id = x'{}'",
+            doc.0.simple()
+        ))
+    };
+    assert_eq!(
+        (versions(res.first_doc_id), versions(res.second_doc_id)),
+        (2, 1)
+    );
+    assert_eq!(book.dump()["work_progress"], before["work_progress"]);
     book.undo(op).unwrap();
     book.assert_same(&before);
 }

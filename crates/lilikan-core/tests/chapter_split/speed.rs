@@ -2,7 +2,9 @@
 use super::fixture::*;
 use std::time::Instant;
 
-/// Trần của bản thử không tối ưu. Trần 1 giây của phiếu đo bằng bản tối ưu ở ca `release` dưới.
+/// Trần của phiếu là 1 giây trên máy đo, tính ở bản tối ưu:
+/// `cargo test --release -p lilikan-core --test chapter_split fifty_thousand`.
+/// Bản thử thường chậm hơn nhiều lần nên chỉ chặn chi phí tăng theo cấp số.
 const SLACK: u128 = if cfg!(debug_assertions) { 12 } else { 1 };
 
 #[test]
@@ -33,6 +35,9 @@ fn splits_fifty_thousand_words_with_five_hundred_anchors() {
     let split = started.elapsed();
     let started = Instant::now();
     book.undo(req.op_id).unwrap();
-    println!("split {split:?}, undo {:?}", started.elapsed());
-    assert!(split.as_millis() < 1_000 * SLACK, "{split:?}");
+    let undo = started.elapsed();
+    assert!(
+        split.max(undo).as_millis() < 1_000 * SLACK,
+        "split {split:?}, undo {undo:?}"
+    );
 }
