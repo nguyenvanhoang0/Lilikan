@@ -9,7 +9,10 @@ mod template;
 use lilikan_core::{
     common::id::*,
     contracts::facts::v1::*,
-    foundation::n1_vault::{archive::ArchiveOperation, storage::Vault},
+    foundation::{
+        n1_vault::{archive::ArchiveOperation, storage::Vault},
+        n2_library::*,
+    },
     modules::{
         m02_wiki::{
             WikiReadProvider,

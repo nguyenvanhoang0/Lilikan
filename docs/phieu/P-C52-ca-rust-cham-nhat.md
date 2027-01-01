@@ -106,7 +106,7 @@ Giảm số ca để lấy thời gian.
 | Tauri: sao lưu tự động, Wiki, Timeline, gom | 190 | 194,5 giây | 83,9 giây |
 
   Số của CI, từng hệ: ghi ở bình luận PR khi CI xong.
-- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main`, `cargo test` cả bộ chạy 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
+- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main` mới, 6.506 ca cùng kết quả; `cargo test` cả bộ 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
 - **Ca đỏ** Làm sai bốn chỗ (hàng ghi chung, lượt gửi lại, khuôn chụp muộn, ngưỡng SQLite): năm ca liên quan đều đỏ đúng chỗ.
 - **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
 - **Tiêu hao** Một phiên; % hạn mức không đọc được.
