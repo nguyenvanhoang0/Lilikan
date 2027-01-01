@@ -139,7 +139,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-129 | 🟡 | Cài đặt soạn thảo (mẫu) | Tiêu đề nhóm 34 px có chân, khác bảng (30) và các nhóm đang chạy (40 px phông giao diện); P-E57 chưa nói | TL nhận: làm khi nối Bộ danh sách, theo các nhóm đang có |
 | HD-130 | 🔴 | Ý tưởng | Đổi vòng đời mà lưu lỗi: cột vẫn hiện giá trị chưa lưu, mọi nút khóa, trong cột không nói vì sao | TL nhận: P-F45 |
 | HD-131 | 🟠 | Ý tưởng | Câu báo lỗi vẽ ở đầu trang: đang ở giữa danh sách thì nằm ngoài khung nhìn 571 đến 1.819 px | TL nhận: P-F45 |
-| HD-132 | 🟠 | Ý tưởng | Đổi bộ lọc hay gõ tìm: danh sách nhảy 66 px, hàng cũ vẫn rõ dưới bộ lọc mới, không `aria-busy`; nên vào P-E79 | TL nhận: P-F45 |
+| HD-132 | 🟠 | Ý tưởng | Đổi bộ lọc hay gõ tìm: danh sách nhảy 66 px, hàng cũ vẫn rõ dưới bộ lọc mới, không `aria-busy`; nên vào P-E79 | TL nhận: P-F45; phần nhảy 66 px đã sửa 01/01 (P-E79) |
 | HD-133 | 🟠 | Ý tưởng | Mỗi tag một dòng kèm nút dài «Bỏ tag … khỏi ý»; bản mẫu P-B68 là thẻ nhỏ có «×» | TL nhận: P-F45 |
 | HD-134 | 🟠 | Ý tưởng | Ý ghi bằng «Ghi ý» hiện cùng một câu hai lần ở hàng danh sách | TL nhận: P-F45 |
 | HD-135 | 🟡 | Ý tưởng | Lưu trữ, Hoàn tác, đóng cột khi hàng đã mất, «Thử lại»: focus về `body` | TL nhận: P-F45 |
@@ -517,4 +517,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-507 | 🟠 | Cài đặt › Dữ liệu | Bấm «Mở» một kho đang bị giữ hay không đọc được: cả app sang màn «Chưa mở được kho», không có lối về kho đang viết; nên vẽ thêm ở A19; nên vào P-G97 | TL nhận: P-G97 |
 | HD-508 | 🟡 | Cài đặt › Dữ liệu | Ba câu lỗi sai việc: đặt kho ở OneDrive báo «không lưu gói», tên «con» hay trống báo bỏ ký tự, đọc danh sách kho lỗi báo «tệp này» và không có Thử lại; nên vào P-F88 | TL nhận: P-K34 |
 | HD-509 | 🟡 | Cài đặt › Dữ liệu | «Các kho trên máy này»: nút nào cũng tên «Mở», đường dẫn cắt còn 37 ký tự dù còn chỗ, tiêu đề 12 px; nên vẽ thêm ở B4; nên vào P-F42 Phần 2 | TL nhận: P-K34 |
-| HD-510 | 🟡 | Cài đặt soạn thảo (mẫu) | Hộp «Ghi ý» vẫn 14 px phông giao diện dù đã chọn «Rất lớn»; lưu xong ô «Nội dung» mới thành 26 px; nên vào P-F94 hàng 1b | mở |
+| HD-510 | 🟡 | Cài đặt soạn thảo (mẫu) | Hộp «Ghi ý» vẫn 14 px phông giao diện dù đã chọn «Rất lớn»; lưu xong ô «Nội dung» mới thành 26 px; nên vào P-F94 hàng 1b | TL nhận: P-F94 (hàng 1b) |
+| HD-511 | 🟠 | Ý tưởng | Chỉ mục đang cập nhật mà có kết quả: «Đang cập nhật tìm kiếm…» nằm dưới 24 hàng, y 1.576 px, ngoài khung nhìn; B5 đặt băng trên kết quả; nên vào P-F94 hàng 9 | mở |
+| HD-512 | 🟡 | Ý tưởng | Kho chỉ đọc: trang riêng không có dải báo, «Ghi ý» mờ không lý do; ở Thư viện thì câu báo lặp trong cột; nên vào P-F45 hàng 7, P-F97 hàng 8 | mở |
