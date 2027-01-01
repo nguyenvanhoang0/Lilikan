@@ -61,6 +61,8 @@ pub(crate) struct VaultRegistryListRes {
     vaults: Vec<VaultRegistryItem>,
     /// Sổ kho bị mất nên danh sách được dựng lại từ các bản làm việc; tắt khi tác giả chọn một kho (P-C47).
     rebuilt: bool,
+    /// Số kho còn trên máy mà lúc này không đọc được nên chưa có trong danh sách (P-C47).
+    unreadable_count: usize,
 }
 
 /// Lần sửa cuối và số Chương của một kho chưa mở.
@@ -99,6 +101,7 @@ pub(crate) fn vault_registry_list(
     let mut entries: Vec<_> = registry.file.vaults.iter().collect();
     entries.sort_by_key(|entry| std::cmp::Reverse(entry.open_seq));
     let rebuilt = registry.is_rebuilt();
+    let unreadable_count = registry.unreadable.len();
     let workspaces: Vec<_> = entries
         .iter()
         .map(|entry| entry.workspace.clone())
@@ -142,7 +145,11 @@ pub(crate) fn vault_registry_list(
             }
         }
     }
-    Ok(VaultRegistryListRes { vaults, rebuilt })
+    Ok(VaultRegistryListRes {
+        vaults,
+        rebuilt,
+        unreadable_count,
+    })
 }
 
 #[derive(Deserialize)]

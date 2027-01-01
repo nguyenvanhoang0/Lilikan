@@ -65,6 +65,7 @@
       "req": {},
       "expect": {
         "rebuilt": true,
+        "unreadable_count": 0,
         "vaults": [
           {
             "workspace": null,
@@ -112,6 +113,36 @@
       }
     }
   ],
+  "partial": [
+    {
+      "command": "vault_open",
+      "req": { "op_id": "@startup", "vault_folder": null },
+      "expect": { "status": "cancelled" }
+    },
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": {
+        "rebuilt": true,
+        "unreadable_count": 1,
+        "vaults": [{ "chapter_count": "@number" }]
+      }
+    },
+    {
+      "command": "vault_open",
+      "req": { "op_id": "@chosen", "vault_folder": "@folder" },
+      "expect": { "status": "opened" }
+    },
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": {
+        "rebuilt": false,
+        "unreadable_count": 1,
+        "vaults": [{ "is_current": true }]
+      }
+    }
+  ],
   "unreadable": [
     {
       "command": "vault_open",
@@ -121,7 +152,7 @@
     {
       "command": "vault_registry_list",
       "req": {},
-      "expect": { "rebuilt": true, "vaults": [] }
+      "expect": { "rebuilt": true, "unreadable_count": 1, "vaults": [] }
     }
   ]
 }

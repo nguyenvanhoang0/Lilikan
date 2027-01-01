@@ -13,6 +13,7 @@ use lilikan_core::{
     },
     foundation::{
         n1_vault::{
+            backup::{FoundBackup, check_location, discover_backup_of},
             rebuild::{
                 RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace,
                 carry_journal, is_damaged, move_workspace, wait_closed,
@@ -26,7 +27,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::{
-    CopyOf, Registry, RegistryEntry, Unfinished, VAULTS_DIRECTORY, machine_settings, replaced, utf8,
+    CopyOf, Registry, RegistryEntry, Unfinished, VAULTS_DIRECTORY, machine_settings, registry_key,
+    replaced, utf8,
 };
 use crate::{backup::manual::DESTINATION, state::utc_now_ms};
 
@@ -49,7 +51,8 @@ struct Entry {
     replaces: Option<Replacement>,
 }
 
-/// Lượt dựng lại đúng kho có bản làm việc hỏng hoặc mất (P-G11). Mục kho trong sổ giữ nguyên.
+/// Lượt dựng lại đúng kho có bản làm việc hỏng hoặc mất (P-G11). Mục kho trong sổ giữ nguyên; kho chưa có mục vì
+/// sổ từng bị mất thì được thêm khi chốt (P-C47).
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub(crate) struct Replacement {
     /// Tên thư mục cất bản cũ, chọn trước khi dời để lượt làm nốt tìm đúng chỗ.
@@ -103,11 +106,11 @@ impl Restores {
             .any(|entry| entry.phase != Phase::Registered && same_folder(&entry.folder, folder))
     }
 
-    /// Lượt chưa xong đang giữ mã kho này.
-    pub(super) fn is_building(&self, vault_id: Uuid) -> bool {
+    /// Lượt đang đưa bản mới vào chỗ của kho này. Lượt mới dành chỗ thì chưa: bản ở đó vẫn là bản cũ.
+    pub(super) fn is_placing(&self, vault_id: Uuid) -> bool {
         self.0
             .values()
-            .any(|entry| entry.phase != Phase::Registered && entry.vault_id == vault_id)
+            .any(|entry| entry.phase == Phase::Verified && entry.vault_id == vault_id)
     }
 
     pub(super) fn matches_registered(&self, vault_id: Uuid, original: &str, folder: &str) -> bool {
@@ -210,18 +213,37 @@ impl RegistryRestore<'_> {
         }
     }
 
+    /// Kho của gói còn bản làm việc trên máy nhưng sổ bị mất nên không có mục, và bản đó hỏng thật (P-C47). Chưa đọc
+    /// được thì trả lý do. Phép kiểm đọc trọn kho nên chạy ngoài khóa sổ.
+    fn has_damaged_leftover(
+        &self,
+        job_id: Uuid,
+        source_vault_id: Option<Uuid>,
+    ) -> Result<bool, AppError> {
+        let Some(vault_id) = source_vault_id else {
+            return Ok(false);
+        };
+        let workspace = self.workspace(vault_id);
+        if Registry::peek(self.0)?.is_claimed(vault_id, job_id) || !workspace.try_exists()? {
+            return Ok(false);
+        }
+        is_damaged(&workspace, vault_id, &SystemClock::default())
+    }
+
+    /// Thư mục đang giữ bản sao lưu của đúng kho này, như điều kiện nối lại thư mục kho.
+    fn holds_backup_of(folder: &Path, vault_id: Uuid) -> bool {
+        check_location(folder).is_ok()
+            && matches!(
+                discover_backup_of(folder, vault_id, &SystemClock::default()),
+                Ok(FoundBackup::Library(library)) if library.vault_id == vault_id
+            )
+    }
+
     /// Chuẩn bị bản mới trước khi công bố: kho cũ phải thật sự hỏng và đã đóng; nhật ký và thiết lập của máy
     /// được chép sang. Không đổi gì ở bản cũ.
     fn prepare_replacement(&self, vault_id: Uuid, staging: &Path) -> Result<Replacement, AppError> {
-        let entry = Registry::peek(self.0)?
-            .file
-            .vaults
-            .iter()
-            .find(|entry| entry.vault_id == vault_id)
-            .cloned()
-            .ok_or_else(conflict)?;
+        let old = Registry::peek(self.0)?.replaced_workspace(vault_id);
         let clock = SystemClock::default();
-        let old = entry.workspace_directory(self.0);
         wait_closed(&old, &clock)?;
         // Tệp có thể vừa được trả lại trong lúc dựng: kho lành thì không thay (bất biến 4).
         if !is_damaged(&old, vault_id, &clock)? {
@@ -265,6 +287,33 @@ impl RegistryRestore<'_> {
 }
 
 impl Registry {
+    /// Mã kho đã có mục trong sổ, hoặc đang được lượt dựng hay lượt phục hồi khác giữ.
+    fn is_claimed(&self, vault_id: Uuid, job_id: Uuid) -> bool {
+        let file = &self.file;
+        file.vaults.iter().any(|entry| entry.vault_id == vault_id)
+            || file
+                .pending
+                .iter()
+                .any(|entry| entry.vault_id == Some(vault_id))
+            || file
+                .restores
+                .0
+                .iter()
+                .any(|(id, entry)| *id != job_id && entry.vault_id == vault_id)
+    }
+
+    /// Bản làm việc mà lượt phục hồi thay. Kho không có mục trong sổ thì nằm ở chỗ theo mã kho.
+    fn replaced_workspace(&self, vault_id: Uuid) -> PathBuf {
+        self.file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == vault_id)
+            .map_or_else(
+                || RegistryRestore(&self.data).workspace(vault_id),
+                |entry| entry.workspace_directory(&self.data),
+            )
+    }
+
     /// Bỏ phần dành chỗ của lượt phục hồi không còn chạy (lượt lỗi, app tắt giữa chừng), để lượt sau
     /// không gặp xung đột với kho chưa từng có (P-E71). `running` nói lượt nào còn chạy trong tiến trình.
     pub(super) fn release_restores(
@@ -414,13 +463,7 @@ impl Registry {
         kept: &str,
     ) -> Result<Uuid, AppError> {
         let clock = SystemClock::default();
-        let workspace = self
-            .file
-            .vaults
-            .iter()
-            .find(|entry| entry.vault_id == vault_id)
-            .map(|entry| entry.workspace_directory(&self.data))
-            .ok_or_else(conflict)?;
+        let workspace = self.replaced_workspace(vault_id);
         let kept = replaced::kept_directory(&self.data, vault_id, kept);
         let staging = RegistryRestore(&self.data)
             .staging_root()
@@ -447,6 +490,23 @@ impl Registry {
         }
         let entry = self.file.restores.0.get_mut(&job_id).ok_or_else(conflict)?;
         entry.phase = Phase::Registered;
+        let folder = entry.folder.clone();
+        if !self
+            .file
+            .vaults
+            .iter()
+            .any(|entry| entry.vault_id == vault_id)
+        {
+            self.file.vaults.push(RegistryEntry {
+                folder,
+                vault_id,
+                workspace: vault_id.to_string(),
+                open_seq: 0,
+                last_opened_utc_ms: None,
+                copy_of: None,
+                replaced_by: None,
+            });
+        }
         self.save()?;
         Ok(vault_id)
     }
@@ -506,7 +566,9 @@ impl RestoreRegistry for RegistryRestore<'_> {
     ) -> Result<Option<PathBuf>, AppError> {
         let registry = Registry::peek(self.0)?;
         // Gửi lại lượt đã nhận: kho có thể đã lành nhờ chính lượt đó.
-        if let Some(entry) = registry.file.restores.0.get(&job_id) {
+        if let Some(entry) = registry.file.restores.0.get(&job_id)
+            && entry.phase != Phase::Reserved
+        {
             let own = entry.replaces.is_some() && same_folder(&entry.folder, folder);
             return Ok(own.then(|| PathBuf::from(&entry.folder)));
         }
@@ -517,7 +579,17 @@ impl RestoreRegistry for RegistryRestore<'_> {
             .find(|entry| same_folder(&entry.folder, folder))
             .cloned()
         else {
-            return Ok(None);
+            drop(registry);
+            // Thư mục còn trống đi đường kiểm đích thường; `reserve` tự nhận ra bản hỏng cần thay.
+            return match source_vault_id {
+                Some(vault_id)
+                    if Self::holds_backup_of(folder, vault_id)
+                        && self.has_damaged_leftover(job_id, source_vault_id)? =>
+                {
+                    Ok(Some(registry_key(&utf8(folder)?)?.into()))
+                }
+                _ => Ok(None),
+            };
         };
         // Phép kiểm đọc trọn kho: nhả khóa sổ để các kho khác vẫn mở được.
         drop(registry);
@@ -549,6 +621,8 @@ impl RestoreRegistry for RegistryRestore<'_> {
     }
 
     fn reserve(&self, identity: &RestoreIdentity) -> Result<RestoreRegistration, AppError> {
+        let leftover = !identity.replaces_damaged
+            && self.has_damaged_leftover(identity.job_id, identity.source_vault_id)?;
         let mut registry = Registry::peek(self.0)?;
         if let Some(entry) = registry.check_restore(identity)? {
             return match entry.phase {
@@ -560,8 +634,12 @@ impl RestoreRegistry for RegistryRestore<'_> {
             };
         }
 
-        let (vault_id, copy_of) = match identity.source_vault_id {
-            Some(vault_id) if identity.replaces_damaged => (vault_id, None),
+        let replaced = identity.source_vault_id.filter(|vault_id| {
+            identity.replaces_damaged
+                || leftover && !registry.is_claimed(*vault_id, identity.job_id)
+        });
+        let (vault_id, copy_of) = match replaced {
+            Some(vault_id) => (vault_id, None),
             _ => {
                 let (vault_id, copy_of) = registry.allot_id(identity)?;
                 if self.workspace(vault_id).try_exists()? {
@@ -578,7 +656,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 vault_id,
                 phase: Phase::Reserved,
                 copy_of,
-                replaces: identity.replaces_damaged.then(Replacement::default),
+                replaces: replaced.map(|_| Replacement::default()),
             },
         );
         registry.save()?;
@@ -587,8 +665,10 @@ impl RestoreRegistry for RegistryRestore<'_> {
 
     fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError> {
         let identity = workspace.identity();
-        let replacement = identity
-            .replaces_damaged
+        let reserved_as_replacement = Registry::peek(self.0)?
+            .check_restore(identity)?
+            .is_some_and(|entry| entry.replaces.is_some());
+        let replacement = (identity.replaces_damaged || reserved_as_replacement)
             .then(|| self.prepare_replacement(workspace.vault_id(), workspace.directory()))
             .transpose()?;
         let replaces = replacement.is_some();

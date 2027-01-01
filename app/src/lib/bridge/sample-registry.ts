@@ -1,9 +1,14 @@
 // Sổ kho của cầu mẫu khi sổ thật vừa bị mất, hay khi hai bản làm việc cùng trỏ một thư mục (phiếu P-C47).
-// `?backup-registry=rebuilt|unreadable|shared`.
+// `?backup-registry=rebuilt|partial|unreadable|shared`.
 import type { VaultOpenReq } from "../types/gen/VaultOpenReq";
 import type { VaultRegistryItem } from "../types/gen/VaultRegistryItem";
 
-export const REGISTRY_STATES = ["rebuilt", "unreadable", "shared"] as const;
+export const REGISTRY_STATES = [
+  "rebuilt",
+  "partial",
+  "unreadable",
+  "shared",
+] as const;
 export type SampleRegistryState = (typeof REGISTRY_STATES)[number];
 
 const MAIN = "D:\\Viết\\Kho Lilikan";
@@ -33,6 +38,7 @@ export function sampleRegistry(state: SampleRegistryState) {
   const edited = new Date(2026, 11, 30, 21, 15).getTime();
   let vaults: VaultRegistryItem[] = {
     rebuilt: [vault(MAIN, edited, 112), vault(OTHER, edited - 90 * day, 30)],
+    partial: [vault(MAIN, edited, 112)],
     unreadable: [],
     shared: [
       vault(MAIN, edited, 112, "00000000-0000-4000-8000-0000000000b1"),
@@ -41,7 +47,11 @@ export function sampleRegistry(state: SampleRegistryState) {
   }[state];
   let rebuilt = true;
   return {
-    list: () => ({ vaults: [...vaults], rebuilt }),
+    list: () => ({
+      vaults: [...vaults],
+      rebuilt,
+      unreadable_count: state === "partial" || state === "unreadable" ? 1 : 0,
+    }),
     readable: () => vaults.length > 0,
     // Còn chờ tác giả chọn: lượt tự mở lúc khởi động không đoán.
     waiting: () => rebuilt,

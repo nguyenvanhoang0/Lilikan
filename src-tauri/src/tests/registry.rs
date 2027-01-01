@@ -12,7 +12,7 @@ use tauri::Manager;
 use tempfile::TempDir;
 use uuid::Uuid;
 
-use super::{Harness, failure_codes, op, register_vaults, with_recorder};
+use super::{Harness, failure_codes, hold_vault_lock, op, register_vaults, with_recorder};
 use crate::{state::AppState, vault::restore::RegistryRestore};
 
 struct Machine {
@@ -246,6 +246,39 @@ fn an_unreadable_neighbour_stops_the_automatic_choice() {
     let listed = list(&app);
     assert_eq!(listed["rebuilt"], true);
     assert_eq!(listed["vaults"].as_array().unwrap().len(), 1);
+    assert_eq!(listed["unreadable_count"], 1);
+}
+
+// Bất biến 1: kho còn lành nhưng đang bị giữ lúc dựng lại sổ không mất khỏi danh sách. Tác giả mở kho kia rồi, đọc được
+// lại thì kho này hiện ra, trong cùng lần chạy hay sau khi mở lại app.
+#[test]
+fn a_vault_held_during_the_rebuild_returns_once_it_can_be_read() {
+    for restarted in [false, true] {
+        let machine = Machine::new(&["Kho A", "Kho B"]);
+        machine.damage_every_book();
+        let lock = hold_vault_lock(&machine.data(), &machine.vaults[1].0);
+        let mut app = machine.app();
+        assert_eq!(startup(&app), json!({ "status": "cancelled" }));
+        let first = list(&app);
+        assert_eq!(first["vaults"].as_array().unwrap().len(), 1);
+        open(&app, machine.folder(0));
+        drop(lock);
+        if restarted {
+            drop(app);
+            app = machine.app();
+            // Kho vừa tìm lại chưa được chọn nên app vẫn vào kho đang viết.
+            assert_eq!(startup(&app)["vault_id"], json!(machine.vaults[0].0));
+        }
+        let listed = list(&app);
+        assert_eq!(listed["vaults"].as_array().unwrap().len(), 2, "{listed}");
+        assert_eq!(listed["rebuilt"], false);
+        assert_eq!(
+            open(&app, machine.folder(1))["vault_id"],
+            json!(machine.vaults[1].0)
+        );
+        assert_eq!(first["unreadable_count"], 1);
+        assert_eq!(listed["unreadable_count"], 0);
+    }
 }
 
 // Ca 2c: hai bản làm việc cùng thư mục kho, mở được đúng từng bản, không bản nào bị bỏ.
@@ -402,13 +435,18 @@ fn the_sample_bridge_steps_answer_the_same_here() {
     for (scene, names) in [
         ("screens", &["Kho A"] as &[&str]),
         ("rebuilt", &["Kho A", "Kho B"]),
+        ("partial", &["Kho A", "Kho B"]),
         ("unreadable", &["Kho A"]),
     ] {
         let machine = Machine::new(names);
         match scene {
             "rebuilt" => machine.damage_every_book(),
-            "unreadable" => {
-                fs::write(machine.workspace(0).join("workspace.sqlite3"), b"broken").unwrap();
+            "partial" | "unreadable" => {
+                fs::write(
+                    machine.workspace(names.len() - 1).join("workspace.sqlite3"),
+                    b"broken",
+                )
+                .unwrap();
                 machine.damage_every_book();
             }
             _ => {}

@@ -98,7 +98,7 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Bàn giao
 
-Đã đọc 12/12. Hai phiên.
+Đã đọc 12/12. Ba phiên.
 
 **Phần 1.** `vault/registry_file.rs` ghi sổ bền, giữ bản liền trước `vaults.json.bak`, dựng lại sổ từ `vaults/`. Việc dở của một kho chỉ chặn đúng thư mục của nó. Màn `RebuiltVaults.svelte` nêu kho, lần sửa cuối, số Chương; không đọc được kho nào thì nói rõ, kèm lối Phục hồi.
 
@@ -110,9 +110,17 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 - Lượt lưu bản văn không tính vào dấu này, vì `note_saved` đã báo đúng Doc. Nhờ vậy lượt khép phiên không có chữ mới không hẹn giờ, như P-E97.
 - Rời Soạn thảo chỉ xếp Truyện vừa viết; phần đổi ở Truyện khác giữ hẹn giờ.
 - Giao diện chỉ báo khi Truyện của màn đổi. Hồ sơ, Timeline không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
-- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở; còn bản làm việc không đọc được thì không tự mở kho còn lại.
+- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở hay một lượt phục hồi bắt đầu; còn bản làm việc không đọc được thì không tự mở kho còn lại.
 - Gộp với P-G11: lượt thay kho hỏng chưa xong cũng chỉ chặn đúng kho đó, và vẫn dùng lại được thư mục cũ.
 - Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối nhận `conflict.state`.
+
+**Sửa theo duyệt vòng 1.**
+
+- Mỗi lần đọc sổ, kể cả sổ lành, app xét lại thư mục trong `vaults/` chưa có trong sổ: kho bị giữ lúc dựng lại sổ tự hiện lại khi đọc được.
+- Kho hỏng mà không có trong sổ vẫn phục hồi được vào thư mục cũ hoặc thư mục mới; bản cũ cất như P-G11, ngắt giữa chừng thì làm nốt. Thư mục cũ không trống phải đang giữ bản sao lưu của đúng kho đó. Kho đang bị giữ trả `vault.locked`, không bị thay.
+- `vault_registry_list` trả thêm `unreadable_count`; màn chọn kho nêu số kho chưa đọc được.
+- Lượt báo màn lỗi thì lần đổi trang kế báo lại.
+- Hai ca cũ đổi theo: bản làm việc sót lại thiếu tệp chính nay được cất riêng thay vì chặn lượt phục hồi (P-G16, vẫn không trộn); kho gốc còn bản làm việc thì tự vào lại sổ (P-G43, ca 8c).
 
 **Số đo ca 11** (bản debug, máy đám mây, 400 Chương, 2,3 triệu từ): so cả Truyện 8,0 giây ở luồng nền; 313 lượt lưu liền trong lúc đó, chậm nhất 68 ms; lúc nghỉ chậm nhất 8 ms. Chưa đo trên Windows.
 
@@ -129,6 +137,10 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 3. Câu mới của ca 2: «Lilikan không đọc được kho nào trên máy này. Các tệp vẫn được giữ nguyên. Bạn có thể phục hồi từ bản sao lưu.» Được không?
 4. 17 §7.3 chưa nói sửa ngoài bản văn cũng được tự sao lưu; tệp đó ngoài Phạm vi sửa nên chưa đổi.
 
+Bốn câu trên TL đã trả lời 1/1, giữ như PR. Câu mới:
+
+5. Câu ở màn chọn kho: «Còn 1 kho chưa đọc được nên chưa có ở đây. Các tệp vẫn được giữ nguyên. Kho đó sẽ hiện lại khi đọc được, hoặc bạn có thể phục hồi từ bản sao lưu.» Được không?
+
 **Người kiểm:**
 
-**Tiêu hao.** 2 phiên; không đo được phần trăm hạn mức.
+**Tiêu hao.** 3 phiên; không đo được phần trăm hạn mức.

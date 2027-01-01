@@ -622,6 +622,8 @@ struct Registry {
     current: Option<Vec<u8>>,
     /// Có khi sổ này đọc từ bản liền trước hoặc dựng lại từ `vaults/`.
     recovery: Option<Recovery>,
+    /// Lỗi của từng bản làm việc còn trong `vaults/` mà chưa vào sổ được.
+    unreadable: Vec<AppError>,
     /// Việc dở chưa làm nốt được ở lần khóa này. Việc còn trong sổ nên lần khóa sau thử lại.
     unfinished: Vec<Unfinished>,
     _lock: File,
@@ -666,6 +668,7 @@ impl Registry {
             file: loaded.file,
             current: loaded.current,
             recovery: loaded.recovery,
+            unreadable: loaded.unreadable,
             unfinished: Vec::new(),
             _lock: lock,
         })
@@ -701,18 +704,21 @@ impl Registry {
             .map(|unfinished| unfinished.error.clone())
     }
 
-    /// Danh sách dựng lại từ `vaults/`, chưa kho nào được chọn.
+    /// Danh sách dựng lại từ `vaults/`, chưa kho nào được chọn. Lượt phục hồi có thể đã ghi danh sách đó xuống đĩa:
+    /// sổ chưa có lần mở nào mà có nhiều kho, hay còn bản không đọc được, thì vẫn là danh sách ấy.
     fn is_rebuilt(&self) -> bool {
         self.recovery
             .as_ref()
             .is_some_and(|recovery| recovery.rebuilt)
+            || self.file.open_seq == 0 && self.file.vaults.len() + self.unreadable.len() > 1
+            || self.nothing_readable().is_some()
     }
 
     fn nothing_readable(&self) -> Option<AppError> {
-        self.recovery
-            .as_ref()
+        self.unreadable
+            .first()
             .filter(|_| self.file.vaults.is_empty())
-            .and_then(|recovery| recovery.unreadable.clone())
+            .cloned()
     }
 
     /// Mục có `open_seq` lớn nhất trong các kho đã mở thành công ít nhất một lần (`open_seq` > 0).

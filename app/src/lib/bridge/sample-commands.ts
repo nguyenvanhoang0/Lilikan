@@ -1681,7 +1681,11 @@ export function sampleCommands(
       }),
     vaultRegistryList: () =>
       Promise.resolve(
-        registry?.list() ?? { vaults: backup.vaults(), rebuilt: false },
+        registry?.list() ?? {
+          vaults: backup.vaults(),
+          rebuilt: false,
+          unreadable_count: 0,
+        },
       ),
     vaultWorkspaceCheck: ({ backup_folder }) =>
       Promise.resolve(backup.check(backup_folder)),

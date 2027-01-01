@@ -18,8 +18,6 @@ use super::{REGISTRY_FILE, RegistryEntry, RegistryFile, VAULTS_DIRECTORY, open_w
 pub(super) struct Recovery {
     /// Không còn bản sổ nào: danh sách này dựng từ `vaults/`, chưa ghi xuống đĩa cho tới khi một kho được mở.
     pub(super) rebuilt: bool,
-    /// Lỗi của bản làm việc đầu tiên không đọc được. Bản đó vẫn nằm nguyên trong `vaults/`.
-    pub(super) unreadable: Option<AppError>,
 }
 
 /// Sổ vừa đọc dưới khóa sổ.
@@ -28,6 +26,8 @@ pub(super) struct Loaded {
     /// Nội dung bản chính đã đọc được; rỗng khi bản chính hỏng hoặc chưa có.
     pub(super) current: Option<Vec<u8>>,
     pub(super) recovery: Option<Recovery>,
+    /// Lỗi của từng bản làm việc chưa có trong sổ mà lúc này không đọc được. Bản đó vẫn nằm nguyên trong `vaults/`.
+    pub(super) unreadable: Vec<AppError>,
 }
 
 /// Bản liền trước của sổ.
@@ -46,13 +46,17 @@ fn read(path: &Path) -> Result<Option<(RegistryFile, Vec<u8>)>, AppError> {
     }
 }
 
-/// Đọc bản chính, rồi bản liền trước, rồi dựng lại từ `vaults/`. Không ghi gì.
+/// Đọc bản chính, rồi bản liền trước, rồi dựng lại từ `vaults/`. Không ghi gì. Lần đọc nào cũng xét lại các bản
+/// làm việc chưa có trong sổ: kho chưa đọc được lúc dựng lại sổ (đang bị giữ) thì vào sổ khi đọc được.
 pub(super) fn load(data: &Path) -> Result<Loaded, AppError> {
-    if let Some((file, bytes)) = read(&data.join(REGISTRY_FILE))? {
+    if let Some((mut file, bytes)) = read(&data.join(REGISTRY_FILE))? {
+        // Sổ còn nguyên thì vẫn đủ dùng khi không đọc được `vaults/`.
+        let unreadable = adopt_workspaces(data, &mut file).unwrap_or_default();
         return Ok(Loaded {
             file,
             current: Some(bytes),
             recovery: None,
+            unreadable,
         });
     }
     let previous = read(&previous_path(data))?;
@@ -60,23 +64,21 @@ pub(super) fn load(data: &Path) -> Result<Loaded, AppError> {
     let mut file = previous.map(|(file, _)| file).unwrap_or_default();
     // Bản liền trước thiếu đúng lần ghi cuối, có thể là lần chốt một kho mới.
     let unreadable = adopt_workspaces(data, &mut file)?;
-    let first_run = rebuilt && file.vaults.is_empty() && unreadable.is_none();
+    let first_run = rebuilt && file.vaults.is_empty() && unreadable.is_empty();
     Ok(Loaded {
         file,
         current: None,
-        recovery: (!first_run).then_some(Recovery {
-            rebuilt,
-            unreadable,
-        }),
+        recovery: (!first_run).then_some(Recovery { rebuilt }),
+        unreadable,
     })
 }
 
-/// Thêm vào sổ các bản làm việc mà sổ không nhắc tới. Bản không đọc được để yên và trả lỗi đầu tiên.
-fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Option<AppError>, AppError> {
+/// Thêm vào sổ các bản làm việc mà sổ không nhắc tới. Bản không đọc được để yên và trả lỗi của từng bản.
+fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Vec<AppError>, AppError> {
     let root = data.join(VAULTS_DIRECTORY);
     let entries = match fs::read_dir(&root) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(error.into()),
     };
     let mut names = Vec::new();
@@ -91,7 +93,7 @@ fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Option<AppEr
         }
     }
     names.sort();
-    let mut unreadable = None;
+    let mut unreadable = Vec::new();
     for (workspace, vault_id) in names {
         // Lượt dựng hay phục hồi dở tự chốt bản làm việc của nó.
         if file.vaults.iter().any(|entry| entry.workspace == workspace)
@@ -99,7 +101,7 @@ fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Option<AppEr
                 .pending
                 .iter()
                 .any(|entry| entry.vault_id == Some(vault_id))
-            || file.restores.is_building(vault_id)
+            || file.restores.is_placing(vault_id)
         {
             continue;
         }
@@ -113,9 +115,7 @@ fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Option<AppEr
                 copy_of: None,
                 replaced_by: None,
             }),
-            Err(error) => {
-                unreadable.get_or_insert(error);
-            }
+            Err(error) => unreadable.push(error),
         }
     }
     Ok(unreadable)

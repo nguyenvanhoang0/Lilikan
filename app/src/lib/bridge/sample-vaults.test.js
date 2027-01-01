@@ -50,6 +50,7 @@ function matches(actual, expected, where) {
 for (const [scene, registry] of [
   ["screens", undefined],
   ["rebuilt", "rebuilt"],
+  ["partial", "partial"],
   ["unreadable", "unreadable"],
 ])
   test(`the sample bridge answers like the core: ${scene}`, async () => {

@@ -38,6 +38,8 @@
     neverOpened: boolean;
     // Các kho tìm lại được khi sổ kho vừa dựng lại; rỗng khi sổ còn nguyên (phiếu P-C47).
     rebuilt: readonly VaultRegistryItem[] | null;
+    // Số kho còn trên máy mà chưa đọc được nên không có trong danh sách trên.
+    unreadable: number;
     openListed: (item: VaultRegistryItem) => void;
     open: () => Promise<void>;
     create: () => Promise<void>;
@@ -64,6 +66,7 @@
     canRetry,
     neverOpened,
     rebuilt,
+    unreadable,
     openListed,
     open,
     create,
@@ -181,6 +184,9 @@
       <p>{t("shell.vault.empty_description")}</p>
     {:else if found}
       <p>{t("shell.vault.rebuilt")}</p>
+      {#if unreadable > 0}
+        <p>{t("shell.vault.some_unreadable", { count: unreadable })}</p>
+      {/if}
     {/if}
     {#if rebuilt !== null && !found}
       <div class="first-error">

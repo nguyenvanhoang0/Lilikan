@@ -51,6 +51,7 @@
     provideVaultDamage,
   } from "../lib/features/settings/vault-damage.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
+  import type { VaultRegistryListRes } from "../lib/types/gen/VaultRegistryListRes";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -1340,6 +1341,8 @@
       return;
     }
     const story = screenStory;
+    // Đổi trang trong cùng Truyện cũng xét lại, để lượt báo lỗi có lần gửi sau.
+    void route;
     if (story === undefined || story === reportedStory) return;
     reportedStory = story;
     commands
@@ -1348,7 +1351,10 @@
         trigger: "screen_changed",
         ...(story === null ? {} : { scope: { story_id: story } }),
       })
-      .catch(() => undefined);
+      .catch(() => {
+        // Lõi còn nhớ Truyện trước: lần đổi trang kế, kể cả trong cùng Truyện, phải báo lại.
+        if (reportedStory === story) reportedStory = undefined;
+      });
   });
 
   // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
@@ -1742,7 +1748,7 @@
   ) {
     let targets: VaultLastGetRes | null = null;
     let lookupError: unknown = null;
-    let rebuilt: readonly VaultRegistryItem[] | null = null;
+    let rebuilt: VaultRegistryListRes | null = null;
     try {
       targets = await commands.vaultLastGet({});
       // Chỉ đọc số Chương của từng kho khi sổ vừa dựng lại, nên kho chưa từng mở thì mới phải hỏi.
@@ -1766,12 +1772,12 @@
   }
 
   // Sổ kho bị mất và vừa dựng lại từ các bản làm việc còn đọc được (phiếu P-C47); rỗng khi sổ còn nguyên.
-  let rebuiltVaults = $state.raw<readonly VaultRegistryItem[] | null>(null);
+  let rebuiltVaults = $state.raw<VaultRegistryListRes | null>(null);
 
   async function readRebuiltVaults() {
     try {
-      const { vaults, rebuilt } = await commands.vaultRegistryList({});
-      return rebuilt ? vaults : null;
+      const listed = await commands.vaultRegistryList({});
+      return listed.rebuilt ? listed : null;
     } catch {
       // Màn vẫn còn các lối mở kho khác.
       return null;
@@ -2335,7 +2341,8 @@
               neverOpened={vaultTargets !== null &&
                 vaultTargets.last_opened === null &&
                 rebuiltVaults === null}
-              rebuilt={rebuiltVaults}
+              rebuilt={rebuiltVaults?.vaults ?? null}
+              unreadable={rebuiltVaults?.unreadable_count ?? 0}
               openListed={(item: VaultRegistryItem) => void openListed(item)}
               open={() => chooseVaultFolder("open")}
               create={() => chooseVaultFolder("create")}

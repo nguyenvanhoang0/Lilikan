@@ -408,6 +408,13 @@ fn a_copy_without_its_original_opens_and_loses_the_mark() {
         .unwrap()
         .retain(|entry| entry["vault_id"] != desk.vault_id);
     fs::write(desk.data().join("vaults.json"), book.to_string()).unwrap();
+    // Bản làm việc còn đó thì kho gốc tự vào lại sổ (P-C47, bất biến 1).
+    assert!(row(&desk.app(), &copy)["copy_of"].is_object());
+    let workspace = desk
+        .data()
+        .join("vaults")
+        .join(desk.vault_id.as_str().unwrap());
+    fs::remove_dir_all(workspace).unwrap();
     let app = desk.app();
     assert_eq!(row(&app, &copy)["copy_of"], Value::Null);
     assert_eq!(

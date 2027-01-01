@@ -8,4 +8,8 @@ export type VaultRegistryListRes = { vaults: Array<VaultRegistryItem>,
 /**
  * Sổ kho bị mất nên danh sách được dựng lại từ các bản làm việc; tắt khi tác giả chọn một kho (P-C47).
  */
-rebuilt: boolean, };
+rebuilt: boolean, 
+/**
+ * Số kho còn trên máy mà lúc này không đọc được nên chưa có trong danh sách (P-C47).
+ */
+unreadable_count: number, };

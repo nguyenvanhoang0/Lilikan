@@ -75,6 +75,40 @@ test("case 9b: a profile opened from a story still belongs to that story", async
   await expect.poll(() => screens(ipc)).toEqual([null, story, null]);
 });
 
+test("case 9c: a failed report is sent again on the next page of the same story", async ({
+  page,
+}) => {
+  const ipc = await start(page);
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect.poll(() => screens(ipc)).toEqual([null]);
+  const count = (await requests(ipc, "vaultBackupAuto")).length;
+  await ipc.fail("vaultBackupAuto", count + 1, "internal.bug");
+  const story = await createStory(page);
+  await expect.poll(() => screens(ipc)).toEqual([null, story]);
+
+  await go(page, `#/p/wiki?story=${story}`);
+  await expect.poll(() => screens(ipc)).toEqual([null, story, story]);
+  // Báo được rồi thì thôi.
+  await go(page, `#/story/${story}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Truyện chưa đặt tên" }),
+  ).toBeVisible();
+  expect(await screens(ipc)).toEqual([null, story, story]);
+});
+
+test("case 2, 2b: the list says how many vaults could not be read", async ({
+  page,
+}) => {
+  await start(page, "/?backup-registry=partial");
+  await expect(found(page).getByRole("listitem")).toHaveCount(1);
+  await expect(
+    page.getByText("Còn 1 kho chưa đọc được nên chưa có ở đây.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(button(page, "Phục hồi từ bản sao lưu…")).toBeVisible();
+});
+
 test("case 2b: a rebuilt list asks which vault is being written", async ({
   page,
 }) => {
