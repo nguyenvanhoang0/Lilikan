@@ -27,7 +27,8 @@ enum Phase {
         armed: bool,
         sent: bool,
     },
-    Dialog(u32),
+    /// Hộp đang mở; `answered` là trang đã trả lời muộn câu hỏi của chính lượt này.
+    Dialog { id: u32, answered: bool },
 }
 
 #[derive(Default)]
@@ -65,7 +66,11 @@ impl Activation {
     }
 
     pub(super) fn dialog_open(&self) -> bool {
-        matches!(self.phase, Phase::Dialog(_))
+        matches!(self.phase, Phase::Dialog { .. })
+    }
+
+    pub(super) fn page_recovered(&self) -> bool {
+        matches!(self.phase, Phase::Dialog { answered: true, .. })
     }
 
     #[cfg(test)]
@@ -82,7 +87,7 @@ impl Activation {
                 // Bộ hẹn và ACK của cửa sổ cũ hết hiệu lực, nhưng hạn của lượt mở còn nguyên.
                 self.hold_until(probe.deadline);
             }
-            Phase::Dialog(_) => self.clear(),
+            Phase::Dialog { .. } => self.clear(),
             _ => {}
         }
     }
@@ -122,13 +127,24 @@ impl Activation {
         if matches!(self.phase, Phase::Waiting { probe, sent: true, .. } if probe.id == id && now < probe.deadline)
         {
             self.clear();
+        } else if let Phase::Dialog {
+            id: current,
+            answered,
+        } = &mut self.phase
+            && *current == id
+        {
+            // Hộp vẫn mở để tác giả chọn, nhưng trang đã sống lại.
+            *answered = true;
         }
     }
 
     fn expire(&mut self, id: u32, now: Instant) -> bool {
         if matches!(self.phase, Phase::Waiting { probe, .. } if probe.id == id && now >= probe.deadline)
         {
-            self.phase = Phase::Dialog(id);
+            self.phase = Phase::Dialog {
+                id,
+                answered: false,
+            };
             return true;
         }
         false
@@ -143,7 +159,7 @@ impl Activation {
     }
 
     fn is_showing(&self, id: u32) -> bool {
-        matches!(self.phase, Phase::Dialog(current) if current == id)
+        matches!(self.phase, Phase::Dialog { id: current, .. } if current == id)
     }
 }
 
@@ -162,6 +178,7 @@ impl super::Lifecycle {
         count: u32,
         reload: bool,
     ) -> Option<webview::Action> {
+        let answered = self.activation.page_recovered();
         let wanted = self.activation.dismiss(id)
             && reload
             && self.can_probe_on_activation()
@@ -169,7 +186,12 @@ impl super::Lifecycle {
             && self.reloaded == count;
         wanted.then(|| {
             self.hang.close();
-            self.webview.replace_on_request()
+            if answered {
+                // Trang sống thì tải lại như P-B17, để nó kịp lưu chữ vừa gõ trước khi mất.
+                webview::Action::Reload(self.reloaded)
+            } else {
+                self.webview.replace_on_request()
+            }
         })
     }
 }
@@ -855,6 +877,35 @@ mod tests {
             state.webview_failed(false, 2),
             Some(webview::Action::Reload(1))
         );
+    }
+
+    // Bất biến 1 của P-G51: trang trả lời muộn khi hộp còn mở thì nút tải lại, không hủy cửa sổ.
+    #[test]
+    fn g51_the_dialog_button_reloads_a_page_that_has_recovered() {
+        use super::super::Lifecycle;
+
+        for (answer, expected) in [
+            (0, webview::Action::Reload(0)),
+            // Câu trả lời của lượt khác không chứng tỏ gì về lượt này.
+            (1, webview::Action::Recreate(0)),
+        ] {
+            let mut state = Lifecycle::default();
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            state.activation.arm_pending().unwrap();
+            state.activation.send_pending(start).unwrap();
+            let count = state
+                .begin_activation_dialog(probe.id, probe.deadline)
+                .unwrap();
+            state
+                .activation
+                .acknowledge(probe.id + answer, probe.deadline + timeout());
+            assert!(state.activation.is_showing(probe.id));
+            assert_eq!(
+                state.replace_after_activation(probe.id, count, true),
+                Some(expected)
+            );
+        }
     }
 
     // Nghiệm thu P-B17, ca 3: đóng đã nhận vô hiệu hóa hạn và kết quả hộp cũ.

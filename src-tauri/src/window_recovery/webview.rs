@@ -19,6 +19,9 @@ pub(super) struct WebviewRecovery {
     pub(super) replacing: bool,
     /// Trang mở ở cửa sổ thay; trống là trang đầu.
     pub(super) page: Option<Url>,
+    /// Cửa sổ cũ đang thu nhỏ thì cửa sổ thay cũng thu nhỏ, không bật lên trước app khác.
+    #[cfg(windows)]
+    pub(super) minimized: bool,
 }
 
 impl WebviewRecovery {
@@ -42,6 +45,14 @@ impl WebviewRecovery {
         self.stuck = true;
         self.replacing = true;
         Action::Recreate(self.attempts)
+    }
+
+    /// Trang đã trả lời lúc hộp sự cố còn mở: hết kẹt, nên nút ở hộp tải lại như khi sập. Tải lại cho trang
+    /// kịp lưu chữ vừa gõ, còn hủy cửa sổ thì không.
+    pub(super) fn page_answered(&mut self) {
+        if !self.replacing {
+            self.stuck = false;
+        }
     }
 
     /// Cửa sổ thay mở lại đúng trang đang treo.

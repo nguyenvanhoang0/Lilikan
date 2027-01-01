@@ -4,12 +4,15 @@
   // Trang của bộ thử P-G51: báo tuyến và số lượt tự mở lại, trả lời câu hỏi của adapter như app thật.
   const { invoke, transformCallback } = window.__TAURI_INTERNALS__;
   const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
+  const generation = globalThis.__LILIKAN_ACTIVATION_GENERATION__ ?? 0;
   const report = async () => {
     const { reloaded } = await invoke("cfg_incident_get", { req: {} });
-    await emit("g51-test://page", { hash: location.hash, reloaded });
+    await emit("g51-test://page", { hash: location.hash, reloaded, generation });
   };
   window.sayAlive = () => void emit("g51-test://alive");
   window.addEventListener("hashchange", report);
+  // Như khung viết của app: chữ vừa gõ được lưu lúc trang rời đi.
+  window.keepTyping = () => window.addEventListener("pagehide", () => void emit("g51-test://doc", "pagehide"));
 
   // Ca 5: một Chương thật, lưu qua đúng lệnh của app.
   const call = (command, req) => invoke(command, { req });
@@ -48,6 +51,6 @@
       if (payload !== null) void emit("lilikan://window-activation-acknowledged", payload);
     }),
   });
-  await emit("lilikan://window-activation-ready", globalThis.__LILIKAN_ACTIVATION_GENERATION__ ?? 0);
+  await emit("lilikan://window-activation-ready", generation);
   await report();
 </script>

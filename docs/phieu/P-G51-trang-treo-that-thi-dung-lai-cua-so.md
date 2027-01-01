@@ -76,13 +76,14 @@ Tìm nguyên nhân trang treo.
 
 ## Bàn giao
 
-- **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/incident.rs`, `windows/environment.rs`, `window_state.rs`.
-- **Số đo ca 1** (WebView2 ở CI Windows, commit 0e86f38b): `Reload()` không cứu được trang `for (;;) {}`, chờ 30 giây vẫn kẹt. Cửa sổ mới hồi sau 0,3 đến 0,9 giây; từ lúc báo treo tới lúc hồi 33,2 giây, đúng hạn P-G42. Hai đường cũ chỉ gọi `Reload()`, nên suy ra ca 2 đến 5 đỏ trên mã cũ; không chạy riêng từng ca trên mã cũ.
+- **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/`, `window_state.rs`.
+- **Số đo ca 1** (WebView2 ở CI Windows, commit 0e86f38b): `Reload()` không cứu được trang `for (;;) {}`, chờ 30 giây vẫn kẹt. Cửa sổ mới hồi sau 0,3 đến 0,9 giây; từ lúc báo treo tới lúc hồi 33,2 giây, đúng hạn P-G42. Hai đường cũ chỉ gọi `Reload()`, nên suy ra ca 2 đến 5 đỏ trên mã cũ, chưa chạy riêng.
 - **Đã làm**
-  - Treo thật (tự mở lại) và nút «Mở lại giao diện» của P-B17 cùng dựng lại cửa sổ, ở địa chỉ đọc bằng `url()` trước khi hủy, hạn một giây. Nút không tính lượt và bật cờ đang thay cửa sổ.
+  - Treo thật (tự mở lại) và nút «Mở lại giao diện» của P-B17 cùng dựng lại cửa sổ, ở địa chỉ đọc bằng `url()` trước khi hủy, hạn một giây. Nút không tính lượt.
   - Treo hết lượt thì ra hộp sự cố; nút ở hộp dựng cửa sổ mới ở trang Thư viện.
+  - Trang đã hồi lúc hộp còn mở (trả lời muộn) thì nút ở cả hai hộp tải lại như trước, để trang kịp lưu chữ vừa gõ (bất biến 1). Cửa sổ đang thu nhỏ thì cửa sổ thay cũng thu nhỏ.
   - Sập (không phải treo) giữ nguyên đường tải lại của P-B16.
-- **Bộ thử:** `windows/stuck_page_tests.rs`, ca 1 đến 5 với trang treo thật, chỉ chạy ở CI Windows; ca 2, 4, 5 tự phát tín hiệu báo treo. Các ca chạy lần lượt: năm trang kẹt cùng lúc làm nghẽn máy CI. Ca đơn vị ở `hang.rs`, `activation.rs`. Ca 4b không áp dụng: không kết thúc tiến trình hiển thị.
+- **Bộ thử:** `windows/stuck_page_tests.rs`, ca 1 đến 5 với trang treo thật, chỉ chạy trên Windows; ca 2, 4, 5 tự phát tín hiệu báo treo. Các ca chạy lần lượt: năm trang kẹt cùng lúc làm nghẽn máy CI. Ca đơn vị ở `hang.rs`, `activation.rs`. Ca 4b không áp dụng: không kết thúc tiến trình hiển thị.
 - **Bộ thử cũ đổi kỳ vọng:** ba ca treo của P-G42 nhận «dựng lại cửa sổ» thay cho «tải lại»; `b17_second_launch_times_out_a_webview_that_holds_its_reply` chờ cửa sổ thay, vẫn kiểm không tính lượt.
 - **Tiến trình trình duyệt thoát** vẫn mở trang đầu như P-B16 (TL trả lời 1/1).
 - **Khác với tải lại:** cửa sổ mới không còn `sessionStorage`, nên vị trí cuộn không giữ, và dải «lần trước bị đóng đột ngột» có thể hiện lại một lần.

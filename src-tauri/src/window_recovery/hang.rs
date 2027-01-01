@@ -114,6 +114,7 @@ pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
         app.listen(event, move |_| {
             if let Ok(mut state) = handle.state::<WindowRecovery>().lifecycle.lock() {
                 state.hang.close();
+                state.webview.page_answered();
             }
         });
     }
@@ -291,6 +292,22 @@ mod tests {
         assert!(!state.webview.keeps_page());
         assert_eq!(state.webview.page, None);
         assert!(state.webview.keep_alive());
+    }
+
+    // Bất biến 1: trang hồi lại khi hộp sự cố còn mở thì nút ở hộp tải lại, để trang kịp lưu chữ vừa gõ.
+    #[test]
+    fn g51_a_page_that_recovers_behind_the_incident_window_is_reloaded() {
+        let mut state = Lifecycle::default();
+        for _ in 0..2 {
+            hang_once(&mut state, Instant::now());
+            // Câu trả lời muộn của trang cũ không hủy lượt thay cửa sổ đang chạy.
+            state.webview.page_answered();
+            assert!(state.webview.keeps_page());
+            state.webview.replacement_finished(true);
+        }
+        assert_eq!(hang_once(&mut state, Instant::now()), Action::Dialog);
+        state.webview.page_answered();
+        assert_eq!(state.webview.retry(), Action::Reload(3));
     }
 
     // Trang treo rồi sập sau khi đã thay cửa sổ: sập vẫn tải lại như P-B16.

@@ -69,6 +69,8 @@ impl Assets<Wry> for Page {
 struct Report {
     hash: String,
     reloaded: u32,
+    /// Thế hệ cửa sổ: còn 0 là cửa sổ ban đầu chỉ được tải lại.
+    generation: u32,
 }
 
 struct Desk {
@@ -80,9 +82,12 @@ struct Desk {
 }
 
 impl Desk {
+    fn main_window(&self) -> tauri::WebviewWindow {
+        self.app.get_webview_window(MAIN_WINDOW).unwrap()
+    }
+
     fn eval(&self, script: &str) {
-        let window = self.app.get_webview_window(MAIN_WINDOW).unwrap();
-        window.eval(script).unwrap();
+        self.main_window().eval(script).unwrap();
     }
 
     fn next_page(&self) -> Report {
@@ -179,6 +184,12 @@ fn g51_3_the_dialog_button_rescues_a_stuck_page() {
     run_case("button");
 }
 
+// Ca 3, bất biến 1: trang chỉ bận lâu rồi hồi lại lúc hộp còn mở thì không bị hủy, chữ vừa gõ kịp lưu.
+#[test]
+fn g51_3_the_dialog_button_reloads_a_page_that_has_recovered() {
+    run_case("recovered");
+}
+
 // Ca 4: treo lại ngay sau mỗi lần dựng.
 #[test]
 fn g51_4_a_page_that_keeps_hanging_ends_at_the_incident_window() {
@@ -197,6 +208,7 @@ fn check(case: &str, desk: &Desk) {
         "reload" => check_reload(desk),
         "automatic" => check_automatic(desk),
         "button" => check_button(desk),
+        "recovered" => check_recovered(desk),
         "repeated" => check_repeated(desk),
         "saving" => check_saving(desk),
         case => panic!("unknown case {case}"),
@@ -216,7 +228,7 @@ fn check_reload(desk: &Desk) {
 }
 
 fn check_automatic(desk: &Desk) {
-    let window = desk.app.get_webview_window(MAIN_WINDOW).unwrap();
+    let window = desk.main_window();
     window
         .set_position(tauri::PhysicalPosition::new(30, 20))
         .unwrap();
@@ -233,7 +245,7 @@ fn check_automatic(desk: &Desk) {
     assert!(started.elapsed() >= limit, "a busy page must get its time");
     desk.check_answers();
     wait_for("the new window is where the old one was", || {
-        let window = desk.app.get_webview_window(MAIN_WINDOW).unwrap();
+        let window = desk.main_window();
         window.is_visible().unwrap() && bounds(&window) == before
     });
 }
@@ -246,8 +258,7 @@ fn bounds(window: &tauri::WebviewWindow) -> String {
     )
 }
 
-fn check_button(desk: &Desk) {
-    desk.hang();
+fn open_dialog(desk: &Desk) {
     activate_existing(&desk.app);
     wait_for("the dialog opens", || {
         let (sender, visible) = mpsc::channel();
@@ -256,12 +267,37 @@ fn check_button(desk: &Desk) {
         });
         visible.recv_timeout(LIMIT).unwrap()
     });
+}
+
+fn check_button(desk: &Desk) {
+    desk.hang();
+    open_dialog(desk);
     let started = Instant::now();
     desk.choose("incident-unresponsive-", "reload");
     let page = desk.next_page();
     desk.measure("button", "recovered", started);
     assert_eq!((page.hash.as_str(), page.reloaded), (ROUTE, 0));
     desk.check_answers();
+}
+
+fn check_recovered(desk: &Desk) {
+    desk.check_answers();
+    // Bận quá hạn 3 giây của hộp, rồi trả lời muộn.
+    desk.eval("for (const end = Date.now() + 8000; Date.now() < end; ) {}");
+    open_dialog(desk);
+    desk.check_answers();
+    wait_for("the late answer reaches the adapter", || {
+        let recovery = desk.app.state::<WindowRecovery>();
+        let state = recovery.lifecycle.lock().unwrap();
+        state.activation.page_recovered()
+    });
+    desk.eval("window.keepTyping()");
+    desk.choose("incident-unresponsive-", "reload");
+    let page = desk.next_page();
+    assert_eq!((page.hash.as_str(), page.reloaded), (ROUTE, 0));
+    assert_eq!(page.generation, 0, "the window must not be replaced");
+    let flushed = desk.docs.recv_timeout(LIMIT).unwrap();
+    assert_eq!(flushed, "pagehide");
 }
 
 fn check_repeated(desk: &Desk) {
@@ -272,7 +308,15 @@ fn check_repeated(desk: &Desk) {
         let page = desk.next_page();
         desk.measure("repeated", "recovered", started);
         assert_eq!((page.hash.as_str(), page.reloaded), (ROUTE, attempt));
+        assert_eq!(page.generation, attempt);
+        if attempt == 1 {
+            // Lượt sau treo khi cửa sổ đang thu nhỏ: cửa sổ thay không được bật lên.
+            desk.main_window().minimize().unwrap();
+        }
     }
+    wait_for("the replacement stays minimized", || {
+        desk.main_window().is_minimized().unwrap()
+    });
     desk.hang();
     desk.on_main(rescue);
     let started = Instant::now();
@@ -375,9 +419,12 @@ fn g51_stuck_page_child() {
                 app,
                 directory.join("data"),
                 crate::state::HomeFolders::default(),
-                Box::new(|| None),
-                Box::new(|| None),
-                Box::new(|| None),
+                crate::Pickers {
+                    folder: Box::new(|| None),
+                    zip: Box::new(|| None),
+                    image: Box::new(|| None),
+                    save: Box::new(|_| None),
+                },
                 Instant::now(),
             )?;
             app.manage(WindowMemory::load(&directory)?);

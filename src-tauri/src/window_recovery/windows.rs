@@ -184,8 +184,11 @@ pub(super) fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
 
 // Bỏ cửa sổ cũ; sự kiện `Destroyed` của nó gọi `recreate`.
 fn make_way<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>) {
-    // Cửa sổ thay thế đứng đúng chỗ cửa sổ này.
+    // Cửa sổ thay thế đứng đúng chỗ cửa sổ này, đang thu nhỏ thì cũng thu nhỏ.
     crate::window_state::remember(app);
+    if let Ok(mut state) = app.state::<WindowRecovery>().lifecycle.lock() {
+        state.webview.minimized = window.is_minimized().unwrap_or(false);
+    }
     if window.destroy().is_err() {
         replacement_failed(app);
     }
@@ -308,12 +311,22 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 return;
             }
             if let Some(window) = window {
-                if let Ok(mut state) = handle.state::<WindowRecovery>().lifecycle.lock() {
-                    state.webview.replacement_finished(true);
-                }
+                let minimized =
+                    handle
+                        .state::<WindowRecovery>()
+                        .lifecycle
+                        .lock()
+                        .is_ok_and(|mut state| {
+                            state.webview.replacement_finished(true);
+                            std::mem::take(&mut state.webview.minimized)
+                        });
                 watch(&window);
                 crate::window_state::restore(&window);
                 let _ = window.show();
+                if minimized {
+                    // Sau `show()`: cửa sổ vốn phóng to mà thu nhỏ trước thì `show()` phóng to nó lại.
+                    let _ = window.minimize();
+                }
                 resume_activation(&handle);
                 #[cfg(test)]
                 if let Some(control) = handle.try_state::<ReplacementControl>() {
