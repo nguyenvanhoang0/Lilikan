@@ -390,6 +390,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-380 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Màn tắt ghi (#1714) nói nhật ký không rời máy «trừ khi bạn bật» đưa vào bản sao lưu, mà mục đó bật sẵn; sửa câu và P-F51 `:120` trước khi gộp | mở |
 | MD-381 | 🟠 | Mở app tới chữ đầu tiên | Viết Chương 2, mở Chương 1 để tra rồi đóng app: mở lại vào Chương 1, «Trở lại vùng viết» cũng ghi Chương 1, gõ luôn là vào nhầm Chương; có từ P-E68; nên thêm ca mở lại app vào P-F39 cạnh 11b | mở |
 | MD-382 | 🟡 | Mở app tới chữ đầu tiên | Nháp chưa đặt tên: câu đầu hiện lại bằng chữ lớn, xuống tới ba dòng, đẩy dòng đang gõ tụt 42 px hai lần; nên giữ tên mờ trên một dòng, vào P-F94 cạnh hàng 26 | mở |
+| MD-383 | 🟠 | Cần xử lý | Bỏ qua một mâu thuẫn của một dữ kiện thì mâu thuẫn khác của chính dữ kiện đó, hay mốc thứ hai bị mất, không được báo nữa (thử ở lõi): lõi chỉ nhớ loại lý do, không nhớ căn cứ; P-G13 dùng lại hàm này; nên thêm ca cạnh ca 8 của P-G13 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
