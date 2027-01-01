@@ -185,8 +185,25 @@ const WHOLE_PARAGRAPH: [(usize, Option<Named<'_>>); 3] = [
 
 #[test]
 fn enter_at_the_start_moves_the_whole_paragraph() {
-    // Ca 2.
-    run("split_at_start", &[&WHOLE_PARAGRAPH]);
+    // Ca 2. Trình soạn nay để câu văn giữ ID (P-G63, Phần 2), nên tên không phải dời.
+    run("split_at_start", &[&[]]);
+    // Dạng trước P-G63, còn trong kho đang dùng và khi khôi phục mốc: câu văn mang ID mới.
+    let body = [
+        ("p0", "Mở đầu."),
+        ("p1", "Hạnh chờ. Hạnh ngủ."),
+        ("p2", "Hết."),
+    ];
+    check(
+        &body,
+        &[("p1", "Hạnh", 0), ("p1", "Hạnh", 1)],
+        &[
+            ("p0", "Mở đầu."),
+            ("p1", ""),
+            ("new1", "Hạnh chờ. Hạnh ngủ."),
+            ("p2", "Hết."),
+        ],
+        &[Some(("new1", "Hạnh", 0)), Some(("new1", "Hạnh", 1))],
+    );
 }
 
 #[test]
