@@ -583,7 +583,7 @@ pub(super) fn key_after(
 }
 
 /// Khóa của Chương cuối đang thấy trong Quyển. Bên gọi đã kiểm Quyển còn hoạt động.
-fn last_key_in_volume(
+pub(super) fn last_key_in_volume(
     conn: &Connection,
     context_id: ContextId,
     volume_id: VolumeId,
@@ -599,7 +599,7 @@ fn last_key_in_volume(
     )?)
 }
 
-fn previous_key(
+pub(super) fn previous_key(
     conn: &Connection,
     context_id: ContextId,
     excluded: Option<ChapterId>,

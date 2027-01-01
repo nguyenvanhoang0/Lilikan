@@ -1,6 +1,6 @@
 //! Ghi thiết lập nghiệp vụ riêng của một Truyện hoặc Quyển (P-C40).
 
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ts_rs::TS;
@@ -51,6 +51,15 @@ pub fn cfg_scope_set(
     req: CfgScopeSetReq,
     now: UtcMs,
 ) -> Result<CfgScopeSetRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| set_scope_setting(tx, req, now))
+}
+
+/// Như [`cfg_scope_set`] trong giao dịch của bên gọi, ví dụ lượt nhập tệp tạo Truyện mới.
+pub(in crate::foundation) fn set_scope_setting(
+    tx: &Transaction<'_>,
+    req: CfgScopeSetReq,
+    now: UtcMs,
+) -> Result<CfgScopeSetRes, AppError> {
     validate(&req)?;
     let catalog = catalog()?;
     let CfgScopeSetReq {
@@ -61,61 +70,59 @@ pub fn cfg_scope_set(
     } = req;
     let id = target.id();
     let payload = json!({ "op_id": op_id, "key": key, "value": value });
-    vault.write(DbFile::Workspace, |tx| {
-        let path = scope_path(tx, target)?;
-        let recorded: Option<(Option<[u8; 16]>, String)> = tx
-            .query_row(
-                "SELECT object_id, payload FROM core_events
-                 WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
-                params![SETTING_CHANGED, op_id.0.to_string()],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        if let Some((object_id, recorded)) = recorded {
-            if object_id != Some(*id.as_bytes()) || decode::<Value>(&recorded)? != payload {
-                return Err(AppError::new("conflict.state")
-                    .with_detail("Operation ID was used for another change"));
-            }
-        } else {
-            let changed = if value.is_null() {
-                tx.execute(
-                    "DELETE FROM scope_settings
-                     WHERE target_id = ?1 AND target_kind = ?2 AND setting_key = ?3",
-                    params![id.as_bytes(), target.kind(), key],
-                )?
-            } else {
-                tx.execute(
-                    "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
-                     VALUES (?1, ?2, ?3, ?4, ?5)
-                     ON CONFLICT (target_id, setting_key) DO UPDATE SET
-                         value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
-                     WHERE scope_settings.value <> excluded.value",
-                    params![id.as_bytes(), target.kind(), key, value.to_string(), now],
-                )?
-            };
-            if changed != 0 {
-                append_core_event(
-                    tx,
-                    &NewCoreEvent {
-                        event_kind: SETTING_CHANGED,
-                        scope_id: Some(path.scope_id()),
-                        context_id: None,
-                        object_id: Some(id),
-                        object_kind: Some(target.kind()),
-                        payload: Some(&payload),
-                    },
-                    now,
-                )?;
-            }
+    let path = scope_path(tx, target)?;
+    let recorded: Option<(Option<[u8; 16]>, String)> = tx
+        .query_row(
+            "SELECT object_id, payload FROM core_events
+             WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
+            params![SETTING_CHANGED, op_id.0.to_string()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    if let Some((object_id, recorded)) = recorded {
+        if object_id != Some(*id.as_bytes()) || decode::<Value>(&recorded)? != payload {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Operation ID was used for another change"));
         }
-        let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
-            .settings
-            .remove(&key)
-            .ok_or_else(|| {
-                AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
-            })?;
-        Ok(CfgScopeSetRes { value, source })
-    })
+    } else {
+        let changed = if value.is_null() {
+            tx.execute(
+                "DELETE FROM scope_settings
+                 WHERE target_id = ?1 AND target_kind = ?2 AND setting_key = ?3",
+                params![id.as_bytes(), target.kind(), key],
+            )?
+        } else {
+            tx.execute(
+                "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT (target_id, setting_key) DO UPDATE SET
+                     value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
+                 WHERE scope_settings.value <> excluded.value",
+                params![id.as_bytes(), target.kind(), key, value.to_string(), now],
+            )?
+        };
+        if changed != 0 {
+            append_core_event(
+                tx,
+                &NewCoreEvent {
+                    event_kind: SETTING_CHANGED,
+                    scope_id: Some(path.scope_id()),
+                    context_id: None,
+                    object_id: Some(id),
+                    object_kind: Some(target.kind()),
+                    payload: Some(&payload),
+                },
+                now,
+            )?;
+        }
+    }
+    let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
+        .settings
+        .remove(&key)
+        .ok_or_else(|| {
+            AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
+        })?;
+    Ok(CfgScopeSetRes { value, source })
 }
 
 /// Chỉ khóa đã có phần đọc mới ghi được. Mở thêm khóa thì thêm phép kiểm giá trị của khóa đó ở đây.

@@ -71,36 +71,7 @@ impl Manuscript {
     ///
     /// `drop_blank` bỏ dòng trống giữa các đoạn: một dòng thì bỏ, từ hai dòng liền nhau thì còn một.
     pub fn chapter_content(&self, chapter: &SplitChapter, drop_blank: bool) -> DocContent {
-        let mut notes = Vec::new();
-        let mut content = Vec::new();
-        for title in &chapter.titles {
-            let Some(block) = self.blocks.get(title.block) else {
-                continue;
-            };
-            if title.keep_text {
-                content.push(node(block, BlockKind::Paragraph, &mut notes));
-            } else {
-                // Tên không chứa được số chú thích, nhưng chữ của chú thích vẫn phải còn.
-                inline_nodes(&block.content, &mut notes);
-            }
-        }
-        let mut blanks = 0;
-        for block in self.chapter_blocks(chapter) {
-            if block.kind == BlockKind::PageBreak {
-                continue;
-            }
-            blanks = if is_blank_line(block) { blanks + 1 } else { 0 };
-            if !drop_blank || blanks == 0 || blanks == 2 {
-                content.push(node(block, block.kind, &mut notes));
-            }
-        }
-        for (index, note) in notes.iter().enumerate() {
-            self.append_note(index + 1, *note, &mut content);
-        }
-        if content.is_empty() {
-            content.push(paragraph(Vec::new()));
-        }
-        DocContent { content }
+        merged_content(&[(self, chapter)], drop_blank)
     }
 
     /// Khối trong thân Chương, bỏ đoạn rỗng và ngắt trang ở hai đầu.
@@ -133,6 +104,73 @@ impl Manuscript {
             }
             content.push(paragraph(inline));
         }
+    }
+}
+
+/// Nội dung của các Chương gộp làm một, theo thứ tự. Dòng tên của các Chương từ thứ hai thành đoạn
+/// chữ, để gộp không mất chữ nào. Còn lại như [`Manuscript::chapter_content`].
+pub fn merged_content(parts: &[(&Manuscript, &SplitChapter)], drop_blank: bool) -> DocContent {
+    let mut notes = Vec::new();
+    // Tệp của từng chú thích: các Chương gộp có thể đến từ nhiều tệp.
+    let mut note_files: Vec<&Manuscript> = Vec::new();
+    let mut content = Vec::new();
+    for (index, (file, chapter)) in parts.iter().enumerate() {
+        for title in &chapter.titles {
+            let Some(block) = file.blocks.get(title.block) else {
+                continue;
+            };
+            if title.keep_text || index > 0 {
+                content.push(node(block, BlockKind::Paragraph, &mut notes));
+            } else {
+                // Tên không chứa được số chú thích, nhưng chữ của chú thích vẫn phải còn.
+                inline_nodes(&block.content, &mut notes);
+            }
+        }
+        let mut blanks = 0;
+        for block in file.chapter_blocks(chapter) {
+            if block.kind == BlockKind::PageBreak {
+                continue;
+            }
+            blanks = if is_blank_line(block) { blanks + 1 } else { 0 };
+            if !drop_blank || blanks == 0 || blanks == 2 {
+                content.push(node(block, block.kind, &mut notes));
+            }
+        }
+        note_files.resize(notes.len(), file);
+    }
+    for (index, (note, file)) in notes.iter().zip(note_files).enumerate() {
+        file.append_note(index + 1, *note, &mut content);
+    }
+    if content.is_empty() {
+        content.push(paragraph(Vec::new()));
+    }
+    DocContent { content }
+}
+
+impl DocContent {
+    /// Chữ đầu Chương để xem trước, tối đa `limit` ký tự; mỗi khối một dòng, dòng trống giữ nguyên.
+    pub fn excerpt(&self, limit: usize) -> String {
+        let mut text = String::new();
+        let mut left = limit;
+        for (index, node) in self.content.iter().enumerate() {
+            let inline = match node {
+                Node::Paragraph { content, .. } | Node::Heading { content, .. } => content,
+                Node::SceneBreak => &Vec::new(),
+            };
+            let parts = inline.iter().map(|node| match node {
+                InlineNode::Text { text, .. } => text.as_str(),
+                InlineNode::HardBreak => "\n",
+            });
+            let line = (index > 0).then_some("\n");
+            for character in line.into_iter().chain(parts).flat_map(str::chars) {
+                if left == 0 {
+                    return text;
+                }
+                text.push(character);
+                left -= 1;
+            }
+        }
+        text
     }
 }
 

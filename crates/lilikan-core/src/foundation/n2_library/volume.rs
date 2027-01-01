@@ -114,27 +114,33 @@ pub fn lib_volume_create_with_hooks(
                 reused: true,
             });
         }
-        let sort_key = insert_volume(tx, volume_id, req.story_id, now)?;
-        record_changes(
-            tx,
-            req.op_id,
-            context_id,
-            "volume_add",
-            &[Change {
-                object_id: volume_id.0,
-                kind: "volume",
-                before: None,
-                after: Some(json!({ "sort_key": sort_key })),
-                neighbors: None,
-            }],
-            now,
-        )?;
-        publish_creation(tx, req.op_id, req.story_id, context_id, "volume", now)?;
+        add_volume(tx, req.op_id, (req.story_id, context_id), now)?;
         Ok(LibVolumeCreateRes {
             volume_id,
             reused: false,
         })
     })
+}
+
+/// Thêm Quyển trống ở cuối, kèm lịch sử và sự kiện; mã lượt là ID Quyển.
+pub(super) fn add_volume(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    (story_id, context_id): (StoryId, ContextId),
+    now: UtcMs,
+) -> Result<VolumeId, AppError> {
+    let volume_id = VolumeId(op_id.0);
+    let sort_key = insert_volume(tx, volume_id, story_id, now)?;
+    let change = Change {
+        object_id: volume_id.0,
+        kind: "volume",
+        before: None,
+        after: Some(json!({ "sort_key": sort_key })),
+        neighbors: None,
+    };
+    record_changes(tx, op_id, context_id, "volume_add", &[change], now)?;
+    publish_creation(tx, op_id, story_id, context_id, "volume", now)?;
+    Ok(volume_id)
 }
 
 /// Tạo Quyển trống ở cuối danh sách, trả khóa thứ tự để bên gọi ghi lịch sử.
@@ -238,7 +244,7 @@ fn previous_delete(
     Ok(None)
 }
 
-fn delete_volume(
+pub(super) fn delete_volume(
     tx: &Transaction<'_>,
     req: &LibVolumeDeleteReq,
     now: UtcMs,

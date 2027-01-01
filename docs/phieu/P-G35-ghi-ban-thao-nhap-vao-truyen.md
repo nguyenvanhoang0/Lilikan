@@ -90,7 +90,8 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 ## Tiến độ
 
 - [x] Đọc tệp: ca 5b, 5c (phần đọc), 7c, 7d; bộ đếm tiếng đọc tệp ca mẫu của editor
-- [ ] Ghi vào kho: ca 1 đến 5, 6, 7, 7b, 8 đến 13
+- [x] Lõi: xem trước, ghi vào kho, bỏ lượt nhập (ca 1 đến 9, 13; phần đích ở Lưu trữ của ca 10)
+- [ ] Lõi: ca 11 (tìm, sao lưu), ca 10 kho chỉ đọc, ca 12 phần khung khác chờ khóa, ca 8 hết đĩa
 - [ ] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -105,32 +106,44 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 ## Bàn giao
 
-**Dừng giữa chừng 1/1, phiên 010223-14748**, vì ngữ cảnh ước đã quá mốc 150k. Đã đọc 8/8. Chưa có gì ghi vào kho, chưa có lệnh.
+**Dừng giữa chừng 1/1, phiên 010423-22565**, vì ngữ cảnh đã quá mốc 150k. Đã đọc 8/8. Lõi chạy được, **chưa có lệnh Tauri nào**, chưa xin duyệt.
 
-**Đã xong** (`n1_vault/manuscript/`, `export/naming.rs`)
+**Đã xong**
 
-| Ca | Bộ thử | Trên mã cũ |
-|---|---|---|
-| 5b | `names_untitled_files_after_the_file`, `orders_files_by_number` | đỏ |
-| 5c | `drops_blank_lines_between_paragraphs` | đỏ khi tắt phần bỏ dòng |
-| 7c | `counts_joined_numbers_as_a_range` | đỏ |
-| 7d | `reads_back_every_prefix_it_writes` | hàm mới |
-| Đếm tiếng | `matches_the_editor_cases` | hồi quy |
+- Đọc tệp (phiên 010223-14748): ca 5b, 5c, 7c, 7d, bộ đếm tiếng.
+- `n2_library/file_import/`: `vault_file_import_preview`, `vault_file_import`, `vault_file_import_discard`. Đọc, kiểm, nén ngoài giao dịch; ghi bằng `run_job` với đúng một lô.
 
-- `chapter_content(chapter, drop_blank)` nhận `drop_blank_paragraphs`. `blank_paragraphs(files, split)` trả `present`, `suggest_drop` cho `has_blank_paragraphs`, `suggest_drop_blank`.
-- `read_prefix` là hàm duy nhất đọc dấu tệp xuất. `NT-` thiếu số (`NT-Hội`) nay là tệp thường.
-- Một tệp không tên thì Chương vẫn chưa tên: tên tệp là tên Truyện (ca 1).
-- Hai kỳ vọng cũ của P-G34, P-G67 đổi theo ca 5b.
+| Ca | Bộ thử ở `file_import/tests.rs` |
+|---|---|
+| 1, 13 | `imports_sixty_chapters_into_a_new_story` |
+| 2, 3, 6 | `places_chapters_at_every_destination` |
+| 4, 4b, 4c | `keeps_or_drops_the_volumes_of_the_file` |
+| 4d | `discards_exactly_what_the_import_made`, `refuses_to_discard_touched_items` |
+| 5, 7, 7b | `writes_what_the_author_changed` |
+| 5c | `blank_lines_follow_the_preview` |
+| 8, 9 | `an_interrupted_import_leaves_nothing_behind`, `cancelling_between_chapters_rolls_back` |
+| 10 (Lưu trữ), bất biến 3 | `refuses_a_changed_file_and_an_archived_story` |
+| 12 | `writes_three_thousand_chapters`, chạy tay: đọc và nén 0,34 giây, giữ khóa ghi 1,26 giây |
 
-**Phiên kế, hướng đã dò, chưa viết**
+Hàm mới nên các ca này không biên dịch được trên mã cũ.
 
-- N4: cạnh `initialize` thêm đường tạo v1 có `label`, `save_kind = 'import'`, `is_content_write = 1`, `last_content_write_utc_ms`. `retention/storage.rs` đã giữ mọi mốc khác `auto`, `session_end`, nên không cần ghim.
-- N3: `create_new_doc` nhận blob đã dựng. `ContentBlob::from_content` kiểm schema và băm được ngoài giao dịch, nhưng `store` nén zstd **trong** giao dịch: phải tách phần nén ra cho ca 12.
-- N2: dùng `create_new_story`, `insert_volume`, `insert_chapter` (nay luôn loại `main`), `link_main_doc`, `place_draft`. `key_after` hỏi kho mỗi Chương; `sort_key_between(khóa cuối, None)` dài dần, đo ở 3.000 Chương.
-- Một giao dịch: `run_job` với đúng một lô `Done`, tự kiểm cờ hủy giữa các Chương, ghi `import_receipts` trong lô đó. Ở adapter, `Jobs::start` như `vault_import`.
-- Bỏ lượt nhập: `n1_vault::archive::archive` như `delete_volume`.
-- P-F13, P-G69 chưa gộp lúc này: ngoại truyện thành Chương thường và kể ra; số của Chương đầu để bên gộp sau nối. P-G67 đã gộp nên phải tạo loại `unnumbered`.
+**Phiên kế**
 
-**Đọc ngoài mục lục:** `manuscript/`, `n4_versions/{mod,content,create}.rs`, `n2_library/{story,volume,storage,structure}.rs`, để dò đường ghi.
+1. `src-tauri`: ba lệnh và hộp chọn nhiều tệp ở `state.rs`, `main.rs`. `Jobs::start` như `vault_import`, `identity` là cả yêu cầu. Xong việc thì gọi `fill_wiki_defaults`, `recheck_stories`. Lệnh bỏ lượt nhập truyền `VOLUME`, `NARRATIVE` của `module_hooks`. `FileImportPreviewReq` và `VaultFileImportDiscard{Req,Res}` chưa xuất kiểu TS, vì `check_generated_ts.py` đòi lệnh có trước.
+2. `lenh_nen_v0.toml`, dòng ở đặc tả 02/12 §6.
+3. Các ca còn thiếu ở Tiến độ.
 
-**Câu hỏi cho TL:** số ở tên tệp («12 - Bến sớm») có tính là số gốc để báo trùng, báo nhảy không? Đang bỏ, không tính.
+**Cách làm cần người duyệt để ý**
+
+- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ riêng, trong cùng giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện. Quyển trống bị xóa như luật sẵn có.
+- «Phần đầu» của một Quyển thành bản thảo trong Quyển đó; ngoài Quyển thì ở cấp Truyện.
+- Gộp Chương giữ dòng tên của Chương bị gộp thành đoạn chữ.
+- Ngoài Phạm vi sửa: `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
+- P-F13, P-G69 chưa gộp: ngoại truyện là Chương thường, số của Chương đầu để bên gộp sau nối.
+
+**Đọc ngoài mục lục:** `manuscript/`, `n4_versions/{mod,content,storage,create}.rs`, `n2_library/{story,volume,narrative,structure,storage,archive_commands}.rs`, `n1_vault/archive.rs`, để nối đường ghi và Lưu trữ.
+
+**Câu hỏi cho TL**
+
+1. Số ở tên tệp («12 - Bến sớm») có tính là số gốc để báo trùng, báo nhảy không? Đang không tính.
+2. Bỏ lượt nhập 60 Chương ngoài Quyển hiện thành 60 mục ở Lưu trữ. Có cần gom thành một mục không? Gom thì đường khôi phục Chương hiện có phải sửa.

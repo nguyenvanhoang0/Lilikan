@@ -29,6 +29,8 @@ pub use draft_moves::{
 mod drafts;
 pub use drafts::*;
 mod empty_items;
+mod file_import;
+pub use file_import::*;
 mod images;
 mod progress;
 mod progress_commands;
