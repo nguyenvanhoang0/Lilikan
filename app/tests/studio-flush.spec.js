@@ -529,7 +529,7 @@ test("P-F88 case 16: copying an old version with unknown blocks gives the readab
   await page.locator('[data-tool-button="versions"]').click();
   const column = page.locator("[data-studio-body] > aside");
   await button(column, "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
   await editor(page).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Thêm.");

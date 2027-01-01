@@ -348,7 +348,7 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
   );
 });
 
-for (const name of ["Thôi", "Đóng"])
+for (const name of ["Hủy", "Đóng"])
   test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
     page,
   }) => {
@@ -363,7 +363,7 @@ for (const name of ["Thôi", "Đóng"])
     await typesAtCaret(page);
   });
 
-test("P-F88 clicking «Thay khung phụ đang mở» keeps the caret (23)", async ({
+test("P-F88 clicking «Thay khung Phụ đang mở» keeps the caret (23)", async ({
   page,
 }) => {
   await openStudio(page);
@@ -374,7 +374,7 @@ test("P-F88 clicking «Thay khung phụ đang mở» keeps the caret (23)", asyn
   const asked = page.getByRole("dialog", {
     name: "Không đủ chỗ để mở thêm khung",
   });
-  await button(asked, "Thay khung phụ đang mở").click();
+  await button(asked, "Thay khung Phụ đang mở").click();
   await expect(named(page, "Hạnh")).toBeVisible();
   await expect(cells(page)).toHaveCount(2);
   await typesAtCaret(page);
