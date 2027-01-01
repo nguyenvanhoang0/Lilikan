@@ -32,7 +32,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | TL nhận: P-E91 (dời nhiều Chương), P-A99, P-F05 Phần 2 (chia Chương); gộp Chương để sau bản đầu |
 | MD-23 | 🔴 | Ghi ý, tìm lại, dùng ý | Lỡ bấm Esc hay × ở hộp «Ghi ý» thì mất cả đoạn đang ghi, không lấy lại được | đã sửa 30/12: P-F11 |
 | MD-24 | 🟠 | Ghi ý, tìm lại, dùng ý | Mở «Ghi ý» rồi gõ ngay: con trỏ ở nút ×, chữ đầu mất, dấu cách đóng luôn hộp; mọi hộp có ô nhập đều dễ gặp | đã sửa 30/12: P-F11 |
-| MD-25 | 🟠 | Ghi ý, tìm lại, dùng ý | Tìm ý chỉ khớp một cụm liền nhau: «thư ông Sáu» không ra ý có cả hai chữ đó | TL nhận: P-G02 |
+| MD-25 | 🟠 | Ghi ý, tìm lại, dùng ý | Tìm ý chỉ khớp một cụm liền nhau: «thư ông Sáu» không ra ý có cả hai chữ đó | đã sửa 31/12: P-G02 |
 | MD-26 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi ở Thư viện không đưa vào Truyện được; lõi có sẵn chép, dùng chung nhưng chưa phiếu nào nối | đã sửa 30/12: P-F12 |
 | MD-27 | 🟠 | Ghi ý, tìm lại, dùng ý | Trang Ý tưởng không gắn được ý vào nháp rời ở Thư viện | đã sửa 30/12: P-F12 |
 | MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | đã sửa 30/12: P-F11 |
@@ -100,9 +100,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | TL nhận: Kế hoạch đợt 5 và 6 |
 | MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K23 (nguồn; màn ở MD-236) |
 | MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | đã sửa 30/12: P-K18 (lõi) |
-| MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | chờ chủ dự án (câu 30/12 0515) |
-| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | TL nhận: P-G16 |
-| MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | TL nhận: P-G16 |
+| MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | TL nhận: P-G57 |
+| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | đã sửa ở lõi 31/12: P-G16; dòng riêng trên màn: P-F43 |
+| MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | đã sửa 31/12: P-G16 |
 | MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | TL nhận: P-F43 |
 | MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | TL nhận: P-F43 |
 | MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | TL nhận: P-F43 |
@@ -204,7 +204,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-194 | 🟠 | Cấu trúc Truyện | Cắt một cảnh đã viết sang Chương khác thì cảnh thành «Cần gắn lại», liên kết tên mất hết; nên thêm một dòng vào P-A99 trước khi có người nhận | TL nhận: P-A99 (phần chuyển neo dùng chung), P-G45 (lệnh chuyển đoạn) |
 | MD-195 | 🟠 | Ghi ý, tìm lại, dùng ý | Cột Ý tưởng cạnh bản văn chỉ hiện dòng đầu; đọc trọn ý hay đánh dấu «Đã dùng» phải rời trang viết; nên thêm vào P-F45 trước khi có người nhận | TL nhận: P-F45 hàng 17 |
 | MD-196 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi lúc đang viết bị giữ trong Truyện đó: không chép sang Truyện khác, không về Thư viện được; lõi có sẵn, màn chưa cho, chưa có phiếu | TL nhận: P-F38 Phần 2 |
-| MD-197 | 🟠 | Ghi ý, tìm lại, dùng ý | Không có bộ lọc «Chưa sử dụng»; «Chưa gắn» bỏ sót mọi ý ghi lúc viết vì chúng được gắn sẵn | TL nhận: P-G02 ca 7b |
+| MD-197 | 🟠 | Ghi ý, tìm lại, dùng ý | Không có bộ lọc «Chưa sử dụng»; «Chưa gắn» bỏ sót mọi ý ghi lúc viết vì chúng được gắn sẵn | đã sửa 31/12: P-G02 |
 | MD-198 | 🟠 | Ghi ý, tìm lại, dùng ý | Không để ý riêng cho một Quyển được (đã chốt ở TH); lõi có sẵn, chưa phiếu, chưa đợt nào nhận | TL nhận: Kế hoạch đợt 6 |
 | MD-199 | 🟡 | Ghi ý, tìm lại, dùng ý | Không đặt được tên cho ý; lõi có sẵn, màn không có ô | TL nhận: P-F45 hàng 9b |
 | MD-200 | 🟡 | Ghi ý, tìm lại, dùng ý | Dán đoạn thoại nhiều dòng vào ô ghi ý nhanh thì các dòng dính thành một, không báo | TL nhận: P-F45 hàng 18 |
@@ -297,7 +297,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
 | MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
 | MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 |
-| MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | mở |
+| MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | đã sửa 31/12: P-F70 |
 | MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | mở |
 | MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | TL nhận: P-F88 hàng 21, P-A90 ca 14 |
 | MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | TL nhận: P-F88 hàng 22 |
@@ -339,12 +339,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-329 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo câu hỏi ở Chương 14 rồi ghi manh mối ở Chương 4: lõi từ chối vì trước chỗ bắt đầu, không nói lý do; lõi có hàm lùi chỗ bắt đầu mà chưa phiếu nào nối vào; P-F34 hàng 12 cũng vấp | TL nhận: P-F34 |
 | MD-330 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi người giữ một điều: loại Minh thì quên đã loại Dũng, nhắc lại «không phải Dũng» bị gọi là «Nói bừa mà đúng»; nghi hai người cũng mất một; nên thêm hai ca vào P-G54 | TL nhận: P-G54 |
 | MD-331 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chương hồi tưởng tính theo số Chương: Lan thời trẻ bị coi là đã biết, lời thật lòng thành «Nói dối»; chốt câu 35 mới có Dữ kiện nhận, Mệnh đề chưa | mở; chờ chủ dự án, Kế hoạch mục 4 câu 52 |
-| MD-332 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ mà vẫn cắt bản ghi theo số Chương: ghi ở một Chương hồi tưởng thì cả Truyện đọc sai; truyện hai mạch xen kẽ đang đúng thành sai; sửa cùng vòng 2 của phiếu | mở |
-| MD-333 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chia Chương (P-A99 ca 6c) chuyển biên cuối của dữ kiện như của quan hệ: mọi điều đổi ở Chương bị chia thành «Cần đối chiếu»; phiếu đang `san_sang`, sửa trước khi có người nhận | mở |
-| MD-334 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường nhiều điều: hồ sơ có «con dao, đèn bão», thêm «lá thư» từ Chương 3 thì hai món kia biến mất (lõi, đã thử) | mở |
-| MD-335 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | «Trước truyện» ở ô Hiệu lực từ (P-E44) ghi đè giá trị chung của hồ sơ, nên đổi cả các Chương trong truyện; ở Quan hệ cùng chữ này nghĩa ngược lại | mở |
-| MD-336 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Quên chọn «Chỉ trong Chương này» thì hộp Sửa không đổi lại được: lõi từ chối, hoặc các Chương sau thành trống; chiều ngược lại ra «Cần đối chiếu» | mở |
-| MD-337 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ Dùng chung ở Wiki × Timeline chỉ có câu «chưa ghi được», thiếu nút «Sao chép để chỉnh riêng» như ở Quan hệ | mở |
+| MD-332 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ mà vẫn cắt bản ghi theo số Chương: ghi ở một Chương hồi tưởng thì cả Truyện đọc sai; truyện hai mạch xen kẽ đang đúng thành sai; sửa cùng vòng 2 của phiếu | TL nhận: P-K01 |
+| MD-333 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chia Chương (P-A99 ca 6c) chuyển biên cuối của dữ kiện như của quan hệ: mọi điều đổi ở Chương bị chia thành «Cần đối chiếu»; phiếu đang `san_sang`, sửa trước khi có người nhận | TL nhận: P-A99 |
+| MD-334 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường nhiều điều: hồ sơ có «con dao, đèn bão», thêm «lá thư» từ Chương 3 thì hai món kia biến mất (lõi, đã thử) | TL nhận: P-G79, P-F36 |
+| MD-335 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | «Trước truyện» ở ô Hiệu lực từ (P-E44) ghi đè giá trị chung của hồ sơ, nên đổi cả các Chương trong truyện; ở Quan hệ cùng chữ này nghĩa ngược lại | TL nhận: P-E44 |
+| MD-336 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Quên chọn «Chỉ trong Chương này» thì hộp Sửa không đổi lại được: lõi từ chối, hoặc các Chương sau thành trống; chiều ngược lại ra «Cần đối chiếu» | TL nhận: P-G79 |
+| MD-337 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ Dùng chung ở Wiki × Timeline chỉ có câu «chưa ghi được», thiếu nút «Sao chép để chỉnh riêng» như ở Quan hệ | TL nhận: P-E44 |
+| MD-338 | 🟠 | Tìm lại một chi tiết | Chọn tìm trong một Quyển hay Chương một lần thì lần sau app tự thu hẹp vào Quyển, Chương đang mở: kết quả thiếu hoặc «Không có»; nhánh #1676 vẫn vậy | mở |
+| MD-339 | 🟠 | Tìm lại một chi tiết | Ctrl+F không ra, bấm Ctrl+Shift+F để tìm cả Truyện thì phải gõ lại; chữ đang bôi cũng không mang theo; chưa có phiếu | mở |
+| MD-340 | 🟠 | Tìm lại một chi tiết | Danh sách in trọn đoạn văn: đoạn 165 tiếng thì mỗi màn chỉ thấy 2 kết quả; Xem nhanh không cuộn tới chỗ khớp ở đoạn rất dài; nên vào P-G08 | mở |
+| MD-341 | 🟡 | Tìm lại một chi tiết | Chỉ khớp trọn từ: «Seraph» không ra «Seraphina», «Heart Sword» bỏ sót «Heart Swords»; Ctrl+F thì ra; nên thêm ca vào P-G57 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -409,7 +413,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 31/12 1116 | Đổi «Mặc định cho Truyện mới» có đổi luôn công cụ của Thư viện (Wiki Dùng chung, ý ở Thư viện, Timeline độc lập, Hành trình viết) không (nay có, 17 §4.1, mà màn nói không) | Không; ở Thư viện thì Wiki, Ý tưởng, Timeline luôn dùng được, Hành trình viết có công tắc riêng ở Cài đặt; nên trả lời trước khi P-F62 có người nhận | Không, theo đề xuất, 31/12 16:06: P-F62 hàng 9b, 11 |
 | 31/12 1210 | Kiểu ngoặc kép đặt cho từng Truyện hay cho cả máy (04, 10: theo tác phẩm; P10b, P-E57: theo máy) | Theo từng Truyện, Truyện mới lấy mặc định của máy; bản beta có thể chỉ có một lựa chọn cho cả máy nếu nói rõ | Theo từng Truyện, Truyện mới lấy mặc định của máy, 31/12 16:06: P-G69 |
 | 31/12 1318 | Truyện có đặt được số của Chương đầu tiên không, ví dụ bắt đầu từ 41 (nay luôn liền từ 1, P-F13) | Có, một ô ở Cài đặt của Truyện, mặc định 1, điền sẵn theo tệp khi nhập vào Truyện mới; bản beta có thể chỉ có câu báo ở bản xem trước | Có, mặc định 1, 31/12 16:06: P-G69 |
-| 31/12 2016 | Tra hồ sơ liên tiếp bằng «@» thì có tự thay khung hồ sơ mở gần nhất không (chốt A1.2 #116: hết chỗ thì hỏi mỗi lần; 09 `:370` muốn một khung phụ linh hoạt) | Có, chỉ với khung hồ sơ mở để đọc; khung Chương vẫn hỏi | chưa |
+| 31/12 2016 | Tra hồ sơ liên tiếp bằng «@» thì có tự thay khung hồ sơ mở gần nhất không (chốt A1.2 #116: hết chỗ thì hỏi mỗi lần; 09 `:370` muốn một khung phụ linh hoạt) | Có, chỉ với khung hồ sơ mở để đọc; khung Chương vẫn hỏi | Có, chỉ với khung hồ sơ mở bằng «@», 31/12 22:03: P-F39 ca 11c |
 | 31/12 2212 | Đưa một Quyển lên trước hay xuống sau thì các Chương bên trong có đi theo không (P-A96: không, chỉ đổi danh sách) | Có, xem trước số đổi, có Hoàn tác; chỉ giữ nguyên Chương khi đổi chỗ Quyển là đủ để danh sách khớp thứ tự kể | chưa; Kế hoạch mục 4 câu 45 |
 | 31/12 2212 | Bản đầu có đánh dấu được cả một Quyển là ngoại truyện không (chốt 29/12: từng Chương) | Có, sau P-F13, trước bản bán đầu; Quyển đó không chiếm số Quyển, Chương mới trong đó tự là ngoại truyện | chưa; Kế hoạch mục 4 câu 46 |
 | 01/01 0024 | Sao chép hồ sơ Dùng chung để chỉnh riêng trong Truyện đang dùng nó: các tên đã nối trong Truyện đó có chuyển sang bản riêng không (nay không; P-F16 chỉ nói «liên kết trong bài vẫn ở bản cũ») | Có, chuyển hết trong Truyện đó và thôi dùng bản chung ở đó, nói trước số chỗ, có Hoàn tác; nên trả lời trước khi P-E38 có người nhận | chưa; Kế hoạch mục 4 câu 47 |
