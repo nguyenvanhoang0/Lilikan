@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 1–120 | 1–120 | 542 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 206 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 215 |
 | 3 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 20–60 | 20–60 | 563 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
 

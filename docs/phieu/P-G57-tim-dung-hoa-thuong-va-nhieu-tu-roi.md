@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.057 |
 | 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 330 |
-| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 454 |
+| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 456 |
 
 ## Mục tiêu
 

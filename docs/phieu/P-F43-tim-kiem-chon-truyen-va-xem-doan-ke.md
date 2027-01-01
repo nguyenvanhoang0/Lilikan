@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** Tìm kiếm.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-96 đến MD-98; phần màn của MD-94. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 5, 9. TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1210-tim-kiem.md), HD-343 đến HD-347, HD-349. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1661](https://github.com/nguyenvanhoang0/Lilikan/pull/1661).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1661 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1661 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333) ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) đã gộp #1595) ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã gộp #1564); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
-| 2 | `app/src/lib/bridge/tauri-search.ts` | dòng 45–237 | 45–237 | 627 |
-| 3 | `app/src/app/App.svelte` | dòng 660–688 | 660–688 | 146 |
-| 4 | `app/src/app/App.svelte` | dòng 1335–1350 | 1335–1350 | 157 |
-| 5 | `app/src/app/App.svelte` | dòng 2405–2430 | 2405–2430 | 71 |
-| 6 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 1–350 | 1–350 | 974 |
-| 7 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 970 |
-| 8 | `app/src/lib/bridge/search.ts` | dòng 150–192 | 150–192 | 99 |
-| 9 | `app/src/lib/features/search/SearchResults.svelte` | dòng 115–230 | 115–230 | 282 |
-| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 41 |
-| 11 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–30 | 1–30 | 180 |
+| 2 | `app/src/lib/bridge/tauri-search.ts` | dòng 45–237 | 45–237 | 646 |
+| 3 | `app/src/app/App.svelte` | dòng 660–688 | 660–688 | 187 |
+| 4 | `app/src/app/App.svelte` | dòng 1335–1350 | 1335–1350 | 33 |
+| 5 | `app/src/app/App.svelte` | dòng 2405–2430 | 2405–2430 | 47 |
+| 6 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 1–350 | 1–350 | 1.063 |
+| 7 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 989 |
+| 8 | `app/src/lib/bridge/search.ts` | dòng 150–192 | 150–192 | 122 |
+| 9 | `app/src/lib/features/search/SearchResults.svelte` | dòng 115–230 | 115–230 | 303 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 64 |
+| 11 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–30 | 1–30 | 156 |
 
 ## Mục tiêu
 
@@ -88,9 +88,9 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 1 (hàng 1 đến 9): ca đỏ, mã, bộ kiểm
+- [x] Phần 2 (hàng 10 đến 16): ca đỏ, mã, bộ kiểm
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -104,4 +104,22 @@ Một commit riêng, sau Phần 1. Cùng Phạm vi sửa.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Xong cả hai phần, chờ duyệt. Đã đọc 11/11.
+
+- **Phần 1.** `lib_shelf_list` trả `context_id`. «Trong» có đủ Truyện, Quyển thụt dưới Truyện đang chọn (`scopes.ts`). Xem nhanh đọc mốc khi chọn (`passages.ts`). Dòng khớp tên là khối riêng. Kẹt chỉ mục hỏi lại mỗi 5 giây.
+- **Phần 2.** Dải mật độ dời sang `SearchDensity.svelte`; `QueryLine.svelte` cắt câu tìm dài, đủ câu ở chú giải. `App.svelte` ghi tên nơi mở Tìm kiếm lúc rời trang đó (`place-name.ts`). Phím mũi tên: `searchKeys`; bỏ qua khi giữ Shift, Alt, Ctrl.
+- **Ca thử.** `search-story-scope.spec.js`, `search-lines-keys.spec.js` (cầu mẫu) và các ca `P-F43` ở `search-b29.spec.js` (bộ lệnh thật giả lập). Ca của Bảng ca đều đỏ trên mã cũ. Hồi quy: hàng 2b, 2c ở lõi; ca so khóa đoạn (`mau-tim/khoa_doan.json`, lõi và `passages.ts` chạy cùng tệp).
+- **Ngoài Phạm vi sửa.** `ui/overlay/choice.ts`, `Dropdown.svelte` (`indented`, Dropdown chưa có cách thụt mục); `app/src/app/place-name.ts` (không chép thêm vào `App.svelte`); một ca ở `n5_search/tests/unicode.rs`, tệp mẫu và một dòng README ở `hop-dong/` để so với lõi.
+- **Chỗ lệch bản sao.** B5 chỉ vẽ Quyển đang mở, nay có mọi Quyển của Truyện. Phím của bốn nút nằm trong tên nút («Đoạn khớp sau (→)») vì `Button` chưa có chỗ ghi phím riêng. Phần hình: `no-hinh/P-F43.md`.
+- **Cách hiểu.** Chưa đọc được tên nơi đang viết thì nút ghi «← Trở lại vùng viết»; chưa biết tên trang đã mở thì «← Trở lại trang trước».
+
+- **Sửa vòng 1 (đã lấy `main`).** Bốn cấp chảy nối nhau nên còn ba dòng ở 1.100 px; danh sách cao 130 px ở 1.100 × 500 (`main` 125, bản trước 106). Câu dài không còn đẩy trạng thái chỉ mục xuống dòng. Ý tưởng bỏ `?q=` sau khi đọc. `khoa_doan.json` thêm danh sách lồng nhau và trích dẫn. Ca `P-E70` ở 1.100 × 500 và bốn ca mới hay sửa đỏ trên bản trước, xanh sau khi sửa. Theo TL, ca `P-E70` nay đo ở 1.100 × 620, cỡ thấp nhất app cho phép (`nho_nhat_cao`); Xem nhanh vẫn tràn ở cỡ đó.
+
+- **Lấy `main` lần hai (sau sửa vòng 1).** Chỉ xung đột ở tệp sinh `bridge/gen/commands.ts`, đã sinh lại; không đổi mã của phiếu. `VaultIdeas.svelte` (P-G02) và `App.svelte` (P-E87) git tự ghép, ca của cả hai bên đều xanh.
+- **Câu dài đẩy dòng chỉ mục (CI đỏ, TL báo 22:57 UTC).** Mức trần 216 px của nút «Tìm không dấu…» phụ thuộc phông: với DejaVu Sans hàng vẫn tràn (252 so với 214). Nay hàng tính chỗ theo bề ngang cố định, nút giãn vào phần còn trống; chín phông đo tại máy đều giữ 214. Ca `row 13: a long query keeps…` thêm lượt chữ rộng hơn 0,4 px, đỏ trên bản trước.
+
+**Câu hỏi cho TL**
+
+Mở Tìm kiếm từ Thư viện sau khi đã viết Truyện A: đang chọn A và ghi «Truyện đang mở». Có giữ vậy không?
+
+Tiêu hao: 4 phiên; phiên đầu vượt mốc 150k trước khi xong Phần 1.

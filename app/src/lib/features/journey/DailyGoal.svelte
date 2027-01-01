@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, type Snippet } from "svelte";
+  import { onMount, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -21,13 +21,16 @@
 
   interface Props {
     story: StoryId;
+    // Trang đã đọc xong Truyện; chưa thì nút đứng sẵn nhưng mờ (phiếu P-F78).
+    ready: boolean;
     disabled: boolean;
     showUndo: (toast: ToastRequest) => void;
     onday: () => void;
     onoff: () => void;
     children: Snippet<[Snippet, Snippet]>;
   }
-  let { story, disabled, showUndo, onday, onoff, children }: Props = $props();
+  let { story, ready, disabled, showUndo, onday, onoff, children }: Props =
+    $props();
   const app = appCommands();
   let goals = $state.raw<readonly JourneyGoal[]>();
   let line = $state("");
@@ -88,6 +91,7 @@
 
   let timer: ReturnType<typeof globalThis.setTimeout>;
   function wake() {
+    if (!ready) return;
     globalThis.clearTimeout(timer);
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -95,8 +99,11 @@
     if (today !== localDay(now.getTime())) onday();
     void refresh();
   }
+  // Trang đọc xong, kể cả đọc lại, thì mới đọc mục tiêu.
+  $effect(() => {
+    if (ready) untrack(wake);
+  });
   onMount(() => {
-    wake();
     return () => {
       alive = false;
       generation++;
@@ -230,7 +237,7 @@
 {#snippet goalButton()}
   <Button
     label={t("journey.goal.open")}
-    disabled={disabled || saving || !goals}
+    disabled={disabled || saving || !ready || !goals}
     onclick={() => {
       if (goals) form = { goals };
     }}

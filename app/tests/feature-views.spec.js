@@ -374,7 +374,8 @@ test("back does not loop through Search or a ring of views", async ({
   // Thanh điều hướng có mục cùng tên, đang mờ; chỉ lấy nút của trang Tìm kiếm.
   const leaveSearch = page
     .getByRole("main")
-    .getByRole("button", { name: "Trở lại vùng viết" });
+    .locator("[data-search-header]")
+    .getByRole("button", { name: /^← / });
   await leaveSearch.click();
   await expect(frame).toBeVisible();
   await back.click();
@@ -405,7 +406,9 @@ test("Search and Settings keep their return page across the views they opened", 
 }) => {
   const main = page.getByRole("main");
   const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
-  const leaveSearch = main.getByRole("button", { name: "Trở lại vùng viết" });
+  const leaveSearch = main
+    .locator("[data-search-header]")
+    .getByRole("button", { name: /^← / });
   const leaveSettings = main.getByRole("button", { name: /^Trở lại / });
   const frame = page.locator("[data-feature-frame]");
   const openView = async (id, place) => {
@@ -457,7 +460,7 @@ test("Search and Settings opened from Studio still return to the document", asyn
   expect(doc).toMatch(/#\/studio\//);
   for (const name of ["Tìm kiếm", "Cài đặt"]) {
     await rail.getByRole("link", { name }).click();
-    await main.getByRole("button", { name: /^(← )?Trở lại / }).click();
+    await main.getByRole("button", { name: /^(← |Trở lại )/ }).click();
     await expect(page).toHaveURL(doc);
     await expect(
       page.getByRole("textbox", { name: "Vùng viết" }),

@@ -218,6 +218,7 @@ test("row 4: the density strip is one control over the matching chapters", async
   // Bấm vào Chương không khớp thì tới Chương khớp gần nhất.
   const box = await density.locator(".density-bar.unmatched").boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + 2);
+  await page.mouse.move(10, 10);
   await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
 });
 
@@ -295,7 +296,7 @@ test("row 5: the shortcut leaves Studio after the composed word is kept, and not
     ),
   );
   await expect(queryBox(page)).toBeFocused();
-  await button(page, /Trở lại vùng viết/).click();
+  await button(page, /^← /).click();
   await expect(editor).toContainText("bến");
 });
 

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/vault-list.ts` | dòng 1–150 | 1–150 | 691 |
-| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 366 |
+| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 324 |
 | 3 | `docs/phieu/P-E20-noi-trang-luu-tru.md` | dòng 34–48 | 34–48 | 538 |
 
 ## Mục tiêu

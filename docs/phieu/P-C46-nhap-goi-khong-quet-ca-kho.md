@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 270–340 | 270–340 | 182 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 895–920 | 895–920 | 79 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 270–340 | 270–340 | 183 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 895–920 | 895–920 | 66 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 165–195 | 165–195 | 80 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 135–195 | 135–195 | 171 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 398–442 | 398–442 | 130 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 398–442 | 398–442 | 137 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–195 | 140–195 | 176 |
 
 ## Mục tiêu

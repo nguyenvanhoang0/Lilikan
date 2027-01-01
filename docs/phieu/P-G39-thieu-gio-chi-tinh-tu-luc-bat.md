@@ -17,8 +17,8 @@
 | 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 371–444 | 371–444 | 300 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 693–873 | 693–873 | 614 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
-| 5 | `src-tauri/src/vault.rs` | dòng 388–404 | 388–404 | 100 |
-| 6 | `src-tauri/src/configuration.rs` | dòng 150–220 | 150–220 | 230 |
+| 5 | `src-tauri/src/vault.rs` | dòng 388–404 | 388–404 | 78 |
+| 6 | `src-tauri/src/configuration.rs` | dòng 150–220 | 150–220 | 223 |
 | 7 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 57–105 | 57–105 | 214 |
 | 8 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 313–326 | 313–326 | 89 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 144–215 | 144–215 | 230 |
