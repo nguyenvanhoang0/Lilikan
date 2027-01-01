@@ -38,6 +38,17 @@ impl Case {
             &[],
         )
     }
+    // Chỉ lượt đổi mạch kể mới mở việc vì mâu thuẫn.
+    fn open_conflicts(&self, chapters: &[usize]) {
+        let change = NarrativeChange {
+            op_id: OpId::new(),
+            story_id: self.id.story,
+            context_id: self.id.ctx,
+            now: 5,
+            kind: NarrativeKind::Moved(chapters.iter().map(|n| self.id.ch[n - 1]).collect()),
+        };
+        self.write(|tx| FactsShift(&TimelineReadProvider).apply(tx, &change));
+    }
     fn count(&self, chapters: &[ChapterId]) -> [usize; 2] {
         let count = self.write(|tx| {
             count_chapter_facts(
@@ -93,6 +104,54 @@ fn archiving_a_chapter_keeps_the_story_readable() {
     for n in [4, 10] {
         assert_eq!(c.told(n), arm(&[]), "chapter {n}");
     }
+}
+
+// Nghiệm thu P-G71: 12. Lịch sử và việc cần đối chiếu nói cùng điều với tra tại mốc, dù đầu bị cất là
+// đầu sớm hơn, đầu muộn hơn hay cả hai.
+#[test]
+fn a_conflict_stays_marked_after_archiving_a_start() {
+    for archived in [&[3][..], &[5], &[3, 5]] {
+        let c = Case::plain();
+        let broken = c.from(c.id.sau, HEALTH, ARM, c.at(3));
+        let healthy = c.span(c.id.sau, HEALTH, WELL, c.at(5), Ongoing);
+        let marked = || -> Vec<_> {
+            let items = c.history(c.id.sau).into_iter();
+            items
+                .filter(|item| item.conflicting)
+                .map(|item| item.fact_id)
+                .collect()
+        };
+        assert_eq!(marked(), [broken, healthy]);
+        c.open_conflicts(&[3, 5]);
+        assert_eq!(c.open_reviews(), 2);
+
+        for n in archived {
+            c.archive_chapter(*n);
+        }
+        c.recheck();
+        assert_eq!(c.told(7).0, Status::Conflict, "archived {archived:?}");
+        let mut found = marked();
+        found.sort();
+        let mut both = [broken, healthy];
+        both.sort();
+        assert_eq!(found, both, "archived {archived:?}");
+        assert_eq!(c.open_reviews(), 2, "archived {archived:?}");
+    }
+}
+
+// Nghiệm thu P-G71: 11c khi Chương đầu ở Lưu trữ.
+#[test]
+fn an_unknown_start_outlasts_an_archived_first_chapter() {
+    let c = Case::plain();
+    c.from(c.id.sau, HEALTH, WELL, c.at(1));
+    c.span(c.id.sau, HEALTH, ARM, Unknown, Ongoing);
+    c.archive_chapter(1);
+    c.from(c.id.sau, HEALTH, "\"lành\"", c.at(5));
+    for n in [2, 4] {
+        let status = c.told(n).0;
+        assert_eq!(status, Status::Undetermined("uncertain_boundary"));
+    }
+    assert_eq!(c.told(5).0, Status::Value(json!("lành")));
 }
 
 // Nghiệm thu P-G71: 12c

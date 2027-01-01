@@ -428,7 +428,8 @@ impl Chain<'_, '_> {
 
     /// Bản ghi trước phải hết ở đâu khi một điều mới bắt đầu ở `start`. Khoảng chắc chắn phủ `start`
     /// thì hết ở đó. Khoảng có đầu hay cuối chưa rõ thì hết ở đầu chắc chắn kế tiếp sau nó, muộn nhất
-    /// là `start`: qua chỗ ấy tác giả đã ghi điều khác.
+    /// là `start`: qua chỗ ấy tác giả đã ghi điều khác. Khoảng có đầu chưa rõ mà hết ở đó sẽ
+    /// không còn phủ đâu thì hết ở `start`, để điều tác giả đã ghi không biến mất im lặng.
     pub(super) fn ends_before<'f>(
         &self,
         facts: &'f [Fact],
@@ -437,6 +438,7 @@ impl Chain<'_, '_> {
         let v = self.view;
         let i = v.required(start, "start")?;
         let at = v.spot(start);
+        let first_unit = v.units.first().map(|unit| unit.index.get());
         let mut ends = vec![];
         for fact in facts {
             let own = v.spot(fact.start);
@@ -446,8 +448,11 @@ impl Chain<'_, '_> {
             match fact.coverage(v, i) {
                 Coverage::Certain => ends.push((fact, start)),
                 Coverage::Possible("uncertain_boundary") => {
+                    // Đầu chưa rõ mà hết ở ngay đầu mạch kể thì không còn phủ đơn vị nào.
+                    let covers = |end| own.is_some() || v.span(fact.start, end).1 > first_unit;
                     let next = self.next_start(facts, own);
-                    let end = next.filter(|b| v.spot(*b) < at).unwrap_or(start);
+                    let end = next.filter(|b| v.spot(*b) < at && covers(*b));
+                    let end = end.unwrap_or(start);
                     ends.push((fact, end));
                 }
                 _ => {}

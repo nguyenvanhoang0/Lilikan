@@ -56,24 +56,23 @@ fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
         }
         i
     };
-    for n in 0..group.len() {
+    // Thứ tự trình bày để đầu ở Lưu trữ xuống cuối, nên ở đây xếp riêng theo khoảng thật sự phủ.
+    let mut by_start: Vec<_> = (0..group.len()).collect();
+    by_start.sort_by_key(|&n| group[n].covered.0);
+    for (at, &n) in by_start.iter().enumerate() {
         let Some(start) = group[n].covered.0 else {
             continue;
         };
         let here = group[n].only_here();
         let i = if here { start } else { first_free(start) };
-        if last_unit.is_some_and(|last| i > last) {
+        if last_unit.is_some_and(|last| i > last) || !group[n].certain_at(i) {
             continue;
         }
-        let (earlier, rest) = group.split_at_mut(n);
-        let current = &mut rest[0];
-        if !current.certain_at(i) {
-            continue;
-        }
-        for other in earlier {
-            if other.only_here() == here && other.certain_at(i) && other.value != current.value {
-                other.conflicting = true;
-                current.conflicting = true;
+        for &m in &by_start[..at] {
+            let other = &group[m];
+            if other.only_here() == here && other.certain_at(i) && other.value != group[n].value {
+                group[m].conflicting = true;
+                group[n].conflicting = true;
             }
         }
     }

@@ -76,7 +76,7 @@ Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về l
 - Hàm cũ (`update_fact`, `remove_fact`, `undo_record`) giữ chữ ký và nghĩa; phần mới là hàm mới. Nhận lại lượt gửi trùng bằng `core_events` mang `op_id`: tra lại theo mẫu `m01_idea/ideas.rs` (dòng 244), lưu kèm thay đổi đã trả. Sự kiện bị dọn sau 90 ngày thì lượt gửi lại coi là lượt mới: chấp nhận.
 - Cột lý do gỡ để trống được, không `CHECK IN`; giữ `codec_version` 1, gói cũ vắng trường thì trống (ca 15e).
 - Lệnh ở [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), màn ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- Ca 11 áp cả cho trạng thái của quan hệ (`moc_relation_states`), vì dùng chung một hàm ghi; ca 16 chỉ chuyển dữ kiện của hồ sơ. Ca 11c: đầu chưa rõ thì kết thúc ở đầu chắc chắn sớm nhất, như ca 11b.
+- Ca 11 áp cả cho trạng thái của quan hệ (`moc_relation_states`), vì dùng chung một hàm ghi; ca 16 chỉ chuyển dữ kiện của hồ sơ. Ca 11c: đầu chưa rõ thì kết thúc ở đầu chắc chắn sớm nhất, như ca 11b; kết thúc ở đó mà bản ghi không còn phủ Chương nào thì kết thúc ở mốc vừa ghi, các Chương trước vẫn «Chưa xác định» (Quyết định TL 1/1, #1821).
 - Ca 11, 15, 16 tìm «bản ghi kế» theo luật của P-G14: bỏ qua bản ghi trọn một Chương.
 
 ## Miền hỗ trợ
@@ -109,6 +109,7 @@ Lệnh và giao diện.
 - **Bộ thử cũ đổi kỳ vọng** `uncertain_split` (ca 11); `undo_returns_to_an_archived_chapter`, `facts_at_archived_places_travel_and_line_up_again` (ca 12). `preserve_uncertain_ends` bỏ hàng cuối chưa rõ, nay là `preserve_lost_ends`. `removed_column_keeps_existing_rows_live` và ba ca so hàng đã gỡ chỉ thêm cột mới.
 - **Ngoài Phạm vi sửa** `kiem_hop_dong.py`, `contracts/fixture/tests.rs`, `m04_tl/tests/reader.rs`, `tests/facts_contract.rs` (phương thức và trường mới của hợp đồng); `workspace.json` của app (bộ kiểm mẫu đòi đủ cột); Bất biến 2, 7 của P-M47.
 - **Chạm** #1786 ở `shift.rs`, `package/rows.rs`, `danh_muc_ma.toml`; #1787 ở `package/rows.rs`, `tests/fact_package/`: bên gộp sau lấy `main`.
-- **Câu hỏi cho TL** (1) Tên `moc.fact_changed`, `unit_places`, `removed_reason_code` do tôi đặt vì phiếu không ghi: giữ không? (2) Ca 13 chỉ dời bản ghi **trước** khi đổi đầu; đổi **cuối** thì bản ghi sau đứng yên, như nay: đủ chưa? (3) Mẫu `facts-timeline/sample.ts` còn luật cũ của ca 11: để P-E44 thay bằng lõi thật?
+- **TL đã trả lời** giữ ba tên `moc.fact_changed`, `unit_places`, `removed_reason_code`; ca 13 chỉ dời bản ghi **trước** khi đổi đầu là đủ; mẫu `facts-timeline/sample.ts` để P-E44 thay bằng lõi thật.
 - **Kiểm** `cargo fmt`, clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5 vì máy chạy bằng root, bằng tài khoản thường thì 8/8; SQLite 2583, hợp đồng 939, `tools/check_*`, `node --test` 723 đạt. Ca đỏ: trả từng cơ chế về hành vi cũ thì ca 11 đến 11c, 12, 12b, 12d, 12e, 13, 14, 15 đến 15e, 16b, 17 đỏ; 12b2, 12c, 15f, 16 không đỏ riêng. Chuyển mốc 1.000 trong 5.000 dữ kiện: 0,21 giây (bản gỡ lỗi).
+- **Sửa vòng 1** (1/1) `mark_conflicts` xét theo khoảng thật sự phủ nên lịch sử và việc «cần đối chiếu» khớp với tra tại mốc khi đầu bị cất; ca 11c theo cách B của TL. Ca mới `a_conflict_stays_marked_after_archiving_a_start`, `an_unknown_start_is_never_cut_to_nothing`, `an_unknown_start_outlasts_an_archived_first_chapter` đều đỏ trên `61afd2dd`.
 - **Tiêu hao** một phiên; không có số đo hạn mức.

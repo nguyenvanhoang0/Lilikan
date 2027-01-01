@@ -164,6 +164,28 @@ fn an_unknown_start_stays_unknown() {
     }
 }
 
+// Nghiệm thu P-G71: 11c. Đầu chắc chắn sớm nhất ở ngay đầu mạch kể: kết thúc ở đó thì «mất tích» không
+// còn phủ Chương nào, nên nó hết ở mốc vừa ghi.
+#[test]
+fn an_unknown_start_is_never_cut_to_nothing() {
+    for end in [Unknown, Ongoing] {
+        check(|tx, f| {
+            let x = f.facts(tx);
+            x.seed(WELL, f.c(1), Ongoing);
+            let missing = x.seed(MISSING, Unknown, end);
+            let before = live_rows(tx);
+            let change = x.mark(HOME, f.c(5));
+            let ended = change.rows.iter().find(|row| row.fact_id == missing);
+            assert_eq!(ended.unwrap().after, snap(MISSING, Unknown, f.c(5)));
+            let [until @ .., home] = x.chapters(f);
+            assert_eq!(until, [(); 4].map(|()| unsure()));
+            assert_eq!(home, val(HOME));
+            x.undo_record(&change, 7).unwrap();
+            assert_eq!(live_rows(tx), before);
+        })
+    }
+}
+
 // Nghiệm thu P-G71: 13
 #[test]
 fn the_previous_fact_follows_a_moved_start() {
