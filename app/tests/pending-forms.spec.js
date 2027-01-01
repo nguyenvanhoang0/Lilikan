@@ -92,10 +92,7 @@ const PLACES = {
   },
   "a new tag in the tag manager": async (page) => {
     await openIdea(page);
-    await page
-      .getByRole("button", { name: /^(Thêm lệnh|Lệnh)/ })
-      .first()
-      .click();
+    await button(page, "Thêm lệnh của Ý tưởng").click();
     await page.getByRole("menuitem", { name: "Quản lý tag…" }).click();
     await button(form(page, "Quản lý tag"), "Thêm tag…").click();
     return page.getByRole("dialog").getByLabel("Tên tag");

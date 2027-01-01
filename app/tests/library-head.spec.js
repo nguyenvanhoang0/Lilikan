@@ -15,7 +15,7 @@ const strip = (page) =>
   page.getByRole("tablist", { name: "Mục khác trong Thư viện" });
 const ipcOf = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const box = (locator) => locator.boundingBox();
-const NOTE = "Bản viết gần nhất · chỗ viết trước không còn mở được";
+const NOTE = "Bản viết gần nhất · chỗ viết lần trước không còn mở được";
 
 test.describe.configure({ mode: "parallel" });
 test.beforeEach(async ({ page }) => {
@@ -297,9 +297,9 @@ test("case 14: searching keeps the title and reads out how many match", async ({
   await search(page).fill("zzzz");
   await expect(result).toHaveText("0 Truyện khớp");
   await expect(
-    page.getByText("Không có Truyện nào tên có «zzzz»."),
+    page.getByText("Không có Truyện nào khớp «zzzz»."),
   ).toBeVisible();
-  await button(page, "Xóa tìm").click();
+  await button(page, "Xóa chữ đang tìm").click();
   await expect(result).toHaveText("");
   await expect(shelfTitle(page)).toHaveText("Truyện · 25");
 });
