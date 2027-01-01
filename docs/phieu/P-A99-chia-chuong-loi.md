@@ -59,7 +59,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 | 6b | Lượt, điểm bắt đầu, chỗ đóng của mệnh đề | — | gắn cảnh: đi theo cảnh; gắn cả Chương: ở Chương đầu, xem trước nêu «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14» (MD-229) |
 | 6c | **Quan hệ** có khoảng **kết thúc** ở Chương bị chia: «Cha Hạnh giữ Lá thư đến hết Chương 14» | — | biên cuối chuyển sang Chương sau, cùng giao dịch; Hoàn tác trả lại. Bậc và kỹ năng chỉ có chỗ bắt đầu, nên ở lại Chương đầu |
 | 6d | **Dữ kiện theo mốc:** «khỏe» từ Chương 1, «gãy tay» từ Chương 14; chia Chương 14 (MD-333) | — | không dời biên nào: cuối của dữ kiện là lúc điều mới **bắt đầu**, khác quan hệ. Cả hai nửa đọc ra «gãy tay», không có «Cần đối chiếu» |
-| 6d | Điều ghi «Chỉ trong Chương này» ở Chương bị chia ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md)) | — | ở lại Chương đầu; xem trước nêu số lượng như ca 6b. Hai phiếu đó chưa gộp thì để bên gộp sau nối |
+| 6g | Điều ghi «Chỉ trong Chương này» ở Chương bị chia ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md)) | — | ở lại Chương đầu; xem trước nêu số lượng như ca 6b. Hai phiếu đó chưa gộp thì để bên gộp sau nối |
 | 6e | Arc gắn cả Chương; góc nhìn, có mặt ghi cho cả Chương | — | cả hai Chương cùng có; Hoàn tác bỏ dòng mới; xem trước nêu một câu |
 | 6f | Chỗ đã bỏ qua ở cột Kiểm tra, tên Wiki đã «để sau», ở nửa sau | — | «Chỗ này» đi theo đoạn, đoạn bị cắt đôi thì theo ID mới; «Cả Chương» và «để sau» chép cho cả hai Chương. Không gì đã bỏ qua hiện lại |
 | 7 | Điểm chia ở đầu hoặc cuối bài; một nửa chỉ có đoạn trống | — | `input.invalid`, không ghi |
