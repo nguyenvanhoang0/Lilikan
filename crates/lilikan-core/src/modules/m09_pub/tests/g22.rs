@@ -7,12 +7,12 @@ use crate::foundation::{
 use commands::*;
 use serde_json::Value;
 
-const HOUR: i64 = 3_600_000;
-const DAY: i64 = 24 * HOUR;
+pub(super) const HOUR: i64 = 3_600_000;
+pub(super) const DAY: i64 = 24 * HOUR;
 /// 0:00 ngày 01/12 của ca, sau mọi lượt lưu bằng đồng hồ thật của `Fixture`.
-const DEC_1: i64 = 30_000 * DAY;
+pub(super) const DEC_1: i64 = 30_000 * DAY;
 
-fn setup() -> (Fixture, PublicationScope<'static>, PublishedRevision) {
+pub(super) fn setup() -> (Fixture, PublicationScope<'static>, PublishedRevision) {
     let f = Fixture::new();
     let target = create_target(&f.vault, f.story_id, "Blog", 3).unwrap();
     let (chapter, rev) = f.chapter();
@@ -20,7 +20,7 @@ fn setup() -> (Fixture, PublicationScope<'static>, PublishedRevision) {
     (f, scope, rev)
 }
 
-fn page(f: &Fixture) -> PubStoryProgressGetRes {
+pub(super) fn page(f: &Fixture) -> PubStoryProgressGetRes {
     pub_story_progress_get(
         &f.vault,
         PubStoryProgressGetReq {
@@ -35,7 +35,7 @@ fn chapter(f: &Fixture, id: ChapterId) -> StoryChapter {
     chapters.into_iter().find(|c| c.chapter_id == id).unwrap()
 }
 
-fn write(f: &Fixture, doc_id: DocId, writes: &[(u128, &str, i64)]) {
+pub(super) fn write(f: &Fixture, doc_id: DocId, writes: &[(u128, &str, i64)]) {
     let writes: Vec<_> = writes
         .iter()
         .map(|(id, kind, at)| (Uuid::from_u128(*id), *kind, *at))
@@ -58,7 +58,7 @@ fn saves(f: &Fixture, id: ChapterId) -> Vec<(u128, i64)> {
         .collect()
 }
 
-fn record(
+pub(super) fn record(
     f: &Fixture,
     scope: PublicationScope<'_>,
     rev: Option<PublishedRevision>,
@@ -80,7 +80,7 @@ fn record(
     .unwrap()
 }
 
-fn void(f: &Fixture, pick: PublicationPick, now: i64) -> Result<(), AppError> {
+pub(super) fn void(f: &Fixture, pick: PublicationPick, now: i64) -> Result<(), AppError> {
     void_publications(&f.vault, f.context_id, pick, now)
 }
 
@@ -88,7 +88,7 @@ fn restore_voided(f: &Fixture, pick: PublicationPick, now: i64) -> Result<(), Ap
     restore_publications(&f.vault, f.context_id, pick, now)
 }
 
-fn one(id: Uuid) -> PublicationPick {
+pub(super) fn one(id: Uuid) -> PublicationPick {
     PublicationPick::Publication(id)
 }
 
@@ -623,7 +623,11 @@ fn case_5_refuses_while_a_later_event_refers_to_the_record() {
     assert_eq!(f.publication_ids(scope), before);
 }
 
-fn batch_req(f: &Fixture, target: Uuid, chapters: &[(ChapterId, PublishedRevision)]) -> Value {
+pub(super) fn batch_req(
+    f: &Fixture,
+    target: Uuid,
+    chapters: &[(ChapterId, PublishedRevision)],
+) -> Value {
     let items: Vec<_> = chapters
         .iter()
         .zip(0..)
@@ -639,7 +643,7 @@ fn batch_req(f: &Fixture, target: Uuid, chapters: &[(ChapterId, PublishedRevisio
            "target_id": target, "items": items})
 }
 
-fn add_many(f: &Fixture, req: &Value) -> Result<Value, AppError> {
+pub(super) fn add_many(f: &Fixture, req: &Value) -> Result<Value, AppError> {
     let req = serde_json::from_value(req.clone()).unwrap();
     pub_record_add_many(&f.vault, req, DEC_1 + 200 * DAY).map(|res| json!(res))
 }
@@ -906,24 +910,7 @@ fn case_11_a_read_only_vault_refuses_corrections_and_still_reads() {
     let (mut f, scope, rev) = setup();
     let id = record(&f, scope, Some(rev), 10, 10);
     let req = batch_req(&f, scope.target_id, &[f.chapter()]);
-    f.vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "INSERT INTO vault_capabilities (capability_key, owner_part, format_version,
-                    need_to_write, first_app_version, added_utc_ms)
-                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
-                [],
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    // Đóng mọi tay cầm của kho, kể cả trong bộ soạn thảo, rồi mở lại.
-    let other = TempDir::new();
-    let empty = Vault::open(&other.0).unwrap();
-    f.editor = Editor::new(empty.clone());
-    f.vault = empty;
-    f.vault = Vault::open(&f._dir.0).unwrap();
-    assert!(f.vault.is_read_only());
+    f.reopen_read_only();
     for result in [
         update_publication(&f.vault, id, &edit(), 20),
         void(&f, one(id), 20),

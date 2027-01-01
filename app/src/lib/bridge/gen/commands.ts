@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ce7ee5174d9c814d6b25db6c09b6a7836a3bca901d397d49b51490c9f5e516
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4b12bf07545b7a851fcb9342411cac8ce983e77ac09e16f0f913efff7f86a8bf
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -241,6 +241,12 @@ import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibImageReadReq } from "../../types/gen/LibImageReadReq";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
 import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
+import type { LibProgressConfirmManyReq } from "../../types/gen/LibProgressConfirmManyReq";
+import type { LibProgressConfirmManyRes } from "../../types/gen/LibProgressConfirmManyRes";
+import type { LibProgressConfirmManyPreviewReq } from "../../types/gen/LibProgressConfirmManyPreviewReq";
+import type { LibProgressConfirmManyPreviewRes } from "../../types/gen/LibProgressConfirmManyPreviewRes";
+import type { LibProgressConfirmManyUndoReq } from "../../types/gen/LibProgressConfirmManyUndoReq";
+import type { LibProgressConfirmManyUndoRes } from "../../types/gen/LibProgressConfirmManyUndoRes";
 import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
@@ -1149,6 +1155,18 @@ export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
 
 export function libProgressConfirm(req: LibProgressConfirmReq): Promise<LibProgressConfirmRes> {
   return invoke<LibProgressConfirmRes>("lib_progress_confirm", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmMany(req: LibProgressConfirmManyReq): Promise<LibProgressConfirmManyRes> {
+  return invoke<LibProgressConfirmManyRes>("lib_progress_confirm_many", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyPreview(req: LibProgressConfirmManyPreviewReq): Promise<LibProgressConfirmManyPreviewRes> {
+  return invoke<LibProgressConfirmManyPreviewRes>("lib_progress_confirm_many_preview", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyUndo(req: LibProgressConfirmManyUndoReq): Promise<LibProgressConfirmManyUndoRes> {
+  return invoke<LibProgressConfirmManyUndoRes>("lib_progress_confirm_many_undo", { req }).catch(throwAppError);
 }
 
 export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRes> {

@@ -582,7 +582,16 @@ fn collect_scope(
                           WHERE c.story_id IN ids ORDER BY note_id",
         ),
     ] {
-        snapshot.select(conn, REFERENCES, kind, scope, select)?;
+        let mut rows = records(conn, kind, select, &uuid_list(scope))?;
+        if kind == "work_progress" {
+            // Nhãn đặt lẻ giữ nguyên dạng gói cũ, để bản app chưa có cột này còn đọc được.
+            for fields in rows.iter_mut().filter_map(Value::as_object_mut) {
+                if fields.get("batch_id").is_some_and(Value::is_null) {
+                    fields.remove("batch_id");
+                }
+            }
+        }
+        snapshot.append(REFERENCES, rows);
     }
     Ok(())
 }

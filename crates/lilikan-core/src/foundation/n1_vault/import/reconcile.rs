@@ -1460,6 +1460,8 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",
         "checkpoint_id" => "doc_checkpoint",
+        // Mã lượt là ID của nhãn đầu lượt (P-G61), nên bản sao của Truyện có mã lượt riêng.
+        "batch_id" if record["kind"] == "work_progress" => "work_progress",
         "format_set_id" | "set_id" => "format_role_set",
         "prev_apply_id" => "kit_apply",
         "pack_id" => "asset_pack",
