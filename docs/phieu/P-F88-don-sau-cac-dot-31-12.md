@@ -20,8 +20,8 @@
 | 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 52 |
 | 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 163 |
 | 7 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 55–82 | 55–82 | 95 |
-| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 81 |
-| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 118 |
+| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 109 |
+| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 130 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 60–130 | 60–130 | 339 |
 | 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 120 |
 
