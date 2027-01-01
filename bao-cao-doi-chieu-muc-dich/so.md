@@ -356,6 +356,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-346 | 🟠 | Mục tiêu, phiên viết, sản lượng | Hai giờ sửa bài (đọc hai phút, sửa mười giây) chỉ được ghi 9 phút (thử ở lõi), mà P-F51 mời người đang sửa đặt mục tiêu theo giờ; hộp không nói phút tính thế nào; thêm câu trước khi #1714 nộp duyệt | mở |
 | MD-347 | 🟠 | Mục tiêu, phiên viết, sản lượng | Đặt 3.000 tiếng mỗi tuần vào thứ Sáu: app ghi «Tuần này 300 trên 1.286», không nói tuần đầu tính từ hôm đặt; cầu mẫu che mất; nên vào P-F51 | mở |
 | MD-348 | 🟡 | Mục tiêu, phiên viết, sản lượng | Chữ viết ở điện thoại rồi dán vào không được tính (đúng chốt 29/12) nhưng không chỗ nào nói; Sản lượng còn giải thích 0 là «không viết thêm» | mở |
+| MD-349 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đăng lại nhiều Chương đã sửa phải ghi từng Chương: hộp ghi nhiều Chương (#1725) và lõi đều bỏ Chương đã đăng; 30 Chương là 120 lần bấm; nên vào P-G61 và P-F57 ca 3c | mở |
+| MD-350 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nhập truyện đã đăng vào: mọi Chương thành «Chưa rõ bản», không có nút lấy bản vừa nhập cho cả danh sách, sửa ngay trong 4 giờ thì bản nhập còn không có để chọn; nên vào P-F57 ca 4 và P-G61 | mở |
+| MD-351 | 🟡 | Đăng kỳ, tiến độ từng Chương | Ghi lần đăng cho Chương đã đăng rồi: hộp không báo, chọn nhầm Chương thì ghi trùng; P-G64 ca 3 chỉ báo khi Truyện có từ hai nơi | mở |
 
 ## Câu hỏi chờ chủ dự án
 
