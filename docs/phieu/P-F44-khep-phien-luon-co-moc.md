@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
-| 2 | `app/src/lib/workspace/autosave.ts` | dòng 125–156 | 125–156 | 211 |
-| 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 537 |
-| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 232 |
-| 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 504 |
+| 2 | `app/src/lib/workspace/autosave.ts` | dòng 125–156 | 125–156 | 242 |
+| 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 523 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 235 |
+| 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 508 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 540–578 | 540–578 | 83 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 176–206 | 176–206 | 111 |
 
@@ -104,13 +104,13 @@ Màn Phiên bản.
 | 6 | E, `versions-live.spec.js` | hồi quy |
 | 7 | R (nhật ký), `package_jobs/automatic/idle.rs` | hồi quy |
 
-**Ca cũ phải đổi** vì chữ đầu tiên của phiên nay đi bằng `auto`: `writing-session.test.js`, `edit-handover.test.js`, `writing-flow`, `studio-frames`, `window-frame`, `draft-move`, `incident`. Chỉ đổi loại lượt lưu được chờ, không bỏ điều kiện nào.
+**Ca cũ phải đổi** vì chữ đầu tiên của phiên nay đi bằng `auto`: `writing-session.test.js`, `edit-handover.test.js`, `writing-flow`, `studio-frames`, `window-frame`, `draft-move`, `incident`, `studio-palette`. Chỉ đổi lượt lưu được chờ.
 
 **Câu hỏi cho TL**
 
-1. Ca 4b ghi «hết hạn ngắn» nhưng danh mục không có số riêng; đang dùng `[luu] cho_ket_qua_toi_da` (15 giây). Lõi im lặng hẳn thì tác giả chờ tới 15 giây. Có thêm tham số ngắn hơn không?
-2. Tác giả chọn bỏ phần chưa lưu: phiên đã có bản lưu trước đó cũng không được ghi mốc, như nay. Có cần không?
+1. Ca 4b ghi «hết hạn ngắn» nhưng danh mục không có số riêng; đang dùng `[luu] cho_ket_qua_toi_da` (15 giây). Có thêm tham số ngắn hơn không?
+2. Tác giả chọn bỏ phần chưa lưu: phiên đã có bản lưu trước đó cũng không được ghi mốc. Có cần không?
 
-**Còn mở.** Hai chú thích ngoài Phạm vi sửa đã cũ: `DocPane.svelte` (trên `markSaved`) và `src-tauri/src/editor.rs` (trên `after_save`) còn ghi chữ đã tự lưu hết thì không có lượt chốt nào. #1678 cũng sửa `writing-session.test.js`: bên gộp sau lấy `main`.
+**Còn mở.** Hai chú thích ngoài Phạm vi sửa đã cũ: `DocPane.svelte` (trên `markSaved`) và `src-tauri/src/editor.rs` (trên `after_save`) ghi chữ đã tự lưu hết thì không có lượt chốt. #1678 cũng sửa `writing-session.test.js`: bên gộp sau lấy `main`.
 
 Tiêu hao: một phiên; không đo được % hạn mức.
