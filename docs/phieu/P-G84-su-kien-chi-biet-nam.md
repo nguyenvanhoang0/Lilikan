@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** sự kiện, hai mốc gốc, trục thế giới.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp) ([P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md) đã gộp) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp); **Mở khóa** —
@@ -40,11 +40,12 @@ Ghi sự kiện «Vỡ đê» năm 812, và mốc «Truyện bắt đầu» là 
 | 2 | Vỡ đê năm 812, mốc truyện năm 813; mốc truyện chỉ ghi «năm 812» | trước truyện; chưa rõ |
 | 3 | «Trận lụt» (ngày 10 năm 812) **trước** «Vỡ đê» (năm 812); «Trận lụt» năm 813 trước «Vỡ đê» năm 812 | không trái; trái, kèm đường đi như nay |
 | 4 | Hai sự kiện **đồng thời**: năm 812 và ngày 40 năm 812; năm 812 và năm 813 | không trái; trái |
-| 5 | «Trước truyện» suy qua thứ tự bắc cầu với sự kiện có giờ chưa đủ bậc | chỉ suy từ sự kiện đã chắc chắn trước, hay sau |
+| 5 | «Trước truyện» suy qua thứ tự bắc cầu với sự kiện có giờ chưa đủ bậc | chỉ suy từ sự kiện đã chắc chắn trước, hay sau; **mọi** sự kiện còn chưa rõ đều được suy, kể cả sự kiện có giờ (nay chỉ suy cho sự kiện chưa có giờ); suy ra hai chiều trái nhau thì để trống |
 | 6 | Xếp danh sách: Vỡ đê (năm 812), một sự kiện ngày 1 tháng 1 năm 812 đủ phút | theo đầu khoảng; bằng nhau thì mốc đủ phút trước, thứ tự cố định |
 | 7 | Đầu «năm 812», cuối «năm 812»; cuối sớm hơn hẳn đầu | nhận; `input.invalid` |
 | 8 | Ghi «năm 812» rồi ghi đúng 0 giờ ngày 1 tháng 1 năm 812; ghi lại y như cũ | là hai giá trị khác nhau, có ghi; không ghi, không phát |
 | 9 | Hỏi sự kiện trong một khoảng phút (`events_in_range`) | trả khi khoảng của sự kiện **chạm** khoảng hỏi, kèm độ dài |
+| 9b | `events_get` một sự kiện chỉ biết năm | trả cả độ dài; thiếu thì P-K01 ca 2c đọc sai |
 | 10 | Thiếu bậc ở giữa (năm và ngày, không tháng) | `input.invalid`, như ca 8 của P-G07 |
 | 11 | Hoàn tác đổi giờ; đổi mốc gốc | trả đúng cả độ dài |
 | 12 | Nhãn | «năm 812», không «1 tháng 1 năm 812»: dùng hàm nhãn theo độ dài của [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) |
@@ -62,7 +63,7 @@ Ghi sự kiện «Vỡ đê» năm 812, và mốc «Truyện bắt đầu» là 
 - `EventTime` và `StoryOrigins` mang độ dài của từng mốc; mốc gửi bằng phút thì màn gửi độ dài, mốc theo lịch thì lõi tự tính, như `SceneTimeInput`.
 - `before_story`: `true` khi sự kiện `is_before` mốc truyện; `false` khi mốc truyện `is_before` sự kiện **hoặc** hai mốc đủ phút bằng nhau; còn lại trống.
 - Giờ cuối của sự kiện có độ dài thì khoảng kéo tới hết bậc đó.
-- `lich.v1`: `WorldEvent` thêm hai trường độ dài, tùy chọn, giữ `v1`.
+- `lich.v1`: **cả** `WorldEvent` lẫn `EventTime` của hợp đồng (`contracts/calendar.rs`, khác kiểu cùng tên ở `m05_cal`) thêm hai trường độ dài, tùy chọn, giữ `v1`.
 - [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) neo dữ kiện theo sự kiện: sự kiện chưa đủ bậc thì so như một khoảng (ca 2b của phiếu đó). Bên gộp sau nối.
 
 ## Miền hỗ trợ

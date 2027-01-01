@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** cây gia đình, xưng hô, quan hệ của hồ sơ.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Nguyên văn: «qua đời thì còn, chấm dứt mới hết». MD-319.
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Nguyên văn: «qua đời thì còn, chấm dứt mới hết». MD-319. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
@@ -39,8 +39,10 @@ Chú Tám mất ở Chương 20. Từ Chương 21 Hạnh vẫn gọi vợ chú l
 | 4 | Chồng Hạnh mất, Hạnh lấy Minh ở Chương 30 | có cả hai nhà; không có câu nhắc «cũng đang là chồng của» |
 | 5 | Vợ đầu của chú Tám mất **trước truyện** ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)), chú lấy vợ hai | cả hai là «thím», người đầu có dấu đã mất. Không ghi lý do thì như P-G06: chỉ một «thím» |
 | 6 | Mẹ kế mất; cha mất | vẫn «mẹ kế» ([P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) ca 5 chỉ còn áp cho chấm dứt) |
-| 7 | Cha **nuôi** qua đời; thôi nhận nuôi | vẫn «cha nuôi»; như nay |
+| 6b | Vợ đầu của cha Hạnh mất **trước** khi cha lấy mẹ Hạnh; chồng đầu đã mất của mẹ | không phải «mẹ kế», «cha dượng»: trả đường đi để màn ghi «vợ đã mất của cha». Chỉ gọi «mẹ kế» qua cạnh qua đời khi biết chắc hôn nhân đó bắt đầu **sau** hôn nhân của cha mẹ ruột; trước, hay chưa rõ, thì đường đi |
+| 7 | Cha **nuôi** qua đời; thôi nhận nuôi | vẫn «cha nuôi», kể cả khi mất **trước truyện**: có trong cây, kèm dấu đã mất; thôi nhận nuôi thì như nay |
 | 8 | Ly hôn ở Chương 20, người kia mất ở Chương 30; cưới lại rồi một người mất (hai khoảng) | đã chấm dứt trước thì hết; xét **khoảng muộn nhất đã qua** của quan hệ |
+| 8b | Ca 1, 5, 8 khi xem «Mọi lúc», không chọn Chương | xét khoảng cuối theo thứ tự kể, cùng kết quả với Chương cuối Truyện |
 | 9 | Ghi lý do cho quan hệ không phải vợ chồng hay cha mẹ nuôi | nhận và giữ, chỉ để hiện; không đổi luật nào |
 | 10 | Ghi lý do cho khoảng chưa kết thúc, hoặc kết thúc «Chưa rõ» | chưa kết thúc: `input.invalid`; «Chưa rõ»: nhận |
 | 11 | Đổi lý do rồi Hoàn tác; gộp hồ sơ rồi bỏ gộp; gỡ quan hệ rồi lấy lại | lý do đi theo, về đúng giá trị cũ |
@@ -74,7 +76,7 @@ Chú Tám mất ở Chương 20. Từ Chương 21 Hạnh vẫn gọi vợ chú l
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 5, 7 đỏ trước khi sửa. Bộ thử của P-M71, P-G06, P-G78 đạt, không đổi kỳ vọng.
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 5, 7 đỏ trước khi sửa. Bộ thử của P-M71, P-G06, P-G78 đạt, không đổi kỳ vọng: chưa ghi lý do thì ca 3 của P-G06 như cũ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
