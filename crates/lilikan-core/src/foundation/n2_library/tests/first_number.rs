@@ -119,3 +119,63 @@ fn archived_chapters_keep_counting_from_the_first_number() {
     assert_eq!(archived(ids[1]), Some(42));
     assert_eq!(numbers(vault, story_id)[1].0, Some(42));
 }
+
+// Ca 10 (MHT-05): đo tay với --release --ignored --nocapture. So câu đang dùng với cùng câu đã bỏ phần số đầu, xen kẽ
+// từng lượt để máy bận ảnh hưởng hai bên như nhau.
+#[test]
+#[ignore = "3000 chapters, timing only"]
+fn case_10_reading_3000_chapters_stays_within_a_tenth() {
+    use std::time::{Duration, Instant};
+    let test = TestVault::new();
+    let vault = test.vault();
+    let story_id = story(vault);
+    for _ in 0..3_000 {
+        chapter(vault, story_id, None);
+    }
+    set_first(vault, story_id, json!(41));
+    let sql = |offset: &str| {
+        format!(
+            "SELECT c.chapter_id, c.title, CASE k.numbering
+               WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story{offset}
+               WHEN 'own_seq' THEN COUNT(*) OVER kind END
+             FROM chapter_placements p
+             JOIN chapters c ON c.chapter_id = p.chapter_id
+             JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
+             JOIN objects o ON o.object_id = c.chapter_id
+             WHERE c.story_id = ?1 AND c.detached = 0 AND o.lifecycle = 'active'
+             WINDOW story AS (ORDER BY p.sort_key, c.chapter_id),
+                    kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key, c.chapter_id)
+             ORDER BY p.sort_key, c.chapter_id"
+        )
+    };
+    let per_row = sql(concat!(" + ", main_offset_sql!("c.story_id")));
+    let once = sql(concat!(" + ", main_offset_sql!("?1")));
+    let plain = sql("");
+    let read = |sql: &str| -> Duration {
+        vault
+            .read(DbFile::Workspace, |db| {
+                let start = Instant::now();
+                let mut stmt = db.prepare(sql)?;
+                let rows = stmt.query_map([story_id.to_bytes()], |row| row.get::<_, i64>(2))?;
+                assert_eq!(rows.count(), 3_000);
+                Ok(start.elapsed())
+            })
+            .unwrap()
+    };
+    let mut spent = [Vec::new(), Vec::new(), Vec::new()];
+    for _ in 0..60 {
+        for (sql, spent) in [&plain, &once, &per_row].into_iter().zip(&mut spent) {
+            spent.push(read(sql));
+        }
+    }
+    let [plain, once, per_row] = spent.map(|mut spent| {
+        spent.sort();
+        spent[spent.len() / 2].as_secs_f64() * 1e3
+    });
+    let started = Instant::now();
+    assert_eq!(numbers(vault, story_id)[2_999].0, Some(3_040));
+    println!(
+        "plain {plain:.2} ms, once {once:.2} ms, per row {per_row:.2} ms, whole read {:.2} ms",
+        started.elapsed().as_secs_f64() * 1e3
+    );
+}

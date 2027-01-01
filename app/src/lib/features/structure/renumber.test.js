@@ -28,11 +28,14 @@ function chapters(text) {
 
 const show = (list) =>
   list.map((item) => `${item.chapter_id}${item.volume_id ?? ""}`).join(" ");
-const numbers = (list) => [...numberChapters(list, KINDS).values()];
+const numbers = (list, first = 1) => [
+  ...numberChapters(list, KINDS, first).values(),
+];
 const structure = (text) => ({
   rev: 3,
   chapters: chapters(text),
   kinds: KINDS,
+  first_chapter_no: 1,
 });
 const pairs = (changes) =>
   changes.map(({ chapter, from, to }) => `${chapter.chapter_id}:${from}>${to}`);
@@ -98,6 +101,17 @@ test("an empty or a new volume keeps the narrative place and every number", () =
       { chapter_id: "b", before_chapter_id: "c" },
     ]);
   }
+});
+
+// Nghiệm thu P-G69 ca 4, 5b: dãy chính cộng thêm, dãy riêng không đổi; xem trước lượt dời theo số đó.
+test("the main sequence starts at the story's first number, own sequences at one", () => {
+  const list = chapters("a1 s1:side b1 i:insert t:side c:part");
+  assert.deepEqual(numbers(list, 41), [41, 1, 42, null, 2, 43]);
+  assert.deepEqual(numbers(list, 0), [0, 1, 1, null, 2, 2]);
+  const source = { ...structure("a1 b1 c1"), first_chapter_no: 41 };
+  const plan = planMove(source, ["a"], null, "end");
+  assert.deepEqual(pairs(plan.moved), ["a:41>43"]);
+  assert.deepEqual(pairs(plan.shifted), ["b:42>41", "c:43>42"]);
 });
 
 test("leaving every volume goes to the end of the story and keeps counting", () => {

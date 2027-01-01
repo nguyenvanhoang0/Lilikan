@@ -135,7 +135,11 @@ export function keptText(
 }
 
 export function numbersOf(structure: Structure): ChapterNumbers {
-  return numberChapters(structure.chapters, structure.kinds);
+  return numberChapters(
+    structure.chapters,
+    structure.kinds,
+    structure.first_chapter_no,
+  );
 }
 
 const SAVED_AT = new Intl.DateTimeFormat("vi", {

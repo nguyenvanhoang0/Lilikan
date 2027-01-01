@@ -5,7 +5,10 @@ use lilikan_core::{
     common::id::VolumeId,
     foundation::{
         n1_vault::package::PackageScope,
-        n2_library::{LibVolumeCreateReq, lib_volume_create},
+        n2_library::{
+            ChapterListScope, LibChapterListReq, LibChapterUpdateReq, LibVolumeCreateReq,
+            lib_chapter_list, lib_chapter_update, lib_volume_create,
+        },
         n6_framework::configuration::{
             CfgScopeGetReq, CfgScopeSetReq, ScopeTarget, cfg_scope_get, cfg_scope_set,
         },
@@ -1702,4 +1705,116 @@ fn scope_language_set_by_the_author_travels_with_the_story() {
     );
     assert_eq!(language(&restored, at_story), "de");
     assert_eq!(language(&restored, at_volume), "de");
+}
+
+fn story_settings(fixture: &Fixture, story: StoryId) -> (Value, Value, Vec<Option<i64>>) {
+    let target = ScopeTarget::Story(story);
+    let settings = cfg_scope_get(&fixture.vault, CfgScopeGetReq { target })
+        .unwrap()
+        .settings;
+    let req = LibChapterListReq {
+        story_id: story,
+        context_id: None,
+        volume_id: None,
+        scope: ChapterListScope::Story,
+    };
+    let numbers = lib_chapter_list(&fixture.vault, req)
+        .unwrap()
+        .chapters
+        .into_iter()
+        .map(|chapter| chapter.chapter_no)
+        .collect();
+    (
+        settings["ed.quote_style"].value.clone(),
+        settings["lib.first_chapter_no"].value.clone(),
+        numbers,
+    )
+}
+
+// Nghiệm thu P-G69 ca 9 (codec, hòa giải là hồi quy): hai thiết lập và số Chương đi theo Truyện; bản xem trước khi
+// nhập cũng nói số đó.
+#[test]
+fn quote_style_and_first_number_travel_with_the_story() {
+    let source = Fixture::new();
+    let story = source.story();
+    let add = |fixture: &Fixture| {
+        let req = LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: story,
+            context_id: None,
+            volume_id: None,
+        };
+        lib_chapter_create(&fixture.vault, req, 5).unwrap()
+    };
+    let set = |fixture: &Fixture, key: &str, value: Value| {
+        let req = CfgScopeSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(story),
+            key: key.into(),
+            value,
+        };
+        cfg_scope_set(&fixture.vault, req, 20).unwrap();
+    };
+    let chapter = add(&source).chapter_id;
+    set(&source, "ed.quote_style", json!("straight"));
+    set(&source, "lib.first_chapter_no", json!(41));
+    let expected = (json!("straight"), json!(41), vec![Some(41)]);
+    assert_eq!(story_settings(&source, story), expected);
+    let codecs = CodecRegistry::default();
+    let package = source.package(story, &codecs);
+
+    // Phục hồi.
+    let restored = Fixture::from_package(&package).unwrap();
+    assert_eq!(story_settings(&restored, story), expected);
+
+    // Nhập vào kho chưa có Truyện.
+    let imported = Fixture::new();
+    receipt_of(
+        &imported,
+        imported.import(&package, &codecs, &[], false).unwrap(),
+    );
+    assert_eq!(story_settings(&imported, story), expected);
+
+    // Sao chép: bản mới mang giá trị của gói, bản ở máy giữ giá trị đã đổi.
+    set(&restored, "ed.quote_style", json!("curly"));
+    set(&restored, "lib.first_chapter_no", json!(7));
+    let changed = LibChapterUpdateReq {
+        op_id: OpId::new(),
+        story_id: story,
+        chapter_id: chapter,
+        title: Some("Bến Gió".into()),
+    };
+    lib_chapter_update(&restored.vault, changed, 30).unwrap();
+    let preview = vault_import_preview(
+        &restored.vault,
+        &package,
+        &codecs,
+        &RestoreCodecRegistry::default(),
+    )
+    .unwrap();
+    let shown: Vec<_> = preview
+        .items
+        .iter()
+        .filter(|item| item.id == chapter.0)
+        .map(|item| item.chapter_no)
+        .collect();
+    assert_eq!(shown, [Some(7)]);
+    receipt_of(
+        &restored,
+        restored
+            .import(&package, &codecs, &[(story.0, "copy")], false)
+            .unwrap(),
+    );
+    let copied: Uuid = restored.read(|db| {
+        db.query_row(
+            "SELECT story_id FROM stories WHERE story_id <> ?1",
+            [story.0.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+    });
+    assert_eq!(story_settings(&restored, StoryId(copied)), expected);
+    assert_eq!(
+        story_settings(&restored, story),
+        (json!("curly"), json!(7), vec![Some(7)])
+    );
 }

@@ -49,6 +49,7 @@ import {
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
+import type { CfgScopeSetRes } from "../types/gen/CfgScopeSetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
 import { MAIN_CHAPTER_KIND } from "./chapter-kind";
@@ -69,9 +70,11 @@ import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { RecentDoc } from "../types/gen/RecentDoc";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import type { ScopeTarget } from "../types/gen/ScopeTarget";
 import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
+import type { ToolsTarget } from "../types/gen/ToolsTarget";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeMoveRes } from "../types/gen/LibVolumeMoveRes";
@@ -113,6 +116,13 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
+import {
+  emptyStorySettings,
+  refusedField,
+  sampleStorySettings,
+  type SampleStorySettings,
+} from "./sample-story-settings";
+import { FIRST_CHAPTER_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
@@ -216,6 +226,8 @@ interface SampleState {
   layouts?: Record<string, string>;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
+  // Trống ở bản mẫu đã lưu trước P-G69.
+  storySettings?: SampleStorySettings;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
   diagnostics: CfgDiagMarkReq[];
 }
@@ -670,23 +682,30 @@ export function sampleCommands(
     write: writeOnce,
     fail,
   });
+  // Truyện chứa Quyển; `null` là Thư viện. Truyện, Quyển không có thì từ chối.
+  function storyOf(target: ToolsTarget | ScopeTarget): StoryId | null {
+    if (target.kind === "library") return null;
+    const owner = state.stories.find(({ story, volumes }) =>
+      target.kind === "story"
+        ? story.story_id === target.id
+        : volumes.some(({ volume_id }) => volume_id === target.id),
+    );
+    return (owner ?? fail("notfound.object")).story.story_id;
+  }
   const tools = sampleTools({
     state: (state.tools ??= emptyTools()),
     persist,
     readOnly: options.readOnly === true,
     fail,
-    storyOf: (target) => {
-      if (target.kind === "library") return null;
-      const owner = state.stories.find(({ story, volumes }) =>
-        target.kind === "story"
-          ? story.story_id === target.id
-          : volumes.some(({ volume_id }) => volume_id === target.id),
-      );
-      return (owner ?? fail("notfound.object")).story.story_id;
-    },
+    storyOf,
     volumesOf: (story) =>
       findStory(story).volumes.map(({ volume_id }) => volume_id),
   });
+  const settings = sampleStorySettings(
+    (state.storySettings ??= emptyStorySettings()),
+    (key) =>
+      JSON.parse(storage.getItem(settingKey(key)) ?? "null") as JsonValue,
+  );
   // Cầu mẫu mở sẵn mục tiêu, tiến độ (và thuật ngữ khi `?terms`) để các màn đó xem được ngay. Truyện đã chỉnh ở
   // Bộ công cụ thì theo đúng Bộ công cụ.
   const opened = [
@@ -816,7 +835,7 @@ export function sampleCommands(
 
   // Ghi thứ tự kể mới của cả Truyện và đánh số lại.
   function placeChapters(storyId: StoryId, inStory: SampleChapter[]): void {
-    const numbers = sampleNumbers(inStory);
+    const numbers = sampleNumbers(inStory, settings.firstNumber(storyId));
     inStory.forEach((item, index) => {
       item.position_no = index + 1;
       item.sort_key = sortKey(index + 1);
@@ -1840,7 +1859,7 @@ export function sampleCommands(
           chapters: chapters.map(toChapter),
           // Như lõi: chỉ có khi hỏi cả Truyện, đổi theo Quyển và thứ tự, không theo tên.
           stamp: req.scope === "story" ? sampleStamp(chapters) : null,
-          first_chapter_no: 1,
+          first_chapter_no: settings.firstNumber(req.story_id),
         };
       }),
     libStoryCreate: (req) =>
@@ -1864,6 +1883,7 @@ export function sampleCommands(
             word_count: null,
           });
           tools.receive(storyId);
+          settings.receive(storyId);
           return { story_id: storyId, reused: false };
         },
         () => {
@@ -1876,6 +1896,7 @@ export function sampleCommands(
               genre !== null ||
               volumes.length > 0 ||
               tools.touched({ kind: "story", id: story.story_id }) ||
+              settings.touched(story.story_id) ||
               state.chapters.some(
                 (entry) => entry.story_id === story.story_id,
               ) ||
@@ -1895,6 +1916,7 @@ export function sampleCommands(
           }
           if (newest) {
             tools.receive(newest.story_id);
+            settings.receive(newest.story_id);
             return { story_id: newest.story_id, reused: true };
           }
         },
@@ -1916,7 +1938,7 @@ export function sampleCommands(
               title: "",
               kind_id: MAIN_CHAPTER_KIND,
               position_no: position,
-              chapter_no: position,
+              chapter_no: settings.firstNumber(req.story_id) - 1 + position,
               sort_key: sortKey(position),
               doc_id: docId,
             };
@@ -2693,8 +2715,29 @@ export function sampleCommands(
             if (key.startsWith("wiki."))
               features[key] = { value: false, source };
         if (options.ideasOff) features["idea.quick"] = { value: false, source };
-        return { ...configuration, features } satisfies CfgScopeGetRes;
+        return {
+          ...configuration,
+          features,
+          settings: {
+            ...configuration.settings,
+            ...settings.all(storyOf(target)),
+          },
+        } satisfies CfgScopeGetRes;
       }),
+    cfgScopeSet: (req) =>
+      attempt(() => {
+        const field = refusedField(req);
+        if (field) failField(field);
+        if (options.readOnly) fail("vault.read_only");
+        return findStory(req.target.id as StoryId).story.story_id;
+      }).then((storyId) =>
+        once<CfgScopeSetRes>(req.op_id, () => {
+          settings.set(storyId, req.key, req.value);
+          if (req.key === FIRST_CHAPTER_KEY)
+            placeChapters(storyId, chaptersOf(storyId));
+          return settings.effective(storyId, req.key);
+        }),
+      ),
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {
         const doc = findDoc({

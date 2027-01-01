@@ -89,6 +89,8 @@ export interface NumberPreview {
 export function previewNumber(
   chapters: readonly Chapter[],
   { volume_id, after_chapter_id }: ChapterPlace,
+  // Số của Chương đầu tiên trong Truyện (phiếu P-G69), khi phía trước chưa có Chương nào của dãy chính.
+  first_chapter_no: number,
 ): NumberPreview {
   let index = chapters.findLastIndex((item) =>
     after_chapter_id === null
@@ -104,7 +106,7 @@ export function previewNumber(
   const after = numbers(chapters.slice(index + 1));
   const [first] = after;
   return {
-    number: (before.at(-1) ?? 0) + 1,
+    number: (before.at(-1) ?? first_chapter_no - 1) + 1,
     shifted:
       first === undefined
         ? null

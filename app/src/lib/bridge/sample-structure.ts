@@ -96,8 +96,12 @@ export function sampleStamp(chapters: readonly Chapter[]): string {
   );
 }
 
-// Số Chương theo loại: dãy chính đếm chung, loại có dãy riêng đếm riêng, loại không đánh số thì trống.
-export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
+// Số Chương theo loại: dãy chính đếm chung từ số đầu của Truyện, loại có dãy riêng đếm riêng từ 1, loại không đánh số
+// thì trống.
+export function sampleNumbers(
+  chapters: readonly Chapter[],
+  first: number,
+): (number | null)[] {
   const counts = new Map<string, number>();
   return chapters.map(({ kind_id }) => {
     const rule = SAMPLE_KINDS.find((kind) => kind.kind_id === kind_id);
@@ -105,7 +109,7 @@ export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
     const sequence = rule.numbering === "main_seq" ? "main" : `own/${kind_id}`;
     const number = (counts.get(sequence) ?? 0) + 1;
     counts.set(sequence, number);
-    return number;
+    return sequence === "main" ? first - 1 + number : number;
   });
 }
 
