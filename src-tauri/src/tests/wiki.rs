@@ -81,6 +81,24 @@ fn get(app: &Harness, id: &str) -> Value {
     app.call("wiki_profile_get", json!({"profile_id":id}))
 }
 
+// Nghiệm thu P-G47 ca 8, 8b, 9: qua lệnh thật, tên chỉ khác dấu là tên khác.
+#[test]
+fn a_name_that_differs_only_in_accents_can_be_added() {
+    let (_root, a, s) = setup(ModuleLevel::Basic);
+    let id = create(&a, s, "Thanh");
+    let name = a.call(
+        "wiki_alias_add",
+        json!({"op_id":op(),"profile_id":id,"text":"Thành"}),
+    );
+    assert!(name["name_id"].is_string());
+    let edit =
+        |text: &str| json!({"op_id":op(),"profile_id":id,"name_id":name["name_id"],"text":text});
+    let refused = a.invoke("wiki_alias_edit", edit("THANH")).unwrap_err();
+    assert_eq!(refused["code"], "conflict.state");
+    assert_eq!(a.call("wiki_alias_edit", edit("Thánh")), json!({}));
+    assert_eq!(get(&a, &id)["aliases"][0]["text"], "Thánh");
+}
+
 // Nghiệm thu P-B42: gửi lại, đổi tên, nhãn, bí danh và vòng đời giữ ID.
 #[test]
 fn profile_lifecycle() {
@@ -92,10 +110,10 @@ fn profile_lifecycle() {
             json!({"op_id":op(),"profile_id":id,"text":text}),
         )
     };
-    assert_eq!(add("Hanh"), json!({"name_id":null}));
+    assert_eq!(add("HẠNH"), json!({"name_id":null}));
     let name = add("Hạnh Nhi");
     assert!(name["name_id"].is_string());
-    assert_eq!(add("Hanh Nhi"), name);
+    assert_eq!(add("hạnh nhi"), name);
     let change = |cmd: &str, mut req: Value| {
         req["op_id"] = json!(op());
         req["profile_id"] = json!(id);

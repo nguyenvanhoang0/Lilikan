@@ -1,6 +1,6 @@
 <!-- Tab Timeline (phiếu P-B70; A25 mục 1): danh sách theo thứ tự kể, Bản đồ Chương thu sẵn và cột Arc. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
@@ -103,6 +103,8 @@
     readableWhenOff?: boolean;
     // Có thì hiện nút «Công cụ và kiểm tra» khi Timeline tắt.
     onopentools?: () => void;
+    // Lần đọc đầu lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách (phiếu P-F78).
+    readError?: Snippet;
   }
 
   let {
@@ -121,6 +123,7 @@
     onabandon,
     readableWhenOff = false,
     onopentools,
+    readError,
   }: Props = $props();
 
   // Giá trị của «Chưa phân bổ» trong ô chọn nơi.
@@ -167,7 +170,8 @@
   const covered = $derived(situation === "off" && !readableWhenOff);
   const writable = $derived(canWrite(situation));
   const loading = $derived(situation === "loading");
-  const inStory = $derived(board?.timeline.kind === "story");
+  // Chưa đọc xong thì lấy câu chữ của Timeline của Truyện, là chỗ mở thường gặp.
+  const inStory = $derived(!board || board.timeline.kind === "story");
   const hasChapters = $derived((board?.chapters.length ?? 0) > 0);
   // Quyển đang lọc có thể biến mất khi đổi tình huống.
   const scope = $derived(
@@ -363,6 +367,8 @@
       arc: selectedArc,
       volume: volumeId,
       mapOpen,
+      mapHeight:
+        root?.querySelector<HTMLElement>("[data-chapter-map]")?.offsetHeight,
       row,
       top: rowOf(row)?.getBoundingClientRect().top ?? 0,
     });
@@ -604,7 +610,15 @@
 <div class="page" bind:this={root}>
   <div class="main" data-timeline-main>
     {#if !board && loading}
-      <LoadingState />
+      {@render toolbar(null)}
+      {#if left?.mapOpen && left.mapHeight && !readError}
+        <div
+          class="map-place"
+          style:--map-height={`${left.mapHeight}px`}
+          data-map-place
+        ></div>
+      {/if}
+      {#if readError}{@render readError()}{:else}{@render skeletons()}{/if}
     {:else if !board}
       <EmptyState title={t("timeline.missing")} />
     {:else if covered}
@@ -619,26 +633,7 @@
         {/snippet}
       </EmptyState>
     {:else}
-      <header>
-        <div class="heading">
-          <p class="crumb" data-timeline-place>
-            {inStory
-              ? t("timeline.crumb", { story: board.timeline.name })
-              : t("timeline.standalone")}
-          </p>
-          <h1 tabindex="-1" data-timeline-title>
-            {inStory ? t("timeline.title") : board.timeline.name}
-          </h1>
-        </div>
-        <span data-add-scene>{@render addScene("secondary")}</span>
-        <span data-timeline-menu>
-          <MoreButton
-            label={t("timeline.menu.label")}
-            items={menuItems}
-            onselect={selectMenu}
-          />
-        </span>
-      </header>
+      {@render toolbar(board)}
       <ViewStateNotice state={situation} />
       {#if situation === "off"}
         <p class="notice" role="status">{t("loi.module.off")}</p>
@@ -653,12 +648,7 @@
         />
       {/if}
       {#if loading}
-        <div class="skeletons" aria-busy="true">
-          <LoadingState />
-          <div></div>
-          <div></div>
-          <div></div>
-        </div>
+        {@render skeletons()}
       {:else}
         {#if !hasScenes(board)}
           <EmptyState
@@ -703,6 +693,43 @@
     />
   {/if}
 </div>
+
+{#snippet toolbar(shown: Board | null)}
+  <header>
+    <div class="heading">
+      <p class="crumb" data-timeline-place>
+        {#if !shown}
+          &nbsp;
+        {:else if inStory}
+          {t("timeline.crumb", { story: shown.timeline.name })}
+        {:else}
+          {t("timeline.standalone")}
+        {/if}
+      </p>
+      <h1 tabindex="-1" data-timeline-title>
+        {!shown || inStory ? t("timeline.title") : shown.timeline.name}
+      </h1>
+    </div>
+    <span data-add-scene>{@render addScene("secondary")}</span>
+    <span data-timeline-menu>
+      <MoreButton
+        label={t("timeline.menu.label")}
+        items={menuItems}
+        disabled={!shown}
+        onselect={selectMenu}
+      />
+    </span>
+  </header>
+{/snippet}
+
+{#snippet skeletons()}
+  <div class="skeletons" aria-busy="true">
+    <LoadingState />
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+{/snippet}
 
 {#snippet plus()}
   <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
@@ -1054,6 +1081,14 @@
     stroke-linecap: round;
   }
 
+  /* Nút và bản đồ của `ChapterMap`, cách nhau như các khối khác của cột. */
+  .map-place {
+    block-size: calc(
+      var(--control-height) + var(--space-1) + var(--space-3) +
+        var(--map-height)
+    );
+  }
+
   /* `.skel`: ba hàng chờ 44 px. */
   .skeletons {
     display: flex;
@@ -1064,6 +1099,6 @@
   .skeletons > div:empty {
     block-size: calc(var(--space-6) + var(--space-3));
     border-radius: var(--radius-control);
-    background: var(--color-chrome);
+    background: var(--color-selected);
   }
 </style>

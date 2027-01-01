@@ -49,6 +49,7 @@ impl Linked {
 
     fn bind(&self, source: SourceReference, now: i64) -> Uuid {
         let request = SetSourceReq {
+            op_id: OpId::new(),
             context_id: self.f.context_id,
             translated_doc_id: self.f.en_doc,
             translated_version_id: self.en,

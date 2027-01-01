@@ -400,8 +400,8 @@ test("a failed first read can be retried", async ({ page }) => {
   await open(page, {
     faults: [{ command: "tlViewGet", callNumber: 1, code: "db.busy" }],
   });
-  await expect(page.getByRole("alert")).toBeVisible();
-  await expect(main(page)).toHaveCount(0);
+  await expect(main(page).getByRole("alert")).toBeVisible();
+  await expect(chapter(page)).toHaveCount(0);
   await button(page, "Thử lại").click();
   await expect(chapter(page)).toHaveCount(15);
 });

@@ -85,6 +85,7 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
   - Hàng 9 (#1557 đã gộp): `workspace/scene-writer.ts`. Sửa, xóa cảnh đã có hạn chờ từ P-F27; chỗ còn thiếu là Hoàn tác, nay quá hạn thì báo và gửi lại cùng `op_id`.
 - **Kiểm** Hàng 1 đến 4 cài sẵn vi phạm: bộ kiểm cũ báo «Lỗi 0» cả năm lần, bộ kiểm mới đỏ. Hàng 6: hai ca đỏ trên luật cũ. Hàng 9: ca Hoàn tác đỏ trên mã cũ. Kết quả từng lệnh ở thân PR.
 - **Vòng 1** Lấy `main`, gỡ ba tệp xung đột; bốn cặp import có sẵn trên `main` thành ngoại lệ tính năng, hai cặp thành ngoại lệ lớp dùng chung, gỡ cặp thừa của `use-targets.ts`; dùng `shownName` ở `text/scene-label.ts`. Bộ kiểm nêu số dòng và hiểu `/src/lib/…`; ca mới đỏ trên bộ kiểm trước khi sửa.
+- **Lấy `main` sau #1840** (Quyết định TL 1/1 21:33) `Place`, `placeIndex`, `volumeOrderPlace` dời nguyên văn từ `structure/renumber.ts` xuống `workspace/chapter-place.ts`; `draft-moves.ts`, `MoveDialog.svelte`, `sample-commands.ts` đổi chỗ import. `renumber.test.js` nạp mô-đun qua Vite như các bộ thử khác, không đổi kỳ vọng.
 - **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Theo Quyết định TL 1/1 13:38: một dòng Mục lục đọc của P-F99 (`LiveTimeline.svelte` 543–593) và một bước chạy `tools/test_check_boundaries.py` ở `kiem.yml`.
 - **Tiêu hao** hai phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** Không còn. Quyết định TL 1/1 13:38:

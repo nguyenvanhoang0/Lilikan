@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề, bảng ai biết gì.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 52 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-331. Cùng luật với Phần 2 của [P-K01](P-K01-du-kien-theo-moc-the-gioi.md). TL sửa 31/12 theo mô phỏng [#1804](https://github.com/nguyenvanhoang0/Lilikan/pull/1804).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 52 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-331. Cùng luật với Phần 2 của [P-K01](P-K01-du-kien-theo-moc-the-gioi.md). TL sửa 31/12 theo mô phỏng [#1804](https://github.com/nguyenvanhoang0/Lilikan/pull/1804). TL sửa 1/1 theo mô phỏng [#1827](https://github.com/nguyenvanhoang0/Lilikan/pull/1827).
 
-- **Làn** D · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1804 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1827 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -39,7 +39,7 @@ Hạnh biết ông Sáu là cha mình ở Chương 5 (ngày 300). Chương 9 k�
 |---|---|---|
 | 1 | Ca ở Mục tiêu; Chương 10 (ngày 302) | như Mục tiêu; Hạnh đã biết |
 | 2 | Chương 9 chưa có giờ; Chương 5 chưa có giờ | cả mệnh đề theo số Chương, có dấu |
-| 3 | Hạnh biết **trong** hồi tưởng ở Chương 9 (ngày 10); hỏi Chương 1 (ngày 290), Chương 8 | đã biết ở cả hai: theo giờ cô biết từ ngày 10; Độc giả ở Chương 8: chưa. Nay hỏi Chương đứng trước điểm bắt đầu theo thứ tự kể thì `input.invalid`: chỉ còn giữ lỗi đó khi so theo thứ tự kể |
+| 3 | Hạnh biết **trong** hồi tưởng ở Chương 9 (ngày 10); hỏi Chương 1 (ngày 290), Chương 8 | đã biết ở cả hai: theo giờ cô biết từ ngày 10; Độc giả ở Chương 8: chưa. Nay hỏi Chương đứng trước điểm bắt đầu theo thứ tự kể thì `input.invalid`: chỉ còn giữ lỗi đó khi phần **nhân vật** của mệnh đề so theo thứ tự kể |
 | 4 | Lượt ở «Nền» | luôn sớm nhất |
 | 5 | Hai lượt cùng ngày, chưa đủ giờ | theo thứ tự kể giữa hai lượt đó, có dấu |
 | 6 | Lượt gắn cảnh; lượt gắn cả Chương | giờ của cảnh; giờ đầu của cảnh đầu tiên đã có bản văn, như Bất biến 1 của P-K01 |
@@ -55,7 +55,7 @@ Hạnh biết ông Sáu là cha mình ở Chương 5 (ngày 300). Chương 9 k�
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): đường nối Lịch và cách dùng lại phép so của P-K01. Mô-đun không import mô-đun khác: phép so dùng chung do P-K01 đặt ở `contracts/`.
-- Câu trả lời thêm cách đã so (`by_time`, `by_order`, `by_order_no_time`), cùng mã với `moc.v1`, là trường mới trên **từng** phần tử của `answers_at` (giữ `v1`); hàng Độc giả luôn `by_order`. `prop_table_get` trả cùng trường. Mã chỉ khai ở schema, không thêm vào `danh_muc_ma.toml`.
+- Câu trả lời thêm cách đã so (`by_time`, `by_order`, `by_order_no_time`), cùng mã với `moc.v1`, là trường mới, **không bắt buộc**, trên **từng** phần tử của `answers_at` (giữ `v1`; schema cấm trường lạ nên phải khai thêm); hàng Độc giả luôn `by_order`. `prop_table_get` trả cùng trường trên `PropCell`. Tên trường theo tên P-K01 chọn ở `moc.v1`, khác `basis` đã có ở `PropCell`. Mã chỉ khai ở schema, không thêm vào `danh_muc_ma.toml`.
 - Tách chỗ cắt do **đóng** mệnh đề (theo thứ tự kể) khỏi chỗ cắt do **nơi hỏi** (nhân vật theo giờ, Độc giả theo thứ tự kể): nay `closings.rs` trộn hai thứ làm mất lượt hồi tưởng.
 - Nối Lịch bằng hàm tạo mới như P-K01, cách dựng cũ coi như Lịch tắt. Đọc giờ cảnh theo lô tối đa 500.
 - «Cả mệnh đề» gồm chỗ đang hỏi và mọi lượt đang dùng của **nhân vật**; lượt của Độc giả không tính vào việc đủ giờ hay không.

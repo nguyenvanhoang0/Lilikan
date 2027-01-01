@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import workspace from "../src/lib/samples/workspace.json" with { type: "json" };
 import {
   freezePageClock,
   installSampleHook,
@@ -22,6 +23,7 @@ async function pickScope(page, name) {
   await page
     .getByRole("listbox", { name: "Trong" })
     .getByRole("option", { name })
+    .first()
     .click();
 }
 
@@ -177,7 +179,7 @@ test("returns to Studio and keeps the query through the button and Escape", asyn
   await input.fill("ông Sáu");
   await page
     .locator("[data-search-header]")
-    .getByRole("button", { name: /Trở lại vùng viết/ })
+    .getByRole("button", { name: /^← / })
     .click();
   await expect(page).toHaveURL(/#\/studio\//);
   await nav.click();
@@ -369,7 +371,12 @@ test("ignores a late query response after a newer result has rendered", async ({
 test("scopes results to a chapter or the library and filters draft kinds before counting", async ({
   page,
 }) => {
-  await search(page);
+  // «Chương» chỉ có khi vào Tìm kiếm từ một Chương đang mở (phiếu P-F43).
+  const { stories, docs } = workspace;
+  await page.goto(`/#/studio/${stories[0].context_id}/${docs[0].doc_id}`);
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ông Sáu");
   await pickScope(page, /^Chương ·/);
   await expect(
     page.getByText("Chương và bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
@@ -378,11 +385,12 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await pickScope(page, /^Thư viện ·/);
   await expect(results(page)).toContainText("Ghi chép về Bến Gió");
   await expect(results(page)).not.toContainText("Cầu Bến Gió");
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   await pickScope(page, /^Quyển ·/);
   await expect(
     page.getByText("Chương và bản thảo · 30 đoạn trong 9 Chương (trên 9)"),
   ).toBeVisible();
-  await pickScope(page, /^Truyện ·/);
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await page.getByRole("button", { name: /Thêm điều kiện/ }).click();
   await page.getByRole("menuitem", { name: "Loại bản thảo" }).click();
@@ -574,7 +582,7 @@ test("R1 counts omit the chapter denominator in the Library and for draft-only f
   await expect.soft(counts).not.toContainText(/trong \d+ Chương/);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   await expect(page.locator("[data-search-density]")).toHaveCount(0);
-  await pickScope(page, /^Truyện ·/);
+  await pickScope(page, /^Truyện · Mùa gió chướng/);
   const dialog = await addCondition(page, "Loại bản thảo");
   const chapter = dialog.getByRole("checkbox", { name: "Chương", exact: true });
   const draft = dialog.getByRole("checkbox", { name: "Nháp", exact: true });
@@ -804,8 +812,8 @@ test("P-E13 row 20: the scope dropdown works from the keyboard and returns focus
   await page.keyboard.press("Enter");
   const list = page.getByRole("listbox", { name: "Trong" });
   await expect(list).toBeVisible();
-  await expect(list.getByRole("option").first()).toContainText(
-    "Truyện đang mở",
+  await expect(list.getByRole("option").first()).toHaveText(
+    /^\s*Truyện · Mùa gió chướng\s*$/,
   );
   // Esc chỉ đóng danh sách, không rời trang.
   await page.keyboard.press("Escape");
@@ -847,11 +855,13 @@ test("P-E13 row 21: the density strip names the story, volumes and viewed chapte
     opacity: "0.55",
   });
   await bars.last().click();
+  await page.mouse.move(10, 10);
   await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
   // Chọn hồ sơ: không còn Chương đang xem nhưng dải giữ nguyên chiều cao, danh sách không nhảy.
   const { height } = await density.boundingBox();
   await results(page).locator("[data-search-result]").first().click();
-  await expect(density.locator(".viewed")).toBeEmpty();
+  await page.mouse.move(10, 10);
+  await expect(density.locator(".viewed")).toHaveText(/^Bấm vào cột/);
   expect((await density.boundingBox()).height).toBe(height);
 });
 
@@ -962,7 +972,7 @@ test("P-E13 rows 25 and 28: header controls, status bar and empty frames", async
   ).toEqual({ borderLeftWidth: "1px" });
   expect(
     await styles(
-      page.getByRole("button", { name: "← Trở lại vùng viết" }),
+      page.getByRole("button", { name: "← Thư viện" }),
       "textDecorationLine",
       "borderTopWidth",
     ),

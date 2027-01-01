@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md). Ca 11 của Phần 2 từ [đối chiếu giao diện 1/1 15:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1511-cot-cong-cu.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1813-khung-app.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -28,9 +28,9 @@
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
 | 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 248 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 289 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 255 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
-| 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
+| 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 317 |
 
 ## Mục tiêu
 
@@ -67,7 +67,7 @@ Mở ba khung ở cửa sổ 1.440 px: đầu mỗi khung là **một** hàng, c
 - Đây là đổi cách gọi lệnh, không đổi luật chuyển khung: mọi lối đi qua cùng `onmain`, `onedit` như nay. Ctrl+Shift+M, Ctrl+Shift+E giữ nguyên; ⋯ của khung Phụ giữ «Đưa vào khung Chính», thêm «Sửa ở đây».
 - Dấu ★ ở tab chỉ tab đang giữ khung Chính; nút sao ở đầu khung là sao **rỗng**, cùng dáng.
 - Tên truy cập của hai nút giữ đúng chữ cũ, nên bộ thử tìm theo tên không phải đổi. Câu ở cột Phiên bản thành «Bấm nút bút (Sửa ở đây) ở khung của bài…».
-- Nhãn nổi dùng lại của [P-F22](P-F22-thanh-dieu-huong-ro-dang-o-dau.md); chưa gộp thì dùng `title` như nay, bên gộp sau nối.
+- Nhãn nổi dùng lại của [P-F22](P-F22-thanh-dieu-huong-ro-dang-o-dau.md).
 - L2, L3, A0 vẽ hai nút bằng chữ và thanh Tìm có câu cạnh ô: ghi Chỗ lệch.
 - #1606 (P-F01), #1435 ([P-E87](P-E87-che-do-tap-trung.md)) cũng sửa `DocFrame`, `FindBar`, `DocEditor`; [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md) thêm lựa chọn vào ⋯ của thanh Tìm: bên gộp sau lấy `main`.
 
@@ -88,18 +88,20 @@ Bôi một câu ở đoạn 2 rồi lăn chuột xuống: thanh nổi đi theo c
 |---|---|---|
 | 1 | Cuộn quá vùng chọn: thanh nằm trên dải tên cửa sổ, chỗ đó không kéo được cửa sổ | thanh chỉ nằm trong vùng khung viết (`[data-frame-body]`); vùng chọn ra hẳn ngoài thì ẩn, về thì hiện |
 | 1b | Focus đang ở nút của thanh, lăn chuột cho thanh ẩn | focus về bài, không cuộn; gõ tiếp không mất chữ |
-| 1c | Menu Ngoặc, hoặc hộp «Tạo cảnh từ vùng chọn» đang mở từ thanh, rồi cuộn | menu đóng theo thanh; hộp đang mở thì thanh không ẩn |
+| 1c | Menu Ngoặc, hoặc hộp «Tạo cảnh từ vùng chọn» mở **từ nút của thanh**, rồi cuộn | menu đóng theo thanh; hộp đó đang mở thì thanh không ẩn |
 | 2 | Ctrl+A ở Chương dài: thanh che «Đã lưu trên máy», số tiếng | vùng chọn cao hơn khung thì thanh ở mép trong của khung |
 | 3 | Hai cột, bôi ở khung phụ | thanh ở trong khung phụ, không lấn sang khung kia |
 | 4 | Esc khi con trỏ ở bài: thanh còn nguyên | tắt thanh, giữ vùng chọn, focus ở bài; bôi lại thì hiện lại. Esc lần hai theo luật sẵn có của trình soạn |
 | 5 | Esc khi đang ghép Telex, khi thanh Tìm hay menu đang mở | việc đó nhận Esc trước |
 | 5b | Đang Tập trung, thanh ẩn vì cuộn, bấm Esc | thanh ẩn không tính là đang mở: Esc đi thẳng tới việc kế |
-| 5c | Bôi chữ, Ctrl+K: phải Esc hai lần mới đóng hộp Liên kết (HD-466) | thanh nổi ẩn khi hộp mở; một Esc đóng hộp, vùng chọn còn |
+| 5c | Bôi chữ, Ctrl+K: phải Esc hai lần mới đóng hộp Liên kết (HD-466) | thanh nổi ẩn khi hộp mở mà **không** mở từ nút của thanh; một Esc đóng hộp, vùng chọn còn |
 | 6 | Kho chỉ đọc: nút «Tìm» mờ, ghi «Kho chỉ đọc» dù Ctrl+F vẫn tìm được | nút «Tìm» chạy như Ctrl+F; «Thay» vẫn mờ kèm lý do |
 | 7 | «Kiểu đoạn: Kiểu đoạn» khi chưa có tên kiểu | chỉ ghi «Kiểu đoạn» |
 | 8 | Khung chỉ đọc có một nút «Chép» trong ô rộng 216 px | thanh ôm sát nút: dùng `autoWidth` của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), ở đây chỉ thêm ca thử |
 | 9 | Menu Bố cục mở lần đầu sau khi đổi bố cục: mép phải vượt nút 110 px, che cột công cụ; lần hai thì đúng (HD-319) | `Floating` đặt lại `left` về 0 trước khi đo bề rộng |
 | 10 | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px (HD-467) | hai dải đứng ngay dưới thanh định dạng, khoảng giữ chỗ (`--focus-lead`) nằm dưới chúng; dòng đang viết không nhảy quá chiều cao dải |
+| 10b | Tập trung, đưa chuột lên mép trên: dải khung trượt xuống không có bóng, ở chủ đề Tối và Tương phản cao lẫn vào thanh định dạng (HD-484) | dải có bóng của lớp nổi; Tương phản cao: `--color-rail-line` là `CanvasText`, cả lúc thường |
+| 11 | Đang Tập trung, Bảng lệnh › «Thêm cảnh dự kiến», «Phiên bản…», hoặc Ctrl+Shift+L (HD-472): cột đang cất nên không thấy gì, tên cảnh gõ tiếp rơi vào **bản văn** | cả ba thoát Tập trung trước rồi mới chạy, qua `outsideFocus` như «Gắn cảnh» |
 
 ### Phạm vi sửa
 

@@ -38,6 +38,19 @@ pub(super) struct Snapshot {
 }
 
 impl Snapshot {
+    /// Gói một Truyện cũng ghi mã kho nguồn, để lượt nhập biết gói của chính kho này.
+    pub(super) fn require_vault_id(&mut self, conn: &Connection) -> Result<(), AppError> {
+        if self.vault_id.is_none() {
+            let source: [u8; 16] = conn.query_row(
+                "SELECT vault_id FROM vault_info WHERE singleton=1",
+                [],
+                |row| row.get(0),
+            )?;
+            self.vault_id = Some(Uuid::from_bytes(source));
+        }
+        Ok(())
+    }
+
     fn append(&mut self, group: &str, mut values: Vec<Value>) {
         if !values.is_empty() {
             self.groups

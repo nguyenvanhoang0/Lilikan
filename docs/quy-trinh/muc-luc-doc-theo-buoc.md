@@ -42,13 +42,13 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
+| 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 326 |
 | 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
-| 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
+| 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 277 |
 | 9 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–53 | 601 |
 | 10 | `docs/quy-trinh/quy-uoc-ma.md` | 4. Chú thích | 76–82 | 101 |
 | 11 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
@@ -91,10 +91,10 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
+| 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
-| 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
+| 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 277 |
 
 ## duyet-ke-hoach · Duyệt kế hoạch của phiếu Cơ chế
 
@@ -110,12 +110,12 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 8.400 chữ.**
+**14 mục · khoảng 8.500 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 772 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 801 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 29–34 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 35–41 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 42–47 | 58 |
@@ -147,7 +147,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
+| 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 110–125 | 299 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–53 | 601 |
@@ -160,7 +160,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
+| 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
@@ -182,13 +182,13 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)» (P-T08…P-T21, quyết định 16/12): phiếu không viết mã nên không đọc quy ước mã và lệnh kiểm Rust, TS. Cổng vẫn chạy `--gate bat-dau`.
 
-**3 mục · khoảng 2.000 chữ.**
+**3 mục · khoảng 2.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
-| 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
+| 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 277 |
 
 ## dong-phieu · Đóng phiếu sau khi gộp
 

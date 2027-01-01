@@ -115,7 +115,7 @@ test("the spellcheck choice reaches the editor and is off by default", async ({
   const chapter = await page.evaluate(() => location.hash);
   await openWriting(page);
   const choices = row(page, "spellcheck").getByRole("radio");
-  await expect(choices).toHaveCount(2);
+  await expect(choices).toHaveCount(3);
   await expect(
     row(page, "spellcheck").getByRole("radio", { name: "Tắt" }),
   ).toBeChecked();

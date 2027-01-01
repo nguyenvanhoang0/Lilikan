@@ -5,11 +5,8 @@ use uuid::Uuid;
 
 use super::{ProfileHead, editable_head, finish_edit, invalid, scope_language};
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
-    foundation::{
-        n1_vault::storage::{DbFile, Vault},
-        n5_search::fold_accents,
-    },
+    common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
+    foundation::n1_vault::storage::{DbFile, Vault},
 };
 
 /// Một bí danh giữ nguyên chữ và ngôn ngữ nguồn.
@@ -43,7 +40,7 @@ pub fn rename_profile(
             None => scope_language(vault, tx, head.scope)?,
         };
         let aliases = read_aliases(tx, head.id)?;
-        // Đổi tên giữ từng cách viết; chỉ thao tác thêm hoặc sửa bí danh mới so khóa bỏ dấu.
+        // Đổi tên giữ từng cách viết; chỉ thao tác thêm hoặc sửa bí danh mới so khóa tên.
         if head.title != title && !head.title.trim().is_empty() {
             let old_alias = aliases.iter().find(|alias| alias.text == head.title);
             match (primary.take(), old_alias) {
@@ -77,7 +74,7 @@ pub fn rename_profile(
     })
 }
 
-/// Thêm bí danh hoặc trả ID bí danh tương đương theo bộ bỏ dấu v1.
+/// Thêm bí danh hoặc trả ID bí danh cùng tên. So như tag: NFC, chữ thường, giữ dấu (P-G47).
 /// Trùng tên chính trả `None`. Tên rỗng trả `input.invalid`, tính năng tắt trả `module.off`.
 pub fn add_alias(
     vault: &Vault,
@@ -105,7 +102,7 @@ pub(in crate::modules::m02_wiki) fn add_alias_in(
     text: &str,
 ) -> Result<(Option<Uuid>, bool), AppError> {
     let key = alias_key(text)?;
-    if key == fold_accents(&head.title) {
+    if key == normalized_name(&head.title) {
         return Ok((None, false));
     }
     if let Some(alias) = matching_alias(&read_aliases(tx, head.id)?, &key) {
@@ -138,10 +135,10 @@ pub fn edit_alias(
         if alias.text == text {
             return Ok(());
         }
-        if key == fold_accents(&head.title)
+        if key == normalized_name(&head.title)
             || aliases
                 .iter()
-                .any(|other| other.id != name_id && fold_accents(&other.text) == key)
+                .any(|other| other.id != name_id && normalized_name(&other.text) == key)
         {
             return Err(AppError::new("conflict.state").with_detail("Wiki name already exists"));
         }
@@ -175,11 +172,14 @@ pub fn remove_alias(
     })
 }
 
+/// Khóa so trùng tên trong một hồ sơ: «Thành» và «Thanh», «Hòa» và «Hoà» là hai tên khác nhau (P-G47).
+/// Phép bỏ dấu chỉ còn dùng để tìm kiếm.
+/// Tên rỗng trả `input.invalid`.
 fn alias_key(text: &str) -> Result<String, AppError> {
     if text.trim().is_empty() {
         return Err(invalid("name_text"));
     }
-    Ok(fold_accents(text))
+    Ok(normalized_name(text))
 }
 
 fn alias_language(
@@ -196,7 +196,7 @@ fn alias_language(
 fn matching_alias<'a>(aliases: &'a [ProfileAlias], key: &str) -> Option<&'a ProfileAlias> {
     aliases
         .iter()
-        .find(|alias| fold_accents(&alias.text) == key)
+        .find(|alias| normalized_name(&alias.text) == key)
 }
 
 pub(super) fn insert_name(

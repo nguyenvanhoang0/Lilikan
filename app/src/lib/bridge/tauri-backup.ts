@@ -57,7 +57,15 @@ function parseReceipt(receipt: JsonValue | null): BackupJobStatus["receipt"] {
     "vault_folder" in receipt &&
     typeof receipt.vault_folder === "string"
   ) {
-    return { vault_folder: receipt.vault_folder };
+    const { backup_destination } = receipt;
+    return {
+      vault_folder: receipt.vault_folder,
+      backup_destination:
+        typeof backup_destination === "string" ? backup_destination : null,
+      settings_lost: receipt.settings_lost === true,
+      replaced: receipt.replaced === true,
+      old_copy_kept: receipt.old_copy_kept === true,
+    };
   }
   return null;
 }

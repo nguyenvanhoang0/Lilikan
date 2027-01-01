@@ -4,6 +4,7 @@
   import { t } from "../../i18n/translate";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { volumeOrderPlace, type Place } from "../../workspace/chapter-place";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
@@ -15,7 +16,7 @@
   } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
-  import { planMove, type Place } from "./renumber";
+  import { planMove } from "./renumber";
   import type {
     MoveDone,
     MoveOutcome,
@@ -92,8 +93,13 @@
         })),
         { value: "end", label: t("structure.place.end") },
       ];
-    if (volume === "new" || siblings.length === 0)
-      return [{ value: "keep", label: t("structure.place.keep") }];
+    const keep = { value: "keep", label: t("structure.place.keep") };
+    if (volume === "new") return [keep];
+    if (siblings.length === 0)
+      return [
+        { value: "volume_order", label: t("structure.place.volume_order") },
+        keep,
+      ];
     return [
       {
         value: "first",
@@ -107,17 +113,21 @@
       })),
     ];
   });
-  // Chưa chọn, hoặc Chương làm mốc đã rời Quyển: sau Chương cuối.
+  // Chưa chọn, hoặc Chương làm mốc đã rời Quyển: sau Chương cuối; Quyển còn trống thì theo thứ tự Quyển.
   const placeValue = $derived(
-    places.find((item) => item.value === chosen)?.value ??
-      places.at(-1)?.value ??
-      "end",
+    (
+      places.find((item) => item.value === chosen) ??
+      places.find((item) => item.value === "volume_order") ??
+      places.at(-1)
+    )?.value ?? "end",
   );
   const anchor = $derived(
     siblings.find((item) => item.chapter_id === placeValue),
   );
   const place = $derived.by((): Place => {
     if (anchor) return { after: anchor.chapter_id };
+    if (placeValue === "volume_order" && volume !== null)
+      return volumeOrderPlace(seen.volumes, seen.chapters, [id], volume);
     const head = siblings[0];
     if ((placeValue === "first" || placeValue === "story_first") && head)
       return { before: head.chapter_id };

@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md).
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu giao diện 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0112-doi-chieu.md). Chủ dự án chốt 1/1 15:11: câu 57 (hàng E). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G25](P-G25-ban-dich-thuoc-chuong.md) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175) ([P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) đã gộp #1487); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
+- **Cần có trước** [P-F62](P-F62-bo-cong-cu-noi-that.md), [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175) ([P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) đã gộp #1487) ([P-G25](P-G25-ban-dich-thuoc-chuong.md) đã gộp #1726); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F58`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 28–70 | 28–70 | 940 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 80–112 | 80–112 | 904 |
 | 3 | `app/src/lib/features/translation/model.ts` | dòng 1–120 | 1–120 | 484 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 740–820 | 740–820 | 283 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 740–820 | 740–820 | 327 |
 | 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–62 | 1–62 | 379 |
 | 6 | `docs/phieu/P-B86-doi-chieu-ban-dich-o-khung-phu.md` | dòng 24–70 | 24–70 | 1.038 |
 
@@ -34,6 +34,7 @@ Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md),
 | B | Chương đã có bản dịch EN, tạo thêm EN | cho phép, hỏi «Mở bản đang có?» trước |
 | D | Truyện có 30 bản thảo chưa liên kết | hộp chọn vẫn gọn; từ nút mở tới «Mở cạnh bản gốc» không phải Tab qua từng bản thảo |
 | C | Bản vừa tạo mở qua hộp «không đủ chỗ» | vẫn nhận quyền sửa khi khung đã hiện |
+| E | Bản thảo ngoài Truyện, «Dịch bản thảo ngoài Truyện» đang tắt | khối báo tắt chung của [P-F62](P-F62-bo-cong-cu-noi-that.md), nút mở Cài đặt › Công cụ đúng công tắc đó; bật rồi thì làm như bản thảo trong Truyện |
 
 ## Phạm vi sửa
 

@@ -1,6 +1,7 @@
 // Đánh số Chương và đổi chỗ kể, tính y như `read_chapters` và `lib_chapter_move` của lõi (phiếu P-B79).
 // Hàm thuần: không đọc bộ mẫu, không ghi gì.
 import type { ChapterId } from "../../types/gen/ChapterId";
+import { placeIndex, type Place } from "../../workspace/chapter-place";
 import type {
   ChapterKind,
   MoveRequest,
@@ -11,13 +12,6 @@ import type {
 
 type Placed = Pick<StructureChapter, "chapter_id" | "volume_id" | "kind_id">;
 export type ChapterNumbers = ReadonlyMap<ChapterId, number | null>;
-
-// Chỗ đặt trong thứ tự kể. `keep` chỉ đổi Quyển, `end` là cuối Truyện.
-export type Place =
-  | "keep"
-  | "end"
-  | { readonly before: ChapterId }
-  | { readonly after: ChapterId };
 
 // Dãy chính liền từ 1 theo cả Truyện, kể cả Chương ngoài Quyển; loại có dãy riêng đếm riêng; loại không đánh số
 // thì trống.
@@ -59,17 +53,8 @@ export function moveChapters<T extends Placed>(
     .filter((item) => moving.has(item.chapter_id))
     .map(placed);
   const rest = chapters.filter((item) => !moving.has(item.chapter_id));
-  const at = insertionIndex(rest, place);
+  const at = placeIndex(rest, place);
   return [...rest.slice(0, at), ...moved, ...rest.slice(at)];
-}
-
-function insertionIndex(rest: readonly Placed[], place: Place): number {
-  if (typeof place === "string") return rest.length;
-  const anchor = "before" in place ? place.before : place.after;
-  const index = rest.findIndex((item) => item.chapter_id === anchor);
-  // Mốc không còn thì xuống cuối, như lõi khi không có mốc.
-  if (index < 0) return rest.length;
-  return "before" in place ? index : index + 1;
 }
 
 // Chỗ mặc định khi đưa vào một Quyển: sau Chương cuối; Quyển trống hoặc Quyển mới giữ chỗ kể; ra ngoài Quyển

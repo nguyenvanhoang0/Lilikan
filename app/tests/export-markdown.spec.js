@@ -141,6 +141,7 @@ test("goes from Settings to 25 exported files of the second volume", async ({
   await expect(block.getByRole("button")).toHaveText([
     "Nhập gói…",
     "Xuất Markdown…",
+    "Xuất gói Truyện…",
   ]);
   await button(block, "Xuất Markdown…").click();
   await expect(page).toHaveURL(/#\/p\/export-markdown$/);
@@ -622,13 +623,11 @@ test("an empty vault says so and cannot export", async ({ page }) => {
   await expect(button(page, "Xuất")).toBeDisabled();
 });
 
-test("a read-only vault shows the error of the core", async ({ page }) => {
+// P-A90, ca 13: xuất không ghi gì vào kho nên kho chỉ đọc vẫn xuất được.
+test("a read-only vault still exports", async ({ page }) => {
   await open(page, { url: "/?vault=read-only#/p/export-markdown" });
   await submitStory(page);
-  await expect(card(page)).toContainText("Kho đang mở chỉ đọc.");
-  await expect(card(page).locator(".actions").getByRole("button")).toHaveText([
-    "Đóng",
-  ]);
+  await expect(heading(page)).toHaveText("Đã xuất 33 tệp");
 });
 
 test("errors keep the B4 sentence and next step", async ({ page }) => {

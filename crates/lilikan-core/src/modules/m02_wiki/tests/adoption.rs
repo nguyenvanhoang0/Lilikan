@@ -442,7 +442,7 @@ fn creates_a_profile_from_a_whole_idea() {
                 summary: Some("Người giấu thư"),
             },
             fields: &[set(attribute_id, &value)],
-            aliases: &["ông lái đò", "Ong Lai Do"],
+            aliases: &["ông lái đò", "Ông Lái Đò"],
         },
         NOW,
     )
@@ -452,7 +452,7 @@ fn creates_a_profile_from_a_whole_idea() {
     let profile = get_profile(&case.vault, adopted.profile_id).unwrap();
     assert_eq!(profile.title, "Ông Sáu");
     assert_eq!(profile.type_codes, ["character"]);
-    // Hai bí danh cùng khóa bỏ dấu chỉ thành một, như add_alias.
+    // Hai bí danh chỉ khác chữ hoa chỉ thành một, như add_alias.
     assert_eq!(profile.aliases.len(), 1);
     assert_eq!(case.value(attribute_id), value);
     let card = case

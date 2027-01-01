@@ -147,7 +147,7 @@ function chaptersOf(
 // Chỗ đang xem đi trong địa chỉ của màn, nên Lùi và nút quay lại của Soạn thảo cùng về đúng chỗ.
 export function withPlace(
   params: URLSearchParams,
-  { arcOpen, arc, volume, mapOpen, row, top }: TabPlace,
+  { arcOpen, arc, volume, mapOpen, mapHeight, row, top }: TabPlace,
 ): URLSearchParams {
   const next = new URLSearchParams(params);
   const values = {
@@ -155,6 +155,7 @@ export function withPlace(
     arc,
     volume,
     map: mapOpen ? "1" : null,
+    map_height: mapOpen && mapHeight ? String(Math.round(mapHeight)) : null,
     row,
     top: String(Math.round(top)),
   };
@@ -169,11 +170,13 @@ export function readPlace(params: URLSearchParams): TabPlace | null {
   const row = params.get("row");
   const top = Number(params.get("top"));
   if (row === null || !Number.isFinite(top)) return null;
+  const mapHeight = Number(params.get("map_height"));
   return {
     arcOpen: params.has("arcs"),
     arc: params.get("arc"),
     volume: params.get("volume"),
     mapOpen: params.has("map"),
+    ...(mapHeight > 0 ? { mapHeight } : {}),
     row,
     top,
   };

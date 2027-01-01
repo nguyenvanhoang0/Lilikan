@@ -1,4 +1,4 @@
-<!-- Nối màn xuất Markdown với kho đang mở (phiếu P-B97): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
+<!-- Nối màn xuất Markdown và gói Truyện với kho đang mở (phiếu P-B97, P-A90): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
@@ -10,9 +10,6 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VaultExportScope } from "../../types/gen/VaultExportScope";
   import type { VolumeId } from "../../types/gen/VolumeId";
-  import Button from "../../ui/basic/Button.svelte";
-  import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ExportMarkdown from "./ExportMarkdown.svelte";
   import { exportSession } from "./export-session";
   import {
@@ -21,9 +18,9 @@
     storyName,
     type StoryEntries,
   } from "./export-source";
-  import type { ExportRequest, TransferError } from "./transfer";
+  import type { ExportForm, ExportRequest, TransferError } from "./transfer";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
 
   const app = appCommands();
   const session = exportSession(app);
@@ -51,10 +48,20 @@
     }),
   );
 
+  // Biểu mẫu đứng sẵn từ lúc mở màn (phiếu P-F78). Chưa có danh sách Truyện thì `situation` là `loading`; đọc lỗi thì
+  // kèm lỗi, để câu lỗi và «Thử lại» nằm ở ô Truyện chứ không thay cả màn.
+  const listState = $derived({
+    stories: stories ?? [],
+    initial: initial(stories ?? []),
+    situation: stories ? ("normal" as const) : ("loading" as const),
+    storiesError: stories ? null : shelfError,
+  });
+
   async function loadStories(): Promise<void> {
-    shelfError = null;
     try {
       shelf = await readStories(app);
+      // Chỉ bỏ lỗi khi đã đọc được: nút «Thử lại» không biến mất giữa chừng.
+      shelfError = null;
     } catch (reason) {
       shelfError = reason;
     }
@@ -118,36 +125,45 @@
       : advice;
   }
 
+  // `vault.not_found` ở đây là thư mục chứa tệp vừa xuất, không phải thư mục kho.
+  function folderMessage(error: AppError): string {
+    return error.code === "vault.not_found"
+      ? t("loi.io.unreadable.target_lost")
+      : app.backupError(error).message;
+  }
+
   void loadStories();
   onDestroy(() => session.leave());
 </script>
 
-{#if stories}
-  <ExportMarkdown
-    {stories}
-    initial={initial(stories)}
-    directory={work.directory}
-    situation="normal"
-    job={work.job}
-    result={work.result}
-    mapError={exportError}
-    {entriesError}
-    onstory={(id: string) => void loadEntries(id)}
-    onexport={start}
-    onrestart={() => session.retry()}
-    onreplace={() => session.replace()}
-    onpickdirectory={() => void session.pickDirectory()}
-    oncancel={() => void session.cancel()}
-    ondismiss={() => session.dismiss()}
-    onretry={() => undefined}
-    onback={() => {
-      session.finish();
-      onback();
-    }}
-  />
-{:else if shelfError !== null}
-  <ErrorState error={shelfError} onretry={() => void loadStories()} />
-  <Button label={t("settings.common.cancel")} onclick={onback} />
-{:else}
-  <LoadingState />
-{/if}
+<!-- Một thành phần cho cả lúc đang tải, lỗi và đọc xong: focus và lựa chọn của tác giả không mất khi danh sách tới.
+     «Hủy» luôn bấm được. -->
+<ExportMarkdown
+  {...listState}
+  focusPackage={params.get("focus") === "package"}
+  directory={work.directory}
+  job={work.job}
+  result={work.result}
+  mapError={exportError}
+  {entriesError}
+  onstory={(id: string) => void loadEntries(id)}
+  onexport={start}
+  onrestart={() => session.retry()}
+  onreplace={() => session.replace()}
+  onpickdirectory={() => void session.pickDirectory()}
+  onpackage={(form: ExportForm) =>
+    session.startPackage(
+      form,
+      stories?.find(({ id }) => id === form.story_id)?.label ?? "",
+    )}
+  onrechoose={() => session.chooseAgain()}
+  onopenfolder={() => void session.showFolder()}
+  folderError={work.folderError && folderMessage(work.folderError)}
+  oncancel={() => void session.cancel()}
+  ondismiss={() => session.dismiss()}
+  onretry={() => void loadStories()}
+  onback={() => {
+    session.finish();
+    onback();
+  }}
+/>

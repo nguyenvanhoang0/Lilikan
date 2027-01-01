@@ -7,13 +7,14 @@
   import { tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
-  import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { Draft } from "../../types/gen/Draft";
   import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
+  import { firstPaint } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import type { LibraryAdapter, ShelfPage } from "./library-adapter";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -23,6 +24,7 @@
   import DraftList from "./DraftList.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import { serialReader } from "./serial-reader";
+  import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
@@ -35,7 +37,7 @@
   import type { ShelfSort } from "../../types/gen/ShelfSort";
   import type { ShelfStory } from "../../types/gen/ShelfStory";
   import { editedText } from "./draft-text";
-  import type { ResumeHead } from "./resume-head";
+  import type { ResumeFailure, ResumeHead } from "./resume-head";
   import {
     PAGE_SIZE_CHOICES,
     type ShelfFilter,
@@ -153,17 +155,49 @@
   const ARCHIVE = "archive";
 
   const app = appCommands();
+  const covers = coverMemory(app);
   const uid = $props.id();
   const readOnlyId = `${uid}-read-only`;
   const readCover = serialReader((assetId) => library.readImage(assetId));
 
   let cards = $state<HTMLElement>();
 
-  let shelf = $state<ShelfPage | null>(null);
-  // Lượt đầu của danh sách bản thảo; chỉ đọc một lần, sang trang của Kệ không đọc lại. Lỗi đọc bản thảo không
-  // che Kệ.
-  let drafts = $state.raw<LibDraftListRes | null>(null);
+  // Kệ, bản thảo, điểm Viết tiếp, số trên các tab và tab đang chọn hiện cùng một nhịp; đã xem trong phiên thì hiện
+  // ngay bản lần trước rồi đọc lại ngầm (phiếu P-E79).
+  type Counts = Readonly<Record<string, number | null>>;
+  interface Seen {
+    readonly shelf: ShelfPage;
+    // Chữ tìm và cách sắp của lượt đọc ra `shelf`.
+    readonly filter: ShelfFilter;
+    readonly drafts: LibDraftListRes | null;
+    readonly counts: Counts | null;
+  }
+  const memory = remembered<Seen>(app, "library.shelf");
+  const showsQuery = (seen: ShelfPage | null, by: ShelfFilter): boolean =>
+    seen !== null &&
+    seen.page === page &&
+    (pageSize === null || seen.page_size === pageSize) &&
+    by.text === filter.text &&
+    by.sort === filter.sort;
+  const seen = untrack(() =>
+    memory.data && showsQuery(memory.data.shelf, memory.data.filter)
+      ? memory.data
+      : null,
+  );
+  const paint = firstPaint();
+  const settleShelf = paint.part(seen !== null);
+  const settleDrafts = paint.part();
+  const settleCounts = paint.part();
+
+  let shelf = $state<ShelfPage | null>(seen?.shelf ?? null);
+  let shownFilter = $state.raw(untrack(() => seen?.filter ?? filter));
+  // Lượt đầu của danh sách bản thảo; mỗi lần vào trang đọc một lần, sang trang của Kệ không đọc lại. Lỗi đọc bản
+  // thảo không che Kệ.
+  let drafts = $state.raw<LibDraftListRes | null>(seen?.drafts ?? null);
   let draftsError = $state.raw<unknown>(null);
+  let draftsCurrent = false;
+  // Lần vào trang này đã đọc xong bản thảo và số trên các tab, dù lỗi.
+  let restKnown = $state(false);
   // Bản thảo vừa dời đi: đọc lại từ lượt đầu, dựng lại danh sách để bỏ các dòng «Hiện thêm», rồi focus về chỗ đó.
   let draftsStale = false;
   let draftsRead = $state(0);
@@ -174,6 +208,8 @@
   let creating = $state(false);
   let createError = $state<unknown>(null);
   let error = $state<unknown>(null);
+  // Đọc lại ngầm lỗi trong khi Kệ của lần trước vẫn đang hiện.
+  let staleError = $state.raw<unknown>(null);
   let attempt = $state(0);
   let loading = $state(false);
   // Nút vừa bấm có thể bị khóa hay biến mất khi trang mới hiện; nhớ lại để đưa focus tới chỗ còn dùng được.
@@ -185,8 +221,11 @@
   let typed = $derived(filter.text);
   let composing = false;
   let searchTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
-  // Số hàng của từng tab theo `id` màn; `null` là đọc lỗi.
-  let counts = $state.raw<Record<string, number | null>>({});
+  // Số hàng của từng tab theo `id` màn; số `null` là đọc lỗi, cả bảng `null` là chưa đếm xong lần nào.
+  let counts = $state.raw<Counts | null>(seen?.counts ?? null);
+  let lastCounted: Counts = {};
+  // Lượt đếm đầu của lần vào trang này.
+  let counted: Promise<void> | null = null;
   let counting: Promise<void> | null = null;
   let countAgain = false;
   let groupTabs = $state<{ open(id: string): Promise<void> }>();
@@ -197,6 +236,12 @@
     shelf ? Math.max(1, Math.ceil(shelf.total_stories / shelf.page_size)) : 1,
   );
   const draftLocked = $derived(readOnly || shelf?.library_context_id === null);
+  const draftsPending = $derived(
+    drafts === null &&
+      draftsError === null &&
+      shelf !== null &&
+      shelf.library_context_id !== null,
+  );
   const searching = $derived(filter.text.trim() !== "");
   const searchable = $derived(
     searching || searchFocused || (shelf?.total_stories ?? 0) > SEARCH_OVER,
@@ -212,12 +257,12 @@
       !searching &&
       draftsError === null &&
       (drafts?.total ?? 0) === 0 &&
-      countedViews.every(({ id }) => id === ARCHIVE || counts[id] === 0),
+      countedViews.every(({ id }) => id === ARCHIVE || counts?.[id] === 0),
   );
-  const archiveOnly = $derived(nothingWritten && (counts[ARCHIVE] ?? 0) > 0);
+  const archiveOnly = $derived(nothingWritten && (counts?.[ARCHIVE] ?? 0) > 0);
   const empty = $derived(
     nothingWritten &&
-      countedViews.every(({ id }) => id !== ARCHIVE || counts[id] === 0),
+      countedViews.every(({ id }) => id !== ARCHIVE || counts?.[id] === 0),
   );
   const menuItems = $derived([
     { id: "backup", label: t("library.page.backup") },
@@ -271,37 +316,34 @@
     };
     void attempt;
     let current = true;
+    const isCurrent = () => current;
     error = null;
-    loading = true;
+    staleError = null;
+    loading = untrack(() => !showsQuery(shelf, shownFilter));
     library.listShelf(query).then(
       async (result) => {
-        // Chờ cả bản thảo rồi mới dựng: màn kho trống cần biết có bản thảo không, và trả vị trí cuộn cần đủ
-        // chiều cao trang.
-        const loaded = await readDrafts(result.library_context_id);
-        if (!current) return;
-        // Chưa có bản thảo thì số đếm quyết định tab mở sẵn, và kho có trống không.
-        if (untrack(() => shelf) === null) {
-          const counted = recount(result.library_id);
-          if ((loaded.drafts?.total ?? 0) === 0) await counted;
+        const rest = readRest(result, isCurrent);
+        // Không có Truyện nào thì phải biết cả bản thảo lẫn số trên các tab mới nói được kho trống hay không.
+        if (result.total_stories === 0 && query.title_filter.trim() === "")
+          await rest;
+        settleShelf(() => {
           if (!current) return;
-        }
-        ({ drafts, error: draftsError } = loaded);
-        if (draftsStale) {
-          draftsStale = false;
-          draftsRead += 1;
-        }
-        shelf = result;
-        loading = false;
-        onready?.();
-        void keepFocus();
-        void restore();
-        void returnToDraft();
+          shelf = result;
+          shownFilter = { text: query.title_filter, sort: query.sort };
+          loading = false;
+          void keepFocus();
+        });
       },
       (received: unknown) => {
-        if (!current) return;
-        loading = false;
-        error = received;
-        void keepFocus();
+        settleShelf(() => {
+          if (!current) return;
+          loading = false;
+          if (showsQuery(shelf, shownFilter)) staleError = received;
+          else error = received;
+          void keepFocus();
+        });
+        settleDrafts();
+        settleCounts();
       },
     );
     return () => {
@@ -309,8 +351,11 @@
     };
   });
 
+  // Lượt đếm đầu đã tính mọi lượt ghi xong trước khi vào trang.
+  let countedWrites = untrack(() => writes);
   $effect(() => {
-    if (writes === 0) return;
+    if (writes === countedWrites) return;
+    countedWrites = writes;
     untrack(() => {
       if (shelf !== null) void recount(shelf.library_id);
     });
@@ -324,7 +369,7 @@
     counting ??= (async () => {
       while (countAgain) {
         countAgain = false;
-        counts = Object.fromEntries(
+        lastCounted = Object.fromEntries(
           await Promise.all(
             countedViews.map(async ({ id, count }) => {
               try {
@@ -337,6 +382,7 @@
         );
       }
       counting = null;
+      settleCounts(() => (counts = lastCounted));
     })();
     return counting;
   }
@@ -414,18 +460,53 @@
     else newStoryTools();
   }
 
-  async function readDrafts(
-    context_id: ContextId | null,
-  ): Promise<{ drafts: LibDraftListRes | null; error: unknown }> {
-    if ((drafts !== null && !draftsStale) || context_id === null)
-      return { drafts, error: null };
-    try {
-      const home = { context_id, volume_id: null };
-      return { drafts: await library.listDrafts(home, 0), error: null };
-    } catch (received) {
-      return { drafts: null, error: received };
+  // Bản thảo và số trên các tab, đọc sau Kệ vì cần mã của Thư viện.
+  async function readRest(
+    { library_id, library_context_id: context_id }: ShelfPage,
+    isCurrent: () => boolean,
+  ): Promise<void> {
+    counted ??= recount(library_id);
+    const moved = draftsStale;
+    if (context_id === null || (draftsCurrent && !moved)) {
+      await counted;
+      settleDrafts(() => (restKnown = true));
+      return;
     }
+    let next: LibDraftListRes | null = null;
+    let failure: unknown = null;
+    try {
+      next = await library.listDrafts({ context_id, volume_id: null }, 0);
+    } catch (received) {
+      failure = received;
+    }
+    // Chưa có bản thảo thì số đếm quyết định tab mở sẵn.
+    if ((next?.total ?? 0) === 0) await counted;
+    settleDrafts(() => {
+      if (!isCurrent()) return;
+      restKnown = true;
+      draftsError = failure;
+      draftsCurrent = failure === null;
+      if (next !== null) drafts = next;
+      if (moved) {
+        draftsStale = false;
+        draftsRead += 1;
+      }
+      void returnToDraft();
+    });
   }
+
+  $effect(() => {
+    if (shelf) memory.data = { shelf, filter: shownFilter, drafts, counts };
+  });
+
+  // Trả focus và chỗ cuộn khi trang đã hiện đủ, vì chỗ cuộn cần đủ chiều cao trang.
+  $effect(() => {
+    if (!paint.shown || shelf === null) return;
+    untrack(() => {
+      onready?.();
+      void restore();
+    });
+  });
 
   // Có Truyện mới tạo trong hộp thì Kệ cũng phải đọc lại, kể cả khi đã Hủy lượt dời.
   function draftsChanged(moved: boolean, index: number) {
@@ -485,7 +566,11 @@
   }
 </script>
 
-<section class="library" aria-labelledby="library-title">
+<section
+  class="library"
+  class:waiting={!paint.shown}
+  aria-labelledby="library-title"
+>
   {#if resume}{@render resume(head)}{:else}{@render head(NO_RESUME)}{/if}
   {#if createError !== null && error === null}
     <ErrorState error={createError} />
@@ -530,8 +615,11 @@
     {@render place()}
   {/if}
 
+  {#if staleError !== null}
+    {@render loadError(staleError)}
+  {/if}
   {#if shelf === null && error !== null}
-    {@render loadError()}
+    {@render loadError(error)}
   {:else if empty && error === null}
     <div class="empty">
       <EmptyState
@@ -602,7 +690,7 @@
         <span class="ghost">{@render newStory()}</span>
       </div>
       {#if error !== null}
-        {@render loadError()}
+        {@render loadError(error)}
       {:else if shelf === null}
         <span class="visually-hidden"><LoadingState /></span>
         <ul class="cards" aria-hidden="true">
@@ -662,6 +750,7 @@
                   <StoredImage
                     assetId={story.cover_asset_id}
                     read={readCover}
+                    {covers}
                     lazy
                   />
                 </span>
@@ -726,20 +815,32 @@
     {#if draftsError !== null}
       <ErrorState error={draftsError} onretry={() => (attempt += 1)} />
     {/if}
-    <LibraryGroups
-      bind:this={groupTabs}
-      views={groups}
-      {counts}
-      drafts={drafts !== null && !empty
-        ? {
-            label: t("library.draft.heading"),
-            count: drafts.total,
-            panel: draftPanel,
-          }
-        : undefined}
-    />
+    <!-- Chưa có tab Bản thảo thì số đếm quyết định tab mở sẵn, nên đợi đếm xong. -->
+    {#if drafts !== null || draftsPending || counts !== null}
+      <LibraryGroups
+        bind:this={groupTabs}
+        views={groups}
+        counts={counts ?? {}}
+        settled={restKnown}
+        drafts={(drafts !== null || draftsPending) && !empty
+          ? {
+              label: t("library.draft.heading"),
+              count: drafts?.total ?? null,
+              panel: draftPanel,
+            }
+          : undefined}
+      />
+    {/if}
   {/if}
 </section>
+
+{#snippet resumeFailed(failed: ResumeFailure | null)}
+  {#if failed !== null}
+    <div data-resume-failed>
+      <ErrorState error={failed.error} onretry={failed.retry} />
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet head({ state: point, busy, open }: ResumeHead)}
   {@const ready = error === null && shelf !== null}
@@ -748,11 +849,14 @@
       <h1 id="library-title" tabindex="-1" bind:this={title}>
         {t("library.page.title")}
       </h1>
-      {#if ready && point.kind === "point"}
+      {#if ready && point.kind === "loading"}
+        <div class="resume pending"><LoadingState /></div>
+      {:else if ready && point.kind === "point"}
         <p class="resume" data-resume-line title={point.detail}>
           {t("library.resume.line", { place: point.line })}
           {#if point.note !== null}<span>{point.note}</span>{/if}
         </p>
+        {@render resumeFailed(point.failed)}
       {:else if ready && point.kind === "archived"}
         <div class="archived" data-resume-line>
           <span>{point.line}</span>
@@ -761,6 +865,7 @@
             onclick={point.view}
           />
         </div>
+        {@render resumeFailed(point.failed)}
       {:else if ready && point.kind === "error"}
         <div data-resume-line>
           <ErrorState error={point.error} onretry={point.retry} />
@@ -805,9 +910,9 @@
   </div>
 {/snippet}
 
-{#snippet loadError()}
+{#snippet loadError(shown: unknown)}
   <div class="failure" bind:this={failure}>
-    <LoadError {error} onretry={retry} {onreopen} focusFallback={title} />
+    <LoadError error={shown} onretry={retry} {onreopen} focusFallback={title} />
   </div>
 {/snippet}
 
@@ -835,7 +940,9 @@
 
 {#snippet draftPanel()}
   {@const context_id = shelf?.library_context_id}
-  {#if drafts !== null && context_id}
+  {#if drafts === null}
+    <LoadingState />
+  {:else if context_id}
     <p class="muted about">{t("library.draft.about")}</p>
     {#key draftsRead}
       <DraftList
@@ -862,6 +969,14 @@
 {/snippet}
 
 <style>
+  /* Trong suốt chứ không gỡ: chỗ, focus và cuộn chạy như thường trong lúc đợi (phiếu P-E79). Phần tử của thành phần
+     con cũng phải theo, nên chọn mọi con trực tiếp trừ đầu trang; ở đầu trang chỉ tên trang hiện ngay. */
+  .library.waiting > :global(:not(.page-head)),
+  .library.waiting .actions,
+  .library.waiting .heading > :global(:not(h1)) {
+    opacity: 0;
+  }
+
   .library {
     display: flex;
     flex-direction: column;
@@ -892,6 +1007,13 @@
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Giữ đúng một dòng như khi đã có điểm. */
+  .pending {
+    display: flex;
+    align-items: center;
+    block-size: var(--line-height-secondary);
   }
 
   .resume span::before {

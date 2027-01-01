@@ -9,7 +9,6 @@
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast, type ToastRequest } from "../../shell/toast";
-  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
   import type { IdeaListReq } from "../../types/gen/IdeaListReq";
   import type { IdeaSummary } from "../../types/gen/IdeaSummary";
@@ -316,10 +315,6 @@
 </script>
 
 <div class="panel" bind:this={root}>
-  <ViewStateNotice
-    state={readOnly ? "read_only" : "normal"}
-    onretry={retryRead}
-  />
   {#if off}
     <OffNotice />
   {:else}

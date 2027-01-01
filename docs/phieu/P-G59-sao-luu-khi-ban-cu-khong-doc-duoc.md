@@ -15,7 +15,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 430–580 | 430–580 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 496 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 514 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 80–170 | 80–170 | 312 |
 | 4 | `src-tauri/src/backup/automatic.rs` | dòng 326–394 | 326–394 | 286 |
 
