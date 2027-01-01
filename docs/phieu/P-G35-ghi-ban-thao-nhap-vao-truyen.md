@@ -140,7 +140,7 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 **Lấy `main` lần ba** (Quyết định TL 1/1 20:16 UTC, mục Nên sửa của vòng 2)
 
-- Nhập vào một Quyển đang có, kể cả Quyển trống, theo luật của [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) ca 9. `key_at_volume_end` tách ra `gap_at_volume_end` để cả lượt cùng chia một khoảng. Ca: `a_file_imported_into_an_empty_volume_follows_the_volume_order` (15 ca chung của P-G74), `imports_into_an_empty_volume_before_a_written_one`.
+- Nhập vào một Quyển đang có, kể cả Quyển trống, theo luật của [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) ca 9. `key_at_volume_end` tách ra `gap_at_volume_end` để cả lượt cùng chia một khoảng. Ca: `a_file_imported_into_an_empty_volume_follows_the_volume_order` (15 ca chung của P-G74), `imports_into_an_empty_volume_before_a_written_one`. Cả hai đỏ khi trả `chapter_keys` về luật cũ.
 - Số đầu và kiểu ngoặc của Truyện mới ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) ca 7b). Ca: `a_new_story_takes_the_first_number_and_the_quote_style`; qua IPC `a_new_story_starts_at_the_number_of_the_file`.
 - `Pickers` theo bản của `main`, thêm `manuscripts`.
 
