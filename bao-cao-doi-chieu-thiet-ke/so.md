@@ -8,18 +8,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 
 | Mã | Mức | Màn | Tóm tắt | Trạng thái |
 |---|---|---|---|---|
-| HD-01 | 🟠 | Thư viện: kệ Truyện | Thẻ Kệ chỉ có tên; thiếu số Quyển, Chương, tiến độ, lần sửa cuối; chưa có phiếu | TL nhận: P-E73 |
-| HD-02 | 🟠 | Thư viện: kệ Truyện | Không có «Danh sách có lọc»: không tìm, sắp xếp được Truyện; chưa có phiếu | TL nhận: P-E73 |
-| HD-03 | 🟠 | Thư viện: kệ Truyện | Kho chỉ đọc: «Truyện mới» vẫn bấm được, không có dải báo | TL nhận: P-E73 |
-| HD-04 | 🟠 | Thư viện: kệ Truyện | Hàng nút nằm dưới tiêu đề; «Truyện mới» là nút chính và khác tên «Tạo Truyện» | TL nhận: P-E73 |
-| HD-05 | 🟠 | Thư viện: kệ Truyện | Thiếu menu ⋯ (Nhập, Phục hồi, Sao lưu…) và nút «Bố cục Thư viện» | TL nhận: P-E73 |
+| HD-01 | 🟠 | Thư viện: kệ Truyện | Thẻ Kệ chỉ có tên; thiếu số Quyển, Chương, tiến độ, lần sửa cuối; chưa có phiếu | đã sửa 01/01 (P-E73; không làm thanh tiến độ) |
+| HD-02 | 🟠 | Thư viện: kệ Truyện | Không có «Danh sách có lọc»: không tìm, sắp xếp được Truyện; chưa có phiếu | đã sửa 01/01 (P-E73) |
+| HD-03 | 🟠 | Thư viện: kệ Truyện | Kho chỉ đọc: «Truyện mới» vẫn bấm được, không có dải báo | đã sửa 01/01 (P-E73) |
+| HD-04 | 🟠 | Thư viện: kệ Truyện | Hàng nút nằm dưới tiêu đề; «Truyện mới» là nút chính và khác tên «Tạo Truyện» | đã sửa 01/01 (P-E73) |
+| HD-05 | 🟠 | Thư viện: kệ Truyện | Thiếu menu ⋯ (Nhập, Phục hồi, Sao lưu…) và nút «Bố cục Thư viện» | đã sửa 01/01 (P-E73; không làm nút «Bố cục Thư viện») |
 | HD-06 | 🟠 | Thư viện: kệ Truyện | Tab Lưu trữ đứng trước Timeline, thiếu vạch ngăn | đã sửa 01/01 (P-E73) |
-| HD-07 | 🟠 | Thư viện: kệ Truyện | Dải tab không dính đầu khi cuộn | TL nhận: P-E73 |
-| HD-08 | 🟠 | Thư viện: kệ Truyện | Đang tải trang 2 vẫn hiện thẻ trang 1, không có dấu đang tải | TL nhận: P-E73 |
-| HD-09 | 🟡 | Thư viện: kệ Truyện | Tới trang đầu hoặc cuối bằng bàn phím thì mất focus | TL nhận: P-E73 |
-| HD-10 | 🟡 | Thư viện: kệ Truyện | Kho bị khóa: có «Thử lại», không có «Mở lại kho» | TL nhận: P-E73 |
-| HD-11 | 🟡 | Thư viện: kệ Truyện | Không đặt cỡ chữ thân nên tên thẻ, tên bản thảo thành 16 px | TL nhận: P-E73 |
-| HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | TL nhận: P-E73 |
+| HD-07 | 🟠 | Thư viện: kệ Truyện | Dải tab không dính đầu khi cuộn | đã sửa 01/01 (P-E73) |
+| HD-08 | 🟠 | Thư viện: kệ Truyện | Đang tải trang 2 vẫn hiện thẻ trang 1, không có dấu đang tải | đã sửa 01/01 (P-E73) |
+| HD-09 | 🟡 | Thư viện: kệ Truyện | Tới trang đầu hoặc cuối bằng bàn phím thì mất focus | đã sửa 01/01 (P-E73) |
+| HD-10 | 🟡 | Thư viện: kệ Truyện | Kho bị khóa: có «Thử lại», không có «Mở lại kho» | đã sửa 01/01 (P-E73) |
+| HD-11 | 🟡 | Thư viện: kệ Truyện | Không đặt cỡ chữ thân nên tên thẻ, tên bản thảo thành 16 px | đã sửa 01/01 (P-E73) |
+| HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | đã sửa 01/01 (P-E73) |
 | HD-13 | 🟠 | Trang Truyện | Không có «Viết tiếp», nút chính là «Chương mới»; chưa có phiếu | TL nhận: P-E82 |
 | HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E82; tab Cần xử lý, Tiến độ đã có (P-F18), Wiki và Ý tưởng chờ P-F41 |
 | HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E82 |
@@ -306,9 +306,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-296 | 🟡 | Thành phần chung | Menu: gõ «d» không tới «Đổi tên», «Đóng tab»; `Dropdown` đã bỏ dấu (P-B09), menu thì chưa | TL nhận: P-F42 |
 | HD-297 | 🟡 | Thành phần chung | «Gỡ quan hệ» là nút xanh, F8 vẽ nút nguy hiểm; `Button` không có kiểu này nên mỗi hộp tự tô | TL nhận: P-F42 |
 | HD-298 | 🟡 | Thành phần chung | Số trang dùng vòng focus 1 px của trình duyệt, khác nút ‹ › ngay cạnh; nên vào P-F54 | TL nhận: P-F54 |
-| HD-299 | 🟠 | Thư viện: kệ Truyện | «Bộ công cụ cho Truyện mới» là nút thứ ba, rộng nhất ở đầu trang; P-E73 xếp lại hàng nút mà không nhắc nút này | mở |
-| HD-300 | 🟠 | Thư viện: kệ Truyện | Thẻ Viết tiếp 90 px đẩy Kệ xuống y 342; thiết kế là một dòng dưới tiêu đề; P-E73 chưa nói giữ hay bỏ thẻ | mở |
-| HD-301 | 🟠 | Thư viện: kệ Truyện | «Sao lưu lỗi» cùng hình với dòng nhắc thường: không màu, không biểu tượng, không `role` | mở |
+| HD-299 | 🟠 | Thư viện: kệ Truyện | «Bộ công cụ cho Truyện mới» là nút thứ ba, rộng nhất ở đầu trang; P-E73 xếp lại hàng nút mà không nhắc nút này | đã sửa 01/01 (P-E73) |
+| HD-300 | 🟠 | Thư viện: kệ Truyện | Thẻ Viết tiếp 90 px đẩy Kệ xuống y 342; thiết kế là một dòng dưới tiêu đề; P-E73 chưa nói giữ hay bỏ thẻ | đã sửa 01/01 (P-E73; tên Truyện mất theo thẻ: HD-453) |
+| HD-301 | 🟠 | Thư viện: kệ Truyện | «Sao lưu lỗi» cùng hình với dòng nhắc thường: không màu, không biểu tượng, không `role` | đã sửa 01/01 (P-E73) |
 | HD-302 | 🟡 | Thư viện: kệ Truyện | Khối lỗi trong trang có bóng lớp nổi, trái A1.2 #120; ở `ErrorState` dùng chung | TL nhận: P-F42 |
 | HD-303 | 🟠 | Trang Truyện | Đầu trang bìa lớn đứng trên cả Cần xử lý, Tiến độ: nội dung tab ở y 502; A26 chỉ có tên và số liệu, cao 118 px; P-E82 chưa đủ | TL nhận: P-E82 |
 | HD-304 | 🟠 | Trang Truyện | Hàng tab trôi mất khi cuộn; đổi tab thì trang nhảy về đầu, tab vừa bấm rời con trỏ 400 px; P-E73 chỉ làm Thư viện | TL nhận: P-E82 |
@@ -460,3 +460,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | mở |
 | HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | mở |
 | HD-452 | 🟡 | Thành phần chung | Khung danh sách: đọc lỗi chỉ có một câu chữ thường, thiếu «chưa có gì bị đổi» như A26; nên vào P-F67 | mở |
+| HD-453 | 🟠 | Thư viện: kệ Truyện | Dòng «Viết tiếp» không nói Chương thuộc Truyện nào (thẻ cũ có); Lilikan-09 dòng 1106 đòi tên Truyện, B1 cũng thiếu; nên sửa cả thiết kế | mở |
+| HD-454 | 🟠 | Thư viện: kệ Truyện | «Trang sau» đổi thẻ nhưng đứng ở cuối Kệ: thẻ đầu ở y −457 (1.440 px), −802 (1.100 px); cùng loại HD-151, nên vào P-F54 | mở |
+| HD-455 | 🟡 | Thư viện: kệ Truyện | Tạo Truyện lỗi: dải lỗi đẩy Kệ xuống 72 px, không có «Thử lại», tìm xong vẫn còn | mở |
+| HD-456 | 🟡 | Thư viện: kệ Truyện | Bìa thẻ lùi vào 13 px, B1 chạm mép thẻ; Tương phản cao mất hẳn khung bìa, nên vào P-F42 hàng 2g | mở |
+| HD-457 | 🟡 | Thư viện: kệ Truyện | Nhãn ô tìm làm hàng đầu khu Truyện cao 52 px (B1 36); dòng giải thích dính danh sách bản thảo 0 px; tab chưa có biểu tượng | mở |
+| HD-458 | 🟡 | Thư viện: kệ Truyện | Tìm Truyện: «Truyện · 2» không nói đang lọc; số kết quả và câu không khớp không có `role="status"` | mở |
