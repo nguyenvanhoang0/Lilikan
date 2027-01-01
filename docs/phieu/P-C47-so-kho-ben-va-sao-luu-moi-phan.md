@@ -111,6 +111,7 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 - Rời Soạn thảo chỉ xếp Truyện vừa viết; phần đổi ở Truyện khác giữ hẹn giờ.
 - Giao diện chỉ báo khi Truyện của màn đổi. Hồ sơ, Timeline không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
 - Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở; còn bản làm việc không đọc được thì không tự mở kho còn lại.
+- Gộp với P-G11: lượt thay kho hỏng chưa xong cũng chỉ chặn đúng kho đó, và vẫn dùng lại được thư mục cũ.
 - Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối nhận `conflict.state`.
 
 **Số đo ca 11** (bản debug, máy đám mây, 400 Chương, 2,3 triệu từ): so cả Truyện 8,0 giây ở luồng nền; 313 lượt lưu liền trong lúc đó, chậm nhất 68 ms; lúc nghỉ chậm nhất 8 ms. Chưa đo trên Windows.
