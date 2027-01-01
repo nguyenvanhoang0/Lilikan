@@ -466,7 +466,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-456 | 🟡 | Thư viện: kệ Truyện | Bìa thẻ lùi vào 13 px, B1 chạm mép thẻ; Tương phản cao mất hẳn khung bìa, nên vào P-F42 hàng 2g | TL nhận: P-F97 |
 | HD-457 | 🟡 | Thư viện: kệ Truyện | Nhãn ô tìm làm hàng đầu khu Truyện cao 52 px (B1 36); dòng giải thích dính danh sách bản thảo 0 px; tab chưa có biểu tượng | TL nhận: P-F97 |
 | HD-458 | 🟡 | Thư viện: kệ Truyện | Tìm Truyện: «Truyện · 2» không nói đang lọc; số kết quả và câu không khớp không có `role="status"` | TL nhận: P-F97 |
-| HD-459 | 🟠 | Trang Truyện | Bấm «←» từ Chương về thì trang Truyện, trang Quyển nhảy lên đầu (1.149 → 0), focus không về Chương vừa mở; phím Lùi thì đúng chỗ cuộn; nên vào P-E82, P-E91 | mở |
-| HD-460 | 🟠 | Trang Truyện | Gom Chương, tạo Quyển xong mà đọc lại lỗi: mất cả đầu trang, tab, danh sách, chỉ còn «Truyện» và thẻ lỗi; focus về `body`; nên vào P-E82 | mở |
-| HD-461 | 🟠 | Trang Truyện | Gom vào Quyển mới đứng trước: Quyển 1, 2 thành 2, 3 mà xem trước chỉ ghi «Không Chương nào khác đổi số»; nên sửa cả A21 theo P-A96 | mở |
-| HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | mở |
+| HD-459 | 🟠 | Trang Truyện | Bấm «←» từ Chương về thì trang Truyện, trang Quyển nhảy lên đầu (1.149 → 0), focus không về Chương vừa mở; phím Lùi thì đúng chỗ cuộn; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
+| HD-460 | 🟠 | Trang Truyện | Gom Chương, tạo Quyển xong mà đọc lại lỗi: mất cả đầu trang, tab, danh sách, chỉ còn «Truyện» và thẻ lỗi; focus về `body`; nên vào P-E82 | TL nhận: P-E82, P-E91 |
+| HD-461 | 🟠 | Trang Truyện | Gom vào Quyển mới đứng trước: Quyển 1, 2 thành 2, 3 mà xem trước chỉ ghi «Không Chương nào khác đổi số»; nên sửa cả A21 theo P-A96 | TL nhận: P-E91 |
+| HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
+| HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | mở |
+| HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | mở |
