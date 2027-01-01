@@ -163,7 +163,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-- **Đã đọc** 14/14. Đã lấy `main` (7d35f5ad).
+- **Đã đọc** 14/14. Đã lấy `main` (047d2f7d).
 - **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
 - **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
 - **Điểm nối của phiên năm:**
@@ -176,7 +176,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
 - **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
 - **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
-- **Kiểm:** 16 ca mới 10/10; trọn bộ giao diện 3.561 ca đạt (99 ca phải chạy lại với Chromium 1243 vì máy thiếu bản ghim); `cargo test` đạt, trừ 3 ca `p_c13_round_*` đỏ vì chạy bằng root. Chi tiết ở thân PR.
+- **Kiểm** (trên cây đã lấy `main`): ca mới 10/10; trọn bộ giao diện 3.713 ca đạt, bốn ca phải chạy lại vì máy chủ dev mở từ trước lúc lấy `main`; `cargo test` đạt, trừ 3 ca `p_c13_round_*` đỏ vì chạy bằng root. Chi tiết ở thân PR.
 
 **Câu hỏi cho TL:**
 
