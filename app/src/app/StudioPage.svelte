@@ -1514,21 +1514,21 @@
       label: t("studio.menu.copy_plain"),
       detail: t("studio.menu.copy_plain.detail"),
     },
-    ...(place?.kind === "chapter" && canSetGoal
-      ? [
-          {
-            id: "goal",
-            label: t("journey.goal.open"),
-            disabled: readOnly,
-          },
-        ]
-      : []),
     ...(canExport
       ? [
           {
             id: "export_markdown",
             label: t("studio.menu.export_markdown"),
             detail: t("studio.menu.export_markdown.detail"),
+          },
+        ]
+      : []),
+    ...(place?.kind === "chapter" && canSetGoal
+      ? [
+          {
+            id: "goal",
+            label: t("journey.goal.open"),
+            disabled: readOnly,
           },
         ]
       : []),
