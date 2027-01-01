@@ -165,10 +165,10 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-- **Đã đọc** 14/14. Đã lấy `main` (5acb1b0f).
+- **Đã đọc** 14/14. Đã lấy `main` (0d05fdba).
 - **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
 - **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
-- **Sửa theo duyệt vòng 2:** thẻ sao lưu luôn cao ba dòng (tên và hai dòng chữ), khung chờ cao đúng bằng, nên không còn phụ thuộc câu dài hay phông rộng. Lý do lỗi và câu về gói nối liền, quá hai dòng thì cắt bằng «…», đủ câu ở chú giải. Câu đầu trang luôn chừa hai dòng; ngày ở bảng không xuống dòng. «row 6: nothing moves…» nay 36 ca: chín trạng thái, 1.100 và 1.440 px, phông mặc định và DejaVu Sans; các ca chưa có gói, chưa có nơi lưu, phông rộng đỏ trên mã cũ (+22, +40 px như báo cáo). `provideCommands` trả lại bộ lệnh vì `main` đổi nó thành `void`.
+- **Sửa theo duyệt vòng 2:** thẻ sao lưu luôn cao ba dòng (tên và hai dòng chữ), khung chờ cao đúng bằng, nên không còn phụ thuộc câu dài hay phông rộng. Lý do lỗi và câu về gói nối liền, quá hai dòng thì cắt bằng «…», đủ câu ở chú giải. Câu đầu trang luôn chừa hai dòng; ngày ở bảng không xuống dòng. «row 6: nothing moves…» nay 36 ca: chín trạng thái, 1.100 và 1.440 px, phông mặc định và DejaVu Sans; 22 ca đỏ trên mã cũ (+22, +40 px như báo cáo), 14 ca là hồi quy. `provideCommands` trả lại bộ lệnh vì `main` đổi nó thành `void`.
 - **Điểm nối của phiên năm:**
   - `shell/work-slot.ts`: kiểu `SlotWork`, `topWork` chọn việc cho ô (lỗi trước, rồi việc bắt đầu sau). Ở `shell/` vì các tính năng không import nhau.
   - `transfer/presence.ts`, `transfer-work.ts`: việc xuất, nhập báo ở ô khi tác giả vắng mặt; đã thấy tại màn thì không nhắc lại. Còn mục chưa xử lý thì ô nói số mục.
@@ -179,7 +179,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
 - **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
 - **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
-- **Kiểm** (trên cây đã lấy `main`): ca mới 10/10; trọn bộ giao diện 3.713 ca đạt, bốn ca phải chạy lại vì máy chủ dev mở từ trước lúc lấy `main`; `cargo test` đạt, trừ 3 ca `p_c13_round_*` đỏ vì chạy bằng root. Chi tiết ở thân PR.
+- **Kiểm** (vòng 2, trên cây đã lấy `main` 5acb1b0f; lần lấy sau chỉ thêm tài liệu): trọn bộ giao diện 3.822 ca đạt, `node --test` 778/778, `cargo test` 6.171 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root (người dùng thường: 21/21 đạt). Chi tiết ở thân PR.
 
 **Câu hỏi cho TL:**
 
