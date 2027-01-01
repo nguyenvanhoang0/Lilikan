@@ -1,6 +1,7 @@
 // Lọc danh sách và chia nhóm trang hồ sơ (phiếu P-B65); không đọc bộ mẫu.
 import { tagKey } from "../../bridge/tag-key";
 import { foldVi } from "../../text/fold-vi";
+import type { WikiProfileMatch } from "../../types/gen/WikiProfileMatch";
 import type {
   WikiOtherName,
   WikiProfileRow,
@@ -25,6 +26,8 @@ export interface WikiMatch {
   row: WikiProfileRow;
   // Bí danh và tên đã gộp khớp chữ tìm, để tác giả biết vì sao hàng hiện ra.
   matched: readonly WikiOtherName[];
+  // Chỗ khớp trong nội dung, chỉ có ở hồ sơ không khớp tên (phiếu P-K19).
+  content?: WikiProfileMatch;
 }
 
 const TITLE_COLLATOR = new Intl.Collator("vi");
@@ -34,12 +37,10 @@ export function filterRows(
   { query, type, source, tag }: WikiFilter,
 ): WikiMatch[] {
   const needle = foldVi(query.trim());
-  const keyOf = cachedTagKey();
+  const accepts = rowFilter({ type, source, tag });
   const matches: WikiMatch[] = [];
   for (const row of rows) {
-    if (type !== "" && !row.types.includes(type)) continue;
-    if (source !== "" && row.source.kind !== source) continue;
-    if (tag !== "" && !row.tags.some((name) => keyOf(name) === tag)) continue;
+    if (!accepts(row)) continue;
     const matched =
       needle === ""
         ? []
@@ -47,9 +48,51 @@ export function filterRows(
     if (matched.length > 0 || foldVi(row.title).includes(needle))
       matches.push({ row, matched });
   }
-  return matches.sort((a, b) =>
-    TITLE_COLLATOR.compare(a.row.title, b.row.title),
-  );
+  return sortByTitle(matches);
+}
+
+const sortByTitle = (matches: WikiMatch[]) =>
+  matches.sort((a, b) => TITLE_COLLATOR.compare(a.row.title, b.row.title));
+
+function rowFilter({ type, source, tag }: Omit<WikiFilter, "query">) {
+  const keyOf = cachedTagKey();
+  return (row: WikiProfileRow): boolean =>
+    (type === "" || row.types.includes(type)) &&
+    (source === "" || row.source.kind === source) &&
+    (tag === "" || row.tags.some((name) => keyOf(name) === tag));
+}
+
+export interface WikiMatchGroups {
+  names: WikiMatch[];
+  contents: WikiMatch[];
+}
+
+// Tên lọc ngay tại màn, khớp cả một phần của từ. Kết quả của lõi chỉ thêm hồ sơ mà phép lọc đó bỏ sót: tên có đủ
+// mọi từ nhưng khác thứ tự thì vào nhóm tên, còn lại là khớp nội dung (phiếu P-K19).
+export function groupMatches(
+  rows: readonly WikiProfileRow[],
+  filter: WikiFilter,
+  found: readonly WikiProfileMatch[],
+): WikiMatchGroups {
+  const names = filterRows(rows, filter);
+  const contents: WikiMatch[] = [];
+  if (found.length === 0) return { names, contents };
+  const listed = new Set(names.map(({ row }) => row.id));
+  const byId = new Map(found.map((match) => [match.profile_id, match]));
+  const accepts = rowFilter(filter);
+  for (const row of rows) {
+    const content = byId.get(row.id);
+    if (!content || listed.has(row.id) || !accepts(row)) continue;
+    const { kind } = content.place;
+    if (kind === "title") names.push({ row, matched: [] });
+    else if (kind === "other_name")
+      names.push({
+        row,
+        matched: row.other_names.filter(({ text }) => text === content.excerpt),
+      });
+    else contents.push({ row, matched: [], content });
+  }
+  return { names: sortByTitle(names), contents: sortByTitle(contents) };
 }
 
 // Hàng nghìn hồ sơ dùng chung vài chục tag, nên mỗi tên chỉ tính khóa một lần trong một lượt lọc.

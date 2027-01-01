@@ -5,14 +5,17 @@
     SearchOpenTarget,
     TargetVersion,
   } from "../../bridge/search";
+  import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import { placeText } from "../wiki-browse/labels";
   import Highlight from "./Highlight.svelte";
   import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
   import { previewPassages, readPassages, type Passage } from "./passages";
   import {
     docTitle,
+    matchesName,
     nameRange,
     segmentNumber,
     type ResultRow,
@@ -66,6 +69,8 @@
     typeTitle,
     onopen,
   }: Props = $props();
+
+  const app = appCommands();
 
   type OpenNotice = {
     title: string;
@@ -171,7 +176,6 @@
   let busy = $state(false);
   let notice = $state<OpenNotice | null>(null);
   let active = 0;
-  let profileOpen = $state(false);
 
   $effect(() => {
     // Đích đến muộn của lựa chọn cũ không được đổi khung xem đang mở.
@@ -181,7 +185,6 @@
     active += 1;
     busy = false;
     notice = null;
-    profileOpen = false;
     return () => {
       active += 1;
     };
@@ -358,19 +361,26 @@
       {/if}
     {:else if row?.kind === "wiki"}
       <h2><Highlight text={row.title} range={nameRange(row)} /></h2>
-      <p class="path">{typeTitle(row.profile.typeCode)}</p>
-      <p>{row.profile.summary}</p>
+      {@const { types, summary, place, excerpt, hidden, other_names } =
+        row.match}
+      <p class="path">{types.map(typeTitle).join(", ")}</p>
+      {#if summary}<p>{summary}</p>{/if}
       <dl>
-        <dt>{t("search.preview.matched_name")}</dt>
-        <dd>{row.name.matched_text}</dd>
+        <dt>
+          {matchesName(row)
+            ? t("search.preview.matched_name")
+            : placeText(place)}
+        </dt>
+        <dd>
+          <Highlight text={excerpt} range={row.match.match_utf16} />
+          {#if hidden}({t("wiki_browse.match.hidden")}){/if}
+        </dd>
         <dt>{t("search.preview.aliases")}</dt>
         <dd>
-          {row.profile.aliases.join(", ") || t("search.preview.no_aliases")}
+          {other_names.map(({ text }) => text).join(", ") ||
+            t("search.preview.no_aliases")}
         </dd>
       </dl>
-      {#if profileOpen}<p class="path" role="status">
-          {t("search.preview.profile_open")}
-        </p>{/if}
     {:else if row?.kind === "volume"}
       <h2>{row.title || t("search.results.no_volume")}</h2>
       {#if storyTitle}<p class="path">{storyTitle}</p>{/if}
@@ -408,16 +418,23 @@
         variant="primary"
         label={t("search.preview.open_profile")}
         atLimit={locked}
-        onclick={() => (profileOpen = true)}
+        onclick={() =>
+          app.navigate({
+            page: "feature",
+            id: "wiki-profile",
+            params: new URLSearchParams({ id: row.match.profile_id }),
+          })}
       />
-      <button
-        type="button"
-        class="link"
-        aria-disabled={locked}
-        onclick={() => !locked && row?.kind === "wiki" && onmentions(row)}
-      >
-        {t("search.preview.mentions")}
-      </button>
+      {#if commands.searchesAliases}
+        <button
+          type="button"
+          class="link"
+          aria-disabled={locked}
+          onclick={() => !locked && row?.kind === "wiki" && onmentions(row)}
+        >
+          {t("search.preview.mentions")}
+        </button>
+      {/if}
     {:else if firstChapter}
       <Button
         variant="primary"

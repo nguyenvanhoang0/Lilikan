@@ -5,7 +5,7 @@ const list = "wikiProfileList",
   get = "wikiProfileGet";
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const search = (p) =>
-  p.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" });
+  p.getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" });
 const rows = (p) => p.locator("[data-profile-id]");
 const profile = (id) => "/#/p/wiki-profile?id=" + id;
 const id = (i) => "00000000-0000-0000-0000-" + String(i).padStart(12, "0");

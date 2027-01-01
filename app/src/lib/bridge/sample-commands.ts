@@ -666,6 +666,8 @@ export function sampleCommands(
     empty: options.empty,
     wikiOff: options.wikiOff === true,
     stories: () => state.stories.map(({ story }) => story),
+    bodyText: (target) =>
+      paragraphsOf(findDoc(target).content).map(({ text }) => text),
     read: libraryRead,
     write: writeOnce,
     fail,
@@ -2668,6 +2670,7 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileFind(req)
         : wiki.commands.wikiProfileFind(req),
+    wikiProfileSearch: wiki.commands.wikiProfileSearch,
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)

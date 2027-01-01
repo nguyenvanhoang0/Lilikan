@@ -213,7 +213,7 @@ test("combines with the other filters and survives a visit to a profile", async 
   await pick(page, "Loại", "Nhân vật");
   await expect(rowNames(page)).toHaveText(["Ông Sáu"]);
   const search = page.getByRole("textbox", {
-    name: "Tìm theo tên hoặc bí danh",
+    name: "Tìm theo tên hoặc nội dung",
   });
   await search.fill("chung");
   await expect(rowNames(page)).toHaveCount(0);
@@ -295,7 +295,7 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
   // Ca 7: tag của hồ sơ đã gộp không có nút bỏ.
   await open(page, "/#/p/wiki", TAGGED);
   await page
-    .getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" })
+    .getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" })
     .fill("sáu");
   await page.getByRole("link", { name: /Ông Sáu/ }).click();
   const merged = chips(page).filter({ hasText: "Lái đò" });
@@ -310,7 +310,7 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
   await expect(page).toHaveURL(/#\/p\/wiki$/);
   await expect(rowNames(page)).toHaveText(["Bến chung", "Ông Sáu"]);
   await expect(
-    page.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" }),
+    page.getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" }),
   ).toHaveValue("");
 });
 

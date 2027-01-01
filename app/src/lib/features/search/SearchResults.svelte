@@ -2,9 +2,11 @@
   import { tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import { placeText } from "../wiki-browse/labels";
   import Highlight from "./Highlight.svelte";
   import {
     formatCount,
+    matchesName,
     nameRange,
     segmentNumber,
     type DocRow,
@@ -16,6 +18,8 @@
     // Dòng khớp tên Chương: khối riêng trên đầu, ở trang nào cũng vậy (phiếu P-F43).
     titles: DocRow[];
     wiki: ResultRow[];
+    // Gồm cả hồ sơ khớp mà danh sách không hiện hết.
+    wikiTotal: number;
     drafts: ResultRow[];
     selected: ResultRow | undefined;
     segment: number;
@@ -37,6 +41,7 @@
   let {
     titles,
     wiki,
+    wikiTotal,
     drafts,
     selected,
     segment,
@@ -157,7 +162,18 @@
         {/if}
       </strong>
       {#if row.kind === "wiki"}
-        <span class="chip">{t(`search.results.match_${row.name.role}`)}</span>
+        <span class="chip">
+          {t(
+            row.match.place.kind === "title"
+              ? "search.results.match_primary"
+              : matchesName(row)
+                ? "search.results.match_alias"
+                : "search.results.match_content",
+          )}
+        </span>
+        {#if row.match.hidden}
+          <span class="chip">{t("wiki_browse.match.hidden")}</span>
+        {/if}
       {:else if row.kind === "chapter" && complete}
         <span class="count">
           {t("search.results.segments", { count: row.hits.length })}
@@ -173,10 +189,15 @@
     {#if row.kind === "wiki"}
       <span class="path">
         {t("search.results.wiki_path", {
-          type: typeTitle(row.profile.typeCode),
+          type: row.match.types.map(typeTitle).join(", "),
         })}
       </span>
-      <span class="excerpt">{row.profile.summary}</span>
+      <span class="excerpt">
+        {#if matchesName(row)}{row.match.summary ?? ""}{:else}
+          {placeText(row.match.place)}:
+          <Highlight text={row.match.excerpt} range={row.match.match_utf16} />
+        {/if}
+      </span>
     {:else if row.kind === "volume"}
       {#if complete}<span class="path">
           {t(
@@ -307,7 +328,12 @@
         "search.source.wiki",
       )}
       <small id={`${uid}-wiki`} aria-hidden="true">
-        {t("search.results.wiki_note", { count: wiki.length })}
+        {wikiTotal > wiki.length
+          ? t("search.results.wiki_note_partial", {
+              shown: wiki.length,
+              total: wikiTotal,
+            })
+          : t("search.results.wiki_note", { count: wiki.length })}
       </small>
     </button>
     {#if !closed.includes("wiki")}

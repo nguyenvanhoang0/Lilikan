@@ -5,6 +5,7 @@ import type { WritingCommands } from "./commands";
 import { tagKey } from "./tag-key";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../types/gen/WikiProfileListReq";
+import type { DocTarget } from "../types/gen/DocTarget";
 import type { Story } from "../types/gen/Story";
 import {
   sampleWikiFields,
@@ -16,6 +17,7 @@ import {
   type SampleWikiMerge,
   type SampleWikiUses,
 } from "./sample-wiki-merge";
+import { searchProfiles } from "./sample-wiki-search";
 
 // Bảy loại trong [wiki_type] của danh_muc_ma.toml.
 export const sampleBuiltinTypes = [
@@ -89,6 +91,7 @@ function seed(): WikiProfileGetRes[] {
 type Commands = Pick<
   WritingCommands,
   | "wikiProfileFind"
+  | "wikiProfileSearch"
   | "wikiProfileCreate"
   | "wikiProfileRename"
   | "wikiProfileTypesSet"
@@ -116,10 +119,14 @@ interface Host {
     // Chỗ dùng và lượt gộp chưa hoàn tác (phiếu P-E30).
     wikiUses?: SampleWikiUses;
     wikiMerges?: SampleWikiMerge[];
+    // Số lượt tìm nội dung nữa thì chỉ mục mới kịp, do bộ thử đặt (phiếu P-K19).
+    wikiIndexLag?: number;
   };
   readonly empty: boolean;
   readonly wikiOff: boolean;
   readonly stories: () => Story[];
+  // Chữ từng đoạn của một bài.
+  readonly bodyText?: (target: DocTarget) => readonly string[];
   readonly read: <T>(run: () => T) => Promise<T>;
   // Kiểm quyền ghi, trả lại kết quả cũ khi gặp lại `op_id`.
   readonly write: <T>(opId: string, run: () => T) => Promise<T>;
@@ -278,6 +285,23 @@ export function sampleWiki(host: Host) {
           })
           .sort((a, b) => Number(b.exact) - Number(a.exact));
         return { matches: matches.slice(0, limit) };
+      }),
+    wikiProfileSearch: (req) =>
+      read(() => {
+        if (state.wikiIndexLag) {
+          state.wikiIndexLag -= 1;
+          return { items: [], total: 0, index_updating: true };
+        }
+        return searchProfiles(
+          book().filter(
+            (p) =>
+              kept(p) &&
+              !p.archived &&
+              (!req.scope_id || inScope(p, req.scope_id)),
+          ),
+          req,
+          host.bodyText ?? (() => []),
+        );
       }),
     wikiProfileCreate: ({ op_id, scope_id, title, type_codes }) =>
       write(op_id, () => {

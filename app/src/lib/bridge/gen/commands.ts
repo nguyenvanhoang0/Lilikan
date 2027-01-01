@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3a968184b731460ddc21fbd14be3e57169bd60d817a2f1098631254d1302fc45
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f210c8c67c00451c0737ee9222987a369357d6bdecde6e25228f639d19808e1e
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -581,6 +581,8 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileSearchReq } from "../../types/gen/WikiProfileSearchReq";
+import type { WikiProfileSearchRes } from "../../types/gen/WikiProfileSearchRes";
 import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
 import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
@@ -1845,6 +1847,10 @@ export function wikiProfileRename(req: WikiProfileRenameReq): Promise<WikiProfil
 
 export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProfileRestoreRes> {
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
+}
+
+export function wikiProfileSearch(req: WikiProfileSearchReq): Promise<WikiProfileSearchRes> {
+  return invoke<WikiProfileSearchRes>("wiki_profile_search", { req }).catch(throwAppError);
 }
 
 export function wikiProfileShare(req: WikiProfileShareReq): Promise<WikiProfileShareRes> {

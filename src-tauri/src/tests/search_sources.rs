@@ -214,6 +214,42 @@ fn b87_idea_is_found_by_title_tag_and_body_until_archived() {
     app.state().close_vault();
 }
 
+// Nghiệm thu P-K19 ca 1, 8: qua IPC thật, chữ của tóm tắt và trường ra hồ sơ; màn Tìm kiếm không đổi.
+#[test]
+fn k19_profiles_are_found_by_their_contents() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let story = app.create_story(1).id;
+    enable_modules(&app, &story);
+    let profile = aliased_profile(&app, &story);
+    app.call(
+        "wiki_profile_summary_set",
+        json!({"op_id":op(),"profile_id":profile,"summary":"Có vết sẹo ở cổ tay","expected_summary":null}),
+    );
+    wait_for_index(&app);
+    let find = |text: &str| {
+        app.call(
+            "wiki_profile_search",
+            json!({"scope_id":story,"text":text,"limit":20}),
+        )
+    };
+    let found = find("sẹo cổ tay");
+    assert_eq!(found["total"], 1);
+    assert_eq!(found["index_updating"], false);
+    let item = &found["items"][0];
+    assert_eq!(item["profile_id"], profile);
+    assert_eq!(item["place"], json!({"kind":"summary"}));
+    assert_eq!(item["excerpt"], "Có vết sẹo ở cổ tay");
+    assert_eq!(item["match_utf16"], json!([7, 10]));
+    let alias = &find("cô ba")["items"][0];
+    assert_eq!(alias["place"], json!({"kind":"other_name"}));
+    assert_eq!(alias["match_utf16"], json!([0, 5]));
+
+    let screen = screen_search(&app, &context_of(&app, &story), "sẹo");
+    assert_eq!(screen["hits"], json!([]));
+    app.state().close_vault();
+}
+
 // Ca 2 · Chỉ mục dựng ngay sau phục hồi đã có hồ sơ, chưa cần phiên nào mở kho.
 #[test]
 fn b87_restored_vault_indexes_wiki_profiles() {
