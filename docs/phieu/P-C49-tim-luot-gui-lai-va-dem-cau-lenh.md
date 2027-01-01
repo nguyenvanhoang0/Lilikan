@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871). TL sửa 1/1 theo mô phỏng [#1881](https://github.com/nguyenvanhoang0/Lilikan/pull/1881).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1871 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1881 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -53,6 +53,7 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - **Chỉ mục có điều kiện:** trên (loại sự kiện, `json_extract(payload, '$.op_id')`) với `WHERE json_valid(payload) AND json_extract(payload, '$.op_id') IS NOT NULL`. Chỉ mục trần lỗi `malformed JSON` ngay khi gặp một hàng `payload` hỏng (TL thử trên SQLite 3.53.1), trái ca 4. Câu hỏi của hàm chung lặp đúng điều kiện đó, không thì SQLite không dùng chỉ mục.
 - **Một hàm** nhận loại sự kiện và `op_id`, trả số thứ tự, mã đối tượng, `payload`; so đối tượng và chọn `conflict.state` hay `conflict.stale` vẫn là việc của từng nơi gọi. `module.rs` nay không so `payload` khi trùng `op_id`: giữ như vậy.
+- `archive_commands.rs`: dòng `restored` thêm `json_valid` cho khớp chỉ mục; dòng `moved` đang bỏ gạch nối thì so thẳng được, vì `append_core_event` chỉ nhận `op_id` có gạch nối. `tool_history.rs` tìm `$.undo_of`: để yên.
 - **Ca 5:** `Vault::read_transaction` mở kết nối mới ở mỗi lượt nên bộ thử không đếm được. Tách phần thân của `rel_list` và các lệnh bậc thành hàm nhận giao dịch; bộ thử gắn phép đếm vào chính giao dịch đó. Không đổi `Vault`.
 - Phiếu đang mở có dùng `core_events` theo cách cũ thì để yên; bên gộp sau đổi sang hàm chung.
 
