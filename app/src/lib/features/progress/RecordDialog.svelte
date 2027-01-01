@@ -11,6 +11,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { chapterName, choiceLabel, shortDay } from "./labels";
   import {
     canConfirm,
@@ -69,13 +70,20 @@
     ),
   );
   const firstDay = formatDay(bound?.published_utc_ms ?? Date.now());
+  const firstLink = (start.kind === "edit" && bound?.published_link) || "";
   let day = $state(firstDay);
-  let link = $state((start.kind === "edit" && bound?.published_link) || "");
+  let link = $state(firstLink);
   // Chỉ báo lỗi ngày sau lần bấm ghi đầu tiên.
   let tried = $state(false);
   let root: HTMLDivElement;
   let dayField = $state<HTMLDivElement>();
   let action: ProgressAction | null = null;
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(day, firstDay) || retyped(link, firstLink),
+    discard: () => (open = false),
+  });
 
   const dayResult = $derived(parseDay(day, new Date()));
   const dayError = $derived(

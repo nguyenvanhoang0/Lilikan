@@ -10,6 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { chapterName, choiceLabel } from "./labels";
   import {
     defaultTarget,
@@ -39,7 +40,8 @@
   let open = $state(true);
   let fromId = $state("");
   let toId = $state("");
-  let day = $state(formatDay(Date.now()));
+  const firstDay = formatDay(Date.now());
+  let day = $state(firstDay);
   let spread = $state<"same" | "paced">("same");
   let paceText = $state("1");
   // Bản tác giả tự chọn cho từng Chương; chưa chọn thì theo ngày đăng của Chương đó.
@@ -49,6 +51,12 @@
   let root: HTMLDivElement;
   let fields = $state<HTMLDivElement>();
   let action: ProgressAction | null = null;
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(day, firstDay) || retyped(paceText, "1"),
+    discard: () => (open = false),
+  });
 
   // Lõi chỉ nhận nơi mặc định (P-G64 mở nhiều nơi).
   const target = untrack(() => defaultTarget(data.targets));

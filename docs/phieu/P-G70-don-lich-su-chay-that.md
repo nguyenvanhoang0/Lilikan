@@ -4,16 +4,16 @@
 - **Ảnh hưởng đến** kho Truyện, cột Phiên bản, chỉ mục.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 2. Hai hàm dọn đã viết ở [P-A08](P-A08-don-lich-su-va-so-sanh.md) nhưng app chưa gọi ở đâu. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G70`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G70`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–200 | 1–200 | 548 |
+| 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–200 | 1–200 | 692 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 235–325 | 235–325 | 270 |
 
 ## Mục tiêu

@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 633 |
-| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.068 |
+| 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 656 |
+| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.090 |
 | 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 431 |
 | 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 84 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 86 |

@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F46`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F46`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
 | 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 602 |
-| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 280 |
+| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 297 |
 | 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 583 |
 | 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 194 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 34 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
-| 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 55 |
+| 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 65 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–140 | 1–140 | 560 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 150–200 | 150–200 | 262 |
 | 11 | `app/src/lib/features/versions/version-writer.ts` | dòng 118–294 | 118–294 | 654 |
 | 12 | `app/src/lib/features/versions/version-writer.test.js` | dòng 165–295 | 165–295 | 525 |
-| 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 145 |
+| 13 | `app/src/lib/features/versions/live-versions.svelte.ts` | dòng 220–250 | 220–250 | 151 |
 | 14 | `src-tauri/src/tests/version.rs` | dòng 800–985 | 800–985 | 728 |
 | 15 | `src-tauri/src/tests/version.rs` | dòng 1195–1210 | 1195–1210 | 54 |
 | 16 | `crates/lilikan-core/src/foundation/n4_versions/tests/rename_undo.rs` | dòng 400–420 | 400–420 | 107 |

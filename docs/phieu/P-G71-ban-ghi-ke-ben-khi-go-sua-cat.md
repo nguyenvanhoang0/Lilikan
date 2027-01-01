@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 17:05 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Cần xử lý.
-- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1757](https://github.com/nguyenvanhoang0/Lilikan/pull/1757).
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1757](https://github.com/nguyenvanhoang0/Lilikan/pull/1757). TL sửa 31/12 theo mô phỏng [#1763](https://github.com/nguyenvanhoang0/Lilikan/pull/1763).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1757 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1763 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-G79](P-G79-du-kien-gia-tri-chung-va-chi-trong-chuong.md), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
@@ -43,7 +43,7 @@ Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về l
 | 11 | «mất tích» từ Chương 3, chưa rõ đến đâu; ghi «đã về làng» từ Chương 40 | Chương 40 trở đi là «đã về làng»; «mất tích» kết thúc ở **đầu chắc chắn kế tiếp** sau nó, muộn nhất là Chương 40, nên các Chương ở giữa chắc chắn. Kết quả nêu bản ghi vừa được kết thúc |
 | 11b | Như ca 11 mà đã có «bị thương» từ Chương 20 đến 30 | «mất tích» kết thúc trước Chương 20; Chương 20 đến 29 vẫn là «bị thương», không có việc cần đối chiếu |
 | 11c | Bản ghi có **đầu** chưa rõ | chỉ đặt chỗ kết thúc; các Chương trước vẫn «Chưa xác định» |
-| 12 | «khỏe» từ 1, «gãy tay» từ 3; cất Chương 3 | Chương 1, 2 «khỏe», từ Chương 4 «gãy tay»: mốc trỏ Chương ở Lưu trữ mà kho còn giữ chỗ thì tính là Chương kế còn lại, kèm dấu «không chắc» **chỉ ở hai bản ghi đó**. Hai việc vẫn vào Cần xử lý |
+| 12 | «khỏe» từ 1, «gãy tay» từ 3; cất Chương 3 | Chương 1, 2 «khỏe», từ Chương 4 «gãy tay»: mốc trỏ Chương ở Lưu trữ mà kho còn giữ chỗ thì tính là Chương kế còn lại, kèm dấu «không chắc» **chỉ ở «gãy tay»**; «khỏe» ở Chương 1, 2 vẫn chắc. Hai việc vẫn vào Cần xử lý |
 | 12b | Như ca 12, ghi lại «gãy tay» từ Chương 4 | hết «không chắc» từ Chương 4 |
 | 12b2 | Như ca 12, rồi khôi phục Chương 3 | hết «không chắc», hai việc tự đóng: biên không còn ở Lưu trữ |
 | 12c | Chương 9 có «còn sống» **chỉ trong Chương này**; cất Chương 9 | Chương 10 không đổi: bản ghi trọn một Chương mà Chương đó ở Lưu trữ thì bỏ qua khi đọc; khôi phục thì có lại |
@@ -69,10 +69,10 @@ Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về l
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - **Chương, cảnh ở Lưu trữ (ca 12):** `narrative_units` của `timeline.v1` nay bỏ hẳn các mục này, nên M7 không biết chỗ của chúng. Thêm một hàm đọc riêng trả đơn vị kể **kèm** mục ở Lưu trữ còn giữ chỗ, có cờ (đúng `lifecycle` là `archived`; không gồm mục đã xóa hẳn, đã tách khỏi mạch, cảnh đã cắt); hàm có sẵn cách làm mặc định để các bản giả không phải sửa; `narrative_units` giữ nguyên. M7 không đọc thẳng bảng của N2, M4. Timeline tắt thì theo Chương như `shift.rs` đang làm.
 - **«Trống do gỡ» (ca 15b, 15d):** Hoàn tác một lượt ghi cũng đánh dấu gỡ, nên suy từ dấu gỡ là sai. Thêm một cột ghi vì sao gỡ: tác giả gỡ, hay do Hoàn tác, chuyển mốc. Chỉ loại đầu bật cờ, ở chỗ không còn bản ghi nào đang dùng. `moc.v1` trả cờ `empty_after_remove`, kèm **bỏ trống** `base` ở chỗ đó, để bên đọc cũ cũng không hiện giá trị nền; vẫn không trả bản ghi đã gỡ. Chỉ xét bản ghi tác giả gỡ mà phủ **chắc chắn** chỗ đang tra.
-- **«Không chắc»** nằm ở từng bản ghi trong căn cứ của kết quả, không phải ở cả ô: `moc.v1` thêm `uncertain_fact_ids`, là một phần của `fact_ids`. Bản ghi có **đầu** ở Chương đã cất thì mang dấu ở mọi chỗ nó phủ. Bản ghi chỉ có **cuối** ở Chương đã cất thì không mang dấu ở các Chương trước đó, vì ở đó vẫn chắc («khỏe» ở Chương 1, 2).
+- **«Không chắc»** nằm ở từng bản ghi trong căn cứ của kết quả, không phải ở cả ô: `moc.v1` thêm `uncertain_fact_ids` ở `StateAt` (không lặp ở từng mục), là một phần của `fact_ids`. Bản ghi có **đầu** ở Chương đã cất thì mang dấu ở mọi chỗ nó phủ. Bản ghi chỉ có **cuối** ở Chương đã cất thì không mang dấu ở các Chương trước đó, vì ở đó vẫn chắc («khỏe» ở Chương 1, 2).
 - Ca 11 đổi Bất biến 7 của P-M47, ca 12 đổi Bất biến 2: ghi câu mới ở phiếu đó, kể ca đổi kỳ vọng ở Bàn giao.
 - Ca 13, 15, 16 trả **một kiểu thay đổi mới** mang nhiều nhóm hồ sơ, trường và cờ «hàng này vừa bị gỡ»; `FactChange` nay chỉ mang một hồ sơ, một trường. Hàm đếm trả hai số `movable`, `only_here`, gồm cả mốc trỏ cảnh của Chương, đúng như P-E43 cần.
-- Hàm cũ (`update_fact`, `remove_fact`, `undo_record`) giữ chữ ký và nghĩa; phần mới là hàm mới. Nhận lại lượt gửi trùng bằng `core_events` mang `op_id`, theo mẫu `version.renamed`.
+- Hàm cũ (`update_fact`, `remove_fact`, `undo_record`) giữ chữ ký và nghĩa; phần mới là hàm mới. Nhận lại lượt gửi trùng bằng `core_events` mang `op_id`: tra lại theo mẫu `m01_idea/ideas.rs` (dòng 244), lưu kèm thay đổi đã trả. Sự kiện bị dọn sau 90 ngày thì lượt gửi lại coi là lượt mới: chấp nhận.
 - Cột lý do gỡ để trống được, không `CHECK IN`; giữ `codec_version` 1, gói cũ vắng trường thì trống (ca 15e).
 - Lệnh ở [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), màn ở [P-E44](P-E44-noi-wiki-x-timeline.md).
 - Ca 11 áp cả cho trạng thái của quan hệ (`moc_relation_states`), vì dùng chung một hàm ghi; ca 16 chỉ chuyển dữ kiện của hồ sơ. Ca 11c: đầu chưa rõ thì kết thúc ở đầu chắc chắn sớm nhất, như ca 11b.
