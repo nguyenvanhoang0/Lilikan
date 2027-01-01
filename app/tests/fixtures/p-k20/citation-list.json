@@ -1,0 +1,73 @@
+{
+  "cited": {
+    "ideas": [],
+    "texts": [
+      {
+        "anchor_id": "00000000-0000-0000-0000-000000000001",
+        "archived": false,
+        "chapter": {
+          "chapter_id": "00000000-0000-0000-0000-000000000002",
+          "number": 1
+        },
+        "citation_id": "00000000-0000-0000-0000-000000000003",
+        "doc": {
+          "context_id": "00000000-0000-0000-0000-000000000004",
+          "doc_id": "00000000-0000-0000-0000-000000000005"
+        },
+        "doc_title": "",
+        "excerpt": "chống đò",
+        "place": {
+          "paragraph_no": 2,
+          "span": {
+            "end": {
+              "offset": 20,
+              "paragraph_id": "p-2"
+            },
+            "start": {
+              "offset": 12,
+              "paragraph_id": "p-2"
+            }
+          }
+        },
+        "story_id": "00000000-0000-0000-0000-000000000006",
+        "story_title": "",
+        "target": {
+          "kind": "profile",
+          "profile_id": "00000000-0000-0000-0000-000000000007"
+        }
+      }
+    ]
+  },
+  "empty": {
+    "ideas": [],
+    "texts": []
+  },
+  "lost": {
+    "ideas": [],
+    "texts": [
+      {
+        "anchor_id": "00000000-0000-0000-0000-000000000001",
+        "archived": false,
+        "chapter": {
+          "chapter_id": "00000000-0000-0000-0000-000000000002",
+          "number": 1
+        },
+        "citation_id": "00000000-0000-0000-0000-000000000003",
+        "doc": {
+          "context_id": "00000000-0000-0000-0000-000000000004",
+          "doc_id": "00000000-0000-0000-0000-000000000005"
+        },
+        "doc_title": "",
+        "excerpt": "chống đò",
+        "place": null,
+        "story_id": "00000000-0000-0000-0000-000000000006",
+        "story_title": "",
+        "target": {
+          "kind": "profile",
+          "profile_id": "00000000-0000-0000-0000-000000000007"
+        }
+      }
+    ]
+  },
+  "missing": "notfound.object"
+}

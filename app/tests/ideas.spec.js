@@ -131,6 +131,10 @@ test("filters by scope, use and unaccented text", async ({ page }) => {
   await page.getByLabel("Tìm trong ý tưởng").fill("ngon den");
   await expect(rows(page)).toHaveCount(1);
   await expect(row(page, LAMP)).toBeVisible();
+  // Vài từ rời nhau, không theo thứ tự (phiếu P-G02).
+  await page.getByLabel("Tìm trong ý tưởng").fill("den ngon");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(row(page, LAMP)).toBeVisible();
 });
 
 test("keeps the search on committed text while Telex composes", async ({

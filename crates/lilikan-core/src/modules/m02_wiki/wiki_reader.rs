@@ -308,6 +308,7 @@ fn published(definition: Definition) -> AttributeDefinition {
         unit: definition.unit,
         options: Vec::new(),
         hidden: definition.hidden,
+        many: definition.many,
     }
 }
 

@@ -10,6 +10,7 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
     milestoneDay,
@@ -56,6 +57,12 @@
   let blank = $state(false);
   let expanded = $state(false);
   let renaming = $state<JourneyMilestone | null>(null);
+
+  askAboutForm({
+    open: () => creating && !readonly,
+    dirty: () => retyped(name),
+    discard: () => (creating = false),
+  });
 
   const owned = (milestone: JourneyMilestone): string =>
     milestone.scope === "personal"

@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Câu 7 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347): [P-K20](P-K20-nguon-cua-ho-so.md) có lệnh, [P-E47](P-E47-ten-wiki-trong-vung-viet.md) chỉ gắn khi tạo hồ sơ mới. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). Phần màn của ca 2b ở P-K20 (#1584) chuyển sang đây 31/12.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K20](P-K20-nguon-cua-ho-so.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md); **Mở khóa** —
+- **Cần có trước** [P-E47](P-E47-ten-wiki-trong-vung-viet.md) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F53`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.055 |
-| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 717 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 647 |
+| 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.060 |
+| 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 831 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 668 |
 
 ## Mục tiêu
 

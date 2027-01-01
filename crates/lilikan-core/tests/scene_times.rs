@@ -612,10 +612,13 @@ fn calendar_contract_answers_the_goal_with_the_real_timeline() {
         let request = calendar::FormatRequest {
             calendar_id: lunar,
             world_min: 1_192_385.,
+            min_level: None,
+            length_min: None,
+            style: None,
         };
         assert_eq!(
             reader.format(tx, request).unwrap().text,
-            "ngày 3 tháng Tư nhuận năm Bính Dần · Nhâm Tý · 01:05"
+            "ngày 3 tháng Tư nhuận năm 3 (Bính Dần) · Nhâm Tý · 01:05"
         );
     });
 }

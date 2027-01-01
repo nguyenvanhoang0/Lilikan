@@ -117,6 +117,7 @@ fn replay_report() {
         let retry = copy(&v, H, B).unwrap();
         assert_eq!(first.id, retry.id);
         let report = created(first);
+        assert!(report.omitted_citations.is_empty());
         if rich_source {
             // X bị bỏ ở hai trường, chỉ nêu một lần (P-F16).
             assert_eq!(ref_ids(&report), [X]);

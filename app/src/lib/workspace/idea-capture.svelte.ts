@@ -12,7 +12,11 @@ import type { IdeaUpdateReq } from "../types/gen/IdeaUpdateReq";
 import type { IdeaUseAttachReq } from "../types/gen/IdeaUseAttachReq";
 import { ideaText } from "./idea-text";
 import { answered, mayBeWritten, message } from "./idea-writes";
-import { registerPendingSave, type SaveOutcome } from "./pending-saves";
+import {
+  registerPendingSave,
+  type LeaveReason,
+  type SaveOutcome,
+} from "./pending-saves";
 
 // Nơi chứa của ý, và đích gắn khi ô ghi nằm cạnh một bản văn.
 export interface CapturePlace {
@@ -316,8 +320,9 @@ export class IdeaCapture {
   // quay lại kho đó rồi đóng cửa sổ mà chưa mở ô thì chữ vẫn phải thành ý.
   #track(): void {
     if (this.sending || this.#anyDirty()) {
-      this.#unregister ??= registerPendingSave((closing) =>
-        this.#drain(closing),
+      this.#unregister ??= registerPendingSave(
+        (closing, reason) => this.#drain(closing, reason),
+        { discard: () => this.#discard() },
       );
       return;
     }
@@ -326,8 +331,14 @@ export class IdeaCapture {
     this.#refused = false;
   }
 
-  // Đổi màn: chờ lượt đang gửi, còn chữ đang nhớ thì giữ trong phiên. Đóng cửa sổ: chữ thành ý kèm gắn.
-  async #drain(closing: boolean): Promise<SaveOutcome> {
+  // Tác giả chọn bỏ lúc đổi kho. Chữ của kho khác vẫn nằm lại ở kho đó.
+  #discard(): void {
+    this.#enter().clear();
+    this.#track();
+  }
+
+  // Đổi màn: chờ lượt đang gửi, còn chữ đang nhớ thì giữ trong phiên. Đóng cửa sổ, đổi kho: chữ thành ý kèm gắn.
+  async #drain(closing: boolean, reason: LeaveReason): Promise<SaveOutcome> {
     const focused = globalThis.document.activeElement;
     const slot = this.#enter();
     let kept = true;
@@ -342,7 +353,7 @@ export class IdeaCapture {
     }
     if (kept) {
       // Chữ của kho khác không ghi được vào kho đang mở: đóng là mất, nên hỏi.
-      return closing && this.#anyDirty() ? "ask" : "done";
+      return reason === "window" && this.#anyDirty() ? "ask" : "done";
     }
     if (this.visible === 0) showToast({ message: this.#problem() });
     else if (

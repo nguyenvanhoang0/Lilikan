@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 16:20 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Soạn thảo, mọi nơi hiện số Chương, xuất.
-- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
+- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E57](P-E57-cai-dat-soan-thao-that.md) đã gộp #1605); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 526 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 138 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 188 |
 
 ## Mục tiêu
 
@@ -56,7 +56,7 @@
 - `cfg_scope_set` mở thêm hai khóa: `ed.quote_style` (cùng tập giá trị với khóa của máy) và `lib.first_chapter_no` (số nguyên, mặc định 1). Tác giả tự đặt thì lưu ở `scope_settings` như `lang.default`. **Lúc tạo Truyện** thì kiểu ngoặc của máy ghi vào bộ mặc định đã nhận (`story_received_defaults`), không vào `scope_settings`, nếu không Truyện trống bị coi là đã chỉnh riêng (ca 2a). Phép so và làm mới Truyện trống dùng cùng giá trị đó. Truyện không có dòng nào thì theo máy (ca 2b).
 - Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Giao diện đang tự đánh số ở `numberChapters`: lõi trả số đầu cùng danh sách Chương, hàm đó nhận số này. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
 - Hợp đồng đọc `*.v1` không đổi: số ở đó là thứ tự kể.
-- Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo thêm câu «Dùng cho Truyện mới. Đổi riêng từng Truyện ở ⋯ › Cài đặt của Truyện.»
+- Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo **thay** câu «Áp cho mọi Truyện trên máy này.» bằng «Dùng cho Truyện mới, bản thảo ở Thư viện và Truyện chưa đặt riêng. Đổi riêng ở ⋯ › Cài đặt của Truyện.»
 - Hộp dựng theo «Cài đặt của Truyện» ở A0, chỉ hai mục này; các mục khác của A0 để đợt 6, ghi Chỗ lệch. Ngôn ngữ của Truyện vẫn ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
 - [P-F13](P-F13-ngoai-truyen-so-rieng.md) sửa cùng chỗ đánh số: bên gộp sau lấy `main`. Tên tệp xuất theo số này ([P-G29](P-G29-tep-xuat-mang-so-chuong.md)).
 - Số Chương dùng đoạn SQL chung ở ca 11 của [P-G66](P-G66-bon-cho-nho-o-loi.md); phiếu đó chưa gộp thì bên gộp sau nối.

@@ -21,6 +21,7 @@
     addPassageHighlight,
     highlightPassages,
     docParagraphs,
+    readCaretParagraph,
     readPassage,
     readSelection,
     textBoundaries,
@@ -211,17 +212,25 @@
     openFor(readSelection(editor), from);
   }
 
-  // Cột mở hộp này cho dải đoạn chưa gắn cảnh.
+  // Cột mở hộp này cho dải đoạn chưa gắn cảnh, Bảng lệnh cho chỗ đang đứng.
   $effect(() => {
     if (!offered) return;
-    return book.offerCreate(docId, (passage, from) => {
-      openFor(readPassage(editor, passage), from);
-    });
+    return book.offerCreate(docId, (passage, from) =>
+      openFor(
+        passage
+          ? readPassage(editor, passage)
+          : (readSelection(editor) ?? readCaretParagraph(editor)),
+        from,
+      ),
+    );
   });
 
-  function openFor(chosen: TextSelectionInfo | null, from: HTMLElement): void {
+  function openFor(
+    chosen: TextSelectionInfo | null,
+    from: HTMLElement,
+  ): boolean {
     selection = chosen;
-    if (!selection) return;
+    if (!selection) return false;
     opener = from;
     name = sceneName(selection.text) || t("scene_forms.create.fallback");
     typeCode =
@@ -229,6 +238,7 @@
     error = null;
     unsure = null;
     dialogOpen = true;
+    return true;
   }
 
   async function cancel(): Promise<void> {

@@ -160,7 +160,11 @@
         />
       {/snippet}
       {#snippet empty()}
-        <EmptyState title={t("scene_forms.timelines.empty")} level={3} />
+        <EmptyState
+          title={t("scene_forms.timelines.empty")}
+          description={t("scene_forms.timelines.empty_hint")}
+          level={3}
+        />
       {/snippet}
       {#snippet readerHead(timeline: Entry)}
         <span class="about">{about(timeline)}</span>

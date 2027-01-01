@@ -232,6 +232,8 @@ pub(crate) struct VaultImportReady {
     same_count: usize,
     kind_counts: Vec<import::ImportKindCount>,
     items: Vec<import::ImportItem>,
+    /// Mục giống hệt, chỉ phải chọn khi mục ở `pulled_by` của nó được Sao chép.
+    pulled_items: Vec<import::ImportItem>,
     /// Trường khác kiểu giữa máy và gói; còn một trường thì cả lượt nhập bị từ chối.
     conflicts: Vec<import::ImportConflict>,
     story_copy_blocked: Option<import::ImportCopyBlock>,
@@ -282,6 +284,7 @@ pub(crate) fn vault_import_preview(
         same_count: preview.same_count,
         kind_counts: preview.kind_counts,
         items: preview.items,
+        pulled_items: preview.pulled_items,
         conflicts: preview.conflicts,
         story_copy_blocked: preview.story_copy_blocked,
         other_library: preview.other_library,

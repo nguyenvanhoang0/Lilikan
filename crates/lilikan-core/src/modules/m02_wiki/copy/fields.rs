@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 use uuid::Uuid;
 
 impl Copy<'_> {
-    pub(super) fn fields(&self, report: &mut Omissions) -> Result<(), AppError> {
+    pub(super) fn fields(&self, report: &mut Omissions) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+        let mut copied = BTreeMap::new();
         let mut query = self.tx.prepare(
             "SELECT attribute_id, attribute_code, value FROM wiki_attributes
              WHERE profile_id = ?1 ORDER BY section_code, position, attribute_id",
@@ -26,9 +27,9 @@ impl Copy<'_> {
             let (old, code, mut value) = row?;
             let inserted = self.tx.execute(
                 "INSERT INTO wiki_attribute_defs(scope_id, attribute_code, name, value_kind, ref_kind,
-                 unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms)
+                 unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms, many)
                  SELECT ?2, attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying,
-                 hidden, builtin, sort, ?4
+                 hidden, builtin, sort, ?4, many
                  FROM wiki_attribute_defs WHERE scope_id = ?1 AND attribute_code = ?3
                  ON CONFLICT(scope_id, attribute_code) DO NOTHING",
                 params![self.owner.as_bytes(), self.story.as_bytes(), code, self.now],
@@ -70,8 +71,9 @@ impl Copy<'_> {
             if src.kind == ValueKind::Ref {
                 self.references(old, id, report)?;
             }
+            copied.insert(Uuid::from_bytes(old), id);
         }
-        Ok(())
+        Ok(copied)
     }
 
     fn options(

@@ -43,6 +43,8 @@
     scope?: Snippet;
     // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
     note?: string;
+    // Hàng Tag dưới tên và loại.
+    tags?: Snippet;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
     focusTitle?: boolean;
     // Địa chỉ trang soạn; bỏ trống thì không có nút «Soạn» (phiếu P-E31).
@@ -52,6 +54,8 @@
     // Dòng của kho thật nằm giữa tên hồ sơ và các nhóm (phiếu P-E30).
     lines?: Snippet;
     onretry: () => void;
+    // Dòng ngay dưới tên hồ sơ.
+    lead?: Snippet;
   }
 
   let {
@@ -69,12 +73,14 @@
     items,
     scope,
     note,
+    tags,
     focusTitle = false,
     editHref,
     oncommand,
     onadd,
     lines,
     onretry,
+    lead,
   }: Props = $props();
 
   let root = $state<HTMLDivElement>();
@@ -261,6 +267,8 @@
           </svg>
         </MenuButton>{/if}
     </header>
+    {@render lead?.()}
+    {@render tags?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {@render lines?.()}

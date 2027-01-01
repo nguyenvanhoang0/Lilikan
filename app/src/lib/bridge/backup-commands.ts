@@ -51,6 +51,8 @@ export interface ActiveBackupListing extends BackupListing {
   // Cùng ổ với vùng dữ liệu của Lilikan; `null` khi không so được.
   same_drive: boolean | null;
   unavailable: VaultBackupUnavailable | null;
+  // Lý do của chính thư mục kho, có cả khi đang dùng nơi lưu khác.
+  vault_folder_unavailable: VaultBackupUnavailable | null;
 }
 
 export interface BackupFailure {

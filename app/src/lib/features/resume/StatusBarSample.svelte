@@ -1,6 +1,7 @@
 <!--
   Thanh trạng thái trên dữ liệu mẫu (phiếu P-B76), xem ở `#/p/status-bar`. Tham số: `size=compact`, `hidden=1`,
-  `writing=0`, `save=editing|saving|error`, `backup=error`, `items=all|none`, `frames`, `tabs` (mặc định 2).
+  `writing=0`, `save=editing|saving|error`, `backup=error`, `items=all|none`, `frames`, `tabs` (mặc định 2),
+  `name` thay tên bài và tên tab.
 -->
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
@@ -39,10 +40,12 @@
         : statusItems,
   );
   const count = (name: string) => Number(params.get(name) ?? 2);
+  const name = $derived(params.get("name"));
   const values = $derived({
     ...statusValues(writing ? SAMPLE_PLACE : null),
     frames: count("frames"),
     tabs: count("tabs"),
+    ...(name === null ? {} : { editDoc: name, editTab: name, mainTab: name }),
   });
   // Bấm «Thử lại» là lưu được, cho tới khi đổi tham số.
   let retried = $state(false);

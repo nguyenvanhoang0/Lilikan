@@ -10,6 +10,7 @@ use ts_rs::TS;
 use super::{
     chapter_moves::stamp_of,
     empty_items::empty_last_chapter,
+    narrative::Listeners,
     storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
     volume_lifecycle::invalidate_volume_undo_placement,
@@ -378,9 +379,13 @@ pub fn lib_chapter_move_with_hooks(
             .map(|id| find_chapter(tx, &before, id))
             .transpose()?
             .map(|chapter| chapter.sort_key.as_str());
+        let moved = [req.chapter_id];
+        let listeners = Listeners::before_move(tx, context_id, &before, &moved, hooks, || {
+            order_after_steps(&before, &[(req.chapter_id, req.before_chapter_id)])
+        })?;
         move_before(tx, context_id, moved_before, req.volume_id, next)?;
         let after = read_chapters(tx, context_id)?;
-        let changes = move_changes(context_id, &before, &after, &[req.chapter_id])?;
+        let changes = move_changes(context_id, &before, &after, &moved)?;
         for target in changes.iter().take(1) {
             publish_move(tx, req.op_id, req.story_id, Some(context_id), target, now)?;
         }
@@ -391,9 +396,9 @@ pub fn lib_chapter_move_with_hooks(
                 context_id,
                 op_id: req.op_id,
                 now,
-                kind: super::NarrativeKind::Moved(vec![req.chapter_id]),
+                kind: super::NarrativeKind::Moved(moved.to_vec()),
             }
-            .notify(tx, hooks)?;
+            .notify(tx, listeners)?;
         }
         Ok(res)
     })
@@ -488,6 +493,36 @@ pub(super) fn same_order(before: &[Chapter], after: &[Chapter]) -> bool {
         .iter()
         .map(|chapter| chapter.chapter_id)
         .eq(after.iter().map(|chapter| chapter.chapter_id))
+}
+
+/// Thứ tự kể sau các bước dời, đúng như [`move_before`] sẽ ghi. `None` khi có bước không hợp lệ.
+pub(super) fn order_after_steps(
+    before: &[Chapter],
+    steps: &[(ChapterId, Option<ChapterId>)],
+) -> Option<Vec<ChapterId>> {
+    // Chương đã dời mang khóa mới, không trùng khóa nào, nên không cần biết khóa đó.
+    let mut order: Vec<_> = before
+        .iter()
+        .map(|chapter| (chapter.chapter_id, Some(chapter.sort_key.as_str())))
+        .collect();
+    for (id, anchor) in steps {
+        let from = order.iter().position(|(other, _)| other == id)?;
+        order.remove(from);
+        let to = match anchor {
+            None => order.len(),
+            Some(anchor) => {
+                let mut to = order.iter().position(|(other, _)| other == anchor)?;
+                // Khóa mới nhỏ hơn khóa của mốc, nên đứng trước cả các Chương trùng khóa với mốc.
+                let key = order.get(to)?.1;
+                while key.is_some() && to > 0 && order.get(to - 1).is_some_and(|c| c.1 == key) {
+                    to -= 1;
+                }
+                to
+            }
+        };
+        order.insert(to, (*id, None));
+    }
+    Some(order.into_iter().map(|(id, _)| id).collect())
 }
 
 pub(super) fn find_chapter<'a>(

@@ -1,7 +1,12 @@
 //! Quy đổi nhiều mốc một lượt, để màn không tự tính lịch.
 use super::*;
+use crate::contracts::calendar::v1::LabelStyle;
 use crate::modules::m05_cal::{
-    Calendar, Position, from_world_min, load_calendar,
+    Calendar, Position,
+    extent::checked_length,
+    from_world_min,
+    label::{LabelForm, YEAR_LEVEL},
+    load_calendar,
     marks::{in_range, is_calendar_active},
     to_world_min,
 };
@@ -26,6 +31,24 @@ pub enum CalConvertItem {
         /// Phút thế giới.
         #[ts(type = "number")]
         world_min: Value,
+        /// Bậc nhỏ nhất cần hiện. Không gửi cùng `length_min`.
+        #[serde(default)]
+        #[ts(optional)]
+        min_level: Option<String>,
+        /// Độ dài của mốc, theo phút: chữ dừng ở bậc nhỏ nhất dài ít nhất bằng nó. Trống là
+        /// chính xác tới phút.
+        #[serde(default)]
+        #[ts(optional, type = "number")]
+        length_min: Option<Value>,
+        /// Dạng chữ, thiếu là đầy đủ.
+        #[serde(default)]
+        #[ts(optional)]
+        style: Option<LabelStyle>,
+        /// Dạng ngắn bỏ năm khi cùng năm với mục đổi ra chữ được liền trước trong lô. Dạng đầy đủ
+        /// và chữ chỉ có năm thì luôn giữ.
+        #[serde(default)]
+        #[ts(optional)]
+        omit_same_year: Option<bool>,
     },
 }
 
@@ -38,6 +61,9 @@ pub enum CalConverted {
     World {
         /// Phút thế giới.
         world_min: f64,
+        /// Độ dài, theo phút, của bậc nhỏ nhất đã gửi. Trống khi vị trí tới phút, tới bậc nhỏ nhất
+        /// của lịch, hoặc các bậc không liền nhau từ bậc lớn nhất.
+        length_min: Option<f64>,
     },
     /// Vị trí theo lịch.
     Position {
@@ -85,15 +111,21 @@ pub fn cal_convert(vault: &Vault, req: CalConvertReq) -> Result<CalConvertRes, A
         is_calendar_active(conn, calendar.scope, req.calendar_id)?;
         Ok(calendar)
     })?;
+    let mut last_year = None;
     let results = req
         .items
         .into_iter()
-        .map(|item| convert(&calendar, item).or_else(item_error))
+        .map(|item| convert(&calendar, item, &mut last_year).or_else(item_error))
         .collect::<Result<_, _>>()?;
     Ok(CalConvertRes { results })
 }
 
-fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, AppError> {
+/// `last_year` là năm của mục đổi ra chữ được liền trước, trống khi chưa có mục nào.
+fn convert(
+    calendar: &Calendar,
+    item: CalConvertItem,
+    last_year: &mut Option<i64>,
+) -> Result<CalConverted, AppError> {
     match item {
         CalConvertItem::ToWorld { position } => {
             if position.is_empty() {
@@ -103,11 +135,24 @@ fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, Ap
                 .into_iter()
                 .map(|(level, value)| Ok((level, whole(&value, "position")?)))
                 .collect::<Result<Position, AppError>>()?;
+            let world_min = in_range(to_world_min(calendar, &position)?, "position")?;
+            // Bậc bỏ trống ở giữa vẫn quy đổi được như trước, chỉ không rõ độ dài.
+            let length_min = calendar
+                .entered_length(&position, world_min)
+                .and_then(|length| checked_length(length, "position"))
+                .unwrap_or_default();
             Ok(CalConverted::World {
-                world_min: in_range(to_world_min(calendar, &position)?, "position")?,
+                world_min,
+                length_min,
             })
         }
-        CalConvertItem::FromWorld { world_min } => {
+        CalConvertItem::FromWorld {
+            world_min,
+            min_level,
+            length_min,
+            style,
+            omit_same_year,
+        } => {
             let minute = world_min
                 .as_f64()
                 .ok_or_else(|| invalid("world_min", "invalid"))?;
@@ -116,11 +161,20 @@ fn convert(calendar: &Calendar, item: CalConvertItem) -> Result<CalConverted, Ap
             let position = from_world_min(calendar, minute)?
                 .into_iter()
                 .map(|(level, value)| Ok((level, safe(value, "position")?)))
-                .collect::<Result<_, AppError>>()?;
-            Ok(CalConverted::Position {
-                position,
-                label: calendar.label(minute)?.0,
-            })
+                .collect::<Result<BTreeMap<_, _>, AppError>>()?;
+            let length_min = length_min
+                .map(|length| {
+                    length
+                        .as_f64()
+                        .ok_or_else(|| invalid("length_min", "invalid"))
+                })
+                .transpose()?;
+            let year = position.get(YEAR_LEVEL).copied();
+            let mut form = LabelForm::new(min_level, length_min, style)?;
+            form.omit_year = omit_same_year == Some(true) && year.is_some() && year == *last_year;
+            let label = calendar.label(minute, &form)?.0;
+            *last_year = year;
+            Ok(CalConverted::Position { position, label })
         }
     }
 }

@@ -8,6 +8,8 @@ export interface PaletteCommand {
   labelKey: string;
   // Khóa tên màn chèn vào `labelKey`, chỉ có ở lệnh «Mở <tên màn>».
   viewTitleKey?: string;
+  // Khóa tên khác cũng tìm ra lệnh, không hiện trên dòng (phiếu P-F70).
+  aliasKey?: string;
   // Menu nguồn: hiện cạnh tên và cũng dùng để tìm.
   menuKey: string;
   // Phím đã có. Nhãn để đọc, không phải nơi gắn phím.
@@ -23,10 +25,7 @@ export interface PaletteCommand {
 }
 
 type Entry = readonly [name: string, options?: Partial<Options>];
-type Options = Pick<
-  PaletteCommand,
-  "labelKey" | "menuKey" | "shortcut" | "writes" | "writeScope" | "feature"
->;
+type Options = Omit<PaletteCommand, "code">;
 
 function menu(
   name: string,
@@ -53,8 +52,54 @@ export const SYMBOL_COMMANDS = SYMBOLS.map(([symbol, labelKey]) => ({
   name: `symbol.${labelKey.slice(SYMBOL_KEY.length)}`,
 }));
 
+const openView = (viewTitleKey: string) => ({
+  labelKey: "command_palette.command.open_view",
+  viewTitleKey,
+});
+
+const VIEWS_MENU = "command_palette.menu.views";
+const SETTINGS_MENU = "shell.nav.settings";
+
+// Trang của vỏ, không có trong sổ đăng ký màn (phiếu P-F70).
+export const PLACES = [
+  { name: "library", titleKey: "shell.nav.library", menuKey: VIEWS_MENU },
+  { name: "search", titleKey: "shell.nav.search", menuKey: VIEWS_MENU },
+  { name: "settings", titleKey: "shell.nav.settings", menuKey: VIEWS_MENU },
+  {
+    name: "shortcuts",
+    titleKey: "settings_general.group.keys",
+    menuKey: SETTINGS_MENU,
+  },
+  {
+    name: "backup",
+    titleKey: "settings.backup.tab",
+    menuKey: SETTINGS_MENU,
+  },
+  { name: "help", titleKey: "shell.nav.help", menuKey: SETTINGS_MENU },
+] as const;
+export type PlaceName = (typeof PLACES)[number]["name"];
+
 // Danh mục đủ của bản thử. App thật chỉ hiện mã có việc làm (`studio-commands.ts`).
+// «⋯ tài liệu» đứng đầu: gõ «tên» thì «Đổi tên» trước «Mũi tên →» (phiếu P-F70, HD-273).
 export const COMMANDS: readonly PaletteCommand[] = [
+  ...menu("document", { feature: "ed.core" }, [
+    ["quick_open", { shortcut: "Ctrl+P" }],
+    [
+      "quick_idea",
+      {
+        shortcut: "Ctrl+Shift+I",
+        writes: true,
+        feature: "idea.quick",
+      },
+    ],
+    ["rename", { shortcut: "F2", writes: true, writeScope: "vault" }],
+    ["versions", { feature: "ver.core", aliasKey: "versions.compare.title" }],
+    ["language", { feature: "lang.pair" }],
+    ["history", { feature: "ver.core" }],
+    ["copy_markdown", { labelKey: "studio.menu.copy_markdown" }],
+    ["copy_plain", { labelKey: "studio.menu.copy_plain" }],
+    ["export_markdown"],
+  ]),
   ...menu("toolbar", EDITING, [
     ["link", { shortcut: "Ctrl+K" }],
     ["undo", { shortcut: "Ctrl+Z" }],
@@ -103,31 +148,13 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ]),
   ]),
   ...menu("timeline", { writes: true, feature: "tl.lin" }, [
-    ["plan_scene"],
-    ["attach_scene"],
+    ["plan_scene", { writeScope: "vault" }],
+    ["attach_scene", { writeScope: "focus" }],
   ]),
   ...menu("wiki", { feature: "wiki.prof" }, [
     ["create_profile", { writes: true }],
     ["manage_tags"],
     ["show_all"],
-  ]),
-  ...menu("document", { feature: "ed.core" }, [
-    ["quick_open", { shortcut: "Ctrl+P" }],
-    [
-      "quick_idea",
-      {
-        shortcut: "Ctrl+Shift+I",
-        writes: true,
-        feature: "idea.quick",
-      },
-    ],
-    ["rename", { shortcut: "F2", writes: true, writeScope: "vault" }],
-    ["versions", { feature: "ver.core" }],
-    ["language", { feature: "lang.pair" }],
-    ["history", { feature: "ver.core" }],
-    ["copy_markdown", { labelKey: "studio.menu.copy_markdown" }],
-    ["copy_plain", { labelKey: "studio.menu.copy_plain" }],
-    ["export_markdown"],
   ]),
   ...menu("tab", { feature: "ed.core" }, [
     ["new_editor", { shortcut: "Ctrl+T" }],
@@ -148,16 +175,39 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ["return_to_tab"],
   ]),
   ...menu("story", { menuKey: "command_palette.menu.views" }, [["toolset"]]),
-  ...menu("help", {}, [["feature_library"]]),
+  ...PLACES.map(({ name, titleKey, menuKey }) => ({
+    code: `place.${name}`,
+    ...openView(titleKey),
+    menuKey,
+    writes: false,
+    feature: null,
+  })),
 ];
+
+// Hai màn mà «Mở <tên màn>» khó tìm hoặc gần trùng lệnh khác (HD-278), và màn có menu nguồn riêng (A24 mục 6).
+const VIEW_OVERRIDES: Readonly<
+  Record<
+    string,
+    Partial<Pick<PaletteCommand, "labelKey" | "aliasKey" | "menuKey">>
+  >
+> = {
+  "feature-library": { menuKey: "command_palette.menu.help" },
+  "wiki-new": {
+    labelKey: "command_palette.command.wiki.create_profile",
+    aliasKey: "command_palette.alias.wiki_new",
+  },
+  "export-markdown": {
+    labelKey: "command_palette.command.story.export_markdown",
+  },
+};
 
 // Mỗi màn đã đăng ký thành một lệnh «Mở <tên màn>». Nơi gọi chọn màn nào được đưa vào.
 export function viewCommands(views: readonly FeatureView[]): PaletteCommand[] {
   return views.map(({ id, titleKey, feature }) => ({
     code: `views.${id}`,
-    labelKey: "command_palette.command.open_view",
-    viewTitleKey: titleKey,
-    menuKey: "command_palette.menu.views",
+    ...openView(titleKey),
+    menuKey: VIEWS_MENU,
+    ...(Object.hasOwn(VIEW_OVERRIDES, id) ? VIEW_OVERRIDES[id] : {}),
     writes: false,
     feature: feature ?? null,
   }));

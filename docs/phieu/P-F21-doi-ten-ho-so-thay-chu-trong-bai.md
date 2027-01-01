@@ -2,23 +2,27 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 31/12 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1723 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F21`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**10 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F21`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 583 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–184 | 24–184 | 658 |
-| 3 | `app/src/lib/features/wiki-usage/RenameDialog.svelte` | dòng 1–138 | 1–138 | 402 |
-| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 92 |
-| 5 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
-| 6 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 197 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 586 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 89 |
+| 3 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
+| 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 197 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 213–255 | 213–255 | 196 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–265 | 24–265 | 907 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 34–72 | 34–72 | 102 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 413–525 | 413–525 | 409 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 30–57 | 30–57 | 90 |
+| 10 | `app/src/lib/editor/create-editor.ts` | dòng 395–415 | 395–415 | 65 |
 
 ## Mục tiêu
 
@@ -45,6 +49,8 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 | 5 | Một Chương đang mở, có chữ chưa lưu | lưu trước rồi thay; con trỏ ở lại đúng chữ đang đứng, chữ đó bị thay thì về cuối tên mới |
 | 6 | Neo lỗi thời, mất chỗ | không thay, liệt kê riêng |
 | 7 | Chương ở Lưu trữ, bản thảo đã gộp | không thay, có nêu |
+| 7b | Chương 12 có v1 là bản chính, đang viết v2 | chỉ thay ở **bản đang viết**. Hộp nêu «3 Chương có bản chính khác bản đang viết: bản chính vẫn ghi «Ông Sáu»» kèm tên Chương; thông báo sau khi đổi nhắc lại |
+| 7c | Sau 7b, chuyển về viết v1 rồi bấm «Thay chữ…» của ca 3c | thay được ở v1 |
 | 8 | Bỏ chọn «Giữ tên cũ làm tên khác» (mặc định chọn sẵn) | tên cũ không nằm ở Tên khác, kể cả khi trước đó tác giả đã tự ghi nó ở đó (Hoàn tác trả lại), đúng 17 §6.9; lõi nay luôn giữ nên lượt này gỡ trong cùng giao dịch |
 | 9 | Mất phản hồi, gửi lại cùng `op_id`; kho bận; kho chỉ đọc | một lượt; Thử lại; mờ kèm lý do |
 | 10 | 3.000 Chương, 5.000 chỗ | không treo màn: hộp ghi «Đang thay ở 5.000 chỗ…», tự lưu đợi được; ghi số đo. Quá 5 giây trên máy CI thì nêu ở Bàn giao |

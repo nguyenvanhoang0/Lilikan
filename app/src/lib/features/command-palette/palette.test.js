@@ -1,6 +1,6 @@
 // Bộ thử danh mục lệnh và phép tìm của Bảng lệnh (phiếu P-B83).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -9,8 +9,13 @@ const readMessages = (path) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const MESSAGES = {
   ...readMessages("../../i18n/vi.json"),
-  ...readMessages("./vi.json"),
+  ...Object.assign(
+    {},
+    ...globSync("../*/vi.json", { cwd: import.meta.dirname }).map(readMessages),
+  ),
 };
+const labelOf = ({ labelKey, viewTitleKey }) =>
+  MESSAGES[labelKey]?.replace("{view}", MESSAGES[viewTitleKey]);
 const CATALOG = readFileSync(
   new URL(
     "../../../../../docs/phat-trien/sqlite/danh_muc_ma.toml",
@@ -24,6 +29,7 @@ let commands;
 let palette;
 let studio;
 let live;
+let foldVi;
 
 before(async () => {
   server = await createServer({
@@ -41,6 +47,7 @@ before(async () => {
   palette = await load("palette");
   studio = await load("studio-commands");
   live = await load("live");
+  ({ foldVi } = await server.ssrLoadModule("/src/lib/text/fold-vi.ts"));
 });
 
 after(() => server.close());
@@ -54,14 +61,18 @@ const chapter = (chapter_no, title = "Qua cầu") => ({
   volume_title: "Quyển 1",
 });
 
-function find(raw, { mode = "commands", ...source } = {}) {
+function find(
+  raw,
+  { mode = "commands", listed = commands.COMMANDS, ...source } = {},
+) {
   const index = palette.buildIndex(
     {
-      commands: commands.COMMANDS.map((command) => ({
+      commands: listed.map((command) => ({
         kind: "command",
         command,
-        label: MESSAGES[command.labelKey],
+        label: labelOf(command),
         menu: MESSAGES[command.menuKey],
+        alias: MESSAGES[command.aliasKey],
       })),
       chapters: [],
       docs: [],
@@ -84,9 +95,11 @@ test("every command has a unique code, its texts and a known feature", () => {
   const { COMMANDS } = commands;
   assert.equal(new Set(COMMANDS.map(({ code }) => code)).size, COMMANDS.length);
   const features = CATALOG.split("[feature]")[1].split("\n[")[0];
-  for (const { labelKey, menuKey, feature } of COMMANDS) {
-    assert.ok(MESSAGES[labelKey], labelKey);
+  for (const command of COMMANDS) {
+    const { menuKey, aliasKey, feature } = command;
+    assert.ok(labelOf(command), command.code);
     assert.ok(MESSAGES[menuKey], menuKey);
+    if (aliasKey) assert.ok(MESSAGES[aliasKey], aliasKey);
     if (feature !== null) {
       const required = Array.isArray(feature) ? feature : [feature];
       for (const code of required) {
@@ -101,6 +114,8 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
   assert.deepEqual(
     writing.map(({ code }) => code),
     [
+      "document.quick_idea",
+      "document.rename",
       "toolbar.link",
       "toolbar.undo",
       "toolbar.redo",
@@ -134,8 +149,6 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
       "timeline.plan_scene",
       "timeline.attach_scene",
       "wiki.create_profile",
-      "document.quick_idea",
-      "document.rename",
       "side_frame.make_main",
     ],
   );
@@ -182,7 +195,7 @@ test("chapters follow their number, not their text", () => {
 
 test("prefixes work from both entries and quick open skips commands", () => {
   assert.deepEqual(labels(find(">tập", { mode: "quick" })[0]), [
-    "Tập trung 1",
+    "Tập trung",
     "Tập trung 2",
   ]);
   assert.deepEqual(find("tập", { mode: "quick" }), []);
@@ -230,7 +243,7 @@ test("disabling either wiki.prof or tl.lin hides Wiki × Timeline only as requir
   const withoutBoth = codes(["wiki.prof", "tl.lin"]);
   assert.equal(withoutBoth.includes("tab.wiki_timeline"), false);
   assert.equal(withoutBoth.includes("tab.timeline"), false);
-  assert.equal(withoutBoth.includes("help.feature_library"), true);
+  assert.equal(withoutBoth.includes("place.help"), true);
 });
 
 test("arrows wrap around both ends", () => {
@@ -264,7 +277,11 @@ const EVERYTHING = {
   canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
+  canFocusMode: true,
+  inFocusMode: true,
   hasStory: true,
+  hasVersions: true,
+  hasScenes: true,
 };
 
 test("the app lists exactly the commands that have something to run", () => {
@@ -296,7 +313,12 @@ test("a command follows the button that is only there in some situations", () =>
     ["canExport", "document.export_markdown"],
     ["canMakeMain", "side_frame.make_main"],
     ["canSwap", "side_frame.swap"],
+    ["canFocusMode", "writing_mode.focus_1"],
+    ["inFocusMode", "writing_mode.normal"],
     ["hasStory", "story.toolset"],
+    ["hasVersions", "document.versions"],
+    ["hasScenes", "timeline.plan_scene"],
+    ["hasScenes", "timeline.attach_scene"],
   ]) {
     const listed = studio.studioCommands([], { ...EVERYTHING, [need]: false });
     assert.ok(!listed.some((command) => command.code === code), code);
@@ -324,6 +346,87 @@ test("a dimmed command says which of the two reasons applies", () => {
   assert.equal(block("document.rename", true, false), "read_only");
   assert.equal(block("tab.rename", true, false), null);
   assert.equal(block("layout.two_columns", true, false), null);
+});
+
+// ---------- P-F70 ----------
+
+const realViews = async () =>
+  (await server.ssrLoadModule("/src/lib/shell/registry.ts")).realFeatureViews();
+const inStudio = async () =>
+  studio.studioCommands(await realViews(), EVERYTHING);
+const firstCode = (typed, listed) =>
+  find(typed, { listed })[0]?.rows[0]?.command.code;
+
+// Nghiệm thu P-F70, ca 1: có dấu và không dấu, có «>» và không, dòng đầu là đúng trang.
+test("each page of the shell is the first result of its own name", async () => {
+  const listed = await inStudio();
+  for (const [name, code] of [
+    ["thư viện", "place.library"],
+    ["tìm kiếm", "place.search"],
+    ["cài đặt", "place.settings"],
+    ["phím tắt", "place.shortcuts"],
+    ["sao lưu", "place.backup"],
+    ["trợ giúp", "place.help"],
+    ["lưu trữ", "views.archive"],
+    ["thư viện chức năng", "views.feature-library"],
+  ])
+    for (const typed of [name, `>${name}`, foldVi(name), name.toUpperCase()])
+      assert.equal(firstCode(typed, listed), code, typed);
+});
+
+// Ca 1b, HD-273.
+test("the command that starts with the typed word runs, not one that holds it inside a word", async () => {
+  const listed = await inStudio();
+  for (const [typed, code] of [
+    ["ghi", "document.quick_idea"],
+    ["tên", "document.rename"],
+    [">mở", "document.quick_open"],
+    [">Mở", "document.quick_open"],
+  ])
+    assert.equal(firstCode(typed, listed), code, typed);
+  // Khớp đúng dấu đứng trước, rồi mới tới thứ tự danh mục; tìm bỏ dấu vẫn ra đủ.
+  const names = labels(find(">một", { listed })[0]);
+  assert.deepEqual(names.slice(0, 2), ["Một khung", "Một lớn hai chồng"]);
+  assert.ok(names.includes("Mở nhanh") === false);
+  assert.equal(
+    find(">mo", { listed })[0].total,
+    find(">mở", { listed })[0].total,
+  );
+});
+
+// Ca 1c, 1d.
+test("columns and screens are found by the words authors type", async () => {
+  const listed = await inStudio();
+  for (const [typed, code] of [
+    ["phiên bản", "document.versions"],
+    ["so sánh", "document.versions"],
+    ["cảnh dự kiến", "timeline.plan_scene"],
+    ["gắn cảnh", "timeline.attach_scene"],
+    ["tạo hồ sơ", "views.wiki-new"],
+    ["wiki mới", "views.wiki-new"],
+  ])
+    assert.equal(firstCode(typed, listed), code, typed);
+  assert.deepEqual(labels(find("xuất", { listed })[0]), [
+    "Xuất Markdown…",
+    "Xuất cả Truyện ra Markdown…",
+  ]);
+  const all = labels(find(">", { listed })[0]);
+  for (const gone of ["Mở Hồ sơ mới", "Mở Xuất Markdown"])
+    assert.ok(!all.includes(gone), gone);
+  assert.equal(new Set(all).size, all.length);
+});
+
+// Ca 2.
+test("a lone > lists every command in catalogue order", async () => {
+  const listed = await inStudio();
+  const [group] = find(">", { listed });
+  assert.deepEqual(
+    group.rows.map(({ command }) => command.code),
+    listed.map(({ code }) => code),
+  );
+  assert.equal(group.total, listed.length);
+  assert.ok(listed.length > palette.GROUP_LIMIT);
+  assert.equal(find(">a", { listed })[0].rows.length, palette.GROUP_LIMIT);
 });
 
 // Kho giả: một Truyện, một Quyển; mỗi trang bản thảo tối đa hai mục.

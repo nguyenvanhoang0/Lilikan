@@ -82,3 +82,52 @@ fn refuses_malformed_corrections() {
     invalid_row("voided_utc_ms", json!("hôm qua"));
     invalid_row("batch_id", json!("không phải ID"));
 }
+
+// Nghiệm thu P-F71 hàng 10: phục hồi xong bỏ lần đăng thì mốc tác giả đặt trước trở lại, với cả hai thứ tự ID.
+#[test]
+fn voiding_after_a_restore_returns_the_authors_mark() {
+    for (own, published) in [(1, 2), (2, 1)] {
+        let (f, t, ch, r) = sample();
+        let scope = f.scope(ch, t, "vi");
+        let ids = [own, published].map(Uuid::from_u128);
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                confirm_progress(
+                    tx,
+                    &ConfirmProgress {
+                        progress_id: Some(ids[0]),
+                        context_id: scope.context_id,
+                        chapter_id: scope.chapter_id,
+                        language_tag: "vi",
+                        stage_code: "published",
+                        doc_id: Some(r.doc_id),
+                        revision_id: Some(r.revision_id),
+                        now: 10,
+                    },
+                )
+            })
+            .unwrap();
+        let publication = add(&f, scope, 1, 20, 0, 20, Some(r)).unwrap();
+        // Mốc của lần đăng nhận ID ngẫu nhiên: đặt lại để thử đúng hai thứ tự.
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE work_progress SET progress_id = ?1 WHERE revoked_utc_ms IS NULL",
+                    [ids[1].as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let out = TempDir::new();
+        let restored = restore_with_pub(&export(&f, &out), &out.0);
+        let pick = PublicationPick::Publication(publication);
+        void_publications(&restored, f.context_id, pick, 30).unwrap();
+        let current: Uuid = restored
+            .read(DbFile::Workspace, |db| {
+                let sql = "SELECT progress_id FROM work_progress WHERE revoked_utc_ms IS NULL";
+                Ok(db.query_row(sql, [], |row| row.get(0).map(Uuid::from_bytes))?)
+            })
+            .unwrap();
+        assert_eq!(current, ids[0]);
+    }
+}

@@ -99,7 +99,7 @@ Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục **
 | **5 · Quy đổi và neo** | Mỗi 1 bằng bao nhiêu thời gian thế giới; tốc độ đổi theo khúc; neo vào gốc, vào một vị trí của lịch khác, hoặc lệch so với lịch khác |
 | **6 · Sống theo khu vực** | Mỗi khu vực một lúc bắt đầu và kết thúc. Kết thúc chỉ là thôi dùng ở khu vực đó; nơi khác vẫn dùng. Mượn lịch: dùng chung mọi khối, sửa vài chỗ |
 
-**Cơ bản** lấy một lịch bình thường rồi chỉnh con số: giờ trong ngày, ngày trong tháng, nhuận, kỷ nguyên. **Nâng cao** là sáu bước ứng với sáu khối: tự đặt “1”, tạo nhịp mới, tên gọi khác, bộ đếm có điều kiện, quy đổi và neo. Hai chế độ sửa cùng một mô hình; chuyển qua lại không mất gì. Mẫu hiển thị dùng mã `{bậc}`, `{bậc:2}`, `{bậc.g}`, `{bậc.ten}`, `{tên gọi}`, `{bộ đếm}`, `{trangthai}`.
+**Cơ bản** lấy một lịch bình thường rồi chỉnh con số: giờ trong ngày, ngày trong tháng, nhuận, kỷ nguyên. **Nâng cao** là sáu bước ứng với sáu khối: tự đặt “1”, tạo nhịp mới, tên gọi khác, bộ đếm có điều kiện, quy đổi và neo. Hai chế độ sửa cùng một mô hình; chuyển qua lại không mất gì. Mẫu hiển thị dùng mã `{bậc}`, `{bậc:2}`, `{bậc.g}`, `{bậc.ten}`, `{tên gọi}`, `{bộ đếm}`, `{trangthai}`. Nhãn chỉ ghi tới bậc tác giả đã nhập, lấy tên bậc hiện hành, và luôn có số năm khi lịch có năm, trừ dạng ngắn đứng liền sau một mốc cùng năm (P-G10).
 
 ### 2.2. Gắn thời gian vào cảnh
 

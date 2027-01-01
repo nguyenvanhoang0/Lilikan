@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–306 | 93–306 | 741 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_order.rs` | dòng 1–246 | 1–246 | 969 |
 | 7 | `src-tauri/src/module_hooks.rs` | dòng 1–72 | 1–72 | 283 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 432 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 423 |
 
 ## Mục tiêu
 
