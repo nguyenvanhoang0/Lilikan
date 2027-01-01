@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 00:50 (UTC+07:00)
 - **Ảnh hưởng đến** Gộp hồ sơ, Cần xử lý.
-- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn. TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1856](https://github.com/nguyenvanhoang0/Lilikan/pull/1856). TL sửa 31/12 theo mô phỏng [#1856](https://github.com/nguyenvanhoang0/Lilikan/pull/1856).
+- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn. TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1856](https://github.com/nguyenvanhoang0/Lilikan/pull/1856). TL sửa 1/1 theo mô phỏng [#1864](https://github.com/nguyenvanhoang0/Lilikan/pull/1864).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng, UI/UX · **Mô phỏng** #1856 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng, UI/UX · **Mô phỏng** #1864 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K22](P-K22-gop-ho-so-giu-du-truong.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K25`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K25`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,9 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 301–345 | 301–345 | 155 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 32–87 | 32–87 | 227 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–133 | 117–133 | 85 |
+| 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 375–396 | 375–396 | 59 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 250–268 | 250–268 | 62 |
+| 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–233 | 214–233 | 354 |
 
 ## Mục tiêu
 
@@ -50,12 +53,13 @@ Gộp «Ông lái đò» vào «Ông Sáu», lõi thấy một quan hệ vượt
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/contracts/profile_merge.rs` (thêm mã lý do và các tên vào mục cần xem; `ReviewItem` thôi là `Copy`), phần gộp ở `m02_wiki/lifecycle.rs`, `m02_wiki/lifecycle/`, `m02_wiki/commands/merge.rs`, `m03_rel/`, `m06_prop/`, `m07_facts/` (chỗ trả mục cần xem; ở ca 3b cả luồng sửa, gỡ, chuyển và Hoàn tác của quan hệ, bậc, kỹ năng, mệnh đề), `crates/lilikan-core/src/foundation/n2_library/review.rs`, `review_commands.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bộ lọc `profile_id` của `lib_review_list`, phiếu cho phép); `docs/phat-trien/sqlite/danh_muc_ma.toml` (ba loại việc: quan hệ, mệnh đề, bậc và kỹ năng, vì luật ẩn gắn mỗi loại với một công cụ; phiếu cho phép); `src-tauri/src/wiki.rs`, `library.rs` (`REVIEW_NAMES`, `REVIEW_PLACES` chưa có Quan hệ); `app/src/app/App.svelte`; `app/src/lib/features/review-queue/`, `app/src/lib/features/wiki-browse/` (thông báo), `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/contracts/profile_merge.rs` (thêm mã lý do và các tên vào mục cần xem; `ReviewItem` thôi là `Copy`), phần gộp ở `m02_wiki/lifecycle.rs`, `m02_wiki/lifecycle/`, `m02_wiki/commands/merge.rs`, `m03_rel/`, `m06_prop/`, `m07_facts/` (chỗ trả mục cần xem; ở ca 3b cả luồng sửa, gỡ, chuyển và Hoàn tác của quan hệ, bậc, kỹ năng, mệnh đề), `crates/lilikan-core/src/foundation/n2_library/review.rs`, `review_commands.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bộ lọc `profile_id` của `lib_review_list`, mô tả `wiki_profile_merge`; phiếu cho phép); `docs/phat-trien/sqlite/danh_muc_ma.toml` (ba loại việc: quan hệ, mệnh đề, bậc và kỹ năng, vì luật ẩn gắn mỗi loại với một công cụ; phiếu cho phép); `crates/lilikan-core/tests/profile_merge*`; `src-tauri/src/wiki.rs`, `library.rs` (`REVIEW_NAMES`, `REVIEW_PLACES` chưa có Quan hệ); `app/src/app/App.svelte`; `app/src/lib/features/review-queue/`, `app/src/lib/features/wiki-browse/` (thông báo), `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - **Đích của việc:** `review_queue` buộc đích có trong `objects`, mà lượt giữ bậc và lượt học kỹ năng thì không. Việc của bậc, kỹ năng trỏ hồ sơ được giữ (`wiki_profile`); mã của lượt nằm ở `dedupe_key` và `payload`.
+- **Một quan hệ một việc:** `m03_rel` và `m07_facts` có thể cùng báo một quan hệ, mà khóa chống trùng gồm cả `source_part`. Việc loại quan hệ luôn ghi `source_part` là `m03_rel`, mở sau bước bỏ trùng ở `m02_wiki/lifecycle.rs`. Trường mới của `ReviewItem` để `#[serde(default)]` cho nhật ký cũ.
 - **Bất biến 3, không migration:** trước khi cập nhật một việc đang mở, lưu ảnh hàng đó vào nhật ký gộp của chính mô-đun; Hoàn tác thì trả lại từ ảnh. Nhật ký cũ không có phần này thì đọc như không có (ca 8).
 - Mục cần xem trả mã lý do và các tên để màn ghép câu, không trả câu tiếng Việt từ lõi.
 - Nơi đến dùng chung bảng của [P-F67](P-F67-can-xu-ly-mo-dung-cho.md).
