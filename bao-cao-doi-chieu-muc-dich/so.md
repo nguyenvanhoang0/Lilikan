@@ -308,7 +308,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | TL nhận: P-G72 |
 | MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | TL nhận: P-F88 hàng 24 |
 | MD-300 | 🟠 | Giữ bản thảo | Lên bản app mới thì kho đổi định dạng ngay, không giữ bản để quay lui (17 `:656`, 13 `:166`); chưa phiếu nào nhận | TL nhận: P-G73 |
-| MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | TL nhận: P-G74 |
+| MD-301 | 🔴 | Cấu trúc Truyện | Lập sẵn Quyển 1, Quyển 2, viết Quyển 2 trước: Chương đầu của Quyển 1 đứng cuối Truyện, kể sau Quyển 2, không báo; sửa lại hai Chương mất 22 lần bấm | đã sửa 01/01: P-G74; gom vào Quyển đã có Chương: câu hỏi 02/01 0010 |
 | MD-302 | 🟠 | Cấu trúc Truyện | «Đưa lên trước» của Quyển (P-E91) chỉ đổi danh sách, Chương bên trong vẫn kể và xuất ở chỗ cũ; nên quyết trước khi mở P-E91 | TL nhận: P-G80, P-E91 |
 | MD-303 | 🟠 | Cấu trúc Truyện | Quyển ngoại truyện chiếm số Quyển; Chương mới trong đó vẫn vào dãy số chính, phải đánh dấu từng Chương; nên thêm một ca vào P-F13 | TL nhận: P-F13 |
 | MD-304 | 🔴 | Ghi ý, tìm lại, dùng ý | Nháp rời đã ghi một ý thì không đưa vào Truyện được nữa; gỡ ý ra như app bảo cũng vẫn bị từ chối (thử ở lõi); nên xong trước P-F38, P-F08 và bản beta | TL nhận: P-G75 |
@@ -394,6 +394,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-384 | 🟠 | Viết hằng ngày | Khung bên không đi theo bản thảo, trái chốt A1.2 #64: sang Truyện khác thì Chương của Truyện cũ vẫn nằm bên; đóng khung ở Chương 12 rồi về Chương 80 thì hai hồ sơ cũng mất; P-E68 chỉ nhớ bố cục chung cho cả kho, không phiếu nào nhận phần này; nên viết phiếu mới, làm sau P-F39 | TL nhận: P-K35 |
 | MD-385 | 🔴 | Giữ bản thảo | Thay kho hỏng xong, app nói chữ mới hơn bản sao lưu nằm ở «bản cũ» cất trên máy, nhưng không có lối nào trong app đọc bản đó; chỉ một Chương hỏng mà phần mới của mọi Chương khác cũng kẹt theo (thử qua lệnh thật); nên viết phiếu mới, dùng chung hàm xuất Markdown với P-G73 ca 7c, trước P-C30 | mở |
 | MD-386 | 🔴 | Giữ bản thảo | Thay kho hỏng bằng bản cũ hơn thì số mốc sao lưu đi lùi; lần phục hồi sau, #1734 tưởng gói chụp trước lúc thay là mới hơn: lấy lại đúng bản đã bỏ mà báo đã lấy đủ, hoặc thiếu buổi cuối (thử trên nhánh của PR); ca hẹp, nên thêm ca 6b vào P-G72 trước khi gộp #1734 | mở |
+| MD-387 | 🟠 | Cấu trúc Truyện | Chưa có lệnh viết thêm một Chương vào giữa: phải tạo ở cuối Quyển rồi dời về, 10 lần bấm, số Chương đổi hai lượt; P-E85, P-E82, P-A99 chưa nhận; nên thêm «Chương mới sau Chương này» ở ⋯ | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -474,3 +475,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 1420 | Nhập gói: Chương chỉ sửa ở máy kia, máy này không chạm, có chọn sẵn «Nhận từ gói» không (nay mọi mục chọn sẵn Giữ, B4 `:201`) | Có, chỉ cho Chương và bản thảo; cả hai máy cùng sửa, hồ sơ và ý tưởng vẫn chọn sẵn Giữ | Có, như đề xuất, 1/1 15:11: P-G94 ca 3b |
 | 01/01 1811 | Ngưỡng từ lặp có giữ 3 lần trong 100 tiếng không (chốt 24/12; cảnh 689 tiếng ra 21 dòng, Chương mẫu 540 tiếng ra 6) | Giữ, sửa thứ tự trước (MD-371); thử trên ba Chương truyện thật trước bản beta rồi quyết số | chưa |
 | 01/01 2113 | Viết Chương 80, mở Chương 12 chỉ để xem rồi đóng app: lần sau mở app vào đâu (P-E68: Chương 12, như lúc đóng; 16 `:53`: bài đang viết) | Vào Chương 80, vẫn giữ tab Chương 12 | Vào Chương 80; Chương 12 mở lại nếu trước đó ở khung phụ hoặc tab khác, 1/1 22:39: P-F39 ca 11d đến 11g |
+| 02/01 0010 | Gom Chương ngoài Quyển vào Quyển đã có Chương thì có giữ thứ tự kể không (chốt 23/12: luôn xếp sau Chương cuối của Quyển; gom Chương 1–8 vào Quyển có Chương 9 thì Chương 9 thành Chương 1, bằng đúng các lựa chọn đặt sẵn) | Có: Chương đứng trước Quyển thì vào đầu Quyển, đứng sau thì vào cuối, xen giữa thì giữ chỗ; chọn sẵn Quyển gần nhất theo thứ tự kể; trước bản beta | chưa |
