@@ -23,11 +23,14 @@ pub(crate) struct SessionSave {
     pub(crate) revision_id: Uuid,
     pub(crate) version_no: i64,
     pub(crate) saved_utc_ms: UtcMs,
+    /// Mốc ghi lúc nhập tệp.
+    pub(crate) is_import: bool,
 }
 
 /// Trả bản lưu cuối mỗi buổi của từng Doc đúng ngôn ngữ, gần nhất trước. Buổi là cụm lần ghi nội dung
 /// kề nhau theo thứ tự ghi, tính chung mọi phiên bản; cộng thêm mọi bản mang mốc cuối phiên, kể cả ở giữa
-/// cụm. Buổi sập không có mốc vẫn có bản cuối cụm. Bản đã dọn không có mặt.
+/// cụm. Buổi sập không có mốc vẫn có bản cuối cụm. Bản đã dọn không có mặt. Mốc nhập luôn có mặt, không
+/// tính vào trần số bản: buổi viết ngay sau lúc nhập không được che bản gốc (P-G61).
 /// Chỉ gồm lần ghi mà `find_visible_revision` thấy, kể cả của phiên bản đang ở Lưu trữ.
 pub(crate) fn session_saves(
     conn: &Connection,
@@ -52,16 +55,16 @@ pub(crate) fn session_saves(
                    AND NOT EXISTS (SELECT 1 FROM doc_heads old
                                    WHERE old.context_id = r.context_id AND old.doc_id = r.doc_id)))
          ), saves AS (
-            SELECT doc_id, revision_id, version_id, saved_utc_ms,
+            SELECT doc_id, revision_id, version_id, saved_utc_ms, save_kind = 'import' AS is_import,
                    row_number() OVER (PARTITION BY doc_id ORDER BY seq DESC) AS recency
             FROM writes w WHERE next_utc_ms IS NULL OR abs(next_utc_ms - saved_utc_ms) > ?3
-               OR save_kind = 'session_end'
+               OR save_kind IN ('session_end', 'import')
                OR EXISTS (SELECT 1 FROM doc_checkpoints c WHERE c.doc_id = w.doc_id
                           AND c.revision_id = w.revision_id AND c.checkpoint_kind = 'session_end')
          )
-         SELECT s.doc_id, s.revision_id, v.version_no, s.saved_utc_ms
+         SELECT s.doc_id, s.revision_id, v.version_no, s.saved_utc_ms, s.is_import
          FROM saves s JOIN doc_versions v USING (version_id)
-         WHERE s.recency <= ?4 ORDER BY s.doc_id, s.recency",
+         WHERE s.recency <= ?4 OR s.is_import ORDER BY s.doc_id, s.recency",
         order = revision_write_order(conn)?
     ))?;
     let mut rows = statement.query(params![
@@ -79,6 +82,7 @@ pub(crate) fn session_saves(
                 revision_id: uuid_at(row, 1)?,
                 version_no: row.get(2)?,
                 saved_utc_ms: row.get(3)?,
+                is_import: row.get(4)?,
             });
     }
     Ok(saves)

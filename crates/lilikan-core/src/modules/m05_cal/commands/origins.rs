@@ -10,7 +10,7 @@ pub struct CalOriginGetReq {
     pub story_id: StoryId,
 }
 
-/// Mốc gốc đang lưu, trường trống là chưa đặt. Màn giữ nguyên ba trường này để Hoàn tác.
+/// Mốc gốc đang lưu, trường trống là chưa đặt. Màn giữ nguyên các trường này để Hoàn tác.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct CalOriginGetRes {
@@ -22,6 +22,15 @@ pub struct CalOriginGetRes {
     pub narrator: Option<MarkJson>,
     /// Ngưỡng nhảy thời gian, tính bằng phút.
     pub gap_threshold_min: Option<f64>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc thế giới bắt đầu. Vắng là chính xác tới
+    /// phút.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub world_start_length_min: Option<f64>,
+    /// Như trên, cho mốc truyện bắt đầu kể.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub narrator_length_min: Option<f64>,
 }
 
 /// Đọc mốc gốc, được cả khi `tl.world` tắt. Lỗi như `story_origins`.
@@ -34,10 +43,12 @@ pub fn cal_origin_get(vault: &Vault, req: CalOriginGetReq) -> Result<CalOriginGe
         world_start: json(saved.world_start, "world_start")?,
         narrator: json(saved.narrator, "narrator")?,
         gap_threshold_min: saved.gap_threshold_min,
+        world_start_length_min: saved.world_start_length_min,
+        narrator_length_min: saved.narrator_length_min,
     })
 }
 
-/// Yêu cầu đặt mốc gốc, thay cả ba trường. Trường trống là xóa.
+/// Yêu cầu đặt mốc gốc, thay cả hai mốc và ngưỡng. Trường trống là xóa.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct CalOriginSetReq {
@@ -53,6 +64,13 @@ pub struct CalOriginSetReq {
     pub narrator: Option<MarkJson>,
     /// Ngưỡng nhảy thời gian, số phút lớn hơn 0.
     pub gap_threshold_min: Option<f64>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc thế giới bắt đầu dạng `w`. Vắng là chính
+    /// xác tới phút. Mốc theo lịch thì không gửi, lõi tự tính.
+    #[ts(optional)]
+    pub world_start_length_min: Option<f64>,
+    /// Như trên, cho mốc truyện bắt đầu kể.
+    #[ts(optional)]
+    pub narrator_length_min: Option<f64>,
 }
 
 /// Kết quả đặt mốc gốc.
@@ -74,6 +92,8 @@ pub fn cal_origin_set(
         world_start: optional_mark(req.world_start.as_ref(), "world_start")?,
         narrator: optional_mark(req.narrator.as_ref(), "narrator")?,
         gap_threshold_min: req.gap_threshold_min,
+        world_start_length_min: req.world_start_length_min,
+        narrator_length_min: req.narrator_length_min,
     };
     vault.write(DbFile::Workspace, |tx| {
         cal::set_story_origins(tx, timeline, req.story_id, origins, now)

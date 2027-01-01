@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,10 +20,10 @@
 | 5 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 200–220 | 200–220 | 110 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 265–370 | 265–370 | 450 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/commands/calendars.rs` | dòng 175–265 | 175–265 | 312 |
-| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 394 |
+| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 411 |
 | 9 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 17–58 | 17–58 | 125 |
-| 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 345 |
-| 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 396 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 499 |
 | 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–120 | 1–120 | 656 |
 
 ## Mục tiêu

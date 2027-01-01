@@ -153,7 +153,7 @@ test("offers the agreed choices and defaults", async ({ page }) => {
   await expect(radios("frame_gap")).toHaveText(["Có khe", "Liền khung"]);
   for (const [name, checked] of [
     ["Cần xử lý", true],
-    ["Độ dài chương dự kiến", false],
+    ["Độ dài Chương dự kiến", false],
     ["Số Ý tưởng", false],
   ])
     await expect(page.getByRole("checkbox", { name })).toBeChecked({ checked });

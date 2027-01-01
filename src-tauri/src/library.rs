@@ -552,8 +552,11 @@ mod tests {
 
 use lilikan_core::{
     foundation::n2_library::{
-        LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
-        LibProgressRevokeReq, LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes,
+        LibProgressConfirmManyPreviewReq, LibProgressConfirmManyPreviewRes,
+        LibProgressConfirmManyReq, LibProgressConfirmManyRes, LibProgressConfirmManyUndoReq,
+        LibProgressConfirmManyUndoRes, LibProgressConfirmReq, LibProgressConfirmRes,
+        LibProgressGetReq, LibProgressGetRes, LibProgressRevokeReq, LibProgressRevokeRes,
+        LibProgressUndoReq, LibProgressUndoRes,
     },
     modules::m09_pub,
 };
@@ -593,6 +596,30 @@ pub(crate) fn lib_progress_undo(
     req: LibProgressUndoReq,
 ) -> Result<LibProgressUndoRes, AppError> {
     m09_pub::lib_progress_undo(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many_preview(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyPreviewReq,
+) -> Result<LibProgressConfirmManyPreviewRes, AppError> {
+    n2_library::lib_progress_confirm_many_preview(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyReq,
+) -> Result<LibProgressConfirmManyRes, AppError> {
+    n2_library::lib_progress_confirm_many(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many_undo(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyUndoReq,
+) -> Result<LibProgressConfirmManyUndoRes, AppError> {
+    n2_library::lib_progress_confirm_many_undo(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

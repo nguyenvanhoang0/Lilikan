@@ -7,6 +7,7 @@ use crate::{
 use EventOrder::{After, Before, Same};
 mod commands;
 mod graph;
+mod known_levels;
 mod order;
 mod package;
 mod time;
@@ -188,9 +189,14 @@ impl Case {
     }
 }
 fn span(start: f64, end: Option<f64>) -> EventTime {
+    marked(Mark::World(start), end.map(Mark::World))
+}
+fn marked(start: Mark, end: Option<Mark>) -> EventTime {
     EventTime {
-        start: Mark::World(start),
-        end: end.map(Mark::World),
+        start,
+        start_length_min: None,
+        end,
+        end_length_min: None,
     }
 }
 /// Năm, tháng của lịch Gregory, bậc thiếu lấy giá trị đầu.
@@ -239,23 +245,11 @@ fn flood_story() {
     let (four, twelve) = (c.scene(), c.scene());
     let calendar = c.calendar();
     let [dyke, father, flood] = c.events(["Vỡ đê", "Cha rời bến", "Lũ về"]);
-    c.time(
-        dyke,
-        Some(EventTime {
-            start: month(calendar, 1, 1),
-            end: None,
-        }),
-    )
-    .unwrap();
+    c.time(dyke, Some(marked(month(calendar, 1, 1), None)))
+        .unwrap();
     c.order(father, After, dyke).unwrap();
-    c.time(
-        flood,
-        Some(EventTime {
-            start: month(calendar, 12, 9),
-            end: None,
-        }),
-    )
-    .unwrap();
+    c.time(flood, Some(marked(month(calendar, 12, 9), None)))
+        .unwrap();
     c.reopen();
     c.link(father, four).unwrap();
     c.link(father, twelve).unwrap();
@@ -507,13 +501,7 @@ fn feature_off() {
     c.feature("tl.cal", false);
     let by_calendar = || month(calendar, 1, 1);
     let e = c
-        .time(
-            b,
-            Some(EventTime {
-                start: Mark::World(0.),
-                end: Some(by_calendar()),
-            }),
-        )
+        .time(b, Some(marked(Mark::World(0.), Some(by_calendar()))))
         .unwrap_err();
     assert_eq!(
         (e.code.as_ref(), e.detail.as_deref()),

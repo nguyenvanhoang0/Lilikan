@@ -135,7 +135,7 @@ pub(crate) fn confirm_once(
     let same: Option<bool> = tx
         .query_row(
             "SELECT context_id=?2 AND chapter_id=?3 AND language_tag=?4 AND stage_code=?5
-             AND doc_id IS ?6 AND revision_id IS ?7 FROM work_progress WHERE progress_id=?1",
+             AND doc_id IS ?6 AND revision_id IS ?7 AND batch_id IS NULL FROM work_progress WHERE progress_id=?1",
             params![
                 id.as_bytes(),
                 r.context_id.to_bytes(),
