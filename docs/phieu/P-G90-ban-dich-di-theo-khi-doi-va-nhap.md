@@ -66,7 +66,7 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1 đến 5: điểm nối `DraftMoveHook` của P-G75 chỉ chuyển dữ liệu của **một** bài mà N2 đã dời, không thêm được bài khác vào lượt. Thêm ở điểm nối một hàm **chỉ đọc** trả «các bài phải đi cùng»; N2 mở rộng danh sách **trước** khi kiểm quyền sửa, bản cứu và ghi lịch sử. M10 đăng ký hàm đó. Liên kết đã gỡ không tính là dữ liệu đang dùng.
-- **Mốc nguồn (ca 7b, 7c):** bản dịch nhớ nó dịch từ mốc nào của bản gốc. Nhận bản dịch thì nạp kèm đúng mốc đó vào **lịch sử** của bản gốc, không đổi bản đang viết. Nay lượt nhập không đưa mốc này vào kho nên `verify_references` của M10 trả `io.unreadable` khi chữ đã vào.
+- **Mốc nguồn (ca 7b, 7c):** bản dịch nhớ nó dịch từ mốc nào của bản gốc. Nhận bản dịch thì nạp kèm đúng mốc đó vào **lịch sử** của bản gốc, không đổi bản đang viết; viết thành hàm chung để [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) ca 7b dùng lại. Nay lượt nhập không đưa mốc này vào kho nên `verify_references` của M10 trả `io.unreadable` khi chữ đã vào.
 - **Với [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md):** nhận bản dịch khi bản gốc đang Giữ là hợp lệ.
 - Ca 7 đến 10: bài có vai `translation` là một mục riêng ở bước so; khóa của nó không lan sang Chương, và ngược lại. Lý do khóa dùng mã sẵn có.
 - Phần màn: câu ở ca 2 thuộc [P-F58](P-F58-noi-mo-va-tao-ban-dich.md); bảng mục trùng nay đã vẽ theo danh sách mục của lõi.

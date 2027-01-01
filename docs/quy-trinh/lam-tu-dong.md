@@ -82,7 +82,7 @@ Quy tắc 3, 7, 8 ở mục 1 vẫn áp dụng. Thêm:
 4. **Phiếu mới** phải `san_sang`, Cỡ S hoặc M (Cỡ L cũng được khi phiếu gộp nhiều **Phần**: làm lần lượt, mỗi phần một commit, đẩy một lần; hoặc khi mô phỏng đã duyệt), Hạng khác TL. Hạng Cơ chế, Đầu nhóm phải có dấu `**Mô phỏng** #… đã duyệt` hoặc `**Mô phỏng** miễn`; Hạng Thẳng, Thường không cần, trừ phiếu ghi «cần vòng 2» (chủ dự án 31/12 22:03). Phiếu phải không có dòng **Tạm giữ**, chưa có PR mở nào (kể cả `[Mô phỏng]`), cổng `bat-dau` đạt. Phiếu mở khóa nhiều phiếu nhất đi trước, tính theo **Cần có trước** của các phiếu khác chứ không theo dòng «Mở khóa».
 5. **Không nộp kế hoạch.** Phiếu Cơ chế viết mã ngay; thân PR có bảng «ô Bảng ca → bộ thử → đỏ hay hồi quy trên mã cũ», và điều phiếu yêu cầu nêu trong kế hoạch (ví dụ DDL).
 6. **Trùng phiếu:** chưa có mã thì PR số lớn hơn nhường; đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
-7. **Chỉ đẩy khi bộ kiểm tại máy đã xanh, hoặc khi phải dừng.** Mỗi lần đẩy mã chạy một lượt CI đầy đủ. Giữa chừng báo bằng bình luận «Còn đang làm».
+7. **Chỉ đẩy khi bộ kiểm tại máy đã xanh, hoặc khi phải dừng.** PR nháp chỉ chạy các bước kiểm nhẹ; từ lúc chuyển sang xin duyệt, mỗi lần đẩy mã chạy một lượt CI đầy đủ. Vì vậy **giữ PR nháp tới khi làm xong hẳn**, và bộ kiểm tại máy vẫn phải đủ trước khi chuyển. Giữa chừng báo bằng bình luận «Còn đang làm».
 8. **PR nháp luôn là TIẾP**, kể cả khi có Quyết định TL yêu cầu sửa: cổng `sua-gop-y` đòi phiếu `cho_duyet` nên không dùng cho PR nháp.
 
 **`gh` bị chặn GraphQL (lỗi 403, phiên Claude trên đám mây):** dùng REST, với `R=repos/nguyenvanhoang0/Lilikan`.
@@ -126,7 +126,7 @@ BƯỚC 4 · LÀM LUÔN, không nộp kế hoạch
    Chỉ sửa trong Phạm vi sửa. Ca đỏ trước, sửa sau; mỗi ca đỏ vì đúng lỗi của nó trên mã cũ. SỬA chỉ sửa điều được nêu và trả lời từng mục; CI đỏ chỉ vì ca hết giờ chờ ngoài phạm vi thì chạy lại job đỏ một lần trước khi sửa mã.
    Không tự đặt mã, số, tên. Phiếu và đặc tả khác nhau thì theo đặc tả và ghi câu hỏi. Chưa rõ thì chọn cách hẹp nhất, ghi "Câu hỏi cho TL". Không làm gì ở mục "Không làm". Ô "Người kiểm:" để trống.
    Đang sửa: python3 tools/quick_check.py. Chỉ đẩy khi bộ kiểm xanh hoặc phải dừng. Cứ 45 phút chưa đẩy gì thì bình luận "Còn đang làm · <tài khoản> · <PHIEN>".
-   Mốc dừng cứng (phien-code.md §3): khoảng 150k token, cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
+   Mốc dừng cứng (phien-code.md §3): ngữ cảnh khoảng 400k đến 500k token (mô hình có cửa sổ nhỏ hơn thì khi sắp đầy), cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
 
 BƯỚC 5 · KẾT THÚC
    Chạy đủ bộ kiểm ở AGENTS.md; trả lời bốn câu tự kiểm ở phien-code.md §4; điền Bàn giao (tối đa khoảng 400 chữ); phiếu sang cho_duyet; thân PR theo mẫu; chuyển PR khỏi nháp; bình luận "Xin duyệt · commit <sha>".

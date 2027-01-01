@@ -10,7 +10,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 - [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng. Lỡ có hai báo cáo cùng vòng, hoặc phiếu có hai PR mở: làm theo mục 9.
 - [ ] CI xanh ở mọi job được chạy; gộp thì cần lượt đủ cả Windows (dòng dưới). Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
-- [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5», «CI xanh cả Linux và Windows» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh. **Windows dồn về lúc gộp (30/12, chủ dự án đồng ý 22:28):** xem đoạn dưới bảng.
+- [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt,** trừ khi có job «PR nháp, chưa chạy đủ»: PR nháp chỉ kiểm nhẹ (1/1/2027, chủ dự án đồng ý 14:51), chuyển sang xin duyệt thì CI tự chạy đủ. «CI 5/5», «CI xanh cả Linux và Windows» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh. **Windows dồn về lúc gộp (30/12, chủ dự án đồng ý 22:28):** xem đoạn dưới bảng.
 
   | PR đổi | Job nặng được chạy |
   |---|---|

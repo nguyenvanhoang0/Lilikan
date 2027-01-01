@@ -115,7 +115,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 6, 7 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G36 đạt, không đổi kỳ vọng.
 - [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
 - [ ] Phần 2: Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
