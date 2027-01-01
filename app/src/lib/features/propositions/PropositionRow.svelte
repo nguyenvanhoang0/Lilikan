@@ -9,8 +9,8 @@
     verdictTone,
   } from "./labels";
   import {
-    currentCells,
     READER,
+    summaryOf,
     type Board,
     type PropositionView,
   } from "./propositions";
@@ -36,11 +36,15 @@
   );
   const label = (sceneId: string) =>
     placeLabel(sceneOf.get(sceneId) ?? null, byChapter);
+  const summary = $derived(summaryOf(proposition));
   const places = $derived([
-    ...new Set(proposition.turns.map(({ scene_id }) => label(scene_id))),
+    ...new Set(
+      summary.chapters?.map((chapter) => chapter.label) ??
+        summary.places.map(label),
+    ),
   ]);
   const track = $derived.by(() => {
-    const count = proposition.turns.length;
+    const count = summary.turn_count;
     if (count === 0) return t("propositions.row.no_turns");
     const [first] = places;
     const last = places[places.length - 1];
@@ -48,10 +52,11 @@
       ? t("propositions.row.one_place", { count, first })
       : t("propositions.row.places", { count, first, last });
   });
-  const cells = $derived(currentCells(proposition));
   const people = $derived([...proposition.participants, READER]);
   const wrong = $derived(
-    [...cells.values()].filter((cell) => verdictTone(cell) === "bad").length,
+    [...summary.verdicts.values()].filter(
+      (verdict) => verdictTone({ verdict }) === "bad",
+    ).length,
   );
   const conflictPlace = $derived(
     proposition.turns.find(
@@ -80,19 +85,19 @@
     </small>
     <ul class="people">
       {#each people.slice(0, MAX_PEOPLE) as person (person)}
-        {@const cell = cells.get(person)}
-        <li data-tone={cell ? verdictTone(cell) : "none"}>
-          {#if cell}
+        {@const verdict = summary.verdicts.get(person)}
+        <li data-tone={verdict ? verdictTone({ verdict }) : "none"}>
+          {#if verdict}
             <span
               class="sign"
               role="img"
-              aria-label={verdictLabel(cell)}
+              aria-label={verdictLabel({ verdict })}
               title={t("propositions.row.person", {
                 name: personName(board, person),
-                verdict: verdictLabel(cell),
+                verdict: verdictLabel({ verdict }),
               })}
             >
-              {verdictSign(cell)}
+              {verdictSign({ verdict })}
             </span>
           {/if}
           {personName(board, person)}
@@ -127,11 +132,6 @@
   </div>
   <div class="track">
     <small>{track}</small>
-    {#if places.length > 0}
-      <span class="dots" aria-hidden="true">
-        {#each places as place (place)}<i title={place}></i>{/each}
-      </span>
-    {/if}
   </div>
   <button
     type="button"
@@ -268,24 +268,10 @@
     line-height: var(--line-height-label);
   }
 
-  .dots {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1);
-  }
-
-  .dots i {
-    inline-size: var(--space-2);
-    block-size: var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-accent);
-  }
-
   .open {
     min-block-size: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     color: var(--color-text);

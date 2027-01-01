@@ -8,6 +8,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { message } from "../../workspace/idea-writes";
   import { isComposing } from "../../ui/overlay/keyboard";
   import Picker from "../../ui/overlay/Picker.svelte";
   import {
@@ -29,7 +30,8 @@
     board: Board;
     byChapter: boolean;
     currentSceneId: string;
-    oncreate: (fields: PropositionFields) => void;
+    // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
+    oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
   }
 
@@ -70,6 +72,8 @@
     answers: [],
   });
   let asking = $state(false);
+  let saving = $state(false);
+  let failure = $state("");
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
@@ -261,25 +265,39 @@
     event.preventDefault();
     if (isComposing(event)) return;
     if (target.matches("[data-answer-input]") && pending !== "") addTyped();
-    else submit();
+    else void submit();
   }
 
-  function submit(): void {
-    if (!ready) return;
+  async function submit(): Promise<void> {
+    if (!ready || saving) return;
     // Đáp án gõ dở mà chưa Enter vẫn được giữ.
     addTyped();
-    oncreate({
+    const fields = {
       question: question.trim(),
       answers: $state.snapshot(answers),
       start_scene_id: sceneId,
       participants: [...people],
       subjects: [...subjects],
       note: note.trim() || null,
-    });
+    };
+    saving = true;
+    failure = "";
+    try {
+      await oncreate(fields);
+    } catch (cause) {
+      failure = message(cause);
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
-<Dialog bind:open title={t("propositions.add.title")} size="impact">
+<Dialog
+  bind:open
+  title={t("propositions.add.title")}
+  size="impact"
+  busy={saving}
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" bind:this={form} {onkeydown}>
     <div class="strip" role="group" aria-label={t("propositions.add.strip")}>
@@ -490,6 +508,7 @@
         {/if}
       </section>
       <p role="status" data-missing>{missing}</p>
+      {#if failure}<p class="error" role="alert">{failure}</p>{/if}
     </div>
   </div>
   {#snippet footer()}
@@ -501,7 +520,8 @@
       label={t("propositions.add.create")}
       variant="primary"
       disabled={!ready}
-      onclick={submit}
+      busy={saving}
+      onclick={() => void submit()}
     />
   {/snippet}
 </Dialog>

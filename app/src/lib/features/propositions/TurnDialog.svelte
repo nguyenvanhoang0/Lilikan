@@ -15,6 +15,7 @@
     placeOption,
     placeOptions,
   } from "./labels";
+  import { message } from "../../workspace/idea-writes";
   import type {
     Board,
     PropositionView,
@@ -27,7 +28,8 @@
     board: Board;
     proposition: PropositionView;
     byChapter: boolean;
-    onsave: (fields: TurnFields) => void;
+    // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
+    onsave: (fields: TurnFields) => Promise<void>;
   }
 
   let {
@@ -75,6 +77,8 @@
       : "",
   );
   let impliesOpen = $state(false);
+  let saving = $state(false);
+  let failure = $state("");
   let impliedId = $state("");
   let impliedAnswer = $state("");
 
@@ -118,10 +122,10 @@
     ].filter((field) => typeof field === "string" && field !== ""),
   );
 
-  function submit(): void {
-    if (missing.length > 0) return;
+  async function submit(): Promise<void> {
+    if (missing.length > 0 || saving) return;
     const negated = answer.startsWith(NEGATED);
-    onsave({
+    const fields: TurnFields = {
       scene_id: sceneId,
       kind,
       from: kind === "witness" ? [] : [...from],
@@ -140,11 +144,25 @@
         kind === "say" && impliedId
           ? { proposition_id: impliedId, answer_id: impliedAnswer }
           : null,
-    });
+    };
+    saving = true;
+    failure = "";
+    try {
+      await onsave(fields);
+    } catch (cause) {
+      failure = message(cause);
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
-<Dialog bind:open title={t("propositions.new_turn.title")} size="preview">
+<Dialog
+  bind:open
+  title={t("propositions.new_turn.title")}
+  size="preview"
+  busy={saving}
+>
   <div class="form">
     <div class="line">
       <span class="label">{t("propositions.new_turn.kind")}</span>
@@ -260,6 +278,7 @@
       {/if}
     </p>
   </div>
+  {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
   {#snippet footer()}
     <Button
       label={t("propositions.new_turn.cancel")}
@@ -269,12 +288,18 @@
       label={t("propositions.new_turn.save")}
       variant="primary"
       disabled={missing.length > 0}
-      onclick={submit}
+      busy={saving}
+      onclick={() => void submit()}
     />
   {/snippet}
 </Dialog>
 
 <style>
+  .failure {
+    margin: var(--space-3) 0 0;
+    color: var(--color-error-text);
+  }
+
   .form {
     display: flex;
     flex-direction: column;

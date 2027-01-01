@@ -81,8 +81,8 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [ ] Ca đỏ theo Nghiệm thu (phiên một: 9 ca ở `live-propositions`, 8 ca ở `live-map`)
+- [ ] Phần chính (phiên một: đọc, tạo, lượt, đáp án cuối, điểm kết thúc, Hoàn tác)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -109,4 +109,25 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13. Phiên một dừng ở mốc ngữ cảnh, phiếu còn `dang_lam`.
+- **Xong:** tab Mệnh đề trên kho thật, theo Truyện của khung đang sửa: danh sách, lọc, mở, tạo (hộp ở lại khi lỗi, Thử lại cùng `op_id`), thêm, tắt, bật, xóa lượt, đáp án cuối, đóng, mở lại, giữ đóng; mỗi việc một Hoàn tác. HD-201, HD-205; câu «giả vờ» chỉ cho lượt giả vờ. `StudioPage` nhớ khung vừa dùng khi mọi khung bị ẩn.
+- **Điểm nối:**
+  - `live-map.ts`: đổi dữ liệu lõi sang hình của màn, hàm thuần. Chỗ kể là một ID: cảnh, `chapter:<id>` (cả Chương) hoặc `before` («Nền»); `chapter_no` là thứ tự kể, tên ở `chapter_label`.
+  - `live.ts`: đọc. `LivePropositions.svelte`: ghi, Hoàn tác, lỗi.
+  - `bridge/sample-propositions.ts`: bản giả; bảng chỉ đủ để thử màn, không phải luật lõi.
+- **Còn, theo thứ tự nên làm:**
+  1. Ô «Tính tới» (`at` của `prop_list`); nhớ bộ lọc theo Truyện (HD-202); cảnh có con trỏ làm chỗ bắt đầu (nay chọn theo Chương).
+  2. Sửa ghi chú ở trang chi tiết; sửa lượt (`prop_turn_update`); dải lượt mất cảnh (nay không hiện); «Chọn cảnh…» cho việc gắn cả Chương; cảnh trước chỗ bắt đầu thì mờ; bỏ hết đáp án cuối.
+  3. Trùng câu hỏi lõi trả: mở mệnh đề ở `detail`.
+  4. HD-196 đến HD-200, HD-204.
+  5. Lưu trữ (`VAULT_KINDS`, `prop_restore`), Cần xử lý (`live-row.ts`), hồ sơ Dùng chung.
+  6. Lõi và adapter: `prop_chapter_turns_count`, lựa chọn ẩn ở `vault_archive`, `lib_volume_delete`.
+- **Chỗ lệch:** dải «đáp án xung đột» chưa có nguồn nên không hiện. Hộp Thêm mệnh đề không đoán người có mặt.
+- **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` thêm `studioIfOpen`, vì tab mở được cả ngoài Soạn thảo. Bản mẫu nay ở `#/p/propositions-sample`.
+- **Ca đỏ trước khi sửa:** chỗ chọn sẵn theo khung đang sửa (mã cũ chọn Chương 14 thay vì 1); câu «giả vờ» ở lượt bằng chứng. Các ca khác là màn mới, mã cũ chưa có.
+- **Kiểm:** svelte-check, eslint, prettier, các bộ kiểm Python và `cargo fmt` đạt; bộ mẫu Mệnh đề 56/56, `feature-views` và `command-palette` 48/48, ca mới 9/9 và 8/8 (Chromium 1243 có sẵn, không phải bản ghim). Trọn bộ giao diện **đang chạy, chưa có kết quả**; `clippy`, `cargo test` chưa chạy trên nhánh này (không sửa Rust).
+
+**Câu hỏi cho TL:**
+
+1. Hợp đồng đòi dấu từng người đọc bằng `prop_table_get` cho hàng đang hiện, nhưng `prop_list` nay trả sẵn `marks`, tính được theo «Tính tới», còn `prop_table_get` thì không. Đã dùng `marks`, danh sách không đọc bảng nào. Giữ vậy?
+2. «Biết đúng», «tin sai» ở `prop_list` bắt buộc có người. Chọn vai mà chưa chọn người thì nay không hàng nào khớp. Đề xuất: làm mờ hai vai này tới khi chọn người.

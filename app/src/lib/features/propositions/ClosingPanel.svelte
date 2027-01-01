@@ -33,7 +33,7 @@
     suggest: (
       place: ClosingPlace,
       options: ClosingOptions,
-    ) => ClosingSuggestion | null;
+    ) => ClosingSuggestion | null | Promise<ClosingSuggestion | null>;
     onclose: (place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: () => void;
     onkeep: () => void;
@@ -89,10 +89,30 @@
       0,
     scene_id: byChapter ? null : sceneId,
   });
-  const suggestion = $derived(
+  const asked = $derived(
     choosing && proposition.closable
       ? suggest(place, { count_reader: countReader, count_lucky: countLucky })
       : null,
+  );
+  // Gợi ý của lõi đến sau: trong lúc chờ không dùng gợi ý của chỗ trước.
+  let answer = $state.raw<{
+    readonly of: unknown;
+    readonly suggestion: ClosingSuggestion | null;
+  }>();
+  $effect(() => {
+    const question = asked;
+    if (!(question instanceof Promise)) return;
+    void question.then(
+      (suggestion) => (answer = { of: question, suggestion }),
+      () => (answer = { of: question, suggestion: null }),
+    );
+  });
+  const suggestion = $derived(
+    asked instanceof Promise
+      ? answer?.of === asked
+        ? answer.suggestion
+        : null
+      : asked,
   );
   const suggested = $derived(
     suggestion && typeof suggestion === "object" && "close" in suggestion

@@ -76,9 +76,13 @@ export interface Person {
   readonly note: string;
 }
 
+// Một chỗ kể: cảnh, hoặc cả Chương khi Chương chưa chia cảnh hay Timeline tắt (`live.ts` đặt ID riêng cho chỗ đó).
 export interface Scene {
   readonly scene_id: string;
+  // Số Chương của bản mẫu; trên kho thật là thứ tự kể, vì Chương có thể không có số.
   readonly chapter_no: number;
+  // Tên Chương để hiện khi `chapter_no` chỉ là thứ tự.
+  readonly chapter_label?: string;
   readonly label: string;
   readonly title: string;
   // Người có mặt, không kể Độc giả.
@@ -198,7 +202,27 @@ export interface Proposition {
   readonly record: ClosingRecord | null;
 }
 
+// Phần danh sách cần của một mệnh đề. Trên kho thật đọc từ `prop_list`, không cần lượt và bảng.
+export interface Summary {
+  readonly turn_count: number;
+  // Chỗ kể có lượt, theo thứ tự kể.
+  readonly places: readonly string[];
+  readonly latest: string | null;
+  // Các Chương có lượt, khi nguồn chỉ cho biết tới Chương: thay `places` ở câu tóm tắt và khoảng Chương.
+  readonly chapters?: readonly {
+    readonly no: number;
+    readonly label: string;
+  }[];
+  // Mọi người có trong mệnh đề, và riêng người nói.
+  readonly people: ReadonlySet<string>;
+  readonly speakers: ReadonlySet<string>;
+  // Nhãn từng người ở chỗ đang tính tới.
+  readonly verdicts: ReadonlyMap<string, Verdict>;
+}
+
 export interface PropositionView extends Proposition {
+  // Thiếu thì tính từ lượt và bảng (bản mẫu).
+  readonly summary?: Summary;
   readonly table: AnswerTable;
   // Lượt bật tắt được, đáp án cuối chọn được, lượt xóa được.
   readonly switchable: readonly string[];
@@ -218,6 +242,8 @@ export interface Board {
   // Hồ sơ gắn được, gồm cả nơi chốn và đồ vật.
   readonly profiles: readonly Person[];
   readonly propositions: readonly PropositionView[];
+  // Mệnh đề mà lõi trả cho vai «biết đúng» hay «tin sai» của người đang lọc. Vắng: bản mẫu tự xét.
+  readonly standing?: ReadonlySet<string>;
 }
 
 export function canWrite(situation: ViewState): boolean {
@@ -359,7 +385,9 @@ export function historyOf(
       entries.push({
         column,
         cell,
+        // Người đang giả vờ mà thấy bằng chứng cũng chỉ đổi điều thể hiện, nhưng đó không phải lượt giả vờ.
         onlyShown:
+          column.turn?.kind === "pretend" &&
           !!previous &&
           sameHeld(previous.held, cell.held) &&
           previous.level === cell.level &&
@@ -411,56 +439,66 @@ const RIGHT: readonly VerdictCode[] = [
 const WRONG: readonly VerdictCode[] = ["wrong", "hard_wrong", "doubt_wrong"];
 const SPEAKING: readonly TurnKind[] = ["say", "rebut", "propaganda", "pretend"];
 
-// Câu trả lời ở lượt cuối có kết quả, theo người.
-export function currentCells(
-  proposition: PropositionView,
-): ReadonlyMap<string, Cell> {
-  const cells = proposition.table.steps.at(-1)?.cells ?? [];
-  return new Map(
-    cells.map((cell, index) => [proposition.table.people[index], cell]),
+export function summaryOf(proposition: PropositionView): Summary {
+  if (proposition.summary) return proposition.summary;
+  const { turns, table, participants } = proposition;
+  const verdicts = new Map(
+    table.steps
+      .at(-1)
+      ?.cells.map(({ verdict }, index) => [table.people[index], verdict]),
   );
+  const speakers = new Set(
+    turns
+      .filter(({ hidden, kind }) => !hidden && SPEAKING.includes(kind))
+      .flatMap(({ from }) => from),
+  );
+  return {
+    turn_count: turns.length,
+    places: [...new Set(turns.map(({ scene_id }) => scene_id))],
+    latest: turns.at(-1)?.scene_id ?? null,
+    people: new Set([
+      ...participants,
+      ...[...verdicts]
+        .filter(([, verdict]) => verdict !== "unaware")
+        .map(([person]) => person),
+      ...speakers,
+      READER,
+    ]),
+    speakers,
+    verdicts,
+  };
 }
 
-// Người của một mệnh đề theo từng vai của câu lọc (A8 mục 2).
+// Người của một mệnh đề theo từng vai của câu lọc (A8 mục 2). Chỉ bản mẫu tự xét hai vai «biết đúng», «tin sai»; kho thật
+// hỏi lõi, xem `Board.standing`.
 function peopleByRole(
   proposition: PropositionView,
   role: PersonRole,
 ): ReadonlySet<string> {
-  const speakers = proposition.turns
-    .filter(({ hidden, kind }) => !hidden && SPEAKING.includes(kind))
-    .flatMap(({ from }) => from);
-  if (role === "speak") return new Set(speakers);
-  const cells = [...currentCells(proposition)];
-  if (role === "any") {
-    return new Set([
-      ...proposition.participants,
-      ...cells
-        .filter(([, { verdict }]) => verdict !== "unaware")
-        .map(([person]) => person),
-      ...speakers,
-      READER,
-    ]);
-  }
+  const { people, speakers, verdicts } = summaryOf(proposition);
+  if (role === "any") return people;
+  if (role === "speak") return speakers;
   const wanted = role === "right" ? RIGHT : WRONG;
   return new Set(
-    cells
-      .filter(([, { verdict }]) => wanted.includes(verdictCode(verdict)))
+    [...verdicts]
+      .filter(([, verdict]) => wanted.includes(verdictCode(verdict)))
       .map(([person]) => person),
   );
 }
 
 export function membersOf(proposition: PropositionView): ReadonlySet<string> {
-  return peopleByRole(proposition, "any");
+  return summaryOf(proposition).people;
 }
 
 function chaptersOf(
-  { turns, start_scene_id }: Proposition,
+  proposition: PropositionView,
   scenes: ReadonlyMap<string, Scene>,
 ): readonly number[] {
-  const places = turns.length
-    ? turns.map(({ scene_id }) => scene_id)
-    : [start_scene_id];
-  return places.flatMap((id) => scenes.get(id)?.chapter_no ?? []);
+  const { places, chapters } = summaryOf(proposition);
+  if (chapters?.length) return chapters.map(({ no }) => no);
+  return (places.length ? places : [proposition.start_scene_id]).flatMap(
+    (id) => scenes.get(id)?.chapter_no ?? [],
+  );
 }
 
 export function filterPropositions(
@@ -474,9 +512,14 @@ export function filterPropositions(
     if (filters.status !== "all" && proposition.status !== filters.status) {
       return false;
     }
-    const people = peopleByRole(proposition, filters.role);
-    if (filters.person ? !people.has(filters.person) : people.size === 0) {
-      return false;
+    const judged = filters.role === "right" || filters.role === "wrong";
+    if (judged && board.standing) {
+      if (!board.standing.has(proposition.proposition_id)) return false;
+    } else {
+      const people = peopleByRole(proposition, filters.role);
+      if (filters.person ? !people.has(filters.person) : people.size === 0) {
+        return false;
+      }
     }
     if (filters.from === "" && filters.to === "") return true;
     return chaptersOf(proposition, scenes).some(
@@ -492,8 +535,8 @@ export function sortPropositions(
   sort: SortKey,
 ): readonly PropositionView[] {
   const order = new Map(scenes.map(({ scene_id }, index) => [scene_id, index]));
-  const latest = ({ turns }: Proposition) =>
-    order.get(turns.at(-1)?.scene_id ?? "") ?? -1;
+  const latest = (proposition: PropositionView) =>
+    order.get(summaryOf(proposition).latest ?? "") ?? -1;
   return [...propositions].sort(
     (left, right) =>
       (sort === "latest" ? latest(right) - latest(left) : 0) ||

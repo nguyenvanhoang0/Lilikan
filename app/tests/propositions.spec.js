@@ -51,7 +51,7 @@ const finalChoice = (page, name) =>
   page.locator("[data-truth]").getByRole("radio", { name, exact: true });
 
 async function open(page, query = "") {
-  await page.goto(`/#/p/propositions${query ? `?${query}` : ""}`);
+  await page.goto(`/#/p/propositions-sample${query ? `?${query}` : ""}`);
   await expect(screen(page)).toBeVisible();
 }
 
@@ -891,7 +891,7 @@ test.describe("closing", () => {
     await closeAs(page, "Bỏ ngỏ").click();
     await expect(board(page)).toContainText(AFTER);
     await page.evaluate((id) => {
-      window.location.hash = `#/p/propositions?proposition=${id}&case=no_timeline`;
+      window.location.hash = `#/p/propositions-sample?proposition=${id}&case=no_timeline`;
     }, POT);
     await expect(closing(page).locator("[data-closed]")).toHaveText(
       "Đã đóng ở Chương 22 · Bỏ ngỏ",

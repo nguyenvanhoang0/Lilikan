@@ -1,0 +1,474 @@
+<!-- Nối tab Mệnh đề với lõi (phiếu P-E42): đọc lại sau mỗi lượt ghi, gửi lại cùng `op_id`, Hoàn tác đúng một thao tác bằng
+     lệnh ngược. Bảng, nhãn và gợi ý đều của lõi. -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
+  import { newOpId } from "../../bridge/commands";
+  import { isAppError } from "../../bridge/gen/commands";
+  import { t } from "../../i18n/translate";
+  import {
+    dismissToast,
+    showToast,
+    type ToastRequest,
+  } from "../../shell/toast";
+  import type { ContextId } from "../../types/gen/ContextId";
+  import type { OpId } from "../../types/gen/OpId";
+  import type { PropClosingRecord } from "../../types/gen/PropClosingRecord";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import Button from "../../ui/basic/Button.svelte";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import { answered, mayBeWritten, message } from "../../workspace/idea-writes";
+  import { studioIfOpen } from "../../workspace/studio-context";
+  import { readBoard, readDetail, readStanding, type Opened } from "./live";
+  import { closingPlaceOf, contentOf, placeOf, suggestionOf } from "./live-map";
+  import { closingPlaceLabel, placeLabel } from "./labels";
+  import PropositionsTab from "./PropositionsTab.svelte";
+  import {
+    NO_FILTERS,
+    type Board,
+    type ClosingKind,
+    type ClosingOptions,
+    type ClosingPlace,
+    type ClosingSuggestion,
+    type Filters,
+    type PropositionFields,
+    type PropositionView,
+    type TurnFields,
+  } from "./propositions";
+
+  interface Props {
+    story: string | null;
+    initialId: string | null;
+  }
+
+  let { story, initialId }: Props = $props();
+
+  const app = appCommands();
+  const studio = studioIfOpen();
+
+  let opened = $state.raw<Opened>();
+  let detail = $state.raw<PropositionView | null>(null);
+  let standing = $state.raw<ReadonlySet<string>>(new Set());
+  let error = $state("");
+  let off = $state(false);
+  let openId: string | null = null;
+  let filters: Filters = NO_FILTERS;
+  let reads = 0;
+  let alive = true;
+  let undoToast: ToastRequest | undefined;
+
+  const situation = $derived(
+    off
+      ? "off"
+      : opened === undefined
+        ? "loading"
+        : app.readOnly()
+          ? "read_only"
+          : "normal",
+  );
+  const byChapter = $derived(opened?.byChapter ?? false);
+  const board = $derived.by<Board>(() => {
+    if (!opened)
+      return { people: [], scenes: [], profiles: [], propositions: [] };
+    const now = detail;
+    return {
+      ...opened.board,
+      standing,
+      propositions: opened.board.propositions.map((row) =>
+        row.proposition_id === now?.proposition_id ? now : row,
+      ),
+    };
+  });
+
+  // Chỗ chọn sẵn khi thêm mệnh đề: Chương của khung vừa viết, khi khung đó thuộc đúng Truyện của tab.
+  const startPlace = $derived.by(() => {
+    if (!opened) return "";
+    const place = studio?.homeOf(studio.target).place;
+    const index =
+      place?.kind === "chapter" && place.story_id === story
+        ? opened.chapters.findIndex(
+            ({ chapter_id }) => chapter_id === place.chapter_id,
+          )
+        : -1;
+    const { scenes } = opened.board;
+    return (
+      scenes.find(({ chapter_no }) => chapter_no === index + 1 && index >= 0) ??
+      scenes.at(-1)
+    )?.scene_id;
+  });
+
+  function current(): Opened {
+    if (!opened) throw new Error("Propositions are not loaded");
+    return opened;
+  }
+
+  function noticeOff(cause: unknown): void {
+    if (!isAppError(cause) || cause.code !== "module.off") return;
+    off = true;
+    if (story !== null)
+      app.features.invalidate({ kind: "story", id: story as StoryId });
+  }
+
+  // Lượt đọc cũ về sau thì bỏ. Đọc lỗi giữ nguyên bảng đang hiện, kèm Thử lại.
+  async function load(): Promise<void> {
+    if (story === null) return;
+    const read = ++reads;
+    try {
+      const next = await readBoard(app, story as StoryId, openId);
+      const [view, matched] = await Promise.all([
+        openId === null ? null : readDetail(app, next, openId),
+        readStanding(app, next, filters),
+      ]);
+      if (read !== reads) return;
+      opened = next;
+      detail = view;
+      standing = matched;
+      off = false;
+      error = "";
+    } catch (cause) {
+      if (read !== reads) return;
+      noticeOff(cause);
+      error = t("propositions.read_failed", { reason: message(cause) });
+    }
+  }
+
+  onMount(() => {
+    void load();
+    return () => {
+      alive = false;
+      reads += 1;
+      if (undoToast) dismissToast(undoToast);
+    };
+  });
+
+  function onopened(id: string | null): void {
+    if (openId === id) return;
+    openId = id;
+    detail = null;
+    if (opened) void load();
+  }
+
+  function onfilter(next: Filters): void {
+    const before = filters;
+    filters = next;
+    if (opened && (before.role !== next.role || before.person !== next.person))
+      void load();
+  }
+
+  // ---------- ghi ----------
+
+  // Lượt của hộp đang mở còn chưa rõ kết quả: gửi lại đúng nội dung đó thì dùng lại `op_id` (MHT-06).
+  let unsure: { readonly content: string; readonly op: OpId } | undefined;
+
+  async function send<T>(
+    content: unknown,
+    run: (op: OpId) => Promise<T>,
+  ): Promise<T> {
+    const key = JSON.stringify(content);
+    const again = unsure?.content === key;
+    const op = again && unsure ? unsure.op : newOpId();
+    try {
+      const result = await answered(run(op));
+      unsure = undefined;
+      return result;
+    } catch (cause) {
+      unsure = mayBeWritten(cause, again) ? { content: key, op } : undefined;
+      noticeOff(cause);
+      throw cause;
+    }
+  }
+
+  function notify(request: ToastRequest): void {
+    if (alive) undoToast = showToast(request);
+  }
+
+  // Hoàn tác đúng một thao tác; thông báo sau thay thông báo trước. Lỗi thử lại được thì giữ nút, gửi lại cùng `op_id`.
+  function undoable(text: string, undo: (op: OpId) => Promise<unknown>): void {
+    const op = newOpId();
+    const onundo = (): void => {
+      void answered(undo(op))
+        .then(
+          () => notify({ message: t("propositions.toast.undone") }),
+          (cause: unknown) => {
+            noticeOff(cause);
+            notify({
+              message: message(cause),
+              ...(isAppError(cause) && cause.retry ? { onundo } : {}),
+            });
+          },
+        )
+        .then(() => (alive ? load() : undefined));
+    };
+    notify({ message: text, onundo });
+  }
+
+  // Việc bấm thẳng trên trang, không có hộp để giữ lỗi: báo ở thông báo, kèm Thử lại cùng `op_id`.
+  async function act<T>(
+    run: (op: OpId) => Promise<T>,
+    done: (result: T) => void,
+    op = newOpId(),
+  ): Promise<void> {
+    try {
+      done(await answered(run(op)));
+    } catch (cause) {
+      noticeOff(cause);
+      notify({
+        message: message(cause),
+        ...(isAppError(cause) && cause.retry
+          ? {
+              viewLabel: t("ui.basic.error_state.retry"),
+              onview: () => void act(run, done, op),
+            }
+          : {}),
+      });
+    }
+    if (alive) await load();
+  }
+
+  const keyOf = (
+    id: string,
+  ): { context_id: ContextId; proposition_id: string } => ({
+    context_id: current().context_id,
+    proposition_id: id,
+  });
+
+  function placeName(sceneId: string | undefined): string {
+    const scene = board.scenes.find(({ scene_id }) => scene_id === sceneId);
+    return placeLabel(scene ?? null, byChapter);
+  }
+
+  const turnPlace = (turnId: string): string =>
+    placeName(
+      detail?.turns.find(({ turn_id }) => turn_id === turnId)?.scene_id,
+    );
+
+  // Chỗ không còn thì để lõi từ chối bằng câu lỗi của nó.
+  const sentPlace = (sceneId: string) =>
+    placeOf(sceneId, current().chapters) ?? {
+      before_story: false,
+      chapter_id: null,
+      scene_id: null,
+    };
+
+  async function create(fields: PropositionFields): Promise<string> {
+    const { context_id } = current();
+    const { proposition_id } = await send(fields, (op_id) =>
+      app.propCreate({
+        op_id,
+        context_id,
+        question: fields.question,
+        note: fields.note ?? "",
+        start: sentPlace(fields.start_scene_id),
+        answers: fields.answers.map(({ text, is_final }) => ({
+          text,
+          is_final,
+        })),
+        participants: [
+          ...fields.participants.map((profile_id) => ({
+            profile_id,
+            role: "witness" as const,
+          })),
+          ...fields.subjects.map((profile_id) => ({
+            profile_id,
+            role: "subject" as const,
+          })),
+        ],
+        first_turn: null,
+      }),
+    );
+    undoable(
+      t("propositions.toast.created", { question: fields.question }),
+      (op_id) => app.propArchive({ op_id, context_id, proposition_id }),
+    );
+    openId = proposition_id;
+    await load();
+    return proposition_id;
+  }
+
+  async function addTurn(id: string, fields: TurnFields): Promise<string> {
+    const target = keyOf(id);
+    const { turn_id } = await send([id, fields], (op_id) =>
+      app.propTurnCreate({
+        op_id,
+        ...target,
+        turn: contentOf(fields, sentPlace(fields.scene_id)),
+      }),
+    );
+    undoable(
+      t("propositions.toast.turn_added", { place: placeName(fields.scene_id) }),
+      (op_id) => app.propTurnRemove({ op_id, ...target, turn_id }),
+    );
+    await load();
+    return turn_id;
+  }
+
+  function removeTurn(id: string, turn_id: string): Promise<void> {
+    const target = keyOf(id);
+    const place = turnPlace(turn_id);
+    return act(
+      (op_id) => app.propTurnRemove({ op_id, ...target, turn_id }),
+      ({ turn }) => {
+        // Trống khi lượt đã được xóa từ trước: không còn gì để đặt lại.
+        if (turn)
+          undoable(t("propositions.toast.turn_removed", { place }), (op_id) =>
+            app.propTurnRestore({ op_id, ...target, turn }),
+          );
+      },
+    );
+  }
+
+  // Bấm nhanh nhiều công tắc: gửi lần lượt để bảng theo lần bấm cuối.
+  let switching: Promise<void> = Promise.resolve();
+  function switchTurn(id: string, turn_id: string, on: boolean): void {
+    const target = keyOf(id);
+    const place = turnPlace(turn_id);
+    switching = switching.then(() =>
+      act(
+        (op_id) =>
+          app.propTurnHiddenSet({ op_id, ...target, turn_id, hidden: !on }),
+        () =>
+          undoable(
+            t(`propositions.toast.turn_${on ? "on" : "off"}`, { place }),
+            (op_id) =>
+              app.propTurnHiddenSet({ op_id, ...target, turn_id, hidden: on }),
+          ),
+      ),
+    );
+  }
+
+  function setFinal(id: string, answerId: string, answer: string): void {
+    const target = keyOf(id);
+    const before =
+      detail?.answers.flatMap(({ answer_id, is_final }) =>
+        is_final ? [answer_id] : [],
+      ) ?? [];
+    void act(
+      (op_id) =>
+        app.propAnswerFinalSet({ op_id, ...target, answer_ids: [answerId] }),
+      () =>
+        undoable(t("propositions.toast.final", { answer }), (op_id) =>
+          app.propAnswerFinalSet({ op_id, ...target, answer_ids: before }),
+        ),
+    );
+  }
+
+  // ---------- điểm kết thúc ----------
+
+  async function suggestClosing(
+    id: string,
+    at: ClosingPlace,
+    options: ClosingOptions,
+  ): Promise<ClosingSuggestion | null> {
+    const place = closingPlaceOf(at, current().chapters);
+    if (!place) return null;
+    const { suggestion } = await app.propClosingSuggest({
+      ...keyOf(id),
+      place,
+      ...options,
+    });
+    lastOptions = options;
+    return suggestionOf(suggestion);
+  }
+  // Lõi xét lại lượt đóng theo đúng tùy chọn đã dùng khi hỏi gợi ý.
+  let lastOptions: ClosingOptions = { count_reader: true, count_lucky: true };
+
+  // Đóng, mở lại, giữ đóng có chung đường về: đặt lại bản ghi đọc được trước thao tác.
+  async function changeClosing(
+    id: string,
+    text: string,
+    run: (
+      op: OpId,
+      target: ReturnType<typeof keyOf>,
+    ) => Promise<{ current: PropClosingRecord | null }>,
+  ): Promise<void> {
+    const target = keyOf(id);
+    const previous = current().closings.get(id) ?? null;
+    await act(
+      (op) => run(op, target),
+      ({ current: seen }) =>
+        undoable(text, (op_id) =>
+          app.propClosingRestore({ op_id, ...target, previous, seen }),
+        ),
+    );
+  }
+
+  function close(id: string, closingAt: ClosingPlace, kind: ClosingKind): void {
+    const at = closingPlaceOf(closingAt, current().chapters);
+    if (!at) return;
+    const options = lastOptions;
+    void changeClosing(
+      id,
+      t("propositions.toast.closed", {
+        place: closingPlaceLabel(board, closingAt, byChapter),
+        kind: t(`propositions.closing.kind.${kind}`),
+      }),
+      (op_id, target) => app.propClose({ op_id, ...target, at, kind, options }),
+    );
+  }
+</script>
+
+{#if story === null}
+  <EmptyState
+    title={t("propositions.no_story")}
+    description={t("propositions.no_story_hint")}
+  />
+{:else}
+  {#if error && !off}
+    <div class="failed" role="alert" data-read-failed>
+      <p>{error}</p>
+      <Button
+        label={t("ui.basic.error_state.retry")}
+        onclick={() => void load()}
+      />
+    </div>
+  {/if}
+  {#if !error || opened || off}
+    <PropositionsTab
+      {board}
+      {situation}
+      {byChapter}
+      currentSceneId={startPlace ?? ""}
+      {initialId}
+      {onopened}
+      {onfilter}
+      oncreate={create}
+      onaddturn={addTurn}
+      onremoveturn={removeTurn}
+      onswitchturn={switchTurn}
+      onsetfinal={setFinal}
+      {suggestClosing}
+      onclose={close}
+      onreopen={(id: string) =>
+        void changeClosing(
+          id,
+          t("propositions.toast.reopened"),
+          (op_id, target) => app.propReopen({ op_id, ...target }),
+        )}
+      onkeepclosed={(id: string) =>
+        void changeClosing(id, t("propositions.toast.kept"), (op_id, target) =>
+          app.propClosingKeep({ op_id, ...target }),
+        )}
+    />
+  {/if}
+{/if}
+
+<style>
+  .failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-5) var(--space-5) 0;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-error);
+    border-radius: var(--radius-control);
+    background: var(--color-error-bg);
+    color: var(--color-error-text);
+  }
+
+  .failed p {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+  }
+</style>

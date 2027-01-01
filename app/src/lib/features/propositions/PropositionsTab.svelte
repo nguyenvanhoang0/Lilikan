@@ -35,21 +35,24 @@
     // Mở thẳng một mệnh đề.
     initialId: string | null;
     // Trả về ID vừa tạo.
-    oncreate: (fields: PropositionFields) => string;
-    onaddturn: (id: string, fields: TurnFields) => string;
-    onremoveturn: (id: string, turnId: string) => void;
+    oncreate: (fields: PropositionFields) => Promise<string>;
+    onaddturn: (id: string, fields: TurnFields) => Promise<string>;
+    onremoveturn: (id: string, turnId: string) => unknown;
     onswitchturn: (id: string, turnId: string, on: boolean) => void;
     onsetfinal: (id: string, answerId: string, answer: string) => void;
     suggestClosing: (
       id: string,
       place: ClosingPlace,
       options: ClosingOptions,
-    ) => ClosingSuggestion | null;
+    ) => ClosingSuggestion | null | Promise<ClosingSuggestion | null>;
     onclose: (id: string, place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: (id: string) => void;
     onkeepclosed: (id: string) => void;
     // Có thì hiện nút «Công cụ và kiểm tra» khi Mệnh đề tắt.
     onopentools?: () => void;
+    // Mệnh đề đang mở, và câu lọc: nơi gọi đọc thêm điều mà danh sách không có.
+    onopened?: (id: string | null) => void;
+    onfilter?: (filters: Filters) => void;
   }
 
   let {
@@ -68,6 +71,8 @@
     onreopen,
     onkeepclosed,
     onopentools,
+    onopened,
+    onfilter,
   }: Props = $props();
 
   // Tình huống «không khớp»: ở Chương 1 không mệnh đề nào của bản mẫu đã đóng mà có người tin sai.
@@ -92,6 +97,15 @@
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
+
+  $effect(() => {
+    const id = openId;
+    untrack(() => onopened?.(id));
+  });
+  $effect(() => {
+    const now = $state.snapshot(filters);
+    untrack(() => onfilter?.(now));
+  });
 
   const writable = $derived(canWrite(situation));
   const loading = $derived(situation === "loading");
@@ -265,8 +279,8 @@
       {board}
       {byChapter}
       {currentSceneId}
-      oncreate={(fields: PropositionFields) =>
-        void openFromDialog(oncreate(fields))}
+      oncreate={async (fields: PropositionFields) =>
+        openFromDialog(await oncreate(fields))}
       onopenexisting={(id: string) => void openFromDialog(id)}
     />
   {/key}

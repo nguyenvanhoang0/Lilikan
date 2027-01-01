@@ -34,17 +34,21 @@ export function personNote(board: Board, id: string): string {
 const names = (board: Board, ids: readonly string[]) =>
   ids.map((id) => personName(board, id)).join(", ");
 
+export function chapterLabel({ chapter_no, chapter_label }: Scene): string {
+  return chapter_label ?? t("propositions.chapter", { chapter: chapter_no });
+}
+
 // Khi Timeline tắt, chỗ kể ghi theo Chương chứa cảnh.
 export function placeLabel(scene: Scene | null, byChapter: boolean): string {
   if (!scene) return t("propositions.column.implied");
-  return byChapter
-    ? t("propositions.chapter", { chapter: scene.chapter_no })
-    : scene.label;
+  return byChapter ? chapterLabel(scene) : scene.label;
 }
 
 export function placeTitle(scene: Scene, byChapter: boolean): string {
-  return byChapter
-    ? placeLabel(scene, true)
+  if (byChapter) return chapterLabel(scene);
+  // Cả Chương thì nhãn đã đủ, không có tên cảnh.
+  return scene.title === ""
+    ? scene.label
     : t("propositions.scene", { scene: scene.label, title: scene.title });
 }
 
@@ -55,8 +59,10 @@ export function closingPlaceLabel(
   byChapter: boolean,
 ): string {
   const scene = board.scenes.find((item) => item.scene_id === scene_id);
-  return scene
-    ? placeLabel(scene, byChapter)
+  if (scene) return placeLabel(scene, byChapter);
+  const inChapter = board.scenes.find((item) => item.chapter_no === chapter_no);
+  return inChapter
+    ? chapterLabel(inChapter)
     : t("propositions.chapter", { chapter: chapter_no });
 }
 
@@ -76,16 +82,18 @@ export function answerText(
   return held.negated ? t("propositions.not", { answer: text }) : text;
 }
 
-export function verdictLabel(cell: Cell): string {
+type Judged = Pick<Cell, "verdict">;
+
+export function verdictLabel(cell: Judged): string {
   return t(`propositions.verdict.${verdictCode(cell.verdict)}`);
 }
 
-export function verdictSign(cell: Cell): string {
+export function verdictSign(cell: Judged): string {
   return t(`propositions.sign.${verdictCode(cell.verdict)}`);
 }
 
 // Màu theo nhóm nhãn; chữ và ký hiệu vẫn phân biệt đủ mười một nhãn.
-export function verdictTone(cell: Cell): "good" | "part" | "bad" | "none" {
+export function verdictTone(cell: Judged): "good" | "part" | "bad" | "none" {
   switch (verdictCode(cell.verdict)) {
     case "known":
       return "good";

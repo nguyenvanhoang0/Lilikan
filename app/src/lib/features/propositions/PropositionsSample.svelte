@@ -1,4 +1,4 @@
-<!-- Nối tab Mệnh đề với sổ mẫu (phiếu P-E21), xem ở `#/p/propositions`. Tham số: `?proposition=<id>` mở thẳng một mệnh
+<!-- Nối tab Mệnh đề với sổ mẫu (phiếu P-E21), xem ở `#/p/propositions-sample`. Tham số: `?proposition=<id>` mở thẳng một mệnh
      đề, `?case=no_timeline` ghi cột theo Chương, `?case=closing` thêm các mệnh đề mẫu của điểm kết thúc (P-E50),
      `?state=` chọn tình huống. -->
 <script lang="ts">
@@ -48,22 +48,22 @@
     return place(turn?.scene_id);
   }
 
-  function create(fields: PropositionFields): string {
+  function create(fields: PropositionFields): Promise<string> {
     const { id, undo } = store.create(fields);
     undoable(
       t("propositions.toast.created", { question: fields.question }),
       undo,
     );
-    return id;
+    return Promise.resolve(id);
   }
 
-  function addTurn(id: string, fields: TurnFields): string {
+  function addTurn(id: string, fields: TurnFields): Promise<string> {
     const { id: turnId, undo } = store.addTurn(id, fields);
     undoable(
       t("propositions.toast.turn_added", { place: place(fields.scene_id) }),
       undo,
     );
-    return turnId;
+    return Promise.resolve(turnId);
   }
 
   function removeTurn(id: string, turnId: string): void {

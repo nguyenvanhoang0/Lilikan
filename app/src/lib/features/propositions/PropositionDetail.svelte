@@ -34,14 +34,14 @@
     writable: boolean;
     // Lượt có đáp án xung đột cần tô.
     markedTurn: string | null;
-    onaddturn: (fields: TurnFields) => string;
-    onremoveturn: (turnId: string) => void;
+    onaddturn: (fields: TurnFields) => Promise<string>;
+    onremoveturn: (turnId: string) => unknown;
     onswitchturn: (turnId: string, on: boolean) => void;
     onsetfinal: (answerId: string, answer: string) => void;
     suggestClosing: (
       place: ClosingPlace,
       options: ClosingOptions,
-    ) => ClosingSuggestion | null;
+    ) => ClosingSuggestion | null | Promise<ClosingSuggestion | null>;
     onclose: (place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: () => void;
     onkeepclosed: () => void;
@@ -140,16 +140,16 @@
     if (answer && !answer.is_final) onsetfinal(answerId, answer.text);
   }
 
-  function addTurn(fields: TurnFields): void {
+  async function addTurn(fields: TurnFields): Promise<void> {
+    const id = await onaddturn(fields);
     dialogOpen = false;
-    const id = onaddturn(fields);
     // Xem ngay cột vừa thêm.
     picked = id;
   }
 
   // Nút xóa biến mất cùng lượt, nên đưa focus về nút Thêm lượt.
   async function removeTurn(turnId: string): Promise<void> {
-    onremoveturn(turnId);
+    await onremoveturn(turnId);
     await tick();
     root?.querySelector<HTMLElement>("[data-add-turn] button")?.focus();
   }

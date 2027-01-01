@@ -5,7 +5,7 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { personName } from "./labels";
+  import { chapterLabel, personName } from "./labels";
   import PropositionRow from "./PropositionRow.svelte";
   import {
     filterPropositions,
@@ -55,12 +55,15 @@
   );
   const chapters = $derived([
     { value: "", label: t("propositions.filter.any_chapter") },
-    ...[...new Set(board.scenes.map(({ chapter_no }) => chapter_no))].map(
-      (chapter) => ({
-        value: String(chapter),
-        label: t("propositions.chapter", { chapter }),
-      }),
-    ),
+    ...board.scenes
+      .filter(
+        ({ chapter_no }, index, all) =>
+          all.findIndex((other) => other.chapter_no === chapter_no) === index,
+      )
+      .map((scene) => ({
+        value: String(scene.chapter_no),
+        label: chapterLabel(scene),
+      })),
   ]);
   const people = $derived([
     { value: "", label: t("propositions.filter.any_person") },
