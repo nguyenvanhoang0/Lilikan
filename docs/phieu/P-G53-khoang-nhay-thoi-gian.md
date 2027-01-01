@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:10 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
@@ -25,7 +25,7 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 ## Bất biến
 
 1. **Chỉ tự gắn khi chắc chắn:** cảnh trước có giờ cuối **do tác giả ghi**, cảnh kế theo thứ tự kể có giờ đầu, và phần muộn nhất của cuối vẫn trước phần sớm nhất của đầu. Dài bao nhiêu cũng tính, 1 phút cũng vậy.
-2. Thiếu một trong các điều trên thì không gắn, không hỏi, không thành việc.
+2. Thiếu một trong các điều trên thì không gắn, không hỏi, không thành việc. Ngoại lệ duy nhất là ca 3: tác giả đã tự đặt quy ước.
 3. Nhãn không đổi giờ của cảnh nào, và không tính là lỗi hay việc phải làm.
 4. Tác giả đánh dấu hay bỏ dấu bằng tay thì thắng phép tự gắn.
 5. Quy ước của Truyện để trống sẵn; để trống thì mọi khoảng chắc chắn đều có nhãn, đã đặt thì chỉ khoảng dài hơn quy ước. Lilikan không đặt con số nào thay tác giả.
