@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 694 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 189 |
+| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 646 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 231 |
 
 ## Mục tiêu
 
@@ -73,15 +73,16 @@ Khung Chính là Chương 12, khung phụ là bản thảo «Ý mở đầu» �
 
 ## Bàn giao
 
-- **Đã đọc** 2/2; ngoài mục lục: phần quyền sửa, ⋯, sao chép và xuất của `StudioPage.svelte`, `DocPane.svelte`, `edit-handover.ts`, `writing-session.ts`, `DraftMoveDialog.svelte`, `update.rs` (ca đỏ trỏ vào đó).
+- **Đã đọc** 2/2; ngoài mục lục: `DocPane.svelte`, `edit-handover.ts`, `writing-session.ts`, `DraftMoveDialog.svelte`, `update.rs`.
 - **Kết quả:** «bài đang viết» hỏi ở một hàm, `editedDoc` (`writing-place.svelte.ts`). Lượt dời đi qua `holdDoc` của Soạn thảo: chờ lượt chuyển quyền hay ghi phiên bản đang chạy, khép phiên của đúng bài, chặn phiên mới tới khi dời xong, rồi mở lại đúng khung, đúng phiên bản, đúng con trỏ. Khung Chính, địa chỉ không đổi khi dời ở khung phụ.
-- **Điểm nối:** `DraftMoves` (`app/src/app/draft-move.svelte.ts`). P-F08 gọi `relocation(doc)` cho lượt hoàn tác: `gate.enter()`, ghi, rồi `onwritten(moved)` hoặc `gate.leave()`.
+- **Điểm nối:** `DraftMoves` (`app/src/app/draft-move.svelte.ts`). P-F08 dùng `relocation(doc)` cho lượt hoàn tác, như `DraftMoveDialog`.
 - **Lỗi kề bên đã sửa:** đang viết v2 mà bản chính là v1 thì dời xong khung mở v1, chữ gõ tiếp vào nhầm bản. Có ở cả khung Chính trước phiếu này.
 - **Ca 7:** mở bài không còn dựng Markdown; «Thử lại» ở lỗi chép Markdown nay chép lại. Đo trên lõi, bản gỡ lỗi, Chương 20.000 tiếng, trung vị 50 lượt: lượt Markdown đã bỏ tốn 23,2 ms và 115.616 byte mỗi lần mở; `lib_doc_place_get` vốn đã đọc lúc mở, 5,7 ms và 185 byte.
 - **Ca 5:** hai khung không giữ cùng một bài được (`planFrame` đưa tới khung đang mở), nên ca này thử khung mốc và khung So sánh ở tab khác.
-- **Bộ thử cũ đã đổi:** `chapter-export.spec.js`, chỗ chờ lượt đọc Markdown lúc mở nay chờ lượt đọc chỗ của bài; B51-7 thử lỗi của lượt đọc đó.
+- **Bộ thử cũ đã đổi:** `chapter-export.spec.js` chờ lượt đọc chỗ của bài.
+- **Sửa sau vòng 1 (C1):** lượt dời mất phản hồi làm khung mất quyền sửa, «Thử lại» xong bài đứng ở chỉ đọc. Nay `relocation` giữ khung và chỗ đang viết (`WritingSeat`) qua mọi lần thử, `holdDoc` trả quyền về đúng đó. Ca: `draft-move-side.spec.js` (mất phản hồi một lần, hai lần, đang viết v2 với con trỏ giữa câu), `draft-move.spec.js` B60-7 ở khung Chính, `draft-move.test.js`; cả năm đỏ khi tắt phần giữ này. Thêm ca lõi từ chối dời ở khung phụ. Đã lấy `main`, ghép với P-F46 ở `DocPane.svelte`.
 - **Chưa kiểm:** Windows, WebView2, Telex và VNI thật.
 - **Câu hỏi cho TL:**
-  1. `lib_doc_place_get` từ chối Chương, Quyển, Doc ở Lưu trữ (`notfound.archived`), và lõi cũng không mở bài đó ở Soạn thảo, nên cờ `archived` vừa thêm luôn vắng. Giữ cờ, hay bỏ và luôn xuất với `include_archived: false`?
+  1. `lib_doc_place_get` từ chối Chương, Quyển, Doc ở Lưu trữ (`notfound.archived`), và lõi cũng không mở bài đó ở Soạn thảo, nên cờ `archived` vừa thêm luôn vắng. Giữ cờ, hay bỏ và luôn xuất với `include_archived: false`? Chốt rồi thì sửa bộ lệnh mẫu và B51-6, B51-12 theo lõi.
   2. Dòng Xuất mờ ở bản dịch chưa có chú giải «Chưa xuất được bản dịch», vì `vi.json` ngoài Phạm vi; để P-G52 ca 10 thêm?
-- **Tiêu hao:** 1 phiên.
+- **Tiêu hao:** 2 phiên.
