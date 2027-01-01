@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 00:50 (UTC+07:00)
 - **Ảnh hưởng đến** Gộp hồ sơ, Cần xử lý.
-- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn. TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
+- **Bản sửa của** Không có. Tách 1/1 từ hàng 11 của Phần 2 [P-K22](P-K22-gop-ho-so-giu-du-truong.md) (HD-393) theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708): chạm bốn mô-đun, làm riêng gọn hơn. TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K22](P-K22-gop-ho-so-giu-du-truong.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md); **Mở khóa** —
@@ -36,6 +36,7 @@ Gộp «Ông lái đò» vào «Ông Sáu», lõi thấy một quan hệ vượt
 | 2 | Bậc, kỹ năng còn kẹt ở hồ sơ cũ | — | mỗi thứ một việc, nêu tên bậc, tên kỹ năng |
 | 3 | Hoàn tác gộp; hoàn tác khi một việc đã «Đánh dấu xong» | — | việc đang mở tự đóng; việc đã xong giữ nguyên |
 | 4 | Gộp A vào B, B vào C | — | việc theo hồ sơ đang giữ |
+| 3b | Chỗ lệch đã hết: gỡ bớt một «sư phụ», sửa mệnh đề, chuyển bậc; rồi Hoàn tác việc sửa | — | việc tự đóng; Hoàn tác thì mở lại. Việc tác giả tự đóng thì để yên |
 | 5 | Tắt Mệnh đề, Quan hệ còn bật | — | việc của mệnh đề ẩn, việc của quan hệ vẫn hiện; bật lại thì hiện đủ |
 | 5b | Tắt Quan hệ | — | việc của quan hệ, bậc, kỹ năng ẩn theo công cụ của nó |
 | 6 | Gửi lại cùng `op_id`; ngắt giữa lượt | trước khi chốt | một bộ việc |

@@ -126,7 +126,7 @@ BƯỚC 4 · LÀM LUÔN, không nộp kế hoạch
    Chỉ sửa trong Phạm vi sửa. Ca đỏ trước, sửa sau; mỗi ca đỏ vì đúng lỗi của nó trên mã cũ. SỬA chỉ sửa điều được nêu và trả lời từng mục; CI đỏ chỉ vì ca hết giờ chờ ngoài phạm vi thì chạy lại job đỏ một lần trước khi sửa mã.
    Không tự đặt mã, số, tên. Phiếu và đặc tả khác nhau thì theo đặc tả và ghi câu hỏi. Chưa rõ thì chọn cách hẹp nhất, ghi "Câu hỏi cho TL". Không làm gì ở mục "Không làm". Ô "Người kiểm:" để trống.
    Đang sửa: python3 tools/quick_check.py. Chỉ đẩy khi bộ kiểm xanh hoặc phải dừng. Cứ 45 phút chưa đẩy gì thì bình luận "Còn đang làm · <tài khoản> · <PHIEN>".
-   Mốc dừng cứng (phien-code.md §3): khoảng 150k token, cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
+   Mốc dừng cứng (phien-code.md §3): ngữ cảnh khoảng 400k đến 500k token (mô hình có cửa sổ nhỏ hơn thì khi sắp đầy), cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
 
 BƯỚC 5 · KẾT THÚC
    Chạy đủ bộ kiểm ở AGENTS.md; trả lời bốn câu tự kiểm ở phien-code.md §4; điền Bàn giao (tối đa khoảng 400 chữ); phiếu sang cho_duyet; thân PR theo mẫu; chuyển PR khỏi nháp; bình luận "Xin duyệt · commit <sha>".

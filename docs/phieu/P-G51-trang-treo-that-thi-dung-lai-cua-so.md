@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy. TL sửa 1/1 theo mô phỏng [#1750](https://github.com/nguyenvanhoang0/Lilikan/pull/1750).
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy. TL sửa 1/1 theo mô phỏng [#1750](https://github.com/nguyenvanhoang0/Lilikan/pull/1750). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
@@ -37,7 +37,8 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 | 1 | Đo trên CI Windows với WebView2 thật: trang chạy `for (;;) {}`, gọi `Reload()` | ghi số đo vào Bàn giao: có hồi không, sau bao lâu |
 | 2 | Ca 1 không hồi | đổi sang dựng lại cửa sổ (`Action::Recreate`), giữ kích thước, vị trí; mở lại đúng màn (Hợp đồng) |
 | 3 | «Mở lại giao diện» ở hộp của [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) khi trang treo thật | cùng đường cứu, bấm là hồi; vẫn **không** tính vào số lượt tải lại, như P-B17. Phải bật cờ đang thay cửa sổ, nếu không app thoát khi cửa sổ cũ bị hủy |
-| 4 | Treo lại ngay sau khi dựng lại | hộp sự cố như P-G42, không lặp mãi |
+| 4 | Treo lại ngay sau khi dựng lại | hộp sự cố như P-G42, không lặp mãi; nút ở hộp đi **cùng đường cứu** của ca 2 và mở trang Thư viện thay cho địa chỉ cũ, phòng khi chính trang đó gây treo |
+| 4b | Đường cứu là kết thúc tiến trình hiển thị rồi tải lại | sự kiện «sập» do chính app gây ra không tính thành một lượt nữa |
 | 5 | Đang ghi dở một lượt lưu lúc dựng lại | lõi ghi xong; trang mới đọc đúng bản đã lưu |
 
 ## Phạm vi sửa
