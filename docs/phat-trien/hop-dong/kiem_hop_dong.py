@@ -267,12 +267,14 @@ CAL_PLACEMENT = ("cal_event_placements p ON p.context_id = e.context_id AND p.ev
 def cal_events_in_range(db, context_id, line_id, from_world_min, to_world_min):
     ctx, line = B(context_id), B(line_id)
     out = []
-    for ev, title, s, e in db.execute(
-            "SELECT e.event_id, e.title, s.world_min, f.world_min FROM cal_events e "
+    for ev, title, s, e, s_length, e_length in db.execute(
+            "SELECT e.event_id, e.title, s.world_min, f.world_min, s.length_min, f.length_min FROM cal_events e "
             "JOIN objects o ON o.object_id = e.event_id AND o.lifecycle = 'active' AND o.presence = 'present' "
             f'JOIN cal_world_lines l ON l.context_id = e.context_id AND l.line_id = ? JOIN {CAL_PLACEMENT} '
-            'WHERE e.context_id = ? AND s.world_min IS NOT NULL ORDER BY s.world_min, e.event_id', (line, ctx)):
-        if from_world_min is not None and (s if e is None else e) < from_world_min:
+            'WHERE e.context_id = ? AND s.world_min IS NOT NULL ORDER BY s.world_min, s.length_min IS NOT NULL, e.event_id', (line, ctx)):
+        # Khoảng có độ dài kéo tới hết bậc đã nhập và không tính điểm cuối.
+        last, length = (s, s_length) if e is None else (e, e_length)
+        if from_world_min is not None and (last < from_world_min if length is None else last + length <= from_world_min):
             continue
         if to_world_min is not None and s > to_world_min:
             continue
@@ -280,7 +282,7 @@ def cal_events_in_range(db, context_id, line_id, from_world_min, to_world_min):
             "SELECT c.scene_id FROM cal_tellings c JOIN objects o ON o.object_id = c.scene_id AND o.lifecycle = 'active' "
             "AND o.presence = 'present' WHERE c.context_id = ? AND c.event_id = ? ORDER BY c.rowid", (ctx, ev))]
         out.append({'event_id': U(ev), 'title': title, 'line_id': line_id, 'start_world_min': s, 'end_world_min': e,
-                    'placement': 'confirmed', 'told_in': told})
+                    'start_length_min': s_length, 'end_length_min': e_length, 'placement': 'confirmed', 'told_in': told})
     return out
 
 
@@ -288,12 +290,13 @@ def cal_events_get(db, context_id, event_ids):
     events, missing = [], []
     for eid in dict.fromkeys(event_ids):
         r = db.execute(
-            'SELECT o.lifecycle, s.world_min, f.world_min FROM cal_events e '
+            'SELECT o.lifecycle, s.world_min, f.world_min, s.length_min, f.length_min FROM cal_events e '
             "JOIN objects o ON o.object_id = e.event_id AND o.lifecycle IN ('active', 'archived') AND o.presence = 'present' "
             "LEFT JOIN cal_world_lines l ON l.context_id = e.context_id AND l.line_kind = 'main' "
             f'LEFT JOIN {CAL_PLACEMENT} WHERE e.context_id = ? AND e.event_id = ?', (B(context_id), B(eid))).fetchone()
         if r:
-            events.append({'event_id': eid, 'lifecycle': r[0], 'start_world_min': r[1], 'end_world_min': r[2]})
+            events.append({'event_id': eid, 'lifecycle': r[0], 'start_world_min': r[1], 'end_world_min': r[2],
+                           'start_length_min': r[3], 'end_length_min': r[4]})
         else:
             missing.append(eid)
     return {'events': events, 'missing': missing}

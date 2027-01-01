@@ -2,7 +2,7 @@
 use super::*;
 use crate::contracts::profile_merge::{
     MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
-    ReviewKind,
+    ReviewKind, held_kinds,
 };
 use crate::foundation::n2_library::review;
 use rusqlite::Row;
@@ -313,6 +313,17 @@ impl FactsMerge<'_> {
 impl ProfileMergeHook for FactsMerge<'_> {
     fn part(&self) -> &'static str {
         "m07_moc"
+    }
+    // Dữ kiện đã gỡ không còn hiện ở đâu để tác giả dời đi, nên không giữ hồ sơ lại.
+    fn holdings(&self, tx: &Transaction, profile: Uuid) -> Result<Vec<&'static str>, AppError> {
+        held_kinds(
+            tx,
+            profile,
+            &[(
+                "facts",
+                "SELECT 1 FROM moc_fact_states WHERE profile_id=?1 AND removed_utc_ms IS NULL",
+            )],
+        )
     }
     fn survey(
         &self,

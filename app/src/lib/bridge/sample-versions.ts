@@ -225,6 +225,12 @@ export function restoreSample(
   return { revision_id: doc.revision_id, version_id: doc.version_id };
 }
 
+// Nội dung của một bản đã lưu, trống khi bản đó không còn.
+export const savedContent = (
+  doc: VersionedDoc,
+  revisionId: string,
+): JsonValue | undefined => bookOf(doc).contents[revisionId];
+
 export function sampleRevision(
   doc: VersionedDoc,
   revisionId: string,

@@ -22,15 +22,15 @@ use crate::{
     },
 };
 
-struct Fixture {
+pub(super) struct Fixture {
     editor: Editor,
     test: TestVault,
-    story: StoryId,
-    context: ContextId,
+    pub(super) story: StoryId,
+    pub(super) context: ContextId,
 }
 
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let test = TestVault::new();
         let v = test.vault();
         let story = story(v);
@@ -45,11 +45,11 @@ impl Fixture {
         }
     }
 
-    fn v(&self) -> &Vault {
+    pub(super) fn v(&self) -> &Vault {
         self.test.vault()
     }
 
-    fn chapter(&self) -> (ChapterId, DocId) {
+    pub(super) fn chapter(&self) -> (ChapterId, DocId) {
         let id = chapter(self.v(), self.story, None);
         let listed = chapters(self.v(), self.story, None);
         let doc = listed.iter().find(|c| c.chapter_id == id).unwrap().doc_id;
@@ -76,7 +76,7 @@ impl Fixture {
             .revision_id
     }
 
-    fn save(&self, doc_id: DocId, text: &str) -> Uuid {
+    pub(super) fn save(&self, doc_id: DocId, text: &str) -> Uuid {
         self.save_in(self.target(doc_id), text)
     }
 
@@ -117,7 +117,7 @@ impl Fixture {
         .revision_id
     }
 
-    fn new_version(&self, doc_id: DocId) -> Uuid {
+    pub(super) fn new_version(&self, doc_id: DocId) -> Uuid {
         ver_create(
             self.v(),
             VerCreateReq {
@@ -134,7 +134,7 @@ impl Fixture {
         .version_id
     }
 
-    fn set_main(&self, doc_id: DocId, version_id: Uuid) {
+    pub(super) fn set_main(&self, doc_id: DocId, version_id: Uuid) {
         ver_set_main(
             self.v(),
             VerSetMainReq {
@@ -149,7 +149,7 @@ impl Fixture {
         .unwrap();
     }
 
-    fn confirm(
+    pub(super) fn confirm(
         &self,
         chapter_id: ChapterId,
         stage_code: &str,
@@ -176,11 +176,11 @@ impl Fixture {
             .unwrap()
     }
 
-    fn read(&self) -> LibChapterStagesGetRes {
+    pub(super) fn read(&self) -> LibChapterStagesGetRes {
         read(self.v(), self.story, None)
     }
 
-    fn row(&self, chapter_id: ChapterId) -> ChapterStages {
+    pub(super) fn row(&self, chapter_id: ChapterId) -> ChapterStages {
         let mut rows = self.read().chapters;
         let index = rows.iter().position(|r| r.chapter_id == chapter_id);
         rows.swap_remove(index.expect("chapter row"))
@@ -215,7 +215,7 @@ impl Fixture {
             .unwrap();
     }
 
-    fn latest(&self, chapter_id: ChapterId) -> Option<Uuid> {
+    pub(super) fn latest(&self, chapter_id: ChapterId) -> Option<Uuid> {
         let row = self.row(chapter_id);
         assert_eq!(
             row.latest_revision_id.is_some(),

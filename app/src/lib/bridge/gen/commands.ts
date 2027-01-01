@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6fcb2528377d3403263c72230b5bbc2714299082c2249977dffaec9484e8b269
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 9073dd28344d86b780cab91bca150e33b8f0b01a6713c2c87cbea222b3418f6f
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -243,6 +243,12 @@ import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibImageReadReq } from "../../types/gen/LibImageReadReq";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
 import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
+import type { LibProgressConfirmManyReq } from "../../types/gen/LibProgressConfirmManyReq";
+import type { LibProgressConfirmManyRes } from "../../types/gen/LibProgressConfirmManyRes";
+import type { LibProgressConfirmManyPreviewReq } from "../../types/gen/LibProgressConfirmManyPreviewReq";
+import type { LibProgressConfirmManyPreviewRes } from "../../types/gen/LibProgressConfirmManyPreviewRes";
+import type { LibProgressConfirmManyUndoReq } from "../../types/gen/LibProgressConfirmManyUndoReq";
+import type { LibProgressConfirmManyUndoRes } from "../../types/gen/LibProgressConfirmManyUndoRes";
 import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
@@ -649,6 +655,10 @@ import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummar
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTagSetReq } from "../../types/gen/WikiProfileTagSetReq";
 import type { WikiProfileTagSetRes } from "../../types/gen/WikiProfileTagSetRes";
+import type { WikiProfileTakeOverPreviewReq } from "../../types/gen/WikiProfileTakeOverPreviewReq";
+import type { WikiProfileTakeOverPreviewRes } from "../../types/gen/WikiProfileTakeOverPreviewRes";
+import type { WikiProfileTakeOverUndoReq } from "../../types/gen/WikiProfileTakeOverUndoReq";
+import type { WikiProfileTakeOverUndoRes } from "../../types/gen/WikiProfileTakeOverUndoRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
@@ -1219,6 +1229,18 @@ export function libImageRead(req: LibImageReadReq): Promise<LibImageReadRes> {
 
 export function libProgressConfirm(req: LibProgressConfirmReq): Promise<LibProgressConfirmRes> {
   return invoke<LibProgressConfirmRes>("lib_progress_confirm", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmMany(req: LibProgressConfirmManyReq): Promise<LibProgressConfirmManyRes> {
+  return invoke<LibProgressConfirmManyRes>("lib_progress_confirm_many", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyPreview(req: LibProgressConfirmManyPreviewReq): Promise<LibProgressConfirmManyPreviewRes> {
+  return invoke<LibProgressConfirmManyPreviewRes>("lib_progress_confirm_many_preview", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyUndo(req: LibProgressConfirmManyUndoReq): Promise<LibProgressConfirmManyUndoRes> {
+  return invoke<LibProgressConfirmManyUndoRes>("lib_progress_confirm_many_undo", { req }).catch(throwAppError);
 }
 
 export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRes> {
@@ -2043,6 +2065,14 @@ export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<Wi
 
 export function wikiProfileTagSet(req: WikiProfileTagSetReq): Promise<WikiProfileTagSetRes> {
   return invoke<WikiProfileTagSetRes>("wiki_profile_tag_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverPreview(req: WikiProfileTakeOverPreviewReq): Promise<WikiProfileTakeOverPreviewRes> {
+  return invoke<WikiProfileTakeOverPreviewRes>("wiki_profile_take_over_preview", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverUndo(req: WikiProfileTakeOverUndoReq): Promise<WikiProfileTakeOverUndoRes> {
+  return invoke<WikiProfileTakeOverUndoRes>("wiki_profile_take_over_undo", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
