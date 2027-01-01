@@ -5,17 +5,21 @@
   import Highlight from "./Highlight.svelte";
   import {
     formatCount,
-    nameRange,
+    isNameMatch,
+    nameRanges,
     segmentNumber,
     type DocRow,
     type ResultRow,
     type VolumeRow,
   } from "./results";
+  import { placeLabel } from "./place-label";
 
   interface Props {
     // Dòng khớp tên Chương: khối riêng trên đầu, ở trang nào cũng vậy (phiếu P-F43).
     titles: DocRow[];
     wiki: ResultRow[];
+    // Số hồ sơ khớp, kể cả phần không đọc về.
+    wikiTotal: number;
     drafts: ResultRow[];
     selected: ResultRow | undefined;
     segment: number;
@@ -37,6 +41,7 @@
   let {
     titles,
     wiki,
+    wikiTotal,
     drafts,
     selected,
     segment,
@@ -149,7 +154,7 @@
     <span class="title">
       <strong>
         {#if row.kind === "wiki"}
-          <Highlight text={row.title} range={nameRange(row)} />
+          <Highlight text={row.title} range={nameRanges(row)} />
         {:else if row.kind === "volume"}
           {row.title || t("search.results.no_volume")}
         {:else}
@@ -157,7 +162,14 @@
         {/if}
       </strong>
       {#if row.kind === "wiki"}
-        <span class="chip">{t(`search.results.match_${row.name.role}`)}</span>
+        <span class="chip">
+          {t(
+            `search.results.match_${isNameMatch(row) ? row.match.place : "content"}`,
+          )}
+        </span>
+        {#if row.match.section_hidden}
+          <span class="chip">{t("search.results.section_hidden")}</span>
+        {/if}
       {:else if row.kind === "chapter" && complete}
         <span class="count">
           {t("search.results.segments", { count: row.hits.length })}
@@ -172,11 +184,18 @@
     </span>
     {#if row.kind === "wiki"}
       <span class="path">
-        {t("search.results.wiki_path", {
-          type: typeTitle(row.profile.typeCode),
-        })}
+        {row.profile.typeCode
+          ? t("search.results.wiki_path", {
+              type: typeTitle(row.profile.typeCode),
+            })
+          : t("search.source.wiki")}
       </span>
-      <span class="excerpt">{row.profile.summary}</span>
+      <span class="excerpt">
+        {#if isNameMatch(row)}{row.profile.summary}{:else}
+          {#if placeLabel(row)}<b>{placeLabel(row)}</b>{/if}
+          <Highlight text={row.match.excerpt} range={row.match.matches_utf16} />
+        {/if}
+      </span>
     {:else if row.kind === "volume"}
       {#if complete}<span class="path">
           {t(
@@ -307,7 +326,12 @@
         "search.source.wiki",
       )}
       <small id={`${uid}-wiki`} aria-hidden="true">
-        {t("search.results.wiki_note", { count: wiki.length })}
+        {wiki.length < wikiTotal
+          ? t("search.results.wiki_note_partial", {
+              shown: wiki.length,
+              total: wikiTotal,
+            })
+          : t("search.results.wiki_note", { count: wikiTotal })}
       </small>
     </button>
     {#if !closed.includes("wiki")}

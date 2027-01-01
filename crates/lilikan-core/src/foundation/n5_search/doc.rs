@@ -244,7 +244,7 @@ fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {
 }
 
 /// Lấy đoạn dùng cho khóa v1 và số nút xuống dòng đầu đoạn từ blob đã đọc.
-pub(super) fn read_segment(content: &Value, segment_key: &str) -> Option<(String, usize)> {
+pub fn read_segment(content: &Value, segment_key: &str) -> Option<(String, usize)> {
     content.pointer(segment_key).and_then(segment_text)
 }
 

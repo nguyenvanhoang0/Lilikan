@@ -20,7 +20,7 @@ use crate::{
 };
 
 // P-K18 ca 1. Đếm ký tự nhìn thấy (cụm grapheme), nên chữ có dấu tách rời vẫn tính một.
-const SUMMARY_LENGTH: usize = 200;
+pub(super) const SUMMARY_LENGTH: usize = 200;
 
 /// Chỉ có khoảng trắng thì coi như chưa có tóm tắt.
 pub(super) fn written(summary: Option<&str>) -> Option<&str> {

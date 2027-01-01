@@ -1,6 +1,7 @@
 //! Hợp đồng IPC hồ sơ Wiki. Giữ nguyên lỗi và quy tắc gửi lại của M2.
 use super::{
     WikiReadProvider, placement, profile,
+    profile_search::search_profiles,
     read_model::{
         WikiOtherName, WikiProfileSection, WikiRedirectedFrom, WikiSectionSuggestion,
         WikiTypeEntry, read_other_names, read_overviews, read_page, read_redirect,
@@ -315,41 +316,129 @@ pub(super) fn read_profile_list(
         req.after,
         req.limit,
     )?;
-    let ids: Vec<_> = page.items.iter().map(|p| p.id).collect();
-    let mut overviews = read_overviews(conn, &ids)?;
-    let mut other_names = read_other_names(conn, &ids)?;
-    let mut tags = read_tags(conn, &ids)?;
     Ok(WikiProfileListRes {
         next: page.next,
         types,
         total: first.then_some(total),
-        items: page
-            .items
-            .into_iter()
-            .map(|p| {
-                let overview = overviews.remove(&p.id).unwrap_or_default();
-                WikiProfileListItem {
-                    scope_id: overview.scope_id,
-                    story_title: overview.story_title,
-                    other_names: other_names.remove(&p.id).unwrap_or_default(),
-                    tags: tags
-                        .remove(&p.id)
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(|tag| tag.name)
-                        .collect(),
-                    id: p.id,
-                    title: p.title,
-                    types: p.types,
-                    summary: overview.summary,
-                    body_line: overview.body_line,
-                    updated_utc_ms: overview.updated_utc_ms,
-                    shared: overview.shared,
-                    volume_id: overview.volume_id,
-                }
-            })
-            .collect(),
+        items: list_items(conn, page.items)?,
     })
+}
+
+/// Ghép phần tóm tắt, tên khác và tag vào các hồ sơ đã chọn, giữ nguyên thứ tự.
+pub(super) fn list_items(
+    conn: &Connection,
+    profiles: Vec<v1::ProfileListItem>,
+) -> Result<Vec<WikiProfileListItem>, AppError> {
+    let ids: Vec<_> = profiles.iter().map(|p| p.id).collect();
+    let mut overviews = read_overviews(conn, &ids)?;
+    let mut other_names = read_other_names(conn, &ids)?;
+    let mut tags = read_tags(conn, &ids)?;
+    Ok(profiles
+        .into_iter()
+        .map(|p| {
+            let overview = overviews.remove(&p.id).unwrap_or_default();
+            WikiProfileListItem {
+                scope_id: overview.scope_id,
+                story_title: overview.story_title,
+                other_names: other_names.remove(&p.id).unwrap_or_default(),
+                tags: tags
+                    .remove(&p.id)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|tag| tag.name)
+                    .collect(),
+                id: p.id,
+                title: p.title,
+                types: p.types,
+                summary: overview.summary,
+                body_line: overview.body_line,
+                updated_utc_ms: overview.updated_utc_ms,
+                shared: overview.shared,
+                volume_id: overview.volume_id,
+            }
+        })
+        .collect())
+}
+
+/// Yêu cầu tìm hồ sơ theo tên và nội dung.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileSearchReq {
+    /// Chữ tìm: các từ rời nhau, hoặc cụm trong `"…"`.
+    pub text: String,
+    /// Phạm vi Truyện hoặc Thư viện, trống thì mọi Truyện đang dùng và Thư viện.
+    #[ts(optional)]
+    pub scope_id: Option<Uuid>,
+    /// Chỉ giữ hồ sơ có một trong các loại này, trống thì mọi loại.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub types: Vec<String>,
+    /// Số hồ sơ trả nhiều nhất, trống thì trả hết.
+    #[ts(optional)]
+    pub limit: Option<u32>,
+    /// Kèm hàng danh sách của từng hồ sơ, cho màn chưa đọc danh sách hồ sơ.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub with_profiles: bool,
+}
+
+/// Nơi khớp cho tác giả thấy vì sao hồ sơ ra.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum WikiMatchPlace {
+    /// Tên chính.
+    Title,
+    /// Tên khác, gồm tên của hồ sơ đã gộp vào.
+    Alias,
+    /// Dòng tóm tắt.
+    Summary,
+    /// Trường kiểu Chữ.
+    Field,
+    /// Bài viết của mục.
+    Section,
+}
+
+/// Một hồ sơ có đủ mọi từ của chữ tìm.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileMatch {
+    /// ID hồ sơ.
+    pub profile_id: Uuid,
+    /// Nơi khớp.
+    pub place: WikiMatchPlace,
+    /// Tên của trường hoặc của mục.
+    pub label: Option<String>,
+    /// Chỗ khớp nằm trong mục đang ẩn.
+    pub section_hidden: bool,
+    /// Mẩu chữ quanh chỗ khớp; có «…» ở đầu nào bị cắt.
+    pub excerpt: String,
+    /// Các vùng khớp trong `excerpt`, theo UTF-16 [đầu, cuối), không chồng nhau.
+    pub matches_utf16: Vec<[usize; 2]>,
+    /// Chỉ có khi yêu cầu `with_profiles`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub profile: Option<WikiProfileListItem>,
+}
+
+/// Kết quả tìm hồ sơ: khớp tên trước, khớp nội dung sau, mỗi nhóm theo tên.
+#[derive(Default, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileSearchRes {
+    /// Hồ sơ khớp, mỗi hồ sơ một lần.
+    pub matches: Vec<WikiProfileMatch>,
+    /// Số hồ sơ khớp trước khi cắt theo `limit`.
+    pub total: usize,
+    /// Chỉ mục đang cập nhật nên có thể thiếu thay đổi vừa lưu.
+    pub index_updating: bool,
+}
+
+/// Tìm hồ sơ bằng điều đã ghi trong hồ sơ. Đọc cả khi Wiki tắt, như danh sách hồ sơ. Lỗi đọc dùng mã của Vault.
+pub fn wiki_profile_search(
+    vault: &Vault,
+    req: WikiProfileSearchReq,
+) -> Result<WikiProfileSearchRes, AppError> {
+    search_profiles(vault, &req)
 }
 
 /// Yêu cầu đặt hồ sơ vào Quyển hoặc gỡ khỏi Quyển.

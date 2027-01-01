@@ -1,6 +1,7 @@
 // Lọc danh sách và chia nhóm trang hồ sơ (phiếu P-B65); không đọc bộ mẫu.
 import { tagKey } from "../../bridge/tag-key";
 import { foldVi } from "../../text/fold-vi";
+import type { WikiProfileMatch } from "../../types/gen/WikiProfileMatch";
 import type {
   WikiOtherName,
   WikiProfileRow,
@@ -25,6 +26,13 @@ export interface WikiMatch {
   row: WikiProfileRow;
   // Bí danh và tên đã gộp khớp chữ tìm, để tác giả biết vì sao hàng hiện ra.
   matched: readonly WikiOtherName[];
+  // Nơi khớp trong hồ sơ, khi tên không có chữ tìm (phiếu P-K19).
+  found?: WikiProfileMatch;
+}
+
+export interface MatchGroup {
+  key: "names" | "content";
+  matches: WikiMatch[];
 }
 
 const TITLE_COLLATOR = new Intl.Collator("vi");
@@ -47,9 +55,40 @@ export function filterRows(
     if (matched.length > 0 || foldVi(row.title).includes(needle))
       matches.push({ row, matched });
   }
-  return matches.sort((a, b) =>
-    TITLE_COLLATOR.compare(a.row.title, b.row.title),
+  return byTitle(matches);
+}
+
+const byTitle = (matches: WikiMatch[]) =>
+  matches.sort((a, b) => TITLE_COLLATOR.compare(a.row.title, b.row.title));
+
+/**
+ * Hai nhóm của danh sách khi có chữ tìm: khớp tên, lọc ngay tại màn nên ra từ phím đầu; rồi các hồ sơ lõi tìm
+ * thấy trong nội dung mà nhóm đầu chưa có. Mỗi nhóm xếp theo tên (phiếu P-K19).
+ */
+export function matchGroups(
+  rows: readonly WikiProfileRow[],
+  filter: WikiFilter,
+  found: readonly WikiProfileMatch[],
+): MatchGroup[] {
+  const names = filterRows(rows, filter);
+  if (found.length === 0) return [{ key: "names", matches: names }];
+  const known = new Set(names.map(({ row }) => row.id));
+  const added = new Map(
+    found
+      .filter(({ profile_id }) => !known.has(profile_id))
+      .map((match) => [match.profile_id, match]),
   );
+  const rest = filterRows(
+    rows.filter(({ id }) => added.has(id)),
+    { ...filter, query: "" },
+  ).map((match) => ({ ...match, found: added.get(match.row.id) }));
+  // Các từ rời nhau vẫn nằm đủ trong tên, ví dụ «Sáu ông».
+  const inName = ({ found: match }: WikiMatch) =>
+    match?.place === "title" || match?.place === "alias";
+  return [
+    { key: "names", matches: byTitle([...names, ...rest.filter(inName)]) },
+    { key: "content", matches: rest.filter((match) => !inName(match)) },
+  ];
 }
 
 // Hàng nghìn hồ sơ dùng chung vài chục tag, nên mỗi tên chỉ tính khóa một lần trong một lượt lọc.

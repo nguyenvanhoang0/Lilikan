@@ -236,6 +236,7 @@ error_cases!(
     wiki_profile_get,
     wiki_profile_list,
     wiki_profile_find,
+    wiki_profile_search,
     wiki_profile_rename,
     wiki_profile_types_set,
     wiki_profile_archive,
@@ -250,7 +251,7 @@ fn check_error(cmd: &str) {
      "scope_id":s, "profile_id":op(), "op_id":op(), "name_id":op(),
      "title":"An", "text":"An", "type_codes":[]
     });
-    if cmd == "wiki_profile_list" {
+    if ["wiki_profile_list", "wiki_profile_search"].contains(&cmd) {
         assert!(a.invoke(cmd, req).is_ok());
         return;
     }

@@ -47,3 +47,35 @@ export const searchKeys = (parts: readonly string[], plain: boolean) =>
 export const hasEveryTerm = ({ terms }: TermSearch, keys: readonly string[]) =>
   terms.length > 0 &&
   terms.every((term) => keys.some((text) => text.includes(term)));
+
+/** Số từ khác nhau của ô tìm có trong `text`. */
+export function matchedTerms(search: TermSearch, text: string): number {
+  const [part] = searchKeys([text], search.plain);
+  return search.terms.filter((term) => part.includes(term)).length;
+}
+
+/** Các vùng khớp trên chữ gốc, theo UTF-16 [đầu, cuối). Vùng chồng nhau, hay chỉ cách khoảng trắng, nhập làm một. */
+export function termRanges(
+  text: string,
+  { plain, terms }: TermSearch,
+): [number, number][] {
+  const list = Array.from(text.matchAll(WORDS), ({ 0: word, index }) => ({
+    key: key([word], plain).trim(),
+    start: index,
+    end: index + word.length,
+  }));
+  const phrases = terms.map((term) => term.trim().split(" "));
+  const ranges: [number, number][] = [];
+  for (const [at, { start }] of list.entries())
+    for (const phrase of phrases) {
+      const place = list.slice(at, at + phrase.length);
+      if (place.length < phrase.length) continue;
+      if (place.some((word, offset) => word.key !== phrase[offset])) continue;
+      const { end } = place[place.length - 1];
+      const last = ranges.at(-1);
+      if (last && !text.slice(last[1], start).trim())
+        last[1] = Math.max(last[1], end);
+      else ranges.push([start, end]);
+    }
+  return ranges;
+}

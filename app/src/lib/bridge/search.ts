@@ -15,6 +15,8 @@ import type { ScopeTarget } from "../types/gen/ScopeTarget";
 import type { VerRevisionGetReq } from "../types/gen/VerRevisionGetReq";
 import type { VerRevisionGetRes } from "../types/gen/VerRevisionGetRes";
 import type { VolumeId } from "../types/gen/VolumeId";
+import type { WikiProfileMatch } from "../types/gen/WikiProfileMatch";
+import type { WikiProfileSearchRes } from "../types/gen/WikiProfileSearchRes";
 import {
   searchQuery as query,
   searchStatus as status,
@@ -170,13 +172,6 @@ export interface DraftResults {
   chapters: ScopeChapter[];
 }
 
-export interface WikiNameMatch {
-  profile_id: string;
-  matched_text: string;
-  role: "primary" | "alias";
-  exact: boolean;
-}
-
 export interface WikiProfile {
   id: string;
   title: string;
@@ -188,12 +183,44 @@ export interface WikiProfile {
 export interface WikiType {
   code: string;
   title?: string;
+  // Loại tác giả đã ẩn: không mời lọc, nhưng hồ sơ còn mang nó thì vẫn hiện tên.
+  hidden?: boolean;
+}
+
+/** Một hồ sơ có đủ mọi từ, kèm chỗ cho thấy vì sao nó ra (phiếu P-K19). */
+export interface WikiFound {
+  profile: WikiProfile;
+  match: WikiProfileMatch;
 }
 
 export interface WikiResults {
-  names: WikiNameMatch[];
-  profiles: WikiProfile[];
+  found: WikiFound[];
+  // Số hồ sơ khớp trước khi cắt theo `limit`.
+  total: number;
 }
+
+export const wikiResults = ({
+  matches,
+  total,
+}: WikiProfileSearchRes): WikiResults => ({
+  total,
+  found: matches.flatMap((match) =>
+    match.profile
+      ? [
+          {
+            match,
+            profile: {
+              id: match.profile_id,
+              title: match.profile.title,
+              summary: match.profile.summary ?? match.profile.body_line ?? "",
+              typeCode: match.profile.types[0] ?? "",
+              aliases: match.profile.other_names.map(({ text }) => text),
+            },
+          },
+        ]
+      : [],
+  ),
+});
 
 export type IndexStatus = SearchStatusRes;
 
@@ -256,15 +283,21 @@ export interface SearchCommands {
     this: void,
     req: VerRevisionGetReq,
   ): Promise<VerRevisionGetRes>;
-  findByName?(
+  // Hồ sơ Wiki theo tên và nội dung trong một Truyện; `null` khi Truyện tắt Wiki.
+  searchProfiles?(
     this: void,
     req: {
       scope_id: StoryId;
       text: string;
+      matchMode: MatchMode;
       limit: number;
       types: readonly string[];
     },
-  ): Promise<WikiResults>;
+  ): Promise<WikiResults | null>;
+  // `searchQuery` nhận `aliases`. Lõi chưa nhận tới khi có phiếu P-G08.
+  readonly searchesAliases?: boolean;
+  // Hồ sơ ra được thì mở được ở trang hồ sơ.
+  readonly opensProfiles?: boolean;
   wikiTypes?(this: void, scopeId: StoryId): Promise<WikiType[]>;
 }
 

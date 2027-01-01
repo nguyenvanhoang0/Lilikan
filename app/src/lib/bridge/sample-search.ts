@@ -24,9 +24,11 @@ import {
   contextOption,
   docOption,
   volumeOption,
+  wikiResults,
   withStoryScopes,
 } from "./search";
 import { phraseRange } from "./search-matches";
+import { searchProfiles } from "./sample-wiki-search";
 
 const sampleStory = SAMPLE_WORKSPACE.stories[0];
 const libraryContext = SAMPLE_WORKSPACE.library_context_id;
@@ -438,33 +440,43 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
     searchQuery(req) {
       return Promise.resolve(searchDrafts(docs, req, req));
     },
-    findByName(req) {
+    searchProfiles({ scope_id, text, matchMode, types, limit }) {
       const relevant =
-        req.scope_id === sampleStory.story_id
+        scope_id === sampleStory.story_id
           ? profiles.filter(
-              ({ typeCode }) =>
-                !req.types.length || req.types.includes(typeCode),
+              ({ typeCode }) => !types.length || types.includes(typeCode),
             )
           : [];
-      const needle = foldVi(req.text.trim());
-      const names = relevant.flatMap(({ title, aliases, id }) =>
-        [title, ...aliases, ...aliases].flatMap((name, index) => {
-          if (foldVi(name) !== needle) return [];
-          return [
-            {
-              profile_id: id,
-              matched_text: name,
-              role: index === 0 ? ("primary" as const) : ("alias" as const),
-              exact: name.toLowerCase() === req.text.toLowerCase(),
-            },
-          ];
+      const result = searchProfiles(
+        relevant.map((profile) => ({
+          ...profile,
+          other_names: profile.aliases.map((alias) => ({
+            text: alias,
+            merged: false,
+          })),
+          sections: [],
+        })),
+        {
+          text: matchMode === "folded" ? foldVi(text) : text,
+          limit,
+          with_profiles: true,
+        },
+        ({ id, title, summary, typeCode, other_names }) => ({
+          id,
+          title,
+          summary,
+          other_names,
+          types: [typeCode],
+          scope_id,
+          story_title: sampleStory.title,
+          shared: false,
+          tags: [],
+          updated_utc_ms: 0,
         }),
       );
-      return Promise.resolve({
-        names: names.slice(0, req.limit),
-        profiles: relevant,
-      });
+      return Promise.resolve(wikiResults(result));
     },
+    searchesAliases: true,
     wikiTypes() {
       return Promise.resolve(typeCatalog);
     },

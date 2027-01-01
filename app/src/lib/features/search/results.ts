@@ -3,9 +3,8 @@ import type {
   DraftResults,
   MatchMode,
   ScopeChapter,
-  WikiNameMatch,
+  WikiFound,
   WikiProfile,
-  WikiResults,
 } from "../../bridge/search";
 import { foldVi } from "../../text/fold-vi";
 import type { ScopeChoice } from "./scopes";
@@ -59,10 +58,8 @@ interface RowBase {
   title: string;
 }
 
-export interface WikiRow extends RowBase {
+export interface WikiRow extends RowBase, WikiFound {
   kind: "wiki";
-  profile: WikiProfile;
-  name: WikiNameMatch;
 }
 
 export interface DocRow extends RowBase {
@@ -93,29 +90,13 @@ export function segmentNumber(key: string): number | null {
   return Number.isSafeInteger(index + 1) ? index + 1 : null;
 }
 
-export function groupWiki({ names, profiles }: WikiResults): WikiRow[] {
-  const byId = new Map(profiles.map((profile) => [profile.id, profile]));
-  const grouped = new Map<string, WikiRow>();
-  for (const name of names) {
-    const profile = byId.get(name.profile_id);
-    if (!profile) continue;
-    const previous = grouped.get(profile.id)?.name;
-    if (
-      previous &&
-      ((previous.exact && !name.exact) ||
-        (previous.exact === name.exact && previous.role === "primary"))
-    )
-      continue;
-    grouped.set(profile.id, {
-      kind: "wiki",
-      key: profile.id,
-      title: profile.title,
-      profile,
-      name,
-    });
-  }
-  return [...grouped.values()];
-}
+export const wikiRows = (found: readonly WikiFound[]): WikiRow[] =>
+  found.map((item) => ({
+    ...item,
+    kind: "wiki",
+    key: item.profile.id,
+    title: item.profile.title,
+  }));
 
 export function docTitle({ hit }: DocResult): string {
   return hit.chapter_title ?? hit.title ?? "";
@@ -286,8 +267,10 @@ export function densityVolumes(bars: DensityBar[]): DensityVolume[] {
   return groups;
 }
 
-// Chỗ khớp trong tên hồ sơ; khớp bằng bí danh thì không tô tên.
-export function nameRange({ title, name }: WikiRow): [number, number] | null {
-  const start = name.role === "primary" ? title.indexOf(name.matched_text) : -1;
-  return start < 0 ? null : [start, start + name.matched_text.length];
-}
+// Chỗ khớp trong tên hồ sơ; khớp bằng bí danh hay nội dung thì không tô tên.
+export const nameRanges = ({ match }: WikiRow) =>
+  match.place === "title" ? match.matches_utf16 : null;
+
+// Khớp ở tên thì mẩu chữ chính là tên đó, đã có ở dòng đầu.
+export const isNameMatch = ({ match: { place } }: WikiRow) =>
+  place === "title" || place === "alias";

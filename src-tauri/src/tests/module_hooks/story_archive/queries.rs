@@ -1,5 +1,6 @@
 //! Mọi lệnh `query` của danh mục, gọi trước khi cất Truyện, lúc Truyện ở Lưu trữ và sau khi khôi phục.
 use super::*;
+use crate::tests::search::drained;
 
 /// Điều lệnh phải làm khi Truyện nó nhắm tới đang ở Lưu trữ.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -215,6 +216,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             "wiki_profile_find",
             Refuses,
             json!({"scope_id":s,"text":"Lão Lục"}),
+        ),
+        (
+            "wiki_profile_search",
+            Hides,
+            json!({"text":"Lão Lục","with_profiles":true}),
         ),
         ("wiki_tag_list", Reads, json!({"scope_id":s})),
         ("wiki_definition_list", Refuses, json!({"scope_id":s})),
@@ -458,7 +464,11 @@ fn every_query_agrees_that_the_story_is_stored() {
     assert_eq!(declared, covered);
 
     let run = |name: &str, request: &Value| f.app().invoke(name, request.clone());
-    let read = || -> Vec<_> { (all.iter().map(|(name, _, request)| run(name, request))).collect() };
+    let read = || -> Vec<_> {
+        // Kết quả tìm và trạng thái chỉ mục chỉ so được khi chỉ mục đã bắt kịp.
+        drained(&f.app().state().session().unwrap());
+        (all.iter().map(|(name, _, request)| run(name, request))).collect()
+    };
     f.leave();
     let before = read();
     f.store();

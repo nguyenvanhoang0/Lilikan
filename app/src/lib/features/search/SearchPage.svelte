@@ -42,10 +42,10 @@
     draftRows,
     formatCount,
     groupChapters,
-    groupWiki,
     matchMode,
     readSegments,
     splitTitles,
+    wikiRows,
     withoutAccents,
     type Condition,
     type ResultRow,
@@ -88,6 +88,8 @@
   let index = $state<SampleIndexStatus | null>(null);
   let data = $state.raw<DraftResults | null>(null);
   let wiki = $state.raw<WikiRow[]>([]);
+  // `null` khi lượt này không tìm hồ sơ: không có nguồn, hoặc Truyện tắt Wiki.
+  let wikiTotal = $state<number | null>(null);
   let types = $state<WikiType[]>([]);
   let error = $state<unknown>(null);
   let statusError = $state<unknown>(null);
@@ -153,7 +155,7 @@
     ),
   );
   const wantsWiki = $derived(
-    Boolean(commands?.findByName) && sources.includes("wiki"),
+    Boolean(commands?.searchProfiles) && sources.includes("wiki"),
   );
   const searchesDrafts = $derived(
     sources.includes("drafts") && docKinds.length > 0,
@@ -183,7 +185,7 @@
   );
   const options = $derived({
     source: SOURCES.filter(
-      (value) => value !== "wiki" || commands?.findByName,
+      (value) => value !== "wiki" || commands?.searchProfiles,
     ).map((value) => ({
       value,
       label: t(`search.source.${value}`),
@@ -192,10 +194,9 @@
       value,
       label: t(`search.doc_kind.${value}`),
     })),
-    wiki_type: types.map(({ code }) => ({
-      value: code,
-      label: typeTitle(code),
-    })),
+    wiki_type: types
+      .filter(({ hidden }) => !hidden)
+      .map(({ code }) => ({ value: code, label: typeTitle(code) })),
   });
   const visibleConditions = $derived(
     CONDITIONS.filter((key) => key !== "wiki_type" || types.length > 0),
@@ -507,6 +508,7 @@
     ) {
       data = null;
       wiki = [];
+      wikiTotal = null;
       loadedKey = "";
       return;
     }
@@ -523,9 +525,10 @@
           })
         : null,
       showWiki && base.storyId
-        ? adapter.findByName?.({
+        ? adapter.searchProfiles?.({
             scope_id: base.storyId,
             text,
+            matchMode: matching,
             types: labels,
             limit: wikiLimit,
           })
@@ -539,7 +542,8 @@
         // Trang và dòng chọn trong lúc chờ thuộc danh sách của câu cũ.
         if (loadedKey && loadedKey !== key) resetPosition();
         data = drafts;
-        wiki = profiles ? groupWiki(profiles) : [];
+        wiki = wikiRows(profiles?.found ?? []);
+        wikiTotal = profiles?.total ?? null;
         loadedKey = key;
         if (focusInList) void restoreFocus(() => input);
       },
@@ -548,6 +552,7 @@
         error = received;
         data = null;
         wiki = [];
+        wikiTotal = null;
         loadedKey = "";
       },
     );
@@ -1166,9 +1171,9 @@
                   scope: scopeTitle(scope),
                 })}
               </span>
-            {:else if wantsWiki && !preferences.aliasProfile}
+            {:else if wikiTotal !== null}
               <span>
-                {t("search.results.wiki_total", { count: wiki.length })}
+                {t("search.results.wiki_total", { count: wikiTotal })}
               </span>
             {/if}
           </p>
@@ -1215,6 +1220,7 @@
               bind:this={resultView}
               {titles}
               {wiki}
+              wikiTotal={wikiTotal ?? 0}
               drafts={visibleRows}
               {selected}
               {segment}

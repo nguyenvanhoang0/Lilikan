@@ -66,6 +66,14 @@ pub(crate) fn wiki_profile_find(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_search(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileSearchReq,
+) -> Result<commands::WikiProfileSearchRes, AppError> {
+    commands::wiki_profile_search(&state.session()?.vault, req)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_profile_rename(
     state: State<'_, AppState>,
     req: WikiProfileRenameReq,

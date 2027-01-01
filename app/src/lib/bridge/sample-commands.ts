@@ -2734,6 +2734,7 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileFind(req)
         : wiki.commands.wikiProfileFind(req),
+    wikiProfileSearch: (req) => libraryRead(() => wiki.search(req)),
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)

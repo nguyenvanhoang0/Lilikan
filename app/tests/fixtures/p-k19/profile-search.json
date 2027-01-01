@@ -1,0 +1,113 @@
+{
+  "note": "Ca chung của phiếu P-K19: cầu mẫu (app/src/lib/bridge/sample-wiki-search.test.js) và lõi (m02_wiki/tests/profile_search.rs) phải trả cùng kết quả.",
+  "profiles": [
+    {
+      "title": "Lão Tư",
+      "aliases": ["chú Tư"],
+      "summary": "Chèo đò, bị sẹo ở cổ tay.",
+      "field": null,
+      "hidden": false
+    },
+    {
+      "title": "Hạnh",
+      "aliases": [],
+      "summary": null,
+      "field": "Vết bỏng trên vai trái",
+      "hidden": false
+    },
+    {
+      "title": "Ông Sáu",
+      "aliases": ["ông lái đò", "chú Sáu"],
+      "summary": "Cha của Hạnh.",
+      "field": "Cụt ngón tay, hoà nhã",
+      "hidden": true
+    }
+  ],
+  "cases": [
+    {
+      "text": "seo co tay",
+      "matches": [
+        {
+          "title": "Lão Tư",
+          "place": "summary",
+          "label": null,
+          "section_hidden": false,
+          "excerpt": "Chèo đò, bị sẹo ở cổ tay.",
+          "matches_utf16": [
+            [12, 15],
+            [18, 24]
+          ]
+        }
+      ]
+    },
+    {
+      "text": "bỏng vai",
+      "matches": [
+        {
+          "title": "Hạnh",
+          "place": "field",
+          "label": "Dấu vết",
+          "section_hidden": false,
+          "excerpt": "Vết bỏng trên vai trái",
+          "matches_utf16": [
+            [4, 8],
+            [14, 17]
+          ]
+        }
+      ]
+    },
+    {
+      "text": "hạnh",
+      "matches": [
+        {
+          "title": "Hạnh",
+          "place": "title",
+          "label": null,
+          "section_hidden": false,
+          "excerpt": "Hạnh",
+          "matches_utf16": [[0, 4]]
+        },
+        {
+          "title": "Ông Sáu",
+          "place": "summary",
+          "label": null,
+          "section_hidden": false,
+          "excerpt": "Cha của Hạnh.",
+          "matches_utf16": [[8, 12]]
+        }
+      ]
+    },
+    {
+      "text": "sáu \"ngón tay\" hòa",
+      "matches": [
+        {
+          "title": "Ông Sáu",
+          "place": "field",
+          "label": "Dấu vết",
+          "section_hidden": true,
+          "excerpt": "Cụt ngón tay, hoà nhã",
+          "matches_utf16": [
+            [4, 12],
+            [14, 17]
+          ]
+        }
+      ]
+    },
+    {
+      "text": "lái đò",
+      "matches": [
+        {
+          "title": "Ông Sáu",
+          "place": "alias",
+          "label": null,
+          "section_hidden": false,
+          "excerpt": "ông lái đò",
+          "matches_utf16": [[4, 10]]
+        }
+      ]
+    },
+    { "text": "sẹo co tay", "matches": [] },
+    { "text": "\"tay cổ\"", "matches": [] },
+    { "text": "  ", "matches": [] }
+  ]
+}

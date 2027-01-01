@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { appCommands } from "../../bridge/app-commands";
   import type {
     DocResult,
     SearchCommands,
@@ -13,11 +14,13 @@
   import { previewPassages, readPassages, type Passage } from "./passages";
   import {
     docTitle,
-    nameRange,
+    isNameMatch,
+    nameRanges,
     segmentNumber,
     type ResultRow,
     type WikiRow,
   } from "./results";
+  import { placeLabel } from "./place-label";
 
   interface Props {
     commands: SearchCommands;
@@ -171,7 +174,17 @@
   let busy = $state(false);
   let notice = $state<OpenNotice | null>(null);
   let active = 0;
+  const app = appCommands();
   let profileOpen = $state(false);
+  function openProfile({ profile }: WikiRow) {
+    if (commands.opensProfiles)
+      app.navigate({
+        page: "feature",
+        id: "wiki-profile",
+        params: new URLSearchParams({ id: profile.id }),
+      });
+    else profileOpen = true;
+  }
 
   $effect(() => {
     // Đích đến muộn của lựa chọn cũ không được đổi khung xem đang mở.
@@ -357,12 +370,23 @@
         {/if}
       {/if}
     {:else if row?.kind === "wiki"}
-      <h2><Highlight text={row.title} range={nameRange(row)} /></h2>
-      <p class="path">{typeTitle(row.profile.typeCode)}</p>
+      <h2><Highlight text={row.title} range={nameRanges(row)} /></h2>
+      {#if row.profile.typeCode}
+        <p class="path">{typeTitle(row.profile.typeCode)}</p>
+      {/if}
       <p>{row.profile.summary}</p>
       <dl>
-        <dt>{t("search.preview.matched_name")}</dt>
-        <dd>{row.name.matched_text}</dd>
+        <dt>
+          {isNameMatch(row)
+            ? t("search.preview.matched_name")
+            : (placeLabel(row) ?? t("search.results.match_content"))}
+          {#if row.match.section_hidden}
+            · {t("search.results.section_hidden")}
+          {/if}
+        </dt>
+        <dd>
+          <Highlight text={row.match.excerpt} range={row.match.matches_utf16} />
+        </dd>
         <dt>{t("search.preview.aliases")}</dt>
         <dd>
           {row.profile.aliases.join(", ") || t("search.preview.no_aliases")}
@@ -408,16 +432,18 @@
         variant="primary"
         label={t("search.preview.open_profile")}
         atLimit={locked}
-        onclick={() => (profileOpen = true)}
+        onclick={() => row?.kind === "wiki" && openProfile(row)}
       />
-      <button
-        type="button"
-        class="link"
-        aria-disabled={locked}
-        onclick={() => !locked && row?.kind === "wiki" && onmentions(row)}
-      >
-        {t("search.preview.mentions")}
-      </button>
+      {#if commands.searchesAliases}
+        <button
+          type="button"
+          class="link"
+          aria-disabled={locked}
+          onclick={() => !locked && row?.kind === "wiki" && onmentions(row)}
+        >
+          {t("search.preview.mentions")}
+        </button>
+      {/if}
     {:else if firstChapter}
       <Button
         variant="primary"

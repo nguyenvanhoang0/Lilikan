@@ -2,9 +2,12 @@
 import { SAMPLE_WORKSPACE as workspace } from "../samples/workspace";
 import { foldVi } from "../text/fold-vi";
 import type { WritingCommands } from "./commands";
+import { searchProfiles } from "./sample-wiki-search";
 import { tagKey } from "./tag-key";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
+import type { WikiProfileListItem } from "../types/gen/WikiProfileListItem";
 import type { WikiProfileListReq } from "../types/gen/WikiProfileListReq";
+import type { WikiProfileSearchReq } from "../types/gen/WikiProfileSearchReq";
 import type { Story } from "../types/gen/Story";
 import {
   sampleWikiFields,
@@ -500,8 +503,46 @@ export function sampleWiki(host: Host) {
     fail,
   });
 
+  const visible = ({
+    scope_id,
+    types,
+  }: Pick<WikiProfileListReq, "scope_id" | "types">) =>
+    book().filter(
+      (p) =>
+        !p.archived &&
+        kept(p) &&
+        (!scope_id || inScope(p, scope_id)) &&
+        (!types?.length || p.type_codes.some((code) => types.includes(code))),
+    );
+  const itemOf = ({
+    id,
+    title,
+    summary,
+    updated_utc_ms,
+    scope_id,
+    shared,
+    type_codes,
+    other_names,
+    tags,
+  }: WikiProfileGetRes): WikiProfileListItem => ({
+    id,
+    title,
+    summary,
+    updated_utc_ms,
+    scope_id,
+    shared,
+    types: type_codes,
+    other_names,
+    tags: tags.map(({ name }) => name),
+    story_title: shared
+      ? null
+      : (host.stories().find((s) => s.story_id === scope_id)?.title ?? null),
+  });
+
   return {
     commands: { ...commands, ...fields, ...merging },
+    search: (req: WikiProfileSearchReq) =>
+      searchProfiles(visible(req), req, itemOf),
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {
@@ -528,45 +569,11 @@ export function sampleWiki(host: Host) {
       const catalog = new Map(
         book().flatMap((p) => p.types.map((t) => [t.code, t] as const)),
       );
-      const rows = book().filter(
-        (p) =>
-          !p.archived &&
-          kept(p) &&
-          (!scope_id || inScope(p, scope_id)) &&
-          (!types?.length || p.type_codes.some((code) => types.includes(code))),
-      );
-      const stories = host.stories();
+      const rows = visible({ scope_id, types });
       const start = Number(after ?? 0);
       const end = start + (limit ?? rows.length);
       return {
-        items: rows
-          .slice(start, end)
-          .map(
-            ({
-              id,
-              title,
-              summary,
-              updated_utc_ms,
-              scope_id,
-              shared,
-              type_codes,
-              other_names,
-              tags,
-            }) => ({
-              id,
-              title,
-              summary,
-              updated_utc_ms,
-              scope_id,
-              shared,
-              types: type_codes,
-              other_names,
-              tags: tags.map(({ name }) => name),
-              story_title: shared
-                ? null
-                : (stories.find((s) => s.story_id === scope_id)?.title ?? null),
-            }),
-          ),
+        items: rows.slice(start, end).map(itemOf),
         ...(after
           ? {}
           : {

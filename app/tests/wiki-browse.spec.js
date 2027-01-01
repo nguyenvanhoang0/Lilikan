@@ -16,7 +16,7 @@ const list = (page) => page.getByRole("list", { name: "Hồ sơ Wiki" });
 const rows = (page) => list(page).getByRole("link");
 const names = (page) => list(page).locator("[data-profile-name]");
 const search = (page) =>
-  page.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" });
+  page.getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" });
 const group = (page, name) => page.getByRole("region", { name, exact: true });
 const add = (page) => page.getByRole("group", { name: "Thêm nội dung" });
 const frame = (page) => page.locator("[data-feature-frame]");

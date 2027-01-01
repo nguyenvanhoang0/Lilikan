@@ -387,3 +387,35 @@ fn b87_wiki_article_stays_out_of_the_search_screen() {
     assert_eq!(screen["counts"]["segments"], 0);
     app.state().close_vault();
 }
+
+// Nghiệm thu P-K19 qua IPC trên kho thật: màn Tìm kiếm và danh sách Wiki cùng đọc một lệnh.
+#[test]
+fn profiles_are_found_by_their_content() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let story = app.create_story(1).id;
+    enable_modules(&app, &story);
+    let profile = aliased_profile(&app, &story);
+    app.call(
+        "wiki_profile_summary_set",
+        json!({"op_id":op(),"profile_id":profile,"summary":"Bị sẹo ở cổ tay",
+               "expected_summary":null}),
+    );
+    wait_for_index(&app);
+    let found = app.call(
+        "wiki_profile_search",
+        json!({"text":"seo co tay","scope_id":story,"limit":20,"with_profiles":true}),
+    );
+    assert_eq!(found["total"], 1);
+    assert_eq!(found["index_updating"], false);
+    let found = &found["matches"][0];
+    assert_eq!(found["profile_id"], profile);
+    assert_eq!(found["place"], "summary");
+    assert_eq!(found["matches_utf16"], json!([[3, 6], [9, 15]]));
+    assert_eq!(found["profile"]["title"], "Hạnh");
+    assert_eq!(found["profile"]["other_names"][0]["text"], "Cô Ba");
+    let by_alias = app.call("wiki_profile_search", json!({"text":"cô ba"}));
+    assert_eq!(by_alias["matches"][0]["place"], "alias");
+    assert!(by_alias["matches"][0].get("profile").is_none());
+    app.state().close_vault();
+}

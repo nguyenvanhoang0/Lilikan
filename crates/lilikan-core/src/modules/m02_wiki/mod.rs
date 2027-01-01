@@ -26,6 +26,8 @@ pub mod lifecycle;
 mod package;
 pub mod placement;
 pub mod profile;
+mod profile_search;
+mod profile_text;
 mod read_model;
 mod restore;
 pub mod scope;

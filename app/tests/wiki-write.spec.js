@@ -185,7 +185,7 @@ test("creates, adds an alias, renames, archives and undoes with reloads in betwe
   await expect(names(page)).toContainText("Hạnh");
   await page.goto("/#/p/wiki");
   await page
-    .getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" })
+    .getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" })
     .fill("hạnh");
   await page.getByRole("link", { name: /Hạnh Bến Gió/ }).click();
 

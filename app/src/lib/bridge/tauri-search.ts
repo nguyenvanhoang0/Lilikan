@@ -8,12 +8,20 @@ import type { LibStoryGetRes } from "../types/gen/LibStoryGetRes";
 import type { SearchResultHit } from "../types/gen/SearchResultHit";
 import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { StoryId } from "../types/gen/StoryId";
-import { libChapterList, libShelfList, libStoryGet } from "./gen/commands";
+import {
+  cfgScopeGet,
+  libChapterList,
+  libShelfList,
+  libStoryGet,
+  wikiProfileList,
+  wikiProfileSearch,
+} from "./gen/commands";
 import {
   SEARCH_TAURI_COMMANDS,
   contextOption,
   docOption,
   volumeOption,
+  wikiResults,
   withStoryScopes,
   type DocResult,
   type ScopeOption,
@@ -140,6 +148,7 @@ export function tauriSearchCommands(): SearchCommands {
           title,
           owner: { kind: "story", id: story_id },
           current: story_id === openStory,
+          storyId: story_id,
         }),
       );
       if (libraryContext) {
@@ -234,6 +243,33 @@ export function tauriSearchCommands(): SearchCommands {
         })),
       };
     },
+
+    async searchProfiles({ scope_id, text, matchMode, limit, types }) {
+      const target = { kind: "story", id: scope_id } as const;
+      const { features } = await cfgScopeGet({ target });
+      // Wiki tắt thì không mời xem hồ sơ, như nguồn của mô-đun tắt ở lõi.
+      if (!features["wiki.prof"]?.value) return null;
+      return wikiResults(
+        await wikiProfileSearch({
+          text: matchMode === "folded" ? foldVi(text) : text,
+          scope_id,
+          types: [...types],
+          limit,
+          with_profiles: true,
+        }),
+      );
+    },
+
+    async wikiTypes(scope_id) {
+      const { types = [] } = await wikiProfileList({ scope_id, limit: 1 });
+      return types.map(({ code, name, hidden }) => ({
+        code,
+        title: name,
+        hidden,
+      }));
+    },
+
+    opensProfiles: true,
 
     async searchStatus(req) {
       const index = await SEARCH_TAURI_COMMANDS.searchStatus(req);

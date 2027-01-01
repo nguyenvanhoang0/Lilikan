@@ -4,21 +4,25 @@
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
+  import type { WikiProfileMatch } from "../../types/gen/WikiProfileMatch";
+  import type { WikiProfileSearchRes } from "../../types/gen/WikiProfileSearchRes";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
     DEFAULT_PAGE_SIZE,
-    filterRows,
+    matchGroups,
     tagOptions,
     typeOptions,
     type WikiFilter,
   } from "./browse";
   import { browseState as sampleState, type BrowseState } from "./browse-state";
+  import Highlight from "../search/Highlight.svelte";
   import { otherNameText, sourceText, typeNames } from "./labels";
   import type { WikiProfileRow, WikiTypeEntry } from "./sample";
 
@@ -33,6 +37,8 @@
     // Nhận nguồn đang lọc, để hồ sơ mới vào đúng nơi đang xem.
     oncreate?: (source: WikiFilter["source"]) => void;
     onretry: () => void;
+    // Tìm trong nội dung hồ sơ ở lõi. Không có thì chỉ lọc theo tên.
+    find?: (text: string) => Promise<WikiProfileSearchRes>;
   }
 
   let {
@@ -44,6 +50,7 @@
     profileHref,
     oncreate,
     onretry,
+    find,
   }: Props = $props();
 
   const DATE = new Intl.DateTimeFormat("vi", {
@@ -53,7 +60,7 @@
   });
 
   let view = $state({ ...untrack(() => browseState.view) });
-  let list = $state<HTMLUListElement>();
+  let list = $state<HTMLElement>();
   // Chữ đang ghép (Telex, VNI) chưa phải chữ tìm: danh sách chỉ lọc theo chữ đã chốt.
   let composing = false;
   let query = $state(untrack(() => browseState.view.query));
@@ -68,15 +75,63 @@
     if (rows.length > 0 && !partial && view.tag !== tag) filterBy({ tag });
   });
 
-  const matches = $derived(
+  // Chờ tác giả ngừng gõ rồi mới hỏi lõi; nhóm khớp tên không chờ.
+  const TYPING_PAUSE_MS = 200;
+  // Chỉ mục bắt kịp ở nền thì đọc lại.
+  const INDEX_RECHECK_MS = 1000;
+  const text = $derived(query.trim());
+  let content = $state.raw(untrack(() => browseState.content));
+  let failure = $state.raw<{ query: string; error: unknown } | null>(null);
+  let attempt = $state(0);
+  const answer = $derived(
+    text !== "" && content?.query === text ? content.result : null,
+  );
+  const error = $derived(failure?.query === text ? failure.error : null);
+  const searching = $derived(
+    find !== undefined && text !== "" && !answer && !error,
+  );
+
+  $effect(() => {
+    // Hồ sơ vừa đổi thì chỗ khớp có thể đổi theo.
+    void rows;
+    void attempt;
+    const query = text;
+    const search = find;
+    if (!search || !query) return;
+    let current = true;
+    let timer = globalThis.setTimeout(ask, TYPING_PAUSE_MS);
+    function ask() {
+      void search?.(query).then(
+        (result) => {
+          if (!current) return;
+          failure = null;
+          browseState.content = content = { query, result };
+          if (result.index_updating)
+            timer = globalThis.setTimeout(ask, INDEX_RECHECK_MS);
+        },
+        (error: unknown) => {
+          if (current) failure = { query, error };
+        },
+      );
+    }
+    return () => {
+      current = false;
+      globalThis.clearTimeout(timer);
+    };
+  });
+
+  const groups = $derived(
     situation === "no_match"
       ? []
-      : filterRows(rows, {
-          query,
-          type: view.type,
-          source: view.source,
-          tag,
-        }),
+      : matchGroups(
+          rows,
+          { query, type: view.type, source: view.source, tag },
+          answer?.matches ?? [],
+        ),
+  );
+  const matches = $derived(groups.flatMap((group) => group.matches));
+  const grouped = $derived(
+    groups.some(({ key, matches }) => key === "content" && matches.length > 0),
   );
   const pages = $derived(
     Math.max(1, Math.ceil(matches.length / DEFAULT_PAGE_SIZE)),
@@ -84,6 +139,14 @@
   const page = $derived(Math.min(view.page, pages));
   const start = $derived((page - 1) * DEFAULT_PAGE_SIZE);
   const visible = $derived(matches.slice(start, start + DEFAULT_PAGE_SIZE));
+  const shownGroups = $derived(
+    groups
+      .map(({ key, matches }) => ({
+        key,
+        matches: matches.filter((match) => visible.includes(match)),
+      }))
+      .filter(({ matches }) => matches.length > 0),
+  );
 
   const typeChoices = $derived([
     { value: "", label: t("wiki_browse.filter.type_all") },
@@ -136,6 +199,22 @@
     link.scrollIntoView({ block: "nearest" });
   });
 </script>
+
+{#snippet place(found: WikiProfileMatch)}
+  <span class="found">
+    {#if found.place === "summary"}
+      <b>{t("wiki_browse.list.summary")}</b>
+    {:else if found.label}
+      <b>{found.label}</b>
+    {/if}
+    {#if found.section_hidden}
+      <span class="hidden">{t("wiki_browse.list.section_hidden")}</span>
+    {/if}
+    <span class="excerpt">
+      <Highlight text={found.excerpt} range={found.matches_utf16} />
+    </span>
+  </span>
+{/snippet}
 
 {#snippet create()}
   {#if oncreate}
@@ -208,58 +287,81 @@
         />
       {/if}
     </div>
-    {#if visible.length === 0}
-      <EmptyState
-        title={t("wiki_browse.no_match")}
-        actions={oncreate ? create : undefined}
-      />
+    {#if answer?.index_updating}
+      <p class="note" role="status">{t("wiki_browse.list.updating")}</p>
+    {/if}
+    {#if error}
+      <ErrorState {error} onretry={() => attempt++} />
+    {/if}
+    {#if visible.length === 0 && searching}
+      <p class="note" role="status">{t("wiki_browse.list.searching")}</p>
+    {:else if visible.length === 0}
+      <!-- Chỉ mục chưa kịp thì chưa nói được là không có. -->
+      {#if !answer?.index_updating}
+        <EmptyState
+          title={t("wiki_browse.no_match")}
+          actions={oncreate ? create : undefined}
+        />
+      {/if}
     {:else}
-      <ul
-        class="rows"
-        aria-label={t("wiki_browse.list.label")}
-        bind:this={list}
-      >
-        {#each visible as { row, matched } (row.id)}
-          <li>
-            <a
-              class="row"
-              href={profileHref(row.id)}
-              data-profile-id={row.id}
-              onclick={(event) =>
-                (browseState.opened = {
-                  id: row.id,
-                  viewportTop: event.currentTarget.getBoundingClientRect().top,
-                })}
-            >
-              <span class="mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11"
-                  />
-                </svg>
-              </span>
-              <span class="text">
-                <span class="name" data-profile-name>{row.title}</span>
-                {#if matched.length > 0}
-                  <span class="matched">
-                    {t("wiki_browse.list.matched", {
-                      names: matched.map(otherNameText).join(", "),
+      <div class="groups" bind:this={list}>
+        {#each shownGroups as group (group.key)}
+          {#if grouped}
+            <h2>{t(`wiki_browse.list.group_${group.key}`)}</h2>
+          {/if}
+          <ul
+            class="rows"
+            aria-label={t(
+              grouped
+                ? `wiki_browse.list.group_${group.key}`
+                : "wiki_browse.list.label",
+            )}
+          >
+            {#each group.matches as { row, matched, found } (row.id)}
+              <li>
+                <a
+                  class="row"
+                  href={profileHref(row.id)}
+                  data-profile-id={row.id}
+                  onclick={(event) =>
+                    (browseState.opened = {
+                      id: row.id,
+                      viewportTop:
+                        event.currentTarget.getBoundingClientRect().top,
+                    })}
+                >
+                  <span class="mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11"
+                      />
+                    </svg>
+                  </span>
+                  <span class="text">
+                    <span class="name" data-profile-name>{row.title}</span>
+                    {#if matched.length > 0}
+                      <span class="matched">
+                        {t("wiki_browse.list.matched", {
+                          names: matched.map(otherNameText).join(", "),
+                        })}
+                      </span>
+                    {/if}
+                    {#if found}{@render place(found)}
+                    {:else}<span class="summary">{row.summary}</span>{/if}
+                  </span>
+                  <span class="type">{typeNames(types, row.types)}</span>
+                  <span class="source">{sourceText(row.source)}</span>
+                  <span class="updated">
+                    {t("wiki_browse.list.updated", {
+                      date: DATE.format(row.updated_utc_ms),
                     })}
                   </span>
-                {/if}
-                <span class="summary">{row.summary}</span>
-              </span>
-              <span class="type">{typeNames(types, row.types)}</span>
-              <span class="source">{sourceText(row.source)}</span>
-              <span class="updated">
-                {t("wiki_browse.list.updated", {
-                  date: DATE.format(row.updated_utc_ms),
-                })}
-              </span>
-            </a>
-          </li>
+                </a>
+              </li>
+            {/each}
+          </ul>
         {/each}
-      </ul>
+      </div>
       {#if pages > 1}
         <Pagination
           label={t("wiki_browse.list.pagination")}
@@ -310,6 +412,29 @@
   .search {
     flex: 1;
     min-inline-size: calc(var(--space-8) * 3);
+  }
+
+  .note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .rows + h2 {
+    margin-block-start: var(--space-3);
   }
 
   .rows {
@@ -391,6 +516,33 @@
   .summary {
     overflow: hidden;
     color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .found {
+    display: flex;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    color: var(--color-text-muted);
+  }
+
+  .found b {
+    flex-shrink: 0;
+    max-inline-size: 40%;
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hidden {
+    flex-shrink: 0;
+    font-style: italic;
+  }
+
+  .excerpt {
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

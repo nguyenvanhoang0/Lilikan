@@ -139,6 +139,59 @@ async function start(page, scenario = "khop", beside = false) {
                 chapter_id: args.req.doc_id,
                 title: args.req.doc_id === docId ? "Mốc cũ" : "Bên cạnh",
               };
+            case "cfg_scope_get":
+              return {
+                features: { "wiki.prof": { value: scenario === "wiki" } },
+              };
+            case "wiki_profile_list":
+              return {
+                items: [],
+                total: 1,
+                types: [
+                  {
+                    code: "u_1",
+                    name: "Môn phái",
+                    hidden: false,
+                    builtin: false,
+                  },
+                  {
+                    code: "u_2",
+                    name: "Loại cũ",
+                    hidden: true,
+                    builtin: false,
+                  },
+                ],
+              };
+            case "wiki_profile_search":
+              return {
+                total: 21,
+                index_updating: false,
+                matches: [
+                  {
+                    profile_id: otherDraftId,
+                    place: "section",
+                    label: "Ngoại hình",
+                    section_hidden: true,
+                    excerpt: "…bị sẹo ở cổ tay",
+                    matches_utf16: [
+                      [4, 7],
+                      [10, 16],
+                    ],
+                    profile: {
+                      id: otherDraftId,
+                      scope_id: storyId,
+                      title: "Lão Tư",
+                      types: ["u_2"],
+                      summary: null,
+                      other_names: [{ text: "chú Tư", merged: false }],
+                      tags: [],
+                      shared: false,
+                      story_title: story.title,
+                      updated_utc_ms: 0,
+                    },
+                  },
+                ],
+              };
             case "search_status":
               return scenario === "updating" && !window.searchIndexReady
                 ? { ...status, updating: true }
@@ -804,6 +857,50 @@ test("R1 moved Doc with a broken old revision still opens the tip", async ({
   ).toBeVisible();
 });
 
+// Nghiệm thu P-K19 ca 8: nhóm «Hồ sơ Wiki» trên lệnh thật, mở được hồ sơ, chưa có nút tìm theo bí danh.
+test("P-K19 lists the profiles the core found and opens one", async ({
+  page,
+}) => {
+  await start(page, "wiki");
+  await search(page);
+  const found = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  const row = found
+    .locator("[data-search-result]")
+    .filter({ hasText: "Lão Tư" });
+  await expect(row).toContainText("khớp nội dung");
+  await expect(row).toContainText("mục ẩn");
+  await expect(row).toContainText("Hồ sơ Wiki · Loại cũ");
+  await expect(row).toContainText("Ngoại hình");
+  await expect(row.locator("mark")).toHaveText(["sẹo", "cổ tay"]);
+  await expect(found.getByText("1 trên 21 hồ sơ")).toBeVisible();
+  await expect(
+    page.getByText("Hồ sơ Wiki · 21", { exact: true }),
+  ).toBeVisible();
+  expect((await calls(page, "wiki_profile_search")).at(-1)?.req).toMatchObject({
+    scope_id: storyId,
+    limit: 20,
+    with_profiles: true,
+  });
+  await row.click();
+  await expect(
+    preview(page).getByRole("button", { name: "Tìm chỗ nhắc tên và bí danh" }),
+  ).toHaveCount(0);
+  await preview(page).getByRole("button", { name: "Mở hồ sơ" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`#/p/wiki-profile\\?id=${otherDraftId}$`),
+  );
+});
+
+test("P-K19 says nothing about profiles when the story has Wiki off", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await expect(page.locator("[data-search-result]").first()).toBeVisible();
+  await expect(page.getByText(/^\s*Hồ sơ Wiki · \d/)).toHaveCount(0);
+  expect(await calls(page, "wiki_profile_search")).toHaveLength(0);
+});
+
 test("R1 finds independent Library drafts without a Chapter denominator", async ({
   page,
 }) => {
@@ -820,7 +917,11 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
     kind: "context",
     context_id: libraryContext,
   });
-  await expect(page.getByText(/Hồ sơ Wiki/)).toHaveCount(0);
+  // B5 mục 5: hồ sơ Wiki chỉ tìm ở phạm vi Truyện, nơi khác nói rõ.
+  await expect(
+    page.getByText("Hồ sơ Wiki · không áp ở Thư viện"),
+  ).toBeVisible();
+  expect(await calls(page, "wiki_profile_search")).toHaveLength(0);
 });
 
 test("R2 searches the current independent draft before offering the Library scope", async ({

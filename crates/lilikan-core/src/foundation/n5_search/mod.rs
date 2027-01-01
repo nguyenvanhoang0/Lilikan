@@ -15,8 +15,12 @@ mod runner;
 mod target;
 
 pub use analyzer::{fold_accents, has_accents, keep_accents};
+pub use doc::read_segment;
 pub use index::{SearchIndex, update_search_index};
-pub use objects::{SearchObject, search_objects, split_terms};
+pub use objects::{
+    ObjectHit, SearchObject, TermMatcher, candidate_sources, search_object_hits, search_objects,
+    split_terms,
+};
 pub use projectors::{
     SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
 };

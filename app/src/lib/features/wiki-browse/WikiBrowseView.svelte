@@ -20,6 +20,7 @@
     const { view } = newState();
     cache.view.view = { ...view, query };
     cache.view.opened = null;
+    cache.view.content = null;
     params.delete("q");
     const rest = params.toString();
     const [place] = globalThis.location.hash.split("?");
@@ -108,6 +109,7 @@
           params: new URLSearchParams(source === "shared" ? { source } : {}),
         })}
       onretry={retry}
+      find={(text: string) => commands.wikiProfileSearch({ text })}
     />
   {/if}
 {/key}
