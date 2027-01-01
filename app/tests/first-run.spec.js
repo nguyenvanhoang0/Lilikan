@@ -81,6 +81,7 @@ test("P-E78 an empty library offers the two ways in, by keyboard (8)", async ({
   await expect(page.getByRole("menuitem")).toHaveText([
     "Mở kho…",
     "Phục hồi từ bản sao lưu…",
+    "Nhập gói của một Truyện…",
   ]);
   await page.keyboard.press("Escape");
   await expect(elsewhere).toBeFocused();
@@ -107,6 +108,40 @@ test("P-E78 opening another vault from an empty library lands in its library (8)
   await expect(title(page)).toBeVisible();
   await expect(place(page)).toBeVisible();
   await expect(place(page)).not.toContainText(FOLDER);
+});
+
+test("P-F88 a package of one story goes into the open vault (21)", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/?vault=first-run&sample=empty&backup-found=stories_only");
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const elsewhere = button(page, "Đã có truyện ở máy khác?");
+  await elsewhere.click();
+  await page
+    .getByRole("menuitem", { name: "Nhập gói của một Truyện…" })
+    .click();
+  await expect(page).toHaveURL(/#\/.*import-package/);
+  await page.goBack();
+
+  // Chỉ nhầm thư mục gói Truyện ở Mở kho hay Phục hồi: dẫn sang Nhập gói, không mời tạo kho trên USB.
+  for (const name of ["Mở kho…", "Phục hồi từ bản sao lưu…"]) {
+    await elsewhere.click();
+    await page.getByRole("menuitem", { name }).click();
+    const question = page.getByRole("dialog");
+    await expect(question).toContainText(
+      "Đây là gói của từng Truyện. Dùng Nhập gói để đưa vào kho đang mở.",
+    );
+    await expect(
+      question.getByRole("button", { name: /ạo kho mới/ }),
+    ).toHaveCount(0);
+    await button(question, "Nhập gói…").click();
+    await expect(question).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/.*import-package/);
+    await page.goBack();
+  }
+  const calls = await ipc.calls();
+  expect(calls.some(({ req }) => req?.create_new === true)).toBe(false);
 });
 
 test("P-E78 a library with content does not offer the ways in (8)", async ({

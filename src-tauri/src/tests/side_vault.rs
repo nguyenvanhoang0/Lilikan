@@ -13,8 +13,9 @@ use tempfile::TempDir;
 use uuid::Uuid;
 
 use super::{
-    Harness, finish, op,
+    Harness, PANE_ID, finish, op,
     package_jobs::WAIT,
+    text_content,
     vault_discovery::{back_up, open, restore, story_count},
 };
 
@@ -456,6 +457,122 @@ fn the_first_vault_of_a_machine_can_be_a_restored_one() {
         (&listed["copy_of"], &listed["primary_folder"]),
         (&Value::Null, &Value::Null)
     );
+}
+
+/// Viết vào một bản thảo mới của kho đang mở.
+fn write_draft(app: &Harness, text: &str) -> (Value, Value) {
+    let shelf = json!({ "offset": 0, "limit": 1, "title_filter": null, "sort": null });
+    let context = app.call("lib_shelf_list", shelf)["library_context_id"].clone();
+    let draft = json!({ "op_id": op(), "context_id": context, "title": "", "doc_kind": "prose", "language_tag": "" });
+    let doc = app.call("ed_doc_create", draft)["doc_id"].clone();
+    let target = json!({ "context_id": context, "doc_id": doc });
+    let revision = app.open_main(&target)["revision_id"].clone();
+    let saved = save_draft(app, &target, &revision, text);
+    (target, saved)
+}
+
+fn save_draft(app: &Harness, target: &Value, revision: &Value, text: &str) -> Value {
+    app.call(
+        "ed_doc_save",
+        json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+                "pane_id": PANE_ID, "expected_rev": revision, "save_kind": "auto",
+                "content": text_content(text) }),
+    )["revision_id"]
+        .clone()
+}
+
+// P-F88 ca 24, 24b: kho nào vừa có chữ mới thì sổ giữ giờ viết sau cùng, còn nguyên khi mở app vào kho chính.
+#[test]
+fn the_registry_remembers_when_each_vault_was_last_written() {
+    let desk = Desk::new();
+    let copy = desk.base().join("Kho bản sao");
+    let first;
+    {
+        let app = desk.app();
+        app.open_vault();
+        assert_eq!(desk.restore(&app, "Kho bản sao")["phase"], "done");
+        open(&app, &copy, false);
+        assert_eq!(row(&app, &copy)["last_written_utc_ms"], Value::Null);
+        let (target, saved) = write_draft(&app, "Gió đổi chiều.");
+        first = row(&app, &copy)["last_written_utc_ms"].as_i64().unwrap();
+        assert_eq!(row(&app, &desk.main)["last_written_utc_ms"], Value::Null);
+        // Các lượt lưu sau chỉ vào sổ lúc đóng kho.
+        thread::sleep(Duration::from_millis(5));
+        save_draft(&app, &target, &saved, "Gió đổi chiều, nước lên.");
+        assert_eq!(row(&app, &copy)["last_written_utc_ms"], json!(first));
+    }
+    let app = desk.app();
+    assert_eq!(app.open_vault()["vault_id"], desk.vault_id);
+    let last = row(&app, &copy)["last_written_utc_ms"].as_i64().unwrap();
+    assert!(last > first, "{last} {first}");
+    assert_eq!(row(&app, &desk.main)["last_written_utc_ms"], Value::Null);
+}
+
+/// Sổ kho không phụ thuộc máy và giờ chạy: thư mục thành tên ngắn, giờ thành 0, mã thành «id».
+fn stable_registry(desk: &Desk, copy: &Path, app: &Harness) -> Value {
+    fn walk(value: &mut Value, names: &[(Value, &str)]) {
+        match value {
+            Value::Array(items) => items.iter_mut().for_each(|item| walk(item, names)),
+            Value::Object(fields) => fields.values_mut().for_each(|item| walk(item, names)),
+            Value::Number(_) => *value = json!(0),
+            Value::String(text) if Uuid::parse_str(text).is_ok() => *value = json!("id"),
+            Value::String(_) => {
+                if let Some((_, name)) = names.iter().find(|(path, _)| path == value) {
+                    *value = json!(name);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut listed = json!(vaults(app));
+    walk(
+        &mut listed,
+        &[(json!(desk.main), "main"), (json!(copy), "copy")],
+    );
+    listed
+}
+
+// P-F88: cùng chuỗi lệnh, cầu mẫu trả đúng như lõi (`app/src/lib/bridge/sample-vault-registry.test.js`).
+#[test]
+fn the_sample_registry_matches_the_core() {
+    let desk = Desk::new();
+    let copy = desk.base().join("Kho bản sao");
+    let app = desk.app();
+    app.open_vault();
+    assert_eq!(desk.restore(&app, "Kho bản sao")["phase"], "done");
+    let restored = stable_registry(&desk, &copy, &app);
+    open(&app, &copy, false);
+    write_draft(&app, "Gió đổi chiều.");
+    let written = stable_registry(&desk, &copy, &app);
+    open(&app, &desk.main, false);
+    let returned = stable_registry(&desk, &copy, &app);
+    let actual = json!({ "restored": restored, "written": written, "returned": returned });
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-f88/vault-registry.json"
+    ))
+    .unwrap();
+    assert_eq!(actual, sample, "core now returns:\n{actual:#}");
+}
+
+// P-F88 ca 24: lưu cùng nội dung không phải chữ mới; sổ đang bận thì lượt lưu vẫn xong ngay, lượt sau mới ghi sổ.
+#[test]
+fn a_busy_registry_never_holds_a_save() {
+    let desk = Desk::new();
+    let app = desk.app();
+    app.open_vault();
+    let lock = fs::OpenOptions::new()
+        .write(true)
+        .open(desk.data().join("vaults.lock"))
+        .unwrap();
+    fs2::FileExt::lock_exclusive(&lock).unwrap();
+    let (target, saved) = write_draft(&app, "Gió đổi chiều.");
+    fs2::FileExt::unlock(&lock).unwrap();
+    assert_eq!(row(&app, &desk.main)["last_written_utc_ms"], Value::Null);
+    let same = save_draft(&app, &target, &saved, "Gió đổi chiều.");
+    assert_eq!(same, saved);
+    assert_eq!(row(&app, &desk.main)["last_written_utc_ms"], Value::Null);
+    save_draft(&app, &target, &saved, "Gió đổi chiều, nước lên.");
+    assert!(row(&app, &desk.main)["last_written_utc_ms"].is_i64());
 }
 
 // Ca 8c: máy chỉ còn kho mang dấu, và kho gốc không còn trong sổ thì hết là bản sao.

@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** màn Chưa mở kho, Cài đặt › Dữ liệu, Soạn thảo, Wiki, bộ thử.
 - **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 17:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1711-hoc-cach-dung.md), MD-284, MD-288. TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1811-rieng-tu.md), MD-289. TL sửa 31/12 theo mô phỏng [#1657](https://github.com/nguyenvanhoang0/Lilikan/pull/1657). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 19:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1917-bat-dau-viet.md), MD-292, MD-293. TL sửa 31/12 theo mô phỏng [#1672](https://github.com/nguyenvanhoang0/Lilikan/pull/1672). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-297. TL sửa 31/12 theo [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-299.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1672 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1672 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521) ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md) đã gộp #1577) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571) ([P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md) đã gộp #1586); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 158 |
-| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 725 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 432 |
-| 4 | `src-tauri/src/vault/first_run.rs` | dòng 105–132 | 105–132 | 89 |
-| 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 52 |
-| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 163 |
+| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 152 |
+| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 879 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 430 |
+| 4 | `src-tauri/src/vault/first_run.rs` | dòng 105–132 | 105–132 | 152 |
+| 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 69 |
+| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 197 |
 | 7 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 55–82 | 55–82 | 95 |
-| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 109 |
-| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 130 |
+| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 97 |
+| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 142 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 60–130 | 60–130 | 339 |
-| 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 120 |
+| 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 113 |
 
 ## Mục tiêu
 
@@ -83,9 +83,9 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca: xong hàng 1, 1b, 2, 3, 4, 4b, 4c, 4d, 4e, 5, 6, 10, 12, 13, 14, 15, 15b, 16, 18, 19, 20, 20b, 22, 23
-- [ ] Phần chính: còn 17, 21, 24, 24b
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -99,37 +99,32 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Bàn giao
 
-Phiên 1, 2 và 3 đều dừng ở mốc 150k token. Đã đọc 11/11. Đọc thêm: báo cáo mô phỏng #1672, `VaultGate.svelte`, `job-run.svelte.ts`, `known.rs`, `foreign-content.ts` (chỗ sửa trực tiếp).
+Bốn phiên, ba phiên đầu dừng ở mốc 150k token. Đã đọc 11/11. Đọc thêm: mô phỏng #1672 và các tệp sửa trực tiếp.
 
 **Đã làm → bộ thử**
 
-- **1, 1b:** `restoreError()` tách khỏi `backupError()`; bản hỏng có nhãn, bản kế chọn sẵn, giữ nơi đặt kho mới. Hết bản thì đi lại lối «Phục hồi từ bản sao lưu…» của P-E71 (có hộp hỏi). `vault-gate.spec.js`, `backup-settings.spec.js`.
-- **2, 3:** `tests/first_run.rs`. Ca 2 chỉ chạy trên Linux (đường dẫn sát 4.096 byte), Windows chưa có ca. Ca 3 xanh sẵn trên mã cũ ở Linux.
-- **4b:** `Registry::check_free` dùng cho tạo kho và phục hồi; `side_vault.rs`, `vault-gate.spec.js`.
-- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`.
-- **6:** ba ca hồi quy, mã cũ đã đúng.
-- **12, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks.spec.js`. Thẻ `<u>` trong liên kết là gạch chân tác giả đặt nên giữ. Địa chỉ có `@` thì không tự thêm `https://`.
-- **13:** thêm chờ 700 ms.
-- **20, 20b:** lệnh `cfg_diag_report_get`; nút «Sao chép báo lỗi» ở mục «Báo lỗi», cả khi kho chưa mở. Không đọc được sổ lỗi thì vẫn chép số phiên bản và nói rõ. `help`, `vault-gate`, `settings-general`.
-- **15b, 19 (phiên 3):** ô lọc theo tên ở danh sách giấy phép; dòng «Tập trung» ở Thư viện chức năng. `live-settings`, `help`, `feature-library.test.js`.
-- **18 (phiên 3):** `ui/overlay/icon-tip.svelte.ts`, `IconTipLayer.svelte` (vỏ gắn một lần), thay `title` của `MenuButton`, nút quay lại, thanh định dạng, nút của khung và của cột công cụ. `icon-tip.spec.js` đi Tab qua mọi nút chỉ có hình. Bút chì sát tên bài không làm.
-- **4c, 4d (phiên 2):** đổi sang nơi chưa có gói Toàn Thư viện thì chạy ngay một lượt (đang có lượt khác thì chờ lượt đó xong); dòng «Các bản trước vẫn ở…» giữ tới khi rời app hoặc về lại nơi cũ. `backup-settings.spec.js`.
-- **5:** hồi quy, mã cũ đã đúng: `side_vault.rs` (mở lại vào kho vừa phục hồi), `first-run.spec.js` (đi hết đường trên màn).
-- **10:** hạn tổng 60 giây (`package_jobs::WAIT`), chờ có nghỉ 5 ms thay vì quay vòng; `editor.spec.js` chờ chữ chốt.
-- **22, 23:** `ui/overlay/modal.ts` tìm lại nút đang chọn sau khi vẽ xong và trả con trỏ vùng viết khi đóng hộp; `NewTimelineDialog` vào ô Tên khi kho chưa có Truyện. `live-timelines`, `studio-profiles`. Ca 23 mới bấm chuột «Thôi» và ×; «Mở ở tab mới», «Thay khung phụ đang mở» chưa có ca gõ tiếp.
-- Hợp đồng: dời hai hằng ở `sample-commands.ts`; sửa dòng 42, 43 của Hợp đồng giao tiếp.
+- **1, 1b:** `restoreError()` tách khỏi `backupError()`. `vault-gate`, `backup-settings`.
+- **2, 3:** `tests/first_run.rs`. Ca 2 chỉ chạy trên Linux. Ca 3 xanh sẵn trên mã cũ ở Linux.
+- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`. **6:** ba ca hồi quy.
+- **4b:** `Registry::check_free`; `side_vault.rs`, `vault-gate`. **4c, 4d:** `backup-settings`.
+- **5:** hồi quy; `side_vault.rs`, `first-run`. **10:** `package_jobs::WAIT`, `editor.spec.js`.
+- **12, 13, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks`. Địa chỉ có `@` thì không tự thêm `https://`.
+- **15b, 19, 20, 20b:** `live-settings`, `help`, `vault-gate`, `settings-general`, `feature-library.test.js`.
+- **17:** gỡ job `do-ngan-xep-tauri`, bước «Bật mốc đo…» và `desktop_diagnostics.ps1` (Quyết định TL 1/1). `find_debugger.ps1` còn job `lap-tauri-windows` dùng nên giữ.
+- **18:** `icon-tip.svelte.ts`, `IconTipLayer.svelte`; `icon-tip.spec.js`. Bút chì sát tên bài không làm.
+- **21:** mục «Nhập gói của một Truyện…» ở menu kho trống; đang mở kho thì hộp gói Truyện dẫn sang Nhập gói, không còn «Tạo kho mới». `first-run`.
+- **22, 23:** `ui/overlay/modal.ts`, `NewTimelineDialog`. `live-timelines`, `studio-profiles` («Thôi», ×, «Thay khung phụ đang mở»). «Mở ở tab mới» đưa sang hồ sơ, không có vùng viết nên không có ca gõ tiếp.
+- **24, 24b:** sổ kho có `last_written_utc_ms`, ghi ở lượt lưu đầu có chữ mới và lúc đóng kho; sổ bận thì không chờ, lượt lưu sau ghi. Ẩn dòng ở Thư viện rồi viết thêm ở bản sao thì dòng hiện lại. `side_vault.rs`, `vault-list`; `sample-vault-registry.test.js` so cầu mẫu với lõi.
 
-**Còn lại:** 17 (chờ câu hỏi 1), 21, 24, 24b. Hàng 24 định làm: thêm `last_written_utc_ms` vào `RegistryEntry` (`vault.rs`), ghi ở lượt lưu đầu có revision mới của phiên (`editor.rs`, cạnh `note_saved`) và lúc đóng kho; dải là `VaultCopyStrip.svelte`, đọc từ `vault_registry_list`.
+**Đổi kỳ vọng ca cũ:** hai ca đổi nơi sao lưu (4c); «a failed restore can run again» (1); ca giấy phép (15b); ba chỗ xét `title` (18); menu kho trống (21).
 
-**Đổi kỳ vọng ca cũ:** «refreshes coverage… after changing the backup destination» và «ca 3, 8» của P-E75 nay có một lượt sao lưu tự chạy (4c). «P-E71 a failed restore can run again» nay chọn sẵn thế hệ cũ hơn, nút «Chọn bản khác…». Ca giấy phép bằng bàn phím có thêm một điểm Tab (ô lọc); ba chỗ xét `title` nay xét mô tả truy cập (18).
-
-**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` thêm `onchange` (hàng 15 cần biết lúc rời ô); `ui/basic/SelectableList.svelte` bỏ cột đầu khi không mục nào có (15b); `shell/registry.ts` thêm `focus` vào `WritingAid` (19).
+**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` (15), `ui/basic/SelectableList.svelte` (15b), `shell/registry.ts` (19), `src-tauri/src/state.rs`, `editor.rs` (24), `tools/ci_scope.sh` một dòng tên tệp mẫu (phien-code.md §3).
 
 **Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
 
-**Kiểm:** mọi ca mới của 1, 1b, 2, 4, 4b, 4e, 12, 14, 15, 16 đỏ trên `main` 94ce9acb, của 4c, 4d, 22, 23 đỏ trên 5897d444; của 15b, 18, 19, 20 đỏ trên ca1ef54c; kết quả bộ kiểm ghi ở bình luận PR. Máy này không tải được Chromium 1255 nên chạy bằng Chromium 1243 có sẵn. Hình: `no-hinh/P-F88.md`.
-
 **Câu hỏi cho TL**
 
-1. Hàng 17 cho sửa `kiem.yml`, còn `lam-tu-dong.md` mục 5 cấm sửa CI. Cả ba phiên đã để lại; có được làm không?
-2. Hàng 1b: chọn đúng thư mục của một kho có trong sổ thì app mở kho đó như P-E71, không hiện danh sách bản sao lưu. Giữ vậy?
+1. Dòng 24b hiện cả ngay sau khi bấm «Về kho đang viết» trong cùng lần chạy («Hôm nay bạn viết ở kho…»), không chỉ ở lần mở app sau. Giữ vậy?
+2. «Tối qua» tính từ 18 giờ hôm trước, mốc nằm ở `draft-text.ts`. Có cần đưa vào `tham_so_mac_dinh.toml`?
+
+**Tiêu hao:** bốn phiên; không đo được % hạn mức. Kết quả bộ kiểm ở bình luận PR. Hình: `no-hinh/P-F88.md`.

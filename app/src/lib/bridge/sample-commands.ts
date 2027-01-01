@@ -2532,6 +2532,7 @@ export function sampleCommands(
         );
         doc.blank_history = blank;
         doc.updated_utc_ms = Date.now();
+        if (revision_id !== req.expected_rev) backup.markWritten();
         return { revision_id };
       }).then((res) => once(req.op_id, () => res));
     },

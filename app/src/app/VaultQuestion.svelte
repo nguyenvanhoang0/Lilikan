@@ -27,6 +27,8 @@
     onrestore: () => void;
     // Mở kho đang có trên máy.
     onopen: (folder: string) => void;
+    // Chỉ có khi đang mở kho: gói của một Truyện thì nhập vào kho đó (phiếu P-F88, ca 21).
+    onimport?: () => void;
   }
 
   let {
@@ -39,6 +41,7 @@
     onpick,
     onrestore,
     onopen,
+    onimport,
   }: Props = $props();
 
   const title = $derived(
@@ -90,7 +93,13 @@
     <p role="alert">{backupError(backup.error).message}</p>
     <p>{t("shell.vault.found.unreadable_hint")}</p>
   {:else if backup.kind === "stories_only"}
-    <p>{t("shell.vault.found.stories_only_hint")}</p>
+    <p>
+      {t(
+        onimport
+          ? "shell.vault.found.stories_only_import"
+          : "shell.vault.found.stories_only_hint",
+      )}
+    </p>
   {:else}
     <p>
       {t(
@@ -139,6 +148,12 @@
         variant="primary"
         label={t("settings.backup.choose_other")}
         onclick={onpick}
+      />
+    {:else if backup.kind === "stories_only" && onimport}
+      <Button
+        variant="primary"
+        label={t("library.page.import")}
+        onclick={onimport}
       />
     {:else}
       <Button

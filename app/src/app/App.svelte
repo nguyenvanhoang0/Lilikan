@@ -29,6 +29,7 @@
     backupError,
     folderInUse,
   } from "../lib/features/settings/backup-text";
+  import { folderName } from "../lib/features/settings/vault-path";
   import {
     LIVE_STATUS_ITEMS,
     type StatusItemId,
@@ -77,9 +78,11 @@
   } from "../lib/features/library/draft-moves";
   import {
     hideSameDriveNotice,
+    hideWrittenCopy,
     isPlaceHidden,
     rememberPlaceHidden,
     sameDriveDue,
+    writtenCopyOf,
   } from "../lib/features/library/vault-notices";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import {
@@ -426,6 +429,9 @@
   function docWritten(target: DocTarget) {
     pointDoc = target;
     writingPlace.write(target);
+    // Chữ mới đầu tiên ở kho bản sao: đọc lại sổ để dải nói lần sau app vào đâu (phiếu P-F88, ca 24).
+    if (currentVault?.copy_of && currentVault.last_written_utc_ms === null)
+      void readVaultItems();
   }
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
@@ -462,6 +468,21 @@
         ? null
         : currentVault.primary_folder === null,
   );
+  // Kho bản sao có chữ mới, chỉ nhắc khi đang ở kho chính của nó (phiếu P-F88, ca 24b).
+  let copyNoticesHidden = $state(0);
+  const writtenCopy = $derived.by(() => {
+    void copyNoticesHidden;
+    return currentVault === undefined
+      ? null
+      : writtenCopyOf(vaultItems, currentVault.vault_folder);
+  });
+
+  function hideCopyNotice() {
+    if (writtenCopy === null) return;
+    hideWrittenCopy(writtenCopy.vault_folder, writtenCopy.last_written_utc_ms);
+    copyNoticesHidden += 1;
+  }
+
   let gateView = $state<{ focusPrimary: () => void }>();
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
@@ -743,6 +764,14 @@
   const importView = realFeatureViews().find(
     ({ id }) => id === "import-package",
   );
+  const openImport =
+    importView &&
+    (() =>
+      navigate({
+        page: "feature",
+        id: importView.id,
+        params: new URLSearchParams(),
+      }));
   const toast = $derived(currentToast());
 
   const libraryHref = routeHref({ page: "library" });
@@ -2446,6 +2475,13 @@
       vaultQuestion = null;
       void start({ op_id: newOpId(), vault_folder: folder }, "library");
     }}
+    onimport={phase === "ready" && openImport
+      ? () => {
+          vaultQuestion = null;
+          restorePlace = null;
+          openImport();
+        }
+      : undefined}
   />
 {/if}
 
@@ -2537,13 +2573,7 @@
       groups={libraryGroups}
       onready={libraryReady}
       writes={viewWrites}
-      importPackage={importView &&
-        (() =>
-          navigate({
-            page: "feature",
-            id: importView.id,
-            params: new URLSearchParams(),
-          }))}
+      importPackage={openImport}
       onreopen={() =>
         void start({ op_id: newOpId(), vault_folder: vaultFolder }, "library")}
       needsBackup={noDestination && !backupNoticeHidden}
@@ -2558,6 +2588,12 @@
       openVault={() => chooseVaultFolder("open", "library")}
       restoreVault={settingsBackup &&
         (() => chooseVaultFolder("restore", "library"))}
+      writtenCopy={writtenCopy && {
+        name: folderName(writtenCopy.vault_folder),
+        writtenMs: writtenCopy.last_written_utc_ms,
+      }}
+      onopencopy={() => writtenCopy && openFolder(writtenCopy.vault_folder)}
+      onhidecopy={hideCopyNotice}
     >
       {#snippet resume(head: Snippet<[ResumeHead]>)}
         <LiveResumeCard

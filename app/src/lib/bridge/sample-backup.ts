@@ -148,6 +148,8 @@ export function sampleBackup(
       replacedBy: string | null;
       // Nơi sao lưu riêng của kho khi nó không phải kho đang mở.
       backup: string;
+      // Lượt lưu có chữ mới sau cùng (phiếu P-F88, ca 24).
+      written?: number;
     }
   >([
     [
@@ -588,14 +590,20 @@ export function sampleBackup(
     vaults: (): VaultRegistryItem[] =>
       [...known]
         .sort(([, left], [, right]) => right.opened - left.opened)
-        .map(([folder, { openedAt, copy }]) => ({
+        .map(([folder, { openedAt, copy, written }]) => ({
           vault_folder: folder,
           last_opened_utc_ms: openedAt,
           folder_exists: folder !== activeFolder || folderAvailable,
           is_current: folder === activeFolder,
           copy_of: copy,
           primary_folder: primaryOf(folder),
+          last_written_utc_ms: written ?? null,
         })),
+    // Lõi chỉ ghi lượt đầu của phiên và lúc đóng kho; kho mẫu ghi mọi lượt.
+    markWritten() {
+      const entry = known.get(activeFolder);
+      if (entry) entry.written = Date.now();
+    },
     setPrimary(
       folder: string,
       take?: boolean,

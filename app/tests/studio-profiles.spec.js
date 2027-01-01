@@ -363,6 +363,23 @@ for (const name of ["Thôi", "Đóng"])
     await typesAtCaret(page);
   });
 
+test("P-F88 clicking «Thay khung phụ đang mở» keeps the caret (23)", async ({
+  page,
+}) => {
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openPalette(page, "@hạnh");
+  await page.keyboard.press("Control+Enter");
+  const asked = page.getByRole("dialog", {
+    name: "Không đủ chỗ để mở thêm khung",
+  });
+  await button(asked, "Thay khung phụ đang mở").click();
+  await expect(named(page, "Hạnh")).toBeVisible();
+  await expect(cells(page)).toHaveCount(2);
+  await typesAtCaret(page);
+});
+
 test("case 8: a link in the frame changes that frame only, by mouse and by keyboard", async ({
   page,
 }) => {

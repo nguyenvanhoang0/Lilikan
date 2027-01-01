@@ -286,6 +286,7 @@ impl Registry {
             last_opened_utc_ms: None,
             copy_of: entry.copy_of.clone(),
             replaced_by: None,
+            last_written_utc_ms: None,
         });
         entry.phase = Phase::Registered;
         self.save()?;

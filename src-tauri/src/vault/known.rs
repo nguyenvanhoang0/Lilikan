@@ -1,6 +1,6 @@
 //! Các kho đã dựng xong trong sổ của máy, và lượt chọn kho chính (P-G43).
 
-use std::path::Path;
+use std::{path::Path, sync::Mutex};
 
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -46,6 +46,8 @@ struct VaultRegistryItem {
     copy_of: Option<VaultCopyOf>,
     /// Kho chính khi kho này là bản sao hoặc đã bị thay; rỗng khi chính nó là kho chính.
     primary_folder: Option<String>,
+    /// Lượt lưu có chữ mới sau cùng; rỗng khi chưa viết gì ở kho này.
+    last_written_utc_ms: Option<UtcMs>,
 }
 
 /// Kho mở gần nhất đứng trước, kho chưa mở lần nào đứng cuối.
@@ -81,6 +83,7 @@ pub(crate) fn vault_registry_list(
                     backup_utc_ms,
                 }),
             primary_folder: registry.primary(entry).map(|main| main.folder.clone()),
+            last_written_utc_ms: entry.last_written_utc_ms,
         })
         .collect();
     // Nhả khóa sổ trước khi chạm ổ đĩa: ổ chậm không giữ các lượt mở khác.
@@ -89,6 +92,57 @@ pub(crate) fn vault_registry_list(
         item.folder_exists = Path::new(&item.vault_folder).is_dir();
     }
     Ok(VaultRegistryListRes { vaults })
+}
+
+/// Giờ viết sau cùng của phiên đang mở: ghi vào sổ ở lượt lưu đầu có chữ mới và lúc đóng kho (P-F88, ca 24).
+/// Không lượt lưu nào được chờ hay hỏng vì sổ: sổ bận thì lượt sau ghi.
+#[derive(Default)]
+pub(crate) struct LastWritten(Mutex<WrittenTimes>);
+
+#[derive(Default)]
+struct WrittenTimes {
+    saved: Option<UtcMs>,
+    recorded: Option<UtcMs>,
+}
+
+impl LastWritten {
+    pub(crate) fn note(&self, data: &Path, vault_id: Option<Uuid>) {
+        let (Ok(now), Ok(mut times)) = (utc_now_ms(), self.0.lock()) else {
+            return;
+        };
+        times.saved = Some(now);
+        if times.recorded.is_none() {
+            times.record(data, vault_id);
+        }
+    }
+
+    pub(crate) fn close(&self, data: &Path, vault_id: Option<Uuid>) {
+        if let Ok(mut times) = self.0.lock()
+            && times.recorded != times.saved
+        {
+            times.record(data, vault_id);
+        }
+    }
+}
+
+impl WrittenTimes {
+    fn record(&mut self, data: &Path, vault_id: Option<Uuid>) {
+        let Ok(Some(mut registry)) = Registry::try_peek(data) else {
+            return;
+        };
+        let entry = registry
+            .file
+            .vaults
+            .iter_mut()
+            .find(|entry| Some(entry.vault_id) == vault_id);
+        if let Some(entry) = entry {
+            entry.last_written_utc_ms = self.saved;
+            if registry.save().is_err() {
+                return;
+            }
+        }
+        self.recorded = self.saved;
+    }
 }
 
 #[derive(Deserialize)]
