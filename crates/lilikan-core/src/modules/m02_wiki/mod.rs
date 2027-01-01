@@ -147,6 +147,9 @@ mod package_tests;
 pub struct WikiReviewNames;
 
 impl crate::foundation::n2_library::ReviewTargetNames for WikiReviewNames {
+    fn story_rank(&self) -> Option<i64> {
+        Some(1)
+    }
     fn kind(&self) -> &str {
         "wiki_profile"
     }

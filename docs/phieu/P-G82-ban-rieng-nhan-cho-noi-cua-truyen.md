@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 82–130 | 82–130 | 222 |
 | 5 | `docs/phat-trien/sqlite/workspace/m02_wiki/0006_tu_choi_lien_ket_khong_ho_so.sql` | dòng 1–33 | 1–33 | 193 |
 | 6 | `docs/phieu/P-F16-ho-so-dung-chung-vao-truyen.md` | dòng 60–80 | 60–80 | 159 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge/survey.rs` | dòng 120–211 | 120–211 | 358 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge/survey.rs` | dòng 120–211 | 120–211 | 380 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 310–340 | 310–340 | 94 |
 | 9 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 100–183 | 100–183 | 391 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–182 | 1–182 | 701 |

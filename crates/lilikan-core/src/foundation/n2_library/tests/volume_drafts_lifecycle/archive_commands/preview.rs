@@ -359,7 +359,8 @@ fn wrong_targets_keep_the_codes_of_the_archive_command() {
         .unwrap()
         .doc_id;
     let mut wrong = modules(v, s);
-    wrong.extend([body.0, main_doc(v, h).0, s.0]);
+    // Truyện lưu trữ được từ P-G31, xem `src-tauri/src/tests/module_hooks/story_archive`.
+    wrong.extend([body.0, main_doc(v, h).0]);
     for id in wrong {
         rejects(v, "input.invalid", || preview(v, id).map(|_| ()));
         rejects(v, "input.invalid", || save(v, id));

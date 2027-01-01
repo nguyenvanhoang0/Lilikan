@@ -3,7 +3,7 @@
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use super::{SetSourceReq, SourceReference, require_translation};
+use super::{SetSourceReq, SourceReference, placement::follow_source, require_translation};
 use crate::{
     common::{
         UtcMs,
@@ -13,6 +13,7 @@ use crate::{
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
+        n2_library::chapter_of_doc,
         n6_framework::configuration::{ScopeTarget, read_scope_features},
     },
 };
@@ -21,6 +22,8 @@ const PAIR_FEATURE: &str = "lang.pair";
 
 /// Gắn nguồn cho phiên bản dịch, hoặc giữ lịch sử khi đổi nguồn có xác nhận.
 /// Gửi lại nguồn đang hiệu lực trả cùng ID liên kết và giữ thời điểm xác nhận.
+/// Bản dịch theo bản gốc vào Chương của nó trong cùng giao dịch, bản gốc là Bản thảo thì về Bản thảo.
+/// Phiên bản khác của Doc còn dịch từ Doc gốc khác trả `conflict.state`, nêu từng phiên bản ở `fields`.
 /// Đích thiếu trả `notfound.*`, đầu vào sai trả `input.invalid`, tắt tính năng trả `module.off`.
 pub fn set_source(vault: &Vault, req: &SetSourceReq, now: UtcMs) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| bind_source(tx, req, now))
@@ -40,10 +43,19 @@ pub(super) fn bind_source(
         return Err(AppError::new("notfound.object"));
     }
     require_pair_enabled(tx, req.context_id, req.translated_doc_id)?;
+    // Doc chính và phần của Chương là bản gốc của Truyện, không đánh dấu thành bản dịch được.
+    if matches!(
+        chapter_of_doc(tx, req.context_id, req.translated_doc_id)?,
+        Some((_, false))
+    ) {
+        return Err(invalid("translated_doc_id"));
+    }
 
     let current = active_binding(tx, req)?;
     if let Some((id, source)) = &current {
         if source == &req.source {
+            // Liên kết có từ trước P-G25 chưa đưa bản dịch vào Chương, gắn lại thì sửa luôn chỗ của nó.
+            follow_source(tx, req.op_id, req.context_id, req.translated_doc_id, now)?;
             return Ok(*id);
         }
         if !req.confirmed {
@@ -56,6 +68,7 @@ pub(super) fn bind_source(
             revision_id,
         } => {
             validate_revision(tx, req, *doc_id, *revision_id)?;
+            require_same_origin(tx, req, *doc_id)?;
             (Some(doc_id.to_bytes()), Some(*revision_id.as_bytes()), None)
         }
         SourceReference::External(reference) => {
@@ -80,7 +93,52 @@ pub(super) fn bind_source(
         params![id.as_bytes(), req.context_id.to_bytes(), req.translated_doc_id.to_bytes(),
             req.translated_version_id.as_bytes(), source_doc, source_revision, external, now],
     )?;
+    follow_source(tx, req.op_id, req.context_id, req.translated_doc_id, now)?;
     Ok(id)
+}
+
+// Mọi phiên bản của một bản dịch cùng một Doc gốc, vì cả Doc chỉ đứng ở một Chương. Phiên bản vướng nêu ở `fields`.
+fn require_same_origin(
+    conn: &Connection,
+    req: &SetSourceReq,
+    source: DocId,
+) -> Result<(), AppError> {
+    let others = conn
+        .prepare(
+            "SELECT s.translated_version_id, v.version_no FROM tr_sources s
+             JOIN doc_versions v ON v.version_id = s.translated_version_id
+             WHERE s.context_id = ?1 AND s.translated_doc_id = ?2 AND s.active = 1
+               AND s.translated_version_id <> ?3 AND s.source_doc_id <> ?4
+             ORDER BY v.version_no",
+        )?
+        .query_map(
+            params![
+                req.context_id.to_bytes(),
+                req.translated_doc_id.to_bytes(),
+                req.translated_version_id.as_bytes(),
+                source.to_bytes()
+            ],
+            |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, i64>(1)?)),
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    if others.is_empty() {
+        return Ok(());
+    }
+    let numbers: Vec<_> = others.iter().map(|(_, no)| format!("v{no}")).collect();
+    let mut error = AppError::new("conflict.state").with_detail(format!(
+        "Translated from another document: {}",
+        numbers.join(", ")
+    ));
+    error.fields = Some(
+        others
+            .iter()
+            .map(|(version, _)| FieldError {
+                field: version.to_string(),
+                reason_key: "other_source".into(),
+            })
+            .collect(),
+    );
+    Err(error)
 }
 
 fn active_binding(

@@ -215,6 +215,11 @@
     border-style: dashed;
   }
 
+  /* A0 vẽ bằng `--line`, quá nhạt: viền đứt là dấu duy nhất của cảnh dự kiến (phiếu P-F79). */
+  .planned:not(.fresh) {
+    border-color: var(--color-control-line);
+  }
+
   b {
     display: block;
     font-weight: var(--font-weight-strong);

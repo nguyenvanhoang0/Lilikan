@@ -58,6 +58,21 @@ export interface ImportPreview {
   readonly unsupported: readonly string[];
 }
 
+// Một gói nhận ra trong thư mục vừa chọn (P-A90, ca 14).
+export interface FoundPackage {
+  readonly path: string;
+  readonly title: string;
+  // Giờ công bố, dạng đọc được.
+  readonly published: string;
+}
+
+export interface FoundPackages {
+  // Gói công bố sau đứng trước.
+  readonly packages: readonly FoundPackage[];
+  // Có bản sao lưu cả Thư viện của kho khác, chỉ phục hồi được ở kho mới.
+  readonly other_library: boolean;
+}
+
 export interface ImportRequest {
   readonly decisions: Readonly<Record<string, VaultImportDecision>>;
   readonly allow_partial: boolean;
@@ -111,6 +126,9 @@ export interface ExportRequest {
   readonly directory: string;
 }
 
+// Lựa chọn trên màn của lượt đang hiện, để mở lại màn thấy đúng biểu mẫu.
+export type ExportForm = Omit<ExportRequest, "replace_existing" | "directory">;
+
 export interface ExportResult {
   readonly directory: string;
   readonly count: number;
@@ -120,6 +138,10 @@ export interface ExportResult {
   // Tệp của lượt trước nay thừa, và số tệp lấy từ Lưu trữ (phiếu P-G29).
   readonly leftovers?: readonly string[];
   readonly archived?: number;
+  // Chỉ có ở gói Truyện (phiếu P-A90).
+  readonly size_bytes?: number;
+  // Việc đã xuất, để «Mở thư mục» sau khi đóng thẻ.
+  readonly job_id?: string;
 }
 
 // Lỗi quanh một việc còn chạy (phiếu P-E56), khác `error` là lỗi của chính việc: chỉ `phase` mới nói việc đã hỏng.
@@ -134,7 +156,11 @@ export type TransferJob = Pick<
   VaultJobStatusRes,
   "phase" | "item_count" | "error"
 > &
-  JobTrouble & { readonly title: string };
+  JobTrouble & {
+    readonly title: string;
+    // Lượt xuất gói Truyện, không phải Markdown (phiếu P-A90).
+    readonly package?: boolean;
+  };
 
 export type TransferError = ErrorAdvice;
 

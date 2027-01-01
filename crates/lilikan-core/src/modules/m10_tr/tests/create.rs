@@ -71,7 +71,7 @@ fn translations(f: &Fixture) -> Vec<Translation> {
         .translations
 }
 
-fn put_away(f: &Fixture, object: Uuid) {
+pub(super) fn put_away(f: &Fixture, object: Uuid) {
     f.vault
         .write(DbFile::Workspace, |tx| {
             archive(
@@ -144,6 +144,7 @@ fn resending_returns_the_first_result_even_after_the_source_changed() {
     f.add_version(f.vi_doc);
     let next = f.versions(f.vi_doc)[1].tip_revision_id;
     let change = SetSourceReq {
+        op_id: OpId::new(),
         context_id: f.context_id,
         translated_doc_id: made.doc_id,
         translated_version_id: made.version_id,
@@ -228,7 +229,14 @@ fn places_the_translation_in_the_volume_of_the_original() {
     )
     .unwrap();
     let source_draft = draft(&f, "Nháp", "vi", Some(volume));
-    for source in [f.vi_doc, source_draft] {
+    // Bản gốc ở Chương thì bản dịch theo Chương (P-G25), Quyển đọc qua Chương.
+    for (source, table) in [
+        (
+            f.vi_doc,
+            "chapter_docs JOIN chapter_placements USING (context_id, chapter_id)",
+        ),
+        (source_draft, "doc_placements"),
+    ] {
         let req = CreateTranslationReq {
             source_doc_id: source,
             source_revision_id: f.versions(source)[0].tip_revision_id,
@@ -239,7 +247,7 @@ fn places_the_translation_in_the_volume_of_the_original() {
             .vault
             .read(DbFile::Workspace, |conn| {
                 Ok(conn.query_row(
-                    "SELECT volume_id FROM doc_placements WHERE doc_id = ?1",
+                    &format!("SELECT volume_id FROM {table} WHERE doc_id = ?1"),
                     [made.doc_id.to_bytes()],
                     |row| row.get(0),
                 )?)
@@ -296,11 +304,13 @@ fn lists_translations_with_the_compared_point_and_skips_archived_ones() {
         }
     );
 
-    // Phiên bản dịch mới chưa gắn nguồn: khung mở bản đang viết nên Doc sang danh sách kia.
+    // Phiên bản dịch mới chưa gắn nguồn thì rời danh sách theo nguồn, nhưng Doc vẫn ở Chương nên không
+    // thành Bản thảo chưa gắn nguồn (P-G25).
     let second = f.add_version(made.doc_id);
     assert!(translations(&f).is_empty());
-    assert!(unlinked(&f).iter().any(|item| item.doc_id == made.doc_id));
+    assert!(unlinked(&f).iter().all(|item| item.doc_id != made.doc_id));
     let request = SetSourceReq {
+        op_id: OpId::new(),
         translated_doc_id: made.doc_id,
         ..f.request(second, &f.versions(f.vi_doc)[0])
     };
@@ -361,7 +371,7 @@ thread_local! {
 }
 
 /// Số câu SQL của một lượt đọc, đếm trên đúng kết nối đang đọc.
-fn statements<T>(
+pub(super) fn statements<T>(
     f: &Fixture,
     read: impl Fn(&rusqlite::Connection) -> Result<Vec<T>, AppError>,
 ) -> (usize, usize) {

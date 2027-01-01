@@ -5,7 +5,8 @@ const VI = `và là của có không một những các cho đã đang sẽ đư
 xuống đi lại này kia đó ấy nọ như khi để từ đến tới về cũng vẫn còn chỉ rất quá lắm rồi nữa nếu vì nên hay hoặc
 nhưng cái con chiếc bà ông cô anh chị em cha mẹ cháu nó họ tôi mình cậu chú bác hắn ta chúng gì ai đâu sao nào bao
 nhiêu mấy thế vậy à ạ ơi nhé nhỉ chứ đừng hãy phải theo bằng qua sau trước giữa bên cùng tại do bởi tuy dù mỗi mọi
-từng lúc hơn nhất chưa chẳng đều vừa mới thôi nhau việc sự`;
+từng lúc hơn nhất chưa chẳng đều vừa mới thôi nhau việc sự nàng chàng gã lão thị y mụ ả ngài ngươi thầy dì cụ mợ
+thím tao mày`;
 
 const EN = `the a an and or but of to in on at by for with from as is are was were be been being am do does did have
 has had will would can could shall should may might must not no nor so if then than that this these those there here it

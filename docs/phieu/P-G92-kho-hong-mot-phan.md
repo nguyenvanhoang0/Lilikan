@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** mở Chương, mở kho.
-- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md). TL sửa 1/1 theo mô phỏng [#1885](https://github.com/nguyenvanhoang0/Lilikan/pull/1885).
+- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md). TL sửa 1/1 theo mô phỏng [#1885](https://github.com/nguyenvanhoang0/Lilikan/pull/1885). TL sửa 1/1 theo mô phỏng [#1891](https://github.com/nguyenvanhoang0/Lilikan/pull/1891).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1885 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1891 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**12 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,9 +21,10 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 115–145 | 115–145 | 160 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 44–139 | 44–139 | 319 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 55–110 | 55–110 | 182 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 70 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 85 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 627–640 | 627–640 | 33 |
 | 11 | `app/src/app/DamagedChapter.svelte` | dòng 1–68 | 1–68 | 208 |
+| 12 | `src-tauri/src/vault/replaced.rs` | dòng 148–184 | 148–184 | 155 |
 
 ## Mục tiêu
 
@@ -57,13 +58,14 @@ Nhật ký viết hỏng mà bản văn còn lành: kho vẫn mở, nhật ký l
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/`, `n3_editor/` (dò chỗ khi bản trước hỏng, ca 1b), `n4_versions/` và bộ thử; `src-tauri/src/vault.rs`, `vault/`, `editor.rs`, `main.rs`; `docs/phat-trien/hop-dong/` (`loi.toml`, `lenh_nen_v0.toml`), phiếu cho phép; `app/src/app/DocPane.svelte`, `DamagedChapter.svelte`, `VaultGate.svelte`, `app/src/lib/features/library/` (`LoadError.svelte`), `app/src/lib/features/settings/` (`vault-damage.svelte.ts`), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/common/error.rs` (mã `io.disk_error`), `crates/lilikan-core/src/foundation/n1_vault/`, `n3_editor/` (dò chỗ khi bản trước hỏng, ca 1b), `n4_versions/` và bộ thử; `src-tauri/src/vault.rs`, `vault/`, `editor.rs`, `main.rs`; `docs/phat-trien/hop-dong/` (`loi.toml`, `lenh_nen_v0.toml`), phiếu cho phép; `app/src/app/DocPane.svelte`, `DamagedChapter.svelte`, `VaultGate.svelte`, `app/src/lib/features/library/` (`LoadError.svelte`), `app/src/lib/features/settings/` (`vault-damage.svelte.ts`), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1: dùng ca dùng Khôi phục của N4, không viết đường ghi thứ hai. Hàng của bản hỏng ở `doc_revisions` giữ nguyên trong kho.
-- **Nơi cất (ca 1c, 1d, 5):** thư mục `replaced/` của P-G11, tên tệp có mã nội dung và giờ; xem bằng `vault_replaced_folder_show`. Kho hỏng chỉ đọc được một phần thì cất đúng byte đọc được. Ghi tệp xong và đồng bộ xong mới đổi dòng trong kho.
+- **Nơi cất (ca 1c, 1d, 5):** mỗi lượt cất là **một thư mục con** `vaults.replaced/<mã kho>/<giờ>/` theo khuôn `free_kept_name`, để `vault_replaced_folder_show` mở đúng; trong đó tệp mang mã nội dung. Đường dẫn do tầng Tauri đưa vào `Vault` lúc mở kho (trống trong bộ thử thì không cất được, trả lỗi, không đè); `ContentBlob::store` và `restore_blob` lấy từ đó, nên đường gõ lại và đường nhập gói cùng cất. Ghi tệp xong và đồng bộ xong mới đổi dòng trong kho.
+- **Ca 3b:** kiểm cả kho trả «lành» mà riêng chữ của Chương không đọc được thì vẫn hiện khung Chương hỏng. Không đổi `probe.rs`.
 - Ca 5, tệp **mất**: nay lõi tự dựng tệp trống mà không báo (`storage/mod.rs`, và `probe.rs` coi là lành); phải coi như hỏng. Kho mới tạo thì không phải mất.
 - Ca 5: lấy nhật ký bằng phần P-G65 đã dựng.
 - Hộp và câu chữ: bản sao thiết kế chưa vẽ, ghi Chỗ lệch.

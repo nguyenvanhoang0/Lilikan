@@ -96,7 +96,8 @@ fn new_chapter_follows_the_last_one_of_its_volume_01() {
     assert_eq!(events(vault), moves);
 }
 
-// Hồi quy, xanh trên mã cũ: ca 2, 3, 4 vẫn ở cuối mạch và không đổi số Chương nào.
+// Hồi quy, xanh trên mã cũ: ca 2, 3, 4 vẫn ở cuối mạch và không đổi số Chương nào. Ca 3 (Quyển trống) nay
+// theo luật của P-G74, ở `empty_volume.rs`; Quyển trống ở cuối danh sách thì hai luật cho cùng chỗ.
 #[test]
 fn new_chapter_stays_at_the_end_without_a_later_volume_02_03_04() {
     for case in ["last volume", "no volume", "empty volume", "outside"] {
