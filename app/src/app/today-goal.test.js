@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { periodCount } from "./period-count.ts";
+import { periodCount } from "../lib/features/journey/period-count.ts";
 import { pickTodayGoal } from "./pick-goal.ts";
 
 const day = (day, status, value) => ({ day, status, value, segment_target: 1 });

@@ -1,6 +1,7 @@
 // Chữ ghép từ dữ liệu của Hành trình viết (phiếu P-B72).
 import type { JourOutputAmounts } from "../../types/gen/JourOutputAmounts";
-import type { GoalChange } from "./goals";
+import type { GoalChange, SimpleGoal } from "./goals";
+import { periodCount } from "./period-count";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
 import { t } from "../../i18n/translate";
 import {
@@ -125,16 +126,75 @@ export function scopeName(data: JourneyData, scope: string): string {
   return scope === "story" ? data.story_title : t(`journey.scope.${scope}`);
 }
 
-export function goalMessage({ kind, goal }: GoalChange, today: string): string {
+// «3.000 tiếng mỗi tuần».
+export const targetText = (
+  { measure, period_kind }: Pick<SimpleGoal, "measure" | "period_kind">,
+  target: number,
+): string =>
+  t("journey.goal.amount", {
+    count: formatNumber(target),
+    unit: t(`journey.goal.unit.${measure}`),
+    period: t(`journey.goal.each.${period_kind}`),
+  });
+
+export function goalMessage(change: GoalChange, today: string): string {
+  const { kind, goal } = change;
   if (kind === "archive") return t("journey.goal.archived_done");
+  if (kind === "pause") return t("journey.goal.paused_done");
+  if (kind === "resume") return t("journey.goal.resumed_done");
   if (kind === "create")
-    return t("journey.goal.set_done", { count: formatNumber(goal.target) });
+    return t("journey.goal.set_done", {
+      target: targetText(goal, goal.target),
+    });
+  if (kind === "replace")
+    return t("journey.goal.replaced_done", {
+      target: targetText(goal, goal.target),
+      old: targetText(change.previous, change.previous.target),
+    });
   return goal.scheduled
     ? t("journey.goal.scheduled_done", {
-        count: formatNumber(goal.scheduled.target),
+        target: targetText(goal, goal.scheduled.target),
         day: dayLabel(goal.scheduled.start_day, today),
       })
-    : t("journey.goal.kept_done", { count: formatNumber(goal.target) });
+    : t("journey.goal.kept_done", { target: targetText(goal, goal.target) });
+}
+
+// Dòng mục tiêu trên danh sách Phiên. Kỳ tuần cộng các ngày đã đo; ngày tắt ghi lõi đã trừ khỏi chỉ tiêu thì nói ra.
+export function goalLineText(
+  { measure, period_kind }: SimpleGoal,
+  progress: JourGoalProgressGetRes,
+  day: string,
+): string {
+  if (measure === "words" && period_kind === "day")
+    return progressLabel(progress, day);
+  const row = progress.days.find((item) => item.day === day);
+  if (row?.status === "paused") return t("journey.goal.paused");
+  const count = periodCount(progress, day);
+  if (count === null)
+    return t(
+      row?.status === "recording_off"
+        ? "journey.goal.recording_off"
+        : "journey.goal.unmeasured",
+    );
+  const text = t(
+    count.value >= progress.target
+      ? "journey.goal.count_reached"
+      : "journey.goal.count",
+    {
+      period: t(`journey.goal.this.${period_kind}`),
+      a: formatNumber(Math.floor(count.value)),
+      b: formatNumber(progress.target),
+      unit: t(`journey.goal.unit.${measure}`),
+    },
+  );
+  const off = progress.days.filter(
+    ({ status }) => status === "recording_off",
+  ).length;
+  return [
+    text,
+    ...(count.partial ? [t("journey.goal.partly_measured")] : []),
+    ...(off ? [t("journey.goal.days_off", { count: off })] : []),
+  ].join(" · ");
 }
 
 export function progressLabel(progress: JourGoalProgressGetRes, day: string) {

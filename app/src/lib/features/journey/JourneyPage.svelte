@@ -59,6 +59,9 @@
       loading: boolean;
       busy: boolean;
       openToolset: () => void;
+      // Nhật ký đang tắt ghi ở Thư viện hay ở Truyện này; lối bật lại (phiếu P-F51, phần 2).
+      recordingOff: "library" | "story" | null;
+      openRecording: () => void;
       showUndo: (request: ToastRequest) => void;
     };
     // Trong tab của Soạn thảo: không có đầu trang, Esc do Soạn thảo lo (A1.2 #119).
@@ -380,6 +383,15 @@
             {/snippet}
           </EmptyState>
         {/if}{/if}
+      {#if live?.recordingOff}
+        <div class="recording-off" role="status">
+          <span>{t(`journey.recording_off.${live.recordingOff}`)}</span>
+          <Button
+            label={t("journey.recording_off.open")}
+            onclick={live.openRecording}
+          />
+        </div>
+      {/if}
       <div class="tools">
         <Dropdown
           label={t("journey.filter.scope")}
@@ -506,6 +518,7 @@
     stroke-linejoin: round;
   }
 
+  .recording-off,
   .tools,
   .period,
   .only-day,
@@ -523,6 +536,12 @@
 
   .period,
   .only-day {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
+  .recording-off {
+    margin-block-end: var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
   }

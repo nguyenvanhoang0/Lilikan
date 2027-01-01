@@ -408,3 +408,77 @@ test("the goal button shares the row of the journey sections", async ({
     }),
   );
 });
+
+// Nghiệm thu P-F51, HD-418: từ vùng viết có hai lối mở thẳng hộp «Mục tiêu viết…».
+for (const way of ["menu", "palette"])
+  test(`the goal dialog opens from the writing area by ${way}`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    if (way === "menu") {
+      await button(page, "Lệnh của tài liệu").click();
+      await page
+        .getByRole("menuitem", { name: "Mục tiêu viết…", exact: true })
+        .click();
+    } else {
+      await openPalette(page, "muc tieu");
+      await expect(
+        page.locator("dialog[open] [role=option]").first(),
+      ).toContainText("Mục tiêu viết…");
+      await page.keyboard.press("Enter");
+    }
+    const dialog = page.getByRole("dialog", { name: "Mục tiêu viết" });
+    await expect(dialog.getByLabel("Số tiếng mỗi ngày")).toBeFocused();
+    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+    // Đóng rồi sang tab khác và quay lại thì hộp không tự mở nữa.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await strip(page).getByRole("tab").first().click();
+    await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+    await expect(journeyScope(page)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  });
+
+// Nghiệm thu P-F51, Hợp đồng: danh sách Phiên đọc lại mỗi lần tab hiện ra, kể cả trong cùng ngày.
+test("the session list is read again when the journey tab comes back", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  await expect(journeyScope(page)).toBeVisible();
+  const reads = () =>
+    page.evaluate(
+      () =>
+        globalThis.lilikanSample.calls.filter(
+          ({ command }) => command === "jourSessionList",
+        ).length,
+    );
+  const before = await reads();
+  await strip(page).getByRole("tab").first().click();
+  await expect(writing(page)).toBeVisible();
+  await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+  await expect.poll(reads).toBeGreaterThan(before);
+});
+
+// Nghiệm thu P-F51, phần 2 ca 4.
+test("turning the journey tool off says the journal is still written", async ({
+  page,
+}) => {
+  await page.goto("/#/p/toolset?scope=new-story");
+  const note = page.getByText("Nhật ký vẫn được ghi.", { exact: false });
+  const tool = page.getByRole("switch", {
+    name: "Hành trình viết",
+    exact: true,
+  });
+  const preview = page.locator("dialog[open]");
+  // Cấu hình mẫu tắt sẵn: bật thì không có câu này, tắt mới có.
+  await tool.click();
+  await expect(preview).toBeVisible();
+  await expect(note).toHaveCount(0);
+  await button(preview, "Áp thay đổi").click();
+  await expect(preview).toHaveCount(0);
+  await tool.click();
+  await expect(note).toBeVisible();
+  await page.getByRole("link", { name: "Mở Cài đặt › Dữ liệu" }).click();
+  await expect(page).toHaveURL(/#\/settings\/data$/);
+});

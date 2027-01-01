@@ -1,4 +1,4 @@
-import type { JourGoalProgressGetRes } from "../lib/types/gen/JourGoalProgressGetRes";
+import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
 
 // Tổng đã đo từ đầu kỳ tới `today`. `null` khi hôm nay tạm dừng hoặc chưa ngày nào có số: «chưa đo» không đọc thành 0.
 // `partial` khi có ngày đã qua thiếu số vì tắt ghi hay thiếu căn cứ; ngày tạm dừng không tính là thiếu.

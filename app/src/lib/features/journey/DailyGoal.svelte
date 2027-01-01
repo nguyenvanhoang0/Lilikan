@@ -9,14 +9,20 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
-  import { localDay, addDays } from "./journey";
-  import { dayLabel, formatNumber, goalMessage, progressLabel } from "./labels";
+  import { localDay, nextPeriodStart } from "./journey";
+  import { dayLabel, formatNumber, goalLineText, goalMessage } from "./labels";
+  import {
+    goalAnswered,
+    goalAsked,
+    goalOnStatusBar,
+  } from "./goal-request.svelte";
   import {
     storyGoals,
     scheduleTarget,
     SUGGESTED_TARGET,
-    type JourneyGoal,
     type GoalChange,
+    type GoalDraft,
+    type SimpleGoal,
   } from "./goals";
 
   interface Props {
@@ -32,15 +38,15 @@
   let { story, disabled, reason, showUndo, onday, onoff, children }: Props =
     $props();
   const app = appCommands();
-  let goals = $state.raw<readonly JourneyGoal[]>();
+  let goals = $state.raw<readonly SimpleGoal[]>();
   let line = $state("");
   let failed = $state(false);
   let saving = $state(false);
   let alive = true;
   let today = $state(localDay(Date.now()));
   type Form = {
-    goals: readonly JourneyGoal[];
-    text?: string;
+    goals: readonly SimpleGoal[];
+    draft?: GoalDraft;
     error?: string;
     retry?: () => void;
   };
@@ -72,7 +78,7 @@
           : null;
       if (token !== generation) return;
       goals = daily;
-      line = progress ? progressLabel(progress, day) : "";
+      line = progress ? goalLineText(daily[0], progress, day) : "";
       failed = false;
     } catch {
       if (token === generation) {
@@ -98,6 +104,12 @@
     if (today !== localDay(now.getTime())) onday();
     void refresh();
   }
+  // Lối vào thẳng hộp (HD-418). Nút mờ thì không mở hộp; lý do đã đứng ở nút.
+  $effect(() => {
+    if (!goalAsked() || !goals || saving || form) return;
+    goalAnswered();
+    if (!disabled) form = { goals };
+  });
   onMount(() => {
     wake();
     return () => {
@@ -106,7 +118,11 @@
       globalThis.clearTimeout(timer);
     };
   });
-  function closed(change: GoalChange | null, text: string, resending: boolean) {
+  function closed(
+    change: GoalChange | null,
+    draft: GoalDraft,
+    resending: boolean,
+  ) {
     const snapshot = form;
     form = undefined;
     if (!snapshot) return;
@@ -123,26 +139,36 @@
     const { goal, kind } = change;
     const date = localDay(Date.now());
     const req = {
-      op_id: kind === "create" ? (goal.goal_id as OpId) : newOpId(),
+      op_id: newOpId(),
       today: date,
       goal_id: goal.goal_id,
     };
     const previous = snapshot.goals[0];
     const target = goal.scheduled?.target ?? goal.target;
+    let created = false;
     const send = async () => {
       if (saving || disabled || !alive) return;
       saving = true;
       try {
-        if (kind === "create")
+        if (kind === "create" || kind === "replace") {
+          // `op_id` là ID mục tiêu: gửi lại sau khi mất phản hồi không thành mục tiêu thứ hai.
           await app.jourGoalCreate({
-            op_id: req.op_id,
+            op_id: goal.goal_id as OpId,
             start_day: date,
             scope: { story },
-            measure: "words",
-            period: "day",
+            measure: goal.measure,
+            period: goal.period_kind,
             target,
-            pin: true,
+            pin: goal.pinned,
           });
+          created = true;
+          if (kind === "replace")
+            await app.jourGoalArchive({
+              ...req,
+              goal_id: change.previous.goal_id,
+            });
+        } else if (kind === "pause" || kind === "resume")
+          await app.jourGoalPausedSet({ ...req, paused: kind === "pause" });
         else if (kind === "archive") await app.jourGoalArchive(req);
         else
           await app.jourGoalTargetSet({ ...req, effective_day: null, target });
@@ -152,9 +178,20 @@
         // Gửi lại đúng cả ngày và số, kể cả sau nửa đêm. Lỗi dứt khoát kết thúc lượt này.
         const uncertain =
           !isAppError(e) || e.retry || e.code === "internal.bug";
+        // Mục tiêu mới đã vào kho mà mục tiêu cũ không bỏ được: đọc lại để màn nói đúng kho đang có gì.
+        if (kind === "replace" && created && !uncertain) {
+          await reloadAfterWrite();
+          if (alive)
+            showUndo({
+              message: isAppError(e)
+                ? t("loi." + e.code)
+                : t("loi.internal.bug"),
+            });
+          return;
+        }
         form = {
           goals: snapshot.goals,
-          text,
+          draft,
           error: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
           retry: uncertain ? () => void send() : undefined,
         };
@@ -179,7 +216,7 @@
                         ? { ...previous, target: previous.scheduled.target }
                         : previous,
                       target,
-                      addDays(date, 1),
+                      nextPeriodStart(previous.period_kind, date),
                     ),
             }
           : change;
@@ -187,13 +224,21 @@
         showUndo({
           message: goalMessage(confirmed, date),
           onundo: () => void undo(change, previous, date),
+          ...showWhileWriting(kind),
         });
     };
     void send();
   }
+  // Đặt xong mà thanh trạng thái chưa bật mục này thì thông báo có lối bật (P-F51, ca 6).
+  function showWhileWriting(kind: GoalChange["kind"]) {
+    const bar = goalOnStatusBar();
+    if ((kind !== "create" && kind !== "replace") || !bar || bar.shown())
+      return {};
+    return { onview: () => bar.show(), viewLabel: t("journey.goal.show") };
+  }
   async function undo(
     change: GoalChange,
-    previous: JourneyGoal | undefined,
+    previous: SimpleGoal | undefined,
     date: string,
   ) {
     if (disabled || saving || !alive) return;
@@ -206,15 +251,37 @@
     try {
       if (change.kind === "create") await app.jourGoalArchive(req);
       else if (change.kind === "archive") await app.jourGoalRestore(req);
-      else if (previous) {
+      else if (change.kind === "pause" || change.kind === "resume")
+        await app.jourGoalPausedSet({
+          ...req,
+          paused: change.kind === "resume",
+        });
+      else if (change.kind === "replace") {
+        // Lấy lại mục tiêu cũ trước: hỏng giữa chừng thì còn cả hai, không mất cái nào.
+        await app.jourGoalRestore({
+          ...req,
+          goal_id: change.previous.goal_id,
+        });
+        await app.jourGoalArchive({ ...req, op_id: newOpId() });
+      } else if (previous) {
         const target = previous.scheduled?.target ?? previous.target;
         await app.jourGoalTargetSet({ ...req, target, effective_day: null });
-        if (alive && req.today !== date)
+        const { measure, period_kind: period } = previous;
+        if (
+          alive &&
+          nextPeriodStart(period, req.today) !== nextPeriodStart(period, date)
+        )
           showUndo({
-            message: t("journey.goal.undo_later", {
-              count: formatNumber(target),
-              day: dayLabel(addDays(req.today, 1), req.today),
-            }),
+            message: t(
+              period === "week"
+                ? "journey.goal.undo_later_week"
+                : "journey.goal.undo_later",
+              {
+                count: formatNumber(target),
+                unit: t(`journey.goal.unit.${measure}`),
+                day: dayLabel(nextPeriodStart(period, req.today), req.today),
+              },
+            ),
           });
       }
     } catch (e) {
@@ -259,7 +326,7 @@
     {today}
     suggested={SUGGESTED_TARGET}
     onclosed={closed}
-    initial={form.text}
+    initial={form.draft}
     error={form.error}
     readonly={disabled}
     retry={!!form.retry}

@@ -1103,7 +1103,24 @@ export function sampleCommands(
     if (!item) fail("notfound.object");
     return item;
   }
-  // Cầu mẫu chỉ phục vụ ô tiếng mỗi ngày. Đọc không chốt đoạn đã hẹn.
+  // Kỳ của lõi: tuần từ thứ Hai tới Chủ nhật, tháng theo lịch.
+  function goalDays({ period }: JourGoal, day: string): string[] {
+    const at = new Date(`${day}T00:00:00Z`);
+    const shift = (days: number) => at.setUTCDate(at.getUTCDate() + days);
+    if (period === "week") shift(-((at.getUTCDay() + 6) % 7));
+    else if (period === "month") at.setUTCDate(1);
+    const month = at.getUTCMonth();
+    const days: string[] = [];
+    do {
+      days.push(at.toISOString().slice(0, 10));
+      shift(1);
+    } while (
+      (period === "week" && days.length < 7) ||
+      (period === "month" && at.getUTCMonth() === month)
+    );
+    return days;
+  }
+  // Đọc không chốt đoạn đã hẹn.
   function goalAt(goal: JourGoal, day: string): JourGoal {
     return goal.state === "active" &&
       goal.waiting &&
@@ -1309,20 +1326,20 @@ export function sampleCommands(
       })),
     jourGoalProgressGet: ({ goal_id, day }) =>
       libraryRead(() => {
-        const { target, state } = goalAt(goalById(goal_id), day);
-        const paused = state === "paused";
+        const goal = goalAt(goalById(goal_id), day);
+        const { target } = goal;
+        const paused = goal.state === "paused";
+        const days = goalDays(goal, day);
         return {
-          start_day: day,
-          end_day: day,
+          start_day: days[0] ?? day,
+          end_day: days.at(-1) ?? day,
           target,
-          days: [
-            {
-              day,
-              segment_target: target,
-              value: paused ? null : 0,
-              status: paused ? ("paused" as const) : ("measured" as const),
-            },
-          ],
+          days: days.map((item) => ({
+            day: item,
+            segment_target: target,
+            value: paused ? null : 0,
+            status: paused ? ("paused" as const) : ("measured" as const),
+          })),
         };
       }),
     jourGoalCreate: ({ op_id, measure, period, scope, target, pin }) =>
@@ -1344,7 +1361,7 @@ export function sampleCommands(
     jourGoalTargetSet: ({ op_id, goal_id, target, today, effective_day }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
-        const next = new Date(today);
+        const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
         Object.assign(goal, goalAt(goal, today), {
           waiting: {
@@ -1352,6 +1369,15 @@ export function sampleCommands(
             start_day: effective_day ?? next.toISOString().slice(0, 10),
           },
         });
+        return {};
+      }),
+    jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
+      once(op_id, () => {
+        const goal = goalById(goal_id);
+        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
+        if (!paused)
+          Object.assign(goal, goalAt({ ...goal, state: "active" }, today));
+        goal.state = paused ? "paused" : "active";
         return {};
       }),
     jourGoalArchive: ({ op_id, goal_id }) =>

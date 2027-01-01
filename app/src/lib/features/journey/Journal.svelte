@@ -41,6 +41,7 @@
     writing = $state(false),
     loading = $state(false);
   let message = $state("");
+  let recordingOff = $state<"library" | "story" | null>(null);
   let retry = $state<(() => void) | null>(null);
   let page = $state<{ focusHeading: () => void }>();
   let failure = $state<HTMLDivElement>();
@@ -74,6 +75,56 @@
     void refocus();
   }
 
+  // Khoảng tắt ở Thư viện phủ mọi Truyện. Đọc lỗi thì không báo gì, phần khác của màn vẫn dùng được.
+  async function readRecording(id: StoryId) {
+    const on = async (target: { kind: "story"; id: StoryId } | null) =>
+      (await app.cfgLocalGet({ key: "journal.enabled", target })).value !==
+      false;
+    try {
+      const next = !(await on(null))
+        ? "library"
+        : !(await on({ kind: "story", id }))
+          ? "story"
+          : null;
+      if (alive) recordingOff = next;
+    } catch {
+      if (alive) recordingOff = null;
+    }
+  }
+
+  // Tab hiện ra lại thì đọc lại phiên, kể cả trong cùng ngày; danh sách đang có vẫn đứng yên tới khi đọc xong.
+  async function reappear() {
+    if (!data || failed || loading) return;
+    void readRecording(data.story_id as StoryId);
+    const today = localDay(Date.now());
+    if (data.today !== today) return void change(period);
+    const token = version;
+    try {
+      const sessions = await journal.sessions(today, period);
+      if (token === version && data) {
+        seen = new SvelteSet();
+        data = { ...data, sessions };
+      }
+    } catch {
+      // Lượt đọc ngầm hỏng thì giữ danh sách đang có.
+    }
+  }
+
+  // Tab khuất của Soạn thảo vẫn gắn và mang `inert`; bỏ `inert` là tab vừa hiện ra.
+  let host = $state<HTMLDivElement>();
+  $effect(() => {
+    const panel = host?.closest('[role="tabpanel"][data-panel]');
+    if (!panel) return;
+    let hidden = panel.hasAttribute("inert");
+    const observer = new globalThis.MutationObserver(() => {
+      const now = panel.hasAttribute("inert");
+      if (hidden && !now) void reappear();
+      hidden = now;
+    });
+    observer.observe(panel, { attributeFilter: ["inert"] });
+    return () => observer.disconnect();
+  });
+
   async function load() {
     version++;
     loading = false;
@@ -98,6 +149,7 @@
         journal.milestones(),
       ]);
       off = !enabled;
+      void readRecording(result.story.story_id);
       seen = new SvelteSet();
       data = {
         today,
@@ -255,6 +307,7 @@
     <Button label={t("journey.retry")} onclick={() => void reread()} />
   </div>
 {:else if data}
+  <div hidden bind:this={host}></div>
   {#if message}<p role="alert">{message}</p>{/if}{#if retry}<Button
       label={t("journey.retry")}
       onclick={retryWrite}
@@ -293,8 +346,12 @@
             app.navigate({
               page: "feature",
               id: "toolset",
-              params: new URLSearchParams({ story: current.story_id }),
+              // Lõi hỏi `jour.goal` ở Thư viện, nên bật lại ở «Mặc định cho Truyện mới» (P-F51, ca 8b).
+              params: new URLSearchParams({ scope: "new-story" }),
             }),
+          recordingOff,
+          openRecording: () =>
+            app.navigate({ page: "settings", group: "data" }),
           loading,
           busy: writing || !!retry,
         }}

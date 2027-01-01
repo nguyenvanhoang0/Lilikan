@@ -6,7 +6,7 @@ import { localDay } from "../lib/features/journey/journey";
 import { formatNumber, progressLabel } from "../lib/features/journey/labels";
 import { t } from "../lib/i18n/translate";
 import type { StoryId } from "../lib/types/gen/StoryId";
-import { periodCount } from "./period-count";
+import { periodCount } from "../lib/features/journey/period-count";
 import { pickTodayGoal } from "./pick-goal";
 
 // `null` khi tắt Hành trình viết hoặc không có mục tiêu nào hợp.

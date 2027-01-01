@@ -291,7 +291,7 @@ const goal = {
   pinned: true,
   created_utc_ms: 0,
 };
-test("counts only daily goals of this story", async ({ page: p }) => {
+test("counts only the goals of this story", async ({ page: p }) => {
   const goals = [
     goal,
     { ...goal, goal_id: "b" },
@@ -308,7 +308,7 @@ test("counts only daily goals of this story", async ({ page: p }) => {
   await p.goto(url);
   await open(p).click();
   await expect(
-    p.getByText("Truyện này đang có 2 mục tiêu ngày, chưa sửa được ở đây"),
+    p.getByText("Truyện này đang có 2 mục tiêu, chưa sửa được ở đây"),
   ).toBeVisible();
   await expect(button(p, "Mở Hành trình viết › Mục tiêu")).toHaveCount(0);
   await expect(today(p)).toHaveCount(0);
