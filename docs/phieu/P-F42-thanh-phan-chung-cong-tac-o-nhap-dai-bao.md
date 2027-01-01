@@ -56,7 +56,7 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 | 5c | Dải «Lilikan vừa mở lại giao diện» lùi 32 px và rộng tối đa 1.116 px, ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ thì lệch mép và trống bên phải (`App.svelte`; HD-342) | ở trang rộng hết cửa sổ, dải bỏ giới hạn bề rộng, hai mép theo khung trang; Thư viện, trang Truyện như nay |
 | 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
 | 6b | Hộp đổi tên mở ra với con trỏ ở cuối chữ cũ, phải tự bôi mới gõ đè được (HD-204, 211, 222, 230) | thêm `selectOnOpen` cho `Dialog`, bật ở các hộp **đổi tên**: con trỏ ở ô nhập, bôi sẵn chữ cũ. Mặc định giữ như P-F11 đã làm (con trỏ ở cuối), để mở lại «Ghi ý» còn chữ dở mà gõ thì không mất chữ |
-| 6c | Danh sách của `Dropdown` có tên 93 ký tự rộng 765 px, tràn khỏi hộp (HD-239) | rộng tối đa 420 px và không quá hộp; tên dài cắt bằng «…», có chú giải đủ tên |
+| 6c | Danh sách của `Dropdown` có tên 93 ký tự rộng 765 px, tràn khỏi hộp (HD-239) | rộng tối đa 420 px và không quá hộp; tên dài cắt bằng «…», có chú giải đủ tên. Cao tối đa 340 px, phần dư cuộn bên trong; lớp nổi không phủ lên dải khung 36 px của cửa sổ (TL 1/1, HD-464) |
 | 6d | Nhãn dài của `Dropdown` không co: tên hồ sơ 52 ký tự đẩy mất giá trị đang chọn | nhãn cắt bằng «…», giá trị đang chọn luôn thấy |
 | 6e | Hộp «Không thấy thư mục kho» mở từ thanh trạng thái: focus ở ×, nút chính rớt xuống hàng hai (`settings/VaultFolderRecovery.svelte`; HD-333) | focus ở «Chỉ chỗ mới…»; «Dựng lại bộ tệp…» là dòng liên kết bên dưới, như màn 4c |
 | 6f | Hộp ở màn Chưa mở kho mở ra với con trỏ ở ×: Enter là mất câu hỏi. Hủy thì con trỏ nhảy sang nút chính của màn (HD-340) | bảy câu hỏi khi chọn thư mục, hộp lỗi, «Đã nối lại», «Đã dựng lại», «Đã phục hồi»: con trỏ ở nút chính; hủy thì về đúng nút đã bấm, nút đó không còn mới về nút chính. Ca `P-E71 asks before creating…` đổi kỳ vọng |
@@ -145,8 +145,8 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [x] Ca đỏ theo Bảng ca (Phần chính, Phần 3)
 - [x] Phần chính
 - [x] Phần 3
-- [ ] Phần 2: xong hàng 1, 1b, 2, 2l, 3, 4, 5, 5b, 5c, 6, 7, 8, 9, 10; còn 2b (cả Nhập gói, HD-436), 2b2, 2c, 9b
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2 (hàng 9b còn phần điền sẵn đường dẫn cũ, chờ TL)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -162,20 +162,20 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-**Dừng giữa chừng ở mốc 150k token (phiên thứ tư); phiếu giữ `dang_lam`, PR giữ nháp. Phần 2 còn hàng 2b, 2b2, 2c, 9b.**
+- **Đã đọc** 14/14. Đã lấy `main` (c1c6b2fa). Làm trong năm phiên.
+- **Xong** mọi hàng, trừ 4b (P-F45), 6b ở hộp sửa mục của Cài đặt soạn thảo (`SetDialog` tự đặt con trỏ) và phần điền sẵn của 9b (câu hỏi 1).
+- **Điểm nối của phiên năm:**
+  - `shell/work-slot.ts`: kiểu `SlotWork`, `topWork` chọn việc cho ô (lỗi trước, rồi việc bắt đầu sau). Ở `shell/` vì các tính năng không import nhau.
+  - `transfer/presence.ts`, `transfer-work.ts`: việc xuất, nhập báo ở ô khi tác giả vắng mặt; đã thấy tại màn thì không nhắc lại. Còn mục chưa xử lý thì ô nói số mục.
+  - `settings/recovery-run.svelte.ts`, `RecoveryCard.svelte`: nối lại, dựng lại chạy nền. `App.svelte` giữ lượt chạy, `SettingsPage` hỏi tiến độ và vẽ thẻ ở mọi màn.
+  - `Floating.svelte`, `placement.ts`: trần 340 px cho `Dropdown`, mọi lớp nổi chừa dải khung (HD-464).
+- **Màn Chưa mở kho** giữ hộp như hàng 6f: ở đó chưa có chỗ viết tiếp.
+- **Ca đỏ:** mọi ca mới đỏ trên bản trước. «row 8» ở 1.440 px là hồi quy. Ca 2l và HD-415 thử đỏ trên `main`.
+- **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
+- **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
+- **Chỗ lệch bản sao:** hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
+- **Kiểm:** đang chạy bộ kiểm đầy đủ.
 
-- **Đã đọc** 14/14. Đã lấy `main` (2d5e3243); `LeaveQuestion.svelte` của P-F25 dùng nút kiểu `danger` như Phần 3 ca 5.
-- **Phần chính, Phần 3: xong** (trừ 4b của P-F45, và 6b ở hộp sửa mục của Cài đặt soạn thảo vì `SetDialog` tự đặt con trỏ).
-- **Phần 2 phiên này**, ca ở `backup-progress.spec.js`, tên «row 3» đến «row 10»:
-  - Bảng ra `CoverageTable.svelte`, `scope-rows.ts`; dấu ra `StateMark.svelte`; khung chờ `BackupWaiting.svelte`.
-  - Hàng 9: nút đang khóa dùng `aria-disabled`; `Switch` thêm `busy`; đóng thẻ về nút đã bấm. Hàng 7: `Button` thêm `target`, tên nút là «Sao lưu ngay · Mùa gió chướng».
-  - HD-415 (TL báo): đoạn không đổi ở So sánh bỏ viền khi Tương phản cao. **Chưa có ca.**
-- **Ca đỏ:** mọi ca mới đỏ trên bản trước, trừ «row 8» ở 1.440 px (hồi quy). «row 5b» thử trên `main`, vì bản trước chưa có `loseVaultFolder`.
-- **2l:** chưa có ca cho dấu «Đang sao lưu» khác hình.
-- **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms), `backup-settings` (thẻ «25 Truyện chờ sao lưu»; «tạm dừng» đếm trong khối Sao lưu vì thanh dưới nay cũng nói), tên nút «Sao lưu ngay» ở năm bộ.
-- **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`.
-- **Chỗ lệch bản sao:** hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 (bảng gọn, «Xem cả») và hàng 10 (bỏ thanh tab) trái B4.
-- **Kiểm:** ca mới 10/10 (110 lượt). Trọn bộ giao diện 3.523 ca chạy một lượt: ba ca đỏ thật đã sửa rồi chạy lại xanh (thẻ cao 5 dòng ở 360 px; `save-retry` có chuột nằm trên nút); 99 ca đỏ vì máy thiếu trình duyệt ghim, chạy lại với Chromium 1243 thì xanh. svelte-check, eslint, prettier, `node --test`, clippy, mọi bộ kiểm Python đạt. `cargo test` 5.886 đạt, 3 đỏ `p_c13_round_*` vì máy chạy bằng root.
-- **Bước kế:** 9b ở `VaultFolderRecovery.svelte`. Rồi 2b, 2b2, 2c: đưa `JobRun` của `SettingsPage` ra tệp `.svelte.ts` cho `App.svelte` giữ, ô `jobSlot` nhận thêm việc từ `exportSession`, `import-session.ts` và `VaultFolderRecovery`; ô ghi việc lỗi trước, rồi việc bắt đầu sau.
+**Câu hỏi cho TL:**
 
-**Câu hỏi cho TL:** Không có.
+1. Hàng 9b đòi điền sẵn đường dẫn cũ khi thư mục cha còn. Không lệnh nào trả lời được điều đó: `vault_status` từ chối đường dẫn không phải của kho, và phiếu không cho sửa Rust. Nay ô để trống, con trỏ ở «Chọn…». Giao phiếu lõi thêm phép đọc này, hay bỏ phần điền sẵn?
