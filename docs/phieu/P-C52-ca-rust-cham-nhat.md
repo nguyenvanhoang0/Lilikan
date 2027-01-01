@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)). [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
