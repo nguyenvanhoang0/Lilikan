@@ -9,11 +9,14 @@ import {
   type NameMatch,
   type NamedText,
 } from "./names";
+import { wordPairs } from "./pairs";
 import {
   densestCluster,
   PHRASE_COUNT,
   repeatedPhrases,
   repeatedWords,
+  type Candidate,
+  type Occurrence,
 } from "./repeats";
 import { sentenceSpans } from "./sentences";
 import { PARAMS } from "../../types/gen/params";
@@ -87,6 +90,8 @@ export interface CheckInput {
   readonly limits: CheckLimits | null;
   readonly names?: readonly NamedText[];
   readonly dismissals?: readonly Dismissal[];
+  // Loại báo tác giả đã tắt: cụm từ đã tắt thì không che các tiếng của nó.
+  readonly off?: readonly CheckKind[];
 }
 
 // Số tiếng đầu câu hiện ở dòng báo câu dài, theo A0.
@@ -125,6 +130,7 @@ function parse(source: readonly CheckParagraph[]): ParsedText {
       capital: isCapital(paragraph.text.slice(start, end)),
       sentence: -1,
       plain: false,
+      name: false,
     }));
     if (!paragraph.heading) {
       let at = 0;
@@ -180,39 +186,101 @@ function totalsOf(parsed: ParsedText): CheckTotals {
 const unique = <T>(values: readonly T[]): T[] => [...new Set(values)];
 
 // Khóa lưu trong kho có độ dài tối đa: cụm từ dài hơn thì nhớ theo phần đầu.
-export const repeatKey = (text: string): string =>
-  [...`repeat:${text}`].slice(0, PARAMS.kiem_tra.bo_qua_khoa_toi_da).join("");
+const REPEAT = "repeat:";
+export const repeatKey = (text: string): string => {
+  const limit = PARAMS.kiem_tra.bo_qua_khoa_toi_da;
+  const key = REPEAT + text;
+  // Số ký tự không bao giờ quá độ dài chuỗi: khóa ngắn, tức gần như mọi khóa, không phải tách.
+  return key.length <= limit ? key : [...key].slice(0, limit).join("");
+};
+
+// Điều đã bỏ qua: khóa bỏ ở cả bài, và các đoạn đã bỏ của từng khóa «Chỗ này».
+const NOTHING: ReadonlySet<string> = new Set();
+
+class DismissedWords {
+  readonly #everywhere = new Set<string>();
+  readonly #here = new Map<string, Set<string>>();
+
+  constructor(dismissals: readonly Dismissal[]) {
+    for (const { key, scope, paragraphIds = [] } of dismissals)
+      if (scope === "here")
+        this.#here.set(
+          key,
+          new Set([...(this.#here.get(key) ?? []), ...paragraphIds]),
+        );
+      else this.#everywhere.add(key);
+  }
+
+  // Bỏ mọi tiếng của một từ hai tiếng cũng là bỏ từ đó, ở những đoạn mà các tiếng cùng bị bỏ.
+  everywhere(text: string, parts: readonly string[] = []): boolean {
+    if (this.#everywhere.size === 0) return false;
+    return (
+      this.#everywhere.has(repeatKey(text)) ||
+      (parts.length > 0 && parts.every((part) => this.everywhere(part)))
+    );
+  }
+
+  here(text: string, parts: readonly string[] = []): ReadonlySet<string> {
+    if (this.#here.size === 0) return NOTHING;
+    const own = this.#here.get(repeatKey(text)) ?? NOTHING;
+    const shared = parts
+      .flatMap((part) => [...this.here(part)])
+      .filter((paragraph) =>
+        parts.every(
+          (part) => this.everywhere(part) || this.here(part).has(paragraph),
+        ),
+      );
+    return shared.length === 0 ? own : new Set([...own, ...shared]);
+  }
+
+  // Từ hai tiếng đã bỏ qua: vẫn che hai tiếng của nó khi không còn đủ số lần báo.
+  get pairs(): ReadonlySet<string> {
+    return new Set(
+      [...this.#everywhere, ...this.#here.keys()]
+        .filter((key) => key.startsWith(REPEAT))
+        .map((key) => key.slice(REPEAT.length))
+        .filter((text) => text.split(" ").length === 2),
+    );
+  }
+}
 
 function repeatsOf(
   parsed: ParsedText,
+  language: CheckLanguage,
   limits: CheckLimits,
   dismissals: readonly Dismissal[],
-  functionWords: ReadonlySet<string>,
+  off: readonly CheckKind[],
 ): RepeatFinding[] {
-  const everywhere = new Set<string>();
-  const here = new Map<string, Set<string>>();
-  for (const { key, scope, paragraphIds = [] } of dismissals)
-    if (scope === "here")
-      here.set(key, new Set([...(here.get(key) ?? []), ...paragraphIds]));
-    else everywhere.add(key);
-  const candidates = [
-    ...repeatedPhrases(parsed.tokens, limits.repeatWindow),
-    ...repeatedWords(parsed.tokens, limits.repeatCount, functionWords),
-  ];
+  const { tokens } = parsed;
+  const { repeatCount, repeatWindow } = limits;
+  const dismissed = new DismissedWords(dismissals);
   const findings: (RepeatFinding & { index: number })[] = [];
-  for (const { key: text, phrase, occurrences } of candidates) {
-    const key = repeatKey(text);
-    if (everywhere.has(key)) continue;
-    const cluster = densestCluster(
-      occurrences,
-      phrase ? PHRASE_COUNT : limits.repeatCount,
-      limits.repeatWindow,
-      here.get(key),
-    );
-    if (!cluster) continue;
+  // Tiếng đã thuộc một cụm hay từ hai tiếng đang báo hoặc đã bỏ qua thì không báo riêng.
+  const covered = new Uint8Array(tokens.length);
+  const report = (
+    candidate: Candidate,
+    minimum: number,
+    parts?: readonly string[],
+  ): void => {
+    const { key: text, phrase, occurrences } = candidate;
+    const cover = (own: readonly Occurrence[]) => {
+      for (const { index, length } of own)
+        covered.fill(1, index, index + length);
+    };
+    if (dismissed.everywhere(text, parts)) {
+      cover(occurrences);
+      return;
+    }
+    const here = dismissed.here(text, parts);
+    const cluster = densestCluster(occurrences, minimum, repeatWindow, here);
+    if (!cluster) {
+      cover(occurrences.filter(({ range }) => here.has(range.paragraphId)));
+      return;
+    }
+    cover(occurrences);
     const index = cluster[0].index;
     findings.push({
-      key,
+      key: repeatKey(text),
       text,
       phrase,
       count: cluster.length,
@@ -222,6 +290,30 @@ function repeatsOf(
       places: cluster.flatMap(({ place }) => place?.() ?? []),
       index,
     });
+  };
+
+  if (!off.includes("phrase_repeat"))
+    for (const phrase of repeatedPhrases(tokens, repeatWindow))
+      report(phrase, PHRASE_COUNT);
+  if (language === "vi")
+    for (const pair of wordPairs(tokens, repeatCount, dismissed.pairs)) {
+      const free = pair.occurrences.filter(
+        ({ index }) => !covered[index] && !covered[index + 1],
+      );
+      report({ ...pair, occurrences: free }, repeatCount, pair.parts);
+    }
+  for (const word of repeatedWords(
+    tokens,
+    repeatCount,
+    FUNCTION_WORDS[language],
+  )) {
+    const free = word.occurrences.filter(({ index, length }) => {
+      for (let at = index; at < index + length; at += 1)
+        if (!covered[at]) return true;
+      return false;
+    });
+    if (free.length >= repeatCount)
+      report({ ...word, occurrences: free }, repeatCount);
   }
   findings.sort((a, b) => b.count - a.count || a.index - b.index);
   const seen = new Set<string>();
@@ -356,6 +448,7 @@ export function checkText({
   limits,
   names = [],
   dismissals = [],
+  off = [],
 }: CheckInput): CheckReport {
   const parsed = parse(paragraphs);
   const matches = findNames(parsed.byParagraph.values(), names);
@@ -371,7 +464,7 @@ export function checkText({
   const dismissed = new Set(dismissals.map(({ key }) => key));
   return {
     ...report,
-    repeats: repeatsOf(parsed, limits, dismissals, functionWords),
+    repeats: repeatsOf(parsed, language, limits, dismissals, off),
     lengths: withUniqueKeys([
       ...longSentences(parsed.sentences, limits.sentenceOver),
       ...longParagraphs(parsed, limits.paragraphOver),

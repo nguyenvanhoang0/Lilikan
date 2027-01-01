@@ -8,12 +8,14 @@ use lilikan_core::{
         m10_tr::{
             self, CreateTranslationReq, RecordReviewReq, SetSourceReq, TrDraftListReq,
             TrDraftListRes, TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes,
-            TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrTermListReq,
-            TrTermListRes, TrTermMissingListReq, TrTermMissingListRes, TrTermRemoveReq,
-            TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes, TrTermStatusSetReq, TrTermStatusSetRes,
-            TrTranslationCreateRes, TrTranslationListReq, TrTranslationListRes, create_translation,
-            list_sources, list_translations, list_unlinked_drafts, record_review, set_source,
-            undo_review,
+            TrSourceClearReq, TrSourceClearRes, TrSourceClearUndoReq, TrSourceClearUndoRes,
+            TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrStoryStatusReq,
+            TrStoryStatusRes, TrTermListReq, TrTermListRes, TrTermMissingListReq,
+            TrTermMissingListRes, TrTermRemoveReq, TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes,
+            TrTermStatusSetReq, TrTermStatusSetRes, TrTranslationCreateRes, TrTranslationListReq,
+            TrTranslationListRes, clear_source, create_translation, list_sources,
+            list_translations, list_unlinked_drafts, record_review, set_source, story_status,
+            undo_clear_source, undo_review,
         },
     },
 };
@@ -48,6 +50,7 @@ pub(crate) fn tr_source_set(
     let source_binding_id = set_source(
         &session.vault,
         &SetSourceReq {
+            op_id: req.op_id,
             context_id: req.context_id,
             translated_doc_id: req.translated_doc_id,
             translated_version_id: req.translated_version_id,
@@ -71,6 +74,45 @@ pub(crate) fn tr_source_list(
     let session = state.session()?;
     let versions = list_sources(&session.vault, req.context_id, req.doc_id)?;
     Ok(TrSourceListRes { versions })
+}
+
+/// Bỏ đánh dấu bản dịch cho cả tài liệu. Gửi lại cùng `op_id` trả cùng kết quả.
+#[tauri::command]
+pub(crate) fn tr_source_clear(
+    state: State<'_, AppState>,
+    req: TrSourceClearReq,
+) -> Result<TrSourceClearRes, AppError> {
+    let session = state.session()?;
+    let res = clear_source(&session.vault, &req, utc_now_ms()?)?;
+    session.automatic.note_saved(DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    });
+    Ok(res)
+}
+
+/// Hoàn tác lượt bỏ đánh dấu.
+#[tauri::command]
+pub(crate) fn tr_source_clear_undo(
+    state: State<'_, AppState>,
+    req: TrSourceClearUndoReq,
+) -> Result<TrSourceClearUndoRes, AppError> {
+    let session = state.session()?;
+    let (context_id, res) = undo_clear_source(&session.vault, &req, utc_now_ms()?)?;
+    session.automatic.note_saved(DocTarget {
+        context_id,
+        doc_id: res.doc_id,
+    });
+    Ok(res)
+}
+
+/// Trạng thái dịch của mọi Chương. Chạy ngoài luồng cửa sổ vì đọc cả Truyện.
+#[tauri::command(async)]
+pub(crate) fn tr_story_status(
+    state: State<'_, AppState>,
+    req: TrStoryStatusReq,
+) -> Result<TrStoryStatusRes, AppError> {
+    story_status(&state.session()?.vault, &req)
 }
 
 /// Bản dịch của một Doc gốc. Đọc được khi tính năng tắt và khi kho chỉ đọc.

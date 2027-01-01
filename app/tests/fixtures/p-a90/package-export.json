@@ -1,0 +1,139 @@
+[
+  {
+    "command": "vault_package_export",
+    "req": {
+      "op_id": "$first",
+      "story_id": "$story",
+      "path": "$path",
+      "replace_existing": false
+    },
+    "answer": {
+      "status": "accepted",
+      "job_id": "$first",
+      "path": "$path"
+    }
+  },
+  {
+    "command": "vault_job_status",
+    "req": {
+      "job_id": "$first"
+    },
+    "answer": {
+      "phase": "done",
+      "item_count": 1,
+      "receipt": {
+        "file_name": "goi.lilikan",
+        "size_bytes": "$size"
+      },
+      "error": null
+    }
+  },
+  {
+    "command": "vault_package_export",
+    "req": {
+      "op_id": "$first",
+      "story_id": "$story",
+      "path": "$path",
+      "replace_existing": false
+    },
+    "answer": {
+      "status": "accepted",
+      "job_id": "$first",
+      "path": "$path"
+    }
+  },
+  {
+    "command": "vault_package_export",
+    "req": {
+      "op_id": "$second",
+      "story_id": "$story",
+      "path": "$path",
+      "replace_existing": false
+    },
+    "answer": {
+      "status": "accepted",
+      "job_id": "$second",
+      "path": "$path"
+    }
+  },
+  {
+    "command": "vault_job_status",
+    "req": {
+      "job_id": "$second"
+    },
+    "answer": {
+      "phase": "failed",
+      "item_count": 0,
+      "receipt": null,
+      "error": {
+        "code": "conflict.state",
+        "retry": false,
+        "fields": [
+          {
+            "field": "goi.lilikan",
+            "reason_key": "exists"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "command": "vault_job_folder_show",
+    "req": {
+      "job_id": "$second"
+    },
+    "answer": {
+      "code": "conflict.state"
+    }
+  },
+  {
+    "command": "vault_package_export",
+    "req": {
+      "op_id": "$third",
+      "story_id": "$story",
+      "path": "$path",
+      "replace_existing": true
+    },
+    "answer": {
+      "status": "accepted",
+      "job_id": "$third",
+      "path": "$path"
+    }
+  },
+  {
+    "command": "vault_job_status",
+    "req": {
+      "job_id": "$third"
+    },
+    "answer": {
+      "phase": "done",
+      "item_count": 1,
+      "receipt": {
+        "file_name": "goi.lilikan",
+        "size_bytes": "$size"
+      },
+      "error": null
+    }
+  },
+  {
+    "command": "vault_job_folder_show",
+    "req": {
+      "job_id": "$unknown"
+    },
+    "answer": {
+      "code": "notfound.object"
+    }
+  },
+  {
+    "command": "vault_package_export",
+    "req": {
+      "op_id": "$fourth",
+      "story_id": "$story",
+      "path": null,
+      "replace_existing": false
+    },
+    "answer": {
+      "status": "cancelled"
+    }
+  }
+]
