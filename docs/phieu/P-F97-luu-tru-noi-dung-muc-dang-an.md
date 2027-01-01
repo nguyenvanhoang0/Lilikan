@@ -83,9 +83,9 @@
 - **Điểm nối** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md): `Listing.off` và `tool-off.ts` cho lý do theo hàng. Màn Thư viện mới chỉ cần `iconPath` khi đăng ký.
 - **Còn mở** [nợ hình](../phat-trien/no-hinh/P-F97.md). Không có ca so cầu mẫu với lõi: phiếu không Rust, không dùng lệnh mới.
 - **Sửa vòng 1** ([#1875](https://github.com/nguyenvanhoang0/Lilikan/pull/1875)): hai ca cũ làm CI đỏ, chỉ sửa bộ thử. `test-release-build.js` đòi `#/p/probe-real` mở Thư viện đúng tab và giữ tham số, `#/p/probe-first` vẫn là trang riêng. `search-b29.spec.js`: kho giả trả đủ số liệu của thẻ Truyện. Lấy `main` có #1678 và lượt sửa chữ: gỡ xung đột `App.svelte`, `router.ts`; `library-head`, `pending-forms` theo chữ mới.
-- **Đề xuất phiếu sau** Kệ đọc lỗi thì `#/p/wiki`, `#/p/archive`… chỉ hiện lỗi của Kệ, chưa có dải tab; «Thử lại» xong về đúng tab. Người duyệt đề nghị làm ở phiếu riêng: vẽ dải tab khi địa chỉ đã mở một tab.
+- **Đề xuất phiếu sau** Kệ đọc lỗi thì `#/p/wiki`, `#/p/archive`… chưa có dải tab, bấm «Thử lại» mới về đúng tab: vẽ dải tab khi địa chỉ đã mở một tab.
 - **Tiêu hao** Hai phiên; không đo hạn mức.
-- **Câu hỏi cho TL** 1) Lõi cho khôi phục cảnh khi Truyện tắt Timeline mà Quyển của cảnh lại bật; hàng của Lưu trữ không có Quyển của cảnh nên vẫn mờ theo Truyện như phiếu. Có cần lõi trả thêm Quyển không? 2) Dòng Viết tiếp cũng có tên Truyện khi chỗ viết là bản thảo của Truyện: «Viết tiếp · Mùa gió chướng · Bản thảo «…»». Giữ không?
+- **Câu hỏi cho TL** Không còn. TL trả lời 1/1: không thêm Quyển vào hàng Lưu trữ; giữ tên Truyện ở dòng Viết tiếp khi chỗ viết là bản thảo của Truyện.
 
 ### Chỗ lệch bản sao
 
