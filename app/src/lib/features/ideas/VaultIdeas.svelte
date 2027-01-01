@@ -21,6 +21,7 @@
   import { DEFAULT_PAGE_SIZE, LIFECYCLE_FILTERS, USE_FILTERS } from "./ideas";
   import CaptureDialog from "./CaptureDialog.svelte";
   import { captureDesk, readScopes } from "./capture-desk.svelte";
+  import IdeaDraft from "./IdeaDraft.svelte";
   import { IdeaEditor, message } from "./idea-editor.svelte";
   import { useSummaryLine } from "./labels";
   import TagNameDialog from "./TagNameDialog.svelte";
@@ -155,6 +156,49 @@
       !busy &&
       !locked,
   );
+  // Vì sao ý đang mở chỉ xem được; cùng những câu ở đầu cột chi tiết.
+  const blocked = $derived.by(() => {
+    if (readonly) return t("loi.vault.read_only");
+    if (editor?.data.idea.archived) return t("ideas.detail.archived");
+    if (!quick) return t("loi.module.off");
+    return editor?.data.idea.revision_id ? "" : t("ideas.live.legacy");
+  });
+  let usesPanel = $state<{ pick(mode: "share" | "copy"): void }>();
+  let draft = $state<{ start(): Promise<void> }>();
+  // Nơi nhận bản thảo đang tắt Ý tưởng.
+  let draftRefusal = $state("");
+  const ideaCommands = $derived.by(() => {
+    const own = editor?.data.idea.scope_id === library;
+    const reason = (text: string) => (text ? { detail: text } : {});
+    return [
+      {
+        id: "draft",
+        label: t("ideas.draft.open"),
+        disabled: !writable || draftRefusal !== "",
+        ...reason(blocked || draftRefusal),
+      },
+      {
+        id: "copy",
+        label: t("ideas.copy.open"),
+        disabled: !writable || choices.length < 2,
+        ...reason(blocked),
+      },
+      ...(own
+        ? [
+            {
+              id: "share",
+              label: t("ideas.share.open"),
+              disabled: !writable || !stories.length,
+              ...reason(blocked),
+            },
+          ]
+        : []),
+    ];
+  });
+  function runIdeaCommand(id: string) {
+    if (id === "draft") void draft?.start();
+    else usesPanel?.pick(id === "copy" ? "copy" : "share");
+  }
   function failure(error: unknown, again: () => void, target: string) {
     if (isAppError(error) && error.code === "module.off")
       api.features.invalidate();
@@ -386,10 +430,17 @@
     seenVersion = desk.version;
     untrack(() => void load(undefined, items.length));
   });
+  function typingField() {
+    const { activeElement } = globalThis.document;
+    return bodyField && bodyField === activeElement ? bodyField : null;
+  }
+  // Trước khi lấy chữ của ý sang nơi khác (P-F38): chốt cả từ đang ghép rồi lưu. Không lưu được thì ở lại, câu lỗi hiện
+  // dưới ô nội dung như mọi lượt lưu.
+  const settleText = () =>
+    editor?.settle(typingField() ?? undefined) ?? Promise.resolve(true);
   // Cổng lưu chung khi đổi màn, đổi kho, đóng cửa sổ (P-E60): lưu ý đang mở. Chữ ở hộp «Ghi ý» có cổng riêng (P-F11).
   async function drain(closing: boolean): Promise<SaveOutcome> {
-    const { activeElement } = globalThis.document;
-    const field = bodyField && bodyField === activeElement ? bodyField : null;
+    const field = typingField();
     const edited = editor ? editor.settle(field ?? undefined) : true;
     field?.blur();
     if (await edited) return "done";
@@ -514,6 +565,11 @@
   {/if}
 {/snippet}
 
+{#snippet dots()}
+  <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 12h.01M12 12h.01M18 12h.01" />
+  </svg>
+{/snippet}
 {#snippet captureButton()}
   <Button
     label={t("ideas.list.capture")}
@@ -628,9 +684,7 @@
           ]}
           onselect={() => (managing = true)}
         >
-          <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 12h.01M12 12h.01M18 12h.01" />
-          </svg>
+          {@render dots()}
         </MenuButton>
       </span>
     </div>
@@ -728,11 +782,20 @@
             </small>
           {/if}
         </div>
-        <Button
-          label={t("ideas.detail.close")}
-          disabled={busy}
-          onclick={() => void close()}
-        />
+        <span class="end">
+          <MenuButton
+            label={t("ideas.detail.menu")}
+            items={ideaCommands}
+            onselect={runIdeaCommand}
+          >
+            {@render dots()}
+          </MenuButton>
+          <Button
+            label={t("ideas.detail.close")}
+            disabled={busy}
+            onclick={() => void close()}
+          />
+        </span>
       </div>
       {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
@@ -762,6 +825,22 @@
               onclick={() => void edit.flush(true)}
             />{/if}
         </div>{/if}
+      {#key idea.id}
+        <IdeaDraft
+          bind:this={draft}
+          {idea}
+          title={idea.title || (idea.body.split("\n")[0] ?? "")}
+          usedIn={edit.data.used_in}
+          filter={scope}
+          {library}
+          {writable}
+          bind:refusal={draftRefusal}
+          bind:busy
+          settle={settleText}
+          onerror={(error: unknown, retry: () => void) =>
+            failure(error, retry, idea.id)}
+        />
+      {/key}
       <Dropdown
         label={t("ideas.filter.lifecycle")}
         options={lifecycle.slice(1, -1)}
@@ -797,6 +876,7 @@
       {/if}
       {#key idea.id}
         <VaultUses
+          bind:this={usesPanel}
           {idea}
           title={idea.title || (idea.body.split("\n")[0] ?? "")}
           items={places}
@@ -810,7 +890,12 @@
                     choices.find((c) => c.value === idea.scope_id)?.label ?? "",
                 },
               ]}
+          copyPlaces={choices
+            .filter((c) => c.value !== idea.scope_id)
+            .map((c) => ({ id: c.value, label: c.label }))}
+          {library}
           {writable}
+          settle={settleText}
           {reload}
         />
       {/key}
@@ -976,7 +1061,7 @@
   }
 
   /* Cột cuộn chứ không ép các khối con thấp lại. */
-  aside > * {
+  aside > :global(*) {
     flex-shrink: 0;
   }
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G44`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G44`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–306 | 93–306 | 791 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_order.rs` | dòng 1–246 | 1–246 | 969 |
 | 7 | `src-tauri/src/module_hooks.rs` | dòng 1–72 | 1–72 | 267 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 423 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 432 |
 
 ## Mục tiêu
 

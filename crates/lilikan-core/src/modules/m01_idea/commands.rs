@@ -23,6 +23,8 @@ mod review;
 pub use review::*;
 mod sharing;
 pub use sharing::*;
+mod new_draft;
+pub use new_draft::*;
 
 /// Thẻ của một phạm vi.
 #[derive(Serialize, Deserialize, TS)]

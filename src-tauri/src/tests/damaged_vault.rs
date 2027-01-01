@@ -105,7 +105,7 @@ fn setting(app: &Harness, key: &str) -> Value {
 }
 
 /// Ghi đè phần đầu tệp như ổ đĩa hỏng: SQLite không còn nhận ra tệp.
-fn wreck(workspace: &Path) {
+pub(super) fn wreck(workspace: &Path) {
     let mut file = OpenOptions::new()
         .write(true)
         .open(workspace.join("workspace.sqlite3"))

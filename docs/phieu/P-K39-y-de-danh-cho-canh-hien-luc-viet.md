@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K39`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K39`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 30–110 | 30–110 | 283 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 30–110 | 30–110 | 259 |
 | 2 | `docs/phieu/P-G75-nhap-co-y-tuong-vao-truyen-duoc.md` | dòng 28–75 | 28–75 | 1.105 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 577 |
 

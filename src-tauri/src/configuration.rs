@@ -15,6 +15,7 @@ use tauri::State;
 
 use crate::{
     backup::manual::DESTINATION,
+    journal::RECORDING_SETTING,
     state::{AppState, utc_now_ms},
     vault::{machine_settings, recheck_stories},
 };
@@ -61,16 +62,21 @@ pub(crate) fn cfg_local_set(
 ) -> Result<CfgLocalSetRes, AppError> {
     let session = state.session()?;
     let is_destination = req.key == DESTINATION;
+    let is_recording = req.key == RECORDING_SETTING;
+    let target = req.target.map(Into::into);
     let result = configuration::cfg_local_set(
         &session.vault,
         configuration::CfgLocalSetReq {
             op_id: req.op_id,
             key: req.key,
-            target: req.target.map(Into::into),
+            target,
             value: req.value,
         },
         utc_now_ms()?,
     )?;
+    if is_recording && let Some(journal) = &session.journal {
+        journal.setting_changed(&session.editor, &session.vault, target);
+    }
     if is_destination && let Some(destination) = result.value.as_str() {
         session.automatic.destination_saved(destination);
     }

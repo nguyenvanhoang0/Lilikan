@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{OptionalExtension, Row, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
 
 use crate::common::error::AppError;
@@ -137,6 +137,70 @@ pub(super) fn unmeasured_gaps(
              ORDER BY start_utc_ms, gap_id",
         )?;
         let rows = query.query_map(params![kind, id, RECORDING_OFF], read_gap)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn last_recorded_utc_ms(journal: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(journal.query_row(
+        "SELECT max(at) FROM (
+           SELECT max(coalesce(ended_utc_ms, started_utc_ms)) AS at FROM act_sessions
+           UNION ALL SELECT max(end_utc_ms) FROM act_spans)",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+/// Giờ dựng nhật ký. Chỉ nhật ký từng được phục hồi mới có hàng danh tính, và hàng đó cũng lấy từ giờ này.
+fn journal_created_utc_ms(journal: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(journal.query_row(
+        "SELECT coalesce((SELECT created_utc_ms FROM journal_info),
+           (SELECT min(applied_utc_ms) FROM schema_migrations WHERE owner = 'nen' AND seq = 1))",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+pub(super) fn writing_stamp(journal: &Connection) -> Result<String, AppError> {
+    let created = journal_created_utc_ms(journal)?.unwrap_or_default();
+    let (sessions, words): (i64, i64) = journal.query_row(
+        "SELECT count(DISTINCT session_id), coalesce(sum(added + removed), 0) FROM (
+           SELECT session_id, added, removed FROM act_counts
+           UNION ALL SELECT session_id, added, removed FROM act_wiki_counts)
+         WHERE added + removed > 0",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    Ok(format!("{created}:{sessions}:{words}"))
+}
+
+/// Tự dọn theo thiết lập chỉ xóa quãng viết, không xóa phiên, nên thiếu phiên nào cũng là mất.
+pub(super) fn journal_continues(older: &Connection, newer: &Connection) -> Result<bool, AppError> {
+    let created = journal_created_utc_ms(older)?;
+    if created.is_none() || created != journal_created_utc_ms(newer)? {
+        return Ok(false);
+    }
+    let mut kept = newer.prepare("SELECT 1 FROM act_sessions WHERE session_id = ?1")?;
+    let mut sessions = older.prepare("SELECT session_id FROM act_sessions")?;
+    let mut rows = sessions.query([])?;
+    while let Some(row) = rows.next()? {
+        if !kept.exists([row.get::<_, [u8; 16]>(0)?])? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// Khoảng tắt ghi chưa khép, theo từng phạm vi.
+pub(super) fn open_recording_off(vault: &Vault) -> Result<Vec<(String, Uuid)>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT DISTINCT scope_kind, scope_id FROM act_unmeasured
+             WHERE reason_code = ?1 AND end_utc_ms IS NULL",
+        )?;
+        let rows = query.query_map([RECORDING_OFF], |row| {
+            Ok((row.get(0)?, Uuid::from_bytes(row.get(1)?)))
+        })?;
         Ok(rows.collect::<Result<_, _>>()?)
     })
 }

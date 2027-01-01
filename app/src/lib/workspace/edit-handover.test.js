@@ -185,6 +185,7 @@ test("case 1: one session_end for the old doc before the new doc opens", async (
   assert.equal(await desk.take("B"), true);
   assert.deepEqual(desk.log, [
     "settle A",
+    "save A auto",
     "save A session_end",
     "open B",
     "start B",
@@ -221,7 +222,7 @@ test("case 3: a target that cannot open reports there and the old doc writes aga
   desk.log.length = 0;
   desk.type("A");
   assert.equal(await session.endActiveSession(), true);
-  assert.deepEqual(desk.log, ["save A session_end"]);
+  assert.deepEqual(desk.log, ["save A auto", "save A session_end"]);
 });
 
 test("case 3: when the old doc cannot reopen either, both frames say so", async () => {
@@ -254,6 +255,7 @@ test("case 4: asking twice while the save is pending moves once", async () => {
   assert.deepEqual(await Promise.all(asked), [true, true]);
   assert.deepEqual(desk.log, [
     "settle A",
+    "save A auto",
     "save A session_end",
     "open B",
     "start B",
@@ -341,6 +343,7 @@ test("case 18: closing the editing side frame saves once and the main doc writes
   assert.equal(await desk.handover.close(close), true);
   assert.deepEqual(desk.log, [
     "settle B",
+    "save B auto",
     "save B session_end",
     "open A",
     "start A",
@@ -415,6 +418,7 @@ test("case 8: a new doc replaces the main doc after the save, and only then open
   assert.equal(await desk.handover.request(place), true);
   assert.deepEqual(desk.log, [
     "settle A",
+    "save A auto",
     "save A session_end",
     "open D",
     "start D",
